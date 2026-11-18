@@ -43,17 +43,49 @@ public sealed class SetupService(
         }
     }
 
-    /// <summary>Creates the first administrator. Fails if any user already exists.</summary>
+    /// <summary>
+    /// Well-known id of the first administrator. The primary key makes first-run setup unique at database level:
+    /// concurrent setups (also from several processes sharing a database) cannot create two administrators.
+    /// </summary>
+    public const string FirstAdministratorId = "00000000-0000-0000-0000-00000000a001";
+
+    /// <summary>Serializes setup within the process (check and create are one critical section).</summary>
+    private static readonly SemaphoreSlim SetupGate = new(1, 1);
+
+    /// <summary>Creates the first administrator. Fails with <see cref="SetupCompletedException"/> if any user already exists.</summary>
     public async Task<ApplicationUser> CreateAdministratorAsync(string userName, string displayName, string password, string? email, CancellationToken cancellationToken = default)
     {
+        await SetupGate.WaitAsync(cancellationToken);
+        try
+        {
+            return await CreateAdministratorCoreAsync(userName, displayName, password, email, cancellationToken);
+        }
+        finally
+        {
+            SetupGate.Release();
+        }
+    }
+
+    private async Task<ApplicationUser> CreateAdministratorCoreAsync(string userName, string displayName, string password, string? email, CancellationToken cancellationToken)
+    {
         await EnsureRolesAsync();
-        if (!await IsSetupRequiredAsync(cancellationToken)) throw new InvalidOperationException("Setup has already been completed.");
+        if (!await IsSetupRequiredAsync(cancellationToken)) throw new SetupCompletedException();
         var user = new ApplicationUser
         {
+            Id = FirstAdministratorId,
             UserName = userName.Trim(), DisplayName = string.IsNullOrWhiteSpace(displayName) ? userName.Trim() : displayName.Trim(),
             Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(), EmailConfirmed = !string.IsNullOrWhiteSpace(email),
         };
-        var created = await users.CreateAsync(user, password);
+        IdentityResult created;
+        try
+        {
+            created = await users.CreateAsync(user, password);
+        }
+        catch (DbUpdateException)
+        {
+            // Another process completed setup between the check and the insert.
+            throw new SetupCompletedException();
+        }
         if (!created.Succeeded) throw new ValidationException(created.Errors.GroupBy(e => e.Code.Contains("Password", StringComparison.Ordinal) ? "password" : "userName")
             .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
         var role = await users.AddToRoleAsync(user, Roles.Administrator);
@@ -65,3 +97,6 @@ public sealed class SetupService(
 
     private static string Describe(IdentityResult result) => string.Join("; ", result.Errors.Select(e => e.Description));
 }
+
+/// <summary>First-run setup was already completed (possibly concurrently by another request or process).</summary>
+public sealed class SetupCompletedException() : InvalidOperationException("Setup has already been completed.");

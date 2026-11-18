@@ -46,6 +46,17 @@ public static class SessionSecurity
         return services;
     }
 
+    /// <summary>
+    /// Local mode: unless <c>AllowedHosts</c> is configured with explicit names (anything other than <c>*</c>), only loopback
+    /// host names are accepted (DNS-rebinding protection; requests with other Host headers get 400).
+    /// </summary>
+    public static IServiceCollection RestrictLocalModeHosts(this IServiceCollection services) =>
+        services.PostConfigure<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>(o =>
+        {
+            if (o.AllowedHosts is null || o.AllowedHosts.Count == 0 || o.AllowedHosts.Any(h => h == "*"))
+                o.AllowedHosts = [.. AccountEndpoints.LoopbackHostNames];
+        });
+
     /// <summary>True for browser sessions (cookie authentication). API keys and delegated tokens never pass interactive policies.</summary>
     public static bool IsCookieSession(ClaimsPrincipal user) =>
         user.Identity?.IsAuthenticated == true && user.FindFirstValue(ContextIndexClaims.AuthMethod) == "cookie";

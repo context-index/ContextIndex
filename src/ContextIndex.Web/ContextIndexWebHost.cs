@@ -206,6 +206,7 @@ public static class ContextIndexWebHost
             // Local mode never listens on external interfaces unless explicitly configured.
             builder.WebHost.UseUrls("http://127.0.0.1:5184");
         }
+        if (options.DeploymentMode == DeploymentMode.Local) builder.Services.RestrictLocalModeHosts();
         startupLogger.LogInformation("ContextIndex data directory: {Data}; database: {Provider} ({Source}); deployment mode: {Mode}",
             composition.Paths.DataDirectory, composition.Database.Provider, composition.Database.Source, options.DeploymentMode);
 

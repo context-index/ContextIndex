@@ -72,6 +72,11 @@ public static class AccountEndpoints
             {
                 return Results.Redirect("/account/setup?error=" + Uri.EscapeDataString(string.Join(" ", ex.Errors.SelectMany(e => e.Value))));
             }
+            catch (SetupCompletedException)
+            {
+                state.MarkCompleted();
+                return Results.LocalRedirect("/account/login");
+            }
         }).RequireRateLimiting("auth");
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
@@ -98,8 +103,20 @@ public static class AccountEndpoints
         });
     }
 
+    /// <summary>
+    /// True only for a direct request from this machine to a loopback host name: loopback client address, a loopback
+    /// Host header (defeats DNS rebinding) and no forwarding headers (a local reverse proxy relays remote clients).
+    /// </summary>
     public static bool IsLocalRequest(HttpContext http) =>
-        http.Connection.RemoteIpAddress is { } ip && (IPAddress.IsLoopback(ip) || ip.Equals(http.Connection.LocalIpAddress) && IPAddress.IsLoopback(ip));
+        http.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip)
+        && IsLoopbackHost(http.Request.Host.Host)
+        && !http.Request.Headers.ContainsKey("X-Forwarded-For") && !http.Request.Headers.ContainsKey("Forwarded")
+        && !http.Request.Headers.ContainsKey("X-Forwarded-Host");
+
+    public static readonly string[] LoopbackHostNames = ["localhost", "127.0.0.1", "[::1]"];
+
+    public static bool IsLoopbackHost(string? host) =>
+        host is not null && (LoopbackHostNames.Contains(host, StringComparer.OrdinalIgnoreCase) || host == "::1");
 
     public static string SafeReturnUrl(string? returnUrl) =>
         !string.IsNullOrWhiteSpace(returnUrl) && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//", StringComparison.Ordinal) && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
