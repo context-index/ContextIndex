@@ -884,4 +884,10 @@
   <data name="SourcePolicyFixHint" xml:space="preserve"><value>Complete lists including the roots already configured (configuration arrays are merged by index). Use one form, then restart the server.</value></data>
   <data name="SourcePolicyEnvironmentVariables" xml:space="preserve"><value>Environment variables</value></data>
   <data name="SourcePolicyNoViolations" xml:space="preserve"><value>All registered folders comply with the source policy.</value></data>
+  <data name="WorktreeMixingPolicy" xml:space="preserve"><value>Mixing worktrees/branches of one repository in a project</value></data>
+  <data name="WorktreeMixingPolicyHint" xml:space="preserve"><value>Automatic warns in Local mode and blocks in Central mode. Block rejects saving such projects and skips indexing existing ones.</value></data>
+  <data name="WorktreeMixingAutomatic" xml:space="preserve"><value>Automatic (currently: {0})</value></data>
+  <data name="WorktreeMixingWarn" xml:space="preserve"><value>Allow and warn</value></data>
+  <data name="WorktreeMixingBlock" xml:space="preserve"><value>Block</value></data>
+  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>Folders {0} are different worktrees or branches ({1}) of the same Git repository. This server blocks mixing them in one project: the project cannot be saved and is not indexed. Use separate projects, index the other branch with Git mode "Ref", or disable one of the folders.</value></data>
 </root>

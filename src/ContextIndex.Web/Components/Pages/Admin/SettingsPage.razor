@@ -4,7 +4,9 @@
 @using ContextIndex.Core.Projects
 @using ContextIndex.Core.Settings
 @using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Projects
 @inject ISettingsStore SettingsStore
+@inject SourcePathPolicy PathPolicy
 @inject IDialogService Dialogs
 
 <PageTitle>@L["Settings"] · ContextIndex</PageTitle>
@@ -51,6 +53,16 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" Class="d-flex align-center">
                         <MudSwitch T="bool" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Color="Color.Primary" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudSelect T="WorktreeMixingPolicy" @bind-Value="settings.WorktreeMixing" Label="@L["WorktreeMixingPolicy"]" Variant="Variant.Outlined"
+                                   HelperText="@L["WorktreeMixingPolicyHint"]" data-testid="worktree-mixing-policy">
+                            <MudSelectItem T="WorktreeMixingPolicy" Value="WorktreeMixingPolicy.Automatic">
+                                @L["WorktreeMixingAutomatic", WorktreeMixingGuard.Effective(WorktreeMixingPolicy.Automatic, PathPolicy.Options.DeploymentMode) == WorktreeMixingPolicy.Block ? L["WorktreeMixingBlock"] : L["WorktreeMixingWarn"]]
+                            </MudSelectItem>
+                            <MudSelectItem T="WorktreeMixingPolicy" Value="WorktreeMixingPolicy.Warn">@L["WorktreeMixingWarn"]</MudSelectItem>
+                            <MudSelectItem T="WorktreeMixingPolicy" Value="WorktreeMixingPolicy.Block">@L["WorktreeMixingBlock"]</MudSelectItem>
+                        </MudSelect>
                     </MudItem>
                 </MudGrid>
             </MudPaper>

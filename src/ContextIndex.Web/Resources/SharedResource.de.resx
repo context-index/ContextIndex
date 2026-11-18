@@ -884,4 +884,10 @@
   <data name="SourcePolicyFixHint" xml:space="preserve"><value>Vollständige Listen einschließlich der bereits konfigurierten Stammordner (Konfigurations-Arrays werden nach Index zusammengeführt). Verwenden Sie eine der Formen und starten Sie dann den Server neu.</value></data>
   <data name="SourcePolicyEnvironmentVariables" xml:space="preserve"><value>Umgebungsvariablen</value></data>
   <data name="SourcePolicyNoViolations" xml:space="preserve"><value>Alle registrierten Ordner entsprechen der Quellrichtlinie.</value></data>
+  <data name="WorktreeMixingPolicy" xml:space="preserve"><value>Worktrees/Branches eines Repositorys in einem Projekt mischen</value></data>
+  <data name="WorktreeMixingPolicyHint" xml:space="preserve"><value>Automatisch warnt im lokalen Modus und blockiert im zentralen Modus. Blockieren verhindert das Speichern solcher Projekte und überspringt die Indizierung bestehender.</value></data>
+  <data name="WorktreeMixingAutomatic" xml:space="preserve"><value>Automatisch (derzeit: {0})</value></data>
+  <data name="WorktreeMixingWarn" xml:space="preserve"><value>Erlauben und warnen</value></data>
+  <data name="WorktreeMixingBlock" xml:space="preserve"><value>Blockieren</value></data>
+  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>Die Ordner {0} sind verschiedene Worktrees bzw. Branches ({1}) desselben Git-Repositorys. Dieser Server verbietet, sie in einem Projekt zu mischen: Das Projekt kann nicht gespeichert werden und wird nicht indiziert. Verwenden Sie getrennte Projekte, indizieren Sie den anderen Branch mit dem Git-Modus „Ref“ oder deaktivieren Sie einen der Ordner.</value></data>
 </root>

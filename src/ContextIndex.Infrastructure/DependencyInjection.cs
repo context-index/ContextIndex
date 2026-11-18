@@ -128,6 +128,7 @@ public static class DependencyInjection
             AllowedRemoteHosts = options.Git.AllowedRemoteHosts,
         }));
         services.AddSingleton(options.Git);
+        services.TryAddSingleton<WorktreeMixingGuard>();
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {

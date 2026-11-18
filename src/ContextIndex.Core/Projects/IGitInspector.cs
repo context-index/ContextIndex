@@ -18,4 +18,7 @@ public interface IGitInspector
 {
     bool IsGitAvailable { get; }
     Task<GitFolderInfo> InspectAsync(string folder, CancellationToken cancellationToken);
+
+    /// <summary>Repository, worktree root, common Git directory, branch and commit of a folder (no status or worktree listing).</summary>
+    async Task<SourceRevision> ProbeAsync(string folder, CancellationToken cancellationToken) => (await InspectAsync(folder, cancellationToken)).Revision;
 }

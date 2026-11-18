@@ -14,6 +14,7 @@
 @inject IGitInspector GitInspector
 @inject IDialogService Dialogs
 @inject SourcePathPolicy PathPolicy
+@inject WorktreeMixingGuard MixingGuard
 
 <PageTitle>@(original?.Name ?? L["Project"]) · ContextIndex</PageTitle>
 
@@ -162,7 +163,14 @@ else
         }
         @foreach (var mixing in WorktreeMixingWarnings())
         {
-            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2" data-testid="worktree-mixing">@L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches)]</MudAlert>
+            @if (mixingBlocked)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2" data-testid="worktree-mixing">@L["WorktreeMixingBlocked", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches)]</MudAlert>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2" data-testid="worktree-mixing">@L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches)]</MudAlert>
+            }
         }
         @if (edit.Folders.Count == 0)
         {
@@ -281,6 +289,7 @@ else
     private readonly HashSet<Guid> gitLoading = [];
     private bool canManage;
     private bool isAdministrator;
+    private bool mixingBlocked;
     private bool loading;
     private bool saving;
     private bool gitRequested;
@@ -300,6 +309,7 @@ else
     protected override async Task OnParametersSetAsync()
     {
         if (loadedId == Id) return;
+        await TryAsync(async () => mixingBlocked = await MixingGuard.GetEffectivePolicyAsync(Aborted) == WorktreeMixingPolicy.Block);
         loadedId = Id;
         original = edit = null;
         git.Clear();

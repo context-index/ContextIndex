@@ -1,3 +1,4 @@
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Infrastructure.Connectors;
 
@@ -9,6 +10,13 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe, GitWor
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
     public bool IsGitAvailable => git.IsAvailable;
+
+    public async Task<SourceRevision> ProbeAsync(string folder, CancellationToken cancellationToken)
+    {
+        if (!git.IsAvailable || !Directory.Exists(folder)) return GitRepositoryProbe.NotRepository;
+        try { return await probe.ProbeWorkingTreeAsync(folder, cancellationToken); }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException) { return GitRepositoryProbe.NotRepository; }
+    }
 
     public async Task<GitFolderInfo> InspectAsync(string folder, CancellationToken cancellationToken)
     {

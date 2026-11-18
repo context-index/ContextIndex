@@ -19,7 +19,8 @@ public sealed class ProjectService(
     IAuditLog audit,
     ILogger<ProjectService> logger,
     SourcePathPolicy? pathPolicy = null,
-    IEnumerable<IProjectDeletionParticipant>? deletionParticipants = null)
+    IEnumerable<IProjectDeletionParticipant>? deletionParticipants = null,
+    WorktreeMixingGuard? mixingGuard = null)
 {
     private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
 
@@ -71,6 +72,7 @@ public sealed class ProjectService(
         Normalize(project);
         ProjectValidation.ValidateProject(project);
         ThrowIfAny(policy.ValidateFolders(project.Folders));
+        if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(project.Folders, cancellationToken);
         if (await db.Projects.AnyAsync(p => p.Id == project.Id, cancellationToken))
             throw ValidationException.For(nameof(Project.Id), $"A project with id '{project.Id}' already exists.");
         await EnsureLinksAllowedAsync(scope, project.Links.Select(l => l.LinkedProjectId), cancellationToken);
@@ -101,6 +103,8 @@ public sealed class ProjectService(
         if (!scope.IsAdministrator && locationChanged.Count > 0)
             throw new AccessDeniedException("Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.");
         ThrowIfAny(policy.ValidateFolders(locationChanged));
+        // Worktree mixing is checked on every save: a project configured before the policy applied must be fixed first.
+        if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(update.Folders, cancellationToken);
 
         // Links: new links require manage permission on the linked project; links the caller cannot see are kept.
         var existingLinks = existing.Links.Select(l => l.LinkedProjectId).ToHashSet(StringComparer.Ordinal);

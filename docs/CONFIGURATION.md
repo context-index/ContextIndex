@@ -153,11 +153,22 @@ them. See [DEPLOYMENT.md](DEPLOYMENT.md#upgrading-to-10-source-roots) for the up
 
 Worktrees can be registered as separate folders; each document keeps its branch and commit, and search can filter by branch.
 When two or more working-tree folders (`Auto`/`WorkingTree`) of one project resolve to the same Git repository (same common
-Git directory) but to different worktrees or branches, ContextIndex does not block this but warns: the indexing run records a
-warning diagnostic (component `git`, visible under **Indexing → Diagnostics** and `GET /api/v1/manage/runs/diagnostics`) and
-the project page shows a hint after **Refresh Git info**. Several folders inside the same worktree and branch (e.g. `docs/` and
-`src/`) and `Ref`/`RemoteMirror` folders (committed snapshots) do not trigger the warning. Prefer separate projects per branch,
-or use the branch filter when searching.
+Git directory) but to different worktrees or branches, the projects *mix* worktrees. What happens is the system setting
+**Administration → Settings → Mixing worktrees/branches of one repository in a project** (`worktreeMixing` in
+`GET/PUT /api/v1/admin/settings`):
+
+| Value | Behaviour |
+|---|---|
+| `Automatic` (default) | `Warn` in Local mode, `Block` in Central mode |
+| `Warn` | allowed: the indexing run records a warning diagnostic (component `git`, visible under **Indexing → Diagnostics** and `GET /api/v1/manage/runs/diagnostics`) and the project page shows a hint after **Refresh Git info** |
+| `Block` | saving such a project (UI or `POST/PUT /api/v1/manage/projects`) fails with a validation error on each involved folder (`Folders[<name>].Worktree`) that names the folders and branches and how to fix it; a project configured that way earlier (before the policy applied, e.g. via the API) is **not indexed** — its runs fail with the error diagnostic `Indexing skipped: …` (component `git`) — and must be fixed before it can be saved again |
+
+The default reflects the deployments: on a developer machine combining a feature worktree with `main` can be intentional (and
+results stay filterable by `branch`), while on a central server a project is shared knowledge and should describe one branch.
+Fixes: one project per worktree/branch, index the other branch as a committed snapshot (Git mode `Ref` with the branch name — `Ref`
+folders never count as mixing), or disable one of the folders. Several folders inside the same worktree and branch (e.g. `docs/`
+and `src/`) and `Ref`/`RemoteMirror` folders (committed snapshots) never trigger the warning or the block. Graph and search results
+can additionally be restricted with `branch`, `approvedOnly` and `committedOnly` (see [MCP.md](MCP.md#tools)).
 
 ## Embeddings
 
