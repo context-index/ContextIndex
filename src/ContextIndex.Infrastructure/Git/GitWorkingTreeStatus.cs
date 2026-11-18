@@ -24,7 +24,15 @@ public sealed class GitWorkingTreeStatus(GitClient git)
     public async Task<Snapshot> ReadAsync(string folder, bool respectGitIgnore, CancellationToken cancellationToken)
     {
         var warnings = new List<string>();
-        var staged = await git.RunAsync(folder, ["ls-files", "-z", "-s", "--cached", "--", "."], Timeout, cancellationToken);
+        // The three listings are independent: run them concurrently.
+        var untrackedArgs = new List<string> { "ls-files", "-z", "--others" };
+        if (respectGitIgnore) untrackedArgs.Add("--exclude-standard");
+        untrackedArgs.AddRange(["--", "."]);
+        var stagedTask = git.RunAsync(folder, ["ls-files", "-z", "-s", "--cached", "--", "."], Timeout, cancellationToken);
+        var treeTask = git.RunAsync(folder, ["ls-tree", "-r", "-z", "HEAD", "--", "."], Timeout, cancellationToken);
+        var untrackedTask = git.RunAsync(folder, untrackedArgs, Timeout, cancellationToken);
+        await Task.WhenAll(stagedTask, treeTask, untrackedTask);
+        var staged = await stagedTask;
         if (!staged.Success) throw new IOException("git ls-files failed: " + staged.Error);
         var index = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var record in GitClient.SplitNul(staged.Output))
@@ -38,7 +46,7 @@ public sealed class GitWorkingTreeStatus(GitClient git)
         }
 
         var head = new Dictionary<string, string>(StringComparer.Ordinal);
-        var tree = await git.RunAsync(folder, ["ls-tree", "-r", "-z", "HEAD", "--", "."], Timeout, cancellationToken);
+        var tree = await treeTask;
         if (tree.Success)
         {
             foreach (var record in GitClient.SplitNul(tree.Output))
@@ -52,10 +60,7 @@ public sealed class GitWorkingTreeStatus(GitClient git)
             }
         }
 
-        var untrackedArgs = new List<string> { "ls-files", "-z", "--others" };
-        if (respectGitIgnore) untrackedArgs.Add("--exclude-standard");
-        untrackedArgs.AddRange(["--", "."]);
-        var untracked = await git.RunAsync(folder, untrackedArgs, Timeout, cancellationToken);
+        var untracked = await untrackedTask;
         if (!untracked.Success) warnings.Add("Listing untracked files failed: " + untracked.Error.Trim());
         return new Snapshot(index, head, untracked.Success ? GitClient.SplitNul(untracked.Output).ToList() : [], warnings);
     }

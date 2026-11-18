@@ -41,25 +41,32 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         var warnings = state.Warnings.ToList();
         var tracked = state.IndexBlobs;
 
-        var entries = new List<SourceEntry>();
-        var candidates = tracked.Keys.Concat(state.Untracked).Distinct(StringComparer.Ordinal);
-        foreach (var relative in candidates)
+        // The path filters cache directory decisions and are not thread-safe; they are cheap and run first, sequentially.
+        var candidates = new List<(string Relative, string Full)>();
+        foreach (var relative in tracked.Keys.Concat(state.Untracked).Distinct(StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (relative.StartsWith("../", StringComparison.Ordinal) || !options.IsIncluded(relative)) continue;
             var directory = Path.GetDirectoryName(relative)?.Replace('\\', '/');
             if (!string.IsNullOrEmpty(directory) && options.IsDirectoryExcluded(directory)) continue;
-            string full;
-            try { full = FileSystemConnector.SafeCombine(folder.Path, relative); }
-            catch (UnauthorizedAccessException) { continue; }
+            try { candidates.Add((relative, FileSystemConnector.SafeCombine(folder.Path, relative))); }
+            catch (UnauthorizedAccessException) { }
+        }
+        // Detecting uncommitted changes hashes every tracked file: parallel I/O and hashing, results in candidate order.
+        var found = new SourceEntry?[candidates.Count];
+        var parallel = new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 8) };
+        Parallel.For(0, candidates.Count, parallel, i =>
+        {
+            var (relative, full) = candidates[i];
             var info = new FileInfo(full);
-            if (!info.Exists || info.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue; // deleted in working tree or symlink
-            if (info.Length > options.MaxFileSizeBytes) continue;
+            if (!info.Exists || info.Attributes.HasFlag(FileAttributes.ReparsePoint)) return; // deleted in working tree or symlink
+            if (info.Length > options.MaxFileSizeBytes) return;
             var modified = new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero);
             // Token covers both the committed blob and the working-tree file state.
             var token = tracked.TryGetValue(relative, out var blob) ? $"wt:{blob}:{info.Length}:{modified.UtcTicks}" : null;
-            entries.Add(new SourceEntry(relative, info.Length, modified, token, blob is null || status.IsModified(state, relative, info)));
-        }
+            found[i] = new SourceEntry(relative, info.Length, modified, token, blob is null || status.IsModified(state, relative, info));
+        });
+        var entries = found.OfType<SourceEntry>().ToList();
         var hasChanges = entries.Any(e => e.Uncommitted);
         return new SourceSnapshot(revision with { HasUncommittedChanges = hasChanges }, entries, warnings);
     }
