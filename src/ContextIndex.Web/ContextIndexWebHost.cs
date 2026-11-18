@@ -262,9 +262,12 @@ public static class ContextIndexWebHost
         });
         app.UseStaticFiles();
         app.UseMiddleware<SetupRedirectMiddleware>();
+        // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
+        // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
+        app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
         app.UseAuthentication();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
-        app.UseRateLimiter();
+        app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
         app.UseAuthorization();
         app.UseAntiforgery();
 
