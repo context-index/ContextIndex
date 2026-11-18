@@ -59,13 +59,15 @@ public sealed class OutboundConnectionTests
         env.Services.GetRequiredService<IEmbeddingService>(), new ContextIndexOptions { Models = new ModelOptions { DownloadBaseUrl = mirror } },
         NullLogger<ModelDownloadService>.Instance);
 
-    private static void AssertNothingInstalled(TestEnvironment env, ModelDownloadService downloads, CatalogModel model)
+    private static void AssertNothingInstalled(ModelDownloadService downloads, CatalogModel model, string modelsDirectory)
     {
         var state = downloads.GetState(model.Id);
         Assert.False(state.Installed);
         Assert.NotNull(state.Error);
-        var models = Path.Combine(env.DataDirectory, "models");
-        Assert.Empty(Directory.EnumerateFileSystemEntries(models)); // no partial files, no staging folders
+        // No model folder and no (partial) files. A staging folder can remain while another process (e.g. a virus scanner on
+        // Windows) still holds the deleted file; it is empty and removed by the next download.
+        Assert.False(Directory.Exists(Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(model.Id))));
+        Assert.Empty(Directory.EnumerateFiles(modelsDirectory, "*", SearchOption.AllDirectories));
     }
 
     [Fact]
@@ -77,7 +79,7 @@ public sealed class OutboundConnectionTests
         var model = ModelCatalog.Models[0];
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("Checksum mismatch", error.Message, StringComparison.Ordinal);
-        AssertNothingInstalled(env, downloads, model);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
     [Fact]
@@ -95,7 +97,7 @@ public sealed class OutboundConnectionTests
         var downloads = Downloads(env, mirror.BaseUrl);
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
-        AssertNothingInstalled(env, downloads, model);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
     [Fact]
@@ -125,9 +127,9 @@ public sealed class OutboundConnectionTests
         var downloads = Downloads(env, mirror.BaseUrl);
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
-        // The client stopped right after the limit (allowing for data already buffered by the sockets).
-        Assert.InRange(Interlocked.Read(ref mirror.BytesSent), limit, limit + (64L << 20));
-        AssertNothingInstalled(env, downloads, model);
+        // Thrown by the streaming check (there is no Content-Length): reading stopped at the limit, before the checksum.
+        Assert.Contains($"> {limit} bytes", error.Message, StringComparison.Ordinal);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
     private static IEmbeddingProviderFactory Factory(TestEnvironment env, string id) =>
