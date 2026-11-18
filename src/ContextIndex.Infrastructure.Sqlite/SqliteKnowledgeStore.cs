@@ -632,7 +632,10 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
             RelationDirection.Incoming => $"COALESCE(r.resolved_key, r.to_key) IN ({keys})",
             _ => $"(r.from_key IN ({keys}) OR COALESCE(r.resolved_key, r.to_key) IN ({keys}))",
         };
-        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND r.project_id IN ({projects}) AND r.certainty <= $certainty");
+        // "+r.project_id" keeps the planner on the key indexes (from_key / resolved-or-to key, combined as a multi-index OR).
+        // Otherwise it prefers ix_kn_relations_project and scans every relation of the project (~200 ms for 280k relations,
+        // and search runs this for several entities per request).
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND +r.project_id IN ({projects}) AND r.certainty <= $certainty");
         command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
         if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
         sql.Append(" ORDER BY r.id LIMIT $limit");
