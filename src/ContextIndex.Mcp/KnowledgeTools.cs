@@ -98,16 +98,21 @@ public sealed class KnowledgeTools(IServiceProvider services)
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_table_details", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Consolidated database table/view details: columns, primary/foreign keys, indexes, triggers, code and SQL that read or write it, and documentation — each with source provenance and certainty.")]
+    [Description("Consolidated database table/view details: columns, primary/foreign keys, indexes, triggers, code and SQL that read or write it, and documentation — each with source provenance (scope, branch, commit, uncommitted) and certainty.")]
     public Task<TableDetails> GetTableDetails(
         [Description("Table name or key, e.g. Orders, dbo.Orders or table:dbo.orders.")] string table,
         [Description("Restrict to these projects.")] string[]? projectIds = null,
         [Description("Include inferred (potential) usages such as text mentions.")] bool includeInferred = false,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
-        RunAsync("get_table_details", (scope, sp) => sp.GetRequiredService<TableDetailsService>().GetAsync(scope, table, projectIds, includeInferred, cancellationToken), cancellationToken);
+        RunAsync("get_table_details", (scope, sp) => sp.GetRequiredService<TableDetailsService>().GetAsync(scope, table, projectIds,
+            Filter(branch, approvedOnly, committedOnly, minimumCertainty, includeInferred), cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "find_entities", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Find technical entities (tables, columns, triggers, procedures, classes, methods, endpoints, features, services, ...) by name.")]
+    [Description("Find technical entities (tables, columns, triggers, procedures, classes, methods, endpoints, features, services, ...) by name. Locations carry scope (local/approved), branch, commit and uncommitted; entities defined only in uncommitted files are labelled uncommittedOnly.")]
     public Task<object> FindEntities(
         [Description("Name or part of a name.")] string name,
         [Description("Entity kinds, e.g. table, view, trigger, procedure, class, interface, method, endpoint, feature, service.")] string[]? kinds = null,
@@ -115,28 +120,37 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Exact (case-insensitive) name match.")] bool exact = false,
         int page = 1,
         int pageSize = 25,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
         RunAsync<object>("find_entities", async (scope, sp) =>
         {
             var (items, hasMore) = await sp.GetRequiredService<GraphService>().FindEntitiesAsync(scope, new EntitySearchRequest
             {
                 Name = name, Kinds = kinds, Projects = projectIds, Exact = exact, Page = page, PageSize = pageSize,
+                Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
             }, cancellationToken);
             return new { page, pageSize, hasMore, entities = items };
         }, cancellationToken);
 
     [McpServerTool(Name = "get_entity_relationships", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("An entity's definitions and its direct incoming/outgoing relationships with certainty (verified, documented, inferred) and evidence locations. Verified and documented only unless includeInferred is set.")]
+    [Description("An entity's definitions and its direct incoming/outgoing relationships with certainty (verified, documented, inferred, unknown) and evidence locations (scope, branch, commit, uncommitted). Verified and documented only unless includeInferred or minimumCertainty=inferred is set.")]
     public Task<EntityDetails> GetEntityRelationships(
         [Description("Entity key (e.g. table:sales.orders) or name.")] string entity,
         [Description("Restrict to these projects.")] string[]? projectIds = null,
         [Description("Include inferred (potential) relationships.")] bool includeInferred = false,
         [Description("Maximum relationships per direction (default 50).")] int limit = 50,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
-        RunAsync("get_entity_relationships", (scope, sp) => sp.GetRequiredService<GraphService>().GetEntityAsync(scope, entity, projectIds, includeInferred, limit, cancellationToken), cancellationToken);
+        RunAsync("get_entity_relationships", (scope, sp) => sp.GetRequiredService<GraphService>().GetEntityAsync(scope, entity, projectIds,
+            Filter(branch, approvedOnly, committedOnly, minimumCertainty, includeInferred), limit, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "trace_dependencies", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Multi-level dependency traversal from an entity: downstream (what it depends on), upstream (what depends on it) or both. Bounded, deterministic, with cycle detection and completeness notes.")]
+    [Description("Multi-level dependency traversal from an entity: downstream (what it depends on), upstream (what depends on it) or both. Bounded, deterministic, with cycle detection and completeness notes. Edges backed only by uncommitted local changes are labelled uncommittedOnly.")]
     public Task<GraphResult> TraceDependencies(
         [Description("Entity key or name.")] string entity,
         [Description("downstream (default), upstream or both.")] string direction = "downstream",
@@ -146,15 +160,20 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Include unresolved references as nodes.")] bool includeUnresolved = false,
         [Description("Maximum nodes (default 100).")] int? maxNodes = null,
         [Description("Restrict to these projects.")] string[]? projectIds = null,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
         RunAsync("trace_dependencies", (scope, sp) => sp.GetRequiredService<GraphService>().TraceAsync(scope, new TraceRequest
         {
             Key = entity, Direction = ParseDirection(direction), Depth = depth, RelationKinds = relationKinds, IncludeInferred = includeInferred,
             IncludeUnresolved = includeUnresolved, MaxNodes = maxNodes, Projects = projectIds,
+            MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "analyze_impact", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Which applications, services, classes, endpoints, tables, triggers, procedures, features and documents may be affected by changing an entity. Grouped by kind with dependency paths, weakest-link certainty, evidence and an explicit completeness assessment. Inferred relationships only on request.")]
+    [Description("Which applications, services, classes, endpoints, tables, triggers, procedures, features and documents may be affected by changing an entity. Grouped by kind with dependency paths, weakest-link certainty, evidence and an explicit completeness assessment. Inferred relationships only on request; items reached only through uncommitted local changes are labelled pathUncommitted.")]
     public Task<ImpactReport> AnalyzeImpact(
         [Description("Entity key or name, e.g. table:dbo.orders or Orders.")] string entity,
         [Description("Restrict to these projects.")] string[]? projectIds = null,
@@ -162,10 +181,15 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Include inferred (potential) relationships.")] bool includeInferred = false,
         [Description("Maximum affected entities (default 100).")] int? maxNodes = null,
         [Description("Also return a Mermaid diagram.")] bool includeDiagram = false,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
         RunAsync("analyze_impact", (scope, sp) => sp.GetRequiredService<GraphService>().AnalyzeImpactAsync(scope, new ImpactRequest
         {
             Key = entity, Projects = projectIds, Depth = depth, IncludeInferred = includeInferred, MaxNodes = maxNodes, IncludeDiagram = includeDiagram,
+            MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_impact_diagram", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -176,10 +200,15 @@ public sealed class KnowledgeTools(IServiceProvider services)
         int? depth = null,
         bool includeInferred = false,
         string[]? projectIds = null,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
         RunAsync("get_impact_diagram", (scope, sp) => sp.GetRequiredService<GraphService>().RenderMermaidAsync(scope, new TraceRequest
         {
             Key = entity, Direction = ParseDirection(direction), Depth = depth, IncludeInferred = includeInferred, Projects = projectIds,
+            MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_project_information", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -199,6 +228,18 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Project id (optional).")] string? projectId = null,
         CancellationToken cancellationToken = default) =>
         RunAsync("get_indexing_status", (scope, sp) => sp.GetRequiredService<IndexStatusService>().GetAsync(scope, projectId, 10, cancellationToken), cancellationToken);
+
+    private const string MinimumCertaintyDescription =
+        "Weakest certainty to include: verified, documented (default: verified + documented) or inferred. Overrides includeInferred when set.";
+    private const string BranchDescription = "Only facts with evidence from documents indexed from this Git branch.";
+    private const string ApprovedOnlyDescription = "Only facts with evidence from approved/central source folders (exclude local working copies).";
+    private const string CommittedOnlyDescription =
+        "Only facts with evidence from committed content (exclude uncommitted local changes). A fact with mixed evidence counts if one evidence document passes.";
+
+    private static GraphFilter Filter(string? branch, bool approvedOnly, bool committedOnly, string? minimumCertainty, bool includeInferred) => new()
+    {
+        Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly, MinimumCertainty = minimumCertainty, IncludeInferred = includeInferred,
+    };
 
     private static TraversalDirection ParseDirection(string direction) => direction?.Trim().ToLowerInvariant() switch
     {

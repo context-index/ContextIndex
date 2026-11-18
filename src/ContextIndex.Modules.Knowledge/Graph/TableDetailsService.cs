@@ -13,19 +13,23 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
 {
     private static readonly string[] TableKinds = [EntityKinds.Table, EntityKinds.View];
 
-    public async Task<TableDetails> GetAsync(AccessScope scope, string tableName, IReadOnlyList<string>? projectFilter, bool includeInferred, CancellationToken cancellationToken)
+    public Task<TableDetails> GetAsync(AccessScope scope, string tableName, IReadOnlyList<string>? projectFilter, bool includeInferred, CancellationToken cancellationToken) =>
+        GetAsync(scope, tableName, projectFilter, new GraphFilter { IncludeInferred = includeInferred }, cancellationToken);
+
+    public async Task<TableDetails> GetAsync(AccessScope scope, string tableName, IReadOnlyList<string>? projectFilter, GraphFilter filter, CancellationToken cancellationToken)
     {
         var projects = await projectScope.ResolveAsync(scope, projectFilter, false, cancellationToken);
         // Ambiguous names throw AmbiguousEntityException carrying the candidate keys.
-        var (key, records) = await new EntityResolution(reader).ResolveAsync(projects, tableName, TableKinds, cancellationToken);
+        var evidence = GraphFilters.Evidence(filter);
+        var maxCertainty = GraphFilters.MaxCertainty(filter);
+        var (key, records) = await new EntityResolution(reader, evidence).ResolveAsync(projects, tableName, TableKinds, cancellationToken);
         if (!TableKinds.Contains(records[0].Kind))
             throw new NotFoundException($"'{tableName}' resolves to a {records[0].Kind}, not a table or view.");
 
         var columnRecords = await reader.FindEntitiesAsync(new EntityQuery
         {
-            ProjectIds = projects, ContainerKey = key, Kinds = [EntityKinds.Column, EntityKinds.PrimaryKey, EntityKinds.ForeignKey, EntityKinds.Index], Limit = 5000,
+            ProjectIds = projects, ContainerKey = key, Kinds = [EntityKinds.Column, EntityKinds.PrimaryKey, EntityKinds.ForeignKey, EntityKinds.Index], Evidence = evidence, Limit = 5000,
         }, cancellationToken);
-        var maxCertainty = includeInferred ? Certainty.Inferred : Certainty.Documented;
         var columnKeys = columnRecords.Where(c => c.Kind == EntityKinds.Column).Select(c => c.Key).Distinct().ToList();
         var relationKeys = new List<string> { key };
         relationKeys.AddRange(columnKeys);
@@ -34,7 +38,7 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
         {
             relations.AddRange(RelationVisibility.Redact(await reader.GetRelationsAsync(new RelationQuery
             {
-                ProjectIds = projects, Keys = batch, Direction = RelationDirection.Both, MaxCertainty = maxCertainty, Limit = 5000,
+                ProjectIds = projects, Keys = batch, Direction = RelationDirection.Both, MaxCertainty = maxCertainty, Evidence = evidence, Limit = 5000,
             }, cancellationToken), scope));
         }
 
@@ -49,6 +53,9 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
             foreach (var r in await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Limit = 5000 }, cancellationToken))
                 names.TryAdd(r.Key, r);
 
+        var labels = new GraphFilters.EvidenceIndex();
+        labels.AddRange(relations);
+
         RelationshipItem Item(RelationRecord r, bool outgoing)
         {
             var other = outgoing ? r.TargetKey : r.FromKey;
@@ -58,6 +65,7 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
                 Kind = r.Kind, Direction = outgoing ? "outgoing" : "incoming", OtherKey = other, OtherName = n?.Name, OtherKind = n?.Kind ?? EntityKey.KindPrefix(other),
                 Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r), Description = r.Description,
                 CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
+                UncommittedOnly = labels.Labels(r).UncommittedOnly, LocalOnly = labels.Labels(r).LocalOnly,
             };
         }
 
@@ -77,7 +85,11 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
         var notes = new List<string>();
         if (records.Select(r => r.Certainty).Distinct().Count() > 1)
             notes.Add("The table is described by sources of different certainty (e.g. DDL and documentation); columns are merged with provenance.");
-        if (!includeInferred) notes.Add("Inferred (potential) usages are excluded; set includeInferred=true to include text mentions and name-based matches.");
+        if (maxCertainty < Certainty.Inferred) notes.Add("Inferred (potential) usages are excluded; set includeInferred=true (or minimumCertainty=inferred) to include text mentions and name-based matches.");
+        if (maxCertainty == Certainty.Verified) notes.Add("Only verified facts are included (minimumCertainty=verified); documented relationships are excluded.");
+        notes.AddRange(GraphFilters.Notes(evidence));
+        var uncommitted = new[] { outgoingFk, incomingFk, indexes, triggers, usedBy, documentation }.SelectMany(l => l).Count(i => i.UncommittedOnly);
+        if (uncommitted > 0) notes.Add($"{uncommitted} relationship(s) are backed only by uncommitted local changes (uncommittedOnly); set committedOnly=true to exclude them.");
         var conflicts = columns.Where(c => c.Sources.Count > 1 && c.DataType?.Contains(" | ", StringComparison.Ordinal) == true).Select(c => c.Name).ToList();
         if (conflicts.Count > 0) notes.Add($"Conflicting data types between sources for: {string.Join(", ", conflicts)}.");
         usage.Record(new UsageEvent { Channel = scope.Channel, Operation = "get_table_details", UserId = scope.UserId, ResultCount = columns.Count });
@@ -121,7 +133,7 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
             ForeignKey = fk is not null || props.Any(p => p.TryGetValue("foreignKey", out var v) && !v.Equals("false", StringComparison.OrdinalIgnoreCase)),
             References = fk?.TargetKey,
             Description = description,
-            Sources = ordered.Select(d => $"{d.SourceName}/{d.DocumentPath}:{d.StartLine} ({d.Certainty.ToWire()})").Distinct().ToList(),
+            Sources = ordered.Select(d => $"{d.SourceName}/{d.DocumentPath}:{d.StartLine} ({d.Certainty.ToWire()}{(d.Uncommitted ? ", uncommitted" : "")})").Distinct().ToList(),
         };
     }
 }

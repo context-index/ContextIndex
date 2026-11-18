@@ -39,6 +39,8 @@ else
     var summary = table.Table;
     <PageHeader Title="@summary.Name" Subtitle="@(summary.QualifiedName ?? summary.Key)">
         <MudSwitch T="bool" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" Color="Color.Warning" />
+        <MudSwitch T="bool" Value="approvedOnly" ValueChanged="@(v => SetFlagAsync("approved", v))" Label="@L["ApprovedOnly"]" Color="Color.Primary" data-testid="table-approved-only" />
+        <MudSwitch T="bool" Value="committedOnly" ValueChanged="@(v => SetFlagAsync("committed", v))" Label="@L["CommittedOnly"]" Color="Color.Primary" data-testid="table-committed-only" />
         <MudButton Href="@Ui.EntityUrl(summary.Key)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Hub">@L["OpenEntityView"]</MudButton>
         <MudButton Href="@(Ui.EntityUrl(summary.Key) + "&tab=impact")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CrisisAlert">@L["Impact"]</MudButton>
     </PageHeader>
@@ -148,19 +150,25 @@ else
 @code {
     [SupplyParameterFromQuery(Name = "name")] private string? Name { get; set; }
     [SupplyParameterFromQuery(Name = "inferred")] private bool? InferredParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "approved")] private bool? ApprovedParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "committed")] private bool? CommittedParameter { get; set; }
 
     private TableDetails? table;
     private IReadOnlyList<EntitySummary>? candidates;
     private string? notFound;
     private bool loading;
     private bool includeInferred;
+    private bool approvedOnly;
+    private bool committedOnly;
     private string? input;
     private string? loadedKey;
 
     protected override async Task OnParametersSetAsync()
     {
         includeInferred = InferredParameter ?? false;
-        var key = $"{Name}|{includeInferred}";
+        approvedOnly = ApprovedParameter ?? false;
+        committedOnly = CommittedParameter ?? false;
+        var key = $"{Name}|{includeInferred}|{approvedOnly}|{committedOnly}";
         if (key == loadedKey || string.IsNullOrWhiteSpace(Name)) return;
         loadedKey = key;
         loading = true;
@@ -170,7 +178,8 @@ else
         {
             try
             {
-                table = await QueryAsync((sp, scope, ct) => sp.Get<TableDetailsService>().GetAsync(scope, Name!, null, includeInferred, ct));
+                table = await QueryAsync((sp, scope, ct) => sp.Get<TableDetailsService>().GetAsync(scope, Name!, null,
+                    new GraphFilter { IncludeInferred = includeInferred, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly }, ct));
             }
             catch (AmbiguousEntityException ex)
             {
@@ -189,6 +198,12 @@ else
     private void Open()
     {
         if (!string.IsNullOrWhiteSpace(input)) Navigation.NavigateTo(Ui.TableUrl(input.Trim()));
+    }
+
+    private Task SetFlagAsync(string parameter, bool value)
+    {
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter(parameter, value ? true : null));
+        return Task.CompletedTask;
     }
 
     private Task SetIncludeInferredAsync(bool value)

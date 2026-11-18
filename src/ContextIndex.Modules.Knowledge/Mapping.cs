@@ -18,10 +18,10 @@ internal static class Mapping
     };
 
     public static EntityLocation Location(EntityRecord e) =>
-        new(e.DocumentId, e.ProjectId, e.SourceName, e.DocumentPath, e.StartLine, e.EndLine, e.Certainty.ToWire());
+        new(e.DocumentId, e.ProjectId, e.SourceName, e.DocumentPath, e.StartLine, e.EndLine, e.Certainty.ToWire(), ScopeName(e.Scope), e.GitBranch, e.GitCommit, e.Uncommitted);
 
     public static EntityLocation Evidence(RelationRecord r) =>
-        new(r.DocumentId, r.ProjectId, r.SourceName, r.DocumentPath, r.Line, r.Line, r.Certainty.ToWire());
+        new(r.DocumentId, r.ProjectId, r.SourceName, r.DocumentPath, r.Line, r.Line, r.Certainty.ToWire(), ScopeName(r.Scope), r.GitBranch, r.GitCommit, r.Uncommitted);
 
     public static IReadOnlyDictionary<string, string>? Properties(string? json)
     {
@@ -42,6 +42,7 @@ internal static class Mapping
                 Key = g.Key, Kind = primary.Kind, Name = primary.Name, QualifiedName = primary.QualifiedName,
                 Projects = ordered.Select(e => e.ProjectId).Distinct(StringComparer.Ordinal).ToList(),
                 PrimaryLocation = Location(primary), Definitions = ordered.Count, Certainty = primary.Certainty.ToWire(),
+                UncommittedOnly = ordered.All(e => e.Uncommitted), LocalOnly = ordered.All(e => e.Scope != KnowledgeScope.Approved),
             };
         })
         .ToList();

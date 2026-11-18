@@ -31,8 +31,6 @@ public sealed class GraphService(
         EntityKinds.Section, EntityKinds.Document,
     ];
 
-    private readonly EntityResolution resolution = new(reader);
-
     public async Task<(IReadOnlyList<EntitySummary> Items, bool HasMore)> FindEntitiesAsync(AccessScope scope, EntitySearchRequest request, CancellationToken cancellationToken)
     {
         var projects = await projectScope.ResolveAsync(scope, request.Projects, false, cancellationToken);
@@ -46,6 +44,7 @@ public sealed class GraphService(
             ExactName = request.Exact ? name : null,
             NameContains = request.Exact || string.IsNullOrEmpty(name) ? null : name,
             Kinds = request.Kinds is { Count: > 0 } k ? k.Select(x => x.ToLowerInvariant()).ToList() : null,
+            Evidence = EvidenceFilter.Create(request.Branch, request.ApprovedOnly, request.CommittedOnly),
             Offset = 0,
             Limit = Math.Min(2000, page * pageSize * 4 + 50),
         }, cancellationToken);
@@ -57,26 +56,41 @@ public sealed class GraphService(
         return (items, summaries.Count > page * pageSize);
     }
 
+    public Task<EntityDetails> GetEntityAsync(AccessScope scope, string keyOrName, IReadOnlyList<string>? projectFilter,
+        bool includeInferred, int limit, CancellationToken cancellationToken) =>
+        GetEntityAsync(scope, keyOrName, projectFilter, new GraphFilter { IncludeInferred = includeInferred }, limit, cancellationToken);
+
     public async Task<EntityDetails> GetEntityAsync(AccessScope scope, string keyOrName, IReadOnlyList<string>? projectFilter,
-        bool includeInferred, int limit, CancellationToken cancellationToken)
+        GraphFilter filter, int limit, CancellationToken cancellationToken)
     {
         var projects = await projectScope.ResolveAsync(scope, projectFilter, false, cancellationToken);
-        var (key, records) = await resolution.ResolveAsync(projects, keyOrName, null, cancellationToken);
+        var evidence = GraphFilters.Evidence(filter);
+        var (key, records) = await new EntityResolution(reader, evidence).ResolveAsync(projects, keyOrName, null, cancellationToken);
         limit = Math.Clamp(limit, 1, 500);
-        var maxCertainty = includeInferred ? Certainty.Unknown : Certainty.Documented;
+        var certainty = GraphFilters.MaxCertainty(filter);
+        // With inferred relationships, unresolved references (unknown certainty) are shown as well.
+        var maxCertainty = certainty >= Certainty.Inferred ? Certainty.Unknown : certainty;
         var relations = await RelationsAsync(scope, new RelationQuery
         {
-            ProjectIds = projects, Keys = [key], Direction = RelationDirection.Both, MaxCertainty = maxCertainty, Limit = limit * 4 + 50,
+            ProjectIds = projects, Keys = [key], Direction = RelationDirection.Both, MaxCertainty = maxCertainty, Evidence = evidence, Limit = limit * 4 + 50,
         }, cancellationToken);
+        var labels = new GraphFilters.EvidenceIndex();
+        labels.AddRange(relations);
         var outgoing = relations.Where(r => r.FromKey == key && r.Kind != RelationKinds.Contains).ToList();
         var incoming = relations.Where(r => r.TargetKey == key && r.FromKey != key && r.Kind != RelationKinds.Contains).ToList();
         var childKeys = relations.Where(r => r.FromKey == key && r.Kind == RelationKinds.Contains).Select(r => r.TargetKey).Distinct().Take(200).ToList();
         var names = await NamesAsync(projects, outgoing.Select(r => r.TargetKey).Concat(incoming.Select(r => r.FromKey)).Concat(childKeys), cancellationToken);
-        var children = childKeys.Count == 0 ? [] : Mapping.Summarize(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = childKeys, Limit = 1000 }, cancellationToken))
+        var children = childKeys.Count == 0 ? [] : Mapping.Summarize(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = childKeys, Evidence = evidence, Limit = 1000 }, cancellationToken))
             .OrderBy(c => c.PrimaryLocation.StartLine).ToList();
         var summary = Mapping.Summarize(records).First();
         var notes = new List<string>();
-        if (!includeInferred) notes.Add("Inferred relationships are excluded; set includeInferred=true to see potential relationships.");
+        if (certainty < Certainty.Inferred) notes.Add("Inferred relationships are excluded; set includeInferred=true (or minimumCertainty=inferred) to see potential relationships.");
+        if (certainty == Certainty.Verified) notes.Add("Only verified relationships are included (minimumCertainty=verified); documented ones are excluded.");
+        notes.AddRange(GraphFilters.Notes(evidence));
+        if (summary.UncommittedOnly) notes.Add("This entity is only defined in files with uncommitted local changes.");
+        var uncommittedRelations = outgoing.Concat(incoming).Count(r => labels.Labels(r).UncommittedOnly);
+        if (uncommittedRelations > 0)
+            notes.Add($"{uncommittedRelations} relationship(s) are backed only by uncommitted local changes (uncommittedOnly); set committedOnly=true to exclude them.");
         var unresolved = outgoing.Count(r => r.ResolvedKey is null && r.Resolution is "unresolved" or "ambiguous");
         if (unresolved > 0) notes.Add($"{unresolved} outgoing reference(s) could not be resolved to an indexed entity.");
         usage.Record(new UsageEvent { Channel = scope.Channel, Operation = "get_entity", UserId = scope.UserId, ResultCount = 1 });
@@ -85,9 +99,9 @@ public sealed class GraphService(
             Entity = summary,
             Definitions = records.OrderBy(r => r.Certainty).Take(50).Select(Mapping.Definition).ToList(),
             Outgoing = outgoing.OrderBy(r => r.Certainty).ThenBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.TargetKey, StringComparer.Ordinal)
-                .Take(limit).Select(r => Item(r, "outgoing", r.TargetKey, names)).ToList(),
+                .Take(limit).Select(r => Item(r, "outgoing", r.TargetKey, names, labels)).ToList(),
             Incoming = incoming.OrderBy(r => r.Certainty).ThenBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.FromKey, StringComparer.Ordinal)
-                .Take(limit).Select(r => Item(r, "incoming", r.FromKey, names)).ToList(),
+                .Take(limit).Select(r => Item(r, "incoming", r.FromKey, names, labels)).ToList(),
             Children = children,
             Truncated = outgoing.Count > limit || incoming.Count > limit,
             Notes = notes,
@@ -99,13 +113,17 @@ public sealed class GraphService(
         var stopwatch = Stopwatch.StartNew();
         var settings = await settingsStore.GetAsync(cancellationToken);
         var projects = await projectScope.ResolveAsync(scope, request.Projects, false, cancellationToken);
-        var (key, records) = await resolution.ResolveAsync(projects, request.Key, null, cancellationToken);
+        var filter = request.ToFilter();
+        var certainty = GraphFilters.MaxCertainty(filter);
+        var evidence = GraphFilters.Evidence(filter);
+        var (key, records) = await new EntityResolution(reader, evidence).ResolveAsync(projects, request.Key, null, cancellationToken);
         var depth = Math.Clamp(request.Depth ?? settings.GraphDefaultDepth, 1, settings.GraphMaxDepth);
         var maxNodes = Math.Clamp(request.MaxNodes ?? settings.GraphDefaultNodeLimit, 1, settings.GraphMaxNodeLimit);
         var kinds = request.RelationKinds is { Count: > 0 } k ? new HashSet<string>(k.Select(x => x.ToLowerInvariant()), StringComparer.Ordinal) : null;
-        var traversal = await TraverseAsync(scope, projects, [key], request.Direction, depth, kinds, request.IncludeInferred, request.IncludeUnresolved, maxNodes, cancellationToken);
-        var nodes = await BuildNodesAsync(projects, traversal, cancellationToken);
+        var traversal = await TraverseAsync(scope, projects, [key], request.Direction, depth, kinds, certainty, evidence, request.IncludeUnresolved, maxNodes, cancellationToken);
+        var nodes = await BuildNodesAsync(projects, traversal, evidence, cancellationToken);
         var root = nodes.First(n => n.Key == key);
+        var edges = traversal.Edges.Select(e => ToEdge(e.Relation, e.From, e.To, traversal.Labels)).ToList();
         usage.Record(new UsageEvent { Channel = scope.Channel, Operation = "trace_dependencies", UserId = scope.UserId, DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = nodes.Count });
         return new GraphResult
         {
@@ -113,11 +131,11 @@ public sealed class GraphService(
             Direction = request.Direction.ToString().ToLowerInvariant(),
             Depth = depth,
             Nodes = nodes,
-            Edges = traversal.Edges.Select(e => ToEdge(e.Relation, e.From, e.To)).ToList(),
+            Edges = edges,
             Cycles = traversal.Cycles,
-            UnresolvedEdges = traversal.Unresolved.Take(100).Select(r => ToEdge(r, r.FromKey, r.ToKey)).ToList(),
-            Completeness = Completeness(traversal, request.IncludeInferred),
-            IncludedCertainty = request.IncludeInferred ? "verified,documented,inferred" : "verified,documented",
+            UnresolvedEdges = traversal.Unresolved.Take(100).Select(r => ToEdge(r, r.FromKey, r.ToKey, traversal.Labels)).ToList(),
+            Completeness = Completeness(traversal, certainty, evidence, edges),
+            IncludedCertainty = GraphFilters.IncludedCertainty(certainty),
         };
     }
 
@@ -126,7 +144,10 @@ public sealed class GraphService(
         var stopwatch = Stopwatch.StartNew();
         var settings = await settingsStore.GetAsync(cancellationToken);
         var projects = await projectScope.ResolveAsync(scope, request.Projects, false, cancellationToken);
-        var (key, _) = await resolution.ResolveAsync(projects, request.Key, null, cancellationToken);
+        var filter = request.ToFilter();
+        var maxCertainty = GraphFilters.MaxCertainty(filter);
+        var evidence = GraphFilters.Evidence(filter);
+        var (key, _) = await new EntityResolution(reader, evidence).ResolveAsync(projects, request.Key, null, cancellationToken);
         var depth = Math.Clamp(request.Depth ?? settings.GraphDefaultDepth, 1, settings.GraphMaxDepth);
         var maxNodes = Math.Clamp(request.MaxNodes ?? settings.GraphDefaultNodeLimit, 1, settings.GraphMaxNodeLimit);
 
@@ -134,14 +155,14 @@ public sealed class GraphService(
         var partRelations = await RelationsAsync(scope, new RelationQuery
         {
             ProjectIds = projects, Keys = [key], Direction = RelationDirection.Outgoing, Kinds = [RelationKinds.Contains],
-            MaxCertainty = Certainty.Documented, Limit = 500,
+            MaxCertainty = Certainty.Documented, Evidence = evidence, Limit = 500,
         }, cancellationToken);
         var parts = partRelations.Select(r => r.TargetKey).Where(p => p != key).Distinct(StringComparer.Ordinal).Take(300).ToList();
         var starts = new List<string> { key };
         starts.AddRange(parts);
 
         var dependencyKinds = new HashSet<string>(RelationKinds.DependencyKinds, StringComparer.Ordinal);
-        var traversal = await TraverseAsync(scope, projects, starts, TraversalDirection.Upstream, depth, dependencyKinds, request.IncludeInferred,
+        var traversal = await TraverseAsync(scope, projects, starts, TraversalDirection.Upstream, depth, dependencyKinds, maxCertainty, evidence,
             includeUnresolved: false, maxNodes + starts.Count, cancellationToken);
 
         // Roll affected members up to their containing types/modules (a changed method affects its class).
@@ -153,7 +174,7 @@ public sealed class GraphService(
             var rel = await RelationsAsync(scope, new RelationQuery
             {
                 ProjectIds = projects, Keys = batch, Direction = RelationDirection.Incoming, Kinds = [RelationKinds.Contains],
-                MaxCertainty = Certainty.Documented, Limit = 4000,
+                MaxCertainty = Certainty.Documented, Evidence = evidence, Limit = 4000,
             }, cancellationToken);
             foreach (var r in rel.Where(r => !EntityKey.KindPrefix(r.FromKey).Equals("document", StringComparison.Ordinal)))
                 containers.Add((r, r.TargetKey));
@@ -163,19 +184,20 @@ public sealed class GraphService(
             if (traversal.Nodes.ContainsKey(relation.FromKey) || traversal.Nodes.Count >= maxNodes + starts.Count) continue;
             var memberState = traversal.Nodes[member];
             traversal.Nodes[relation.FromKey] = new NodeState(memberState.Distance, member, relation);
+            traversal.Labels.Add(relation);
         }
 
         // References that might point at the target but could not be resolved make the analysis incomplete.
         var variants = EntityResolution.ReferenceVariants(key).Concat(parts.SelectMany(EntityResolution.ReferenceVariants)).Distinct().Take(400).ToList();
         var possible = await RelationsAsync(scope, new RelationQuery
         {
-            ProjectIds = projects, Keys = variants, Direction = RelationDirection.Incoming, MaxCertainty = Certainty.Unknown, Limit = 2000,
+            ProjectIds = projects, Keys = variants, Direction = RelationDirection.Incoming, MaxCertainty = Certainty.Unknown, Evidence = evidence, Limit = 2000,
         }, cancellationToken);
         var unresolvedReferences = possible.Where(r => r.ResolvedKey is null && r.Resolution is "ambiguous" or "unresolved").ToList();
         traversal.Unresolved.AddRange(unresolvedReferences);
         traversal.Ambiguous += unresolvedReferences.Count(r => r.Resolution == "ambiguous");
 
-        var nodes = await BuildNodesAsync(projects, traversal, cancellationToken);
+        var nodes = await BuildNodesAsync(projects, traversal, evidence, cancellationToken);
         var byKey = nodes.ToDictionary(n => n.Key, StringComparer.Ordinal);
         var items = new List<ImpactItem>();
         foreach (var (nodeKey, state) in traversal.Nodes)
@@ -184,11 +206,13 @@ public sealed class GraphService(
             var path = PathToTarget(nodeKey, traversal);
             var certainty = path.Count == 0 ? Certainty.Verified
                 : path.Select(p => p.Relation.Kind == RelationKinds.Contains ? Certainty.Verified : p.Relation.Certainty).Aggregate(CertaintyExtensions.Weakest);
+            var pathEdges = path.Select(p => ToEdge(p.Relation, p.From, p.To, traversal.Labels)).ToList();
             items.Add(new ImpactItem
             {
                 Entity = node, Distance = state.Distance, PathCertainty = certainty.ToWire(),
+                PathUncommitted = pathEdges.Any(e => e.UncommittedOnly),
                 Explanation = Explain(path, byKey),
-                Path = path.Select(p => ToEdge(p.Relation, p.From, p.To)).ToList(),
+                Path = pathEdges,
             });
         }
         var groups = items.GroupBy(i => i.Entity.Kind, StringComparer.Ordinal)
@@ -197,18 +221,19 @@ public sealed class GraphService(
             .ToList();
         var affectedProjects = items.SelectMany(i => i.Entity.Projects).Concat(byKey[key].Projects).Distinct(StringComparer.Ordinal).OrderBy(p => p).ToList();
 
-        var completeness = Completeness(traversal, request.IncludeInferred);
+        var allEdges = traversal.Edges.Select(e => ToEdge(e.Relation, e.From, e.To, traversal.Labels)).ToList();
+        var completeness = Completeness(traversal, maxCertainty, evidence, allEdges);
         var notes = completeness.Notes.ToList();
+        var uncommittedItems = items.Count(i => i.PathUncommitted);
+        if (uncommittedItems > 0)
+            notes.Add($"{uncommittedItems} affected entit(y/ies) depend on the target only through uncommitted local changes (pathUncommitted).");
         var emptyProjects = await EmptyProjectsAsync(projects, cancellationToken);
         if (emptyProjects.Count > 0) notes.Add($"Not indexed (no documents): {string.Join(", ", emptyProjects)}.");
         completeness = completeness with { Notes = notes };
 
         string? mermaid = null;
         if (request.IncludeDiagram)
-        {
-            var allEdges = traversal.Edges.Select(e => ToEdge(e.Relation, e.From, e.To)).ToList();
             mermaid = MermaidRenderer.Render(nodes, allEdges, key);
-        }
         usage.Record(new UsageEvent { Channel = scope.Channel, Operation = "analyze_impact", UserId = scope.UserId, DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = items.Count });
         return new ImpactReport
         {
@@ -216,10 +241,10 @@ public sealed class GraphService(
             IncludedParts = parts.Where(byKey.ContainsKey).Select(p => byKey[p]).ToList(),
             AffectedProjects = affectedProjects,
             Groups = groups,
-            UnresolvedEdges = traversal.Unresolved.Take(100).Select(r => ToEdge(r, r.FromKey, r.ToKey)).ToList(),
+            UnresolvedEdges = traversal.Unresolved.Take(100).Select(r => ToEdge(r, r.FromKey, r.ToKey, traversal.Labels)).ToList(),
             Cycles = traversal.Cycles,
             Completeness = completeness,
-            IncludedCertainty = request.IncludeInferred ? "verified,documented,inferred" : "verified,documented",
+            IncludedCertainty = GraphFilters.IncludedCertainty(maxCertainty),
             Mermaid = mermaid,
         };
     }
@@ -241,6 +266,10 @@ public sealed class GraphService(
         public List<RelationRecord> Unresolved { get; } = [];
         public List<IReadOnlyList<string>> Cycles { get; } = [];
         public int ExcludedInferred { get; set; }
+        /// <summary>Documented relations excluded because only verified ones were requested.</summary>
+        public int ExcludedDocumented { get; set; }
+        /// <summary>Provenance of every relation the traversal used (for uncommittedOnly/localOnly labels).</summary>
+        public GraphFilters.EvidenceIndex Labels { get; } = new();
         public int Ambiguous { get; set; }
         public bool Truncated { get; set; }
         public bool DepthLimitReached { get; set; }
@@ -251,13 +280,12 @@ public sealed class GraphService(
         RelationVisibility.Redact(await reader.GetRelationsAsync(query, cancellationToken), scope);
 
     private async Task<Traversal> TraverseAsync(AccessScope scope, IReadOnlyList<string> projects, IReadOnlyList<string> startKeys, TraversalDirection direction,
-        int depth, HashSet<string>? kinds, bool includeInferred, bool includeUnresolved, int maxNodes, CancellationToken cancellationToken)
+        int depth, HashSet<string>? kinds, Certainty maxCertainty, EvidenceFilter? evidence, bool includeUnresolved, int maxNodes, CancellationToken cancellationToken)
     {
         var traversal = new Traversal();
         foreach (var start in startKeys) traversal.Nodes.TryAdd(start, new NodeState(0, null, null));
         var seenEdges = new HashSet<long>();
         var frontier = startKeys.Distinct(StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal).ToList();
-        var maxCertainty = includeInferred ? Certainty.Inferred : Certainty.Documented;
         var queryDirection = direction switch
         {
             TraversalDirection.Downstream => RelationDirection.Outgoing,
@@ -273,8 +301,9 @@ public sealed class GraphService(
                 var batchSet = new HashSet<string>(batch, StringComparer.Ordinal);
                 var relations = await RelationsAsync(scope, new RelationQuery
                 {
-                    ProjectIds = projects, Keys = batch, Direction = queryDirection, MaxCertainty = Certainty.Unknown, Limit = 10000,
+                    ProjectIds = projects, Keys = batch, Direction = queryDirection, MaxCertainty = Certainty.Unknown, Evidence = evidence, Limit = 10000,
                 }, cancellationToken);
+                traversal.Labels.AddRange(relations);
                 foreach (var relation in relations.OrderBy(r => r.FromKey, StringComparer.Ordinal).ThenBy(r => r.Kind, StringComparer.Ordinal)
                              .ThenBy(r => r.TargetKey, StringComparer.Ordinal).ThenBy(r => r.Id))
                 {
@@ -282,6 +311,7 @@ public sealed class GraphService(
                     if (relation.Certainty > maxCertainty)
                     {
                         if (relation.Certainty == Certainty.Inferred) traversal.ExcludedInferred++;
+                        else if (relation.Certainty == Certainty.Documented) traversal.ExcludedDocumented++;
                         if (!(includeUnresolved && relation.Certainty == Certainty.Unknown)) continue;
                     }
                     var pairs = new List<(string Current, string Neighbor, bool Downstream)>(2);
@@ -368,13 +398,20 @@ public sealed class GraphService(
         return string.Join("; ", parts);
     }
 
-    private async Task<List<GraphNode>> BuildNodesAsync(IReadOnlyList<string> projects, Traversal traversal, CancellationToken cancellationToken)
+    private async Task<List<GraphNode>> BuildNodesAsync(IReadOnlyList<string> projects, Traversal traversal, EvidenceFilter? evidence, CancellationToken cancellationToken)
     {
         var keys = traversal.Nodes.Keys.ToList();
         var records = new List<EntityRecord>();
         foreach (var batch in keys.Chunk(400))
-            records.AddRange(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Limit = 20000 }, cancellationToken));
+            records.AddRange(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Evidence = evidence, Limit = 20000 }, cancellationToken));
         var summaries = Mapping.Summarize(records).ToDictionary(s => s.Key, StringComparer.Ordinal);
+        // Entities reached through passing relations whose own definitions are all filtered out keep their name and kind,
+        // but no (filtered-out) location.
+        var hidden = new Dictionary<string, EntitySummary>(StringComparer.Ordinal);
+        var missing = evidence is null ? [] : keys.Where(k => !summaries.ContainsKey(k)).ToList();
+        foreach (var batch in missing.Chunk(400))
+            foreach (var s in Mapping.Summarize(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Limit = 20000 }, cancellationToken)))
+                hidden[s.Key] = s;
         var projectNames = await projectsDb.Projects.AsNoTracking().Where(p => projects.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken);
         var nodes = new List<GraphNode>(keys.Count);
         foreach (var key in keys)
@@ -382,7 +419,15 @@ public sealed class GraphService(
             var state = traversal.Nodes[key];
             if (summaries.TryGetValue(key, out var s))
             {
-                nodes.Add(new GraphNode { Key = key, Kind = s.Kind, Name = s.Name, Projects = s.Projects, Distance = state.Distance, Location = s.PrimaryLocation });
+                nodes.Add(new GraphNode
+                {
+                    Key = key, Kind = s.Kind, Name = s.Name, Projects = s.Projects, Distance = state.Distance, Location = s.PrimaryLocation,
+                    UncommittedOnly = s.UncommittedOnly, LocalOnly = s.LocalOnly,
+                });
+            }
+            else if (hidden.TryGetValue(key, out var h))
+            {
+                nodes.Add(new GraphNode { Key = key, Kind = h.Kind, Name = h.Name, Projects = h.Projects, Distance = state.Distance });
             }
             else if (key.StartsWith("application:", StringComparison.Ordinal) && projectNames.TryGetValue(key["application:".Length..], out var projectName))
             {
@@ -408,28 +453,46 @@ public sealed class GraphService(
         return result;
     }
 
-    private static RelationshipItem Item(RelationRecord r, string direction, string otherKey, Dictionary<string, (string Name, string Kind)> names) => new()
+    internal static RelationshipItem Item(RelationRecord r, string direction, string otherKey, IReadOnlyDictionary<string, (string Name, string Kind)> names,
+        GraphFilters.EvidenceIndex labels)
     {
-        Kind = r.Kind, Direction = direction, OtherKey = otherKey,
-        OtherName = names.TryGetValue(otherKey, out var n) ? n.Name : null, OtherKind = names.TryGetValue(otherKey, out var k) ? k.Kind : EntityKey.KindPrefix(otherKey),
-        Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r), Description = r.Description,
-        CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
-    };
+        var (uncommittedOnly, localOnly) = labels.Labels(r);
+        return new RelationshipItem
+        {
+            Kind = r.Kind, Direction = direction, OtherKey = otherKey,
+            OtherName = names.TryGetValue(otherKey, out var n) ? n.Name : null, OtherKind = names.TryGetValue(otherKey, out var k) ? k.Kind : EntityKey.KindPrefix(otherKey),
+            Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r), Description = r.Description,
+            CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
+            UncommittedOnly = uncommittedOnly, LocalOnly = localOnly,
+        };
+    }
 
-    internal static GraphEdge ToEdge(RelationRecord r, string from, string to) => new()
+    internal static GraphEdge ToEdge(RelationRecord r, string from, string to, GraphFilters.EvidenceIndex labels)
     {
-        From = from, To = to, Kind = r.Kind, Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r),
-        CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
-    };
+        var (uncommittedOnly, localOnly) = labels.Labels(r);
+        return new GraphEdge
+        {
+            From = from, To = to, Kind = r.Kind, Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r),
+            CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
+            UncommittedOnly = uncommittedOnly, LocalOnly = localOnly,
+        };
+    }
 
-    private static GraphCompleteness Completeness(Traversal traversal, bool includeInferred)
+    private static GraphCompleteness Completeness(Traversal traversal, Certainty maxCertainty, EvidenceFilter? evidence, IReadOnlyList<GraphEdge> edges)
     {
+        var includeInferred = maxCertainty >= Certainty.Inferred;
         var notes = new List<string>();
         if (traversal.Truncated) notes.Add("The node limit was reached; the result is truncated.");
         if (traversal.DepthLimitReached) notes.Add("The depth limit was reached; more distant dependencies may exist.");
         if (traversal.Unresolved.Count > 0) notes.Add($"{traversal.Unresolved.Count} reference(s) could not be resolved to an indexed entity.");
         if (!includeInferred && traversal.ExcludedInferred > 0)
-            notes.Add($"{traversal.ExcludedInferred} inferred (potential) relationship(s) were excluded; set includeInferred=true to review them.");
+            notes.Add($"{traversal.ExcludedInferred} inferred (potential) relationship(s) were excluded; set includeInferred=true (or minimumCertainty=inferred) to review them.");
+        if (maxCertainty == Certainty.Verified && traversal.ExcludedDocumented > 0)
+            notes.Add($"{traversal.ExcludedDocumented} documented relationship(s) were excluded (minimumCertainty=verified).");
+        notes.AddRange(GraphFilters.Notes(evidence));
+        var uncommitted = edges.Where(e => e.UncommittedOnly).Select(e => (e.From, e.Kind, e.To)).Distinct().Count();
+        if (uncommitted > 0)
+            notes.Add($"{uncommitted} relationship(s) are backed only by uncommitted local changes (uncommittedOnly); set committedOnly=true to exclude them.");
         if (traversal.Cycles.Count > 0) notes.Add($"{traversal.Cycles.Count} dependency cycle(s) detected.");
         return new GraphCompleteness
         {

@@ -4,15 +4,29 @@
 {
     <span class="ci-muted">–</span>
 }
-else if (Location.DocumentId > 0)
-{
-    <MudLink Href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" Typo="Typo.body2" Class="ci-mono ci-break">@Ui.Location(Location)</MudLink>
-}
 else
 {
-    <span class="ci-mono ci-break">@Ui.Location(Location)</span>
+    @if (Location.DocumentId > 0)
+    {
+        <MudLink Href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" Typo="Typo.body2" Class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</MudLink>
+    }
+    else
+    {
+        <span class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</span>
+    }
+    @if (Location.Uncommitted)
+    {
+        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.EditNote" Class="ci-chip ml-1"
+                 data-testid="evidence-uncommitted">@L["Uncommitted"]</MudChip>
+    }
 }
 
 @code {
+    [Inject] private IStringLocalizer<SharedResource> L { get; set; } = default!;
     [Parameter, EditorRequired] public EntityLocation? Location { get; set; }
+
+    /// <summary>Scope, branch and commit of the evidence document (tooltip).</summary>
+    private string? Provenance => Location is null ? null
+        : string.Join(" · ", new[] { Location.Scope == "approved" ? L["ScopeApproved"].Value : null, Location.Branch,
+            Location.Commit is { Length: > 12 } c ? c[..12] : Location.Commit }.Where(s => !string.IsNullOrEmpty(s)));
 }

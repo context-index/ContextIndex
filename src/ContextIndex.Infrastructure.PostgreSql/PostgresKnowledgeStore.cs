@@ -40,13 +40,15 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         e.id AS Id, e.project_id AS ProjectId, e.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         e.key AS Key, e.kind AS Kind, e.name AS Name, e.qualified_name AS QualifiedName, e.container_key AS ContainerKey,
         e.start_line AS StartLine, e.end_line AS EndLine, e.certainty AS Certainty, e.signature AS Signature,
-        e.description AS Description, e.properties AS Properties, e.origin AS Origin, d.git_commit AS GitCommit
+        e.description AS Description, e.properties AS Properties, e.origin AS Origin, d.git_commit AS GitCommit,
+        d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
         """;
     private const string RelationColumns = """
         r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
         r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
-        r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit
+        r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit,
+        d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
         """;
     private const string ChunkColumns = """
         id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
@@ -596,6 +598,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         }
         if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = @document"); Add(command, "document", documentId); }
         if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = @container"); Add(command, "container", container); }
+        AppendEvidence(sql, command, query.Evidence);
         sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT @limit OFFSET @offset");
         Add(command, "limit", Math.Clamp(query.Limit, 1, 20000));
         Add(command, "offset", Math.Max(0, query.Offset));
@@ -619,6 +622,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         Add(command, "projects", query.ProjectIds.ToArray());
         Add(command, "certainty", (int)query.MaxCertainty);
         if (query.Kinds is { Count: > 0 }) { sql.Append(" AND r.kind = ANY(@kinds)"); Add(command, "kinds", query.Kinds.ToArray()); }
+        AppendEvidence(sql, command, query.Evidence);
         sql.Append(" ORDER BY r.id LIMIT @limit");
         Add(command, "limit", Math.Clamp(query.Limit, 1, 50000));
         command.CommandText = sql.ToString();
@@ -945,6 +949,15 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         }
         if (filter.Scope is { } scope) { sql.Append(" AND d.scope = @fscope"); Add(command, "fscope", scope.ToString()); }
         if (filter.CommittedOnly) sql.Append(" AND NOT d.uncommitted");
+    }
+
+    /// <summary>Restricts entity/relation rows by their evidence document (alias <c>d</c>).</summary>
+    private static void AppendEvidence(StringBuilder sql, NpgsqlCommand command, EvidenceFilter? evidence)
+    {
+        if (evidence is null) return;
+        if (evidence.Branch is not null) { sql.Append(" AND d.git_branch = @ebranch"); Add(command, "ebranch", evidence.Branch); }
+        if (evidence.ApprovedOnly) { sql.Append(" AND d.scope = @escope"); Add(command, "escope", nameof(Core.Projects.KnowledgeScope.Approved)); }
+        if (evidence.CommittedOnly) sql.Append(" AND NOT d.uncommitted");
     }
 
     private static void Add<T>(NpgsqlCommand command, string name, T value) => command.Parameters.Add(new NpgsqlParameter<T>(name, value));

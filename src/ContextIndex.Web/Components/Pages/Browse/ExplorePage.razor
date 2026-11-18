@@ -38,6 +38,8 @@
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center flex-wrap gap-4">
                         <MudSwitch T="bool" @bind-Value="exact" Label="@L["ExactName"]" Color="Color.Primary" />
+                        <MudSwitch T="bool" @bind-Value="approvedOnly" Label="@L["ApprovedOnly"]" Color="Color.Primary" data-testid="explore-approved-only" />
+                        <MudSwitch T="bool" @bind-Value="committedOnly" Label="@L["CommittedOnly"]" Color="Color.Primary" data-testid="explore-committed-only" />
                         <MudSpacer />
                         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search"
                                    Disabled="searching">@L["Search"]</MudButton>
@@ -102,6 +104,10 @@
             <RowTemplate>
                 <MudTd DataLabel="@L["Name"]">
                     <MudLink Href="@Ui.EntityUrl(context.Key)">@context.Name</MudLink>
+                    @if (context.UncommittedOnly)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.EditNote" Class="ci-chip" data-testid="entity-uncommitted">@L["Uncommitted"]</MudChip>
+                    }
                     @if (Ui.IsTableKind(context.Kind))
                     {
                         <MudIconButton Icon="@Icons.Material.Filled.TableChart" Size="Size.Small" Href="@Ui.TableUrl(context.Key)" aria-label="@L["OpenTableView"]" />
@@ -131,6 +137,8 @@
     [SupplyParameterFromQuery(Name = "kind")] private string[]? KindParameter { get; set; }
     [SupplyParameterFromQuery(Name = "project")] private string[]? ProjectParameter { get; set; }
     [SupplyParameterFromQuery(Name = "exact")] private bool? ExactParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "approved")] private bool? ApprovedParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "committed")] private bool? CommittedParameter { get; set; }
     [SupplyParameterFromQuery(Name = "page")] private int? PageParameter { get; set; }
 
     private IReadOnlyList<Project> projects = [];
@@ -138,6 +146,8 @@
     private IReadOnlyCollection<string>? selectedKinds = [];
     private IReadOnlyCollection<string>? selectedProjects = [];
     private bool exact;
+    private bool approvedOnly;
+    private bool committedOnly;
     private int page = 1;
     private bool hasMore;
     private bool searching;
@@ -158,6 +168,8 @@
         selectedKinds = (KindParameter ?? []).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToList();
         selectedProjects = (ProjectParameter ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToList();
         exact = ExactParameter ?? false;
+        approvedOnly = ApprovedParameter ?? false;
+        committedOnly = CommittedParameter ?? false;
         page = Math.Max(1, PageParameter ?? 1);
         var hasCriteria = !string.IsNullOrWhiteSpace(Q) || selectedKinds.Count > 0 || selectedProjects.Count > 0;
         if (!hasCriteria || Navigation.Uri == lastExecuted) return;
@@ -172,6 +184,8 @@
         {
             Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim(),
             Exact = exact,
+            ApprovedOnly = approvedOnly,
+            CommittedOnly = committedOnly,
             Kinds = selectedKinds is { Count: > 0 } k ? k.ToList() : null,
             Projects = selectedProjects is { Count: > 0 } p ? p.ToList() : null,
             Page = page,
@@ -198,6 +212,8 @@
             ["kind"] = selectedKinds is { Count: > 0 } k ? k.ToArray() : null,
             ["project"] = selectedProjects is { Count: > 0 } p ? p.ToArray() : null,
             ["exact"] = exact ? true : null,
+            ["approved"] = approvedOnly ? true : null,
+            ["committed"] = committedOnly ? true : null,
             ["page"] = targetPage <= 1 ? null : targetPage,
         });
         if (target == Navigation.Uri)

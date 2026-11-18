@@ -123,6 +123,10 @@ public sealed record EntityRecord
     public string? PropertiesJson { get; init; }
     public string Origin { get; init; } = "";
     public string? GitCommit { get; init; }
+    /// <summary>Branch, local-change flag and scope of the evidence document.</summary>
+    public string? GitBranch { get; init; }
+    public bool Uncommitted { get; init; }
+    public KnowledgeScope Scope { get; init; }
 }
 
 public sealed record RelationRecord
@@ -145,6 +149,10 @@ public sealed record RelationRecord
     public string? PropertiesJson { get; init; }
     public string Origin { get; init; } = "";
     public string? GitCommit { get; init; }
+    /// <summary>Branch, local-change flag and scope of the evidence document.</summary>
+    public string? GitBranch { get; init; }
+    public bool Uncommitted { get; init; }
+    public KnowledgeScope Scope { get; init; }
     /// <summary>The effective target key: the resolved key when resolution succeeded, the raw key otherwise.</summary>
     public string TargetKey => ResolvedKey ?? ToKey;
 }
@@ -161,8 +169,29 @@ public sealed record EntityQuery
     public IReadOnlyCollection<string>? Kinds { get; init; }
     public long? DocumentId { get; init; }
     public string? ContainerKey { get; init; }
+    /// <summary>Only rows whose evidence document passes this filter.</summary>
+    public EvidenceFilter? Evidence { get; init; }
     public int Offset { get; init; }
     public int Limit { get; init; } = 50;
+}
+
+/// <summary>
+/// Restricts entity and relation rows by the document they were extracted from (their evidence): Git branch, approved
+/// scope and committed state. Each row has exactly one evidence document, so a fact backed by several documents passes
+/// when at least one of its rows passes.
+/// </summary>
+public sealed record EvidenceFilter
+{
+    public string? Branch { get; init; }
+    public bool ApprovedOnly { get; init; }
+    public bool CommittedOnly { get; init; }
+    public bool IsEmpty => Branch is null && !ApprovedOnly && !CommittedOnly;
+
+    public static EvidenceFilter? Create(string? branch, bool approvedOnly, bool committedOnly)
+    {
+        var filter = new EvidenceFilter { Branch = string.IsNullOrWhiteSpace(branch) ? null : branch.Trim(), ApprovedOnly = approvedOnly, CommittedOnly = committedOnly };
+        return filter.IsEmpty ? null : filter;
+    }
 }
 
 public enum RelationDirection { Outgoing, Incoming, Both }
@@ -175,6 +204,8 @@ public sealed record RelationQuery
     public IReadOnlyCollection<string>? Kinds { get; init; }
     /// <summary>Most uncertain certainty to include (inclusive).</summary>
     public Certainty MaxCertainty { get; init; } = Certainty.Documented;
+    /// <summary>Only rows whose evidence document passes this filter.</summary>
+    public EvidenceFilter? Evidence { get; init; }
     public int Limit { get; init; } = 2000;
 }
 

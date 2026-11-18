@@ -89,46 +89,60 @@ public static class ApiEndpoints
                 }, http.RequestAborted)))
             .WithSummary("Documentation hierarchy with missing/ambiguous parent detection.").Produces<HierarchyResponse>();
 
-        api.MapGet("/entities", async (HttpContext http, GraphService graph, string? name, [FromQuery] string[]? kind, [FromQuery] string[]? project, bool? exact, int? page, int? pageSize) =>
+        api.MapGet("/entities", async (HttpContext http, GraphService graph, string? name, [FromQuery] string[]? kind, [FromQuery] string[]? project, bool? exact, int? page, int? pageSize,
+                string? branch, bool? approvedOnly, bool? committedOnly) =>
             {
                 var (items, hasMore) = await graph.FindEntitiesAsync(await http.GetAccessScopeAsync(), new EntitySearchRequest
                 {
                     Name = name, Kinds = kind, Projects = project, Exact = exact ?? false, Page = page ?? 1, PageSize = pageSize ?? 25,
+                    Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false,
                 }, http.RequestAborted);
                 return Results.Ok(new EntitySearchResponse(items, hasMore));
             })
-            .WithSummary("Find entities by name and kind.").Produces<EntitySearchResponse>();
+            .WithSummary("Find entities by name and kind.")
+            .WithDescription("branch, approvedOnly and committedOnly keep only entities with at least one definition from a matching document (Git branch, approved source folder, committed content). Locations carry scope, branch, commit and uncommitted.")
+            .Produces<EntitySearchResponse>();
 
-        api.MapGet("/entities/details", async (HttpContext http, GraphService graph, [FromQuery] string key, [FromQuery] string[]? project, bool? includeInferred, int? limit) =>
-                Results.Ok(await graph.GetEntityAsync(await http.GetAccessScopeAsync(), key, project, includeInferred ?? false, limit ?? 50, http.RequestAborted)))
-            .WithSummary("Entity definitions and direct relationships.").Produces<EntityDetails>();
+        api.MapGet("/entities/details", async (HttpContext http, GraphService graph, [FromQuery] string key, [FromQuery] string[]? project, bool? includeInferred, int? limit,
+                string? branch, bool? approvedOnly, bool? committedOnly, string? minimumCertainty) =>
+                Results.Ok(await graph.GetEntityAsync(await http.GetAccessScopeAsync(), key, project,
+                    Filter(branch, approvedOnly, committedOnly, minimumCertainty, includeInferred), limit ?? 50, http.RequestAborted)))
+            .WithSummary("Entity definitions and direct relationships.").WithDescription(GraphFilterDescription).Produces<EntityDetails>();
 
-        api.MapGet("/tables/{name}", async (HttpContext http, TableDetailsService tables, string name, [FromQuery] string[]? project, bool? includeInferred) =>
-                Results.Ok(await tables.GetAsync(await http.GetAccessScopeAsync(), name, project, includeInferred ?? false, http.RequestAborted)))
-            .WithSummary("Consolidated table/view details.").Produces<TableDetails>();
+        api.MapGet("/tables/{name}", async (HttpContext http, TableDetailsService tables, string name, [FromQuery] string[]? project, bool? includeInferred,
+                string? branch, bool? approvedOnly, bool? committedOnly, string? minimumCertainty) =>
+                Results.Ok(await tables.GetAsync(await http.GetAccessScopeAsync(), name, project,
+                    Filter(branch, approvedOnly, committedOnly, minimumCertainty, includeInferred), http.RequestAborted)))
+            .WithSummary("Consolidated table/view details.").WithDescription(GraphFilterDescription).Produces<TableDetails>();
 
         api.MapGet("/graph/trace", async (HttpContext http, GraphService graph, [FromQuery] string key, string? direction, int? depth, [FromQuery] string[]? relationKind,
-                bool? includeInferred, bool? includeUnresolved, int? maxNodes, [FromQuery] string[]? project) =>
+                bool? includeInferred, bool? includeUnresolved, int? maxNodes, [FromQuery] string[]? project, string? branch, bool? approvedOnly, bool? committedOnly,
+                string? minimumCertainty) =>
                 Results.Ok(await graph.TraceAsync(await http.GetAccessScopeAsync(), new TraceRequest
                 {
                     Key = key, Direction = ParseDirection(direction, TraversalDirection.Downstream), Depth = depth, RelationKinds = relationKind,
                     IncludeInferred = includeInferred ?? false, IncludeUnresolved = includeUnresolved ?? false, MaxNodes = maxNodes, Projects = project,
+                    Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false, MinimumCertainty = minimumCertainty,
                 }, http.RequestAborted)))
-            .WithSummary("Multi-level dependency traversal.").Produces<GraphResult>();
+            .WithSummary("Multi-level dependency traversal.").WithDescription(GraphFilterDescription).Produces<GraphResult>();
 
-        api.MapGet("/graph/impact", async (HttpContext http, GraphService graph, [FromQuery] string key, int? depth, bool? includeInferred, int? maxNodes, bool? diagram, [FromQuery] string[]? project) =>
+        api.MapGet("/graph/impact", async (HttpContext http, GraphService graph, [FromQuery] string key, int? depth, bool? includeInferred, int? maxNodes, bool? diagram, [FromQuery] string[]? project,
+                string? branch, bool? approvedOnly, bool? committedOnly, string? minimumCertainty) =>
                 Results.Ok(await graph.AnalyzeImpactAsync(await http.GetAccessScopeAsync(), new ImpactRequest
                 {
                     Key = key, Depth = depth, IncludeInferred = includeInferred ?? false, MaxNodes = maxNodes, IncludeDiagram = diagram ?? false, Projects = project,
+                    Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false, MinimumCertainty = minimumCertainty,
                 }, http.RequestAborted)))
-            .WithSummary("Impact analysis (upstream dependents with paths, certainty and completeness).").Produces<ImpactReport>();
+            .WithSummary("Impact analysis (upstream dependents with paths, certainty and completeness).").WithDescription(GraphFilterDescription).Produces<ImpactReport>();
 
-        api.MapGet("/graph/mermaid", async (HttpContext http, GraphService graph, [FromQuery] string key, string? direction, int? depth, bool? includeInferred, [FromQuery] string[]? project) =>
+        api.MapGet("/graph/mermaid", async (HttpContext http, GraphService graph, [FromQuery] string key, string? direction, int? depth, bool? includeInferred, [FromQuery] string[]? project,
+                string? branch, bool? approvedOnly, bool? committedOnly, string? minimumCertainty) =>
                 Results.Text(await graph.RenderMermaidAsync(await http.GetAccessScopeAsync(), new TraceRequest
                 {
                     Key = key, Direction = ParseDirection(direction, TraversalDirection.Upstream), Depth = depth, IncludeInferred = includeInferred ?? false, Projects = project,
+                    Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false, MinimumCertainty = minimumCertainty,
                 }, http.RequestAborted), "text/plain; charset=utf-8"))
-            .WithSummary("Mermaid relationship diagram.").Produces<string>(StatusCodes.Status200OK, "text/plain");
+            .WithSummary("Mermaid relationship diagram.").WithDescription(GraphFilterDescription).Produces<string>(StatusCodes.Status200OK, "text/plain");
 
         api.MapGet("/projects", async (HttpContext http, ProjectInfoService info) => Results.Ok(await info.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Accessible projects with statistics.").Produces<IReadOnlyList<ProjectInformation>>();
@@ -289,6 +303,18 @@ public static class ApiEndpoints
         .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+    private const string GraphFilterDescription =
+        "By default verified and documented facts are used; minimumCertainty=verified|documented|inferred (or includeInferred=true) changes that. " +
+        "branch, approvedOnly and committedOnly filter facts by their evidence documents: a fact counts when at least one evidence document passes, " +
+        "and only passing evidence is returned. Evidence locations carry scope (local/approved), branch, commit and uncommitted; " +
+        "results backed only by uncommitted or local evidence are labelled uncommittedOnly / localOnly.";
+
+    private static GraphFilter Filter(string? branch, bool? approvedOnly, bool? committedOnly, string? minimumCertainty, bool? includeInferred) => new()
+    {
+        Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false, MinimumCertainty = minimumCertainty,
+        IncludeInferred = includeInferred ?? false,
+    };
 
     private static ApiKeyResponse ToResponse(ApiKey k) =>
         new(k.Id, k.Name, k.Prefix, k.OwnerUserId, k.ProjectIds, k.CreatedAt, k.ExpiresAt, k.LastUsedAt, k.RevokedAt);

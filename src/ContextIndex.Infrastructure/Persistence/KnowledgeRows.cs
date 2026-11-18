@@ -100,12 +100,16 @@ public static class KnowledgeRows
         public string? Properties { get; set; }
         public string Origin { get; set; } = "";
         public string? GitCommit { get; set; }
+        public string? GitBranch { get; set; }
+        public bool Uncommitted { get; set; }
+        public string Scope { get; set; } = "Local";
 
         public EntityRecord ToRecord() => new()
         {
             Id = Id, ProjectId = ProjectId, DocumentId = DocumentId, DocumentPath = DocumentPath, SourceName = SourceName, Key = Key, Kind = Kind,
             Name = Name, QualifiedName = QualifiedName, ContainerKey = ContainerKey, StartLine = (int)StartLine, EndLine = (int)EndLine,
             Certainty = (Certainty)Certainty, Signature = Signature, Description = Description, PropertiesJson = Properties, Origin = Origin, GitCommit = GitCommit,
+            GitBranch = GitBranch, Uncommitted = Uncommitted, Scope = ParseScope(Scope),
         };
     }
 
@@ -128,14 +132,20 @@ public static class KnowledgeRows
         public string? Properties { get; set; }
         public string Origin { get; set; } = "";
         public string? GitCommit { get; set; }
+        public string? GitBranch { get; set; }
+        public bool Uncommitted { get; set; }
+        public string Scope { get; set; } = "Local";
 
         public RelationRecord ToRecord() => new()
         {
             Id = Id, ProjectId = ProjectId, DocumentId = DocumentId, DocumentPath = DocumentPath, SourceName = SourceName, FromKey = FromKey,
             ToKey = ToKey, ResolvedKey = ResolvedKey, ResolvedProjectId = ResolvedProjectId, Resolution = Resolution, Kind = Kind,
             Certainty = (Certainty)Certainty, Line = (int)Line, Description = Description, PropertiesJson = Properties, Origin = Origin, GitCommit = GitCommit,
+            GitBranch = GitBranch, Uncommitted = Uncommitted, Scope = ParseScope(Scope),
         };
     }
+
+    private static KnowledgeScope ParseScope(string? scope) => Enum.TryParse<KnowledgeScope>(scope, true, out var s) ? s : KnowledgeScope.Local;
 
     public sealed class SectionRow
     {

@@ -81,20 +81,45 @@ or `"type": "http", "url": ".../mcp"` without `headers` in VS Code); the client 
 | `search_knowledge` | hybrid/keyword/semantic search with excerpts and line citations | `query`, `projectIds`, `mode`, `page`, `pageSize` (≤50), `documentKinds`, `branch`, `pathPrefix`, `includeLinkedProjects`, `approvedOnly`, `committedOnly` |
 | `get_document` | full text with line paging | `documentId` or `projectId`+`path`, `startLine`, `endLine`, `maxLines`, `includeOutline` |
 | `get_document_hierarchy` | numbered documentation tree with missing/ambiguous parents | `projectId`, `documentId`, `numberingPrefix`, `maxDepth`, `maxNodes` |
-| `get_table_details` | columns, keys, indexes, triggers, usages, documentation | `table`, `projectIds`, `includeInferred` |
-| `find_entities` | find tables, classes, methods, endpoints, features … | `name`, `kinds`, `exact`, `page` |
-| `get_entity_relationships` | definitions + direct relationships with certainty and evidence | `entity`, `includeInferred`, `limit` |
-| `trace_dependencies` | multi-level downstream/upstream traversal with cycles and completeness | `entity`, `direction`, `depth`, `relationKinds`, `includeInferred`, `includeUnresolved`, `maxNodes` |
-| `analyze_impact` | what may be affected by changing an entity, grouped by kind with paths | `entity`, `depth`, `includeInferred`, `maxNodes`, `includeDiagram` |
-| `get_impact_diagram` | Mermaid diagram of the relationship graph | `entity`, `direction`, `depth`, `includeInferred` |
+| `get_table_details` | columns, keys, indexes, triggers, usages, documentation | `table`, `projectIds`, `includeInferred`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
+| `find_entities` | find tables, classes, methods, endpoints, features … | `name`, `kinds`, `exact`, `page`, `branch`, `approvedOnly`, `committedOnly` |
+| `get_entity_relationships` | definitions + direct relationships with certainty and evidence | `entity`, `includeInferred`, `limit`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
+| `trace_dependencies` | multi-level downstream/upstream traversal with cycles and completeness | `entity`, `direction`, `depth`, `relationKinds`, `includeInferred`, `includeUnresolved`, `maxNodes`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
+| `analyze_impact` | what may be affected by changing an entity, grouped by kind with paths | `entity`, `depth`, `includeInferred`, `maxNodes`, `includeDiagram`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
+| `get_impact_diagram` | Mermaid diagram of the relationship graph | `entity`, `direction`, `depth`, `includeInferred`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
 | `get_project_information` | projects, folders, Git state, links and statistics | `projectId` (optional) |
 | `get_indexing_status` | running/last runs, pending embeddings, recent problems | `projectId` (optional) |
 
 Errors (unknown entity, ambiguous name with candidate keys, missing access, invalid arguments) are returned as tool results with
-`isError: true`. Relationship certainty in all results: `verified`, `documented`, `inferred` (only with `includeInferred`).
+`isError: true`.
 
-`search_knowledge` filters match `GET /api/v1/search`: `branch` (documents indexed from that Git branch), `approvedOnly`
-(approved/central sources only) and `committedOnly` (exclude documents with uncommitted local changes in Git working trees).
+**Certainty.** Every entity definition and relationship carries one of four values:
+
+| Certainty | Meaning | Included by default |
+|---|---|---|
+| `verified` | proven by a parser/compiler from a source artifact (DDL constraint, resolved Roslyn symbol) | yes |
+| `documented` | explicitly stated by documentation (structured tables, diagrams, front matter, documented DDL, links) | yes |
+| `inferred` | derived heuristically (name matches, text mentions, naming conventions) — a potential relationship only | no: `includeInferred=true` or `minimumCertainty=inferred` |
+| `unknown` | the target or nature could not be determined (unresolved or ambiguous references) | no: shown as unresolved references (`includeUnresolved` on `trace_dependencies`, notes and `unresolvedEdges` elsewhere; `get_entity_relationships` lists them with `includeInferred`) |
+
+By default the graph tools (`get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`,
+`get_table_details`) use **verified and documented** facts; inferred ones only on request. To restrict a result to facts
+proven from source code or DDL, pass `minimumCertainty=verified` (documented relationships are then excluded and counted in the
+completeness notes). `minimumCertainty` overrides `includeInferred` when both are given; each result states the certainties it
+used in `includedCertainty`.
+
+**Local vs approved knowledge.** `search_knowledge` filters match `GET /api/v1/search`: `branch` (documents indexed from that Git
+branch), `approvedOnly` (approved/central sources only) and `committedOnly` (exclude documents with uncommitted local changes in
+Git working trees). The graph, entity and table tools accept the same three filters and apply them to the **evidence documents**
+of each fact: entities and relationships are stored once per document they were found in, and a fact counts when at least one of
+its evidence documents passes. Mixed evidence — e.g. a relationship found in a committed file and in an uncommitted copy — therefore
+passes `committedOnly` through the committed file, and only the passing evidence is returned. Every evidence location
+(`evidence`, `location`, `primaryLocation`) carries `scope` (`local` or `approved`), `branch`, `commit` and `uncommitted`.
+Results whose evidence is *only* uncommitted are labelled `uncommittedOnly: true` (entities, relationships, graph nodes and
+edges), results with only local evidence `localOnly: true`, and impact items reached only through such relationships
+`pathUncommitted: true`; a completeness note counts them. Without filters, local and uncommitted facts are included (labelled) so
+that a developer sees the effect of their working copy; agents that must rely on reviewed knowledge pass `approvedOnly=true`
+and/or `committedOnly=true`.
 Paging: `page` (1-based) and `pageSize` (default 10, clamped to the configured maximum, 50 by default); results beyond the
 first 1000 are not pageable. Graph tools clamp `depth` and `maxNodes` to the administrator limits (default 8 and 1000),
 `get_document` returns at most 2000 lines per call and reports `truncated`/`nextStartLine`.
