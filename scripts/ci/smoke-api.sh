@@ -7,7 +7,8 @@ BASE=${1:?base url}; USER_NAME=${2:?user}; PASSWORD=${3:?password}; SOURCE=${4:?
 JAR=$(mktemp); trap 'rm -f "$JAR"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 sse() { local b; b=$(cat); if grep -q '^data: ' <<<"$b"; then sed -n 's/^data: //p' <<<"$b" | tail -1; else printf '%s' "$b"; fi; }
-json() { python3 -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1], {'d': d}))" "$1"; }
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python
+json() { "$PY" -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1], {'d': d}))" "$1"; }
 
 echo "== health"; [ "$(curl -fsS "$BASE/health")" = "Healthy" ] || fail "health"
 
@@ -21,27 +22,27 @@ case "$LOC" in *error=*) fail "login rejected ($LOC)";; esac
 H=(-H "X-Requested-With: ContextIndex" -H "Content-Type: application/json")
 echo "== create project"
 CODE=$(curl -sS -o /dev/null -w '%{http_code}' -b "$JAR" "${H[@]}" -X POST "$BASE/api/v1/manage/projects" \
-  -d "{\"id\":\"smoke\",\"name\":\"Smoke\",\"folders\":[{\"name\":\"examples\",\"path\":\"$SOURCE\",\"kind\":\"Mixed\",\"gitMode\":\"None\"}]}")
+  -d "{\"id\":\"${PROJECT_ID:-smoke}\",\"name\":\"Smoke\",\"folders\":[{\"name\":\"examples\",\"path\":\"$SOURCE\",\"kind\":\"Mixed\",\"gitMode\":\"None\"}]}")
 [ "$CODE" = "201" ] || fail "create project returned $CODE"
 
 echo "== index"
-curl -fsS -b "$JAR" "${H[@]}" -X POST "$BASE/api/v1/manage/projects/smoke/index" -d '{}' >/dev/null
+curl -fsS -b "$JAR" "${H[@]}" -X POST "$BASE/api/v1/manage/projects/${PROJECT_ID:-smoke}/index" -d '{}' >/dev/null
 STATUS=""
 for _ in $(seq 1 120); do
-  STATUS=$(curl -fsS -b "$JAR" "$BASE/api/v1/indexing/status?projectId=smoke" | json "next((p.get('lastRun') or {}).get('status','') for p in d['projects'] if p['projectId']=='smoke')")
+  STATUS=$(curl -fsS -b "$JAR" "$BASE/api/v1/indexing/status?projectId=${PROJECT_ID:-smoke}" | json "next((p.get('lastRun') or {}).get('status','') for p in d['projects'] if p['projectId']=='${PROJECT_ID:-smoke}')")
   case "$STATUS" in Succeeded|Failed|Cancelled|Interrupted) break;; esac
   sleep 1
 done
 echo "run status: $STATUS"; [ "$STATUS" = "Succeeded" ] || fail "indexing did not succeed"
 
 echo "== keyword search (cookie)"
-HITS=$(curl -fsS -b "$JAR" "$BASE/api/v1/search?q=orders&mode=keyword&project=smoke" | json "len(d['results'])")
+HITS=$(curl -fsS -b "$JAR" "$BASE/api/v1/search?q=orders&mode=keyword&project=${PROJECT_ID:-smoke}" | json "len(d['results'])")
 echo "results: $HITS"; [ "$HITS" -gt 0 ] || fail "no search results"
 
 echo "== api key"
 SECRET=$(curl -fsS -b "$JAR" "${H[@]}" -X POST "$BASE/api/v1/account/api-keys" -d '{"name":"ci-smoke"}' | json "d['secret']")
 [ -n "$SECRET" ] || fail "no api key secret"
-CODE=$(curl -sS -o /dev/null -w '%{http_code}' -H "X-Api-Key: $SECRET" "$BASE/api/v1/search?q=orders&project=smoke")
+CODE=$(curl -sS -o /dev/null -w '%{http_code}' -H "X-Api-Key: $SECRET" "$BASE/api/v1/search?q=orders&project=${PROJECT_ID:-smoke}")
 [ "$CODE" = "200" ] || fail "api key search returned $CODE"
 CODE=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SECRET" -H "Content-Type: application/json" -X POST "$BASE/api/v1/manage/projects" -d '{"id":"x","name":"x"}')
 [ "$CODE" = "403" ] || fail "api key could call a management endpoint ($CODE)"
