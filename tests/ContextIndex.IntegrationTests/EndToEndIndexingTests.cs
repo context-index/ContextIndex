@@ -10,10 +10,12 @@ namespace ContextIndex.IntegrationTests;
 
 public sealed class EndToEndIndexingTests
 {
-    [Fact]
-    public async Task Indexes_documentation_and_supports_search_graph_hierarchy_and_incremental_updates()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Indexes_documentation_and_supports_search_graph_hierarchy_and_incremental_updates(TestDatabase database)
     {
-        await using var env = await TestEnvironment.CreateAsync();
+        await using var env = await TestEnvironment.CreateAsync(database: database);
         var docs = env.CopyExamples("legacy-docs");
         await env.CreateProjectAsync("legacy", ("docs", docs, SourceKind.Documentation));
 

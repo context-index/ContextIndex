@@ -19,31 +19,64 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.IntegrationTests;
 
-/// <summary>A fully composed backend (SQLite) in a temporary data directory.</summary>
+/// <summary>Database provider of a <see cref="TestEnvironment"/>.</summary>
+public enum TestDatabase { Sqlite, PostgreSql }
+
+/// <summary>
+/// A fully composed backend in a temporary data directory: SQLite by default, or a fresh PostgreSQL database
+/// (created on the server named by <c>CONTEXTINDEX_TEST_POSTGRES</c> and dropped on dispose).
+/// </summary>
 public sealed class TestEnvironment : IAsyncDisposable
 {
-    private TestEnvironment(string root, ServiceProvider services)
+    private readonly string? postgresDatabase;
+
+    private TestEnvironment(string root, ServiceProvider services, TestDatabase database, string? postgresDatabase)
     {
         Root = root;
         Services = services;
+        Database = database;
+        this.postgresDatabase = postgresDatabase;
     }
 
     public string Root { get; }
     public ServiceProvider Services { get; }
+    public TestDatabase Database { get; }
+    public string DataDirectory => Path.Combine(Root, "data");
     public static AccessScope Admin => AccessScope.LocalAdministrator("test");
 
-    public static async Task<TestEnvironment> CreateAsync(bool fakeEmbeddings = true, string? modelsDirectory = null)
+    /// <summary>Skips the calling test when <paramref name="database"/> is PostgreSQL and no test server is configured.</summary>
+    public static void SkipUnlessAvailable(TestDatabase database) =>
+        Assert.SkipWhen(database == TestDatabase.PostgreSql && !PostgreSql.PostgresTestDatabase.IsConfigured, PostgreSql.PostgresTestDatabase.SkipReason);
+
+    public static async Task<TestEnvironment> CreateAsync(bool fakeEmbeddings = true, string? modelsDirectory = null,
+        TestDatabase database = TestDatabase.Sqlite, Action<IServiceCollection>? configureServices = null)
     {
+        SkipUnlessAvailable(database);
         var root = Path.Combine(Path.GetTempPath(), "contextindex-it-" + Guid.NewGuid().ToString("N")[..10]);
         Directory.CreateDirectory(root);
         var settings = new Dictionary<string, string?> { ["ContextIndex:DataDirectory"] = Path.Combine(root, "data") };
+        string? postgresDatabase = null;
+        if (database == TestDatabase.PostgreSql)
+        {
+            var server = PostgreSql.PostgresTestDatabase.ServerConnectionString!;
+            postgresDatabase = "ci_env_" + Guid.NewGuid().ToString("N")[..12];
+            await using (var admin = new Npgsql.NpgsqlConnection(server))
+            {
+                await admin.OpenAsync();
+                await using var create = new Npgsql.NpgsqlCommand($"CREATE DATABASE \"{postgresDatabase}\"", admin);
+                await create.ExecuteNonQueryAsync();
+            }
+            settings["ContextIndex:Database:Provider"] = "PostgreSql";
+            settings["ContextIndex:Database:ConnectionString"] = new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = postgresDatabase }.ToString();
+        }
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         var services = new ServiceCollection();
         services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));
         services.AddIdentityCore<ApplicationUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<ContextIndexDbContext>();
-        services.AddContextIndex(configuration, [new SqliteProviderModule()], ContextIndexHostKind.Cli);
+        services.AddContextIndex(configuration, [new SqliteProviderModule(), new Infrastructure.PostgreSql.PostgreSqlProviderModule()], ContextIndexHostKind.Cli);
         services.AddBuiltInAnalyzers();
         if (fakeEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
+        configureServices?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
         if (fakeEmbeddings)
@@ -56,7 +89,7 @@ public sealed class TestEnvironment : IAsyncDisposable
             profile.Dimensions = 64;
             await profiles.SaveAsync(profile);
         }
-        return new TestEnvironment(root, provider);
+        return new TestEnvironment(root, provider, database, postgresDatabase);
     }
 
     /// <summary>Copies a folder of the repository's examples into the temporary root.</summary>
@@ -84,9 +117,12 @@ public sealed class TestEnvironment : IAsyncDisposable
         });
     }
 
-    public async Task<IndexRun> IndexAsync(string projectId, bool full = false)
+    public Task<IndexRun> IndexAsync(string projectId, bool full = false) => IndexAsync(Services, projectId, full);
+
+    /// <summary>Runs the indexing pipeline in-process for a project of any composed host (CLI-style, no queue).</summary>
+    public static async Task<IndexRun> IndexAsync(IServiceProvider services, string projectId, bool full = false)
     {
-        using var scope = Services.CreateScope();
+        using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
         var run = new IndexRun { ProjectId = projectId, Trigger = IndexTrigger.Manual, FullRebuild = full, Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow };
         db.IndexRuns.Add(run);
@@ -107,7 +143,15 @@ public sealed class TestEnvironment : IAsyncDisposable
     {
         await Services.DisposeAsync();
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        try { Directory.Delete(Root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        if (postgresDatabase is not null && PostgreSql.PostgresTestDatabase.ServerConnectionString is { } server)
+        {
+            Npgsql.NpgsqlConnection.ClearAllPools();
+            await using var admin = new Npgsql.NpgsqlConnection(server);
+            await admin.OpenAsync();
+            await using var drop = new Npgsql.NpgsqlCommand($"DROP DATABASE IF EXISTS \"{postgresDatabase}\" WITH (FORCE)", admin);
+            await drop.ExecuteNonQueryAsync();
+        }
+        TestPaths.TryDeleteDirectory(Root);
     }
 }
 
