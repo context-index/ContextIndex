@@ -1,0 +1,40 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+
+<MudTable Items="Edges" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="GraphEdge">
+    <HeaderContent>
+        <MudTh>@L["From"]</MudTh>
+        <MudTh>@L["RelationKind"]</MudTh>
+        <MudTh>@L["To"]</MudTh>
+        <MudTh>@L["Certainty"]</MudTh>
+        <MudTh>@L["Resolution"]</MudTh>
+        <MudTh>@L["Evidence"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["From"]"><MudLink Href="@Ui.EntityUrl(context.From)" Class="ci-break">@Name(context.From)</MudLink></MudTd>
+        <MudTd DataLabel="@L["RelationKind"]">
+            <span class="ci-mono">@context.Kind</span>
+            @if (context.CrossProject)
+            {
+                <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.Link" Variant="Variant.Text" Color="Color.Secondary" Class="ci-chip">@L["CrossProject"]</MudChip>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["To"]"><MudLink Href="@Ui.EntityUrl(context.To)" Class="ci-break">@Name(context.To)</MudLink></MudTd>
+        <MudTd DataLabel="@L["Certainty"]"><CertaintyChip Certainty="@context.Certainty" /></MudTd>
+        <MudTd DataLabel="@L["Resolution"]">
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@Ui.ResolutionColor(context.Resolution)" Class="ci-chip">@context.Resolution</MudChip>
+        </MudTd>
+        <MudTd DataLabel="@L["Evidence"]"><LocationLink Location="@context.Evidence" /></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoRelationships"]</MudText>
+    </NoRecordsContent>
+</MudTable>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GraphEdge> Edges { get; set; } = [];
+    /// <summary>Display names by entity key (falls back to the key).</summary>
+    [Parameter] public IReadOnlyDictionary<string, string>? Names { get; set; }
+
+    private string Name(string key) => Names is not null && Names.TryGetValue(key, out var name) ? name : key;
+}

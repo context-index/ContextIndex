@@ -1,0 +1,18 @@
+@inject IStringLocalizer<SharedResource> L
+
+<MudChip T="string" Size="Size.Small" Color="@Ui.RunStatusColor(Status)" Variant="Variant.Text" Class="ci-chip">@Label</MudChip>
+
+@code {
+    /// <summary>Run status name (Queued, Running, Succeeded, CompletedWithErrors, Failed, Cancelled, Interrupted).</summary>
+    [Parameter, EditorRequired] public string? Status { get; set; }
+
+    private string Label
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(Status)) return "–";
+            var text = L["RunStatus_" + Status];
+            return text.ResourceNotFound ? Status : text.Value;
+        }
+    }
+}

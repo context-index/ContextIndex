@@ -1,0 +1,79 @@
+using static ContextIndex.Web.Tests.Dom;
+using AngleSharp.Dom;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Web.Components.Pages;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Web.Tests;
+
+public sealed partial class PageAndResourceTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+    private readonly string dataDirectory = Path.Combine(Path.GetTempPath(), "ci-web-tests-" + Guid.NewGuid().ToString("N")[..8]);
+
+    public PageAndResourceTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en");
+    }
+
+    [Fact]
+    public void DevelopersPage_renders_mcp_configurations_for_this_host()
+    {
+        context.Services.AddSingleton(new ContextIndexOptions());
+        context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+
+        var cut = context.Render<DevelopersPage>();
+
+        Assert.Contains("http://localhost/mcp", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("claude mcp add --transport http contextindex http://localhost/mcp", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("ContextIndex__DataDirectory", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("search_knowledge", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("X-Api-Key", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("/openapi/v1.json", cut.Markup, StringComparison.Ordinal);
+        Assert.True(All(cut, ".ci-codeblock").Count >= 6);
+    }
+
+    [Fact]
+    public void Every_localization_key_used_by_components_exists_in_english_and_german()
+    {
+        var web = Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web");
+        var used = Directory.EnumerateFiles(Path.Combine(web, "Components"), "*.*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".razor", StringComparison.Ordinal) || f.EndsWith(".cs", StringComparison.Ordinal))
+            .SelectMany(f => KeyPattern().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
+            .Where(k => !k.EndsWith('_'))
+            .ToHashSet(StringComparer.Ordinal);
+        var english = Keys(Path.Combine(web, "Resources", "SharedResource.resx"));
+        var german = Keys(Path.Combine(web, "Resources", "SharedResource.de.resx"));
+
+        Assert.Empty(used.Where(k => !english.ContainsKey(k)).Order());
+        Assert.Empty(used.Where(k => !german.ContainsKey(k)).Order());
+        Assert.Empty(english.Keys.Except(german.Keys).Order());
+        foreach (var (key, value) in english)
+        {
+            Assert.True(PlaceholderCount(value) == PlaceholderCount(german[key]), $"Placeholder mismatch for {key}");
+        }
+    }
+
+    private static int PlaceholderCount(string text) => PlaceholderPattern().Matches(text).Select(m => m.Value).Distinct().Count();
+
+    private static Dictionary<string, string> Keys(string path) =>
+        XDocument.Load(path).Root!.Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "", StringComparer.Ordinal);
+
+    [GeneratedRegex("L\\[\"([A-Za-z0-9_]+)\"")]
+    private static partial Regex KeyPattern();
+
+    [GeneratedRegex("\\{\\d+\\}")]
+    private static partial Regex PlaceholderPattern();
+
+    public async ValueTask DisposeAsync()
+    {
+        await context.DisposeAsync();
+        try { Directory.Delete(dataDirectory, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}

@@ -1,0 +1,167 @@
+@page "/explore/hierarchy"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Projects
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Hierarchy
+
+<PageTitle>@L["DocumentationHierarchy"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["DocumentationHierarchy"]" Subtitle="@L["DocumentationHierarchyHint"]" />
+
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudGrid Spacing="2">
+        <MudItem xs="12" sm="6" md="4">
+            <MudSelect T="string" Value="project" ValueChanged="ProjectChangedAsync" Label="@L["Project"]" Variant="Variant.Outlined">
+                @foreach (var item in projects)
+                {
+                    <MudSelectItem T="string" Value="@item.Id">@item.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="6" sm="3" md="2">
+            <MudTextField T="string" @bind-Value="numberingPrefix" Label="@L["NumberingPrefix"]" Variant="Variant.Outlined" Placeholder="1.2" MaxLength="40" Clearable="true" />
+        </MudItem>
+        <MudItem xs="6" sm="3" md="2">
+            <MudNumericField T="int" @bind-Value="maxDepth" Label="@L["MaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" md="4" Class="d-flex align-center flex-wrap gap-2">
+            <MudSwitch T="bool" @bind-Value="includeUnnumbered" Label="@L["IncludeUnnumbered"]" Color="Color.Primary" />
+            <MudSpacer />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AccountTree" OnClick="LoadAsync"
+                       Disabled="@(loading || string.IsNullOrEmpty(project))">@L["ShowHierarchy"]</MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+@if (loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
+}
+
+@if (hierarchy is not null)
+{
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="8">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mb-2">
+                    <MudText Typo="Typo.h6">@L["Sections"]</MudText>
+                    <MudText Typo="Typo.caption" Class="ci-muted">@L["SectionsShown", hierarchy.ReturnedNodes, hierarchy.TotalSections]</MudText>
+                    <MudSpacer />
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SetExpansion(20)">@L["ExpandAll"]</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SetExpansion(1)">@L["CollapseAll"]</MudButton>
+                </MudStack>
+                @if (hierarchy.Truncated)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["HierarchyTruncated"]</MudAlert>
+                }
+                @if (hierarchy.Roots.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Class="ci-muted">@L["NoSections"]</MudText>
+                }
+                else
+                {
+                    <ul class="ci-tree" @key="treeVersion">
+                        @foreach (var root in hierarchy.Roots)
+                        {
+                            <HierarchyNodeView @key="root.SectionId" Node="root" ExpandToDepth="expandToDepth" />
+                        }
+                    </ul>
+                }
+                <MudText Typo="Typo.caption" Class="ci-muted d-block mt-3">@hierarchy.Note</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" lg="4">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["HierarchyIssues"] (@hierarchy.Issues.Count)</MudText>
+                @if (hierarchy.Issues.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Success" Dense="true">@L["NoHierarchyIssues"]</MudAlert>
+                }
+                @foreach (var issue in hierarchy.Issues)
+                {
+                    <div class="mb-3">
+                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                            <MudChip T="string" Size="Size.Small" Color="@Ui.HierarchyIssueColor(issue.Type)" Variant="Variant.Outlined" Class="ci-chip">@IssueLabel(issue.Type)</MudChip>
+                            @if (!string.IsNullOrEmpty(issue.Numbering))
+                            {
+                                <span class="ci-tree-number">@issue.Numbering</span>
+                            }
+                        </MudStack>
+                        <MudText Typo="Typo.body2">@issue.Message</MudText>
+                        <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break">@issue.Path</MudText>
+                        @if (issue.Candidates.Count > 0)
+                        {
+                            <MudText Typo="Typo.caption" Class="d-block">@L["Candidates"]: @string.Join(", ", issue.Candidates)</MudText>
+                        }
+                    </div>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+else if (!loading && projects.Count == 0)
+{
+    <MudAlert Severity="Severity.Info">@L["NoProjectsYet"]</MudAlert>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
+
+    private IReadOnlyList<Project> projects = [];
+    private string? project;
+    private string? numberingPrefix;
+    private int maxDepth = 6;
+    private bool includeUnnumbered;
+    private bool loading;
+    private HierarchyResponse? hierarchy;
+    private int expandToDepth = 2;
+    private int treeVersion;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)));
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var requested = string.IsNullOrWhiteSpace(ProjectParameter) ? projects.FirstOrDefault()?.Id : ProjectParameter.Trim().ToLowerInvariant();
+        if (requested is null || (requested == project && hierarchy is not null)) return;
+        project = requested;
+        await LoadAsync();
+    }
+
+    private Task ProjectChangedAsync(string value)
+    {
+        Navigation.NavigateTo(Ui.HierarchyUrl(value));
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        if (string.IsNullOrEmpty(project)) return;
+        loading = true;
+        var request = new HierarchyRequest
+        {
+            ProjectId = project,
+            NumberingPrefix = string.IsNullOrWhiteSpace(numberingPrefix) ? null : numberingPrefix.Trim(),
+            IncludeUnnumbered = includeUnnumbered,
+            MaxDepth = maxDepth,
+            MaxNodes = 2000,
+        };
+        await TryAsync(async () => hierarchy = await QueryAsync((sp, scope, ct) => sp.Get<HierarchyService>().GetAsync(scope, request, ct)));
+        loading = false;
+    }
+
+    private void SetExpansion(int depth)
+    {
+        expandToDepth = depth;
+        treeVersion++;
+    }
+
+    private string IssueLabel(string issue)
+    {
+        var text = L["HierarchyIssue_" + issue];
+        return text.ResourceNotFound ? issue : text.Value;
+    }
+}

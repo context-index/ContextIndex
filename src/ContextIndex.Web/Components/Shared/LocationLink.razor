@@ -1,0 +1,18 @@
+@using ContextIndex.Modules.Knowledge
+
+@if (Location is null)
+{
+    <span class="ci-muted">–</span>
+}
+else if (Location.DocumentId > 0)
+{
+    <MudLink Href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" Typo="Typo.body2" Class="ci-mono ci-break">@Ui.Location(Location)</MudLink>
+}
+else
+{
+    <span class="ci-mono ci-break">@Ui.Location(Location)</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public EntityLocation? Location { get; set; }
+}

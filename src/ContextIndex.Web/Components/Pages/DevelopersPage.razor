@@ -1,0 +1,229 @@
+@page "/developers"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Mcp
+@inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Navigation
+@inject ContextIndexOptions Options
+@inject DataPaths Paths
+
+<PageTitle>@L["Developers"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Developers"]" Subtitle="@L["DevelopersSubtitle"]">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Key" Href="/account/api-keys">@L["CreateApiKey"]</MudButton>
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Api" Href="/api/docs" Target="_blank" Rel="noopener">@L["ApiReference"]</MudButton>
+</PageHeader>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="6">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-1">
+                <MudIcon Icon="@Icons.Material.Filled.Terminal" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">@L["LocalMcpTitle"]</MudText>
+            </MudStack>
+            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["LocalMcpHint"]</MudText>
+            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["ClaudeCodeCommand"]</MudText>
+            <CopyableCode Code="@ClaudeLocalCommand" Title="bash / PowerShell" Class="mb-3" />
+            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["McpJsonInstalled"]</MudText>
+            <CopyableCode Code="@LocalConfig" Title=".mcp.json · claude_desktop_config.json" Class="mb-3" />
+            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["McpJsonFromSource"]</MudText>
+            <CopyableCode Code="@LocalSourceConfig" Title=".mcp.json" />
+            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["LocalMcpDataDirectory", Paths.DataDirectory]</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" lg="6">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-1">
+                <MudIcon Icon="@Icons.Material.Filled.Cloud" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">@L["RemoteMcpTitle"]</MudText>
+            </MudStack>
+            @if (!Options.RemoteMcp.Enabled)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@L["RemoteMcpDisabled"]</MudAlert>
+            }
+            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["RemoteMcpHint"]</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="mb-3">
+                <MudText Typo="Typo.body2">@L["Endpoint"]:</MudText>
+                <code class="ci-mono">@McpUrl</code>
+                <CopyButton Text="@McpUrl" IconOnly="true" Label="@L["CopyUrl"]" />
+            </MudStack>
+            <MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-3" Border="true">
+                <MudTabPanel Text="Claude Code">
+                    <CopyableCode Code="@ClaudeRemoteCommand" Title="bash / PowerShell" Class="mb-3" />
+                    <CopyableCode Code="@ClaudeRemoteJson" Title=".mcp.json" />
+                </MudTabPanel>
+                <MudTabPanel Text="VS Code">
+                    <CopyableCode Code="@VsCodeConfig" Title=".vscode/mcp.json" />
+                </MudTabPanel>
+                <MudTabPanel Text="Cursor">
+                    <CopyableCode Code="@CursorConfig" Title=".cursor/mcp.json" />
+                </MudTabPanel>
+            </MudTabs>
+            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["RemoteMcpKeyHint"]</MudText>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["McpTools"]</MudText>
+            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["McpToolsHint"]</MudText>
+            <MudSimpleTable Dense="true" Elevation="0" Hover="true">
+                <thead><tr><th>@L["Tool"]</th><th>@L["Description"]</th></tr></thead>
+                <tbody>
+                    @foreach (var tool in Tools)
+                    {
+                        <tr>
+                            <td class="ci-mono ci-nowrap">@tool</td>
+                            <td>@L["Tool_" + tool]</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@McpRegistration.Instructions</MudText>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mb-2">
+                <MudIcon Icon="@Icons.Material.Filled.Http" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">@L["HttpApiTitle"]</MudText>
+                <MudSpacer />
+                <MudButton Variant="Variant.Text" Href="/api/docs" Target="_blank" Rel="noopener" EndIcon="@Icons.Material.Filled.OpenInNew">@L["ApiReference"]</MudButton>
+                <MudButton Variant="Variant.Text" Href="/openapi/v1.json" Target="_blank" Rel="noopener" EndIcon="@Icons.Material.Filled.OpenInNew">OpenAPI (JSON)</MudButton>
+            </MudStack>
+            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["HttpApiHint"]</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" lg="6">
+                    <CopyableCode Code="@CurlExample" Title="curl" />
+                </MudItem>
+                <MudItem xs="12" lg="6">
+                    <CopyableCode Code="@CSharpExample" Title="C# · HttpClient" />
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private static readonly string[] Tools =
+    [
+        "search_knowledge", "get_document", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
+        "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
+    ];
+
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private string BaseUrl => (string.IsNullOrWhiteSpace(Options.PublicBaseUrl) ? Navigation.BaseUri : Options.PublicBaseUrl).TrimEnd('/');
+
+    private string McpUrl => BaseUrl + "/mcp";
+
+    /// <summary>The CLI next to the web host when deployed together, otherwise the command on the PATH.</summary>
+    private static string CliCommand
+    {
+        get
+        {
+            var name = OperatingSystem.IsWindows() ? "contextindex.exe" : "contextindex";
+            var local = Path.Combine(AppContext.BaseDirectory, name);
+            return File.Exists(local) ? local : "contextindex";
+        }
+    }
+
+    private static string Quote(string value) => value.Contains(' ', StringComparison.Ordinal) ? $"\"{value}\"" : value;
+
+    private string ClaudeLocalCommand =>
+        $"claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory={Quote(Paths.DataDirectory)} -- {Quote(CliCommand)} mcp";
+
+    private string LocalConfig => JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["mcpServers"] = new Dictionary<string, object>
+        {
+            ["contextindex"] = new Dictionary<string, object>
+            {
+                ["command"] = CliCommand,
+                ["args"] = new[] { "mcp" },
+                ["env"] = new Dictionary<string, string> { ["ContextIndex__DataDirectory"] = Paths.DataDirectory },
+            },
+        },
+    }, Json);
+
+    private string LocalSourceConfig => JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["mcpServers"] = new Dictionary<string, object>
+        {
+            ["contextindex"] = new Dictionary<string, object>
+            {
+                ["command"] = "dotnet",
+                ["args"] = new[] { "run", "--project", "src/ContextIndex.Cli", "--", "mcp" },
+                ["env"] = new Dictionary<string, string> { ["ContextIndex__DataDirectory"] = Paths.DataDirectory },
+            },
+        },
+    }, Json);
+
+    private string ClaudeRemoteCommand =>
+        $"claude mcp add --transport http contextindex {McpUrl} --header \"Authorization: Bearer cix_YOUR_API_KEY\"";
+
+    private string ClaudeRemoteJson => JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["mcpServers"] = new Dictionary<string, object>
+        {
+            ["contextindex"] = new Dictionary<string, object>
+            {
+                ["type"] = "http",
+                ["url"] = McpUrl,
+                ["headers"] = new Dictionary<string, string> { ["Authorization"] = "Bearer ${CONTEXTINDEX_API_KEY}" },
+            },
+        },
+    }, Json);
+
+    private string VsCodeConfig => JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["inputs"] = new object[]
+        {
+            new Dictionary<string, object>
+            {
+                ["type"] = "promptString", ["id"] = "contextindex-api-key", ["description"] = "ContextIndex API key (cix_...)", ["password"] = true,
+            },
+        },
+        ["servers"] = new Dictionary<string, object>
+        {
+            ["contextindex"] = new Dictionary<string, object>
+            {
+                ["type"] = "http",
+                ["url"] = McpUrl,
+                ["headers"] = new Dictionary<string, string> { ["Authorization"] = "Bearer ${input:contextindex-api-key}" },
+            },
+        },
+    }, Json);
+
+    private string CursorConfig => JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["mcpServers"] = new Dictionary<string, object>
+        {
+            ["contextindex"] = new Dictionary<string, object>
+            {
+                ["url"] = McpUrl,
+                ["headers"] = new Dictionary<string, string> { ["Authorization"] = "Bearer cix_YOUR_API_KEY" },
+            },
+        },
+    }, Json);
+
+    private string CurlExample =>
+        $"# Search (hybrid, first page)\ncurl -H \"X-Api-Key: cix_YOUR_API_KEY\" \\\n  \"{BaseUrl}/api/v1/search?q=order%20status&mode=hybrid&pageSize=10\"\n\n" +
+        $"# Read a document (lines 1-200)\ncurl -H \"X-Api-Key: cix_YOUR_API_KEY\" \\\n  \"{BaseUrl}/api/v1/documents/42?startLine=1&maxLines=200&outline=true\"\n\n" +
+        $"# Impact analysis\ncurl -H \"X-Api-Key: cix_YOUR_API_KEY\" \\\n  \"{BaseUrl}/api/v1/graph/impact?key=table:dbo.orders&depth=3\"";
+
+    private string CSharpExample =>
+        "using System.Net.Http.Json;\nusing System.Text.Json;\n\n" +
+        "using var http = new HttpClient { BaseAddress = new Uri(\"" + BaseUrl + "/\") };\n" +
+        "http.DefaultRequestHeaders.Add(\"X-Api-Key\", Environment.GetEnvironmentVariable(\"CONTEXTINDEX_API_KEY\"));\n\n" +
+        "var query = Uri.EscapeDataString(\"order status\");\n" +
+        "var response = await http.GetFromJsonAsync<JsonElement>($\"api/v1/search?q={query}&mode=hybrid&pageSize=10\");\n" +
+        "foreach (var result in response.GetProperty(\"results\").EnumerateArray())\n" +
+        "{\n" +
+        "    Console.WriteLine($\"{result.GetProperty(\"projectId\")}/{result.GetProperty(\"path\")}:{result.GetProperty(\"startLine\")}\");\n" +
+        "    Console.WriteLine(result.GetProperty(\"excerpt\").GetString());\n" +
+        "}";
+}

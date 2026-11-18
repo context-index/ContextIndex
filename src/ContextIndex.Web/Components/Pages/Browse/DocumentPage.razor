@@ -1,0 +1,238 @@
+@page "/documents/{Id:long}"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Documents
+@inject IJSRuntime JS
+
+<PageTitle>@(document?.Title ?? L["Document"]) · ContextIndex</PageTitle>
+
+@if (loading && document is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (document is null)
+{
+    <PageHeader Title="@L["Document"]" />
+    <MudAlert Severity="Severity.Warning">@(errorMessage ?? L["DocumentNotFound"])</MudAlert>
+    <MudButton Href="/search" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="mt-3">@L["BackToSearch"]</MudButton>
+}
+else
+{
+    <PageHeader Title="@document.Title" Subtitle="@($"{document.ProjectId} / {document.Source} / {document.Path}")">
+        <CopyButton Text="@($"{document.Source}/{document.Path}")" Label="@L["CopyPath"]" />
+        <MudButton Href="@Ui.HierarchyUrl(document.ProjectId)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AccountTree">@L["Hierarchy"]</MudButton>
+        <MudButton Href="@Ui.ProjectUrl(document.ProjectId)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Folder">@L["Project"]</MudButton>
+    </PageHeader>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="3">
+            <MudPaper Outlined="true" Class="pa-4 mb-3">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["Details"]</MudText>
+                <MudSimpleTable Dense="true" Elevation="0">
+                    <tbody>
+                        <tr><th scope="row">@L["Project"]</th><td><MudLink Href="@Ui.ProjectUrl(document.ProjectId)">@document.ProjectId</MudLink></td></tr>
+                        <tr><th scope="row">@L["SourceFolder"]</th><td>@document.Source</td></tr>
+                        <tr><th scope="row">@L["Path"]</th><td class="ci-mono ci-break">@document.Path</td></tr>
+                        <tr><th scope="row">@L["Kind"]</th><td><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@document.Kind</MudChip></td></tr>
+                        @if (!string.IsNullOrEmpty(document.Language))
+                        {
+                            <tr><th scope="row">@L["Language"]</th><td>@document.Language</td></tr>
+                        }
+                        @if (!string.IsNullOrEmpty(document.Numbering))
+                        {
+                            <tr><th scope="row">@L["Numbering"]</th><td>@document.Numbering</td></tr>
+                        }
+                        <tr><th scope="row">@L["LinesLabel"]</th><td>@document.LineCount.ToString("N0")</td></tr>
+                        <tr><th scope="row">@L["Size"]</th><td>@Ui.Bytes(document.SizeBytes)</td></tr>
+                        <tr><th scope="row">@L["Branch"]</th><td>@(document.Branch ?? "–")</td></tr>
+                        <tr><th scope="row">@L["Commit"]</th><td class="ci-mono" title="@document.Commit">@Ui.ShortCommit(document.Commit)</td></tr>
+                        <tr>
+                            <th scope="row">@L["WorkingCopy"]</th>
+                            <td>
+                                @if (document.Uncommitted)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["Uncommitted"]</MudChip>
+                                }
+                                else
+                                {
+                                    <span>@L["Committed"]</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr><th scope="row">@L["Scope"]</th><td>@(document.Scope == "approved" ? L["ScopeApproved"] : L["ScopeLocal"])</td></tr>
+                        <tr><th scope="row">@L["IndexedAt"]</th><td>@Ui.Date(document.IndexedAt)</td></tr>
+                        <tr><th scope="row">@L["ModifiedAt"]</th><td>@Ui.Date(document.ModifiedAt)</td></tr>
+                        <tr><th scope="row">@L["AnalysisStatus"]</th><td>@document.AnalysisStatus</td></tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+            @if (outline.Count > 0)
+            {
+                <MudPaper Outlined="true" Class="pa-4 ci-sticky">
+                    <MudText Typo="Typo.h6" Class="ci-section-title">@L["Outline"]</MudText>
+                    <nav class="ci-outline" aria-label="@L["Outline"]">
+                        @foreach (var item in outline)
+                        {
+                            <a href="@Ui.DocumentUrl(Id, item.StartLine)" style="@($"padding-left:{6 + Math.Max(0, item.Level - 1) * 12}px")"
+                               @onclick="() => GoToLineAsync(item.StartLine)" @onclick:preventDefault="true">
+                                @if (!string.IsNullOrEmpty(item.Numbering))
+                                {
+                                    <span class="ci-tree-number">@item.Numbering </span>
+                                }
+                                @item.Title
+                                <span class="ci-muted"> · @item.StartLine</span>
+                            </a>
+                        }
+                    </nav>
+                </MudPaper>
+            }
+        </MudItem>
+        <MudItem xs="12" md="9">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2" Wrap="Wrap.Wrap">
+                <MudText Typo="Typo.body2" Class="ci-muted">@L["ShowingLines", firstLine, LastLine, totalLines]</MudText>
+                <MudSpacer />
+                @if (firstLine > 1)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.KeyboardArrowUp" OnClick="LoadEarlierAsync"
+                               Disabled="loading">@L["LoadEarlierLines"]</MudButton>
+                }
+            </MudStack>
+            <LineNumberedContent Lines="lines" StartLine="firstLine" HighlightStart="highlight" AriaLabel="@L["DocumentContent"]" />
+            @if (nextStartLine is not null)
+            {
+                <div class="d-flex justify-center mt-3">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.KeyboardArrowDown" OnClick="LoadMoreAsync" Disabled="loading">
+                        @L["LoadMoreLines", totalLines - LastLine]
+                    </MudButton>
+                </div>
+            }
+            @if (loading)
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mt-2" />
+            }
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private const int PageLines = 400;
+
+    [Parameter] public long Id { get; set; }
+    [SupplyParameterFromQuery(Name = "line")] private int? Line { get; set; }
+
+    private DocumentSummary? document;
+    private IReadOnlyList<OutlineItem> outline = [];
+    private List<string> lines = [];
+    private int firstLine = 1;
+    private int totalLines;
+    private int? nextStartLine;
+    private int? highlight;
+    private int? pendingScroll;
+    private bool loading;
+    private string? errorMessage;
+    private long loadedId;
+
+    private int LastLine => firstLine + lines.Count - 1;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        highlight = Line is > 0 ? Line : null;
+        if (document is not null && loadedId == Id)
+        {
+            if (Line is > 0 && !IsLoaded(Line.Value)) await LoadWindowAsync(Line.Value);
+            pendingScroll = Line;
+            return;
+        }
+        loadedId = Id;
+        document = null;
+        await LoadWindowAsync(Line ?? 1, includeOutline: true);
+        pendingScroll = Line;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (pendingScroll is not { } line || document is null || !IsLoaded(line)) return;
+        pendingScroll = null;
+        try
+        {
+            await JS.InvokeAsync<bool>("ciScrollToElement", "L" + line);
+        }
+        catch (JSException)
+        {
+            // Scrolling is a convenience only.
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerendering: JavaScript is not available yet.
+        }
+    }
+
+    private bool IsLoaded(int line) => line >= firstLine && line <= LastLine;
+
+    /// <summary>Loads a page of lines that contains <paramref name="line"/> (starting a little earlier for context).</summary>
+    private async Task LoadWindowAsync(int line, bool includeOutline = false)
+    {
+        loading = true;
+        var start = line > PageLines - 100 ? Math.Max(1, line - 100) : 1;
+        await TryAsync(async () =>
+        {
+            try
+            {
+                var content = await QueryAsync((sp, scope, ct) =>
+                    sp.Get<DocumentService>().GetAsync(scope, Id, null, null, start, null, PageLines, includeOutline, ct));
+                document = content.Document;
+                if (includeOutline) outline = content.Outline ?? [];
+                lines = LineNumberedContent.Split(content.Content).ToList();
+                firstLine = content.StartLine;
+                totalLines = content.TotalLines;
+                nextStartLine = content.NextStartLine;
+                errorMessage = null;
+            }
+            catch (NotFoundException ex)
+            {
+                document = null;
+                errorMessage = ex.Message;
+            }
+        });
+        loading = false;
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (nextStartLine is not { } start) return;
+        loading = true;
+        await TryAsync(async () =>
+        {
+            var content = await QueryAsync((sp, scope, ct) =>
+                sp.Get<DocumentService>().GetAsync(scope, Id, null, null, start, null, PageLines, false, ct));
+            lines.AddRange(LineNumberedContent.Split(content.Content));
+            totalLines = content.TotalLines;
+            nextStartLine = content.NextStartLine;
+        });
+        loading = false;
+    }
+
+    private async Task LoadEarlierAsync()
+    {
+        if (firstLine <= 1) return;
+        loading = true;
+        var start = Math.Max(1, firstLine - PageLines);
+        var end = firstLine - 1;
+        await TryAsync(async () =>
+        {
+            var content = await QueryAsync((sp, scope, ct) =>
+                sp.Get<DocumentService>().GetAsync(scope, Id, null, null, start, end, PageLines, false, ct));
+            var earlier = LineNumberedContent.Split(content.Content).Take(end - content.StartLine + 1).ToList();
+            lines.InsertRange(0, earlier);
+            firstLine = content.StartLine;
+        });
+        loading = false;
+    }
+
+    private Task GoToLineAsync(int line)
+    {
+        Navigation.NavigateTo(Ui.DocumentUrl(Id, line));
+        return Task.CompletedTask;
+    }
+}

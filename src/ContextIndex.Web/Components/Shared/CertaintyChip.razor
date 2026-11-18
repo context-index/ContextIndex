@@ -1,0 +1,32 @@
+@inject IStringLocalizer<SharedResource> L
+
+<MudChip T="string" Size="Size.Small" Color="@Ui.CertaintyColor(Certainty)" Variant="Variant.Outlined" Class="ci-chip"
+         title="@Description" data-certainty="@Normalized">@Label</MudChip>
+
+@code {
+    /// <summary>verified | documented | inferred | unknown.</summary>
+    [Parameter, EditorRequired] public string? Certainty { get; set; }
+
+    private string Normalized => (Certainty ?? "unknown").Trim().ToLowerInvariant() switch
+    {
+        "potential" => "inferred",
+        "unresolved" => "unknown",
+        var value => value,
+    };
+
+    private string Label => Normalized switch
+    {
+        "verified" => L["CertaintyVerified"],
+        "documented" => L["CertaintyDocumented"],
+        "inferred" => L["CertaintyInferred"],
+        _ => L["CertaintyUnknown"],
+    };
+
+    private string Description => Normalized switch
+    {
+        "verified" => L["CertaintyVerifiedHint"],
+        "documented" => L["CertaintyDocumentedHint"],
+        "inferred" => L["CertaintyInferredHint"],
+        _ => L["CertaintyUnknownHint"],
+    };
+}

@@ -1,0 +1,502 @@
+@page "/projects/{Id}"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using System.Text.Json
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Projects
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Projects
+@inject IIndexProgressTracker Progress
+@inject IIndexingCoordinator Coordinator
+@inject IGitInspector GitInspector
+@inject IDialogService Dialogs
+
+<PageTitle>@(original?.Name ?? L["Project"]) · ContextIndex</PageTitle>
+
+@if (loading && original is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (original is null || edit is null)
+{
+    <PageHeader Title="@L["Project"]" />
+    <MudAlert Severity="Severity.Warning">@L["ProjectNotFound", Id]</MudAlert>
+    <MudButton Href="/projects" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="mt-3">@L["Projects"]</MudButton>
+}
+else
+{
+    var running = Progress.Get(original.Id);
+    <PageHeader Title="@original.Name" Subtitle="@original.Id">
+        @if (canManage)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="() => IndexAsync(false)"
+                       Disabled="@(edit.Folders.Count == 0)">@L["IndexNow"]</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.RestartAlt" OnClick="() => IndexAsync(true)"
+                       Disabled="@(edit.Folders.Count == 0)">@L["FullRebuild"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Search" Href="@($"/search?project={Uri.EscapeDataString(original.Id)}")">@L["Search"]</MudButton>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AccountTree" Href="@Ui.HierarchyUrl(original.Id)">@L["Hierarchy"]</MudButton>
+    </PageHeader>
+
+    @if (running is not null)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["IndexingNow"]</MudText>
+            @if (canManage)
+            {
+                <IndexProgressView Progress="running" ShowProject="false" OnCancel="CancelRunAsync" />
+            }
+            else
+            {
+                <IndexProgressView Progress="running" ShowProject="false" />
+            }
+        </MudPaper>
+    }
+
+    @if (info is not null)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <StatCard Label="@L["Documents"]" Value="@info.Documents.ToString("N0")" Icon="@Icons.Material.Filled.Description" />
+            <StatCard Label="@L["Entities"]" Value="@info.Entities.ToString("N0")" Icon="@Icons.Material.Filled.Category" />
+            <StatCard Label="@L["Relationships"]" Value="@info.Relations.ToString("N0")" Hint="@L["UnresolvedCount", info.UnresolvedRelations]" Icon="@Icons.Material.Filled.Share" />
+            <StatCard Label="@L["Embeddings"]" Value="@($"{info.EmbeddedChunks:N0} / {info.Chunks:N0}")" Hint="@(info.EmbeddingModel ?? L["SemanticSearchDisabled"])" Icon="@Icons.Material.Filled.Psychology" />
+        </MudGrid>
+    }
+
+    @if (!canManage)
+    {
+        <MudAlert Severity="Severity.Info" Class="mb-4">@L["ProjectReadOnly"]</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="ci-section-title">@L["General"]</MudText>
+        <MudGrid Spacing="2">
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" @bind-Value="edit.Name" Label="@L["Name"]" Variant="Variant.Outlined" MaxLength="120" ReadOnly="@(!canManage)"
+                              Error="@HasError("Name")" ErrorText="@ErrorFor("Name")" Required="true" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Value="@edit.Id" Label="@L["ProjectId"]" Variant="Variant.Outlined" ReadOnly="true" Class="ci-mono" HelperText="@L["ProjectIdImmutable"]" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" @bind-Value="edit.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="2000"
+                              ReadOnly="@(!canManage)" Error="@HasError("Description")" ErrorText="@ErrorFor("Description")" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="IndexingMode" @bind-Value="edit.IndexingMode" Label="@L["IndexingMode"]" Variant="Variant.Outlined" ReadOnly="@(!canManage)"
+                           HelperText="@IndexingModeHint(edit.IndexingMode)">
+                    <MudSelectItem T="IndexingMode" Value="IndexingMode.Inherit">@L["IndexingModeInherit"]</MudSelectItem>
+                    <MudSelectItem T="IndexingMode" Value="IndexingMode.Manual">@L["IndexingModeManual"]</MudSelectItem>
+                    <MudSelectItem T="IndexingMode" Value="IndexingMode.Interval">@L["IndexingModeInterval"]</MudSelectItem>
+                    <MudSelectItem T="IndexingMode" Value="IndexingMode.Watch">@L["IndexingModeWatch"]</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudNumericField T="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Variant="Variant.Outlined" Min="1" Max="10080"
+                                 Disabled="@(edit.IndexingMode != IndexingMode.Interval)" ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]"
+                                 Error="@HasError("IntervalMinutes")" ErrorText="@ErrorFor("IntervalMinutes")" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="string" Value="@(edit.EmbeddingProfileId ?? DefaultProfile)" ValueChanged="ProfileChanged" Label="@L["EmbeddingProfile"]"
+                           Variant="Variant.Outlined" ReadOnly="@(!canManage)" HelperText="@L["EmbeddingProfileHint"]">
+                    <MudSelectItem T="string" Value="@DefaultProfile">@L["UseDefaultProfile"]</MudSelectItem>
+                    @foreach (var profile in profiles)
+                    {
+                        <MudSelectItem T="string" Value="@profile.Id">@profile.DisplayName (@profile.Provider: @profile.Model)@(profile.Enabled ? "" : " – " + L["Disabled"])</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2" Class="d-flex align-center">
+                <MudSwitch T="bool" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Color="Color.Primary" Disabled="@(!canManage)" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="mb-2">
+            <MudText Typo="Typo.h6">@L["Folders"] (@edit.Folders.Count)</MudText>
+            <MudSpacer />
+            @if (canManage && GitInspector.IsGitAvailable && edit.Folders.Count > 0)
+            {
+                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadGitAsync" Disabled="@(gitLoading.Count > 0)">@L["RefreshGitInfo"]</MudButton>
+            }
+            @if (canManage)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CreateNewFolder" OnClick="AddFolder">@L["AddFolder"]</MudButton>
+            }
+        </MudStack>
+        <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["FoldersHint"]</MudText>
+        @if (ErrorFor("Folders") is { } folderError)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@folderError</MudAlert>
+        }
+        @if (edit.Folders.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true">@L["NoFoldersHint"]</MudAlert>
+        }
+        @foreach (var folder in edit.Folders)
+        {
+            <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
+                          ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)" />
+        }
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
+            <MudText Typo="Typo.h6">@L["LinkedProjects"]</MudText>
+            <MudSpacer />
+            @if (canManage)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AddLink" OnClick="AddLink" Disabled="@(OtherProjects.Count == 0)">@L["AddLink"]</MudButton>
+            }
+        </MudStack>
+        <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["LinkedProjectsHint"]</MudText>
+        @if (ErrorFor("Links") is { } linkError)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@linkError</MudAlert>
+        }
+        @if (edit.Links.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoLinks"]</MudText>
+        }
+        @for (var i = 0; i < edit.Links.Count; i++)
+        {
+            var link = edit.Links[i];
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2" @key="link">
+                <MudSelect T="string" @bind-Value="link.LinkedProjectId" Label="@L["Project"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(!canManage)" Style="min-width:220px">
+                    @foreach (var other in OtherProjects)
+                    {
+                        <MudSelectItem T="string" Value="@other.Id">@other.Name (@other.Id)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="ProjectLinkKind" @bind-Value="link.Kind" Label="@L["LinkKind"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(!canManage)" Style="min-width:180px">
+                    <MudSelectItem T="ProjectLinkKind" Value="ProjectLinkKind.DependsOn">@L["LinkDependsOn"]</MudSelectItem>
+                    <MudSelectItem T="ProjectLinkKind" Value="ProjectLinkKind.SharesDatabase">@L["LinkSharesDatabase"]</MudSelectItem>
+                    <MudSelectItem T="ProjectLinkKind" Value="ProjectLinkKind.Related">@L["LinkRelated"]</MudSelectItem>
+                </MudSelect>
+                @if (canManage)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.LinkOff" Color="Color.Error" OnClick="() => edit.Links.Remove(link)" aria-label="@L["RemoveLink"]" />
+                }
+            </MudStack>
+        }
+    </MudPaper>
+
+    @if (canManage)
+    {
+        <MudPaper Outlined="true" Class="pa-3 mb-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+                @if (IsDirty)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.EditNote" Color="Color.Warning" />
+                    <MudText Typo="Typo.body2">@L["UnsavedChanges"]</MudText>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="ci-muted">@L["NoUnsavedChanges"]</MudText>
+                }
+                <MudSpacer />
+                <MudButton Variant="Variant.Text" OnClick="Reset" Disabled="@(!IsDirty || saving)">@L["DiscardChanges"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="@(saving || !IsDirty)">@L["Save"]</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
+            <MudText Typo="Typo.h6">@L["RecentRuns"]</MudText>
+            <MudSpacer />
+            <MudButton Variant="Variant.Text" Href="@($"/indexing?project={Uri.EscapeDataString(original.Id)}")" EndIcon="@Icons.Material.Filled.ArrowForward">@L["IndexingDetails"]</MudButton>
+        </MudStack>
+        @if (canManage)
+        {
+            <RunsTable Items="runs" OnCancel="run => CancelRunAsync(run.Id)" />
+        }
+        else
+        {
+            <RunsTable Items="runs" />
+        }
+    </MudPaper>
+
+    @if (isAdministrator)
+    {
+        <MudPaper Outlined="true" Class="pa-4" Style="border-color: var(--mud-palette-error)">
+            <MudText Typo="Typo.h6" Color="Color.Error" Class="ci-section-title">@L["DangerZone"]</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                <MudText Typo="Typo.body2" Style="flex:1 1 320px">@L["DeleteProjectHint"]</MudText>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever" OnClick="DeleteAsync">@L["DeleteProject"]</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+}
+
+@code {
+    private const string DefaultProfile = "__default";
+
+    [Parameter] public string Id { get; set; } = "";
+
+    private Project? original;
+    private Project? edit;
+    private string originalJson = "";
+    private ProjectInformation? info;
+    private IReadOnlyList<EmbeddingProfile> profiles = [];
+    private IReadOnlyList<Project> allProjects = [];
+    private IReadOnlyList<IndexRunSummary> runs = [];
+    private readonly Dictionary<Guid, GitFolderInfo> git = [];
+    private readonly HashSet<Guid> gitLoading = [];
+    private bool canManage;
+    private bool isAdministrator;
+    private bool loading;
+    private bool saving;
+    private bool gitRequested;
+    private string? loadedId;
+
+    private bool IsDirty => edit is not null && JsonSerializer.Serialize(edit) != originalJson;
+
+    private IReadOnlyList<Project> OtherProjects => allProjects.Where(p => p.Id != Id).ToList();
+
+    protected override void OnInitialized()
+    {
+        Progress.Changed += OnProgress;
+        Progress.Completed += OnCompleted;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedId == Id) return;
+        loadedId = Id;
+        original = edit = null;
+        git.Clear();
+        gitRequested = false;
+        await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (gitRequested || original is null || !canManage || !GitInspector.IsGitAvailable) return;
+        gitRequested = true;
+        await LoadGitAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            canManage = scope.CanManage(Id);
+            isAdministrator = scope.IsAdministrator;
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var sp = services.ServiceProvider;
+            var project = await sp.Get<ProjectService>().GetAsync(scope, Id, Aborted);
+            if (project is null)
+            {
+                original = edit = null;
+                return;
+            }
+            SetProject(project);
+            allProjects = await sp.Get<ProjectService>().ListAsync(scope, Aborted);
+            profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
+            await LoadStatusAsync(sp, scope);
+        });
+        loading = false;
+    }
+
+    private async Task ReloadStatusAsync()
+    {
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            await LoadStatusAsync(services.ServiceProvider, scope);
+        });
+    }
+
+    private async Task LoadStatusAsync(IServiceProvider sp, AccessScope scope)
+    {
+        info = await sp.Get<ProjectInfoService>().GetAsync(scope, Id, Aborted);
+        runs = await sp.Get<IndexStatusService>().GetRunsAsync(scope, Id, 15, Aborted);
+    }
+
+    private void SetProject(Project project)
+    {
+        original = project;
+        edit = Clone(project);
+        originalJson = JsonSerializer.Serialize(edit);
+    }
+
+    private static Project Clone(Project p) => new()
+    {
+        Id = p.Id, Name = p.Name, Description = p.Description, Enabled = p.Enabled, IndexingMode = p.IndexingMode,
+        IntervalMinutes = p.IntervalMinutes, EmbeddingProfileId = p.EmbeddingProfileId, CreatedAt = p.CreatedAt, UpdatedAt = p.UpdatedAt,
+        Folders = p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => new SourceFolder
+        {
+            Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Path = f.Path, Kind = f.Kind, Enabled = f.Enabled,
+            IncludeExtensions = [.. f.IncludeExtensions], ExcludePatterns = [.. f.ExcludePatterns], GitMode = f.GitMode, GitRef = f.GitRef,
+            RemoteUrl = f.RemoteUrl, Scope = f.Scope, RespectGitIgnore = f.RespectGitIgnore, MaxFileSizeKb = f.MaxFileSizeKb,
+            LastIndexedAt = f.LastIndexedAt, LastIndexedCommit = f.LastIndexedCommit, LastIndexedBranch = f.LastIndexedBranch,
+        }).ToList(),
+        Links = p.Links.Select(l => new ProjectLink { ProjectId = l.ProjectId, LinkedProjectId = l.LinkedProjectId, Kind = l.Kind }).ToList(),
+    };
+
+    private IReadOnlyDictionary<string, string> FolderErrors(SourceFolder folder) =>
+        ErrorsWithPrefix($"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}]");
+
+    private string IndexingModeHint(IndexingMode mode) => mode switch
+    {
+        IndexingMode.Inherit => L["IndexingModeInheritHint"],
+        IndexingMode.Manual => L["IndexingModeManualHint"],
+        IndexingMode.Interval => L["IndexingModeIntervalHint"],
+        _ => L["IndexingModeWatchHint"],
+    };
+
+    private void ProfileChanged(string value)
+    {
+        if (edit is not null) edit.EmbeddingProfileId = value == DefaultProfile ? null : value;
+    }
+
+    private void AddFolder()
+    {
+        if (edit is null) return;
+        var name = edit.Folders.Count == 0 ? "docs" : "folder" + (edit.Folders.Count + 1);
+        while (edit.Folders.Any(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase))) name += "x";
+        edit.Folders.Add(new SourceFolder { ProjectId = edit.Id, Name = name, Kind = SourceKind.Documentation });
+    }
+
+    private async Task RemoveFolderAsync(SourceFolder folder)
+    {
+        if (edit is null) return;
+        if (folder.LastIndexedAt is not null)
+        {
+            var confirmed = await Dialogs.ShowMessageBoxAsync(L["RemoveFolder"], L["RemoveFolderConfirm", folder.Name], yesText: L["Remove"], cancelText: L["Cancel"]);
+            if (confirmed != true) return;
+        }
+        edit.Folders.Remove(folder);
+        git.Remove(folder.Id);
+    }
+
+    private void AddLink()
+    {
+        var target = OtherProjects.FirstOrDefault(p => edit!.Links.All(l => l.LinkedProjectId != p.Id)) ?? OtherProjects.FirstOrDefault();
+        if (edit is null || target is null) return;
+        edit.Links.Add(new ProjectLink { ProjectId = edit.Id, LinkedProjectId = target.Id, Kind = ProjectLinkKind.DependsOn });
+    }
+
+    private void Reset()
+    {
+        if (original is not null) SetProject(original);
+        FieldErrors.Clear();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (edit is null) return;
+        saving = true;
+        var update = Clone(edit);
+        Project? saved = null;
+        var ok = await TryAsync(async () =>
+            saved = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().UpdateAsync(scope, update, ct)), L["ProjectSaved"]);
+        if (ok && saved is not null)
+        {
+            SetProject(Clone(saved));
+            await ReloadStatusAsync();
+            await LoadGitAsync();
+        }
+        saving = false;
+    }
+
+    private async Task IndexAsync(bool fullRebuild)
+    {
+        if (original is null) return;
+        if (IsDirty)
+        {
+            var proceed = await Dialogs.ShowMessageBoxAsync(L["UnsavedChanges"], L["IndexWithUnsavedChanges"], yesText: L["IndexAnyway"], cancelText: L["Cancel"]);
+            if (proceed != true) return;
+        }
+        if (fullRebuild)
+        {
+            var confirmed = await Dialogs.ShowMessageBoxAsync(L["FullRebuild"], L["FullRebuildConfirm"], yesText: L["FullRebuild"], cancelText: L["Cancel"]);
+            if (confirmed != true) return;
+        }
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(original.Id)) throw new AccessDeniedException(L["CannotManageProject"]);
+            await Coordinator.EnqueueAsync(original.Id, IndexTrigger.Manual, fullRebuild, scope.DisplayName, Aborted);
+        }, L["IndexingQueued", original.Name]);
+        if (ok) await ReloadStatusAsync();
+    }
+
+    private async Task CancelRunAsync(Guid runId)
+    {
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(Id)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (!await Coordinator.CancelAsync(runId, Aborted)) throw new InvalidOperationException(L["RunNotCancellable"]);
+        }, L["RunCancelRequested"]);
+        if (ok) await ReloadStatusAsync();
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (original is null) return;
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["DeleteProject"], L["DeleteProjectConfirm", original.Name], yesText: L["Delete"], cancelText: L["Cancel"]);
+        if (confirmed != true) return;
+        var name = original.Name;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ProjectService>().DeleteAsync(scope, Id, ct)), L["ProjectDeleted", name]))
+            Navigation.NavigateTo("/projects");
+    }
+
+    private async Task LoadGitAsync()
+    {
+        if (edit is null || !canManage || !GitInspector.IsGitAvailable) return;
+        var folders = edit.Folders.Where(f => f.GitMode != GitMode.RemoteMirror && !string.IsNullOrWhiteSpace(f.Path)).ToList();
+        foreach (var folder in folders) gitLoading.Add(folder.Id);
+        StateHasChanged();
+        foreach (var folder in folders)
+        {
+            try
+            {
+                git[folder.Id] = await GitInspector.InspectAsync(folder.Path, Aborted);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            {
+                Snackbar.Add(ex.Message, Severity.Warning);
+            }
+            finally
+            {
+                gitLoading.Remove(folder.Id);
+            }
+            StateHasChanged();
+        }
+    }
+
+    private void OnProgress(IndexProgress progress)
+    {
+        if (progress.ProjectId == Id) _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnCompleted(string projectId)
+    {
+        if (projectId != Id) return;
+        _ = InvokeAsync(async () =>
+        {
+            await ReloadStatusAsync();
+            StateHasChanged();
+        });
+    }
+
+    protected override void OnDispose()
+    {
+        Progress.Changed -= OnProgress;
+        Progress.Completed -= OnCompleted;
+    }
+}

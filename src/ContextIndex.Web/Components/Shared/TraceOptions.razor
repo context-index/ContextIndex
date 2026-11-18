@@ -1,0 +1,43 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+
+<MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mb-3">
+    <MudSelect T="TraversalDirection" Value="Direction" ValueChanged="DirectionChanged" Label="@L["Direction"]" Variant="Variant.Outlined"
+               Margin="Margin.Dense" Style="min-width:170px">
+        <MudSelectItem T="TraversalDirection" Value="TraversalDirection.Downstream">@L["DirectionDownstream"]</MudSelectItem>
+        <MudSelectItem T="TraversalDirection" Value="TraversalDirection.Upstream">@L["DirectionUpstream"]</MudSelectItem>
+        <MudSelectItem T="TraversalDirection" Value="TraversalDirection.Both">@L["DirectionBoth"]</MudSelectItem>
+    </MudSelect>
+    <MudNumericField T="int" Value="Depth" ValueChanged="DepthChanged" Label="@L["Depth"]" Min="1" Max="MaxDepth" Variant="Variant.Outlined"
+                     Margin="Margin.Dense" Style="max-width:110px" />
+    @if (ShowKinds)
+    {
+        <MudSelect T="string" MultiSelection="true" SelectedValues="Kinds" SelectedValuesChanged="KindsChanged" Label="@L["RelationKinds"]"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:220px" HelperText="@L["AllKindsWhenEmpty"]">
+            @foreach (var kind in Ui.RelationKinds)
+            {
+                <MudSelectItem T="string" Value="@kind">@kind</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSwitch T="bool" Value="IncludeUnresolved" ValueChanged="IncludeUnresolvedChanged" Label="@L["IncludeUnresolved"]" Color="Color.Primary" />
+    }
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="OnRun" Disabled="Busy">
+        @(RunLabel ?? L["RunTrace"])
+    </MudButton>
+</MudStack>
+
+@code {
+    [Parameter] public TraversalDirection Direction { get; set; }
+    [Parameter] public EventCallback<TraversalDirection> DirectionChanged { get; set; }
+    [Parameter] public int Depth { get; set; } = 3;
+    [Parameter] public EventCallback<int> DepthChanged { get; set; }
+    [Parameter] public int MaxDepth { get; set; } = 8;
+    [Parameter] public IReadOnlyCollection<string>? Kinds { get; set; }
+    [Parameter] public EventCallback<IReadOnlyCollection<string>?> KindsChanged { get; set; }
+    [Parameter] public bool IncludeUnresolved { get; set; }
+    [Parameter] public EventCallback<bool> IncludeUnresolvedChanged { get; set; }
+    [Parameter] public bool ShowKinds { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnRun { get; set; }
+    [Parameter] public string? RunLabel { get; set; }
+}

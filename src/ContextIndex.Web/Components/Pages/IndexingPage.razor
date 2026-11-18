@@ -1,0 +1,316 @@
+@page "/indexing"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Modules.Indexing.Coordination
+@inject IIndexProgressTracker Progress
+@inject IIndexingCoordinator Coordinator
+
+<PageTitle>@L["Indexing"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Indexing"]" Subtitle="@L["IndexingSubtitle"]">
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="RefreshAsync" Disabled="loading">@L["Refresh"]</MudButton>
+</PageHeader>
+
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["IndexingNow"]</MudText>
+    @if (Progress.Current.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["NothingIndexing"]</MudText>
+    }
+    @foreach (var progress in Progress.Current.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
+    {
+        if (CurrentScope?.CanManage(progress.ProjectId) == true)
+        {
+            <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" />
+        }
+        else
+        {
+            <IndexProgressView @key="progress.ProjectId" Progress="progress" />
+        }
+    }
+</MudPaper>
+
+@if (status is not null)
+{
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="ci-section-title">@L["ProjectStatus"]</MudText>
+        <MudTable Items="status.Projects" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="ProjectIndexingStatus">
+            <HeaderContent>
+                <MudTh>@L["Project"]</MudTh>
+                <MudTh>@L["Status"]</MudTh>
+                <MudTh>@L["LastSuccessfulIndex"]</MudTh>
+                <MudTh Style="text-align:right">@L["Documents"]</MudTh>
+                <MudTh Style="text-align:right">@L["Embeddings"]</MudTh>
+                <MudTh Style="text-align:right">@L["Unresolved"]</MudTh>
+                <MudTh Style="text-align:right">@L["RecentProblems"]</MudTh>
+                <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["Project"]"><MudLink Href="@Ui.ProjectUrl(context.ProjectId)">@context.ProjectId</MudLink></MudTd>
+                <MudTd DataLabel="@L["Status"]">
+                    @if (context.Running || Progress.Get(context.ProjectId) is not null)
+                    {
+                        <RunStatusChip Status="Running" />
+                    }
+                    else
+                    {
+                        <RunStatusChip Status="@context.LastRun?.Status" />
+                    }
+                    @if (context.QueuedRuns > 0)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Class="ci-chip">@L["QueuedCount", context.QueuedRuns]</MudChip>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["LastSuccessfulIndex"]" Class="ci-nowrap">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</MudTd>
+                <MudTd DataLabel="@L["Documents"]" Style="text-align:right">@context.Documents.ToString("N0")</MudTd>
+                <MudTd DataLabel="@L["Embeddings"]" Style="text-align:right">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</MudTd>
+                <MudTd DataLabel="@L["Unresolved"]" Style="text-align:right">@context.UnresolvedRelations.ToString("N0")</MudTd>
+                <MudTd DataLabel="@L["RecentProblems"]" Style="text-align:right">
+                    @if (context.RecentProblems.Count > 0)
+                    {
+                        <MudLink OnClick="() => FilterProjectAsync(context.ProjectId)" Color="Color.Warning">@context.RecentProblems.Count</MudLink>
+                    }
+                    else
+                    {
+                        <span>0</span>
+                    }
+                </MudTd>
+                <MudTd>
+                    @if (CurrentScope?.CanManage(context.ProjectId) == true)
+                    {
+                        <MudTooltip Text="@L["IndexNow"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Color="Color.Primary" Size="Size.Small" OnClick="() => IndexAsync(context.ProjectId)"
+                                           aria-label="@L["IndexNowFor", context.ProjectId]" />
+                        </MudTooltip>
+                    }
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="ci-muted">@L["NoProjectsYet"]</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="mb-2">
+            <MudText Typo="Typo.h6">@L["RunHistory"]</MudText>
+            <MudText Typo="Typo.caption" Class="ci-muted">@L["RunHistoryHint"]</MudText>
+        </MudStack>
+        <RunsTable Items="runs" ShowProject="true" OnCancel="run => CancelAsync(run.Id)" CanCancel="run => CurrentScope?.CanManage(run.ProjectId) == true"
+                   OnSelect="SelectRunAsync" SelectedRunId="runFilter" />
+    </MudPaper>
+}
+else if (loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
+}
+
+<MudPaper Outlined="true" Class="pa-4">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["DiagnosticsTitle"]</MudText>
+    <MudGrid Spacing="2" Class="mb-2">
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="string" Value="projectFilter" ValueChanged="FilterProjectAsync" Label="@L["Project"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       Clearable="true">
+                @foreach (var project in status?.Projects ?? [])
+                {
+                    <MudSelectItem T="string" Value="@project.ProjectId">@project.ProjectId</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="string" Value="severityFilter" ValueChanged="FilterSeverityAsync" Label="@L["MinimumSeverity"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                <MudSelectItem T="string" Value="@("info")">@L["SeverityInfo"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("warning")">@L["SeverityWarning"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("error")">@L["SeverityError"]</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="4" md="6" Class="d-flex align-center">
+            @if (runFilter is { } run)
+            {
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" OnClose="ClearRunFilterAsync" Class="ci-chip">@L["RunFilter", run.ToString()[..8]]</MudChip>
+            }
+            else
+            {
+                <MudText Typo="Typo.caption" Class="ci-muted">@L["SelectRunHint"]</MudText>
+            }
+        </MudItem>
+    </MudGrid>
+    <MudTable Items="diagnostics" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="DiagnosticSummary" Loading="loadingDiagnostics">
+        <HeaderContent>
+            <MudTh>@L["Time"]</MudTh>
+            <MudTh>@L["Severity"]</MudTh>
+            <MudTh>@L["Project"]</MudTh>
+            <MudTh>@L["Stage"]</MudTh>
+            <MudTh>@L["Path"]</MudTh>
+            <MudTh>@L["Message"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Time"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
+            <MudTd DataLabel="@L["Severity"]"><MudChip T="string" Size="Size.Small" Color="@Ui.SeverityColor(context.Severity)" Variant="Variant.Text" Class="ci-chip">@SeverityLabel(context.Severity)</MudChip></MudTd>
+            <MudTd DataLabel="@L["Project"]">@context.ProjectId</MudTd>
+            <MudTd DataLabel="@L["Stage"]"><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</MudTd>
+            <MudTd DataLabel="@L["Path"]"><span class="ci-mono ci-break">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></MudTd>
+            <MudTd DataLabel="@L["Message"]">
+                <span class="ci-break">@context.Message</span>
+                @if (context.Attempts > 1)
+                {
+                    <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["AttemptsCount", context.Attempts]</MudText>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoDiagnostics"]</MudText>
+        </NoRecordsContent>
+    </MudTable>
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.caption" Class="ci-muted">@L["DiagnosticsTotal", diagnosticsTotal]</MudText>
+        @if (DiagnosticPages > 1)
+        {
+            <MudPagination Count="DiagnosticPages" Selected="diagnosticsPage" SelectedChanged="DiagnosticsPageChangedAsync" Size="Size.Small" Color="Color.Primary" />
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    private const int DiagnosticsPageSize = 25;
+
+    [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
+
+    private IndexingStatus? status;
+    private IReadOnlyList<IndexRunSummary> runs = [];
+    private IReadOnlyList<DiagnosticSummary> diagnostics = [];
+    private int diagnosticsTotal;
+    private int diagnosticsPage = 1;
+    private string? projectFilter;
+    private string severityFilter = "warning";
+    private Guid? runFilter;
+    private bool loading;
+    private bool loadingDiagnostics;
+    private DateTime lastRefresh;
+
+    private int DiagnosticPages => (int)Math.Ceiling(diagnosticsTotal / (double)DiagnosticsPageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Progress.Changed += OnProgress;
+        Progress.Completed += OnCompleted;
+        projectFilter = string.IsNullOrWhiteSpace(ProjectParameter) ? null : ProjectParameter;
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        loading = true;
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var statusService = services.ServiceProvider.Get<IndexStatusService>();
+            status = await statusService.GetAsync(scope, null, 0, Aborted);
+            runs = await statusService.GetRunsAsync(scope, projectFilter, 50, Aborted);
+        });
+        loading = false;
+        lastRefresh = DateTime.UtcNow;
+        await LoadDiagnosticsAsync();
+    }
+
+    private async Task LoadDiagnosticsAsync()
+    {
+        loadingDiagnostics = true;
+        var offset = (diagnosticsPage - 1) * DiagnosticsPageSize;
+        await TryAsync(async () =>
+        {
+            var (items, total) = await QueryAsync((sp, scope, ct) =>
+                sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, projectFilter, runFilter, severityFilter, offset, DiagnosticsPageSize, ct));
+            diagnostics = items;
+            diagnosticsTotal = total;
+        });
+        loadingDiagnostics = false;
+    }
+
+    private async Task FilterProjectAsync(string? projectId)
+    {
+        projectFilter = string.IsNullOrWhiteSpace(projectId) ? null : projectId;
+        runFilter = null;
+        diagnosticsPage = 1;
+        await RefreshAsync();
+    }
+
+    private async Task FilterSeverityAsync(string severity)
+    {
+        severityFilter = severity;
+        diagnosticsPage = 1;
+        await LoadDiagnosticsAsync();
+    }
+
+    private async Task SelectRunAsync(IndexRunSummary run)
+    {
+        runFilter = run.Id == runFilter ? null : run.Id;
+        severityFilter = runFilter is null ? severityFilter : "info";
+        diagnosticsPage = 1;
+        await LoadDiagnosticsAsync();
+    }
+
+    private async Task ClearRunFilterAsync()
+    {
+        runFilter = null;
+        diagnosticsPage = 1;
+        await LoadDiagnosticsAsync();
+    }
+
+    private async Task DiagnosticsPageChangedAsync(int pageNumber)
+    {
+        diagnosticsPage = pageNumber;
+        await LoadDiagnosticsAsync();
+    }
+
+    private async Task IndexAsync(string projectId)
+    {
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            await Coordinator.EnqueueAsync(projectId, IndexTrigger.Manual, false, scope.DisplayName, Aborted);
+        }, L["IndexingQueued", projectId]);
+        if (ok) await RefreshAsync();
+    }
+
+    private async Task CancelAsync(Guid runId)
+    {
+        var projectId = runs.FirstOrDefault(r => r.Id == runId)?.ProjectId ?? Progress.Current.FirstOrDefault(p => p.RunId == runId)?.ProjectId;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (projectId is null || !scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (!await Coordinator.CancelAsync(runId, Aborted)) throw new InvalidOperationException(L["RunNotCancellable"]);
+        }, L["RunCancelRequested"]);
+        if (ok) await RefreshAsync();
+    }
+
+    private string SeverityLabel(string severity) => severity switch
+    {
+        "error" => L["SeverityError"],
+        "warning" => L["SeverityWarning"],
+        _ => L["SeverityInfo"],
+    };
+
+    private void OnProgress(IndexProgress progress) => _ = InvokeAsync(async () =>
+    {
+        // Keep the run table reasonably fresh while a run is active (at most every 5 seconds).
+        if (DateTime.UtcNow - lastRefresh > TimeSpan.FromSeconds(5) && !loading) await RefreshAsync();
+        StateHasChanged();
+    });
+
+    private void OnCompleted(string projectId) => _ = InvokeAsync(async () =>
+    {
+        await RefreshAsync();
+        StateHasChanged();
+    });
+
+    protected override void OnDispose()
+    {
+        Progress.Changed -= OnProgress;
+        Progress.Completed -= OnCompleted;
+    }
+}

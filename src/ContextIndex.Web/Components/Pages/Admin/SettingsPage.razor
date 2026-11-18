@@ -1,0 +1,208 @@
+@page "/admin/settings"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Projects
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Knowledge
+@inject ISettingsStore SettingsStore
+@inject IDialogService Dialogs
+
+<PageTitle>@L["Settings"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Settings"]" Subtitle="@L["SettingsSubtitle"]">
+    <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.SettingsBackupRestore" OnClick="ResetToDefaultsAsync" Disabled="@(settings is null)">@L["RestoreDefaults"]</MudButton>
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Undo" OnClick="LoadAsync" Disabled="saving">@L["DiscardChanges"]</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="@(saving || settings is null)">@L["Save"]</MudButton>
+</PageHeader>
+
+@if (settings is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else
+{
+    @if (!string.IsNullOrEmpty(validationMessage))
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3" ShowCloseIcon="true" CloseIconClicked="() => validationMessage = null">@validationMessage</MudAlert>
+    }
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="6">
+            <MudPaper Outlined="true" Class="pa-4 ci-card">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["IndexingDefaults"]</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6">
+                        <MudSelect T="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]" Variant="Variant.Outlined">
+                            <MudSelectItem T="IndexingMode" Value="IndexingMode.Manual">@L["IndexingModeManual"]</MudSelectItem>
+                            <MudSelectItem T="IndexingMode" Value="IndexingMode.Interval">@L["IndexingModeInterval"]</MudSelectItem>
+                            <MudSelectItem T="IndexingMode" Value="IndexingMode.Watch">@L["IndexingModeWatch"]</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="int" @bind-Value="settings.DefaultIntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="int" @bind-Value="settings.WatchDebounceSeconds" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="int" @bind-Value="settings.MaxRetryAttempts" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="int" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" Class="d-flex align-center">
+                        <MudSwitch T="bool" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Color="Color.Primary" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" lg="6">
+            <MudPaper Outlined="true" Class="pa-4 ci-card">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["SearchDefaults"]</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="4">
+                        <MudSelect T="string" @bind-Value="settings.DefaultSearchMode" Label="@L["DefaultSearchMode"]" Variant="Variant.Outlined">
+                            <MudSelectItem T="string" Value="@SearchModes.Hybrid">@L["ModeHybrid"]</MudSelectItem>
+                            <MudSelectItem T="string" Value="@SearchModes.Keyword">@L["ModeKeyword"]</MudSelectItem>
+                            <MudSelectItem T="string" Value="@SearchModes.Semantic">@L["ModeSemantic"]</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="6" sm="4">
+                        <MudNumericField T="int" @bind-Value="settings.SearchDefaultPageSize" Label="@L["DefaultPageSize"]" Min="1" Max="50" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="6" sm="4">
+                        <MudNumericField T="int" @bind-Value="settings.SearchMaxPageSize" Label="@L["MaxPageSize"]" Min="1" Max="50" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+                <MudText Typo="Typo.h6" Class="ci-section-title mt-4">@L["Chunking"]</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="6">
+                        <MudNumericField T="int" @bind-Value="settings.ChunkTargetCharacters" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudNumericField T="int" @bind-Value="settings.ChunkMaxCharacters" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+                <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["ChunkingHint"]</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["FileTypes"]</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" @bind-Value="documentationExtensions" Label="@L["DocumentationExtensions"]" Variant="Variant.Outlined"
+                                      HelperText="@L["ExtensionsListHint"]" Class="ci-mono" />
+                    </MudItem>
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" @bind-Value="codeExtensions" Label="@L["CodeExtensions"]" Variant="Variant.Outlined"
+                                      HelperText="@L["ExtensionsListHint"]" Class="ci-mono" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudTextField T="string" @bind-Value="excludePatterns" Label="@L["GlobalExcludePatterns"]" Variant="Variant.Outlined" Lines="8"
+                                      HelperText="@L["ExcludePatternsHint"]" Class="ci-mono" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" lg="6">
+            <MudPaper Outlined="true" Class="pa-4 ci-card">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["GraphLimits"]</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="6">
+                        <MudNumericField T="int" @bind-Value="settings.GraphDefaultDepth" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudNumericField T="int" @bind-Value="settings.GraphMaxDepth" Label="@L["GraphMaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudNumericField T="int" @bind-Value="settings.GraphDefaultNodeLimit" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudNumericField T="int" @bind-Value="settings.GraphMaxNodeLimit" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" lg="6">
+            <MudPaper Outlined="true" Class="pa-4 ci-card">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["PrivacyRetention"]</MudText>
+                <MudSwitch T="bool" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Color="Color.Warning" />
+                <MudText Typo="Typo.caption" Class="ci-muted d-block mb-3">@L["RecordQueryTextHint"]</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="4">
+                        <MudNumericField T="int" @bind-Value="settings.UsageRetentionDays" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudNumericField T="int" @bind-Value="settings.AuditRetentionDays" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudNumericField T="int" @bind-Value="settings.DiagnosticsRetentionDays" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+    <MudText Typo="Typo.caption" Class="ci-muted d-block mt-3">@L["SettingsApplyHint"]</MudText>
+}
+
+@code {
+    private SystemSettings? settings;
+    private string documentationExtensions = "";
+    private string codeExtensions = "";
+    private string excludePatterns = "";
+    private string? validationMessage;
+    private bool saving;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        validationMessage = null;
+        await TryAsync(async () => Bind(await SettingsStore.GetAsync(Aborted)));
+    }
+
+    private void Bind(SystemSettings value)
+    {
+        settings = value;
+        documentationExtensions = string.Join(", ", value.DocumentationExtensions);
+        codeExtensions = string.Join(", ", value.CodeExtensions);
+        excludePatterns = string.Join("\n", value.GlobalExcludePatterns);
+    }
+
+    private async Task ResetToDefaultsAsync()
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["RestoreDefaults"], L["RestoreDefaultsConfirm"], yesText: L["RestoreDefaults"], cancelText: L["Cancel"]);
+        if (confirmed == true) Bind(new SystemSettings());
+    }
+
+    private static List<string> Extensions(string text) =>
+        Ui.SplitList(text).Select(e => e.StartsWith('.') ? e.ToLowerInvariant() : "." + e.ToLowerInvariant()).Distinct().ToList();
+
+    private async Task SaveAsync()
+    {
+        if (settings is null) return;
+        saving = true;
+        validationMessage = null;
+        var value = settings.Clone();
+        value.DocumentationExtensions = Extensions(documentationExtensions);
+        value.CodeExtensions = Extensions(codeExtensions);
+        value.GlobalExcludePatterns = Ui.SplitLines(excludePatterns);
+        try
+        {
+            var actor = (await GetScopeAsync()).DisplayName;
+            await SettingsStore.SaveAsync(value, actor, Aborted);
+            Bind(value);
+            Snackbar.Add(L["SettingsSaved"], Severity.Success);
+        }
+        catch (ArgumentException ex)
+        {
+            validationMessage = ex.Message;
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Snackbar.Add(L["UnexpectedError"] + " " + ex.Message, Severity.Error);
+        }
+        saving = false;
+    }
+}
