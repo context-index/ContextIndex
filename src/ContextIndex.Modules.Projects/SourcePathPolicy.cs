@@ -51,6 +51,10 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         if (IsDevicePath(trimmed)) return Violation(SourcePathViolationReason.DevicePath, trimmed);
         if (!Path.IsPathFullyQualified(trimmed)) return Violation(SourcePathViolationReason.Relative, trimmed);
         var normalized = Normalize(trimmed);
+        // Reject a UNC path that no UNC root covers before touching the file system: resolving it would already make the
+        // server contact (and authenticate to) the host.
+        if (IsUnc(normalized) && !allowedRoots.Any(r => IsUnc(r) && IsSameOrUnder(normalized, r)))
+            return Violation(SourcePathViolationReason.UncNotAllowed, trimmed, normalized, suggested: normalized);
         var canonical = Canonical(trimmed);
         if (canonical is null) return Violation(SourcePathViolationReason.Unresolvable, trimmed);
 
