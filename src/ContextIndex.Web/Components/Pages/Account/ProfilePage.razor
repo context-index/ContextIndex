@@ -51,7 +51,8 @@
             <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ChangePasswordHint"]</MudText>
             <form @onsubmit="ChangePasswordAsync">
                 <MudTextField T="string" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
-                              Immediate="true" Required="true" MaxLength="256" Class="mb-3" UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "current-password" })" />
+                              Immediate="true" Required="true" MaxLength="256" Class="mb-3" Error="@HasError("currentPassword")" ErrorText="@ErrorFor("currentPassword")"
+                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "current-password" })" />
                 <MudTextField T="string" @bind-Value="newPassword" Label="@L["NewPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
                               Immediate="true" Required="true" MaxLength="256" Class="mb-3" HelperText="@L["PasswordRules"]"
                               Error="@HasError("password")" ErrorText="@ErrorFor("password")"

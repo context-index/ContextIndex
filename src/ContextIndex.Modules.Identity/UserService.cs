@@ -82,7 +82,10 @@ public sealed class UserService(
         if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException("Sign in to change your password.");
         var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException("User not found.");
         var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
-        if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["password"] = result.Errors.Select(e => e.Description).ToArray() });
+        // A wrong current password is reported on that field, rule violations on the new password.
+        if (!result.Succeeded) throw new ValidationException(result.Errors
+            .GroupBy(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch) ? "currentPassword" : "password")
+            .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-changed", Target = user.UserName }, cancellationToken);
     }
 
