@@ -14,6 +14,7 @@ using ContextIndex.Mcp;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.Components;
 using ContextIndex.Web.Security;
+using ContextIndex.Web.Security.OAuth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
@@ -91,6 +92,17 @@ public static class ContextIndexWebHost
                 return Task.CompletedTask;
             };
         });
+        // The periodic security-stamp check rebuilds the cookie principal from the database; keep the authentication method
+        // and the external groups (from OIDC sign-in) so group-based project grants survive the refresh.
+        builder.Services.Configure<SecurityStampValidatorOptions>(o => o.OnRefreshingPrincipal = context =>
+        {
+            if (context.NewPrincipal?.Identity is ClaimsIdentity identity && context.CurrentPrincipal is { } current)
+            {
+                foreach (var claim in current.FindAll(c => c.Type is "groups" or ContextIndexClaims.AuthMethod))
+                    if (!identity.HasClaim(claim.Type, claim.Value)) identity.AddClaim(new Claim(claim.Type, claim.Value));
+            }
+            return Task.CompletedTask;
+        });
         builder.Services.AddScoped<ApiKeyAuthenticationHandler>();
         var authentication = builder.Services.AddAuthentication(o =>
             {
@@ -102,13 +114,12 @@ public static class ContextIndexWebHost
             })
             .AddPolicyScheme(SmartScheme, "ContextIndex", o =>
             {
-                // API keys (X-Api-Key or "Bearer cix_...") for tools and MCP clients, cookies for the browser.
-                o.ForwardDefaultSelector = context =>
-                    ApiKeyAuthenticationHandler.ExtractSecret(context.Request.Headers) is not null
-                        ? ApiKeyAuthentication.Scheme
-                        : IdentityConstants.ApplicationScheme;
+                // API keys (X-Api-Key or "Bearer cix_...") for tools and MCP clients, other bearer tokens are OAuth access
+                // tokens, cookies for the browser. Unauthenticated MCP requests are challenged with RFC 9728 metadata.
+                o.ForwardDefaultSelector = context => SelectScheme(context, options);
             })
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthentication.Scheme, null);
+        if (options.OAuth.Enabled) builder.Services.AddContextIndexOAuth(authentication, options);
         if (options.Oidc.Enabled)
         {
             if (string.IsNullOrWhiteSpace(options.Oidc.Authority) || string.IsNullOrWhiteSpace(options.Oidc.ClientId))
@@ -129,6 +140,12 @@ public static class ContextIndexWebHost
                 foreach (var scope in options.Oidc.Scopes) o.Scope.Add(scope);
                 o.MapInboundClaims = false;
                 o.TokenValidationParameters.NameClaimType = "name";
+                // Claims returned only by the userinfo endpoint (common for groups) are otherwise dropped.
+                o.ClaimActions.MapUniqueJsonKey("preferred_username", "preferred_username");
+                o.ClaimActions.MapJsonKey(options.Oidc.GroupsClaim, options.Oidc.GroupsClaim);
+                // Provider errors (access_denied, invalid state/nonce, unreachable provider) end on the sign-in page, not in a 500.
+                o.Events.OnRemoteFailure = ExternalLogin.HandleRemoteFailureAsync;
+                o.Events.OnAccessDenied = ExternalLogin.HandleAccessDeniedAsync;
             });
         }
         builder.Services.AddAuthorizationBuilder()
@@ -150,6 +167,10 @@ public static class ContextIndexWebHost
             o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
+            // OAuth authorization/token/revocation endpoints: per client IP (MCP clients refresh tokens regularly).
+            o.AddPolicy("oauth", context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             o.AddPolicy("api", context => RateLimitPartition.GetTokenBucketLimiter(
                 context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new TokenBucketRateLimiterOptions
@@ -233,9 +254,15 @@ public static class ContextIndexWebHost
             app.UseExceptionHandler("/error", createScopeForErrors: true);
             if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
         }
+        if (options.OAuth.Enabled) app.UseMiddleware<OAuthTransportSecurityMiddleware>();
         app.Use(async (context, next) =>
         {
             var headers = context.Response.Headers;
+            // Sign-in and consent pages of an OAuth authorization request may finally redirect to the client's registered
+            // redirect URI; browsers apply form-action to that redirect, so allow exactly that origin.
+            var clientOrigin = options.OAuth.Enabled && HttpMethods.IsGet(context.Request.Method)
+                               && (context.Request.Path.StartsWithSegments("/account/login") || context.Request.Path.StartsWithSegments(OAuthEndpoints.ConsentPath))
+                ? await OAuthEndpoints.AuthorizationRedirectOriginAsync(context) : null;
             headers.XContentTypeOptions = "nosniff";
             headers.XFrameOptions = "DENY";
             headers["Referrer-Policy"] = "no-referrer";
@@ -243,8 +270,10 @@ public static class ContextIndexWebHost
             headers.ContentSecurityPolicy =
                 "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
                 "font-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' " +
-                (options.Oidc.Enabled && options.Oidc.Authority is { } authority ? authority : "") + "; object-src 'none'";
-            if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+                (options.Oidc.Enabled && options.Oidc.Authority is { } authority ? authority : "") + (clientOrigin is null ? "" : " " + clientOrigin) +
+                "; object-src 'none'";
+            if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp")
+                || context.Request.Path.StartsWithSegments("/connect"))
                 headers.CacheControl = "no-store";
             await next();
         });
@@ -274,6 +303,7 @@ public static class ContextIndexWebHost
         if (options.RemoteMcp.Enabled)
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
         app.MapAccountEndpoints();
+        if (options.OAuth.Enabled) app.MapOAuthEndpoints();
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
     }
 
@@ -291,7 +321,19 @@ public static class ContextIndexWebHost
         return Task.CompletedTask;
     }
 
-    private static bool IsApiKey(ClaimsPrincipal user) => user.FindFirstValue(ContextIndexClaims.AuthMethod) == "api_key";
+    // Delegated credentials (API keys, OAuth access tokens) are read-only and never satisfy interactive/management policies.
+    private static bool IsApiKey(ClaimsPrincipal user) => user.FindFirstValue(ContextIndexClaims.AuthMethod) is "api_key" or OAuthTokenAuthenticationHandler.AuthMethod;
+
+    private static string SelectScheme(HttpContext context, ContextIndexOptions options)
+    {
+        if (ApiKeyAuthenticationHandler.ExtractSecret(context.Request.Headers) is not null) return ApiKeyAuthentication.Scheme;
+        if (!options.OAuth.Enabled) return IdentityConstants.ApplicationScheme;
+        if (context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return OAuthConstants.TokenScheme;
+        if (context.Request.Path.StartsWithSegments(OAuthConstants.McpPath)
+            && !context.Request.Cookies.Keys.Any(k => k.StartsWith("ContextIndex.Auth", StringComparison.Ordinal)))
+            return OAuthConstants.McpScheme;
+        return IdentityConstants.ApplicationScheme;
+    }
 }
 
 /// <summary>Database providers available in this host.</summary>

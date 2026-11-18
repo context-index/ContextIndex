@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ContextIndex.TestIdentityProvider</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <Description>Simulated OpenID Connect provider (test users and groups) for automated and manual verification of ContextIndex external sign-in. Not for production use.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Brings Microsoft.IdentityModel.JsonWebTokens for signing ID tokens. -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+  </ItemGroup>
+</Project>

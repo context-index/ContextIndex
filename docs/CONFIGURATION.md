@@ -10,7 +10,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 |---|---|---|
 | `DataDirectory` | OS app-data folder | Database (SQLite), models, Data Protection keys, Git mirrors, plugins. Env: `ContextIndex__DataDirectory` or `CONTEXTINDEX_DATA`. |
 | `DeploymentMode` | `Local` | `Local`: binds to `127.0.0.1:5184` unless URLs are configured. `Central`: team server behind TLS (secure cookies, HSTS, forwarded headers). |
-| `PublicBaseUrl` | – | External URL in central deployments. |
+| `PublicBaseUrl` | – | External URL in central deployments. Also fixes the OAuth issuer and the MCP resource identifier (`<PublicBaseUrl>/mcp`); without it both are derived from the request host. |
 | `AllowInsecureHttp` | `false` | Central mode only: allow plain HTTP behind a TLS-terminating proxy. |
 | `TrustedProxies` | `[]` | Proxy IPs whose `X-Forwarded-*` headers are trusted (central mode). |
 | `Database:Provider` | `Sqlite` | `Sqlite` or `PostgreSql`. When set, overrides the UI selection. |
@@ -19,6 +19,12 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of approved plugin assemblies. |
 | `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
 | `RemoteMcp:RequestsPerMinute` | `240` | Per-user/key rate limit for API and MCP. |
+| `RemoteMcp:AllowDynamicClientRegistration` | `false` | Allow anonymous RFC 7591 registration of public OAuth clients at `/connect/register` (loopback/HTTPS redirect URIs only). |
+| `OAuth:Enabled` | `true` | Embedded OAuth 2.1 authorization server for remote MCP clients (`/connect/*`), see [MCP.md](MCP.md#oauth-for-remote-mcp-clients). |
+| `OAuth:AccessTokenLifetimeMinutes` | `60` | Access token lifetime (5–1440). |
+| `OAuth:RefreshTokenLifetimeDays` | `14` | Refresh token lifetime (1–365); refresh tokens rotate on use. |
+| `OAuth:SigningCertificatePath`, `OAuth:SigningCertificatePassword` | – | Optional PKCS#12 certificate for token signatures. Default: RSA key generated once in `<data>/keys`, encrypted with Data Protection. |
+| `OAuth:EncryptionCertificatePath`, `OAuth:EncryptionCertificatePassword` | – | Optional PKCS#12 certificate for access token encryption (same default). |
 | `Oidc:*` | disabled | External OpenID Connect sign-in, see below. |
 
 ### External sign-in (OpenID Connect)
@@ -40,9 +46,27 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 }
 ```
 
-Register the redirect URI `https://<host>/signin-oidc`. External users are provisioned as **Reader** unless a group maps to a role;
-project access is granted per user, role or external group under **Administration → Users & permissions**. Any OIDC provider
-works (Entra ID, Keycloak, Auth0, Okta, or an OpenIddict-based server).
+Register the redirect URI `https://<host>/signin-oidc` as a confidential client (authorization code + PKCE, `client_secret_post`).
+External users are provisioned as **Reader** unless a group maps to a role; project access is granted per user, role or external
+group under **Administration → Users & permissions**.
+
+- Users are matched by the provider's `sub` claim only (never by user name or e-mail). With `AutoProvisionUsers=false`, only
+  accounts that already exist for that subject can sign in. Disabled accounts are refused.
+- The role is derived from `AdministratorGroups`/`MaintainerGroups` on **every** sign-in (the provider is authoritative).
+- Groups are read from the ID token and the userinfo endpoint (`GroupsClaim`, default `groups`); group-based project grants apply
+  to the interactive session. Providers that emit group IDs instead of names (Entra ID) need the IDs in the settings and grants;
+  Entra ID's "groups overage" (more than 200 groups) is not resolved.
+- Provider errors, cancelled sign-ins and invalid state/nonce responses return to the sign-in page with an error.
+- HTTPS metadata is required except in the `Development` environment with an `http://` authority (local trials only).
+- RP-initiated logout at the provider is not performed; signing out ends the ContextIndex session only.
+
+**Verification status:** the external sign-in flow (redirects, PKCE, state/nonce/correlation checks, userinfo groups,
+provisioning, linking, role/group mapping, error handling) is covered by automated tests against a **simulated** provider
+(`tests/ContextIndex.TestIdentityProvider`). It has not been verified against a specific company IdP; test with yours before
+rollout. The simulated provider can also be run manually:
+`dotnet run --project tests/ContextIndex.TestIdentityProvider -- http://127.0.0.1:5199 http://127.0.0.1:5184/signin-oidc`
+(users `alice`/`alice` in `contextindex-admins`, `bob`/`bob` in `team-alpha`, `carol`/`carol` without groups; never use it in
+production).
 
 ## Runtime settings (UI, stored in the database)
 

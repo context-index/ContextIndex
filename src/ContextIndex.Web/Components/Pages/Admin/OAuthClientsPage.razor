@@ -1,0 +1,161 @@
+@page "/admin/oauth-clients"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Web.Security.OAuth
+@inject IDialogService Dialogs
+@inject ContextIndexOptions Options
+
+<PageTitle>@L["OAuthClients"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["OAuthClients"]" Subtitle="@L["OAuthClientsSubtitle"]" />
+
+@if (!Options.OAuth.Enabled)
+{
+    <MudAlert Severity="Severity.Info" Class="mb-4">@L["OAuthDisabledHint"]</MudAlert>
+}
+else
+{
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="4">
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@(editingId is null ? L["OAuthNewClient"] : L["OAuthEditClient"])</MudText>
+                <MudTextField T="string" @bind-Value="displayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="100" Required="true" Immediate="true"
+                              Error="@HasError("displayName")" ErrorText="@ErrorFor("displayName")" Class="mb-3" />
+                <MudTextField T="string" @bind-Value="clientId" Label="@L["OAuthClientId"]" Variant="Variant.Outlined" MaxLength="100" Disabled="@(editingId is not null)"
+                              HelperText="@L["OAuthClientIdHint"]" Error="@HasError("clientId")" ErrorText="@ErrorFor("clientId")" Class="mb-3" />
+                <MudTextField T="string" @bind-Value="redirectUris" Label="@L["OAuthRedirectUris"]" Variant="Variant.Outlined" Lines="4" Immediate="true"
+                              HelperText="@L["OAuthRedirectUrisHint"]" Error="@HasError("redirectUris")" ErrorText="@ErrorFor("redirectUris")" Class="mb-3" />
+                <MudStack Row="true" Spacing="2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync"
+                               Disabled="@(saving || string.IsNullOrWhiteSpace(displayName) || string.IsNullOrWhiteSpace(redirectUris))">@L["Save"]</MudButton>
+                    @if (editingId is not null)
+                    {
+                        <MudButton Variant="Variant.Text" OnClick="ResetForm">@L["Cancel"]</MudButton>
+                    }
+                </MudStack>
+            </MudPaper>
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["OAuthConnectionInfo"]</MudText>
+                <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["OAuthConnectionHint"]</MudText>
+                <CopyableCode Title="@L["OAuthMcpUrl"]" Code="@(BaseUrl + "/mcp")" Class="mb-2" />
+                <CopyableCode Title="@L["OAuthDiscovery"]" Code="@(BaseUrl + "/.well-known/oauth-authorization-server")" />
+                <MudText Typo="Typo.body2" Class="mt-3">
+                    @(Options.RemoteMcp.AllowDynamicClientRegistration ? L["OAuthDcrEnabled"] : L["OAuthDcrDisabled"])
+                </MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" lg="8">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["OAuthRegisteredClients"]</MudText>
+                <MudTable Items="clients" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="OAuthClientSummary" Loading="loading">
+                    <HeaderContent>
+                        <MudTh>@L["DisplayName"]</MudTh>
+                        <MudTh>@L["OAuthClientId"]</MudTh>
+                        <MudTh>@L["OAuthRedirectUris"]</MudTh>
+                        <MudTh>@L["Created"]</MudTh>
+                        <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@L["DisplayName"]">
+                            @context.DisplayName
+                            @if (context.Dynamic)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Warning" Class="ci-chip">@L["OAuthDynamicClient"]</MudChip>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["OAuthClientId"]"><span class="ci-mono">@context.ClientId</span></MudTd>
+                        <MudTd DataLabel="@L["OAuthRedirectUris"]">
+                            @foreach (var uri in context.RedirectUris)
+                            {
+                                <div class="ci-mono">@uri</div>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["Created"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
+                        <MudTd>
+                            <MudStack Row="true" Spacing="0" Justify="Justify.FlexEnd">
+                                <MudTooltip Text="@L["Edit"]">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="() => Edit(context)" aria-label="@L["EditNamed", context.DisplayName]" />
+                                </MudTooltip>
+                                <MudTooltip Text="@L["Delete"]">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteAsync(context)"
+                                                   aria-label="@L["DeleteNamed", context.DisplayName]" />
+                                </MudTooltip>
+                            </MudStack>
+                        </MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent>
+                        <MudText Typo="Typo.body2" Class="ci-muted">@L["OAuthNoClients"]</MudText>
+                    </NoRecordsContent>
+                </MudTable>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private IReadOnlyList<OAuthClientSummary> clients = [];
+    private string? editingId;
+    private string? displayName;
+    private string? clientId;
+    private string? redirectUris;
+    private bool loading;
+    private bool saving;
+
+    private string BaseUrl => !string.IsNullOrWhiteSpace(Options.PublicBaseUrl) ? Options.PublicBaseUrl.TrimEnd('/') : Navigation.BaseUri.TrimEnd('/');
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (!Options.OAuth.Enabled) return;
+        loading = true;
+        await TryAsync(async () => clients = await QueryAsync((sp, scope, ct) => sp.Get<OAuthClientService>().ListAsync(scope, ct)));
+        loading = false;
+    }
+
+    private void Edit(OAuthClientSummary client)
+    {
+        FieldErrors.Clear();
+        editingId = client.ClientId;
+        clientId = client.ClientId;
+        displayName = client.DisplayName;
+        redirectUris = string.Join("\n", client.RedirectUris);
+    }
+
+    private void ResetForm()
+    {
+        FieldErrors.Clear();
+        editingId = null;
+        clientId = null;
+        displayName = null;
+        redirectUris = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        var request = new OAuthClientRequest(clientId, displayName ?? "",
+            (redirectUris ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        var editing = editingId;
+        var ok = await TryAsync(() => ExecuteAsync((sp, scope, ct) => editing is null
+            ? sp.Get<OAuthClientService>().CreateAsync(scope, request, ct)
+            : sp.Get<OAuthClientService>().UpdateAsync(scope, editing, request, ct)), L["OAuthClientSaved", request.DisplayName]);
+        saving = false;
+        if (!ok) return;
+        ResetForm();
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(OAuthClientSummary client)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Delete"], L["OAuthDeleteConfirm", client.DisplayName], yesText: L["Delete"], cancelText: L["Cancel"]);
+        if (confirmed != true) return;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<OAuthClientService>().DeleteAsync(scope, client.ClientId, ct)),
+                L["OAuthClientDeleted", client.DisplayName]))
+        {
+            if (editingId == client.ClientId) ResetForm();
+            await LoadAsync();
+        }
+    }
+}

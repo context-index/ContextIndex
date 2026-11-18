@@ -1,0 +1,80 @@
+@page "/account/consent"
+@layout AuthLayout
+@attribute [Authorize(Policy = Policies.Interactive)]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Text.Json
+@using ContextIndex.Web.Security.OAuth
+@using OpenIddict.Abstractions
+@inject IStringLocalizer<SharedResource> L
+@inject IOpenIddictApplicationManager Applications
+
+<PageTitle>@L["OAuthConsentTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-auth">
+    <h1 class="ci-auth-title">@L["OAuthConsentTitle"]</h1>
+    @if (clientName is null)
+    {
+        <div class="ci-alert" role="alert">@L["OAuthConsentInvalid"]</div>
+    }
+    else
+    {
+        <p>@L["OAuthConsentIntro", clientName, HttpContext.User.Identity?.Name ?? ""]</p>
+        <p class="ci-muted">@L["OAuthConsentClient", ClientId ?? "", redirectHost ?? ""]</p>
+        @if (dynamicClient)
+        {
+            <div class="ci-alert" role="note">@L["OAuthConsentDynamicWarning"]</div>
+        }
+        <ul class="ci-consent-scopes">
+            @foreach (var scope in scopes)
+            {
+                <li><strong class="ci-mono">@scope</strong> – @ScopeText(scope)</li>
+            }
+        </ul>
+        <p class="ci-muted">@L["OAuthConsentReadOnly"]</p>
+        <form method="post" action="/connect/authorize" class="ci-form">
+            <AntiforgeryToken />
+            @foreach (var (key, value) in parameters)
+            {
+                <input type="hidden" name="@key" value="@value" />
+            }
+            <button type="submit" name="@OAuthEndpoints.DecisionField" value="approve" class="ci-button">@L["OAuthConsentApprove"]</button>
+            <button type="submit" name="@OAuthEndpoints.DecisionField" value="deny" class="ci-button ci-button-secondary">@L["OAuthConsentDeny"]</button>
+        </form>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "client_id")] private string? ClientId { get; set; }
+    [SupplyParameterFromQuery(Name = "redirect_uri")] private string? RedirectUri { get; set; }
+    [SupplyParameterFromQuery(Name = "scope")] private string? Scope { get; set; }
+
+    private string? clientName;
+    private string? redirectHost;
+    private bool dynamicClient;
+    private IReadOnlyList<string> scopes = [];
+    private List<KeyValuePair<string, string>> parameters = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Display only: the authorization endpoint validates the request again when the decision is posted.
+        if (string.IsNullOrEmpty(ClientId) || string.IsNullOrEmpty(RedirectUri)) return;
+        var application = await Applications.FindByClientIdAsync(ClientId);
+        if (application is null || !await Applications.ValidateRedirectUriAsync(application, RedirectUri)) return;
+        clientName = await Applications.GetDisplayNameAsync(application) ?? ClientId;
+        var properties = await Applications.GetPropertiesAsync(application);
+        dynamicClient = properties.TryGetValue(OAuthConstants.DynamicProperty, out var d) && d.ValueKind == JsonValueKind.True;
+        redirectHost = Uri.TryCreate(RedirectUri, UriKind.Absolute, out var uri) ? uri.GetLeftPart(UriPartial.Authority) : RedirectUri;
+        scopes = OAuthEndpoints.EffectiveScopes([.. (Scope ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)]);
+        parameters = HttpContext.Request.Query.SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string>(q.Key, v ?? ""))).ToList();
+    }
+
+    private string ScopeText(string scope) => scope switch
+    {
+        OAuthConstants.ReadScope => L["OAuthScopeRead"],
+        "openid" => L["OAuthScopeOpenId"],
+        "profile" => L["OAuthScopeProfile"],
+        "offline_access" => L["OAuthScopeOffline"],
+        _ => scope,
+    };
+}

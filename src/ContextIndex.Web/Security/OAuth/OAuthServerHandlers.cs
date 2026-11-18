@@ -1,0 +1,38 @@
+using ContextIndex.Core.Auditing;
+using Microsoft.AspNetCore;
+using ContextIndex.Infrastructure.Configuration;
+using OpenIddict.Abstractions;
+using OpenIddict.Server;
+using OpenIddict.Server.AspNetCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
+
+namespace ContextIndex.Web.Security.OAuth;
+
+/// <summary>Writes an audit entry for every successful token revocation (RFC 7009).</summary>
+public sealed class RevocationAuditHandler(IAuditLog audit) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleRevocationRequestContext>
+{
+    public async ValueTask HandleAsync(OpenIddictServerEvents.HandleRevocationRequestContext context)
+    {
+        if (context.IsRejected) return;
+        var principal = context.GenericTokenPrincipal;
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = principal?.GetClaim(Claims.Name) ?? principal?.GetClaim(Claims.Subject) ?? context.Request.ClientId ?? "?",
+            ActorId = principal?.GetClaim(Claims.Subject),
+            Action = "oauth.token-revoked",
+            Target = context.Request.ClientId,
+            Details = "token type: " + (principal?.GetTokenType() ?? "unknown"),
+        });
+    }
+}
+
+/// <summary>Advertises the RFC 7591 registration endpoint in the discovery documents when dynamic registration is enabled.</summary>
+public sealed class RegistrationEndpointMetadataHandler(ContextIndexOptions options) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleConfigurationRequestContext>
+{
+    public ValueTask HandleAsync(OpenIddictServerEvents.HandleConfigurationRequestContext context)
+    {
+        if (options.RemoteMcp.AllowDynamicClientRegistration && context.Transaction.GetHttpRequest() is { } request)
+            context.Metadata["registration_endpoint"] = OAuthUris.BaseUrl(request, options) + "/connect/register";
+        return ValueTask.CompletedTask;
+    }
+}

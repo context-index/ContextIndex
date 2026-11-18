@@ -768,4 +768,37 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Impact or dependency graph as a Mermaid diagram.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>Projects, source folders, statistics and indexing state.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Running and recent indexing runs with problems.</value></data>
+  <data name="OAuthClients" xml:space="preserve"><value>OAuth clients</value></data>
+  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (MCP clients, CLI agents, IDE extensions) that may request read-only access on behalf of users.</value></data>
+  <data name="OAuthDisabledHint" xml:space="preserve"><value>The OAuth authorization server is disabled (ContextIndex:OAuth:Enabled=false).</value></data>
+  <data name="OAuthNewClient" xml:space="preserve"><value>Register client</value></data>
+  <data name="OAuthEditClient" xml:space="preserve"><value>Edit client</value></data>
+  <data name="OAuthClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="OAuthClientIdHint" xml:space="preserve"><value>Optional. Generated when empty.</value></data>
+  <data name="OAuthRedirectUris" xml:space="preserve"><value>Redirect URIs</value></data>
+  <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>One per line. HTTPS, loopback HTTP (e.g. http://127.0.0.1/callback — without a port, any port is accepted) or a reverse-domain scheme.</value></data>
+  <data name="OAuthConnectionInfo" xml:space="preserve"><value>Connecting MCP clients</value></data>
+  <data name="OAuthConnectionHint" xml:space="preserve"><value>Clients discover the authorization server from the MCP endpoint and sign in with PKCE. Tokens are read-only.</value></data>
+  <data name="OAuthMcpUrl" xml:space="preserve"><value>MCP endpoint</value></data>
+  <data name="OAuthDiscovery" xml:space="preserve"><value>Authorization server metadata</value></data>
+  <data name="OAuthDcrEnabled" xml:space="preserve"><value>Dynamic client registration is enabled (loopback/HTTPS redirect URIs only).</value></data>
+  <data name="OAuthDcrDisabled" xml:space="preserve"><value>Dynamic client registration is disabled; register clients here.</value></data>
+  <data name="OAuthRegisteredClients" xml:space="preserve"><value>Registered clients</value></data>
+  <data name="OAuthDynamicClient" xml:space="preserve"><value>dynamic</value></data>
+  <data name="OAuthNoClients" xml:space="preserve"><value>No OAuth clients registered.</value></data>
+  <data name="OAuthClientSaved" xml:space="preserve"><value>Client {0} saved.</value></data>
+  <data name="OAuthClientDeleted" xml:space="preserve"><value>Client {0} deleted.</value></data>
+  <data name="OAuthDeleteConfirm" xml:space="preserve"><value>Delete {0}? Its consents and tokens are revoked immediately.</value></data>
+  <data name="OAuthConsentTitle" xml:space="preserve"><value>Authorize application</value></data>
+  <data name="OAuthConsentInvalid" xml:space="preserve"><value>This authorization request is invalid or the application is not registered.</value></data>
+  <data name="OAuthConsentIntro" xml:space="preserve"><value>{0} requests access to ContextIndex as {1}.</value></data>
+  <data name="OAuthConsentClient" xml:space="preserve"><value>Client ID {0}; you will be returned to {1}.</value></data>
+  <data name="OAuthConsentDynamicWarning" xml:space="preserve"><value>This application registered itself and was not reviewed by an administrator. Only continue if you started this sign-in yourself.</value></data>
+  <data name="OAuthConsentReadOnly" xml:space="preserve"><value>Access is read-only: the application can search and read the projects you can access, but can never change data or administer ContextIndex. It ends when you change your password or an administrator removes the application.</value></data>
+  <data name="OAuthConsentApprove" xml:space="preserve"><value>Allow read-only access</value></data>
+  <data name="OAuthConsentDeny" xml:space="preserve"><value>Deny</value></data>
+  <data name="OAuthScopeRead" xml:space="preserve"><value>search and read knowledge of your projects</value></data>
+  <data name="OAuthScopeOpenId" xml:space="preserve"><value>confirm your identity</value></data>
+  <data name="OAuthScopeProfile" xml:space="preserve"><value>your user name</value></data>
+  <data name="OAuthScopeOffline" xml:space="preserve"><value>stay connected until revoked (refresh tokens)</value></data>
 </root>

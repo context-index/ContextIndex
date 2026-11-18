@@ -52,7 +52,7 @@ src/
 
 ## Persistence
 
-One database per installation. Management data (projects, users, OpenIddict-ready identity tables, permissions, API keys, runs,
+One database per installation. Management data (projects, users, OpenIddict OAuth applications/authorizations/tokens, permissions, API keys, runs,
 diagnostics, audit, usage, settings) uses EF Core migrations; knowledge tables are created by provider-specific SQL inside the
 same migration history (schema versioning). SQLite uses WAL and a single in-process writer; PostgreSQL supports concurrent
 indexing (two parallel runs by default).
