@@ -37,7 +37,7 @@ public static class ApiEndpoints
             .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.");
 
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)
-            .AddEndpointFilter<DomainExceptionFilter>().RequireRateLimiting("api").WithTags("Knowledge");
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<QueryArrayLimitFilter>().RequireRateLimiting("api").WithTags("Knowledge");
         MapKnowledge(read);
 
         var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)

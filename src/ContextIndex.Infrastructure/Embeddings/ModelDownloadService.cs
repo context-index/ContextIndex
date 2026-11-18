@@ -56,6 +56,11 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
                 logger.LogInformation("Downloading {Url}", url);
                 using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
                 response.EnsureSuccessStatusCode();
+                // Never write more than the catalog size (plus a small margin) before the checksum is verified.
+                var maxBytes = file.SizeBytes + Math.Max(64 * 1024, file.SizeBytes / 100);
+                if (response.Content.Headers.ContentLength is { } length && length > maxBytes)
+                    throw new InvalidDataException($"{file.RemotePath} is larger than expected ({length} > {maxBytes} bytes).");
+                long fileBytes = 0;
                 var path = Path.Combine(staging, file.LocalName);
                 await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken))
                 await using (var destination = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
@@ -64,6 +69,8 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
                     int read;
                     while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
                     {
+                        fileBytes += read;
+                        if (fileBytes > maxBytes) throw new InvalidDataException($"{file.RemotePath} is larger than expected (> {maxBytes} bytes).");
                         await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                         done += read;
                         var fraction = Math.Min(0.99, (double)done / Math.Max(1, model.TotalBytes));

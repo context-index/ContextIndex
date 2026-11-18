@@ -126,16 +126,15 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         {
             // The page was closed while the operation was running.
         }
-        catch (Exception ex) when (ex is AccessDeniedException or NotFoundException or ArgumentException or InvalidOperationException
-                                       or AmbiguousEntityException or IOException or UnauthorizedAccessException or HttpRequestException
-                                       or TimeoutException or OperationCanceledException)
+        catch (Exception ex) when (ex is AmbiguousEntityException || SafeErrors.IsUserFacing(ex))
         {
             Snackbar.Add(ex.Message, Severity.Error);
         }
         catch (Exception ex)
         {
+            // Messages of framework/library exceptions (SQL, paths, internals) are logged, not shown.
             LoggerFactory.CreateLogger(GetType()).LogError(ex, "UI operation failed");
-            Snackbar.Add(L["UnexpectedError"] + " " + ex.Message, Severity.Error);
+            Snackbar.Add(L["UnexpectedError"], Severity.Error);
         }
         return false;
     }

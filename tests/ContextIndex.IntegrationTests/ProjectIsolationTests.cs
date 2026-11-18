@@ -96,6 +96,16 @@ public sealed class ProjectIsolationTests : IClassFixture<ProjectIsolationTests.
     }
 
     [Fact]
+    public async Task Oversized_query_arrays_are_rejected()
+    {
+        var client = fixture.CreateKeyClient(await fixture.CreateKeyAsync(fixture.ReaderId));
+        var many = string.Join("&", Enumerable.Range(0, 51).Select(i => "kind=k" + i));
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/search?q=zanzibarword&" + many)).StatusCode);
+        var fifty = string.Join("&", Enumerable.Range(0, 50).Select(i => "kind=k" + i));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/search?q=zanzibarword&" + fifty)).StatusCode);
+    }
+
+    [Fact]
     public async Task Reader_sees_only_granted_project_over_mcp()
     {
         var client = fixture.CreateKeyClient(await fixture.CreateKeyAsync(fixture.ReaderId));

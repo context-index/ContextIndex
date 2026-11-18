@@ -2,6 +2,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Projects;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Api;
@@ -34,6 +35,23 @@ public sealed class AdministratorScopeFilter : IEndpointFilter
     }
 }
 
+/// <summary>Rejects requests with oversized repeated query parameters (e.g. hundreds of project= or kind= values).</summary>
+public sealed class QueryArrayLimitFilter : IEndpointFilter
+{
+    public const int MaxValuesPerParameter = 50;
+
+    public ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        foreach (var (key, values) in context.HttpContext.Request.Query)
+        {
+            if (values.Count > MaxValuesPerParameter)
+                return ValueTask.FromResult<object?>(Results.Problem($"At most {MaxValuesPerParameter} values are allowed for '{key}'.",
+                    statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"));
+        }
+        return next(context);
+    }
+}
+
 /// <summary>Maps domain exceptions to RFC 7807 problem responses.</summary>
 public sealed class DomainExceptionFilter : IEndpointFilter
 {
@@ -60,13 +78,20 @@ public sealed class DomainExceptionFilter : IEndpointFilter
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
         }
-        catch (ArgumentException ex)
+        catch (ArgumentException ex) when (SafeErrors.IsUserFacing(ex))
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Invalid request");
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException ex) when (SafeErrors.IsUserFacing(ex))
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Conflict");
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException && !context.HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            // Framework/library exceptions can contain SQL, paths or internals: log them, return a generic message.
+            context.HttpContext.RequestServices.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger<DomainExceptionFilter>()
+                .LogError(ex, "Unexpected error in {Path}", context.HttpContext.Request.Path);
+            return Results.Problem(SafeErrors.GenericMessage, statusCode: StatusCodes.Status500InternalServerError, title: "Unexpected error");
         }
     }
 }

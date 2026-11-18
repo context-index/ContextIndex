@@ -88,7 +88,10 @@ public static class DependencyInjection
         services.AddScoped<IEmbeddingProfileStore, EmbeddingProfileStore>();
         services.AddSingleton<DomainEventPublisher>();
         services.AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>());
-        services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2));
+        // Embedding endpoints are loopback-only unless explicitly allowed per profile: never follow redirects (a redirect
+        // could leave the validated host).
+        services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddHttpClient("models", c => c.Timeout = TimeSpan.FromMinutes(60));
 
         // Git and source connectors (built-in + approved plugins)
