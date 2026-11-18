@@ -23,8 +23,8 @@ public sealed class SystemSettings
         "package-lock.json", "pubspec.lock", "*.map",
     ];
     public int MaxFileSizeKb { get; set; } = 2048;
-    public int ChunkTargetCharacters { get; set; } = 1500;
-    public int ChunkMaxCharacters { get; set; } = 3000;
+    public int ChunkTargetCharacters { get; set; } = 1200;
+    public int ChunkMaxCharacters { get; set; } = 2400;
 
     public int SearchDefaultPageSize { get; set; } = 10;
     public int SearchMaxPageSize { get; set; } = 50;

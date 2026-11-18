@@ -1,4 +1,4 @@
-namespace ContextIndex.Analyzers.Common;
+namespace ContextIndex.Core.Text;
 
 /// <summary>Maps character offsets to 1-based line numbers.</summary>
 public sealed class LineIndex

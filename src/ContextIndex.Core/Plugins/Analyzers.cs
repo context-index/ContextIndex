@@ -31,11 +31,16 @@ public sealed class AnalysisContext
     /// <summary>Lets document analyzers delegate embedded fragments (e.g. fenced SQL or Mermaid) to other analyzers.</summary>
     public IFragmentAnalyzer? Fragments { get; init; }
     public IServiceProvider? Services { get; init; }
+    /// <summary>Preferred chunk size in characters (see <see cref="Text.ChunkBuilder"/>).</summary>
+    public int ChunkTargetCharacters { get; init; } = Text.ChunkBuilder.DefaultTargetCharacters;
+    /// <summary>Maximum chunk size in characters.</summary>
+    public int ChunkMaxCharacters { get; init; } = Text.ChunkBuilder.DefaultMaxCharacters;
 
     public AnalysisContext WithCertainty(Certainty certainty) => new()
     {
         ProjectId = ProjectId, SourceName = SourceName, SourceKind = SourceKind, DocumentKey = DocumentKey,
         FactCertainty = certainty, Fragments = Fragments, Services = Services,
+        ChunkTargetCharacters = ChunkTargetCharacters, ChunkMaxCharacters = ChunkMaxCharacters,
     };
 }
 
