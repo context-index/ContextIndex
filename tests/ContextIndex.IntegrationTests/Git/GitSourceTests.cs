@@ -23,7 +23,9 @@ public sealed class GitSourceTests(GitFixture git) : IClassFixture<GitFixture>
 
     private void RequireGit() => Assert.SkipUnless(GitFixture.GitAvailable, "The git CLI is not installed.");
 
-    private static string Full(string path) => Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+    // Git reports link-resolved paths (macOS: /var -> /private/var), so compare resolved locations.
+    private static string Full(string path) =>
+        (ContextIndex.Modules.Projects.SourcePathPolicy.Canonical(path) ?? Path.GetFullPath(path)).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
     [Fact]
     public async Task Probe_and_inspector_detect_repository_branch_commit_worktrees_and_local_changes()

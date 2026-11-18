@@ -160,10 +160,18 @@ public static class PluginPackageScanner
 
     public static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
+    /// <summary>
+    /// True when <paramref name="path"/> lies inside <paramref name="directory"/>, comparing link-resolved locations: a
+    /// symbolic link inside the directory that points elsewhere is outside, and a directory reached through a link (macOS
+    /// /var -> /private/var, a symlinked data directory) still contains its files.
+    /// </summary>
     internal static bool IsInside(string directory, string path)
     {
-        var prefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
-        return Path.GetFullPath(path).StartsWith(prefix, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+        var resolvedDirectory = ContextIndex.Modules.Projects.SourcePathPolicy.Canonical(directory) ?? Path.GetFullPath(directory);
+        var resolvedPath = ContextIndex.Modules.Projects.SourcePathPolicy.Canonical(path);
+        if (resolvedPath is null) return false;
+        var prefix = Path.TrimEndingDirectorySeparator(resolvedDirectory) + Path.DirectorySeparatorChar;
+        return resolvedPath.StartsWith(prefix, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
             ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 

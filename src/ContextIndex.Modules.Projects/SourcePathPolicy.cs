@@ -48,6 +48,9 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         if (trimmed.Contains('\0')) return Violation(SourcePathViolationReason.InvalidCharacters, trimmed);
         var configured = ConfiguredRoots;
         var allowedRoots = configured.Select(Canonical).Where(r => r is not null).Cast<string>().ToList();
+        // Roots as configured (links not resolved), to recognise a link inside a root on systems whose temp/data paths
+        // themselves contain links (macOS: /var -> /private/var).
+        var enteredRoots = configured.Select(Normalize).ToList();
         if (IsDevicePath(trimmed)) return Violation(SourcePathViolationReason.DevicePath, trimmed);
         if (!Path.IsPathFullyQualified(trimmed)) return Violation(SourcePathViolationReason.Relative, trimmed);
         var normalized = Normalize(trimmed);
@@ -80,13 +83,13 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
             // The resolved location decides: a link inside a root that points outside it is rejected.
             if (allowedRoots.Any(r => IsSameOrUnder(canonical, r))) return null;
             var isLink = !string.Equals(normalized, canonical, PathComparison);
-            return isLink && allowedRoots.Any(r => IsSameOrUnder(normalized, r))
+            return isLink && allowedRoots.Concat(enteredRoots).Any(r => IsSameOrUnder(normalized, r))
                 ? Violation(SourcePathViolationReason.LinkOutsideAllowedRoots, trimmed, canonical, suggested: canonical)
-                : Violation(SourcePathViolationReason.OutsideAllowedRoots, trimmed, canonical, suggested: canonical);
+                : Violation(SourcePathViolationReason.OutsideAllowedRoots, trimmed, canonical, suggested: normalized);
         }
         if (options.DeploymentMode == DeploymentMode.Central)
-            return Violation(SourcePathViolationReason.NoRootsConfigured, trimmed, canonical, suggested: canonical);
-        return IsLocalFixedDrive(canonical) ? null : Violation(SourcePathViolationReason.NotLocalFixedDrive, trimmed, canonical, suggested: canonical);
+            return Violation(SourcePathViolationReason.NoRootsConfigured, trimmed, canonical, suggested: normalized);
+        return IsLocalFixedDrive(canonical) ? null : Violation(SourcePathViolationReason.NotLocalFixedDrive, trimmed, canonical, suggested: normalized);
     }
 
     /// <summary>
