@@ -19,6 +19,8 @@
     <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Web\ContextIndex.Web.csproj" />
     <ProjectReference Include="..\..\samples\ContextIndex.Samples.ProtoAnalyzer\ContextIndex.Samples.ProtoAnalyzer.csproj" ReferenceOutputAssembly="false" />
+    <!-- Built so that the stdio MCP tests can start the real command-line tool as a child process. -->
+    <ProjectReference Include="..\..\src\ContextIndex.Cli\ContextIndex.Cli.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
