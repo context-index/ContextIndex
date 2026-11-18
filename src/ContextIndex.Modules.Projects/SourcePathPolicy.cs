@@ -34,22 +34,31 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
     public SourcePathPolicyOptions Options => options;
 
     /// <summary>Returns null when the path is acceptable, otherwise a user-facing error message.</summary>
-    public string? Validate(string path)
+    public string? Validate(string path) => Check(path)?.Message;
+
+    /// <summary>The configured allowed roots (trimmed, empty entries removed) as entered in the configuration.</summary>
+    public IReadOnlyList<string> ConfiguredRoots =>
+        options.AllowedSourceRoots.Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r.Trim()).ToList();
+
+    /// <summary>Returns null when the path is acceptable, otherwise the reason with the details for an actionable message.</summary>
+    public SourcePathViolation? Check(string? path)
     {
-        if (string.IsNullOrWhiteSpace(path)) return "An absolute folder path is required.";
+        if (string.IsNullOrWhiteSpace(path)) return Violation(SourcePathViolationReason.Required, "");
         var trimmed = path.Trim();
-        if (trimmed.Contains('\0')) return NotAllowedMessage;
-        var allowedRoots = options.AllowedSourceRoots.Where(r => !string.IsNullOrWhiteSpace(r)).Select(Canonical).Where(r => r is not null).Cast<string>().ToList();
-        if (IsDevicePath(trimmed)) return NotAllowedMessage;
-        if (!Path.IsPathFullyQualified(trimmed)) return "The path must be absolute (as seen by the server).";
+        if (trimmed.Contains('\0')) return Violation(SourcePathViolationReason.InvalidCharacters, trimmed);
+        var configured = ConfiguredRoots;
+        var allowedRoots = configured.Select(Canonical).Where(r => r is not null).Cast<string>().ToList();
+        if (IsDevicePath(trimmed)) return Violation(SourcePathViolationReason.DevicePath, trimmed);
+        if (!Path.IsPathFullyQualified(trimmed)) return Violation(SourcePathViolationReason.Relative, trimmed);
         var normalized = Normalize(trimmed);
         var canonical = Canonical(trimmed);
-        if (canonical is null) return NotAllowedMessage;
+        if (canonical is null) return Violation(SourcePathViolationReason.Unresolvable, trimmed);
 
         if (IsUnc(normalized) || IsUnc(canonical))
         {
             // Network paths would make the server authenticate to arbitrary hosts (NTLM); only explicit roots may be UNC.
-            if (!allowedRoots.Any(r => IsUnc(r) && IsSameOrUnder(canonical, r) && IsSameOrUnder(normalized, r))) return NotAllowedMessage;
+            if (!allowedRoots.Any(r => IsUnc(r) && IsSameOrUnder(canonical, r) && IsSameOrUnder(normalized, r)))
+                return Violation(SourcePathViolationReason.UncNotAllowed, trimmed, canonical, suggested: IsUnc(canonical) ? canonical : normalized);
         }
         foreach (var denied in options.DeniedPaths.Where(d => !string.IsNullOrWhiteSpace(d)))
         {
@@ -57,28 +66,62 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
             {
                 foreach (var candidate in new[] { normalized, canonical })
                 {
-                    if (IsSameOrUnder(candidate, deniedForm) || IsSameOrUnder(deniedForm, candidate)) return NotAllowedMessage;
+                    if (IsSameOrUnder(candidate, deniedForm) || IsSameOrUnder(deniedForm, candidate))
+                        return Violation(SourcePathViolationReason.DataDirectory, trimmed, canonical) with { DeniedPath = Normalize(denied) };
                 }
             }
         }
         if (allowedRoots.Count > 0)
+        {
             // The resolved location decides: a link inside a root that points outside it is rejected.
-            return allowedRoots.Any(r => IsSameOrUnder(canonical, r)) ? null : NotAllowedMessage;
+            if (allowedRoots.Any(r => IsSameOrUnder(canonical, r))) return null;
+            var isLink = !string.Equals(normalized, canonical, PathComparison);
+            return isLink && allowedRoots.Any(r => IsSameOrUnder(normalized, r))
+                ? Violation(SourcePathViolationReason.LinkOutsideAllowedRoots, trimmed, canonical, suggested: canonical)
+                : Violation(SourcePathViolationReason.OutsideAllowedRoots, trimmed, canonical, suggested: canonical);
+        }
         if (options.DeploymentMode == DeploymentMode.Central)
-            return "Central deployments index only folders under ContextIndex:AllowedSourceRoots; ask an administrator to configure them.";
-        return IsLocalFixedDrive(canonical) ? null : NotAllowedMessage;
+            return Violation(SourcePathViolationReason.NoRootsConfigured, trimmed, canonical, suggested: canonical);
+        return IsLocalFixedDrive(canonical) ? null : Violation(SourcePathViolationReason.NotLocalFixedDrive, trimmed, canonical, suggested: canonical);
+    }
+
+    /// <summary>
+    /// <see cref="Check"/> plus an existence check (used for live validation in the folder editor, where a missing folder
+    /// is reported like the project validation does).
+    /// </summary>
+    public SourcePathViolation? CheckExisting(string? path)
+    {
+        if (Check(path) is { } violation) return violation;
+        return Directory.Exists(path!.Trim()) ? null : Violation(SourcePathViolationReason.DoesNotExist, path.Trim());
     }
 
     /// <summary>Returns null when the remote may be mirrored, otherwise a user-facing error message.</summary>
-    public string? ValidateRemote(string? url)
+    public string? ValidateRemote(string? url) => CheckRemote(url)?.Message;
+
+    /// <summary>Returns null when the remote may be mirrored, otherwise the reason (with the allowed hosts).</summary>
+    public SourcePathViolation? CheckRemote(string? url)
     {
         if (string.IsNullOrWhiteSpace(url) || !ProjectValidation.IsSupportedRemote(url))
-            return "A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required.";
-        if (options.AllowedRemoteHosts.Count == 0) return null;
+            return new SourcePathViolation { Reason = SourcePathViolationReason.RemoteNotSupported, Path = url?.Trim() ?? "" };
+        var hosts = options.AllowedRemoteHosts.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h.Trim()).ToList();
+        if (hosts.Count == 0) return null;
         var host = ProjectValidation.RemoteHost(url);
-        return host is not null && options.AllowedRemoteHosts.Any(h => string.Equals(h.Trim(), host, StringComparison.OrdinalIgnoreCase))
-            ? null : "The remote host is not in the list of allowed remote hosts of this server.";
+        if (host is not null && hosts.Any(h => string.Equals(h, host, StringComparison.OrdinalIgnoreCase))) return null;
+        return new SourcePathViolation
+        {
+            Reason = SourcePathViolationReason.RemoteHostNotAllowed, Path = url.Trim(), ResolvedPath = host ?? "?", AllowedRoots = hosts,
+            SuggestedEntry = host,
+        };
     }
+
+    /// <summary>Checks a registered folder: the remote for mirrors, the path otherwise.</summary>
+    public SourcePathViolation? CheckFolder(SourceFolder folder) =>
+        folder.GitMode == GitMode.RemoteMirror ? CheckRemote(folder.RemoteUrl) : Check(folder.Path);
+
+    private SourcePathViolation Violation(SourcePathViolationReason reason, string path, string? resolved = null, string? suggested = null) => new()
+    {
+        Reason = reason, Path = path, ResolvedPath = resolved, AllowedRoots = ConfiguredRoots, SuggestedEntry = suggested,
+    };
 
     /// <summary>Validates all folder locations of a project; returns errors keyed like <see cref="ProjectValidation"/>.</summary>
     public Dictionary<string, string[]> ValidateFolders(IEnumerable<SourceFolder> folders)
@@ -86,14 +129,9 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         var errors = new Dictionary<string, string[]>();
         foreach (var folder in folders)
         {
-            if (folder.GitMode == GitMode.RemoteMirror)
-            {
-                if (ValidateRemote(folder.RemoteUrl) is { } remote) errors[$"Folders[{folder.Name}].{nameof(SourceFolder.RemoteUrl)}"] = [remote];
-            }
-            else if (Validate(folder.Path) is { } error)
-            {
-                errors[$"Folders[{folder.Name}].{nameof(SourceFolder.Path)}"] = [error];
-            }
+            if (CheckFolder(folder) is not { } violation) continue;
+            var field = folder.GitMode == GitMode.RemoteMirror ? nameof(SourceFolder.RemoteUrl) : nameof(SourceFolder.Path);
+            errors[$"Folders[{folder.Name}].{field}"] = [violation.Message];
         }
         return errors;
     }

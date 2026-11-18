@@ -1,0 +1,52 @@
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Modules.Indexing.Coordination;
+
+/// <summary>
+/// Administrator view of the server's source policy (<c>ContextIndex:AllowedSourceRoots</c>, denied data directory,
+/// allowed remote hosts): the effective policy, every registered folder that violates it (with the latest indexing
+/// diagnostic that reported it) and the configuration that fixes them, plus live validation of a single path.
+/// </summary>
+public sealed class SourcePolicyService(IProjectsDb projects, IIndexingDb indexing, SourcePathPolicy? pathPolicy = null)
+{
+    /// <summary>Diagnostic component of the indexing errors written for folders rejected by the policy.</summary>
+    public const string DiagnosticComponent = "source-policy";
+
+    private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
+
+    public async Task<SourcePolicyReport> GetReportAsync(AccessScope scope, CancellationToken cancellationToken = default)
+    {
+        RequireAdministrator(scope);
+        var all = await projects.Projects.AsNoTracking().Include(p => p.Folders).OrderBy(p => p.Id).ToListAsync(cancellationToken);
+        var folders = all.SelectMany(p => p.Folders.Select(f => (Project: p, Folder: f))).ToList();
+        var rejected = folders.Where(f => policy.CheckFolder(f.Folder) is not null).Select(f => (Guid?)f.Folder.Id).ToList();
+        var lastReported = new Dictionary<Guid, DateTimeOffset>();
+        if (rejected.Count > 0)
+        {
+            var diagnostics = await indexing.IndexDiagnostics.AsNoTracking()
+                .Where(d => d.Component == DiagnosticComponent && rejected.Contains(d.SourceId))
+                .Select(d => new { d.SourceId, d.CreatedAt }).ToListAsync(cancellationToken);
+            foreach (var group in diagnostics.GroupBy(d => d.SourceId!.Value))
+                lastReported[group.Key] = group.Max(d => d.CreatedAt);
+        }
+        return SourcePolicyReport.Build(policy, folders, lastReported);
+    }
+
+    /// <summary>
+    /// Live validation of a folder location as an administrator types it: the policy check plus existence. Returns null
+    /// when the folder would be accepted.
+    /// </summary>
+    public SourcePathViolation? CheckPath(AccessScope scope, string? path, GitMode gitMode = GitMode.Auto, string? remoteUrl = null)
+    {
+        RequireAdministrator(scope);
+        return gitMode == GitMode.RemoteMirror ? policy.CheckRemote(remoteUrl) : policy.CheckExisting(path);
+    }
+
+    private static void RequireAdministrator(AccessScope scope)
+    {
+        if (!scope.IsAdministrator) throw new AccessDeniedException("Only administrators can view the source policy.");
+    }
+}
