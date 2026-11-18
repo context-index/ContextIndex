@@ -813,4 +813,38 @@
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Ohne Speichern verlassen</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Auf der Seite bleiben</value></data>
   <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Nur Administratoren können ändern, wo und was gelesen wird (Pfad, Git-Modus, Remote-URL, Dateiendungen).</value></data>
+  <data name="SourceRootsNone" xml:space="preserve"><value>keine</value></data>
+  <data name="SourcePathRequired" xml:space="preserve"><value>Ein absoluter Ordnerpfad ist erforderlich.</value></data>
+  <data name="SourcePathInvalidCharacters" xml:space="preserve"><value>Der Pfad enthält ungültige Zeichen.</value></data>
+  <data name="SourcePathDevicePath" xml:space="preserve"><value>Gerätepfade (\\?\…, \\.\…) werden nicht akzeptiert. Geben Sie den Ordner als Laufwerkspfad (C:\…) oder, falls erlaubt, als UNC-Pfad (\\server\freigabe\…) an.</value></data>
+  <data name="SourcePathRelative" xml:space="preserve"><value>Der Pfad muss absolut sein (aus Sicht des Servers).</value></data>
+  <data name="SourcePathUnresolvable" xml:space="preserve"><value>Der Server kann den Pfad nicht auflösen: Ein symbolischer Link oder eine Junction darin ist defekt oder nicht zugänglich. Reparieren Sie den Link oder registrieren Sie direkt den Zielordner.</value></data>
+  <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Netzwerkpfade (UNC) werden nur unterhalb eines ausdrücklich erlaubten UNC-Stammordners akzeptiert. Erlaubte Stammordner: {2}. Um diese Freigabe zu erlauben, trägt ein Administrator sie in ContextIndex:AllowedSourceRoots ein, z. B. {4}, und startet den Server neu.</value></data>
+  <data name="SourcePathDataDirectory" xml:space="preserve"><value>Der Ordner überschneidet sich mit dem ContextIndex-Datenverzeichnis ({3}), das die Schlüssel, die Datenbank und die Git-Spiegel enthält. Das Datenverzeichnis, seine übergeordneten Ordner und seine Unterordner werden nie indiziert; wählen Sie einen Ordner außerhalb davon.</value></data>
+  <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>Der Ordner liegt in keinem erlaubten Quell-Stammordner dieses Servers. Erlaubte Stammordner: {2}. Um ihn zu erlauben, trägt ein Administrator einen Stammordner in ContextIndex:AllowedSourceRoots ein, z. B. {4}, und startet den Server neu.</value></data>
+  <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>Der Ordner ist ein symbolischer Link oder eine Junction mit dem Ziel {1}, das außerhalb der erlaubten Quell-Stammordner ({2}) liegt. Registrieren Sie einen Ordner innerhalb eines Stammordners, oder lassen Sie einen Administrator das Linkziel in ContextIndex:AllowedSourceRoots eintragen, z. B. {4}, und den Server neu starten.</value></data>
+  <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Zentrale Installationen indizieren nur Ordner unterhalb von ContextIndex:AllowedSourceRoots, und es sind keine Stammordner konfiguriert. Ein Administrator muss einen eintragen, z. B. {4}, und den Server neu starten.</value></data>
+  <data name="SourcePathNotLocalFixedDrive" xml:space="preserve"><value>Ohne konfigurierte Quell-Stammordner werden nur Ordner auf lokalen Festplatten akzeptiert; dieser Ordner liegt auf einem Netzwerk-, optischen oder unbekannten Laufwerk. Um ihn zu erlauben, trägt ein Administrator ihn in ContextIndex:AllowedSourceRoots ein, z. B. {4}, und startet den Server neu.</value></data>
+  <data name="SourcePathDoesNotExist" xml:space="preserve"><value>Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</value></data>
+  <data name="SourcePathRemoteNotSupported" xml:space="preserve"><value>Eine Remote-Repository-URL (https://host/pfad, ssh://host/pfad oder git@host:pfad) ohne eingebettete Zugangsdaten ist erforderlich.</value></data>
+  <data name="SourcePathRemoteHostNotAllowed" xml:space="preserve"><value>Der Remote-Host {1} steht nicht in der Liste der erlaubten Remote-Hosts dieses Servers ({2}). Um ihn zu erlauben, trägt ein Administrator ihn in ContextIndex:Git:AllowedRemoteHosts ein, z. B. {4}, und startet den Server neu.</value></data>
+  <data name="SourcePathAccepted" xml:space="preserve"><value>Von der Quellrichtlinie dieses Servers akzeptiert.</value></data>
+  <data name="SourcePolicyTitle" xml:space="preserve"><value>Richtlinie für Quellordner</value></data>
+  <data name="SourcePolicyAllowedRoots" xml:space="preserve"><value>Erlaubte Quell-Stammordner</value></data>
+  <data name="SourcePolicyRootsMissing" xml:space="preserve"><value>Keine konfiguriert: Ein zentraler Server indiziert keinen lokalen Ordner, bis ContextIndex:AllowedSourceRoots gesetzt ist.</value></data>
+  <data name="SourcePolicyAnyLocalPath" xml:space="preserve"><value>jeder lokale Festplattenpfad (lokaler Modus, ContextIndex:AllowedSourceRoots ist leer)</value></data>
+  <data name="SourcePolicyDenied" xml:space="preserve"><value>Nie indiziert</value></data>
+  <data name="SourcePolicyDeniedHint" xml:space="preserve"><value>das Datenverzeichnis, seine übergeordneten Ordner und seine Unterordner</value></data>
+  <data name="SourcePolicyRemoteHosts" xml:space="preserve"><value>Erlaubte Remote-Hosts</value></data>
+  <data name="SourcePolicyAnyHost" xml:space="preserve"><value>jeder Host</value></data>
+  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>{0} registrierte(r) Ordner verletzen die Quellrichtlinie und werden nicht indiziert</value></data>
+  <data name="SourcePolicyViolationsHint" xml:space="preserve"><value>Diese Ordner wurden registriert, bevor die aktuelle Richtlinie galt (zum Beispiel vor dem Upgrade auf 1.0), oder die Konfiguration wurde geändert. Jeder Indexlauf überspringt sie und meldet einen Fehler. Tragen Sie die unten stehenden Stammordner in die Konfiguration ein und starten Sie den Server neu, oder verschieben bzw. entfernen Sie die Ordner.</value></data>
+  <data name="SourcePolicyReason" xml:space="preserve"><value>Grund und Abhilfe</value></data>
+  <data name="SourcePolicyLastReported" xml:space="preserve"><value>Zuletzt von der Indizierung gemeldet</value></data>
+  <data name="SourcePolicyNotReported" xml:space="preserve"><value>noch kein Lauf</value></data>
+  <data name="SourcePolicyNotFixable" xml:space="preserve"><value>Die Konfiguration kann diesen Ort nicht erlauben: Ändern Sie den Ordnerpfad oder entfernen Sie den Ordner.</value></data>
+  <data name="SourcePolicyFixTitle" xml:space="preserve"><value>Konfiguration, die die Ordner erlaubt</value></data>
+  <data name="SourcePolicyFixHint" xml:space="preserve"><value>Vollständige Listen einschließlich der bereits konfigurierten Stammordner (Konfigurations-Arrays werden nach Index zusammengeführt). Verwenden Sie eine der Formen und starten Sie dann den Server neu.</value></data>
+  <data name="SourcePolicyEnvironmentVariables" xml:space="preserve"><value>Umgebungsvariablen</value></data>
+  <data name="SourcePolicyNoViolations" xml:space="preserve"><value>Alle registrierten Ordner entsprechen der Quellrichtlinie.</value></data>
 </root>

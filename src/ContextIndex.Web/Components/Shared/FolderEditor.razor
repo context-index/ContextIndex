@@ -1,4 +1,6 @@
 ﻿@using ContextIndex.Core.Projects
+@implements IDisposable
+@implements IHandleEvent
 @inject IStringLocalizer<SharedResource> L
 
 <MudPaper Outlined="true" Class="pa-4 mb-3" data-testid="folder-editor">
@@ -28,9 +30,10 @@
                           MaxLength="63" HelperText="@L["FolderNameHint"]" Error="@Has("Name")" ErrorText="@Get("Name")" Required="true" />
         </MudItem>
         <MudItem xs="12" sm="8" md="6">
-            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Path" Label="@L["AbsolutePath"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
+            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Path" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["AbsolutePath"]"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
                           Disabled="@(Folder.GitMode == GitMode.RemoteMirror)" Placeholder="@PathPlaceholder" MaxLength="1024" Class="ci-mono"
-                          HelperText="@L["AbsolutePathHint"]" Error="@Has("Path")" ErrorText="@Get("Path")" />
+                          HelperText="@PathHelperText" Error="@(PathError is not null)" ErrorText="@PathError" />
         </MudItem>
         <MudItem xs="6" sm="4" md="3">
             <MudSelect T="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly">
@@ -40,7 +43,7 @@
             </MudSelect>
         </MudItem>
         <MudItem xs="6" sm="4" md="3">
-            <MudSelect T="GitMode" @bind-Value="Folder.GitMode" Label="@L["GitMode"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
+            <MudSelect T="GitMode" @bind-Value="Folder.GitMode" @bind-Value:after="CheckNowAsync" Label="@L["GitMode"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
                        HelperText="@GitModeHint">
                 <MudSelectItem T="GitMode" Value="GitMode.Auto">@L["GitModeAuto"]</MudSelectItem>
                 <MudSelectItem T="GitMode" Value="GitMode.WorkingTree">@L["GitModeWorkingTree"]</MudSelectItem>
@@ -64,9 +67,10 @@
         @if (Folder.GitMode == GitMode.RemoteMirror)
         {
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Immediate="true" @bind-Value="Folder.RemoteUrl" Label="@L["RemoteUrl"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
+                <MudTextField T="string" Immediate="true" @bind-Value="Folder.RemoteUrl" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["RemoteUrl"]"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
                               Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
-                              Error="@Has("RemoteUrl")" ErrorText="@Get("RemoteUrl")" />
+                              Error="@(RemoteError is not null)" ErrorText="@RemoteError" />
             </MudItem>
         }
         <MudItem xs="6" sm="4" md="3">
@@ -181,9 +185,45 @@
     /// <summary>Path, Git mode, remote URL and file extensions are administrator-only (maintainers see them read-only).</summary>
     [Parameter] public bool LocationReadOnly { get; set; }
     [Parameter] public EventCallback OnRemove { get; set; }
+    /// <summary>
+    /// Raised after every change made in the editor. The folder is edited in place, so the page must re-render to update
+    /// its unsaved-changes state and Save button (events handled here only re-render this component).
+    /// </summary>
+    [Parameter] public EventCallback Changed { get; set; }
     [Parameter] public bool ShowGit { get; set; }
     [Parameter] public ContextIndex.Core.Projects.GitFolderInfo? Git { get; set; }
     [Parameter] public bool GitLoading { get; set; }
+    /// <summary>
+    /// Live validation of the location against the server's source policy (administrators): called debounced while the path
+    /// or remote URL is typed, on blur and when the Git mode changes. Null: no live validation (read-only editors).
+    /// </summary>
+    [Parameter] public Func<SourceFolder, CancellationToken, Task<SourcePathViolation?>>? ValidateLocation { get; set; }
+
+    /// <summary>Delay after the last keystroke before the location is validated.</summary>
+    public static readonly TimeSpan ValidationDelay = TimeSpan.FromMilliseconds(400);
+
+    private SourcePathViolation? liveViolation;
+    private string? checkedLocation;
+    private CancellationTokenSource? pendingCheck;
+
+    private bool LiveValidation => ValidateLocation is not null && !ReadOnly && !LocationReadOnly;
+
+    private string CurrentLocation => $"{Folder.GitMode}|{Folder.Path}|{Folder.RemoteUrl}";
+
+    /// <summary>
+    /// The live check covers everything the server reports for the location (required, absolute, existing, policy), so once
+    /// the current location has been checked its result replaces an error of an earlier save attempt.
+    /// </summary>
+    private bool LocationChecked => LiveValidation && checkedLocation == CurrentLocation;
+
+    private string? PathError => Folder.GitMode == GitMode.RemoteMirror ? Get("Path")
+        : LocationChecked ? (liveViolation is { } v ? SourcePolicyText.Describe(L, v) : null) : Get("Path");
+
+    private string? RemoteError => Folder.GitMode != GitMode.RemoteMirror ? Get("RemoteUrl")
+        : LocationChecked ? (liveViolation is { } v ? SourcePolicyText.Describe(L, v) : null) : Get("RemoteUrl");
+
+    private string PathHelperText => LocationChecked && liveViolation is null && !string.IsNullOrWhiteSpace(Folder.Path)
+        ? L["SourcePathAccepted"] : L["AbsolutePathHint"];
 
     private static readonly string PathPlaceholder = OperatingSystem.IsWindows() ? "C:\\repos\\product\\docs" : "/srv/repos/product/docs";
 
@@ -206,6 +246,72 @@
         bound = Folder;
         extensionsText = string.Join(", ", Folder.IncludeExtensions);
         excludeText = string.Join("\n", Folder.ExcludePatterns);
+        checkedLocation = null;
+        liveViolation = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Registered folders are checked once when the editor opens, so folders that a changed policy rejects are flagged
+        // immediately (new, empty folders are checked when a path is entered).
+        if (firstRender && LiveValidation && !string.IsNullOrWhiteSpace(Folder.GitMode == GitMode.RemoteMirror ? Folder.RemoteUrl : Folder.Path))
+            await CheckNowAsync();
+    }
+
+    private async Task LocationEditedAsync()
+    {
+        if (!LiveValidation) return;
+        pendingCheck?.Cancel();
+        var cancellation = pendingCheck = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(ValidationDelay, cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        await CheckAsync(cancellation.Token);
+    }
+
+    private async Task CheckNowAsync()
+    {
+        if (!LiveValidation) return;
+        pendingCheck?.Cancel();
+        var cancellation = pendingCheck = new CancellationTokenSource();
+        await CheckAsync(cancellation.Token);
+    }
+
+    private async Task CheckAsync(CancellationToken cancellationToken)
+    {
+        var location = CurrentLocation;
+        if (location == checkedLocation || ValidateLocation is null) return;
+        var violation = await ValidateLocation(Folder, cancellationToken);
+        // A newer edit (or check) supersedes this result.
+        if (cancellationToken.IsCancellationRequested || location != CurrentLocation) return;
+        liveViolation = violation;
+        checkedLocation = location;
+        StateHasChanged();
+    }
+
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        var task = callback.InvokeAsync(arg);
+        StateHasChanged();
+        if (Changed.HasDelegate) await Changed.InvokeAsync();
+        if (task.IsCompleted)
+        {
+            await task;
+            return;
+        }
+        await task;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        pendingCheck?.Cancel();
+        pendingCheck?.Dispose();
     }
 
     private bool Has(string key) => Errors.ContainsKey(key);

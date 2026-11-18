@@ -813,4 +813,38 @@
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Leave without saving</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Stay on this page</value></data>
   <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Only administrators can change where and what is read (path, Git mode, remote URL, file extensions).</value></data>
+  <data name="SourceRootsNone" xml:space="preserve"><value>none</value></data>
+  <data name="SourcePathRequired" xml:space="preserve"><value>An absolute folder path is required.</value></data>
+  <data name="SourcePathInvalidCharacters" xml:space="preserve"><value>The path contains invalid characters.</value></data>
+  <data name="SourcePathDevicePath" xml:space="preserve"><value>Device paths (\\?\…, \\.\…) are not accepted. Enter the folder as a drive path (C:\…) or, if allowed, as a UNC path (\\server\share\…).</value></data>
+  <data name="SourcePathRelative" xml:space="preserve"><value>The path must be absolute (as seen by the server).</value></data>
+  <data name="SourcePathUnresolvable" xml:space="preserve"><value>The path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. Fix the link or register its target folder directly.</value></data>
+  <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Network (UNC) paths are only accepted under an explicitly allowed UNC root. Allowed roots: {2}. To allow this share, an administrator adds it to ContextIndex:AllowedSourceRoots, e.g. {4}, and restarts the server.</value></data>
+  <data name="SourcePathDataDirectory" xml:space="preserve"><value>The folder overlaps the ContextIndex data directory ({3}), which holds the keys, the database and the Git mirrors. The data directory, its parent folders and its subfolders are never indexed; choose a folder outside it.</value></data>
+  <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>The folder is not inside an allowed source root of this server. Allowed roots: {2}. To allow it, an administrator adds a root to ContextIndex:AllowedSourceRoots, e.g. {4}, and restarts the server.</value></data>
+  <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>The folder is a symbolic link or junction that resolves to {1}, which is outside the allowed source roots ({2}). Register a folder inside a root, or have an administrator add the link target to ContextIndex:AllowedSourceRoots, e.g. {4}, and restart the server.</value></data>
+  <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured. An administrator must add one, e.g. {4}, and restart the server.</value></data>
+  <data name="SourcePathNotLocalFixedDrive" xml:space="preserve"><value>Without configured source roots only folders on local fixed drives are accepted; this folder is on a network, optical or unknown drive. To allow it, an administrator adds it to ContextIndex:AllowedSourceRoots, e.g. {4}, and restarts the server.</value></data>
+  <data name="SourcePathDoesNotExist" xml:space="preserve"><value>The folder does not exist or is not accessible to the server.</value></data>
+  <data name="SourcePathRemoteNotSupported" xml:space="preserve"><value>A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required.</value></data>
+  <data name="SourcePathRemoteHostNotAllowed" xml:space="preserve"><value>The remote host {1} is not in the list of allowed remote hosts of this server ({2}). To allow it, an administrator adds it to ContextIndex:Git:AllowedRemoteHosts, e.g. {4}, and restarts the server.</value></data>
+  <data name="SourcePathAccepted" xml:space="preserve"><value>Accepted by the source policy of this server.</value></data>
+  <data name="SourcePolicyTitle" xml:space="preserve"><value>Source folder policy</value></data>
+  <data name="SourcePolicyAllowedRoots" xml:space="preserve"><value>Allowed source roots</value></data>
+  <data name="SourcePolicyRootsMissing" xml:space="preserve"><value>None configured: a central server indexes no local folder until ContextIndex:AllowedSourceRoots is set.</value></data>
+  <data name="SourcePolicyAnyLocalPath" xml:space="preserve"><value>any local fixed path (local mode, ContextIndex:AllowedSourceRoots is empty)</value></data>
+  <data name="SourcePolicyDenied" xml:space="preserve"><value>Never indexed</value></data>
+  <data name="SourcePolicyDeniedHint" xml:space="preserve"><value>the data directory, its parent folders and its subfolders</value></data>
+  <data name="SourcePolicyRemoteHosts" xml:space="preserve"><value>Allowed remote hosts</value></data>
+  <data name="SourcePolicyAnyHost" xml:space="preserve"><value>any host</value></data>
+  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>{0} registered folder(s) violate the source policy and are not indexed</value></data>
+  <data name="SourcePolicyViolationsHint" xml:space="preserve"><value>These folders were registered before the current policy applied (for example before upgrading to 1.0) or the configuration changed. Every indexing run skips them and reports an error. Add the roots below to the configuration and restart the server, or move or remove the folders.</value></data>
+  <data name="SourcePolicyReason" xml:space="preserve"><value>Reason and fix</value></data>
+  <data name="SourcePolicyLastReported" xml:space="preserve"><value>Last reported by indexing</value></data>
+  <data name="SourcePolicyNotReported" xml:space="preserve"><value>no run yet</value></data>
+  <data name="SourcePolicyNotFixable" xml:space="preserve"><value>Configuration cannot allow this location: change the folder path or remove the folder.</value></data>
+  <data name="SourcePolicyFixTitle" xml:space="preserve"><value>Configuration that allows the folders</value></data>
+  <data name="SourcePolicyFixHint" xml:space="preserve"><value>Complete lists including the roots already configured (configuration arrays are merged by index). Use one form, then restart the server.</value></data>
+  <data name="SourcePolicyEnvironmentVariables" xml:space="preserve"><value>Environment variables</value></data>
+  <data name="SourcePolicyNoViolations" xml:space="preserve"><value>All registered folders comply with the source policy.</value></data>
 </root>
