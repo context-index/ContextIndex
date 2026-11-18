@@ -114,6 +114,8 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Folder("manuals").GetByRole(AriaRole.Button, new() { Name = "Remove folder" }).ClickAsync();
         await Expect(Page.GetByText("Folders (0)")).ToBeVisibleAsync();
         await SaveAsync();
+        // The snackbar of the previous save may still be visible: wait for the page state of this save.
+        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Project saved.");
         stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "folders-test"));
         Assert.Empty(stored!.Folders);
@@ -136,6 +138,8 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await ConfirmDialogAsync("Remove");
         await Expect(Page.GetByText("Folders (0)")).ToBeVisibleAsync();
         await SaveAsync();
+        // The snackbar of the previous save may still be visible: wait for the page state of this save.
+        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Project saved.");
         await AssertHealthyAsync();
     }

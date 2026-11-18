@@ -458,9 +458,11 @@ else
         {
             SetProject(Clone(saved));
             await ReloadStatusAsync();
-            await LoadGitAsync();
         }
         saving = false;
+        // Refreshing the Git information runs git for every folder and can take long on a busy server; it is not part of
+        // saving, so the page is editable (and can be saved again) meanwhile.
+        if (ok && saved is not null) await LoadGitAsync();
     }
 
     private async Task IndexAsync(bool fullRebuild)

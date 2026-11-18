@@ -10,8 +10,8 @@ using static Microsoft.Playwright.Assertions;
 namespace ContextIndex.E2ETests.Tests;
 
 /// <summary>
-/// A server with <c>ContextIndex:AllowedSourceRoots</c> configured, one project inside the root (managed by a maintainer)
-/// and one project registered before the policy applied (its folder lies outside every root, as after an upgrade).
+/// A server with <c>ContextIndex:AllowedSourceRoots</c> configured, two projects inside the root (one of them managed by a
+/// maintainer) and one project registered before the policy applied (its folder lies outside every root, as after an upgrade).
 /// </summary>
 public sealed class SourceRootsServerFixture : ServerFixture
 {
@@ -44,9 +44,12 @@ public sealed class SourceRootsServerFixture : ServerFixture
         Directory.CreateDirectory(docs);
         await File.WriteAllTextAsync(Path.Combine(docs, "readme.md"), "# Policy docs\n");
         await app.CreateProjectAsync("policy", "Policy project", ("docs", docs, SourceKind.Documentation));
+        var maintained = Path.Combine(AllowedRoot, "maintained");
+        Directory.CreateDirectory(maintained);
+        await app.CreateProjectAsync("maintained", "Maintained project", ("docs", maintained, SourceKind.Documentation));
         await app.WithScopeAsync(async sp =>
         {
-            await sp.GetRequiredService<UserService>().GrantAsync(AppServer.AdminScope, "policy", PrincipalType.User, maintainerId, AccessLevel.Manage, CancellationToken.None);
+            await sp.GetRequiredService<UserService>().GrantAsync(AppServer.AdminScope, "maintained", PrincipalType.User, maintainerId, AccessLevel.Manage, CancellationToken.None);
             // Registered before the policy applied: written directly, as an upgrade leaves it.
             var db = sp.GetRequiredService<IProjectsDb>();
             db.Projects.Add(new Project
@@ -164,7 +167,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
     public async Task Maintainer_sees_folder_locations_read_only_without_policy_details()
     {
         await SwitchUserAsync(SourceRootsServerFixture.MaintainerUser, SourceRootsServerFixture.MaintainerPassword);
-        await GotoAsync("/projects/policy");
+        await GotoAsync("/projects/maintained");
         var editor = Page.GetByTestId("folder-editor").First;
         await Expect(editor.GetByLabel("Folder name")).ToHaveValueAsync("docs");
         await Expect(editor.GetByLabel("Absolute path")).ToHaveAttributeAsync("readonly", "");
