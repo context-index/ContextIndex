@@ -57,10 +57,10 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="6" md="2">
-                <MudTextField T="string" @bind-Value="branch" Label="@L["Branch"]" Variant="Variant.Outlined" Clearable="true" MaxLength="200" />
+                <MudTextField T="string" Immediate="true" @bind-Value="branch" Label="@L["Branch"]" Variant="Variant.Outlined" Clearable="true" MaxLength="200" />
             </MudItem>
             <MudItem xs="6" md="3">
-                <MudTextField T="string" @bind-Value="pathPrefix" Label="@L["PathPrefix"]" Variant="Variant.Outlined" Clearable="true" MaxLength="400"
+                <MudTextField T="string" Immediate="true" @bind-Value="pathPrefix" Label="@L["PathPrefix"]" Variant="Variant.Outlined" Clearable="true" MaxLength="400"
                               Placeholder="docs/orders" />
             </MudItem>
             <MudItem xs="12" Class="d-flex flex-wrap gap-4">

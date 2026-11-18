@@ -145,11 +145,11 @@
         {
             <MudGrid Spacing="2">
                 <MudItem xs="12" sm="6">
-                    <MudTextField T="string" @bind-Value="editing.Id" Label="@L["ProfileId"]" Variant="Variant.Outlined" ReadOnly="@(!isNew)" MaxLength="64"
+                    <MudTextField T="string" Immediate="true" @bind-Value="editing.Id" Label="@L["ProfileId"]" Variant="Variant.Outlined" ReadOnly="@(!isNew)" MaxLength="64"
                                   Required="true" Class="ci-mono" HelperText="@(isNew ? L["ProfileIdHint"].Value : null)" />
                 </MudItem>
                 <MudItem xs="12" sm="6">
-                    <MudTextField T="string" @bind-Value="editing.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Required="true" />
+                    <MudTextField T="string" Immediate="true" @bind-Value="editing.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Required="true" />
                 </MudItem>
                 <MudItem xs="12" sm="6">
                     <MudSelect T="string" Value="editing.Provider" ValueChanged="ProviderChanged" Label="@L["Provider"]" Variant="Variant.Outlined">
@@ -171,14 +171,14 @@
                     }
                     else
                     {
-                        <MudTextField T="string" @bind-Value="editing.Model" Label="@L["Model"]" Variant="Variant.Outlined" MaxLength="200" Required="true"
+                        <MudTextField T="string" Immediate="true" @bind-Value="editing.Model" Label="@L["Model"]" Variant="Variant.Outlined" MaxLength="200" Required="true"
                                       Placeholder="@(editing.Provider == "ollama" ? "bge-m3" : "text-embedding-nomic-embed-text-v1.5")" Class="ci-mono" />
                     }
                 </MudItem>
                 @if (editing.Provider != "onnx")
                 {
                     <MudItem xs="12" sm="8">
-                        <MudTextField T="string" @bind-Value="editing.Endpoint" Label="@L["Endpoint"]" Variant="Variant.Outlined" MaxLength="500" Class="ci-mono"
+                        <MudTextField T="string" Immediate="true" @bind-Value="editing.Endpoint" Label="@L["Endpoint"]" Variant="Variant.Outlined" MaxLength="500" Class="ci-mono"
                                       Placeholder="@(editing.Provider == "ollama" ? "http://localhost:11434" : "http://localhost:1234/v1")" HelperText="@L["EndpointHint"]" />
                     </MudItem>
                     <MudItem xs="12" sm="4" Class="d-flex align-center">
@@ -190,22 +190,22 @@
                     }
                 }
                 <MudItem xs="6" sm="3">
-                    <MudNumericField T="int" @bind-Value="editing.Dimensions" Label="@L["Dimensions"]" Min="0" Max="16384" Variant="Variant.Outlined" HelperText="@L["DimensionsHint"]" />
+                    <MudNumericField T="int" Immediate="true" @bind-Value="editing.Dimensions" Label="@L["Dimensions"]" Min="0" Max="16384" Variant="Variant.Outlined" HelperText="@L["DimensionsHint"]" />
                 </MudItem>
                 <MudItem xs="6" sm="3">
-                    <MudNumericField T="int" @bind-Value="editing.MaxInputTokens" Label="@L["MaxInputTokens"]" Min="16" Max="8192" Variant="Variant.Outlined" />
+                    <MudNumericField T="int" Immediate="true" @bind-Value="editing.MaxInputTokens" Label="@L["MaxInputTokens"]" Min="16" Max="8192" Variant="Variant.Outlined" />
                 </MudItem>
                 <MudItem xs="6" sm="3">
-                    <MudNumericField T="int" @bind-Value="editing.BatchSize" Label="@L["BatchSize"]" Min="1" Max="256" Variant="Variant.Outlined" />
+                    <MudNumericField T="int" Immediate="true" @bind-Value="editing.BatchSize" Label="@L["BatchSize"]" Min="1" Max="256" Variant="Variant.Outlined" />
                 </MudItem>
                 <MudItem xs="6" sm="3">
-                    <MudTextField T="string" @bind-Value="editing.Revision" Label="@L["Revision"]" Variant="Variant.Outlined" MaxLength="64" Class="ci-mono" HelperText="@L["RevisionHint"]" />
+                    <MudTextField T="string" Immediate="true" @bind-Value="editing.Revision" Label="@L["Revision"]" Variant="Variant.Outlined" MaxLength="64" Class="ci-mono" HelperText="@L["RevisionHint"]" />
                 </MudItem>
                 <MudItem xs="12" sm="6">
-                    <MudTextField T="string" @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="query: " />
+                    <MudTextField T="string" Immediate="true" @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="query: " />
                 </MudItem>
                 <MudItem xs="12" sm="6">
-                    <MudTextField T="string" @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="passage: " />
+                    <MudTextField T="string" Immediate="true" @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="passage: " />
                 </MudItem>
                 <MudItem xs="12" Class="d-flex flex-wrap gap-4">
                     <MudSwitch T="bool" @bind-Value="editing.Enabled" Label="@L["Enabled"]" Color="Color.Primary" />

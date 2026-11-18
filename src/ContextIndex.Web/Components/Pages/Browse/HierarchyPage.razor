@@ -20,10 +20,10 @@
             </MudSelect>
         </MudItem>
         <MudItem xs="6" sm="3" md="2">
-            <MudTextField T="string" @bind-Value="numberingPrefix" Label="@L["NumberingPrefix"]" Variant="Variant.Outlined" Placeholder="1.2" MaxLength="40" Clearable="true" />
+            <MudTextField T="string" Immediate="true" @bind-Value="numberingPrefix" Label="@L["NumberingPrefix"]" Variant="Variant.Outlined" Placeholder="1.2" MaxLength="40" Clearable="true" />
         </MudItem>
         <MudItem xs="6" sm="3" md="2">
-            <MudNumericField T="int" @bind-Value="maxDepth" Label="@L["MaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
+            <MudNumericField T="int" Immediate="true" @bind-Value="maxDepth" Label="@L["MaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" md="4" Class="d-flex align-center flex-wrap gap-2">
             <MudSwitch T="bool" @bind-Value="includeUnnumbered" Label="@L["IncludeUnnumbered"]" Color="Color.Primary" />
