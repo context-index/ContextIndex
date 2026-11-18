@@ -1,7 +1,9 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Storage;
@@ -41,6 +43,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
     private readonly string connectionString;
     private readonly SemaphoreSlim writeGate = new(1, 1);
     private readonly SqliteVectorIndex vectors = new();
+    private readonly GenerationCache<IReadOnlySet<string>> allowedHashes = new(capacity: 64);
 
     public SqliteKnowledgeStore(string connectionString)
     {
@@ -181,6 +184,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         try
         {
             await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
             await connection.ExecuteAsync(new CommandDefinition("""
                 UPDATE kn_documents SET modified_at=@modified, change_token=@changeToken, git_branch=@gitBranch, git_commit=@gitCommit, uncommitted=@uncommitted
                 WHERE id=@documentId
@@ -188,7 +192,10 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
             {
                 documentId, modified = modifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : (long?)null, changeToken, gitBranch, gitCommit,
                 uncommitted = uncommitted ? 1 : 0,
-            }, cancellationToken: cancellationToken));
+            }, tx, cancellationToken: cancellationToken));
+            // Branch and commit state are search filters: cached filter results must not outlive this change.
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
         }
         finally
         {
@@ -527,15 +534,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         if (request.Filter.ProjectIds.Count == 0) return [];
         await using var connection = await OpenAsync(cancellationToken);
         // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss).
-        var allowed = new HashSet<string>(StringComparer.Ordinal);
-        await using (var command = connection.CreateCommand())
-        {
-            var sql = new StringBuilder("SELECT DISTINCT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE 1=1");
-            AppendFilter(sql, command, request.Filter);
-            command.CommandText = sql.ToString();
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken)) allowed.Add(reader.GetString(0));
-        }
+        var allowed = await GetAllowedHashesAsync(connection, request.Filter, cancellationToken);
         if (allowed.Count == 0) return [];
         // 2. Exact top-k by cosine similarity.
         var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed, Math.Clamp(request.Limit, 1, 2000), cancellationToken);
@@ -554,6 +553,51 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
                 results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), similarity[reader.GetString(2)]));
         }
         return results.OrderByDescending(r => r.Score).ThenBy(r => r.ChunkId).Take(request.Limit).ToList();
+    }
+
+    /// <summary>
+    /// The set of chunk text hashes that pass a filter. Building it reads one row per chunk (hundreds of milliseconds on
+    /// large indexes), so it is cached per filter and invalidated by the store generation, which every write that changes
+    /// documents or chunks increments. Generation and set are read in one transaction (a consistent WAL snapshot), so a
+    /// cached set is never older than the generation it is labelled with. Results are still re-filtered in SQL when hashes
+    /// are mapped back to chunks.
+    /// </summary>
+    private async Task<IReadOnlySet<string>> GetAllowedHashesAsync(SqliteConnection connection, KnowledgeFilter filter, CancellationToken cancellationToken)
+    {
+        var key = FilterCacheKey(filter);
+        await using var tx = connection.BeginTransaction(deferred: true);
+        var generation = await ReadGenerationAsync(connection, tx, cancellationToken);
+        if (allowedHashes.TryGet(key, generation, out var cached)) return cached;
+        var allowed = new HashSet<string>(StringComparer.Ordinal);
+        await using (var command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            // Documents first (small table), then their chunks through ix_kn_chunks_document: sequential reads per document.
+            var sql = new StringBuilder("SELECT c.text_hash FROM kn_documents d CROSS JOIN kn_chunks c ON c.document_id = d.id WHERE 1=1");
+            AppendFilter(sql, command, filter);
+            command.CommandText = sql.ToString();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken)) allowed.Add(reader.GetString(0));
+        }
+        await tx.CommitAsync(cancellationToken);
+        var frozen = allowed.ToFrozenSet(StringComparer.Ordinal);
+        allowedHashes.Set(key, generation, frozen);
+        return frozen;
+    }
+
+    internal static string FilterCacheKey(KnowledgeFilter filter) => JsonSerializer.Serialize(new object?[]
+    {
+        filter.ProjectIds.Order(StringComparer.Ordinal).ToArray(),
+        filter.DocumentKinds?.Order(StringComparer.Ordinal).ToArray(),
+        filter.SourceIds?.Order().ToArray(),
+        filter.Branch, filter.PathPrefix, filter.Scope?.ToString(), filter.CommittedOnly,
+    });
+
+    private static async Task<long> ReadGenerationAsync(SqliteConnection connection, SqliteTransaction? tx, CancellationToken cancellationToken)
+    {
+        var value = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'",
+            transaction: tx, cancellationToken: cancellationToken));
+        return long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var g) ? g : 0;
     }
 
     public async Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken)
@@ -760,8 +804,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
     public async Task<long> GetGenerationAsync(CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        var value = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'", cancellationToken: cancellationToken));
-        return long.TryParse(value, out var g) ? g : 0;
+        return await ReadGenerationAsync(connection, null, cancellationToken);
     }
 
     // ------------------------------------------------------------------ helpers
