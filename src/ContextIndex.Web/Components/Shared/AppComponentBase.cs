@@ -126,8 +126,9 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         }
         catch (ValidationException ex)
         {
-            foreach (var (key, messages) in ex.Errors) FieldErrors[key] = messages;
-            Snackbar.Add(L["ValidationFailedMessage"] + " " + string.Join(" ", ex.Errors.SelectMany(e => e.Value)), Severity.Error);
+            // Service messages are English; show them in the UI culture (see ServiceMessageLocalizer).
+            foreach (var (key, messages) in ex.Errors) FieldErrors[key] = messages.Select(m => L.Localize(m)).ToArray();
+            Snackbar.Add(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()), Severity.Error);
         }
         catch (OperationCanceledException) when (disposed || Aborted.IsCancellationRequested)
         {
@@ -135,7 +136,7 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         }
         catch (Exception ex) when (ex is AmbiguousEntityException || SafeErrors.IsUserFacing(ex))
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            Snackbar.Add(L.Localize(ex.Message), Severity.Error);
         }
         catch (Exception ex)
         {

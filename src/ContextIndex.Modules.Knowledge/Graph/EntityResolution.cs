@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Storage;
 
@@ -10,7 +11,7 @@ public sealed class AmbiguousEntityException(string message, IReadOnlyList<Entit
 }
 
 /// <summary>Resolves user input ("Orders", "dbo.Orders", "table:dbo.orders", "OrderService") to entity keys.</summary>
-public sealed class EntityResolution(IKnowledgeIndexReader reader)
+public sealed class EntityResolution(IKnowledgeIndexReader reader, EvidenceFilter? evidence = null)
 {
     private static readonly string[] SqlKinds = ["table", "view", "procedure", "sql_function", "trigger", "column"];
 
@@ -26,17 +27,17 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader)
             var normalized = SqlKinds.Contains(prefix, StringComparer.Ordinal)
                 ? prefix + ":" + EntityKey.SqlName(input[(prefix.Length + 1)..])
                 : input.ToLowerInvariant();
-            var exact = await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = [normalized], Limit = 200 }, cancellationToken);
+            var exact = await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Evidence = evidence, Keys = [normalized], Limit = 200 }, cancellationToken);
             if (exact.Count > 0) return (normalized, exact);
             input = input[(prefix.Length + 1)..];
         }
 
         // Name lookup (case-insensitive), then key-shaped guesses.
-        var byName = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, ExactName = input, Limit = 200 }, cancellationToken)).ToList();
+        var byName = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Evidence = evidence, ExactName = input, Limit = 200 }, cancellationToken)).ToList();
         if (byName.Count == 0)
         {
             var guesses = new List<string> { EntityKey.Table(input), EntityKey.View(input), EntityKey.Type(input), EntityKey.Feature(input) };
-            byName = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = guesses, Limit = 200 }, cancellationToken)).ToList();
+            byName = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Evidence = evidence, Keys = guesses, Limit = 200 }, cancellationToken)).ToList();
         }
         if (byName.Count == 0)
         {
@@ -45,12 +46,12 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader)
             if (last is not null)
             {
                 var tail = EntityKey.SqlName(input);
-                byName = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, ExactName = last, Limit = 200 }, cancellationToken))
+                byName = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Evidence = evidence, ExactName = last, Limit = 200 }, cancellationToken))
                     .Where(e => e.Key.EndsWith(tail, StringComparison.Ordinal)).ToList();
             }
         }
         byName = byName.Where(e => e.Kind is not (EntityKinds.Section or EntityKinds.Document)).ToList();
-        if (byName.Count == 0) throw new Core.Security.NotFoundException($"No indexed entity matches '{keyOrName}'.");
+        if (byName.Count == 0) throw new Core.Security.NotFoundException(ServiceMessages.Format(ServiceMessages.EntityNotFound, keyOrName));
 
         var keys = byName.Select(e => e.Key).Distinct(StringComparer.Ordinal).ToList();
         if (keys.Count > 1 && preferredKinds is { Count: > 0 })
@@ -67,12 +68,12 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader)
         if (keys.Count > 1)
         {
             var candidates = Mapping.Summarize(byName.Where(e => keys.Contains(e.Key))).OrderBy(c => c.Kind, StringComparer.Ordinal).ThenBy(c => c.Key, StringComparer.Ordinal).Take(25).ToList();
-            throw new AmbiguousEntityException($"'{keyOrName}' matches {keys.Count} entities. Use one of the keys.", candidates);
+            throw new AmbiguousEntityException(ServiceMessages.Format(ServiceMessages.EntityAmbiguous, keyOrName, keys.Count), candidates);
         }
         var key = keys[0];
         var records = byName.Where(e => e.Key == key).ToList();
         if (records.Count < 2)
-            records = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = [key], Limit = 200 }, cancellationToken)).ToList();
+            records = (await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Evidence = evidence, Keys = [key], Limit = 200 }, cancellationToken)).ToList();
         return (key, records);
     }
 

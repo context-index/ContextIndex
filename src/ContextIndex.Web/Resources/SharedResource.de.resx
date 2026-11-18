@@ -884,4 +884,79 @@
   <data name="SourcePolicyFixHint" xml:space="preserve"><value>Vollständige Listen einschließlich der bereits konfigurierten Stammordner (Konfigurations-Arrays werden nach Index zusammengeführt). Verwenden Sie eine der Formen und starten Sie dann den Server neu.</value></data>
   <data name="SourcePolicyEnvironmentVariables" xml:space="preserve"><value>Umgebungsvariablen</value></data>
   <data name="SourcePolicyNoViolations" xml:space="preserve"><value>Alle registrierten Ordner entsprechen der Quellrichtlinie.</value></data>
+  <data name="WorktreeMixingPolicy" xml:space="preserve"><value>Worktrees/Branches eines Repositorys in einem Projekt mischen</value></data>
+  <data name="WorktreeMixingPolicyHint" xml:space="preserve"><value>Automatisch warnt im lokalen Modus und blockiert im zentralen Modus. Blockieren verhindert das Speichern solcher Projekte und überspringt die Indizierung bestehender.</value></data>
+  <data name="WorktreeMixingAutomatic" xml:space="preserve"><value>Automatisch (derzeit: {0})</value></data>
+  <data name="WorktreeMixingWarn" xml:space="preserve"><value>Erlauben und warnen</value></data>
+  <data name="WorktreeMixingBlock" xml:space="preserve"><value>Blockieren</value></data>
+  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>Die Ordner {0} sind verschiedene Worktrees bzw. Branches ({1}) desselben Git-Repositorys. Dieser Server verbietet, sie in einem Projekt zu mischen: Das Projekt kann nicht gespeichert werden und wird nicht indiziert. Verwenden Sie getrennte Projekte, indizieren Sie den anderen Branch mit dem Git-Modus „Ref“ oder deaktivieren Sie einen der Ordner.</value></data>
+  <data name="Svc_ProjectIdInvalid" xml:space="preserve"><value>Verwenden Sie 1–63 Kleinbuchstaben, Ziffern, '-' oder '_' (beginnend mit einem Buchstaben oder einer Ziffer).</value></data>
+  <data name="Svc_ProjectNameRequired" xml:space="preserve"><value>Ein Name mit 1–120 Zeichen ist erforderlich.</value></data>
+  <data name="Svc_ProjectDescriptionTooLong" xml:space="preserve"><value>Die Beschreibung ist auf 2000 Zeichen begrenzt.</value></data>
+  <data name="Svc_ProjectIntervalRange" xml:space="preserve"><value>Das Intervall muss zwischen 1 und 10080 Minuten liegen.</value></data>
+  <data name="Svc_ProjectTooManyFolders" xml:space="preserve"><value>Ein Projekt kann höchstens 64 Quellordner haben.</value></data>
+  <data name="Svc_FolderNameDuplicate" xml:space="preserve"><value>Der Ordnername '{0}' wird doppelt verwendet.</value></data>
+  <data name="Svc_FolderConfiguredTwice" xml:space="preserve"><value>Der Ordner '{0}' ist mehrfach mit demselben Modus konfiguriert.</value></data>
+  <data name="Svc_LinkInvalidProjectId" xml:space="preserve"><value>Ungültige verknüpfte Projekt-ID '{0}'.</value></data>
+  <data name="Svc_LinkToItself" xml:space="preserve"><value>Ein Projekt kann nicht mit sich selbst verknüpft werden.</value></data>
+  <data name="Svc_FolderNameInvalid" xml:space="preserve"><value>Verwenden Sie 1–63 Kleinbuchstaben, Ziffern, '-' oder '_'.</value></data>
+  <data name="Svc_RemoteRefRequired" xml:space="preserve"><value>Für Remote-Spiegel ist ein Branch, Tag oder Commit erforderlich.</value></data>
+  <data name="Svc_FolderPathRequired" xml:space="preserve"><value>Ein absoluter Ordnerpfad ist erforderlich.</value></data>
+  <data name="Svc_FolderPathNotAbsolute" xml:space="preserve"><value>Der Pfad muss absolut sein (aus Sicht des Servers).</value></data>
+  <data name="Svc_FolderPathMissing" xml:space="preserve"><value>Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</value></data>
+  <data name="Svc_GitRefRequired" xml:space="preserve"><value>Für die Indizierung einer Git-Referenz ist ein Branch, Tag oder Commit erforderlich.</value></data>
+  <data name="Svc_GitRefInvalid" xml:space="preserve"><value>Die Git-Referenz enthält nicht unterstützte Zeichen.</value></data>
+  <data name="Svc_FolderMaxFileSizeRange" xml:space="preserve"><value>Die maximale Dateigröße muss zwischen 1 KB und 100 MB liegen.</value></data>
+  <data name="Svc_FolderExtensionInvalid" xml:space="preserve"><value>'{0}' ist keine gültige Dateiendung (z. B. .md).</value></data>
+  <data name="Svc_FolderExcludesTooMany" xml:space="preserve"><value>Zu viele oder zu lange Ausschlussmuster.</value></data>
+  <data name="Svc_ProjectIdExists" xml:space="preserve"><value>Ein Projekt mit der ID '{0}' existiert bereits.</value></data>
+  <data name="Svc_ProjectCreateAdminOnly" xml:space="preserve"><value>Nur Administratoren können Projekte anlegen.</value></data>
+  <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Nur Administratoren können Projekte löschen.</value></data>
+  <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Sie können das Projekt '{0}' nicht verwalten.</value></data>
+  <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Das Projekt '{0}' wurde nicht gefunden.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Nur Administratoren können Ordner hinzufügen oder Ordnerpfade, Git-Modi, Remote-URLs oder Dateiendungen ändern.</value></data>
+  <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Unbekanntes Projekt oder keine Berechtigung zum Verknüpfen: {0}</value></data>
+  <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Die Ordner {0} sind verschiedene Worktrees bzw. Branches ({1}) desselben Git-Repositorys, und dieser Server verbietet, sie in einem Projekt zu mischen (Einstellung „Worktree-Mischung“). Legen Sie jeden Worktree/Branch in ein eigenes Projekt, indizieren Sie den anderen Branch als committeten Stand (Git-Modus „Ref“ mit dem Branch-Namen) oder deaktivieren Sie einen der Ordner.</value></data>
+  <data name="Svc_RoleUnknown" xml:space="preserve"><value>Unbekannte Rolle.</value></data>
+  <data name="Svc_UserNotFound" xml:space="preserve"><value>Benutzer nicht gefunden.</value></data>
+  <data name="Svc_UserCannotDemoteSelf" xml:space="preserve"><value>Sie können Ihr eigenes Konto nicht deaktivieren oder herabstufen.</value></data>
+  <data name="Svc_UserLastEnabledAdministrator" xml:space="preserve"><value>Mindestens ein aktiver Administrator ist erforderlich.</value></data>
+  <data name="Svc_UserCannotDeleteSelf" xml:space="preserve"><value>Sie können Ihr eigenes Konto nicht löschen.</value></data>
+  <data name="Svc_UserLastAdministrator" xml:space="preserve"><value>Mindestens ein Administrator ist erforderlich.</value></data>
+  <data name="Svc_PasswordChangeSignIn" xml:space="preserve"><value>Melden Sie sich an, um Ihr Passwort zu ändern.</value></data>
+  <data name="Svc_PermissionUseRevoke" xml:space="preserve"><value>Verwenden Sie „Entziehen“, um den Zugriff zu entfernen.</value></data>
+  <data name="Svc_PermissionPrincipalRequired" xml:space="preserve"><value>Ein Benutzer, eine Rolle oder eine Gruppe ist erforderlich.</value></data>
+  <data name="Svc_PermissionUnknownUser" xml:space="preserve"><value>Unbekannter Benutzer.</value></data>
+  <data name="Svc_PermissionNotFound" xml:space="preserve"><value>Berechtigung nicht gefunden.</value></data>
+  <data name="Svc_AdministratorRequired" xml:space="preserve"><value>Administratorrechte sind erforderlich.</value></data>
+  <data name="Svc_ApiKeySignInRequired" xml:space="preserve"><value>API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</value></data>
+  <data name="Svc_ApiKeyOtherUsersAdminOnly" xml:space="preserve"><value>Nur Administratoren können Schlüssel für andere Benutzer erstellen.</value></data>
+  <data name="Svc_ApiKeyNameRequired" xml:space="preserve"><value>Ein Name mit 1–100 Zeichen ist erforderlich.</value></data>
+  <data name="Svc_ApiKeyExpiryRange" xml:space="preserve"><value>Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</value></data>
+  <data name="Svc_ApiKeyUnknownProjects" xml:space="preserve"><value>Unbekannte(s) Projekt(e): {0}</value></data>
+  <data name="Svc_ApiKeyProjectsNotReadable" xml:space="preserve"><value>Sie können Schlüssel nur auf Projekte beschränken, die Sie lesen dürfen.</value></data>
+  <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Melden Sie sich an, um API-Schlüssel zu verwalten.</value></data>
+  <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>API-Schlüssel nicht gefunden.</value></data>
+  <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Sie können diesen Schlüssel nicht widerrufen.</value></data>
+  <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>Das Standardintervall muss zwischen 1 und 10080 Minuten liegen.</value></data>
+  <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>Die Verzögerung für die Ordnerüberwachung muss zwischen 1 und 600 Sekunden liegen.</value></data>
+  <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Die Anzahl der Wiederholungen muss zwischen 1 und 10 liegen.</value></data>
+  <data name="Svc_SettingsChunkTargetRange" xml:space="preserve"><value>Die Zielgröße der Abschnitte muss zwischen 200 und 8000 Zeichen liegen.</value></data>
+  <data name="Svc_SettingsChunkMaxRange" xml:space="preserve"><value>Die maximale Abschnittsgröße muss mindestens der Zielgröße entsprechen und darf höchstens 16000 betragen.</value></data>
+  <data name="Svc_SettingsPageSizeRange" xml:space="preserve"><value>Die Seitengrößen der Suche müssen zwischen 1 und 50 liegen (Standard ≤ Maximum).</value></data>
+  <data name="Svc_SettingsSearchModeInvalid" xml:space="preserve"><value>Der Standard-Suchmodus muss hybrid, keyword oder semantic sein.</value></data>
+  <data name="Svc_SettingsGraphDepthInvalid" xml:space="preserve"><value>Die Tiefenlimits des Graphen sind ungültig.</value></data>
+  <data name="Svc_SettingsGraphNodesInvalid" xml:space="preserve"><value>Die Knotenlimits des Graphen sind ungültig.</value></data>
+  <data name="Svc_SettingsRetentionRange" xml:space="preserve"><value>Die Aufbewahrungsfristen liegen außerhalb des zulässigen Bereichs.</value></data>
+  <data name="Svc_SettingsExtensionInvalid" xml:space="preserve"><value>'{0}' ist keine gültige Dateiendung.</value></data>
+  <data name="Svc_SettingsTooManyExcludes" xml:space="preserve"><value>Zu viele Ausschlussmuster.</value></data>
+  <data name="Svc_ProfileIdRequired" xml:space="preserve"><value>Eine Profil-ID mit 1–64 Zeichen ist erforderlich.</value></data>
+  <data name="Svc_ProfileProviderModelRequired" xml:space="preserve"><value>Anbieter und Modell sind erforderlich.</value></data>
+  <data name="Svc_ProfileBatchSizeRange" xml:space="preserve"><value>Die Batchgröße muss zwischen 1 und 256 liegen.</value></data>
+  <data name="Svc_ProfileMaxTokensRange" xml:space="preserve"><value>Die maximale Anzahl Eingabe-Tokens muss zwischen 16 und 8192 liegen.</value></data>
+  <data name="Svc_ProfileInUse" xml:space="preserve"><value>Das Profil wird von mindestens einem Projekt verwendet.</value></data>
+  <data name="Svc_EntityNotFound" xml:space="preserve"><value>Keine indizierte Entität passt zu '{0}'.</value></data>
+  <data name="Svc_EntityAmbiguous" xml:space="preserve"><value>'{0}' passt auf {1} Entitäten. Verwenden Sie einen der Schlüssel.</value></data>
+  <data name="Svc_EntityNotATable" xml:space="preserve"><value>'{0}' verweist auf {1}, nicht auf eine Tabelle oder Sicht.</value></data>
+  <data name="Svc_MinimumCertaintyInvalid" xml:space="preserve"><value>minimumCertainty muss verified, documented oder inferred sein.</value></data>
 </root>

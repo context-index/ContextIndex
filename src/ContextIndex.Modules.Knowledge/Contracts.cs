@@ -157,17 +157,52 @@ public sealed record HierarchyResponse
 
 // ---------------------------------------------------------------- Graph
 
+/// <summary>
+/// Evidence and certainty filters of the entity, graph and table queries. Facts (entity definitions and relations) are
+/// stored per evidence document; a fact counts when at least one of its evidence documents passes the evidence filters
+/// (mixed evidence: a relation found in a committed and in an uncommitted file passes <see cref="CommittedOnly"/> via
+/// the committed file, and only that evidence is returned).
+/// </summary>
+public sealed record GraphFilter
+{
+    /// <summary>Only facts with evidence from documents indexed from this Git branch.</summary>
+    public string? Branch { get; init; }
+    /// <summary>Only facts with evidence from approved (central) source folders.</summary>
+    public bool ApprovedOnly { get; init; }
+    /// <summary>Only facts with evidence from committed content (excludes uncommitted local changes).</summary>
+    public bool CommittedOnly { get; init; }
+    /// <summary>
+    /// Weakest certainty to include: verified, documented (default) or inferred. Overrides <c>includeInferred</c> when set.
+    /// </summary>
+    public string? MinimumCertainty { get; init; }
+    /// <summary>Legacy switch, equivalent to <c>MinimumCertainty = inferred</c>.</summary>
+    public bool IncludeInferred { get; init; }
+
+    public static GraphFilter Default { get; } = new();
+}
+
 public sealed record EntitySearchRequest
 {
     public string? Name { get; init; }
     public bool Exact { get; init; }
     public IReadOnlyList<string>? Kinds { get; init; }
     public IReadOnlyList<string>? Projects { get; init; }
+    /// <summary>Only entities defined in documents of this Git branch.</summary>
+    public string? Branch { get; init; }
+    /// <summary>Only entities defined in approved (central) source folders.</summary>
+    public bool ApprovedOnly { get; init; }
+    /// <summary>Only entities defined in committed content.</summary>
+    public bool CommittedOnly { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 25;
 }
 
-public sealed record EntityLocation(long DocumentId, string ProjectId, string Source, string Path, int StartLine, int EndLine, string Certainty);
+/// <summary>
+/// Where a fact was found: document, lines and certainty, plus the evidence document's provenance — source scope
+/// (<c>local</c> or <c>approved</c>), Git branch and commit, and whether the file had uncommitted local changes.
+/// </summary>
+public sealed record EntityLocation(long DocumentId, string ProjectId, string Source, string Path, int StartLine, int EndLine, string Certainty,
+    string Scope = "local", string? Branch = null, string? Commit = null, bool Uncommitted = false);
 
 public sealed record EntitySummary
 {
@@ -180,6 +215,10 @@ public sealed record EntitySummary
     public int Definitions { get; init; }
     /// <summary>Strongest certainty among the definitions.</summary>
     public required string Certainty { get; init; }
+    /// <summary>Every (returned) definition comes from a file with uncommitted local changes.</summary>
+    public bool UncommittedOnly { get; init; }
+    /// <summary>Every (returned) definition comes from a local (not approved) source folder.</summary>
+    public bool LocalOnly { get; init; }
 }
 
 public sealed record EntityDefinition
@@ -204,6 +243,10 @@ public sealed record RelationshipItem
     public required EntityLocation Evidence { get; init; }
     public string? Description { get; init; }
     public bool CrossProject { get; init; }
+    /// <summary>All evidence of this relationship (same from, kind and target) in the result is uncommitted local change.</summary>
+    public bool UncommittedOnly { get; init; }
+    /// <summary>All evidence of this relationship in the result comes from local (not approved) source folders.</summary>
+    public bool LocalOnly { get; init; }
 }
 
 public sealed record EntityDetails
@@ -229,6 +272,19 @@ public sealed record TraceRequest
     public bool IncludeInferred { get; init; }
     public bool IncludeUnresolved { get; init; }
     public int? MaxNodes { get; init; }
+    /// <summary>verified, documented (default) or inferred; overrides <see cref="IncludeInferred"/> when set.</summary>
+    public string? MinimumCertainty { get; init; }
+    /// <summary>Only relations/entities with evidence from this Git branch.</summary>
+    public string? Branch { get; init; }
+    /// <summary>Only relations/entities with evidence from approved (central) source folders.</summary>
+    public bool ApprovedOnly { get; init; }
+    /// <summary>Only relations/entities with evidence from committed content.</summary>
+    public bool CommittedOnly { get; init; }
+
+    public GraphFilter ToFilter() => new()
+    {
+        Branch = Branch, ApprovedOnly = ApprovedOnly, CommittedOnly = CommittedOnly, MinimumCertainty = MinimumCertainty, IncludeInferred = IncludeInferred,
+    };
 }
 
 public sealed record GraphNode
@@ -240,6 +296,10 @@ public sealed record GraphNode
     public int Distance { get; init; }
     public bool Resolved { get; init; } = true;
     public EntityLocation? Location { get; init; }
+    /// <summary>The entity is only defined in files with uncommitted local changes.</summary>
+    public bool UncommittedOnly { get; init; }
+    /// <summary>The entity is only defined in local (not approved) source folders.</summary>
+    public bool LocalOnly { get; init; }
 }
 
 public sealed record GraphEdge
@@ -251,6 +311,10 @@ public sealed record GraphEdge
     public required string Resolution { get; init; }
     public required EntityLocation Evidence { get; init; }
     public bool CrossProject { get; init; }
+    /// <summary>All evidence of this relation (same from, kind and target) in the result is uncommitted local change.</summary>
+    public bool UncommittedOnly { get; init; }
+    /// <summary>All evidence of this relation in the result comes from local (not approved) source folders.</summary>
+    public bool LocalOnly { get; init; }
 }
 
 public sealed record GraphCompleteness
@@ -285,6 +349,19 @@ public sealed record ImpactRequest
     public bool IncludeInferred { get; init; }
     public int? MaxNodes { get; init; }
     public bool IncludeDiagram { get; init; }
+    /// <summary>verified, documented (default) or inferred; overrides <see cref="IncludeInferred"/> when set.</summary>
+    public string? MinimumCertainty { get; init; }
+    /// <summary>Only relations/entities with evidence from this Git branch.</summary>
+    public string? Branch { get; init; }
+    /// <summary>Only relations/entities with evidence from approved (central) source folders.</summary>
+    public bool ApprovedOnly { get; init; }
+    /// <summary>Only relations/entities with evidence from committed content.</summary>
+    public bool CommittedOnly { get; init; }
+
+    public GraphFilter ToFilter() => new()
+    {
+        Branch = Branch, ApprovedOnly = ApprovedOnly, CommittedOnly = CommittedOnly, MinimumCertainty = MinimumCertainty, IncludeInferred = IncludeInferred,
+    };
 }
 
 public sealed record ImpactItem
@@ -293,6 +370,8 @@ public sealed record ImpactItem
     public int Distance { get; init; }
     /// <summary>Weakest certainty along the dependency path.</summary>
     public required string PathCertainty { get; init; }
+    /// <summary>At least one relation on the dependency path is backed only by uncommitted local changes.</summary>
+    public bool PathUncommitted { get; init; }
     /// <summary>Human-readable dependency chain from the affected entity to the changed target.</summary>
     public required string Explanation { get; init; }
     public IReadOnlyList<GraphEdge> Path { get; init; } = [];

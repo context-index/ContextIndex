@@ -104,7 +104,7 @@
         }
         catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
         {
-            Snackbar.Add(ex.Message, Severity.Warning);
+            Snackbar.Add(L.Localize(ex.Message), Severity.Warning);
         }
     }
 

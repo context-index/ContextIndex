@@ -40,6 +40,12 @@ public sealed class SystemSettings
     public int GraphDefaultNodeLimit { get; set; } = 100;
     public int GraphMaxNodeLimit { get; set; } = 1000;
 
+    /// <summary>
+    /// What happens when one project reads different worktrees or branches of the same Git repository: Automatic (default)
+    /// warns in Local mode and blocks in Central mode; Warn always warns; Block rejects saving such a project and skips indexing it.
+    /// </summary>
+    public WorktreeMixingPolicy WorktreeMixing { get; set; } = WorktreeMixingPolicy.Automatic;
+
     public SystemSettings Clone()
     {
         var copy = (SystemSettings)MemberwiseClone();
@@ -57,6 +63,17 @@ public sealed class SettingEntry
     public string Value { get; set; } = "";
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public string? UpdatedBy { get; set; }
+}
+
+/// <summary>Handling of projects whose folders are different worktrees or branches of one Git repository.</summary>
+public enum WorktreeMixingPolicy
+{
+    /// <summary>Warn in Local mode, block in Central mode.</summary>
+    Automatic = 0,
+    /// <summary>Allow and warn (diagnostic and project page alert).</summary>
+    Warn = 1,
+    /// <summary>Reject saving such a project configuration and skip indexing existing ones with an error diagnostic.</summary>
+    Block = 2,
 }
 
 public enum DeploymentMode

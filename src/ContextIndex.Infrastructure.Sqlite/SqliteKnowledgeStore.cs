@@ -31,13 +31,15 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         e.id AS Id, e.project_id AS ProjectId, e.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         e.key AS Key, e.kind AS Kind, e.name AS Name, e.qualified_name AS QualifiedName, e.container_key AS ContainerKey,
         e.start_line AS StartLine, e.end_line AS EndLine, e.certainty AS Certainty, e.signature AS Signature,
-        e.description AS Description, e.properties AS Properties, e.origin AS Origin, d.git_commit AS GitCommit
+        e.description AS Description, e.properties AS Properties, e.origin AS Origin, d.git_commit AS GitCommit,
+        d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
         """;
     private const string RelationColumns = """
         r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
         r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
-        r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit
+        r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit,
+        d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
         """;
 
     private readonly string connectionString;
@@ -691,6 +693,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         }
         if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = $doc"); command.Parameters.AddWithValue("$doc", documentId); }
         if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = $container"); command.Parameters.AddWithValue("$container", container); }
+        AppendEvidence(sql, command, query.Evidence);
         sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT $limit OFFSET $offset");
         command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 20000));
         command.Parameters.AddWithValue("$offset", Math.Max(0, query.Offset));
@@ -717,6 +720,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND +r.project_id IN ({projects}) AND r.certainty <= $certainty");
         command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
         if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
+        AppendEvidence(sql, command, query.Evidence);
         sql.Append(" ORDER BY r.id LIMIT $limit");
         command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 50000));
         command.CommandText = sql.ToString();
@@ -826,6 +830,15 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         }
         if (filter.Scope is { } scope) { sql.Append(" AND d.scope = $fscope"); command.Parameters.AddWithValue("$fscope", scope.ToString()); }
         if (filter.CommittedOnly) sql.Append(" AND d.uncommitted = 0");
+    }
+
+    /// <summary>Restricts entity/relation rows by their evidence document (alias <c>d</c>).</summary>
+    private static void AppendEvidence(StringBuilder sql, SqliteCommand command, EvidenceFilter? evidence)
+    {
+        if (evidence is null) return;
+        if (evidence.Branch is not null) { sql.Append(" AND d.git_branch = $ebranch"); command.Parameters.AddWithValue("$ebranch", evidence.Branch); }
+        if (evidence.ApprovedOnly) { sql.Append(" AND d.scope = $escope"); command.Parameters.AddWithValue("$escope", nameof(KnowledgeScope.Approved)); }
+        if (evidence.CommittedOnly) sql.Append(" AND d.uncommitted = 0");
     }
 
     private static string AddList(SqliteCommand command, string prefix, IEnumerable<object> values)

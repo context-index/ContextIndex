@@ -15,8 +15,11 @@ change the Orders table?"* and get a grouped answer with dependency paths, certa
 - **Hybrid search** (BM25 keyword + local multilingual embeddings, reciprocal-rank fusion), filters (project, kind, branch, path,
   approved-only), pagination (10 per page, max 50), compact excerpts with line numbers, full-document retrieval.
 - **Offline multilingual embeddings** with a built-in ONNX model (multilingual-e5-small, CPU-friendly): German/English
-  documentation, queries in many languages incl. French and Italian. Optional Ollama or OpenAI-compatible local servers.
-  Vectors of different models are never mixed; unchanged text is never re-embedded.
+  documentation, queries in many languages incl. French and Italian. Optional Ollama or OpenAI-compatible local servers
+  (request format, batching, dimension checks and error handling are tested against a local fake server in
+  `tests/ContextIndex.IntegrationTests/Embeddings/HttpEmbeddingProviderTests.cs`; real Ollama/OpenAI-compatible servers are
+  not part of the automated tests). Per-project embedding profiles: vectors of different models are never mixed; unchanged
+  text is never re-embedded.
 - **Language-aware analyzers:** Roslyn semantic model for C#, T-SQL ScriptDom with a generic DDL parser for PostgreSQL/SQLite/MySQL,
   a Dart/Flutter lexer/parser, Markdown (numbered hierarchies, front matter, structured column/relationship tables, links),
   Mermaid (flowchart, ER, sequence, class) and HTML/SVG diagrams (data attributes, Graphviz).
@@ -59,6 +62,9 @@ dotnet run --project src/ContextIndex.Cli -- help      # CLI
 
 Data (database, models, keys) is stored in `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex`
 (macOS) or `~/.local/share/contextindex` (Linux). Override with `ContextIndex__DataDirectory`.
+
+Built for Windows, Linux and macOS (x64/arm64); verified on Windows x64 and Linux x64 (Ubuntu 26.04). macOS and arm64 are
+expected to work but are not yet verified (see [Deployment](docs/DEPLOYMENT.md)).
 
 ## Connect an AI coding agent (MCP)
 

@@ -59,6 +59,14 @@ internal static class McpTestSupport
         foreach (var name in new[] { "projectIds", "mode", "page", "pageSize", "documentKinds", "branch", "pathPrefix", "includeLinkedProjects", "approvedOnly", "committedOnly" })
             Assert.True(search.TryGetProperty(name, out _), "search_knowledge." + name);
         Assert.Equal("integer", search.GetProperty("pageSize").GetProperty("type").GetString());
+        // Graph, entity and table tools accept the evidence filters (and, except find_entities, minimumCertainty).
+        foreach (var tool in new[] { "get_table_details", "find_entities", "get_entity_relationships", "trace_dependencies", "analyze_impact", "get_impact_diagram" })
+        {
+            var properties = tools.Single(t => t.Name == tool).ProtocolTool.InputSchema.GetProperty("properties");
+            foreach (var name in new[] { "branch", "approvedOnly", "committedOnly" })
+                Assert.True(properties.TryGetProperty(name, out _), tool + "." + name);
+            if (tool != "find_entities") Assert.True(properties.TryGetProperty("minimumCertainty", out _), tool + ".minimumCertainty");
+        }
     }
 
     public static async Task<JsonElement> CallOkAsync(McpClient client, string tool, Dictionary<string, object?> arguments)

@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Projects;
@@ -31,7 +32,7 @@ public sealed class UserService(
     public async Task<UserSummary> CreateAsync(AccessScope scope, string userName, string displayName, string? email, string password, string role, CancellationToken cancellationToken)
     {
         RequireAdmin(scope);
-        if (!Roles.All.Contains(role)) throw ValidationException.For("role", "Unknown role.");
+        if (!Roles.All.Contains(role)) throw ValidationException.For("role", ServiceMessages.RoleUnknown);
         var user = new ApplicationUser
         {
             UserName = userName.Trim(), DisplayName = string.IsNullOrWhiteSpace(displayName) ? userName.Trim() : displayName.Trim(),
@@ -66,13 +67,13 @@ public sealed class UserService(
 
     private async Task UpdateCoreAsync(AccessScope scope, string userId, string displayName, string? email, bool enabled, string role, CancellationToken cancellationToken)
     {
-        if (!Roles.All.Contains(role)) throw ValidationException.For("role", "Unknown role.");
-        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        if (!Roles.All.Contains(role)) throw ValidationException.For("role", ServiceMessages.RoleUnknown);
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
         var currentRoles = await users.GetRolesAsync(user);
         if (userId == scope.UserId && (!enabled || role != Roles.Administrator))
-            throw ValidationException.For("user", "You cannot disable or demote your own account.");
+            throw ValidationException.For("user", ServiceMessages.UserCannotDemoteSelf);
         if (currentRoles.Contains(Roles.Administrator) && (role != Roles.Administrator || !enabled) && await CountAdministratorsAsync(cancellationToken) <= 1)
-            throw ValidationException.For("user", "At least one enabled administrator is required.");
+            throw ValidationException.For("user", ServiceMessages.UserLastEnabledAdministrator);
         user.DisplayName = displayName.Trim();
         user.Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
         user.IsEnabled = enabled;
@@ -88,7 +89,7 @@ public sealed class UserService(
     public async Task ResetPasswordAsync(AccessScope scope, string userId, string newPassword, CancellationToken cancellationToken)
     {
         RequireAdmin(scope);
-        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
         var token = await users.GeneratePasswordResetTokenAsync(user);
         var result = await users.ResetPasswordAsync(user, token, newPassword);
         if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["password"] = result.Errors.Select(e => e.Description).ToArray() });
@@ -98,8 +99,8 @@ public sealed class UserService(
 
     public async Task ChangeOwnPasswordAsync(AccessScope scope, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
-        if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException("Sign in to change your password.");
-        var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException("User not found.");
+        if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.PasswordChangeSignIn);
+        var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
         var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
         // A wrong current password is reported on that field, rule violations on the new password.
         if (!result.Succeeded) throw new ValidationException(result.Errors
@@ -124,10 +125,10 @@ public sealed class UserService(
 
     private async Task DeleteCoreAsync(AccessScope scope, string userId, CancellationToken cancellationToken)
     {
-        if (userId == scope.UserId) throw ValidationException.For("user", "You cannot delete your own account.");
-        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        if (userId == scope.UserId) throw ValidationException.For("user", ServiceMessages.UserCannotDeleteSelf);
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
         if ((await users.GetRolesAsync(user)).Contains(Roles.Administrator) && await CountAdministratorsAsync(cancellationToken) <= 1)
-            throw ValidationException.For("user", "At least one administrator is required.");
+            throw ValidationException.For("user", ServiceMessages.UserLastAdministrator);
         var keys = await db.ApiKeys.Where(k => k.OwnerUserId == userId && k.RevokedAt == null).ToListAsync(cancellationToken);
         foreach (var key in keys) key.RevokedAt = DateTimeOffset.UtcNow;
         db.ProjectPermissions.RemoveRange(db.ProjectPermissions.Where(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId));
@@ -152,13 +153,13 @@ public sealed class UserService(
     public async Task<PermissionSummary> GrantAsync(AccessScope scope, string projectId, PrincipalType principalType, string principalId, AccessLevel level, CancellationToken cancellationToken)
     {
         RequireAdmin(scope);
-        if (level == AccessLevel.None) throw ValidationException.For("level", "Use revoke to remove access.");
+        if (level == AccessLevel.None) throw ValidationException.For("level", ServiceMessages.PermissionUseRevoke);
         projectId = projectId.Trim().ToLowerInvariant();
         principalId = principalId.Trim();
-        if (principalId.Length is 0 or > 256) throw ValidationException.For("principalId", "A principal is required.");
+        if (principalId.Length is 0 or > 256) throw ValidationException.For("principalId", ServiceMessages.PermissionPrincipalRequired);
         if (principalType == PrincipalType.User && !await db.Users.AnyAsync(u => u.Id == principalId, cancellationToken))
-            throw ValidationException.For("principalId", "Unknown user.");
-        if (principalType == PrincipalType.Role && !Roles.All.Contains(principalId)) throw ValidationException.For("principalId", "Unknown role.");
+            throw ValidationException.For("principalId", ServiceMessages.PermissionUnknownUser);
+        if (principalType == PrincipalType.Role && !Roles.All.Contains(principalId)) throw ValidationException.For("principalId", ServiceMessages.RoleUnknown);
         var existing = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.PrincipalType == principalType && p.PrincipalId == principalId, cancellationToken);
         if (existing is null)
         {
@@ -177,7 +178,7 @@ public sealed class UserService(
     public async Task RevokePermissionAsync(AccessScope scope, long permissionId, CancellationToken cancellationToken)
     {
         RequireAdmin(scope);
-        var permission = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.Id == permissionId, cancellationToken) ?? throw new NotFoundException("Permission not found.");
+        var permission = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.Id == permissionId, cancellationToken) ?? throw new NotFoundException(ServiceMessages.PermissionNotFound);
         db.ProjectPermissions.Remove(permission);
         await db.SaveChangesAsync(cancellationToken);
         if (permission.PrincipalType == PrincipalType.User) resolver.Invalidate(permission.PrincipalId);
@@ -192,6 +193,6 @@ public sealed class UserService(
 
     private static void RequireAdmin(AccessScope scope)
     {
-        if (!scope.IsAdministrator) throw new AccessDeniedException("Administrator permission is required.");
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
     }
 }

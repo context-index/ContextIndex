@@ -56,6 +56,17 @@ public sealed class IndexingPipeline(
             var folders = project.Folders.Where(f => f.Enabled).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
             if (folders.Count == 0) state.Diagnostic(null, null, "scan", null, DiagnosticSeverity.Warning, "The project has no enabled source folders.");
 
+            // Worktree mixing blocked by the server policy (a project configured before the policy applied): skip the run.
+            if (services.GetService(typeof(WorktreeMixingGuard)) is WorktreeMixingGuard mixingGuard
+                && await mixingGuard.FindBlockingAsync(folders, cancellationToken) is { Count: > 0 } blocked)
+            {
+                foreach (var mixing in blocked)
+                    state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Error, "Indexing skipped: " + WorktreeMixingGuard.BlockedMessage(mixing));
+                run.Status = IndexRunStatus.Failed;
+                run.Error = run.Summary = "Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.";
+                return;
+            }
+
             var revisions = new List<(string Folder, SourceRevision Revision)>();
             foreach (var folder in folders)
             {

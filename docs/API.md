@@ -3,7 +3,9 @@
 Interactive documentation: **`/api/docs`** (Scalar, signed-in users). OpenAPI document: **`/openapi/v1.json`**.
 All responses are JSON (`camelCase`, enums as strings, nulls omitted). Errors use RFC 7807 problem details
 (`400` validation, `401` unauthenticated, `403` forbidden, `404` not found or not accessible, `409` ambiguous entity — with
-`candidates` — or conflicting state, `429` rate limited).
+`candidates` — or conflicting state, `429` rate limited). Error and validation messages of the HTTP API and MCP are English
+(independent of `Accept-Language`); the web UI shows the same service messages in the UI culture: they are defined once as
+templates with codes (`ContextIndex.Core.Text.ServiceMessages`) and translated through the `Svc_<Code>` resources.
 
 ## Authentication
 
@@ -31,14 +33,22 @@ problem responses (`400`, `401`, `403`, `404`, `429`, plus `409` where applicabl
 | `GET /api/v1/projects/{projectId}/document?path=` | Document by path (`source/relative/path` or `relative/path`). |
 | `GET /api/v1/projects/{projectId}/documents?pathPrefix=&kind=&offset=&limit=` | List documents. |
 | `GET /api/v1/projects/{projectId}/hierarchy?documentId=&numberingPrefix=&includeUnnumbered=&maxDepth=&maxNodes=` | Documentation hierarchy + issues. |
-| `GET /api/v1/entities?name=&kind=&project=&exact=&page=&pageSize=` | Find entities. |
-| `GET /api/v1/entities/details?key=&includeInferred=&limit=` | Definitions and direct relationships. |
-| `GET /api/v1/tables/{name}?includeInferred=` | Consolidated table/view details. |
-| `GET /api/v1/graph/trace?key=&direction=downstream|upstream|both&depth=&relationKind=&includeInferred=&includeUnresolved=&maxNodes=` | Dependency traversal. |
-| `GET /api/v1/graph/impact?key=&depth=&includeInferred=&maxNodes=&diagram=` | Impact analysis. |
-| `GET /api/v1/graph/mermaid?key=&direction=&depth=&includeInferred=` | Mermaid diagram (text/plain). |
+| `GET /api/v1/entities?name=&kind=&project=&exact=&page=&pageSize=&branch=&approvedOnly=&committedOnly=` | Find entities. |
+| `GET /api/v1/entities/details?key=&includeInferred=&limit=` + graph filters¹ | Definitions and direct relationships. |
+| `GET /api/v1/tables/{name}?includeInferred=` + graph filters¹ | Consolidated table/view details. |
+| `GET /api/v1/graph/trace?key=&direction=downstream|upstream|both&depth=&relationKind=&includeInferred=&includeUnresolved=&maxNodes=` + graph filters¹ | Dependency traversal. |
+| `GET /api/v1/graph/impact?key=&depth=&includeInferred=&maxNodes=&diagram=` + graph filters¹ | Impact analysis. |
+| `GET /api/v1/graph/mermaid?key=&direction=&depth=&includeInferred=` + graph filters¹ | Mermaid diagram (text/plain). |
 | `GET /api/v1/projects`, `GET /api/v1/projects/{id}` | Project information and statistics. |
 | `GET /api/v1/indexing/status?projectId=` | Indexing status. |
+
+¹ Graph filters: `minimumCertainty=verified|documented|inferred` (default: verified and documented; overrides
+`includeInferred`; anything else is a `400`), `branch=`, `approvedOnly=`, `committedOnly=`. The evidence filters apply to the
+documents a fact was found in — a fact counts when at least one evidence document passes, and only passing evidence is returned
+(mixed committed/uncommitted evidence passes `committedOnly` through the committed document). Evidence locations carry `scope`
+(`local`/`approved`), `branch`, `commit` and `uncommitted`; entities, relationships, nodes and edges backed only by uncommitted
+or only by local evidence are labelled `uncommittedOnly` / `localOnly`, impact items reached only through uncommitted relationships
+`pathUncommitted`. See [MCP.md](MCP.md#tools) for the certainty values (`verified`, `documented`, `inferred`, `unknown`).
 
 ## Management (browser session; role checks per project)
 

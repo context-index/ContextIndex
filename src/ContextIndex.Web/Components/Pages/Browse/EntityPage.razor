@@ -34,6 +34,8 @@ else
     var entity = details.Entity;
     <PageHeader Title="@entity.Name" Subtitle="@(entity.QualifiedName ?? entity.Key)">
         <MudSwitch T="bool" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" Color="Color.Warning" />
+        <MudSwitch T="bool" Value="approvedOnly" ValueChanged="@(v => SetFlagAsync("approved", v))" Label="@L["ApprovedOnly"]" Color="Color.Primary" data-testid="entity-approved-only" />
+        <MudSwitch T="bool" Value="committedOnly" ValueChanged="@(v => SetFlagAsync("committed", v))" Label="@L["CommittedOnly"]" Color="Color.Primary" data-testid="entity-committed-only" />
         @if (Ui.IsTableKind(entity.Kind))
         {
             <MudButton Href="@Ui.TableUrl(entity.Key)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.TableChart">@L["OpenTableView"]</MudButton>
@@ -225,6 +227,8 @@ else
 @code {
     [SupplyParameterFromQuery(Name = "key")] private string? Key { get; set; }
     [SupplyParameterFromQuery(Name = "inferred")] private bool? InferredParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "approved")] private bool? ApprovedParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "committed")] private bool? CommittedParameter { get; set; }
     [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
 
     private EntityDetails? details;
@@ -232,6 +236,8 @@ else
     private string? notFound;
     private bool loading;
     private bool includeInferred;
+    private bool approvedOnly;
+    private bool committedOnly;
     private string? loadedKey;
     private int activeTab;
     private int maxDepth = 8;
@@ -268,10 +274,14 @@ else
     protected override async Task OnParametersSetAsync()
     {
         var inferred = InferredParameter ?? false;
-        if (Key == loadedKey && inferred == includeInferred && (details is not null || candidates is not null || notFound is not null)) return;
+        var approved = ApprovedParameter ?? false;
+        var committed = CommittedParameter ?? false;
+        if (Key == loadedKey && inferred == includeInferred && approved == approvedOnly && committed == committedOnly && (details is not null || candidates is not null || notFound is not null)) return;
         var keyChanged = Key != loadedKey;
         loadedKey = Key;
         includeInferred = inferred;
+        approvedOnly = approved;
+        committedOnly = committed;
         impactIncludeInferred = inferred;
         if (keyChanged)
         {
@@ -300,7 +310,7 @@ else
         {
             try
             {
-                details = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().GetEntityAsync(scope, Key, null, includeInferred, 200, ct));
+                details = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().GetEntityAsync(scope, Key, null, new GraphFilter { IncludeInferred = includeInferred, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly }, 200, ct));
             }
             catch (AmbiguousEntityException ex)
             {
@@ -310,7 +320,7 @@ else
             catch (NotFoundException ex)
             {
                 details = null;
-                notFound = ex.Message;
+                notFound = L.Localize(ex.Message);
             }
         });
         loading = false;
@@ -319,6 +329,12 @@ else
         impact = null;
         diagram = null;
         await LoadActiveTabAsync();
+    }
+
+    private Task SetFlagAsync(string parameter, bool value)
+    {
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter(parameter, value ? true : null));
+        return Task.CompletedTask;
     }
 
     private Task SetIncludeInferredAsync(bool value)
@@ -352,6 +368,7 @@ else
         {
             Key = details.Entity.Key, Direction = traceDirection, Depth = traceDepth, IncludeInferred = includeInferred,
             IncludeUnresolved = traceIncludeUnresolved, RelationKinds = traceKinds is { Count: > 0 } k ? k.ToList() : null,
+            ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         };
         await TryAsync(async () => trace = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().TraceAsync(scope, request, ct)));
         tracing = false;
@@ -361,7 +378,10 @@ else
     {
         if (details is null) return;
         analyzing = true;
-        var request = new ImpactRequest { Key = details.Entity.Key, Depth = impactDepth, IncludeInferred = impactIncludeInferred, IncludeDiagram = true };
+        var request = new ImpactRequest
+        {
+            Key = details.Entity.Key, Depth = impactDepth, IncludeInferred = impactIncludeInferred, IncludeDiagram = true, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
+        };
         await TryAsync(async () => impact = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().AnalyzeImpactAsync(scope, request, ct)));
         analyzing = false;
     }
@@ -370,7 +390,10 @@ else
     {
         if (details is null) return;
         drawing = true;
-        var request = new TraceRequest { Key = details.Entity.Key, Direction = diagramDirection, Depth = diagramDepth, IncludeInferred = includeInferred };
+        var request = new TraceRequest
+        {
+            Key = details.Entity.Key, Direction = diagramDirection, Depth = diagramDepth, IncludeInferred = includeInferred, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
+        };
         await TryAsync(async () =>
         {
             diagram = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().TraceAsync(scope, request, ct));

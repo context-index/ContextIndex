@@ -7,8 +7,9 @@ public sealed record WorktreeMixingWarning(string CommonGitDirectory, IReadOnlyL
 
 /// <summary>
 /// Detects worktree mixing (GIT-09): two or more folders of one project resolve to the same Git common directory but
-/// to different working trees or branches. This is allowed (each document keeps its branch and commit, and search can
-/// filter by branch), but results then combine branches, so it is surfaced as a warning rather than blocked.
+/// to different working trees or branches. Whether this is allowed is the <see cref="WorktreeMixingGuard"/> policy: when allowed
+/// (the default in Local mode) each document keeps its branch and commit and search can
+/// filter by branch, but results combine branches, so it is surfaced as a warning; Central mode blocks it by default.
 /// Folders inside the same working tree on the same branch (e.g. <c>docs/</c> and <c>src/</c>) are not mixing.
 /// </summary>
 public static class WorktreeMixing

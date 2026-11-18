@@ -3,8 +3,11 @@
 ## Local (default)
 
 `dotnet run --project src/ContextIndex.Web` or F5 in Visual Studio. Listens on `http://127.0.0.1:5184` only. SQLite in the user's
-application-data folder. Indexing runs in the background while the app is running. Supported on Windows, Linux and macOS
-(x64/arm64; the ONNX runtime ships native libraries for these platforms).
+application-data folder. Indexing runs in the background while the app is running.
+
+**Platforms.** Built for Windows, Linux and macOS on x64 and arm64 (the ONNX runtime ships native libraries for these
+platforms). Verified — full build and test suites — on **Windows x64** and **Linux x64 (Ubuntu 26.04)**. macOS and arm64 are
+expected to work but are **not yet verified**; please report problems.
 
 Publish a self-contained build:
 
