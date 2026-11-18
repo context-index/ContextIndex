@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Infrastructure.PostgreSql</RootNamespace>
+    <Description>PostgreSQL provider: pgvector (exact and HNSW vector search), tsvector full-text search and EF Core migrations.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Infrastructure\ContextIndex.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    <PackageReference Include="Pgvector" />
+    <!-- Npgsql.EntityFrameworkCore.PostgreSQL 10.0.2 requires Npgsql >= 10.0.3 while Directory.Packages.props pins 10.0.2 (NU1109).
+         Remove this override once the central version is raised to 10.0.3. -->
+    <PackageReference Include="Npgsql" VersionOverride="10.0.3" />
+    <PackageReference Include="Dapper" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+  </ItemGroup>
+</Project>

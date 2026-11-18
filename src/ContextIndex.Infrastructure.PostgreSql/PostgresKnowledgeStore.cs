@@ -1,0 +1,972 @@
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Knowledge;
+using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
+using ContextIndex.Infrastructure.Persistence;
+using Dapper;
+using Npgsql;
+using Pgvector;
+
+namespace ContextIndex.Infrastructure.PostgreSql;
+
+/// <summary>
+/// PostgreSQL knowledge store: concurrent writers with one transaction per document update, tsvector/GIN keyword
+/// search (ts_rank_cd) and pgvector cosine search. Vector search is exact and filter-aware; per-model HNSW expression
+/// indexes are created automatically and used once a model holds more than <see cref="ApproximateSearchThreshold"/> vectors.
+/// Semantics (fact origins, generation counter, filters, statistics, relation resolution) mirror the SQLite store.
+/// </summary>
+public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IAsyncDisposable, IDisposable
+{
+    /// <summary>Vectors per model (and dimension) above which the HNSW index is used instead of an exact scan.</summary>
+    internal const int DefaultApproximateSearchThreshold = 5000;
+    /// <summary>pgvector HNSW indexes on the vector type support up to 2,000 dimensions.</summary>
+    private const int MaxIndexedDimensions = 2000;
+    private const int MaxWriteAttempts = 3;
+    private static readonly long ModelStatsTtlMs = (long)TimeSpan.FromMinutes(2).TotalMilliseconds;
+
+    private const string DocumentColumns = """
+        d.id AS Id, d.project_id AS ProjectId, d.source_id AS SourceId, d.source_name AS SourceName, d.path AS Path,
+        d.document_key AS DocumentKey, d.title AS Title, d.kind AS Kind, d.numbering AS Numbering, d.language AS Language,
+        d.content_hash AS ContentHash, d.size_bytes AS SizeBytes, d.line_count AS LineCount, d.git_branch AS GitBranch,
+        d.git_commit AS GitCommit, d.uncommitted AS Uncommitted, d.scope AS Scope, d.modified_at AS ModifiedAt,
+        d.indexed_at AS IndexedAt, d.analysis_status AS AnalysisStatus
+        """;
+    private const string EntityColumns = """
+        e.id AS Id, e.project_id AS ProjectId, e.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
+        e.key AS Key, e.kind AS Kind, e.name AS Name, e.qualified_name AS QualifiedName, e.container_key AS ContainerKey,
+        e.start_line AS StartLine, e.end_line AS EndLine, e.certainty AS Certainty, e.signature AS Signature,
+        e.description AS Description, e.properties AS Properties, e.origin AS Origin, d.git_commit AS GitCommit
+        """;
+    private const string RelationColumns = """
+        r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
+        r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
+        r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
+        r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit
+        """;
+    private const string ChunkColumns = """
+        id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
+        heading_path AS HeadingPath, text_hash AS TextHash
+        """;
+
+    private readonly NpgsqlDataSource dataSource;
+    private readonly string host;
+    private readonly string database;
+    private readonly ConcurrentDictionary<string, byte> ensuredIndexes = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<(string ModelKey, int Dimensions), ModelStats> modelStats = new();
+    private long approximateSearches;
+
+    public PostgresKnowledgeStore(string connectionString)
+    {
+        var builder = new NpgsqlDataSourceBuilder(connectionString);
+        if (string.IsNullOrEmpty(builder.ConnectionStringBuilder.ApplicationName)) builder.ConnectionStringBuilder.ApplicationName = "ContextIndex";
+        builder.UseVector();
+        host = builder.ConnectionStringBuilder.Host ?? "";
+        database = builder.ConnectionStringBuilder.Database ?? builder.ConnectionStringBuilder.Username ?? "";
+        dataSource = builder.Build();
+    }
+
+    /// <summary>Exact search is used up to this many vectors per model; above it the per-model HNSW index is used.</summary>
+    internal int ApproximateSearchThreshold { get; set; } = DefaultApproximateSearchThreshold;
+
+    internal NpgsqlDataSource DataSource => dataSource;
+
+    /// <summary>Number of searches answered through an HNSW index (diagnostics and tests).</summary>
+    internal long ApproximateSearches => Interlocked.Read(ref approximateSearches);
+
+    public async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        // The DDL is applied by EF migrations; executing it again is idempotent and repairs a partially created schema.
+        await using (var command = new NpgsqlCommand(PostgresKnowledgeSchema.V1, connection))
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        // The vector type may have been created after this data source loaded its type catalog.
+        await connection.ReloadTypesAsync(cancellationToken);
+    }
+
+    public void Dispose() => dataSource.Dispose();
+
+    public ValueTask DisposeAsync() => dataSource.DisposeAsync();
+
+    // ------------------------------------------------------------------ writes
+
+    public async Task<IReadOnlyList<StoredDocumentState>> GetDocumentStatesAsync(string projectId, Guid sourceId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.StateRow>(new CommandDefinition("""
+            SELECT id AS Id, path AS Path, content_hash AS ContentHash, size_bytes AS SizeBytes, modified_at AS ModifiedAt,
+                   change_token AS ChangeToken, analyzer_fingerprint AS AnalyzerFingerprint, git_commit AS GitCommit, uncommitted AS Uncommitted
+            FROM kn_documents WHERE project_id = @projectId AND source_id = @sourceId
+            """, new { projectId, sourceId = sourceId.ToString() }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public Task<long> UpsertDocumentAsync(DocumentWrite document, CancellationToken cancellationToken) =>
+        WriteAsync(async (connection, tx) =>
+        {
+            var parameters = new DynamicParameters(new
+            {
+                document.ProjectId, SourceId = document.SourceId.ToString(), document.SourceName, document.Path, document.DocumentKey,
+                Title = Clean(document.Title), document.Kind, document.Numbering, document.Language, Content = Clean(document.Content),
+                document.ContentHash, document.SizeBytes, document.LineCount,
+                ModifiedAt = document.ModifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : (long?)null,
+                document.ChangeToken, document.GitBranch, document.GitCommit, document.Uncommitted, Scope = document.Scope.ToString(),
+                document.AnalyzerFingerprint, document.AnalysisStatus, IndexedAt = KnowledgeRows.ToUnixMs(DateTimeOffset.UtcNow),
+            });
+            long id;
+            if (document.ExistingId is { } existing)
+            {
+                id = existing;
+                parameters.Add("Id", id);
+                await connection.ExecuteAsync(new CommandDefinition("""
+                    UPDATE kn_documents SET project_id=@ProjectId, source_id=@SourceId, source_name=@SourceName, path=@Path,
+                        document_key=@DocumentKey, title=@Title, kind=@Kind, numbering=@Numbering, language=@Language, content=@Content,
+                        content_hash=@ContentHash, size_bytes=@SizeBytes, line_count=@LineCount, modified_at=@ModifiedAt,
+                        change_token=@ChangeToken, git_branch=@GitBranch, git_commit=@GitCommit, uncommitted=@Uncommitted, scope=@Scope,
+                        analyzer_fingerprint=@AnalyzerFingerprint, analysis_status=@AnalysisStatus, indexed_at=@IndexedAt
+                    WHERE id=@Id
+                    """, parameters, tx, cancellationToken: cancellationToken));
+            }
+            else
+            {
+                id = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+                    INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, numbering, language,
+                        content, content_hash, size_bytes, line_count, modified_at, change_token, git_branch, git_commit, uncommitted,
+                        scope, analyzer_fingerprint, analysis_status, indexed_at)
+                    VALUES (@ProjectId, @SourceId, @SourceName, @Path, @DocumentKey, @Title, @Kind, @Numbering, @Language, @Content,
+                        @ContentHash, @SizeBytes, @LineCount, @ModifiedAt, @ChangeToken, @GitBranch, @GitCommit, @Uncommitted, @Scope,
+                        @AnalyzerFingerprint, @AnalysisStatus, @IndexedAt)
+                    ON CONFLICT (project_id, source_id, path) DO UPDATE SET document_key=excluded.document_key, title=excluded.title,
+                        kind=excluded.kind, numbering=excluded.numbering, language=excluded.language, content=excluded.content,
+                        content_hash=excluded.content_hash, size_bytes=excluded.size_bytes, line_count=excluded.line_count,
+                        modified_at=excluded.modified_at, change_token=excluded.change_token, git_branch=excluded.git_branch,
+                        git_commit=excluded.git_commit, uncommitted=excluded.uncommitted, scope=excluded.scope,
+                        analyzer_fingerprint=excluded.analyzer_fingerprint, analysis_status=excluded.analysis_status, indexed_at=excluded.indexed_at
+                    RETURNING id
+                    """, parameters, tx, cancellationToken: cancellationToken));
+            }
+
+            await connection.ExecuteAsync(new CommandDefinition("""
+                DELETE FROM kn_chunks WHERE document_id = @id;
+                DELETE FROM kn_sections WHERE document_id = @id;
+                DELETE FROM kn_entities WHERE document_id = @id AND origin = 'file';
+                DELETE FROM kn_relations WHERE document_id = @id AND origin = 'file';
+                """, new { id }, tx, cancellationToken: cancellationToken));
+            await InsertChunksAsync(connection, tx, id, document.ProjectId, document.Chunks, cancellationToken);
+            await InsertSectionsAsync(connection, tx, id, document.ProjectId, document.SourceId.ToString(), document.Sections, cancellationToken);
+            await InsertFactsAsync(connection, tx, id, document.ProjectId, "file", document.Entities, document.Relations, cancellationToken);
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return id;
+        }, cancellationToken);
+
+    public async Task UpdateDocumentRevisionAsync(long documentId, DateTimeOffset? modifiedAt, string? changeToken, string? gitBranch, string? gitCommit,
+        bool uncommitted, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition("""
+            UPDATE kn_documents SET modified_at=@modified, change_token=@changeToken, git_branch=@gitBranch, git_commit=@gitCommit, uncommitted=@uncommitted
+            WHERE id=@documentId
+            """, new
+        {
+            documentId, modified = modifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : (long?)null, changeToken, gitBranch, gitCommit, uncommitted,
+        }, cancellationToken: cancellationToken));
+    }
+
+    public async Task ReplaceAnalysisAsync(IReadOnlyList<AnalysisReplacement> replacements, CancellationToken cancellationToken)
+    {
+        if (replacements.Count == 0) return;
+        await WriteAsync(async (connection, tx) =>
+        {
+            foreach (var replacement in replacements)
+            {
+                var projectId = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
+                    "SELECT project_id FROM kn_documents WHERE id = @id", new { id = replacement.DocumentId }, tx, cancellationToken: cancellationToken));
+                if (projectId is null) continue;
+                await connection.ExecuteAsync(new CommandDefinition("""
+                    DELETE FROM kn_entities WHERE document_id = @id AND origin = @origin;
+                    DELETE FROM kn_relations WHERE document_id = @id AND origin = @origin;
+                    """, new { id = replacement.DocumentId, origin = replacement.Origin }, tx, cancellationToken: cancellationToken));
+                await InsertFactsAsync(connection, tx, replacement.DocumentId, projectId, replacement.Origin, replacement.Entities, replacement.Relations, cancellationToken);
+            }
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return true;
+        }, cancellationToken);
+    }
+
+    public async Task DeleteDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken)
+    {
+        if (documentIds.Count == 0) return;
+        var ids = documentIds.ToArray();
+        await WriteAsync(async (connection, tx) =>
+        {
+            await connection.ExecuteAsync(new CommandDefinition("DELETE FROM kn_documents WHERE id = ANY(@ids)", new { ids }, tx, cancellationToken: cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return true;
+        }, cancellationToken);
+    }
+
+    public Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken) =>
+        DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value", sourceId.ToString(), cancellationToken);
+
+    public Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken) =>
+        DeleteWhereAsync("DELETE FROM kn_documents WHERE project_id = @value", projectId, cancellationToken);
+
+    private Task DeleteWhereAsync(string sql, string value, CancellationToken cancellationToken) =>
+        WriteAsync(async (connection, tx) =>
+        {
+            await connection.ExecuteAsync(new CommandDefinition(sql, new { value }, tx, cancellationToken: cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return true;
+        }, cancellationToken);
+
+    public async Task<string?> GetDocumentContentAsync(long documentId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT content FROM kn_documents WHERE id = @documentId",
+            new { documentId }, cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<EmbeddingWorkItem>> GetPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, int limit,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(string TextHash, string Title, string? HeadingPath, string Text)>(new CommandDefinition("""
+            SELECT DISTINCT ON (c.text_hash) c.text_hash, d.title, c.heading_path, c.text
+            FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.project_id = ANY(@projectIds)
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            ORDER BY c.text_hash, c.id
+            LIMIT @limit
+            """, new { modelKey, projectIds = projectIds.ToArray(), limit = Math.Max(0, limit) }, cancellationToken: cancellationToken));
+        return rows.Select(r => new EmbeddingWorkItem(r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
+    }
+
+    public async Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+            SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
+            WHERE c.project_id = ANY(@projectIds)
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            """, new { modelKey, projectIds = projectIds.ToArray() }, cancellationToken: cancellationToken));
+    }
+
+    public async Task StoreEmbeddingsAsync(string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
+    {
+        if (items.Count == 0) return;
+        foreach (var (_, vector) in items)
+        {
+            if (vector.Length != dimensions && dimensions != 0) throw new InvalidDataException("Vector dimension mismatch.");
+        }
+        await EnsureVectorIndexAsync(modelKey, dimensions != 0 ? dimensions : items[0].Vector.Length, cancellationToken);
+        var now = KnowledgeRows.ToUnixMs(DateTimeOffset.UtcNow);
+        await WriteAsync(async (connection, tx) =>
+        {
+            foreach (var slice in items.Chunk(500))
+            {
+                await using var batch = new NpgsqlBatch(connection, tx);
+                foreach (var (hash, vector) in slice)
+                {
+                    var command = new NpgsqlBatchCommand("""
+                        INSERT INTO kn_embeddings (model_key, text_hash, dimensions, embedding, created_at) VALUES ($1, $2, $3, $4, $5)
+                        ON CONFLICT (model_key, text_hash) DO NOTHING
+                        """);
+                    command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = modelKey });
+                    command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = hash });
+                    command.Parameters.Add(new NpgsqlParameter<int> { TypedValue = vector.Length });
+                    command.Parameters.Add(new NpgsqlParameter { Value = new Vector(vector) });
+                    command.Parameters.Add(new NpgsqlParameter<long> { TypedValue = now });
+                    batch.BatchCommands.Add(command);
+                }
+                await batch.ExecuteNonQueryAsync(cancellationToken);
+            }
+            return true;
+        }, cancellationToken);
+        modelStats.TryRemove((modelKey, dimensions != 0 ? dimensions : items[0].Vector.Length), out _);
+    }
+
+    public async Task<int> PruneEmbeddingsAsync(IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var active = activeModelKeys.ToArray();
+        var removed = await connection.ExecuteAsync(new CommandDefinition("""
+            DELETE FROM kn_embeddings e
+            WHERE NOT (e.model_key = ANY(@active))
+               OR NOT EXISTS (SELECT 1 FROM kn_chunks c WHERE c.text_hash = e.text_hash)
+            """, new { active }, commandTimeout: 0, cancellationToken: cancellationToken));
+        await DropStaleVectorIndexesAsync(connection, active, cancellationToken);
+        modelStats.Clear();
+        return removed;
+    }
+
+    public async Task<IReadOnlyList<EntityCatalogItem>> GetEntityCatalogAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, long DocumentId, string Key, string Kind, string Name)>(new CommandDefinition(
+            "SELECT id, project_id, document_id, key, kind, name FROM kn_entities WHERE project_id = ANY(@projectIds) AND kind <> 'section'",
+            new { projectIds = projectIds.ToArray() }, cancellationToken: cancellationToken));
+        return rows.Select(r => new EntityCatalogItem(r.Id, r.ProjectId, r.DocumentId, r.Key, r.Kind, r.Name)).ToList();
+    }
+
+    public async Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)>(
+            new CommandDefinition("""
+                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution
+                FROM kn_relations WHERE project_id = @projectId AND kind <> 'contains'
+                """, new { projectId }, cancellationToken: cancellationToken));
+        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution)).ToList();
+    }
+
+    public async Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken)
+    {
+        if (resolutions.Count == 0) return;
+        // Last resolution wins for a repeated relation id (sequential update semantics).
+        var unique = resolutions.GroupBy(r => r.RelationId).Select(g => g.Last()).ToList();
+        await WriteAsync(async (connection, tx) =>
+        {
+            await using var command = new NpgsqlCommand("""
+                UPDATE kn_relations r SET resolved_key = u.resolved_key, resolved_project_id = u.resolved_project_id, resolution = u.resolution
+                FROM unnest(@ids, @keys, @projects, @resolutions) AS u(id, resolved_key, resolved_project_id, resolution)
+                WHERE r.id = u.id
+                """, connection, tx);
+            Add(command, "ids", unique.Select(r => r.RelationId).ToArray());
+            Add(command, "keys", unique.Select(r => r.ResolvedKey).ToArray());
+            Add(command, "projects", unique.Select(r => r.ResolvedProjectId).ToArray());
+            Add(command, "resolutions", unique.Select(r => r.Resolution).ToArray());
+            await command.ExecuteNonQueryAsync(cancellationToken);
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return true;
+        }, cancellationToken);
+    }
+
+    public async IAsyncEnumerable<(long DocumentId, int StartLine, string Text)> StreamChunkTextsAsync(string projectId, IReadOnlyCollection<long>? documentIds,
+        IReadOnlyCollection<string> documentKinds, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand { Connection = connection };
+        var sql = new StringBuilder("""
+            SELECT c.document_id, c.start_line, c.text FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.project_id = @project AND d.kind = ANY(@kinds)
+            """);
+        Add(command, "project", projectId);
+        Add(command, "kinds", documentKinds.ToArray());
+        if (documentIds is not null)
+        {
+            sql.Append(" AND c.document_id = ANY(@documents)");
+            Add(command, "documents", documentIds.ToArray());
+        }
+        sql.Append(" ORDER BY c.document_id, c.ordinal");
+        command.CommandText = sql.ToString();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            yield return (reader.GetInt64(0), reader.GetInt32(1), reader.GetString(2));
+    }
+
+    public async Task<IReadOnlyList<(long DocumentId, string DocumentKey, string Kind)>> ListDocumentKeysAsync(string projectId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(long, string, string)>(new CommandDefinition(
+            "SELECT id, document_key, kind FROM kn_documents WHERE project_id = @projectId", new { projectId }, cancellationToken: cancellationToken));
+        return rows.ToList();
+    }
+
+    public async Task<string?> GetMetaAsync(string key, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = @key", new { key }, cancellationToken: cancellationToken));
+    }
+
+    public async Task SetMetaAsync(string key, string value, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition(
+            "INSERT INTO kn_meta(key, value) VALUES (@key, @value) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            new { key, value }, cancellationToken: cancellationToken));
+    }
+
+    // ------------------------------------------------------------------ reads
+
+    public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
+    {
+        var query = BuildTsQuery(request.Query);
+        if (query is null || request.Filter.ProjectIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand { Connection = connection };
+        var sql = new StringBuilder("""
+            SELECT c.id, c.document_id, ts_rank_cd(c.tsv, q.query) AS score
+            FROM kn_chunks c
+            JOIN kn_documents d ON d.id = c.document_id
+            CROSS JOIN to_tsquery('simple'::regconfig, @query) AS q(query)
+            WHERE c.tsv @@ q.query
+            """);
+        Add(command, "query", query);
+        AppendFilter(sql, command, request.Filter);
+        sql.Append(" ORDER BY score DESC, c.id LIMIT @limit");
+        Add(command, "limit", Math.Clamp(request.Limit, 1, 2000));
+        command.CommandText = sql.ToString();
+        var results = new List<ChunkScore>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetFloat(2)));
+        return results;
+    }
+
+    /// <summary>
+    /// Builds a <c>to_tsquery('simple', …)</c> expression from <see cref="KnowledgeRows.QueryTerms"/>: terms are OR-ed, quoted, reduced to
+    /// letters, digits and underscores (no tsquery syntax injection) and prefix-matched from four characters on (German compounds).
+    /// </summary>
+    internal static string? BuildTsQuery(string query)
+    {
+        var terms = KnowledgeRows.QueryTerms(query)
+            .Select(t => new string(t.Where(ch => char.IsLetterOrDigit(ch) || ch == '_').ToArray()))
+            .Where(t => t.Any(char.IsLetterOrDigit))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        return terms.Count == 0 ? null : string.Join(" | ", terms.Select(t => "'" + t + "'" + (t.Length >= 4 ? ":*" : "")));
+    }
+
+    public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Filter.ProjectIds.Count == 0 || request.Vector.Length == 0) return [];
+        var limit = Math.Clamp(request.Limit, 1, 2000);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        if (await UseVectorIndexAsync(connection, request.ModelKey, request.Vector.Length, cancellationToken))
+        {
+            await using var tx = await connection.BeginTransactionAsync(cancellationToken);
+            await TrySetLocalAsync(connection, tx, "hnsw.ef_search", Math.Clamp(Math.Max(100, limit), 1, 1000).ToString(CultureInfo.InvariantCulture), cancellationToken);
+            await TrySetLocalAsync(connection, tx, "hnsw.iterative_scan", "relaxed_order", cancellationToken);
+            List<ChunkScore> approximate;
+            await using (var command = CreateVectorSearchCommand(connection, tx, request, limit, approximate: true))
+                approximate = await ReadScoresAsync(command, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            // Very selective filters can exhaust the index scan; fall back to the exact search then.
+            if (approximate.Count >= limit)
+            {
+                Interlocked.Increment(ref approximateSearches);
+                return Sorted(approximate, limit);
+            }
+        }
+        await using (var command = CreateVectorSearchCommand(connection, null, request, limit, approximate: false))
+            return Sorted(await ReadScoresAsync(command, cancellationToken), limit);
+    }
+
+    /// <summary>
+    /// Filter-aware cosine search. Exact: all vectors of the model with matching dimensions in the filtered chunks.
+    /// Approximate: identical, but ordered by the indexed cast expression so the per-model HNSW index can drive the scan.
+    /// </summary>
+    internal static NpgsqlCommand CreateVectorSearchCommand(NpgsqlConnection connection, NpgsqlTransaction? tx, VectorSearchRequest request, int limit, bool approximate)
+    {
+        var dimensions = request.Vector.Length;
+        var command = new NpgsqlCommand { Connection = connection, Transaction = tx };
+        // Model key and dimensions are literals in the approximate query so the partial index predicate is provably implied.
+        var distance = approximate ? $"(e.embedding::vector({dimensions.ToString(CultureInfo.InvariantCulture)}) <=> @vector)" : "(e.embedding <=> @vector)";
+        var sql = new StringBuilder($"""
+            SELECT c.id, c.document_id, 1 - {distance} AS score
+            FROM kn_embeddings e
+            JOIN kn_chunks c ON c.text_hash = e.text_hash
+            JOIN kn_documents d ON d.id = c.document_id
+            """);
+        if (approximate)
+        {
+            sql.Append(CultureInfo.InvariantCulture, $" WHERE e.model_key = {Literal(request.ModelKey)} AND e.dimensions = {dimensions}");
+        }
+        else
+        {
+            sql.Append(" WHERE e.model_key = @model AND vector_dims(e.embedding) = @dimensions");
+            Add(command, "model", request.ModelKey);
+            Add(command, "dimensions", dimensions);
+        }
+        command.Parameters.Add(new NpgsqlParameter("vector", new Vector(request.Vector)));
+        AppendFilter(sql, command, request.Filter);
+        sql.Append(approximate ? $" ORDER BY {distance} LIMIT @limit" : $" ORDER BY {distance}, c.id LIMIT @limit");
+        Add(command, "limit", limit);
+        command.CommandText = sql.ToString();
+        return command;
+    }
+
+    private static async Task<List<ChunkScore>> ReadScoresAsync(NpgsqlCommand command, CancellationToken cancellationToken)
+    {
+        var results = new List<ChunkScore>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var score = reader.GetDouble(2);
+            results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), double.IsNaN(score) ? 0 : score));
+        }
+        return results;
+    }
+
+    private static List<ChunkScore> Sorted(List<ChunkScore> results, int limit) =>
+        results.OrderByDescending(r => r.Score).ThenBy(r => r.ChunkId).Take(limit).ToList();
+
+    public async Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken)
+    {
+        if (chunkIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition(
+            $"SELECT {ChunkColumns} FROM kn_chunks WHERE id = ANY(@chunkIds)", new { chunkIds = chunkIds.ToArray() }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunksAsync(long documentId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition(
+            $"SELECT {ChunkColumns} FROM kn_chunks WHERE document_id = @documentId ORDER BY ordinal", new { documentId }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<DocumentRecord?> GetDocumentAsync(long documentId, bool includeContent, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var row = await connection.QuerySingleOrDefaultAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+            $"SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d WHERE d.id = @documentId",
+            new { documentId }, cancellationToken: cancellationToken));
+        return row?.ToRecord();
+    }
+
+    public async Task<IReadOnlyList<DocumentRecord>> GetDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken)
+    {
+        if (documentIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+            $"SELECT {DocumentColumns} FROM kn_documents d WHERE d.id = ANY(@documentIds)", new { documentIds = documentIds.ToArray() },
+            cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<DocumentRecord?> FindDocumentByPathAsync(string projectId, string path, bool includeContent, CancellationToken cancellationToken)
+    {
+        // Accept "source/relative/path" or a plain relative path (if unique within the project).
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = (await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+            $"""
+            SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d
+            WHERE d.project_id = @projectId AND (d.path = @path OR (d.source_name || '/' || d.path) = @path)
+            LIMIT 2
+            """, new { projectId, path }, cancellationToken: cancellationToken))).ToList();
+        return rows.Count == 1 ? rows[0].ToRecord() : rows.FirstOrDefault(r => r.SourceName + "/" + r.Path == path)?.ToRecord();
+    }
+
+    public async Task<IReadOnlyList<DocumentRecord>> ListDocumentsAsync(DocumentListQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand { Connection = connection };
+        var sql = new StringBuilder($"SELECT {DocumentColumns} FROM kn_documents d WHERE d.project_id = ANY(@projects)");
+        Add(command, "projects", query.ProjectIds.ToArray());
+        if (query.SourceId is { } sourceId) { sql.Append(" AND d.source_id = @source"); Add(command, "source", sourceId.ToString()); }
+        if (query.PathPrefix is not null) { sql.Append(@" AND d.path ILIKE @path ESCAPE '\'"); Add(command, "path", EscapeLike(query.PathPrefix) + "%"); }
+        if (query.Kind is not null) { sql.Append(" AND d.kind = @kind"); Add(command, "kind", query.Kind); }
+        sql.Append(" ORDER BY d.project_id, d.source_name, d.path LIMIT @limit OFFSET @offset");
+        Add(command, "limit", Math.Max(0, query.Limit));
+        Add(command, "offset", Math.Max(0, query.Offset));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.DocumentRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<EntityRecord>> FindEntitiesAsync(EntityQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand { Connection = connection };
+        var sql = new StringBuilder($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.project_id = ANY(@projects)");
+        Add(command, "projects", query.ProjectIds.ToArray());
+        if (query.Keys is { Count: > 0 }) { sql.Append(" AND e.key = ANY(@keys)"); Add(command, "keys", query.Keys.ToArray()); }
+        if (query.Kinds is { Count: > 0 }) { sql.Append(" AND e.kind = ANY(@kinds)"); Add(command, "kinds", query.Kinds.ToArray()); }
+        if (!string.IsNullOrEmpty(query.ExactName)) { sql.Append(" AND e.name_lower = @exact"); Add(command, "exact", query.ExactName.ToLowerInvariant()); }
+        if (!string.IsNullOrEmpty(query.NameContains))
+        {
+            // SQLite LIKE is case-insensitive; ILIKE keeps the key match case-insensitive here as well.
+            sql.Append(@" AND (e.name_lower LIKE @contains ESCAPE '\' OR e.key ILIKE @contains ESCAPE '\')");
+            Add(command, "contains", "%" + EscapeLike(query.NameContains.ToLowerInvariant()) + "%");
+        }
+        if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = @document"); Add(command, "document", documentId); }
+        if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = @container"); Add(command, "container", container); }
+        sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT @limit OFFSET @offset");
+        Add(command, "limit", Math.Clamp(query.Limit, 1, 20000));
+        Add(command, "offset", Math.Max(0, query.Offset));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.EntityRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0 || query.Keys.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand { Connection = connection };
+        var conditions = query.Direction switch
+        {
+            RelationDirection.Outgoing => "r.from_key = ANY(@keys)",
+            RelationDirection.Incoming => "COALESCE(r.resolved_key, r.to_key) = ANY(@keys)",
+            _ => "(r.from_key = ANY(@keys) OR COALESCE(r.resolved_key, r.to_key) = ANY(@keys))",
+        };
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND r.project_id = ANY(@projects) AND r.certainty <= @certainty");
+        Add(command, "keys", query.Keys.ToArray());
+        Add(command, "projects", query.ProjectIds.ToArray());
+        Add(command, "certainty", (int)query.MaxCertainty);
+        if (query.Kinds is { Count: > 0 }) { sql.Append(" AND r.kind = ANY(@kinds)"); Add(command, "kinds", query.Kinds.ToArray()); }
+        sql.Append(" ORDER BY r.id LIMIT @limit");
+        Add(command, "limit", Math.Clamp(query.Limit, 1, 50000));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.RelationRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.SectionRow>(new CommandDefinition($"""
+            SELECT s.id AS Id, s.document_id AS DocumentId, s.project_id AS ProjectId, s.source_id AS SourceId, d.source_name || '/' || d.path AS DocumentPath,
+                   d.title AS DocumentTitle, s.numbering AS Numbering, s.title AS Title, s.level AS Level, s.start_line AS StartLine, s.end_line AS EndLine
+            FROM kn_sections s JOIN kn_documents d ON d.id = s.document_id
+            WHERE s.project_id = @projectId{(documentId is null ? "" : " AND s.document_id = @documentId")}
+            ORDER BY d.source_name, d.path, s.start_line
+            LIMIT 200000
+            """, new { projectId, documentId }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        if (projectIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var args = new { projectIds = projectIds.ToArray() };
+        async Task<ILookup<string, CountByKey>> Grouped(string sql) =>
+            (await connection.QueryAsync<(string ProjectId, string Key, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
+            .ToLookup(r => r.ProjectId, r => new CountByKey(r.Key, r.Count));
+        async Task<Dictionary<string, long>> Counts(string sql) =>
+            (await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
+            .ToDictionary(r => r.ProjectId, r => r.Count);
+
+        var docsByKind = await Grouped("SELECT project_id, kind, COUNT(*) FROM kn_documents WHERE project_id = ANY(@projectIds) GROUP BY project_id, kind");
+        var entitiesByKind = await Grouped("SELECT project_id, kind, COUNT(*) FROM kn_entities WHERE project_id = ANY(@projectIds) GROUP BY project_id, kind");
+        var relationsByCertainty = await Grouped("SELECT project_id, certainty::text, COUNT(*) FROM kn_relations WHERE project_id = ANY(@projectIds) AND kind <> 'contains' GROUP BY project_id, certainty");
+        var embeddingsByModel = await Grouped("""
+            SELECT c.project_id, e.model_key, COUNT(*) FROM kn_chunks c JOIN kn_embeddings e ON e.text_hash = c.text_hash
+            WHERE c.project_id = ANY(@projectIds) GROUP BY c.project_id, e.model_key
+            """);
+        var chunks = await Counts("SELECT project_id, COUNT(*) FROM kn_chunks WHERE project_id = ANY(@projectIds) GROUP BY project_id");
+        var sections = await Counts("SELECT project_id, COUNT(*) FROM kn_sections WHERE project_id = ANY(@projectIds) GROUP BY project_id");
+        var unresolved = await Counts("SELECT project_id, COUNT(*) FROM kn_relations WHERE project_id = ANY(@projectIds) AND resolution IN ('unresolved','ambiguous') GROUP BY project_id");
+        var bytes = await Counts("SELECT project_id, COALESCE(SUM(size_bytes), 0)::bigint FROM kn_documents WHERE project_id = ANY(@projectIds) GROUP BY project_id");
+        var last = (await connection.QueryAsync<(string ProjectId, long At)>(new CommandDefinition(
+            "SELECT project_id, MAX(indexed_at) FROM kn_documents WHERE project_id = ANY(@projectIds) GROUP BY project_id", args, cancellationToken: cancellationToken)))
+            .ToDictionary(r => r.ProjectId, r => r.At);
+        return projectIds.Select(p =>
+        {
+            var byCertainty = relationsByCertainty[p].Select(c => new CountByKey(((Certainty)int.Parse(c.Key, CultureInfo.InvariantCulture)).ToWire(), c.Count)).ToList();
+            var embeddings = embeddingsByModel[p].ToList();
+            return new ProjectKnowledgeStatistics
+            {
+                ProjectId = p,
+                Documents = docsByKind[p].Sum(c => c.Count),
+                Chunks = chunks.GetValueOrDefault(p),
+                Entities = entitiesByKind[p].Sum(c => c.Count),
+                Relations = byCertainty.Sum(c => c.Count),
+                UnresolvedRelations = unresolved.GetValueOrDefault(p),
+                Sections = sections.GetValueOrDefault(p),
+                EmbeddedChunks = embeddings.Count == 0 ? 0 : embeddings.Max(e => e.Count),
+                ContentBytes = bytes.GetValueOrDefault(p),
+                DocumentsByKind = docsByKind[p].OrderByDescending(c => c.Count).ToList(),
+                EntitiesByKind = entitiesByKind[p].OrderByDescending(c => c.Count).ToList(),
+                RelationsByCertainty = byCertainty,
+                EmbeddingsByModel = embeddings,
+                LastIndexedAt = last.TryGetValue(p, out var at) ? KnowledgeRows.FromUnixMs(at) : null,
+            };
+        }).ToList();
+    }
+
+    public async Task<StorageInfo> GetStorageInfoAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var info = await connection.QuerySingleAsync<(long Size, string Version, string? Vector)>(new CommandDefinition("""
+            SELECT pg_database_size(current_database()), current_setting('server_version'),
+                   (SELECT extversion FROM pg_extension WHERE extname = 'vector')
+            """, cancellationToken: cancellationToken));
+        return new StorageInfo("PostgreSQL", info.Size,
+            $"PostgreSQL {info.Version} database '{database}' on {host} (pgvector {info.Vector ?? "not installed"}, tsvector full-text search, exact + HNSW vector search)");
+    }
+
+    public async Task<long> GetGenerationAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var value = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'", cancellationToken: cancellationToken));
+        return long.TryParse(value, CultureInfo.InvariantCulture, out var g) ? g : 0;
+    }
+
+    // ------------------------------------------------------------------ vector indexes
+
+    /// <summary>Name of the per-model HNSW index: hash of the model key plus the indexed dimension count.</summary>
+    internal static string VectorIndexName(string modelKey, int dimensions) =>
+        VectorIndexPrefix(modelKey) + dimensions.ToString(CultureInfo.InvariantCulture);
+
+    private static string VectorIndexPrefix(string modelKey) =>
+        "ix_kn_emb_" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(modelKey)))[..8] + "_";
+
+    [GeneratedRegex("^ix_kn_emb_[0-9a-f]{8}_[0-9]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex VectorIndexNamePattern();
+
+    /// <summary>
+    /// Creates <c>CREATE INDEX … USING hnsw ((embedding::vector(n)) vector_cosine_ops) WHERE model_key = … AND dimensions = n</c> once per
+    /// model and dimension. Failures (missing privileges, old pgvector, concurrent creation) are ignored: exact search keeps working.
+    /// </summary>
+    private async Task EnsureVectorIndexAsync(string modelKey, int dimensions, CancellationToken cancellationToken)
+    {
+        if (dimensions <= 0 || dimensions > MaxIndexedDimensions) return;
+        var name = VectorIndexName(modelKey, dimensions);
+        if (ensuredIndexes.ContainsKey(name)) return;
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        try
+        {
+            var exists = await connection.ExecuteScalarAsync<bool>(new CommandDefinition("SELECT to_regclass(@name::text) IS NOT NULL", new { name },
+                cancellationToken: cancellationToken));
+            if (!exists)
+            {
+                var dims = dimensions.ToString(CultureInfo.InvariantCulture);
+                await using var command = new NpgsqlCommand(
+                    $"CREATE INDEX IF NOT EXISTS {name} ON kn_embeddings USING hnsw ((embedding::vector({dims})) vector_cosine_ops) " +
+                    $"WHERE model_key = {Literal(modelKey)} AND dimensions = {dims}", connection) { CommandTimeout = 0 };
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+        }
+        catch (PostgresException)
+        {
+            // Optional optimization only.
+        }
+        ensuredIndexes.TryAdd(name, 0);
+        modelStats.TryRemove((modelKey, dimensions), out _);
+    }
+
+    private async Task<bool> UseVectorIndexAsync(NpgsqlConnection connection, string modelKey, int dimensions, CancellationToken cancellationToken)
+    {
+        if (dimensions > MaxIndexedDimensions) return false;
+        var key = (modelKey, dimensions);
+        var now = Environment.TickCount64;
+        if (!modelStats.TryGetValue(key, out var stats) || stats.ExpiresAt < now)
+        {
+            // Counting stops above the threshold, so the check stays cheap for large corpora.
+            var row = await connection.QuerySingleAsync<(long Count, bool IndexExists)>(new CommandDefinition("""
+                SELECT (SELECT COUNT(*) FROM (SELECT 1 FROM kn_embeddings WHERE model_key = @modelKey AND dimensions = @dimensions LIMIT @cap) s),
+                       to_regclass(@name::text) IS NOT NULL
+                """, new { modelKey, dimensions, cap = (long)Math.Max(0, ApproximateSearchThreshold) + 1, name = VectorIndexName(modelKey, dimensions) },
+                cancellationToken: cancellationToken));
+            stats = new ModelStats(row.Count, row.IndexExists, now + ModelStatsTtlMs);
+            modelStats[key] = stats;
+        }
+        return stats.IndexExists && stats.Count > ApproximateSearchThreshold;
+    }
+
+    private async Task DropStaleVectorIndexesAsync(NpgsqlConnection connection, IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken)
+    {
+        var activePrefixes = activeModelKeys.Select(VectorIndexPrefix).ToList();
+        var names = await connection.QueryAsync<string>(new CommandDefinition("""
+            SELECT indexname FROM pg_indexes
+            WHERE schemaname = current_schema() AND tablename = 'kn_embeddings' AND indexname LIKE 'ix\_kn\_emb\_%'
+            """, cancellationToken: cancellationToken));
+        foreach (var name in names)
+        {
+            if (!VectorIndexNamePattern().IsMatch(name) || activePrefixes.Any(p => name.StartsWith(p, StringComparison.Ordinal))) continue;
+            try
+            {
+                await using var command = new NpgsqlCommand($"DROP INDEX IF EXISTS {name}", connection);
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+            catch (PostgresException)
+            {
+                // Not the owner or concurrently dropped: the empty partial index is harmless.
+            }
+            ensuredIndexes.TryRemove(name, out _);
+        }
+    }
+
+    private static async Task TrySetLocalAsync(NpgsqlConnection connection, NpgsqlTransaction tx, string name, string value, CancellationToken cancellationToken)
+    {
+        // Older pgvector versions do not know every setting; a savepoint keeps the transaction usable.
+        await tx.SaveAsync("ci_setting", cancellationToken);
+        try
+        {
+            await connection.ExecuteAsync(new CommandDefinition("SELECT set_config(@name, @value, true)", new { name, value }, tx, cancellationToken: cancellationToken));
+            await tx.ReleaseAsync("ci_setting", cancellationToken);
+        }
+        catch (PostgresException)
+        {
+            await tx.RollbackAsync("ci_setting", cancellationToken);
+        }
+    }
+
+    private sealed record ModelStats(long Count, bool IndexExists, long ExpiresAt);
+
+    // ------------------------------------------------------------------ helpers
+
+    /// <summary>Runs a write transaction, retrying deadlocks and serialization failures (concurrent writers).</summary>
+    private async Task<T> WriteAsync<T>(Func<NpgsqlConnection, NpgsqlTransaction, Task<T>> work, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+                await using var tx = await connection.BeginTransactionAsync(cancellationToken);
+                var result = await work(connection, tx);
+                await tx.CommitAsync(cancellationToken);
+                return result;
+            }
+            catch (PostgresException ex) when (attempt < MaxWriteAttempts && ex.SqlState is PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(50 * attempt), cancellationToken);
+            }
+        }
+    }
+
+    private static Task BumpGenerationAsync(NpgsqlConnection connection, NpgsqlTransaction tx, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition("UPDATE kn_meta SET value = (value::bigint + 1)::text WHERE key = 'generation'",
+            transaction: tx, cancellationToken: cancellationToken));
+
+    private static async Task InsertChunksAsync(NpgsqlConnection connection, NpgsqlTransaction tx, long documentId, string projectId,
+        IReadOnlyList<ChunkWrite> chunks, CancellationToken cancellationToken)
+    {
+        if (chunks.Count == 0) return;
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
+            SELECT @doc, @project, u.ordinal, u.start_line, u.end_line, u.heading_path, u.text, u.search_text, u.text_hash, u.token_estimate
+            FROM unnest(@ordinals, @starts, @ends, @headings, @texts, @searches, @hashes, @tokens)
+                AS u(ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
+            """, connection, tx);
+        Add(command, "doc", documentId);
+        Add(command, "project", projectId);
+        Add(command, "ordinals", chunks.Select(c => c.Ordinal).ToArray());
+        Add(command, "starts", chunks.Select(c => c.StartLine).ToArray());
+        Add(command, "ends", chunks.Select(c => c.EndLine).ToArray());
+        Add(command, "headings", chunks.Select(c => CleanOrNull(c.HeadingPath)).ToArray());
+        Add(command, "texts", chunks.Select(c => Clean(c.Text)).ToArray());
+        Add(command, "searches", chunks.Select(c => Clean(c.SearchText)).ToArray());
+        Add(command, "hashes", chunks.Select(c => c.TextHash).ToArray());
+        Add(command, "tokens", chunks.Select(c => c.TokenEstimate).ToArray());
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task InsertSectionsAsync(NpgsqlConnection connection, NpgsqlTransaction tx, long documentId, string projectId, string sourceId,
+        IReadOnlyList<ExtractedSection> sections, CancellationToken cancellationToken)
+    {
+        if (sections.Count == 0) return;
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO kn_sections (document_id, project_id, source_id, numbering, title, level, start_line, end_line)
+            SELECT @doc, @project, @source, u.numbering, u.title, u.level, u.start_line, u.end_line
+            FROM unnest(@numberings, @titles, @levels, @starts, @ends) AS u(numbering, title, level, start_line, end_line)
+            """, connection, tx);
+        Add(command, "doc", documentId);
+        Add(command, "project", projectId);
+        Add(command, "source", sourceId);
+        Add(command, "numberings", sections.Select(s => s.Numbering).ToArray());
+        Add(command, "titles", sections.Select(s => Clean(s.Title)).ToArray());
+        Add(command, "levels", sections.Select(s => s.Level).ToArray());
+        Add(command, "starts", sections.Select(s => s.StartLine).ToArray());
+        Add(command, "ends", sections.Select(s => s.EndLine).ToArray());
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task InsertFactsAsync(NpgsqlConnection connection, NpgsqlTransaction tx, long documentId, string projectId, string origin,
+        IReadOnlyList<ExtractedEntity> entities, IReadOnlyList<ExtractedRelation> relations, CancellationToken cancellationToken)
+    {
+        if (entities.Count > 0)
+        {
+            await using var command = new NpgsqlCommand("""
+                INSERT INTO kn_entities (document_id, project_id, key, kind, name, name_lower, qualified_name, container_key, start_line, end_line,
+                    certainty, signature, description, properties, origin)
+                SELECT @doc, @project, u.key, u.kind, u.name, u.name_lower, u.qualified_name, u.container_key, u.start_line, u.end_line,
+                    u.certainty, u.signature, u.description, u.properties, @origin
+                FROM unnest(@keys, @kinds, @names, @lowers, @qualified, @containers, @starts, @ends, @certainties, @signatures, @descriptions, @properties)
+                    AS u(key, kind, name, name_lower, qualified_name, container_key, start_line, end_line, certainty, signature, description, properties)
+                """, connection, tx);
+            Add(command, "doc", documentId);
+            Add(command, "project", projectId);
+            Add(command, "origin", origin);
+            Add(command, "keys", entities.Select(e => e.Key).ToArray());
+            Add(command, "kinds", entities.Select(e => e.Kind).ToArray());
+            Add(command, "names", entities.Select(e => Clean(Truncate(e.Name, 500) ?? "")).ToArray());
+            Add(command, "lowers", entities.Select(e => Clean(e.Name.ToLowerInvariant())).ToArray());
+            Add(command, "qualified", entities.Select(e => CleanOrNull(Truncate(e.QualifiedName, 1000))).ToArray());
+            Add(command, "containers", entities.Select(e => e.ContainerKey).ToArray());
+            Add(command, "starts", entities.Select(e => e.StartLine).ToArray());
+            Add(command, "ends", entities.Select(e => Math.Max(e.StartLine, e.EndLine)).ToArray());
+            Add(command, "certainties", entities.Select(e => (int)e.Certainty).ToArray());
+            Add(command, "signatures", entities.Select(e => CleanOrNull(Truncate(e.Signature, 2000))).ToArray());
+            Add(command, "descriptions", entities.Select(e => CleanOrNull(Truncate(e.Description, 4000))).ToArray());
+            Add(command, "properties", entities.Select(e => CleanOrNull(KnowledgeRows.SerializeProperties(e.Properties))).ToArray());
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        if (relations.Count > 0)
+        {
+            await using var command = new NpgsqlCommand("""
+                INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
+                SELECT @doc, @project, u.from_key, u.to_key, u.kind, u.certainty, u.line, u.description, u.properties, @origin
+                FROM unnest(@froms, @tos, @kinds, @certainties, @lines, @descriptions, @properties)
+                    AS u(from_key, to_key, kind, certainty, line, description, properties)
+                """, connection, tx);
+            Add(command, "doc", documentId);
+            Add(command, "project", projectId);
+            Add(command, "origin", origin);
+            Add(command, "froms", relations.Select(r => r.FromKey).ToArray());
+            Add(command, "tos", relations.Select(r => r.ToKey).ToArray());
+            Add(command, "kinds", relations.Select(r => r.Kind).ToArray());
+            Add(command, "certainties", relations.Select(r => (int)r.Certainty).ToArray());
+            Add(command, "lines", relations.Select(r => r.Line).ToArray());
+            Add(command, "descriptions", relations.Select(r => CleanOrNull(Truncate(r.Description, 2000))).ToArray());
+            Add(command, "properties", relations.Select(r => CleanOrNull(KnowledgeRows.SerializeProperties(r.Properties))).ToArray());
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    private static void AppendFilter(StringBuilder sql, NpgsqlCommand command, KnowledgeFilter filter)
+    {
+        sql.Append(" AND c.project_id = ANY(@fp)");
+        Add(command, "fp", filter.ProjectIds.ToArray());
+        if (filter.DocumentKinds is { Count: > 0 }) { sql.Append(" AND d.kind = ANY(@fk)"); Add(command, "fk", filter.DocumentKinds.ToArray()); }
+        if (filter.SourceIds is { Count: > 0 }) { sql.Append(" AND d.source_id = ANY(@fs)"); Add(command, "fs", filter.SourceIds.Select(s => s.ToString()).ToArray()); }
+        if (filter.Branch is not null) { sql.Append(" AND d.git_branch = @fbranch"); Add(command, "fbranch", filter.Branch); }
+        if (filter.PathPrefix is not null)
+        {
+            // SQLite LIKE is case-insensitive (ASCII); ILIKE mirrors that.
+            sql.Append(@" AND (d.path ILIKE @fpath ESCAPE '\' OR (d.source_name || '/' || d.path) ILIKE @fpath ESCAPE '\')");
+            Add(command, "fpath", EscapeLike(filter.PathPrefix) + "%");
+        }
+        if (filter.Scope is { } scope) { sql.Append(" AND d.scope = @fscope"); Add(command, "fscope", scope.ToString()); }
+        if (filter.CommittedOnly) sql.Append(" AND NOT d.uncommitted");
+    }
+
+    private static void Add<T>(NpgsqlCommand command, string name, T value) => command.Parameters.Add(new NpgsqlParameter<T>(name, value));
+
+    /// <summary>A SQL string literal (standard_conforming_strings): used where DDL or partial-index matching needs constants.</summary>
+    internal static string Literal(string value) => "'" + value.Replace("\0", "", StringComparison.Ordinal).Replace("'", "''", StringComparison.Ordinal) + "'";
+
+    private static string EscapeLike(string? value) =>
+        (value ?? "").Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
+
+    /// <summary>PostgreSQL text cannot contain NUL characters (SQLite can); they are replaced, keeping offsets stable.</summary>
+    private static string Clean(string value) => value.Contains('\0', StringComparison.Ordinal) ? value.Replace('\0', '�') : value;
+
+    private static string? CleanOrNull(string? value) => value is null ? null : Clean(value);
+
+    /// <summary>Truncates without splitting a surrogate pair (Npgsql rejects lone surrogates).</summary>
+    private static string? Truncate(string? value, int max)
+    {
+        if (value is null || value.Length <= max) return value;
+        var length = char.IsHighSurrogate(value[max - 1]) ? max - 1 : max;
+        return value[..length];
+    }
+
+    private static async Task<List<T>> ReadAsync<T>(NpgsqlCommand command, CancellationToken cancellationToken)
+    {
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var parser = reader.GetRowParser<T>();
+        var list = new List<T>();
+        while (await reader.ReadAsync(cancellationToken)) list.Add(parser(reader));
+        return list;
+    }
+}
