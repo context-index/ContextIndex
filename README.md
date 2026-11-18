@@ -32,7 +32,7 @@ change the Orders table?"* and get a grouped answer with dependency paths, certa
 - **Two databases:** SQLite (default, zero configuration, FTS5 + in-process SIMD vector search) and PostgreSQL + pgvector (HNSW).
 - **Security:** local accounts (ASP.NET Core Identity), first-run setup, optional company SSO (OpenID Connect), roles and
   project permissions, read-only revocable API keys, audit log, rate limiting, hardened headers.
-- **Plugins** for analyzers, diagram parsers, source connectors and embedding providers (disabled by default, hash-approved, loaded in their own load context with timeouts and circuit breakers; plugins run with ContextIndex's permissions, so approve only trusted code).
+- **Plugins** for analyzers, diagram parsers, source connectors and embedding providers (disabled by default; approved per SHA-256 of the whole package in *Administration → Plugins* or in the configuration; analyzer plugins activate and deactivate without a restart; loaded from verified bytes into their own load context with timeouts and circuit breakers; plugins run with ContextIndex's permissions, so approve only trusted code).
 - **Blazor UI** (EN/DE, dark mode), HTML/PDF reports, statistics dashboard, OpenAPI + interactive API docs.
 
 ## Quick start (Visual Studio, F5)

@@ -22,10 +22,12 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `RateLimiting:AuthPermitLimit` / `AuthWindow` | `10` / `00:05:00` | Sign-in/setup attempts per client address. |
 | `RateLimiting:ApiRequestsPerMinute` / `ApiBurst` / `ApiQueueLimit` | `RemoteMcp:RequestsPerMinute` / max(30, rpm/2) / `20` | API/MCP token bucket per API key, user or client address. |
 | `RateLimiting:InteractiveConcurrency` | `4` | Concurrent UI queries (search, impact, reports) per user. |
+| `RateLimiting:PluginAdminRequestsPerMinute` | `30` | Requests per minute and user to `/api/v1/admin/plugins` (approving and re-scanning hash and load files). |
 | `Database:Provider` | `Sqlite` | `Sqlite` or `PostgreSql`. When set, overrides the UI selection. |
 | `Database:ConnectionString` | SQLite file in data dir | Required for PostgreSQL. Keep it in environment variables or a secret store. |
-| `Plugins:Enabled` | `false` | Load external plugins from `<data>/plugins`. |
-| `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of approved plugin assemblies. |
+| `Plugins:Enabled` | `false` | Master switch for external plugins (deployment decision; not switchable in the UI). See [PLUGINS.md](PLUGINS.md). |
+| `Plugins:Directory` | `<data>/plugins` | Where plugins are discovered (relative paths are resolved against the data directory). Symbolic links and junctions are not followed. |
+| `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of plugin assemblies and dependency files approved by configuration (read-only in the UI). Administrators can also approve plugins under *Administration → Plugins* (stored in the database). |
 | `Models:DownloadBaseUrl` | upstream (Hugging Face) | Mirror for catalog model downloads with the Hugging Face path layout (`{base}/{org}/{repo}/resolve/{revision}/{file}`), e.g. an internal artifact proxy. Files are still verified by SHA-256. |
 | `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
 | `RemoteMcp:RequestsPerMinute` | `240` | Per-user/key rate limit for API and MCP (default for `RateLimiting:ApiRequestsPerMinute`). |
