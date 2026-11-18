@@ -1,0 +1,645 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ContextIndex HTTP API",
+    "version": "0.6.0",
+    "description": "Local-first knowledge search and administrative API. Authenticated cookie or API key required for protected routes. Source files are read-only; never expose directly without TLS and an authorization review. OIDC identities require explicit allowlisted provider subject IDs. API keys can access only approved read-only retrieval routes; they cannot modify projects/settings or invoke indexing."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5184",
+      "description": "Default loopback listener"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ContextIndex.Session"
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-ContextIndex-Key"
+      }
+    },
+    "schemas": {
+      "password": {
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 12
+          }
+        }
+      },
+      "project": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "folders"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/folder"
+            }
+          }
+        }
+      },
+      "folder": {
+        "type": "object",
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "documentation",
+              "code",
+              "mixed"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    },
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/api/document": {
+      "get": {
+        "summary": "Read a line range from an indexed document",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document excerpt"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/entities": {
+      "get": {
+        "summary": "Search indexed technical entities",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entities"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Liveness check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Healthy"
+          }
+        }
+      }
+    },
+    "/api/impact": {
+      "get": {
+        "summary": "Explore documented dependency relations (bounded and read-only)",
+        "description": "Returns confirmed indexed relationships by default. Set includeCandidates=true to include unverified references; an empty result does not prove absence of dependencies.",
+        "parameters": [
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 2
+            }
+          },
+          {
+            "name": "includeCandidates",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Traversed evidence, provenance and truncation state"
+          },
+          "400": {
+            "description": "Invalid traversal arguments"
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/api/index": {
+      "post": {
+        "summary": "Run indexing for all or one project",
+        "responses": {
+          "200": {
+            "description": "Index result"
+          },
+          "409": {
+            "description": "Index job already running"
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Create authenticated session",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in"
+          },
+          "401": {
+            "description": "Invalid password"
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "summary": "End session",
+        "responses": {
+          "200": {
+            "description": "Signed out"
+          }
+        }
+      }
+    },
+    "/api/oidc/login": {
+      "get": {
+        "summary": "Initiate optional OIDC authorization-code sign-in",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/oidc/status": {
+      "get": {
+        "summary": "Check whether external OIDC sign-in is configured",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "summary": "OpenAPI 3.1 specification",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "summary": "List configured projects and source folders",
+        "responses": {
+          "200": {
+            "description": "Projects and indexing settings"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create project",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/project"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "summary": "Update project and sources",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/project"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove project registration, never delete original files",
+        "responses": {
+          "200": {
+            "description": "Removed"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/git": {
+      "get": {
+        "summary": "Read Git branch, commit and tracked modifications for project source folders",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/relations": {
+      "get": {
+        "summary": "Look up relations involving an entity",
+        "parameters": [
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Relations"
+          }
+        }
+      }
+    },
+    "/api/reports/summary.html": {
+      "get": {
+        "summary": "HTML indexing summary",
+        "responses": {
+          "200": {
+            "description": "HTML report"
+          }
+        }
+      }
+    },
+    "/api/reports/summary.pdf": {
+      "get": {
+        "summary": "Download a simple PDF summary of indexed projects",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/search": {
+      "get": {
+        "summary": "Hybrid, lexical or semantic search with file and line citations",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "description": "Explicit retrieval mode; defaults to hybrid.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hybrid",
+                "keyword",
+                "semantic"
+              ],
+              "default": "hybrid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search hits"
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "summary": "Current session status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Setup and auth state"
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "put": {
+        "summary": "Update indexing schedule and code inclusion",
+        "responses": {
+          "200": {
+            "description": "Settings saved"
+          }
+        }
+      }
+    },
+    "/api/settings/storage": {
+      "get": {
+        "summary": "Read active database selection without secrets",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "put": {
+        "summary": "Set provider selection; restart and rebuild required",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "description": "Select SQLite or PostgreSQL. Requires restart and reindexing; this endpoint does not copy data between providers."
+      }
+    },
+    "/api/setup": {
+      "post": {
+        "summary": "Initial administrator setup; loopback only, one time",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Administrator created"
+          },
+          "403": {
+            "description": "Not a loopback request"
+          },
+          "409": {
+            "description": "Already configured"
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "summary": "Index statistics and last job state",
+        "responses": {
+          "200": {
+            "description": "Statistics"
+          }
+        }
+      }
+    },
+    "/api/impact/mermaid": {
+      "get": {
+        "summary": "Export a bounded relationship evidence diagram in Mermaid format",
+        "responses": {
+          "200": {
+            "description": "Mermaid flowchart text"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/stats/projects": {
+      "get": {
+        "summary": "Per-project document, chunk, entity, relation, and vector counts",
+        "responses": {
+          "200": {
+            "description": "Per-project statistics"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/hierarchy": {
+      "get": {
+        "summary": "Retrieve a numbered documentation hierarchy for a project; detect missing and ambiguous parents",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Numbered documentation pages with parent references and confidence flags"
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    }
+  },
+  "x-schemas-note": "Components below describe the management request payloads"
+}

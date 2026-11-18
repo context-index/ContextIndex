@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: contextindex
+      POSTGRES_DB: contextindex
+      POSTGRES_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in a local .env file}
+    volumes:
+      - contextindex_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contextindex -d contextindex"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  contextindex:
+    environment:
+      CONTEXTINDEX_STORAGE: postgres
+      CONTEXTINDEX_POSTGRES_CONNECTION: Host=postgres;Database=contextindex;Username=contextindex;Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  contextindex_postgres:

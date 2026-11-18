@@ -1,0 +1,16 @@
+services:
+  contextindex:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:5184:8080"
+    volumes:
+      - contextindex_data:/app/data
+      # Mount source folders explicitly as read-only and register /sources/... in the UI:
+      # - /host/absolute/documentation:/sources/documentation:ro
+    restart: unless-stopped
+volumes:
+  contextindex_data:
+  # For PostgreSQL choose CONTEXTINDEX_STORAGE=postgres and provide
+  # CONTEXTINDEX_POSTGRES_CONNECTION via a secure env file.
