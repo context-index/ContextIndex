@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ContextIndex.Cli</RootNamespace>
+    <AssemblyName>contextindex</AssemblyName>
+    <Description>ContextIndex command-line tool: local stdio MCP server, indexing and administration.</Description>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>contextindex</ToolCommandName>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
+    <ProjectReference Include="..\ContextIndex.Mcp\ContextIndex.Mcp.csproj" />
+    <ProjectReference Include="..\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,23 +1,29 @@
+# PostgreSQL + pgvector overlay for team deployments:
+#   docker compose -f compose.yaml -f compose.postgres.yaml up --build -d
+# Requires CONTEXTINDEX_DB_PASSWORD in a local, untracked .env file next to this file.
 services:
   postgres:
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: contextindex
       POSTGRES_DB: contextindex
-      POSTGRES_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in a local .env file}
+      POSTGRES_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
     volumes:
-      - contextindex_postgres:/var/lib/postgresql/data
+      - contextindex-postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U contextindex -d contextindex"]
       interval: 10s
-      timeout: 4s
+      timeout: 5s
       retries: 10
+    restart: unless-stopped
+
   contextindex:
     environment:
-      CONTEXTINDEX_STORAGE: postgres
-      CONTEXTINDEX_POSTGRES_CONNECTION: Host=postgres;Database=contextindex;Username=contextindex;Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD}
+      ContextIndex__Database__Provider: PostgreSql
+      ContextIndex__Database__ConnectionString: Host=postgres;Database=contextindex;Username=contextindex;Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
     depends_on:
       postgres:
         condition: service_healthy
+
 volumes:
-  contextindex_postgres:
+  contextindex-postgres:

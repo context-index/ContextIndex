@@ -1,0 +1,306 @@
+using System.Text.Json;
+using ContextIndex.Analyzers;
+using ContextIndex.Cli;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Mcp;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Indexing.Pipeline;
+using ContextIndex.Modules.Knowledge;
+using ContextIndex.Modules.Knowledge.Search;
+using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+var parsed = CommandLine.Parse(args);
+if (parsed.Command is null or "help" or "--help" or "-h")
+{
+    Console.WriteLine(CommandLine.Usage);
+    return parsed.Command is null ? 1 : 0;
+}
+
+var configuration = new ConfigurationBuilder()
+    .AddEnvironmentVariables()
+    .AddInMemoryCollection(parsed.DataDirectory is null ? [] : [new KeyValuePair<string, string?>("ContextIndex:DataDirectory", parsed.DataDirectory)])
+    .Build();
+
+try
+{
+    return parsed.Command switch
+    {
+        "mcp" => await RunMcpAsync(configuration),
+        "index" => await WithServicesAsync(configuration, sp => IndexAsync(sp, parsed)),
+        "search" => await WithServicesAsync(configuration, sp => SearchAsync(sp, parsed)),
+        "projects" => await WithServicesAsync(configuration, sp => ProjectsAsync(sp, parsed)),
+        "setup-admin" => await WithServicesAsync(configuration, sp => SetupAdminAsync(sp, parsed)),
+        "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
+        "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
+        "migrate" => await WithServicesAsync(configuration, _ => { Console.WriteLine("Database is up to date."); return Task.FromResult(0); }),
+        "info" => await WithServicesAsync(configuration, InfoAsync),
+        _ => Fail($"Unknown command '{parsed.Command}'.\n\n{CommandLine.Usage}"),
+    };
+}
+catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotFoundException or AccessDeniedException or ValidationException or IOException)
+{
+    return Fail(ex.Message);
+}
+
+static int Fail(string message)
+{
+    Console.Error.WriteLine("error: " + message);
+    return 2;
+}
+
+static IServiceCollection AddCore(IServiceCollection services, IConfiguration configuration, ContextIndexHostKind kind)
+{
+    services.AddSingleton(configuration);
+    services.AddLogging(b => b.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace).SetMinimumLevel(LogLevel.Warning));
+    services.AddIdentityCore<ApplicationUser>(o =>
+        {
+            o.Password.RequiredLength = 12;
+            o.Password.RequireNonAlphanumeric = false;
+            o.Password.RequireUppercase = false;
+            o.Password.RequireLowercase = false;
+            o.Password.RequireDigit = false;
+        })
+        .AddRoles<IdentityRole>().AddEntityFrameworkStores<ContextIndexDbContext>().AddDefaultTokenProviders();
+    var composition = services.AddContextIndex(configuration, CliProviders.All, kind);
+    Microsoft.AspNetCore.DataProtection.DataProtectionBuilderExtensions.SetApplicationName(
+        Microsoft.AspNetCore.DataProtection.DataProtectionBuilderExtensions.PersistKeysToFileSystem(
+            services.AddDataProtection(), new DirectoryInfo(composition.Paths.KeysDirectory)), "ContextIndex");
+    services.AddBuiltInAnalyzers();
+    return services;
+}
+
+static async Task<int> WithServicesAsync(IConfiguration configuration, Func<IServiceProvider, Task<int>> action)
+{
+    var services = new ServiceCollection();
+    AddCore(services, configuration, ContextIndexHostKind.Cli);
+    await using var provider = services.BuildServiceProvider();
+    await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+    return await action(provider);
+}
+
+static async Task<int> RunMcpAsync(IConfiguration configuration)
+{
+    // stdout carries the MCP protocol; all logging goes to stderr.
+    var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true, Configuration = new ConfigurationManager() });
+    builder.Configuration.AddConfiguration(configuration);
+    AddCore(builder.Services, builder.Configuration, ContextIndexHostKind.McpStdio);
+    builder.Services.AddContextIndexMcpStdio();
+    using var host = builder.Build();
+    await host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+    await host.RunAsync();
+    return 0;
+}
+
+static async Task<int> IndexAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    var projectIds = parsed.Arguments.Count > 0 ? parsed.Arguments.ToList() : null;
+    using var scope = services.CreateScope();
+    var all = await scope.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(AccessScope.LocalAdministrator("cli"));
+    var targets = projectIds is null ? all.Where(p => p.Enabled).Select(p => p.Id).ToList() : projectIds;
+    if (targets.Count == 0) return Fail("No projects to index. Create one with 'contextindex projects add'.");
+    var exit = 0;
+    foreach (var projectId in targets)
+    {
+        using var runScope = services.CreateScope();
+        var db = runScope.ServiceProvider.GetRequiredService<IIndexingDb>();
+        var run = new IndexRun { ProjectId = projectId, Trigger = IndexTrigger.Cli, FullRebuild = parsed.Has("full"), Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow, RequestedBy = "cli" };
+        db.IndexRuns.Add(run);
+        await db.SaveChangesAsync();
+        Console.WriteLine($"Indexing {projectId}...");
+        using var cts = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+        try
+        {
+            await runScope.ServiceProvider.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            run.Status = IndexRunStatus.Cancelled;
+        }
+        run.FinishedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(CancellationToken.None);
+        Console.WriteLine($"{projectId}: {run.Status} — {run.Summary ?? run.Error}");
+        if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors)) exit = 1;
+    }
+    return exit;
+}
+
+static async Task<int> SearchAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex search <query> [--project id] [--mode hybrid|keyword|semantic]");
+    using var scope = services.CreateScope();
+    var result = await scope.ServiceProvider.GetRequiredService<SearchService>().SearchAsync(AccessScope.LocalReader("cli"), new SearchRequest
+    {
+        Query = string.Join(' ', parsed.Arguments), Mode = parsed.Value("mode") ?? SearchModes.Hybrid,
+        Projects = parsed.Value("project") is { } p ? [p] : null, PageSize = int.TryParse(parsed.Value("limit"), out var l) ? l : 10,
+    }, CancellationToken.None);
+    foreach (var warning in result.Warnings) Console.Error.WriteLine("warning: " + warning);
+    Console.WriteLine($"{result.TotalResults} result(s), mode {result.ModeUsed}, {result.ElapsedMs} ms");
+    foreach (var r in result.Results)
+    {
+        Console.WriteLine($"\n[{r.Score:0.000}] {r.ProjectId}:{r.Source}/{r.Path}:{r.ExcerptStartLine}-{r.ExcerptEndLine}  ({r.MatchedBy}) {r.Title}");
+        foreach (var line in r.Excerpt.Split('\n').Take(6)) Console.WriteLine("    " + line);
+    }
+    return 0;
+}
+
+static async Task<int> ProjectsAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    using var scope = services.CreateScope();
+    var projects = scope.ServiceProvider.GetRequiredService<ProjectService>();
+    var admin = AccessScope.LocalAdministrator("cli");
+    var sub = parsed.Arguments.FirstOrDefault() ?? "list";
+    switch (sub)
+    {
+        case "list":
+            foreach (var p in await projects.ListAsync(admin))
+            {
+                Console.WriteLine($"{p.Id}  {p.Name}  ({(p.Enabled ? "enabled" : "disabled")}, {p.IndexingMode})");
+                foreach (var f in p.Folders) Console.WriteLine($"    - {f.Name}: {f.Path} [{f.Kind}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}]");
+            }
+            return 0;
+        case "add":
+            if (parsed.Arguments.Count < 2) return Fail("Usage: contextindex projects add <id> [--name N] --folder name=path[;kind=documentation|code|mixed][;ref=branch] ...");
+            var id = parsed.Arguments[1];
+            var project = new Project
+            {
+                Id = id, Name = parsed.Value("name") ?? id,
+                IndexingMode = Enum.TryParse<IndexingMode>(parsed.Value("schedule") ?? "Inherit", true, out var mode) ? mode : IndexingMode.Inherit,
+                Folders = parsed.Values("folder").Select(ParseFolder).ToList(),
+            };
+            await projects.CreateAsync(admin, project);
+            Console.WriteLine($"Project '{id}' created with {project.Folders.Count} folder(s).");
+            return 0;
+        case "remove":
+            if (parsed.Arguments.Count < 2) return Fail("Usage: contextindex projects remove <id>");
+            await projects.DeleteAsync(admin, parsed.Arguments[1]);
+            Console.WriteLine("Removed (index data deleted; source files untouched).");
+            return 0;
+        default:
+            return Fail("Unknown projects sub-command. Use list, add or remove.");
+    }
+
+    static SourceFolder ParseFolder(string spec)
+    {
+        var parts = spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var first = parts[0].Split('=', 2);
+        if (first.Length != 2) throw new ArgumentException($"Folder '{spec}' must look like name=path.");
+        var folder = new SourceFolder { Name = first[0], Path = first[1], GitMode = GitMode.Auto };
+        foreach (var part in parts.Skip(1))
+        {
+            var kv = part.Split('=', 2);
+            switch (kv[0].ToLowerInvariant())
+            {
+                case "kind": folder.Kind = Enum.Parse<SourceKind>(kv[1], true); break;
+                case "ref": folder.GitRef = kv[1]; folder.GitMode = GitMode.Ref; break;
+                case "remote": folder.RemoteUrl = kv[1]; folder.GitMode = GitMode.RemoteMirror; break;
+                case "scope": folder.Scope = Enum.Parse<KnowledgeScope>(kv[1], true); break;
+                case "git": folder.GitMode = Enum.Parse<GitMode>(kv[1], true); break;
+            }
+        }
+        return folder;
+    }
+}
+
+static async Task<int> SetupAdminAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    using var scope = services.CreateScope();
+    var setup = scope.ServiceProvider.GetRequiredService<SetupService>();
+    if (!await setup.IsSetupRequiredAsync()) return Fail("An administrator already exists.");
+    var user = parsed.Arguments.FirstOrDefault() ?? "admin";
+    var password = Environment.GetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD") ?? ReadPassword("Administrator password (min. 12 characters): ");
+    await setup.CreateAdministratorAsync(user, parsed.Value("display-name") ?? user, password, parsed.Value("email"));
+    Console.WriteLine($"Administrator '{user}' created.");
+    return 0;
+}
+
+static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex reset-password <user>");
+    using var scope = services.CreateScope();
+    var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    var user = await users.FindByNameAsync(parsed.Arguments[0]) ?? throw new NotFoundException("User not found.");
+    var password = Environment.GetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD") ?? ReadPassword("New password (min. 12 characters): ");
+    var token = await users.GeneratePasswordResetTokenAsync(user);
+    var result = await users.ResetPasswordAsync(user, token, password);
+    if (!result.Succeeded) return Fail(string.Join(" ", result.Errors.Select(e => e.Description)));
+    await users.SetLockoutEndDateAsync(user, null);
+    Console.WriteLine("Password reset.");
+    return 0;
+}
+
+static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    var downloads = services.GetRequiredService<ModelDownloadService>();
+    var sub = parsed.Arguments.FirstOrDefault() ?? "list";
+    var modelId = parsed.Arguments.Skip(1).FirstOrDefault() ?? ModelCatalog.DefaultModelId;
+    switch (sub)
+    {
+        case "list":
+            foreach (var m in ModelCatalog.Models)
+            {
+                var state = downloads.GetState(m.Id);
+                Console.WriteLine($"{m.Id}  {(state.Installed ? "installed" : "not installed")}  {m.TotalBytes / 1024 / 1024} MB  {m.DisplayName}");
+            }
+            return 0;
+        case "download":
+            var model = ModelCatalog.Find(modelId) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
+            var last = -1;
+            await downloads.DownloadAsync(model, CancellationToken.None, new Progress<double>(p =>
+            {
+                var pct = (int)(p * 100);
+                if (pct / 5 != last / 5) { last = pct; Console.Error.Write($"\r{pct,3}%"); }
+            }));
+            Console.Error.WriteLine();
+            Console.WriteLine($"Model '{model.Id}' installed and verified.");
+            return 0;
+        case "verify":
+            var (valid, message) = await downloads.VerifyAsync(modelId, CancellationToken.None);
+            Console.WriteLine(message);
+            return valid ? 0 : 1;
+        default:
+            return Fail("Usage: contextindex models [list|download|verify] [model]");
+    }
+}
+
+static async Task<int> InfoAsync(IServiceProvider services)
+{
+    var composition = services.GetRequiredService<EffectiveDatabase>();
+    var paths = services.GetRequiredService<ContextIndex.Infrastructure.Configuration.DataPaths>();
+    using var scope = services.CreateScope();
+    var projects = await scope.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(AccessScope.LocalAdministrator("cli"));
+    Console.WriteLine(JsonSerializer.Serialize(new
+    {
+        dataDirectory = paths.DataDirectory, database = composition.Provider.ToString(), databaseSource = composition.Source,
+        connection = DatabaseBootstrap.Redact(composition.ConnectionString), projects = projects.Count,
+        models = ModelCatalog.Models.Select(m => new { m.Id, installed = services.GetRequiredService<ModelDownloadService>().GetState(m.Id).Installed }),
+    }, new JsonSerializerOptions { WriteIndented = true }));
+    return 0;
+}
+
+static string ReadPassword(string prompt)
+{
+    if (Console.IsInputRedirected) throw new InvalidOperationException("Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.");
+    Console.Error.Write(prompt);
+    var buffer = new System.Text.StringBuilder();
+    while (true)
+    {
+        var key = Console.ReadKey(intercept: true);
+        if (key.Key == ConsoleKey.Enter) break;
+        if (key.Key == ConsoleKey.Backspace) { if (buffer.Length > 0) buffer.Length--; continue; }
+        if (!char.IsControl(key.KeyChar)) buffer.Append(key.KeyChar);
+    }
+    Console.Error.WriteLine();
+    return buffer.ToString();
+}

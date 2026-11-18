@@ -8,7 +8,7 @@
     <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
     <EfCoreVersion>10.0.15</EfCoreVersion>
     <OpenIddictVersion>7.8.0</OpenIddictVersion>
-    <AspireVersion>13.6.4</AspireVersion>
+    <AspireVersion>13.6.5</AspireVersion>
     <OpenTelemetryVersion>1.20.0</OpenTelemetryVersion>
   </PropertyGroup>
   <ItemGroup>
@@ -35,7 +35,7 @@
     <PackageVersion Include="MudBlazor" Version="9.12.0" />
     <!-- Analysis -->
     <PackageVersion Include="Markdig" Version="1.5.1" />
-    <PackageVersion Include="YamlDotNet" Version="17.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
     <PackageVersion Include="AngleSharp" Version="1.10.2" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.9.0" />

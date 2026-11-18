@@ -1,16 +1,23 @@
+# ContextIndex with SQLite (default). Start: docker compose up --build -d
+# First run: open http://127.0.0.1:5184 and enter the setup token printed by `docker compose logs contextindex`,
+# or create the administrator with: docker compose exec contextindex contextindex setup-admin admin
 services:
   contextindex:
     build:
       context: .
       dockerfile: docker/Dockerfile
+    image: contextindex:local
     ports:
+      # Published on the host's loopback interface only. Put a TLS reverse proxy in front for team use.
       - "127.0.0.1:5184:8080"
     volumes:
-      - contextindex_data:/app/data
-      # Mount source folders explicitly as read-only and register /sources/... in the UI:
-      # - /host/absolute/documentation:/sources/documentation:ro
+      - contextindex-data:/data
+      # Mount documentation and source folders READ-ONLY and register the container paths (/sources/...) in the UI:
+      # - /path/on/host/docs:/sources/docs:ro
+      # - /path/on/host/repo:/sources/repo:ro
+    environment:
+      ContextIndex__DeploymentMode: Local
     restart: unless-stopped
+
 volumes:
-  contextindex_data:
-  # For PostgreSQL choose CONTEXTINDEX_STORAGE=postgres and provide
-  # CONTEXTINDEX_POSTGRES_CONNECTION via a secure env file.
+  contextindex-data:

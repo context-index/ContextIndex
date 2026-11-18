@@ -1,0 +1,81 @@
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Sqlite;
+
+namespace ContextIndex.Cli;
+
+public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Arguments, IReadOnlyList<(string Name, string? Value)> Options, string? DataDirectory)
+{
+    public bool Has(string name) => Options.Any(o => o.Name == name);
+    public string? Value(string name) => Options.LastOrDefault(o => o.Name == name).Value;
+    public IEnumerable<string> Values(string name) => Options.Where(o => o.Name == name && o.Value is not null).Select(o => o.Value!);
+}
+
+/// <summary>Minimal, dependency-free argument parsing (commands, positional arguments, --name value / --flag).</summary>
+public static class CommandLine
+{
+    private static readonly HashSet<string> Flags = new(StringComparer.Ordinal) { "full", "help" };
+
+    public const string Usage = """
+        ContextIndex command-line tool
+
+        Usage: contextindex <command> [arguments] [--data <data-directory>]
+
+        Commands:
+          mcp                                   Run the local read-only MCP server on stdio (for coding agents).
+          index [project ...] [--full]          Index projects in-process (all enabled projects by default).
+          search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
+          projects list
+          projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
+                       --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved]
+          projects remove <id>                  Remove a project and its index data (source files are never touched).
+          setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
+                                                or CONTEXTINDEX_ADMIN_PASSWORD).
+          reset-password <user>                 Reset a user's password.
+          models list|download|verify [model]   Manage local embedding models (default: multilingual-e5-small).
+          migrate                               Apply database migrations.
+          info                                  Show data directory, database and model status.
+
+        Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
+        and ContextIndex__Database__ConnectionString.
+        """;
+
+    public static ParsedCommand Parse(string[] args)
+    {
+        string? command = null;
+        string? data = null;
+        var arguments = new List<string>();
+        var options = new List<(string, string?)>();
+        for (var i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            if (arg.StartsWith("--", StringComparison.Ordinal))
+            {
+                var name = arg[2..];
+                string? value = null;
+                var eq = name.IndexOf('=');
+                if (eq >= 0) { value = name[(eq + 1)..]; name = name[..eq]; }
+                else if (!Flags.Contains(name) && i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal)) value = args[++i];
+                if (name == "data") data = value;
+                else if (name == "help") command = "help";
+                else options.Add((name, value));
+                continue;
+            }
+            if (command is null) command = arg;
+            else arguments.Add(arg);
+        }
+        return new ParsedCommand(command, arguments, options, data);
+    }
+}
+
+public static class CliProviders
+{
+    public static IReadOnlyList<IDatabaseProviderModule> All { get; } = Discover();
+
+    private static IReadOnlyList<IDatabaseProviderModule> Discover()
+    {
+        var list = new List<IDatabaseProviderModule> { new SqliteProviderModule() };
+        var postgres = Type.GetType("ContextIndex.Infrastructure.PostgreSql.PostgreSqlProviderModule, ContextIndex.Infrastructure.PostgreSql", throwOnError: false);
+        if (postgres is not null && Activator.CreateInstance(postgres) is IDatabaseProviderModule module) list.Add(module);
+        return list;
+    }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Samples.ProtoAnalyzer</RootNamespace>
+    <Description>Sample ContextIndex plugin: analyzes Protocol Buffers (.proto) files.</Description>
+    <!-- Plugins reference the Core contract assembly only; the host provides it at runtime. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ContextIndex.Core\ContextIndex.Core.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+  </ItemGroup>
+</Project>
