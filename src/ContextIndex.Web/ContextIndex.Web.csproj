@@ -10,6 +10,7 @@
     <ProjectReference Include="..\ContextIndex.Api\ContextIndex.Api.csproj" />
     <ProjectReference Include="..\ContextIndex.Mcp\ContextIndex.Mcp.csproj" />
     <ProjectReference Include="..\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
+    <ProjectReference Include="..\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MudBlazor" />
