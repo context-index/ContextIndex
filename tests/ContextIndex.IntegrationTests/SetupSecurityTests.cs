@@ -82,6 +82,37 @@ public sealed class SetupSecurityTests
         Assert.Equal("/", ok.Headers.Location?.ToString());
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("X-Forwarded-For", false)]
+    public async Task Direct_loopback_setup_needs_no_token_but_proxied_setup_does(string? forwardingHeader, bool succeeds)
+    {
+        await using var factory = new WebTestFactory();
+        await factory.InitializeDatabaseAsync();
+        var client = factory.CreateClientFrom("127.0.0.1", "localhost");
+        if (forwardingHeader is not null) client.DefaultRequestHeaders.Add(forwardingHeader, "203.0.113.7");
+        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+        var response = await PostSetupAsync(client, token, "local-owner", null);
+        Assert.Equal(succeeds ? "/" : "/account/setup?error=token", response.Headers.Location?.ToString());
+        using var scope = factory.Services.CreateScope();
+        Assert.Equal(!succeeds, await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
+    }
+
+    [Fact]
+    public async Task Setup_is_closed_once_an_administrator_exists()
+    {
+        await using var factory = new WebTestFactory();
+        await factory.EnsureAdminAsync();
+        var client = factory.CreateClientFrom("127.0.0.1", "localhost");
+        // The setup page redirects; a forged submission (with a valid antiforgery token from the login page) creates nothing.
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/account/setup")).StatusCode);
+        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/login");
+        var response = await PostSetupAsync(client, token, "second-owner", factory.Services.GetRequiredService<SetupToken>().Value);
+        Assert.Equal("/account/login", response.Headers.Location?.ToString());
+        using var scope = factory.Services.CreateScope();
+        Assert.Null(await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByNameAsync("second-owner"));
+    }
+
     [Fact]
     public async Task Concurrent_http_setups_create_exactly_one_administrator()
     {

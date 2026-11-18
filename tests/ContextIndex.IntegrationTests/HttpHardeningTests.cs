@@ -136,6 +136,22 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
     }
 
+    [Theory]
+    [InlineData("/api/v1/search?q=x&")]
+    [InlineData("/api/v1/entities?name=x&")]
+    [InlineData("/api/v1/entities/details?key=table:x&")]
+    [InlineData("/api/v1/tables/x?")]
+    [InlineData("/api/v1/graph/trace?key=table:x&")]
+    [InlineData("/api/v1/graph/impact?key=table:x&")]
+    [InlineData("/api/v1/graph/mermaid?key=table:x&")]
+    public async Task Repeated_query_parameters_are_capped_on_every_knowledge_endpoint(string path)
+    {
+        var client = fixture.CreateKeyClient(await fixture.CreateKeyAsync(await fixture.EnsureAdminAsync()));
+        var response = await client.GetAsync(path + string.Join("&", Enumerable.Range(0, 51).Select(i => "project=p" + i)));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("At most 50 values", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Local_mode_ignores_forwarding_headers()
     {
