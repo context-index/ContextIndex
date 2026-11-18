@@ -41,7 +41,8 @@ Prerequisites: **.NET 10 SDK** (included in Visual Studio 2026 with the "ASP.NET
 No Docker, database server, GPU or cloud service is required.
 
 1. Extract the ZIP (or clone) and open `ContextIndex.sln`.
-2. Select the startup profile **ContextIndex (web, SQLite)** (or set `src/ContextIndex.Web` as startup project).
+2. `ContextIndex.Web` is the default startup project (launch profile *ContextIndex (local)*). Alternatively pick the
+   multi-launch profile **ContextIndex (web, SQLite)** or **ContextIndex (Aspire)** in the toolbar.
 3. Press **F5**. The browser opens `http://127.0.0.1:5184`.
 4. Complete the **first-run setup** (administrator account, password ≥ 12 characters).
 5. Open **Projects → New project**, add one or more documentation/source folders (absolute paths on this machine).
