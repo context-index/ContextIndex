@@ -1,6 +1,7 @@
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
+using ContextIndex.Core.Text;
 
 namespace ContextIndex.Modules.Indexing.FileSelection;
 
@@ -22,6 +23,9 @@ public sealed class FileFilter
     }
 
     public IReadOnlyCollection<string> Extensions => extensions;
+
+    /// <summary>Configured exclusion patterns that are invalid and therefore ignored.</summary>
+    public IReadOnlyList<string> PatternErrors => excludes.Errors;
 
     public static FileFilter Create(SourceFolder folder, SystemSettings settings)
     {

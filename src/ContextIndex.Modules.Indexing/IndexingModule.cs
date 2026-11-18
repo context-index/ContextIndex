@@ -31,6 +31,8 @@ public static class IndexingModule
         services.TryAddSingleton<IIndexingCoordinator>(sp => sp.GetRequiredService<IndexingCoordinator>());
         services.AddSingleton<IDomainEventHandler<ProjectChanged>>(sp => sp.GetRequiredService<IndexingCoordinator>());
         services.AddSingleton<IDomainEventHandler<SettingsChanged>>(sp => sp.GetRequiredService<IndexingCoordinator>());
+        services.AddSingleton<Projects.IProjectDeletionParticipant>(sp => sp.GetRequiredService<IndexingCoordinator>());
+        services.AddScoped<Projects.IProjectDeletionParticipant, IndexingProjectData>();
         if (enableBackgroundService)
             services.AddHostedService(sp => sp.GetRequiredService<IndexingCoordinator>());
         return services;

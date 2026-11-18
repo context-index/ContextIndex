@@ -34,8 +34,10 @@ public sealed class IndexingPipeline(
     IIndexProgressTracker progress,
     IDataPaths paths,
     IServiceProvider services,
-    ILogger<IndexingPipeline> logger)
+    ILogger<IndexingPipeline> logger,
+    SourcePathPolicy? pathPolicy = null)
 {
+    private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
     private const int MaxDiagnosticsPerRun = 5000;
     private readonly List<ISourceConnector> connectorList = connectors.ToList();
 
@@ -48,7 +50,8 @@ public sealed class IndexingPipeline(
                 .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
                 ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
             var settings = await settingsStore.GetAsync(cancellationToken);
-            analyzers.BeginRun();
+            using var breaker = analyzers.BeginRun();
+            await PurgeRemovedSourcesAsync(project, cancellationToken);
             var changedDocuments = new List<long>();
             var folders = project.Folders.Where(f => f.Enabled).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
             if (folders.Count == 0) state.Diagnostic(null, null, "scan", null, DiagnosticSeverity.Warning, "The project has no enabled source folders.");
@@ -60,6 +63,8 @@ public sealed class IndexingPipeline(
                 await FlushDiagnosticsAsync(state, cancellationToken);
             }
             await projectsDb.SaveChangesAsync(cancellationToken);
+            // A folder may have been removed while this run was writing its documents.
+            await PurgeRemovedSourcesAsync(project, cancellationToken);
 
             state.Report("linking", null, null);
             var link = await linker.LinkProjectAsync(project.Id, changedDocuments, run.FullRebuild, cancellationToken);
@@ -103,6 +108,13 @@ public sealed class IndexingPipeline(
         List<long> changedDocuments, CancellationToken cancellationToken)
     {
         var run = state.Run;
+        // Re-check the server's source policy (allowed roots, denied data directory, remote hosts) on every run.
+        var policyError = folder.GitMode == GitMode.RemoteMirror ? policy.ValidateRemote(folder.RemoteUrl) : policy.Validate(folder.Path);
+        if (policyError is not null)
+        {
+            state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Error, $"Folder '{folder.Name}' is not indexed: {policyError}");
+            return;
+        }
         var connector = connectorList.Where(c => SafeCanHandle(c, folder)).OrderByDescending(c => c.Priority).FirstOrDefault();
         if (connector is null)
         {
@@ -127,6 +139,10 @@ public sealed class IndexingPipeline(
         }
         foreach (var warning in snapshot.Warnings.Take(100))
             state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Warning, warning);
+        foreach (var notice in snapshot.Notices.Take(100))
+            state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Warning, notice);
+        foreach (var error in filter.PatternErrors.Take(20))
+            state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Warning, error);
 
         var entries = snapshot.Entries.DistinctBy(e => e.RelativePath, StringComparer.Ordinal).ToList();
         run.FilesDiscovered += entries.Count;
@@ -331,6 +347,18 @@ public sealed class IndexingPipeline(
             }
             foreach (var batch in replacements.Chunk(200))
                 await writer.ReplaceAnalysisAsync(batch, cancellationToken);
+        }
+    }
+
+    /// <summary>Deletes indexed documents of source folders that are no longer part of the project.</summary>
+    private async Task PurgeRemovedSourcesAsync(Project project, CancellationToken cancellationToken)
+    {
+        var current = (await projectsDb.SourceFolders.AsNoTracking().Where(f => f.ProjectId == project.Id).Select(f => f.Id).ToListAsync(cancellationToken)).ToHashSet();
+        foreach (var sourceId in await writer.GetSourceIdsAsync(project.Id, cancellationToken))
+        {
+            if (current.Contains(sourceId)) continue;
+            logger.LogInformation("Removing index data of deleted folder {Source} from {Project}", sourceId, project.Id);
+            await writer.DeleteSourceAsync(sourceId, cancellationToken);
         }
     }
 

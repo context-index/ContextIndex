@@ -32,10 +32,10 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
         var relations = new List<RelationRecord>();
         foreach (var batch in relationKeys.Chunk(400))
         {
-            relations.AddRange(await reader.GetRelationsAsync(new RelationQuery
+            relations.AddRange(RelationVisibility.Redact(await reader.GetRelationsAsync(new RelationQuery
             {
                 ProjectIds = projects, Keys = batch, Direction = RelationDirection.Both, MaxCertainty = maxCertainty, Limit = 5000,
-            }, cancellationToken));
+            }, cancellationToken), scope));
         }
 
         var columns = columnRecords.Where(c => c.Kind == EntityKinds.Column)

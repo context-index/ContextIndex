@@ -23,7 +23,11 @@ public sealed record SourceEntry(
     /// <summary>True when the file differs from the committed revision (working tree only).</summary>
     bool Uncommitted);
 
-public sealed record SourceSnapshot(SourceRevision Revision, IReadOnlyList<SourceEntry> Entries, IReadOnlyList<string> Warnings);
+public sealed record SourceSnapshot(SourceRevision Revision, IReadOnlyList<SourceEntry> Entries, IReadOnlyList<string> Warnings)
+{
+    /// <summary>Problems that do not make the scan incomplete (e.g. invalid .gitignore patterns that were skipped).</summary>
+    public IReadOnlyList<string> Notices { get; init; } = [];
+}
 
 /// <summary>
 /// Reads files of a source folder. Connectors are strictly read-only with respect to the original source.

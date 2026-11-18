@@ -12,6 +12,8 @@ public interface IKnowledgeIndexWriter
     Task ReplaceAnalysisAsync(IReadOnlyList<AnalysisReplacement> replacements, CancellationToken cancellationToken);
     Task DeleteDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken);
     Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken);
+    /// <summary>Distinct source folder ids that still have indexed documents in a project.</summary>
+    Task<IReadOnlyList<Guid>> GetSourceIdsAsync(string projectId, CancellationToken cancellationToken);
     Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken);
     Task<string?> GetDocumentContentAsync(long documentId, CancellationToken cancellationToken);
 

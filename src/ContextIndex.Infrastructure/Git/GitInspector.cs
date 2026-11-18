@@ -4,7 +4,7 @@ using ContextIndex.Infrastructure.Connectors;
 namespace ContextIndex.Infrastructure.Git;
 
 /// <summary>Read-only repository information for the UI and the project API.</summary>
-public sealed class GitInspector(GitClient git, GitRepositoryProbe probe) : IGitInspector
+public sealed class GitInspector(GitClient git, GitRepositoryProbe probe, GitWorkingTreeStatus workingTree) : IGitInspector
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
@@ -21,8 +21,11 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe) : IGit
             var revision = await probe.ProbeWorkingTreeAsync(folder, cancellationToken);
             if (!revision.IsGitRepository)
                 return new GitFolderInfo(folder, revision, 0, [], [], [], null);
-            var status = await git.RunAsync(folder, ["status", "--porcelain=v1", "-z", "--untracked-files=normal", "--", "."], Timeout, cancellationToken);
-            var uncommitted = status.Success ? GitClient.SplitNul(status.Output).Count(r => r.Length > 3) : 0;
+            // Never "git status": it can run repository-configured filters. See GitWorkingTreeStatus.
+            string? statusError = null;
+            var uncommitted = 0;
+            try { uncommitted = await workingTree.CountUncommittedAsync(folder, cancellationToken); }
+            catch (IOException ex) { statusError = GitRefConnector.Redact(ex.Message); }
             var worktrees = new List<GitWorktreeInfo>();
             var list = await git.RunAsync(folder, ["worktree", "list", "--porcelain"], Timeout, cancellationToken);
             if (list.Success)
@@ -49,7 +52,7 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe) : IGit
             return new GitFolderInfo(folder, revision with { HasUncommittedChanges = uncommitted > 0 }, uncommitted, worktrees,
                 branches.Success ? branches.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : [],
                 remotes.Success ? remotes.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : [],
-                status.Success ? null : GitRefConnector.Redact(status.Error));
+                statusError);
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
         {

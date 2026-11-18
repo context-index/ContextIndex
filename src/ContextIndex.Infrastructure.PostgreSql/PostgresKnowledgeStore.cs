@@ -212,6 +212,13 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
     public Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken) =>
         DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value", sourceId.ToString(), cancellationToken);
 
+    public async Task<IReadOnlyList<Guid>> GetSourceIdsAsync(string projectId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var ids = await connection.QueryAsync<string>(new CommandDefinition("SELECT DISTINCT source_id::text FROM kn_documents WHERE project_id = @projectId", new { projectId }, cancellationToken: cancellationToken));
+        return ids.Select(id => Guid.TryParse(id, out var guid) ? guid : Guid.Empty).Where(g => g != Guid.Empty).ToList();
+    }
+
     public Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken) =>
         DeleteWhereAsync("DELETE FROM kn_documents WHERE project_id = @value", projectId, cancellationToken);
 

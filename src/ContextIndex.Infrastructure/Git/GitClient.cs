@@ -15,8 +15,20 @@ public sealed record GitResult(int ExitCode, byte[] Output, string Error)
 /// fsmonitor hooks are disabled so that indexing an untrusted repository never executes repository-provided commands.
 /// Only read operations are used on indexed repositories; writes happen only in ContextIndex's own mirror directory.
 /// </summary>
-public sealed class GitClient(ILogger<GitClient> logger)
+public sealed class GitClient(ILogger<GitClient> logger, Configuration.GitOptions? options = null)
 {
+    /// <summary>Default SSH command for remote mirrors: batch mode, no SSH agent of the service account.</summary>
+    public const string DefaultSshCommand = "ssh -o BatchMode=yes -o IdentityAgent=none";
+
+    /// <summary>
+    /// Configuration for operations that contact a remote (clone/fetch of mirrors): no credential helpers, only the https
+    /// and ssh transports (no file://, git://, ext::), no HTTP redirects to other hosts.
+    /// </summary>
+    internal static readonly string[] RemoteHardening =
+    [
+        "credential.helper=", "protocol.allow=never", "protocol.https.allow=always", "protocol.ssh.allow=always", "http.followRedirects=false",
+    ];
+
     private readonly Lazy<bool> available = new(() => Probe(logger));
 
     /// <summary>Opt-in via CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true (e.g. container deployments with foreign-owned mounts).</summary>
@@ -35,10 +47,18 @@ public sealed class GitClient(ILogger<GitClient> logger)
     public Task<GitResult> RunGlobalAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellationToken) =>
         RunCoreAsync([], null, arguments, timeout, cancellationToken);
 
+    /// <summary>Clone of a remote mirror with <see cref="RemoteHardening"/>.</summary>
+    public Task<GitResult> RunRemoteCloneAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellationToken) =>
+        RunCoreAsync([], null, arguments, timeout, cancellationToken, remote: true);
+
+    /// <summary>Fetch in a private bare mirror with <see cref="RemoteHardening"/>.</summary>
+    public Task<GitResult> RunRemoteBareAsync(string gitDirectory, IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellationToken) =>
+        RunCoreAsync(["--git-dir", gitDirectory], gitDirectory, arguments, timeout, cancellationToken, remote: true);
+
     private async Task<GitResult> RunCoreAsync(IReadOnlyList<string> location, string? safeDirectory, IReadOnlyList<string> arguments,
-        TimeSpan timeout, CancellationToken cancellationToken)
+        TimeSpan timeout, CancellationToken cancellationToken, bool remote = false)
     {
-        using var process = new Process { StartInfo = CreateStartInfo(location, safeDirectory, arguments) };
+        using var process = new Process { StartInfo = CreateStartInfo(location, safeDirectory, arguments, remote, options?.SshCommand) };
         try
         {
             if (!process.Start()) throw new IOException("Git could not be started.");
@@ -68,7 +88,8 @@ public sealed class GitClient(ILogger<GitClient> logger)
         }
     }
 
-    internal static ProcessStartInfo CreateStartInfo(IReadOnlyList<string> location, string? safeDirectory, IReadOnlyList<string> arguments)
+    internal static ProcessStartInfo CreateStartInfo(IReadOnlyList<string> location, string? safeDirectory, IReadOnlyList<string> arguments,
+        bool remote = false, string? sshCommand = null)
     {
         var start = new ProcessStartInfo("git")
         {
@@ -80,6 +101,19 @@ public sealed class GitClient(ILogger<GitClient> logger)
             start.ArgumentList.Add("-c");
             start.ArgumentList.Add(hardening);
         }
+        if (remote)
+        {
+            foreach (var hardening in RemoteHardening)
+            {
+                start.ArgumentList.Add("-c");
+                start.ArgumentList.Add(hardening);
+            }
+            start.Environment["GIT_SSH_COMMAND"] = string.IsNullOrWhiteSpace(sshCommand) ? DefaultSshCommand : sshCommand;
+            start.Environment.Remove("GIT_SSH");
+            start.Environment.Remove("SSH_AUTH_SOCK");
+            start.Environment["GIT_ASKPASS"] = "";
+            start.Environment["SSH_ASKPASS"] = "";
+        }
         // Git refuses repositories owned by another OS user ("dubious ownership"). That protection is kept by default.
         // Deployments that index read-only mounts owned by another user (Docker) can opt in explicitly.
         if (safeDirectory is not null && TrustAllRepositories)
@@ -90,6 +124,10 @@ public sealed class GitClient(ILogger<GitClient> logger)
         foreach (var l in location) start.ArgumentList.Add(l);
         foreach (var a in arguments) start.ArgumentList.Add(a);
         start.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        // Ignore system-wide configuration and attributes (filters/textconv defined there are never used).
+        start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
+        start.Environment["GIT_ATTR_NOSYSTEM"] = "1";
+        start.Environment["GIT_NO_REPLACE_OBJECTS"] = "1";
         start.Environment["GIT_OPTIONAL_LOCKS"] = "0";
         start.Environment["GCM_INTERACTIVE"] = "never";
         start.Environment["LC_ALL"] = "C";

@@ -80,7 +80,7 @@ public sealed class SearchService(
                 warnings.Add("Semantic search is unavailable for the selected projects; results are keyword-only.");
 
             var fused = Fuse(keyword, semanticLists);
-            var related = request.IncludeRelatedEntities ? await RelatedEntitiesAsync(query, projects, cancellationToken) : [];
+            var related = request.IncludeRelatedEntities ? await RelatedEntitiesAsync(scope, query, projects, cancellationToken) : [];
             if (related.Count > 0) BoostDefiningDocuments(fused, related);
 
             var ordered = fused.Values.OrderByDescending(f => f.Score).ThenBy(f => f.DocumentId).ThenBy(f => f.ChunkId).ToList();
@@ -210,7 +210,7 @@ public sealed class SearchService(
     }
 
     /// <summary>Entities whose name exactly matches a query term, with a few direct relationships for context.</summary>
-    private async Task<IReadOnlyList<RelatedEntitySummary>> RelatedEntitiesAsync(string query, IReadOnlyList<string> projects, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<RelatedEntitySummary>> RelatedEntitiesAsync(AccessScope scope, string query, IReadOnlyList<string> projects, CancellationToken cancellationToken)
     {
         var tokens = query.Split([' ', ',', ';', '\t', '\n', '?', '!', '(', ')', '"', '\''], StringSplitOptions.RemoveEmptyEntries)
             .Select(t => t.Trim('.', ':')).Where(t => t.Length >= 3).Distinct(StringComparer.OrdinalIgnoreCase).Take(5).ToList();
@@ -223,10 +223,10 @@ public sealed class SearchService(
                          .OrderBy(e => e.Certainty).DistinctBy(e => e.Key).Take(3))
             {
                 if (results.Any(r => r.Key == entity.Key)) continue;
-                var relations = await reader.GetRelationsAsync(new RelationQuery
+                var relations = Graph.RelationVisibility.Redact(await reader.GetRelationsAsync(new RelationQuery
                 {
                     ProjectIds = projects, Keys = [entity.Key], Direction = RelationDirection.Both, MaxCertainty = Certainty.Documented, Limit = 12,
-                }, cancellationToken);
+                }, cancellationToken), scope);
                 var lines = relations.Where(r => r.Kind != RelationKinds.Contains).Take(6).Select(r =>
                     r.FromKey == entity.Key ? $"{r.Kind} → {r.TargetKey} ({r.Certainty.ToWire()})" : $"{r.FromKey} → {r.Kind} ({r.Certainty.ToWire()})").ToList();
                 results.Add(new RelatedEntitySummary(entity.Key, entity.Kind, entity.Name, entity.ProjectId, entity.DocumentId,

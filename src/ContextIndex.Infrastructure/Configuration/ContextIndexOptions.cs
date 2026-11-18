@@ -18,6 +18,31 @@ public sealed class ContextIndexOptions
     public string? PublicBaseUrl { get; set; }
     /// <summary>Allow serving a central deployment over plain HTTP (only behind a TLS-terminating proxy).</summary>
     public bool AllowInsecureHttp { get; set; }
+    /// <summary>
+    /// Folders under which source folders may be registered. Empty: local mode accepts any local fixed path (except the
+    /// data directory), central mode accepts none. UNC paths are only accepted under an explicit UNC root.
+    /// </summary>
+    public List<string> AllowedSourceRoots { get; set; } = [];
+    public GitOptions Git { get; set; } = new();
+    public DataProtectionOptions DataProtection { get; set; } = new();
+}
+
+public sealed class GitOptions
+{
+    /// <summary>Host names remote mirrors may be cloned from. Empty = any host (administrators only).</summary>
+    public List<string> AllowedRemoteHosts { get; set; } = [];
+    /// <summary>
+    /// SSH command for remote mirrors (GIT_SSH_COMMAND). Default: <c>ssh -o BatchMode=yes -o IdentityAgent=none</c>, i.e. no
+    /// SSH agent forwarding of the service account; configure e.g. <c>ssh -i /keys/deploy_key -o IdentitiesOnly=yes</c>.
+    /// </summary>
+    public string? SshCommand { get; set; }
+}
+
+public sealed class DataProtectionOptions
+{
+    /// <summary>PFX certificate used to encrypt the key ring at rest (recommended on Linux/macOS). Windows uses DPAPI by default.</summary>
+    public string? CertificatePath { get; set; }
+    public string? CertificatePassword { get; set; }
 }
 
 public enum DatabaseProvider { Sqlite = 0, PostgreSql = 1 }

@@ -78,7 +78,7 @@ public static partial class ProjectValidation
         if (folder.GitMode == GitMode.RemoteMirror)
         {
             if (string.IsNullOrWhiteSpace(folder.RemoteUrl) || !IsSupportedRemote(folder.RemoteUrl))
-                errors[nameof(SourceFolder.RemoteUrl)] = ["A remote repository URL (https://, ssh://, git@host:path or file://) is required."];
+                errors[nameof(SourceFolder.RemoteUrl)] = ["A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required."];
             if (string.IsNullOrWhiteSpace(folder.GitRef)) errors[nameof(SourceFolder.GitRef)] = ["A branch, tag or commit is required for remote mirrors."];
         }
         else
@@ -102,6 +102,8 @@ public static partial class ProjectValidation
         }
         if (folder.ExcludePatterns.Count > 200 || folder.ExcludePatterns.Any(p => p.Length > 260))
             errors[nameof(SourceFolder.ExcludePatterns)] = ["Too many or too long exclusion patterns."];
+        else if (folder.ExcludePatterns.Select(Core.Text.IgnoreMatcher.ValidatePattern).FirstOrDefault(e => e is not null) is { } patternError)
+            errors[nameof(SourceFolder.ExcludePatterns)] = [patternError];
         return errors;
     }
 
@@ -109,17 +111,40 @@ public static partial class ProjectValidation
         gitRef.Length <= 200 && !gitRef.StartsWith('-') && !gitRef.Contains("..", StringComparison.Ordinal)
         && gitRef.All(c => char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '_' or '.' or '^' or '~' or '@');
 
-    public static bool IsSupportedRemote(string url) =>
-        !url.StartsWith('-') &&
-        (url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("ssh://", StringComparison.OrdinalIgnoreCase)
-         || url.StartsWith("file://", StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(url, @"^[\w.-]+@[\w.-]+:[\w./~-]+$"));
+    /// <summary>
+    /// Remote mirrors accept https:// and ssh:// URLs and scp-style <c>user@host:path</c>. Local paths, file://, git://,
+    /// ext:: and other transports are rejected, as are credentials embedded in the URL (https://user:token@host) —
+    /// configure credentials for the service account instead.
+    /// </summary>
+    public static bool IsSupportedRemote(string url)
+    {
+        url = url.Trim();
+        if (url.Length is 0 or > 2048 || url.StartsWith('-') || url.Any(char.IsControl) || url.Contains(' ', StringComparison.Ordinal)) return false;
+        if (Regex.IsMatch(url, @"^[A-Za-z0-9_.-]+@[A-Za-z0-9.-]+:[\w./~-]+$", RegexOptions.None, TimeSpan.FromSeconds(1)))
+            return !url.Contains("::", StringComparison.Ordinal);
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.Host)) return false;
+        if (uri.Scheme == Uri.UriSchemeHttps) return uri.UserInfo.Length == 0;
+        // ssh may name the login user (ssh://git@host/...), never a password.
+        if (uri.Scheme == "ssh") return !uri.UserInfo.Contains(':', StringComparison.Ordinal);
+        return false;
+    }
+
+    /// <summary>Host name of a supported remote URL (null when it cannot be determined).</summary>
+    public static string? RemoteHost(string url)
+    {
+        url = url.Trim();
+        var scp = Regex.Match(url, @"^[A-Za-z0-9_.-]+@([A-Za-z0-9.-]+):", RegexOptions.None, TimeSpan.FromSeconds(1));
+        if (scp.Success) return scp.Groups[1].Value.ToLowerInvariant();
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Host.Length > 0 ? uri.Host.ToLowerInvariant() : null;
+    }
 
     public static string NormalizePath(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) return "";
         try
         {
-            var full = System.IO.Path.GetFullPath(Environment.ExpandEnvironmentVariables(path.Trim()));
+            // Environment variables are never expanded in user-supplied paths (they could point at server secrets).
+            var full = System.IO.Path.GetFullPath(path.Trim());
             return full.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)

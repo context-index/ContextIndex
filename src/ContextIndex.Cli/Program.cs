@@ -10,6 +10,7 @@ using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Mcp;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Search;
@@ -20,6 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
+ContextIndex.Core.Text.RegexDefaults.Apply();
 var parsed = CommandLine.Parse(args);
 if (parsed.Command is null or "help" or "--help" or "-h")
 {
@@ -113,6 +115,14 @@ static async Task<int> IndexAsync(IServiceProvider services, ParsedCommand parse
     var exit = 0;
     foreach (var projectId in targets)
     {
+        // Same cross-process lease as the web host's coordinator: never index a project twice at the same time.
+        using var lease = ProjectIndexLease.TryAcquire(services.GetRequiredService<ContextIndex.Core.Settings.IDataPaths>(), projectId);
+        if (lease is null)
+        {
+            Console.Error.WriteLine($"{projectId}: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.");
+            exit = 1;
+            continue;
+        }
         using var runScope = services.CreateScope();
         var db = runScope.ServiceProvider.GetRequiredService<IIndexingDb>();
         var run = new IndexRun { ProjectId = projectId, Trigger = IndexTrigger.Cli, FullRebuild = parsed.Has("full"), Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow, RequestedBy = "cli" };

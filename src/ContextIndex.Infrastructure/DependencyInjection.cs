@@ -94,6 +94,7 @@ public static class DependencyInjection
         // Git and source connectors (built-in + approved plugins)
         services.AddSingleton<GitClient>();
         services.AddSingleton<GitRepositoryProbe>();
+        services.AddSingleton<GitWorkingTreeStatus>();
         services.AddSingleton<IGitInspector, GitInspector>();
         services.AddSingleton<ISourceConnector, GitWorkingTreeConnector>();
         services.AddSingleton<ISourceConnector, GitRefConnector>();
@@ -116,6 +117,14 @@ public static class DependencyInjection
         foreach (var analyzer in plugins.FragmentAnalyzers) services.AddSingleton(analyzer);
 
         // Modules
+        services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions
+        {
+            DeploymentMode = options.DeploymentMode,
+            AllowedSourceRoots = options.AllowedSourceRoots,
+            DeniedPaths = [paths.DataDirectory],
+            AllowedRemoteHosts = options.Git.AllowedRemoteHosts,
+        }));
+        services.AddSingleton(options.Git);
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {

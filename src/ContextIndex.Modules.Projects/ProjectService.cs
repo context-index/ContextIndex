@@ -17,8 +17,36 @@ public sealed class ProjectService(
     IKnowledgeIndexWriter index,
     IDomainEventPublisher events,
     IAuditLog audit,
-    ILogger<ProjectService> logger)
+    ILogger<ProjectService> logger,
+    SourcePathPolicy? pathPolicy = null,
+    IEnumerable<IProjectDeletionParticipant>? deletionParticipants = null)
 {
+    private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
+
+    /// <summary>
+    /// A copy of the project for display to the caller: absolute paths, remote URLs and include/exclude lists are only
+    /// returned to callers who can manage the project; links to projects the caller cannot read are omitted.
+    /// </summary>
+    public static Project ForCaller(AccessScope scope, Project project)
+    {
+        var manage = scope.CanManage(project.Id);
+        return new Project
+        {
+            Id = project.Id, Name = project.Name, Description = project.Description, Enabled = project.Enabled, IndexingMode = project.IndexingMode,
+            IntervalMinutes = project.IntervalMinutes, EmbeddingProfileId = project.EmbeddingProfileId, CreatedAt = project.CreatedAt, UpdatedAt = project.UpdatedAt,
+            Folders = project.Folders.Select(f => new SourceFolder
+            {
+                Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Kind = f.Kind, Enabled = f.Enabled, GitMode = f.GitMode, GitRef = f.GitRef,
+                Scope = f.Scope, RespectGitIgnore = f.RespectGitIgnore, MaxFileSizeKb = f.MaxFileSizeKb, LastIndexedAt = f.LastIndexedAt,
+                LastIndexedCommit = f.LastIndexedCommit, LastIndexedBranch = f.LastIndexedBranch,
+                Path = manage ? f.Path : "", RemoteUrl = manage ? f.RemoteUrl : null,
+                IncludeExtensions = manage ? [.. f.IncludeExtensions] : [], ExcludePatterns = manage ? [.. f.ExcludePatterns] : [],
+            }).ToList(),
+            Links = project.Links.Where(l => scope.CanRead(l.LinkedProjectId))
+                .Select(l => new ProjectLink { ProjectId = l.ProjectId, LinkedProjectId = l.LinkedProjectId, Kind = l.Kind }).ToList(),
+        };
+    }
+
     public async Task<IReadOnlyList<Project>> ListAsync(AccessScope scope, CancellationToken cancellationToken = default)
     {
         var projects = await db.Projects.AsNoTracking()
@@ -42,9 +70,10 @@ public sealed class ProjectService(
         if (!scope.IsAdministrator) throw new AccessDeniedException("Only administrators can create projects.");
         Normalize(project);
         ProjectValidation.ValidateProject(project);
+        ThrowIfAny(policy.ValidateFolders(project.Folders));
         if (await db.Projects.AnyAsync(p => p.Id == project.Id, cancellationToken))
             throw ValidationException.For(nameof(Project.Id), $"A project with id '{project.Id}' already exists.");
-        await EnsureLinkedProjectsExistAsync(project, cancellationToken);
+        await EnsureLinksAllowedAsync(scope, project.Links.Select(l => l.LinkedProjectId), cancellationToken);
         project.CreatedAt = project.UpdatedAt = DateTimeOffset.UtcNow;
         foreach (var folder in project.Folders) folder.ProjectId = project.Id;
         foreach (var link in project.Links) link.ProjectId = project.Id;
@@ -62,10 +91,22 @@ public sealed class ProjectService(
         if (!scope.CanManage(update.Id)) throw new AccessDeniedException($"You cannot manage project '{update.Id}'.");
         Normalize(update);
         ProjectValidation.ValidateProject(update);
-        await EnsureLinkedProjectsExistAsync(update, cancellationToken);
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links)
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
             ?? throw new NotFoundException($"Project '{update.Id}' was not found.");
+
+        // Where and what is read (path, Git mode, remote, extension list) is administrator-only; maintainers may still
+        // rename, schedule, enable/disable, change exclusions and remove folders.
+        var locationChanged = update.Folders.Where(f => existing.Folders.FirstOrDefault(e => e.Id == f.Id) is not { } current || LocationDiffers(current, f)).ToList();
+        if (!scope.IsAdministrator && locationChanged.Count > 0)
+            throw new AccessDeniedException("Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.");
+        ThrowIfAny(policy.ValidateFolders(locationChanged));
+
+        // Links: new links require manage permission on the linked project; links the caller cannot see are kept.
+        var existingLinks = existing.Links.Select(l => l.LinkedProjectId).ToHashSet(StringComparer.Ordinal);
+        await EnsureLinksAllowedAsync(scope, update.Links.Select(l => l.LinkedProjectId).Where(id => !existingLinks.Contains(id)), cancellationToken);
+        var hiddenLinks = existing.Links.Where(l => !scope.CanRead(l.LinkedProjectId) && update.Links.All(u => u.LinkedProjectId != l.LinkedProjectId))
+            .Select(l => new ProjectLink { ProjectId = existing.Id, LinkedProjectId = l.LinkedProjectId, Kind = l.Kind }).ToList();
 
         existing.Name = update.Name;
         existing.Description = update.Description;
@@ -90,7 +131,7 @@ public sealed class ProjectService(
         }
 
         existing.Links.Clear();
-        foreach (var link in update.Links.DistinctBy(l => (l.LinkedProjectId, l.Kind)))
+        foreach (var link in update.Links.Concat(hiddenLinks).DistinctBy(l => (l.LinkedProjectId, l.Kind)))
             existing.Links.Add(new ProjectLink { ProjectId = existing.Id, LinkedProjectId = link.LinkedProjectId, Kind = link.Kind });
 
         await db.SaveChangesAsync(cancellationToken);
@@ -112,11 +153,16 @@ public sealed class ProjectService(
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
             ?? throw new NotFoundException($"Project '{id}' was not found.");
+        var participants = deletionParticipants?.ToList() ?? [];
+        // Cancel and await running indexing first, so no run writes documents after the index data is removed.
+        foreach (var participant in participants) await participant.OnProjectDeletingAsync(id, cancellationToken);
         var inbound = await db.ProjectLinks.Where(l => l.LinkedProjectId == id).ToListAsync(cancellationToken);
         db.ProjectLinks.RemoveRange(inbound);
         db.Projects.Remove(existing);
         await db.SaveChangesAsync(cancellationToken);
         await index.DeleteProjectAsync(id, cancellationToken);
+        // Permissions, API-key project scopes, runs and diagnostics (the audit log is kept).
+        foreach (var participant in participants) await participant.OnProjectDeletedAsync(id, cancellationToken);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.deleted", Target = id,
             Details = "Index data removed. Original source files are untouched." }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(id, "deleted"), cancellationToken);
@@ -130,13 +176,29 @@ public sealed class ProjectService(
         return links.Where(scope.CanRead).Distinct(StringComparer.Ordinal).ToList();
     }
 
-    private async Task EnsureLinkedProjectsExistAsync(Project project, CancellationToken cancellationToken)
+    /// <summary>
+    /// Linked projects must exist and be manageable by the caller. Unknown and inaccessible projects produce the same
+    /// message, so links cannot be used to probe for project ids.
+    /// </summary>
+    private async Task EnsureLinksAllowedAsync(AccessScope scope, IEnumerable<string> linkedIds, CancellationToken cancellationToken)
     {
-        var ids = project.Links.Select(l => l.LinkedProjectId).Distinct().ToList();
+        var ids = linkedIds.Distinct(StringComparer.Ordinal).ToList();
         if (ids.Count == 0) return;
         var known = await db.Projects.Where(p => ids.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
-        var missing = ids.Except(known, StringComparer.Ordinal).ToList();
-        if (missing.Count > 0) throw ValidationException.For("Links", $"Unknown linked project(s): {string.Join(", ", missing)}");
+        var rejected = ids.Where(id => !known.Contains(id, StringComparer.Ordinal) || !scope.CanManage(id)).ToList();
+        if (rejected.Count > 0)
+            throw ValidationException.For("Links", $"Unknown project or no permission to link it: {string.Join(", ", rejected)}");
+    }
+
+    private static bool LocationDiffers(SourceFolder current, SourceFolder update) =>
+        !string.Equals(current.Path, update.Path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
+        || current.GitMode != update.GitMode
+        || !string.Equals(current.RemoteUrl, update.RemoteUrl, StringComparison.Ordinal)
+        || !current.IncludeExtensions.Order(StringComparer.Ordinal).SequenceEqual(update.IncludeExtensions.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+
+    private static void ThrowIfAny(Dictionary<string, string[]> errors)
+    {
+        if (errors.Count > 0) throw new ValidationException(errors);
     }
 
     private static void Normalize(Project project)

@@ -90,7 +90,7 @@ public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposab
         mirrorPaths[folder.Id] = path;
         if (!Directory.Exists(path))
         {
-            var clone = await git.RunGlobalAsync(["clone", "--mirror", "--quiet", "--", url, path], MirrorTimeout, cancellationToken);
+            var clone = await git.RunRemoteCloneAsync(["clone", "--mirror", "--quiet", "--no-local", "--", url, path], MirrorTimeout, cancellationToken);
             if (!clone.Success)
             {
                 TryDelete(path);
@@ -100,7 +100,7 @@ public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposab
         else
         {
             if (readers.TryRemove(path, out var stale)) stale.Dispose();
-            var fetch = await git.RunBareAsync(path, ["fetch", "--prune", "--quiet", "origin"], MirrorTimeout, cancellationToken);
+            var fetch = await git.RunRemoteBareAsync(path, ["fetch", "--prune", "--quiet", "origin"], MirrorTimeout, cancellationToken);
             if (!fetch.Success) warnings.Add("Fetching the remote mirror failed; indexing the last fetched state: " + Redact(fetch.Error));
         }
         return new GitLocation(path, Bare: true);

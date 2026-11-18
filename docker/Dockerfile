@@ -25,9 +25,10 @@ RUN printf '#!/bin/sh\nexec dotnet /app/cli/contextindex.dll "$@"\n' > /usr/loca
 ENV ASPNETCORE_URLS=http://+:8080 \
     ContextIndex__DataDirectory=/data \
     ContextIndex__DeploymentMode=Local \
-    CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true \
     DOTNET_RUNNING_IN_CONTAINER=true
 
+# Git refuses repositories owned by another user ("dubious ownership"). Prefer running the container with the UID
+# that owns the mounted repositories; CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true is an explicit opt-in (see docs/DEPLOYMENT.md).
 VOLUME ["/data"]
 EXPOSE 8080
 USER $APP_UID

@@ -10,7 +10,7 @@ namespace ContextIndex.Infrastructure.Connectors;
 /// and global excludes are honored exactly. Files that differ from the committed revision are flagged as
 /// uncommitted local changes. Repositories are only read.
 /// </summary>
-public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe probe) : ISourceConnector
+public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe probe, GitWorkingTreeStatus status) : ISourceConnector
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(5);
     private readonly ConcurrentDictionary<string, (bool IsRepo, DateTimeOffset At)> repositoryCache = new(StringComparer.OrdinalIgnoreCase);
@@ -35,44 +35,14 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
     {
         var revision = await probe.ProbeWorkingTreeAsync(folder.Path, cancellationToken);
         if (!revision.IsGitRepository) throw new IOException($"'{folder.Path}' is no longer a Git working tree.");
-        var warnings = new List<string>();
-
-        // Tracked files with their index blob ids.
-        var staged = await git.RunAsync(folder.Path, ["ls-files", "-z", "-s", "--cached", "--", "."], Timeout, cancellationToken);
-        if (!staged.Success) throw new IOException("git ls-files failed: " + staged.Error);
-        var tracked = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var record in GitClient.SplitNul(staged.Output))
-        {
-            // "<mode> <object> <stage>\t<path>"
-            var tab = record.IndexOf('\t');
-            if (tab < 0) continue;
-            var meta = record[..tab].Split(' ');
-            if (meta.Length < 3 || meta[0] is "120000" or "160000") continue; // symlinks and submodules
-            tracked[record[(tab + 1)..]] = meta[1];
-        }
-        var untrackedArgs = new List<string> { "ls-files", "-z", "--others" };
-        if (folder.RespectGitIgnore) untrackedArgs.Add("--exclude-standard");
-        untrackedArgs.AddRange(["--", "."]);
-        var untracked = await git.RunAsync(folder.Path, untrackedArgs, Timeout, cancellationToken);
-        if (!untracked.Success) warnings.Add("Listing untracked files failed: " + untracked.Error.Trim());
-
-        // Modified/added files relative to HEAD (paths are relative to the repository root).
-        var dirty = new HashSet<string>(StringComparer.Ordinal);
-        var status = await git.RunAsync(folder.Path, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", "--", "."], Timeout, cancellationToken);
-        if (status.Success && revision.RepositoryRoot is not null)
-        {
-            foreach (var record in GitClient.SplitNul(status.Output))
-            {
-                if (record.Length < 4) continue;
-                var repoRelative = record[3..];
-                var full = Path.GetFullPath(Path.Combine(revision.RepositoryRoot, repoRelative));
-                dirty.Add(Path.GetRelativePath(folder.Path, full).Replace('\\', '/'));
-            }
-        }
-        else if (!status.Success) warnings.Add("git status failed; uncommitted-change detection is unavailable: " + status.Error.Trim());
+        // Tracked files (index blob ids), HEAD blob ids and untracked files. No command here runs content filters:
+        // uncommitted changes are detected by hashing the working tree in-process (see GitWorkingTreeStatus).
+        var state = await status.ReadAsync(folder.Path, folder.RespectGitIgnore, cancellationToken);
+        var warnings = state.Warnings.ToList();
+        var tracked = state.IndexBlobs;
 
         var entries = new List<SourceEntry>();
-        var candidates = tracked.Keys.Concat(untracked.Success ? GitClient.SplitNul(untracked.Output) : []).Distinct(StringComparer.Ordinal);
+        var candidates = tracked.Keys.Concat(state.Untracked).Distinct(StringComparer.Ordinal);
         foreach (var relative in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -88,7 +58,7 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
             var modified = new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero);
             // Token covers both the committed blob and the working-tree file state.
             var token = tracked.TryGetValue(relative, out var blob) ? $"wt:{blob}:{info.Length}:{modified.UtcTicks}" : null;
-            entries.Add(new SourceEntry(relative, info.Length, modified, token, dirty.Contains(relative) || blob is null));
+            entries.Add(new SourceEntry(relative, info.Length, modified, token, blob is null || status.IsModified(state, relative, info)));
         }
         var hasChanges = entries.Any(e => e.Uncommitted);
         return new SourceSnapshot(revision with { HasUncommittedChanges = hasChanges }, entries, warnings);

@@ -34,6 +34,7 @@ public static class ContextIndexWebHost
 
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
+        Core.Text.RegexDefaults.Apply();
         var builder = WebApplication.CreateBuilder(args);
         configure?.Invoke(builder);
         using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
@@ -49,9 +50,7 @@ public static class ContextIndexWebHost
             o.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
         });
 
-        builder.Services.AddDataProtection()
-            .PersistKeysToFileSystem(new DirectoryInfo(composition.Paths.KeysDirectory))
-            .SetApplicationName("ContextIndex");
+        builder.Services.AddContextIndexDataProtection(composition.Paths.KeysDirectory, options);
 
         // ---------------------------------------------------------------- identity & authentication
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
