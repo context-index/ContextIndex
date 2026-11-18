@@ -66,6 +66,8 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         await dialog.GetByLabel("Profile id").FillAsync("bad id!");
         await dialog.GetByLabel("Display name").FillAsync("Local Ollama");
         await SelectAsync("Provider", "Ollama (local server)", dialog);
+        // The catalog model select is replaced by a free-text model field for non-ONNX providers.
+        await Expect(dialog.GetByRole(AriaRole.Combobox, new() { Name = "Model" })).ToHaveCountAsync(0);
         await dialog.GetByLabel("Model", new() { Exact = true }).FillAsync("bge-m3");
         await dialog.GetByLabel("Endpoint", new() { Exact = true }).FillAsync("http://127.0.0.1:9");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();

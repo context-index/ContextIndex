@@ -50,7 +50,7 @@
 <span id="ci-interactive" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")" hidden></span>
 
 @* Shown by blazor.web.js when the interactive circuit fails. *@
-<div id="blazor-error-ui" role="alert" data-nosnippet>
+<div id="blazor-error-ui" role="alert" data-nosnippet style="display:none">
     @L["UnhandledError"]
     <a href="." class="reload">@L["Reload"]</a>
     <button type="button" class="dismiss" aria-label="@L["Dismiss"]">✕</button>
