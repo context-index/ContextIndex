@@ -1,74 +1,58 @@
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Projects;
 using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Microsoft.Playwright.Assertions;
 
 namespace ContextIndex.E2ETests.Tests;
 
-/// <summary>
-/// Plugin approval as documented in docs/PLUGINS.md: the sample plugin is copied into the data directory's plugins
-/// folder, shown as "not approved" with its SHA-256, approved via configuration and a restart, and revoked again.
-/// </summary>
-public sealed class PluginTests(ServerFixture fixture, PlaywrightFixture playwright)
-    : BrowserTest<ServerFixture>(fixture, playwright), IClassFixture<ServerFixture>
+/// <summary>Plugin loading enabled; the sample plugin is copied into the plugins folder and a project contains a .proto file.</summary>
+public sealed class PluginServerFixture : ServerFixture
 {
-    [Fact]
-    public async Task Unapproved_plugin_is_listed_with_its_hash_and_is_loaded_only_after_approval_and_restart()
+    public const string Project = "contracts";
+
+    protected override AppServerOptions Options => new() { Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
+
+    protected override async Task SeedAsync(AppServer app)
     {
-        var sample = FindSamplePlugin();
-        var target = Path.Combine(Server.DataDirectory, "plugins", "proto");
-        Directory.CreateDirectory(target);
-        foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(sample)!, "ContextIndex.Samples.ProtoAnalyzer.*"))
-            File.Copy(file, Path.Combine(target, Path.GetFileName(file)), overwrite: true);
-        var hash = Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(sample)));
-        var enabled = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" };
+        PluginFiles.Install(app.DataDirectory);
+        var folder = Path.Combine(app.Root, "sources", Project);
+        Directory.CreateDirectory(folder);
+        await File.WriteAllTextAsync(Path.Combine(folder, "orders.proto"), """
+            syntax = "proto3";
+            package shop;
 
-        // Present but not approved.
-        await Page.GotoAsync("about:blank"); // leave the circuit before the server stops
-        await Fixture.RestartAsync(enabled);
-        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
-        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        await GotoAsync("/admin/plugins");
-        await Expect(Page.GetByText("Enabled for approved assemblies")).ToBeVisibleAsync();
-        await Expect(Page.GetByText("0 approved assembly hash(es)")).ToBeVisibleAsync();
-        var row = PluginRow;
-        await Expect(row).ToContainTextAsync("ContextIndex.Samples.ProtoAnalyzer.dll");
-        await Expect(row).ToContainTextAsync("Not approved");
-        await Expect(row).ToContainTextAsync(hash);
-        await row.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).ClickAsync();
-        await ExpectSnackbarAsync("Copied to the clipboard.");
-        Assert.Equal(hash, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
-        // The approval snippet already contains the hash of the unapproved assembly.
-        await Expect(Page.Locator(".ci-codeblock").Filter(new() { HasText = "appsettings.json" })).ToContainTextAsync($"\"{hash}\"");
-        await Expect(Page.GetByText("Protocol Buffers", new() { Exact = true })).ToHaveCountAsync(0);
+            message OrderRequest {
+              string id = 1;
+            }
 
-        // Approve: add the hash to the configuration and restart (plugins are loaded at startup).
-        await Page.GotoAsync("about:blank"); // leave the circuit before the server stops
-        await Fixture.RestartAsync(new Dictionary<string, string?>(enabled) { ["ContextIndex:Plugins:ApprovedSha256:0"] = hash });
-        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
-        await GotoAsync("/admin/plugins");
-        await Expect(Page.GetByText("1 approved assembly hash(es)")).ToBeVisibleAsync();
-        await Expect(PluginRow).ToContainTextAsync("Loaded");
-        await Expect(PluginRow).ToContainTextAsync("Protocol Buffers (sample plugin)");
-        await Expect(PluginRow).ToContainTextAsync("sample-proto");
-        await Expect(Registry.Locator("tbody tr").Filter(new() { HasText = "Protocol Buffers" })).ToBeVisibleAsync();
+            service OrderService {
+              rpc GetOrder (OrderRequest) returns (OrderReply);
+            }
 
-        // Revoke: remove the hash and restart.
-        await Page.GotoAsync("about:blank"); // leave the circuit before the server stops
-        await Fixture.RestartAsync(enabled);
-        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
-        await GotoAsync("/admin/plugins");
-        await Expect(PluginRow).ToContainTextAsync("Not approved");
-        await Expect(Registry.Locator("tbody tr").Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
-        await AssertHealthyAsync();
+            message OrderReply {
+              string id = 1;
+            }
+            """);
+        await app.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(AppServer.AdminScope, new Project
+        {
+            Id = Project, Name = "Contracts", IndexingMode = IndexingMode.Manual,
+            Folders = [new SourceFolder { Name = "api", Path = folder, Kind = SourceKind.Code, GitMode = GitMode.None, IncludeExtensions = [".proto"] }],
+        }));
+        await app.IndexAndWaitAsync(Project);
     }
+}
 
-    private ILocator Registry => Page.Locator(".mud-paper").Filter(new() { Has = Page.GetByText(new Regex("^Analyzer registry")) });
+internal static class PluginFiles
+{
+    public const string RelativePath = "proto/ContextIndex.Samples.ProtoAnalyzer.dll";
 
-    private ILocator PluginRow =>
-        Page.Locator(".mud-paper").Filter(new() { Has = Page.GetByText(new Regex("^Plugin assemblies")) }).Locator("tbody tr").First;
-
-    private static string FindSamplePlugin()
+    public static string Sample()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "ContextIndex.sln"))) directory = directory.Parent;
@@ -78,5 +62,160 @@ public sealed class PluginTests(ServerFixture fixture, PlaywrightFixture playwri
             .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
         Assert.True(dll is not null, "Build samples/ContextIndex.Samples.ProtoAnalyzer first (it is referenced by this test project).");
         return dll;
+    }
+
+    /// <summary>Copies the sample plugin (assembly, symbols, deps.json) into &lt;data&gt;/plugins/proto and returns its SHA-256.</summary>
+    public static string Install(string dataDirectory)
+    {
+        var sample = Sample();
+        var target = Path.Combine(dataDirectory, "plugins", "proto");
+        Directory.CreateDirectory(target);
+        foreach (var file in Directory.EnumerateFiles(Path.GetDirectoryName(sample)!, "ContextIndex.Samples.ProtoAnalyzer.*"))
+            File.Copy(file, Path.Combine(target, Path.GetFileName(file)), overwrite: true);
+        return Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(sample)));
+    }
+}
+
+/// <summary>
+/// Plugin approval in the UI as documented in docs/PLUGINS.md: the administrator reviews the hash, confirms the approval by
+/// typing the plugin id, the analyzer becomes active without a restart, re-indexing yields the plugin's entities, and
+/// revoking deactivates it again.
+/// </summary>
+public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<PluginServerFixture>(fixture, playwright), IClassFixture<PluginServerFixture>
+{
+    private ILocator Card => Page.Locator($"[data-testid=plugin-card][data-plugin-path='{PluginFiles.RelativePath}']");
+    private ILocator Registry => Page.Locator("[data-testid=analyzer-registry] tbody tr");
+    private ILocator EntityRows => Page.Locator(".mud-table").Last.Locator("tbody tr");
+
+    [Fact]
+    public async Task Plugin_is_approved_in_the_ui_activated_without_restart_used_for_indexing_and_revoked()
+    {
+        var hash = Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(PluginFiles.Sample())));
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await GotoAsync("/admin/plugins");
+        await Expect(Page.GetByText("Enabled for approved assemblies")).ToBeVisibleAsync();
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
+        await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
+        await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveTextAsync(hash);
+        await Expect(Card.Locator("[data-testid=plugin-dependency]")).ToContainTextAsync("ContextIndex.Samples.ProtoAnalyzer.pdb");
+        await Card.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).First.ClickAsync();
+        await ExpectSnackbarAsync("Copied to the clipboard.");
+        Assert.Equal(hash, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
+        await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
+        // Not analyzed yet: the service is unknown.
+        await SearchEntitiesAsync("OrderService");
+        await Expect(EntityRows.Filter(new() { HasText = "OrderService" })).ToHaveCountAsync(0);
+
+        // The confirmation dialog shows the hash, warns about the permissions and requires the plugin id.
+        await GotoAsync("/admin/plugins");
+        await Card.GetByRole(AriaRole.Button, new() { Name = "Approve plugin sample-proto" }).ClickAsync();
+        var dialog = Page.Locator("[data-testid=plugin-approve-dialog]");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Expect(dialog.Locator("[data-testid=plugin-approve-sha256]")).ToHaveTextAsync(hash);
+        await Expect(dialog).ToContainTextAsync("run inside ContextIndex with its permissions");
+        var confirm = Page.GetByRole(AriaRole.Button, new() { Name = "Approve and activate" });
+        await Expect(confirm).ToBeDisabledAsync();
+        var idField = Page.GetByLabel("Type the plugin id \"sample-proto\" to confirm");
+        await idField.FillAsync("sample");
+        await Expect(confirm).ToBeDisabledAsync();
+        await idField.FillAsync("sample-proto");
+        await Page.GetByLabel("Note (optional, e.g. review reference)").FillAsync("Reviewed in E2E");
+        await Expect(confirm).ToBeEnabledAsync();
+        await confirm.ClickAsync();
+        await ExpectSnackbarAsync("The plugin is active.");
+        await Expect(dialog).ToHaveCountAsync(0);
+
+        // Active immediately: no restart, the analyzer is in the registry.
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
+        await Expect(Card.Locator("[data-testid=plugin-contributions]")).ToContainTextAsync("content-analyzer:proto");
+        await Expect(Card).ToContainTextAsync("Approved by Administrator");
+        await Expect(Card).ToContainTextAsync("Reviewed in E2E");
+        await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToContainTextAsync("plugin:sample-proto");
+        var approvals = Page.Locator("[data-testid=plugin-approvals] tbody tr").Filter(new() { HasText = hash });
+        await Expect(approvals).ToHaveCountAsync(1);
+
+        // Re-index from the hint: the unchanged .proto file is re-analyzed by the plugin.
+        var runsBefore = await RunCountAsync();
+        var hint = Page.Locator("[data-testid=plugin-reindex-hint]");
+        await Expect(hint).ToBeVisibleAsync();
+        await hint.GetByRole(AriaRole.Button, new() { Name = "Re-index all projects" }).ClickAsync();
+        await ExpectSnackbarAsync("Indexing queued for 1 project(s).");
+        await WaitForRunsAsync(runsBefore + 1);
+        await SearchEntitiesAsync("OrderService");
+        await Expect(EntityRows.Filter(new() { HasText = "OrderService" }).First).ToContainTextAsync("service");
+        await SearchEntitiesAsync("OrderRequest");
+        await Expect(EntityRows.Filter(new() { HasText = "OrderRequest" }).First).ToBeVisibleAsync();
+
+        // Revoke: deactivated immediately, the next run removes the plugin's entities.
+        await GotoAsync("/admin/plugins");
+        await Card.GetByRole(AriaRole.Button, new() { Name = "Revoke plugin sample-proto" }).ClickAsync();
+        await ConfirmDialogAsync("Revoke");
+        await ExpectSnackbarAsync("The plugin was deactivated");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
+        await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
+        await Expect(approvals).ToHaveCountAsync(0);
+        runsBefore = await RunCountAsync();
+        await Page.GetByTestId("plugin-reindex").ClickAsync();
+        await ExpectSnackbarAsync("Indexing queued for 1 project(s).");
+        await WaitForRunsAsync(runsBefore + 1);
+        await SearchEntitiesAsync("OrderService");
+        await Expect(EntityRows.Filter(new() { HasText = "OrderService" })).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    private async Task SearchEntitiesAsync(string name)
+    {
+        await GotoAsync("/explore");
+        await Page.GetByLabel("Name or key").FillAsync(name);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/explore\\?q=" + name));
+    }
+
+    private Task<int> RunCountAsync() => Server.WithScopeAsync(sp =>
+        sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().CountAsync(r => r.ProjectId == PluginServerFixture.Project));
+
+    private Task WaitForRunsAsync(int count) => EventuallyAsync(
+        () => Server.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking()
+            .Where(r => r.ProjectId == PluginServerFixture.Project).Select(r => r.Status).ToListAsync()),
+        statuses => statuses.Count >= count && statuses.All(s => s is not (IndexRunStatus.Queued or IndexRunStatus.Running)),
+        "the re-index run", timeoutMs: 120_000);
+}
+
+/// <summary>Plugin loading disabled by the deployment, then approval by configuration (read-only in the UI).</summary>
+public sealed class PluginConfigurationTests(ServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<ServerFixture>(fixture, playwright), IClassFixture<ServerFixture>
+{
+    private ILocator Card => Page.Locator($"[data-testid=plugin-card][data-plugin-path='{PluginFiles.RelativePath}']");
+
+    [Fact]
+    public async Task Disabled_loading_is_explained_and_configuration_approvals_are_read_only()
+    {
+        var hash = PluginFiles.Install(Server.DataDirectory);
+        await GotoAsync("/admin/plugins");
+        await Expect(Page.Locator("[data-testid=plugin-loading-disabled]")).ToContainTextAsync("ContextIndex:Plugins:Enabled");
+        await Expect(Page.Locator("[data-testid=plugin-loading]")).ToContainTextAsync("ContextIndex__Plugins__Enabled=true");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Blocked by configuration");
+        await Expect(Card.GetByRole(AriaRole.Button, new() { Name = "Approve plugin sample-proto" })).ToHaveCountAsync(0);
+
+        // Approved by configuration: loaded at startup, shown as such, no revoke action.
+        await Page.GotoAsync("about:blank"); // leave the circuit before the server stops
+        await Fixture.RestartAsync(new Dictionary<string, string?>
+        {
+            ["ContextIndex:Plugins:Enabled"] = "true", ["ContextIndex:Plugins:ApprovedSha256:0"] = hash,
+        });
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+        await GotoAsync("/admin/plugins");
+        await Expect(Page.GetByText("1 hash(es) approved by configuration")).ToBeVisibleAsync();
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
+        await Expect(Card).ToContainTextAsync("Approved by configuration");
+        await Expect(Card).ToContainTextAsync("Loaded at startup.");
+        await Expect(Card.GetByRole(AriaRole.Button, new() { Name = "Revoke plugin sample-proto" })).ToHaveCountAsync(0);
+        var approval = Page.Locator("[data-testid=plugin-approvals] tbody tr").Filter(new() { HasText = hash });
+        await Expect(approval).ToHaveCountAsync(1);
+        await Expect(approval).ToContainTextAsync("Read-only here");
+        await Expect(approval.GetByRole(AriaRole.Button, new() { Name = "Revoke" })).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-testid=analyzer-registry] tbody tr").Filter(new() { HasText = "Protocol Buffers" })).ToContainTextAsync("plugin:sample-proto");
+        await AssertHealthyAsync();
     }
 }
