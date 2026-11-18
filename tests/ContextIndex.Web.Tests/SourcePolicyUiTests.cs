@@ -108,7 +108,7 @@ public sealed class SourcePolicyUiTests : IAsyncDisposable
     [Fact]
     public void Panel_lists_violations_with_the_configuration_snippets()
     {
-        var policy = new SourcePathPolicy(new SourcePathPolicyOptions { DeploymentMode = DeploymentMode.Central, DeniedPaths = [@"C:\data"] });
+        var policy = new SourcePathPolicy(new SourcePathPolicyOptions { DeploymentMode = DeploymentMode.Central });
         var project = new Project { Id = "shop", Name = "Shop" };
         var folder = new SourceFolder { Id = Guid.NewGuid(), Name = "docs", Path = Path.GetTempPath() };
         var report = SourcePolicyReport.Build(policy, [(project, folder)]);
