@@ -212,16 +212,16 @@ else
         }
         catch (AccessDeniedException ex)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            Snackbar.Add(L.Localize(ex.Message), Severity.Error);
         }
         catch (ArgumentException ex)
         {
-            validationMessage = ex.Message;
-            Snackbar.Add(ex.Message, Severity.Error);
+            validationMessage = L.Localize(ex.Message);
+            Snackbar.Add(L.Localize(ex.Message), Severity.Error);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Snackbar.Add(L["UnexpectedError"] + " " + ex.Message, Severity.Error);
+            Snackbar.Add(L["UnexpectedError"] + " " + L.Localize(ex.Message), Severity.Error);
         }
         saving = false;
     }

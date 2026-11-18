@@ -552,7 +552,7 @@ else
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
             {
-                Snackbar.Add(ex.Message, Severity.Warning);
+                Snackbar.Add(L.Localize(ex.Message), Severity.Warning);
             }
             finally
             {

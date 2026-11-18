@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -24,20 +25,20 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
         string? ownerUserId, CancellationToken cancellationToken)
     {
         if (!scope.IsAuthenticated || scope.UserId is null || scope.ApiKeyId is not null)
-            throw new AccessDeniedException("API keys can only be created by signed-in users.");
+            throw new AccessDeniedException(ServiceMessages.ApiKeySignInRequired);
         var owner = ownerUserId ?? scope.UserId;
-        if (owner != scope.UserId && !scope.IsAdministrator) throw new AccessDeniedException("Only administrators can create keys for other users.");
+        if (owner != scope.UserId && !scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ApiKeyOtherUsersAdminOnly);
         name = name.Trim();
-        if (name.Length is 0 or > 100) throw ValidationException.For("name", "A name of 1-100 characters is required.");
-        if (expiresInDays is < 1 or > 3650) throw ValidationException.For("expiresInDays", "Expiry must be between 1 and 3650 days.");
+        if (name.Length is 0 or > 100) throw ValidationException.For("name", ServiceMessages.ApiKeyNameRequired);
+        if (expiresInDays is < 1 or > 3650) throw ValidationException.For("expiresInDays", ServiceMessages.ApiKeyExpiryRange);
         var requested = (projectIds ?? []).Select(p => p.Trim().ToLowerInvariant()).Where(p => p.Length > 0).Distinct().ToList();
         if (requested.Count > 0)
         {
             var known = await projects.Projects.AsNoTracking().Where(p => requested.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
             var missing = requested.Except(known).ToList();
-            if (missing.Count > 0) throw ValidationException.For("projectIds", $"Unknown project(s): {string.Join(", ", missing)}");
+            if (missing.Count > 0) throw ValidationException.For("projectIds", ServiceMessages.Format(ServiceMessages.ApiKeyUnknownProjects, string.Join(", ", missing)));
             if (owner == scope.UserId && requested.Any(p => !scope.CanRead(p)))
-                throw new AccessDeniedException("You can only scope keys to projects you can read.");
+                throw new AccessDeniedException(ServiceMessages.ApiKeyProjectsNotReadable);
         }
         var secret = SecretPrefix + Base64Url(RandomNumberGenerator.GetBytes(32));
         var key = new ApiKey
@@ -57,7 +58,7 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
 
     public async Task<IReadOnlyList<ApiKey>> ListAsync(AccessScope scope, bool all, CancellationToken cancellationToken)
     {
-        if (!scope.IsAuthenticated || scope.UserId is null) throw new AccessDeniedException("Sign in to manage API keys.");
+        if (!scope.IsAuthenticated || scope.UserId is null) throw new AccessDeniedException(ServiceMessages.ApiKeyManageSignIn);
         var query = db.ApiKeys.AsNoTracking();
         if (!(all && scope.IsAdministrator)) query = query.Where(k => k.OwnerUserId == scope.UserId);
         return await query.OrderByDescending(k => k.CreatedAt).ToListAsync(cancellationToken);
@@ -65,8 +66,8 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
 
     public async Task RevokeAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
     {
-        var key = await db.ApiKeys.FirstOrDefaultAsync(k => k.Id == id, cancellationToken) ?? throw new NotFoundException("API key not found.");
-        if (key.OwnerUserId != scope.UserId && !scope.IsAdministrator) throw new AccessDeniedException("You cannot revoke this key.");
+        var key = await db.ApiKeys.FirstOrDefaultAsync(k => k.Id == id, cancellationToken) ?? throw new NotFoundException(ServiceMessages.ApiKeyNotFound);
+        if (key.OwnerUserId != scope.UserId && !scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ApiKeyCannotRevoke);
         if (key.RevokedAt is not null) return;
         key.RevokedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);

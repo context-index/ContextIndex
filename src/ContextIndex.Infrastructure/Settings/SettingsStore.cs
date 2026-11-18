@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
@@ -70,22 +71,22 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         {
             if (!ok) throw new ArgumentException(message);
         }
-        Check(s.DefaultIntervalMinutes is >= 1 and <= 10080, "The default interval must be between 1 and 10080 minutes.");
-        Check(s.WatchDebounceSeconds is >= 1 and <= 600, "The watch debounce must be between 1 and 600 seconds.");
-        Check(s.MaxRetryAttempts is >= 1 and <= 10, "Retry attempts must be between 1 and 10.");
-        Check(s.MaxFileSizeKb is >= 1 and <= 102_400, "The maximum file size must be between 1 KB and 100 MB.");
-        Check(s.ChunkTargetCharacters is >= 200 and <= 8000, "The chunk target must be between 200 and 8000 characters.");
-        Check(s.ChunkMaxCharacters >= s.ChunkTargetCharacters && s.ChunkMaxCharacters <= 16000, "The chunk maximum must be at least the target and at most 16000.");
+        Check(s.DefaultIntervalMinutes is >= 1 and <= 10080, ServiceMessages.SettingsIntervalRange);
+        Check(s.WatchDebounceSeconds is >= 1 and <= 600, ServiceMessages.SettingsDebounceRange);
+        Check(s.MaxRetryAttempts is >= 1 and <= 10, ServiceMessages.SettingsRetryRange);
+        Check(s.MaxFileSizeKb is >= 1 and <= 102_400, ServiceMessages.FolderMaxFileSizeRange);
+        Check(s.ChunkTargetCharacters is >= 200 and <= 8000, ServiceMessages.SettingsChunkTargetRange);
+        Check(s.ChunkMaxCharacters >= s.ChunkTargetCharacters && s.ChunkMaxCharacters <= 16000, ServiceMessages.SettingsChunkMaxRange);
         Check(s.SearchDefaultPageSize is >= 1 and <= 50 && s.SearchMaxPageSize is >= 1 and <= 50 && s.SearchDefaultPageSize <= s.SearchMaxPageSize,
-            "Search page sizes must be between 1 and 50 (default ≤ maximum).");
-        Check(s.DefaultSearchMode is "hybrid" or "keyword" or "semantic", "The default search mode must be hybrid, keyword or semantic.");
-        Check(s.GraphDefaultDepth >= 1 && s.GraphDefaultDepth <= s.GraphMaxDepth && s.GraphMaxDepth <= 20, "Graph depth limits are invalid.");
-        Check(s.GraphDefaultNodeLimit >= 1 && s.GraphDefaultNodeLimit <= s.GraphMaxNodeLimit && s.GraphMaxNodeLimit <= 5000, "Graph node limits are invalid.");
+            ServiceMessages.SettingsPageSizeRange);
+        Check(s.DefaultSearchMode is "hybrid" or "keyword" or "semantic", ServiceMessages.SettingsSearchModeInvalid);
+        Check(s.GraphDefaultDepth >= 1 && s.GraphDefaultDepth <= s.GraphMaxDepth && s.GraphMaxDepth <= 20, ServiceMessages.SettingsGraphDepthInvalid);
+        Check(s.GraphDefaultNodeLimit >= 1 && s.GraphDefaultNodeLimit <= s.GraphMaxNodeLimit && s.GraphMaxNodeLimit <= 5000, ServiceMessages.SettingsGraphNodesInvalid);
         Check(s.UsageRetentionDays is >= 1 and <= 3650 && s.AuditRetentionDays is >= 30 and <= 3650 && s.DiagnosticsRetentionDays is >= 1 and <= 3650,
-            "Retention periods are out of range.");
+            ServiceMessages.SettingsRetentionRange);
         foreach (var ext in s.DocumentationExtensions.Concat(s.CodeExtensions))
-            Check(ext.StartsWith('.') && ext.Length <= 16 && ext.Skip(1).All(char.IsAsciiLetterOrDigit), $"'{ext}' is not a valid extension.");
-        Check(s.GlobalExcludePatterns.Count <= 500, "Too many exclusion patterns.");
+            Check(ext.StartsWith('.') && ext.Length <= 16 && ext.Skip(1).All(char.IsAsciiLetterOrDigit), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));
+        Check(s.GlobalExcludePatterns.Count <= 500, ServiceMessages.SettingsTooManyExcludes);
     }
 }
 
@@ -113,10 +114,10 @@ public sealed class EmbeddingProfileStore(ContextIndexDbContext db) : IEmbedding
     public async Task SaveAsync(EmbeddingProfile profile, CancellationToken cancellationToken = default)
     {
         await EnsureSeededAsync(cancellationToken);
-        if (string.IsNullOrWhiteSpace(profile.Id) || profile.Id.Length > 64) throw new ArgumentException("A profile id of 1-64 characters is required.");
-        if (string.IsNullOrWhiteSpace(profile.Provider) || string.IsNullOrWhiteSpace(profile.Model)) throw new ArgumentException("Provider and model are required.");
-        if (profile.BatchSize is < 1 or > 256) throw new ArgumentException("The batch size must be between 1 and 256.");
-        if (profile.MaxInputTokens is < 16 or > 8192) throw new ArgumentException("The maximum input tokens must be between 16 and 8192.");
+        if (string.IsNullOrWhiteSpace(profile.Id) || profile.Id.Length > 64) throw new ArgumentException(ServiceMessages.ProfileIdRequired);
+        if (string.IsNullOrWhiteSpace(profile.Provider) || string.IsNullOrWhiteSpace(profile.Model)) throw new ArgumentException(ServiceMessages.ProfileProviderModelRequired);
+        if (profile.BatchSize is < 1 or > 256) throw new ArgumentException(ServiceMessages.ProfileBatchSizeRange);
+        if (profile.MaxInputTokens is < 16 or > 8192) throw new ArgumentException(ServiceMessages.ProfileMaxTokensRange);
         if (profile.IsDefault)
         {
             foreach (var other in await db.EmbeddingProfiles.Where(p => p.Id != profile.Id && p.IsDefault).ToListAsync(cancellationToken))
@@ -133,7 +134,7 @@ public sealed class EmbeddingProfileStore(ContextIndexDbContext db) : IEmbedding
         var existing = await db.EmbeddingProfiles.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (existing is null) return;
         if (await db.Projects.AnyAsync(p => p.EmbeddingProfileId == id, cancellationToken))
-            throw new InvalidOperationException("The profile is used by at least one project.");
+            throw new InvalidOperationException(ServiceMessages.ProfileInUse);
         db.EmbeddingProfiles.Remove(existing);
         await db.SaveChangesAsync(cancellationToken);
     }

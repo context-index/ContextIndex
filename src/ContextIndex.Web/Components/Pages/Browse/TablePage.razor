@@ -189,7 +189,7 @@ else
             catch (NotFoundException ex)
             {
                 table = null;
-                notFound = ex.Message;
+                notFound = L.Localize(ex.Message);
             }
         });
         loading = false;

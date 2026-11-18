@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Security;
@@ -24,7 +25,7 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
         var maxCertainty = GraphFilters.MaxCertainty(filter);
         var (key, records) = await new EntityResolution(reader, evidence).ResolveAsync(projects, tableName, TableKinds, cancellationToken);
         if (!TableKinds.Contains(records[0].Kind))
-            throw new NotFoundException($"'{tableName}' resolves to a {records[0].Kind}, not a table or view.");
+            throw new NotFoundException(ServiceMessages.Format(ServiceMessages.EntityNotATable, tableName, records[0].Kind));
 
         var columnRecords = await reader.FindEntitiesAsync(new EntityQuery
         {

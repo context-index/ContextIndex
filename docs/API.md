@@ -3,7 +3,9 @@
 Interactive documentation: **`/api/docs`** (Scalar, signed-in users). OpenAPI document: **`/openapi/v1.json`**.
 All responses are JSON (`camelCase`, enums as strings, nulls omitted). Errors use RFC 7807 problem details
 (`400` validation, `401` unauthenticated, `403` forbidden, `404` not found or not accessible, `409` ambiguous entity — with
-`candidates` — or conflicting state, `429` rate limited).
+`candidates` — or conflicting state, `429` rate limited). Error and validation messages of the HTTP API and MCP are English
+(independent of `Accept-Language`); the web UI shows the same service messages in the UI culture: they are defined once as
+templates with codes (`ContextIndex.Core.Text.ServiceMessages`) and translated through the `Svc_<Code>` resources.
 
 ## Authentication
 

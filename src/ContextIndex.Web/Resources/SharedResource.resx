@@ -890,4 +890,73 @@
   <data name="WorktreeMixingWarn" xml:space="preserve"><value>Allow and warn</value></data>
   <data name="WorktreeMixingBlock" xml:space="preserve"><value>Block</value></data>
   <data name="WorktreeMixingBlocked" xml:space="preserve"><value>Folders {0} are different worktrees or branches ({1}) of the same Git repository. This server blocks mixing them in one project: the project cannot be saved and is not indexed. Use separate projects, index the other branch with Git mode "Ref", or disable one of the folders.</value></data>
+  <data name="Svc_ProjectIdInvalid" xml:space="preserve"><value>Use 1-63 lowercase letters, digits, '-' or '_' (starting with a letter or digit).</value></data>
+  <data name="Svc_ProjectNameRequired" xml:space="preserve"><value>A name of 1-120 characters is required.</value></data>
+  <data name="Svc_ProjectDescriptionTooLong" xml:space="preserve"><value>The description is limited to 2000 characters.</value></data>
+  <data name="Svc_ProjectIntervalRange" xml:space="preserve"><value>The interval must be between 1 and 10080 minutes.</value></data>
+  <data name="Svc_ProjectTooManyFolders" xml:space="preserve"><value>A project can have at most 64 source folders.</value></data>
+  <data name="Svc_FolderNameDuplicate" xml:space="preserve"><value>Folder name '{0}' is used twice.</value></data>
+  <data name="Svc_FolderConfiguredTwice" xml:space="preserve"><value>The folder '{0}' is configured more than once with the same mode.</value></data>
+  <data name="Svc_LinkInvalidProjectId" xml:space="preserve"><value>Invalid linked project id '{0}'.</value></data>
+  <data name="Svc_LinkToItself" xml:space="preserve"><value>A project cannot link to itself.</value></data>
+  <data name="Svc_FolderNameInvalid" xml:space="preserve"><value>Use 1-63 lowercase letters, digits, '-' or '_'.</value></data>
+  <data name="Svc_RemoteRefRequired" xml:space="preserve"><value>A branch, tag or commit is required for remote mirrors.</value></data>
+  <data name="Svc_FolderPathRequired" xml:space="preserve"><value>An absolute folder path is required.</value></data>
+  <data name="Svc_FolderPathNotAbsolute" xml:space="preserve"><value>The path must be absolute (as seen by the server).</value></data>
+  <data name="Svc_FolderPathMissing" xml:space="preserve"><value>The folder does not exist or is not accessible to the server.</value></data>
+  <data name="Svc_GitRefRequired" xml:space="preserve"><value>A branch, tag or commit is required when indexing a Git ref.</value></data>
+  <data name="Svc_GitRefInvalid" xml:space="preserve"><value>The Git ref contains unsupported characters.</value></data>
+  <data name="Svc_FolderMaxFileSizeRange" xml:space="preserve"><value>The maximum file size must be between 1 KB and 100 MB.</value></data>
+  <data name="Svc_FolderExtensionInvalid" xml:space="preserve"><value>'{0}' is not a valid file extension (e.g. .md).</value></data>
+  <data name="Svc_FolderExcludesTooMany" xml:space="preserve"><value>Too many or too long exclusion patterns.</value></data>
+  <data name="Svc_ProjectIdExists" xml:space="preserve"><value>A project with id '{0}' already exists.</value></data>
+  <data name="Svc_ProjectCreateAdminOnly" xml:space="preserve"><value>Only administrators can create projects.</value></data>
+  <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Only administrators can delete projects.</value></data>
+  <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>You cannot manage project '{0}'.</value></data>
+  <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Project '{0}' was not found.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.</value></data>
+  <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Unknown project or no permission to link it: {0}</value></data>
+  <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Folders {0} are different worktrees or branches ({1}) of the same Git repository, and this server blocks mixing them in one project (setting 'Worktree mixing'). Put each worktree/branch into its own project, index the other branch as a committed snapshot (Git mode 'Ref' with the branch name), or disable one of the folders.</value></data>
+  <data name="Svc_RoleUnknown" xml:space="preserve"><value>Unknown role.</value></data>
+  <data name="Svc_UserNotFound" xml:space="preserve"><value>User not found.</value></data>
+  <data name="Svc_UserCannotDemoteSelf" xml:space="preserve"><value>You cannot disable or demote your own account.</value></data>
+  <data name="Svc_UserLastEnabledAdministrator" xml:space="preserve"><value>At least one enabled administrator is required.</value></data>
+  <data name="Svc_UserCannotDeleteSelf" xml:space="preserve"><value>You cannot delete your own account.</value></data>
+  <data name="Svc_UserLastAdministrator" xml:space="preserve"><value>At least one administrator is required.</value></data>
+  <data name="Svc_PasswordChangeSignIn" xml:space="preserve"><value>Sign in to change your password.</value></data>
+  <data name="Svc_PermissionUseRevoke" xml:space="preserve"><value>Use revoke to remove access.</value></data>
+  <data name="Svc_PermissionPrincipalRequired" xml:space="preserve"><value>A principal is required.</value></data>
+  <data name="Svc_PermissionUnknownUser" xml:space="preserve"><value>Unknown user.</value></data>
+  <data name="Svc_PermissionNotFound" xml:space="preserve"><value>Permission not found.</value></data>
+  <data name="Svc_AdministratorRequired" xml:space="preserve"><value>Administrator permission is required.</value></data>
+  <data name="Svc_ApiKeySignInRequired" xml:space="preserve"><value>API keys can only be created by signed-in users.</value></data>
+  <data name="Svc_ApiKeyOtherUsersAdminOnly" xml:space="preserve"><value>Only administrators can create keys for other users.</value></data>
+  <data name="Svc_ApiKeyNameRequired" xml:space="preserve"><value>A name of 1-100 characters is required.</value></data>
+  <data name="Svc_ApiKeyExpiryRange" xml:space="preserve"><value>Expiry must be between 1 and 3650 days.</value></data>
+  <data name="Svc_ApiKeyUnknownProjects" xml:space="preserve"><value>Unknown project(s): {0}</value></data>
+  <data name="Svc_ApiKeyProjectsNotReadable" xml:space="preserve"><value>You can only scope keys to projects you can read.</value></data>
+  <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Sign in to manage API keys.</value></data>
+  <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>API key not found.</value></data>
+  <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>You cannot revoke this key.</value></data>
+  <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>The default interval must be between 1 and 10080 minutes.</value></data>
+  <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>The watch debounce must be between 1 and 600 seconds.</value></data>
+  <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Retry attempts must be between 1 and 10.</value></data>
+  <data name="Svc_SettingsChunkTargetRange" xml:space="preserve"><value>The chunk target must be between 200 and 8000 characters.</value></data>
+  <data name="Svc_SettingsChunkMaxRange" xml:space="preserve"><value>The chunk maximum must be at least the target and at most 16000.</value></data>
+  <data name="Svc_SettingsPageSizeRange" xml:space="preserve"><value>Search page sizes must be between 1 and 50 (default ≤ maximum).</value></data>
+  <data name="Svc_SettingsSearchModeInvalid" xml:space="preserve"><value>The default search mode must be hybrid, keyword or semantic.</value></data>
+  <data name="Svc_SettingsGraphDepthInvalid" xml:space="preserve"><value>Graph depth limits are invalid.</value></data>
+  <data name="Svc_SettingsGraphNodesInvalid" xml:space="preserve"><value>Graph node limits are invalid.</value></data>
+  <data name="Svc_SettingsRetentionRange" xml:space="preserve"><value>Retention periods are out of range.</value></data>
+  <data name="Svc_SettingsExtensionInvalid" xml:space="preserve"><value>'{0}' is not a valid extension.</value></data>
+  <data name="Svc_SettingsTooManyExcludes" xml:space="preserve"><value>Too many exclusion patterns.</value></data>
+  <data name="Svc_ProfileIdRequired" xml:space="preserve"><value>A profile id of 1-64 characters is required.</value></data>
+  <data name="Svc_ProfileProviderModelRequired" xml:space="preserve"><value>Provider and model are required.</value></data>
+  <data name="Svc_ProfileBatchSizeRange" xml:space="preserve"><value>The batch size must be between 1 and 256.</value></data>
+  <data name="Svc_ProfileMaxTokensRange" xml:space="preserve"><value>The maximum input tokens must be between 16 and 8192.</value></data>
+  <data name="Svc_ProfileInUse" xml:space="preserve"><value>The profile is used by at least one project.</value></data>
+  <data name="Svc_EntityNotFound" xml:space="preserve"><value>No indexed entity matches '{0}'.</value></data>
+  <data name="Svc_EntityAmbiguous" xml:space="preserve"><value>'{0}' matches {1} entities. Use one of the keys.</value></data>
+  <data name="Svc_EntityNotATable" xml:space="preserve"><value>'{0}' resolves to a {1}, not a table or view.</value></data>
+  <data name="Svc_MinimumCertaintyInvalid" xml:space="preserve"><value>minimumCertainty must be verified, documented or inferred.</value></data>
 </root>

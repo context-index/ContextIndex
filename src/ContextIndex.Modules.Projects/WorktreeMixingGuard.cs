@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
@@ -57,8 +58,5 @@ public sealed class WorktreeMixingGuard(ISettingsStore settings, IGitInspector? 
 
     /// <summary>An actionable explanation of why the configuration is rejected and how to fix it.</summary>
     public static string BlockedMessage(WorktreeMixingWarning mixing) =>
-        $"Folders {string.Join(", ", mixing.Folders.Select(f => $"'{f}'"))} are different worktrees or branches " +
-        $"({string.Join(", ", mixing.Branches)}) of the same Git repository, and this server blocks mixing them in one project " +
-        "(setting 'Worktree mixing'). Put each worktree/branch into its own project, index the other branch as a committed snapshot " +
-        "(Git mode 'Ref' with the branch name), or disable one of the folders.";
+        ServiceMessages.Format(ServiceMessages.WorktreeMixingBlocked, string.Join(", ", mixing.Folders.Select(f => $"'{f}'")), string.Join(", ", mixing.Branches));
 }

@@ -320,7 +320,7 @@ else
             catch (NotFoundException ex)
             {
                 details = null;
-                notFound = ex.Message;
+                notFound = L.Localize(ex.Message);
             }
         });
         loading = false;

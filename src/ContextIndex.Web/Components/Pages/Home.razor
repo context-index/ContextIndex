@@ -62,7 +62,7 @@ else
             <MudText Typo="Typo.h6" Class="mb-2">@L["IndexingNow"]</MudText>
             @foreach (var p in Progress.Current)
             {
-                <MudText Typo="Typo.body2">@p.ProjectId · @p.Phase · @p.FilesProcessed / @p.FilesTotal @L["Files"] @(p.EmbeddingsTotal > 0 ? $"· {p.EmbeddingsDone}/{p.EmbeddingsTotal} embeddings" : "")</MudText>
+                <MudText Typo="Typo.body2">@p.ProjectId · @p.Phase · @p.FilesProcessed / @p.FilesTotal @L["Files"] @(p.EmbeddingsTotal > 0 ? "· " + L["EmbeddingsProgress", p.EmbeddingsDone, p.EmbeddingsTotal].Value : "")</MudText>
                 <MudProgressLinear Value="@p.Percent" Color="Color.Primary" Class="mb-3" />
             }
         </MudPaper>

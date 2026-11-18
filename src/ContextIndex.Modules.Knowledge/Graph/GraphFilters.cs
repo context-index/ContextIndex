@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Storage;
@@ -14,7 +15,7 @@ internal static class GraphFilters
         "verified" => Certainty.Verified,
         "documented" => Certainty.Documented,
         "inferred" => Certainty.Inferred,
-        _ => throw new ArgumentException("minimumCertainty must be verified, documented or inferred."),
+        _ => throw new ArgumentException(ServiceMessages.MinimumCertaintyInvalid),
     };
 
     public static EvidenceFilter? Evidence(GraphFilter filter) => EvidenceFilter.Create(filter.Branch, filter.ApprovedOnly, filter.CommittedOnly);

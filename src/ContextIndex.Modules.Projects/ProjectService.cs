@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Projects;
@@ -68,13 +69,13 @@ public sealed class ProjectService(
 
     public async Task<Project> CreateAsync(AccessScope scope, Project project, CancellationToken cancellationToken = default)
     {
-        if (!scope.IsAdministrator) throw new AccessDeniedException("Only administrators can create projects.");
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectCreateAdminOnly);
         Normalize(project);
         ProjectValidation.ValidateProject(project);
         ThrowIfAny(policy.ValidateFolders(project.Folders));
         if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(project.Folders, cancellationToken);
         if (await db.Projects.AnyAsync(p => p.Id == project.Id, cancellationToken))
-            throw ValidationException.For(nameof(Project.Id), $"A project with id '{project.Id}' already exists.");
+            throw ValidationException.For(nameof(Project.Id), ServiceMessages.Format(ServiceMessages.ProjectIdExists, project.Id));
         await EnsureLinksAllowedAsync(scope, project.Links.Select(l => l.LinkedProjectId), cancellationToken);
         project.CreatedAt = project.UpdatedAt = DateTimeOffset.UtcNow;
         foreach (var folder in project.Folders) folder.ProjectId = project.Id;
@@ -90,18 +91,18 @@ public sealed class ProjectService(
     /// <summary>Updates project settings, folders (matched by id) and links. Removed folders lose their indexed data.</summary>
     public async Task<Project> UpdateAsync(AccessScope scope, Project update, CancellationToken cancellationToken = default)
     {
-        if (!scope.CanManage(update.Id)) throw new AccessDeniedException($"You cannot manage project '{update.Id}'.");
+        if (!scope.CanManage(update.Id)) throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.ProjectCannotManage, update.Id));
         Normalize(update);
         ProjectValidation.ValidateProject(update);
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links)
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
-            ?? throw new NotFoundException($"Project '{update.Id}' was not found.");
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, update.Id));
 
         // Where and what is read (path, Git mode, remote, extension list) is administrator-only; maintainers may still
         // rename, schedule, enable/disable, change exclusions and remove folders.
         var locationChanged = update.Folders.Where(f => existing.Folders.FirstOrDefault(e => e.Id == f.Id) is not { } current || LocationDiffers(current, f)).ToList();
         if (!scope.IsAdministrator && locationChanged.Count > 0)
-            throw new AccessDeniedException("Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.");
+            throw new AccessDeniedException(ServiceMessages.ProjectLocationAdminOnly);
         ThrowIfAny(policy.ValidateFolders(locationChanged));
         // Worktree mixing is checked on every save: a project configured before the policy applied must be fixed first.
         if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(update.Folders, cancellationToken);
@@ -156,10 +157,10 @@ public sealed class ProjectService(
 
     public async Task DeleteAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
     {
-        if (!scope.IsAdministrator) throw new AccessDeniedException("Only administrators can delete projects.");
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectDeleteAdminOnly);
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
-            ?? throw new NotFoundException($"Project '{id}' was not found.");
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
         var participants = deletionParticipants?.ToList() ?? [];
         // Cancel and await running indexing first, so no run writes documents after the index data is removed.
         foreach (var participant in participants) await participant.OnProjectDeletingAsync(id, cancellationToken);
@@ -194,7 +195,7 @@ public sealed class ProjectService(
         var known = await db.Projects.Where(p => ids.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
         var rejected = ids.Where(id => !known.Contains(id, StringComparer.Ordinal) || !scope.CanManage(id)).ToList();
         if (rejected.Count > 0)
-            throw ValidationException.For("Links", $"Unknown project or no permission to link it: {string.Join(", ", rejected)}");
+            throw ValidationException.For("Links", ServiceMessages.Format(ServiceMessages.ProjectLinkRejected, string.Join(", ", rejected)));
     }
 
     private static bool LocationDiffers(SourceFolder current, SourceFolder update) =>

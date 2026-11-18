@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Storage;
 
@@ -50,7 +51,7 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader, EvidenceFilte
             }
         }
         byName = byName.Where(e => e.Kind is not (EntityKinds.Section or EntityKinds.Document)).ToList();
-        if (byName.Count == 0) throw new Core.Security.NotFoundException($"No indexed entity matches '{keyOrName}'.");
+        if (byName.Count == 0) throw new Core.Security.NotFoundException(ServiceMessages.Format(ServiceMessages.EntityNotFound, keyOrName));
 
         var keys = byName.Select(e => e.Key).Distinct(StringComparer.Ordinal).ToList();
         if (keys.Count > 1 && preferredKinds is { Count: > 0 })
@@ -67,7 +68,7 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader, EvidenceFilte
         if (keys.Count > 1)
         {
             var candidates = Mapping.Summarize(byName.Where(e => keys.Contains(e.Key))).OrderBy(c => c.Kind, StringComparer.Ordinal).ThenBy(c => c.Key, StringComparer.Ordinal).Take(25).ToList();
-            throw new AmbiguousEntityException($"'{keyOrName}' matches {keys.Count} entities. Use one of the keys.", candidates);
+            throw new AmbiguousEntityException(ServiceMessages.Format(ServiceMessages.EntityAmbiguous, keyOrName, keys.Count), candidates);
         }
         var key = keys[0];
         var records = byName.Where(e => e.Key == key).ToList();

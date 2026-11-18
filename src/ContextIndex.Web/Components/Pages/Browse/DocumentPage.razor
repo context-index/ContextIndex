@@ -192,7 +192,7 @@ else
             catch (NotFoundException ex)
             {
                 document = null;
-                errorMessage = ex.Message;
+                errorMessage = L.Localize(ex.Message);
             }
         });
         loading = false;
