@@ -1,22 +1,36 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ContextIndex.Modules.Indexing.FileSelection;
+namespace ContextIndex.Core.Text;
 
 /// <summary>
 /// Gitignore-compatible pattern matcher (negation, directory-only patterns, anchoring, <c>*</c>, <c>?</c>, <c>**</c>,
 /// character classes). Used for administrator exclusion patterns and for <c>.gitignore</c> files outside Git.
-/// Paths are relative, '/'-separated.
+/// Paths are relative, '/'-separated. Patterns are compiled to non-backtracking regular expressions with a match
+/// timeout; invalid patterns are skipped and reported in <see cref="Errors"/> instead of failing the whole scan.
 /// </summary>
 public sealed class IgnoreMatcher
 {
     private readonly List<Rule> rules = [];
     private readonly Dictionary<string, bool> directoryCache = new(StringComparer.Ordinal);
     private readonly bool ignoreCase;
+    private readonly List<string> errors = [];
+    private static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(1);
 
     public IgnoreMatcher(bool ignoreCase = false) => this.ignoreCase = ignoreCase;
 
     public int Count => rules.Count;
+
+    /// <summary>Patterns that could not be compiled (with the reason); they are ignored.</summary>
+    public IReadOnlyList<string> Errors => errors;
+
+    /// <summary>Returns null when <paramref name="pattern"/> is a valid exclusion pattern, otherwise the reason.</summary>
+    public static string? ValidatePattern(string pattern)
+    {
+        var matcher = new IgnoreMatcher();
+        matcher.Add([pattern]);
+        return matcher.errors.Count == 0 ? null : matcher.errors[0];
+    }
 
     /// <summary>Adds patterns. <paramref name="baseDirectory"/> is the directory of the .gitignore ("" for root).</summary>
     public IgnoreMatcher Add(IEnumerable<string> patterns, string baseDirectory = "")
@@ -24,8 +38,17 @@ public sealed class IgnoreMatcher
         baseDirectory = baseDirectory.Replace('\\', '/').Trim('/');
         foreach (var raw in patterns)
         {
-            var rule = Parse(raw, baseDirectory);
-            if (rule is not null) rules.Add(rule);
+            try
+            {
+                var rule = Parse(raw, baseDirectory);
+                if (rule is not null) rules.Add(rule);
+            }
+            catch (ArgumentException ex)
+            {
+                var shown = raw.Length > 100 ? raw[..100] + "..." : raw;
+                var where = baseDirectory.Length > 0 ? " in " + baseDirectory + "/.gitignore" : "";
+                if (errors.Count < 100) errors.Add($"Invalid pattern '{shown}'{where}: {ex.Message}");
+            }
         }
         directoryCache.Clear();
         return this;
@@ -65,7 +88,10 @@ public sealed class IgnoreMatcher
                 if (!path.StartsWith(rule.BaseDirectory + "/", StringComparison.Ordinal)) continue;
             }
             var local = rule.BaseDirectory.Length > 0 ? path[(rule.BaseDirectory.Length + 1)..] : path;
-            if (rule.Regex.IsMatch(local)) ignored = !rule.Negated;
+            bool match;
+            try { match = rule.Regex.IsMatch(local); }
+            catch (RegexMatchTimeoutException) { match = false; }
+            if (match) ignored = !rule.Negated;
         }
         return ignored;
     }
@@ -128,8 +154,9 @@ public sealed class IgnoreMatcher
         // A pattern matching a directory also matches everything below it (handled via ancestor checks),
         // but "foo/**" style patterns need an explicit suffix match.
         regex.Append("$");
-        var options = RegexOptions.CultureInvariant | (ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None);
-        return new Rule(new Regex(regex.ToString(), options), negated, directoryOnly, baseDirectory);
+        if (line.Length > 1000) throw new ArgumentException("The pattern is too long.");
+        var options = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking | (ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None);
+        return new Rule(new Regex(regex.ToString(), options, MatchTimeout), negated, directoryOnly, baseDirectory);
     }
 
     private sealed record Rule(Regex Regex, bool Negated, bool DirectoryOnly, string BaseDirectory);

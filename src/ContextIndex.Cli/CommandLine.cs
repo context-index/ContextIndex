@@ -30,7 +30,8 @@ public static class CommandLine
           projects remove <id>                  Remove a project and its index data (source files are never touched).
           setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
                                                 or CONTEXTINDEX_ADMIN_PASSWORD).
-          reset-password <user>                 Reset a user's password.
+          reset-password <user>                 Reset a user's password (also unlocks the account).
+          unlock <user>                         Clear a sign-in lockout.
           models list|download|verify [model]   Manage local embedding models (default: multilingual-e5-small).
           migrate                               Apply database migrations.
           info                                  Show data directory, database and model status.

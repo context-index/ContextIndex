@@ -39,9 +39,11 @@ public sealed class IndexingCoordinator(
     IServiceScopeFactory scopeFactory,
     IIndexProgressTracker progress,
     IndexingOptions options,
-    ILogger<IndexingCoordinator> logger)
-    : BackgroundService, IIndexingCoordinator, IDomainEventHandler<ProjectChanged>, IDomainEventHandler<SettingsChanged>
+    ILogger<IndexingCoordinator> logger,
+    IDataPaths? paths = null)
+    : BackgroundService, IIndexingCoordinator, IDomainEventHandler<ProjectChanged>, IDomainEventHandler<SettingsChanged>, IProjectDeletionParticipant
 {
+    private readonly ConcurrentDictionary<Guid, TaskCompletionSource> completions = new();
     private readonly Channel<Guid> queue = Channel.CreateUnbounded<Guid>(new UnboundedChannelOptions { SingleReader = false });
     private readonly ConcurrentDictionary<Guid, CancellationTokenSource> running = new();
     private readonly ConcurrentDictionary<string, Guid> runningProjects = new(StringComparer.Ordinal);
@@ -192,7 +194,20 @@ public sealed class IndexingCoordinator(
                 _ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
             return;
         }
+        // Cross-process lease: the CLI (or another host on the same data directory) may be indexing this project.
+        var lease = paths is null ? null : ProjectIndexLease.TryAcquire(paths, run.ProjectId);
+        if (paths is not null && lease is null)
+        {
+            runningProjects.TryRemove(run.ProjectId, out _);
+            logger.LogInformation("Project {Project} is being indexed by another process; run {RunId} waits", run.ProjectId, run.Id);
+            _ = Task.Delay(TimeSpan.FromSeconds(15), stoppingToken).ContinueWith(
+                _ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            return;
+        }
+        using var leaseScope = lease;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        completions[run.Id] = done;
         running[run.Id] = cts;
         try
         {
@@ -219,6 +234,8 @@ public sealed class IndexingCoordinator(
             running.TryRemove(run.Id, out _);
             runningProjects.TryRemove(run.ProjectId, out _);
             progress.Complete(run.ProjectId);
+            completions.TryRemove(run.Id, out _);
+            done.TrySetResult();
         }
     }
 
@@ -358,6 +375,32 @@ public sealed class IndexingCoordinator(
         if (project is { Enabled: true } && EffectiveMode(project, settings) != IndexingMode.Manual)
             await EnqueueAsync(project.Id, IndexTrigger.ConfigurationChange, false, "configuration", cancellationToken);
     }
+
+    /// <summary>Before a project is deleted: cancel its queued runs and cancel and await its running run.</summary>
+    public async Task OnProjectDeletingAsync(string projectId, CancellationToken cancellationToken)
+    {
+        using (var scope = scopeFactory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+            var queued = await db.IndexRuns.Where(r => r.ProjectId == projectId && r.Status == IndexRunStatus.Queued).ToListAsync(cancellationToken);
+            foreach (var run in queued)
+            {
+                run.Status = IndexRunStatus.Cancelled;
+                run.FinishedAt = DateTimeOffset.UtcNow;
+                run.Summary = "Cancelled: the project is being deleted.";
+            }
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        if (!runningProjects.TryGetValue(projectId, out var runId)) return;
+        if (running.TryGetValue(runId, out var cts)) await cts.CancelAsync();
+        if (completions.TryGetValue(runId, out var done))
+        {
+            try { await done.Task.WaitAsync(TimeSpan.FromMinutes(2), cancellationToken); }
+            catch (TimeoutException) { logger.LogWarning("Indexing run {RunId} did not stop within 2 minutes; deleting project {Project} anyway", runId, projectId); }
+        }
+    }
+
+    public Task OnProjectDeletedAsync(string projectId, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Task HandleAsync(SettingsChanged domainEvent, CancellationToken cancellationToken)
     {

@@ -16,8 +16,6 @@ public sealed record AnalyzerDescriptor(string Id, string DisplayName, string Ve
 public sealed class AnalyzerRegistry
 {
     private const int CircuitBreakerThreshold = 25;
-    private static readonly TimeSpan FileAnalyzerTimeout = TimeSpan.FromSeconds(60);
-    private static readonly TimeSpan CorpusAnalyzerTimeout = TimeSpan.FromMinutes(20);
 
     private readonly IReadOnlyList<IContentAnalyzer> contentAnalyzers;
     private readonly IReadOnlyList<ICorpusAnalyzer> corpusAnalyzers;
@@ -25,8 +23,23 @@ public sealed class AnalyzerRegistry
     private readonly IReadOnlyList<IFragmentLanguageAnalyzer> fragmentAnalyzers;
     private readonly IPluginOriginProvider? origins;
     private readonly ILogger<AnalyzerRegistry> logger;
-    private readonly ConcurrentDictionary<string, int> consecutiveFailures = new(StringComparer.Ordinal);
-    private readonly ConcurrentDictionary<string, bool> trippedForRun = new(StringComparer.Ordinal);
+    /// <summary>Circuit-breaker state of the current indexing run (flows with the run's async context).</summary>
+    private readonly AsyncLocal<BreakerState?> currentRun = new();
+    /// <summary>State used outside a run, and the analyzers tripped by the most recent runs (for display).</summary>
+    private readonly BreakerState defaultState = new();
+    private readonly ConcurrentDictionary<string, bool> recentlyTripped = new(StringComparer.Ordinal);
+
+    private sealed class BreakerState
+    {
+        public ConcurrentDictionary<string, int> ConsecutiveFailures { get; } = new(StringComparer.Ordinal);
+        public ConcurrentDictionary<string, bool> Tripped { get; } = new(StringComparer.Ordinal);
+    }
+
+    private BreakerState State => currentRun.Value ?? defaultState;
+
+    /// <summary>Timeout of a single file analyzer call (tests may shorten it).</summary>
+    public TimeSpan FileAnalyzerTimeout { get; init; } = TimeSpan.FromSeconds(60);
+    public TimeSpan CorpusAnalyzerTimeout { get; init; } = TimeSpan.FromMinutes(20);
 
     public AnalyzerRegistry(
         IEnumerable<IContentAnalyzer> contentAnalyzers,
@@ -47,18 +60,32 @@ public sealed class AnalyzerRegistry
     public IReadOnlyList<AnalyzerDescriptor> Describe()
     {
         var list = new List<AnalyzerDescriptor>();
-        list.AddRange(contentAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "content", !IsTripped(a.Id), OriginOf(a))));
-        list.AddRange(corpusAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "corpus", !IsTripped(a.Id), OriginOf(a))));
-        list.AddRange(diagramParsers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "diagram", !IsTripped(a.Id), OriginOf(a))));
-        list.AddRange(fragmentAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.Id, "-", "fragment", !IsTripped(a.Id), OriginOf(a))));
+        list.AddRange(contentAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "content", !IsTrippedForDisplay(a.Id), OriginOf(a))));
+        list.AddRange(corpusAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "corpus", !IsTrippedForDisplay(a.Id), OriginOf(a))));
+        list.AddRange(diagramParsers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "diagram", !IsTrippedForDisplay(a.Id), OriginOf(a))));
+        list.AddRange(fragmentAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.Id, "-", "fragment", !IsTrippedForDisplay(a.Id), OriginOf(a))));
         return list;
     }
 
-    /// <summary>Resets per-run circuit breakers.</summary>
-    public void BeginRun()
+    /// <summary>
+    /// Starts fresh circuit breakers for the calling indexing run. Concurrent runs (several projects) have independent
+    /// state; dispose the returned scope when the run ends.
+    /// </summary>
+    public IDisposable BeginRun()
     {
-        consecutiveFailures.Clear();
-        trippedForRun.Clear();
+        var previous = currentRun.Value;
+        currentRun.Value = new BreakerState();
+        recentlyTripped.Clear();
+        return new RunScope(() => currentRun.Value = previous);
+    }
+
+    private sealed class RunScope(Action end) : IDisposable
+    {
+        private int disposed;
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref disposed, 1) == 0) end();
+        }
     }
 
     public IReadOnlyList<IContentAnalyzer> ContentAnalyzersFor(SourceFileDescriptor file) =>
@@ -160,7 +187,9 @@ public sealed class AnalyzerRegistry
         cts.CancelAfter(timeout);
         try
         {
-            var task = action(cts.Token);
+            // Task.Run: a plugin that blocks synchronously (no await, CPU loop, catastrophic regex) must not block the
+            // indexing worker, and the timeout below must still fire.
+            var task = Task.Run(() => action(cts.Token), CancellationToken.None);
             var completed = await Task.WhenAny(task, Task.Delay(Timeout.InfiniteTimeSpan, cts.Token)).ConfigureAwait(false);
             if (completed != task)
             {
@@ -170,7 +199,7 @@ public sealed class AnalyzerRegistry
                 return (null, $"Analyzer '{analyzerId}' timed out after {timeout.TotalSeconds:0} s.");
             }
             var value = await task.ConfigureAwait(false);
-            consecutiveFailures[analyzerId] = 0;
+            State.ConsecutiveFailures[analyzerId] = 0;
             return (value, null);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -187,12 +216,18 @@ public sealed class AnalyzerRegistry
 
     private void RecordFailure(string analyzerId)
     {
-        var count = consecutiveFailures.AddOrUpdate(analyzerId, 1, (_, c) => c + 1);
-        if (count >= CircuitBreakerThreshold && trippedForRun.TryAdd(analyzerId, true))
+        var state = State;
+        var count = state.ConsecutiveFailures.AddOrUpdate(analyzerId, 1, (_, c) => c + 1);
+        if (count >= CircuitBreakerThreshold && state.Tripped.TryAdd(analyzerId, true))
+        {
+            recentlyTripped[analyzerId] = true;
             logger.LogError("Analyzer {Analyzer} disabled for the current run after {Count} consecutive failures", analyzerId, count);
+        }
     }
 
-    private bool IsTripped(string analyzerId) => trippedForRun.ContainsKey(analyzerId);
+    private bool IsTripped(string analyzerId) => State.Tripped.ContainsKey(analyzerId);
+
+    private bool IsTrippedForDisplay(string analyzerId) => recentlyTripped.ContainsKey(analyzerId) || defaultState.Tripped.ContainsKey(analyzerId);
 
     private bool SafeCanAnalyze(Func<bool> predicate, string analyzerId)
     {

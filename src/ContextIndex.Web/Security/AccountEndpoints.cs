@@ -2,9 +2,11 @@ using System.Net;
 using System.Security.Claims;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -21,7 +23,7 @@ public static class AccountEndpoints
         var account = app.MapGroup("/account");
 
         account.MapPost("/login", async (HttpContext http, SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users, IAuditLog audit,
-            [FromForm] string userName, [FromForm] string password, [FromForm] string? returnUrl) =>
+            ContextIndexOptions options, [FromForm] string userName, [FromForm] string password, [FromForm] string? returnUrl) =>
         {
             var target = SafeReturnUrl(returnUrl);
             var user = await users.FindByNameAsync(userName ?? "");
@@ -30,7 +32,10 @@ public static class AccountEndpoints
                 await audit.WriteAsync(new AuditEvent { Actor = userName ?? "?", Action = "login.failed", Success = false, Details = "unknown or disabled user" });
                 return Results.Redirect("/account/login?error=invalid&returnUrl=" + Uri.EscapeDataString(target));
             }
-            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: true);
+            // Failed attempts lock the account, except for direct loopback requests in local mode (the single local
+            // administrator cannot be locked out of their own machine; the sign-in rate limit still applies).
+            var lockout = !(options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http));
+            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: lockout);
             if (!result.Succeeded)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = result.IsLockedOut ? "login.locked-out" : "login.failed", Success = false });
@@ -40,10 +45,12 @@ public static class AccountEndpoints
             await users.UpdateAsync(user);
             await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded" });
             return Results.LocalRedirect(target);
-        }).RequireRateLimiting("auth");
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
-        account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit) =>
+        account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit, IAntiforgery antiforgery) =>
         {
+            // Logout is state-changing: require the antiforgery token the UI's sign-out form posts (no cross-site logout).
+            if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
             var name = http.User.Identity?.Name;
             await signIn.SignOutAsync();
             if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "logout" });
@@ -69,7 +76,12 @@ public static class AccountEndpoints
             {
                 return Results.Redirect("/account/setup?error=" + Uri.EscapeDataString(string.Join(" ", ex.Errors.SelectMany(e => e.Value))));
             }
-        }).RequireRateLimiting("auth");
+            catch (SetupCompletedException)
+            {
+                state.MarkCompleted();
+                return Results.LocalRedirect("/account/login");
+            }
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
         {
@@ -95,8 +107,20 @@ public static class AccountEndpoints
         });
     }
 
+    /// <summary>
+    /// True only for a direct request from this machine to a loopback host name: loopback client address, a loopback
+    /// Host header (defeats DNS rebinding) and no forwarding headers (a local reverse proxy relays remote clients).
+    /// </summary>
     public static bool IsLocalRequest(HttpContext http) =>
-        http.Connection.RemoteIpAddress is { } ip && (IPAddress.IsLoopback(ip) || ip.Equals(http.Connection.LocalIpAddress) && IPAddress.IsLoopback(ip));
+        http.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip)
+        && IsLoopbackHost(http.Request.Host.Host)
+        && !http.Request.Headers.ContainsKey("X-Forwarded-For") && !http.Request.Headers.ContainsKey("Forwarded")
+        && !http.Request.Headers.ContainsKey("X-Forwarded-Host");
+
+    public static readonly string[] LoopbackHostNames = ["localhost", "127.0.0.1", "[::1]"];
+
+    public static bool IsLoopbackHost(string? host) =>
+        host is not null && (LoopbackHostNames.Contains(host, StringComparer.OrdinalIgnoreCase) || host == "::1");
 
     public static string SafeReturnUrl(string? returnUrl) =>
         !string.IsNullOrWhiteSpace(returnUrl) && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//", StringComparison.Ordinal) && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)

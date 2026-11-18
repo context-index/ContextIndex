@@ -30,6 +30,7 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     [Inject] protected ISnackbar Snackbar { get; set; } = default!;
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
     [Inject] private ILoggerFactory LoggerFactory { get; set; } = default!;
+    [Inject] private InteractiveOperationLimiter Limiter { get; set; } = default!;
 
     /// <summary>Cancelled when the component is disposed (navigation away, circuit closed).</summary>
     protected CancellationToken Aborted => aborted;
@@ -55,10 +56,42 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         }
     }
 
-    /// <summary>Runs a query with services from a fresh DI scope and the caller's access scope.</summary>
+    /// <summary>
+    /// Re-resolves the caller's permissions from the database (not from the circuit's cookie claims) and throws
+    /// <see cref="AccessDeniedException"/> unless the caller is an administrator. Every administrative page action uses this.
+    /// </summary>
+    protected async Task<AccessScope> RequireAdministratorAsync()
+    {
+        Session.Invalidate();
+        var scope = await GetScopeAsync();
+        if (!scope.IsAdministrator) throw new AccessDeniedException(L["AdministratorRequired"]);
+        return scope;
+    }
+
+    /// <summary><see cref="QueryAsync{T}"/> for administrative pages (checks administrator permission first).</summary>
+    protected async Task<T> QueryAdminAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
+    {
+        var scope = await RequireAdministratorAsync();
+        await using var services = ScopeFactory.CreateAsyncScope();
+        return await action(services.ServiceProvider, scope, Aborted);
+    }
+
+    /// <summary><see cref="ExecuteAsync"/> for administrative pages (checks administrator permission first).</summary>
+    protected async Task ExecuteAdminAsync(Func<IServiceProvider, AccessScope, CancellationToken, Task> action)
+    {
+        var scope = await RequireAdministratorAsync();
+        await using var services = ScopeFactory.CreateAsyncScope();
+        await action(services.ServiceProvider, scope, Aborted);
+    }
+
+    /// <summary>
+    /// Runs a query with services from a fresh DI scope and the caller's access scope. Queries (search, impact analysis,
+    /// reports) are limited per user by <see cref="InteractiveOperationLimiter"/>.
+    /// </summary>
     protected async Task<T> QueryAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
     {
         var scope = await GetScopeAsync();
+        using var lease = await Limiter.AcquireAsync(scope.UserId ?? "anonymous", Aborted);
         await using var services = ScopeFactory.CreateAsyncScope();
         return await action(services.ServiceProvider, scope, Aborted);
     }
@@ -93,16 +126,15 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         {
             // The page was closed while the operation was running.
         }
-        catch (Exception ex) when (ex is AccessDeniedException or NotFoundException or ArgumentException or InvalidOperationException
-                                       or AmbiguousEntityException or IOException or UnauthorizedAccessException or HttpRequestException
-                                       or TimeoutException or OperationCanceledException)
+        catch (Exception ex) when (ex is AmbiguousEntityException || SafeErrors.IsUserFacing(ex))
         {
             Snackbar.Add(ex.Message, Severity.Error);
         }
         catch (Exception ex)
         {
+            // Messages of framework/library exceptions (SQL, paths, internals) are logged, not shown.
             LoggerFactory.CreateLogger(GetType()).LogError(ex, "UI operation failed");
-            Snackbar.Add(L["UnexpectedError"] + " " + ex.Message, Severity.Error);
+            Snackbar.Add(L["UnexpectedError"], Severity.Error);
         }
         return false;
     }

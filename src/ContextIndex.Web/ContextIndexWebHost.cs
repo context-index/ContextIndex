@@ -35,6 +35,7 @@ public static class ContextIndexWebHost
 
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
+        Core.Text.RegexDefaults.Apply();
         var builder = WebApplication.CreateBuilder(args);
         configure?.Invoke(builder);
         using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
@@ -50,9 +51,7 @@ public static class ContextIndexWebHost
             o.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
         });
 
-        builder.Services.AddDataProtection()
-            .PersistKeysToFileSystem(new DirectoryInfo(composition.Paths.KeysDirectory))
-            .SetApplicationName("ContextIndex");
+        builder.Services.AddContextIndexDataProtection(composition.Paths.KeysDirectory, options);
 
         // ---------------------------------------------------------------- identity & authentication
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
@@ -91,17 +90,6 @@ public static class ContextIndexWebHost
                     identity.AddClaim(new Claim(ContextIndexClaims.AuthMethod, "cookie"));
                 return Task.CompletedTask;
             };
-        });
-        // The periodic security-stamp check rebuilds the cookie principal from the database; keep the authentication method
-        // and the external groups (from OIDC sign-in) so group-based project grants survive the refresh.
-        builder.Services.Configure<SecurityStampValidatorOptions>(o => o.OnRefreshingPrincipal = context =>
-        {
-            if (context.NewPrincipal?.Identity is ClaimsIdentity identity && context.CurrentPrincipal is { } current)
-            {
-                foreach (var claim in current.FindAll(c => c.Type is "groups" or ContextIndexClaims.AuthMethod))
-                    if (!identity.HasClaim(claim.Type, claim.Value)) identity.AddClaim(new Claim(claim.Type, claim.Value));
-            }
-            return Task.CompletedTask;
         });
         builder.Services.AddScoped<ApiKeyAuthenticationHandler>();
         var authentication = builder.Services.AddAuthentication(o =>
@@ -150,36 +138,20 @@ public static class ContextIndexWebHost
         }
         builder.Services.AddAuthorizationBuilder()
             .AddPolicy(Policies.KnowledgeRead, p => p.RequireAuthenticatedUser())
-            .AddPolicy(Policies.Interactive, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User)))
-            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User))
+            // Interactive policies allow-list browser sessions; API keys and any other bearer principals never pass them.
+            .AddPolicy(Policies.Interactive, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User)))
+            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User))
                 .RequireRole(Roles.Administrator, Roles.Maintainer))
-            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User))
+            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User))
                 .RequireRole(Roles.Administrator));
         builder.Services.AddCascadingAuthenticationState();
+        builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
         builder.Services.AddScoped<ExternalLogin>();
         builder.Services.AddSingleton<SetupState>();
 
         // ---------------------------------------------------------------- rate limiting
-        builder.Services.AddRateLimiter(o =>
-        {
-            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
-            // OAuth authorization/token/revocation endpoints: per client IP (MCP clients refresh tokens regularly).
-            o.AddPolicy("oauth", context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-            o.AddPolicy("api", context => RateLimitPartition.GetTokenBucketLimiter(
-                context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new TokenBucketRateLimiterOptions
-                {
-                    TokenLimit = Math.Max(30, options.RemoteMcp.RequestsPerMinute / 2),
-                    TokensPerPeriod = Math.Max(10, options.RemoteMcp.RequestsPerMinute), ReplenishmentPeriod = TimeSpan.FromMinutes(1),
-                    QueueLimit = 20, QueueProcessingOrder = QueueProcessingOrder.OldestFirst, AutoReplenishment = true,
-                }));
-        });
+        builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
@@ -215,8 +187,7 @@ public static class ContextIndexWebHost
             builder.Services.Configure<ForwardedHeadersOptions>(o =>
             {
                 o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-                foreach (var proxy in builder.Configuration.GetSection("ContextIndex:TrustedProxies").Get<string[]>() ?? [])
-                    if (IPAddress.TryParse(proxy, out var address)) o.KnownProxies.Add(address);
+                RateLimiting.ConfigureTrustedProxies(o, builder.Configuration);
             });
         }
         else if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]) && string.IsNullOrWhiteSpace(builder.Configuration["ASPNETCORE_URLS"])
@@ -225,6 +196,7 @@ public static class ContextIndexWebHost
             // Local mode never listens on external interfaces unless explicitly configured.
             builder.WebHost.UseUrls("http://127.0.0.1:5184");
         }
+        if (options.DeploymentMode == DeploymentMode.Local) builder.Services.RestrictLocalModeHosts();
         startupLogger.LogInformation("ContextIndex data directory: {Data}; database: {Provider} ({Source}); deployment mode: {Mode}",
             composition.Paths.DataDirectory, composition.Database.Provider, composition.Database.Source, options.DeploymentMode);
 
@@ -286,8 +258,9 @@ public static class ContextIndexWebHost
         });
         app.UseStaticFiles();
         app.UseMiddleware<SetupRedirectMiddleware>();
-        app.UseRateLimiter();
         app.UseAuthentication();
+        // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
+        app.UseRateLimiter();
         app.UseAuthorization();
         app.UseAntiforgery();
 
@@ -321,8 +294,6 @@ public static class ContextIndexWebHost
         return Task.CompletedTask;
     }
 
-    // Delegated credentials (API keys, OAuth access tokens) are read-only and never satisfy interactive/management policies.
-    private static bool IsApiKey(ClaimsPrincipal user) => user.FindFirstValue(ContextIndexClaims.AuthMethod) is "api_key" or OAuthTokenAuthenticationHandler.AuthMethod;
 
     private static string SelectScheme(HttpContext context, ContextIndexOptions options)
     {

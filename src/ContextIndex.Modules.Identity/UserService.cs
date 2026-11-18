@@ -44,9 +44,28 @@ public sealed class UserService(
         return (await ListAsync(scope, cancellationToken)).First(u => u.Id == user.Id);
     }
 
+    /// <summary>
+    /// Serializes changes that can remove an administrator, so the "at least one enabled administrator" check and the
+    /// change are atomic within the process (two administrators cannot demote each other concurrently).
+    /// </summary>
+    private static readonly SemaphoreSlim AdministratorChangeGate = new(1, 1);
+
     public async Task UpdateAsync(AccessScope scope, string userId, string displayName, string? email, bool enabled, string role, CancellationToken cancellationToken)
     {
         RequireAdmin(scope);
+        await AdministratorChangeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await UpdateCoreAsync(scope, userId, displayName, email, enabled, role, cancellationToken);
+        }
+        finally
+        {
+            AdministratorChangeGate.Release();
+        }
+    }
+
+    private async Task UpdateCoreAsync(AccessScope scope, string userId, string displayName, string? email, bool enabled, string role, CancellationToken cancellationToken)
+    {
         if (!Roles.All.Contains(role)) throw ValidationException.For("role", "Unknown role.");
         var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
         var currentRoles = await users.GetRolesAsync(user);
@@ -89,6 +108,19 @@ public sealed class UserService(
     public async Task DeleteAsync(AccessScope scope, string userId, CancellationToken cancellationToken)
     {
         RequireAdmin(scope);
+        await AdministratorChangeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await DeleteCoreAsync(scope, userId, cancellationToken);
+        }
+        finally
+        {
+            AdministratorChangeGate.Release();
+        }
+    }
+
+    private async Task DeleteCoreAsync(AccessScope scope, string userId, CancellationToken cancellationToken)
+    {
         if (userId == scope.UserId) throw ValidationException.For("user", "You cannot delete your own account.");
         var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
         if ((await users.GetRolesAsync(user)).Contains(Roles.Administrator) && await CountAdministratorsAsync(cancellationToken) <= 1)
@@ -133,6 +165,7 @@ public sealed class UserService(
         else existing.Level = level;
         await db.SaveChangesAsync(cancellationToken);
         if (principalType == PrincipalType.User) resolver.Invalidate(principalId);
+        else resolver.InvalidateAll();
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.granted",
             Target = $"{principalType}:{principalId}", Details = $"project={projectId}; level={level}" }, cancellationToken);
         return (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
@@ -145,6 +178,7 @@ public sealed class UserService(
         db.ProjectPermissions.Remove(permission);
         await db.SaveChangesAsync(cancellationToken);
         if (permission.PrincipalType == PrincipalType.User) resolver.Invalidate(permission.PrincipalId);
+        else resolver.InvalidateAll();
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.revoked",
             Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project={permission.ProjectId}" }, cancellationToken);
     }

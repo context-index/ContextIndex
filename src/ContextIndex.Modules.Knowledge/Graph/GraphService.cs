@@ -64,7 +64,7 @@ public sealed class GraphService(
         var (key, records) = await resolution.ResolveAsync(projects, keyOrName, null, cancellationToken);
         limit = Math.Clamp(limit, 1, 500);
         var maxCertainty = includeInferred ? Certainty.Unknown : Certainty.Documented;
-        var relations = await reader.GetRelationsAsync(new RelationQuery
+        var relations = await RelationsAsync(scope, new RelationQuery
         {
             ProjectIds = projects, Keys = [key], Direction = RelationDirection.Both, MaxCertainty = maxCertainty, Limit = limit * 4 + 50,
         }, cancellationToken);
@@ -103,7 +103,7 @@ public sealed class GraphService(
         var depth = Math.Clamp(request.Depth ?? settings.GraphDefaultDepth, 1, settings.GraphMaxDepth);
         var maxNodes = Math.Clamp(request.MaxNodes ?? settings.GraphDefaultNodeLimit, 1, settings.GraphMaxNodeLimit);
         var kinds = request.RelationKinds is { Count: > 0 } k ? new HashSet<string>(k.Select(x => x.ToLowerInvariant()), StringComparer.Ordinal) : null;
-        var traversal = await TraverseAsync(projects, [key], request.Direction, depth, kinds, request.IncludeInferred, request.IncludeUnresolved, maxNodes, cancellationToken);
+        var traversal = await TraverseAsync(scope, projects, [key], request.Direction, depth, kinds, request.IncludeInferred, request.IncludeUnresolved, maxNodes, cancellationToken);
         var nodes = await BuildNodesAsync(projects, traversal, cancellationToken);
         var root = nodes.First(n => n.Key == key);
         usage.Record(new UsageEvent { Channel = scope.Channel, Operation = "trace_dependencies", UserId = scope.UserId, DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = nodes.Count });
@@ -131,7 +131,7 @@ public sealed class GraphService(
         var maxNodes = Math.Clamp(request.MaxNodes ?? settings.GraphDefaultNodeLimit, 1, settings.GraphMaxNodeLimit);
 
         // A change to an entity also changes its parts (table → columns, class → members).
-        var partRelations = await reader.GetRelationsAsync(new RelationQuery
+        var partRelations = await RelationsAsync(scope, new RelationQuery
         {
             ProjectIds = projects, Keys = [key], Direction = RelationDirection.Outgoing, Kinds = [RelationKinds.Contains],
             MaxCertainty = Certainty.Documented, Limit = 500,
@@ -141,7 +141,7 @@ public sealed class GraphService(
         starts.AddRange(parts);
 
         var dependencyKinds = new HashSet<string>(RelationKinds.DependencyKinds, StringComparer.Ordinal);
-        var traversal = await TraverseAsync(projects, starts, TraversalDirection.Upstream, depth, dependencyKinds, request.IncludeInferred,
+        var traversal = await TraverseAsync(scope, projects, starts, TraversalDirection.Upstream, depth, dependencyKinds, request.IncludeInferred,
             includeUnresolved: false, maxNodes + starts.Count, cancellationToken);
 
         // Roll affected members up to their containing types/modules (a changed method affects its class).
@@ -150,7 +150,7 @@ public sealed class GraphService(
         var containers = new List<(RelationRecord Relation, string Member)>();
         foreach (var batch in memberKeys.Chunk(400))
         {
-            var rel = await reader.GetRelationsAsync(new RelationQuery
+            var rel = await RelationsAsync(scope, new RelationQuery
             {
                 ProjectIds = projects, Keys = batch, Direction = RelationDirection.Incoming, Kinds = [RelationKinds.Contains],
                 MaxCertainty = Certainty.Documented, Limit = 4000,
@@ -167,7 +167,7 @@ public sealed class GraphService(
 
         // References that might point at the target but could not be resolved make the analysis incomplete.
         var variants = EntityResolution.ReferenceVariants(key).Concat(parts.SelectMany(EntityResolution.ReferenceVariants)).Distinct().Take(400).ToList();
-        var possible = await reader.GetRelationsAsync(new RelationQuery
+        var possible = await RelationsAsync(scope, new RelationQuery
         {
             ProjectIds = projects, Keys = variants, Direction = RelationDirection.Incoming, MaxCertainty = Certainty.Unknown, Limit = 2000,
         }, cancellationToken);
@@ -246,7 +246,11 @@ public sealed class GraphService(
         public bool DepthLimitReached { get; set; }
     }
 
-    private async Task<Traversal> TraverseAsync(IReadOnlyList<string> projects, IReadOnlyList<string> startKeys, TraversalDirection direction,
+    /// <summary>Relations with links into unreadable projects redacted (see <see cref="RelationVisibility"/>).</summary>
+    private async Task<IReadOnlyList<RelationRecord>> RelationsAsync(AccessScope scope, RelationQuery query, CancellationToken cancellationToken) =>
+        RelationVisibility.Redact(await reader.GetRelationsAsync(query, cancellationToken), scope);
+
+    private async Task<Traversal> TraverseAsync(AccessScope scope, IReadOnlyList<string> projects, IReadOnlyList<string> startKeys, TraversalDirection direction,
         int depth, HashSet<string>? kinds, bool includeInferred, bool includeUnresolved, int maxNodes, CancellationToken cancellationToken)
     {
         var traversal = new Traversal();
@@ -267,7 +271,7 @@ public sealed class GraphService(
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var batchSet = new HashSet<string>(batch, StringComparer.Ordinal);
-                var relations = await reader.GetRelationsAsync(new RelationQuery
+                var relations = await RelationsAsync(scope, new RelationQuery
                 {
                     ProjectIds = projects, Keys = batch, Direction = queryDirection, MaxCertainty = Certainty.Unknown, Limit = 10000,
                 }, cancellationToken);

@@ -297,8 +297,9 @@ else
                 original = edit = null;
                 return;
             }
-            SetProject(project);
-            allProjects = await sp.Get<ProjectService>().ListAsync(scope, Aborted);
+            // Paths, remote URLs and include/exclude lists are only shown to callers who can manage the project.
+            SetProject(ProjectService.ForCaller(scope, project));
+            allProjects = (await sp.Get<ProjectService>().ListAsync(scope, Aborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList();
             profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
             await LoadStatusAsync(sp, scope);
         });

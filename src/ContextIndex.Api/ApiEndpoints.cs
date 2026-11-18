@@ -37,7 +37,7 @@ public static class ApiEndpoints
             .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.");
 
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)
-            .AddEndpointFilter<DomainExceptionFilter>().RequireRateLimiting("api").WithTags("Knowledge");
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<QueryArrayLimitFilter>().RequireRateLimiting("api").WithTags("Knowledge");
         MapKnowledge(read);
 
         var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)
@@ -135,8 +135,13 @@ public static class ApiEndpoints
     private static void MapManagement(RouteGroupBuilder api)
     {
         var projects = api.MapGroup("/manage/projects").WithTags("Project management");
-        projects.MapGet("", async (HttpContext http, ProjectService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("Project configurations (folders with paths) visible to the caller.");
+        projects.MapGet("", async (HttpContext http, ProjectService service) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                // Folder paths, remote URLs and file filters are only included for projects the caller can manage.
+                return Results.Ok((await service.ListAsync(scope, http.RequestAborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList());
+            })
+            .WithSummary("Project configurations visible to the caller (folder paths only for projects the caller can manage).");
         projects.MapPost("", async (HttpContext http, ProjectService service, Project project) =>
             {
                 var created = await service.CreateAsync(await http.GetAccessScopeAsync(), project, http.RequestAborted);
@@ -199,7 +204,7 @@ public static class ApiEndpoints
                 return Results.NoContent();
             });
 
-        var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).WithTags("Administration");
+        var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>().WithTags("Administration");
         admin.MapGet("/settings", async (ISettingsStore settings) => Results.Ok(await settings.GetAsync()));
         admin.MapPut("/settings", async (HttpContext http, ISettingsStore settings, SystemSettings value) =>
             {

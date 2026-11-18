@@ -1,6 +1,6 @@
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
-using ContextIndex.Modules.Indexing.FileSelection;
+using ContextIndex.Core.Text;
 
 namespace ContextIndex.Infrastructure.Connectors;
 
@@ -72,7 +72,8 @@ public sealed class FileSystemConnector : ISourceConnector
             }
         }
         // Oversized files are an intentional exclusion (not an incomplete scan), so they are not reported as warnings.
-        return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, entries, warnings));
+        // Invalid .gitignore lines are skipped (reported as notices) instead of failing the scan on every run.
+        return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, entries, warnings) { Notices = ignore.Errors.ToList() });
     }
 
     public async Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken)

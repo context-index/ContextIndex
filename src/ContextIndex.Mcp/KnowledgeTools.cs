@@ -13,6 +13,7 @@ using ContextIndex.Modules.Knowledge.Projects;
 using ContextIndex.Modules.Knowledge.Search;
 using ContextIndex.Modules.Projects;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
@@ -227,9 +228,15 @@ public sealed class KnowledgeTools(IServiceProvider services)
         {
             throw new McpException(ex.Message);
         }
-        catch (Exception ex) when (ex is NotFoundException or AccessDeniedException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (ex is NotFoundException or AccessDeniedException or ArgumentException or InvalidOperationException && SafeErrors.IsUserFacing(ex))
         {
             throw new McpException(ex.Message);
+        }
+        catch (Exception ex) when (ex is not (OperationCanceledException or McpException))
+        {
+            serviceScope.ServiceProvider.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger<KnowledgeTools>()
+                .LogError(ex, "MCP tool {Tool} failed", tool);
+            throw new McpException(SafeErrors.GenericMessage);
         }
         finally
         {

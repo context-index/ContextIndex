@@ -2,6 +2,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Projects;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Api;
@@ -16,6 +17,38 @@ public static class HttpAccess
         scope = await resolver.ResolveAsync(context.User, context.RequestAborted);
         context.Items[typeof(AccessScope)] = scope;
         return scope;
+    }
+}
+
+/// <summary>
+/// Administrative endpoints: re-checks administrator permission resolved from the database (not from cookie role
+/// claims) for every request, so demoted or disabled administrators lose access immediately.
+/// </summary>
+public sealed class AdministratorScopeFilter : IEndpointFilter
+{
+    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var scope = await context.HttpContext.GetAccessScopeAsync();
+        if (!scope.IsAdministrator || scope.ApiKeyId is not null)
+            return Results.Problem("Administrator permission is required.", statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
+        return await next(context);
+    }
+}
+
+/// <summary>Rejects requests with oversized repeated query parameters (e.g. hundreds of project= or kind= values).</summary>
+public sealed class QueryArrayLimitFilter : IEndpointFilter
+{
+    public const int MaxValuesPerParameter = 50;
+
+    public ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        foreach (var (key, values) in context.HttpContext.Request.Query)
+        {
+            if (values.Count > MaxValuesPerParameter)
+                return ValueTask.FromResult<object?>(Results.Problem($"At most {MaxValuesPerParameter} values are allowed for '{key}'.",
+                    statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"));
+        }
+        return next(context);
     }
 }
 
@@ -45,13 +78,20 @@ public sealed class DomainExceptionFilter : IEndpointFilter
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
         }
-        catch (ArgumentException ex)
+        catch (ArgumentException ex) when (SafeErrors.IsUserFacing(ex))
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Invalid request");
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException ex) when (SafeErrors.IsUserFacing(ex))
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Conflict");
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException && !context.HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            // Framework/library exceptions can contain SQL, paths or internals: log them, return a generic message.
+            context.HttpContext.RequestServices.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger<DomainExceptionFilter>()
+                .LogError(ex, "Unexpected error in {Path}", context.HttpContext.Request.Path);
+            return Results.Problem(SafeErrors.GenericMessage, statusCode: StatusCodes.Status500InternalServerError, title: "Unexpected error");
         }
     }
 }
@@ -59,7 +99,7 @@ public sealed class DomainExceptionFilter : IEndpointFilter
 /// <summary>
 /// CSRF protection for cookie-authenticated state-changing API calls: such requests must carry the custom
 /// header <c>X-Requested-With: ContextIndex</c> (cannot be sent cross-site without a CORS preflight, and CORS is not enabled).
-/// API-key requests are not cookie-based and are read-only anyway.
+/// Only API-key and bearer-token requests (credentials a browser never attaches by itself) are exempt.
 /// </summary>
 public sealed class CsrfHeaderFilter : IEndpointFilter
 {
@@ -69,12 +109,18 @@ public sealed class CsrfHeaderFilter : IEndpointFilter
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;
+        // Only credentials that browsers never attach automatically (API keys, bearer tokens) are exempt; every other
+        // principal (cookie, unknown or missing authentication method) must send the header.
         if (!HttpMethods.IsGet(http.Request.Method) && !HttpMethods.IsHead(http.Request.Method) && !HttpMethods.IsOptions(http.Request.Method)
-            && http.User.FindFirst(ContextIndexClaims.AuthMethod)?.Value is null or "cookie"
+            && !IsNonAmbientCredential(http)
             && !string.Equals(http.Request.Headers[HeaderName], HeaderValue, StringComparison.Ordinal))
         {
             return Results.Problem($"Missing {HeaderName}: {HeaderValue} header.", statusCode: StatusCodes.Status403Forbidden, title: "CSRF check failed");
         }
         return await next(context);
     }
+
+    private static bool IsNonAmbientCredential(HttpContext http) =>
+        http.User.Identity?.IsAuthenticated == true
+        && http.User.FindFirst(ContextIndexClaims.AuthMethod)?.Value is "api_key" or "oauth";
 }

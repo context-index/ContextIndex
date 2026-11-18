@@ -88,8 +88,7 @@
         var skip = (page - 1) * PageSize;
         await TryAsync(async () =>
         {
-            var scope = await GetScopeAsync();
-            if (!scope.IsAdministrator) throw new AccessDeniedException(L["AdministratorRequired"]);
+            await RequireAdministratorAsync();
             await using var services = ScopeFactory.CreateAsyncScope();
             var db = services.ServiceProvider.Get<IIdentityDb>();
             var query = db.AuditEvents.AsNoTracking();

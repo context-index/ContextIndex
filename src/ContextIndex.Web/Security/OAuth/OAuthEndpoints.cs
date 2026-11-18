@@ -44,7 +44,7 @@ public static class OAuthEndpoints
         app.MapPost("/connect/revoke", () => Results.BadRequest()).AllowAnonymous().RequireRateLimiting("oauth").ExcludeFromDescription();
         app.MapPost("/connect/register", RegisterAsync).AllowAnonymous().RequireRateLimiting("auth").DisableAntiforgery().ExcludeFromDescription();
 
-        var admin = app.MapGroup("/api/v1/admin/oauth-clients").RequireAuthorization(Policies.Administrator)
+        var admin = app.MapGroup("/api/v1/admin/oauth-clients").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Administration");
         admin.MapGet("", async (HttpContext http, OAuthClientService clients) =>
             Results.Ok(await clients.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted))).WithSummary("Registered OAuth clients.");

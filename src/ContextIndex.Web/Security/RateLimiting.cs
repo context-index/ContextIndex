@@ -1,0 +1,118 @@
+using System.Net;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Configuration;
+using Microsoft.AspNetCore.HttpOverrides;
+
+namespace ContextIndex.Web.Security;
+
+/// <summary>
+/// Rate limits. The middleware runs after authentication, so API/MCP requests are partitioned per API key, then per
+/// user, falling back to the client address for anonymous requests. Configurable under <c>ContextIndex:RateLimiting</c>.
+/// </summary>
+public static class RateLimiting
+{
+    public const string AuthPolicy = "auth";
+    public const string ApiPolicy = "api";
+    public const string OAuthPolicy = "oauth";
+
+    public sealed record Settings(int AuthPermitLimit, TimeSpan AuthWindow, int ApiRequestsPerMinute, int ApiBurst, int ApiQueueLimit,
+        int InteractiveConcurrency);
+
+    public static Settings Read(IConfiguration configuration, ContextIndexOptions options)
+    {
+        var section = configuration.GetSection("ContextIndex:RateLimiting");
+        var perMinute = Math.Max(1, section.GetValue<int?>("ApiRequestsPerMinute") ?? options.RemoteMcp.RequestsPerMinute);
+        return new Settings(
+            AuthPermitLimit: Math.Max(1, section.GetValue<int?>("AuthPermitLimit") ?? 10),
+            AuthWindow: section.GetValue<TimeSpan?>("AuthWindow") ?? TimeSpan.FromMinutes(5),
+            ApiRequestsPerMinute: perMinute,
+            ApiBurst: Math.Max(1, section.GetValue<int?>("ApiBurst") ?? Math.Max(30, perMinute / 2)),
+            ApiQueueLimit: Math.Max(0, section.GetValue<int?>("ApiQueueLimit") ?? 20),
+            InteractiveConcurrency: Math.Max(1, section.GetValue<int?>("InteractiveConcurrency") ?? 4));
+    }
+
+    /// <summary>Partition key: API key id, then user id, then client address.</summary>
+    public static string PartitionKey(HttpContext context)
+    {
+        var user = context.User;
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            if (user.FindFirstValue(ContextIndexClaims.ApiKeyId) is { Length: > 0 } keyId) return "key:" + keyId;
+            if (user.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } userId) return "user:" + userId;
+        }
+        return "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown");
+    }
+
+    public static IServiceCollection AddContextIndexRateLimiting(this IServiceCollection services, IConfiguration configuration, ContextIndexOptions options)
+    {
+        var settings = Read(configuration, options);
+        services.AddSingleton(settings);
+        services.AddSingleton<InteractiveOperationLimiter>();
+        services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.AddPolicy(AuthPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.AuthPermitLimit, Window = settings.AuthWindow, QueueLimit = 0 }));
+            // OAuth authorization/token/revocation endpoints: per client address (MCP clients refresh tokens regularly).
+            o.AddPolicy(OAuthPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            o.AddPolicy(ApiPolicy, context => RateLimitPartition.GetTokenBucketLimiter(PartitionKey(context),
+                _ => new TokenBucketRateLimiterOptions
+                {
+                    TokenLimit = settings.ApiBurst, TokensPerPeriod = settings.ApiRequestsPerMinute, ReplenishmentPeriod = TimeSpan.FromMinutes(1),
+                    QueueLimit = settings.ApiQueueLimit, QueueProcessingOrder = QueueProcessingOrder.OldestFirst, AutoReplenishment = true,
+                }));
+        });
+        return services;
+    }
+
+    /// <summary>
+    /// Central mode forwarded headers: trusted proxies by address (<c>ContextIndex:TrustedProxies</c>) and by network in CIDR
+    /// notation (<c>ContextIndex:TrustedNetworks</c>, e.g. 10.0.0.0/8). Invalid entries fail startup.
+    /// </summary>
+    public static void ConfigureTrustedProxies(ForwardedHeadersOptions o, IConfiguration configuration)
+    {
+        foreach (var proxy in configuration.GetSection("ContextIndex:TrustedProxies").Get<string[]>() ?? [])
+        {
+            if (!IPAddress.TryParse(proxy, out var address)) throw new InvalidOperationException($"ContextIndex:TrustedProxies: '{proxy}' is not an IP address.");
+            o.KnownProxies.Add(address);
+        }
+        foreach (var network in configuration.GetSection("ContextIndex:TrustedNetworks").Get<string[]>() ?? [])
+        {
+            if (!System.Net.IPNetwork.TryParse(network, out var parsed))
+                throw new InvalidOperationException($"ContextIndex:TrustedNetworks: '{network}' is not a CIDR network (e.g. 10.0.0.0/8).");
+            o.KnownIPNetworks.Add(parsed);
+        }
+    }
+}
+
+/// <summary>
+/// Per-user concurrency limit for interactive (Blazor) operations such as search, impact analysis and reports, which
+/// are not covered by the HTTP rate limiter because they run inside the SignalR circuit.
+/// </summary>
+public sealed class InteractiveOperationLimiter(RateLimiting.Settings settings) : IDisposable
+{
+    private readonly PartitionedRateLimiter<string> limiter = PartitionedRateLimiter.Create<string, string>(user =>
+        RateLimitPartition.GetConcurrencyLimiter(user, _ => new ConcurrencyLimiterOptions
+        {
+            PermitLimit = settings.InteractiveConcurrency, QueueLimit = settings.InteractiveConcurrency * 4,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+        }));
+
+    /// <summary>Acquires a slot for the user or throws <see cref="InvalidOperationException"/> when too many operations are pending.</summary>
+    public async ValueTask<RateLimitLease> AcquireAsync(string user, CancellationToken cancellationToken)
+    {
+        var lease = await limiter.AcquireAsync(user, 1, cancellationToken);
+        if (lease.IsAcquired) return lease;
+        lease.Dispose();
+        throw new TooManyOperationsException();
+    }
+
+    public void Dispose() => limiter.Dispose();
+}
+
+public sealed class TooManyOperationsException() : InvalidOperationException("Too many operations are running for your account. Please wait and try again.");

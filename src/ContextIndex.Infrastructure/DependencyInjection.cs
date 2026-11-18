@@ -88,12 +88,16 @@ public static class DependencyInjection
         services.AddScoped<IEmbeddingProfileStore, EmbeddingProfileStore>();
         services.AddSingleton<DomainEventPublisher>();
         services.AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>());
-        services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2));
+        // Embedding endpoints are loopback-only unless explicitly allowed per profile: never follow redirects (a redirect
+        // could leave the validated host).
+        services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddHttpClient("models", c => c.Timeout = TimeSpan.FromMinutes(60));
 
         // Git and source connectors (built-in + approved plugins)
         services.AddSingleton<GitClient>();
         services.AddSingleton<GitRepositoryProbe>();
+        services.AddSingleton<GitWorkingTreeStatus>();
         services.AddSingleton<IGitInspector, GitInspector>();
         services.AddSingleton<ISourceConnector, GitWorkingTreeConnector>();
         services.AddSingleton<ISourceConnector, GitRefConnector>();
@@ -116,6 +120,14 @@ public static class DependencyInjection
         foreach (var analyzer in plugins.FragmentAnalyzers) services.AddSingleton(analyzer);
 
         // Modules
+        services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions
+        {
+            DeploymentMode = options.DeploymentMode,
+            AllowedSourceRoots = options.AllowedSourceRoots,
+            DeniedPaths = [paths.DataDirectory],
+            AllowedRemoteHosts = options.Git.AllowedRemoteHosts,
+        }));
+        services.AddSingleton(options.Git);
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {

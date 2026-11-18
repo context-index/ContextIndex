@@ -110,7 +110,7 @@ else
     {
         if (!Options.OAuth.Enabled) return;
         loading = true;
-        await TryAsync(async () => clients = await QueryAsync((sp, scope, ct) => sp.Get<OAuthClientService>().ListAsync(scope, ct)));
+        await TryAsync(async () => clients = await QueryAdminAsync((sp, scope, ct) => sp.Get<OAuthClientService>().ListAsync(scope, ct)));
         loading = false;
     }
 
@@ -138,7 +138,7 @@ else
         var request = new OAuthClientRequest(clientId, displayName ?? "",
             (redirectUris ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         var editing = editingId;
-        var ok = await TryAsync(() => ExecuteAsync((sp, scope, ct) => editing is null
+        var ok = await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => editing is null
             ? sp.Get<OAuthClientService>().CreateAsync(scope, request, ct)
             : sp.Get<OAuthClientService>().UpdateAsync(scope, editing, request, ct)), L["OAuthClientSaved", request.DisplayName]);
         saving = false;
@@ -151,7 +151,7 @@ else
     {
         var confirmed = await Dialogs.ShowMessageBoxAsync(L["Delete"], L["OAuthDeleteConfirm", client.DisplayName], yesText: L["Delete"], cancelText: L["Cancel"]);
         if (confirmed != true) return;
-        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<OAuthClientService>().DeleteAsync(scope, client.ClientId, ct)),
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<OAuthClientService>().DeleteAsync(scope, client.ClientId, ct)),
                 L["OAuthClientDeleted", client.DisplayName]))
         {
             if (editingId == client.ClientId) ResetForm();

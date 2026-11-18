@@ -10,6 +10,7 @@ using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Mcp;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Search;
@@ -20,6 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
+ContextIndex.Core.Text.RegexDefaults.Apply();
 var parsed = CommandLine.Parse(args);
 if (parsed.Command is null or "help" or "--help" or "-h")
 {
@@ -42,6 +44,7 @@ try
         "projects" => await WithServicesAsync(configuration, sp => ProjectsAsync(sp, parsed)),
         "setup-admin" => await WithServicesAsync(configuration, sp => SetupAdminAsync(sp, parsed)),
         "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
+        "unlock" => await WithServicesAsync(configuration, sp => UnlockAsync(sp, parsed)),
         "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
         "migrate" => await WithServicesAsync(configuration, _ => { Console.WriteLine("Database is up to date."); return Task.FromResult(0); }),
         "info" => await WithServicesAsync(configuration, InfoAsync),
@@ -112,6 +115,14 @@ static async Task<int> IndexAsync(IServiceProvider services, ParsedCommand parse
     var exit = 0;
     foreach (var projectId in targets)
     {
+        // Same cross-process lease as the web host's coordinator: never index a project twice at the same time.
+        using var lease = ProjectIndexLease.TryAcquire(services.GetRequiredService<ContextIndex.Core.Settings.IDataPaths>(), projectId);
+        if (lease is null)
+        {
+            Console.Error.WriteLine($"{projectId}: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.");
+            exit = 1;
+            continue;
+        }
         using var runScope = services.CreateScope();
         var db = runScope.ServiceProvider.GetRequiredService<IIndexingDb>();
         var run = new IndexRun { ProjectId = projectId, Trigger = IndexTrigger.Cli, FullRebuild = parsed.Has("full"), Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow, RequestedBy = "cli" };
@@ -225,6 +236,18 @@ static async Task<int> SetupAdminAsync(IServiceProvider services, ParsedCommand 
     return 0;
 }
 
+static async Task<int> UnlockAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex unlock <user>");
+    using var scope = services.CreateScope();
+    var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    var user = await users.FindByNameAsync(parsed.Arguments[0]) ?? throw new NotFoundException("User not found.");
+    await users.SetLockoutEndDateAsync(user, null);
+    await users.ResetAccessFailedCountAsync(user);
+    Console.WriteLine($"User '{user.UserName}' unlocked.");
+    return 0;
+}
+
 static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedCommand parsed)
 {
     if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex reset-password <user>");
@@ -236,7 +259,8 @@ static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedComma
     var result = await users.ResetPasswordAsync(user, token, password);
     if (!result.Succeeded) return Fail(string.Join(" ", result.Errors.Select(e => e.Description)));
     await users.SetLockoutEndDateAsync(user, null);
-    Console.WriteLine("Password reset.");
+    await users.ResetAccessFailedCountAsync(user);
+    Console.WriteLine("Password reset; the account is unlocked and existing sessions are signed out.");
     return 0;
 }
 

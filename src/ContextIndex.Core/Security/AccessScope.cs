@@ -48,8 +48,11 @@ public sealed record AccessScope
     public bool IsAdministrator { get; init; }
     /// <summary>True for administrators.</summary>
     public bool CanManageAll { get; init; }
-    /// <summary>Projects that may be read. Null means every project.</summary>
-    public IReadOnlySet<string>? ReadableProjects { get; init; }
+    /// <summary>
+    /// Projects that may be read. Null means every project and must only be set explicitly for administrators and
+    /// trusted local processes; the default is the empty set (deny by default).
+    /// </summary>
+    public IReadOnlySet<string>? ReadableProjects { get; init; } = new HashSet<string>();
     /// <summary>Projects that may be managed (settings, folders, indexing). Null means every project.</summary>
     public IReadOnlySet<string>? ManageableProjects { get; init; } = new HashSet<string>();
     public string Channel { get; init; } = "ui";

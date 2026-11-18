@@ -28,6 +28,7 @@ public static class IdentityModule
         services.TryAddScoped<SetupService>();
         services.TryAddScoped<UserService>();
         services.TryAddSingleton<SetupToken>();
+        services.AddScoped<Projects.IProjectDeletionParticipant, IdentityProjectData>();
         return services;
     }
 }
