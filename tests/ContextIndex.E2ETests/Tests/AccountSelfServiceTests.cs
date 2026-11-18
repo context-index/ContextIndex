@@ -29,9 +29,8 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         var secretBox = dialog.Locator(".ci-secret");
         await Expect(secretBox).ToHaveTextAsync(new Regex("^cix_\\S{20,}$"));
         var secret = (await secretBox.InnerTextAsync()).Trim();
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Copy key" }).ClickAsync();
+        await CopyAndReadClipboardAsync(dialog.GetByRole(AriaRole.Button, new() { Name = "Copy key" }), text => text == secret, "the key in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        Assert.Equal(secret, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
         await dialog.GetByRole(AriaRole.Button, new() { Name = "I have stored the key" }).ClickAsync();
         await Expect(Dialog).ToHaveCountAsync(0);
         await Expect(Page.GetByText(secret)).ToHaveCountAsync(0);

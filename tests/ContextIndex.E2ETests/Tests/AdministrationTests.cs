@@ -258,14 +258,12 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         var mcpUrl = Server.BaseUrl + "/mcp";
         await Expect(Page.Locator(".mud-main-content")).ToContainTextAsync(mcpUrl);
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Copy: curl" }).ClickAsync();
+        var curl = await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy: curl" }), text => text.Length > 0, "the curl example");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        var curl = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
         Assert.Contains("curl", curl, StringComparison.Ordinal);
         Assert.Contains(Server.BaseUrl + "/api/v1/search", curl, StringComparison.Ordinal);
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL" }).First.ClickAsync();
-        Assert.Equal(mcpUrl, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
+        await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL" }).First, text => text == mcpUrl, "the MCP URL");
 
         var docs = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "API reference" }).First.ClickAsync());
         await docs.WaitForLoadStateAsync();

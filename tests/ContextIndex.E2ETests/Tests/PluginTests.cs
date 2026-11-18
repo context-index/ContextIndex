@@ -35,9 +35,8 @@ public sealed class PluginTests(ServerFixture fixture, PlaywrightFixture playwri
         await Expect(row).ToContainTextAsync("ContextIndex.Samples.ProtoAnalyzer.dll");
         await Expect(row).ToContainTextAsync("Not approved");
         await Expect(row).ToContainTextAsync(hash);
-        await row.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).ClickAsync();
+        await CopyAndReadClipboardAsync(row.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }), text => text == hash, "the hash in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        Assert.Equal(hash, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
         // The approval snippet already contains the hash of the unapproved assembly.
         await Expect(Page.Locator(".ci-codeblock").Filter(new() { HasText = "appsettings.json" })).ToContainTextAsync($"\"{hash}\"");
         await Expect(Page.GetByText("Protocol Buffers", new() { Exact = true })).ToHaveCountAsync(0);

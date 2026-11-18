@@ -159,6 +159,30 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         return value;
     }
 
+    // The clipboard of headless Chromium is the operating system's clipboard, shared by all tests running in parallel.
+    private static readonly SemaphoreSlim ClipboardGate = new(1, 1);
+
+    /// <summary>
+    /// Clicks a copy button and returns the clipboard text once it satisfies <paramref name="expected"/>. Copying is
+    /// asynchronous (the click returns before the text is written), and the clipboard is shared with the other tests, so
+    /// clipboard tests run one at a time and wait for the new content instead of reading it right after the click.
+    /// The context needs the clipboard-read/clipboard-write permissions.
+    /// </summary>
+    protected async Task<string> CopyAndReadClipboardAsync(ILocator copyButton, Func<string, bool> expected, string what)
+    {
+        await ClipboardGate.WaitAsync();
+        try
+        {
+            await Page.EvaluateAsync("() => navigator.clipboard.writeText('')");
+            await copyButton.ClickAsync();
+            return await EventuallyAsync(() => Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"), expected, what);
+        }
+        finally
+        {
+            ClipboardGate.Release();
+        }
+    }
+
     // ------------------------------------------------------------------ MudBlazor helpers
 
     /// <summary>Selects an option of a MudSelect identified by its label.</summary>
