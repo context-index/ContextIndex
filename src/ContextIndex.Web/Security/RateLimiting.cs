@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ContextIndex.Web.Security;
 
@@ -56,6 +57,7 @@ public static class RateLimiting
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.OnRejected = OnRejectedAsync;
             o.AddPolicy(AuthPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
                 "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.AuthPermitLimit, Window = settings.AuthWindow, QueueLimit = 0 }));
@@ -73,6 +75,27 @@ public static class RateLimiting
                 }));
         });
         return services;
+    }
+
+    /// <summary>
+    /// True for endpoints limited per client address (sign-in/setup, OAuth). Their limiter runs before authentication: the OAuth
+    /// server answers invalid token and authorization requests during authentication, and those must not bypass the limit.
+    /// </summary>
+    public static bool IsAnonymousPolicyEndpoint(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is AuthPolicy or OAuthPolicy;
+
+    /// <summary>429 with <c>Retry-After</c>; API, MCP and OAuth callers get an RFC 7807 problem response (UI pages render the error page).</summary>
+    private static async ValueTask OnRejectedAsync(OnRejectedContext context, CancellationToken cancellationToken)
+    {
+        var http = context.HttpContext;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            http.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var path = http.Request.Path;
+        if (path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/connect") || path.StartsWithSegments("/openapi"))
+        {
+            await Results.Problem("Too many requests. Wait before retrying.", statusCode: StatusCodes.Status429TooManyRequests, title: "Too many requests")
+                .ExecuteAsync(http);
+        }
     }
 
     /// <summary>

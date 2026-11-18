@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Security.Claims;
 using ContextIndex.Core.Security;
 using ContextIndex.Web.Security;
@@ -36,6 +37,22 @@ public sealed class RateLimitingTests : IClassFixture<RateLimitingTests.Fixture>
         Assert.Equal(HttpStatusCode.TooManyRequests, (await first.GetAsync("/api/v1/projects")).StatusCode);
         // Another caller is not affected by the first caller's exhausted budget.
         Assert.Equal(HttpStatusCode.OK, (await second.GetAsync("/api/v1/projects")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Rejected_api_and_mcp_requests_get_a_problem_response_with_retry_after()
+    {
+        var client = fixture.CreateKeyClient(await fixture.CreateKeyAsync(await fixture.CreateUserAsync("limited-3", Roles.Reader)));
+        for (var i = 0; i < 3; i++) Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/projects")).StatusCode);
+        foreach (var path in new[] { "/api/v1/projects", "/mcp" })
+        {
+            var rejected = path == "/mcp" ? await client.PostAsJsonAsync(path, new { jsonrpc = "2.0", id = 1, method = "tools/list" }) : await client.GetAsync(path);
+            Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+            Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
+            var problem = await rejected.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+            Assert.Equal(429, problem.GetProperty("status").GetInt32());
+            Assert.True(rejected.Headers.RetryAfter?.Delta > TimeSpan.Zero, "Retry-After is missing.");
+        }
     }
 
     [Fact]
@@ -82,5 +99,60 @@ public sealed class RateLimitingTests : IClassFixture<RateLimitingTests.Fixture>
         await Assert.ThrowsAsync<TooManyOperationsException>(() => limiter.AcquireAsync("u1", CancellationToken.None).AsTask());
         first.Dispose();
         foreach (var lease in queued) (await lease).Dispose();
+    }
+}
+
+/// <summary>
+/// Anonymous endpoints are limited per client address: sign-in (and setup), and the OAuth endpoints — including requests the
+/// OAuth server rejects itself (invalid codes or refresh tokens must not be guessable at full speed).
+/// </summary>
+public sealed class AnonymousRateLimitingTests : IClassFixture<AnonymousRateLimitingTests.Fixture>
+{
+    private readonly Fixture fixture;
+
+    public AnonymousRateLimitingTests(Fixture fixture) => this.fixture = fixture;
+
+    public sealed class Fixture : WebTestFactory, IAsyncLifetime
+    {
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+        {
+            ["ContextIndex:RateLimiting:AuthPermitLimit"] = "3",
+        };
+
+        public async ValueTask InitializeAsync() => await EnsureAdminAsync();
+    }
+
+    [Fact]
+    public async Task Sign_in_attempts_are_limited_per_client_address()
+    {
+        var first = fixture.CreateClientFrom("192.0.2.50");
+        for (var i = 0; i < 3; i++)
+            Assert.Equal(HttpStatusCode.Redirect, (await WebTestFactory.PostLoginAsync(first, "admin", "wrong-password-" + i)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await WebTestFactory.PostLoginAsync(first, "admin", WebTestFactory.AdminPassword)).StatusCode);
+        // Another client address has its own budget.
+        var second = fixture.CreateClientFrom("192.0.2.51");
+        Assert.Equal("/", (await WebTestFactory.PostLoginAsync(second, "admin", WebTestFactory.AdminPassword)).Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Oauth_token_requests_are_limited_per_client_address_even_when_the_oauth_server_rejects_them()
+    {
+        var client = fixture.CreateClientFrom("192.0.2.60", baseAddress: "https://localhost");
+        var statuses = new List<HttpStatusCode>();
+        for (var i = 0; i < 61; i++)
+        {
+            statuses.Add((await client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "refresh_token", ["refresh_token"] = "guess-" + i, ["client_id"] = "unknown-client",
+            }))).StatusCode);
+        }
+        // Unknown client: invalid_client (401) — answered by the OAuth server itself, still counted.
+        Assert.All(statuses.Take(60), s => Assert.True(s is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized, s.ToString()));
+        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[60]);
+        var other = fixture.CreateClientFrom("192.0.2.61", baseAddress: "https://localhost");
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, (await other.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "refresh_token", ["refresh_token"] = "guess", ["client_id"] = "unknown-client",
+        }))).StatusCode);
     }
 }

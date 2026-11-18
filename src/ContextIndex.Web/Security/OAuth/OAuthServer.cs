@@ -73,6 +73,7 @@ public static class OAuthServerRegistration
     public static void AddContextIndexOAuth(this IServiceCollection services, AuthenticationBuilder authentication, ContextIndexOptions options)
     {
         var oauth = options.OAuth;
+        services.RestrictOpenIddictLogging();
         services.AddOpenIddict()
             .AddCore(o => o.UseEntityFrameworkCore().UseDbContext<ContextIndexDbContext>())
             .AddServer(o =>

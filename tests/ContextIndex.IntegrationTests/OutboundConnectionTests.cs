@@ -1,0 +1,181 @@
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Embeddings;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace ContextIndex.IntegrationTests;
+
+/// <summary>
+/// The only outbound connections besides Git remotes and the OIDC provider: model downloads (size cap before the checksum,
+/// SHA-256 verification, nothing installed on failure) and HTTP embedding servers (loopback only unless allowed per
+/// profile, redirects never followed).
+/// </summary>
+public sealed class OutboundConnectionTests
+{
+    /// <summary>A real HTTP server on a loopback port (Kestrel) with one request handler.</summary>
+    private sealed class LocalServer : IAsyncDisposable
+    {
+        private readonly WebApplication app;
+        private int requests;
+
+        private LocalServer(WebApplication app) => this.app = app;
+
+        public string BaseUrl { get; private set; } = "";
+        public int Requests => requests;
+        public long BytesSent;
+
+        public static async Task<LocalServer> StartAsync(Func<HttpContext, LocalServer, Task> handler)
+        {
+            var builder = WebApplication.CreateSlimBuilder();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            builder.Logging.ClearProviders();
+            var app = builder.Build();
+            var server = new LocalServer(app);
+            app.Run(context =>
+            {
+                Interlocked.Increment(ref server.requests);
+                return handler(context, server);
+            });
+            await app.StartAsync();
+            server.BaseUrl = app.Urls.First().TrimEnd('/');
+            return server;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await app.StopAsync();
+            await app.DisposeAsync();
+        }
+    }
+
+    private static ModelDownloadService Downloads(TestEnvironment env, string mirror) => new(
+        env.Services.GetRequiredService<IHttpClientFactory>(), env.Services.GetRequiredService<IDataPaths>(),
+        env.Services.GetRequiredService<IEmbeddingService>(), new ContextIndexOptions { Models = new ModelOptions { DownloadBaseUrl = mirror } },
+        NullLogger<ModelDownloadService>.Instance);
+
+    private static void AssertNothingInstalled(ModelDownloadService downloads, CatalogModel model, string modelsDirectory)
+    {
+        var state = downloads.GetState(model.Id);
+        Assert.False(state.Installed);
+        Assert.NotNull(state.Error);
+        // No model folder and no (partial) files. A staging folder can remain while another process (e.g. a virus scanner on
+        // Windows) still holds the deleted file; it is empty and removed by the next download.
+        Assert.False(Directory.Exists(Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(model.Id))));
+        Assert.Empty(Directory.EnumerateFiles(modelsDirectory, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task Downloads_with_a_wrong_checksum_are_discarded()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await using var mirror = await LocalServer.StartAsync(async (context, _) => await context.Response.WriteAsync("not the model\n"));
+        var downloads = Downloads(env, mirror.BaseUrl);
+        var model = ModelCatalog.Models[0];
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
+        Assert.Contains("Checksum mismatch", error.Message, StringComparison.Ordinal);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
+    }
+
+    [Fact]
+    public async Task Downloads_announcing_more_than_the_catalog_size_are_refused_before_reading()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var model = ModelCatalog.Models[0];
+        await using var mirror = await LocalServer.StartAsync(async (context, server) =>
+        {
+            context.Response.ContentLength = model.Files[0].SizeBytes * 2;
+            await context.Response.Body.WriteAsync(new byte[1024]);
+            Interlocked.Add(ref server.BytesSent, 1024);
+            await context.Response.Body.FlushAsync();
+        });
+        var downloads = Downloads(env, mirror.BaseUrl);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
+        Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
+    }
+
+    [Fact]
+    public async Task Streamed_downloads_are_cut_off_at_the_catalog_size()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var model = ModelCatalog.Models[0];
+        var file = model.Files[0];
+        var limit = file.SizeBytes + Math.Max(64 * 1024, file.SizeBytes / 100);
+        await using var mirror = await LocalServer.StartAsync(async (context, server) =>
+        {
+            // No Content-Length (chunked): the client has to stop reading itself.
+            var chunk = new byte[1 << 20];
+            try
+            {
+                for (var sent = 0L; sent < file.SizeBytes * 3 && !context.RequestAborted.IsCancellationRequested; sent += chunk.Length)
+                {
+                    await context.Response.Body.WriteAsync(chunk, context.RequestAborted);
+                    Interlocked.Add(ref server.BytesSent, chunk.Length);
+                }
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException)
+            {
+                // The client stopped reading.
+            }
+        });
+        var downloads = Downloads(env, mirror.BaseUrl);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
+        Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
+        // Thrown by the streaming check (there is no Content-Length): reading stopped at the limit, before the checksum.
+        Assert.Contains($"> {limit} bytes", error.Message, StringComparison.Ordinal);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
+    }
+
+    private static IEmbeddingProviderFactory Factory(TestEnvironment env, string id) =>
+        env.Services.GetServices<IEmbeddingProviderFactory>().Single(f => f.ProviderId == id);
+
+    private static EmbeddingProviderContext Context(TestEnvironment env) => new() { ModelsDirectory = Path.Combine(env.DataDirectory, "models"), Services = env.Services };
+
+    [Theory]
+    [InlineData("ollama", "http://192.0.2.10:11434", false, false)]
+    [InlineData("ollama", "http://embeddings.example.org", false, false)]
+    [InlineData("ollama", "http://127.0.0.1.example.org:11434", false, false)]
+    [InlineData("ollama", "ftp://127.0.0.1/embed", true, false)]
+    [InlineData("ollama", "http://127.0.0.1:11434", false, true)]
+    [InlineData("ollama", "http://localhost:11434", false, true)]
+    [InlineData("ollama", "http://[::1]:11434", false, true)]
+    [InlineData("ollama", "https://embeddings.example.org", true, true)]
+    [InlineData("openai-compatible", "http://192.0.2.10:1234/v1", false, false)]
+    [InlineData("openai-compatible", "http://127.0.0.1:1234/v1", false, true)]
+    public async Task Embedding_endpoints_must_be_loopback_unless_the_profile_allows_remote_hosts(string provider, string endpoint, bool allowRemote, bool accepted)
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var profile = new EmbeddingProfile { Id = "p", Provider = provider, Model = "m", Endpoint = endpoint, AllowRemoteEndpoint = allowRemote };
+        var create = () => Factory(env, provider).Create(profile, Context(env));
+        if (accepted) Assert.NotNull(create());
+        else Assert.Throws<ArgumentException>(create);
+    }
+
+    [Theory]
+    [InlineData("ollama", "/api/embed")]
+    [InlineData("openai-compatible", "/v1/embeddings")]
+    public async Task Embedding_servers_cannot_redirect_requests_elsewhere(string provider, string path)
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        // The redirect target would answer correctly; it must never receive the source text.
+        await using var target = await LocalServer.StartAsync(async (context, _) =>
+            await context.Response.WriteAsync("""{"embeddings":[[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8]],"data":[{"index":0,"embedding":[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8]}]}"""));
+        await using var redirecting = await LocalServer.StartAsync((context, _) =>
+        {
+            context.Response.StatusCode = StatusCodes.Status307TemporaryRedirect;
+            context.Response.Headers.Location = target.BaseUrl + path;
+            return Task.CompletedTask;
+        });
+        var profile = new EmbeddingProfile { Id = "p", Provider = provider, Model = "m", Endpoint = redirecting.BaseUrl + (provider == "ollama" ? "" : "/v1") };
+        var embedder = Factory(env, provider).Create(profile, Context(env));
+        await Assert.ThrowsAsync<HttpRequestException>(() => embedder.EmbedAsync(["confidential source text"], EmbeddingPurpose.Passage, CancellationToken.None));
+        Assert.Equal(1, redirecting.Requests);
+        Assert.Equal(0, target.Requests);
+    }
+}

@@ -238,8 +238,15 @@ public static class ApiEndpoints
         admin.MapGet("/models", (ModelDownloadService models) =>
             Results.Ok(ModelCatalog.Models.Select(m => new { m.Id, m.DisplayName, m.Description, m.Dimensions, m.License, m.TotalBytes, state = models.GetState(m.Id) })))
             .WithSummary("Built-in embedding models and their download state.").Produces(StatusCodes.Status200OK, contentType: "application/json");
-        admin.MapPost("/models/{id}/download", (ModelDownloadService models, string id) =>
-            models.StartDownload(id) ? Results.Accepted() : Results.Problem("A download is already running.", statusCode: 409))
+        admin.MapPost("/models/{id}/download", async (HttpContext http, ModelDownloadService models, IAuditLog audit, string id) =>
+            {
+                if (!models.StartDownload(id)) return Results.Problem("A download is already running.", statusCode: 409);
+                // Administrator-initiated outbound connection: audited like the UI action.
+                var scope = await http.GetAccessScopeAsync();
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = id },
+                    http.RequestAborted);
+                return Results.Accepted();
+            })
             .WithSummary("Start downloading a built-in embedding model.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
         admin.MapGet("/users", async (HttpContext http, UserService users) => Results.Ok(await users.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Users with roles.").Produces<IReadOnlyList<UserSummary>>();

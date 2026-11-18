@@ -1,0 +1,40 @@
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Infrastructure.Configuration;
+
+/// <summary>
+/// Data Protection key ring (cookies, antiforgery, OAuth keys, password-reset tokens, encrypted settings) in
+/// <c>&lt;data&gt;/keys</c>, encrypted at rest: with the certificate from <c>ContextIndex:DataProtection:CertificatePath</c> when
+/// configured, otherwise with DPAPI on Windows. On Linux/macOS without a certificate the keys are stored unencrypted —
+/// protect the data directory. Every component that uses the key ring (web host, command-line tool, database bootstrap)
+/// must use this setup: a key created without it would be written unencrypted, and certificate-protected keys could not
+/// be read.
+/// </summary>
+public static class DataProtectionSetup
+{
+    public const string ApplicationName = "ContextIndex";
+
+    public static IServiceCollection AddContextIndexDataProtection(this IServiceCollection services, string keysDirectory, ContextIndexOptions options)
+    {
+        services.AddDataProtection().UseContextIndexKeyRing(keysDirectory, options.DataProtection);
+        return services;
+    }
+
+    /// <summary>Persists the key ring in <paramref name="keysDirectory"/> with the application name and key encryption at rest.</summary>
+    public static IDataProtectionBuilder UseContextIndexKeyRing(this IDataProtectionBuilder builder, string keysDirectory, DataProtectionOptions? options)
+    {
+        builder.PersistKeysToFileSystem(new DirectoryInfo(keysDirectory)).SetApplicationName(ApplicationName);
+        if (!string.IsNullOrWhiteSpace(options?.CertificatePath))
+        {
+            var certificate = X509CertificateLoader.LoadPkcs12FromFile(options.CertificatePath, options.CertificatePassword);
+            builder.ProtectKeysWithCertificate(certificate);
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            builder.ProtectKeysWithDpapi();
+        }
+        return builder;
+    }
+}

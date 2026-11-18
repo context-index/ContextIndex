@@ -47,6 +47,9 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
     {
         var target = Path.Combine(paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id));
         var staging = target + ".download-" + Guid.NewGuid().ToString("N")[..8];
+        // Leftovers of earlier failed attempts (see DeleteStagingAsync) are removed first.
+        foreach (var stale in Directory.EnumerateDirectories(paths.ModelsDirectory, Path.GetFileName(target) + ".download-*"))
+            await DeleteStagingAsync(stale, attempts: 1);
         Directory.CreateDirectory(staging);
         long done = 0;
         try
@@ -94,8 +97,34 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         catch (Exception ex)
         {
             active[model.Id] = new ModelInstallState(model.Id, false, false, 0, ex.Message, 0);
-            try { Directory.Delete(staging, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            await DeleteStagingAsync(staging);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Removes the unverified partial download. On Windows a freshly written large file can be held by another process
+    /// (e.g. a virus scanner): its deletion is then pending and removing the folder fails as "not empty", so the deletion is
+    /// retried; a folder that still remains is removed by the next download of the model.
+    /// </summary>
+    private async Task DeleteStagingAsync(string staging, int attempts = 10)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt >= attempts)
+                {
+                    logger.LogWarning(ex, "The partial download in {Directory} could not be removed", staging);
+                    return;
+                }
+                await Task.Delay(TimeSpan.FromMilliseconds(100 * attempt));
+            }
         }
     }
 

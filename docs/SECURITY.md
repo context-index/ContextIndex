@@ -64,18 +64,22 @@ from an external sign-in apply to the interactive session only).
 ## Hardening
 
 Rate limiting (sign-in/setup and dynamic client registration: 10 per 5 minutes per IP; OAuth authorize/token/revoke: 60 per
-minute per IP; API/MCP: token bucket per API key, then per user, then per client address — evaluated after authentication;
-UI queries: per-user concurrency limit), OAuth endpoints over HTTPS only (plain HTTP from loopback clients or with
+minute per IP — these per-address limits are evaluated before authentication, so requests the OAuth server rejects itself
+count too; API/MCP: token bucket per API key, then per user, then per client address — evaluated after authentication;
+UI queries: per-user concurrency limit; rejections are 429 with `Retry-After`, as problem details for API/MCP/OAuth), OAuth endpoints over HTTPS only (plain HTTP from loopback clients or with
 `AllowInsecureHttp` behind a TLS proxy), CSP `form-action` extended only by the registered redirect origin of a pending
 authorization request, security headers (CSP,
 `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`), `Cache-Control: no-store` for API/MCP,
 HSTS in central mode, loopback-only binding in local mode, problem-details errors without stack traces in production.
-Unexpected (framework) exception messages are logged but never returned to API, MCP or UI callers. Analyzer plugins run with
+Unexpected (framework) exception messages are logged but never returned to API, MCP or UI callers. Passwords, API keys,
+OAuth codes, PKCE verifiers and tokens are never logged; OpenIddict's log categories are therefore capped at Warning
+(it logs token requests at Information and tokens at Trace level). Analyzer plugins run with
 timeouts on the thread pool, regular expressions have a default match timeout, and invalid `.gitignore`/exclusion patterns are
 reported instead of breaking a scan.
 
 Data Protection keys (cookies, antiforgery, encrypted settings) live in `<data>/keys` and are encrypted at rest with DPAPI on
-Windows, or with a certificate configured via `ContextIndex:DataProtection:CertificatePath`. On Linux/macOS without a certificate
+Windows, or with a certificate configured via `ContextIndex:DataProtection:CertificatePath` (web host, command-line tool and
+database bootstrap alike). On Linux/macOS without a certificate
 they are stored unencrypted: restrict the data directory to the service account (it also contains the database and mirrors).
 
 Deleting a project cancels its indexing, and removes its index data, runs, diagnostics, permissions and API-key project scopes (keys
@@ -87,7 +91,7 @@ that were scoped only to that project are revoked); the audit log is kept. Index
 Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
 creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
 rejected refreshes, project changes, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
-failures) are written to the audit log
+failures, model downloads, `contextindex unlock` and `reset-password`) are written to the audit log
 (UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries
 (`settings.updated`, `embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`,
 list items as `+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted;
@@ -121,6 +125,29 @@ administrator approves one exact package, either in the configuration (`Approved
   A plugin cannot replace a built-in analyzer (ids of built-in analyzers win) or another active plugin's analyzers.
 - **Audit.** `plugin.approved`, `plugin.revoked`, `plugin.loaded` (also at startup, actor `system`), `plugin.load-failed`,
   `plugin.unloaded`, `plugin.restart-required`, `plugin.rescanned` and `plugin.reindex-requested`.
+
+## Security test coverage
+
+Regression tests per area (integration tests in `tests/ContextIndex.IntegrationTests` unless noted):
+
+| Area | Test classes |
+| --- | --- |
+| Local accounts, password policy, lockout, CLI recovery | `AuthenticationSecurityTests`, `CentralModeAuthenticationTests`, `CliAccountRecoveryTests` |
+| First-run setup | `SetupSecurityTests` |
+| Sessions, cookies, CSRF, antiforgery | `SessionSecurityTests`, `HttpHardeningTests`, `CentralModeHardeningTests`, `AuthenticationSecurityTests` |
+| Authorization, project isolation, admin re-checks | `ProjectIsolationTests`, `AuthorizationMatrixTests`, `WebSecurityTests`, `LinkAndPathExposureTests`, `Reports/ReportTests`, `UnitTests/Security/AccessScopeTests` |
+| API keys | `ApiKeySecurityTests`, `WebSecurityTests` |
+| OAuth server, external OIDC | `OAuth/OAuthAuthorizationServerTests`, `OAuth/OAuthDynamicRegistrationTests`, `OAuth/ExternalOidcSignInTests` |
+| Headers, CSP, HSTS, host filtering, forwarded headers | `HttpHardeningTests`, `CentralModeHardeningTests`, `ExplicitAllowedHostsTests`, `SetupSecurityTests` |
+| Rate limiting, request limits | `RateLimitingTests`, `AnonymousRateLimitingTests`, `HttpHardeningTests`, `ProjectIsolationTests` |
+| Error sanitizing | `ErrorSanitizingTests`, `UnitTests/Security/SafeErrorsTests` |
+| Source policy, Git hardening, read-only sources | `SourcePolicyTests`, `Git/GitHardeningTests`, `Git/GitSourceTests`, `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests` |
+| MCP read-only tools | `Mcp/McpHttpProtocolTests`, `Mcp/McpStdioProtocolTests` |
+| Plugins | `PluginLoaderTests`, `PluginIntegrityTests`, `Indexing/SecureDefaultsTests` |
+| Key ring protection, secrets in logs, audit | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/ConfigurationAuditTests` |
+| Outbound connections (models, embeddings) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
+| Project deletion, indexing lease | `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests` |
+| Committed files | `RepositoryHygieneTests` |
 
 ## Reporting vulnerabilities
 

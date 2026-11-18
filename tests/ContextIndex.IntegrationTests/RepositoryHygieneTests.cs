@@ -19,7 +19,8 @@ public sealed class RepositoryHygieneTests
     public void Tracked_files_contain_no_runtime_data_or_key_material()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
-        Assert.SkipWhen(root is null || !Directory.Exists(Path.Combine(root, ".git")), "Not running from a Git working copy.");
+        // ".git" is a folder in a clone and a file in a linked worktree.
+        Assert.SkipWhen(root is null || !(Directory.Exists(Path.Combine(root, ".git")) || File.Exists(Path.Combine(root, ".git"))), "Not running from a Git working copy.");
         var files = Git(root!, "ls-files", "-z").Split('\0', StringSplitOptions.RemoveEmptyEntries);
         Assert.NotEmpty(files);
 

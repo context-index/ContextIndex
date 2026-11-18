@@ -57,15 +57,7 @@ public static class ContextIndexWebHost
         // ---------------------------------------------------------------- identity & authentication
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
             {
-                o.Password.RequiredLength = 12;
-                o.Password.RequireNonAlphanumeric = false;
-                o.Password.RequireUppercase = false;
-                o.Password.RequireLowercase = false;
-                o.Password.RequireDigit = false;
-                o.Password.RequiredUniqueChars = 4;
-                o.Lockout.MaxFailedAccessAttempts = 5;
-                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-                o.Lockout.AllowedForNewUsers = true;
+                AccountPolicy.Apply(o);
                 o.User.RequireUniqueEmail = false;
                 o.SignIn.RequireConfirmedAccount = false;
             })
@@ -226,7 +218,14 @@ public static class ContextIndexWebHost
         if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
         if (!app.Environment.IsDevelopment())
         {
-            app.UseExceptionHandler("/error", createScopeForErrors: true);
+            // API, MCP and OAuth callers get an RFC 7807 problem response, UI requests the error page; exception details are
+            // only logged (by the exception handler middleware).
+            app.UseWhen(context => IsMachineEndpoint(context.Request.Path), machine => machine.UseExceptionHandler(new ExceptionHandlerOptions
+            {
+                ExceptionHandler = context => Results.Problem(SafeErrors.GenericMessage, statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected error").ExecuteAsync(context),
+            }));
+            app.UseWhen(context => !IsMachineEndpoint(context.Request.Path), ui => ui.UseExceptionHandler("/error", createScopeForErrors: true));
             if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
         }
         if (options.OAuth.Enabled) app.UseMiddleware<OAuthTransportSecurityMiddleware>();
@@ -270,9 +269,12 @@ public static class ContextIndexWebHost
         });
         app.UseStaticFiles();
         app.UseMiddleware<SetupRedirectMiddleware>();
+        // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
+        // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
+        app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
         app.UseAuthentication();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
-        app.UseRateLimiter();
+        app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
         app.UseAuthorization();
         app.UseAntiforgery();
 
