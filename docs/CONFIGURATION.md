@@ -104,6 +104,12 @@ projects require manage permission on the linked project.
 | Respect .gitignore | On by default. |
 
 Worktrees can be registered as separate folders; each document keeps its branch and commit, and search can filter by branch.
+When two or more working-tree folders (`Auto`/`WorkingTree`) of one project resolve to the same Git repository (same common
+Git directory) but to different worktrees or branches, ContextIndex does not block this but warns: the indexing run records a
+warning diagnostic (component `git`, visible under **Indexing → Diagnostics** and `GET /api/v1/manage/runs/diagnostics`) and
+the project page shows a hint after **Refresh Git info**. Several folders inside the same worktree and branch (e.g. `docs/` and
+`src/`) and `Ref`/`RemoteMirror` folders (committed snapshots) do not trigger the warning. Prefer separate projects per branch,
+or use the branch filter when searching.
 
 ## Embeddings
 

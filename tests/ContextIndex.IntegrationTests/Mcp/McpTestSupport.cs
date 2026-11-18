@@ -1,0 +1,254 @@
+using System.Text.Json;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+
+namespace ContextIndex.IntegrationTests.Mcp;
+
+/// <summary>Shared expectations for the MCP tool surface (both transports).</summary>
+internal static class McpTestSupport
+{
+    public static readonly string[] ExpectedTools =
+    [
+        "search_knowledge", "get_document", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
+        "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
+    ];
+
+    /// <summary>Required arguments per tool (from the JSON input schema).</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> RequiredArguments = new Dictionary<string, string[]>
+    {
+        ["search_knowledge"] = ["query"],
+        ["get_document"] = [],
+        ["get_document_hierarchy"] = ["projectId"],
+        ["get_table_details"] = ["table"],
+        ["find_entities"] = ["name"],
+        ["get_entity_relationships"] = ["entity"],
+        ["trace_dependencies"] = ["entity"],
+        ["analyze_impact"] = ["entity"],
+        ["get_impact_diagram"] = ["entity"],
+        ["get_project_information"] = [],
+        ["get_indexing_status"] = [],
+    };
+
+    public static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    /// <summary>tools/list: all tools are present, annotated read-only/non-destructive/idempotent/closed-world and have object schemas.</summary>
+    public static async Task AssertToolListAsync(McpClient client)
+    {
+        var tools = await client.ListToolsAsync(cancellationToken: Ct);
+        Assert.Equal(ExpectedTools.Order(StringComparer.Ordinal), tools.Select(t => t.Name).Order(StringComparer.Ordinal));
+        foreach (var tool in tools.Select(t => t.ProtocolTool))
+        {
+            Assert.False(string.IsNullOrWhiteSpace(tool.Description), tool.Name);
+            var annotations = tool.Annotations;
+            Assert.NotNull(annotations);
+            Assert.True(annotations.ReadOnlyHint, tool.Name);
+            Assert.False(annotations.DestructiveHint, tool.Name);
+            Assert.True(annotations.IdempotentHint, tool.Name);
+            Assert.False(annotations.OpenWorldHint, tool.Name);
+
+            var schema = tool.InputSchema;
+            Assert.Equal("object", schema.GetProperty("type").GetString());
+            var properties = schema.GetProperty("properties");
+            var required = schema.TryGetProperty("required", out var r) ? r.EnumerateArray().Select(e => e.GetString()!).ToArray() : [];
+            Assert.Equal(RequiredArguments[tool.Name].Order(StringComparer.Ordinal), required.Order(StringComparer.Ordinal));
+            foreach (var name in required) Assert.True(properties.TryGetProperty(name, out _), $"{tool.Name}: {name}");
+            // The cancellation token is not part of the protocol surface.
+            Assert.False(properties.TryGetProperty("cancellationToken", out _), tool.Name);
+        }
+        var search = tools.Single(t => t.Name == "search_knowledge").ProtocolTool.InputSchema.GetProperty("properties");
+        foreach (var name in new[] { "projectIds", "mode", "page", "pageSize", "documentKinds", "branch", "pathPrefix", "includeLinkedProjects", "approvedOnly", "committedOnly" })
+            Assert.True(search.TryGetProperty(name, out _), "search_knowledge." + name);
+        Assert.Equal("integer", search.GetProperty("pageSize").GetProperty("type").GetString());
+    }
+
+    public static async Task<JsonElement> CallOkAsync(McpClient client, string tool, Dictionary<string, object?> arguments)
+    {
+        var result = await client.CallToolAsync(tool, arguments, cancellationToken: Ct);
+        var text = Text(result);
+        Assert.True(result.IsError is not true, $"{tool} failed: {text}");
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            return document.RootElement.Clone();
+        }
+        catch (JsonException)
+        {
+            // Plain-text tools (Mermaid) return a JSON string or raw text.
+            return JsonSerializer.SerializeToElement(text);
+        }
+    }
+
+    public static async Task<string> CallErrorAsync(McpClient client, string tool, Dictionary<string, object?> arguments)
+    {
+        var result = await client.CallToolAsync(tool, arguments, cancellationToken: Ct);
+        Assert.True(result.IsError, $"{tool} unexpectedly succeeded: {Text(result)}");
+        return Text(result);
+    }
+
+    public static string Text(CallToolResult result) =>
+        string.Concat(result.Content.OfType<TextContentBlock>().Select(c => c.Text));
+
+    /// <summary>A location citation: project, path and a valid 1-based line range.</summary>
+    public static void AssertCitation(JsonElement location, string? projectProperty = "projectId")
+    {
+        if (projectProperty is not null) Assert.False(string.IsNullOrEmpty(location.GetProperty(projectProperty).GetString()));
+        Assert.False(string.IsNullOrEmpty(location.GetProperty("path").GetString()));
+        var start = location.GetProperty("startLine").GetInt32();
+        Assert.True(start >= 1, location.ToString());
+        if (location.TryGetProperty("endLine", out var end)) Assert.True(end.GetInt32() >= start, location.ToString());
+    }
+
+    /// <summary>Calls every tool with valid arguments against the indexed shop-system corpus and checks result shapes and citations.</summary>
+    public static async Task AssertEveryToolWorksAsync(McpClient client, bool expectSemantic)
+    {
+        // search_knowledge
+        var search = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["pageSize"] = 5 });
+        Assert.Equal("orders", search.GetProperty("query").GetString());
+        Assert.Equal(expectSemantic ? "hybrid" : "keyword", search.GetProperty("modeUsed").GetString());
+        var results = search.GetProperty("results").EnumerateArray().ToList();
+        Assert.NotEmpty(results);
+        Assert.True(results.Count <= 5);
+        foreach (var r in results)
+        {
+            AssertCitation(r);
+            Assert.True(r.GetProperty("documentId").GetInt64() > 0);
+            Assert.False(string.IsNullOrEmpty(r.GetProperty("excerpt").GetString()));
+            Assert.True(r.GetProperty("excerptStartLine").GetInt32() >= 1);
+        }
+        var first = results[0];
+
+        // get_document by id and by project + path
+        var byId = await CallOkAsync(client, "get_document", new() { ["documentId"] = first.GetProperty("documentId").GetInt64(), ["includeOutline"] = true });
+        Assert.Equal(first.GetProperty("path").GetString(), byId.GetProperty("document").GetProperty("path").GetString());
+        Assert.Equal(1, byId.GetProperty("startLine").GetInt32());
+        Assert.False(string.IsNullOrEmpty(byId.GetProperty("content").GetString()));
+        var byPath = await CallOkAsync(client, "get_document", new() { ["projectId"] = "shop-db", ["path"] = "schema.sql", ["startLine"] = 2, ["endLine"] = 4 });
+        Assert.Equal(2, byPath.GetProperty("startLine").GetInt32());
+        Assert.Equal(4, byPath.GetProperty("endLine").GetInt32());
+        Assert.StartsWith("CREATE TABLE sales.Customers", byPath.GetProperty("content").GetString());
+
+        // get_document_hierarchy
+        var hierarchy = await CallOkAsync(client, "get_document_hierarchy", new() { ["projectId"] = "shop-docs" });
+        Assert.Equal("shop-docs", hierarchy.GetProperty("projectId").GetString());
+        var root = hierarchy.GetProperty("roots").EnumerateArray().First();
+        Assert.Equal("1.1", root.GetProperty("numbering").GetString());
+        Assert.Contains(root.GetProperty("children").EnumerateArray(), c => c.GetProperty("numbering").GetString() == "1.1.1");
+
+        // get_table_details
+        var table = await CallOkAsync(client, "get_table_details", new() { ["table"] = "sales.Orders" });
+        Assert.Equal("table:sales.orders", table.GetProperty("table").GetProperty("key").GetString());
+        AssertCitation(table.GetProperty("table").GetProperty("primaryLocation"));
+        Assert.Contains(table.GetProperty("columns").EnumerateArray(), c => c.GetProperty("name").GetString()!.Equals("CustomerId", StringComparison.OrdinalIgnoreCase));
+        Assert.All(table.GetProperty("referencedBy").EnumerateArray(), r => AssertCitation(r.GetProperty("evidence")));
+
+        // find_entities
+        var entities = await CallOkAsync(client, "find_entities", new() { ["name"] = "Orders", ["kinds"] = new[] { "table" } });
+        var found = entities.GetProperty("entities").EnumerateArray().ToList();
+        Assert.Contains(found, e => e.GetProperty("key").GetString() == "table:sales.orders");
+        Assert.All(found, e => AssertCitation(e.GetProperty("primaryLocation")));
+
+        // get_entity_relationships
+        var relations = await CallOkAsync(client, "get_entity_relationships", new() { ["entity"] = "table:sales.orders" });
+        var incoming = relations.GetProperty("incoming").EnumerateArray().ToList();
+        Assert.Contains(incoming, r => r.GetProperty("otherKey").GetString() == "table:sales.orderlines" && r.GetProperty("certainty").GetString() == "verified");
+        Assert.All(incoming, r => AssertCitation(r.GetProperty("evidence")));
+        Assert.DoesNotContain(incoming.Concat(relations.GetProperty("outgoing").EnumerateArray()), r => r.GetProperty("certainty").GetString() == "inferred");
+
+        // trace_dependencies
+        var trace = await CallOkAsync(client, "trace_dependencies", new() { ["entity"] = "table:sales.orders", ["direction"] = "upstream", ["depth"] = 2 });
+        Assert.Equal("table:sales.orders", trace.GetProperty("root").GetProperty("key").GetString());
+        Assert.NotEmpty(trace.GetProperty("edges").EnumerateArray());
+        Assert.All(trace.GetProperty("edges").EnumerateArray(), e => AssertCitation(e.GetProperty("evidence")));
+        Assert.True(trace.TryGetProperty("completeness", out _));
+
+        // analyze_impact
+        var impact = await CallOkAsync(client, "analyze_impact", new() { ["entity"] = "table:sales.orders", ["includeDiagram"] = true });
+        Assert.Equal("table:sales.orders", impact.GetProperty("target").GetProperty("key").GetString());
+        var items = impact.GetProperty("groups").EnumerateArray().SelectMany(g => g.GetProperty("items").EnumerateArray()).ToList();
+        Assert.Contains(items, i => i.GetProperty("entity").GetProperty("key").GetString() == "table:sales.orderlines");
+        Assert.All(items, i => Assert.False(string.IsNullOrEmpty(i.GetProperty("explanation").GetString())));
+        Assert.Contains("flowchart", impact.GetProperty("mermaid").GetString());
+        Assert.False(string.IsNullOrEmpty(impact.GetProperty("disclaimer").GetString()));
+
+        // get_impact_diagram
+        var diagram = await CallOkAsync(client, "get_impact_diagram", new() { ["entity"] = "table:sales.orders" });
+        Assert.Contains("flowchart", diagram.ValueKind == JsonValueKind.String ? diagram.GetString() : diagram.ToString());
+
+        // get_project_information
+        var list = await CallOkAsync(client, "get_project_information", new());
+        var projects = list.EnumerateArray().Select(p => p.GetProperty("id").GetString()).ToList();
+        Assert.All(ShopSystemCorpus.Projects, p => Assert.Contains(p, projects));
+        var info = await CallOkAsync(client, "get_project_information", new() { ["projectId"] = "shop-docs" });
+        Assert.Equal("shop-docs", info.GetProperty("id").GetString());
+        Assert.True(info.GetProperty("documents").GetInt64() >= 1);
+        Assert.Contains("shop-db", info.GetProperty("linkedProjects").EnumerateArray().Select(e => e.GetString()));
+
+        // get_indexing_status
+        var status = await CallOkAsync(client, "get_indexing_status", new() { ["projectId"] = "shop-db" });
+        Assert.Equal(JsonValueKind.Object, status.ValueKind);
+    }
+
+    /// <summary>Errors are tool results with isError (unknown, ambiguous, invalid arguments), never protocol failures.</summary>
+    public static async Task AssertErrorsAreToolResultsAsync(McpClient client)
+    {
+        var unknown = await CallErrorAsync(client, "get_entity_relationships", new() { ["entity"] = "table:does.not_exist" });
+        Assert.Contains("No indexed entity", unknown);
+        var ambiguous = await CallErrorAsync(client, "analyze_impact", new() { ["entity"] = "Orders" });
+        Assert.Contains("Candidates", ambiguous);
+        Assert.Contains("table:sales.orders", ambiguous);
+        Assert.Contains("table:archive.orders", ambiguous);
+        var badMode = await CallErrorAsync(client, "search_knowledge", new() { ["query"] = "orders", ["mode"] = "fuzzy" });
+        Assert.Contains("Mode", badMode);
+        var badDirection = await CallErrorAsync(client, "trace_dependencies", new() { ["entity"] = "table:sales.orders", ["direction"] = "sideways" });
+        Assert.Contains("direction", badDirection);
+        var unknownProject = await CallErrorAsync(client, "get_document_hierarchy", new() { ["projectId"] = "no-such-project" });
+        Assert.Contains("not found", unknownProject);
+        await CallErrorAsync(client, "search_knowledge", new() { ["query"] = "" });
+    }
+
+    /// <summary>Pagination arguments and limit clamping.</summary>
+    public static async Task AssertPaginationAndLimitsAsync(McpClient client)
+    {
+        var page1 = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["mode"] = "keyword", ["pageSize"] = 1, ["page"] = 1 });
+        var page2 = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["mode"] = "keyword", ["pageSize"] = 1, ["page"] = 2 });
+        Assert.Equal(1, page1.GetProperty("pageSize").GetInt32());
+        Assert.True(page1.GetProperty("hasMore").GetBoolean());
+        Assert.Equal(2, page2.GetProperty("page").GetInt32());
+        var total = page1.GetProperty("totalResults").GetInt32();
+        Assert.Equal(total, page2.GetProperty("totalResults").GetInt32());
+        Assert.NotEqual(page1.GetProperty("results")[0].GetProperty("documentId").GetInt64(), page2.GetProperty("results")[0].GetProperty("documentId").GetInt64());
+        // Deterministic: the same page twice is identical.
+        var again = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["mode"] = "keyword", ["pageSize"] = 1, ["page"] = 1 });
+        Assert.Equal(page1.GetProperty("results")[0].GetProperty("chunkId").GetInt64(), again.GetProperty("results")[0].GetProperty("chunkId").GetInt64());
+
+        var clamped = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["pageSize"] = 500 });
+        Assert.Equal(50, clamped.GetProperty("pageSize").GetInt32());
+        var tooDeep = await CallErrorAsync(client, "search_knowledge", new() { ["query"] = "orders", ["page"] = 100_000, ["pageSize"] = 50 });
+        Assert.Contains("Pagination", tooDeep);
+
+        var entities1 = await CallOkAsync(client, "find_entities", new() { ["name"] = "order", ["pageSize"] = 2, ["page"] = 1 });
+        var entities2 = await CallOkAsync(client, "find_entities", new() { ["name"] = "order", ["pageSize"] = 2, ["page"] = 2 });
+        Assert.Equal(2, entities1.GetProperty("entities").GetArrayLength());
+        Assert.True(entities1.GetProperty("hasMore").GetBoolean());
+        var keys1 = entities1.GetProperty("entities").EnumerateArray().Select(e => e.GetProperty("key").GetString()).ToList();
+        var keys2 = entities2.GetProperty("entities").EnumerateArray().Select(e => e.GetProperty("key").GetString()).ToList();
+        Assert.Empty(keys1.Intersect(keys2));
+
+        var document = await CallOkAsync(client, "get_document", new() { ["projectId"] = "shop-db", ["path"] = "schema.sql", ["maxLines"] = 3 });
+        Assert.Equal(3, document.GetProperty("endLine").GetInt32());
+        Assert.True(document.GetProperty("truncated").GetBoolean());
+        Assert.Equal(4, document.GetProperty("nextStartLine").GetInt32());
+        var huge = await CallOkAsync(client, "get_document", new() { ["projectId"] = "shop-db", ["path"] = "schema.sql", ["maxLines"] = 1_000_000 });
+        Assert.Equal(huge.GetProperty("totalLines").GetInt32(), huge.GetProperty("endLine").GetInt32());
+
+        var deep = await CallOkAsync(client, "trace_dependencies", new() { ["entity"] = "table:sales.orders", ["depth"] = 1000, ["maxNodes"] = 1_000_000 });
+        Assert.Equal(8, deep.GetProperty("depth").GetInt32()); // GraphMaxDepth default
+        var small = await CallOkAsync(client, "trace_dependencies", new() { ["entity"] = "table:sales.orders", ["direction"] = "both", ["maxNodes"] = 1 });
+        Assert.True(small.GetProperty("nodes").GetArrayLength() <= 2, small.GetProperty("nodes").ToString());
+        Assert.True(small.GetProperty("completeness").GetProperty("truncated").GetBoolean());
+
+        var hierarchy = await CallOkAsync(client, "get_document_hierarchy", new() { ["projectId"] = "shop-docs", ["maxNodes"] = 1 });
+        Assert.Equal(1, hierarchy.GetProperty("returnedNodes").GetInt32());
+        Assert.True(hierarchy.GetProperty("truncated").GetBoolean());
+    }
+}

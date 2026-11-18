@@ -174,7 +174,7 @@ public static class ContextIndexWebHost
             document.Info.Description = "Read-only knowledge retrieval (search, documents, hierarchy, graph, impact, tables) and authenticated management. " +
                                         "Authenticate with the browser session cookie or an API key (header X-Api-Key or Authorization: Bearer cix_...). API keys are read-only.";
             return Task.CompletedTask;
-        }));
+        }).AddContextIndexSecurity());
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {

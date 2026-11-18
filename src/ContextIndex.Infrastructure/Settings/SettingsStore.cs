@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Settings;
@@ -44,12 +45,21 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
+        var previous = row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings();
         var json = JsonSerializer.Serialize(settings, Json);
         if (row is null) db.Settings.Add(new SettingEntry { Key = Key, Value = json, UpdatedBy = actor });
         else { row.Value = json; row.UpdatedAt = DateTimeOffset.UtcNow; row.UpdatedBy = actor; }
         await db.SaveChangesAsync(cancellationToken);
         cached = settings.Clone();
         cachedAt = DateTimeOffset.UtcNow;
+        // Every change path (UI, HTTP API) goes through this method, so the audit entry is written here.
+        if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit && ConfigurationAudit.DescribeChanges(previous, settings) is { } changes)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = actor ?? "system", Action = "settings.updated", Target = "system", Details = changes,
+            }, cancellationToken);
+        }
         var publisher = scope.ServiceProvider.GetService<IDomainEventPublisher>();
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
     }

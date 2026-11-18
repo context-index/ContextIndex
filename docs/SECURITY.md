@@ -86,7 +86,11 @@ that were scoped only to that project are revoked); the audit log is kept. Index
 
 Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
 creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
-rejected refreshes, project changes) are written to the audit log (UI: *Administration → Audit log*) and to the structured application log.
+rejected refreshes, project changes, system settings and embedding-profile changes) are written to the audit log
+(UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries
+(`settings.updated`, `embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`,
+list items as `+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted;
+unchanged saves are not logged.
 
 ## Plugins
 

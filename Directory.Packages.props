@@ -49,7 +49,8 @@
     <!-- Security pins for transitive dependencies -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Reports -->
-    <PackageVersion Include="PDFsharp-MigraDoc" Version="6.5.0" />
+    <!-- 6.2.x is the last MIT-licensed release line; 6.5+ is AGPL-3.0 (or commercial) and refuses to render without a license. -->
+    <PackageVersion Include="PDFsharp-MigraDoc" Version="6.2.4" />
     <!-- Hosting / observability -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="$(MicrosoftExtensionsVersion)" />

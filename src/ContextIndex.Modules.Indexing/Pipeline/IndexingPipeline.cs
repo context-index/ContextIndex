@@ -56,12 +56,17 @@ public sealed class IndexingPipeline(
             var folders = project.Folders.Where(f => f.Enabled).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
             if (folders.Count == 0) state.Diagnostic(null, null, "scan", null, DiagnosticSeverity.Warning, "The project has no enabled source folders.");
 
+            var revisions = new List<(string Folder, SourceRevision Revision)>();
             foreach (var folder in folders)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                await IndexFolderAsync(project, folder, settings, state, changedDocuments, cancellationToken);
+                var revision = await IndexFolderAsync(project, folder, settings, state, changedDocuments, cancellationToken);
+                if (revision is not null && folder.GitMode is GitMode.Auto or GitMode.WorkingTree) revisions.Add((folder.Name, revision));
                 await FlushDiagnosticsAsync(state, cancellationToken);
             }
+            // GIT-09: different worktrees/branches of one repository in one project are allowed but flagged.
+            foreach (var warning in WorktreeMixing.Detect(revisions))
+                state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Warning, warning.Message);
             await projectsDb.SaveChangesAsync(cancellationToken);
             // A folder may have been removed while this run was writing its documents.
             await PurgeRemovedSourcesAsync(project, cancellationToken);
@@ -104,7 +109,8 @@ public sealed class IndexingPipeline(
         }
     }
 
-    private async Task IndexFolderAsync(Project project, SourceFolder folder, SystemSettings settings, RunState state,
+    /// <summary>Indexes one folder; returns the scanned revision (null when the folder could not be scanned).</summary>
+    private async Task<SourceRevision?> IndexFolderAsync(Project project, SourceFolder folder, SystemSettings settings, RunState state,
         List<long> changedDocuments, CancellationToken cancellationToken)
     {
         var run = state.Run;
@@ -113,13 +119,13 @@ public sealed class IndexingPipeline(
         if (policyError is not null)
         {
             state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Error, $"Folder '{folder.Name}' is not indexed: {policyError}");
-            return;
+            return null;
         }
         var connector = connectorList.Where(c => SafeCanHandle(c, folder)).OrderByDescending(c => c.Priority).FirstOrDefault();
         if (connector is null)
         {
             state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Error, $"No source connector can read folder '{folder.Name}'.");
-            return;
+            return null;
         }
         var filter = FileFilter.Create(folder, settings);
         state.Report("scanning", folder.Name, null);
@@ -135,7 +141,7 @@ public sealed class IndexingPipeline(
             // Keep the existing index for this folder; never delete on a failed scan.
             state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Error,
                 $"Scanning '{folder.Name}' failed after {attempts} attempt(s): {scanError?.Message}", attempts: attempts);
-            return;
+            return null;
         }
         foreach (var warning in snapshot.Warnings.Take(100))
             state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Warning, warning);
@@ -280,6 +286,7 @@ public sealed class IndexingPipeline(
         folder.LastIndexedAt = DateTimeOffset.UtcNow;
         folder.LastIndexedCommit = snapshot.Revision.Commit;
         folder.LastIndexedBranch = snapshot.Revision.Branch;
+        return snapshot.Revision;
     }
 
     private async Task RunCorpusAnalyzersAsync(Project project, SourceFolder folder, IReadOnlyList<SourceEntry> entries,

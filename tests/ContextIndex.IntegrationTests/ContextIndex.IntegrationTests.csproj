@@ -20,6 +20,8 @@
     <ProjectReference Include="..\..\src\ContextIndex.Web\ContextIndex.Web.csproj" />
     <ProjectReference Include="..\ContextIndex.TestIdentityProvider\ContextIndex.TestIdentityProvider.csproj" />
     <ProjectReference Include="..\..\samples\ContextIndex.Samples.ProtoAnalyzer\ContextIndex.Samples.ProtoAnalyzer.csproj" ReferenceOutputAssembly="false" />
+    <!-- Built so that the stdio MCP tests can start the real command-line tool as a child process. -->
+    <ProjectReference Include="..\..\src\ContextIndex.Cli\ContextIndex.Cli.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -58,11 +58,13 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Only paths starting with this prefix (relative path or source/relative path).")] string? pathPrefix = null,
         [Description("Also search projects linked from the selected projects (cross-project dependencies).")] bool includeLinkedProjects = false,
         [Description("Only approved/central knowledge (exclude local working copies).")] bool approvedOnly = false,
+        [Description("Exclude documents with uncommitted local changes (Git working trees).")] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
         RunAsync("search_knowledge", async (scope, sp) => await sp.GetRequiredService<SearchService>().SearchAsync(scope, new SearchRequest
         {
             Query = query, Mode = mode, Projects = projectIds, Page = page, PageSize = pageSize, DocumentKinds = documentKinds,
             Branch = branch, PathPrefix = pathPrefix, IncludeLinkedProjects = includeLinkedProjects, ApprovedOnly = approvedOnly,
+            CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_document", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
