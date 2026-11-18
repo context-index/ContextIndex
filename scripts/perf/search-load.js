@@ -15,6 +15,10 @@ export const options = {
   thresholds: {
     http_req_failed: ['rate<0.01'],
     http_req_duration: ['p(95)<1500'],
+    // Per-endpoint latency (also makes k6 report each endpoint separately in the summary).
+    'http_req_duration{name:search}': ['p(95)<1500'],
+    'http_req_duration{name:impact}': ['p(95)<1500'],
+    'http_req_duration{name:mcp}': ['p(95)<1500'],
   },
 };
 
@@ -25,7 +29,9 @@ export default function () {
   const search = http.get(`${base}/api/v1/search?q=${encodeURIComponent(q)}&mode=${mode}${project ? `&project=${project}` : ''}`, { headers, tags: { name: 'search' } });
   check(search, { 'search 200': (r) => r.status === 200 });
   if (Math.random() < 0.3) {
-    const impact = http.get(`${base}/api/v1/graph/impact?key=${encodeURIComponent('table:sales.orders')}`, { headers, tags: { name: 'impact' } });
+    // 404 is an expected answer when the corpus has no such table (it must not count as a failed request).
+    const impact = http.get(`${base}/api/v1/graph/impact?key=${encodeURIComponent('table:sales.orders')}`,
+      { headers, tags: { name: 'impact' }, responseCallback: http.expectedStatuses(200, 404) });
     check(impact, { 'impact 200/404': (r) => r.status === 200 || r.status === 404 });
   }
   if (Math.random() < 0.2) {
