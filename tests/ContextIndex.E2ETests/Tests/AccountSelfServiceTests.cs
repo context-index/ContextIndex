@@ -19,9 +19,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Expect(Page.GetByText("No API keys yet", new() { Exact = false }).Or(Page.Locator(".mud-table tbody tr")).First).ToBeVisibleAsync();
 
         await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("ci-tool");
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Projects" }).ClickAsync();
-        await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = "Shop system", Exact = true }).ClickAsync();
-        await Page.Keyboard.PressAsync("Escape");
+        await ToggleMultiSelectAsync("Projects", "Shop system");
         await SelectAsync("Expiry", "Never expires");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create API key" }).ClickAsync();
 

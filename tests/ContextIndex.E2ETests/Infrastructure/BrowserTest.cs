@@ -170,6 +170,29 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
     }
 
+    /// <summary>
+    /// Toggles options of a multi-selection MudSelect and closes its list. Each option click is a server round trip: the
+    /// helper waits until the option's <c>aria-selected</c> state has flipped (the server applied the selection and
+    /// re-rendered) before the next click or key. Pressing Escape while a selection was still in flight left the list open
+    /// on a busy machine, where it then covered the controls below it.
+    /// </summary>
+    protected async Task ToggleMultiSelectAsync(string label, params string[] options)
+    {
+        var combobox = Page.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true });
+        await combobox.ClickAsync();
+        foreach (var name in options)
+        {
+            var option = Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = name, Exact = true });
+            var wasSelected = await option.GetAttributeAsync("aria-selected") == "true";
+            await option.ClickAsync();
+            await Expect(option).ToHaveAttributeAsync("aria-selected", wasSelected ? "false" : "true");
+        }
+        // Escape is handled by the select's key interceptor, i.e. while the focus is on the select.
+        await Expect(combobox).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
+    }
+
     protected ILocator Snackbar(string text) => Page.Locator(".mud-snackbar").Filter(new() { HasText = text });
 
     protected async Task ExpectSnackbarAsync(string text)

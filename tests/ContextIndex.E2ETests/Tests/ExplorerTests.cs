@@ -21,9 +21,7 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Expect(rows.Filter(new() { HasText = "OrderService" }).First).ToBeVisibleAsync();
         await Expect(rows.Filter(new() { HasText = "Shop.Backend.OrderService" }).First).ToContainTextAsync("class");
 
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Entity kinds" }).ClickAsync();
-        await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = "table", Exact = true }).ClickAsync();
-        await Page.Keyboard.PressAsync("Escape");
+        await ToggleMultiSelectAsync("Entity kinds", "table");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("kind=table"));
         await Expect(rows.Filter(new() { HasText = "OrderService" })).ToHaveCountAsync(0);
