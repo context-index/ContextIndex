@@ -15,6 +15,12 @@ All responses are JSON (`camelCase`, enums as strings, nulls omitted). Errors us
 Create keys under **API keys** in the UI (`POST /api/v1/account/api-keys` with a browser session). Keys are shown once, stored as
 SHA-256 hashes, can expire and are revocable immediately. Revoking a user's access revokes their keys' access as well.
 
+The OpenAPI document declares these as security schemes — `ApiKey` (header `X-Api-Key`), `Bearer` (HTTP bearer with a `cix_`
+key) and `Cookie` (browser session) — and every operation lists the schemes it accepts: knowledge endpoints all three,
+management and administration endpoints only `Cookie`; `GET /api/v1/health` is anonymous. Each operation documents its
+problem responses (`400`, `401`, `403`, `404`, `429`, plus `409` where applicable). The document covers `/api/v1` only
+(browser form endpoints under `/account` and the MCP endpoint are described elsewhere).
+
 ## Knowledge (cookie or API key)
 
 | Method & path | Purpose |
@@ -37,9 +43,9 @@ SHA-256 hashes, can expire and are revocable immediately. Revoking a user's acce
 
 `GET/POST /api/v1/manage/projects`, `PUT/DELETE /api/v1/manage/projects/{id}`, `POST /api/v1/manage/projects/{id}/index`
 (`{"fullRebuild": false}`), `GET /api/v1/manage/projects/{id}/git`, `GET /api/v1/manage/runs`, `POST /api/v1/manage/runs/{id}/cancel`,
-`GET /api/v1/manage/runs/diagnostics`, `GET/POST/DELETE /api/v1/account/api-keys`, `GET /api/v1/reports/statistics`,
+`GET /api/v1/manage/runs/diagnostics`, `GET/POST /api/v1/account/api-keys`, `DELETE /api/v1/account/api-keys/{id}`, `GET /api/v1/reports/statistics`,
 `GET /api/v1/reports/summary.html`, `GET /api/v1/reports/summary.pdf`. Administrators: `GET/PUT /api/v1/admin/settings`,
-`GET/PUT /api/v1/admin/embedding-profiles/{id}`, `GET /api/v1/admin/models`, `POST /api/v1/admin/models/{id}/download`,
+`GET /api/v1/admin/embedding-profiles`, `PUT /api/v1/admin/embedding-profiles/{id}`, `GET /api/v1/admin/models`, `POST /api/v1/admin/models/{id}/download`,
 `GET /api/v1/admin/users`, `GET /api/v1/admin/permissions`, `GET /api/v1/admin/audit`.
 
 ## Examples

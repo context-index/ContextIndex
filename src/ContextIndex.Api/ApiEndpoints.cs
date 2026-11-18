@@ -29,6 +29,8 @@ public sealed record CreatedApiKeyResponse(Guid Id, string Name, string Prefix, 
 public sealed record ApiKeyResponse(Guid Id, string Name, string Prefix, string OwnerUserId, IReadOnlyList<string> ProjectIds, DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt, DateTimeOffset? LastUsedAt, DateTimeOffset? RevokedAt);
 public sealed record IndexRequest(bool FullRebuild = false);
+public sealed record EntitySearchResponse(IReadOnlyList<EntitySummary> Items, bool HasMore);
+public sealed record DiagnosticsResponse(int Total, IReadOnlyList<DiagnosticSummary> Items);
 
 /// <summary>ContextIndex HTTP API v1. Retrieval endpoints accept cookies, API keys; management requires an interactive session.</summary>
 public static class ApiEndpoints
@@ -39,11 +41,11 @@ public static class ApiEndpoints
             .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.");
 
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)
-            .AddEndpointFilter<DomainExceptionFilter>().RequireRateLimiting("api").WithTags("Knowledge");
+            .AddEndpointFilter<DomainExceptionFilter>().RequireRateLimiting("api").WithTags("Knowledge").WithProblemResponses();
         MapKnowledge(read);
 
         var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api");
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithProblemResponses();
         MapManagement(manage);
         return app;
     }
@@ -89,9 +91,9 @@ public static class ApiEndpoints
                 {
                     Name = name, Kinds = kind, Projects = project, Exact = exact ?? false, Page = page ?? 1, PageSize = pageSize ?? 25,
                 }, http.RequestAborted);
-                return Results.Ok(new { items, hasMore });
+                return Results.Ok(new EntitySearchResponse(items, hasMore));
             })
-            .WithSummary("Find entities by name and kind.");
+            .WithSummary("Find entities by name and kind.").Produces<EntitySearchResponse>();
 
         api.MapGet("/entities/details", async (HttpContext http, GraphService graph, [FromQuery] string key, [FromQuery] string[]? project, bool? includeInferred, int? limit) =>
                 Results.Ok(await graph.GetEntityAsync(await http.GetAccessScopeAsync(), key, project, includeInferred ?? false, limit ?? 50, http.RequestAborted)))
@@ -122,7 +124,7 @@ public static class ApiEndpoints
                 {
                     Key = key, Direction = ParseDirection(direction, TraversalDirection.Upstream), Depth = depth, IncludeInferred = includeInferred ?? false, Projects = project,
                 }, http.RequestAborted), "text/plain; charset=utf-8"))
-            .WithSummary("Mermaid relationship diagram.");
+            .WithSummary("Mermaid relationship diagram.").Produces<string>(StatusCodes.Status200OK, "text/plain");
 
         api.MapGet("/projects", async (HttpContext http, ProjectInfoService info) => Results.Ok(await info.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Accessible projects with statistics.").Produces<IReadOnlyList<ProjectInformation>>();
@@ -138,29 +140,29 @@ public static class ApiEndpoints
     {
         var projects = api.MapGroup("/manage/projects").WithTags("Project management");
         projects.MapGet("", async (HttpContext http, ProjectService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("Project configurations (folders with paths) visible to the caller.");
+            .WithSummary("Project configurations (folders with paths) visible to the caller.").Produces<IReadOnlyList<Project>>();
         projects.MapPost("", async (HttpContext http, ProjectService service, Project project) =>
             {
                 var created = await service.CreateAsync(await http.GetAccessScopeAsync(), project, http.RequestAborted);
                 return Results.Created($"/api/v1/manage/projects/{created.Id}", created);
-            }).RequireAuthorization(Policies.Administrator).WithSummary("Create a project.");
+            }).RequireAuthorization(Policies.Administrator).WithSummary("Create a project.").Produces<Project>(StatusCodes.Status201Created);
         projects.MapPut("/{id}", async (HttpContext http, ProjectService service, string id, Project project) =>
             {
                 if (!string.Equals(id, project.Id, StringComparison.OrdinalIgnoreCase)) return Results.Problem("The project id cannot change.", statusCode: 400);
                 return Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), project, http.RequestAborted));
-            }).WithSummary("Update a project (settings, folders, links).");
+            }).WithSummary("Update a project (settings, folders, links).").Produces<Project>();
         projects.MapDelete("/{id}", async (HttpContext http, ProjectService service, string id) =>
             {
                 await service.DeleteAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
-            }).RequireAuthorization(Policies.Administrator).WithSummary("Delete a project and its index data (source files are never touched).");
+            }).RequireAuthorization(Policies.Administrator).WithSummary("Delete a project and its index data (source files are never touched).").Produces(StatusCodes.Status204NoContent);
         projects.MapPost("/{id}/index", async (HttpContext http, IIndexingCoordinator coordinator, string id, IndexRequest? request) =>
             {
                 var scope = await http.GetAccessScopeAsync();
                 if (!scope.CanManage(id)) return Results.Problem("You cannot manage this project.", statusCode: 403);
                 var run = await coordinator.EnqueueAsync(id, IndexTrigger.Api, request?.FullRebuild ?? false, scope.DisplayName, http.RequestAborted);
                 return Results.Accepted($"/api/v1/manage/runs/{run.Id}", IndexRunSummary.From(run));
-            }).WithSummary("Queue an indexing run.");
+            }).WithSummary("Queue an indexing run.").Produces<IndexRunSummary>(StatusCodes.Status202Accepted);
         projects.MapGet("/{id}/git", async (HttpContext http, ProjectService service, IGitInspector git, string id) =>
             {
                 var scope = await http.GetAccessScopeAsync();
@@ -169,46 +171,50 @@ public static class ApiEndpoints
                 var infos = new List<GitFolderInfo>();
                 foreach (var folder in project.Folders.Where(f => f.GitMode != GitMode.RemoteMirror)) infos.Add(await git.InspectAsync(folder.Path, http.RequestAborted));
                 return Results.Ok(infos);
-            }).WithSummary("Git branch, commit, worktrees and uncommitted changes of the project's folders.");
+            }).WithSummary("Git branch, commit, worktrees and uncommitted changes of the project's folders.").Produces<IReadOnlyList<GitFolderInfo>>();
 
         var runs = api.MapGroup("/manage/runs").WithTags("Indexing");
         runs.MapGet("", async (HttpContext http, IndexStatusService status, string? projectId, int? limit) =>
-            Results.Ok(await status.GetRunsAsync(await http.GetAccessScopeAsync(), projectId, limit ?? 50, http.RequestAborted)));
+            Results.Ok(await status.GetRunsAsync(await http.GetAccessScopeAsync(), projectId, limit ?? 50, http.RequestAborted)))
+            .WithSummary("Recent indexing runs of the projects the caller can manage.").Produces<IReadOnlyList<IndexRunSummary>>();
         runs.MapPost("/{runId:guid}/cancel", async (HttpContext http, IIndexingCoordinator coordinator, ContextIndex.Modules.Indexing.IIndexingDb runsDb, Guid runId) =>
             {
                 var scope = await http.GetAccessScopeAsync();
                 var projectId = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(runsDb.IndexRuns.Where(r => r.Id == runId).Select(r => r.ProjectId), http.RequestAborted) ?? throw new NotFoundException("Run not found.");
                 if (!scope.CanManage(projectId)) return Results.Problem("You cannot manage this project.", statusCode: 403);
                 return await coordinator.CancelAsync(runId, http.RequestAborted) ? Results.Accepted() : Results.Problem("The run is not running or queued.", statusCode: 409);
-            });
+            }).WithSummary("Cancel a queued or running indexing run.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
         runs.MapGet("/diagnostics", async (HttpContext http, IndexStatusService status, string? projectId, Guid? runId, string? severity, int? offset, int? limit) =>
             {
                 var (items, total) = await status.GetDiagnosticsAsync(await http.GetAccessScopeAsync(), projectId, runId, severity, offset ?? 0, limit ?? 100, http.RequestAborted);
-                return Results.Ok(new { total, items });
-            });
+                return Results.Ok(new DiagnosticsResponse(total, items));
+            }).WithSummary("Indexing diagnostics (per file and stage), filterable by project, run and severity.").Produces<DiagnosticsResponse>();
 
         var keys = api.MapGroup("/account/api-keys").WithTags("API keys");
         keys.MapGet("", async (HttpContext http, ApiKeyService service, bool? all) =>
-            Results.Ok((await service.ListAsync(await http.GetAccessScopeAsync(), all ?? false, http.RequestAborted)).Select(ToResponse)));
+            Results.Ok((await service.ListAsync(await http.GetAccessScopeAsync(), all ?? false, http.RequestAborted)).Select(ToResponse)))
+            .WithSummary("List the caller's API keys (administrators: all keys with all=true).").Produces<IEnumerable<ApiKeyResponse>>();
         keys.MapPost("", async (HttpContext http, ApiKeyService service, CreateApiKeyRequest request) =>
             {
                 var created = await service.CreateAsync(await http.GetAccessScopeAsync(), request.Name, request.ProjectIds, request.ExpiresInDays, null, http.RequestAborted);
                 return Results.Ok(new CreatedApiKeyResponse(created.Key.Id, created.Key.Name, created.Key.Prefix, created.Secret, created.Key.ExpiresAt, created.Key.ProjectIds));
-            }).WithSummary("Create a read-only API key. The secret is returned once.");
+            }).WithSummary("Create a read-only API key. The secret is returned once.").Produces<CreatedApiKeyResponse>();
         keys.MapDelete("/{id:guid}", async (HttpContext http, ApiKeyService service, Guid id) =>
             {
                 await service.RevokeAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
-            });
+            }).WithSummary("Revoke an API key immediately.").Produces(StatusCodes.Status204NoContent);
 
         var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).WithTags("Administration");
-        admin.MapGet("/settings", async (ISettingsStore settings) => Results.Ok(await settings.GetAsync()));
+        admin.MapGet("/settings", async (ISettingsStore settings) => Results.Ok(await settings.GetAsync()))
+            .WithSummary("System settings.").Produces<SystemSettings>();
         admin.MapPut("/settings", async (HttpContext http, ISettingsStore settings, SystemSettings value) =>
             {
                 await settings.SaveAsync(value, (await http.GetAccessScopeAsync()).DisplayName, http.RequestAborted);
                 return Results.Ok(value);
-            });
-        admin.MapGet("/embedding-profiles", async (IEmbeddingProfileStore profiles) => Results.Ok(await profiles.ListAsync()));
+            }).WithSummary("Replace the system settings (validated, audited).").Produces<SystemSettings>();
+        admin.MapGet("/embedding-profiles", async (IEmbeddingProfileStore profiles) => Results.Ok(await profiles.ListAsync()))
+            .WithSummary("Embedding model profiles.").Produces<IReadOnlyList<EmbeddingProfile>>();
         admin.MapPut("/embedding-profiles/{id}", async (HttpContext http, IEmbeddingProfileStore profiles, IEmbeddingService embeddings, IAuditLog audit, string id, EmbeddingProfile profile) =>
             {
                 profile.Id = id;
@@ -222,25 +228,39 @@ public static class ApiEndpoints
                     Target = id, Details = ConfigurationAudit.DescribeChanges(previous, profile) ?? "no changes",
                 }, http.RequestAborted);
                 return Results.Ok(profile);
-            });
+            }).WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
         admin.MapGet("/models", (ModelDownloadService models) =>
-            Results.Ok(ModelCatalog.Models.Select(m => new { m.Id, m.DisplayName, m.Description, m.Dimensions, m.License, m.TotalBytes, state = models.GetState(m.Id) })));
+            Results.Ok(ModelCatalog.Models.Select(m => new { m.Id, m.DisplayName, m.Description, m.Dimensions, m.License, m.TotalBytes, state = models.GetState(m.Id) })))
+            .WithSummary("Built-in embedding models and their download state.").Produces(StatusCodes.Status200OK, contentType: "application/json");
         admin.MapPost("/models/{id}/download", (ModelDownloadService models, string id) =>
-            models.StartDownload(id) ? Results.Accepted() : Results.Problem("A download is already running.", statusCode: 409));
-        admin.MapGet("/users", async (HttpContext http, UserService users) => Results.Ok(await users.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)));
+            models.StartDownload(id) ? Results.Accepted() : Results.Problem("A download is already running.", statusCode: 409))
+            .WithSummary("Start downloading a built-in embedding model.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+        admin.MapGet("/users", async (HttpContext http, UserService users) => Results.Ok(await users.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Users with roles.").Produces<IReadOnlyList<UserSummary>>();
         admin.MapGet("/permissions", async (HttpContext http, UserService users, string? projectId) =>
-            Results.Ok(await users.ListPermissionsAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)));
-        admin.MapGet("/audit", async (IIdentityDb db, int? limit) => Results.Ok(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(db.AuditEvents.OrderByDescending(a => a.Id).Take(Math.Clamp(limit ?? 200, 1, 2000)))));
+            Results.Ok(await users.ListPermissionsAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .WithSummary("Project permission grants (users, roles, groups).").Produces<IReadOnlyList<PermissionSummary>>();
+        admin.MapGet("/audit", async (IIdentityDb db, int? limit) => Results.Ok(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(db.AuditEvents.OrderByDescending(a => a.Id).Take(Math.Clamp(limit ?? 200, 1, 2000)))))
+            .WithSummary("Audit log (newest first).").Produces<List<ContextIndex.Core.Auditing.AuditEvent>>();
 
         var reports = api.MapGroup("/reports").WithTags("Reports");
         reports.MapGet("/statistics", async (HttpContext http, StatisticsService statistics, string? projectId, int? days) =>
-            Results.Ok(await statistics.GetAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted)));
+            Results.Ok(await statistics.GetAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted)))
+            .WithSummary("Index and usage statistics for the caller's projects.").Produces<DashboardStatistics>();
         reports.MapGet("/summary.html", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
-            Results.Content(await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "text/html; charset=utf-8"));
+            Results.Content(await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "text/html; charset=utf-8"))
+            .WithSummary("Summary report as HTML.").Produces<string>(StatusCodes.Status200OK, "text/html");
         reports.MapGet("/summary.pdf", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
             Results.File(await reportsService.BuildPdfAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "application/pdf",
-                $"contextindex-report-{DateTimeOffset.UtcNow:yyyyMMdd}.pdf"));
+                $"contextindex-report-{DateTimeOffset.UtcNow:yyyyMMdd}.pdf"))
+            .WithSummary("Summary report as PDF.").Produces<byte[]>(StatusCodes.Status200OK, "application/pdf");
     }
+
+    /// <summary>RFC 7807 problem responses shared by all API endpoints (the domain filter maps errors to these).</summary>
+    private static RouteGroupBuilder WithProblemResponses(this RouteGroupBuilder group) => group
+        .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
     private static ApiKeyResponse ToResponse(ApiKey k) =>
         new(k.Id, k.Name, k.Prefix, k.OwnerUserId, k.ProjectIds, k.CreatedAt, k.ExpiresAt, k.LastUsedAt, k.RevokedAt);
