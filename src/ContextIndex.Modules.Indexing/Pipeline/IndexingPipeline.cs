@@ -72,12 +72,16 @@ public sealed class IndexingPipeline(
             await PurgeRemovedSourcesAsync(project, cancellationToken);
 
             state.Report("linking", null, null);
+            var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var link = await linker.LinkProjectAsync(project.Id, changedDocuments, run.FullRebuild, cancellationToken);
+            state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
             logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
                 project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
 
             state.Report("embedding", null, null);
+            var embedStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var embedding = await embeddings.EmbedProjectAsync(project.Id, (done, total) => state.ReportEmbeddings(done, total), cancellationToken);
+            state.Embedding = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
             run.ChunksEmbedded = embedding.Embedded;
             run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
             if (embedding.Message is not null)
@@ -87,6 +91,9 @@ public sealed class IndexingPipeline(
                           $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed; {link.Unresolved} unresolved relations; " +
                           $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "");
             run.Status = state.ErrorCount > 0 || run.FilesFailed > 0 ? IndexRunStatus.CompletedWithErrors : IndexRunStatus.Succeeded;
+            logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s, corpus analysis {Corpus:0.0} s, linking {Linking:0.0} s, embeddings {Embedding:0.0} s ({Summary})",
+                project.Id, state.Elapsed.TotalSeconds, (state.Elapsed - state.CorpusAnalysis - state.Linking - state.Embedding).TotalSeconds,
+                state.CorpusAnalysis.TotalSeconds, state.Linking.TotalSeconds, state.Embedding.TotalSeconds, run.Summary);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -163,6 +170,7 @@ public sealed class IndexingPipeline(
             .ToDictionary(g => g.Key, g => new Queue<StoredDocumentState>(g), StringComparer.Ordinal);
         var toDelete = new HashSet<long>(missing.Select(m => m.Id));
         var processed = new Dictionary<string, (long Id, string Content)>(StringComparer.Ordinal);
+        var changes = new CorpusChanges();
         var corpusDirty = new HashSet<string>(StringComparer.Ordinal);
         foreach (var gone in missing)
             foreach (var corpus in analyzers.CorpusAnalyzersFor(Descriptor(gone.Path, 0, folder.Kind))) corpusDirty.Add(corpus.Id);
@@ -213,12 +221,21 @@ public sealed class IndexingPipeline(
 
                 long? existingId = existing?.Id;
                 var renamed = false;
+                SourceFile? previousVersion = null;
                 if (existing is null && missingByHash.TryGetValue(contentHash, out var candidates) && candidates.Count > 0)
                 {
                     var previous = candidates.Dequeue();
                     existingId = previous.Id;
                     toDelete.Remove(previous.Id);
                     renamed = true;
+                    previousVersion = SourceFileOf(previous.Path, decoded.Content, folder.Kind);
+                }
+                else if (existing is not null && analyzers.CorpusAnalyzersFor(descriptor).Any(a => a is IIncrementalCorpusAnalyzer))
+                {
+                    // Incremental corpus analyzers compare the previous version with the new one.
+                    var previousContent = existing.ContentHash == contentHash ? decoded.Content : await writer.GetDocumentContentAsync(existing.Id, cancellationToken);
+                    if (previousContent is null) changes.PreviousVersionsComplete = false;
+                    else previousVersion = SourceFileOf(entry.RelativePath, previousContent, folder.Kind);
                 }
 
                 var context = new AnalysisContext
@@ -252,6 +269,7 @@ public sealed class IndexingPipeline(
                     corpusDirty.Add(corpus.Id);
                     processed[entry.RelativePath] = (id, decoded.Content);
                 }
+                if (previousVersion is not null) changes.PreviousVersions.Add(previousVersion);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -269,6 +287,19 @@ public sealed class IndexingPipeline(
             }
         }
 
+        // Documents leaving the corpus (deleted, or now binary/generated): keep their last content for incremental corpus analyzers.
+        if (toDelete.Count > 0 && analyzers.CorpusAnalyzers.Any(a => a is IIncrementalCorpusAnalyzer))
+        {
+            var leaving = stored.Values.Where(s => toDelete.Contains(s.Id)
+                && analyzers.CorpusAnalyzersFor(Descriptor(s.Path, s.SizeBytes, folder.Kind)).Any(a => a is IIncrementalCorpusAnalyzer));
+            foreach (var document in leaving)
+            {
+                var content = await writer.GetDocumentContentAsync(document.Id, cancellationToken);
+                if (content is null) changes.PreviousVersionsComplete = false;
+                else changes.PreviousVersions.Add(SourceFileOf(document.Path, content, folder.Kind));
+            }
+        }
+
         if (snapshot.Warnings.Count == 0)
         {
             if (toDelete.Count > 0)
@@ -283,7 +314,9 @@ public sealed class IndexingPipeline(
                 $"The scan was incomplete; {toDelete.Count} missing file(s) were kept in the index for safety.");
         }
 
-        await RunCorpusAnalyzersAsync(project, folder, entries, stored, processed, toDelete, corpusDirty, state, cancellationToken);
+        var corpusStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        await RunCorpusAnalyzersAsync(project, folder, entries, stored, processed, toDelete, corpusDirty, changes, state, cancellationToken);
+        state.CorpusAnalysis += System.Diagnostics.Stopwatch.GetElapsedTime(corpusStarted);
 
         folder.LastIndexedAt = DateTimeOffset.UtcNow;
         folder.LastIndexedCommit = snapshot.Revision.Commit;
@@ -293,10 +326,19 @@ public sealed class IndexingPipeline(
 
     private async Task RunCorpusAnalyzersAsync(Project project, SourceFolder folder, IReadOnlyList<SourceEntry> entries,
         IReadOnlyDictionary<string, StoredDocumentState> stored, Dictionary<string, (long Id, string Content)> processed,
-        IReadOnlySet<long> deleted, HashSet<string> dirty, RunState state, CancellationToken cancellationToken)
+        IReadOnlySet<long> deleted, HashSet<string> dirty, CorpusChanges changes, RunState state, CancellationToken cancellationToken)
     {
         foreach (var analyzer in analyzers.CorpusAnalyzers)
         {
+            var incremental = analyzer as IIncrementalCorpusAnalyzer;
+            var stateKey = CorpusStateKey(analyzer, folder);
+            string? previousState = null;
+            if (incremental is not null && !state.Run.FullRebuild)
+            {
+                previousState = await writer.GetMetaAsync(stateKey, cancellationToken);
+                // No state: the last analysis did not complete (or predates incremental analysis); analyze everything once.
+                if (string.IsNullOrEmpty(previousState)) dirty.Add(analyzer.Id);
+            }
             if (!dirty.Contains(analyzer.Id) && !state.Run.FullRebuild) continue;
             state.Report("analyzing-corpus", folder.Name, analyzer.DisplayName);
             var files = new List<SourceFile>();
@@ -318,7 +360,12 @@ public sealed class IndexingPipeline(
                 ids[entry.RelativePath] = id;
                 files.Add(new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), content, folder.Kind));
             }
-            if (files.Count == 0) continue;
+            if (files.Count == 0)
+            {
+                // Nothing left to analyze: a later corpus starts from a full analysis.
+                if (incremental is not null && !string.IsNullOrEmpty(previousState)) await writer.SetMetaAsync(stateKey, "", cancellationToken);
+                continue;
+            }
             var filter = FileFilter.Create(folder, await settingsStore.GetAsync(cancellationToken));
             var context = new CorpusContext
             {
@@ -329,14 +376,45 @@ public sealed class IndexingPipeline(
                 FactCertainty = filter.FactCertaintyFor(files[0].RelativePath),
                 Services = services,
             };
-            var (results, error) = await analyzers.AnalyzeCorpusAsync(analyzer, context, files, cancellationToken);
+            IReadOnlyDictionary<string, DocumentAnalysis>? results;
+            string? error;
+            IncrementalCorpusResult? incrementalResult = null;
+            if (incremental is not null)
+            {
+                var request = new IncrementalCorpusRequest
+                {
+                    Files = files,
+                    ChangedPaths = state.Run.FullRebuild || !changes.PreviousVersionsComplete || string.IsNullOrEmpty(previousState)
+                        ? null
+                        : processed.Keys.Where(p => analyzer.CanAnalyze(Descriptor(p, 0, folder.Kind))).ToList(),
+                    PreviousVersions = changes.PreviousVersions.Where(f => analyzer.CanAnalyze(Descriptor(f.RelativePath, 0, folder.Kind))).ToList(),
+                    PreviousState = previousState,
+                };
+                (incrementalResult, error) = await analyzers.AnalyzeCorpusIncrementalAsync(incremental, context, request, cancellationToken);
+                results = incrementalResult?.Results;
+            }
+            else
+            {
+                (results, error) = await analyzers.AnalyzeCorpusAsync(analyzer, context, files, cancellationToken);
+            }
             if (results is null)
             {
                 state.Diagnostic(folder.Id, null, "analyze", analyzer.Id, DiagnosticSeverity.Error, error ?? "Corpus analysis failed.");
+                // The stored facts of the changed files are now outdated: the next run must analyze everything.
+                if (incremental is not null) await writer.SetMetaAsync(stateKey, "", cancellationToken);
                 continue;
             }
-            var replacements = new List<AnalysisReplacement>(files.Count);
-            foreach (var file in files)
+            if (incrementalResult is not null)
+            {
+                logger.LogInformation("Corpus analyzer {Analyzer} on {Project}/{Folder}: {Mode}, {Explanation}", analyzer.Id, project.Id, folder.Name,
+                    incrementalResult.IsFullAnalysis ? "full analysis" : "incremental analysis", incrementalResult.Explanation);
+                // Replacing facts in several transactions: until all are written, the state must not claim a complete analysis.
+                await writer.SetMetaAsync(stateKey, "", cancellationToken);
+            }
+            // A full analysis replaces the facts of every file (files without results get none); an incremental one only those it returned.
+            var targets = incrementalResult is { IsFullAnalysis: false } ? files.Where(f => results.ContainsKey(f.RelativePath)).ToList() : files;
+            var replacements = new List<AnalysisReplacement>(targets.Count);
+            foreach (var file in targets)
             {
                 var documentKey = EntityKey.Document(folder.Name, file.RelativePath);
                 results.TryGetValue(file.RelativePath, out var analysis);
@@ -356,7 +434,24 @@ public sealed class IndexingPipeline(
             }
             foreach (var batch in replacements.Chunk(200))
                 await writer.ReplaceAnalysisAsync(batch, cancellationToken);
+            // "complete" marks an analysis that the analyzer cannot continue incrementally: the next change analyzes everything.
+            if (incrementalResult is not null) await writer.SetMetaAsync(stateKey, incrementalResult.State ?? "complete", cancellationToken);
         }
+    }
+
+    /// <summary>Per source folder state of an incremental corpus analyzer (see <see cref="IIncrementalCorpusAnalyzer"/>).</summary>
+    internal static string CorpusStateKey(ICorpusAnalyzer analyzer, SourceFolder folder) => $"corpus-state:{analyzer.Id}:{folder.Id:N}";
+
+    private static SourceFile SourceFileOf(string path, string content, SourceKind kind) =>
+        new(path, System.IO.Path.GetExtension(path).ToLowerInvariant(), content, kind);
+
+    /// <summary>Change set of a folder for incremental corpus analyzers.</summary>
+    private sealed class CorpusChanges
+    {
+        /// <summary>Previous content of changed, renamed and removed files.</summary>
+        public List<SourceFile> PreviousVersions { get; } = [];
+        /// <summary>False when a previous version could not be read: the change set is unknown and the analysis must be full.</summary>
+        public bool PreviousVersionsComplete { get; set; } = true;
     }
 
     /// <summary>Deletes indexed documents of source folders that are no longer part of the project.</summary>
@@ -421,6 +516,11 @@ public sealed class IndexingPipeline(
 
         public IndexRun Run { get; } = run;
         public int ErrorCount { get; private set; }
+        private readonly long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        public TimeSpan Elapsed => System.Diagnostics.Stopwatch.GetElapsedTime(started);
+        public TimeSpan CorpusAnalysis { get; set; }
+        public TimeSpan Linking { get; set; }
+        public TimeSpan Embedding { get; set; }
 
         public void AddToTotal(int count) => filesTotal += count;
 

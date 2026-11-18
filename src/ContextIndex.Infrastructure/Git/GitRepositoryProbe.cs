@@ -12,10 +12,13 @@ public sealed class GitRepositoryProbe(GitClient git)
         if (!git.IsAvailable || !Directory.Exists(folder)) return NotRepository;
         var top = await git.RunAsync(folder, ["rev-parse", "--show-toplevel"], Timeout, cancellationToken);
         if (!top.Success) return NotRepository;
-        var gitDir = await git.RunAsync(folder, ["rev-parse", "--absolute-git-dir"], Timeout, cancellationToken);
-        var commonDir = await git.RunAsync(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"], Timeout, cancellationToken);
-        var branch = await git.RunAsync(folder, ["symbolic-ref", "--short", "-q", "HEAD"], Timeout, cancellationToken);
-        var head = await git.RunAsync(folder, ["rev-parse", "-q", "--verify", "HEAD"], Timeout, cancellationToken);
+        // Independent read-only queries: started together (each Git process start costs noticeable time, e.g. on Windows).
+        var gitDirTask = git.RunAsync(folder, ["rev-parse", "--absolute-git-dir"], Timeout, cancellationToken);
+        var commonDirTask = git.RunAsync(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"], Timeout, cancellationToken);
+        var branchTask = git.RunAsync(folder, ["symbolic-ref", "--short", "-q", "HEAD"], Timeout, cancellationToken);
+        var headTask = git.RunAsync(folder, ["rev-parse", "-q", "--verify", "HEAD"], Timeout, cancellationToken);
+        await Task.WhenAll(gitDirTask, commonDirTask, branchTask, headTask);
+        var (gitDir, commonDir, branch, head) = (await gitDirTask, await commonDirTask, await branchTask, await headTask);
         var gitDirPath = Normalize(gitDir.Text);
         var commonPath = Normalize(commonDir.Text);
         return new SourceRevision(

@@ -243,6 +243,16 @@ public sealed class AnalyzerRegistry
         return (result.Analysis, result.Error);
     }
 
+    /// <summary>Incremental corpus analysis with the same isolation (timeout, circuit breaker) as <see cref="AnalyzeCorpusAsync"/>.</summary>
+    public async Task<(IncrementalCorpusResult? Result, string? Error)> AnalyzeCorpusIncrementalAsync(
+        IIncrementalCorpusAnalyzer analyzer, CorpusContext context, IncrementalCorpusRequest request, CancellationToken cancellationToken)
+    {
+        if (IsTripped(analyzer.Id)) return (null, $"Analyzer '{analyzer.Id}' is disabled for this run after repeated failures.");
+        var result = await RunIsolatedAsync(analyzer.Id, CorpusAnalyzerTimeout,
+            ct => analyzer.AnalyzeIncrementalAsync(context, request, ct), cancellationToken);
+        return (result.Analysis, result.Error);
+    }
+
     internal async Task<DocumentAnalysis?> AnalyzeFragmentAsync(AnalysisContext context, string language, string content, int firstLine, int depth, CancellationToken cancellationToken)
     {
         if (depth > 2 || string.IsNullOrWhiteSpace(language)) return null;

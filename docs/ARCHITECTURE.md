@@ -32,11 +32,27 @@ src/
 3. **Analysis** — applicable analyzers run in isolation (timeouts, circuit breaker); fenced code blocks and HTML blocks are routed to
    fragment analyzers (SQL, Mermaid, HTML). Corpus analyzers (Roslyn) re-run over a folder when any of its files changed.
    Each analyzer reports entities, relations (with certainty), sections and chunks with exact line ranges.
+   The C# corpus analyzer is incremental (`IIncrementalCorpusAnalyzer`): it still compiles every file of the folder, but after a
+   change it extracts facts again only for the changed files and the files that name a changed declaration. It compares the
+   previous and current *declaration surface* (signatures, attributes, field initializers; no bodies, comments or whitespace):
+   a body-only edit re-analyzes just the edited file; a renamed, retyped or removed member also re-analyzes every file that
+   mentions its name (so callers lose or move their call relations). Changes whose effect cannot be traced by name — base
+   types, operators/indexers/delegates, global usings, members bound by language patterns (`GetEnumerator`, `Deconstruct`,
+   query operators, ...), header changes of types other types derive from — and changes reaching more than half of the files
+   trigger a full analysis. EF Core facts (entities, `ToTable`/`[Table]` mappings) are kept per file in the analyzer state
+   (`kn_meta`, key `corpus-state:<analyzer>:<folder>`); when they change, the declaring files and all DbContexts are re-analyzed.
+   The state is cleared while facts are written and when an analysis fails, so an interrupted run is followed by a full
+   analysis; a full rebuild ignores it. Trade-off: the name-based selection is a conservative approximation that is
+   cross-checked against full analyses in tests, not a proof; a full rebuild re-derives everything. Diagnostics of files that
+   are not re-analyzed are not reported again.
 4. **Storage** — a document, its chunks, sections and facts are replaced atomically. Facts are scoped by origin
    (`file`, `corpus:<analyzer>`, `linker:mentions`).
 5. **Linking** — relation targets are resolved per project and linked projects: exact key → unique name (`name`) →
    `ambiguous` / `unresolved` / `external`. Potential relationships (text mentions, diagram labels) are added as *inferred*.
 6. **Embeddings** — missing vectors are computed per (model, text hash); different models never share a vector space.
+   The local ONNX provider infers each text unpadded (batch size 1) with single-threaded operators and runs one text per
+   physical core concurrently on a shared session; vectors therefore do not depend on which texts share a call and are
+   reproducible. Concurrent callers (a search query during indexing) do not wait for each other.
 7. **Retrieval** — keyword (FTS5/tsvector) and semantic (exact SIMD scan on SQLite, pgvector on PostgreSQL) results are fused with
    reciprocal-rank fusion, grouped per document and paged. Graph queries traverse resolved relations with certainty filters.
 

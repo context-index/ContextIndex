@@ -14,8 +14,10 @@ namespace ContextIndex.Analyzers.CSharp;
 /// Facts proven by the semantic model use <see cref="CorpusContext.FactCertainty"/>; heuristics (unresolved base types,
 /// EF naming conventions, SQL text scanning) are <see cref="Certainty.Inferred"/> at best. Very large corpora fall back
 /// to syntax-only extraction. The compilation is created per call and never cached.
+/// After a change set only the affected files are extracted again (see <see cref="CSharpIncrementalSelection"/>); the
+/// compilation still contains every file, so the facts of the re-analyzed files are identical to a full analysis.
 /// </remarks>
-public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
+public sealed class CSharpCorpusAnalyzer : IIncrementalCorpusAnalyzer
 {
     public const string AnalyzerId = "csharp-roslyn";
     public const int DefaultMaxSemanticFiles = 20_000;
@@ -70,10 +72,17 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
     public Task<IReadOnlyDictionary<string, DocumentAnalysis>> AnalyzeAsync(CorpusContext context, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.Run(() => Analyze(context, files, cancellationToken), cancellationToken);
+        return Task.Run(() => Analyze(context, files, null, cancellationToken).Results, cancellationToken);
     }
 
-    private IReadOnlyDictionary<string, DocumentAnalysis> Analyze(CorpusContext context, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
+    public Task<IncrementalCorpusResult> AnalyzeIncrementalAsync(CorpusContext context, IncrementalCorpusRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.Run(() => Analyze(context, request.Files, request, cancellationToken), cancellationToken);
+    }
+
+    private IncrementalCorpusResult Analyze(CorpusContext context, IReadOnlyList<SourceFile> files, IncrementalCorpusRequest? request, CancellationToken cancellationToken)
     {
         var inputs = files
             .Where(f => f is not null && CSharpFileAnalyzer.IsCSharp(f.Extension))
@@ -82,7 +91,7 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
             .ToArray();
         var results = new Dictionary<string, DocumentAnalysis>(StringComparer.Ordinal);
         foreach (var file in inputs) results[file.RelativePath] = new DocumentAnalysis();
-        if (inputs.Length == 0) return results;
+        if (inputs.Length == 0) return new IncrementalCorpusResult { Results = results, IsFullAnalysis = true, State = null };
 
         var trees = new SyntaxTree?[inputs.Length];
         RunParallel(inputs.Length, cancellationToken, i =>
@@ -107,12 +116,13 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
                 + "using syntax-only extraction (types, members, inheritance by name).";
         }
 
+        var webUsings = CSharpMetadataReferences.HasAspNetCore && inputs.Any(f => f.Content?.Contains("WebApplication", StringComparison.Ordinal) == true);
         Compilation? compilation = null;
         if (fallbackReason is null)
         {
             try
             {
-                compilation = CreateCompilation(inputs, trees);
+                compilation = CreateCompilation(trees, webUsings);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -122,6 +132,7 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
 
         if (compilation is null)
         {
+            // Syntax-only extraction resolves base types by name across the whole corpus: always analyzed completely.
             var first = inputs.OrderBy(f => f.RelativePath, StringComparer.Ordinal).First();
             results[first.RelativePath].Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Warning, fallbackReason!, null, AnalyzerId));
             var syntaxFacts = new CorpusFacts { DeclaredTypes = new SyntaxTypeIndex() };
@@ -141,37 +152,70 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
                 if (trees[i] is { } tree) Extract(context, inputs[i], tree, null, syntaxFacts, results[inputs[i].RelativePath], cancellationToken);
             });
             cancellationToken.ThrowIfCancellationRequested();
-            return results;
+            return new IncrementalCorpusResult { Results = results, IsFullAnalysis = true, State = null, Explanation = "syntax-only extraction" };
         }
 
+        var plan = request is null
+            ? CSharpIncrementalSelection.Plan.Full("full analysis requested")
+            : CSharpIncrementalSelection.Prepare(inputs, trees, request, Version, webUsings, cancellationToken);
+
+        // Corpus facts: contributed by every file on a full analysis; otherwise recomputed for the selected files only
+        // (the contributions of all other files cannot change) and taken from the previous state for the rest.
         var models = new SemanticModel?[inputs.Length];
-        var facts = new CorpusFacts();
-        RunParallel(inputs.Length, cancellationToken, i =>
+        var contributions = new List<FactRecord>?[inputs.Length];
+        var collect = plan.Selected is not { } preselected
+            ? Enumerable.Range(0, inputs.Length).ToArray()
+            : Enumerable.Range(0, inputs.Length).Where(i => preselected.Contains(inputs[i].RelativePath)).ToArray();
+        RunParallel(collect.Length, cancellationToken, n =>
         {
+            var i = collect[n];
             if (trees[i] is not { } tree) return;
+            var found = new List<FactRecord>();
             try
             {
                 var model = compilation.GetSemanticModel(tree, ignoreAccessibility: true);
                 models[i] = model;
-                CSharpSemanticExtractor.CollectCorpusFacts(tree, model, facts, cancellationToken);
+                CSharpSemanticExtractor.CollectCorpusFacts(tree, model, found, cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                lock (results[inputs[i].RelativePath])
-                {
-                    results[inputs[i].RelativePath].Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Warning,
-                        "C# corpus pre-analysis failed: " + ex.Message, null, AnalyzerId));
-                }
+                results[inputs[i].RelativePath].Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Warning,
+                    "C# corpus pre-analysis failed: " + ex.Message, null, AnalyzerId));
             }
+            contributions[i] = found;
         });
         cancellationToken.ThrowIfCancellationRequested();
-
-        RunParallel(inputs.Length, cancellationToken, i =>
+        var factsByPath = new Dictionary<string, IReadOnlyList<FactRecord>>(StringComparer.Ordinal);
+        for (var i = 0; i < inputs.Length; i++)
         {
-            if (trees[i] is { } tree) Extract(context, inputs[i], tree, models[i], facts, results[inputs[i].RelativePath], cancellationToken);
+            var path = inputs[i].RelativePath;
+            if (contributions[i] is { } fresh) factsByPath[path] = fresh;
+            else if (plan.Previous?.Facts.TryGetValue(path, out var kept) == true) factsByPath[path] = kept;
+        }
+        var state = new CSharpCorpusState(Version, webUsings, factsByPath);
+        var facts = state.CorpusFacts();
+
+        var (selected, explanation) = plan.Previous is null
+            ? (plan.Selected, plan.Explanation)
+            : CSharpIncrementalSelection.Complete(plan, inputs, trees, plan.Previous.CorpusFacts().Describe(), facts.Describe(), cancellationToken);
+        var indexes = selected is null
+            ? Enumerable.Range(0, inputs.Length).ToArray()
+            : Enumerable.Range(0, inputs.Length).Where(i => selected.Contains(inputs[i].RelativePath)).ToArray();
+        RunParallel(indexes.Length, cancellationToken, n =>
+        {
+            var i = indexes[n];
+            if (trees[i] is not { } tree) return;
+            var model = models[i] ??= compilation.GetSemanticModel(tree, ignoreAccessibility: true);
+            Extract(context, inputs[i], tree, model, facts, results[inputs[i].RelativePath], cancellationToken);
         });
         cancellationToken.ThrowIfCancellationRequested();
-        return results;
+        return new IncrementalCorpusResult
+        {
+            Results = selected is null ? results : indexes.ToDictionary(i => inputs[i].RelativePath, i => results[inputs[i].RelativePath], StringComparer.Ordinal),
+            IsFullAnalysis = selected is null,
+            State = state.Serialize(),
+            Explanation = explanation,
+        };
     }
 
     private static void Extract(CorpusContext context, SourceFile file, SyntaxTree tree, SemanticModel? model, CorpusFacts? facts,
@@ -187,12 +231,12 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
         }
     }
 
-    private static CSharpCompilation CreateCompilation(SourceFile[] inputs, SyntaxTree?[] trees)
+    private static CSharpCompilation CreateCompilation(SyntaxTree?[] trees, bool webUsings)
     {
         var allTrees = new List<SyntaxTree>(trees.Length + 2);
         allTrees.AddRange(trees.OfType<SyntaxTree>());
         allTrees.Add(CSharpSyntaxTree.ParseText(ImplicitUsings, ParseOptions, "__ContextIndex.ImplicitUsings.g.cs"));
-        if (CSharpMetadataReferences.HasAspNetCore && inputs.Any(f => f.Content?.Contains("WebApplication", StringComparison.Ordinal) == true))
+        if (webUsings)
             allTrees.Add(CSharpSyntaxTree.ParseText(WebImplicitUsings, ParseOptions, "__ContextIndex.WebImplicitUsings.g.cs"));
         var options = new CSharpCompilationOptions(
             OutputKind.DynamicallyLinkedLibrary,
@@ -203,7 +247,7 @@ public sealed class CSharpCorpusAnalyzer : ICorpusAnalyzer
     }
 
     /// <summary>Runs work items in parallel; per-item cancellation is swallowed and rethrown once by the caller.</summary>
-    private static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body)
+    internal static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body)
     {
         var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount), CancellationToken = cancellationToken };
         try

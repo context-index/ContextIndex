@@ -66,7 +66,9 @@ static int Fail(string message)
 static IServiceCollection AddCore(IServiceCollection services, IConfiguration configuration, ContextIndexHostKind kind)
 {
     services.AddSingleton(configuration);
-    services.AddLogging(b => b.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace).SetMinimumLevel(LogLevel.Warning));
+    // Warnings by default; more detail through configuration, e.g. Logging__LogLevel__ContextIndex=Information.
+    services.AddLogging(b => b.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace).SetMinimumLevel(LogLevel.Warning)
+        .AddConfiguration(configuration.GetSection("Logging")));
     services.AddIdentityCore<ApplicationUser>(AccountPolicy.Apply)
         .AddRoles<IdentityRole>().AddEntityFrameworkStores<ContextIndexDbContext>().AddDefaultTokenProviders();
     var composition = services.AddContextIndex(configuration, CliProviders.All, kind);
