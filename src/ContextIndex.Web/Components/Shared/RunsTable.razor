@@ -2,7 +2,7 @@
 @inject IStringLocalizer<SharedResource> L
 
 <MudTable Items="Items" Dense="true" Hover="true" Breakpoint="Breakpoint.Md" Elevation="0" T="IndexRunSummary"
-          OnRowClick="RowClicked" RowClassFunc="RowClass">
+          OnRowClick="RowClicked" RowClassFunc="RowClass" data-testid="runs-table">
     <HeaderContent>
         <MudTh>@L["Status"]</MudTh>
         @if (ShowProject)

@@ -53,7 +53,14 @@ public static class ModelCatalog
 
     public static CatalogModel? Find(string id) => Models.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
 
-    public static string DownloadUrl(CatalogModel model, ModelFile file) => $"{model.Repository}/resolve/{model.Revision}/{file.RemotePath}";
+    /// <summary>Download URL of a model file, from the upstream repository or a mirror with the same path layout.</summary>
+    public static string DownloadUrl(CatalogModel model, ModelFile file, string? mirrorBaseUrl = null)
+    {
+        var repository = string.IsNullOrWhiteSpace(mirrorBaseUrl)
+            ? model.Repository
+            : mirrorBaseUrl.Trim().TrimEnd('/') + new Uri(model.Repository).AbsolutePath;
+        return $"{repository}/resolve/{model.Revision}/{file.RemotePath}";
+    }
 
     public static EmbeddingProfile CreateDefaultProfile()
     {

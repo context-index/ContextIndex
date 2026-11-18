@@ -73,6 +73,17 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
             }
             return (true, $"{server}; pgvector {available} is available and will be enabled when the database is initialized.");
         }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InvalidCatalogName)
+        {
+            // The database is created on first start (migrations), so a missing database is fine as long as the server
+            // is reachable with these credentials: check the server through its maintenance database instead.
+            var builder = new NpgsqlConnectionStringBuilder(connectionString);
+            var name = builder.Database;
+            if (string.Equals(name, "postgres", StringComparison.Ordinal)) return (false, ex.MessageText);
+            builder.Database = "postgres";
+            var (success, message) = await TestConnectionAsync(builder.ConnectionString, cancellationToken);
+            return success ? (true, $"Database '{name}' does not exist yet and will be created when ContextIndex starts. {message}") : (false, ex.MessageText);
+        }
         catch (NpgsqlException ex)
         {
             return (false, ex.Message);

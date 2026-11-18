@@ -1,7 +1,7 @@
 @using ContextIndex.Core.Projects
 @inject IStringLocalizer<SharedResource> L
 
-<MudPaper Outlined="true" Class="pa-4 mb-3">
+<MudPaper Outlined="true" Class="pa-4 mb-3" data-testid="folder-editor">
     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
         <MudIcon Icon="@(Folder.Kind == SourceKind.Code ? Icons.Material.Filled.Code : Folder.Kind == SourceKind.Mixed ? Icons.Material.Filled.FolderSpecial : Icons.Material.Filled.Article)" Color="Color.Primary" />
         <MudText Typo="Typo.subtitle1">@(string.IsNullOrWhiteSpace(Folder.Name) ? L["NewFolder"] : Folder.Name)</MudText>
@@ -20,11 +20,11 @@
     </MudStack>
     <MudGrid Spacing="2">
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="Folder.Name" Label="@L["FolderName"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
                           MaxLength="63" HelperText="@L["FolderNameHint"]" Error="@Has("Name")" ErrorText="@Get("Name")" Required="true" />
         </MudItem>
         <MudItem xs="12" sm="8" md="6">
-            <MudTextField T="string" @bind-Value="Folder.Path" Label="@L["AbsolutePath"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Path" Label="@L["AbsolutePath"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
                           Disabled="@(Folder.GitMode == GitMode.RemoteMirror)" Placeholder="@PathPlaceholder" MaxLength="1024" Class="ci-mono"
                           HelperText="@L["AbsolutePathHint"]" Error="@Has("Path")" ErrorText="@Get("Path")" />
         </MudItem>
@@ -46,7 +46,7 @@
             </MudSelect>
         </MudItem>
         <MudItem xs="6" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+            <MudTextField T="string" Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
                           Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))" Placeholder="main" MaxLength="200"
                           Error="@Has("GitRef")" ErrorText="@Get("GitRef")" />
         </MudItem>
@@ -60,7 +60,7 @@
         @if (Folder.GitMode == GitMode.RemoteMirror)
         {
             <MudItem xs="12" md="6">
-                <MudTextField T="string" @bind-Value="Folder.RemoteUrl" Label="@L["RemoteUrl"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+                <MudTextField T="string" Immediate="true" @bind-Value="Folder.RemoteUrl" Label="@L["RemoteUrl"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
                               Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
                               Error="@Has("RemoteUrl")" ErrorText="@Get("RemoteUrl")" />
             </MudItem>
@@ -73,7 +73,7 @@
             <MudSwitch T="bool" @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Color="Color.Primary" Disabled="ReadOnly" />
         </MudItem>
         <MudItem xs="12" md="6">
-            <MudTextField T="string" Value="extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" Variant="Variant.Outlined"
+            <MudTextField T="string" Immediate="true" Value="extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" Variant="Variant.Outlined"
                           Margin="Margin.Dense" ReadOnly="ReadOnly" Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]"
                           Error="@Has("IncludeExtensions")" ErrorText="@Get("IncludeExtensions")" />
             @if (Folder.IncludeExtensions.Count > 0)
@@ -94,7 +94,7 @@
             }
         </MudItem>
         <MudItem xs="12" md="6">
-            <MudTextField T="string" Value="excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" Variant="Variant.Outlined"
+            <MudTextField T="string" Immediate="true" Value="excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" Variant="Variant.Outlined"
                           Margin="Margin.Dense" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/" HelperText="@L["ExcludePatternsHint"]"
                           Error="@Has("ExcludePatterns")" ErrorText="@Get("ExcludePatterns")" Class="ci-mono" />
         </MudItem>

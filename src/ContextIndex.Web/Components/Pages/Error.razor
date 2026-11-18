@@ -1,12 +1,25 @@
 @page "/error"
+@page "/error/{StatusCode:int}"
 @attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
 @using System.Diagnostics
+@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>Error</PageTitle>
-<MudAlert Severity="Severity.Error" Class="mt-8">An unexpected error occurred. Request id: <code>@requestId</code></MudAlert>
+<PageTitle>@(StatusCode == 404 ? L["PageNotFound"] : L["UnexpectedError"])</PageTitle>
+@if (StatusCode == 404)
+{
+    <MudAlert Severity="Severity.Info" Class="mt-8">@L["PageNotFound"]</MudAlert>
+    <MudLink Href="/" Class="mt-4 d-inline-block">@L["BackToDashboard"]</MudLink>
+}
+else
+{
+    <MudAlert Severity="Severity.Error" Class="mt-8">@L["UnexpectedError"] @L["RequestId"]: <code>@requestId</code></MudAlert>
+}
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    /// <summary>Set when re-executed by the status code pages middleware (e.g. 404 for unknown URLs).</summary>
+    [Parameter] public int? StatusCode { get; set; }
     private string? requestId;
 
     protected override void OnInitialized() => requestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;

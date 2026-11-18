@@ -16,6 +16,8 @@
 
 <PageTitle>@(original?.Name ?? L["Project"]) · ContextIndex</PageTitle>
 
+<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@(canManage && IsDirty && !leaving)" />
+
 @if (loading && original is null)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
@@ -75,14 +77,14 @@ else
         <MudText Typo="Typo.h6" Class="ci-section-title">@L["General"]</MudText>
         <MudGrid Spacing="2">
             <MudItem xs="12" md="6">
-                <MudTextField T="string" @bind-Value="edit.Name" Label="@L["Name"]" Variant="Variant.Outlined" MaxLength="120" ReadOnly="@(!canManage)"
+                <MudTextField T="string" @bind-Value="edit.Name" Label="@L["Name"]" Variant="Variant.Outlined" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true"
                               Error="@HasError("Name")" ErrorText="@ErrorFor("Name")" Required="true" />
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudTextField T="string" Value="@edit.Id" Label="@L["ProjectId"]" Variant="Variant.Outlined" ReadOnly="true" Class="ci-mono" HelperText="@L["ProjectIdImmutable"]" />
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" @bind-Value="edit.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="2000"
+                <MudTextField T="string" @bind-Value="edit.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="2000" Immediate="true"
                               ReadOnly="@(!canManage)" Error="@HasError("Description")" ErrorText="@ErrorFor("Description")" />
             </MudItem>
             <MudItem xs="12" sm="6" md="3">
@@ -256,6 +258,7 @@ else
     private bool loading;
     private bool saving;
     private bool gitRequested;
+    private bool leaving;
     private string? loadedId;
 
     private bool IsDirty => edit is not null && JsonSerializer.Serialize(edit) != originalJson;
@@ -446,6 +449,14 @@ else
         if (ok) await ReloadStatusAsync();
     }
 
+    /// <summary>Asks before in-app navigation discards unsaved changes (reloads/closing the tab use the browser prompt).</summary>
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (!canManage || !IsDirty || leaving) return;
+        var leave = await Dialogs.ShowMessageBoxAsync(L["UnsavedChanges"], L["LeaveWithUnsavedChanges"], yesText: L["LeaveWithoutSaving"], cancelText: L["StayOnPage"]);
+        if (leave != true) context.PreventNavigation();
+    }
+
     private async Task DeleteAsync()
     {
         if (original is null) return;
@@ -453,7 +464,10 @@ else
         if (confirmed != true) return;
         var name = original.Name;
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ProjectService>().DeleteAsync(scope, Id, ct)), L["ProjectDeleted", name]))
+        {
+            leaving = true;
             Navigation.NavigateTo("/projects");
+        }
     }
 
     /// <summary>GIT-09: working-tree folders of this project that are different worktrees/branches of one repository.</summary>

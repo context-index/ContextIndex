@@ -1,0 +1,122 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Security;
+using ContextIndex.E2ETests.Infrastructure;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>API keys (create, copy, use, revoke) and the profile page (password change).</summary>
+public sealed class AccountSelfServiceTests(SeededServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
+{
+    [Fact]
+    public async Task Api_key_is_shown_once_can_be_copied_works_read_only_and_can_be_revoked()
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await GotoAsync("/account/api-keys");
+        await Expect(Page.GetByText("No API keys yet", new() { Exact = false }).Or(Page.Locator(".mud-table tbody tr")).First).ToBeVisibleAsync();
+
+        await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("ci-tool");
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Projects" }).ClickAsync();
+        await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = "Shop system", Exact = true }).ClickAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await SelectAsync("Expiry", "Never expires");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create API key" }).ClickAsync();
+
+        // The secret is shown exactly once.
+        var dialog = Dialog;
+        await Expect(dialog.GetByText("API key created")).ToBeVisibleAsync();
+        var secretBox = dialog.Locator(".ci-secret");
+        await Expect(secretBox).ToHaveTextAsync(new Regex("^cix_\\S{20,}$"));
+        var secret = (await secretBox.InnerTextAsync()).Trim();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Copy key" }).ClickAsync();
+        await ExpectSnackbarAsync("Copied to the clipboard.");
+        Assert.Equal(secret, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "I have stored the key" }).ClickAsync();
+        await Expect(Dialog).ToHaveCountAsync(0);
+        await Expect(Page.GetByText(secret)).ToHaveCountAsync(0);
+
+        // Listed with prefix and project scope, never with the secret.
+        var row = Page.Locator(".mud-table tbody tr").Filter(new() { HasText = "ci-tool" });
+        await Expect(row).ToContainTextAsync("shop");
+        await Expect(row).ToContainTextAsync("Active");
+        await Expect(row).ToContainTextAsync("Never");
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Expect(Page.Locator("body")).Not.ToContainTextAsync(secret);
+
+        // The key works for read-only API calls, limited to its projects, and cannot manage anything.
+        using var http = new HttpClient { BaseAddress = Server.BaseUri };
+        http.DefaultRequestHeaders.Add("X-Api-Key", secret);
+        var search = await http.GetAsync("/api/v1/search?q=orders&mode=keyword");
+        Assert.Equal(HttpStatusCode.OK, search.StatusCode);
+        using (var json = JsonDocument.Parse(await search.Content.ReadAsStringAsync()))
+        {
+            var projects = json.RootElement.GetProperty("results").EnumerateArray().Select(r => r.GetProperty("projectId").GetString()).Distinct().ToList();
+            Assert.Equal(["shop"], projects);
+        }
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/api/v1/manage/projects")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/api/v1/admin/settings")).StatusCode);
+
+        // Revoke (with confirmation).
+        await row.GetByRole(AriaRole.Button, new() { Name = "Revoke API key ci-tool", Exact = false }).Or(row.GetByRole(AriaRole.Button)).First.ClickAsync();
+        await Expect(Dialog.GetByText("Clients using it lose access immediately.", new() { Exact = false })).ToBeVisibleAsync();
+        await ConfirmDialogAsync("Revoke");
+        await ExpectSnackbarAsync("API key \"ci-tool\" revoked.");
+        await Expect(row).ToHaveCountAsync(0);
+        await Page.GetByText("Show revoked").ClickAsync();
+        await Expect(row).ToContainTextAsync("Revoked");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync("/api/v1/search?q=orders")).StatusCode);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Password_change_rejects_a_wrong_current_password_and_the_new_one_works_for_sign_in()
+    {
+        const string user = "pw-user";
+        const string oldPassword = "Old-Password-12345";
+        const string newPassword = "New-Password-67890";
+        await Server.CreateUserAsync(user, oldPassword, Roles.Reader);
+        await SwitchUserAsync(user, oldPassword);
+        await GotoAsync("/account/profile");
+        await Expect(Page.Locator("table").First).ToContainTextAsync(user);
+        await Expect(Page.Locator("table").First).ToContainTextAsync("Reader");
+
+        var current = Page.GetByLabel("Current password");
+        var next = Page.GetByLabel("New password");
+        var confirm = Page.GetByLabel("Confirm password");
+        var change = Page.GetByRole(AriaRole.Button, new() { Name = "Change password" });
+
+        await current.FillAsync("not-my-password");
+        await next.FillAsync(newPassword);
+        await confirm.FillAsync(newPassword + "!");
+        await Expect(Page.GetByText("The passwords do not match.")).ToBeVisibleAsync();
+        await Expect(change).ToBeDisabledAsync();
+        await confirm.FillAsync(newPassword);
+        await change.ClickAsync();
+        var currentField = Page.Locator(".mud-input-control").Filter(new() { Has = current });
+        await Expect(currentField).ToContainTextAsync("Incorrect password.");
+
+        await current.FillAsync(oldPassword);
+        await change.ClickAsync();
+        await ExpectSnackbarAsync("Your password was changed.");
+        await Expect(current).ToHaveValueAsync("");
+
+        // Sign out and back in: the old password is rejected, the new one works.
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/account/login"));
+        await Page.GetByLabel("User name").FillAsync(user);
+        await Page.GetByLabel("Password").FillAsync(oldPassword);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Alert)).ToHaveTextAsync("Invalid user name or password.");
+        await Page.GetByLabel("User name").FillAsync(user);
+        await Page.GetByLabel("Password").FillAsync(newPassword);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+        await WaitForInteractiveAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard", Level = 1 })).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+}

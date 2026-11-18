@@ -1,0 +1,223 @@
+using System.Net;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Indexing.Coordination;
+using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace ContextIndex.E2ETests.Infrastructure;
+
+/// <summary>Options for a hosted ContextIndex web application.</summary>
+public sealed class AppServerOptions
+{
+    /// <summary>Create the administrator account (otherwise the app starts in first-run setup mode).</summary>
+    public bool SeedAdministrator { get; init; } = true;
+    /// <summary>Replace the default embedding profile with deterministic test embeddings.</summary>
+    public bool HashEmbeddings { get; init; } = true;
+    /// <summary>Additional configuration (e.g. <c>ContextIndex:Plugins:Enabled</c>).</summary>
+    public IDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
+    /// <summary>Use an existing data directory (e.g. to restart a server on the same data).</summary>
+    public string? DataDirectory { get; init; }
+}
+
+/// <summary>
+/// The real ContextIndex web host (same composition as <c>Program</c>) on a Kestrel loopback port with an isolated
+/// temporary data directory.
+/// </summary>
+public sealed class AppServer : IAsyncDisposable
+{
+    public const string AdminUser = "admin";
+    public const string AdminPassword = "Correct-Horse-Battery-1";
+
+    private readonly Factory factory;
+    private readonly bool ownsRoot;
+
+    private AppServer(Factory factory, string root, bool ownsRoot)
+    {
+        this.factory = factory;
+        Root = root;
+        this.ownsRoot = ownsRoot;
+    }
+
+    /// <summary>Temporary root folder (data directory and copied example sources live below).</summary>
+    public string Root { get; }
+    public string DataDirectory => factory.DataDirectory;
+    public Uri BaseUri { get; private set; } = default!;
+    public string BaseUrl => BaseUri.ToString().TrimEnd('/');
+    public IServiceProvider Services => factory.Services;
+
+    public static async Task<AppServer> StartAsync(AppServerOptions? options = null)
+    {
+        options ??= new AppServerOptions();
+        var root = options.DataDirectory is null
+            ? Path.Combine(Path.GetTempPath(), "ci-e2e-" + Guid.NewGuid().ToString("N")[..10])
+            : Path.GetDirectoryName(Path.GetFullPath(options.DataDirectory))!;
+        var dataDirectory = options.DataDirectory ?? Path.Combine(root, "data");
+        Directory.CreateDirectory(dataDirectory);
+        var factory = new Factory(dataDirectory, options);
+        factory.UseKestrel(k => k.Listen(IPAddress.Loopback, 0));
+        var server = new AppServer(factory, root, options.DataDirectory is null);
+        await Task.Run(factory.StartServer);
+        var address = factory.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
+        server.BaseUri = new Uri(address.TrimEnd('/') + "/");
+        if (options.SeedAdministrator) await server.EnsureAdministratorAsync();
+        if (options.HashEmbeddings) await server.UseHashEmbeddingsAsync();
+        return server;
+    }
+
+    public static AccessScope AdminScope => AccessScope.LocalAdministrator("e2e");
+
+    public async Task<T> WithScopeAsync<T>(Func<IServiceProvider, Task<T>> action)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await action(scope.ServiceProvider);
+    }
+
+    public async Task WithScopeAsync(Func<IServiceProvider, Task> action)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await action(scope.ServiceProvider);
+    }
+
+    public Task EnsureAdministratorAsync() => WithScopeAsync(async sp =>
+    {
+        var setup = sp.GetRequiredService<SetupService>();
+        if (await setup.IsSetupRequiredAsync()) await setup.CreateAdministratorAsync(AdminUser, "Administrator", AdminPassword, null);
+    });
+
+    /// <summary>Creates a local user with a role (no project permissions).</summary>
+    public Task<string> CreateUserAsync(string userName, string password, string role) => WithScopeAsync(async sp =>
+    {
+        var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+        var existing = await users.FindByNameAsync(userName);
+        if (existing is not null) return existing.Id;
+        var user = new ApplicationUser { UserName = userName, DisplayName = userName };
+        var created = await users.CreateAsync(user, password);
+        if (!created.Succeeded) throw new InvalidOperationException(string.Join("; ", created.Errors.Select(e => e.Description)));
+        await users.AddToRoleAsync(user, role);
+        return user.Id;
+    });
+
+    private Task UseHashEmbeddingsAsync() => WithScopeAsync(async sp =>
+    {
+        var profiles = sp.GetRequiredService<IEmbeddingProfileStore>();
+        var profile = (await profiles.GetDefaultAsync())!;
+        profile.Provider = HashEmbeddingProviderFactory.Id;
+        profile.Model = "hash-test";
+        profile.Dimensions = 64;
+        profile.Revision = null;
+        profile.QueryPrefix = profile.PassagePrefix = null;
+        await profiles.SaveAsync(profile);
+        sp.GetRequiredService<IEmbeddingService>().Invalidate();
+    });
+
+    /// <summary>Copies an example corpus of the repository into the temporary root and returns its absolute path.</summary>
+    public string CopyExample(string name, string? targetName = null)
+    {
+        var source = Path.Combine(AppContext.BaseDirectory, "examples", name);
+        var target = Path.Combine(Root, "sources", targetName ?? name);
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var destination = Path.Combine(target, Path.GetRelativePath(source, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.Copy(file, destination, true);
+        }
+        return target;
+    }
+
+    /// <summary>Creates a project with one folder per (name, path, kind) through the project service.</summary>
+    public Task<Project> CreateProjectAsync(string id, string name, params (string Name, string Path, SourceKind Kind)[] folders) => WithScopeAsync(sp =>
+        sp.GetRequiredService<ProjectService>().CreateAsync(AdminScope, new Project
+        {
+            Id = id, Name = name, IndexingMode = IndexingMode.Manual,
+            Folders = folders.Select(f => new SourceFolder { Name = f.Name, Path = f.Path, Kind = f.Kind, GitMode = GitMode.None }).ToList(),
+        }));
+
+    /// <summary>Queues an indexing run through the coordinator and waits for it to finish.</summary>
+    public async Task<IndexRun> IndexAndWaitAsync(string projectId, bool fullRebuild = false, TimeSpan? timeout = null)
+    {
+        var coordinator = Services.GetRequiredService<IIndexingCoordinator>();
+        var run = await coordinator.EnqueueAsync(projectId, IndexTrigger.Manual, fullRebuild, "e2e");
+        return await WaitForRunAsync(run.Id, timeout ?? TimeSpan.FromMinutes(3));
+    }
+
+    public async Task<IndexRun> WaitForRunAsync(Guid runId, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (true)
+        {
+            var current = await WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().FirstAsync(r => r.Id == runId));
+            if (current.Status is not (IndexRunStatus.Queued or IndexRunStatus.Running)) return current;
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"Indexing run {runId} did not finish within {timeout}.");
+            await Task.Delay(100);
+        }
+    }
+
+    /// <summary>Stops the host but keeps the data directory (for a restart on the same data).</summary>
+    public async ValueTask StopAsync()
+    {
+        await factory.DisposeAsync();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopAsync();
+        if (!ownsRoot) return;
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            try
+            {
+                if (Directory.Exists(Root)) Directory.Delete(Root, true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(300);
+            }
+        }
+    }
+
+    private sealed class Factory(string dataDirectory, AppServerOptions options) : WebApplicationFactory<Program>
+    {
+        public string DataDirectory { get; } = dataDirectory;
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            // Production behavior (exception handler, no hot reload) with the static web assets of the build output.
+            builder.UseEnvironment("Production");
+            builder.UseStaticWebAssets();
+            builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
+            builder.UseSetting("urls", "http://127.0.0.1:0");
+            builder.UseSetting("Logging:LogLevel:Default", "Warning");
+            builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore", "Warning");
+            foreach (var (key, value) in options.Settings) builder.UseSetting(key, value);
+            builder.ConfigureServices(services =>
+            {
+                // Program.Main's InitializeAsync is not executed under WebApplicationFactory: initialize the database
+                // before any other hosted service (indexing coordinator, maintenance) starts.
+                services.Insert(0, ServiceDescriptor.Singleton<IHostedService, DatabaseInitializerHostedService>());
+                if (options.HashEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
+            });
+        }
+    }
+
+    private sealed class DatabaseInitializerHostedService(DatabaseInitializer initializer) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => initializer.InitializeAsync(cancellationToken);
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+}

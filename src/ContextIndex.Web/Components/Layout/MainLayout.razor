@@ -1,8 +1,9 @@
 @inherits LayoutComponentBase
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-<MudThemeProvider @bind-IsDarkMode="isDarkMode" Theme="AppTheme.Theme" />
+<MudThemeProvider @ref="themeProvider" @bind-IsDarkMode="isDarkMode" Theme="AppTheme.Theme" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -14,7 +15,7 @@
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="ToggleDrawer" aria-label="Menu" />
                 <MudText Typo="Typo.h6" Class="ml-2 ci-brand">ContextIndex</MudText>
                 <MudSpacer />
-                <MudMenu Icon="@Icons.Material.Filled.Translate" Color="Color.Inherit" aria-label="Language">
+                <MudMenu Icon="@Icons.Material.Filled.Translate" Color="Color.Inherit" AriaLabel="@L["Language"]">
                     <MudMenuItem Href="@CultureLink("en")">English</MudMenuItem>
                     <MudMenuItem Href="@CultureLink("de")">Deutsch</MudMenuItem>
                 </MudMenu>
@@ -45,6 +46,16 @@
     </AuthorizeView>
 </MudLayout>
 
+@* Rendered "true" once the Blazor circuit has taken over the prerendered page (used by end-to-end tests). *@
+<span id="ci-interactive" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")" hidden></span>
+
+@* Shown by blazor.web.js when the interactive circuit fails. *@
+<div id="blazor-error-ui" role="alert" data-nosnippet style="display:none">
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
+    <button type="button" class="dismiss" aria-label="@L["Dismiss"]">✕</button>
+</div>
+
 @code {
     private bool drawerOpen = true;
     private bool isDarkMode;
@@ -52,6 +63,42 @@
     private string CultureLink(string culture) =>
         $"/culture/set?culture={culture}&returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
 
+    private MudThemeProvider? themeProvider;
+
     private void ToggleDrawer() => drawerOpen = !drawerOpen;
-    private void ToggleDarkMode() => isDarkMode = !isDarkMode;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !RendererInfo.IsInteractive || themeProvider is null) return;
+        try
+        {
+            // The explicit choice (stored in this browser) wins; otherwise follow the operating system setting.
+            var stored = await JS.InvokeAsync<string?>("ciGetThemePreference");
+            var dark = stored switch { "dark" => true, "light" => false, _ => await themeProvider.GetSystemDarkModeAsync() };
+            if (dark != isDarkMode)
+            {
+                isDarkMode = dark;
+                StateHasChanged();
+            }
+        }
+        catch (JSException)
+        {
+            // Theme detection is a convenience only.
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private async Task ToggleDarkMode()
+    {
+        isDarkMode = !isDarkMode;
+        try
+        {
+            await JS.InvokeVoidAsync("ciSetThemePreference", isDarkMode ? "dark" : "light");
+        }
+        catch (JSException)
+        {
+        }
+    }
 }

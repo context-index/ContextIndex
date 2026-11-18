@@ -125,6 +125,9 @@ public sealed class ProjectService(
             {
                 folder.ProjectId = existing.Id;
                 existing.Folders.Add(folder);
+                // New folders already carry a client-generated id; without an explicit Add, EF Core treats an entity
+                // with a set key as existing and issues an UPDATE that affects no rows.
+                db.SourceFolders.Add(folder);
                 continue;
             }
             CopyFolder(folder, current);

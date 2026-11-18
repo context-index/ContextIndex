@@ -1,3 +1,4 @@
+@inject IStringLocalizer<SharedResource> L
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
@@ -12,7 +13,7 @@
     </Found>
     <NotFound>
         <LayoutView Layout="typeof(MainLayout)">
-            <MudText Typo="Typo.h5" Class="mt-8">Page not found.</MudText>
+            <MudText Typo="Typo.h5" Class="mt-8">@L["PageNotFound"]</MudText>
         </LayoutView>
     </NotFound>
 </Router>

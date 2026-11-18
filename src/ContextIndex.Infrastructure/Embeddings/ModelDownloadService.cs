@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.Embeddings;
@@ -11,7 +12,8 @@ public sealed record ModelInstallState(string ModelId, bool Installed, bool Down
 /// Downloads catalog models into the data directory with SHA-256 verification and atomic placement.
 /// This is the only component that contacts the network for models, and only when an administrator requests it.
 /// </summary>
-public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ILogger<ModelDownloadService> logger)
+public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ContextIndexOptions options,
+    ILogger<ModelDownloadService> logger)
 {
     private readonly ConcurrentDictionary<string, ModelInstallState> active = new(StringComparer.OrdinalIgnoreCase);
 
@@ -52,7 +54,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             using var client = httpClientFactory.CreateClient("models");
             foreach (var file in model.Files)
             {
-                var url = ModelCatalog.DownloadUrl(model, file);
+                var url = ModelCatalog.DownloadUrl(model, file, options.Models.DownloadBaseUrl);
                 logger.LogInformation("Downloading {Url}", url);
                 using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
                 response.EnsureSuccessStatusCode();

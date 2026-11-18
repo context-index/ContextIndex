@@ -46,6 +46,11 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
         {
             return (false, ex.Message);
         }
+        catch (ArgumentException ex)
+        {
+            // Malformed connection string (e.g. an unknown keyword).
+            return (false, ex.Message);
+        }
     }
 }
 

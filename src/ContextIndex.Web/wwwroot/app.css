@@ -94,3 +94,8 @@ body:has(.ci-auth) { background: var(--ci-bg); color: var(--ci-fg); }
 /* Secrets */
 .ci-secret { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; padding: 10px 12px; border-radius: 8px; background: var(--mud-palette-background-gray); word-break: break-all; }
 .ci-consent-scopes { margin: 12px 0; padding-left: 18px; display: grid; gap: 6px; }
+
+/* Blazor circuit error banner (made visible by blazor.web.js) */
+#blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 2000; padding: 10px 16px; background: #fff4ce; color: #3b2f00; box-shadow: 0 -1px 4px rgba(0,0,0,.2); }
+#blazor-error-ui .reload { margin-left: 12px; color: inherit; font-weight: 600; }
+#blazor-error-ui .dismiss { float: right; border: 0; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; }

@@ -12,7 +12,7 @@
 <PageTitle>@L["Dashboard"] · ContextIndex</PageTitle>
 
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
-    <MudText Typo="Typo.h4" id="dashboard-title">@L["Dashboard"]</MudText>
+    <MudText Typo="Typo.h4" HtmlTag="h1" id="dashboard-title">@L["Dashboard"]</MudText>
     <MudSpacer />
     <MudButton Href="/reports" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Assessment">@L["Reports"]</MudButton>
 </MudStack>
@@ -33,7 +33,7 @@ else
         <StatCard Label="@L["Embeddings"]" Value="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Material.Filled.Psychology" />
         <StatCard Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@($"p95 {stats.SearchP95Ms:0} ms")" Icon="@Icons.Material.Filled.Search" />
         <StatCard Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Material.Filled.SmartToy" />
-        <StatCard Label="@L["IndexingFailures"]" Value="@stats.FailedRunsInPeriod.ToString("N0")" Hint="@($"{stats.FileErrorsInPeriod:N0} file errors")" Icon="@Icons.Material.Filled.ErrorOutline" />
+        <StatCard Label="@L["IndexingFailures"]" Value="@stats.FailedRunsInPeriod.ToString("N0")" Hint="@L["FileErrorsCount", stats.FileErrorsInPeriod.ToString("N0")]" Icon="@Icons.Material.Filled.ErrorOutline" />
         <StatCard Label="@L["LastSuccessfulIndex"]" Value="@(stats.LastSuccessfulIndex?.LocalDateTime.ToString("g") ?? "–")" Icon="@Icons.Material.Filled.Schedule" />
         <StatCard Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } b ? $"{b / 1024d / 1024d:0.0} MB" : stats.StorageProvider)" Hint="@stats.StorageProvider" Icon="@Icons.Material.Filled.Storage" />
     </MudGrid>

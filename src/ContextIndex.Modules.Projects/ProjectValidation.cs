@@ -144,7 +144,11 @@ public static partial class ProjectValidation
         try
         {
             // Environment variables are never expanded in user-supplied paths (they could point at server secrets).
-            var full = System.IO.Path.GetFullPath(path.Trim());
+            var trimmed = path.Trim();
+            // Relative paths are kept as entered so validation rejects them instead of silently resolving them
+            // against the server's working directory.
+            if (!System.IO.Path.IsPathFullyQualified(trimmed)) return trimmed;
+            var full = System.IO.Path.GetFullPath(trimmed);
             return full.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)

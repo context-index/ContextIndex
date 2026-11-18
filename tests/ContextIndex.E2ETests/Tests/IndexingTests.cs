@@ -1,0 +1,164 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Projects;
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Modules.Projects;
+using Microsoft.Extensions.DependencyInjection;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>Projects for the indexing tests (none indexed at start, except where a test needs it).</summary>
+public sealed class IndexingServerFixture : ServerFixture
+{
+    public const int LargeCorpusFiles = 2500;
+
+    protected override async Task SeedAsync(AppServer app)
+    {
+        await app.CreateProjectAsync("shop", "Shop system", ("code", app.CopyExample("shop-system"), SourceKind.Mixed));
+        await app.CreateProjectAsync("rebuild", "Rebuild me", ("code", app.CopyExample("shop-system", "rebuild"), SourceKind.Mixed));
+
+        // A corpus large enough that a run is observable (live progress, cancellation).
+        var large = Path.Combine(app.Root, "sources", "large");
+        for (var i = 0; i < LargeCorpusFiles; i++)
+        {
+            var directory = Path.Combine(large, $"area{i % 25:00}");
+            Directory.CreateDirectory(directory);
+            var text = new StringBuilder($"# {i}. Topic {i}\n\n");
+            for (var section = 1; section <= 6; section++)
+                text.Append($"## {i}.{section} Section {section}\n\nThe order service {i} writes invoices, shipments and customer records for chapter {section}.\nSee also topic {(i + 1) % LargeCorpusFiles}.\n\n");
+            await File.WriteAllTextAsync(Path.Combine(directory, $"topic-{i:0000}.md"), text.ToString());
+        }
+        await app.CreateProjectAsync("large", "Large corpus", ("docs", large, SourceKind.Documentation));
+
+        // Diagnostics: a binary file (info) and a project whose only folder is disabled (warning).
+        var diag = app.CopyExample("legacy-docs", "diag");
+        await File.WriteAllBytesAsync(Path.Combine(diag, "broken.md"), [0x00, 0x01, 0x02, 0xFF, 0x00, 0x7F, 0x00, 0x00]);
+        await app.CreateProjectAsync("diag", "Diagnostics", ("docs", diag, SourceKind.Documentation));
+        var disabled = app.CopyExample("legacy-docs", "disabled");
+        await app.CreateProjectAsync("nofolders", "No enabled folders", ("docs", disabled, SourceKind.Documentation));
+        await app.WithScopeAsync(async sp =>
+        {
+            var projects = sp.GetRequiredService<ProjectService>();
+            var project = (await projects.GetAsync(AppServer.AdminScope, "nofolders"))!;
+            project.Folders[0].Enabled = false;
+            await projects.UpdateAsync(AppServer.AdminScope, project);
+        });
+        // A folder that disappears after configuration: the scan fails (error).
+        var gone = app.CopyExample("legacy-docs", "gone");
+        await app.CreateProjectAsync("gone", "Gone folder", ("docs", gone, SourceKind.Documentation));
+        Directory.Delete(gone, recursive: true);
+        await app.IndexAndWaitAsync("gone");
+        await app.IndexAndWaitAsync("diag");
+        await app.IndexAndWaitAsync("nofolders");
+    }
+}
+
+/// <summary>Indexing from the UI: live progress, run history, diagnostics, full rebuild and cancellation.</summary>
+public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<IndexingServerFixture>(fixture, playwright), IClassFixture<IndexingServerFixture>
+{
+    [Fact]
+    public async Task Index_now_runs_the_project_and_the_run_appears_in_the_history()
+    {
+        await GotoAsync("/projects/shop");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Index now" }).ClickAsync();
+        await ExpectSnackbarAsync("Indexing of Shop system queued.");
+
+        var runs = Page.GetByTestId("runs-table");
+        await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Succeeded", new() { Timeout = 60_000 });
+        await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Manual");
+        await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Administrator");
+        // Statistics refresh when the run completes (live update, no reload).
+        await Expect(Page.Locator(".mud-paper").Filter(new() { HasText = "Documents" }).First).Not.ToContainTextAsync(new Regex("^\\s*Documents\\s*0\\s*$"));
+
+        await GotoAsync("/indexing?project=shop");
+        var history = Page.GetByTestId("runs-table");
+        var row = history.Locator("tbody tr").Filter(new() { HasText = "shop" }).First;
+        await Expect(row).ToContainTextAsync("Succeeded");
+        await Expect(Page.GetByTestId("project-status-table").Locator("tbody tr").Filter(new() { HasText = "shop" })).ToContainTextAsync("Succeeded");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Large_run_shows_live_progress_and_can_be_cancelled()
+    {
+        await GotoAsync("/indexing");
+        await Expect(Page.GetByText("No indexing run is active.")).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Index large now" }).ClickAsync();
+        await ExpectSnackbarAsync("Indexing of large queued.");
+
+        // Live progress pushed from the server: phase, file counter and percentage change while the run is active.
+        var progress = Page.GetByTestId("index-progress");
+        await Expect(progress).ToBeVisibleAsync();
+        await Expect(progress).ToContainTextAsync(new Regex($"[1-9][0-9]* / {IndexingServerFixture.LargeCorpusFiles} files"), new() { Timeout = 60_000 });
+        var first = await progress.InnerTextAsync();
+        await EventuallyAsync(() => progress.InnerTextAsync(), text => text != first, "progress to advance");
+
+        await progress.GetByRole(AriaRole.Button, new() { Name = "Cancel run" }).ClickAsync();
+        await ExpectSnackbarAsync("Cancellation requested.");
+        await Expect(Page.GetByText("No indexing run is active.")).ToBeVisibleAsync(new() { Timeout = 60_000 });
+        var row = Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "large" }).First;
+        await Expect(row).ToContainTextAsync("Cancelled", new() { Timeout = 30_000 });
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Full_rebuild_asks_for_confirmation_and_rebuilds()
+    {
+        await Server.IndexAndWaitAsync("rebuild");
+        await GotoAsync("/projects/rebuild");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Full rebuild" }).ClickAsync();
+        await Expect(Dialog.GetByText("Re-read, re-analyze and re-embed every file", new() { Exact = false })).ToBeVisibleAsync();
+        await ConfirmDialogAsync("Cancel");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Full rebuild" }).ClickAsync();
+        await ConfirmDialogAsync("Full rebuild");
+        await ExpectSnackbarAsync("Indexing of Rebuild me queued.");
+
+        var latest = Page.GetByTestId("runs-table").Locator("tbody tr").First;
+        await Expect(latest).ToContainTextAsync("Full rebuild");
+        await Expect(latest).ToContainTextAsync("Succeeded", new() { Timeout = 60_000 });
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Diagnostics_can_be_filtered_by_severity_project_and_run()
+    {
+        await GotoAsync("/indexing");
+        var diagnostics = Page.GetByTestId("diagnostics-table");
+
+        // Default: warnings and errors (errors were hidden before: severity is stored as text).
+        await Expect(diagnostics).ToContainTextAsync("The project has no enabled source folders.");
+        await Expect(diagnostics.Locator("tbody tr").Filter(new() { HasText = "gone" }).First).ToContainTextAsync("Error");
+        await Expect(diagnostics.GetByText("Skipped binary file.")).ToHaveCountAsync(0);
+
+        await SelectAsync("Minimum severity", "Info");
+        await Expect(diagnostics.GetByText("Skipped binary file.")).ToBeVisibleAsync();
+        await Expect(diagnostics.Locator("tbody tr").Filter(new() { HasText = "broken.md" })).ToContainTextAsync("diag");
+
+        await SelectAsync("Minimum severity", "Error");
+        await Expect(diagnostics.Locator("tbody tr").Filter(new() { HasText = "gone" }).First).ToBeVisibleAsync();
+        await Expect(diagnostics.GetByText("The project has no enabled source folders.")).ToHaveCountAsync(0);
+        await Expect(diagnostics.GetByText("Skipped binary file.")).ToHaveCountAsync(0);
+        // The project status table counts errors as problems too.
+        await Expect(Page.GetByTestId("project-status-table").Locator("tbody tr").Filter(new() { HasText = "gone" }).Locator("a").Last).Not.ToHaveTextAsync("0");
+
+        await SelectAsync("Minimum severity", "Info");
+        await SelectAsync("Project", "diag");
+        await Expect(diagnostics.GetByText("Skipped binary file.")).ToBeVisibleAsync();
+        await Expect(diagnostics.GetByText("The project has no enabled source folders.")).ToHaveCountAsync(0);
+        await Expect(Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "nofolders" })).ToHaveCountAsync(0);
+
+        // Selecting a run restricts the diagnostics to it; the chip clears the filter.
+        await SelectAsync("Project", "nofolders");
+        await Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "nofolders" }).First.ClickAsync();
+        var chip = Page.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex("^Run [0-9a-f]{8}") });
+        await Expect(chip).ToBeVisibleAsync();
+        await Expect(diagnostics).ToContainTextAsync("The project has no enabled source folders.");
+        await chip.Locator(".mud-chip-close-button").ClickAsync();
+        await Expect(chip).ToHaveCountAsync(0);
+        await Expect(Page.GetByText("Select a run above to show only its diagnostics.")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+}

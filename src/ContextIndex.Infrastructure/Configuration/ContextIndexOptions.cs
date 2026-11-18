@@ -12,6 +12,7 @@ public sealed class ContextIndexOptions
     public DeploymentMode DeploymentMode { get; set; } = DeploymentMode.Local;
     public DatabaseOptions Database { get; set; } = new();
     public PluginOptions Plugins { get; set; } = new();
+    public ModelOptions Models { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
     public ExternalOidcOptions Oidc { get; set; } = new();
     public OAuthServerOptions OAuth { get; set; } = new();
@@ -61,6 +62,16 @@ public sealed class PluginOptions
     public bool Enabled { get; set; }
     /// <summary>SHA-256 hashes (hex) of approved plugin assemblies. Assemblies with other hashes are never loaded.</summary>
     public List<string> ApprovedSha256 { get; set; } = [];
+}
+
+public sealed class ModelOptions
+{
+    /// <summary>
+    /// Base URL of a Hugging Face compatible mirror for catalog model downloads (same path layout:
+    /// <c>{base}/{organization}/{repository}/resolve/{revision}/{file}</c>), e.g. an internal artifact proxy for offline or
+    /// corporate networks. Default: the upstream repository. Downloaded files are verified by SHA-256 either way.
+    /// </summary>
+    public string? DownloadBaseUrl { get; set; }
 }
 
 public sealed class RemoteMcpOptions

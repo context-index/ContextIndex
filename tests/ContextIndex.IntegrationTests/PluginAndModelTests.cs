@@ -60,6 +60,16 @@ public sealed class PluginLoaderTests
 
 public sealed class TokenizerAndModelTests
 {
+    [Fact]
+    public void Model_download_urls_use_the_configured_mirror()
+    {
+        var model = ModelCatalog.Models[0];
+        var file = model.Files[0];
+        Assert.Equal($"{model.Repository}/resolve/{model.Revision}/{file.RemotePath}", ModelCatalog.DownloadUrl(model, file));
+        Assert.Equal($"https://mirror.example.org/hf/Xenova/multilingual-e5-small/resolve/{model.Revision}/{file.RemotePath}",
+            ModelCatalog.DownloadUrl(model, file, "https://mirror.example.org/hf/"));
+    }
+
     /// <summary>Directory containing tokenizer.json and model.onnx (set CONTEXTINDEX_TEST_MODEL_DIR to run).</summary>
     private static string? ModelDirectory => Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
 

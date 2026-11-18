@@ -18,6 +18,7 @@ using ContextIndex.Web.Security.OAuth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -166,7 +167,9 @@ public static class ContextIndexWebHost
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-        builder.Services.AddMudServices();
+        // Snackbars at the bottom: at the top right they covered the page header actions (Save, Index now, ...), and
+        // hovering a covered button kept the snackbar open indefinitely.
+        builder.Services.AddMudServices(o => o.SnackbarConfiguration.PositionClass = MudBlazor.Defaults.Classes.Position.BottomRight);
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";
@@ -227,6 +230,15 @@ public static class ContextIndexWebHost
             if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
         }
         if (options.OAuth.Enabled) app.UseMiddleware<OAuthTransportSecurityMiddleware>();
+        // Unknown UI URLs (and other body-less error statuses) render the localized error page instead of an empty
+        // browser error; API, MCP and framework endpoints keep their plain status codes.
+        app.UseStatusCodePagesWithReExecute("/error/{0}", createScopeForStatusCodePages: true);
+        app.Use((context, next) =>
+        {
+            if (IsMachineEndpoint(context.Request.Path) && context.Features.Get<IStatusCodePagesFeature>() is { } statusCodePages)
+                statusCodePages.Enabled = false;
+            return next(context);
+        });
         app.Use(async (context, next) =>
         {
             var headers = context.Response.Headers;
@@ -305,6 +317,12 @@ public static class ContextIndexWebHost
             return OAuthConstants.McpScheme;
         return IdentityConstants.ApplicationScheme;
     }
+
+    private static bool IsMachineEndpoint(PathString path) =>
+        path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/openapi")
+        || path.StartsWithSegments("/_framework") || path.StartsWithSegments("/_blazor") || path.StartsWithSegments("/_content")
+        || path.StartsWithSegments("/health") || path.StartsWithSegments("/.well-known") || path.StartsWithSegments("/connect");
+
 }
 
 /// <summary>Database providers available in this host.</summary>

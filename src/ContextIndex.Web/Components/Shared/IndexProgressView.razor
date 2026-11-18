@@ -1,7 +1,7 @@
 @using ContextIndex.Core.Indexing
 @inject IStringLocalizer<SharedResource> L
 
-<div class="mb-3">
+<div class="mb-3" data-testid="index-progress">
     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
         @if (ShowProject)
         {

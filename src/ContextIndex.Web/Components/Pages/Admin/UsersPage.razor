@@ -180,8 +180,8 @@
     <DialogContent>
         <MudTextField T="string" @bind-Value="formUserName" Label="@L["UserName"]" Variant="Variant.Outlined" MaxLength="64" Required="true" Class="mb-3 ci-mono"
                       ReadOnly="@(editingUserId is not null)" Immediate="true" />
-        <MudTextField T="string" @bind-Value="formDisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Class="mb-3" />
-        <MudTextField T="string" @bind-Value="formEmail" Label="@L["Email"]" Variant="Variant.Outlined" MaxLength="256" InputType="InputType.Email" Class="mb-3" />
+        <MudTextField T="string" Immediate="true" @bind-Value="formDisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Class="mb-3" />
+        <MudTextField T="string" Immediate="true" @bind-Value="formEmail" Label="@L["Email"]" Variant="Variant.Outlined" MaxLength="256" InputType="InputType.Email" Class="mb-3" />
         <MudSelect T="string" @bind-Value="formRole" Label="@L["Role"]" Variant="Variant.Outlined" Class="mb-3" HelperText="@RoleHint(formRole)">
             @foreach (var role in Roles.All)
             {

@@ -25,3 +25,12 @@ window.ciScrollToElement = function (id) {
     element.scrollIntoView({ block: "center" });
     return true;
 };
+
+// Dark/light preference of the interactive UI (per browser; null = follow the operating system).
+window.ciGetThemePreference = function () {
+    try { return localStorage.getItem("ci-theme"); } catch (e) { return null; }
+};
+
+window.ciSetThemePreference = function (value) {
+    try { localStorage.setItem("ci-theme", value); } catch (e) { /* storage unavailable */ }
+};

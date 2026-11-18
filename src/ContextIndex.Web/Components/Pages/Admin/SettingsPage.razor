@@ -38,16 +38,16 @@ else
                         </MudSelect>
                     </MudItem>
                     <MudItem xs="12" sm="6">
-                        <MudNumericField T="int" @bind-Value="settings.DefaultIntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.DefaultIntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6">
-                        <MudNumericField T="int" @bind-Value="settings.WatchDebounceSeconds" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.WatchDebounceSeconds" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6">
-                        <MudNumericField T="int" @bind-Value="settings.MaxRetryAttempts" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.MaxRetryAttempts" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6">
-                        <MudNumericField T="int" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6" Class="d-flex align-center">
                         <MudSwitch T="bool" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Color="Color.Primary" />
@@ -67,19 +67,19 @@ else
                         </MudSelect>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudNumericField T="int" @bind-Value="settings.SearchDefaultPageSize" Label="@L["DefaultPageSize"]" Min="1" Max="50" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.SearchDefaultPageSize" Label="@L["DefaultPageSize"]" Min="1" Max="50" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudNumericField T="int" @bind-Value="settings.SearchMaxPageSize" Label="@L["MaxPageSize"]" Min="1" Max="50" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.SearchMaxPageSize" Label="@L["MaxPageSize"]" Min="1" Max="50" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudText Typo="Typo.h6" Class="ci-section-title mt-4">@L["Chunking"]</MudText>
                 <MudGrid Spacing="2">
                     <MudItem xs="6">
-                        <MudNumericField T="int" @bind-Value="settings.ChunkTargetCharacters" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.ChunkTargetCharacters" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6">
-                        <MudNumericField T="int" @bind-Value="settings.ChunkMaxCharacters" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.ChunkMaxCharacters" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["ChunkingHint"]</MudText>
@@ -90,15 +90,15 @@ else
                 <MudText Typo="Typo.h6" Class="ci-section-title">@L["FileTypes"]</MudText>
                 <MudGrid Spacing="2">
                     <MudItem xs="12" md="6">
-                        <MudTextField T="string" @bind-Value="documentationExtensions" Label="@L["DocumentationExtensions"]" Variant="Variant.Outlined"
+                        <MudTextField T="string" Immediate="true" @bind-Value="documentationExtensions" Label="@L["DocumentationExtensions"]" Variant="Variant.Outlined"
                                       HelperText="@L["ExtensionsListHint"]" Class="ci-mono" />
                     </MudItem>
                     <MudItem xs="12" md="6">
-                        <MudTextField T="string" @bind-Value="codeExtensions" Label="@L["CodeExtensions"]" Variant="Variant.Outlined"
+                        <MudTextField T="string" Immediate="true" @bind-Value="codeExtensions" Label="@L["CodeExtensions"]" Variant="Variant.Outlined"
                                       HelperText="@L["ExtensionsListHint"]" Class="ci-mono" />
                     </MudItem>
                     <MudItem xs="12">
-                        <MudTextField T="string" @bind-Value="excludePatterns" Label="@L["GlobalExcludePatterns"]" Variant="Variant.Outlined" Lines="8"
+                        <MudTextField T="string" Immediate="true" @bind-Value="excludePatterns" Label="@L["GlobalExcludePatterns"]" Variant="Variant.Outlined" Lines="8"
                                       HelperText="@L["ExcludePatternsHint"]" Class="ci-mono" />
                     </MudItem>
                 </MudGrid>
@@ -109,16 +109,16 @@ else
                 <MudText Typo="Typo.h6" Class="ci-section-title">@L["GraphLimits"]</MudText>
                 <MudGrid Spacing="2">
                     <MudItem xs="6">
-                        <MudNumericField T="int" @bind-Value="settings.GraphDefaultDepth" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.GraphDefaultDepth" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6">
-                        <MudNumericField T="int" @bind-Value="settings.GraphMaxDepth" Label="@L["GraphMaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.GraphMaxDepth" Label="@L["GraphMaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6">
-                        <MudNumericField T="int" @bind-Value="settings.GraphDefaultNodeLimit" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.GraphDefaultNodeLimit" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6">
-                        <MudNumericField T="int" @bind-Value="settings.GraphMaxNodeLimit" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.GraphMaxNodeLimit" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
             </MudPaper>
@@ -130,13 +130,13 @@ else
                 <MudText Typo="Typo.caption" Class="ci-muted d-block mb-3">@L["RecordQueryTextHint"]</MudText>
                 <MudGrid Spacing="2">
                     <MudItem xs="12" sm="4">
-                        <MudNumericField T="int" @bind-Value="settings.UsageRetentionDays" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.UsageRetentionDays" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="4">
-                        <MudNumericField T="int" @bind-Value="settings.AuditRetentionDays" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.AuditRetentionDays" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="4">
-                        <MudNumericField T="int" @bind-Value="settings.DiagnosticsRetentionDays" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" Variant="Variant.Outlined" />
+                        <MudNumericField T="int" Immediate="true" @bind-Value="settings.DiagnosticsRetentionDays" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
             </MudPaper>

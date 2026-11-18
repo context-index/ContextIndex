@@ -35,7 +35,7 @@
 {
     <MudPaper Outlined="true" Class="pa-4 mb-4">
         <MudText Typo="Typo.h6" Class="ci-section-title">@L["ProjectStatus"]</MudText>
-        <MudTable Items="status.Projects" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="ProjectIndexingStatus">
+        <MudTable Items="status.Projects" data-testid="project-status-table" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="ProjectIndexingStatus">
             <HeaderContent>
                 <MudTh>@L["Project"]</MudTh>
                 <MudTh>@L["Status"]</MudTh>
@@ -136,7 +136,7 @@ else if (loading)
             }
         </MudItem>
     </MudGrid>
-    <MudTable Items="diagnostics" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="DiagnosticSummary" Loading="loadingDiagnostics">
+    <MudTable Items="diagnostics" data-testid="diagnostics-table" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="DiagnosticSummary" Loading="loadingDiagnostics">
         <HeaderContent>
             <MudTh>@L["Time"]</MudTh>
             <MudTh>@L["Severity"]</MudTh>

@@ -26,6 +26,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Database:ConnectionString` | SQLite file in data dir | Required for PostgreSQL. Keep it in environment variables or a secret store. |
 | `Plugins:Enabled` | `false` | Load external plugins from `<data>/plugins`. |
 | `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of approved plugin assemblies. |
+| `Models:DownloadBaseUrl` | upstream (Hugging Face) | Mirror for catalog model downloads with the Hugging Face path layout (`{base}/{org}/{repo}/resolve/{revision}/{file}`), e.g. an internal artifact proxy. Files are still verified by SHA-256. |
 | `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
 | `RemoteMcp:RequestsPerMinute` | `240` | Per-user/key rate limit for API and MCP (default for `RateLimiting:ApiRequestsPerMinute`). |
 | `RemoteMcp:AllowDynamicClientRegistration` | `false` | Allow anonymous RFC 7591 registration of public OAuth clients at `/connect/register` (loopback/HTTPS redirect URIs only). |
