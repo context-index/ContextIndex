@@ -146,21 +146,7 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton<SetupState>();
 
         // ---------------------------------------------------------------- rate limiting
-        builder.Services.AddRateLimiter(o =>
-        {
-            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
-            o.AddPolicy("api", context => RateLimitPartition.GetTokenBucketLimiter(
-                context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new TokenBucketRateLimiterOptions
-                {
-                    TokenLimit = Math.Max(30, options.RemoteMcp.RequestsPerMinute / 2),
-                    TokensPerPeriod = Math.Max(10, options.RemoteMcp.RequestsPerMinute), ReplenishmentPeriod = TimeSpan.FromMinutes(1),
-                    QueueLimit = 20, QueueProcessingOrder = QueueProcessingOrder.OldestFirst, AutoReplenishment = true,
-                }));
-        });
+        builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
@@ -196,8 +182,7 @@ public static class ContextIndexWebHost
             builder.Services.Configure<ForwardedHeadersOptions>(o =>
             {
                 o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-                foreach (var proxy in builder.Configuration.GetSection("ContextIndex:TrustedProxies").Get<string[]>() ?? [])
-                    if (IPAddress.TryParse(proxy, out var address)) o.KnownProxies.Add(address);
+                RateLimiting.ConfigureTrustedProxies(o, builder.Configuration);
             });
         }
         else if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]) && string.IsNullOrWhiteSpace(builder.Configuration["ASPNETCORE_URLS"])
@@ -260,8 +245,9 @@ public static class ContextIndexWebHost
         });
         app.UseStaticFiles();
         app.UseMiddleware<SetupRedirectMiddleware>();
-        app.UseRateLimiter();
         app.UseAuthentication();
+        // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
+        app.UseRateLimiter();
         app.UseAuthorization();
         app.UseAntiforgery();
 

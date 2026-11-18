@@ -42,6 +42,7 @@ try
         "projects" => await WithServicesAsync(configuration, sp => ProjectsAsync(sp, parsed)),
         "setup-admin" => await WithServicesAsync(configuration, sp => SetupAdminAsync(sp, parsed)),
         "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
+        "unlock" => await WithServicesAsync(configuration, sp => UnlockAsync(sp, parsed)),
         "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
         "migrate" => await WithServicesAsync(configuration, _ => { Console.WriteLine("Database is up to date."); return Task.FromResult(0); }),
         "info" => await WithServicesAsync(configuration, InfoAsync),
@@ -225,6 +226,18 @@ static async Task<int> SetupAdminAsync(IServiceProvider services, ParsedCommand 
     return 0;
 }
 
+static async Task<int> UnlockAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex unlock <user>");
+    using var scope = services.CreateScope();
+    var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    var user = await users.FindByNameAsync(parsed.Arguments[0]) ?? throw new NotFoundException("User not found.");
+    await users.SetLockoutEndDateAsync(user, null);
+    await users.ResetAccessFailedCountAsync(user);
+    Console.WriteLine($"User '{user.UserName}' unlocked.");
+    return 0;
+}
+
 static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedCommand parsed)
 {
     if (parsed.Arguments.Count == 0) return Fail("Usage: contextindex reset-password <user>");
@@ -236,7 +249,8 @@ static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedComma
     var result = await users.ResetPasswordAsync(user, token, password);
     if (!result.Succeeded) return Fail(string.Join(" ", result.Errors.Select(e => e.Description)));
     await users.SetLockoutEndDateAsync(user, null);
-    Console.WriteLine("Password reset.");
+    await users.ResetAccessFailedCountAsync(user);
+    Console.WriteLine("Password reset; the account is unlocked and existing sessions are signed out.");
     return 0;
 }
 

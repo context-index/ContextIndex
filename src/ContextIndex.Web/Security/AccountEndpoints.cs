@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Claims;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
@@ -22,7 +23,7 @@ public static class AccountEndpoints
         var account = app.MapGroup("/account");
 
         account.MapPost("/login", async (HttpContext http, SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users, IAuditLog audit,
-            [FromForm] string userName, [FromForm] string password, [FromForm] string? returnUrl) =>
+            ContextIndexOptions options, [FromForm] string userName, [FromForm] string password, [FromForm] string? returnUrl) =>
         {
             var target = SafeReturnUrl(returnUrl);
             var user = await users.FindByNameAsync(userName ?? "");
@@ -31,7 +32,10 @@ public static class AccountEndpoints
                 await audit.WriteAsync(new AuditEvent { Actor = userName ?? "?", Action = "login.failed", Success = false, Details = "unknown or disabled user" });
                 return Results.Redirect("/account/login?error=invalid&returnUrl=" + Uri.EscapeDataString(target));
             }
-            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: true);
+            // Failed attempts lock the account, except for direct loopback requests in local mode (the single local
+            // administrator cannot be locked out of their own machine; the sign-in rate limit still applies).
+            var lockout = !(options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http));
+            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: lockout);
             if (!result.Succeeded)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = result.IsLockedOut ? "login.locked-out" : "login.failed", Success = false });
@@ -41,7 +45,7 @@ public static class AccountEndpoints
             await users.UpdateAsync(user);
             await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded" });
             return Results.LocalRedirect(target);
-        }).RequireRateLimiting("auth");
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit, IAntiforgery antiforgery) =>
         {
@@ -77,7 +81,7 @@ public static class AccountEndpoints
                 state.MarkCompleted();
                 return Results.LocalRedirect("/account/login");
             }
-        }).RequireRateLimiting("auth");
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
         {

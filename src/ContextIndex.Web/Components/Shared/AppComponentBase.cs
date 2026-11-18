@@ -30,6 +30,7 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     [Inject] protected ISnackbar Snackbar { get; set; } = default!;
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
     [Inject] private ILoggerFactory LoggerFactory { get; set; } = default!;
+    [Inject] private InteractiveOperationLimiter Limiter { get; set; } = default!;
 
     /// <summary>Cancelled when the component is disposed (navigation away, circuit closed).</summary>
     protected CancellationToken Aborted => aborted;
@@ -83,10 +84,14 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         await action(services.ServiceProvider, scope, Aborted);
     }
 
-    /// <summary>Runs a query with services from a fresh DI scope and the caller's access scope.</summary>
+    /// <summary>
+    /// Runs a query with services from a fresh DI scope and the caller's access scope. Queries (search, impact analysis,
+    /// reports) are limited per user by <see cref="InteractiveOperationLimiter"/>.
+    /// </summary>
     protected async Task<T> QueryAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
     {
         var scope = await GetScopeAsync();
+        using var lease = await Limiter.AcquireAsync(scope.UserId ?? "anonymous", Aborted);
         await using var services = ScopeFactory.CreateAsyncScope();
         return await action(services.ServiceProvider, scope, Aborted);
     }
