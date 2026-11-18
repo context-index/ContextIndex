@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Analyzers</RootNamespace>
+    <Description>Built-in ContextIndex analyzers: Markdown, plain text, HTML diagrams, Mermaid, SQL (T-SQL ScriptDom + generic), C# (Roslyn) and Dart.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="AngleSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+  </ItemGroup>
+</Project>

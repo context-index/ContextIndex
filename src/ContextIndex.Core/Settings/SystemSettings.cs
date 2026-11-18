@@ -1,0 +1,68 @@
+using ContextIndex.Core.Projects;
+
+namespace ContextIndex.Core.Settings;
+
+/// <summary>Administrator-editable runtime settings persisted in the database.</summary>
+public sealed class SystemSettings
+{
+    public IndexingMode DefaultIndexingMode { get; set; } = IndexingMode.Interval;
+    public int DefaultIntervalMinutes { get; set; } = 30;
+    public bool IndexOnStartup { get; set; } = true;
+    public int WatchDebounceSeconds { get; set; } = 5;
+    public int MaxRetryAttempts { get; set; } = 3;
+
+    /// <summary>Indexed in documentation folders (plus <c>.sql</c>, treated as documented DDL).</summary>
+    public List<string> DocumentationExtensions { get; set; } = [".md", ".markdown", ".txt", ".html", ".htm", ".mmd", ".mermaid", ".svg"];
+    /// <summary>Indexed in code folders (plus Markdown/TXT read-me files).</summary>
+    public List<string> CodeExtensions { get; set; } = [".cs", ".sql", ".dart"];
+    public List<string> GlobalExcludePatterns { get; set; } =
+    [
+        ".git/", ".vs/", ".idea/", ".vscode/", "bin/", "obj/", "node_modules/", "packages/", ".dart_tool/", "build/",
+        "dist/", "out/", "target/", "coverage/", "TestResults/", "*.min.js", "*.min.css", "*.g.cs", "*.g.i.cs",
+        "*.designer.cs", "*.Designer.cs", "*.generated.cs", "*.g.dart", "*.freezed.dart", "*.mocks.dart", "*.lock",
+        "package-lock.json", "pubspec.lock", "*.map",
+    ];
+    public int MaxFileSizeKb { get; set; } = 2048;
+    public int ChunkTargetCharacters { get; set; } = 1500;
+    public int ChunkMaxCharacters { get; set; } = 3000;
+
+    public int SearchDefaultPageSize { get; set; } = 10;
+    public int SearchMaxPageSize { get; set; } = 50;
+    public string DefaultSearchMode { get; set; } = "hybrid";
+    /// <summary>Store query text in usage metrics. Off by default for privacy; only counts and timings are kept.</summary>
+    public bool RecordQueryText { get; set; }
+    public int UsageRetentionDays { get; set; } = 90;
+    public int AuditRetentionDays { get; set; } = 365;
+    public int DiagnosticsRetentionDays { get; set; } = 30;
+
+    public int GraphDefaultDepth { get; set; } = 3;
+    public int GraphMaxDepth { get; set; } = 8;
+    public int GraphDefaultNodeLimit { get; set; } = 100;
+    public int GraphMaxNodeLimit { get; set; } = 1000;
+
+    public SystemSettings Clone()
+    {
+        var copy = (SystemSettings)MemberwiseClone();
+        copy.DocumentationExtensions = [.. DocumentationExtensions];
+        copy.CodeExtensions = [.. CodeExtensions];
+        copy.GlobalExcludePatterns = [.. GlobalExcludePatterns];
+        return copy;
+    }
+}
+
+/// <summary>Key/value persisted settings row.</summary>
+public sealed class SettingEntry
+{
+    public string Key { get; set; } = "";
+    public string Value { get; set; } = "";
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string? UpdatedBy { get; set; }
+}
+
+public enum DeploymentMode
+{
+    /// <summary>Single machine; binds to loopback only.</summary>
+    Local = 0,
+    /// <summary>Shared team server behind TLS; RBAC, OIDC and remote MCP enabled.</summary>
+    Central = 1,
+}

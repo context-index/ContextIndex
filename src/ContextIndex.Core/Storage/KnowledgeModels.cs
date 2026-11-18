@@ -1,0 +1,210 @@
+using ContextIndex.Core.Knowledge;
+using ContextIndex.Core.Projects;
+
+namespace ContextIndex.Core.Storage;
+
+/// <summary>Current index state of one document, used for incremental change detection.</summary>
+public sealed record StoredDocumentState(
+    long Id, string Path, string ContentHash, long SizeBytes, DateTimeOffset? ModifiedAt,
+    string? ChangeToken, string AnalyzerFingerprint, string? GitCommit, bool Uncommitted);
+
+public sealed record ChunkWrite(int Ordinal, int StartLine, int EndLine, string Text, string SearchText,
+    string EmbeddingText, string TextHash, string? HeadingPath, int TokenEstimate);
+
+/// <summary>Everything persisted for one document, applied atomically.</summary>
+public sealed class DocumentWrite
+{
+    public long? ExistingId { get; init; }
+    public required string ProjectId { get; init; }
+    public required Guid SourceId { get; init; }
+    public required string SourceName { get; init; }
+    public required string Path { get; init; }
+    public required string DocumentKey { get; init; }
+    public required string Title { get; init; }
+    /// <summary>File kind such as markdown, text, csharp, sql, dart, html.</summary>
+    public required string Kind { get; init; }
+    public string? Numbering { get; init; }
+    public string? Language { get; init; }
+    public required string Content { get; init; }
+    public required string ContentHash { get; init; }
+    public long SizeBytes { get; init; }
+    public int LineCount { get; init; }
+    public DateTimeOffset? ModifiedAt { get; init; }
+    public string? ChangeToken { get; init; }
+    public string? GitBranch { get; init; }
+    public string? GitCommit { get; init; }
+    public bool Uncommitted { get; init; }
+    public KnowledgeScope Scope { get; init; }
+    public required string AnalyzerFingerprint { get; init; }
+    public string AnalysisStatus { get; init; } = "ok";
+    public IReadOnlyList<ChunkWrite> Chunks { get; init; } = [];
+    public IReadOnlyList<ExtractedSection> Sections { get; init; } = [];
+    public IReadOnlyList<ExtractedEntity> Entities { get; init; } = [];
+    public IReadOnlyList<ExtractedRelation> Relations { get; init; } = [];
+}
+
+/// <summary>Facts produced by a corpus analyzer (or the linker) that replace previous facts of the same origin.</summary>
+public sealed record AnalysisReplacement(long DocumentId, string Origin,
+    IReadOnlyList<ExtractedEntity> Entities, IReadOnlyList<ExtractedRelation> Relations);
+
+public sealed record EmbeddingWorkItem(string TextHash, string Text);
+
+public sealed record EntityCatalogItem(long Id, string ProjectId, long DocumentId, string Key, string Kind, string Name);
+
+public sealed record RelationTargetItem(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+
+public sealed record RelationResolution(long RelationId, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+
+/// <summary>Common filters for retrieval. <see cref="ProjectIds"/> is mandatory and must already be access-checked.</summary>
+public sealed record KnowledgeFilter
+{
+    public required IReadOnlyCollection<string> ProjectIds { get; init; }
+    public IReadOnlyCollection<string>? DocumentKinds { get; init; }
+    public IReadOnlyCollection<Guid>? SourceIds { get; init; }
+    public string? Branch { get; init; }
+    public string? PathPrefix { get; init; }
+    public KnowledgeScope? Scope { get; init; }
+    /// <summary>Exclude documents with uncommitted local changes.</summary>
+    public bool CommittedOnly { get; init; }
+}
+
+public sealed record KeywordSearchRequest(string Query, KnowledgeFilter Filter, int Limit);
+
+public sealed record VectorSearchRequest(string ModelKey, float[] Vector, KnowledgeFilter Filter, int Limit);
+
+public sealed record ChunkScore(long ChunkId, long DocumentId, double Score);
+
+public sealed record DocumentRecord
+{
+    public long Id { get; init; }
+    public required string ProjectId { get; init; }
+    public Guid SourceId { get; init; }
+    public required string SourceName { get; init; }
+    public required string Path { get; init; }
+    public required string DocumentKey { get; init; }
+    public required string Title { get; init; }
+    public required string Kind { get; init; }
+    public string? Numbering { get; init; }
+    public string? Language { get; init; }
+    public required string ContentHash { get; init; }
+    public long SizeBytes { get; init; }
+    public int LineCount { get; init; }
+    public string? GitBranch { get; init; }
+    public string? GitCommit { get; init; }
+    public bool Uncommitted { get; init; }
+    public KnowledgeScope Scope { get; init; }
+    public DateTimeOffset? ModifiedAt { get; init; }
+    public DateTimeOffset IndexedAt { get; init; }
+    public string AnalysisStatus { get; init; } = "ok";
+    public string? Content { get; init; }
+}
+
+public sealed record ChunkRecord(long Id, long DocumentId, int Ordinal, int StartLine, int EndLine, string Text,
+    string? HeadingPath, string TextHash);
+
+public sealed record EntityRecord
+{
+    public long Id { get; init; }
+    public required string ProjectId { get; init; }
+    public long DocumentId { get; init; }
+    public required string DocumentPath { get; init; }
+    public required string SourceName { get; init; }
+    public required string Key { get; init; }
+    public required string Kind { get; init; }
+    public required string Name { get; init; }
+    public string? QualifiedName { get; init; }
+    public string? ContainerKey { get; init; }
+    public int StartLine { get; init; }
+    public int EndLine { get; init; }
+    public Certainty Certainty { get; init; }
+    public string? Signature { get; init; }
+    public string? Description { get; init; }
+    public string? PropertiesJson { get; init; }
+    public string Origin { get; init; } = "";
+    public string? GitCommit { get; init; }
+}
+
+public sealed record RelationRecord
+{
+    public long Id { get; init; }
+    public required string ProjectId { get; init; }
+    public long DocumentId { get; init; }
+    public required string DocumentPath { get; init; }
+    public required string SourceName { get; init; }
+    public required string FromKey { get; init; }
+    public required string ToKey { get; init; }
+    public string? ResolvedKey { get; init; }
+    public string? ResolvedProjectId { get; init; }
+    /// <summary>exact | name | ambiguous | unresolved | pending</summary>
+    public string Resolution { get; init; } = "pending";
+    public required string Kind { get; init; }
+    public Certainty Certainty { get; init; }
+    public int Line { get; init; }
+    public string? Description { get; init; }
+    public string? PropertiesJson { get; init; }
+    public string Origin { get; init; } = "";
+    public string? GitCommit { get; init; }
+    /// <summary>The effective target key: the resolved key when resolution succeeded, the raw key otherwise.</summary>
+    public string TargetKey => ResolvedKey ?? ToKey;
+}
+
+public sealed record SectionRecord(long Id, long DocumentId, string ProjectId, Guid SourceId, string DocumentPath,
+    string DocumentTitle, string? Numbering, string Title, int Level, int StartLine, int EndLine);
+
+public sealed record EntityQuery
+{
+    public required IReadOnlyCollection<string> ProjectIds { get; init; }
+    public string? NameContains { get; init; }
+    public string? ExactName { get; init; }
+    public IReadOnlyCollection<string>? Keys { get; init; }
+    public IReadOnlyCollection<string>? Kinds { get; init; }
+    public long? DocumentId { get; init; }
+    public string? ContainerKey { get; init; }
+    public int Offset { get; init; }
+    public int Limit { get; init; } = 50;
+}
+
+public enum RelationDirection { Outgoing, Incoming, Both }
+
+public sealed record RelationQuery
+{
+    public required IReadOnlyCollection<string> ProjectIds { get; init; }
+    public required IReadOnlyCollection<string> Keys { get; init; }
+    public RelationDirection Direction { get; init; } = RelationDirection.Both;
+    public IReadOnlyCollection<string>? Kinds { get; init; }
+    /// <summary>Most uncertain certainty to include (inclusive).</summary>
+    public Certainty MaxCertainty { get; init; } = Certainty.Documented;
+    public int Limit { get; init; } = 2000;
+}
+
+public sealed record DocumentListQuery
+{
+    public required IReadOnlyCollection<string> ProjectIds { get; init; }
+    public Guid? SourceId { get; init; }
+    public string? PathPrefix { get; init; }
+    public string? Kind { get; init; }
+    public int Offset { get; init; }
+    public int Limit { get; init; } = 100;
+}
+
+public sealed record CountByKey(string Key, long Count);
+
+public sealed record ProjectKnowledgeStatistics
+{
+    public required string ProjectId { get; init; }
+    public long Documents { get; init; }
+    public long Chunks { get; init; }
+    public long Entities { get; init; }
+    public long Relations { get; init; }
+    public long UnresolvedRelations { get; init; }
+    public long Sections { get; init; }
+    public long EmbeddedChunks { get; init; }
+    public long ContentBytes { get; init; }
+    public IReadOnlyList<CountByKey> DocumentsByKind { get; init; } = [];
+    public IReadOnlyList<CountByKey> EntitiesByKind { get; init; } = [];
+    public IReadOnlyList<CountByKey> RelationsByCertainty { get; init; } = [];
+    public IReadOnlyList<CountByKey> EmbeddingsByModel { get; init; } = [];
+    public DateTimeOffset? LastIndexedAt { get; init; }
+}
+
+public sealed record StorageInfo(string Provider, long? DatabaseSizeBytes, string Description);

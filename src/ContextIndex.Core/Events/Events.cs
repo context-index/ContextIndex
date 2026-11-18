@@ -1,0 +1,26 @@
+using ContextIndex.Core.Indexing;
+
+namespace ContextIndex.Core.Events;
+
+public interface IDomainEvent
+{
+    DateTimeOffset OccurredAt { get; }
+}
+
+public interface IDomainEventHandler<in TEvent> where TEvent : IDomainEvent
+{
+    Task HandleAsync(TEvent domainEvent, CancellationToken cancellationToken);
+}
+
+/// <summary>In-process event publisher. Handler failures are logged and never propagate to the publisher.</summary>
+public interface IDomainEventPublisher
+{
+    Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken cancellationToken = default) where TEvent : IDomainEvent;
+}
+
+public sealed record IndexRunQueued(IndexRun Run) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
+public sealed record IndexRunStarted(IndexRun Run) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
+public sealed record IndexRunProgressed(IndexProgress Progress) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
+public sealed record IndexRunCompleted(IndexRun Run) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
+public sealed record ProjectChanged(string ProjectId, string Change) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
+public sealed record SettingsChanged(string Section) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }

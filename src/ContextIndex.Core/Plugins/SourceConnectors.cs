@@ -1,0 +1,48 @@
+using ContextIndex.Core.Projects;
+
+namespace ContextIndex.Core.Plugins;
+
+/// <summary>Version-control information about a source as it was read.</summary>
+public sealed record SourceRevision(
+    bool IsGitRepository,
+    string? RepositoryRoot,
+    string? CommonGitDirectory,
+    bool IsWorktree,
+    string? Branch,
+    string? Commit,
+    string? Ref,
+    bool HasUncommittedChanges);
+
+/// <summary>One enumerated file. <see cref="ChangeToken"/> lets the engine skip unchanged files cheaply.</summary>
+public sealed record SourceEntry(
+    string RelativePath,
+    long SizeBytes,
+    DateTimeOffset? ModifiedAt,
+    /// <summary>Cheap change identity (e.g. Git blob id). Null when the content must be hashed.</summary>
+    string? ChangeToken,
+    /// <summary>True when the file differs from the committed revision (working tree only).</summary>
+    bool Uncommitted);
+
+public sealed record SourceSnapshot(SourceRevision Revision, IReadOnlyList<SourceEntry> Entries, IReadOnlyList<string> Warnings);
+
+/// <summary>
+/// Reads files of a source folder. Connectors are strictly read-only with respect to the original source.
+/// </summary>
+public interface ISourceConnector
+{
+    string Id { get; }
+    string DisplayName { get; }
+    /// <summary>Higher wins when several connectors can handle a folder.</summary>
+    int Priority { get; }
+    bool CanHandle(SourceFolder folder);
+    Task<SourceSnapshot> ScanAsync(SourceFolder folder, SourceScanOptions options, CancellationToken cancellationToken);
+    Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken);
+}
+
+public sealed class SourceScanOptions
+{
+    public required Func<string, bool> IsIncluded { get; init; }
+    public long MaxFileSizeBytes { get; init; } = 2 * 1024 * 1024;
+    /// <summary>Directory where connectors may keep private state (e.g. Git mirrors).</summary>
+    public required string WorkDirectory { get; init; }
+}
