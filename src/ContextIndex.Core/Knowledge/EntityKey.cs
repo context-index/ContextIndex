@@ -52,11 +52,15 @@ public static class EntityKey
     public static string Type(string qualifiedName) => "type:" + Normalize(qualifiedName);
     public static string Member(string kind, string qualifiedName) => kind + ":" + Normalize(qualifiedName);
     public static string Document(string sourceName, string relativePath) => "document:" + Normalize(sourceName + "/" + relativePath.Replace('\\', '/'));
-    public static string Section(string documentKey, int line) => "section:" + documentKey["document:".Length..] + "#l" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    public static string Section(string documentKey, int line) => "section:" + DocumentBody(documentKey) + "#l" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The part of a document key after "document:" (tolerates keys without the prefix).</summary>
+    public static string DocumentBody(string documentKey) =>
+        documentKey.StartsWith("document:", StringComparison.Ordinal) ? documentKey["document:".Length..] : documentKey;
     public static string Application(string projectId) => "application:" + Normalize(projectId);
     public static string Feature(string name) => "feature:" + Normalize(name);
     public static string Endpoint(string httpMethod, string route) => "endpoint:" + httpMethod.Trim().ToLowerInvariant() + " " + NormalizeRoute(route);
-    public static string DiagramNode(string documentKey, string nodeId) => "diagram_node:" + documentKey["document:".Length..] + "#" + Normalize(nodeId);
+    public static string DiagramNode(string documentKey, string nodeId) => "diagram_node:" + DocumentBody(documentKey) + "#" + Normalize(nodeId);
 
     public static string NormalizeRoute(string route)
     {

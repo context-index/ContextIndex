@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Infrastructure</RootNamespace>
+    <Description>Shared infrastructure: EF Core persistence, settings, events, Git connectors, embedding providers, model management and plugin loading.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Indexing\ContextIndex.Modules.Indexing.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Knowledge\ContextIndex.Modules.Knowledge.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Identity\ContextIndex.Modules.Identity.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Reports\ContextIndex.Modules.Reports.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <PackageReference Include="System.Numerics.Tensors" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+    <InternalsVisibleTo Include="ContextIndex.Infrastructure.Sqlite" />
+    <InternalsVisibleTo Include="ContextIndex.Infrastructure.PostgreSql" />
+  </ItemGroup>
+</Project>

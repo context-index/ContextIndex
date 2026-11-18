@@ -1,0 +1,160 @@
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
+using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Modules.Identity;
+
+public sealed record UserSummary(string Id, string UserName, string DisplayName, string? Email, bool IsEnabled, bool IsLockedOut,
+    IReadOnlyList<string> Roles, string? ExternalProvider, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt);
+
+public sealed record PermissionSummary(long Id, string ProjectId, string PrincipalType, string PrincipalId, string? PrincipalName, string Level, DateTimeOffset CreatedAt);
+
+/// <summary>Administrator user and permission management.</summary>
+public sealed class UserService(
+    IIdentityDb db,
+    UserManager<ApplicationUser> users,
+    IAuditLog audit,
+    AccessScopeResolver resolver)
+{
+    public async Task<IReadOnlyList<UserSummary>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        var all = await db.Users.AsNoTracking().OrderBy(u => u.UserName).ToListAsync(cancellationToken);
+        var roleMap = await (from ur in db.UserRoles.AsNoTracking() join r in db.Roles.AsNoTracking() on ur.RoleId equals r.Id select new { ur.UserId, r.Name })
+            .ToListAsync(cancellationToken);
+        return all.Select(u => new UserSummary(u.Id, u.UserName ?? "", u.DisplayName, u.Email, u.IsEnabled, u.LockoutEnd > DateTimeOffset.UtcNow,
+            roleMap.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(), u.ExternalProvider, u.CreatedAt, u.LastLoginAt)).ToList();
+    }
+
+    public async Task<UserSummary> CreateAsync(AccessScope scope, string userName, string displayName, string? email, string password, string role, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        if (!Roles.All.Contains(role)) throw ValidationException.For("role", "Unknown role.");
+        var user = new ApplicationUser
+        {
+            UserName = userName.Trim(), DisplayName = string.IsNullOrWhiteSpace(displayName) ? userName.Trim() : displayName.Trim(),
+            Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(),
+        };
+        var result = await users.CreateAsync(user, password);
+        if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["user"] = result.Errors.Select(e => e.Description).ToArray() });
+        await users.AddToRoleAsync(user, role);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.created", Target = user.UserName, Details = "role: " + role }, cancellationToken);
+        return (await ListAsync(scope, cancellationToken)).First(u => u.Id == user.Id);
+    }
+
+    public async Task UpdateAsync(AccessScope scope, string userId, string displayName, string? email, bool enabled, string role, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        if (!Roles.All.Contains(role)) throw ValidationException.For("role", "Unknown role.");
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        var currentRoles = await users.GetRolesAsync(user);
+        if (userId == scope.UserId && (!enabled || role != Roles.Administrator))
+            throw ValidationException.For("user", "You cannot disable or demote your own account.");
+        if (currentRoles.Contains(Roles.Administrator) && (role != Roles.Administrator || !enabled) && await CountAdministratorsAsync(cancellationToken) <= 1)
+            throw ValidationException.For("user", "At least one enabled administrator is required.");
+        user.DisplayName = displayName.Trim();
+        user.Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
+        user.IsEnabled = enabled;
+        await users.UpdateAsync(user);
+        await users.RemoveFromRolesAsync(user, currentRoles);
+        await users.AddToRoleAsync(user, role);
+        await users.UpdateSecurityStampAsync(user);
+        resolver.Invalidate(userId);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.updated", Target = user.UserName,
+            Details = $"enabled={enabled}; role={role}" }, cancellationToken);
+    }
+
+    public async Task ResetPasswordAsync(AccessScope scope, string userId, string newPassword, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        var result = await users.ResetPasswordAsync(user, token, newPassword);
+        if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["password"] = result.Errors.Select(e => e.Description).ToArray() });
+        await users.UpdateSecurityStampAsync(user);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName }, cancellationToken);
+    }
+
+    public async Task ChangeOwnPasswordAsync(AccessScope scope, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    {
+        if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException("Sign in to change your password.");
+        var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException("User not found.");
+        var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["password"] = result.Errors.Select(e => e.Description).ToArray() });
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-changed", Target = user.UserName }, cancellationToken);
+    }
+
+    public async Task DeleteAsync(AccessScope scope, string userId, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        if (userId == scope.UserId) throw ValidationException.For("user", "You cannot delete your own account.");
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        if ((await users.GetRolesAsync(user)).Contains(Roles.Administrator) && await CountAdministratorsAsync(cancellationToken) <= 1)
+            throw ValidationException.For("user", "At least one administrator is required.");
+        var keys = await db.ApiKeys.Where(k => k.OwnerUserId == userId && k.RevokedAt == null).ToListAsync(cancellationToken);
+        foreach (var key in keys) key.RevokedAt = DateTimeOffset.UtcNow;
+        db.ProjectPermissions.RemoveRange(db.ProjectPermissions.Where(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId));
+        await db.SaveChangesAsync(cancellationToken);
+        await users.DeleteAsync(user);
+        resolver.Invalidate(userId);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.deleted", Target = user.UserName,
+            Details = $"{keys.Count} API key(s) revoked" }, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<PermissionSummary>> ListPermissionsAsync(AccessScope scope, string? projectId, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        var query = db.ProjectPermissions.AsNoTracking();
+        if (projectId is not null) query = query.Where(p => p.ProjectId == projectId || p.ProjectId == ProjectPermission.AllProjects);
+        var list = await query.OrderBy(p => p.ProjectId).ThenBy(p => p.PrincipalType).ToListAsync(cancellationToken);
+        var userNames = await db.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.UserName ?? u.Id, cancellationToken);
+        return list.Select(p => new PermissionSummary(p.Id, p.ProjectId, p.PrincipalType.ToString(), p.PrincipalId,
+            p.PrincipalType == PrincipalType.User ? userNames.GetValueOrDefault(p.PrincipalId) : p.PrincipalId, p.Level.ToString(), p.CreatedAt)).ToList();
+    }
+
+    public async Task<PermissionSummary> GrantAsync(AccessScope scope, string projectId, PrincipalType principalType, string principalId, AccessLevel level, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        if (level == AccessLevel.None) throw ValidationException.For("level", "Use revoke to remove access.");
+        projectId = projectId.Trim().ToLowerInvariant();
+        principalId = principalId.Trim();
+        if (principalId.Length is 0 or > 256) throw ValidationException.For("principalId", "A principal is required.");
+        if (principalType == PrincipalType.User && !await db.Users.AnyAsync(u => u.Id == principalId, cancellationToken))
+            throw ValidationException.For("principalId", "Unknown user.");
+        if (principalType == PrincipalType.Role && !Roles.All.Contains(principalId)) throw ValidationException.For("principalId", "Unknown role.");
+        var existing = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.PrincipalType == principalType && p.PrincipalId == principalId, cancellationToken);
+        if (existing is null)
+        {
+            existing = new ProjectPermission { ProjectId = projectId, PrincipalType = principalType, PrincipalId = principalId, Level = level, CreatedBy = scope.UserId };
+            db.ProjectPermissions.Add(existing);
+        }
+        else existing.Level = level;
+        await db.SaveChangesAsync(cancellationToken);
+        if (principalType == PrincipalType.User) resolver.Invalidate(principalId);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.granted",
+            Target = $"{principalType}:{principalId}", Details = $"project={projectId}; level={level}" }, cancellationToken);
+        return (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
+    }
+
+    public async Task RevokePermissionAsync(AccessScope scope, long permissionId, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        var permission = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.Id == permissionId, cancellationToken) ?? throw new NotFoundException("Permission not found.");
+        db.ProjectPermissions.Remove(permission);
+        await db.SaveChangesAsync(cancellationToken);
+        if (permission.PrincipalType == PrincipalType.User) resolver.Invalidate(permission.PrincipalId);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.revoked",
+            Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project={permission.ProjectId}" }, cancellationToken);
+    }
+
+    private async Task<int> CountAdministratorsAsync(CancellationToken cancellationToken) =>
+        await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id join u in db.Users on ur.UserId equals u.Id
+               where r.Name == Roles.Administrator && u.IsEnabled select ur.UserId).Distinct().CountAsync(cancellationToken);
+
+    private static void RequireAdmin(AccessScope scope)
+    {
+        if (!scope.IsAdministrator) throw new AccessDeniedException("Administrator permission is required.");
+    }
+}

@@ -1,0 +1,26 @@
+namespace ContextIndex.Core.Plugins;
+
+/// <summary>
+/// Entry point of an external plugin assembly. A plugin package is a folder under <c>data/plugins/&lt;name&gt;/</c>
+/// containing the plugin assembly and its private dependencies. Plugins are loaded only when plugin loading is enabled
+/// and the assembly's SHA-256 hash has been approved by an administrator. Plugins run in-process with the
+/// permissions of ContextIndex; they must be read-only, side-effect free and must not access the network.
+/// </summary>
+public interface IContextIndexPlugin
+{
+    string Id { get; }
+    string DisplayName { get; }
+    string Version { get; }
+    void Register(IPluginRegistration registration);
+}
+
+/// <summary>Extension points a plugin can contribute to.</summary>
+public interface IPluginRegistration
+{
+    void AddContentAnalyzer(IContentAnalyzer analyzer);
+    void AddCorpusAnalyzer(ICorpusAnalyzer analyzer);
+    void AddDiagramParser(IDiagramParser parser);
+    void AddFragmentAnalyzer(IFragmentLanguageAnalyzer analyzer);
+    void AddSourceConnector(ISourceConnector connector);
+    void AddEmbeddingProviderFactory(IEmbeddingProviderFactory factory);
+}

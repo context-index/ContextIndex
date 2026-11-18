@@ -42,6 +42,8 @@ public interface ISourceConnector
 public sealed class SourceScanOptions
 {
     public required Func<string, bool> IsIncluded { get; init; }
+    /// <summary>Directories (relative, '/'-separated) that can be skipped entirely during enumeration.</summary>
+    public Func<string, bool> IsDirectoryExcluded { get; init; } = _ => false;
     public long MaxFileSizeBytes { get; init; } = 2 * 1024 * 1024;
     /// <summary>Directory where connectors may keep private state (e.g. Git mirrors).</summary>
     public required string WorkDirectory { get; init; }

@@ -114,6 +114,7 @@ public sealed class IndexingPipeline(
         var (snapshot, scanError, attempts) = await RetryPolicy.ExecuteAsync(ct => connector.ScanAsync(folder, new SourceScanOptions
         {
             IsIncluded = filter.IsIncluded,
+            IsDirectoryExcluded = filter.IsDirectoryExcluded,
             MaxFileSizeBytes = folder.MaxFileSizeKb * 1024L,
             WorkDirectory = paths.GitMirrorsDirectory,
         }, ct), settings.MaxRetryAttempts, cancellationToken);

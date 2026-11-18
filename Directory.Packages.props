@@ -3,7 +3,7 @@
        Directory.Packages.props that may exist in a parent folder of the clone. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
     <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
     <EfCoreVersion>10.0.15</EfCoreVersion>
@@ -43,6 +43,8 @@
     <!-- Embeddings -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.31.1" />
     <PackageVersion Include="System.Numerics.Tensors" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- Security pins for transitive dependencies -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Reports -->
     <PackageVersion Include="PDFsharp-MigraDoc" Version="6.5.0" />
     <!-- Hosting / observability -->

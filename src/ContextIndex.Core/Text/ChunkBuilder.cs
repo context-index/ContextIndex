@@ -40,7 +40,7 @@ public static class ChunkBuilder
         {
             if (current is null) { current = piece; continue; }
             var merged = Length(lines, current.StartLine, piece.EndLine);
-            if (!piece.StartsNewChunk && piece.StartLine <= current.EndLine + 1 && merged <= targetCharacters)
+            if (!piece.StartsNewChunk && OnlyBlankBetween(lines, current.EndLine, piece.StartLine) && merged <= targetCharacters)
             {
                 current = current with { EndLine = piece.EndLine };
                 continue;
@@ -102,6 +102,16 @@ public static class ChunkBuilder
         var text = string.Join('\n', Enumerable.Range(start, end - start + 1).Select(l => lines[l - 1]));
         if (string.IsNullOrWhiteSpace(text)) return;
         chunks.Add(new ExtractedChunk(start, end, text, segment.HeadingPath));
+    }
+
+    /// <summary>True when segments are adjacent or separated only by blank lines (paragraph gaps).</summary>
+    private static bool OnlyBlankBetween(IReadOnlyList<string> lines, int previousEnd, int nextStart)
+    {
+        for (var line = previousEnd + 1; line < nextStart; line++)
+        {
+            if (line >= 1 && line <= lines.Count && !string.IsNullOrWhiteSpace(lines[line - 1])) return false;
+        }
+        return nextStart > previousEnd;
     }
 
     private static int Length(IReadOnlyList<string> lines, int start, int end)

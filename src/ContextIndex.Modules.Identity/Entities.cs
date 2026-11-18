@@ -1,0 +1,68 @@
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Modules.Identity;
+
+public sealed class ApplicationUser : IdentityUser
+{
+    public string DisplayName { get; set; } = "";
+    public bool IsEnabled { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? LastLoginAt { get; set; }
+    /// <summary>External identity provider scheme (null for local accounts).</summary>
+    public string? ExternalProvider { get; set; }
+    public string? ExternalSubject { get; set; }
+}
+
+public enum PrincipalType { User = 0, Role = 1, Group = 2 }
+
+/// <summary>Grants access to one project (or "*" for all projects) to a user, role or external group.</summary>
+public sealed class ProjectPermission
+{
+    public const string AllProjects = "*";
+    public long Id { get; set; }
+    public string ProjectId { get; set; } = AllProjects;
+    public PrincipalType PrincipalType { get; set; }
+    public string PrincipalId { get; set; } = "";
+    public AccessLevel Level { get; set; } = AccessLevel.Read;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string? CreatedBy { get; set; }
+}
+
+/// <summary>
+/// Hashed, revocable API key for developer tools and MCP clients. Keys are retrieval-only and can never perform
+/// administration, regardless of the owner's role.
+/// </summary>
+public sealed class ApiKey
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+    /// <summary>Non-secret identifier shown in the UI ("cix_ab12cd34").</summary>
+    public string Prefix { get; set; } = "";
+    /// <summary>SHA-256 of the full key (keys have 256 bits of entropy, so a fast hash is appropriate).</summary>
+    public string Hash { get; set; } = "";
+    public string OwnerUserId { get; set; } = "";
+    /// <summary>Restricts the key to these projects (intersected with the owner's access). Empty = owner's projects.</summary>
+    public List<string> ProjectIds { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? ExpiresAt { get; set; }
+    public DateTimeOffset? LastUsedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+    public string? CreatedBy { get; set; }
+
+    public bool IsActive(DateTimeOffset now) => RevokedAt is null && (ExpiresAt is null || ExpiresAt > now);
+}
+
+/// <summary>Persistence surface owned by the Identity module.</summary>
+public interface IIdentityDb
+{
+    DbSet<ApplicationUser> Users { get; }
+    DbSet<IdentityRole> Roles { get; }
+    DbSet<IdentityUserRole<string>> UserRoles { get; }
+    DbSet<ProjectPermission> ProjectPermissions { get; }
+    DbSet<ApiKey> ApiKeys { get; }
+    DbSet<AuditEvent> AuditEvents { get; }
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}
