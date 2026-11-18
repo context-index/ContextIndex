@@ -131,3 +131,15 @@ relations. Add `.proto` to the folder's included extensions to index such files.
 `Plugins` and `PluginAndModelTests.cs`) verifies approval through the API, activation without restart, revocation, changed files,
 unapproved dependencies, restart semantics of connector plugins and access control; `tests/ContextIndex.E2ETests` (`PluginTests`)
 approves the sample in the browser and finds its entities after re-indexing.
+
+### Which extension points are tested as plugins
+
+The tests compile small plugins with Roslyn (`TestPluginCompiler`, no plugin binaries in the repository) or use the sample:
+
+| Extension point | Loaded from a plugin and tested | Coverage |
+|---|---|---|
+| `IContentAnalyzer` | yes (sample, `PluginApprovalTests`, E2E `PluginTests`) | approval, activation without restart, indexing output, revocation and unloading |
+| `IDiagramParser` | yes (`PluginContributionTests`) | approval without restart; fenced blocks of the parser's language in Markdown become entities and documented relationships with line evidence |
+| `IEmbeddingProviderFactory` | yes (`PluginContributionTests`) | restart required; after the restart the factory is registered and creates a provider that embeds text. Indexing a whole project with a plugin provider is not covered (the built-in providers' indexing path is, see `Embeddings/`) |
+| `ISourceConnector` | registration only (`PluginRestartTests`) | restart semantics and registration; scanning/reading through a plugin connector is not covered by a plugin test (the built-in file-system and Git connectors are) |
+| `ICorpusAnalyzer`, `IFragmentLanguageAnalyzer` | no | exercised only by the built-in C# corpus analyzer and the SQL/Mermaid fragment analyzers, not loaded from a plugin in tests |
