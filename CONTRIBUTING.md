@@ -2,8 +2,9 @@
 
 1. Install the .NET 10 SDK and Git. Optional: Node.js (Playwright browser tests), PostgreSQL with pgvector, Docker.
 2. `dotnet tool restore && dotnet build ContextIndex.sln` (warnings are errors).
-3. Run the tests: `dotnet test tests/ContextIndex.UnitTests`, `dotnet test tests/ContextIndex.IntegrationTests`,
-   `dotnet test tests/ContextIndex.Web.Tests` — or `scripts/verify.ps1` / `scripts/verify.sh`.
+3. Run the tests: `dotnet test --project tests/ContextIndex.UnitTests`, `dotnet test --project tests/ContextIndex.IntegrationTests`,
+   `dotnet test --project tests/ContextIndex.Web.Tests`, `dotnet test --project tests/ContextIndex.E2ETests` — or
+   `scripts/verify.ps1` / `scripts/verify.sh` (set `CONTEXTINDEX_SKIP_E2E=1` to skip the browser tests).
 4. Database changes: add EF Core migrations for **both** providers:
    `dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite --startup-project src/ContextIndex.Infrastructure.Sqlite --context ContextIndexDbContext --output-dir Migrations`
    and the same for `src/ContextIndex.Infrastructure.PostgreSql`. Knowledge-table changes are provider-specific SQL inside migrations.
@@ -12,3 +13,29 @@
 
 Guidelines: keep modules decoupled (Core has no dependencies; modules depend on Core ports; infrastructure implements them),
 never write to indexed sources, never present inferred relationships as verified, keep MCP tools read-only and token-efficient.
+
+## End-to-end browser tests
+
+`tests/ContextIndex.E2ETests` drives the real web app in headless Chromium with Playwright for .NET. Each test class
+starts its own server (the production composition on a Kestrel loopback port, an isolated temporary data directory,
+deterministic test embeddings unless the test needs the real model) and every test gets a fresh browser context.
+
+1. Build once, then install the browser that matches the pinned Playwright version (skip if it is already installed in
+   `%LOCALAPPDATA%\ms-playwright` / `~/.cache/ms-playwright`):
+   `dotnet build tests/ContextIndex.E2ETests` and `pwsh tests/ContextIndex.E2ETests/bin/Debug/net10.0/playwright.ps1 install chromium`
+   (on Linux add `--with-deps`).
+2. Run: `dotnet test --project tests/ContextIndex.E2ETests`. A single class or test:
+   `dotnet test --project tests/ContextIndex.E2ETests -- --filter-class "*SearchTests"` / `--filter-method "*Folders*"`.
+3. Optional environment variables:
+   - `CONTEXTINDEX_TEST_POSTGRES` – PostgreSQL (with pgvector) connection string; enables the database-selection test,
+     which switches a server to PostgreSQL and drops its temporary database afterwards.
+   - `CONTEXTINDEX_TEST_MODEL_DIR` – folder containing `model.onnx` and `tokenizer.json` of multilingual-e5-small;
+     enables the model download test (served from a local mirror via `ContextIndex:Models:DownloadBaseUrl`, no internet).
+   - `CONTEXTINDEX_E2E_HEADED=1` – show the browser.
+4. Failures: a full-page screenshot and a Playwright trace are written to
+   `tests/ContextIndex.E2ETests/bin/<Configuration>/net10.0/playwright-artifacts/`; open a trace with
+   `pwsh .../playwright.ps1 show-trace <file>.trace.zip`.
+
+Conventions: prefer role/label selectors and add `data-testid` attributes for structural elements; wait for Blazor
+interactivity with `GotoAsync` (it waits for `#ci-interactive[data-interactive=true]`) and for state with Playwright
+assertions, never fixed delays. Tests fail on unexpected console errors, failed requests or the Blazor error banner.
