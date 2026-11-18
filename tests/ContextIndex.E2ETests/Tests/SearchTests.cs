@@ -86,23 +86,21 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await Expect(Results.Filter(new() { HasText = "shop /" }).First).ToBeVisibleAsync();
 
         // Project filter.
-        await MultiSelectAsync("Projects", "Shop system");
+        await ToggleMultiSelectAsync("Projects", "Shop system");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("project=shop"));
         await Expect(Results.Filter(new() { HasText = "legacy /" })).ToHaveCountAsync(0);
         await Expect(Results.Filter(new() { HasText = "shop /" }).First).ToBeVisibleAsync();
 
         // Kind filter.
-        await MultiSelectAsync("Document kinds", "sql");
+        await ToggleMultiSelectAsync("Document kinds", "sql");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("kind=sql"));
         await Expect(Results).ToHaveCountAsync(1);
         await Expect(Results.First).ToContainTextAsync("database/schema.sql");
 
         // Path prefix (kind filter removed again).
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Document kinds" }).ClickAsync();
-        await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = "sql", Exact = true }).ClickAsync();
-        await Page.Keyboard.PressAsync("Escape");
+        await ToggleMultiSelectAsync("Document kinds", "sql");
         await Page.GetByLabel("Path prefix").FillAsync("mobile");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("path=mobile"));
@@ -151,28 +149,5 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Per page" })).ToHaveTextAsync("20");
         await Expect(Results).ToHaveCountAsync(SearchServerFixture.NoteCount - 20);
         await AssertHealthyAsync();
-    }
-
-    private async Task MultiSelectAsync(string label, params string[] options)
-    {
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).ClickAsync();
-        foreach (var option in options)
-            await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
-        // Escape closes the list only while focus is still inside the select; otherwise close it by clicking outside.
-        var openOptions = Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option);
-        for (var attempt = 0; attempt < 3; attempt++)
-        {
-            await Page.Keyboard.PressAsync("Escape");
-            try
-            {
-                await Expect(openOptions).ToHaveCountAsync(0, new() { Timeout = 2_000 });
-                return;
-            }
-            catch (PlaywrightException)
-            {
-                await Page.GetByRole(AriaRole.Heading, new() { Level = 1 }).First.ClickAsync();
-            }
-        }
-        await Expect(openOptions).ToHaveCountAsync(0);
     }
 }

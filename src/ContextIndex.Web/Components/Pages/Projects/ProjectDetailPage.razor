@@ -13,6 +13,7 @@
 @inject IIndexingCoordinator Coordinator
 @inject IGitInspector GitInspector
 @inject IDialogService Dialogs
+@inject SourcePathPolicy PathPolicy
 
 <PageTitle>@(original?.Name ?? L["Project"]) · ContextIndex</PageTitle>
 
@@ -131,6 +132,30 @@ else
             }
         </MudStack>
         <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["FoldersHint"]</MudText>
+        @if (isAdministrator && canManage)
+        {
+            @* Effective source policy: where folders may be registered on this server (administrators only). *@
+            var roots = PathPolicy.ConfiguredRoots;
+            <MudAlert Severity="@(roots.Count == 0 && PathPolicy.Options.DeploymentMode == DeploymentMode.Central ? Severity.Error : Severity.Normal)" Dense="true"
+                      Class="mb-3" Icon="@Icons.Material.Filled.Policy" data-testid="effective-source-roots">
+                @if (roots.Count > 0)
+                {
+                    <span>@L["SourcePolicyAllowedRoots"]: </span><span class="ci-mono ci-break">@string.Join("; ", roots)</span>
+                }
+                else if (PathPolicy.Options.DeploymentMode == DeploymentMode.Central)
+                {
+                    <span>@L["SourcePolicyRootsMissing"]</span>
+                }
+                else
+                {
+                    <span>@L["SourcePolicyAllowedRoots"]: @L["SourcePolicyAnyLocalPath"]</span>
+                }
+                @if (PathPolicy.Options.DeniedPaths.Count > 0)
+                {
+                    <span class="d-block">@L["SourcePolicyDenied"]: <span class="ci-mono ci-break">@string.Join("; ", PathPolicy.Options.DeniedPaths)</span> – @L["SourcePolicyDeniedHint"]</span>
+                }
+            </MudAlert>
+        }
         @if (ErrorFor("Folders") is { } folderError)
         {
             <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@folderError</MudAlert>
@@ -146,7 +171,8 @@ else
         @foreach (var folder in edit.Folders)
         {
             <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
-                          ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)" />
+                          ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)"
+                          ValidateLocation="@(isAdministrator && canManage ? CheckLocationAsync : null)" Changed="FolderChanged" />
         }
     </MudPaper>
 
@@ -350,6 +376,27 @@ else
         Links = p.Links.Select(l => new ProjectLink { ProjectId = l.ProjectId, LinkedProjectId = l.LinkedProjectId, Kind = l.Kind }).ToList(),
     };
 
+    /// <summary>A folder was edited in place: handling the event re-renders the page (unsaved-changes state, Save button).</summary>
+    private static void FolderChanged()
+    {
+    }
+
+    /// <summary>Live source-policy validation of a folder location (administrators; same check as saving and indexing).</summary>
+    private async Task<SourcePathViolation?> CheckLocationAsync(SourceFolder folder, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            return services.ServiceProvider.Get<SourcePolicyService>().CheckPath(scope, folder.Path, folder.GitMode, folder.RemoteUrl);
+        }
+        catch (Exception ex) when (ex is AccessDeniedException or OperationCanceledException or ObjectDisposedException)
+        {
+            // Permissions changed or the page was closed; saving validates again.
+            return null;
+        }
+    }
+
     private IReadOnlyDictionary<string, string> FolderErrors(SourceFolder folder) =>
         ErrorsWithPrefix($"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}]");
 
@@ -411,9 +458,11 @@ else
         {
             SetProject(Clone(saved));
             await ReloadStatusAsync();
-            await LoadGitAsync();
         }
         saving = false;
+        // Refreshing the Git information runs git for every folder and can take long on a busy server; it is not part of
+        // saving, so the page is editable (and can be saved again) meanwhile.
+        if (ok && saved is not null) await LoadGitAsync();
     }
 
     private async Task IndexAsync(bool fullRebuild)

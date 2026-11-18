@@ -50,7 +50,12 @@ problem responses (`400`, `401`, `403`, `404`, `429`, plus `409` where applicabl
 `GET /api/v1/admin/users`, `GET /api/v1/admin/permissions`, `GET /api/v1/admin/audit`, OAuth clients:
 `GET/POST /api/v1/admin/oauth-clients`, `GET/PUT/DELETE /api/v1/admin/oauth-clients/{clientId}`
 (body `{"clientId": "optional", "displayName": "My agent", "redirectUris": ["http://127.0.0.1/callback"]}`; deleting a client
-revokes its consents and tokens).
+revokes its consents and tokens). Source policy (read-only): `GET /api/v1/admin/source-policy` returns the effective policy
+(deployment mode, `AllowedSourceRoots`, denied data directory, allowed remote hosts), every registered folder that violates it
+(project, folder, path, reason, message, suggested root, last indexing diagnostic) and the configuration that fixes them
+(`appSettingsSnippet`, `environmentSnippet`); `GET /api/v1/admin/source-policy/check?path=D:\docs` (or `?gitMode=RemoteMirror&remoteUrl=…`)
+checks one location without saving (`accepted`, `reason`, `message`, `suggestedEnvironmentVariable`). Saving a project with a
+rejected folder returns a validation problem whose field error (`Folders[<name>].Path`) carries the same message.
 
 Plugins (administrators, browser session, `X-Requested-With: ContextIndex` for changes, own rate limit, bodies up to 16 KB; see
 [PLUGINS.md](PLUGINS.md)):

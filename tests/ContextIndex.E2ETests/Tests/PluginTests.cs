@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
@@ -99,9 +99,8 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
         await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveTextAsync(hash);
         await Expect(Card.Locator("[data-testid=plugin-dependency]")).ToContainTextAsync("ContextIndex.Samples.ProtoAnalyzer.pdb");
-        await Card.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).First.ClickAsync();
+        await CopyAndReadClipboardAsync(Card.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).First, text => text == hash, "the hash in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        Assert.Equal(hash, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
         // Not analyzed yet: the service is unknown.
         await SearchEntitiesAsync("OrderService");

@@ -115,10 +115,12 @@ public sealed class IndexingPipeline(
     {
         var run = state.Run;
         // Re-check the server's source policy (allowed roots, denied data directory, remote hosts) on every run.
-        var policyError = folder.GitMode == GitMode.RemoteMirror ? policy.ValidateRemote(folder.RemoteUrl) : policy.Validate(folder.Path);
-        if (policyError is not null)
+        // The diagnostic omits server paths and roots (project readers see diagnostics); administrators see the details and
+        // the configuration to add under Administration -> Diagnostics (SourcePolicyService).
+        if (policy.CheckFolder(folder) is { } violation)
         {
-            state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Error, $"Folder '{folder.Name}' is not indexed: {policyError}");
+            state.Diagnostic(folder.Id, null, "scan", Coordination.SourcePolicyService.DiagnosticComponent, DiagnosticSeverity.Error,
+                $"Folder '{folder.Name}' is not indexed: {violation.Summary}");
             return null;
         }
         var connector = connectorList.Where(c => SafeCanHandle(c, folder)).OrderByDescending(c => c.Priority).FirstOrDefault();

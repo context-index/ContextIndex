@@ -97,6 +97,15 @@
         </MudGrid>
     </MudItem>
     <MudItem xs="12">
+        <MudPaper Outlined="true" Class="pa-4" id="source-policy">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["SourcePolicyTitle"]</MudText>
+            @if (sourcePolicy is not null)
+            {
+                <SourcePolicyPanel Report="sourcePolicy" />
+            }
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12">
         <MudPaper Outlined="true" Class="pa-4">
             <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
                 <MudText Typo="Typo.h6">@L["RecentErrors"]</MudText>
@@ -131,6 +140,7 @@
 
     private Counts counts = new(0, 0, 0, 0, 0);
     private IReadOnlyList<DiagnosticSummary> errors = [];
+    private SourcePolicyReport? sourcePolicy;
     private bool? databaseOk;
     private string? databaseLatency;
     private bool loading;
@@ -180,6 +190,7 @@
             }
             var (items, _) = await sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, null, null, "error", 0, 25, Aborted);
             errors = items;
+            sourcePolicy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
         });
         loading = false;
     }

@@ -27,6 +27,7 @@ public static class IndexingModule
         services.TryAddScoped<EmbeddingIndexer>();
         services.TryAddScoped<IndexingPipeline>();
         services.TryAddScoped<IndexStatusService>();
+        services.TryAddScoped<SourcePolicyService>();
         services.TryAddSingleton<IndexingCoordinator>();
         services.TryAddSingleton<IIndexingCoordinator>(sp => sp.GetRequiredService<IndexingCoordinator>());
         services.AddSingleton<IDomainEventHandler<ProjectChanged>>(sp => sp.GetRequiredService<IndexingCoordinator>());

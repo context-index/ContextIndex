@@ -159,6 +159,30 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         return value;
     }
 
+    // The clipboard of headless Chromium is the operating system's clipboard, shared by all tests running in parallel.
+    private static readonly SemaphoreSlim ClipboardGate = new(1, 1);
+
+    /// <summary>
+    /// Clicks a copy button and returns the clipboard text once it satisfies <paramref name="expected"/>. Copying is
+    /// asynchronous (the click returns before the text is written), and the clipboard is shared with the other tests, so
+    /// clipboard tests run one at a time and wait for the new content instead of reading it right after the click.
+    /// The context needs the clipboard-read/clipboard-write permissions.
+    /// </summary>
+    protected async Task<string> CopyAndReadClipboardAsync(ILocator copyButton, Func<string, bool> expected, string what)
+    {
+        await ClipboardGate.WaitAsync();
+        try
+        {
+            await Page.EvaluateAsync("() => navigator.clipboard.writeText('')");
+            await copyButton.ClickAsync();
+            return await EventuallyAsync(() => Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"), expected, what);
+        }
+        finally
+        {
+            ClipboardGate.Release();
+        }
+    }
+
     // ------------------------------------------------------------------ MudBlazor helpers
 
     /// <summary>Selects an option of a MudSelect identified by its label.</summary>
@@ -167,6 +191,29 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         var root = scope ?? Page.Locator("body");
         await root.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).ClickAsync();
         await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
+        await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
+    }
+
+    /// <summary>
+    /// Toggles options of a multi-selection MudSelect and closes its list. Each option click is a server round trip: the
+    /// helper waits until the option's <c>aria-selected</c> state has flipped (the server applied the selection and
+    /// re-rendered) before the next click or key. Pressing Escape while a selection was still in flight left the list open
+    /// on a busy machine, where it then covered the controls below it.
+    /// </summary>
+    protected async Task ToggleMultiSelectAsync(string label, params string[] options)
+    {
+        var combobox = Page.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true });
+        await combobox.ClickAsync();
+        foreach (var name in options)
+        {
+            var option = Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = name, Exact = true });
+            var wasSelected = await option.GetAttributeAsync("aria-selected") == "true";
+            await option.ClickAsync();
+            await Expect(option).ToHaveAttributeAsync("aria-selected", wasSelected ? "false" : "true");
+        }
+        // Escape is handled by the select's key interceptor, i.e. while the focus is on the select.
+        await Expect(combobox).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Escape");
         await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
     }
 

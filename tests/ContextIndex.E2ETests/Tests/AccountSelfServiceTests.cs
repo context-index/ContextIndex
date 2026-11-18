@@ -19,9 +19,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Expect(Page.GetByText("No API keys yet", new() { Exact = false }).Or(Page.Locator(".mud-table tbody tr")).First).ToBeVisibleAsync();
 
         await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("ci-tool");
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Projects" }).ClickAsync();
-        await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = "Shop system", Exact = true }).ClickAsync();
-        await Page.Keyboard.PressAsync("Escape");
+        await ToggleMultiSelectAsync("Projects", "Shop system");
         await SelectAsync("Expiry", "Never expires");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create API key" }).ClickAsync();
 
@@ -31,9 +29,8 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         var secretBox = dialog.Locator(".ci-secret");
         await Expect(secretBox).ToHaveTextAsync(new Regex("^cix_\\S{20,}$"));
         var secret = (await secretBox.InnerTextAsync()).Trim();
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Copy key" }).ClickAsync();
+        await CopyAndReadClipboardAsync(dialog.GetByRole(AriaRole.Button, new() { Name = "Copy key" }), text => text == secret, "the key in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        Assert.Equal(secret, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
         await dialog.GetByRole(AriaRole.Button, new() { Name = "I have stored the key" }).ClickAsync();
         await Expect(Dialog).ToHaveCountAsync(0);
         await Expect(Page.GetByText(secret)).ToHaveCountAsync(0);

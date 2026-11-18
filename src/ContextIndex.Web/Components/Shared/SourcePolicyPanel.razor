@@ -1,0 +1,104 @@
+@using ContextIndex.Core.Settings
+@inject IStringLocalizer<SharedResource> L
+
+@* Effective source policy and the registered folders that violate it (administrators only; see SourcePolicyService). *@
+<div data-testid="source-policy">
+    @if (ShowPolicy)
+    {
+        <MudSimpleTable Dense="true" Elevation="0" Class="mb-3" data-testid="source-policy-effective">
+            <tbody>
+                <tr><th scope="row">@L["DeploymentMode"]</th><td>@Report.DeploymentMode</td></tr>
+                <tr>
+                    <th scope="row">@L["SourcePolicyAllowedRoots"]</th>
+                    <td>
+                        @if (Report.AllowedSourceRoots.Count > 0)
+                        {
+                            @foreach (var root in Report.AllowedSourceRoots)
+                            {
+                                <div class="ci-mono ci-break">@root</div>
+                            }
+                        }
+                        else if (Report.RootsMissing)
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Error">@L["SourcePolicyRootsMissing"]</MudText>
+                        }
+                        else
+                        {
+                            <span>@L["SourcePolicyAnyLocalPath"]</span>
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">@L["SourcePolicyDenied"]</th>
+                    <td>
+                        @foreach (var denied in Report.DeniedPaths)
+                        {
+                            <div class="ci-mono ci-break">@denied</div>
+                        }
+                        <MudText Typo="Typo.caption" Class="ci-muted">@L["SourcePolicyDeniedHint"]</MudText>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">@L["SourcePolicyRemoteHosts"]</th>
+                    <td>@(Report.AllowedRemoteHosts.Count == 0 ? L["SourcePolicyAnyHost"] : string.Join(", ", Report.AllowedRemoteHosts))</td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+    }
+
+    @if (Report.Violations.Count > 0)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-3" data-testid="source-policy-violations">
+            <MudText Typo="Typo.subtitle1"><b>@L["SourcePolicyViolationsTitle", Report.Violations.Count]</b></MudText>
+            <MudText Typo="Typo.body2">@L["SourcePolicyViolationsHint"]</MudText>
+        </MudAlert>
+        <MudSimpleTable Dense="true" Elevation="0" Class="mb-3" data-testid="source-policy-violation-table">
+            <thead>
+                <tr>
+                    <th>@L["Project"]</th>
+                    <th>@L["FolderName"]</th>
+                    <th>@L["Path"]</th>
+                    <th>@L["SourcePolicyReason"]</th>
+                    <th>@L["SourcePolicyLastReported"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var violation in Report.Violations)
+                {
+                    <tr data-testid="source-policy-violation">
+                        <td><MudLink Href="@Ui.ProjectUrl(violation.ProjectId)">@violation.ProjectName</MudLink> <span class="ci-muted ci-mono">(@violation.ProjectId)</span></td>
+                        <td class="ci-mono">@violation.FolderName</td>
+                        <td class="ci-mono ci-break">@violation.Location</td>
+                        <td class="ci-break">
+                            @(violation.Violation is { } v ? SourcePolicyText.Describe(L, v) : violation.Message)
+                            @if (violation.SuggestedEntry is null)
+                            {
+                                <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["SourcePolicyNotFixable"]</MudText>
+                            }
+                        </td>
+                        <td class="ci-nowrap">@(violation.LastReportedAt is { } at ? Ui.Date(at) : L["SourcePolicyNotReported"])</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+        @if (Report.AppSettingsSnippet is { } json && Report.EnvironmentSnippet is { } env)
+        {
+            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["SourcePolicyFixTitle"]</MudText>
+            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["SourcePolicyFixHint"]</MudText>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" md="6"><div data-testid="source-policy-snippet-json"><CopyableCode Title="appsettings.json" Code="@json" /></div></MudItem>
+                <MudItem xs="12" md="6"><div data-testid="source-policy-snippet-env"><CopyableCode Title="@L["SourcePolicyEnvironmentVariables"]" Code="@env" /></div></MudItem>
+            </MudGrid>
+        }
+    }
+    else if (ShowPolicy)
+    {
+        <MudAlert Severity="Severity.Success" Dense="true" data-testid="source-policy-ok">@L["SourcePolicyNoViolations"]</MudAlert>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SourcePolicyReport Report { get; set; } = default!;
+    /// <summary>Show the effective policy (mode, roots, denied paths, hosts) and the all-clear message.</summary>
+    [Parameter] public bool ShowPolicy { get; set; } = true;
+}

@@ -31,6 +31,9 @@ public sealed record ApiKeyResponse(Guid Id, string Name, string Prefix, string 
 public sealed record IndexRequest(bool FullRebuild = false);
 public sealed record EntitySearchResponse(IReadOnlyList<EntitySummary> Items, bool HasMore);
 public sealed record DiagnosticsResponse(int Total, IReadOnlyList<DiagnosticSummary> Items);
+/// <summary>Result of checking a folder path (or remote URL) against the server's source policy.</summary>
+public sealed record SourcePathCheckResponse(bool Accepted, SourcePathViolationReason? Reason, string? Message, string? SuggestedEntry,
+    string? SuggestedEnvironmentVariable);
 
 /// <summary>ContextIndex HTTP API v1. Retrieval endpoints accept cookies, API keys; management requires an interactive session.</summary>
 public static class ApiEndpoints
@@ -253,6 +256,18 @@ public static class ApiEndpoints
         admin.MapGet("/permissions", async (HttpContext http, UserService users, string? projectId) =>
             Results.Ok(await users.ListPermissionsAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
             .WithSummary("Project permission grants (users, roles, groups).").Produces<IReadOnlyList<PermissionSummary>>();
+        admin.MapGet("/source-policy", async (HttpContext http, SourcePolicyService policy) =>
+                Results.Ok(await policy.GetReportAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Effective source-folder policy (allowed roots, denied data directory, remote hosts) and the registered folders that violate it, with the configuration that fixes them.")
+            .Produces<SourcePolicyReport>();
+        admin.MapGet("/source-policy/check", async (HttpContext http, SourcePolicyService policy, [FromQuery] string? path, [FromQuery] GitMode? gitMode, [FromQuery] string? remoteUrl) =>
+            {
+                var violation = policy.CheckPath(await http.GetAccessScopeAsync(), path, gitMode ?? GitMode.Auto, remoteUrl);
+                return Results.Ok(new SourcePathCheckResponse(violation is null, violation?.Reason, violation?.Message, violation?.SuggestedEntry,
+                    violation?.SuggestedEnvironmentVariable));
+            })
+            .WithSummary("Check a folder path (or a remote URL with gitMode=RemoteMirror) against the source policy without saving anything.")
+            .Produces<SourcePathCheckResponse>();
         admin.MapGet("/audit", async (IIdentityDb db, int? limit) => Results.Ok(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(db.AuditEvents.OrderByDescending(a => a.Id).Take(Math.Clamp(limit ?? 200, 1, 2000)))))
             .WithSummary("Audit log (newest first).").Produces<List<ContextIndex.Core.Auditing.AuditEvent>>();
 
