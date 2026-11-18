@@ -9,6 +9,7 @@ using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ContextIndex.IntegrationTests.Indexing;
@@ -273,4 +274,96 @@ public sealed class IndexingCoordinatorTests
     /// <summary>Number of projects with active file-system watchers (private state; test-only reflection).</summary>
     private static int WatcherCount(IndexingCoordinator coordinator) =>
         ((ICollection)typeof(IndexingCoordinator).GetField("watchers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(coordinator)!).Count;
+}
+
+/// <summary>
+/// Automatic indexing on configuration changes: creating a project or changing its folders publishes
+/// <c>ProjectChanged</c>, and the coordinator registered in the container queues a run for enabled, non-manual projects.
+/// </summary>
+public sealed class ProjectChangeIndexingTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static Task<List<IndexRun>> RunsAsync(TestEnvironment env, string projectId) =>
+        env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().Where(r => r.ProjectId == projectId).ToListAsync());
+
+    private static async Task<IndexRun> WaitForFinishedRunAsync(TestEnvironment env, string projectId, int count)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(90));
+        while (true)
+        {
+            var finished = (await RunsAsync(env, projectId)).Where(r => r.Status is not (IndexRunStatus.Queued or IndexRunStatus.Running)).OrderBy(r => r.QueuedAt).ToList();
+            if (finished.Count >= count) return finished[count - 1];
+            try { await Task.Delay(50, timeout.Token); }
+            catch (OperationCanceledException) when (!Ct.IsCancellationRequested) { Assert.Fail($"Timed out waiting for run {count} of {projectId}"); }
+        }
+    }
+
+    private static async Task<string> DocsAsync(TestEnvironment env, string name, string file)
+    {
+        var folder = Path.Combine(env.Root, "sources", name);
+        Directory.CreateDirectory(folder);
+        await File.WriteAllTextAsync(Path.Combine(folder, file), $"# {file}\n\nContent of {file}.\n", Ct);
+        return folder;
+    }
+
+    [Fact]
+    public async Task Creating_a_project_or_changing_its_folders_queues_a_configuration_run()
+    {
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.Replace(ServiceDescriptor.Singleton(new IndexingOptions
+        {
+            EnableBackgroundScheduling = true, SchedulerInterval = TimeSpan.FromHours(1), MaxConcurrentRuns = 1,
+        })));
+        var store = env.Services.GetRequiredService<ISettingsStore>();
+        var settings = await store.GetAsync(Ct);
+        settings.IndexOnStartup = false;
+        await store.SaveAsync(settings, "test", Ct);
+        var coordinator = env.Services.GetRequiredService<IndexingCoordinator>();
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var first = await DocsAsync(env, "auto-a", "first.md");
+            await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(TestEnvironment.Admin, new Project
+            {
+                Id = "auto", Name = "auto", IndexingMode = IndexingMode.Watch,
+                Folders = [new SourceFolder { Name = "a", Path = first, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+            }));
+            var created = await WaitForFinishedRunAsync(env, "auto", 1);
+            Assert.Equal(IndexTrigger.ConfigurationChange, created.Trigger);
+            Assert.Equal("configuration", created.RequestedBy);
+            Assert.Equal(IndexRunStatus.Succeeded, created.Status);
+            Assert.Equal(1, created.FilesAdded);
+
+            // Adding a folder re-indexes the project.
+            var second = await DocsAsync(env, "auto-b", "second.md");
+            var project = (await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(TestEnvironment.Admin, "auto")))!;
+            project.Folders.Add(new SourceFolder { Name = "b", Path = second, Kind = SourceKind.Documentation, GitMode = GitMode.None });
+            await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().UpdateAsync(TestEnvironment.Admin, project));
+            var changed = await WaitForFinishedRunAsync(env, "auto", 2);
+            Assert.Equal(IndexTrigger.ConfigurationChange, changed.Trigger);
+            Assert.Equal(IndexRunStatus.Succeeded, changed.Status);
+            Assert.Equal(1, changed.FilesAdded);
+            Assert.Equal(1, changed.FilesUnchanged);
+
+            // Manual and disabled projects are not indexed automatically.
+            await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(TestEnvironment.Admin, new Project
+            {
+                Id = "manual", Name = "manual", IndexingMode = IndexingMode.Manual,
+                Folders = [new SourceFolder { Name = "a", Path = first, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+            }));
+            await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(TestEnvironment.Admin, new Project
+            {
+                Id = "disabled", Name = "disabled", IndexingMode = IndexingMode.Watch, Enabled = false,
+                Folders = [new SourceFolder { Name = "a", Path = first, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+            }));
+            // Events are handled synchronously while saving: a run would already be queued.
+            Assert.Empty(await RunsAsync(env, "manual"));
+            Assert.Empty(await RunsAsync(env, "disabled"));
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
 }
