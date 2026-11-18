@@ -1,75 +1,77 @@
-# Configuration — ContextIndex
+# Configuration
 
-## Database provider
+Configuration uses standard ASP.NET Core sources: `appsettings.json`, `appsettings.{Environment}.json`, user secrets,
+environment variables (`ContextIndex__Section__Key`) and command-line arguments. Most runtime settings are edited in the UI
+(**Administration → Settings**) and stored in the database.
 
-The default is a local SQLite file at `./data/contextindex.db`.
+## Host settings (`ContextIndex` section)
 
-The administrator can choose **SQLite** or **PostgreSQL** on the web Settings page.
-The chosen provider is saved in `data/storage.json` and takes effect on restart.
-The server environment variable `CONTEXTINDEX_STORAGE` takes priority over this setting.
-Switching databases does **not** migrate index contents. Reindex every configured source folder after switching; the original documents remain unchanged.
+| Key | Default | Description |
+|---|---|---|
+| `DataDirectory` | OS app-data folder | Database (SQLite), models, Data Protection keys, Git mirrors, plugins. Env: `ContextIndex__DataDirectory` or `CONTEXTINDEX_DATA`. |
+| `DeploymentMode` | `Local` | `Local`: binds to `127.0.0.1:5184` unless URLs are configured. `Central`: team server behind TLS (secure cookies, HSTS, forwarded headers). |
+| `PublicBaseUrl` | – | External URL in central deployments. |
+| `AllowInsecureHttp` | `false` | Central mode only: allow plain HTTP behind a TLS-terminating proxy. |
+| `TrustedProxies` | `[]` | Proxy IPs whose `X-Forwarded-*` headers are trusted (central mode). |
+| `Database:Provider` | `Sqlite` | `Sqlite` or `PostgreSql`. When set, overrides the UI selection. |
+| `Database:ConnectionString` | SQLite file in data dir | Required for PostgreSQL. Keep it in environment variables or a secret store. |
+| `Plugins:Enabled` | `false` | Load external plugins from `<data>/plugins`. |
+| `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of approved plugin assemblies. |
+| `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
+| `RemoteMcp:RequestsPerMinute` | `240` | Per-user/key rate limit for API and MCP. |
+| `Oidc:*` | disabled | External OpenID Connect sign-in, see below. |
 
-### PostgreSQL + pgvector
+### External sign-in (OpenID Connect)
 
-Install PostgreSQL with pgvector and create a dedicated database user. Configure:
-
-```bash
-CONTEXTINDEX_STORAGE=postgres
-CONTEXTINDEX_POSTGRES_CONNECTION='Host=localhost;Database=contextindex;Username=contextindex;Password=...'
+```json
+"ContextIndex": {
+  "Oidc": {
+    "Enabled": true,
+    "DisplayName": "Company sign-in",
+    "Authority": "https://login.example.com/realms/dev",
+    "ClientId": "contextindex",
+    "ClientSecret": "<from secret store>",
+    "Scopes": ["openid", "profile", "email", "groups"],
+    "GroupsClaim": "groups",
+    "AdministratorGroups": ["contextindex-admins"],
+    "MaintainerGroups": ["contextindex-maintainers"],
+    "AutoProvisionUsers": true
+  }
+}
 ```
 
-Only put credentials in environment variables / secrets management, never in tracked configuration.
-For Docker Compose, a separate `compose.postgres.yaml` overlay is provided:
+Register the redirect URI `https://<host>/signin-oidc`. External users are provisioned as **Reader** unless a group maps to a role;
+project access is granted per user, role or external group under **Administration → Users & permissions**. Any OIDC provider
+works (Entra ID, Keycloak, Auth0, Okta, or an OpenIddict-based server).
 
-```bash
-docker compose -f compose.yaml -f compose.postgres.yaml up --build -d
-```
+## Runtime settings (UI, stored in the database)
 
-Provide `CONTEXTINDEX_DB_PASSWORD` via a local, untracked `.env` file (see `.gitignore`).
+Indexing defaults (mode, interval, startup indexing, watch debounce, retries), documentation and code file extensions, global
+exclusion patterns (gitignore syntax), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
+retention (usage metrics, audit, diagnostics). Query text is **not** recorded in usage metrics unless enabled.
 
-## Local embeddings (optional)
+## Source folders (per project)
 
-By default embeddings are disabled and the text search fallback works with no AI model.
-To turn on local multilingual semantic search, install Ollama and download a multilingual model, such as `bge-m3`:
+| Setting | Description |
+|---|---|
+| Kind | `Documentation` (doc formats + `.sql` as documented DDL), `Code` (code + README files), `Mixed`. |
+| Include extensions | Overrides the defaults for this folder. |
+| Exclude patterns | Gitignore-style patterns in addition to the global ones. |
+| Git mode | `Auto`/`WorkingTree` (Git file list, uncommitted files flagged), `Ref` (committed content of a branch/tag/commit), `RemoteMirror` (private mirror of a remote URL + ref), `None` (plain file system). |
+| Scope | `Local` (developer working copy) or `Approved` (central knowledge). Search can be restricted to approved knowledge. |
+| Respect .gitignore | On by default. |
 
-```bash
-ollama pull bge-m3
-```
+Worktrees can be registered as separate folders; each document keeps its branch and commit, and search can filter by branch.
 
-Configure the web and/or MCP processes:
+## Embeddings
 
-```bash
-CONTEXTINDEX_EMBEDDING_MODEL=bge-m3
-CONTEXTINDEX_EMBEDDING_ENDPOINT=http://127.0.0.1:11434
-```
+The default profile uses the built-in ONNX model `multilingual-e5-small` (download once under **Administration → Embedding
+models** or `contextindex models download`; air-gapped: copy `model.onnx` and `tokenizer.json` into
+`<data>/models/multilingual-e5-small`). Additional profiles can use **Ollama** (`http://127.0.0.1:11434`, e.g. `bge-m3`) or an
+**OpenAI-compatible** local server (LM Studio, llama.cpp, vLLM). Endpoints are loopback-only unless "allow remote endpoint" is set.
+Projects can override the default profile; changing a project's model triggers re-embedding on the next run.
 
-The endpoint must be on loopback; no remote embedding service is allowed. The first indexing pass may be slow on CPU-only computers. Queries and changed chunks are embedded on demand. If Ollama is unavailable, lexical indexing/search continues; missing vectors are retried in a later indexing pass. Changing the model requires re-embedding the chunks (which happens incrementally on subsequent passes). The SQLite implementation currently computes exact cosine similarity in process over stored float vectors, not an approximate ANN index (`sqlite-vec` is **not integrated**). PostgreSQL uses pgvector's native cosine distance and an exact scan; ANN index tuning remains outstanding.
+## Git
 
-## External company SSO (optional)
-
-Set the following **on the server**:
-
-```bash
-CONTEXTINDEX_OIDC_AUTHORITY=https://identity.example.org
-CONTEXTINDEX_OIDC_CLIENT_ID=contextindex
-CONTEXTINDEX_OIDC_CLIENT_SECRET=<secret>
-CONTEXTINDEX_OIDC_ALLOWED_SUBJECTS=<subject-id-1>,<subject-id-2>
-```
-
-Register the HTTPS redirect URL `<external-base>/signin-oidc` with the identity provider. The external HTTPS host and reverse-proxy forwarded headers must be configured and security-reviewed. The OIDC sign-in button is optional; local account sign-in remains available. Unlisted subject IDs are rejected by default. OpenIddict can serve as an **external** OIDC provider; an embedded OpenIddict authorization server is not part of this build.
-
-**Security limitations:** The current API does not enforce per-project authorization and treats approved SSO identities as administrators. Do **not** publish it to a company network or the Internet until a multi-user RBAC model, proper TLS/reverse-proxy configuration, and end-to-end security validation are completed.
-
-## Source folders and Git
-
-Set a project folder path in the web UI. Only files within registered folders are read. Markdown and TXT are supported in documentation folders. `.cs`, `.sql`, and `.dart` are additionally supported for code or mixed folders. In a Git repository, the indexer uses `git ls-files --cached --others --exclude-standard -z` to honor `.gitignore`; a regular filesystem traversal is used elsewhere. Git worktrees can be registered as independent source folders. Git branch, commit and tracked-dirty state can be viewed using authenticated `/api/projects/{id}/git`. File and relationship citations do not yet carry a persisted per-chunk Git revision.
-
-The application does not modify source files. Deleted-source documents are removed from the index only after a successful scan. If a folder becomes inaccessible, the previous index is preserved.
-
-## Run / verification
-
-Windows: `VERIFY_ON_WINDOWS.cmd` (not a PowerShell script; avoids PowerShell execution policy restrictions).
-
-Linux/macOS: `scripts/verify.sh`.
-
-The scripts restore dependencies, compile the solution and run in-process SQLite integration assertions. They do not replace browser, authorization, MCP, PostgreSQL, Docker, or Aspire acceptance tests. The authoring environment had no installed .NET SDK, so no successful build is asserted.
+`git` on `PATH` enables Git-aware indexing. Repositories owned by another OS user are refused by Git; container deployments that
+mount such folders read-only can set `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` (set in the Docker image).

@@ -1,115 +1,118 @@
 # ContextIndex
 
-**Status: expanded implementation baseline — not a fully tested or complete release.**
+**ContextIndex is an open-source, offline-first knowledge and context engine for software developers and AI coding agents.**
+It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid) and source code (C#, SQL, Dart/Flutter) from any number
+of read-only folders and Git repositories, extracts a knowledge graph (applications, features, services, classes, methods,
+endpoints, tables, columns, keys, indexes, triggers, procedures and their relationships), and serves precise, source-backed
+answers through a web UI, an HTTP API and the **Model Context Protocol (MCP)**.
 
-ContextIndex is a planned open-source, local-first knowledge engine for developer documentation and AI coding assistants. The source in this archive includes an early .NET vertical slice and a project administration UI. It has **not** passed a .NET build or application runtime test in the authoring environment because the .NET SDK and Docker are unavailable there.
+Instead of reading thousands of files, an agent can ask *"Which applications, services, tables and triggers may be affected if I
+change the Orders table?"* and get a grouped answer with dependency paths, certainty and exact file/line citations.
 
-## Included in source
+## Highlights
 
-- .NET solution with Domain, Application, Infrastructure, Web, CLI, MCP, tests and optional Aspire AppHost.
-- Read-only project source indexing for `.md`, `.markdown`, `.txt`, `.cs`, `.sql` and `.dart`, with SHA-256 skip-unchanged logic.
-- Markdown heading numbering, text chunking, structured Markdown column extraction and preliminary SQL table/trigger/index/reference extraction.
-- SQLite WAL, FTS5 and optional local embedding cosine search, documents, chunks, entities and relations with source file/line provenance.
-- Multi-project registry with multiple individually named documentation/code folders.
-- Configurable indexing mode (manual, approximate immediate, scheduled interval) plus manual indexing and a background worker.
-- Local administrator first-run setup, password-based login/logout, API authorization, optional API key, rate limiting, origin protection and response hardening headers.
-- Responsive dark web dashboard with project folder settings, indexing preferences, search, stats and developer API page.
-- Handcrafted OpenAPI 3.1 document at authenticated `/api/openapi.json`, minimal HTML report, local stdio read-only MCP prototype, CLI.
-- Docker Compose and launch settings for Visual Studio.
+- **Read-only sources.** Original files and repositories are never modified; only ContextIndex's own database changes.
+- **Hybrid search** (BM25 keyword + local multilingual embeddings, reciprocal-rank fusion), filters (project, kind, branch, path,
+  approved-only), pagination (10 per page, max 50), compact excerpts with line numbers, full-document retrieval.
+- **Offline multilingual embeddings** with a built-in ONNX model (multilingual-e5-small, CPU-friendly): German/English
+  documentation, queries in many languages incl. French and Italian. Optional Ollama or OpenAI-compatible local servers.
+  Vectors of different models are never mixed; unchanged text is never re-embedded.
+- **Language-aware analyzers:** Roslyn semantic model for C#, T-SQL ScriptDom with a generic DDL parser for PostgreSQL/SQLite/MySQL,
+  a Dart/Flutter lexer/parser, Markdown (numbered hierarchies, front matter, structured column/relationship tables, links),
+  Mermaid (flowchart, ER, sequence, class) and HTML/SVG diagrams (data attributes, Graphviz).
+- **Explicit certainty** on every relationship: *verified* (parser/compiler), *documented* (stated in documentation),
+  *inferred* (potential, name-based; only on request), *unknown*. Unresolved and ambiguous references are reported, never guessed.
+- **Knowledge graph & impact analysis:** downstream/upstream tracing, cross-project resolution via project links, cycle
+  detection, deterministic limits, completeness notes and Mermaid diagrams.
+- **Documentation hierarchy** from numbered headings (e.g. `1.2.3`) with missing/ambiguous/duplicate parent detection.
+- **Git awareness:** working trees and linked worktrees (`.gitignore` honored, uncommitted changes flagged), approved branches
+  read directly from Git objects, private mirrors of remote repositories.
+- **Incremental indexing:** content hashes, Git blob ids, rename detection, deletions, retries, cancellation, progress,
+  scheduled/watch/manual modes, per-file diagnostics.
+- **Two databases:** SQLite (default, zero configuration, FTS5 + in-process SIMD vector search) and PostgreSQL + pgvector (HNSW).
+- **Security:** local accounts (ASP.NET Core Identity), first-run setup, optional company SSO (OpenID Connect), roles and
+  project permissions, read-only revocable API keys, audit log, rate limiting, hardened headers.
+- **Plugins** for analyzers, diagram parsers, source connectors and embedding providers (hash-approved, isolated).
+- **Blazor UI** (EN/DE, dark mode), HTML/PDF reports, statistics dashboard, OpenAPI + interactive API docs.
 
-## Prerequisites
+## Quick start (Visual Studio, F5)
 
-- Visual Studio 2022 with .NET 9 SDK support, or .NET SDK 9+ with compatible roll-forward.
-- Initial NuGet access to restore `Microsoft.Data.Sqlite`.
-- No Docker, cloud service, external AI API, PostgreSQL or GPU needed for the **implemented lexical baseline**.
+Prerequisites: **.NET 10 SDK** (Visual Studio 2022 17.14+/2026 with the ASP.NET workload), Git (optional but recommended).
+No Docker, database server, GPU or cloud service is required.
 
-## F5 — local Windows / Visual Studio
+1. Extract the ZIP (or clone) and open `ContextIndex.sln`.
+2. Select the startup profile **ContextIndex (web, SQLite)** (or set `src/ContextIndex.Web` as startup project).
+3. Press **F5**. The browser opens `http://127.0.0.1:5184`.
+4. Complete the **first-run setup** (administrator account, password ≥ 12 characters).
+5. Open **Projects → New project**, add one or more documentation/source folders (absolute paths on this machine).
+6. Choose the indexing schedule (manual, interval or watch) and click **Index now**.
+7. Optional: **Administration → Embedding models → Download** to enable semantic search (≈ 135 MB, one-time, verified by SHA-256).
+8. Connect your coding agent via MCP (see below). Copy-ready snippets are on the **Developers & MCP** page.
 
-1. Extract the archive to a directory where you have write access.
-2. Open `ContextIndex.sln` in Visual Studio. Select `ContextIndex.Web` as the startup project (a `ContextIndex.slnLaunch` profile is included for supporting Visual Studio versions).
-3. Restore NuGet packages; press **F5**. The launch profile points to `http://127.0.0.1:5184`.
-4. On the first visit, set an administrator password of at least 12 characters. Subsequent visits require a login.
-5. Open **Projects & sources**, create a project, then add one or more **absolute folder paths** for documentation or code. Existing folders must exist on the server computer. Select `documentation` to include only `.md/.markdown/.txt`, or `code`/`mixed` to include supported source files as well.
-6. Select **Indexing settings** to choose manual or automatic scheduling. Select **Index now** or **Index all projects**, then use Knowledge search.
+Command line instead of Visual Studio:
 
-**F5 is the target workflow, not yet verified.** Runtime dependencies or C# build issues may still need correction.
-
-## Command line
-
-```sh
-dotnet restore ContextIndex.sln
-dotnet build ContextIndex.sln
-dotnet run --project src/ContextIndex.Tests
-dotnet run --project src/ContextIndex.Cli -- index demo ./examples/legacy-docs ./data/contextindex.db
-dotnet run --project src/ContextIndex.Web
+```bash
+dotnet run --project src/ContextIndex.Web              # web UI + API + remote MCP on http://127.0.0.1:5184
+dotnet run --project src/ContextIndex.Cli -- help      # CLI
 ```
 
-To preconfigure the administrator interactively (e.g., when first-run local access is unavailable):
+Data (database, models, keys) is stored in `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex`
+(macOS) or `~/.local/share/contextindex` (Linux). Override with `ContextIndex__DataDirectory`.
 
-```sh
-dotnet run --project src/ContextIndex.Cli -- setup-admin ./data
+## Connect an AI coding agent (MCP)
+
+**Local (stdio)** — the agent starts ContextIndex itself and reads the local index:
+
+```jsonc
+// .vscode/mcp.json, Claude Code, Cursor, ...
+{
+  "servers": {
+    "contextindex": {
+      "command": "dotnet",
+      "args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]
+    }
+  }
+}
 ```
 
-## Docker Compose
+(Or publish the CLI once: `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` and use `<dir>/contextindex mcp`.)
 
-```sh
-docker compose up --build -d
-docker compose exec -it contextindex dotnet /app/cli/ContextIndex.Cli.dll setup-admin /app/data
+**Remote (Streamable HTTP)** — create an API key under **API keys** and connect to `http(s)://<host>/mcp`:
+
+```bash
+claude mcp add --transport http contextindex http://127.0.0.1:5184/mcp --header "Authorization: Bearer cix_..."
 ```
 
-Edit `compose.yaml` to mount required documentation/code folders under `/sources` with the `:ro` suffix. Enter the **container-side** folder path in the UI. Docker Compose binds the HTTP port to host loopback only. Do not expose Docker's HTTP endpoint directly to other computers. Configure a reviewed TLS reverse proxy for team use.
+Tools: `search_knowledge`, `get_document`, `get_document_hierarchy`, `get_table_details`, `find_entities`,
+`get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_information`,
+`get_indexing_status`. All tools are read-only. See [docs/MCP.md](docs/MCP.md).
 
-## MCP
+## Other ways to run
 
-Configure an MCP client to execute `dotnet run --project /absolute/path/src/ContextIndex.Mcp` with `CONTEXTINDEX_DB` set to the same SQLite file as the web application. It currently exposes `search_knowledge`, `get_document`, `find_entities`, `trace_relations`, `analyze_impact`, `get_impact_diagram` and `get_index_statistics` as an **unverified stdio protocol baseline**. Searches require `projectId` or explicit `allProjects=true`. Full MCP compliance and tool coverage remain pending.
+| Mode | Command | Notes |
+|---|---|---|
+| Direct | `dotnet run --project src/ContextIndex.Web` | SQLite, loopback only |
+| CLI | `contextindex index`, `contextindex search ...`, `contextindex mcp` | headless indexing and stdio MCP |
+| Docker | `docker compose up --build -d` | SQLite in a volume; mount sources read-only |
+| Docker + PostgreSQL | `docker compose -f compose.yaml -f compose.postgres.yaml up --build -d` | pgvector |
+| Aspire | start `src/ContextIndex.AppHost` (profile *Aspire (SQLite)*) | dashboard + telemetry; *PostgreSQL* profile needs Docker |
 
-## Security notes
+## Documentation
 
-- Original files are not modified; source content **is copied** into the local search database. Protect both the source repositories and the `data` folder.
-- Local administrator setup is accessible only from the machine's loopback interface. For Docker use the interactive CLI command above to initialize the account.
-- Browser session cookies and API keys protect management endpoints, but this is **not yet security-audited production software**. Remote access must use TLS, reverse proxy/network restrictions and subsequent RBAC/OIDC implementation.
-- Source-folder paths are host paths; paths are not uploaded from a browser. There is no browser directory-picker because browsers cannot grant arbitrary server filesystem access. Enter or paste the absolute server path.
+- [Architecture](docs/ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) · [Database providers & switching](docs/DATABASE.md)
+- [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md)
+- [Plugins](docs/PLUGINS.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-See [API documentation](docs/API.md), [architecture and backlog](docs/ARCHITECTURE.md), and [verification report](IMPLEMENTATION_STATUS.md).
+## Verify
 
-### Relationship exploration (experimental)
+```bash
+pwsh ./scripts/verify.ps1     # Windows (or: powershell -ExecutionPolicy Bypass -File scripts\verify.ps1)
+./scripts/verify.sh           # Linux/macOS
+```
 
-The protected `GET /api/impact?entityId=<project>:table:<name>&depth=2&limit=20` endpoint and stdio MCP tool `analyze_impact` provide **bounded traversal of already indexed evidence**. By default, only confirmed relations are included. Current parser-derived cross-file references are unverified candidates: pass `includeCandidates=true` to see them, labeled as unconfirmed. Lack of results **does not** indicate absence of dependencies. This is not yet full static or runtime impact analysis.
+Optional environment variables enable additional suites: `CONTEXTINDEX_TEST_MODEL_DIR` (folder with `model.onnx` +
+`tokenizer.json`) and `CONTEXTINDEX_TEST_POSTGRES` (PostgreSQL connection string with pgvector available).
 
-## Extended experimental implementation (current source)
+## License
 
-- Optional multilingual embeddings via **local Ollama `/api/embed`** (`CONTEXTINDEX_EMBEDDING_MODEL=bge-m3`); SQLite stores raw vectors and computes cosine similarity locally, merging them with FTS5 via reciprocal-rank fusion. A missing model leaves lexical search available. There is no hosted API dependency.
-- Optional **PostgreSQL + pgvector** adapter selected in the admin Settings page or through `CONTEXTINDEX_STORAGE`. The PostgreSQL connection string remains in server environment variables. Switching providers requires restart and a full reindex; provider tests are pending.
-- `.gitignore`-aware Git file enumeration, Git branch/commit status API, worktree-aware folder configurations, candidate Mermaid/HTML diagram edge extraction, and heuristic C#/Dart symbols.
-- Additional administrator routes: project statistics, database selection, Git inspection and downloadable PDF report; optional external OIDC sign-in with required subject allowlist.
-- Added `ContextIndex.AppHost` for optional Aspire orchestration and `compose.postgres.yaml` for Docker with a pgvector-enabled PostgreSQL service.
-- `VERIFY_ON_WINDOWS.cmd` provides a one-command build/test gate; use the script *before* accepting this project as F5-ready.
-
-See [configuration](docs/CONFIGURATION.md). **These new features remain uncompiled and unverified on the .NET runtime in the authoring environment**. The original `Included in source` section describes an earlier baseline, not the full feature set in the current archive.
-
-
-## Phase 5: explicit search modes, document hierarchy, safer API keys
-
-The protected endpoint `GET /api/search?q=...&project=...&mode=hybrid` accepts
-`hybrid` (default), `keyword` (never calls the embedding service), and
-`semantic` (vector-only, empty when no local model is configured). The
-`search_knowledge` stdio MCP tool accepts the same `mode`. Results continue
-to be bounded by the 50-hit maximum. The SQLite backend currently performs an
-exact linear cosine scan; it is **not** an ANN/sqlite-vec implementation.
-
-`GET /api/hierarchy?project=...` and MCP `get_document_hierarchy` expose a
-virtual tree from Markdown heading numbers, with explicit markers for missing
-parents and ambiguous duplicate numbers. This is documentation hierarchy,
-**not** a verified software dependency graph. The project isolation is strict.
-
-HTTP API keys are now restricted to allowlisted read-only retrieval endpoints.
-They **cannot** change indexing/settings, list private source folder paths,
-or manage projects. Administrator cookie sessions remain required for changes.
-No project-specific RBAC has been implemented.
-
-The browser search panel now lets users choose the search mode; the OpenAPI
-specification and API documentation include the new routes.
-
-Run `python scripts/verify_source.py` (with Python 3 and Node.js available)
-for supplemental static checks. **This is not a replacement for**
-`dotnet restore`, `dotnet build`, the C# test program, and runtime E2E tests.
+Source-available under the ContextIndex Source Available License (CISAL) 1.0 — see [LICENSE.md](LICENSE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

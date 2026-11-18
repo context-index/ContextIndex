@@ -1,31 +1,64 @@
-# ContextIndex architecture and next modules
+# Architecture
 
-The intended architecture is a local-first, cross-platform, provider-agnostic modular monolith with Clean Architecture boundaries. The baseline consists of:
+ContextIndex is a **modular monolith** following Clean Architecture: a dependency-free domain/plugin SDK, application
+modules with clear boundaries, provider-specific infrastructure and thin hosts. Modules call each other directly and
+communicate through in-process domain events, so the system deploys as one process but can be split later.
 
-- `ContextIndex.Domain`: immutable documents, chunks, entities, relations, result types.
-- `ContextIndex.Application`: contracts and source parsers; indexing orchestration.
-- `ContextIndex.Infrastructure`: SQLite storage with FTS5, filesystem project registry, local account security.
-- `ContextIndex.Web`: management HTTP endpoints, authenticated browser UI, background indexing coordinator.
-- `ContextIndex.Mcp`: local stdio read-only MCP starter.
-- `ContextIndex.Cli`: command-line indexing and administrator setup.
-- `ContextIndex.Tests`: executable smoke/assertion harness requiring the .NET SDK.
+```
+src/
+  ContextIndex.Core                 Domain model, ports, plugin SDK (analyzers, diagram parsers, connectors, embeddings)
+  ContextIndex.Analyzers            Built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart
+  ContextIndex.Modules.Projects     Projects, source folders, links (validation, audit, events)
+  ContextIndex.Modules.Indexing     Pipeline, change detection, analyzer host, linker, embeddings, scheduler/queue
+  ContextIndex.Modules.Knowledge    Search, documents, hierarchy, graph traversal, impact analysis, tables
+  ContextIndex.Modules.Identity     Users, roles, project permissions, API keys, access scopes, audit, setup
+  ContextIndex.Modules.Reports      Usage metrics, statistics, HTML/PDF reports
+  ContextIndex.Infrastructure       EF Core context, settings, events, Git, connectors, embedding providers, plugins
+  ContextIndex.Infrastructure.Sqlite      SQLite knowledge store (FTS5, SIMD vectors) + migrations
+  ContextIndex.Infrastructure.PostgreSql  PostgreSQL knowledge store (tsvector, pgvector HNSW) + migrations
+  ContextIndex.Api                  Versioned HTTP API (minimal APIs)
+  ContextIndex.Mcp                  Read-only MCP tools (stdio + Streamable HTTP)
+  ContextIndex.Web                  Host: Blazor UI, API, remote MCP, auth, background indexing
+  ContextIndex.Cli                  Host: stdio MCP, headless indexing, administration
+  ContextIndex.AppHost              Optional .NET Aspire orchestration
+```
 
-## Source-of-truth boundaries
+## Data flow
 
-Original Markdown, TXT and source-code files are always read, never modified. Project/folder registry and cached knowledge are application-owned data in the `data` directory. Each folder has its own stable ID; indexed paths use `<project>/<folder>/<relative-file>` to avoid collisions across multiple roots. Reindexing uses content hashes to skip unchanged files. The project registry is atomically replaced after updates.
+1. **Sources** — a *connector* lists files of a folder: Git working tree (`git ls-files`, honors `.gitignore`, flags uncommitted
+   files), Git ref / remote mirror (reads committed blobs, never the working tree) or plain file system (`.gitignore` parsed).
+2. **Change detection** — Git blob ids or size/mtime skip unchanged files; content SHA-256 confirms; deleted files are removed
+   only after a complete scan; renames are detected by content hash (embeddings are reused).
+3. **Analysis** — applicable analyzers run in isolation (timeouts, circuit breaker); fenced code blocks and HTML blocks are routed to
+   fragment analyzers (SQL, Mermaid, HTML). Corpus analyzers (Roslyn) re-run over a folder when any of its files changed.
+   Each analyzer reports entities, relations (with certainty), sections and chunks with exact line ranges.
+4. **Storage** — a document, its chunks, sections and facts are replaced atomically. Facts are scoped by origin
+   (`file`, `corpus:<analyzer>`, `linker:mentions`).
+5. **Linking** — relation targets are resolved per project and linked projects: exact key → unique name (`name`) →
+   `ambiguous` / `unresolved` / `external`. Potential relationships (text mentions, diagram labels) are added as *inferred*.
+6. **Embeddings** — missing vectors are computed per (model, text hash); different models never share a vector space.
+7. **Retrieval** — keyword (FTS5/tsvector) and semantic (exact SIMD scan on SQLite, pgvector on PostgreSQL) results are fused with
+   reciprocal-rank fusion, grouped per document and paged. Graph queries traverse resolved relations with certainty filters.
 
-The service binds to `127.0.0.1:5184` by default. Docker Compose publishes only to `127.0.0.1:5184` on the host and supports optional `:ro` source-folder mounts. No remote users should use the application until TLS, network and access controls have been reviewed.
+## Knowledge model
 
-## Release blockers
+- **Entity keys** are normalized and stable per project, e.g. `table:sales.orders`, `column:sales.orders.customerid`,
+  `type:myapp.orders.orderservice`, `method:myapp.orders.orderservice.save(order)`, `endpoint:get /api/orders/{id}`,
+  `document:docs/orders.md`, `section:docs/orders.md#l12`. Name-only references use `any:<name>`.
+- **Certainty** (`verified` < `documented` < `inferred` < `unknown`) is attached to every entity definition and relation and is
+  never upgraded. DDL in a `.sql` file of a code folder is *verified*; DDL in documentation is *documented*.
+- **Default retrieval** includes verified and documented facts; inferred facts require `includeInferred=true` and are labeled.
+- **Provenance**: project, source folder, path, line(s), Git branch/commit and whether the file had uncommitted changes.
 
-1. Actual `dotnet restore`, `dotnet build`, .NET test execution and end-to-end API security verification.
-2. EF/database migration strategy and independently tested PostgreSQL + pgvector implementation.
-3. Complete SQLite vector index (e.g. sqlite-vec), local multilingual embedding inference and true hybrid search.
-4. Structured cross-file knowledge graph, reliable SQL schema extractor, Roslyn C# semantic extractor, Dart analyzer, Mermaid and HTML diagram interpreters.
-5. Git branches, worktrees, commit provenance, isolated branch indexes and controlled cross-project expansion.
-6. Comprehensive MCP tool schemas, citations and authenticated central MCP server.
-7. Detailed statistics, PDF report export, background-job progress and deletion reconciliation.
-8. Role-based and project-based authorization, OpenID Connect/OpenIddict integration and audited deployment security.
-9. Plugin loader, complete localization, tested Aspire AppHost, reproducible Docker builds and F5 acceptance tests.
+## Persistence
 
-None of these remaining capabilities should be represented as delivered or production verified.
+One database per installation. Management data (projects, users, OpenIddict-ready identity tables, permissions, API keys, runs,
+diagnostics, audit, usage, settings) uses EF Core migrations; knowledge tables are created by provider-specific SQL inside the
+same migration history (schema versioning). SQLite uses WAL and a single in-process writer; PostgreSQL supports concurrent
+indexing (two parallel runs by default).
+
+## Hosts and background work
+
+The web host runs the indexing coordinator (durable queue persisted as runs, coalescing, interval scheduler, debounced file-system
+watchers, startup recovery of interrupted runs), the usage-metrics flusher and daily retention maintenance. The CLI and stdio
+MCP server compose the same modules without background scheduling.

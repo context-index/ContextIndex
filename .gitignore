@@ -9,12 +9,12 @@ artifacts/
 *.binlog
 
 # Local runtime data (databases, models, keys, mirrors)
-**/data/
+/data/
+**/.data/
 *.db
 *.db-wal
 *.db-shm
-*.sqlite
-models/
+/models/
 *.onnx
 
 # Secrets

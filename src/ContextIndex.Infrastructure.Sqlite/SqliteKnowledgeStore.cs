@@ -1,0 +1,794 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
+using ContextIndex.Core.Knowledge;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
+using ContextIndex.Infrastructure.Persistence;
+using Dapper;
+using Microsoft.Data.Sqlite;
+
+namespace ContextIndex.Infrastructure.Sqlite;
+
+/// <summary>
+/// SQLite knowledge store: WAL journaling for concurrent readers, a single in-process writer, transactional
+/// per-document updates, FTS5 (BM25) keyword search and exact in-process vector search.
+/// </summary>
+public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer
+{
+    private const string DocumentColumns = """
+        d.id AS Id, d.project_id AS ProjectId, d.source_id AS SourceId, d.source_name AS SourceName, d.path AS Path,
+        d.document_key AS DocumentKey, d.title AS Title, d.kind AS Kind, d.numbering AS Numbering, d.language AS Language,
+        d.content_hash AS ContentHash, d.size_bytes AS SizeBytes, d.line_count AS LineCount, d.git_branch AS GitBranch,
+        d.git_commit AS GitCommit, d.uncommitted AS Uncommitted, d.scope AS Scope, d.modified_at AS ModifiedAt,
+        d.indexed_at AS IndexedAt, d.analysis_status AS AnalysisStatus
+        """;
+    private const string EntityColumns = """
+        e.id AS Id, e.project_id AS ProjectId, e.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
+        e.key AS Key, e.kind AS Kind, e.name AS Name, e.qualified_name AS QualifiedName, e.container_key AS ContainerKey,
+        e.start_line AS StartLine, e.end_line AS EndLine, e.certainty AS Certainty, e.signature AS Signature,
+        e.description AS Description, e.properties AS Properties, e.origin AS Origin, d.git_commit AS GitCommit
+        """;
+    private const string RelationColumns = """
+        r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
+        r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
+        r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
+        r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit
+        """;
+
+    private readonly string connectionString;
+    private readonly SemaphoreSlim writeGate = new(1, 1);
+    private readonly SqliteVectorIndex vectors = new();
+
+    public SqliteKnowledgeStore(string connectionString)
+    {
+        var builder = new SqliteConnectionStringBuilder(connectionString) { ForeignKeys = true, Pooling = true };
+        if (builder.DefaultTimeout < 60) builder.DefaultTimeout = 60;
+        this.connectionString = builder.ToString();
+        if (!string.IsNullOrEmpty(builder.DataSource) && builder.DataSource != ":memory:")
+        {
+            var directory = Path.GetDirectoryName(Path.GetFullPath(builder.DataSource));
+            if (directory is not null) Directory.CreateDirectory(directory);
+        }
+    }
+
+    private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
+    {
+        var connection = new SqliteConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var pragma = connection.CreateCommand();
+        pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY;";
+        await pragma.ExecuteNonQueryAsync(cancellationToken);
+        return connection;
+    }
+
+    public async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition("PRAGMA journal_mode=WAL;", cancellationToken: cancellationToken));
+        // The DDL is applied by EF migrations; executing it again is idempotent and repairs a partially created schema.
+        await connection.ExecuteAsync(new CommandDefinition(SqliteKnowledgeSchema.V1, cancellationToken: cancellationToken));
+    }
+
+    // ------------------------------------------------------------------ writes
+
+    public async Task<IReadOnlyList<StoredDocumentState>> GetDocumentStatesAsync(string projectId, Guid sourceId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.StateRow>(new CommandDefinition("""
+            SELECT id AS Id, path AS Path, content_hash AS ContentHash, size_bytes AS SizeBytes, modified_at AS ModifiedAt,
+                   change_token AS ChangeToken, analyzer_fingerprint AS AnalyzerFingerprint, git_commit AS GitCommit, uncommitted AS Uncommitted
+            FROM kn_documents WHERE project_id = @projectId AND source_id = @sourceId
+            """, new { projectId, sourceId = sourceId.ToString() }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<long> UpsertDocumentAsync(DocumentWrite document, CancellationToken cancellationToken)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            var now = KnowledgeRows.ToUnixMs(DateTimeOffset.UtcNow);
+            var parameters = new
+            {
+                document.ProjectId, SourceId = document.SourceId.ToString(), document.SourceName, document.Path, document.DocumentKey,
+                document.Title, document.Kind, document.Numbering, document.Language, document.Content, document.ContentHash,
+                document.SizeBytes, document.LineCount, ModifiedAt = document.ModifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : (long?)null,
+                document.ChangeToken, document.GitBranch, document.GitCommit, Uncommitted = document.Uncommitted ? 1 : 0,
+                Scope = document.Scope.ToString(), document.AnalyzerFingerprint, document.AnalysisStatus, IndexedAt = now,
+            };
+            long id;
+            if (document.ExistingId is { } existing)
+            {
+                id = existing;
+                await connection.ExecuteAsync(new CommandDefinition("""
+                    UPDATE kn_documents SET project_id=@ProjectId, source_id=@SourceId, source_name=@SourceName, path=@Path,
+                        document_key=@DocumentKey, title=@Title, kind=@Kind, numbering=@Numbering, language=@Language, content=@Content,
+                        content_hash=@ContentHash, size_bytes=@SizeBytes, line_count=@LineCount, modified_at=@ModifiedAt,
+                        change_token=@ChangeToken, git_branch=@GitBranch, git_commit=@GitCommit, uncommitted=@Uncommitted, scope=@Scope,
+                        analyzer_fingerprint=@AnalyzerFingerprint, analysis_status=@AnalysisStatus, indexed_at=@IndexedAt
+                    WHERE id=@Id
+                    """, new DynamicParameters(parameters).Also(p => p.Add("Id", id)), tx, cancellationToken: cancellationToken));
+            }
+            else
+            {
+                id = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+                    INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, numbering, language,
+                        content, content_hash, size_bytes, line_count, modified_at, change_token, git_branch, git_commit, uncommitted,
+                        scope, analyzer_fingerprint, analysis_status, indexed_at)
+                    VALUES (@ProjectId, @SourceId, @SourceName, @Path, @DocumentKey, @Title, @Kind, @Numbering, @Language, @Content,
+                        @ContentHash, @SizeBytes, @LineCount, @ModifiedAt, @ChangeToken, @GitBranch, @GitCommit, @Uncommitted, @Scope,
+                        @AnalyzerFingerprint, @AnalysisStatus, @IndexedAt)
+                    ON CONFLICT(project_id, source_id, path) DO UPDATE SET document_key=excluded.document_key, title=excluded.title,
+                        kind=excluded.kind, numbering=excluded.numbering, language=excluded.language, content=excluded.content,
+                        content_hash=excluded.content_hash, size_bytes=excluded.size_bytes, line_count=excluded.line_count,
+                        modified_at=excluded.modified_at, change_token=excluded.change_token, git_branch=excluded.git_branch,
+                        git_commit=excluded.git_commit, uncommitted=excluded.uncommitted, scope=excluded.scope,
+                        analyzer_fingerprint=excluded.analyzer_fingerprint, analysis_status=excluded.analysis_status, indexed_at=excluded.indexed_at
+                    RETURNING id
+                    """, parameters, tx, cancellationToken: cancellationToken));
+            }
+
+            await connection.ExecuteAsync(new CommandDefinition("DELETE FROM kn_chunks WHERE document_id = @id; DELETE FROM kn_sections WHERE document_id = @id; " +
+                "DELETE FROM kn_entities WHERE document_id = @id AND origin = 'file'; DELETE FROM kn_relations WHERE document_id = @id AND origin = 'file';",
+                new { id }, tx, cancellationToken: cancellationToken));
+
+            await using (var insert = Prepare(connection, tx, """
+                INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
+                VALUES ($doc, $project, $ordinal, $start, $end, $heading, $text, $search, $hash, $tokens)
+                """, "$doc", "$project", "$ordinal", "$start", "$end", "$heading", "$text", "$search", "$hash", "$tokens"))
+            {
+                foreach (var c in document.Chunks)
+                    await Execute(insert, cancellationToken, id, document.ProjectId, c.Ordinal, c.StartLine, c.EndLine, c.HeadingPath, c.Text, c.SearchText, c.TextHash, c.TokenEstimate);
+            }
+            await using (var insert = Prepare(connection, tx, """
+                INSERT INTO kn_sections (document_id, project_id, source_id, numbering, title, level, start_line, end_line)
+                VALUES ($doc, $project, $source, $numbering, $title, $level, $start, $end)
+                """, "$doc", "$project", "$source", "$numbering", "$title", "$level", "$start", "$end"))
+            {
+                foreach (var s in document.Sections)
+                    await Execute(insert, cancellationToken, id, document.ProjectId, document.SourceId.ToString(), s.Numbering, s.Title, s.Level, s.StartLine, s.EndLine);
+            }
+            await InsertFactsAsync(connection, tx, id, document.ProjectId, "file", document.Entities, document.Relations, cancellationToken);
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            return id;
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async Task UpdateDocumentRevisionAsync(long documentId, DateTimeOffset? modifiedAt, string? changeToken, string? gitBranch, string? gitCommit,
+        bool uncommitted, CancellationToken cancellationToken)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await connection.ExecuteAsync(new CommandDefinition("""
+                UPDATE kn_documents SET modified_at=@modified, change_token=@changeToken, git_branch=@gitBranch, git_commit=@gitCommit, uncommitted=@uncommitted
+                WHERE id=@documentId
+                """, new
+            {
+                documentId, modified = modifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : (long?)null, changeToken, gitBranch, gitCommit,
+                uncommitted = uncommitted ? 1 : 0,
+            }, cancellationToken: cancellationToken));
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async Task ReplaceAnalysisAsync(IReadOnlyList<AnalysisReplacement> replacements, CancellationToken cancellationToken)
+    {
+        if (replacements.Count == 0) return;
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            foreach (var replacement in replacements)
+            {
+                var projectId = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
+                    "SELECT project_id FROM kn_documents WHERE id = @id", new { id = replacement.DocumentId }, tx, cancellationToken: cancellationToken));
+                if (projectId is null) continue;
+                await connection.ExecuteAsync(new CommandDefinition(
+                    "DELETE FROM kn_entities WHERE document_id = @id AND origin = @origin; DELETE FROM kn_relations WHERE document_id = @id AND origin = @origin;",
+                    new { id = replacement.DocumentId, origin = replacement.Origin }, tx, cancellationToken: cancellationToken));
+                await InsertFactsAsync(connection, tx, replacement.DocumentId, projectId, replacement.Origin, replacement.Entities, replacement.Relations, cancellationToken);
+            }
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    private static async Task InsertFactsAsync(SqliteConnection connection, SqliteTransaction tx, long documentId, string projectId, string origin,
+        IReadOnlyList<ExtractedEntity> entities, IReadOnlyList<ExtractedRelation> relations, CancellationToken cancellationToken)
+    {
+        await using (var insert = Prepare(connection, tx, """
+            INSERT INTO kn_entities (document_id, project_id, key, kind, name, name_lower, qualified_name, container_key, start_line, end_line,
+                certainty, signature, description, properties, origin)
+            VALUES ($doc, $project, $key, $kind, $name, $lower, $qualified, $container, $start, $end, $certainty, $signature, $description, $properties, $origin)
+            """, "$doc", "$project", "$key", "$kind", "$name", "$lower", "$qualified", "$container", "$start", "$end", "$certainty", "$signature",
+            "$description", "$properties", "$origin"))
+        {
+            foreach (var e in entities)
+            {
+                await Execute(insert, cancellationToken, documentId, projectId, e.Key, e.Kind, Truncate(e.Name, 500), e.Name.ToLowerInvariant(),
+                    Truncate(e.QualifiedName, 1000), e.ContainerKey, e.StartLine, Math.Max(e.StartLine, e.EndLine), (int)e.Certainty,
+                    Truncate(e.Signature, 2000), Truncate(e.Description, 4000), KnowledgeRows.SerializeProperties(e.Properties), origin);
+            }
+        }
+        await using (var insert = Prepare(connection, tx, """
+            INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
+            VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin)
+            """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin"))
+        {
+            foreach (var r in relations)
+            {
+                await Execute(insert, cancellationToken, documentId, projectId, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line,
+                    Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin);
+            }
+        }
+    }
+
+    public async Task DeleteDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken)
+    {
+        if (documentIds.Count == 0) return;
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            foreach (var batch in documentIds.Chunk(500))
+                await connection.ExecuteAsync(new CommandDefinition("DELETE FROM kn_documents WHERE id IN @ids", new { ids = batch }, tx, cancellationToken: cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken) =>
+        DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value", sourceId.ToString(), cancellationToken);
+
+    public Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken) =>
+        DeleteWhereAsync("DELETE FROM kn_documents WHERE project_id = @value", projectId, cancellationToken);
+
+    private async Task DeleteWhereAsync(string sql, string value, CancellationToken cancellationToken)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            await connection.ExecuteAsync(new CommandDefinition(sql, new { value }, tx, cancellationToken: cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async Task<string?> GetDocumentContentAsync(long documentId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT content FROM kn_documents WHERE id = @documentId",
+            new { documentId }, cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<EmbeddingWorkItem>> GetPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, int limit,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(string TextHash, string Title, string? HeadingPath, string Text)>(new CommandDefinition("""
+            SELECT c.text_hash, d.title, c.heading_path, c.text
+            FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
+            WHERE c.project_id IN @projectIds
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            GROUP BY c.text_hash
+            LIMIT @limit
+            """, new { modelKey, projectIds, limit }, cancellationToken: cancellationToken));
+        return rows.Select(r => new EmbeddingWorkItem(r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
+    }
+
+    public async Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+            SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
+            WHERE c.project_id IN @projectIds
+              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            """, new { modelKey, projectIds }, cancellationToken: cancellationToken));
+    }
+
+    public async Task StoreEmbeddingsAsync(string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
+    {
+        if (items.Count == 0) return;
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            await using var insert = Prepare(connection, tx, """
+                INSERT INTO kn_embeddings (model_key, text_hash, dimensions, vector, created_at) VALUES ($model, $hash, $dims, $vector, $created)
+                ON CONFLICT(model_key, text_hash) DO NOTHING
+                """, "$model", "$hash", "$dims", "$vector", "$created");
+            var now = KnowledgeRows.ToUnixMs(DateTimeOffset.UtcNow);
+            foreach (var (hash, vector) in items)
+            {
+                if (vector.Length != dimensions && dimensions != 0) throw new InvalidDataException("Vector dimension mismatch.");
+                await Execute(insert, cancellationToken, modelKey, hash, vector.Length, MemoryMarshal.AsBytes(vector.AsSpan()).ToArray(), now);
+            }
+            await tx.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async Task<int> PruneEmbeddingsAsync(IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            var removed = await connection.ExecuteAsync(new CommandDefinition("""
+                DELETE FROM kn_embeddings
+                WHERE model_key NOT IN @activeModelKeys
+                   OR NOT EXISTS (SELECT 1 FROM kn_chunks c WHERE c.text_hash = kn_embeddings.text_hash)
+                """, new { activeModelKeys = activeModelKeys.Count == 0 ? ["-"] : activeModelKeys.ToArray() }, cancellationToken: cancellationToken));
+            if (removed > 0) vectors.Invalidate();
+            return removed;
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async Task<IReadOnlyList<EntityCatalogItem>> GetEntityCatalogAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, long DocumentId, string Key, string Kind, string Name)>(new CommandDefinition(
+            "SELECT id, project_id, document_id, key, kind, name FROM kn_entities WHERE project_id IN @projectIds AND kind <> 'section'",
+            new { projectIds }, cancellationToken: cancellationToken));
+        return rows.Select(r => new EntityCatalogItem(r.Id, r.ProjectId, r.DocumentId, r.Key, r.Kind, r.Name)).ToList();
+    }
+
+    public async Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)>(
+            new CommandDefinition("""
+                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution
+                FROM kn_relations WHERE project_id = @projectId AND kind <> 'contains'
+                """, new { projectId }, cancellationToken: cancellationToken));
+        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution)).ToList();
+    }
+
+    public async Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken)
+    {
+        if (resolutions.Count == 0) return;
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            await using var update = Prepare(connection, tx, "UPDATE kn_relations SET resolved_key=$key, resolved_project_id=$project, resolution=$resolution WHERE id=$id",
+                "$key", "$project", "$resolution", "$id");
+            foreach (var r in resolutions) await Execute(update, cancellationToken, r.ResolvedKey, r.ResolvedProjectId, r.Resolution, r.RelationId);
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async IAsyncEnumerable<(long DocumentId, int StartLine, string Text)> StreamChunkTextsAsync(string projectId, IReadOnlyCollection<long>? documentIds,
+        IReadOnlyCollection<string> documentKinds, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var batches = documentIds is null ? [null] : documentIds.Chunk(500).Select(b => (long[]?)b).ToList();
+        foreach (var batch in batches)
+        {
+            await using var command = connection.CreateCommand();
+            var sql = new StringBuilder("SELECT c.document_id, c.start_line, c.text FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE c.project_id = $project");
+            command.Parameters.AddWithValue("$project", projectId);
+            sql.Append(" AND d.kind IN (").Append(AddList(command, "$k", documentKinds.Cast<object>())).Append(')');
+            if (batch is not null) sql.Append(" AND c.document_id IN (").Append(AddList(command, "$d", batch.Cast<object>())).Append(')');
+            sql.Append(" ORDER BY c.document_id, c.ordinal");
+            command.CommandText = sql.ToString();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                yield return (reader.GetInt64(0), reader.GetInt32(1), reader.GetString(2));
+        }
+    }
+
+    public async Task<IReadOnlyList<(long DocumentId, string DocumentKey, string Kind)>> ListDocumentKeysAsync(string projectId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(long, string, string)>(new CommandDefinition(
+            "SELECT id, document_key, kind FROM kn_documents WHERE project_id = @projectId", new { projectId }, cancellationToken: cancellationToken));
+        return rows.ToList();
+    }
+
+    public async Task<string?> GetMetaAsync(string key, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = @key", new { key }, cancellationToken: cancellationToken));
+    }
+
+    public async Task SetMetaAsync(string key, string value, CancellationToken cancellationToken)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await connection.ExecuteAsync(new CommandDefinition(
+                "INSERT INTO kn_meta(key, value) VALUES (@key, @value) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                new { key, value }, cancellationToken: cancellationToken));
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    // ------------------------------------------------------------------ reads
+
+    public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
+    {
+        var terms = KnowledgeRows.QueryTerms(request.Query);
+        if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
+        // Quoted terms (no FTS syntax injection) with prefix matching for longer words (helps German compounds).
+        var match = string.Join(" OR ", terms.Select(t => "\"" + t.Replace("\"", "", StringComparison.Ordinal) + "\"" + (t.Length >= 4 ? "*" : "")));
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        var sql = new StringBuilder("""
+            SELECT c.id, c.document_id, bm25(kn_chunks_fts) AS score
+            FROM kn_chunks_fts JOIN kn_chunks c ON c.id = kn_chunks_fts.rowid JOIN kn_documents d ON d.id = c.document_id
+            WHERE kn_chunks_fts MATCH $match
+            """);
+        command.Parameters.AddWithValue("$match", match);
+        AppendFilter(sql, command, request.Filter);
+        sql.Append(" ORDER BY score LIMIT $limit");
+        command.Parameters.AddWithValue("$limit", Math.Clamp(request.Limit, 1, 2000));
+        command.CommandText = sql.ToString();
+        var results = new List<ChunkScore>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+            results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), -reader.GetDouble(2)));
+        return results;
+    }
+
+    public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Filter.ProjectIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss).
+        var allowed = new HashSet<string>(StringComparer.Ordinal);
+        await using (var command = connection.CreateCommand())
+        {
+            var sql = new StringBuilder("SELECT DISTINCT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE 1=1");
+            AppendFilter(sql, command, request.Filter);
+            command.CommandText = sql.ToString();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken)) allowed.Add(reader.GetString(0));
+        }
+        if (allowed.Count == 0) return [];
+        // 2. Exact top-k by cosine similarity.
+        var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed, Math.Clamp(request.Limit, 1, 2000), cancellationToken);
+        if (top.Count == 0) return [];
+        var similarity = top.ToDictionary(t => t.TextHash, t => (double)t.Similarity, StringComparer.Ordinal);
+        // 3. Map hashes to chunks (a hash may occur in several chunks/documents).
+        var results = new List<ChunkScore>();
+        await using (var command = connection.CreateCommand())
+        {
+            var sql = new StringBuilder("SELECT c.id, c.document_id, c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE c.text_hash IN (");
+            sql.Append(AddList(command, "$h", similarity.Keys)).Append(')');
+            AppendFilter(sql, command, request.Filter);
+            command.CommandText = sql.ToString();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), similarity[reader.GetString(2)]));
+        }
+        return results.OrderByDescending(r => r.Score).ThenBy(r => r.ChunkId).Take(request.Limit).ToList();
+    }
+
+    public async Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken)
+    {
+        if (chunkIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition("""
+            SELECT id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
+                   heading_path AS HeadingPath, text_hash AS TextHash
+            FROM kn_chunks WHERE id IN @chunkIds
+            """, new { chunkIds }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunksAsync(long documentId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition("""
+            SELECT id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
+                   heading_path AS HeadingPath, text_hash AS TextHash
+            FROM kn_chunks WHERE document_id = @documentId ORDER BY ordinal
+            """, new { documentId }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<DocumentRecord?> GetDocumentAsync(long documentId, bool includeContent, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var row = await connection.QuerySingleOrDefaultAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+            $"SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d WHERE d.id = @documentId",
+            new { documentId }, cancellationToken: cancellationToken));
+        return row?.ToRecord();
+    }
+
+    public async Task<IReadOnlyList<DocumentRecord>> GetDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken)
+    {
+        if (documentIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+            $"SELECT {DocumentColumns} FROM kn_documents d WHERE d.id IN @documentIds", new { documentIds }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<DocumentRecord?> FindDocumentByPathAsync(string projectId, string path, bool includeContent, CancellationToken cancellationToken)
+    {
+        // Accept "source/relative/path" or a plain relative path (if unique within the project).
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = (await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+            $"""
+            SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d
+            WHERE d.project_id = @projectId AND (d.path = @path OR (d.source_name || '/' || d.path) = @path)
+            LIMIT 2
+            """, new { projectId, path }, cancellationToken: cancellationToken))).ToList();
+        return rows.Count == 1 ? rows[0].ToRecord() : rows.FirstOrDefault(r => r.SourceName + "/" + r.Path == path)?.ToRecord();
+    }
+
+    public async Task<IReadOnlyList<DocumentRecord>> ListDocumentsAsync(DocumentListQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition($"""
+            SELECT {DocumentColumns} FROM kn_documents d
+            WHERE d.project_id IN @ProjectIds
+              AND (@SourceId IS NULL OR d.source_id = @SourceId)
+              AND (@PathPrefix IS NULL OR d.path LIKE @PathPrefixLike ESCAPE '\')
+              AND (@Kind IS NULL OR d.kind = @Kind)
+            ORDER BY d.project_id, d.source_name, d.path
+            LIMIT @Limit OFFSET @Offset
+            """, new
+        {
+            query.ProjectIds, SourceId = query.SourceId?.ToString(), query.PathPrefix, PathPrefixLike = EscapeLike(query.PathPrefix) + "%",
+            query.Kind, query.Limit, query.Offset,
+        }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<EntityRecord>> FindEntitiesAsync(EntityQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        var sql = new StringBuilder($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.project_id IN (");
+        sql.Append(AddList(command, "$p", query.ProjectIds.Cast<object>())).Append(')');
+        if (query.Keys is { Count: > 0 }) sql.Append(" AND e.key IN (").Append(AddList(command, "$k", query.Keys.Cast<object>())).Append(')');
+        if (query.Kinds is { Count: > 0 }) sql.Append(" AND e.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
+        if (!string.IsNullOrEmpty(query.ExactName)) { sql.Append(" AND e.name_lower = $exact"); command.Parameters.AddWithValue("$exact", query.ExactName.ToLowerInvariant()); }
+        if (!string.IsNullOrEmpty(query.NameContains))
+        {
+            sql.Append(" AND (e.name_lower LIKE $contains ESCAPE '\\' OR e.key LIKE $contains ESCAPE '\\')");
+            command.Parameters.AddWithValue("$contains", "%" + EscapeLike(query.NameContains.ToLowerInvariant()) + "%");
+        }
+        if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = $doc"); command.Parameters.AddWithValue("$doc", documentId); }
+        if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = $container"); command.Parameters.AddWithValue("$container", container); }
+        sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT $limit OFFSET $offset");
+        command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 20000));
+        command.Parameters.AddWithValue("$offset", Math.Max(0, query.Offset));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.EntityRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0 || query.Keys.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        var keys = AddList(command, "$k", query.Keys.Cast<object>());
+        var projects = AddList(command, "$p", query.ProjectIds.Cast<object>());
+        var conditions = query.Direction switch
+        {
+            RelationDirection.Outgoing => $"r.from_key IN ({keys})",
+            RelationDirection.Incoming => $"COALESCE(r.resolved_key, r.to_key) IN ({keys})",
+            _ => $"(r.from_key IN ({keys}) OR COALESCE(r.resolved_key, r.to_key) IN ({keys}))",
+        };
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND r.project_id IN ({projects}) AND r.certainty <= $certainty");
+        command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
+        if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
+        sql.Append(" ORDER BY r.id LIMIT $limit");
+        command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 50000));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.RelationRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<KnowledgeRows.SectionRow>(new CommandDefinition("""
+            SELECT s.id AS Id, s.document_id AS DocumentId, s.project_id AS ProjectId, s.source_id AS SourceId, d.source_name || '/' || d.path AS DocumentPath,
+                   d.title AS DocumentTitle, s.numbering AS Numbering, s.title AS Title, s.level AS Level, s.start_line AS StartLine, s.end_line AS EndLine
+            FROM kn_sections s JOIN kn_documents d ON d.id = s.document_id
+            WHERE s.project_id = @projectId AND (@documentId IS NULL OR s.document_id = @documentId)
+            ORDER BY d.source_name, d.path, s.start_line
+            LIMIT 200000
+            """, new { projectId, documentId }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        if (projectIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        var args = new { projectIds };
+        async Task<ILookup<string, CountByKey>> Grouped(string sql) =>
+            (await connection.QueryAsync<(string ProjectId, string Key, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
+            .ToLookup(r => r.ProjectId, r => new CountByKey(r.Key, r.Count));
+        async Task<Dictionary<string, long>> Counts(string sql) =>
+            (await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
+            .ToDictionary(r => r.ProjectId, r => r.Count);
+
+        var docsByKind = await Grouped("SELECT project_id, kind, COUNT(*) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id, kind");
+        var entitiesByKind = await Grouped("SELECT project_id, kind, COUNT(*) FROM kn_entities WHERE project_id IN @projectIds GROUP BY project_id, kind");
+        var relationsByCertainty = await Grouped("SELECT project_id, CAST(certainty AS TEXT), COUNT(*) FROM kn_relations WHERE project_id IN @projectIds AND kind <> 'contains' GROUP BY project_id, certainty");
+        var embeddingsByModel = await Grouped("""
+            SELECT c.project_id, e.model_key, COUNT(*) FROM kn_chunks c JOIN kn_embeddings e ON e.text_hash = c.text_hash
+            WHERE c.project_id IN @projectIds GROUP BY c.project_id, e.model_key
+            """);
+        var chunks = await Counts("SELECT project_id, COUNT(*) FROM kn_chunks WHERE project_id IN @projectIds GROUP BY project_id");
+        var sections = await Counts("SELECT project_id, COUNT(*) FROM kn_sections WHERE project_id IN @projectIds GROUP BY project_id");
+        var unresolved = await Counts("SELECT project_id, COUNT(*) FROM kn_relations WHERE project_id IN @projectIds AND resolution IN ('unresolved','ambiguous') GROUP BY project_id");
+        var bytes = await Counts("SELECT project_id, COALESCE(SUM(size_bytes),0) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id");
+        var last = (await connection.QueryAsync<(string ProjectId, long At)>(new CommandDefinition(
+            "SELECT project_id, MAX(indexed_at) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id", args, cancellationToken: cancellationToken)))
+            .ToDictionary(r => r.ProjectId, r => r.At);
+        return projectIds.Select(p =>
+        {
+            var byCertainty = relationsByCertainty[p].Select(c => new CountByKey(((Certainty)int.Parse(c.Key, CultureInfo.InvariantCulture)).ToWire(), c.Count)).ToList();
+            var embeddings = embeddingsByModel[p].ToList();
+            return new ProjectKnowledgeStatistics
+            {
+                ProjectId = p,
+                Documents = docsByKind[p].Sum(c => c.Count),
+                Chunks = chunks.GetValueOrDefault(p),
+                Entities = entitiesByKind[p].Sum(c => c.Count),
+                Relations = byCertainty.Sum(c => c.Count),
+                UnresolvedRelations = unresolved.GetValueOrDefault(p),
+                Sections = sections.GetValueOrDefault(p),
+                EmbeddedChunks = embeddings.Count == 0 ? 0 : embeddings.Max(e => e.Count),
+                ContentBytes = bytes.GetValueOrDefault(p),
+                DocumentsByKind = docsByKind[p].OrderByDescending(c => c.Count).ToList(),
+                EntitiesByKind = entitiesByKind[p].OrderByDescending(c => c.Count).ToList(),
+                RelationsByCertainty = byCertainty,
+                EmbeddingsByModel = embeddings,
+                LastIndexedAt = last.TryGetValue(p, out var at) ? KnowledgeRows.FromUnixMs(at) : null,
+            };
+        }).ToList();
+    }
+
+    public async Task<StorageInfo> GetStorageInfoAsync(CancellationToken cancellationToken)
+    {
+        var builder = new SqliteConnectionStringBuilder(connectionString);
+        long? size = null;
+        if (File.Exists(builder.DataSource))
+        {
+            size = new FileInfo(builder.DataSource).Length;
+            var wal = builder.DataSource + "-wal";
+            if (File.Exists(wal)) size += new FileInfo(wal).Length;
+        }
+        await Task.CompletedTask;
+        return new StorageInfo("SQLite", size, $"SQLite file {builder.DataSource} (WAL, FTS5, in-process vector search)");
+    }
+
+    public async Task<long> GetGenerationAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        var value = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'", cancellationToken: cancellationToken));
+        return long.TryParse(value, out var g) ? g : 0;
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static Task BumpGenerationAsync(SqliteConnection connection, SqliteTransaction tx, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition("UPDATE kn_meta SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'generation'",
+            transaction: tx, cancellationToken: cancellationToken));
+
+    private static void AppendFilter(StringBuilder sql, SqliteCommand command, KnowledgeFilter filter)
+    {
+        sql.Append(" AND c.project_id IN (").Append(AddList(command, "$fp", filter.ProjectIds.Cast<object>())).Append(')');
+        if (filter.DocumentKinds is { Count: > 0 }) sql.Append(" AND d.kind IN (").Append(AddList(command, "$fk", filter.DocumentKinds.Cast<object>())).Append(')');
+        if (filter.SourceIds is { Count: > 0 }) sql.Append(" AND d.source_id IN (").Append(AddList(command, "$fs", filter.SourceIds.Select(s => (object)s.ToString()))).Append(')');
+        if (filter.Branch is not null) { sql.Append(" AND d.git_branch = $fbranch"); command.Parameters.AddWithValue("$fbranch", filter.Branch); }
+        if (filter.PathPrefix is not null)
+        {
+            sql.Append(" AND (d.path LIKE $fpath ESCAPE '\\' OR (d.source_name || '/' || d.path) LIKE $fpath ESCAPE '\\')");
+            command.Parameters.AddWithValue("$fpath", EscapeLike(filter.PathPrefix) + "%");
+        }
+        if (filter.Scope is { } scope) { sql.Append(" AND d.scope = $fscope"); command.Parameters.AddWithValue("$fscope", scope.ToString()); }
+        if (filter.CommittedOnly) sql.Append(" AND d.uncommitted = 0");
+    }
+
+    private static string AddList(SqliteCommand command, string prefix, IEnumerable<object> values)
+    {
+        var names = new List<string>();
+        var i = 0;
+        foreach (var value in values)
+        {
+            var name = prefix + i.ToString(CultureInfo.InvariantCulture);
+            command.Parameters.AddWithValue(name, value);
+            names.Add(name);
+            i++;
+        }
+        return names.Count == 0 ? "NULL" : string.Join(',', names);
+    }
+
+    private static string EscapeLike(string? value) =>
+        (value ?? "").Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
+
+    private static string? Truncate(string? value, int max) => value is null || value.Length <= max ? value : value[..max];
+
+    private static SqliteCommand Prepare(SqliteConnection connection, SqliteTransaction tx, string sql, params string[] parameters)
+    {
+        var command = connection.CreateCommand();
+        command.Transaction = tx;
+        command.CommandText = sql;
+        foreach (var p in parameters) command.Parameters.Add(new SqliteParameter { ParameterName = p });
+        return command;
+    }
+
+    private static async Task Execute(SqliteCommand command, CancellationToken cancellationToken, params object?[] values)
+    {
+        for (var i = 0; i < values.Length; i++) command.Parameters[i].Value = values[i] ?? DBNull.Value;
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task<List<T>> ReadAsync<T>(SqliteCommand command, CancellationToken cancellationToken)
+    {
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var parser = reader.GetRowParser<T>();
+        var list = new List<T>();
+        while (await reader.ReadAsync(cancellationToken)) list.Add(parser(reader));
+        return list;
+    }
+}
+
+internal static class DynamicParametersExtensions
+{
+    public static DynamicParameters Also(this DynamicParameters parameters, Action<DynamicParameters> configure)
+    {
+        configure(parameters);
+        return parameters;
+    }
+}

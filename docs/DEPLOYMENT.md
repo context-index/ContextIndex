@@ -1,0 +1,48 @@
+# Deployment
+
+## Local (default)
+
+`dotnet run --project src/ContextIndex.Web` or F5 in Visual Studio. Listens on `http://127.0.0.1:5184` only. SQLite in the user's
+application-data folder. Indexing runs in the background while the app is running. Supported on Windows, Linux and macOS
+(x64/arm64; the ONNX runtime ships native libraries for these platforms).
+
+Publish a self-contained build:
+
+```bash
+dotnet publish src/ContextIndex.Web -c Release -o out/web
+dotnet publish src/ContextIndex.Cli -c Release -o out/cli
+```
+
+## Docker
+
+```bash
+docker compose up --build -d                                         # SQLite
+docker compose -f compose.yaml -f compose.postgres.yaml up --build -d  # PostgreSQL + pgvector (needs CONTEXTINDEX_DB_PASSWORD in .env)
+docker compose logs contextindex                                     # shows the one-time setup token
+docker compose exec contextindex contextindex setup-admin admin      # alternative: create the administrator in the container
+```
+
+Mount documentation and repositories **read-only** (`- /host/docs:/sources/docs:ro`) and register `/sources/...` paths in the UI.
+The image runs as a non-root user, contains `git`, stores data in the `/data` volume and publishes port 8080 (mapped to
+`127.0.0.1:5184` by Compose). To download the embedding model inside the container use the UI or
+`docker compose exec contextindex contextindex models download`.
+
+## .NET Aspire
+
+Start `src/ContextIndex.AppHost`:
+- **Aspire (SQLite)** — web host + Aspire dashboard (traces, logs, metrics). No Docker required.
+- **Aspire (PostgreSQL + pgvector, requires Docker)** — additionally starts a `pgvector/pgvector:pg17` container and wires the connection.
+
+## Central team server
+
+1. Set `ContextIndex__DeploymentMode=Central`, `ContextIndex__PublicBaseUrl=https://contextindex.example.org` and use PostgreSQL.
+2. Terminate TLS at a reverse proxy (nginx, Traefik, IIS, Azure Front Door) or configure Kestrel certificates. When behind a proxy,
+   set `ContextIndex__TrustedProxies__0=<proxy ip>` and, only if the proxy talks plain HTTP to ContextIndex,
+   `ContextIndex__AllowInsecureHttp=true`.
+3. Configure company SSO (`ContextIndex:Oidc`, see CONFIGURATION.md) and grant project access to users, roles or groups.
+4. Index approved branches with Git mode `Ref` or `RemoteMirror` and scope `Approved`; developers use API keys for remote MCP.
+5. Back up the database (PostgreSQL dumps) and the data directory's `keys` folder (Data Protection keys for cookies and the
+   encrypted connection string).
+
+Sizing guideline: 2 vCPU / 4 GB RAM handles tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
+is CPU-bound (subsequent runs embed only changed text).
