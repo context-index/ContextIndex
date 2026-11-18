@@ -16,9 +16,11 @@ public static class RateLimiting
     public const string AuthPolicy = "auth";
     public const string ApiPolicy = "api";
     public const string OAuthPolicy = "oauth";
+    /// <summary>Plugin administration API (approve, revoke and re-scan hash and load files): per user, small fixed window.</summary>
+    public const string PluginAdminPolicy = ContextIndex.Api.PluginEndpoints.RateLimitPolicy;
 
     public sealed record Settings(int AuthPermitLimit, TimeSpan AuthWindow, int ApiRequestsPerMinute, int ApiBurst, int ApiQueueLimit,
-        int InteractiveConcurrency);
+        int InteractiveConcurrency, int PluginAdminRequestsPerMinute = 30);
 
     public static Settings Read(IConfiguration configuration, ContextIndexOptions options)
     {
@@ -30,7 +32,8 @@ public static class RateLimiting
             ApiRequestsPerMinute: perMinute,
             ApiBurst: Math.Max(1, section.GetValue<int?>("ApiBurst") ?? Math.Max(30, perMinute / 2)),
             ApiQueueLimit: Math.Max(0, section.GetValue<int?>("ApiQueueLimit") ?? 20),
-            InteractiveConcurrency: Math.Max(1, section.GetValue<int?>("InteractiveConcurrency") ?? 4));
+            InteractiveConcurrency: Math.Max(1, section.GetValue<int?>("InteractiveConcurrency") ?? 4),
+            PluginAdminRequestsPerMinute: Math.Max(1, section.GetValue<int?>("PluginAdminRequestsPerMinute") ?? 30));
     }
 
     /// <summary>Partition key: API key id, then user id, then client address.</summary>
@@ -60,6 +63,8 @@ public static class RateLimiting
             o.AddPolicy(OAuthPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
                 "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            o.AddPolicy(PluginAdminPolicy, context => RateLimitPartition.GetFixedWindowLimiter(PartitionKey(context),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.PluginAdminRequestsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             o.AddPolicy(ApiPolicy, context => RateLimitPartition.GetTokenBucketLimiter(PartitionKey(context),
                 _ => new TokenBucketRateLimiterOptions
                 {

@@ -3,6 +3,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Projects;
@@ -35,6 +36,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
     public DbSet<SettingEntry> Settings => Set<SettingEntry>();
     public DbSet<EmbeddingProfile> EmbeddingProfiles => Set<EmbeddingProfile>();
+    public DbSet<PluginApproval> PluginApprovals => Set<PluginApproval>();
 
     DbSet<ApplicationUser> IIdentityDb.Users => Users;
     DbSet<IdentityRole> IIdentityDb.Roles => Roles;
@@ -191,6 +193,27 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(p => p.PassagePrefix).HasMaxLength(64);
             e.Property(p => p.Revision).HasMaxLength(128);
             e.Ignore(p => p.ModelKey);
+        });
+        builder.Entity<PluginApproval>(e =>
+        {
+            e.ToTable("ci_plugin_approvals");
+            e.HasKey(a => a.Id);
+            e.Property(a => a.PluginId).HasMaxLength(200).IsRequired();
+            e.Property(a => a.DisplayName).HasMaxLength(200);
+            e.Property(a => a.Version).HasMaxLength(200);
+            e.Property(a => a.AssemblyName).HasMaxLength(256);
+            e.Property(a => a.RelativePath).HasMaxLength(1024).IsRequired();
+            e.Property(a => a.Sha256).HasMaxLength(64).IsRequired();
+            e.Property(a => a.ManifestSha256).HasMaxLength(64).IsRequired();
+            e.Property(a => a.DependenciesJson).IsRequired();
+            e.Property(a => a.ApprovedBy).HasMaxLength(256).IsRequired();
+            e.Property(a => a.ApprovedById).HasMaxLength(450);
+            e.Property(a => a.Note).HasMaxLength(1000);
+            e.Property(a => a.RevokedBy).HasMaxLength(300);
+            e.Ignore(a => a.Dependencies);
+            e.Ignore(a => a.IsActive);
+            e.HasIndex(a => a.Sha256);
+            e.HasIndex(a => a.RevokedAt);
         });
     }
 }

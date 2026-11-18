@@ -1,93 +1,222 @@
 @page "/admin/plugins"
 @attribute [Authorize(Policy = Policies.Administrator)]
-@using ContextIndex.Infrastructure.Configuration
+@inherits AppComponentBase
 @using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Modules.Indexing.Analysis
-@inject IStringLocalizer<SharedResource> L
-@inject PluginLoader Loader
+@inject IDialogService Dialogs
 @inject AnalyzerRegistry Registry
-@inject ContextIndexOptions Options
-@inject DataPaths Paths
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 
 <PageTitle>@L["Plugins"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]" />
+<PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]">
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="RescanAsync" Disabled="busy" data-testid="plugin-rescan">@L["PluginRescan"]</MudButton>
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Sync" OnClick="ReindexAsync" Disabled="busy" data-testid="plugin-reindex">@L["PluginReindexAll"]</MudButton>
+</PageHeader>
 
 <MudGrid Spacing="3" Class="mb-1">
-    <MudItem xs="12" md="4">
-        <MudPaper Outlined="true" Class="pa-4 ci-card">
+    <MudItem xs="12" md="5">
+        <MudPaper Outlined="true" Class="pa-4 ci-card" data-testid="plugin-loading">
             <MudText Typo="Typo.h6" Class="ci-section-title">@L["PluginLoading"]</MudText>
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
-                <MudIcon Icon="@(Options.Plugins.Enabled ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Block)"
-                         Color="@(Options.Plugins.Enabled ? Color.Success : Color.Default)" />
-                <MudText Typo="Typo.body1">@(Options.Plugins.Enabled ? L["PluginLoadingEnabled"] : L["PluginLoadingDisabled"])</MudText>
+                <MudIcon Icon="@(enabled ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Block)" Color="@(enabled ? Color.Success : Color.Default)" />
+                <MudText Typo="Typo.body1">@(enabled ? L["PluginLoadingEnabled"] : L["PluginLoadingDisabled"])</MudText>
             </MudStack>
-            <MudText Typo="Typo.body2">@L["ApprovedHashes", Options.Plugins.ApprovedSha256.Count]</MudText>
-            <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break d-block mt-2">@Paths.PluginsDirectory</MudText>
+            @if (!enabled)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2" data-testid="plugin-loading-disabled">@L["PluginEnableHowTo"]</MudAlert>
+                <CopyableCode Code="ContextIndex__Plugins__Enabled=true" Title="@L["PluginEnvironmentVariable"]" Class="mb-2" />
+            }
+            <MudText Typo="Typo.body2">@L["PluginConfigurationApprovals", configurationApprovals]</MudText>
+            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["PluginsDirectoryLabel"]</MudText>
+            <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break d-block">@directory</MudText>
         </MudPaper>
     </MudItem>
-    <MudItem xs="12" md="8">
+    <MudItem xs="12" md="7">
         <MudPaper Outlined="true" Class="pa-4 ci-card">
             <MudText Typo="Typo.h6" Class="ci-section-title">@L["HowToApprovePlugin"]</MudText>
-            <MudText Typo="Typo.body2" Class="mb-2">@L["HowToApprovePluginText"]</MudText>
-            <CopyableCode Code="@ApprovalSnippet" Title="appsettings.json" />
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@L["PluginPermissionsWarning"]</MudAlert>
+            <MudText Typo="Typo.body2" Class="mb-1">@L["PluginApprovalSteps"]</MudText>
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["PluginReindexGuidance"]</MudText>
         </MudPaper>
     </MudItem>
 </MudGrid>
 
-<MudPaper Outlined="true" Class="pa-4 mt-3 mb-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["PluginAssemblies"] (@Loader.Statuses.Count)</MudText>
-    <MudTable Items="Loader.Statuses" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="PluginStatus">
+@foreach (var warning in warnings)
+{
+    <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2">@warning</MudAlert>
+}
+
+@if (reindexRecommended)
+{
+    <MudAlert Severity="Severity.Info" Class="mt-3" data-testid="plugin-reindex-hint" ShowCloseIcon="true" CloseIconClicked="() => reindexRecommended = false">
+        @L["PluginReindexRecommended"]
+        <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" OnClick="ReindexAsync" Disabled="busy" Class="ml-2">@L["PluginReindexAll"]</MudButton>
+    </MudAlert>
+}
+
+<MudPaper Outlined="true" Class="pa-4 mt-3 mb-4" data-testid="plugin-list">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["PluginAssemblies"] (@plugins.Count)</MudText>
+    @if (loading && plugins.Count == 0)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else if (plugins.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoPluginAssemblies"]</MudText>
+    }
+    @foreach (var plugin in plugins)
+    {
+        <MudPaper Outlined="true" Class="pa-3 mb-3" data-testid="plugin-card" data-plugin-path="@plugin.Path">
+            <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="2">
+                <div>
+                    <MudText Typo="Typo.subtitle1"><b>@(plugin.DisplayName ?? plugin.ExpectedPluginId)</b></MudText>
+                    <MudText Typo="Typo.caption" Class="ci-muted ci-mono d-block">@(plugin.PluginId ?? plugin.ExpectedPluginId) @plugin.Version</MudText>
+                </div>
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@StatusColor(plugin.Status)" Class="ci-chip" data-testid="plugin-status">@StatusLabel(plugin.Status)</MudChip>
+                    @if (plugin.ApprovalSource == "configuration")
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@L["PluginApprovedByConfiguration"]</MudChip>
+                    }
+                    @if (plugin.CanApprove)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.VerifiedUser"
+                                   OnClick="() => OpenApprove(plugin)" Disabled="busy" aria-label="@L["PluginApproveNamed", plugin.ExpectedPluginId]">@L["PluginApprove"]</MudButton>
+                    }
+                    @if (plugin.CanRevoke)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Block"
+                                   OnClick="() => RevokeAsync(plugin.Sha256, plugin.PluginId ?? plugin.ExpectedPluginId)" Disabled="busy"
+                                   aria-label="@L["PluginRevokeNamed", plugin.ExpectedPluginId]">@L["Revoke"]</MudButton>
+                    }
+                </MudStack>
+            </MudStack>
+            @if (!string.IsNullOrEmpty(plugin.StatusDetail))
+            {
+                <MudText Typo="Typo.body2" Class="mt-1 ci-break" Color="@(plugin.Status is PluginStatuses.Failed or PluginStatuses.Changed ? Color.Error : Color.Default)"
+                         data-testid="plugin-status-detail">@plugin.StatusDetail</MudText>
+            }
+            <MudSimpleTable Dense="true" Elevation="0" Class="mt-2">
+                <tbody>
+                    <tr>
+                        <th class="ci-nowrap">@L["Path"]</th>
+                        <td><span class="ci-mono ci-break">@plugin.Path</span>@(plugin.FileOnDisk ? "" : " – " + L["PluginFileMissing"])</td>
+                    </tr>
+                    <tr><th class="ci-nowrap">@L["Size"]</th><td>@(plugin.FileOnDisk ? Ui.Bytes(plugin.SizeBytes) : "–")</td></tr>
+                    <tr>
+                        <th class="ci-nowrap">SHA-256</th>
+                        <td>
+                            <MudStack Row="true" Spacing="0" AlignItems="AlignItems.Center">
+                                <span class="ci-mono ci-break" style="font-size:.75rem" data-testid="plugin-sha256">@plugin.Sha256</span>
+                                <CopyButton Text="@plugin.Sha256" IconOnly="true" Label="@L["CopyHash"]" />
+                            </MudStack>
+                        </td>
+                    </tr>
+                    @if (!string.IsNullOrEmpty(plugin.ManifestSha256))
+                    {
+                        <tr><th class="ci-nowrap">@L["PluginManifestHash"]</th><td><span class="ci-mono ci-break" style="font-size:.75rem">@plugin.ManifestSha256</span></td></tr>
+                    }
+                    @if (plugin.Contributions.Count > 0)
+                    {
+                        <tr>
+                            <th class="ci-nowrap">@L["Contributions"]</th>
+                            <td data-testid="plugin-contributions">
+                                @foreach (var contribution in plugin.Contributions)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@contribution</MudChip>
+                                }
+                                @if (plugin.ContributesServices)
+                                {
+                                    <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["PluginServicesNeedRestart"]</MudText>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (plugin.Approval is { } approval)
+                    {
+                        <tr>
+                            <th class="ci-nowrap">@L["PluginApproval"]</th>
+                            <td>@L["PluginApprovedByAt", approval.ApprovedBy ?? "", Ui.Date(approval.ApprovedAt)]@(string.IsNullOrEmpty(approval.Note) ? "" : " – " + approval.Note)</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th class="ci-nowrap">@L["PluginDependencies"] (@plugin.Dependencies.Count)</th>
+                        <td>
+                            @if (plugin.Dependencies.Count == 0)
+                            {
+                                <span class="ci-muted">–</span>
+                            }
+                            @foreach (var dependency in plugin.Dependencies)
+                            {
+                                <div class="ci-break" data-testid="plugin-dependency">
+                                    <MudIcon Icon="@(dependency.Approved ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.HelpOutline)" Size="Size.Small"
+                                             Color="@(dependency.Approved ? Color.Success : Color.Default)" Style="vertical-align:middle" />
+                                    <span class="ci-mono">@dependency.Path</span>
+                                    <span class="ci-muted">(@Ui.Bytes(dependency.SizeBytes))</span>
+                                    <span class="ci-mono ci-muted" style="font-size:.75rem">@dependency.Sha256</span>
+                                    <CopyButton Text="@dependency.Sha256" IconOnly="true" Label="@L["CopyHash"]" />
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    }
+</MudPaper>
+
+<MudPaper Outlined="true" Class="pa-4 mb-4" data-testid="plugin-approvals">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["PluginApprovals"] (@approvals.Count)</MudText>
+    <MudTable Items="approvals" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="PluginApprovalInfo">
         <HeaderContent>
-            <MudTh>@L["File"]</MudTh>
-            <MudTh>@L["Status"]</MudTh>
             <MudTh>@L["Plugin"]</MudTh>
-            <MudTh>@L["Contributions"]</MudTh>
             <MudTh>SHA-256</MudTh>
+            <MudTh>@L["PluginApproval"]</MudTh>
+            <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
         </HeaderContent>
         <RowTemplate>
-            <MudTd DataLabel="@L["File"]"><span class="ci-mono ci-break">@context.File</span></MudTd>
-            <MudTd DataLabel="@L["Status"]">
-                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@StateColor(context.State)" Class="ci-chip">@StateLabel(context.State)</MudChip>
-                @if (!string.IsNullOrEmpty(context.Error))
-                {
-                    <MudText Typo="Typo.caption" Class="d-block ci-break" Color="@(context.State == "failed" ? Color.Error : Color.Default)">@context.Error</MudText>
-                }
-            </MudTd>
             <MudTd DataLabel="@L["Plugin"]">
-                @if (context.PluginId is not null)
+                @(context.DisplayName ?? context.PluginId ?? "–")
+                <MudText Typo="Typo.caption" Class="ci-muted d-block ci-mono ci-break">@context.Path</MudText>
+            </MudTd>
+            <MudTd DataLabel="SHA-256"><span class="ci-mono ci-break" style="font-size:.75rem">@context.Sha256</span></MudTd>
+            <MudTd DataLabel="@L["PluginApproval"]">
+                @if (context.Source == "configuration")
                 {
-                    <span>@(context.DisplayName ?? context.PluginId)</span>
-                    <MudText Typo="Typo.caption" Class="ci-muted d-block ci-mono">@context.PluginId @context.Version</MudText>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@L["PluginApprovedByConfiguration"]</MudChip>
+                    <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["PluginConfigurationReadOnly"]</MudText>
                 }
                 else
                 {
-                    <span class="ci-muted">–</span>
+                    <span>@L["PluginApprovedByAt", context.ApprovedBy ?? "", Ui.Date(context.ApprovedAt)]</span>
+                    @if (!string.IsNullOrEmpty(context.Note))
+                    {
+                        <MudText Typo="Typo.caption" Class="ci-muted d-block ci-break">@context.Note</MudText>
+                    }
                 }
-            </MudTd>
-            <MudTd DataLabel="@L["Contributions"]">
-                @foreach (var contribution in context.Contributions)
+                @if (!context.MatchesDiscoveredFile)
                 {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@contribution</MudChip>
+                    <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["PluginApprovalNoFile"]</MudText>
                 }
             </MudTd>
-            <MudTd DataLabel="SHA-256">
-                <MudStack Row="true" Spacing="0" AlignItems="AlignItems.Center">
-                    <span class="ci-mono ci-break" style="font-size:.75rem">@context.Sha256</span>
-                    <CopyButton Text="@context.Sha256" IconOnly="true" Label="@L["CopyHash"]" />
-                </MudStack>
+            <MudTd>
+                @if (context.Source == "database")
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" OnClick="() => RevokeAsync(context.Sha256, context.PluginId ?? context.Sha256)"
+                               Disabled="busy">@L["Revoke"]</MudButton>
+                }
             </MudTd>
         </RowTemplate>
         <NoRecordsContent>
-            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoPluginAssemblies"]</MudText>
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["PluginNoApprovals"]</MudText>
         </NoRecordsContent>
     </MudTable>
 </MudPaper>
 
 <MudGrid Spacing="3">
     <MudItem xs="12" lg="8">
-        <MudPaper Outlined="true" Class="pa-4 ci-card">
+        <MudPaper Outlined="true" Class="pa-4 ci-card" data-testid="analyzer-registry">
             <MudText Typo="Typo.h6" Class="ci-section-title">@L["AnalyzerRegistry"] (@analyzers.Count)</MudText>
             <MudTable Items="analyzers" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="AnalyzerDescriptor">
                 <HeaderContent>
@@ -130,33 +259,168 @@
     </MudItem>
 </MudGrid>
 
-@code {
-    private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
-
-    protected override void OnInitialized() =>
-        analyzers = Registry.Describe().OrderBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
-
-    private string ApprovalSnippet
-    {
-        get
+<MudDialog @bind-Visible="approveOpen" Options="dialogOptions" AriaLabel="@L["PluginApproveTitle"]">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@L["PluginApproveTitle"]</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (approving is { } candidate)
         {
-            var hashes = Loader.Statuses.Where(s => s.State == "not-approved").Select(s => s.Sha256).DefaultIfEmpty(L["ReviewedPluginHash"].Value);
-            return "{\n  \"ContextIndex\": {\n    \"Plugins\": {\n      \"Enabled\": true,\n      \"ApprovedSha256\": [\n" +
-                   string.Join(",\n", hashes.Select(h => $"        \"{h}\"")) + "\n      ]\n    }\n  }\n}";
+            <div data-testid="plugin-approve-dialog">
+                <MudAlert Severity="Severity.Warning" Class="mb-3">@L["PluginPermissionsWarning"]</MudAlert>
+                <MudSimpleTable Dense="true" Elevation="0" Class="mb-3">
+                    <tbody>
+                        <tr><th class="ci-nowrap">@L["Plugin"]</th><td>@(candidate.DisplayName ?? candidate.ExpectedPluginId) <span class="ci-mono">@candidate.Version</span></td></tr>
+                        <tr><th class="ci-nowrap">@L["Path"]</th><td class="ci-mono ci-break">@candidate.Path</td></tr>
+                        <tr><th class="ci-nowrap">SHA-256</th><td class="ci-mono ci-break" style="font-size:.75rem" data-testid="plugin-approve-sha256">@candidate.Sha256</td></tr>
+                        <tr><th class="ci-nowrap">@L["PluginManifestHash"]</th><td class="ci-mono ci-break" style="font-size:.75rem">@candidate.ManifestSha256</td></tr>
+                        <tr>
+                            <th class="ci-nowrap">@L["PluginDependencies"]</th>
+                            <td>
+                                @if (candidate.Dependencies.Count == 0)
+                                {
+                                    <span>–</span>
+                                }
+                                @foreach (var dependency in candidate.Dependencies)
+                                {
+                                    <div class="ci-break"><span class="ci-mono">@dependency.Path</span> <span class="ci-mono ci-muted" style="font-size:.75rem">@dependency.Sha256</span></div>
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+                <MudTextField T="string" @bind-Value="confirmId" Immediate="true" Variant="Variant.Outlined" Class="mb-3 ci-mono"
+                              Label="@L["PluginConfirmIdLabel", candidate.ExpectedPluginId]" HelperText="@L["PluginConfirmIdHint"]"
+                              Error="@HasError("confirmPluginId")" ErrorText="@ErrorFor("confirmPluginId")"
+                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "off", ["data-testid"] = "plugin-confirm-id" })" />
+                <MudTextField T="string" @bind-Value="approvalNote" Immediate="true" Variant="Variant.Outlined" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength"
+                              Label="@L["PluginApprovalNote"]" Error="@HasError("note")" ErrorText="@ErrorFor("note")" />
+            </div>
         }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => approveOpen = false">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ApproveAsync" data-testid="plugin-approve-confirm"
+                   Disabled="@(busy || approving is null || !string.Equals(confirmId?.Trim(), approving.ExpectedPluginId, StringComparison.Ordinal))">@L["PluginApproveAndActivate"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true };
+    private IReadOnlyList<PluginInfo> plugins = [];
+    private IReadOnlyList<PluginApprovalInfo> approvals = [];
+    private IReadOnlyList<string> warnings = [];
+    private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
+    private bool enabled;
+    private string directory = "";
+    private int configurationApprovals;
+    private bool loading;
+    private bool busy;
+    private bool reindexRecommended;
+
+    private bool approveOpen;
+    private PluginInfo? approving;
+    private string? confirmId;
+    private string? approvalNote;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct))));
+        loading = false;
     }
 
-    private static Color StateColor(string state) => state switch
+    private void Apply(PluginOverview overview)
     {
-        "loaded" => Color.Success,
-        "not-approved" => Color.Warning,
-        "failed" or "invalid" => Color.Error,
+        plugins = overview.Plugins;
+        approvals = overview.Approvals;
+        warnings = overview.Warnings;
+        enabled = overview.LoadingEnabled;
+        directory = overview.Directory;
+        configurationApprovals = overview.ConfigurationApprovalCount;
+        analyzers = Registry.Describe().OrderBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
+    }
+
+    private void OpenApprove(PluginInfo plugin)
+    {
+        FieldErrors.Clear();
+        approving = plugin;
+        confirmId = null;
+        approvalNote = null;
+        approveOpen = true;
+    }
+
+    private async Task ApproveAsync()
+    {
+        if (approving is not { } plugin) return;
+        busy = true;
+        PluginActionResult? result = null;
+        var request = new ApprovePluginRequest(plugin.Path, plugin.Sha256, plugin.ManifestSha256, confirmId ?? "", approvalNote);
+        var ok = await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().ApproveAsync(scope, request, ct)));
+        busy = false;
+        if (!ok || result is null)
+        {
+            if (!HasError("confirmPluginId") && !HasError("note")) approveOpen = false;
+            await LoadAsync();
+            return;
+        }
+        approveOpen = false;
+        approving = null;
+        Snackbar.Add(result.Message, result.Outcome == "failed" ? Severity.Error : result.Outcome == "restart-required" ? Severity.Warning : Severity.Success);
+        reindexRecommended |= result.ReindexRecommended;
+        await LoadAsync();
+    }
+
+    private async Task RevokeAsync(string sha256, string name)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Revoke"], L["PluginRevokeConfirm", name], yesText: L["Revoke"], cancelText: L["Cancel"]);
+        if (confirmed != true) return;
+        busy = true;
+        PluginActionResult? result = null;
+        var ok = await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().RevokeAsync(scope, sha256, ct)));
+        busy = false;
+        if (ok && result is not null)
+        {
+            Snackbar.Add(result.Message, result.Outcome == "restart-required" ? Severity.Warning : Severity.Success);
+            reindexRecommended |= result.ReindexRecommended;
+        }
+        await LoadAsync();
+    }
+
+    private async Task RescanAsync()
+    {
+        busy = true;
+        if (await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().RescanAsync(scope, ct)))))
+            Snackbar.Add(L["PluginRescanned"], Severity.Success);
+        busy = false;
+    }
+
+    private async Task ReindexAsync()
+    {
+        busy = true;
+        PluginReindexResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().ReindexAllAsync(scope, false, ct))) && result is not null)
+        {
+            Snackbar.Add(L["PluginReindexQueued", result.Queued], Severity.Success);
+            reindexRecommended = false;
+        }
+        busy = false;
+    }
+
+    private static Color StatusColor(string status) => status switch
+    {
+        PluginStatuses.Active => Color.Success,
+        PluginStatuses.Approved or PluginStatuses.RequiresRestart => Color.Info,
+        PluginStatuses.NotApproved or PluginStatuses.Changed => Color.Warning,
+        PluginStatuses.Failed => Color.Error,
         _ => Color.Default,
     };
 
-    private string StateLabel(string state)
+    private string StatusLabel(string status)
     {
-        var text = L["PluginState_" + state];
-        return text.ResourceNotFound ? state : text.Value;
+        var text = L["PluginState_" + status];
+        return text.ResourceNotFound ? status : text.Value;
     }
 }

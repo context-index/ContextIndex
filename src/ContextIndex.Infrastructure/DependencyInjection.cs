@@ -40,7 +40,7 @@ public enum ContextIndexHostKind
 }
 
 /// <summary>Information about the composed system, for hosts (startup logs, admin UI).</summary>
-public sealed record ContextIndexComposition(ContextIndexOptions Options, DataPaths Paths, EffectiveDatabase Database, PluginLoader Plugins,
+public sealed record ContextIndexComposition(ContextIndexOptions Options, DataPaths Paths, EffectiveDatabase Database, PluginRuntime Plugins,
     IReadOnlyList<IDatabaseProviderModule> Providers);
 
 public static class DependencyInjection
@@ -58,15 +58,21 @@ public static class DependencyInjection
         var paths = new DataPaths(options.DataDirectory);
         var database = DatabaseBootstrap.Resolve(options, providerConfigured, paths, providers);
         var module = DatabaseBootstrap.Module(providers, database.Provider);
-        var plugins = new PluginLoader(options.Plugins, paths.PluginsDirectory, startupLogger ?? NullLogger.Instance).Load();
+        // Approved plugins are loaded before services are registered: source connectors and embedding providers of plugins
+        // become services. Analyzer plugins can also be (de)activated later at runtime (Administration → Plugins).
+        var plugins = new PluginRuntime(options.Plugins, options.Plugins.ResolveDirectory(paths), Path.Combine(paths.DataDirectory, "plugin-native"),
+            startupLogger ?? NullLogger.Instance);
+        plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance));
 
         services.AddSingleton(options);
         services.AddSingleton(options.Plugins);
         services.AddSingleton(paths);
         services.AddSingleton<IDataPaths>(paths);
         services.AddSingleton(database);
-        services.AddSingleton(plugins);
-        services.AddSingleton<IPluginOriginProvider>(plugins);
+        services.AddSingleton(sp => plugins.UseLogger(sp.GetRequiredService<ILoggerFactory>().CreateLogger<PluginRuntime>()));
+        services.AddSingleton<IPluginAnalyzerSource>(sp => sp.GetRequiredService<PluginRuntime>());
+        services.AddScoped<PluginAdministrationService>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();
         services.AddSingleton(providers);
 
         // Persistence
@@ -102,22 +108,16 @@ public static class DependencyInjection
         services.AddSingleton<ISourceConnector, GitWorkingTreeConnector>();
         services.AddSingleton<ISourceConnector, GitRefConnector>();
         services.AddSingleton<ISourceConnector, FileSystemConnector>();
-        foreach (var connector in plugins.SourceConnectors) services.AddSingleton(connector);
+        foreach (var connector in plugins.StartupSourceConnectors) services.AddSingleton(connector);
 
         // Embeddings
         services.AddSingleton<IEmbeddingProviderFactory, OnnxEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OllamaEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OpenAiCompatibleEmbeddingProviderFactory>();
-        foreach (var factory in plugins.EmbeddingProviderFactories) services.AddSingleton(factory);
+        foreach (var factory in plugins.StartupEmbeddingProviderFactories) services.AddSingleton(factory);
         services.AddSingleton<EmbeddingService>();
         services.AddSingleton<IEmbeddingService>(sp => sp.GetRequiredService<EmbeddingService>());
         services.AddSingleton<ModelDownloadService>();
-
-        // Plugin analyzers (built-in analyzers are registered by the host through AddBuiltInAnalyzers()).
-        foreach (var analyzer in plugins.ContentAnalyzers) services.AddSingleton(analyzer);
-        foreach (var analyzer in plugins.CorpusAnalyzers) services.AddSingleton(analyzer);
-        foreach (var parser in plugins.DiagramParsers) services.AddSingleton(parser);
-        foreach (var analyzer in plugins.FragmentAnalyzers) services.AddSingleton(analyzer);
 
         // Modules
         services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions

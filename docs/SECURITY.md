@@ -86,7 +86,8 @@ that were scoped only to that project are revoked); the audit log is kept. Index
 
 Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
 creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
-rejected refreshes, project changes, system settings and embedding-profile changes) are written to the audit log
+rejected refreshes, project changes, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
+failures) are written to the audit log
 (UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries
 (`settings.updated`, `embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`,
 list items as `+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted;
@@ -94,8 +95,32 @@ unchanged saves are not logged.
 
 ## Plugins
 
-See [PLUGINS.md](PLUGINS.md): disabled by default, hash approval required for the plugin and each of its dependencies,
-loaded from the verified bytes, isolated load contexts, failures contained.
+See [PLUGINS.md](PLUGINS.md). Plugins run in-process with ContextIndex's permissions, so loading code is guarded by two independent
+decisions: the deployment enables plugin loading (`ContextIndex:Plugins:Enabled`, configuration only; the UI cannot switch it on,
+so a hijacked administrator session alone cannot introduce plugin execution on an instance that never allowed it), and an
+administrator approves one exact package, either in the configuration (`ApprovedSha256`, read-only in the UI) or under
+*Administration → Plugins* / `POST /api/v1/admin/plugins/approvals` (stored in `ci_plugin_approvals`).
+
+- **No code before approval.** Discovery reads files and parses assembly metadata (`System.Reflection.Metadata`); the plugin id,
+  name and version shown for review come from metadata, never from running the plugin. A plugin therefore cannot approve itself.
+- **Bound to hashes, not names.** An approval covers the SHA-256 of the main assembly and a manifest hash over every dependency file
+  of the package (`.dll`, `.so`, `.dylib`, `.pdb`). Any changed, added or removed file shows the plugin as *changed since approval*
+  and it is not loaded until approved again. The approve request must carry the hashes the administrator reviewed and the typed
+  plugin id; a file that changed in between is rejected (409).
+- **TOCTOU-safe loading.** Files are read once, hashed and loaded from those bytes (`LoadFromStream`); the hash is verified again
+  immediately before loading. Dependencies are loaded only when their hash is approved and only from inside the plugins directory;
+  native libraries are copied from the verified bytes into `<data>/plugin-native` and loaded from that copy.
+- **Confinement.** Only `.dll` files inside the plugins directory are main-assembly candidates; reparse points (symbolic links,
+  junctions) are skipped, API requests name plugins by their discovered relative path (anything else is 404), and file sizes and
+  counts are bounded.
+- **Access control.** UI actions re-check administrator permission from the database before each operation; the API requires an
+  interactive administrator session (API keys and OAuth tokens get 403), re-resolves permissions per request, requires the CSRF
+  header for changes, is rate limited per user (`RateLimiting:PluginAdminRequestsPerMinute`) and accepts bodies up to 16 KB.
+- **Isolation.** Each plugin has its own collectible load context sharing only `ContextIndex.Core` with the host; load and
+  registration failures are recorded (status *failed*) and never stop the host; analyzer calls run with timeouts and circuit breakers.
+  A plugin cannot replace a built-in analyzer (ids of built-in analyzers win) or another active plugin's analyzers.
+- **Audit.** `plugin.approved`, `plugin.revoked`, `plugin.loaded` (also at startup, actor `system`), `plugin.load-failed`,
+  `plugin.unloaded`, `plugin.restart-required`, `plugin.rescanned` and `plugin.reindex-requested`.
 
 ## Reporting vulnerabilities
 

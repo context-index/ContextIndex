@@ -23,6 +23,9 @@ public sealed class PluginLoaderTests
         return null;
     }
 
+    internal static PluginRuntime Runtime(string plugins, bool enabled, params string[] approved) =>
+        new(new PluginOptions { Enabled = enabled, ApprovedSha256 = [.. approved] }, plugins, plugins + "-native", NullLogger.Instance);
+
     [Fact]
     public void Loads_only_enabled_and_hash_approved_plugins()
     {
@@ -35,20 +38,26 @@ public sealed class PluginLoaderTests
         {
             var hash = PluginLoader.Hash(sample!);
 
-            var disabled = new PluginLoader(new PluginOptions { Enabled = false, ApprovedSha256 = [hash] }, plugins, NullLogger.Instance).Load();
-            Assert.Equal("disabled", Assert.Single(disabled.Statuses).State);
-            Assert.Empty(disabled.ContentAnalyzers);
+            var disabled = Runtime(plugins, enabled: false, hash);
+            disabled.LoadAtStartup(() => throw new InvalidOperationException("The database is not read when plugin loading is disabled."));
+            Assert.Empty(disabled.Describe());
+            Assert.Empty(disabled.Current.Plugins);
 
-            var unapproved = new PluginLoader(new PluginOptions { Enabled = true }, plugins, NullLogger.Instance).Load();
-            Assert.Equal("not-approved", Assert.Single(unapproved.Statuses).State);
-            Assert.Empty(unapproved.ContentAnalyzers);
+            var unapproved = Runtime(plugins, enabled: true);
+            unapproved.LoadAtStartup(() => []);
+            Assert.Empty(unapproved.Describe());
+            Assert.Empty(unapproved.Current.Plugins);
 
-            var approved = new PluginLoader(new PluginOptions { Enabled = true, ApprovedSha256 = [hash.ToUpperInvariant()] }, plugins, NullLogger.Instance).Load();
-            var status = Assert.Single(approved.Statuses);
-            Assert.Equal("loaded", status.State);
-            var analyzer = Assert.Single(approved.ContentAnalyzers);
+            var approved = Runtime(plugins, enabled: true, hash.ToUpperInvariant());
+            approved.LoadAtStartup(() => []);
+            var status = Assert.Single(approved.Describe());
+            Assert.Equal(PluginRuntimeState.Active, status.State);
+            Assert.Equal("sample-proto", status.PluginId);
+            Assert.Equal(["content-analyzer:proto"], status.Contributions);
+            var contribution = Assert.Single(approved.Current.Plugins);
+            Assert.Equal("plugin:sample-proto", contribution.Origin);
+            var analyzer = Assert.Single(contribution.ContentAnalyzers);
             Assert.Equal("proto", analyzer.Id);
-            Assert.Equal("plugin:sample-proto", approved.GetOrigin(analyzer.GetType()));
             Assert.True(analyzer.CanAnalyze(new SourceFileDescriptor("api/orders.proto", ".proto", 10, Core.Projects.SourceKind.Code)));
         }
         finally
@@ -56,7 +65,25 @@ public sealed class PluginLoaderTests
             try { Directory.Delete(plugins, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
     }
+
+    [Fact]
+    public void Plugin_metadata_is_read_without_running_plugin_code()
+    {
+        var sample = SampleAssembly();
+        Assert.SkipWhen(sample is null, "Sample plugin not built.");
+        var metadata = PluginMetadataReader.TryRead(File.ReadAllBytes(sample!));
+        Assert.NotNull(metadata);
+        Assert.Equal("ContextIndex.Samples.ProtoAnalyzer", metadata.AssemblyName);
+        var entry = Assert.Single(metadata.EntryPoints);
+        Assert.Equal("ContextIndex.Samples.ProtoAnalyzer.ProtoPlugin", entry.TypeName);
+        Assert.Equal("sample-proto", entry.Id);
+        Assert.Equal("Protocol Buffers (sample plugin)", entry.DisplayName);
+        Assert.Equal("1.0.0", entry.Version);
+        // Native or non-.NET files have no metadata.
+        Assert.Null(PluginMetadataReader.TryRead([0x4D, 0x5A, 0x00, 0x01]));
+    }
 }
+
 
 public sealed class TokenizerAndModelTests
 {
@@ -136,18 +163,21 @@ public sealed class PluginIntegrityTests
         try
         {
             var hash = PluginLoader.Hash(sample!);
-            var loaded = new PluginLoader(new PluginOptions { Enabled = true, ApprovedSha256 = [hash] }, plugins, NullLogger.Instance).Load();
-            var analyzer = Assert.Single(loaded.ContentAnalyzers);
+            var loaded = PluginLoaderTests.Runtime(plugins, enabled: true, hash);
+            loaded.LoadAtStartup(() => []);
+            var analyzer = Assert.Single(Assert.Single(loaded.Current.Plugins).ContentAnalyzers);
             // Loaded from memory (the verified bytes), not from the path that could be swapped after the check.
             Assert.Equal("", analyzer.GetType().Assembly.Location);
+            Assert.True(System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(analyzer.GetType().Assembly)!.IsCollectible);
 
             // A swapped file (different bytes) is never loaded under the old approval.
             var bytes = File.ReadAllBytes(sample!);
             bytes[^1] ^= 0xFF;
             File.WriteAllBytes(target, bytes);
-            var swapped = new PluginLoader(new PluginOptions { Enabled = true, ApprovedSha256 = [hash] }, plugins, NullLogger.Instance).Load();
-            Assert.Equal("not-approved", Assert.Single(swapped.Statuses).State);
-            Assert.Empty(swapped.ContentAnalyzers);
+            var swapped = PluginLoaderTests.Runtime(plugins, enabled: true, hash);
+            swapped.LoadAtStartup(() => []);
+            Assert.Empty(swapped.Describe());
+            Assert.Empty(swapped.Current.Plugins);
         }
         finally
         {
@@ -166,16 +196,25 @@ public sealed class PluginIntegrityTests
         File.Copy(sample!, Path.Combine(directory, Path.GetFileName(sample!)));
         var pluginPath = Path.Combine(directory, "Some.Plugin.dll");
         File.Copy(sample!, pluginPath);
+        var native = Path.Combine(directory, "native");
         try
         {
             var dependency = new System.Reflection.AssemblyName("ContextIndex.Samples.ProtoAnalyzer");
-            var unapproved = new PluginLoader.PluginLoadContext(pluginPath, new HashSet<string>(), NullLogger.Instance);
+            var unapproved = new PluginLoader.PluginLoadContext(pluginPath, directory, new HashSet<string>(), native, NullLogger.Instance);
             Assert.ThrowsAny<FileNotFoundException>(() => unapproved.LoadFromAssemblyName(dependency));
             Assert.Contains(Path.GetFileName(sample!), unapproved.RejectedDependencies);
+            unapproved.Unload();
 
-            var approved = new PluginLoader.PluginLoadContext(pluginPath, new HashSet<string> { PluginLoader.Hash(sample!) }, NullLogger.Instance);
+            var approved = new PluginLoader.PluginLoadContext(pluginPath, directory, new HashSet<string> { PluginLoader.Hash(sample!) }, native, NullLogger.Instance);
             var assembly = approved.LoadFromAssemblyName(dependency);
             Assert.Equal("", assembly.Location);
+            approved.Unload();
+
+            // Dependencies outside the plugins directory are never loaded, even with an approved hash.
+            var outside = new PluginLoader.PluginLoadContext(pluginPath, Path.Combine(directory, "elsewhere"), new HashSet<string> { PluginLoader.Hash(sample!) }, native,
+                NullLogger.Instance);
+            Assert.ThrowsAny<FileNotFoundException>(() => outside.LoadFromAssemblyName(dependency));
+            outside.Unload();
         }
         finally
         {

@@ -12,17 +12,23 @@ public sealed record AnalyzerDescriptor(string Id, string DisplayName, string Ve
 /// <summary>
 /// Hosts analyzer plugins (built-in and approved external). Every plugin call is isolated: exceptions and timeouts
 /// become diagnostics, and a plugin that keeps failing is disabled for the rest of the run (circuit breaker).
+/// The catalog combines the built-in analyzers with the analyzers of the currently active plugins
+/// (<see cref="IPluginAnalyzerSource"/>), which change at runtime when an administrator approves or revokes a plugin.
+/// Each indexing run works with the catalog captured by <see cref="BeginRun"/>: runs that start after a revocation no
+/// longer use the plugin, while runs already in progress finish with the analyzers they started with.
 /// </summary>
 public sealed class AnalyzerRegistry
 {
     private const int CircuitBreakerThreshold = 25;
 
-    private readonly IReadOnlyList<IContentAnalyzer> contentAnalyzers;
-    private readonly IReadOnlyList<ICorpusAnalyzer> corpusAnalyzers;
-    private readonly IReadOnlyList<IDiagramParser> diagramParsers;
-    private readonly IReadOnlyList<IFragmentLanguageAnalyzer> fragmentAnalyzers;
-    private readonly IPluginOriginProvider? origins;
+    private readonly IReadOnlyList<IContentAnalyzer> builtInContent;
+    private readonly IReadOnlyList<ICorpusAnalyzer> builtInCorpus;
+    private readonly IReadOnlyList<IDiagramParser> builtInDiagram;
+    private readonly IReadOnlyList<IFragmentLanguageAnalyzer> builtInFragment;
+    private readonly IPluginAnalyzerSource? plugins;
     private readonly ILogger<AnalyzerRegistry> logger;
+    private readonly Lock catalogLock = new();
+    private volatile CatalogEntry? cached;
     /// <summary>Circuit-breaker state of the current indexing run (flows with the run's async context).</summary>
     private readonly AsyncLocal<BreakerState?> currentRun = new();
     /// <summary>State used outside a run, and the analyzers tripped by the most recent runs (for display).</summary>
@@ -33,9 +39,29 @@ public sealed class AnalyzerRegistry
     {
         public ConcurrentDictionary<string, int> ConsecutiveFailures { get; } = new(StringComparer.Ordinal);
         public ConcurrentDictionary<string, bool> Tripped { get; } = new(StringComparer.Ordinal);
+        /// <summary>Analyzer catalog of the run (null outside a run: the current catalog applies).</summary>
+        public Catalog? Catalog { get; init; }
+    }
+
+    private sealed record CatalogEntry(PluginAnalyzerSet Source, Catalog Catalog);
+
+    /// <summary>Immutable combination of built-in and plugin analyzers.</summary>
+    private sealed class Catalog
+    {
+        public required IReadOnlyList<IContentAnalyzer> Content { get; init; }
+        public required IReadOnlyList<ICorpusAnalyzer> Corpus { get; init; }
+        public required IReadOnlyList<IDiagramParser> Diagram { get; init; }
+        public required IReadOnlyList<IFragmentLanguageAnalyzer> Fragment { get; init; }
+        /// <summary>Origin per plugin instance ("plugin:&lt;id&gt;@&lt;version&gt;"); instances not listed are built-in.</summary>
+        public required IReadOnlyDictionary<object, string> Origins { get; init; }
+        /// <summary>Plugin fragment analyzers: they can change what any document yields, so they are part of every fingerprint.</summary>
+        public required string FragmentFingerprint { get; init; }
     }
 
     private BreakerState State => currentRun.Value ?? defaultState;
+
+    /// <summary>The catalog of the current run, or the current catalog outside a run.</summary>
+    private Catalog Analyzers => currentRun.Value?.Catalog ?? CurrentCatalog;
 
     /// <summary>Timeout of a single file analyzer call (tests may shorten it).</summary>
     public TimeSpan FileAnalyzerTimeout { get; init; } = TimeSpan.FromSeconds(60);
@@ -47,34 +73,104 @@ public sealed class AnalyzerRegistry
         IEnumerable<IDiagramParser> diagramParsers,
         IEnumerable<IFragmentLanguageAnalyzer> fragmentAnalyzers,
         ILogger<AnalyzerRegistry> logger,
-        IPluginOriginProvider? origins = null)
+        IPluginAnalyzerSource? plugins = null)
     {
-        this.contentAnalyzers = contentAnalyzers.DistinctBy(a => a.Id).OrderByDescending(a => a.Priority).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
-        this.corpusAnalyzers = corpusAnalyzers.DistinctBy(a => a.Id).ToList();
-        this.diagramParsers = diagramParsers.DistinctBy(a => a.Id).ToList();
-        this.fragmentAnalyzers = fragmentAnalyzers.DistinctBy(a => a.Id).ToList();
+        builtInContent = contentAnalyzers.ToList();
+        builtInCorpus = corpusAnalyzers.ToList();
+        builtInDiagram = diagramParsers.ToList();
+        builtInFragment = fragmentAnalyzers.ToList();
         this.logger = logger;
-        this.origins = origins;
+        this.plugins = plugins;
+    }
+
+    /// <summary>The catalog for the currently active plugins (rebuilt when the plugin set changes).</summary>
+    private Catalog CurrentCatalog
+    {
+        get
+        {
+            var source = plugins?.Current ?? PluginAnalyzerSet.Empty;
+            if (cached is { } hit && ReferenceEquals(hit.Source, source)) return hit.Catalog;
+            lock (catalogLock)
+            {
+                if (cached is { } again && ReferenceEquals(again.Source, source)) return again.Catalog;
+                var catalog = Build(source);
+                cached = new CatalogEntry(source, catalog);
+                return catalog;
+            }
+        }
+    }
+
+    private Catalog Build(PluginAnalyzerSet source)
+    {
+        var origins = new Dictionary<object, string>(ReferenceEqualityComparer.Instance);
+        var fragmentVersions = new Dictionary<object, string>(ReferenceEqualityComparer.Instance);
+        var content = new List<IContentAnalyzer>(builtInContent);
+        var corpus = new List<ICorpusAnalyzer>(builtInCorpus);
+        var diagram = new List<IDiagramParser>(builtInDiagram);
+        var fragment = new List<IFragmentLanguageAnalyzer>(builtInFragment);
+        foreach (var plugin in source.Plugins)
+        {
+            foreach (var a in plugin.ContentAnalyzers) origins[a] = plugin.Origin;
+            foreach (var a in plugin.CorpusAnalyzers) origins[a] = plugin.Origin;
+            foreach (var a in plugin.DiagramParsers) origins[a] = plugin.Origin;
+            foreach (var a in plugin.FragmentAnalyzers)
+            {
+                origins[a] = plugin.Origin;
+                fragmentVersions[a] = plugin.PluginId + "@" + plugin.Version;
+            }
+            content.AddRange(plugin.ContentAnalyzers);
+            corpus.AddRange(plugin.CorpusAnalyzers);
+            diagram.AddRange(plugin.DiagramParsers);
+            fragment.AddRange(plugin.FragmentAnalyzers);
+        }
+        // Built-in analyzers come first, so a plugin can never replace a built-in analyzer by reusing its id.
+        var fragments = Distinct(fragment, a => a.Id);
+        var fingerprint = new StringBuilder();
+        foreach (var f in fragments.Where(fragmentVersions.ContainsKey))
+            fingerprint.Append("fragment:").Append(f.Id).Append('@').Append(fragmentVersions[f]).Append(';');
+        return new Catalog
+        {
+            Content = Distinct(content, a => a.Id).OrderByDescending(a => a.Priority).ThenBy(a => a.Id, StringComparer.Ordinal).ToList(),
+            Corpus = Distinct(corpus, a => a.Id),
+            Diagram = Distinct(diagram, a => a.Id),
+            Fragment = fragments,
+            Origins = origins,
+            FragmentFingerprint = fingerprint.ToString(),
+        };
+
+        List<T> Distinct<T>(List<T> items, Func<T, string> id) where T : class
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var result = new List<T>();
+            foreach (var item in items)
+            {
+                if (seen.Add(id(item))) result.Add(item);
+                else if (origins.TryGetValue(item, out var origin))
+                    logger.LogWarning("Analyzer id {Analyzer} of {Origin} is already used by another analyzer; the plugin's analyzer is ignored", id(item), origin);
+            }
+            return result;
+        }
     }
 
     public IReadOnlyList<AnalyzerDescriptor> Describe()
     {
+        var catalog = CurrentCatalog;
         var list = new List<AnalyzerDescriptor>();
-        list.AddRange(contentAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "content", !IsTrippedForDisplay(a.Id), OriginOf(a))));
-        list.AddRange(corpusAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "corpus", !IsTrippedForDisplay(a.Id), OriginOf(a))));
-        list.AddRange(diagramParsers.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "diagram", !IsTrippedForDisplay(a.Id), OriginOf(a))));
-        list.AddRange(fragmentAnalyzers.Select(a => new AnalyzerDescriptor(a.Id, a.Id, "-", "fragment", !IsTrippedForDisplay(a.Id), OriginOf(a))));
+        list.AddRange(catalog.Content.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "content", !IsTrippedForDisplay(a.Id), OriginOf(catalog, a))));
+        list.AddRange(catalog.Corpus.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "corpus", !IsTrippedForDisplay(a.Id), OriginOf(catalog, a))));
+        list.AddRange(catalog.Diagram.Select(a => new AnalyzerDescriptor(a.Id, a.DisplayName, a.Version, "diagram", !IsTrippedForDisplay(a.Id), OriginOf(catalog, a))));
+        list.AddRange(catalog.Fragment.Select(a => new AnalyzerDescriptor(a.Id, a.Id, "-", "fragment", !IsTrippedForDisplay(a.Id), OriginOf(catalog, a))));
         return list;
     }
 
     /// <summary>
-    /// Starts fresh circuit breakers for the calling indexing run. Concurrent runs (several projects) have independent
-    /// state; dispose the returned scope when the run ends.
+    /// Starts fresh circuit breakers for the calling indexing run and captures the analyzer catalog the run uses.
+    /// Concurrent runs (several projects) have independent state; dispose the returned scope when the run ends.
     /// </summary>
     public IDisposable BeginRun()
     {
         var previous = currentRun.Value;
-        currentRun.Value = new BreakerState();
+        currentRun.Value = new BreakerState { Catalog = CurrentCatalog };
         recentlyTripped.Clear();
         return new RunScope(() => currentRun.Value = previous);
     }
@@ -89,12 +185,12 @@ public sealed class AnalyzerRegistry
     }
 
     public IReadOnlyList<IContentAnalyzer> ContentAnalyzersFor(SourceFileDescriptor file) =>
-        contentAnalyzers.Where(a => SafeCanAnalyze(() => a.CanAnalyze(file), a.Id)).ToList();
+        Analyzers.Content.Where(a => SafeCanAnalyze(() => a.CanAnalyze(file), a.Id)).ToList();
 
     public IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzersFor(SourceFileDescriptor file) =>
-        corpusAnalyzers.Where(a => SafeCanAnalyze(() => a.CanAnalyze(file), a.Id)).ToList();
+        Analyzers.Corpus.Where(a => SafeCanAnalyze(() => a.CanAnalyze(file), a.Id)).ToList();
 
-    public IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers => corpusAnalyzers;
+    public IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers => Analyzers.Corpus;
 
     /// <summary>Identity of all analyzer versions that apply to a file. A change forces re-analysis.</summary>
     public string FingerprintFor(SourceFileDescriptor file)
@@ -102,7 +198,9 @@ public sealed class AnalyzerRegistry
         var sb = new StringBuilder();
         foreach (var a in ContentAnalyzersFor(file)) sb.Append(a.Id).Append('@').Append(a.Version).Append(';');
         foreach (var a in CorpusAnalyzersFor(file)) sb.Append(a.Id).Append('@').Append(a.Version).Append(';');
-        foreach (var p in diagramParsers) sb.Append(p.Id).Append('@').Append(p.Version).Append(';');
+        var catalog = Analyzers;
+        foreach (var p in catalog.Diagram) sb.Append(p.Id).Append('@').Append(p.Version).Append(';');
+        sb.Append(catalog.FragmentFingerprint);
         sb.Append("pipeline@3");
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16];
     }
@@ -156,14 +254,15 @@ public sealed class AnalyzerRegistry
             ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters,
             Fragments = new FragmentRouter(this, depth + 1),
         };
-        foreach (var parser in diagramParsers)
+        var catalog = Analyzers;
+        foreach (var parser in catalog.Diagram)
         {
             if (IsTripped(parser.Id) || !SafeCanAnalyze(() => parser.CanParse(lang), parser.Id)) continue;
             var result = await RunIsolatedAsync(parser.Id, FileAnalyzerTimeout,
                 _ => Task.FromResult(parser.Parse(nested, content, firstLine)), cancellationToken);
             return result.Analysis ?? Failed(parser.Id, result.Error, firstLine);
         }
-        foreach (var analyzer in fragmentAnalyzers)
+        foreach (var analyzer in catalog.Fragment)
         {
             if (IsTripped(analyzer.Id) || !SafeCanAnalyze(() => analyzer.CanAnalyzeFragment(lang), analyzer.Id)) continue;
             var result = await RunIsolatedAsync(analyzer.Id, FileAnalyzerTimeout,
@@ -240,7 +339,7 @@ public sealed class AnalyzerRegistry
         }
     }
 
-    private string OriginOf(object analyzer) => origins?.GetOrigin(analyzer.GetType()) ?? "built-in";
+    private static string OriginOf(Catalog catalog, object analyzer) => catalog.Origins.TryGetValue(analyzer, out var origin) ? origin : "built-in";
 
     private sealed class FragmentRouter(AnalyzerRegistry registry, int depth) : IFragmentAnalyzer
     {
@@ -249,8 +348,30 @@ public sealed class AnalyzerRegistry
     }
 }
 
-/// <summary>Reports where a plugin type came from (built-in or an approved plugin package).</summary>
-public interface IPluginOriginProvider
+/// <summary>
+/// Analyzer contributions of the currently active plugins. Implementations publish a new immutable
+/// <see cref="PluginAnalyzerSet"/> whenever a plugin is activated or deactivated.
+/// </summary>
+public interface IPluginAnalyzerSource
 {
-    string? GetOrigin(Type pluginType);
+    PluginAnalyzerSet Current { get; }
+}
+
+/// <summary>Immutable snapshot of the analyzers contributed by active plugins.</summary>
+public sealed class PluginAnalyzerSet(IReadOnlyList<PluginAnalyzerContribution> plugins)
+{
+    public static PluginAnalyzerSet Empty { get; } = new([]);
+    public IReadOnlyList<PluginAnalyzerContribution> Plugins { get; } = plugins;
+}
+
+/// <summary>Analyzers of one active plugin.</summary>
+public sealed record PluginAnalyzerContribution(
+    string PluginId,
+    string Version,
+    IReadOnlyList<IContentAnalyzer> ContentAnalyzers,
+    IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers,
+    IReadOnlyList<IDiagramParser> DiagramParsers,
+    IReadOnlyList<IFragmentLanguageAnalyzer> FragmentAnalyzers)
+{
+    public string Origin => "plugin:" + PluginId;
 }
