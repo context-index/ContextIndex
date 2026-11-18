@@ -17,7 +17,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | Microsoft.CodeAnalysis (Roslyn) | MIT | C# analysis |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | T-SQL parsing |
 | Microsoft.ML.OnnxRuntime | MIT | local embedding inference |
-| PDFsharp / MigraDoc | MIT | PDF reports |
+| PDFsharp / MigraDoc 6.2.x | MIT | PDF reports (6.5 and later are AGPL-3.0 or commercial; do not upgrade without a license decision) |
 | OpenTelemetry .NET | Apache-2.0 | telemetry (optional) |
 | Noto Sans fonts (embedded in reports) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF rendering |
 
