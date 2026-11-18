@@ -46,3 +46,15 @@ Start `src/ContextIndex.AppHost`:
 
 Sizing guideline: 2 vCPU / 4 GB RAM handles tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
 is CPU-bound (subsequent runs embed only changed text).
+
+## Load testing
+
+`scripts/perf/search-load.js` (k6) simulates concurrent users mixing hybrid/keyword search, impact analysis and MCP calls:
+
+```bash
+k6 run -e BASE_URL=http://127.0.0.1:5184 -e API_KEY=cix_... -e PROJECT=<project> -e VUS=20 -e DURATION=60s scripts/perf/search-load.js
+```
+
+Note that the per-user/key rate limit (`ContextIndex:RemoteMcp:RequestsPerMinute`, default 240) applies; raise it for load tests
+that share one key. Reference measurement (SQLite, local ONNX model, small example corpus, one workstation): 20 virtual users,
+≈600 requests/s, p95 ≈ 70 ms, 0 errors. Measure with your own corpus before sizing a team server.
