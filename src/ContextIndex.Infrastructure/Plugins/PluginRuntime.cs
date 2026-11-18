@@ -319,7 +319,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
     private string? FindConflict(LoadedPlugin loaded)
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var other in entries.Values.Where(e => e.State == PluginRuntimeState.Active && e.Loaded is not null && e.Sha256 != loaded.Sha256))
+        foreach (var other in entries.Values.Where(e => e.State == PluginRuntimeState.Active && !e.RevokedPendingRestart && e.Loaded is not null && e.Sha256 != loaded.Sha256))
         {
             foreach (var a in other.Loaded!.ContentAnalyzers) ids.Add("content:" + a.Id);
             foreach (var a in other.Loaded.CorpusAnalyzers) ids.Add("corpus:" + a.Id);

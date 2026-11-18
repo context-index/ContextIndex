@@ -179,6 +179,16 @@ public sealed partial class PluginAdministrationService(
                 (superseded.Count > 0 ? $"; superseded {superseded.Count} earlier approval(s)" : "") +
                 (approval.Note is null ? "" : "; note: " + approval.Note), cancellationToken);
 
+            // An earlier version of this file that is still loaded (from its verified bytes) lost its approval: deactivate it
+            // first, which also frees its plugin and analyzer ids for the new version.
+            foreach (var old in superseded.Where(o => o.Sha256 != package.Sha256 && !runtime.ConfigurationApprovals.Contains(o.Sha256)).DistinctBy(o => o.Sha256))
+            {
+                var deactivation = runtime.Deactivate(old.Sha256);
+                if (deactivation.Outcome is PluginActivationOutcome.Deactivated or PluginActivationOutcome.DeactivationRequiresRestart)
+                    await WriteAuditAsync(scope, deactivation.Outcome == PluginActivationOutcome.Deactivated ? "plugin.unloaded" : "plugin.restart-required",
+                        $"{old.RelativePath} (sha256 {old.Sha256})", true, "Superseded by a new approval. " + deactivation.Message, cancellationToken);
+            }
+
             approvals = await ApprovalsAsync(cancellationToken);
             evaluation = runtime.Evaluate(package, approvals);
             var activation = runtime.Activate(package, evaluation.ApprovedDependencyHashes);

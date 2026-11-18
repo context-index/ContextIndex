@@ -255,6 +255,19 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         var orphan = (await OverviewAsync()).GetProperty("plugins").EnumerateArray().Single(p => !p.GetProperty("fileOnDisk").GetBoolean());
         Assert.Equal(plugin.GetProperty("sha256").GetString(), orphan.GetProperty("sha256").GetString());
 
+        // Approving the new version supersedes the old approval: the old version is unloaded, the new one activated.
+        var upgraded = await ApproveAsync(modified);
+        Assert.Equal(HttpStatusCode.OK, upgraded.StatusCode);
+        Assert.Equal("activated", (await upgraded.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("outcome").GetString());
+        var afterUpgrade = await OverviewAsync();
+        Assert.DoesNotContain(afterUpgrade.GetProperty("plugins").EnumerateArray(), p => !p.GetProperty("fileOnDisk").GetBoolean());
+        Assert.Equal("active", Plugin(afterUpgrade).GetProperty("status").GetString());
+        Assert.Equal(modified.GetProperty("sha256").GetString(), Assert.Single(afterUpgrade.GetProperty("approvals").EnumerateArray()).GetProperty("sha256").GetString());
+        Assert.Single(Analyzers(), a => a.Id == "proto");
+        // Changing the file again: the restart below sees a file that matches no approval.
+        bytes[^2] ^= 0xFF;
+        await File.WriteAllBytesAsync(factory.PluginFile, bytes, Ct);
+
         // On a restart (startup load) the changed package is not loaded; the approval matches neither file hash nor manifest.
         var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, Path.Combine(factory.DataDirectory, "plugins"),
             Path.Combine(factory.Root, "native"), NullLogger.Instance);
