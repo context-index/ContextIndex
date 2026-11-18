@@ -22,6 +22,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Configuration.Memory;
 using MudBlazor.Services;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -34,10 +35,28 @@ public static class ContextIndexWebHost
 {
     public const string SmartScheme = "ContextIndex";
 
+    /// <summary>
+    /// The log levels of appsettings.json, also applied when that file is not loaded: the content root is the working
+    /// directory, so "dotnet path/to/ContextIndex.Web.dll" started from another folder runs without it. Every EF Core
+    /// command and every request was then logged at Information, and under load request threads queued behind the
+    /// console logger (a quarter of all request time in a 20-user load test on a large index).
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<string, string?> DefaultLogLevels = new Dictionary<string, string?>
+    {
+        ["Logging:LogLevel:Default"] = "Information",
+        ["Logging:LogLevel:Microsoft.AspNetCore"] = "Warning",
+        ["Logging:LogLevel:Microsoft.EntityFrameworkCore"] = "Warning",
+    };
+
+    /// <summary>Adds <see cref="DefaultLogLevels"/> as the lowest-precedence source (appsettings.json, environment variables and the command line override them).</summary>
+    internal static void ApplyDefaultLogLevels(ConfigurationManager configuration) =>
+        configuration.Sources.Insert(0, new MemoryConfigurationSource { InitialData = DefaultLogLevels });
+
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
         Core.Text.RegexDefaults.Apply();
         var builder = WebApplication.CreateBuilder(args);
+        ApplyDefaultLogLevels(builder.Configuration);
         configure?.Invoke(builder);
         using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
         var startupLogger = startupLoggerFactory.CreateLogger("ContextIndex.Startup");

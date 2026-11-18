@@ -1,7 +1,9 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Storage;
@@ -41,6 +43,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
     private readonly string connectionString;
     private readonly SemaphoreSlim writeGate = new(1, 1);
     private readonly SqliteVectorIndex vectors = new();
+    private readonly GenerationCache<IReadOnlySet<string>> allowedHashes = new(capacity: 64);
 
     public SqliteKnowledgeStore(string connectionString)
     {
@@ -54,12 +57,22 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         }
     }
 
+    /// <summary>
+    /// Memory-mapped reads (bytes): pages are read straight from the OS page cache, which all pooled connections share,
+    /// instead of being copied into each connection's private 2 MB page cache. On large indexes this makes FTS doclist
+    /// and row lookups several times faster. SQLite clamps the value to its compile-time maximum; files larger than the
+    /// mapping fall back to regular reads for the remainder. The database file is never truncated (no VACUUM), so the
+    /// mapping is safe on Windows as well.
+    /// </summary>
+    internal const long MmapSizeBytes = 2L * 1024 * 1024 * 1024;
+
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         var connection = new SqliteConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var pragma = connection.CreateCommand();
-        pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY;";
+        pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
+            $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)};";
         await pragma.ExecuteNonQueryAsync(cancellationToken);
         return connection;
     }
@@ -171,6 +184,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         try
         {
             await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
             await connection.ExecuteAsync(new CommandDefinition("""
                 UPDATE kn_documents SET modified_at=@modified, change_token=@changeToken, git_branch=@gitBranch, git_commit=@gitCommit, uncommitted=@uncommitted
                 WHERE id=@documentId
@@ -178,7 +192,10 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
             {
                 documentId, modified = modifiedAt is { } m ? KnowledgeRows.ToUnixMs(m) : (long?)null, changeToken, gitBranch, gitCommit,
                 uncommitted = uncommitted ? 1 : 0,
-            }, cancellationToken: cancellationToken));
+            }, tx, cancellationToken: cancellationToken));
+            // Branch and commit state are search filters: cached filter results must not outlive this change.
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
         }
         finally
         {
@@ -468,17 +485,42 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
         // Quoted terms (no FTS syntax injection) with prefix matching for longer words (helps German compounds).
         var match = string.Join(" OR ", terms.Select(t => "\"" + t.Replace("\"", "", StringComparison.Ordinal) + "\"" + (t.Length >= 4 ? "*" : "")));
+        var limit = Math.Clamp(request.Limit, 1, 2000);
         await using var connection = await OpenAsync(cancellationToken);
+        // Common terms and prefixes match tens of thousands of chunks on large indexes. Ranking inside FTS5 first and joining
+        // only the best rows is much cheaper than joining every match before sorting. The result is identical whenever the
+        // window still contains `limit` rows that pass the filters (the ranking is a total order: score, then rowid); otherwise
+        // (selective filters, multi-project indexes) the exact join over all matches runs.
+        var window = Math.Min(limit * KeywordWindowFactor, MaxKeywordWindow);
+        var windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, window, cancellationToken);
+        return windowed.Count >= limit ? windowed : await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
+    }
+
+    internal const int KeywordWindowFactor = 4;
+    internal const int MaxKeywordWindow = 4000;
+
+    private static async Task<List<ChunkScore>> KeywordQueryAsync(SqliteConnection connection, string match, KnowledgeFilter filter, int limit, int? window,
+        CancellationToken cancellationToken)
+    {
         await using var command = connection.CreateCommand();
-        var sql = new StringBuilder("""
-            SELECT c.id, c.document_id, bm25(kn_chunks_fts) AS score
-            FROM kn_chunks_fts JOIN kn_chunks c ON c.id = kn_chunks_fts.rowid JOIN kn_documents d ON d.id = c.document_id
-            WHERE kn_chunks_fts MATCH $match
-            """);
+        var sql = new StringBuilder(window is null
+            ? """
+              SELECT c.id, c.document_id, bm25(kn_chunks_fts) AS score
+              FROM kn_chunks_fts JOIN kn_chunks c ON c.id = kn_chunks_fts.rowid JOIN kn_documents d ON d.id = c.document_id
+              WHERE kn_chunks_fts MATCH $match
+              """
+            : """
+              SELECT c.id, c.document_id, f.score
+              FROM (SELECT rowid AS id, bm25(kn_chunks_fts) AS score FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $match
+                    ORDER BY score, rowid LIMIT $window) AS f
+              CROSS JOIN kn_chunks c ON c.id = f.id CROSS JOIN kn_documents d ON d.id = c.document_id
+              WHERE 1=1
+              """);
         command.Parameters.AddWithValue("$match", match);
-        AppendFilter(sql, command, request.Filter);
-        sql.Append(" ORDER BY score LIMIT $limit");
-        command.Parameters.AddWithValue("$limit", Math.Clamp(request.Limit, 1, 2000));
+        if (window is { } w) command.Parameters.AddWithValue("$window", w);
+        AppendFilter(sql, command, filter);
+        sql.Append(" ORDER BY score, c.id LIMIT $limit");
+        command.Parameters.AddWithValue("$limit", limit);
         command.CommandText = sql.ToString();
         var results = new List<ChunkScore>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -492,15 +534,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         if (request.Filter.ProjectIds.Count == 0) return [];
         await using var connection = await OpenAsync(cancellationToken);
         // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss).
-        var allowed = new HashSet<string>(StringComparer.Ordinal);
-        await using (var command = connection.CreateCommand())
-        {
-            var sql = new StringBuilder("SELECT DISTINCT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE 1=1");
-            AppendFilter(sql, command, request.Filter);
-            command.CommandText = sql.ToString();
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken)) allowed.Add(reader.GetString(0));
-        }
+        var allowed = await GetAllowedHashesAsync(connection, request.Filter, cancellationToken);
         if (allowed.Count == 0) return [];
         // 2. Exact top-k by cosine similarity.
         var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed, Math.Clamp(request.Limit, 1, 2000), cancellationToken);
@@ -519,6 +553,51 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
                 results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), similarity[reader.GetString(2)]));
         }
         return results.OrderByDescending(r => r.Score).ThenBy(r => r.ChunkId).Take(request.Limit).ToList();
+    }
+
+    /// <summary>
+    /// The set of chunk text hashes that pass a filter. Building it reads one row per chunk (hundreds of milliseconds on
+    /// large indexes), so it is cached per filter and invalidated by the store generation, which every write that changes
+    /// documents or chunks increments. Generation and set are read in one transaction (a consistent WAL snapshot), so a
+    /// cached set is never older than the generation it is labelled with. Results are still re-filtered in SQL when hashes
+    /// are mapped back to chunks.
+    /// </summary>
+    private async Task<IReadOnlySet<string>> GetAllowedHashesAsync(SqliteConnection connection, KnowledgeFilter filter, CancellationToken cancellationToken)
+    {
+        var key = FilterCacheKey(filter);
+        await using var tx = connection.BeginTransaction(deferred: true);
+        var generation = await ReadGenerationAsync(connection, tx, cancellationToken);
+        if (allowedHashes.TryGet(key, generation, out var cached)) return cached;
+        var allowed = new HashSet<string>(StringComparer.Ordinal);
+        await using (var command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            // Documents first (small table), then their chunks through ix_kn_chunks_document: sequential reads per document.
+            var sql = new StringBuilder("SELECT c.text_hash FROM kn_documents d CROSS JOIN kn_chunks c ON c.document_id = d.id WHERE 1=1");
+            AppendFilter(sql, command, filter);
+            command.CommandText = sql.ToString();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken)) allowed.Add(reader.GetString(0));
+        }
+        await tx.CommitAsync(cancellationToken);
+        var frozen = allowed.ToFrozenSet(StringComparer.Ordinal);
+        allowedHashes.Set(key, generation, frozen);
+        return frozen;
+    }
+
+    internal static string FilterCacheKey(KnowledgeFilter filter) => JsonSerializer.Serialize(new object?[]
+    {
+        filter.ProjectIds.Order(StringComparer.Ordinal).ToArray(),
+        filter.DocumentKinds?.Order(StringComparer.Ordinal).ToArray(),
+        filter.SourceIds?.Order().ToArray(),
+        filter.Branch, filter.PathPrefix, filter.Scope?.ToString(), filter.CommittedOnly,
+    });
+
+    private static async Task<long> ReadGenerationAsync(SqliteConnection connection, SqliteTransaction? tx, CancellationToken cancellationToken)
+    {
+        var value = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'",
+            transaction: tx, cancellationToken: cancellationToken));
+        return long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var g) ? g : 0;
     }
 
     public async Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken)
@@ -632,7 +711,10 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
             RelationDirection.Incoming => $"COALESCE(r.resolved_key, r.to_key) IN ({keys})",
             _ => $"(r.from_key IN ({keys}) OR COALESCE(r.resolved_key, r.to_key) IN ({keys}))",
         };
-        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND r.project_id IN ({projects}) AND r.certainty <= $certainty");
+        // "+r.project_id" keeps the planner on the key indexes (from_key / resolved-or-to key, combined as a multi-index OR).
+        // Otherwise it prefers ix_kn_relations_project and scans every relation of the project (~200 ms for 280k relations,
+        // and search runs this for several entities per request).
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND +r.project_id IN ({projects}) AND r.certainty <= $certainty");
         command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
         if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
         sql.Append(" ORDER BY r.id LIMIT $limit");
@@ -722,8 +804,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
     public async Task<long> GetGenerationAsync(CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        var value = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'", cancellationToken: cancellationToken));
-        return long.TryParse(value, out var g) ? g : 0;
+        return await ReadGenerationAsync(connection, null, cancellationToken);
     }
 
     // ------------------------------------------------------------------ helpers
