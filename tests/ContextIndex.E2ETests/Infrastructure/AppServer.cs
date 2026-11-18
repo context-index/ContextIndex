@@ -166,10 +166,16 @@ public sealed class AppServer : IAsyncDisposable
         }
     }
 
-    public async ValueTask DisposeAsync()
+    /// <summary>Stops the host but keeps the data directory (for a restart on the same data).</summary>
+    public async ValueTask StopAsync()
     {
         await factory.DisposeAsync();
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopAsync();
         if (!ownsRoot) return;
         for (var attempt = 0; attempt < 10; attempt++)
         {

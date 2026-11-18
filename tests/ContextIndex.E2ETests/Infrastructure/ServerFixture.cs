@@ -25,6 +25,22 @@ public class ServerFixture : IAsyncLifetime
     /// <summary>Seeds data (projects, users, indexes) after the server has started.</summary>
     protected virtual Task SeedAsync(AppServer app) => Task.CompletedTask;
 
+    /// <summary>
+    /// Stops the server and starts a new one on the same data directory with different options (e.g. configuration that
+    /// only takes effect at startup). Cached sign-ins are discarded.
+    /// </summary>
+    public async Task RestartAsync(IDictionary<string, string?> settings, bool hashEmbeddings = true, Func<Task>? whileStopped = null)
+    {
+        var dataDirectory = Server.DataDirectory;
+        await Server.StopAsync();
+        if (whileStopped is not null) await whileStopped();
+        storageStates.Clear();
+        server = await AppServer.StartAsync(new AppServerOptions { DataDirectory = dataDirectory, Settings = settings, HashEmbeddings = hashEmbeddings });
+        restartedRoot ??= Path.GetDirectoryName(dataDirectory);
+    }
+
+    private string? restartedRoot;
+
     /// <summary>Signs in through the login form once per user and returns the browser storage state (cookies).</summary>
     public async Task<string> GetStorageStateAsync(IBrowser browser, string userName, string password)
     {
@@ -54,6 +70,11 @@ public class ServerFixture : IAsyncLifetime
     {
         if (server is not null) await server.DisposeAsync();
         loginGate.Dispose();
+        if (restartedRoot is not null)
+        {
+            // Restarted servers do not own the data directory; remove the original temporary root here.
+            try { Directory.Delete(restartedRoot, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
         GC.SuppressFinalize(this);
     }
 }
