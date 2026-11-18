@@ -81,7 +81,7 @@ public sealed class SqlAnalyzer : IContentAnalyzer
             var end = Math.Min(Math.Max(span.EndLine, start), lines.Length);
             if (end <= previousEnd) continue;
             start = Math.Max(start, previousEnd + 1);
-            segments.Add(new ChunkSegment(start, end, span.Heading, Atomic: false, StartsNewChunk: span.StartsNewChunk));
+            segments.Add(new ChunkSegment(start, end, span.Heading, Atomic: false, StartsNewChunk: span.StartsNewChunk || start > previousEnd + 1));
             previousEnd = end;
         }
         var tailStart = previousEnd + 1;

@@ -62,9 +62,26 @@ public static class EntityKey
     public static string Endpoint(string httpMethod, string route) => "endpoint:" + httpMethod.Trim().ToLowerInvariant() + " " + NormalizeRoute(route);
     public static string DiagramNode(string documentKey, string nodeId) => "diagram_node:" + DocumentBody(documentKey) + "#" + Normalize(nodeId);
 
+    /// <summary>
+    /// Lowercases a route and strips parameter constraints, defaults, optional and catch-all markers
+    /// (<c>{id:int?}</c>, <c>{id=5}</c>, <c>{**path}</c> → <c>{id}</c>/<c>{path}</c>), so code and documentation agree.
+    /// </summary>
     public static string NormalizeRoute(string route)
     {
         var r = route.Trim().ToLowerInvariant();
+        var sb = new StringBuilder(r.Length);
+        for (var i = 0; i < r.Length; i++)
+        {
+            if (r[i] != '{') { sb.Append(r[i]); continue; }
+            var end = r.IndexOf('}', i);
+            if (end < 0) { sb.Append(r, i, r.Length - i); break; }
+            var name = r[(i + 1)..end].TrimStart('*');
+            var cut = name.IndexOfAny([':', '=', '?']);
+            if (cut >= 0) name = name[..cut];
+            sb.Append('{').Append(name.Trim()).Append('}');
+            i = end;
+        }
+        r = sb.ToString();
         if (!r.StartsWith('/')) r = "/" + r;
         return r.Length > 1 ? r.TrimEnd('/') : r;
     }

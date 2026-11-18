@@ -44,10 +44,10 @@ public sealed class MermaidFileAnalyzerTests
         Assert.Equal("4.2 Checkout", analysis.Title);
         Assert.Equal("4.2", analysis.Numbering);
         Assert.NotNull(analysis.Chunks);
-        Assert.Equal(2, analysis.Chunks.Count);
+        // Small paragraphs separated by blank lines are merged into one chunk with exact line provenance.
+        Assert.Single(analysis.Chunks);
         Assert.Equal(1, analysis.Chunks[0].StartLine);
-        Assert.Equal(5, analysis.Chunks[0].EndLine);
-        Assert.Equal(7, analysis.Chunks[1].StartLine);
+        Assert.Equal(7, analysis.Chunks[0].EndLine);
         Assert.Equal("4.2 Checkout", analysis.Chunks[0].HeadingPath);
         Assert.Equal("diagram:docs/flows/checkout.mmd#l1", Entity(analysis, "diagram:docs/flows/checkout.mmd#l1").Key);
         Assert.Equal(7, Relation(analysis, Node("pay", DocumentKey), Node("done", DocumentKey)).Line);
