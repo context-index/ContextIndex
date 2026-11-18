@@ -96,6 +96,25 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
         await McpTestSupport.AssertPaginationAndLimitsAsync(client);
     }
 
+    /// <summary>
+    /// Stateless servers offer no SSE stream; Streamable HTTP requires 405 (not 404, which clients treat as an expired
+    /// session — MCP Inspector 2.x then reported an empty tool list).
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Get_on_the_mcp_endpoint_is_method_not_allowed(bool authenticated)
+    {
+        var http = host.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/mcp");
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+        request.Headers.Add("MCP-Protocol-Version", "2025-11-25");
+        if (authenticated) request.Headers.Add("X-Api-Key", host.AdminKey);
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        Assert.Contains("POST", response.Content.Headers.Allow);
+    }
+
     [Fact]
     public async Task Unauthenticated_and_invalid_credentials_get_401()
     {

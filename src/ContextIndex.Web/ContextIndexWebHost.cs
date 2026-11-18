@@ -286,7 +286,18 @@ public static class ContextIndexWebHost
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
         if (options.RemoteMcp.Enabled)
+        {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
+            // Stateless Streamable HTTP offers no server-initiated SSE stream. The MCP specification requires 405 for GET in
+            // that case; without this endpoint the request fell through to the UI router (404), which clients interpret
+            // as an expired session (MCP Inspector 2.x then reported no tools).
+            app.MapGet("/mcp", (HttpContext context) =>
+                {
+                    context.Response.Headers.Allow = "POST, DELETE";
+                    return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
+                })
+                .AllowAnonymous().ExcludeFromDescription();
+        }
         app.MapAccountEndpoints();
         if (options.OAuth.Enabled) app.MapOAuthEndpoints();
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
