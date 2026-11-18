@@ -1,0 +1,384 @@
+namespace ContextIndex.Modules.Knowledge;
+
+// ---------------------------------------------------------------- Search
+
+public static class SearchModes
+{
+    public const string Hybrid = "hybrid";
+    public const string Keyword = "keyword";
+    public const string Semantic = "semantic";
+
+    public static bool IsValid(string? mode) => mode is Hybrid or Keyword or Semantic;
+}
+
+public sealed record SearchRequest
+{
+    public required string Query { get; init; }
+    public string Mode { get; init; } = SearchModes.Hybrid;
+    /// <summary>Projects to search. Null/empty = all projects the caller can read.</summary>
+    public IReadOnlyList<string>? Projects { get; init; }
+    /// <summary>Also search projects linked from the requested projects (cross-project dependencies).</summary>
+    public bool IncludeLinkedProjects { get; init; }
+    public IReadOnlyList<string>? DocumentKinds { get; init; }
+    public string? Branch { get; init; }
+    public string? PathPrefix { get; init; }
+    /// <summary>Only approved (central) knowledge, excluding local working copies.</summary>
+    public bool ApprovedOnly { get; init; }
+    /// <summary>Exclude documents with uncommitted local changes.</summary>
+    public bool CommittedOnly { get; init; }
+    public int Page { get; init; } = 1;
+    public int? PageSize { get; init; }
+    public bool GroupByDocument { get; init; } = true;
+    public bool IncludeRelatedEntities { get; init; } = true;
+}
+
+public sealed record SearchResultItem
+{
+    public required long DocumentId { get; init; }
+    public required long ChunkId { get; init; }
+    public required string ProjectId { get; init; }
+    public required string Source { get; init; }
+    public required string Path { get; init; }
+    public required string Title { get; init; }
+    public required string Kind { get; init; }
+    public string? HeadingPath { get; init; }
+    public int StartLine { get; init; }
+    public int EndLine { get; init; }
+    public required string Excerpt { get; init; }
+    public int ExcerptStartLine { get; init; }
+    public int ExcerptEndLine { get; init; }
+    public double Score { get; init; }
+    /// <summary>keyword | semantic | hybrid (matched by both).</summary>
+    public required string MatchedBy { get; init; }
+    public string? Branch { get; init; }
+    public string? Commit { get; init; }
+    public bool Uncommitted { get; init; }
+    public string Scope { get; init; } = "local";
+    public int OtherMatchesInDocument { get; init; }
+}
+
+public sealed record RelatedEntitySummary(string Key, string Kind, string Name, string ProjectId, long DocumentId, string Location,
+    IReadOnlyList<string> Relations);
+
+public sealed record SearchResponse
+{
+    public required string Query { get; init; }
+    public required string ModeRequested { get; init; }
+    public required string ModeUsed { get; init; }
+    public int Page { get; init; }
+    public int PageSize { get; init; }
+    public int TotalResults { get; init; }
+    public bool HasMore { get; init; }
+    public IReadOnlyList<string> ProjectsSearched { get; init; } = [];
+    public IReadOnlyList<SearchResultItem> Results { get; init; } = [];
+    public IReadOnlyList<RelatedEntitySummary> RelatedEntities { get; init; } = [];
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+    public long ElapsedMs { get; init; }
+}
+
+// ---------------------------------------------------------------- Documents
+
+public sealed record DocumentSummary
+{
+    public required long DocumentId { get; init; }
+    public required string ProjectId { get; init; }
+    public required string Source { get; init; }
+    public required string Path { get; init; }
+    public required string Title { get; init; }
+    public required string Kind { get; init; }
+    public string? Numbering { get; init; }
+    public string? Language { get; init; }
+    public int LineCount { get; init; }
+    public long SizeBytes { get; init; }
+    public string? Branch { get; init; }
+    public string? Commit { get; init; }
+    public bool Uncommitted { get; init; }
+    public string Scope { get; init; } = "local";
+    public DateTimeOffset IndexedAt { get; init; }
+    public DateTimeOffset? ModifiedAt { get; init; }
+    public string AnalysisStatus { get; init; } = "ok";
+}
+
+public sealed record DocumentContent
+{
+    public required DocumentSummary Document { get; init; }
+    public int StartLine { get; init; }
+    public int EndLine { get; init; }
+    public int TotalLines { get; init; }
+    public bool Truncated { get; init; }
+    /// <summary>When truncated, the line to request next.</summary>
+    public int? NextStartLine { get; init; }
+    public required string Content { get; init; }
+    public IReadOnlyList<OutlineItem>? Outline { get; init; }
+}
+
+public sealed record OutlineItem(string? Numbering, string Title, int Level, int StartLine, int EndLine);
+
+// ---------------------------------------------------------------- Hierarchy
+
+public sealed record HierarchyRequest
+{
+    public required string ProjectId { get; init; }
+    public long? DocumentId { get; init; }
+    public string? NumberingPrefix { get; init; }
+    public bool IncludeUnnumbered { get; init; }
+    public int MaxDepth { get; init; } = 6;
+    public int MaxNodes { get; init; } = 500;
+}
+
+public sealed record HierarchyNode
+{
+    public required long SectionId { get; init; }
+    public required long DocumentId { get; init; }
+    public required string Path { get; init; }
+    public string? Numbering { get; init; }
+    public required string Title { get; init; }
+    public int Level { get; init; }
+    public int StartLine { get; init; }
+    public int EndLine { get; init; }
+    /// <summary>structural (same document) | same-directory | source (same source folder) | none (root or missing).</summary>
+    public string ParentResolution { get; init; } = "none";
+    public IReadOnlyList<string> Issues { get; init; } = [];
+    public List<HierarchyNode> Children { get; init; } = [];
+}
+
+public sealed record HierarchyIssue(string Type, long SectionId, string Path, string? Numbering, string Message, IReadOnlyList<string> Candidates);
+
+public sealed record HierarchyResponse
+{
+    public required string ProjectId { get; init; }
+    public IReadOnlyList<HierarchyNode> Roots { get; init; } = [];
+    public IReadOnlyList<HierarchyIssue> Issues { get; init; } = [];
+    public int TotalSections { get; init; }
+    public int ReturnedNodes { get; init; }
+    public bool Truncated { get; init; }
+    public string Note { get; init; } = "Documentation hierarchy derived from heading numbering and document structure. It is not a code dependency graph.";
+}
+
+// ---------------------------------------------------------------- Graph
+
+public sealed record EntitySearchRequest
+{
+    public string? Name { get; init; }
+    public bool Exact { get; init; }
+    public IReadOnlyList<string>? Kinds { get; init; }
+    public IReadOnlyList<string>? Projects { get; init; }
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = 25;
+}
+
+public sealed record EntityLocation(long DocumentId, string ProjectId, string Source, string Path, int StartLine, int EndLine, string Certainty);
+
+public sealed record EntitySummary
+{
+    public required string Key { get; init; }
+    public required string Kind { get; init; }
+    public required string Name { get; init; }
+    public string? QualifiedName { get; init; }
+    public required IReadOnlyList<string> Projects { get; init; }
+    public required EntityLocation PrimaryLocation { get; init; }
+    public int Definitions { get; init; }
+    /// <summary>Strongest certainty among the definitions.</summary>
+    public required string Certainty { get; init; }
+}
+
+public sealed record EntityDefinition
+{
+    public required EntityLocation Location { get; init; }
+    public string? Signature { get; init; }
+    public string? Description { get; init; }
+    public IReadOnlyDictionary<string, string>? Properties { get; init; }
+    public string Origin { get; init; } = "";
+}
+
+public sealed record RelationshipItem
+{
+    public required string Kind { get; init; }
+    public required string Direction { get; init; }
+    public required string OtherKey { get; init; }
+    public string? OtherName { get; init; }
+    public string? OtherKind { get; init; }
+    public required string Certainty { get; init; }
+    /// <summary>exact | name | ambiguous | unresolved | external | pending.</summary>
+    public required string Resolution { get; init; }
+    public required EntityLocation Evidence { get; init; }
+    public string? Description { get; init; }
+    public bool CrossProject { get; init; }
+}
+
+public sealed record EntityDetails
+{
+    public required EntitySummary Entity { get; init; }
+    public IReadOnlyList<EntityDefinition> Definitions { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> Outgoing { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> Incoming { get; init; } = [];
+    public IReadOnlyList<EntitySummary> Children { get; init; } = [];
+    public bool Truncated { get; init; }
+    public IReadOnlyList<string> Notes { get; init; } = [];
+}
+
+public enum TraversalDirection { Downstream, Upstream, Both }
+
+public sealed record TraceRequest
+{
+    public required string Key { get; init; }
+    public IReadOnlyList<string>? Projects { get; init; }
+    public TraversalDirection Direction { get; init; } = TraversalDirection.Downstream;
+    public int? Depth { get; init; }
+    public IReadOnlyList<string>? RelationKinds { get; init; }
+    public bool IncludeInferred { get; init; }
+    public bool IncludeUnresolved { get; init; }
+    public int? MaxNodes { get; init; }
+}
+
+public sealed record GraphNode
+{
+    public required string Key { get; init; }
+    public required string Kind { get; init; }
+    public required string Name { get; init; }
+    public IReadOnlyList<string> Projects { get; init; } = [];
+    public int Distance { get; init; }
+    public bool Resolved { get; init; } = true;
+    public EntityLocation? Location { get; init; }
+}
+
+public sealed record GraphEdge
+{
+    public required string From { get; init; }
+    public required string To { get; init; }
+    public required string Kind { get; init; }
+    public required string Certainty { get; init; }
+    public required string Resolution { get; init; }
+    public required EntityLocation Evidence { get; init; }
+    public bool CrossProject { get; init; }
+}
+
+public sealed record GraphCompleteness
+{
+    public bool Truncated { get; init; }
+    public int UnresolvedReferences { get; init; }
+    public int AmbiguousReferences { get; init; }
+    public int ExcludedInferredEdges { get; init; }
+    public bool CyclesDetected { get; init; }
+    public IReadOnlyList<string> Notes { get; init; } = [];
+    public bool IsComplete => !Truncated && UnresolvedReferences == 0 && AmbiguousReferences == 0;
+}
+
+public sealed record GraphResult
+{
+    public required GraphNode Root { get; init; }
+    public required string Direction { get; init; }
+    public int Depth { get; init; }
+    public IReadOnlyList<GraphNode> Nodes { get; init; } = [];
+    public IReadOnlyList<GraphEdge> Edges { get; init; } = [];
+    public IReadOnlyList<IReadOnlyList<string>> Cycles { get; init; } = [];
+    public IReadOnlyList<GraphEdge> UnresolvedEdges { get; init; } = [];
+    public required GraphCompleteness Completeness { get; init; }
+    public string IncludedCertainty { get; init; } = "verified,documented";
+}
+
+public sealed record ImpactRequest
+{
+    public required string Key { get; init; }
+    public IReadOnlyList<string>? Projects { get; init; }
+    public int? Depth { get; init; }
+    public bool IncludeInferred { get; init; }
+    public int? MaxNodes { get; init; }
+    public bool IncludeDiagram { get; init; }
+}
+
+public sealed record ImpactItem
+{
+    public required GraphNode Entity { get; init; }
+    public int Distance { get; init; }
+    /// <summary>Weakest certainty along the dependency path.</summary>
+    public required string PathCertainty { get; init; }
+    /// <summary>Human-readable dependency chain from the affected entity to the changed target.</summary>
+    public required string Explanation { get; init; }
+    public IReadOnlyList<GraphEdge> Path { get; init; } = [];
+}
+
+public sealed record ImpactGroup(string Kind, int Count, IReadOnlyList<ImpactItem> Items);
+
+public sealed record ImpactReport
+{
+    public required GraphNode Target { get; init; }
+    public IReadOnlyList<GraphNode> IncludedParts { get; init; } = [];
+    public IReadOnlyList<string> AffectedProjects { get; init; } = [];
+    public IReadOnlyList<ImpactGroup> Groups { get; init; } = [];
+    public IReadOnlyList<GraphEdge> UnresolvedEdges { get; init; } = [];
+    public IReadOnlyList<IReadOnlyList<string>> Cycles { get; init; } = [];
+    public required GraphCompleteness Completeness { get; init; }
+    public string IncludedCertainty { get; init; } = "verified,documented";
+    public string? Mermaid { get; init; }
+    public string Disclaimer { get; init; } =
+        "Derived from indexed, source-backed evidence only. Absence of a result does not prove absence of a dependency.";
+}
+
+// ---------------------------------------------------------------- Tables
+
+public sealed record TableColumnInfo
+{
+    public required string Name { get; init; }
+    public string? DataType { get; init; }
+    public bool? Nullable { get; init; }
+    public bool PrimaryKey { get; init; }
+    public bool ForeignKey { get; init; }
+    public string? References { get; init; }
+    public string? Description { get; init; }
+    public IReadOnlyList<string> Sources { get; init; } = [];
+}
+
+public sealed record TableDetails
+{
+    public required EntitySummary Table { get; init; }
+    public IReadOnlyList<EntityDefinition> Definitions { get; init; } = [];
+    public IReadOnlyList<TableColumnInfo> Columns { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> ForeignKeys { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> ReferencedBy { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> Indexes { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> Triggers { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> UsedBy { get; init; } = [];
+    public IReadOnlyList<RelationshipItem> Documentation { get; init; } = [];
+    public IReadOnlyList<string> Notes { get; init; } = [];
+}
+
+// ---------------------------------------------------------------- Projects
+
+public sealed record ProjectFolderInfo
+{
+    public required Guid Id { get; init; }
+    public required string Name { get; init; }
+    public required string Kind { get; init; }
+    public bool Enabled { get; init; }
+    public string? Path { get; init; }
+    public required string GitMode { get; init; }
+    public string? GitRef { get; init; }
+    public string Scope { get; init; } = "local";
+    public DateTimeOffset? LastIndexedAt { get; init; }
+    public string? LastIndexedBranch { get; init; }
+    public string? LastIndexedCommit { get; init; }
+}
+
+public sealed record ProjectInformation
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public string? Description { get; init; }
+    public bool Enabled { get; init; }
+    public string IndexingMode { get; init; } = "";
+    public IReadOnlyList<ProjectFolderInfo> Folders { get; init; } = [];
+    public IReadOnlyList<string> LinkedProjects { get; init; } = [];
+    public long Documents { get; init; }
+    public long Chunks { get; init; }
+    public long Entities { get; init; }
+    public long Relations { get; init; }
+    public long UnresolvedRelations { get; init; }
+    public long EmbeddedChunks { get; init; }
+    public IReadOnlyDictionary<string, long> DocumentsByKind { get; init; } = new Dictionary<string, long>();
+    public IReadOnlyDictionary<string, long> EntitiesByKind { get; init; } = new Dictionary<string, long>();
+    public IReadOnlyDictionary<string, long> RelationsByCertainty { get; init; } = new Dictionary<string, long>();
+    public DateTimeOffset? LastIndexedAt { get; init; }
+    public string? LastRunStatus { get; init; }
+    public string? EmbeddingModel { get; init; }
+}

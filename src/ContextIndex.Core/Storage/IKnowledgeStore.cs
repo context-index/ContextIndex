@@ -24,8 +24,13 @@ public interface IKnowledgeIndexWriter
     Task<IReadOnlyList<EntityCatalogItem>> GetEntityCatalogAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken);
     Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken);
-    /// <summary>Streams (documentId, chunk text) for mention inference.</summary>
-    IAsyncEnumerable<(long DocumentId, int StartLine, string Text)> StreamChunkTextsAsync(string projectId, IReadOnlyCollection<long>? documentIds, CancellationToken cancellationToken);
+    /// <summary>Streams (documentId, chunk text) of the given document kinds for mention inference.</summary>
+    IAsyncEnumerable<(long DocumentId, int StartLine, string Text)> StreamChunkTextsAsync(string projectId, IReadOnlyCollection<long>? documentIds, IReadOnlyCollection<string> documentKinds, CancellationToken cancellationToken);
+    /// <summary>Document id → (document key, sections) for mention attribution.</summary>
+    Task<IReadOnlyList<(long DocumentId, string DocumentKey, string Kind)>> ListDocumentKeysAsync(string projectId, CancellationToken cancellationToken);
+
+    Task<string?> GetMetaAsync(string key, CancellationToken cancellationToken);
+    Task SetMetaAsync(string key, string value, CancellationToken cancellationToken);
 }
 
 /// <summary>Read side of the knowledge index. All queries are scoped to explicitly passed (access-checked) projects.</summary>

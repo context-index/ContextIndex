@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Modules.Indexing</RootNamespace>
+    <Description>Indexing engine: change detection, analyzer orchestration, linking, embeddings and background scheduling.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+  </ItemGroup>
+</Project>

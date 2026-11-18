@@ -1,0 +1,38 @@
+using ContextIndex.Core.Events;
+using ContextIndex.Modules.Indexing.Analysis;
+using ContextIndex.Modules.Indexing.Coordination;
+using ContextIndex.Modules.Indexing.Embedding;
+using ContextIndex.Modules.Indexing.Linking;
+using ContextIndex.Modules.Indexing.Pipeline;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace ContextIndex.Modules.Indexing;
+
+public static class IndexingModule
+{
+    /// <summary>
+    /// Registers the indexing engine. <paramref name="enableBackgroundService"/> starts the queue worker, scheduler and watchers
+    /// (web host); command-line tools run the pipeline in-process without scheduling.
+    /// </summary>
+    public static IServiceCollection AddIndexingModule(this IServiceCollection services, Action<IndexingOptions>? configure = null, bool enableBackgroundService = true)
+    {
+        var options = new IndexingOptions();
+        configure?.Invoke(options);
+        options.EnableBackgroundScheduling &= enableBackgroundService;
+        services.TryAddSingleton(options);
+        services.TryAddSingleton<AnalyzerRegistry>();
+        services.TryAddSingleton<IIndexProgressTracker, IndexProgressTracker>();
+        services.TryAddScoped<KnowledgeLinker>();
+        services.TryAddScoped<EmbeddingIndexer>();
+        services.TryAddScoped<IndexingPipeline>();
+        services.TryAddScoped<IndexStatusService>();
+        services.TryAddSingleton<IndexingCoordinator>();
+        services.TryAddSingleton<IIndexingCoordinator>(sp => sp.GetRequiredService<IndexingCoordinator>());
+        services.AddSingleton<IDomainEventHandler<ProjectChanged>>(sp => sp.GetRequiredService<IndexingCoordinator>());
+        services.AddSingleton<IDomainEventHandler<SettingsChanged>>(sp => sp.GetRequiredService<IndexingCoordinator>());
+        if (enableBackgroundService)
+            services.AddHostedService(sp => sp.GetRequiredService<IndexingCoordinator>());
+        return services;
+    }
+}

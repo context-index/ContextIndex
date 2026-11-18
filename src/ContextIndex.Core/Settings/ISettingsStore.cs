@@ -1,0 +1,32 @@
+using ContextIndex.Core.Plugins;
+
+namespace ContextIndex.Core.Settings;
+
+/// <summary>Persisted administrator settings (cached; changes publish <see cref="Events.SettingsChanged"/>).</summary>
+public interface ISettingsStore
+{
+    Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default);
+    Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Embedding model profiles (global default + per-project overrides).</summary>
+public interface IEmbeddingProfileStore
+{
+    Task<IReadOnlyList<EmbeddingProfile>> ListAsync(CancellationToken cancellationToken = default);
+    Task<EmbeddingProfile?> GetAsync(string id, CancellationToken cancellationToken = default);
+    Task<EmbeddingProfile?> GetDefaultAsync(CancellationToken cancellationToken = default);
+    Task SaveAsync(EmbeddingProfile profile, CancellationToken cancellationToken = default);
+    Task DeleteAsync(string id, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Resolves the embedding provider responsible for a project (per-project override or global default).</summary>
+public interface IEmbeddingService
+{
+    /// <summary>Returns the provider for a project, or null when semantic search is disabled for it.</summary>
+    Task<IEmbeddingProvider?> GetProviderForProjectAsync(string projectId, CancellationToken cancellationToken);
+    Task<IEmbeddingProvider?> GetProviderAsync(string profileId, CancellationToken cancellationToken);
+    /// <summary>Model keys of all profiles that are in use (default + overrides). Used to prune stale vectors.</summary>
+    Task<IReadOnlyCollection<string>> GetActiveModelKeysAsync(CancellationToken cancellationToken);
+    /// <summary>Discards cached provider instances (after configuration changes or model downloads).</summary>
+    void Invalidate();
+}

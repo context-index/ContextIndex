@@ -1,0 +1,253 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Knowledge;
+using ContextIndex.Core.Storage;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Modules.Indexing.Linking;
+
+public sealed record LinkResult(int RelationsResolved, int Unresolved, int Ambiguous, int MentionsCreated, int DocumentsScanned);
+
+/// <summary>
+/// Cross-document and cross-project linking after indexing:
+/// (1) resolves relation targets (exact key, unique name, ambiguous, unresolved, external) within the project
+///     and its linked projects; (2) infers potential "mentions" from documentation text and "depicts" edges from
+///     diagram nodes. Inferred facts are always stored with <see cref="Certainty.Inferred"/>.
+/// </summary>
+public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProjectsDb projectsDb, ILogger<KnowledgeLinker> logger)
+{
+    public const string MentionsOrigin = "linker:mentions";
+    private const int MaxMentionsPerDocument = 200;
+    private static readonly string[] MentionDocumentKinds = ["markdown", "text", "html", "svg", "mermaid"];
+
+    private static readonly HashSet<string> MentionKinds = new(StringComparer.Ordinal)
+    {
+        EntityKinds.Table, EntityKinds.View, EntityKinds.Procedure, EntityKinds.SqlFunction, EntityKinds.Trigger,
+        EntityKinds.Feature, EntityKinds.Service, EntityKinds.Module, EntityKinds.Application,
+        EntityKinds.Class, EntityKinds.Interface, EntityKinds.Record, EntityKinds.Struct, EntityKinds.Enum, EntityKinds.Widget,
+    };
+
+    private static readonly HashSet<string> PhraseKinds = new(StringComparer.Ordinal)
+    { EntityKinds.Feature, EntityKinds.Service, EntityKinds.Module, EntityKinds.Application };
+
+    /// <summary>Common words that are never treated as entity mentions on their own (EN/DE).</summary>
+    private static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "data", "date", "time", "name", "type", "user", "users", "file", "files", "item", "items", "list", "value", "values",
+        "status", "state", "order", "text", "info", "note", "notes", "table", "index", "view", "page", "model", "base",
+        "main", "test", "tests", "id", "key", "keys", "code", "config", "settings", "service", "services", "helper",
+        "daten", "datum", "zeit", "benutzer", "datei", "wert", "werte", "tabelle", "seite", "hinweis", "this", "that",
+        "with", "from", "into", "when", "then", "else", "true", "false", "null", "none", "void", "task", "result", "error",
+        "event", "events", "action", "message", "request", "response", "client", "server", "system", "default",
+    };
+
+    [GeneratedRegex(@"[\p{L}_][\p{L}\p{N}_]*(?:\.[\p{L}_][\p{L}\p{N}_]*)*")]
+    private static partial Regex TokenRegex();
+
+    public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken)
+    {
+        var resolver = await CreateResolverAsync(projectId, cancellationToken);
+        var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, cancellationToken);
+
+        // Projects that link to this one may now be able to resolve their targets.
+        var dependents = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.LinkedProjectId == projectId)
+            .Select(l => l.ProjectId).Distinct().ToListAsync(cancellationToken);
+        foreach (var dependent in dependents)
+        {
+            var dependentResolver = await CreateResolverAsync(dependent, cancellationToken);
+            await ResolveProjectAsync(dependent, dependentResolver, cancellationToken);
+        }
+
+        var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
+        return new LinkResult(resolved, unresolved, ambiguous, mentions, scanned);
+    }
+
+    private async Task<EntityResolver> CreateResolverAsync(string projectId, CancellationToken cancellationToken)
+    {
+        var linked = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.ProjectId == projectId)
+            .Select(l => l.LinkedProjectId).ToListAsync(cancellationToken);
+        var scope = new List<string> { projectId };
+        scope.AddRange(linked.Where(l => l != projectId).Distinct());
+        var catalog = await writer.GetEntityCatalogAsync(scope, cancellationToken);
+        return new EntityResolver(catalog, projectId);
+    }
+
+    private async Task<(int Resolved, int Unresolved, int Ambiguous)> ResolveProjectAsync(string projectId, EntityResolver resolver, CancellationToken cancellationToken)
+    {
+        var targets = await writer.GetRelationTargetsAsync(projectId, cancellationToken);
+        var updates = new List<RelationResolution>();
+        int resolved = 0, unresolved = 0, ambiguous = 0;
+        foreach (var target in targets)
+        {
+            var (key, project, resolution) = resolver.Resolve(target.ToKey);
+            switch (resolution)
+            {
+                case Resolutions.Exact or Resolutions.Name: resolved++; break;
+                case Resolutions.Ambiguous: ambiguous++; break;
+                case Resolutions.Unresolved: unresolved++; break;
+            }
+            if (!string.Equals(target.ResolvedKey, key, StringComparison.Ordinal)
+                || !string.Equals(target.ResolvedProjectId, project, StringComparison.Ordinal)
+                || !string.Equals(target.Resolution, resolution, StringComparison.Ordinal))
+            {
+                updates.Add(new RelationResolution(target.Id, key, project, resolution));
+            }
+        }
+        foreach (var batch in updates.Chunk(1000))
+            await writer.UpdateResolutionsAsync(batch, cancellationToken);
+        logger.LogDebug("Resolved relations of {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous ({Updates} updated)",
+            projectId, resolved, unresolved, ambiguous, updates.Count);
+        return (resolved, unresolved, ambiguous);
+    }
+
+    private async Task<(int Mentions, int Scanned)> InferMentionsAsync(string projectId, EntityResolver resolver,
+        IReadOnlyCollection<long> changedDocuments, bool fullScan, CancellationToken cancellationToken)
+    {
+        var dictionary = BuildMentionDictionary(resolver.Catalog);
+        var namesHash = HashNames(dictionary);
+        var metaKey = "linker:mentions:" + projectId;
+        var previous = await writer.GetMetaAsync(metaKey, cancellationToken);
+        var full = fullScan || !string.Equals(previous, namesHash, StringComparison.Ordinal);
+        if (!full && changedDocuments.Count == 0) return (0, 0);
+
+        var documents = await writer.ListDocumentKeysAsync(projectId, cancellationToken);
+        var documentKeys = documents.ToDictionary(d => d.DocumentId, d => d.DocumentKey);
+        var definedIn = resolver.Catalog.GroupBy(c => c.Key, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(c => c.DocumentId).ToHashSet(), StringComparer.Ordinal);
+
+        var mentionsByDocument = new Dictionary<long, Dictionary<string, ExtractedRelation>>();
+        var scope = full ? null : changedDocuments;
+        await foreach (var (documentId, startLine, text) in writer.StreamChunkTextsAsync(projectId, scope, MentionDocumentKinds, cancellationToken))
+        {
+            if (!documentKeys.TryGetValue(documentId, out var documentKey)) continue;
+            if (!mentionsByDocument.TryGetValue(documentId, out var found)) mentionsByDocument[documentId] = found = new(StringComparer.Ordinal);
+            if (found.Count >= MaxMentionsPerDocument) continue;
+            foreach (var (targetKey, line) in FindMentions(text, startLine, dictionary))
+            {
+                if (found.Count >= MaxMentionsPerDocument) break;
+                if (found.ContainsKey(targetKey)) continue;
+                if (definedIn.TryGetValue(targetKey, out var docs) && docs.Contains(documentId)) continue;
+                found[targetKey] = new ExtractedRelation
+                {
+                    FromKey = documentKey, ToKey = targetKey, Kind = RelationKinds.Mentions, Certainty = Certainty.Inferred, Line = line,
+                    Properties = new Dictionary<string, string> { ["inference"] = "name-match" },
+                };
+            }
+        }
+
+        // Diagram nodes whose label names a known entity depict it (potential relationship).
+        var depicts = new Dictionary<long, List<ExtractedRelation>>();
+        foreach (var node in resolver.Catalog.Where(c => c.Kind == EntityKinds.DiagramNode && c.ProjectId == projectId))
+        {
+            if (scope is not null && !scope.Contains(node.DocumentId)) continue;
+            if (!dictionary.TryGetValue(node.Name, out var targets) && !dictionary.TryGetValue(node.Name.ToLowerInvariant(), out targets)) continue;
+            if (!depicts.TryGetValue(node.DocumentId, out var list)) depicts[node.DocumentId] = list = [];
+            foreach (var target in targets.Take(3))
+            {
+                list.Add(new ExtractedRelation
+                {
+                    FromKey = node.Key, ToKey = target, Kind = RelationKinds.Depicts, Certainty = Certainty.Inferred, Line = 1,
+                    Properties = new Dictionary<string, string> { ["inference"] = "label-match" },
+                });
+            }
+        }
+
+        var touched = new HashSet<long>(mentionsByDocument.Keys.Concat(depicts.Keys));
+        if (scope is not null) touched.UnionWith(scope.Where(documentKeys.ContainsKey));
+        else touched.UnionWith(documentKeys.Keys);
+        var replacements = touched.Select(id =>
+        {
+            var relations = new List<ExtractedRelation>();
+            if (mentionsByDocument.TryGetValue(id, out var m)) relations.AddRange(m.Values);
+            if (depicts.TryGetValue(id, out var d)) relations.AddRange(d);
+            return new AnalysisReplacement(id, MentionsOrigin, [], relations);
+        }).ToList();
+        foreach (var batch in replacements.Chunk(200))
+            await writer.ReplaceAnalysisAsync(batch, cancellationToken);
+        await writer.SetMetaAsync(metaKey, namesHash, cancellationToken);
+        return (replacements.Sum(r => r.Relations.Count), touched.Count);
+    }
+
+    /// <summary>Surface form → entity keys. Identifiers are matched case-sensitively, phrases case-insensitively (lowercase).</summary>
+    internal static Dictionary<string, List<string>> BuildMentionDictionary(IEnumerable<EntityCatalogItem> catalog)
+    {
+        var dictionary = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        void Add(string form, string key)
+        {
+            if (!dictionary.TryGetValue(form, out var list)) dictionary[form] = list = [];
+            if (!list.Contains(key, StringComparer.Ordinal)) list.Add(key);
+        }
+        foreach (var item in catalog)
+        {
+            if (!MentionKinds.Contains(item.Kind)) continue;
+            var name = item.Name.Trim();
+            if (name.Length < 4 || StopWords.Contains(name)) continue;
+            if (PhraseKinds.Contains(item.Kind) && name.Contains(' ', StringComparison.Ordinal))
+            {
+                var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (words.Length is >= 2 and <= 5) Add(string.Join(' ', words).ToLowerInvariant(), item.Key);
+                continue;
+            }
+            if (name.Contains(' ', StringComparison.Ordinal)) continue;
+            if (IsIdentifierLike(name)) Add(name, item.Key);
+            // Qualified SQL names ("sales.Orders") are high-precision and matched case-insensitively.
+            if (item.Kind is EntityKinds.Table or EntityKinds.View or EntityKinds.Procedure && item.Key.IndexOf('.', StringComparison.Ordinal) > 0)
+            {
+                var qualified = item.Key[(item.Key.IndexOf(':', StringComparison.Ordinal) + 1)..];
+                Add(qualified, item.Key);
+            }
+        }
+        // Drop very ambiguous forms.
+        foreach (var form in dictionary.Where(kv => kv.Value.Count > 3).Select(kv => kv.Key).ToList()) dictionary.Remove(form);
+        return dictionary;
+    }
+
+    internal static IEnumerable<(string Key, int Line)> FindMentions(string text, int startLine, IReadOnlyDictionary<string, List<string>> dictionary)
+    {
+        var line = startLine;
+        var lastIndex = 0;
+        var words = new List<(string Word, int Line)>();
+        foreach (Match match in TokenRegex().Matches(text))
+        {
+            for (var i = lastIndex; i < match.Index; i++) if (text[i] == '\n') line++;
+            lastIndex = match.Index;
+            var token = match.Value;
+            if (dictionary.TryGetValue(token, out var keys) || dictionary.TryGetValue(token.ToLowerInvariant(), out keys) && token.Contains('.', StringComparison.Ordinal))
+            {
+                foreach (var key in keys) yield return (key, line);
+            }
+            words.Add((token.ToLowerInvariant(), line));
+        }
+        // Multi-word phrases (feature/service/module/application names).
+        for (var i = 0; i < words.Count; i++)
+        {
+            for (var n = 2; n <= 5 && i + n <= words.Count; n++)
+            {
+                var phrase = string.Join(' ', words.Skip(i).Take(n).Select(w => w.Word));
+                if (dictionary.TryGetValue(phrase, out var keys))
+                {
+                    foreach (var key in keys) yield return (key, words[i].Line);
+                }
+            }
+        }
+    }
+
+    private static bool IsIdentifierLike(string name)
+    {
+        if (name.Contains('_', StringComparison.Ordinal) || name.Contains('.', StringComparison.Ordinal) || name.Any(char.IsDigit)) return true;
+        // An uppercase letter after the first position (PascalCase / camelCase) or an all-caps acronym of 4+ letters.
+        for (var i = 1; i < name.Length; i++) if (char.IsUpper(name[i])) return true;
+        return name.Length >= 6 && char.IsUpper(name[0]);
+    }
+
+    private static string HashNames(Dictionary<string, List<string>> dictionary)
+    {
+        var sb = new StringBuilder();
+        foreach (var kv in dictionary.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            sb.Append(kv.Key).Append('=').AppendJoin(',', kv.Value.OrderBy(v => v, StringComparer.Ordinal)).Append('\n');
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
+    }
+}

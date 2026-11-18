@@ -1,0 +1,27 @@
+using System.Security.Cryptography;
+using System.Text;
+
+namespace ContextIndex.Core.Text;
+
+/// <summary>
+/// Composes the text that is embedded for a chunk and its content hash. Vectors are cached by
+/// (model, hash), so unchanged chunks are never re-embedded — even after edits elsewhere in the file.
+/// </summary>
+public static class EmbeddingText
+{
+    public const int MaxCharacters = 4000;
+
+    public static string Compose(string documentTitle, string? headingPath, string chunkText)
+    {
+        var sb = new StringBuilder(Math.Min(MaxCharacters, documentTitle.Length + (headingPath?.Length ?? 0) + chunkText.Length + 8));
+        sb.Append(documentTitle.Trim());
+        if (!string.IsNullOrWhiteSpace(headingPath) && !string.Equals(headingPath.Trim(), documentTitle.Trim(), StringComparison.Ordinal))
+            sb.Append(" > ").Append(headingPath.Trim());
+        sb.Append('\n').Append(chunkText);
+        return sb.Length > MaxCharacters ? sb.ToString(0, MaxCharacters) : sb.ToString();
+    }
+
+    public static string Hash(string text) => Sha256Hex(text);
+
+    public static string Sha256Hex(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+}

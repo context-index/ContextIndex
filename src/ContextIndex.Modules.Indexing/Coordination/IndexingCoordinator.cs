@@ -1,0 +1,379 @@
+using System.Collections.Concurrent;
+using System.Threading.Channels;
+using ContextIndex.Core.Events;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Modules.Indexing.FileSelection;
+using ContextIndex.Modules.Indexing.Pipeline;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Modules.Indexing.Coordination;
+
+public sealed class IndexingOptions
+{
+    /// <summary>Parallel indexing runs (different projects). SQLite serializes writes, so 1 is recommended there.</summary>
+    public int MaxConcurrentRuns { get; set; } = 1;
+    /// <summary>Disable the background scheduler/watchers (CLI and MCP processes).</summary>
+    public bool EnableBackgroundScheduling { get; set; } = true;
+    public TimeSpan SchedulerInterval { get; set; } = TimeSpan.FromSeconds(30);
+}
+
+public interface IIndexingCoordinator
+{
+    Task<IndexRun> EnqueueAsync(string projectId, IndexTrigger trigger, bool fullRebuild, string? requestedBy, CancellationToken cancellationToken = default);
+    Task<bool> CancelAsync(Guid runId, CancellationToken cancellationToken = default);
+    bool IsRunning(string projectId);
+    IReadOnlyCollection<Guid> RunningRuns { get; }
+}
+
+/// <summary>
+/// Durable indexing queue (runs are persisted), worker(s), interval scheduler and debounced file-system watchers.
+/// </summary>
+public sealed class IndexingCoordinator(
+    IServiceScopeFactory scopeFactory,
+    IIndexProgressTracker progress,
+    IndexingOptions options,
+    ILogger<IndexingCoordinator> logger)
+    : BackgroundService, IIndexingCoordinator, IDomainEventHandler<ProjectChanged>, IDomainEventHandler<SettingsChanged>
+{
+    private readonly Channel<Guid> queue = Channel.CreateUnbounded<Guid>(new UnboundedChannelOptions { SingleReader = false });
+    private readonly ConcurrentDictionary<Guid, CancellationTokenSource> running = new();
+    private readonly ConcurrentDictionary<string, Guid> runningProjects = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, List<FileSystemWatcher>> watchers = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Timer> debounce = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim enqueueGate = new(1, 1);
+    private volatile bool watchersDirty = true;
+
+    public IReadOnlyCollection<Guid> RunningRuns => running.Keys.ToList();
+
+    public bool IsRunning(string projectId) => runningProjects.ContainsKey(projectId);
+
+    public async Task<IndexRun> EnqueueAsync(string projectId, IndexTrigger trigger, bool fullRebuild, string? requestedBy, CancellationToken cancellationToken = default)
+    {
+        await enqueueGate.WaitAsync(cancellationToken);
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+            var projects = scope.ServiceProvider.GetRequiredService<IProjectsDb>();
+            if (!await projects.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
+                throw new NotFoundException($"Project '{projectId}' was not found.");
+            // Coalesce: an already queued run for the project absorbs the request.
+            var queued = await db.IndexRuns.Where(r => r.ProjectId == projectId && r.Status == IndexRunStatus.Queued)
+                .OrderBy(r => r.QueuedAt).FirstOrDefaultAsync(cancellationToken);
+            if (queued is not null)
+            {
+                if (fullRebuild && !queued.FullRebuild)
+                {
+                    queued.FullRebuild = true;
+                    await db.SaveChangesAsync(cancellationToken);
+                }
+                return queued;
+            }
+            var run = new IndexRun { ProjectId = projectId, Trigger = trigger, FullRebuild = fullRebuild, RequestedBy = requestedBy };
+            db.IndexRuns.Add(run);
+            await db.SaveChangesAsync(cancellationToken);
+            await queue.Writer.WriteAsync(run.Id, cancellationToken);
+            await PublishAsync(scope, new IndexRunQueued(run), cancellationToken);
+            logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, projectId, trigger, fullRebuild);
+            return run;
+        }
+        finally
+        {
+            enqueueGate.Release();
+        }
+    }
+
+    public async Task<bool> CancelAsync(Guid runId, CancellationToken cancellationToken = default)
+    {
+        if (running.TryGetValue(runId, out var cts))
+        {
+            await cts.CancelAsync();
+            return true;
+        }
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+        var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, cancellationToken);
+        if (run is null || run.Status != IndexRunStatus.Queued) return false;
+        run.Status = IndexRunStatus.Cancelled;
+        run.FinishedAt = DateTimeOffset.UtcNow;
+        run.Summary = "Cancelled before start.";
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await RecoverAsync(stoppingToken);
+        var workers = Enumerable.Range(0, Math.Max(1, options.MaxConcurrentRuns)).Select(_ => WorkerAsync(stoppingToken)).ToList();
+        if (options.EnableBackgroundScheduling) workers.Add(SchedulerAsync(stoppingToken));
+        try
+        {
+            await Task.WhenAll(workers);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            DisposeWatchers();
+        }
+    }
+
+    private async Task RecoverAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+            var stale = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Running).ToListAsync(stoppingToken);
+            foreach (var run in stale)
+            {
+                run.Status = IndexRunStatus.Interrupted;
+                run.FinishedAt = DateTimeOffset.UtcNow;
+                run.Summary = "Interrupted by an application restart.";
+            }
+            var queued = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Queued).OrderBy(r => r.QueuedAt).ToListAsync(stoppingToken);
+            await db.SaveChangesAsync(stoppingToken);
+            foreach (var run in queued) await queue.Writer.WriteAsync(run.Id, stoppingToken);
+
+            if (!options.EnableBackgroundScheduling) return;
+            var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(stoppingToken);
+            if (!settings.IndexOnStartup) return;
+            var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+                .Where(p => p.Enabled).ToListAsync(stoppingToken);
+            foreach (var project in projects.Where(p => EffectiveMode(p, settings) != IndexingMode.Manual))
+                await EnqueueAsync(project.Id, IndexTrigger.Startup, false, "system", stoppingToken);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Indexing recovery at startup failed");
+        }
+    }
+
+    private async Task WorkerAsync(CancellationToken stoppingToken)
+    {
+        await foreach (var runId in queue.Reader.ReadAllAsync(stoppingToken))
+        {
+            try
+            {
+                await ProcessAsync(runId, stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Indexing worker failed for run {RunId}", runId);
+            }
+        }
+    }
+
+    private async Task ProcessAsync(Guid runId, CancellationToken stoppingToken)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+        var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, stoppingToken);
+        if (run is null || run.Status != IndexRunStatus.Queued) return;
+        if (!runningProjects.TryAdd(run.ProjectId, run.Id))
+        {
+            // Another worker is indexing this project; retry shortly.
+            _ = Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ContinueWith(
+                _ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            return;
+        }
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+        running[run.Id] = cts;
+        try
+        {
+            run.Status = IndexRunStatus.Running;
+            run.StartedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(stoppingToken);
+            await PublishAsync(scope, new IndexRunStarted(run), stoppingToken);
+            var pipeline = scope.ServiceProvider.GetRequiredService<IndexingPipeline>();
+            try
+            {
+                await pipeline.ExecuteAsync(run, cts.Token);
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
+            {
+                run.Status = stoppingToken.IsCancellationRequested ? IndexRunStatus.Interrupted : IndexRunStatus.Cancelled;
+            }
+            run.FinishedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(CancellationToken.None);
+            await PublishAsync(scope, new IndexRunCompleted(run), CancellationToken.None);
+            logger.LogInformation("Indexing run {RunId} for {Project} finished: {Status}. {Summary}", run.Id, run.ProjectId, run.Status, run.Summary);
+        }
+        finally
+        {
+            running.TryRemove(run.Id, out _);
+            runningProjects.TryRemove(run.ProjectId, out _);
+            progress.Complete(run.ProjectId);
+        }
+    }
+
+    private async Task SchedulerAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(options.SchedulerInterval);
+        do
+        {
+            try
+            {
+                await ScheduleDueProjectsAsync(stoppingToken);
+                if (watchersDirty) await RefreshWatchersAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Indexing scheduler cycle failed");
+            }
+        }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    private async Task ScheduleDueProjectsAsync(CancellationToken cancellationToken)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(cancellationToken);
+        var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+            .Where(p => p.Enabled).ToListAsync(cancellationToken);
+        var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+        foreach (var project in projects)
+        {
+            if (EffectiveMode(project, settings) != IndexingMode.Interval || IsRunning(project.Id)) continue;
+            var interval = TimeSpan.FromMinutes(project.IntervalMinutes ?? settings.DefaultIntervalMinutes);
+            var last = await db.IndexRuns.AsNoTracking().Where(r => r.ProjectId == project.Id)
+                .OrderByDescending(r => r.QueuedAt).Select(r => new { r.QueuedAt, r.Status }).FirstOrDefaultAsync(cancellationToken);
+            if (last is not null && (last.Status == IndexRunStatus.Queued || DateTimeOffset.UtcNow - last.QueuedAt < interval)) continue;
+            await EnqueueAsync(project.Id, IndexTrigger.Schedule, false, "scheduler", cancellationToken);
+        }
+    }
+
+    private async Task RefreshWatchersAsync(CancellationToken cancellationToken)
+    {
+        watchersDirty = false;
+        using var scope = scopeFactory.CreateScope();
+        var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(cancellationToken);
+        var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+            .Include(p => p.Folders).Where(p => p.Enabled).ToListAsync(cancellationToken);
+        DisposeWatchers();
+        foreach (var project in projects.Where(p => EffectiveMode(p, settings) == IndexingMode.Watch))
+        {
+            var list = new List<FileSystemWatcher>();
+            foreach (var folder in project.Folders.Where(f => f.Enabled && f.GitMode is GitMode.Auto or GitMode.WorkingTree or GitMode.None && Directory.Exists(f.Path)))
+            {
+                var filter = FileFilter.Create(folder, settings);
+                try
+                {
+                    var watcher = new FileSystemWatcher(folder.Path)
+                    {
+                        IncludeSubdirectories = true,
+                        NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                        InternalBufferSize = 64 * 1024,
+                    };
+                    var projectId = project.Id;
+                    var root = folder.Path;
+                    void OnChange(string fullPath)
+                    {
+                        var relative = Path.GetRelativePath(root, fullPath).Replace('\\', '/');
+                        if (relative.StartsWith(".git/", StringComparison.Ordinal) || relative == ".git") return;
+                        if (!filter.IsIncluded(relative) && Path.HasExtension(relative)) return;
+                        ScheduleDebounced(projectId, TimeSpan.FromSeconds(Math.Max(1, settings.WatchDebounceSeconds)));
+                    }
+                    watcher.Changed += (_, e) => OnChange(e.FullPath);
+                    watcher.Created += (_, e) => OnChange(e.FullPath);
+                    watcher.Deleted += (_, e) => OnChange(e.FullPath);
+                    watcher.Renamed += (_, e) => { OnChange(e.OldFullPath); OnChange(e.FullPath); };
+                    watcher.Error += (_, e) =>
+                    {
+                        logger.LogWarning(e.GetException(), "File watcher error for {Project}; scheduling a full scan", projectId);
+                        ScheduleDebounced(projectId, TimeSpan.FromSeconds(5));
+                    };
+                    watcher.EnableRaisingEvents = true;
+                    list.Add(watcher);
+                }
+                catch (Exception ex) when (ex is ArgumentException or IOException or PlatformNotSupportedException)
+                {
+                    logger.LogWarning(ex, "Cannot watch folder {Folder} of {Project}", folder.Path, project.Id);
+                }
+            }
+            if (list.Count > 0) watchers[project.Id] = list;
+        }
+    }
+
+    private void ScheduleDebounced(string projectId, TimeSpan delay)
+    {
+        var timer = debounce.AddOrUpdate(projectId,
+            _ => new Timer(_ => FireDebounced(projectId), null, delay, Timeout.InfiniteTimeSpan),
+            (_, existing) => { existing.Change(delay, Timeout.InfiniteTimeSpan); return existing; });
+        GC.KeepAlive(timer);
+    }
+
+    private void FireDebounced(string projectId)
+    {
+        if (debounce.TryRemove(projectId, out var timer)) timer.Dispose();
+        _ = Task.Run(async () =>
+        {
+            try { await EnqueueAsync(projectId, IndexTrigger.Watch, false, "watcher"); }
+            catch (Exception ex) { logger.LogWarning(ex, "Could not queue watch-triggered indexing for {Project}", projectId); }
+        });
+    }
+
+    private void DisposeWatchers()
+    {
+        foreach (var list in watchers.Values)
+            foreach (var watcher in list) watcher.Dispose();
+        watchers.Clear();
+    }
+
+    public static IndexingMode EffectiveMode(Project project, SystemSettings settings) =>
+        project.IndexingMode == IndexingMode.Inherit ? settings.DefaultIndexingMode : project.IndexingMode;
+
+    public async Task HandleAsync(ProjectChanged domainEvent, CancellationToken cancellationToken)
+    {
+        watchersDirty = true;
+        if (domainEvent.Change == "deleted")
+        {
+            if (runningProjects.TryGetValue(domainEvent.ProjectId, out var runId)) await CancelAsync(runId, cancellationToken);
+            return;
+        }
+        if (!options.EnableBackgroundScheduling) return;
+        using var scope = scopeFactory.CreateScope();
+        var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(cancellationToken);
+        var project = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == domainEvent.ProjectId, cancellationToken);
+        if (project is { Enabled: true } && EffectiveMode(project, settings) != IndexingMode.Manual)
+            await EnqueueAsync(project.Id, IndexTrigger.ConfigurationChange, false, "configuration", cancellationToken);
+    }
+
+    public Task HandleAsync(SettingsChanged domainEvent, CancellationToken cancellationToken)
+    {
+        watchersDirty = true;
+        return Task.CompletedTask;
+    }
+
+    private static Task PublishAsync<T>(IServiceScope scope, T domainEvent, CancellationToken cancellationToken) where T : IDomainEvent =>
+        scope.ServiceProvider.GetService<IDomainEventPublisher>()?.PublishAsync(domainEvent, cancellationToken) ?? Task.CompletedTask;
+
+    public override void Dispose()
+    {
+        DisposeWatchers();
+        foreach (var timer in debounce.Values) timer.Dispose();
+        foreach (var cts in running.Values) cts.Dispose();
+        enqueueGate.Dispose();
+        base.Dispose();
+    }
+}

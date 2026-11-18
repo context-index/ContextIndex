@@ -1,0 +1,137 @@
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Knowledge;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Storage;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Modules.Indexing.Coordination;
+
+public sealed record IndexRunSummary
+{
+    public required Guid Id { get; init; }
+    public required string ProjectId { get; init; }
+    public required string Status { get; init; }
+    public required string Trigger { get; init; }
+    public bool FullRebuild { get; init; }
+    public DateTimeOffset QueuedAt { get; init; }
+    public DateTimeOffset? StartedAt { get; init; }
+    public DateTimeOffset? FinishedAt { get; init; }
+    public double? DurationSeconds { get; init; }
+    public int FilesDiscovered { get; init; }
+    public int FilesAdded { get; init; }
+    public int FilesChanged { get; init; }
+    public int FilesUnchanged { get; init; }
+    public int FilesDeleted { get; init; }
+    public int FilesRenamed { get; init; }
+    public int FilesFailed { get; init; }
+    public int FilesSkipped { get; init; }
+    public int ChunksEmbedded { get; init; }
+    public int EmbeddingsPending { get; init; }
+    public int EntitiesExtracted { get; init; }
+    public int RelationsExtracted { get; init; }
+    public string? Summary { get; init; }
+    public string? Error { get; init; }
+    public string? RequestedBy { get; init; }
+
+    public static IndexRunSummary From(IndexRun r) => new()
+    {
+        Id = r.Id, ProjectId = r.ProjectId, Status = r.Status.ToString(), Trigger = r.Trigger.ToString(), FullRebuild = r.FullRebuild,
+        QueuedAt = r.QueuedAt, StartedAt = r.StartedAt, FinishedAt = r.FinishedAt, DurationSeconds = r.Duration?.TotalSeconds,
+        FilesDiscovered = r.FilesDiscovered, FilesAdded = r.FilesAdded, FilesChanged = r.FilesChanged, FilesUnchanged = r.FilesUnchanged,
+        FilesDeleted = r.FilesDeleted, FilesRenamed = r.FilesRenamed, FilesFailed = r.FilesFailed, FilesSkipped = r.FilesSkipped,
+        ChunksEmbedded = r.ChunksEmbedded, EmbeddingsPending = r.EmbeddingsPending, EntitiesExtracted = r.EntitiesExtracted,
+        RelationsExtracted = r.RelationsExtracted, Summary = r.Summary, Error = r.Error, RequestedBy = r.RequestedBy,
+    };
+}
+
+public sealed record DiagnosticSummary(long Id, Guid RunId, string ProjectId, string? Path, string Stage, string? Component,
+    string Severity, string Message, int? Line, int Attempts, DateTimeOffset CreatedAt);
+
+public sealed record ProjectIndexingStatus
+{
+    public required string ProjectId { get; init; }
+    public bool Running { get; init; }
+    public IndexProgress? Progress { get; init; }
+    public IndexRunSummary? LastRun { get; init; }
+    public IndexRunSummary? LastSuccessfulRun { get; init; }
+    public int QueuedRuns { get; init; }
+    public long Documents { get; init; }
+    public long EmbeddedChunks { get; init; }
+    public long Chunks { get; init; }
+    public long UnresolvedRelations { get; init; }
+    public IReadOnlyList<DiagnosticSummary> RecentProblems { get; init; } = [];
+}
+
+public sealed record IndexingStatus
+{
+    public IReadOnlyList<ProjectIndexingStatus> Projects { get; init; } = [];
+    public IReadOnlyList<IndexRunSummary> RecentRuns { get; init; } = [];
+}
+
+/// <summary>Indexing state for dashboards and the <c>get_indexing_status</c> MCP tool.</summary>
+public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, IKnowledgeIndexReader reader,
+    IIndexProgressTracker progress, IIndexingCoordinator? coordinator = null)
+{
+    public async Task<IndexingStatus> GetAsync(AccessScope scope, string? projectId, int recentRuns, CancellationToken cancellationToken)
+    {
+        var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
+        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId.Trim().ToLowerInvariant()).ToList();
+        if (projectId is not null && ids.Count == 0) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
+        var stats = (await reader.GetStatisticsAsync(ids, cancellationToken)).ToDictionary(s => s.ProjectId);
+        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
+        var since = DateTimeOffset.UtcNow.AddDays(-7);
+        var problems = await db.IndexDiagnostics.AsNoTracking()
+            .Where(d => ids.Contains(d.ProjectId) && d.Severity >= DiagnosticSeverity.Warning)
+            .OrderByDescending(d => d.Id).Take(200).ToListAsync(cancellationToken);
+        var projects = ids.Select(id =>
+        {
+            var projectRuns = runs.Where(r => r.ProjectId == id).OrderByDescending(r => r.QueuedAt).ToList();
+            var last = projectRuns.FirstOrDefault(r => r.Status is not (IndexRunStatus.Queued or IndexRunStatus.Running));
+            var lastOk = projectRuns.FirstOrDefault(r => r.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors);
+            stats.TryGetValue(id, out var s);
+            return new ProjectIndexingStatus
+            {
+                ProjectId = id,
+                Running = coordinator?.IsRunning(id) ?? projectRuns.Any(r => r.Status == IndexRunStatus.Running),
+                Progress = progress.Get(id),
+                LastRun = last is null ? null : IndexRunSummary.From(last),
+                LastSuccessfulRun = lastOk is null ? null : IndexRunSummary.From(lastOk),
+                QueuedRuns = projectRuns.Count(r => r.Status == IndexRunStatus.Queued),
+                Documents = s?.Documents ?? 0, Chunks = s?.Chunks ?? 0, EmbeddedChunks = s?.EmbeddedChunks ?? 0,
+                UnresolvedRelations = s?.UnresolvedRelations ?? 0,
+                RecentProblems = problems.Where(p => p.ProjectId == id && (last is null || p.RunId == last.Id || p.CreatedAt > since)).Take(20).Select(ToSummary).ToList(),
+            };
+        }).ToList();
+        return new IndexingStatus
+        {
+            Projects = projects,
+            RecentRuns = runs.OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(recentRuns, 0, 200)).Select(IndexRunSummary.From).ToList(),
+        };
+    }
+
+    public async Task<(IReadOnlyList<DiagnosticSummary> Items, int Total)> GetDiagnosticsAsync(AccessScope scope, string? projectId, Guid? runId,
+        string? minimumSeverity, int offset, int limit, CancellationToken cancellationToken)
+    {
+        var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
+        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
+        var query = db.IndexDiagnostics.AsNoTracking().Where(d => ids.Contains(d.ProjectId));
+        if (runId is not null) query = query.Where(d => d.RunId == runId);
+        if (Enum.TryParse<DiagnosticSeverity>(minimumSeverity, true, out var severity)) query = query.Where(d => d.Severity >= severity);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.OrderByDescending(d => d.Id).Skip(Math.Max(0, offset)).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
+        return (items.Select(ToSummary).ToList(), total);
+    }
+
+    public async Task<IReadOnlyList<IndexRunSummary>> GetRunsAsync(AccessScope scope, string? projectId, int limit, CancellationToken cancellationToken)
+    {
+        var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
+        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
+        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
+        return runs.OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).Select(IndexRunSummary.From).ToList();
+    }
+
+    private static DiagnosticSummary ToSummary(IndexDiagnostic d) =>
+        new(d.Id, d.RunId, d.ProjectId, d.Path, d.Stage, d.Component, d.Severity.ToString().ToLowerInvariant(), d.Message, d.Line, d.Attempts, d.CreatedAt);
+}

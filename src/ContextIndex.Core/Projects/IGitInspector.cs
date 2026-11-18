@@ -1,0 +1,21 @@
+using ContextIndex.Core.Plugins;
+
+namespace ContextIndex.Core.Projects;
+
+public sealed record GitWorktreeInfo(string Path, string? Branch, string? Commit, bool IsMain);
+
+public sealed record GitFolderInfo(
+    string Folder,
+    SourceRevision Revision,
+    int UncommittedFiles,
+    IReadOnlyList<GitWorktreeInfo> Worktrees,
+    IReadOnlyList<string> LocalBranches,
+    IReadOnlyList<string> Remotes,
+    string? Error);
+
+/// <summary>Read-only Git inspection used for display and validation. Never modifies repositories.</summary>
+public interface IGitInspector
+{
+    bool IsGitAvailable { get; }
+    Task<GitFolderInfo> InspectAsync(string folder, CancellationToken cancellationToken);
+}

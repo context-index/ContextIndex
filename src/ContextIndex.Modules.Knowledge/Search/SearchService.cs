@@ -1,0 +1,254 @@
+using System.Diagnostics;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Knowledge;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Storage;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Modules.Knowledge.Search;
+
+/// <summary>
+/// Keyword (BM25/full-text), semantic (vector) and hybrid search with reciprocal-rank fusion, project/kind/branch filters,
+/// per-document grouping, pagination, compact excerpts and relationship-aware context.
+/// </summary>
+public sealed class SearchService(
+    IKnowledgeIndexReader reader,
+    IEmbeddingService embeddingService,
+    ProjectScopeService projectScope,
+    ISettingsStore settingsStore,
+    IUsageRecorder usage,
+    ILogger<SearchService> logger)
+{
+    private const int RrfK = 60;
+    private const int MaxOffset = 1000;
+
+    public async Task<SearchResponse> SearchAsync(AccessScope scope, SearchRequest request, CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var success = false;
+        var resultCount = 0;
+        IReadOnlyList<string> projects = [];
+        try
+        {
+            var query = request.Query?.Trim() ?? "";
+            if (query.Length is 0 or > 1000) throw new ArgumentException("The query must contain 1-1000 characters.");
+            var mode = (request.Mode ?? SearchModes.Hybrid).Trim().ToLowerInvariant();
+            if (!SearchModes.IsValid(mode)) throw new ArgumentException("Mode must be hybrid, keyword or semantic.");
+            var settings = await settingsStore.GetAsync(cancellationToken);
+            var pageSize = Math.Clamp(request.PageSize ?? settings.SearchDefaultPageSize, 1, settings.SearchMaxPageSize);
+            var page = Math.Max(1, request.Page);
+            if ((page - 1) * pageSize > MaxOffset) throw new ArgumentException($"Pagination is limited to the first {MaxOffset} results; refine the query.");
+
+            projects = await projectScope.ResolveAsync(scope, request.Projects, request.IncludeLinkedProjects, cancellationToken);
+            var warnings = new List<string>();
+            if (projects.Count == 0)
+            {
+                success = true;
+                return Empty(query, mode, page, pageSize, ["No readable projects match the request."], stopwatch);
+            }
+            var filter = new KnowledgeFilter
+            {
+                ProjectIds = projects,
+                DocumentKinds = request.DocumentKinds is { Count: > 0 } kinds ? kinds.Select(k => k.ToLowerInvariant()).ToList() : null,
+                Branch = string.IsNullOrWhiteSpace(request.Branch) ? null : request.Branch.Trim(),
+                PathPrefix = string.IsNullOrWhiteSpace(request.PathPrefix) ? null : request.PathPrefix.Trim().Replace('\\', '/'),
+                Scope = request.ApprovedOnly ? KnowledgeScope.Approved : null,
+                CommittedOnly = request.CommittedOnly,
+            };
+            var candidateLimit = Math.Min(600, page * pageSize * 4 + 20);
+
+            IReadOnlyList<ChunkScore> keyword = [];
+            if (mode != SearchModes.Semantic)
+                keyword = await reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit), cancellationToken);
+
+            var semanticLists = new List<IReadOnlyList<ChunkScore>>();
+            var semanticAvailable = false;
+            if (mode != SearchModes.Keyword)
+            {
+                (semanticLists, semanticAvailable) = await SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, cancellationToken);
+            }
+
+            var modeUsed = mode switch
+            {
+                SearchModes.Hybrid when !semanticAvailable => SearchModes.Keyword,
+                _ => mode,
+            };
+            if (mode == SearchModes.Hybrid && !semanticAvailable)
+                warnings.Add("Semantic search is unavailable for the selected projects; results are keyword-only.");
+
+            var fused = Fuse(keyword, semanticLists);
+            var related = request.IncludeRelatedEntities ? await RelatedEntitiesAsync(query, projects, cancellationToken) : [];
+            if (related.Count > 0) BoostDefiningDocuments(fused, related);
+
+            var ordered = fused.Values.OrderByDescending(f => f.Score).ThenBy(f => f.DocumentId).ThenBy(f => f.ChunkId).ToList();
+            List<FusedHit> grouped;
+            if (request.GroupByDocument)
+            {
+                grouped = [];
+                foreach (var g in ordered.GroupBy(f => f.DocumentId))
+                {
+                    var best = g.First();
+                    best.OtherMatches = g.Count() - 1;
+                    grouped.Add(best);
+                }
+                grouped = grouped.OrderByDescending(f => f.Score).ThenBy(f => f.DocumentId).ThenBy(f => f.ChunkId).ToList();
+            }
+            else grouped = ordered;
+
+            var total = grouped.Count;
+            var pageItems = grouped.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            var chunks = (await reader.GetChunksAsync(pageItems.Select(p => p.ChunkId).ToList(), cancellationToken)).ToDictionary(c => c.Id);
+            var documents = (await reader.GetDocumentsAsync(pageItems.Select(p => p.DocumentId).Distinct().ToList(), cancellationToken)).ToDictionary(d => d.Id);
+            var terms = ExcerptBuilder.Terms(query);
+            var maxScore = grouped.Count > 0 ? grouped[0].Score : 1;
+            var results = new List<SearchResultItem>(pageItems.Count);
+            foreach (var hit in pageItems)
+            {
+                if (!chunks.TryGetValue(hit.ChunkId, out var chunk) || !documents.TryGetValue(hit.DocumentId, out var doc)) continue;
+                var (excerpt, exStart, exEnd) = ExcerptBuilder.Build(chunk.Text, chunk.StartLine, terms);
+                results.Add(new SearchResultItem
+                {
+                    DocumentId = doc.Id, ChunkId = chunk.Id, ProjectId = doc.ProjectId, Source = doc.SourceName, Path = doc.Path,
+                    Title = doc.Title, Kind = doc.Kind, HeadingPath = chunk.HeadingPath, StartLine = chunk.StartLine, EndLine = chunk.EndLine,
+                    Excerpt = excerpt, ExcerptStartLine = exStart, ExcerptEndLine = exEnd,
+                    Score = Math.Round(maxScore > 0 ? hit.Score / maxScore : 0, 4),
+                    MatchedBy = hit.Keyword && hit.Semantic ? SearchModes.Hybrid : hit.Semantic ? SearchModes.Semantic : SearchModes.Keyword,
+                    Branch = doc.GitBranch, Commit = doc.GitCommit is { Length: > 12 } c ? c[..12] : doc.GitCommit, Uncommitted = doc.Uncommitted,
+                    Scope = Mapping.ScopeName(doc.Scope), OtherMatchesInDocument = hit.OtherMatches,
+                });
+            }
+            resultCount = results.Count;
+            success = true;
+            return new SearchResponse
+            {
+                Query = query, ModeRequested = mode, ModeUsed = modeUsed, Page = page, PageSize = pageSize, TotalResults = total,
+                HasMore = page * pageSize < total, ProjectsSearched = projects, Results = results, RelatedEntities = related,
+                Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds,
+            };
+        }
+        finally
+        {
+            usage.Record(new UsageEvent
+            {
+                Channel = scope.Channel, Operation = "search", ProjectId = projects.Count == 1 ? projects[0] : null, UserId = scope.UserId,
+                DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = resultCount, Success = success,
+            });
+        }
+    }
+
+    private async Task<(List<IReadOnlyList<ChunkScore>> Lists, bool Available)> SemanticSearchAsync(string query, KnowledgeFilter filter,
+        IReadOnlyList<string> projects, int limit, List<string> warnings, CancellationToken cancellationToken)
+    {
+        // Projects may use different embedding models; each model is searched in its own vector space and fused by rank.
+        var groups = new Dictionary<string, (IEmbeddingProvider Provider, List<string> Projects)>(StringComparer.Ordinal);
+        var withoutModel = new List<string>();
+        foreach (var project in projects)
+        {
+            var provider = await embeddingService.GetProviderForProjectAsync(project, cancellationToken);
+            if (provider is null) { withoutModel.Add(project); continue; }
+            if (!groups.TryGetValue(provider.ModelKey, out var group)) groups[provider.ModelKey] = group = (provider, []);
+            group.Projects.Add(project);
+        }
+        if (withoutModel.Count > 0 && groups.Count > 0)
+            warnings.Add($"No embedding model is configured for: {string.Join(", ", withoutModel)}.");
+        var lists = new List<IReadOnlyList<ChunkScore>>();
+        foreach (var (modelKey, (provider, groupProjects)) in groups)
+        {
+            try
+            {
+                var availability = await provider.CheckAvailabilityAsync(cancellationToken);
+                if (!availability.Available)
+                {
+                    warnings.Add($"Embedding model '{modelKey}' is unavailable: {availability.Message}");
+                    continue;
+                }
+                var vectors = await provider.EmbedAsync([query], EmbeddingPurpose.Query, cancellationToken);
+                var hits = await reader.VectorSearchAsync(new VectorSearchRequest(modelKey, vectors[0], filter with { ProjectIds = groupProjects }, limit), cancellationToken);
+                lists.Add(hits);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Semantic search with {Model} failed", modelKey);
+                warnings.Add($"Semantic search with '{modelKey}' failed: {ex.Message}");
+            }
+        }
+        return (lists, lists.Count > 0);
+    }
+
+    internal static Dictionary<long, FusedHit> Fuse(IReadOnlyList<ChunkScore> keyword, IReadOnlyList<IReadOnlyList<ChunkScore>> semanticLists)
+    {
+        var fused = new Dictionary<long, FusedHit>();
+        void Add(IReadOnlyList<ChunkScore> list, bool semantic)
+        {
+            for (var rank = 0; rank < list.Count; rank++)
+            {
+                var item = list[rank];
+                if (!fused.TryGetValue(item.ChunkId, out var hit)) fused[item.ChunkId] = hit = new FusedHit(item.ChunkId, item.DocumentId);
+                hit.Score += 1.0 / (RrfK + rank + 1);
+                if (semantic) hit.Semantic = true; else hit.Keyword = true;
+            }
+        }
+        Add(keyword, false);
+        foreach (var list in semanticLists) Add(list, true);
+        return fused;
+    }
+
+    private static void BoostDefiningDocuments(Dictionary<long, FusedHit> fused, IReadOnlyList<RelatedEntitySummary> related)
+    {
+        var defining = new HashSet<long>(related.Select(r => r.DocumentId));
+        foreach (var hit in fused.Values)
+        {
+            if (defining.Contains(hit.DocumentId)) hit.Score += 0.5 / (RrfK + 1);
+        }
+    }
+
+    /// <summary>Entities whose name exactly matches a query term, with a few direct relationships for context.</summary>
+    private async Task<IReadOnlyList<RelatedEntitySummary>> RelatedEntitiesAsync(string query, IReadOnlyList<string> projects, CancellationToken cancellationToken)
+    {
+        var tokens = query.Split([' ', ',', ';', '\t', '\n', '?', '!', '(', ')', '"', '\''], StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim('.', ':')).Where(t => t.Length >= 3).Distinct(StringComparer.OrdinalIgnoreCase).Take(5).ToList();
+        if (tokens.Count == 0) return [];
+        var results = new List<RelatedEntitySummary>();
+        foreach (var token in tokens)
+        {
+            var entities = await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, ExactName = token, Limit = 10 }, cancellationToken);
+            foreach (var entity in entities.Where(e => e.Kind is not (EntityKinds.Document or EntityKinds.Section or EntityKinds.DiagramNode))
+                         .OrderBy(e => e.Certainty).DistinctBy(e => e.Key).Take(3))
+            {
+                if (results.Any(r => r.Key == entity.Key)) continue;
+                var relations = await reader.GetRelationsAsync(new RelationQuery
+                {
+                    ProjectIds = projects, Keys = [entity.Key], Direction = RelationDirection.Both, MaxCertainty = Certainty.Documented, Limit = 12,
+                }, cancellationToken);
+                var lines = relations.Where(r => r.Kind != RelationKinds.Contains).Take(6).Select(r =>
+                    r.FromKey == entity.Key ? $"{r.Kind} → {r.TargetKey} ({r.Certainty.ToWire()})" : $"{r.FromKey} → {r.Kind} ({r.Certainty.ToWire()})").ToList();
+                results.Add(new RelatedEntitySummary(entity.Key, entity.Kind, entity.Name, entity.ProjectId, entity.DocumentId,
+                    $"{entity.SourceName}/{entity.DocumentPath}:{entity.StartLine}", lines));
+                if (results.Count >= 5) return results;
+            }
+        }
+        return results;
+    }
+
+    private static SearchResponse Empty(string query, string mode, int page, int pageSize, List<string> warnings, Stopwatch stopwatch) => new()
+    {
+        Query = query, ModeRequested = mode, ModeUsed = mode, Page = page, PageSize = pageSize, Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds,
+    };
+
+    internal sealed class FusedHit(long chunkId, long documentId)
+    {
+        public long ChunkId { get; } = chunkId;
+        public long DocumentId { get; } = documentId;
+        public double Score { get; set; }
+        public bool Keyword { get; set; }
+        public bool Semantic { get; set; }
+        public int OtherMatches { get; set; }
+    }
+}

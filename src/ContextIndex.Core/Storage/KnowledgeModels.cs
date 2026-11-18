@@ -8,8 +8,9 @@ public sealed record StoredDocumentState(
     long Id, string Path, string ContentHash, long SizeBytes, DateTimeOffset? ModifiedAt,
     string? ChangeToken, string AnalyzerFingerprint, string? GitCommit, bool Uncommitted);
 
+/// <param name="TextHash">Hash of <see cref="Text.EmbeddingText.Compose"/>(document title, heading path, text).</param>
 public sealed record ChunkWrite(int Ordinal, int StartLine, int EndLine, string Text, string SearchText,
-    string EmbeddingText, string TextHash, string? HeadingPath, int TokenEstimate);
+    string TextHash, string? HeadingPath, int TokenEstimate);
 
 /// <summary>Everything persisted for one document, applied atomically.</summary>
 public sealed class DocumentWrite
