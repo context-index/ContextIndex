@@ -1,4 +1,4 @@
-@page "/projects/{Id}"
+﻿@page "/projects/{Id}"
 @attribute [Authorize(Policy = Policies.Interactive)]
 @inherits AppComponentBase
 @using System.Text.Json
@@ -125,7 +125,7 @@ else
             {
                 <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadGitAsync" Disabled="@(gitLoading.Count > 0)">@L["RefreshGitInfo"]</MudButton>
             }
-            @if (canManage)
+            @if (canManage && isAdministrator)
             {
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CreateNewFolder" OnClick="AddFolder">@L["AddFolder"]</MudButton>
             }
@@ -145,7 +145,7 @@ else
         }
         @foreach (var folder in edit.Folders)
         {
-            <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
+            <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
                           ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)" />
         }
     </MudPaper>

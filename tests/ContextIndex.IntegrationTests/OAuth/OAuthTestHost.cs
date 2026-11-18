@@ -52,6 +52,8 @@ public class OAuthWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
         builder.UseSetting("urls", "http://127.0.0.1:0");
+        // The audience test presents tokens under a second host name; local mode otherwise only accepts loopback host names.
+        builder.UseSetting("AllowedHosts", "localhost;127.0.0.1;[::1];contextindex.other.test");
         builder.UseEnvironment("Development");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         ConfigureSettings(builder);

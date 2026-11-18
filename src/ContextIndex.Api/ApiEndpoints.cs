@@ -1,4 +1,4 @@
-using ContextIndex.Core.Auditing;
+﻿using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
@@ -262,7 +262,7 @@ public static class ApiEndpoints
     }
 
     /// <summary>RFC 7807 problem responses shared by all API endpoints (the domain filter maps errors to these).</summary>
-    private static RouteGroupBuilder WithProblemResponses(this RouteGroupBuilder group) => group
+    public static RouteGroupBuilder WithProblemResponses(this RouteGroupBuilder group) => group
         .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status429TooManyRequests);

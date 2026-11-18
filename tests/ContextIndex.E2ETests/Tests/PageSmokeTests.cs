@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using ContextIndex.E2ETests.Infrastructure;
 using static Microsoft.Playwright.Assertions;
 
@@ -34,6 +34,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/admin/plugins", "Plugins" },
         { "/admin/audit", "Audit log" },
         { "/admin/diagnostics", "Diagnostics" },
+        { "/admin/oauth-clients", "OAuth clients" },
     };
 
     [Theory]
@@ -82,7 +83,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         await Expect(navigation.GetByText("Administration")).ToHaveCountAsync(0);
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Settings" })).ToHaveCountAsync(0);
 
-        foreach (var path in new[] { "/admin/settings", "/admin/users", "/admin/audit" })
+        foreach (var path in new[] { "/admin/settings", "/admin/users", "/admin/audit", "/admin/oauth-clients" })
         {
             await GotoAsync(path);
             await Expect(Page).ToHaveURLAsync(new Regex("/account/denied"));

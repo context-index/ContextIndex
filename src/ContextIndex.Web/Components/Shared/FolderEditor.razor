@@ -1,4 +1,4 @@
-@using ContextIndex.Core.Projects
+﻿@using ContextIndex.Core.Projects
 @inject IStringLocalizer<SharedResource> L
 
 <MudPaper Outlined="true" Class="pa-4 mb-3" data-testid="folder-editor">
@@ -10,6 +10,10 @@
             <MudText Typo="Typo.caption" Class="ci-muted">@L["LastIndexedAt", Ui.Date(Folder.LastIndexedAt)] @(Folder.LastIndexedBranch is null ? "" : $"· {Folder.LastIndexedBranch}") @(Folder.LastIndexedCommit is null ? "" : $"@ {Ui.ShortCommit(Folder.LastIndexedCommit)}")</MudText>
         }
         <MudSpacer />
+        @if (LocationReadOnly && !ReadOnly)
+        {
+            <MudText Typo="Typo.caption" Class="ci-muted">@L["FolderLocationAdminOnly"]</MudText>
+        }
         <MudSwitch T="bool" @bind-Value="Folder.Enabled" Label="@L["Enabled"]" Color="Color.Primary" Disabled="ReadOnly" />
         @if (!ReadOnly)
         {
@@ -24,7 +28,7 @@
                           MaxLength="63" HelperText="@L["FolderNameHint"]" Error="@Has("Name")" ErrorText="@Get("Name")" Required="true" />
         </MudItem>
         <MudItem xs="12" sm="8" md="6">
-            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Path" Label="@L["AbsolutePath"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Path" Label="@L["AbsolutePath"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
                           Disabled="@(Folder.GitMode == GitMode.RemoteMirror)" Placeholder="@PathPlaceholder" MaxLength="1024" Class="ci-mono"
                           HelperText="@L["AbsolutePathHint"]" Error="@Has("Path")" ErrorText="@Get("Path")" />
         </MudItem>
@@ -36,7 +40,7 @@
             </MudSelect>
         </MudItem>
         <MudItem xs="6" sm="4" md="3">
-            <MudSelect T="GitMode" @bind-Value="Folder.GitMode" Label="@L["GitMode"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+            <MudSelect T="GitMode" @bind-Value="Folder.GitMode" Label="@L["GitMode"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
                        HelperText="@GitModeHint">
                 <MudSelectItem T="GitMode" Value="GitMode.Auto">@L["GitModeAuto"]</MudSelectItem>
                 <MudSelectItem T="GitMode" Value="GitMode.WorkingTree">@L["GitModeWorkingTree"]</MudSelectItem>
@@ -60,7 +64,7 @@
         @if (Folder.GitMode == GitMode.RemoteMirror)
         {
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Immediate="true" @bind-Value="Folder.RemoteUrl" Label="@L["RemoteUrl"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
+                <MudTextField T="string" Immediate="true" @bind-Value="Folder.RemoteUrl" Label="@L["RemoteUrl"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
                               Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
                               Error="@Has("RemoteUrl")" ErrorText="@Get("RemoteUrl")" />
             </MudItem>
@@ -74,14 +78,14 @@
         </MudItem>
         <MudItem xs="12" md="6">
             <MudTextField T="string" Immediate="true" Value="extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" Variant="Variant.Outlined"
-                          Margin="Margin.Dense" ReadOnly="ReadOnly" Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]"
+                          Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)" Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]"
                           Error="@Has("IncludeExtensions")" ErrorText="@Get("IncludeExtensions")" />
             @if (Folder.IncludeExtensions.Count > 0)
             {
                 <div class="mt-1">
                     @foreach (var extension in Folder.IncludeExtensions)
                     {
-                        if (ReadOnly)
+                        if (ReadOnly || LocationReadOnly)
                         {
                             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@extension</MudChip>
                         }
@@ -174,6 +178,8 @@
     /// <summary>Validation messages for this folder keyed by property name.</summary>
     [Parameter] public IReadOnlyDictionary<string, string> Errors { get; set; } = new Dictionary<string, string>();
     [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>Path, Git mode, remote URL and file extensions are administrator-only (maintainers see them read-only).</summary>
+    [Parameter] public bool LocationReadOnly { get; set; }
     [Parameter] public EventCallback OnRemove { get; set; }
     [Parameter] public bool ShowGit { get; set; }
     [Parameter] public ContextIndex.Core.Projects.GitFolderInfo? Git { get; set; }

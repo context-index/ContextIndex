@@ -45,23 +45,25 @@ public static class OAuthEndpoints
         app.MapPost("/connect/register", RegisterAsync).AllowAnonymous().RequireRateLimiting("auth").DisableAntiforgery().ExcludeFromDescription();
 
         var admin = app.MapGroup("/api/v1/admin/oauth-clients").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Administration");
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Administration").WithProblemResponses();
         admin.MapGet("", async (HttpContext http, OAuthClientService clients) =>
-            Results.Ok(await clients.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted))).WithSummary("Registered OAuth clients.");
+            Results.Ok(await clients.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted))).WithSummary("Registered OAuth clients.").Produces<IReadOnlyList<OAuthClientSummary>>();
         admin.MapGet("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId) =>
-            await clients.GetAsync(await http.GetAccessScopeAsync(), clientId, http.RequestAborted) is { } client ? Results.Ok(client) : Results.NotFound());
+            await clients.GetAsync(await http.GetAccessScopeAsync(), clientId, http.RequestAborted) is { } client ? Results.Ok(client) : Results.NotFound())
+            .WithSummary("One registered OAuth client.").Produces<OAuthClientSummary>();
         admin.MapPost("", async (HttpContext http, OAuthClientService clients, OAuthClientRequest request) =>
             {
                 var created = await clients.CreateAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
                 return Results.Created($"/api/v1/admin/oauth-clients/{Uri.EscapeDataString(created.ClientId)}", created);
-            }).WithSummary("Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope).");
+            }).WithSummary("Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope).").Produces<OAuthClientSummary>(StatusCodes.Status201Created);
         admin.MapPut("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId, OAuthClientRequest request) =>
-            Results.Ok(await clients.UpdateAsync(await http.GetAccessScopeAsync(), clientId, request, http.RequestAborted)));
+            Results.Ok(await clients.UpdateAsync(await http.GetAccessScopeAsync(), clientId, request, http.RequestAborted)))
+            .WithSummary("Update a client's display name and redirect URIs.").Produces<OAuthClientSummary>();
         admin.MapDelete("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId) =>
             {
                 await clients.DeleteAsync(await http.GetAccessScopeAsync(), clientId, http.RequestAborted);
                 return Results.NoContent();
-            }).WithSummary("Delete a client and revoke its consents and tokens.");
+            }).WithSummary("Delete a client and revoke its consents and tokens.").Produces(StatusCodes.Status204NoContent);
     }
 
     // ------------------------------------------------------------------ authorization endpoint (passthrough)

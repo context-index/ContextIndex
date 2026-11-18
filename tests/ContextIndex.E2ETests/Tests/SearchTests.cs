@@ -158,7 +158,21 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await Page.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).ClickAsync();
         foreach (var option in options)
             await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
-        await Page.Keyboard.PressAsync("Escape");
-        await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
+        // Escape closes the list only while focus is still inside the select; otherwise close it by clicking outside.
+        var openOptions = Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option);
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            await Page.Keyboard.PressAsync("Escape");
+            try
+            {
+                await Expect(openOptions).ToHaveCountAsync(0, new() { Timeout = 2_000 });
+                return;
+            }
+            catch (PlaywrightException)
+            {
+                await Page.GetByRole(AriaRole.Heading, new() { Level = 1 }).First.ClickAsync();
+            }
+        }
+        await Expect(openOptions).ToHaveCountAsync(0);
     }
 }
