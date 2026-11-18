@@ -43,8 +43,19 @@ public sealed class SetupSecurityTests
 
     private static async Task<HttpResponseMessage> PostSetupAsync(WebTestFactory factory, string userName, string? setupToken)
     {
+        var (client, token) = await PrepareSetupAsync(factory);
+        return await PostSetupAsync(client, token, userName, setupToken);
+    }
+
+    /// <summary>A client with the antiforgery cookie and token of the setup form (fetched while setup is still open).</summary>
+    private static async Task<(HttpClient Client, string Token)> PrepareSetupAsync(WebTestFactory factory)
+    {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+        return (client, await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup"));
+    }
+
+    private static async Task<HttpResponseMessage> PostSetupAsync(HttpClient client, string token, string userName, string? setupToken)
+    {
         var form = new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token, ["userName"] = userName, ["displayName"] = userName,
@@ -77,7 +88,10 @@ public sealed class SetupSecurityTests
         await using var factory = new WebTestFactory();
         await factory.InitializeDatabaseAsync();
         var token = factory.Services.GetRequiredService<SetupToken>().Value;
-        var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(i => PostSetupAsync(factory, "admin" + i, token)));
+        // Fetch all forms first (the setup page redirects once setup is complete), then submit them concurrently.
+        var prepared = new List<(HttpClient Client, string Token)>();
+        for (var i = 0; i < 6; i++) prepared.Add(await PrepareSetupAsync(factory));
+        var responses = await Task.WhenAll(prepared.Select((p, i) => PostSetupAsync(p.Client, p.Token, "admin" + i, token)));
         Assert.Equal(1, responses.Count(r => r.Headers.Location?.ToString() == "/"));
         using var scope = factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
