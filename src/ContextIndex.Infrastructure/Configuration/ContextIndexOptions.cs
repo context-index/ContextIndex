@@ -14,6 +14,7 @@ public sealed class ContextIndexOptions
     public PluginOptions Plugins { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
     public ExternalOidcOptions Oidc { get; set; } = new();
+    public OAuthServerOptions OAuth { get; set; } = new();
     /// <summary>Public base URL in central deployments (used for OAuth metadata), e.g. https://contextindex.example.org.</summary>
     public string? PublicBaseUrl { get; set; }
     /// <summary>Allow serving a central deployment over plain HTTP (only behind a TLS-terminating proxy).</summary>
@@ -41,9 +42,30 @@ public sealed class RemoteMcpOptions
 {
     /// <summary>Expose the Streamable HTTP MCP endpoint at /mcp (authenticated). Default: true.</summary>
     public bool Enabled { get; set; } = true;
-    /// <summary>Allow RFC 7591 dynamic client registration for MCP OAuth clients (loopback redirect URIs only).</summary>
-    public bool AllowDynamicClientRegistration { get; set; } = true;
+    /// <summary>
+    /// Allow anonymous RFC 7591 dynamic client registration of public MCP OAuth clients at <c>/connect/register</c>
+    /// (loopback or HTTPS redirect URIs only). Off by default: administrators register clients explicitly.
+    /// </summary>
+    public bool AllowDynamicClientRegistration { get; set; }
     public int RequestsPerMinute { get; set; } = 240;
+}
+
+/// <summary>Embedded OAuth 2.1 authorization server for remote MCP clients (read-only delegated access).</summary>
+public sealed class OAuthServerOptions
+{
+    /// <summary>Enable the authorization server (<c>/connect/*</c>) and OAuth bearer tokens on <c>/mcp</c> and the read API. Default: true.</summary>
+    public bool Enabled { get; set; } = true;
+    public int AccessTokenLifetimeMinutes { get; set; } = 60;
+    public int RefreshTokenLifetimeDays { get; set; } = 14;
+    /// <summary>
+    /// Optional PKCS#12 signing certificate. When not set, an RSA key is generated once and stored in the data directory
+    /// (<c>keys/oauth-*.key</c>), encrypted with ASP.NET Core Data Protection.
+    /// </summary>
+    public string? SigningCertificatePath { get; set; }
+    public string? SigningCertificatePassword { get; set; }
+    /// <summary>Optional PKCS#12 certificate used to encrypt access tokens (same fallback as the signing key).</summary>
+    public string? EncryptionCertificatePath { get; set; }
+    public string? EncryptionCertificatePassword { get; set; }
 }
 
 public sealed class ExternalOidcOptions

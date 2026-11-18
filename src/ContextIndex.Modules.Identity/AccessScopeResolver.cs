@@ -77,7 +77,8 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
             .Where(p => (p.PrincipalType == PrincipalType.User && p.PrincipalId == userId)
                         || (p.PrincipalType == PrincipalType.Role && roles.Contains(p.PrincipalId)))
             .ToListAsync(cancellationToken);
-        return Combine(new AccessScope { IsAuthenticated = true, UserId = user.Id, DisplayName = Display(user) },
+        // Non-administrators start with no readable project (null would mean "all projects").
+        return Combine(new AccessScope { IsAuthenticated = true, UserId = user.Id, DisplayName = Display(user), ReadableProjects = new HashSet<string>(StringComparer.Ordinal) },
             permissions, roles.Contains(Roles.Maintainer));
     }
 

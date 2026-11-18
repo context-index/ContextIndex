@@ -122,7 +122,7 @@ public sealed class SetupState(IServiceScopeFactory scopes)
 /// <summary>Redirects UI requests to /account/setup until an administrator exists.</summary>
 public sealed class SetupRedirectMiddleware(RequestDelegate next, SetupState state)
 {
-    private static readonly string[] Passthrough = ["/account/setup", "/_framework", "/_content", "/_blazor", "/api", "/mcp", "/health", "/openapi", "/css", "/js", "/favicon", "/culture", "/lib"];
+    private static readonly string[] Passthrough = ["/account/setup", "/connect", "/.well-known", "/_framework", "/_content", "/_blazor", "/api", "/mcp", "/health", "/openapi", "/css", "/js", "/favicon", "/culture", "/lib"];
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -142,6 +142,32 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
     IAuditLog audit, ILogger<ExternalLogin> logger)
 {
     public const string Scheme = "oidc";
+
+    /// <summary>Invalid/missing state, nonce or correlation, token errors, unreachable provider: back to the sign-in page.</summary>
+    public static async Task HandleRemoteFailureAsync(Microsoft.AspNetCore.Authentication.RemoteFailureContext context)
+    {
+        var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<ExternalLogin>>();
+        logger.LogWarning(context.Failure, "External sign-in failed");
+        await context.HttpContext.RequestServices.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
+        {
+            Actor = "?", Action = "login.external-failed", Success = false, Details = Truncate(context.Failure?.Message),
+        });
+        context.Response.Redirect("/account/login?error=external");
+        context.HandleResponse();
+    }
+
+    /// <summary>The provider returned error=access_denied (user cancelled or was not allowed).</summary>
+    public static async Task HandleAccessDeniedAsync(Microsoft.AspNetCore.Authentication.AccessDeniedContext context)
+    {
+        await context.HttpContext.RequestServices.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
+        {
+            Actor = "?", Action = "login.external-denied", Success = false, Details = "the identity provider returned access_denied",
+        });
+        context.Response.Redirect("/account/login?error=external");
+        context.HandleResponse();
+    }
+
+    private static string? Truncate(string? value) => value is { Length: > 500 } ? value[..500] : value;
 
     public async Task<bool> CompleteAsync(HttpContext http)
     {
@@ -177,7 +203,12 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
             }
             await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.provisioned-external", Details = "role: " + role });
         }
-        if (!user.IsEnabled) return false;
+        if (!user.IsEnabled)
+        {
+            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.external-rejected", Success = false, Details = "user disabled" });
+            await http.SignOutAsync(IdentityConstants.ExternalScheme);
+            return false;
+        }
         var current = await users.GetRolesAsync(user);
         if (!current.Contains(role))
         {

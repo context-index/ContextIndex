@@ -93,3 +93,4 @@ body:has(.ci-auth) { background: var(--ci-bg); color: var(--ci-fg); }
 
 /* Secrets */
 .ci-secret { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; padding: 10px 12px; border-radius: 8px; background: var(--mud-palette-background-gray); word-break: break-all; }
+.ci-consent-scopes { margin: 12px 0; padding-left: 18px; display: grid; gap: 6px; }
