@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest runs on Apple Silicon (ARM64); ubuntu-24.04-arm covers Linux ARM64.
+        os: [ubuntu-latest, windows-latest, macos-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     services:
@@ -45,6 +46,15 @@ jobs:
           dotnet-version: "10.0.x"
       - name: Build
         run: dotnet build ContextIndex.sln -c Release
+      - name: Show runtime
+        run: dotnet --info
+      - name: Download the embedding model (real-model tests; SHA-256 verified by the CLI)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          export ContextIndex__DataDirectory="$RUNNER_TEMP/ci-model-data"
+          dotnet run --project src/ContextIndex.Cli -c Release --no-build -- models download
+          echo "CONTEXTINDEX_TEST_MODEL_DIR=$RUNNER_TEMP/ci-model-data/models/multilingual-e5-small" >> "$GITHUB_ENV"
       - name: Unit tests
         run: dotnet test --project tests/ContextIndex.UnitTests -c Release --no-build
       - name: Integration tests
