@@ -103,3 +103,73 @@ public sealed class TokenizerAndModelTests
 
     private sealed record GoldenCase(string Text, int[] Ids);
 }
+
+/// <summary>Plugins are loaded from the verified bytes and their dependencies need approval too.</summary>
+public sealed class PluginIntegrityTests
+{
+    private static string? SampleAssembly()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot();
+        return root is null ? null : Directory.EnumerateFiles(Path.Combine(root, "samples", "ContextIndex.Samples.ProtoAnalyzer", "bin"),
+            "ContextIndex.Samples.ProtoAnalyzer.dll", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+    }
+
+    [Fact]
+    public void Approved_plugins_are_loaded_from_the_hashed_bytes_and_a_swapped_file_is_rejected()
+    {
+        var sample = SampleAssembly();
+        Assert.SkipWhen(sample is null, "Sample plugin not built.");
+        var plugins = Path.Combine(Path.GetTempPath(), "ci-plugins-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(Path.Combine(plugins, "proto"));
+        var target = Path.Combine(plugins, "proto", Path.GetFileName(sample!));
+        File.Copy(sample!, target);
+        try
+        {
+            var hash = PluginLoader.Hash(sample!);
+            var loaded = new PluginLoader(new PluginOptions { Enabled = true, ApprovedSha256 = [hash] }, plugins, NullLogger.Instance).Load();
+            var analyzer = Assert.Single(loaded.ContentAnalyzers);
+            // Loaded from memory (the verified bytes), not from the path that could be swapped after the check.
+            Assert.Equal("", analyzer.GetType().Assembly.Location);
+
+            // A swapped file (different bytes) is never loaded under the old approval.
+            var bytes = File.ReadAllBytes(sample!);
+            bytes[^1] ^= 0xFF;
+            File.WriteAllBytes(target, bytes);
+            var swapped = new PluginLoader(new PluginOptions { Enabled = true, ApprovedSha256 = [hash] }, plugins, NullLogger.Instance).Load();
+            Assert.Equal("not-approved", Assert.Single(swapped.Statuses).State);
+            Assert.Empty(swapped.ContentAnalyzers);
+        }
+        finally
+        {
+            try { Directory.Delete(plugins, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Fact]
+    public void Dependencies_next_to_a_plugin_need_their_own_approval()
+    {
+        var sample = SampleAssembly();
+        Assert.SkipWhen(sample is null, "Sample plugin not built.");
+        var directory = Path.Combine(Path.GetTempPath(), "ci-plugin-deps-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(directory);
+        // The "dependency" is an assembly the host does not provide.
+        File.Copy(sample!, Path.Combine(directory, Path.GetFileName(sample!)));
+        var pluginPath = Path.Combine(directory, "Some.Plugin.dll");
+        File.Copy(sample!, pluginPath);
+        try
+        {
+            var dependency = new System.Reflection.AssemblyName("ContextIndex.Samples.ProtoAnalyzer");
+            var unapproved = new PluginLoader.PluginLoadContext(pluginPath, new HashSet<string>(), NullLogger.Instance);
+            Assert.ThrowsAny<FileNotFoundException>(() => unapproved.LoadFromAssemblyName(dependency));
+            Assert.Contains(Path.GetFileName(sample!), unapproved.RejectedDependencies);
+
+            var approved = new PluginLoader.PluginLoadContext(pluginPath, new HashSet<string> { PluginLoader.Hash(sample!) }, NullLogger.Instance);
+            var assembly = approved.LoadFromAssemblyName(dependency);
+            Assert.Equal("", assembly.Location);
+        }
+        finally
+        {
+            try { Directory.Delete(directory, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+}
