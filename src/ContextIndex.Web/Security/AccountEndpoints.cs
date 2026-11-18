@@ -5,6 +5,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -42,8 +43,10 @@ public static class AccountEndpoints
             return Results.LocalRedirect(target);
         }).RequireRateLimiting("auth");
 
-        account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit) =>
+        account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit, IAntiforgery antiforgery) =>
         {
+            // Logout is state-changing: require the antiforgery token the UI's sign-out form posts (no cross-site logout).
+            if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
             var name = http.User.Identity?.Name;
             await signIn.SignOutAsync();
             if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "logout" });

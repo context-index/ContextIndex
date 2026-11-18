@@ -142,6 +142,7 @@
         testResult = null;
         await TryAsync(async () =>
         {
+            await RequireAdministratorAsync();
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
             timeout.CancelAfter(TimeSpan.FromSeconds(30));
             testResult = await module.TestConnectionAsync(cs, timeout.Token);
@@ -156,7 +157,7 @@
         saved = false;
         var cs = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
         var selected = provider;
-        var ok = await TryAsync(() => ExecuteAsync(async (sp, scope, ct) =>
+        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             DatabaseBootstrap.SaveSelection(Paths, selected, cs, scope.DisplayName);
             await sp.Get<IAuditLog>().WriteAsync(new AuditEvent

@@ -158,7 +158,11 @@ else
     private async Task LoadAsync()
     {
         validationMessage = null;
-        await TryAsync(async () => Bind(await SettingsStore.GetAsync(Aborted)));
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            Bind(await SettingsStore.GetAsync(Aborted));
+        });
     }
 
     private void Bind(SystemSettings value)
@@ -189,10 +193,14 @@ else
         value.GlobalExcludePatterns = Ui.SplitLines(excludePatterns);
         try
         {
-            var actor = (await GetScopeAsync()).DisplayName;
+            var actor = (await RequireAdministratorAsync()).DisplayName;
             await SettingsStore.SaveAsync(value, actor, Aborted);
             Bind(value);
             Snackbar.Add(L["SettingsSaved"], Severity.Success);
+        }
+        catch (AccessDeniedException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
         }
         catch (ArgumentException ex)
         {

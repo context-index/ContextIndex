@@ -19,6 +19,21 @@ public static class HttpAccess
     }
 }
 
+/// <summary>
+/// Administrative endpoints: re-checks administrator permission resolved from the database (not from cookie role
+/// claims) for every request, so demoted or disabled administrators lose access immediately.
+/// </summary>
+public sealed class AdministratorScopeFilter : IEndpointFilter
+{
+    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var scope = await context.HttpContext.GetAccessScopeAsync();
+        if (!scope.IsAdministrator || scope.ApiKeyId is not null)
+            return Results.Problem("Administrator permission is required.", statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
+        return await next(context);
+    }
+}
+
 /// <summary>Maps domain exceptions to RFC 7807 problem responses.</summary>
 public sealed class DomainExceptionFilter : IEndpointFilter
 {
@@ -59,7 +74,7 @@ public sealed class DomainExceptionFilter : IEndpointFilter
 /// <summary>
 /// CSRF protection for cookie-authenticated state-changing API calls: such requests must carry the custom
 /// header <c>X-Requested-With: ContextIndex</c> (cannot be sent cross-site without a CORS preflight, and CORS is not enabled).
-/// API-key requests are not cookie-based and are read-only anyway.
+/// Only API-key and bearer-token requests (credentials a browser never attaches by itself) are exempt.
 /// </summary>
 public sealed class CsrfHeaderFilter : IEndpointFilter
 {
@@ -69,12 +84,18 @@ public sealed class CsrfHeaderFilter : IEndpointFilter
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;
+        // Only credentials that browsers never attach automatically (API keys, bearer tokens) are exempt; every other
+        // principal (cookie, unknown or missing authentication method) must send the header.
         if (!HttpMethods.IsGet(http.Request.Method) && !HttpMethods.IsHead(http.Request.Method) && !HttpMethods.IsOptions(http.Request.Method)
-            && http.User.FindFirst(ContextIndexClaims.AuthMethod)?.Value is null or "cookie"
+            && !IsNonAmbientCredential(http)
             && !string.Equals(http.Request.Headers[HeaderName], HeaderValue, StringComparison.Ordinal))
         {
             return Results.Problem($"Missing {HeaderName}: {HeaderValue} header.", statusCode: StatusCodes.Status403Forbidden, title: "CSRF check failed");
         }
         return await next(context);
     }
+
+    private static bool IsNonAmbientCredential(HttpContext http) =>
+        http.User.Identity?.IsAuthenticated == true
+        && http.User.FindFirst(ContextIndexClaims.AuthMethod)?.Value is "api_key" or "oauth";
 }

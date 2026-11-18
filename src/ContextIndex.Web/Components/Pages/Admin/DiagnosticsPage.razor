@@ -155,7 +155,7 @@
         loading = true;
         await TryAsync(async () =>
         {
-            var scope = await GetScopeAsync();
+            var scope = await RequireAdministratorAsync();
             await using var services = ScopeFactory.CreateAsyncScope();
             var sp = services.ServiceProvider;
             var stopwatch = Stopwatch.StartNew();

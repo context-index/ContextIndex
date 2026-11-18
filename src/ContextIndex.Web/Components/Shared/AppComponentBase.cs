@@ -55,6 +55,34 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         }
     }
 
+    /// <summary>
+    /// Re-resolves the caller's permissions from the database (not from the circuit's cookie claims) and throws
+    /// <see cref="AccessDeniedException"/> unless the caller is an administrator. Every administrative page action uses this.
+    /// </summary>
+    protected async Task<AccessScope> RequireAdministratorAsync()
+    {
+        Session.Invalidate();
+        var scope = await GetScopeAsync();
+        if (!scope.IsAdministrator) throw new AccessDeniedException(L["AdministratorRequired"]);
+        return scope;
+    }
+
+    /// <summary><see cref="QueryAsync{T}"/> for administrative pages (checks administrator permission first).</summary>
+    protected async Task<T> QueryAdminAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
+    {
+        var scope = await RequireAdministratorAsync();
+        await using var services = ScopeFactory.CreateAsyncScope();
+        return await action(services.ServiceProvider, scope, Aborted);
+    }
+
+    /// <summary><see cref="ExecuteAsync"/> for administrative pages (checks administrator permission first).</summary>
+    protected async Task ExecuteAdminAsync(Func<IServiceProvider, AccessScope, CancellationToken, Task> action)
+    {
+        var scope = await RequireAdministratorAsync();
+        await using var services = ScopeFactory.CreateAsyncScope();
+        await action(services.ServiceProvider, scope, Aborted);
+    }
+
     /// <summary>Runs a query with services from a fresh DI scope and the caller's access scope.</summary>
     protected async Task<T> QueryAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
     {

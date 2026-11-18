@@ -255,7 +255,7 @@
     private async Task LoadProfilesAsync()
     {
         loading = true;
-        await TryAsync(async () => profiles = await QueryAsync((sp, _, ct) => sp.Get<IEmbeddingProfileStore>().ListAsync(ct)));
+        await TryAsync(async () => profiles = await QueryAdminAsync((sp, _, ct) => sp.Get<IEmbeddingProfileStore>().ListAsync(ct)));
         loading = false;
     }
 
@@ -266,15 +266,15 @@
             var confirmed = await Dialogs.ShowMessageBoxAsync(L["Redownload"], L["RedownloadConfirm", model.DisplayName], yesText: L["Download"], cancelText: L["Cancel"]);
             if (confirmed != true) return;
         }
-        var ok = await TryAsync(() =>
+        var ok = await TryAsync(async () =>
         {
+            await RequireAdministratorAsync();
             if (!Downloads.StartDownload(model.Id)) throw new InvalidOperationException(L["DownloadAlreadyRunning"]);
-            return Task.CompletedTask;
         }, L["DownloadStarted", model.DisplayName]);
         verification.Remove(model.Id);
         RefreshStates();
         if (ok) StartPolling();
-        await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+        if (ok) await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id,
         }, ct)));
@@ -316,7 +316,11 @@
     private async Task VerifyAsync(string modelId)
     {
         verifying.Add(modelId);
-        await TryAsync(async () => verification[modelId] = await Downloads.VerifyAsync(modelId, Aborted));
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            verification[modelId] = await Downloads.VerifyAsync(modelId, Aborted);
+        });
         verifying.Remove(modelId);
     }
 
@@ -395,7 +399,7 @@
             if (profile.Id.Length == 0 || profile.Id.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')))
                 throw new ArgumentException(L["ProfileIdInvalid"]);
             if (profile.Provider != "onnx" && string.IsNullOrWhiteSpace(profile.Endpoint)) throw new ArgumentException(L["EndpointRequired"]);
-            await ExecuteAsync(async (sp, scope, ct) =>
+            await ExecuteAdminAsync(async (sp, scope, ct) =>
             {
                 await sp.Get<IEmbeddingProfileStore>().SaveAsync(profile, ct);
                 await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
@@ -417,7 +421,7 @@
     {
         var confirmed = await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DeleteProfileConfirm", profile.DisplayName], yesText: L["Delete"], cancelText: L["Cancel"]);
         if (confirmed != true) return;
-        var ok = await TryAsync(() => ExecuteAsync(async (sp, scope, ct) =>
+        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             await sp.Get<IEmbeddingProfileStore>().DeleteAsync(profile.Id, ct);
             await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
@@ -438,6 +442,7 @@
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
             timeout.CancelAfter(TimeSpan.FromSeconds(60));
+            await RequireAdministratorAsync();
             var provider = await Embeddings.GetProviderAsync(profile.Id, timeout.Token);
             if (provider is null)
             {

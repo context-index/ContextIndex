@@ -199,7 +199,7 @@ public static class ApiEndpoints
                 return Results.NoContent();
             });
 
-        var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).WithTags("Administration");
+        var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>().WithTags("Administration");
         admin.MapGet("/settings", async (ISettingsStore settings) => Results.Ok(await settings.GetAsync()));
         admin.MapPut("/settings", async (HttpContext http, ISettingsStore settings, SystemSettings value) =>
             {

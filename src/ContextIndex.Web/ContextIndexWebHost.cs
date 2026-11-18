@@ -133,12 +133,14 @@ public static class ContextIndexWebHost
         }
         builder.Services.AddAuthorizationBuilder()
             .AddPolicy(Policies.KnowledgeRead, p => p.RequireAuthenticatedUser())
-            .AddPolicy(Policies.Interactive, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User)))
-            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User))
+            // Interactive policies allow-list browser sessions; API keys and any other bearer principals never pass them.
+            .AddPolicy(Policies.Interactive, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User)))
+            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User))
                 .RequireRole(Roles.Administrator, Roles.Maintainer))
-            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User))
+            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c => SessionSecurity.IsCookieSession(c.User))
                 .RequireRole(Roles.Administrator));
         builder.Services.AddCascadingAuthenticationState();
+        builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
         builder.Services.AddScoped<ExternalLogin>();
         builder.Services.AddSingleton<SetupState>();
@@ -290,8 +292,6 @@ public static class ContextIndexWebHost
         context.Response.Redirect(context.RedirectUri);
         return Task.CompletedTask;
     }
-
-    private static bool IsApiKey(ClaimsPrincipal user) => user.FindFirstValue(ContextIndexClaims.AuthMethod) == "api_key";
 }
 
 /// <summary>Database providers available in this host.</summary>
