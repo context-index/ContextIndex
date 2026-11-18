@@ -35,7 +35,11 @@ HSTS in central mode, loopback-only binding in local mode, problem-details error
 ## Audit
 
 Security-relevant events (sign-in success/failure/lockout, setup, user/permission changes, API key creation/revocation, project
-changes) are written to the audit log (UI: *Administration → Audit log*) and to the structured application log.
+changes, system settings and embedding-profile changes) are written to the audit log (UI: *Administration → Audit log*,
+API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries (`settings.updated`,
+`embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`, list items as
+`+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted; unchanged
+saves are not logged.
 
 ## Plugins
 

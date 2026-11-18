@@ -1,9 +1,11 @@
+using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Infrastructure.Settings;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Knowledge;
@@ -207,11 +209,18 @@ public static class ApiEndpoints
                 return Results.Ok(value);
             });
         admin.MapGet("/embedding-profiles", async (IEmbeddingProfileStore profiles) => Results.Ok(await profiles.ListAsync()));
-        admin.MapPut("/embedding-profiles/{id}", async (IEmbeddingProfileStore profiles, IEmbeddingService embeddings, string id, EmbeddingProfile profile) =>
+        admin.MapPut("/embedding-profiles/{id}", async (HttpContext http, IEmbeddingProfileStore profiles, IEmbeddingService embeddings, IAuditLog audit, string id, EmbeddingProfile profile) =>
             {
                 profile.Id = id;
-                await profiles.SaveAsync(profile);
+                var previous = await profiles.GetAsync(id, http.RequestAborted);
+                await profiles.SaveAsync(profile, http.RequestAborted);
                 embeddings.Invalidate();
+                var scope = await http.GetAccessScopeAsync();
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = previous is null ? "embedding-profile.created" : "embedding-profile.updated",
+                    Target = id, Details = ConfigurationAudit.DescribeChanges(previous, profile) ?? "no changes",
+                }, http.RequestAborted);
                 return Results.Ok(profile);
             });
         admin.MapGet("/models", (ModelDownloadService models) =>
