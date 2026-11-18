@@ -83,7 +83,7 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
         var since = DateTimeOffset.UtcNow.AddDays(-7);
         var problems = await db.IndexDiagnostics.AsNoTracking()
-            .Where(d => ids.Contains(d.ProjectId) && d.Severity >= DiagnosticSeverity.Warning)
+            .Where(d => ids.Contains(d.ProjectId) && WarningOrWorse.Contains(d.Severity))
             .OrderByDescending(d => d.Id).Take(200).ToListAsync(cancellationToken);
         var projects = ids.Select(id =>
         {
@@ -118,7 +118,11 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
         var query = db.IndexDiagnostics.AsNoTracking().Where(d => ids.Contains(d.ProjectId));
         if (runId is not null) query = query.Where(d => d.RunId == runId);
-        if (Enum.TryParse<DiagnosticSeverity>(minimumSeverity, true, out var severity)) query = query.Where(d => d.Severity >= severity);
+        if (Enum.TryParse<DiagnosticSeverity>(minimumSeverity, true, out var severity))
+        {
+            var severities = AtLeast(severity);
+            query = query.Where(d => severities.Contains(d.Severity));
+        }
         var total = await query.CountAsync(cancellationToken);
         var items = await query.OrderByDescending(d => d.Id).Skip(Math.Max(0, offset)).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
         return (items.Select(ToSummary).ToList(), total);
@@ -131,6 +135,11 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
         return runs.OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).Select(IndexRunSummary.From).ToList();
     }
+
+    // Severity is stored as text, so ">=" in SQL would compare names alphabetically ("Error" < "Info" < "Warning").
+    private static readonly List<DiagnosticSeverity> WarningOrWorse = AtLeast(DiagnosticSeverity.Warning);
+
+    private static List<DiagnosticSeverity> AtLeast(DiagnosticSeverity minimum) => Enum.GetValues<DiagnosticSeverity>().Where(s => s >= minimum).ToList();
 
     private static DiagnosticSummary ToSummary(IndexDiagnostic d) =>
         new(d.Id, d.RunId, d.ProjectId, d.Path, d.Stage, d.Component, d.Severity.ToString().ToLowerInvariant(), d.Message, d.Line, d.Attempts, d.CreatedAt);
