@@ -77,6 +77,47 @@ The AppHost uses the Aspire CLI bundle (orchestrator + dashboard) pinned to the 
 Sizing estimate (not benchmarked at that scale): start with 2 vCPU / 4 GB RAM for tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
 is CPU-bound (subsequent runs embed only changed text).
 
+## Upgrading to 1.0: source roots
+
+Version 1.0 enforces a source-folder policy on the server (see [CONFIGURATION.md](CONFIGURATION.md#upgrading-to-10-source-roots)):
+
+- **Central mode** indexes only folders under `ContextIndex:AllowedSourceRoots`. A central server upgraded without roots keeps its
+  projects, but every indexing run skips each local folder and reports an error (`Folder '<name>' is not indexed: …`).
+- **Every mode** refuses the data directory, its parent folders and its subfolders, device paths (`\\?\…`, `\\.\…`), and UNC
+  paths (`\\server\share\…`) that are not under an explicitly configured UNC root. Symbolic links and junctions are resolved first:
+  a link inside a root that points outside every root is refused.
+- Only administrators can change a folder's path, Git mode, remote URL or file extensions (maintainers see them read-only).
+
+Before or right after upgrading:
+
+1. Sign in as an administrator and open **Administration → Diagnostics → Source folder policy** (the dashboard shows the same
+   warning while folders are affected), or call `GET /api/v1/admin/source-policy`. It shows the effective policy and lists every
+   registered folder that violates it (project, folder, path, reason, last indexing error) with the configuration that accepts them.
+2. Add the roots, either in `appsettings.json`:
+
+   ```json
+   {
+     "ContextIndex": {
+       "AllowedSourceRoots": [ "D:\\docs", "D:\\repos" ]
+     }
+   }
+   ```
+
+   or as environment variables (numbered from 0):
+
+   ```
+   ContextIndex__AllowedSourceRoots__0=D:\docs
+   ContextIndex__AllowedSourceRoots__1=D:\repos
+   ```
+
+   Configuration arrays are merged by index across sources, so keep the complete list in one source (the generated snippets
+   include the roots that are already configured). Docker/Linux: `ContextIndex__AllowedSourceRoots__0=/sources`. A network share
+   must be listed explicitly as a UNC root (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). Prefer a few parent folders
+   over one root per project.
+3. Restart the server (the roots are read at startup), check that the list is empty, and index the affected projects.
+4. Folders that configuration cannot allow (inside the data directory, device paths) must get a new path or be removed from their
+   project. The project folder editor validates paths as you type and shows the reason and the configuration entry to add.
+
 ## Load testing
 
 `scripts/perf/search-load.js` (k6) simulates concurrent users mixing hybrid/keyword search, impact analysis and MCP calls:

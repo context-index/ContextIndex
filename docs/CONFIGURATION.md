@@ -14,7 +14,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `AllowInsecureHttp` | `false` | Central mode only: allow plain HTTP behind a TLS-terminating proxy. |
 | `TrustedProxies` | `[]` | Proxy IPs whose `X-Forwarded-*` headers are trusted (central mode). |
 | `TrustedNetworks` | `[]` | Proxy networks in CIDR notation (e.g. `10.0.0.0/8`) whose `X-Forwarded-*` headers are trusted (central mode). Invalid entries stop startup. |
-| `AllowedSourceRoots` | `[]` | Folders under which source folders may be registered. Empty: local mode accepts any local fixed path, central mode accepts **none** (configure it). UNC paths only under an explicit UNC root. The data directory is always refused. |
+| `AllowedSourceRoots` | `[]` | Folders under which source folders may be registered. Empty: local mode accepts any local fixed path, central mode accepts **none** (configure it). UNC paths only under an explicit UNC root. The data directory is always refused. See [Source roots](#source-roots) and [Upgrading to 1.0](#upgrading-to-10-source-roots). |
 | `Git:AllowedRemoteHosts` | `[]` | Host names remote mirrors may use (empty = any). |
 | `Git:SshCommand` | `ssh -o BatchMode=yes -o IdentityAgent=none` | `GIT_SSH_COMMAND` for remote mirrors, e.g. `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`. |
 | `DataProtection:CertificatePath` / `CertificatePassword` | – | PFX certificate that encrypts the Data Protection key ring (recommended on Linux/macOS; Windows uses DPAPI). |
@@ -97,12 +97,57 @@ retention (usage metrics, audit, diagnostics). Query text is **not** recorded in
 | Include extensions | Overrides the defaults for this folder (administrators only). |
 | Exclude patterns | Gitignore-style patterns in addition to the global ones (validated when saved). |
 | Git mode | `Auto`/`WorkingTree` (Git file list, uncommitted files flagged), `Ref` (committed content of a branch/tag/commit), `RemoteMirror` (private mirror of an `https://`/`ssh://` remote + ref, no credentials in the URL), `None` (plain file system). Administrators only. |
-
-Maintainers of a project can rename it, change its schedule, enable/disable folders, edit exclusions, remove folders and start
-indexing; adding folders and changing paths, Git modes, remote URLs or extensions requires an administrator. Links to other
-projects require manage permission on the linked project.
 | Scope | `Local` (developer working copy) or `Approved` (central knowledge). Search can be restricted to approved knowledge. |
 | Respect .gitignore | On by default. |
+
+Maintainers of a project can rename it, change its schedule, enable/disable folders, edit exclusions, remove folders and start
+indexing; adding folders and changing paths, Git modes, remote URLs or extensions requires an administrator (maintainers see
+these fields read-only). Links to other projects require manage permission on the linked project.
+
+### Source roots
+
+`ContextIndex:AllowedSourceRoots` decides which server paths can be registered as folders. The same check runs when a folder
+is saved (UI and API) and again at the start of every indexing run, so a folder that a changed configuration rejects is skipped
+with an error diagnostic instead of being read.
+
+| Situation | Result |
+|---|---|
+| Local mode, no roots | Any path on a local fixed drive (not network, optical or unknown drives). |
+| Central mode, no roots | **No** local folder is accepted or indexed. Configure roots. |
+| Roots configured (any mode) | Only folders inside a root (after resolving symbolic links and junctions). |
+| Data directory, its parents, its subfolders | Always refused (keys, database, Git mirrors). |
+| UNC path (`\\server\share\…`) | Refused unless it lies under a root that is itself a UNC path. |
+| Device path (`\\?\…`, `\\.\…`), relative path | Always refused. |
+| Link inside a root whose target is outside every root | Refused (the resolved target decides). |
+
+Roots are read at startup; restart the server after changing them. Administrators see the effective policy in the project
+folder editor (the path is validated while typing, with the reason and the configuration entry to add) and under
+**Administration → Diagnostics → Source folder policy** (also `GET /api/v1/admin/source-policy`). Remote mirrors are checked
+against `ContextIndex:Git:AllowedRemoteHosts` in the same way.
+
+### Upgrading to 1.0: source roots
+
+Projects registered before 1.0 are not changed by the upgrade, but folders that violate the policy are no longer indexed (each
+run reports `Folder '<name>' is not indexed: …`). Central servers are affected for every local folder until roots are configured.
+The dashboard and **Administration → Diagnostics** list the affected folders (project, folder, path, reason) together with the
+complete configuration that accepts them, for example:
+
+```json
+{
+  "ContextIndex": {
+    "AllowedSourceRoots": [ "D:\\docs", "\\\\fileserver\\handbook" ]
+  }
+}
+```
+
+```
+ContextIndex__AllowedSourceRoots__0=D:\docs
+ContextIndex__AllowedSourceRoots__1=\\fileserver\handbook
+```
+
+Configuration arrays are merged by index across sources (`appsettings.json`, environment variables, command line), so keep the
+complete list in one source. Folders inside the data directory cannot be allowed by configuration: give them a new path or remove
+them. See [DEPLOYMENT.md](DEPLOYMENT.md#upgrading-to-10-source-roots) for the upgrade checklist.
 
 Worktrees can be registered as separate folders; each document keeps its branch and commit, and search can filter by branch.
 When two or more working-tree folders (`Auto`/`WorkingTree`) of one project resolve to the same Git repository (same common
