@@ -146,6 +146,19 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         }
     }
 
+    /// <summary>Polls <paramref name="probe"/> until <paramref name="condition"/> holds (for values that are not DOM assertions).</summary>
+    protected static async Task<T> EventuallyAsync<T>(Func<Task<T>> probe, Func<T, bool> condition, string what, int timeoutMs = 20_000)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        T value;
+        while (!condition(value = await probe()))
+        {
+            if (DateTime.UtcNow > deadline) Assert.Fail($"Timed out waiting for {what}; last value: {value}");
+            await Task.Delay(100);
+        }
+        return value;
+    }
+
     // ------------------------------------------------------------------ MudBlazor helpers
 
     /// <summary>Selects an option of a MudSelect identified by its label.</summary>
