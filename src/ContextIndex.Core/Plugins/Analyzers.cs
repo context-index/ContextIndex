@@ -75,6 +75,46 @@ public interface ICorpusAnalyzer
     Task<IReadOnlyDictionary<string, DocumentAnalysis>> AnalyzeAsync(CorpusContext context, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// Optional extension of <see cref="ICorpusAnalyzer"/>: after a change, re-analyzes only the files whose facts can change
+/// instead of the whole corpus. The engine persists the returned <see cref="IncrementalCorpusResult.State"/> per source
+/// folder and passes it back on the next run; without a (valid) state the analyzer must analyze everything.
+/// </summary>
+public interface IIncrementalCorpusAnalyzer : ICorpusAnalyzer
+{
+    Task<IncrementalCorpusResult> AnalyzeIncrementalAsync(CorpusContext context, IncrementalCorpusRequest request, CancellationToken cancellationToken);
+}
+
+public sealed class IncrementalCorpusRequest
+{
+    /// <summary>All current files of the corpus (the analyzer may need all of them, e.g. for a compilation).</summary>
+    public required IReadOnlyList<SourceFile> Files { get; init; }
+    /// <summary>
+    /// Current paths of the files added, changed or renamed since the previous run, or null to request a full analysis
+    /// (first run, full rebuild, unknown previous content).
+    /// </summary>
+    public IReadOnlyCollection<string>? ChangedPaths { get; init; }
+    /// <summary>
+    /// Previous content of every changed, renamed (under its previous path) and removed file; together with
+    /// <see cref="ChangedPaths"/> this is the complete change set since the previous run.
+    /// </summary>
+    public IReadOnlyList<SourceFile> PreviousVersions { get; init; } = [];
+    /// <summary>State returned by the previous successful run of this analyzer for this corpus.</summary>
+    public string? PreviousState { get; init; }
+}
+
+public sealed class IncrementalCorpusResult
+{
+    /// <summary>Analyses to store, one per relative path. Files not contained keep their previously stored facts.</summary>
+    public required IReadOnlyDictionary<string, DocumentAnalysis> Results { get; init; }
+    /// <summary>True when every file was analyzed (the results replace the facts of all files).</summary>
+    public bool IsFullAnalysis { get; init; }
+    /// <summary>State to pass to the next run; null when the next run must analyze everything.</summary>
+    public string? State { get; init; }
+    /// <summary>Why the analysis was full, or how many files were selected (for logs).</summary>
+    public string? Explanation { get; init; }
+}
+
 public sealed class CorpusContext
 {
     public required string ProjectId { get; init; }

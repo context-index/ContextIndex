@@ -14,56 +14,97 @@ internal sealed record TableMapping(string Name, string? Schema, string Source)
     public string QualifiedName => string.IsNullOrWhiteSpace(Schema) ? Name : Schema + "." + Name;
 }
 
+/// <summary>
+/// One corpus fact contributed by one file: <c>E</c> (entity type), <c>F</c> (fluent <c>ToTable</c> mapping) or
+/// <c>A</c> (<c>[Table]</c> mapping). Facts are kept per file so that an incremental analysis can replace the
+/// contributions of the re-analyzed files and keep all others.
+/// </summary>
+internal sealed record FactRecord(string Kind, string TypeId, string Name, string FullName, TableMapping? Mapping = null)
+{
+    public static FactRecord Of(string kind, INamedTypeSymbol type, TableMapping? mapping = null)
+    {
+        var definition = (INamedTypeSymbol)type.OriginalDefinition;
+        return new FactRecord(kind, CorpusFacts.TypeId(definition), definition.Name, CSharpNames.TypeFullName(definition), mapping);
+    }
+
+    public string[] ToArray() => Mapping is { } m
+        ? [Kind, TypeId, Name, FullName, m.Name, m.Schema ?? "", m.Source, m.Order]
+        : [Kind, TypeId, Name, FullName];
+
+    public static FactRecord? FromArray(string[]? values) => values switch
+    {
+        [var kind, var id, var name, var full] => new FactRecord(kind, id, name, full),
+        [var kind, var id, var name, var full, var table, var schema, var source, var order] =>
+            new FactRecord(kind, id, name, full, new TableMapping(table, schema.Length == 0 ? null : schema, source) { Order = order }),
+        _ => null,
+    };
+}
+
 /// <summary>Corpus-wide facts collected before per-file extraction (EF Core mappings live in other files than DbSets).</summary>
 internal sealed class CorpusFacts
 {
     private readonly object gate = new();
-    private readonly Dictionary<INamedTypeSymbol, TableMapping> fluentTables = new(SymbolEqualityComparer.Default);
-    private readonly Dictionary<INamedTypeSymbol, TableMapping> attributeTables = new(SymbolEqualityComparer.Default);
-    private readonly HashSet<INamedTypeSymbol> entityTypes = new(SymbolEqualityComparer.Default);
+    private readonly Dictionary<string, TableMapping> fluentTables = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TableMapping> attributeTables = new(StringComparer.Ordinal);
+    private readonly HashSet<string> entityTypes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Name, string FullName)> names = new(StringComparer.Ordinal);
 
     /// <summary>Declared type names of the corpus; only built for the syntax-only fallback.</summary>
     public SyntaxTypeIndex? DeclaredTypes { get; init; }
 
-    public void AddFluentTable(INamedTypeSymbol type, TableMapping mapping)
+    /// <summary>Identity of a type definition (assembly and documentation id), stable across compilations of the same corpus.</summary>
+    public static string TypeId(INamedTypeSymbol type)
+    {
+        var definition = type.OriginalDefinition;
+        return (definition.ContainingAssembly?.Name ?? "") + "|" + (definition.GetDocumentationCommentId() ?? definition.ToDisplayString());
+    }
+
+    public static CorpusFacts From(IEnumerable<FactRecord> records)
+    {
+        var facts = new CorpusFacts();
+        foreach (var record in records) facts.Add(record);
+        return facts;
+    }
+
+    public void Add(FactRecord record)
     {
         lock (gate)
         {
-            var key = (INamedTypeSymbol)type.OriginalDefinition;
-            if (!fluentTables.TryGetValue(key, out var existing) || string.CompareOrdinal(mapping.Order, existing.Order) < 0)
-                fluentTables[key] = mapping;
-            entityTypes.Add(key);
+            names.TryAdd(record.TypeId, (record.Name, record.FullName));
+            entityTypes.Add(record.TypeId);
+            var tables = record.Kind switch { "F" => fluentTables, "A" => attributeTables, _ => null };
+            // The mapping that comes first in (file path, position) order wins, regardless of the order of collection.
+            if (tables is not null && record.Mapping is { } mapping
+                && (!tables.TryGetValue(record.TypeId, out var existing) || string.CompareOrdinal(mapping.Order, existing.Order) < 0))
+                tables[record.TypeId] = mapping;
         }
-    }
-
-    public void AddAttributeTable(INamedTypeSymbol type, TableMapping mapping)
-    {
-        lock (gate)
-        {
-            var key = (INamedTypeSymbol)type.OriginalDefinition;
-            if (!attributeTables.TryGetValue(key, out var existing) || string.CompareOrdinal(mapping.Order, existing.Order) < 0)
-                attributeTables[key] = mapping;
-            entityTypes.Add(key);
-        }
-    }
-
-    public void AddEntity(INamedTypeSymbol type)
-    {
-        lock (gate) entityTypes.Add((INamedTypeSymbol)type.OriginalDefinition);
     }
 
     public bool IsEntity(INamedTypeSymbol type)
     {
-        lock (gate) return entityTypes.Contains(type.OriginalDefinition);
+        var id = TypeId(type);
+        lock (gate) return entityTypes.Contains(id);
     }
 
     /// <summary>Fluent mapping wins over [Table] (EF Core precedence).</summary>
     public TableMapping? ExplicitTable(INamedTypeSymbol type)
     {
+        var id = TypeId(type);
+        lock (gate) return fluentTables.TryGetValue(id, out var fluent) ? fluent : attributeTables.TryGetValue(id, out var attr) ? attr : null;
+    }
+
+    /// <summary>
+    /// Sorted description of all facts, one line per type (simple name, full name, entity, fluent table, attribute table,
+    /// tab-separated); corpora with equal facts produce equal lines.
+    /// </summary>
+    public List<string> Describe()
+    {
         lock (gate)
         {
-            var key = (INamedTypeSymbol)type.OriginalDefinition;
-            return fluentTables.TryGetValue(key, out var fluent) ? fluent : attributeTables.TryGetValue(key, out var attr) ? attr : null;
+            var lines = entityTypes.Select(id => string.Join('\t', names[id].Name, names[id].FullName, "entity",
+                fluentTables.TryGetValue(id, out var f) ? f.QualifiedName : "", attributeTables.TryGetValue(id, out var a) ? a.QualifiedName : "")).ToList();
+            lines.Sort(StringComparer.Ordinal);
+            return lines;
         }
     }
 }
@@ -71,8 +112,8 @@ internal sealed class CorpusFacts
 /// <summary>EF Core: DbSet/ToTable/[Table] mappings from entity types to tables.</summary>
 internal sealed partial class CSharpSemanticExtractor
 {
-    /// <summary>Pre-pass over one tree collecting explicit table mappings and entity types.</summary>
-    public static void CollectCorpusFacts(SyntaxTree tree, SemanticModel model, CorpusFacts facts, CancellationToken cancellationToken)
+    /// <summary>Pre-pass over one tree collecting explicit table mappings and entity types (the facts this file contributes).</summary>
+    public static void CollectCorpusFacts(SyntaxTree tree, SemanticModel model, List<FactRecord> facts, CancellationToken cancellationToken)
     {
         var root = tree.GetCompilationUnitRoot(cancellationToken);
         foreach (var node in root.DescendantNodes())
@@ -84,24 +125,24 @@ internal sealed partial class CSharpSemanticExtractor
                 {
                     case InvocationExpressionSyntax invocation when InvokedName(invocation) == "ToTable":
                         if (ResolveEfEntityType(invocation, model, cancellationToken) is { } entity && ToTableMapping(invocation, model, cancellationToken) is { } mapping)
-                            facts.AddFluentTable(entity, mapping with { Order = OrderKey(tree, invocation) });
+                            facts.Add(FactRecord.Of("F", entity, mapping with { Order = OrderKey(tree, invocation) }));
                         break;
                     case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name: GenericNameSyntax { Identifier.ValueText: "Entity", TypeArgumentList.Arguments.Count: 1 } generic } }:
                         if (model.GetTypeInfo(generic.TypeArgumentList.Arguments[0], cancellationToken).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } e)
-                            facts.AddEntity(e);
+                            facts.Add(FactRecord.Of("E", e));
                         break;
-                    case TypeDeclarationSyntax type when type is ClassDeclarationSyntax or RecordDeclarationSyntax:
+                    case TypeDeclarationSyntax type when (type is ClassDeclarationSyntax or RecordDeclarationSyntax) && MayContributeFacts(type):
                         if (model.GetDeclaredSymbol(type, cancellationToken) is { } symbol)
                         {
                             if (TableAttributeMapping(type, model, cancellationToken) is { } tableMapping)
-                                facts.AddAttributeTable(symbol, tableMapping with { Order = OrderKey(tree, type) });
+                                facts.Add(FactRecord.Of("A", symbol, tableMapping with { Order = OrderKey(tree, type) }));
                             if (type is ClassDeclarationSyntax classDecl)
-                                foreach (var configured in EntityTypeConfigurationTargets(classDecl, model, cancellationToken)) facts.AddEntity(configured);
+                                foreach (var configured in EntityTypeConfigurationTargets(classDecl, model, cancellationToken)) facts.Add(FactRecord.Of("E", configured));
                         }
                         break;
                     case PropertyDeclarationSyntax property when DbSetElementType(property.Type) is { } elementSyntax:
                         if (model.GetTypeInfo(elementSyntax, cancellationToken).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } element)
-                            facts.AddEntity(element);
+                            facts.Add(FactRecord.Of("E", element));
                         break;
                 }
             }
@@ -111,6 +152,15 @@ internal sealed partial class CSharpSemanticExtractor
             }
         }
     }
+
+    /// <summary>
+    /// Syntactic precondition of <see cref="TableAttributeMapping"/> and <see cref="EntityTypeConfigurationTargets"/>: binding
+    /// the declared symbol of every class of a large corpus is expensive and contributes nothing for all other classes.
+    /// </summary>
+    private static bool MayContributeFacts(TypeDeclarationSyntax type) =>
+        type.AttributeLists.SelectMany(l => l.Attributes).Any(a => AttributeName(a) == "Table" && a.ArgumentList is not null)
+        || (type is ClassDeclarationSyntax && type.BaseList is { } baseList && baseList.Types.Any(b =>
+            (b.Type is QualifiedNameSyntax q ? q.Right : b.Type) is GenericNameSyntax { Identifier.ValueText: "IEntityTypeConfiguration", TypeArgumentList.Arguments.Count: 1 }));
 
     private static string OrderKey(SyntaxTree tree, SyntaxNode node) =>
         tree.FilePath + ":" + node.SpanStart.ToString("D10", System.Globalization.CultureInfo.InvariantCulture);
@@ -154,7 +204,7 @@ internal sealed partial class CSharpSemanticExtractor
     }
 
     /// <summary>Element type syntax of <c>DbSet&lt;T&gt;</c> (also nullable/qualified), else null.</summary>
-    private static TypeSyntax? DbSetElementType(TypeSyntax type)
+    internal static TypeSyntax? DbSetElementType(TypeSyntax type)
     {
         while (true)
         {
