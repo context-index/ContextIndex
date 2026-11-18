@@ -143,7 +143,8 @@ public sealed class SourcePolicyReportTests
 
         var violation = policy.Check(link)!;
         Assert.Equal(SourcePathViolationReason.LinkOutsideAllowedRoots, violation.Reason);
-        Assert.Equal(outside, violation.ResolvedPath, StringComparer.OrdinalIgnoreCase);
+        // The fully resolved location (temp folders may themselves sit behind links, e.g. macOS /var -> /private/var).
+        Assert.Equal(SourcePathPolicy.Canonical(outside), violation.ResolvedPath, StringComparer.OrdinalIgnoreCase);
         Assert.Contains("resolves to " + violation.ResolvedPath, violation.Message, StringComparison.Ordinal);
         Assert.Equal(violation.ResolvedPath, violation.SuggestedEntry);
         // A link inside a root that points into the root is fine.
