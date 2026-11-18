@@ -60,8 +60,25 @@ public sealed class PluginOptions
 {
     /// <summary>Load external plugin assemblies from the plugins directory. Off by default.</summary>
     public bool Enabled { get; set; }
-    /// <summary>SHA-256 hashes (hex) of approved plugin assemblies. Assemblies with other hashes are never loaded.</summary>
+    /// <summary>
+    /// Directory plugins are discovered in. Default: <c>&lt;data&gt;/plugins</c>; a relative path is resolved against the data
+    /// directory. Only files inside this directory are considered (symbolic links and junctions are not followed).
+    /// </summary>
+    public string? Directory { get; set; }
+    /// <summary>
+    /// SHA-256 hashes (hex) of plugin assemblies and dependencies approved by configuration (read-only in the UI). Administrators
+    /// can additionally approve plugins under Administration → Plugins; those approvals are stored in the database.
+    /// Assemblies with other hashes are never loaded.
+    /// </summary>
     public List<string> ApprovedSha256 { get; set; } = [];
+
+    /// <summary>The effective plugins directory (absolute).</summary>
+    public string ResolveDirectory(DataPaths paths)
+    {
+        if (string.IsNullOrWhiteSpace(Directory)) return paths.PluginsDirectory;
+        var configured = Environment.ExpandEnvironmentVariables(Directory);
+        return Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(paths.DataDirectory, configured));
+    }
 }
 
 public sealed class ModelOptions

@@ -813,4 +813,41 @@
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Ohne Speichern verlassen</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Auf der Seite bleiben</value></data>
   <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Nur Administratoren können ändern, wo und was gelesen wird (Pfad, Git-Modus, Remote-URL, Dateiendungen).</value></data>
+  <data name="PluginRescan" xml:space="preserve"><value>Erneut scannen</value></data>
+  <data name="PluginReindexAll" xml:space="preserve"><value>Alle Projekte neu indizieren</value></data>
+  <data name="PluginEnableHowTo" xml:space="preserve"><value>Das Laden von Plugins ist eine Entscheidung der Installation und lässt sich hier nicht einschalten: Setzen Sie ContextIndex:Plugins:Enabled in appsettings.json oder in der Umgebung auf true und starten Sie ContextIndex neu. Danach können Plugins auf dieser Seite freigegeben werden.</value></data>
+  <data name="PluginEnvironmentVariable" xml:space="preserve"><value>Umgebungsvariable</value></data>
+  <data name="PluginsDirectoryLabel" xml:space="preserve"><value>Plugin-Verzeichnis</value></data>
+  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>{0} per Konfiguration freigegebene Hash(es)</value></data>
+  <data name="PluginPermissionsWarning" xml:space="preserve"><value>Plugins laufen innerhalb von ContextIndex mit dessen Berechtigungen: Sie können jede Datei und jedes Geheimnis lesen, das ContextIndex lesen kann, und auf Netzwerk und Datenbank zugreifen. Geben Sie nur Plugins frei, deren Quellcode und Build Sie geprüft haben und denen Sie vertrauen.</value></data>
+  <data name="PluginApprovalSteps" xml:space="preserve"><value>Kopieren Sie den Plugin-Ordner in das Plugin-Verzeichnis, prüfen Sie ihn und wählen Sie Freigeben. Die Freigabe ist an den SHA-256 der Assembly und jeder abhängigen Datei gebunden. Analyse-Plugins sind sofort aktiv, Plugins mit Quell-Konnektoren oder Embedding-Anbietern nach einem Neustart. Ändert sich eine Datei, wird das Plugin erst nach erneuter Freigabe wieder geladen.</value></data>
+  <data name="PluginReindexGuidance" xml:space="preserve"><value>Analyzer sehen nur Dateien, die ein Ordner einschließt: Ergänzen Sie die Dateiendungen des Plugins (zum Beispiel .proto) in den Ordnern. Vorhandene Dateien werden beim nächsten Indexierungslauf neu analysiert (auch inkrementelle Läufe erkennen die geänderten Analyzer); indizieren Sie die Projekte daher nach dem Freigeben oder Widerrufen eines Plugins neu.</value></data>
+  <data name="PluginReindexRecommended" xml:space="preserve"><value>Die Analyzer haben sich geändert. Indizieren Sie die Projekte neu, damit vorhandene Dateien mit den aktuellen Plugins analysiert werden.</value></data>
+  <data name="PluginApprovedByConfiguration" xml:space="preserve"><value>Per Konfiguration freigegeben</value></data>
+  <data name="PluginApprove" xml:space="preserve"><value>Freigeben</value></data>
+  <data name="PluginApproveNamed" xml:space="preserve"><value>Plugin {0} freigeben</value></data>
+  <data name="PluginRevokeNamed" xml:space="preserve"><value>Plugin {0} widerrufen</value></data>
+  <data name="PluginFileMissing" xml:space="preserve"><value>Datei nach dem Laden ersetzt oder entfernt</value></data>
+  <data name="PluginManifestHash" xml:space="preserve"><value>Paket-SHA-256</value></data>
+  <data name="PluginServicesNeedRestart" xml:space="preserve"><value>Quell-Konnektoren und Embedding-Anbieter wirken erst nach einem Neustart.</value></data>
+  <data name="PluginApproval" xml:space="preserve"><value>Freigabe</value></data>
+  <data name="PluginApprovedByAt" xml:space="preserve"><value>Freigegeben von {0} am {1}</value></data>
+  <data name="PluginDependencies" xml:space="preserve"><value>Abhängige Dateien</value></data>
+  <data name="PluginApprovals" xml:space="preserve"><value>Freigaben</value></data>
+  <data name="PluginConfigurationReadOnly" xml:space="preserve"><value>Hier schreibgeschützt: ContextIndex:Plugins:ApprovedSha256 ändern und neu starten.</value></data>
+  <data name="PluginApprovalNoFile" xml:space="preserve"><value>Keine passende Datei im Plugin-Verzeichnis.</value></data>
+  <data name="PluginNoApprovals" xml:space="preserve"><value>Kein Plugin ist freigegeben.</value></data>
+  <data name="PluginApproveTitle" xml:space="preserve"><value>Plugin freigeben</value></data>
+  <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Zur Bestätigung die Plugin-ID "{0}" eingeben</value></data>
+  <data name="PluginConfirmIdHint" xml:space="preserve"><value>Die Freigabe gilt genau für die oben angezeigten Hashes.</value></data>
+  <data name="PluginApprovalNote" xml:space="preserve"><value>Notiz (optional, z. B. Prüfreferenz)</value></data>
+  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Freigeben und aktivieren</value></data>
+  <data name="PluginRevokeConfirm" xml:space="preserve"><value>Freigabe von {0} widerrufen? Analyse-Plugins werden sofort deaktiviert, Plugins mit Konnektoren oder Embedding-Anbietern nach einem Neustart.</value></data>
+  <data name="PluginRescanned" xml:space="preserve"><value>Das Plugin-Verzeichnis wurde erneut gescannt.</value></data>
+  <data name="PluginReindexQueued" xml:space="preserve"><value>Indexierung für {0} Projekt(e) eingeplant.</value></data>
+  <data name="PluginState_blocked-by-configuration" xml:space="preserve"><value>Durch Konfiguration gesperrt</value></data>
+  <data name="PluginState_changed" xml:space="preserve"><value>Seit Freigabe geändert – erneut freigeben</value></data>
+  <data name="PluginState_approved" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="PluginState_active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="PluginState_requires-restart" xml:space="preserve"><value>Neustart erforderlich</value></data>
 </root>

@@ -47,6 +47,7 @@ public static class ApiEndpoints
         var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithProblemResponses();
         MapManagement(manage);
+        app.MapPluginAdministration();
         return app;
     }
 
