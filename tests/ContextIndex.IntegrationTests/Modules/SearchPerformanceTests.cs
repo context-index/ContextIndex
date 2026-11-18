@@ -143,9 +143,11 @@ public sealed class SqliteSearchOptimizationTests
 /// <summary>
 /// Performance smoke test: a few thousand chunks with hash embeddings. Bounds are generous (an order of magnitude above
 /// typical timings) so the test only catches gross regressions such as per-request reloads, full-table scans per result or
-/// serialized searches. Excluded with <c>--filter-not-trait "Category=Performance"</c> when needed.
+/// serialized searches. Excluded with <c>--filter-not-trait "Category=Performance"</c> when needed. Runs in a
+/// non-parallel collection: other test classes must not compete for the CPUs while timings are taken.
 /// </summary>
 [Trait("Category", "Performance")]
+[Collection(PerformanceCollection.Name)]
 public sealed class SearchPerformanceSmokeTests
 {
     private static readonly string[] Queries =
@@ -205,4 +207,10 @@ public sealed class SearchPerformanceSmokeTests
         if (parallelism >= 4)
             Assert.True(bestRatio <= 0.8, $"{parallelism} concurrent searches took {bestRatio:p0} of the sequential time (expected at most 80%).");
     }
+}
+
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class PerformanceCollection
+{
+    public const string Name = "Performance (not parallel)";
 }
