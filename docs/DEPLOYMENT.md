@@ -27,6 +27,22 @@ The image runs as a non-root user, contains `git`, stores data in the `/data` vo
 `127.0.0.1:5184` by Compose). To download the embedding model inside the container use the UI or
 `docker compose exec contextindex contextindex models download`.
 
+### Verifying a Docker deployment
+
+`.github/workflows/ci.yml` (job *docker*) builds the image and runs both Compose deployments with the examples mounted
+read-only, then executes `scripts/ci/smoke-api.sh` (login, project creation, indexing, search, read-only API key, MCP
+`tools/list`/`tools/call`) and checks that the mounted sources are unchanged. The same steps work on any machine with
+Docker:
+
+```bash
+docker build -f docker/Dockerfile -t contextindex:local .
+# compose.ci.yaml: services.contextindex.volumes: ["./examples:/sources/examples:ro"]
+docker compose -f compose.yaml -f compose.ci.yaml up -d --no-build
+scripts/ci/wait-healthy.sh contextindex
+docker compose -f compose.yaml -f compose.ci.yaml exec -T -e CONTEXTINDEX_ADMIN_PASSWORD='<password>' contextindex contextindex setup-admin admin
+scripts/ci/smoke-api.sh http://127.0.0.1:5184 admin '<password>' /sources/examples/shop-system
+```
+
 ## .NET Aspire
 
 Start `src/ContextIndex.AppHost`:

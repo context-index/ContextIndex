@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  build-test:
+    name: Build & test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    services:
+      # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
+      postgres:
+        image: ${{ matrix.os == 'ubuntu-latest' && 'pgvector/pgvector:pg17' || '' }}
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: contextindex_test
+        ports: ["55433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        run: dotnet build ContextIndex.sln -c Release
+      - name: Unit tests
+        run: dotnet test --project tests/ContextIndex.UnitTests -c Release --no-build
+      - name: Integration tests
+        shell: bash
+        run: |
+          if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
+            export CONTEXTINDEX_TEST_POSTGRES="Host=127.0.0.1;Port=55433;Database=contextindex_test;Username=postgres;Password=ci-only-password"
+          fi
+          dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+      - name: Blazor component tests
+        run: dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
+      - name: Browser end-to-end tests (Playwright)
+        if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
+        shell: pwsh
+        run: |
+          ./tests/ContextIndex.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+
+  docker:
+    name: Docker image + Compose (SQLite and PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ADMIN_PASSWORD: ci-only-Admin-Pass-1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f docker/Dockerfile -t contextindex:local .
+      - name: Compose override mounting the examples read-only
+        run: |
+          cat > compose.ci.yaml <<'EOF'
+          services:
+            contextindex:
+              image: contextindex:local
+              volumes:
+                - ./examples:/sources/examples:ro
+          EOF
+      - name: SQLite deployment
+        run: |
+          docker compose -f compose.yaml -f compose.ci.yaml up -d --no-build
+          scripts/ci/wait-healthy.sh contextindex
+          docker compose -f compose.yaml -f compose.ci.yaml exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$ADMIN_PASSWORD" contextindex contextindex setup-admin admin
+          bash scripts/ci/smoke-api.sh http://127.0.0.1:5184 admin "$ADMIN_PASSWORD" /sources/examples/shop-system
+          docker compose -f compose.yaml -f compose.ci.yaml exec -T contextindex contextindex info | tee info-sqlite.txt
+          grep -qi sqlite info-sqlite.txt
+      - name: SQLite logs
+        if: always()
+        run: docker compose -f compose.yaml -f compose.ci.yaml logs --no-color contextindex | tail -200
+      - name: Tear down SQLite deployment
+        if: always()
+        run: docker compose -f compose.yaml -f compose.ci.yaml down -v
+      - name: PostgreSQL + pgvector deployment
+        run: |
+          echo "CONTEXTINDEX_DB_PASSWORD=$(openssl rand -hex 16)" > .env
+          F="-f compose.yaml -f compose.postgres.yaml -f compose.ci.yaml"
+          docker compose $F up -d --no-build
+          scripts/ci/wait-healthy.sh contextindex
+          docker compose $F exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$ADMIN_PASSWORD" contextindex contextindex setup-admin admin
+          bash scripts/ci/smoke-api.sh http://127.0.0.1:5184 admin "$ADMIN_PASSWORD" /sources/examples/shop-system
+          docker compose $F exec -T contextindex contextindex info | tee info-pg.txt
+          grep -qi postgres info-pg.txt
+          docker compose $F exec -T postgres psql -U contextindex -d contextindex -tAc "select extname from pg_extension where extname='vector'" | grep -q vector
+      - name: PostgreSQL logs
+        if: always()
+        run: docker compose -f compose.yaml -f compose.postgres.yaml -f compose.ci.yaml logs --no-color | tail -300
+      - name: Tear down PostgreSQL deployment
+        if: always()
+        run: docker compose -f compose.yaml -f compose.postgres.yaml -f compose.ci.yaml down -v
+      - name: Sources stayed read-only
+        run: test -z "$(git status --porcelain -- examples)"
+
+  aspire-postgres:
+    name: Aspire AppHost (PostgreSQL profile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Trust the ASP.NET Core development certificate (dashboard uses HTTPS)
+        run: dotnet dev-certs https --trust || dotnet dev-certs https
+      - name: Run AppHost with PostgreSQL + pgvector
+        env:
+          ContextIndex__UsePostgres: "true"
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          dotnet build src/ContextIndex.AppHost -c Debug
+          nohup dotnet run --project src/ContextIndex.AppHost --no-build --launch-profile "Aspire (PostgreSQL + pgvector, requires Docker)" > apphost.log 2>&1 &
+          for i in $(seq 1 180); do curl -fsS http://127.0.0.1:5184/health >/dev/null 2>&1 && break; sleep 2; done
+          curl -fsS http://127.0.0.1:5184/health
+          docker ps --format '{{.Image}} {{.Status}}' | tee containers.txt
+          grep -q pgvector containers.txt
+      - name: AppHost log
+        if: always()
+        run: tail -200 apphost.log || true
