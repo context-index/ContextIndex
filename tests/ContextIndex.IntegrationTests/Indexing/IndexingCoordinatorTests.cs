@@ -1,0 +1,276 @@
+using System.Collections;
+using System.Reflection;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Settings;
+using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Indexing.Coordination;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace ContextIndex.IntegrationTests.Indexing;
+
+/// <summary>
+/// The durable indexing queue: coalescing, cancellation (queued and running), startup recovery, interval scheduling and
+/// debounced watchers. The coordinator is constructed directly on a CLI-style backend with a short scheduler interval;
+/// waits poll the database with generous timeouts instead of sleeping for fixed periods.
+/// </summary>
+public sealed class IndexingCoordinatorTests
+{
+    private static readonly TimeSpan Generous = TimeSpan.FromSeconds(90);
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static IndexingCoordinator Coordinator(TestEnvironment env, bool scheduling) => new(
+        env.Services.GetRequiredService<IServiceScopeFactory>(), env.Services.GetRequiredService<IIndexProgressTracker>(),
+        new IndexingOptions { EnableBackgroundScheduling = scheduling, SchedulerInterval = TimeSpan.FromMilliseconds(100), MaxConcurrentRuns = 1 },
+        NullLogger<IndexingCoordinator>.Instance);
+
+    private static async Task<string> DocsAsync(TestEnvironment env, string name, int files = 2)
+    {
+        var folder = Path.Combine(env.Root, "sources", name);
+        Directory.CreateDirectory(folder);
+        for (var i = 1; i <= files; i++) await File.WriteAllTextAsync(Path.Combine(folder, $"doc-{i}.md"), $"# Doc {i}\n\nContent {i}.\n", Ct);
+        return folder;
+    }
+
+    private static Task CreateAsync(TestEnvironment env, string id, string folder, IndexingMode mode, int? interval = null) =>
+        env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(TestEnvironment.Admin, new Project
+        {
+            Id = id, Name = id, IndexingMode = mode, IntervalMinutes = interval,
+            Folders = [new SourceFolder { Name = "docs", Path = folder, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+        }));
+
+    private static Task<List<IndexRun>> RunsAsync(TestEnvironment env, string projectId) =>
+        env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().Where(r => r.ProjectId == projectId).ToListAsync());
+
+    private static async Task<T> WaitForAsync<T>(Func<Task<T?>> probe, string what) where T : class
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        timeout.CancelAfter(Generous);
+        while (true)
+        {
+            if (await probe() is { } value) return value;
+            try { await Task.Delay(50, timeout.Token); }
+            catch (OperationCanceledException) when (!Ct.IsCancellationRequested) { Assert.Fail("Timed out waiting for " + what); }
+        }
+    }
+
+    private static Task<IndexRun> WaitForRunAsync(TestEnvironment env, string projectId, Func<IndexRun, bool> predicate, string what) =>
+        WaitForAsync(async () => (await RunsAsync(env, projectId)).FirstOrDefault(predicate), what);
+
+    private static async Task SettingsAsync(TestEnvironment env, Action<SystemSettings> change)
+    {
+        var store = env.Services.GetRequiredService<ISettingsStore>();
+        var settings = await store.GetAsync(Ct);
+        change(settings);
+        await store.SaveAsync(settings, "test", Ct);
+    }
+
+    private static bool Finished(IndexRun r) => r.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors or IndexRunStatus.Failed
+        or IndexRunStatus.Cancelled or IndexRunStatus.Interrupted;
+
+    [Fact]
+    public async Task Queued_requests_for_a_project_coalesce_and_upgrade_to_full_rebuilds()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false); // not started: runs stay queued
+
+        var first = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+        var second = await coordinator.EnqueueAsync("p", IndexTrigger.Watch, false, "b", Ct);
+        var third = await coordinator.EnqueueAsync("p", IndexTrigger.Api, true, "c", Ct);
+        Assert.Equal(first.Id, second.Id);
+        Assert.Equal(first.Id, third.Id);
+        var run = Assert.Single(await RunsAsync(env, "p"));
+        Assert.Equal(IndexRunStatus.Queued, run.Status);
+        Assert.True(run.FullRebuild);
+        Assert.Equal(IndexTrigger.Api, run.Trigger);
+        await Assert.ThrowsAsync<ContextIndex.Core.Security.NotFoundException>(() => coordinator.EnqueueAsync("missing", IndexTrigger.Api, false, null, Ct));
+    }
+
+    [Fact]
+    public async Task Queued_runs_can_be_cancelled_before_they_start()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+        Assert.True(await coordinator.CancelAsync(run.Id, Ct));
+        Assert.False(await coordinator.CancelAsync(run.Id, Ct)); // no longer queued
+        Assert.False(await coordinator.CancelAsync(Guid.NewGuid(), Ct));
+
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            // A new request is not absorbed by the cancelled run and is processed.
+            var next = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            Assert.NotEqual(run.Id, next.Id);
+            await WaitForRunAsync(env, "p", r => r.Id == next.Id && Finished(r), "the next run");
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        var runs = await RunsAsync(env, "p");
+        var cancelled = runs.Single(r => r.Id == run.Id);
+        Assert.Equal(IndexRunStatus.Cancelled, cancelled.Status);
+        Assert.Equal("Cancelled before start.", cancelled.Summary);
+        Assert.Null(cancelled.StartedAt);
+        Assert.Equal(IndexRunStatus.Succeeded, runs.Single(r => r.Id != run.Id).Status);
+    }
+
+    [Fact]
+    public async Task Running_runs_can_be_cancelled()
+    {
+        var hanging = new HangingAnalyzer();
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddSingleton<IContentAnalyzer>(hanging));
+        var folder = await DocsAsync(env, "p");
+        await File.WriteAllTextAsync(Path.Combine(folder, "hang-1.md"), "# Hang\n\nSlow.\n", Ct);
+        await CreateAsync(env, "p", folder, IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            await hanging.Started.WaitAsync(Generous, Ct);
+            Assert.True(coordinator.IsRunning("p"));
+            Assert.Contains(run.Id, coordinator.RunningRuns);
+            Assert.True(await coordinator.CancelAsync(run.Id, Ct));
+            var finished = await WaitForRunAsync(env, "p", r => r.Id == run.Id && Finished(r), "the cancelled run");
+            Assert.Equal(IndexRunStatus.Cancelled, finished.Status);
+            Assert.NotNull(finished.FinishedAt);
+            await WaitForAsync(() => Task.FromResult(coordinator.IsRunning("p") ? null : "idle"), "the project to become idle");
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task Startup_marks_interrupted_runs_and_resumes_queued_runs()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        var stale = new IndexRun { ProjectId = "p", Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow.AddMinutes(-5), QueuedAt = DateTimeOffset.UtcNow.AddMinutes(-6) };
+        var pending = new IndexRun { ProjectId = "p", Status = IndexRunStatus.Queued, Trigger = IndexTrigger.Api };
+        await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IIndexingDb>();
+            db.IndexRuns.AddRange(stale, pending);
+            return await db.SaveChangesAsync(Ct);
+        });
+
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var resumed = await WaitForRunAsync(env, "p", r => r.Id == pending.Id && Finished(r), "the queued run");
+            Assert.Equal(IndexRunStatus.Succeeded, resumed.Status);
+            Assert.Equal(2, resumed.FilesAdded);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        var interrupted = (await RunsAsync(env, "p")).Single(r => r.Id == stale.Id);
+        Assert.Equal(IndexRunStatus.Interrupted, interrupted.Status);
+        Assert.Equal("Interrupted by an application restart.", interrupted.Summary);
+        Assert.NotNull(interrupted.FinishedAt);
+    }
+
+    [Fact]
+    public async Task Startup_indexing_queues_scheduled_projects_but_not_manual_ones()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAsync(env, "scheduled", await DocsAsync(env, "scheduled"), IndexingMode.Interval, interval: 60);
+        await CreateAsync(env, "manual", await DocsAsync(env, "manual"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: true);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await WaitForRunAsync(env, "scheduled", Finished, "the startup run");
+            Assert.Equal(IndexTrigger.Startup, run.Trigger);
+            Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        // The scheduler (100 ms cycles) does not add a second run within the 60-minute interval; manual projects never run.
+        Assert.Single(await RunsAsync(env, "scheduled"));
+        Assert.Empty(await RunsAsync(env, "manual"));
+    }
+
+    [Fact]
+    public async Task Interval_projects_are_scheduled_when_due()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await SettingsAsync(env, s => s.IndexOnStartup = false);
+        await CreateAsync(env, "due", await DocsAsync(env, "due"), IndexingMode.Interval, interval: 1);
+        // A recent run (inside the interval) prevents scheduling; an old one makes the project due.
+        await CreateAsync(env, "recent", await DocsAsync(env, "recent"), IndexingMode.Interval, interval: 60);
+        var recentRun = new IndexRun { ProjectId = "recent", Status = IndexRunStatus.Succeeded, Trigger = IndexTrigger.Manual, QueuedAt = DateTimeOffset.UtcNow.AddMinutes(-5) };
+        var oldRun = new IndexRun { ProjectId = "due", Status = IndexRunStatus.Succeeded, Trigger = IndexTrigger.Manual, QueuedAt = DateTimeOffset.UtcNow.AddMinutes(-2) };
+        await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IIndexingDb>();
+            db.IndexRuns.AddRange(recentRun, oldRun);
+            return await db.SaveChangesAsync(Ct);
+        });
+        using var coordinator = Coordinator(env, scheduling: true);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var scheduled = await WaitForRunAsync(env, "due", r => r.Trigger == IndexTrigger.Schedule && Finished(r), "the scheduled run");
+            Assert.Equal(IndexRunStatus.Succeeded, scheduled.Status);
+            Assert.Equal("scheduler", scheduled.RequestedBy);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        Assert.Equal(1, (await RunsAsync(env, "due")).Count(r => r.Trigger == IndexTrigger.Schedule));
+        Assert.DoesNotContain(await RunsAsync(env, "recent"), r => r.Trigger == IndexTrigger.Schedule);
+    }
+
+    [Fact]
+    public async Task Watched_folders_trigger_one_debounced_run_for_a_burst_of_changes()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await SettingsAsync(env, s => { s.IndexOnStartup = false; s.WatchDebounceSeconds = 1; });
+        var folder = await DocsAsync(env, "w");
+        await CreateAsync(env, "w", folder, IndexingMode.Watch);
+        using var coordinator = Coordinator(env, scheduling: true);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            // Watchers are created by the first scheduler cycle.
+            await WaitForAsync(() => Task.FromResult(WatcherCount(coordinator) > 0 ? "ready" : null), "the file watcher");
+
+            for (var i = 0; i < 5; i++) await File.WriteAllTextAsync(Path.Combine(folder, "doc-1.md"), $"# Doc 1\n\nEdit {i}.\n", Ct);
+            await File.WriteAllTextAsync(Path.Combine(folder, "new.md"), "# New\n\nAdded.\n", Ct);
+            var run = await WaitForRunAsync(env, "w", r => r.Trigger == IndexTrigger.Watch && Finished(r), "the watch-triggered run");
+            Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+            Assert.Equal("watcher", run.RequestedBy);
+            Assert.Equal(3, run.FilesAdded); // first index of the folder: doc-1, doc-2 and the new file
+
+            // Changes to files that are not indexed (other extensions) do not trigger runs. This negative check
+            // necessarily waits for longer than the debounce period (1 s).
+            await File.WriteAllBytesAsync(Path.Combine(folder, "image.png"), [1, 2, 3], Ct);
+            await Task.Delay(TimeSpan.FromSeconds(2.5), Ct);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        Assert.Single(await RunsAsync(env, "w"), r => r.Trigger == IndexTrigger.Watch);
+    }
+
+    /// <summary>Number of projects with active file-system watchers (private state; test-only reflection).</summary>
+    private static int WatcherCount(IndexingCoordinator coordinator) =>
+        ((ICollection)typeof(IndexingCoordinator).GetField("watchers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(coordinator)!).Count;
+}
