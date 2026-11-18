@@ -9,10 +9,17 @@ and **embedding providers**. The built-in analyzers use exactly the same contrac
 Plugins run in-process with the permissions of ContextIndex. Therefore nothing is loaded unless an administrator explicitly:
 
 1. enables plugin loading: `ContextIndex:Plugins:Enabled = true`, and
-2. approves the exact assembly: add its SHA-256 (shown under **Administration → Plugins**) to `ContextIndex:Plugins:ApprovedSha256`.
+2. approves the exact assembly: add its SHA-256 (shown under **Administration → Plugins**) to `ContextIndex:Plugins:ApprovedSha256`, and
+3. approves every dependency the plugin ships: each additional assembly or native library in the plugin folder that is loaded
+   at runtime needs its own SHA-256 in `ApprovedSha256` (assemblies the host already provides are shared and need no approval).
+   Unapproved dependencies are not loaded; the plugin's status lists them.
 
-Each plugin is loaded into its own `AssemblyLoadContext` (only `ContextIndex.Core` is shared). Exceptions and timeouts in plugin
-code become diagnostics; a plugin that keeps failing is disabled for the rest of the indexing run (circuit breaker). Plugins must
+The plugin file is read once, hashed and loaded from exactly those bytes (`AssemblyLoadContext.LoadFromStream`), so replacing
+the file after the check has no effect; dependency assemblies are loaded the same way (native libraries are hash-checked
+immediately before loading). Each plugin is loaded into its own `AssemblyLoadContext` (only `ContextIndex.Core` is shared). Exceptions and timeouts in plugin
+code become diagnostics; analyzer calls run on the thread pool with a timeout (60 s per file, 20 min per corpus), so even a
+synchronously blocking analyzer cannot stall indexing; a plugin that keeps failing is disabled for the rest of the indexing run
+(circuit breaker, per run). Regular expressions without an explicit timeout get a 2-second default match timeout. Plugins must
 be read-only, deterministic and must not access the network.
 
 ## Writing a plugin
@@ -37,7 +44,8 @@ public sealed class MyPlugin : IContextIndexPlugin
    - `Relations` with the target key as written; the linker resolves it later (exact, by name, ambiguous, unresolved). Use
      `Certainty.Inferred` for guesses. Do not emit the document entity or `contains` edges (added centrally).
    - Optional `Chunks` (use `ChunkBuilder`), `Sections`, `Title`, `Diagnostics`.
-4. Build, copy the output folder to `<data>/plugins/<my-plugin>/`, approve the hash and restart.
+4. Build, copy the output folder to `<data>/plugins/<my-plugin>/`, approve the hash of the plugin assembly and of each shipped
+   dependency, and restart.
 
 The plugin assembly name must contain `Plugin`, start with `ContextIndex.Samples.`, or be accompanied by a
 `<AssemblyName>.contextindex-plugin` marker file.

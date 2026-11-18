@@ -23,6 +23,10 @@ docker compose exec contextindex contextindex setup-admin admin      # alternati
 ```
 
 Mount documentation and repositories **read-only** (`- /host/docs:/sources/docs:ro`) and register `/sources/...` paths in the UI.
+The container runs in local mode: the UI is reachable as `http://127.0.0.1:5184` / `http://localhost:5184`; for other host
+names set `AllowedHosts` explicitly. Git refuses repositories owned by a different UID than the container user; run the
+container with the owning UID (`user: "1000:1000"`) or, for trusted repositories only, set
+`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` (see CONFIGURATION.md → Git for the risk).
 The image runs as a non-root user, contains `git`, stores data in the `/data` volume and publishes port 8080 (mapped to
 `127.0.0.1:5184` by Compose). To download the embedding model inside the container use the UI or
 `docker compose exec contextindex contextindex models download`.
@@ -40,13 +44,19 @@ The AppHost uses the Aspire CLI bundle (orchestrator + dashboard) pinned to the 
 ## Central team server
 
 1. Set `ContextIndex__DeploymentMode=Central`, `ContextIndex__PublicBaseUrl=https://contextindex.example.org` and use PostgreSQL.
+   Configure `ContextIndex__AllowedSourceRoots__0=/srv/sources` (central mode refuses all local source paths until roots are
+   configured) and, for remote mirrors, optionally `ContextIndex__Git__AllowedRemoteHosts__0=git.example.org`.
 2. Terminate TLS at a reverse proxy (nginx, Traefik, IIS, Azure Front Door) or configure Kestrel certificates. When behind a proxy,
-   set `ContextIndex__TrustedProxies__0=<proxy ip>` and, only if the proxy talks plain HTTP to ContextIndex,
+   set `ContextIndex__TrustedProxies__0=<proxy ip>` (or `ContextIndex__TrustedNetworks__0=<cidr>`) and, only if the proxy talks plain HTTP to ContextIndex,
    `ContextIndex__AllowInsecureHttp=true`.
 3. Configure company SSO (`ContextIndex:Oidc`, see CONFIGURATION.md) and grant project access to users, roles or groups.
 4. Index approved branches with Git mode `Ref` or `RemoteMirror` and scope `Approved`; developers use API keys for remote MCP.
 5. Back up the database (PostgreSQL dumps) and the data directory's `keys` folder (Data Protection keys for cookies and the
-   encrypted connection string).
+   encrypted connection string). On Linux, configure `ContextIndex__DataProtection__CertificatePath` (PFX) so the key ring is
+   encrypted at rest, and restrict the data directory to the service account. On Windows the keys are protected with DPAPI
+   (tied to the service account; keep the account when migrating, or the keys must be recreated and users sign in again).
+6. The per-project indexing lock is a file in `<data>/locks`; it coordinates the web host and the CLI that use the same data
+   directory. If several web instances share one PostgreSQL database with separate data directories, let only one of them index.
 
 Sizing estimate (not benchmarked at that scale): start with 2 vCPU / 4 GB RAM for tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
 is CPU-bound (subsequent runs embed only changed text).
