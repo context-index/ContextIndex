@@ -478,17 +478,42 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
         // Quoted terms (no FTS syntax injection) with prefix matching for longer words (helps German compounds).
         var match = string.Join(" OR ", terms.Select(t => "\"" + t.Replace("\"", "", StringComparison.Ordinal) + "\"" + (t.Length >= 4 ? "*" : "")));
+        var limit = Math.Clamp(request.Limit, 1, 2000);
         await using var connection = await OpenAsync(cancellationToken);
+        // Common terms and prefixes match tens of thousands of chunks on large indexes. Ranking inside FTS5 first and joining
+        // only the best rows is much cheaper than joining every match before sorting. The result is identical whenever the
+        // window still contains `limit` rows that pass the filters (the ranking is a total order: score, then rowid); otherwise
+        // (selective filters, multi-project indexes) the exact join over all matches runs.
+        var window = Math.Min(limit * KeywordWindowFactor, MaxKeywordWindow);
+        var windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, window, cancellationToken);
+        return windowed.Count >= limit ? windowed : await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
+    }
+
+    internal const int KeywordWindowFactor = 4;
+    internal const int MaxKeywordWindow = 4000;
+
+    private static async Task<List<ChunkScore>> KeywordQueryAsync(SqliteConnection connection, string match, KnowledgeFilter filter, int limit, int? window,
+        CancellationToken cancellationToken)
+    {
         await using var command = connection.CreateCommand();
-        var sql = new StringBuilder("""
-            SELECT c.id, c.document_id, bm25(kn_chunks_fts) AS score
-            FROM kn_chunks_fts JOIN kn_chunks c ON c.id = kn_chunks_fts.rowid JOIN kn_documents d ON d.id = c.document_id
-            WHERE kn_chunks_fts MATCH $match
-            """);
+        var sql = new StringBuilder(window is null
+            ? """
+              SELECT c.id, c.document_id, bm25(kn_chunks_fts) AS score
+              FROM kn_chunks_fts JOIN kn_chunks c ON c.id = kn_chunks_fts.rowid JOIN kn_documents d ON d.id = c.document_id
+              WHERE kn_chunks_fts MATCH $match
+              """
+            : """
+              SELECT c.id, c.document_id, f.score
+              FROM (SELECT rowid AS id, bm25(kn_chunks_fts) AS score FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $match
+                    ORDER BY score, rowid LIMIT $window) AS f
+              CROSS JOIN kn_chunks c ON c.id = f.id CROSS JOIN kn_documents d ON d.id = c.document_id
+              WHERE 1=1
+              """);
         command.Parameters.AddWithValue("$match", match);
-        AppendFilter(sql, command, request.Filter);
-        sql.Append(" ORDER BY score LIMIT $limit");
-        command.Parameters.AddWithValue("$limit", Math.Clamp(request.Limit, 1, 2000));
+        if (window is { } w) command.Parameters.AddWithValue("$window", w);
+        AppendFilter(sql, command, filter);
+        sql.Append(" ORDER BY score, c.id LIMIT $limit");
+        command.Parameters.AddWithValue("$limit", limit);
         command.CommandText = sql.ToString();
         var results = new List<ChunkScore>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
