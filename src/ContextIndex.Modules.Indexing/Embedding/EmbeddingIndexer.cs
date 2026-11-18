@@ -30,11 +30,13 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
         var total = (int)Math.Min(int.MaxValue, await writer.CountPendingEmbeddingsAsync(provider.ModelKey, projects, cancellationToken));
         var done = 0;
-        var batchSize = 16;
+        // Local providers that parallelize internally (ONNX) take larger calls; remote servers keep small requests.
+        var batchSize = Math.Clamp(provider.PreferredBatchSize, 1, FetchSize);
+        var fetchSize = FetchSize - FetchSize % batchSize;
         progress?.Invoke(0, total);
         while (!cancellationToken.IsCancellationRequested)
         {
-            var work = await writer.GetPendingEmbeddingsAsync(provider.ModelKey, projects, FetchSize, cancellationToken);
+            var work = await writer.GetPendingEmbeddingsAsync(provider.ModelKey, projects, fetchSize, cancellationToken);
             if (work.Count == 0) break;
             var before = done;
             foreach (var batch in work.Chunk(batchSize))

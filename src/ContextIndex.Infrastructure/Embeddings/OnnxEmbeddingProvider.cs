@@ -9,25 +9,54 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// (int8-quantized, 384 dimensions; German/English documentation, queries in many languages including French
 /// and Italian). Mean pooling + L2 normalization. No network access.
 /// </summary>
+/// <remarks>
+/// Every text is inferred on its own (batch size 1, no padding) and several texts run concurrently on one shared
+/// session with single-threaded operators. Measured on CPU this is considerably faster than padded batches with
+/// intra-operator threads: padding to the longest text of a batch wastes much of the work for chunks of very different
+/// lengths, and the small matrices of one text do not parallelize well inside an operator. It also makes the vector of
+/// a text independent of the other texts of a call (the int8 model quantizes activations dynamically per tensor, so with
+/// padded batches the batch-mates influenced every vector) and reproducible across runs.
+/// </remarks>
 public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
 {
     private readonly EmbeddingProfile profile;
     private readonly string modelDirectory;
-    private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly Lock loadLock = new();
+    private readonly int parallelism;
     private InferenceSession? session;
     private UnigramTokenizer? tokenizer;
+    private string[]? inputNames;
+    private string? outputName;
     private string? loadError;
+    private bool disposed;
 
-    public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory)
+    public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory) : this(profile, modelsDirectory, DefaultParallelism)
+    {
+    }
+
+    /// <param name="profile">Embedding profile (model, prefixes, maximum input tokens).</param>
+    /// <param name="modelsDirectory">Directory that contains one folder per installed model.</param>
+    /// <param name="parallelism">Number of texts inferred concurrently (each on one thread).</param>
+    public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory, int parallelism)
     {
         this.profile = profile;
         modelDirectory = Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(profile.Model));
         Dimensions = profile.Dimensions;
+        this.parallelism = Math.Max(1, parallelism);
     }
+
+    /// <summary>
+    /// One worker per physical core (assuming two hardware threads per core) is the measured optimum: more workers only
+    /// add memory for concurrent activations without adding throughput.
+    /// </summary>
+    public static int DefaultParallelism => Math.Clamp(Environment.ProcessorCount / 2, 1, 16);
 
     public string ModelKey => profile.ModelKey;
     public int Dimensions { get; private set; }
     public string ModelDirectory => modelDirectory;
+
+    /// <summary>Enough texts per call to keep all workers busy until the end of the call.</summary>
+    public int PreferredBatchSize => Math.Clamp(parallelism * 16, 16, 256);
 
     public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken)
     {
@@ -43,119 +72,150 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         return Task.FromResult(new EmbeddingAvailability(true, "Local ONNX model ready."));
     }
 
-    public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+    /// <remarks>
+    /// Thread-safe: concurrent calls (a search query while the indexer embeds passages) share the session and do not wait
+    /// for each other. Results are returned in input order.
+    /// </remarks>
+    public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
     {
-        if (inputs.Count == 0) return [];
-        await gate.WaitAsync(cancellationToken);
-        try
+        if (inputs.Count == 0) return Task.FromResult<IReadOnlyList<float[]>>([]);
+        cancellationToken.ThrowIfCancellationRequested();
+        EnsureLoaded();
+        var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
+        var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, 512);
+        var results = new float[inputs.Count][];
+        if (inputs.Count == 1 || parallelism == 1)
         {
-            EnsureLoaded();
-            var prefix = purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix;
-            var results = new List<float[]>(inputs.Count);
-            var batchSize = Math.Clamp(profile.BatchSize, 1, 64);
-            for (var offset = 0; offset < inputs.Count; offset += batchSize)
+            for (var i = 0; i < inputs.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var batch = inputs.Skip(offset).Take(batchSize).Select(t => (prefix ?? "") + t).ToList();
-                results.AddRange(Run(batch));
+                results[i] = Embed(tokenizer!.Encode(prefix + inputs[i], maxTokens));
             }
-            return results;
+            return Task.FromResult<IReadOnlyList<float[]>>(results);
         }
-        finally
+
+        var encoded = new int[inputs.Count][];
+        var options = new ParallelOptions { MaxDegreeOfParallelism = parallelism };
+        RunParallel(() => Parallel.For(0, inputs.Count, options, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
+        // Longest texts first, so that the last texts of a call are short and all workers finish at about the same time.
+        var order = Enumerable.Range(0, inputs.Count).OrderByDescending(i => encoded[i].Length).ToArray();
+        var next = -1;
+        RunParallel(() => Parallel.For(0, Math.Min(parallelism, inputs.Count), options, _ =>
         {
-            gate.Release();
+            int position;
+            while (!cancellationToken.IsCancellationRequested && (position = Interlocked.Increment(ref next)) < order.Length)
+            {
+                var index = order[position];
+                results[index] = Embed(encoded[index]);
+            }
+        }));
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult<IReadOnlyList<float[]>>(results);
+    }
+
+    /// <summary>Surfaces the first failure of a parallel loop as itself (callers report its message).</summary>
+    private static void RunParallel(Action loop)
+    {
+        try
+        {
+            loop();
+        }
+        catch (AggregateException ex) when (ex.InnerExceptions.Count > 0)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerExceptions[0]).Throw();
         }
     }
 
     private void EnsureLoaded()
     {
-        if (session is not null && tokenizer is not null) return;
-        try
+        if (Volatile.Read(ref session) is not null) return;
+        lock (loadLock)
         {
-            tokenizer = UnigramTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
-            var options = new SessionOptions
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (session is not null) return;
+            try
             {
-                GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
-                ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
-                IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 8),
-                InterOpNumThreads = 1,
-            };
-            session = new InferenceSession(Path.Combine(modelDirectory, ModelCatalog.ModelFileName), options);
-            loadError = null;
-        }
-        catch (Exception ex) when (ex is OnnxRuntimeException or IOException or InvalidDataException or System.Text.Json.JsonException)
-        {
-            loadError = $"Loading model '{profile.Model}' failed: {ex.Message}";
-            throw new InvalidOperationException(loadError, ex);
+                var loadedTokenizer = UnigramTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
+                using var options = new SessionOptions
+                {
+                    GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
+                    ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
+                    // Parallelism comes from concurrent runs (one text each), not from splitting the small operators of one text.
+                    IntraOpNumThreads = 1,
+                    InterOpNumThreads = 1,
+                };
+                var loaded = new InferenceSession(Path.Combine(modelDirectory, ModelCatalog.ModelFileName), options);
+                var names = loaded.InputMetadata.Keys.ToArray();
+                var unsupported = names.FirstOrDefault(n => n is not ("input_ids" or "attention_mask" or "token_type_ids"));
+                if (unsupported is not null)
+                {
+                    loaded.Dispose();
+                    throw new InvalidDataException($"Unsupported model input '{unsupported}'.");
+                }
+                inputNames = names;
+                outputName = loaded.OutputMetadata.ContainsKey("last_hidden_state") ? "last_hidden_state" : loaded.OutputMetadata.Keys.First();
+                tokenizer = loadedTokenizer;
+                loadError = null;
+                Volatile.Write(ref session, loaded);
+            }
+            catch (Exception ex) when (ex is OnnxRuntimeException or IOException or InvalidDataException or System.Text.Json.JsonException)
+            {
+                loadError = $"Loading model '{profile.Model}' failed: {ex.Message}";
+                throw new InvalidOperationException(loadError, ex);
+            }
         }
     }
 
-    private List<float[]> Run(List<string> texts)
+    /// <summary>Runs the model on one tokenized text and returns the mean-pooled, L2-normalized vector.</summary>
+    private float[] Embed(int[] ids)
     {
-        var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, 512);
-        var encoded = texts.Select(t => tokenizer!.Encode(t, maxTokens)).ToList();
-        var batch = encoded.Count;
-        var length = encoded.Max(e => e.Length);
-        var inputIds = new long[batch * length];
-        var mask = new long[batch * length];
-        var types = new long[batch * length];
-        for (var b = 0; b < batch; b++)
+        var length = ids.Length;
+        var inputIds = new long[length];
+        var mask = new long[length];
+        var types = new long[length];
+        for (var i = 0; i < length; i++)
         {
-            var ids = encoded[b];
-            for (var i = 0; i < length; i++)
-            {
-                var index = b * length + i;
-                if (i < ids.Length) { inputIds[index] = ids[i]; mask[index] = 1; }
-                else inputIds[index] = tokenizer!.PadId;
-            }
+            inputIds[i] = ids[i];
+            mask[i] = 1;
         }
-        long[] shape = [batch, length];
+        long[] shape = [1, length];
         using var idsValue = OrtValue.CreateTensorValueFromMemory(inputIds, shape);
         using var maskValue = OrtValue.CreateTensorValueFromMemory(mask, shape);
         using var typesValue = OrtValue.CreateTensorValueFromMemory(types, shape);
-        var inputNames = session!.InputMetadata.Keys.ToList();
-        var values = new List<OrtValue>();
-        foreach (var name in inputNames)
+        var names = inputNames!;
+        var values = new OrtValue[names.Length];
+        for (var i = 0; i < values.Length; i++)
         {
-            values.Add(name switch
+            values[i] = names[i] switch
             {
                 "input_ids" => idsValue,
                 "attention_mask" => maskValue,
-                "token_type_ids" => typesValue,
-                _ => throw new InvalidDataException($"Unsupported model input '{name}'."),
-            });
+                _ => typesValue,
+            };
         }
         using var runOptions = new RunOptions();
-        var outputName = session.OutputMetadata.Keys.Contains("last_hidden_state") ? "last_hidden_state" : session.OutputMetadata.Keys.First();
-        using var outputs = session.Run(runOptions, inputNames, values, [outputName]);
+        using var outputs = session!.Run(runOptions, names, values, [outputName!]);
         var hidden = outputs[0].GetTensorDataAsSpan<float>();
-        var outShape = outputs[0].GetTensorTypeAndShape().Shape;
-        var dims = (int)outShape[^1];
+        var dims = (int)outputs[0].GetTensorTypeAndShape().Shape[^1];
         if (Dimensions == 0) Dimensions = dims;
         else if (Dimensions != dims) throw new InvalidDataException($"Model returned {dims} dimensions, profile expects {Dimensions}.");
 
-        var vectors = new List<float[]>(batch);
-        for (var b = 0; b < batch; b++)
-        {
-            var vector = new float[dims];
-            var count = 0;
-            for (var t = 0; t < length; t++)
-            {
-                if (mask[b * length + t] == 0) continue;
-                TensorPrimitives.Add(vector, hidden.Slice((b * length + t) * dims, dims), vector);
-                count++;
-            }
-            if (count > 0) TensorPrimitives.Divide(vector, count, vector);
-            var norm = TensorPrimitives.Norm(vector);
-            if (norm > 0) TensorPrimitives.Divide(vector, norm, vector);
-            vectors.Add(vector);
-        }
-        return vectors;
+        // Mean pooling over all tokens (one unpadded sequence: every token is attended), then L2 normalization.
+        var vector = new float[dims];
+        for (var t = 0; t < length; t++) TensorPrimitives.Add(vector, hidden.Slice(t * dims, dims), vector);
+        TensorPrimitives.Divide(vector, length, vector);
+        var norm = TensorPrimitives.Norm(vector);
+        if (norm > 0) TensorPrimitives.Divide(vector, norm, vector);
+        return vector;
     }
 
     public void Dispose()
     {
-        session?.Dispose();
-        gate.Dispose();
+        lock (loadLock)
+        {
+            disposed = true;
+            session?.Dispose();
+            session = null;
+        }
     }
 }

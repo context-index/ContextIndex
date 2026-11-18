@@ -40,6 +40,12 @@ public interface IEmbeddingProvider
     int Dimensions { get; }
     Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Number of passages the indexer sends per <see cref="EmbedAsync"/> call. Remote servers keep the conservative default
+    /// (one request per call); local providers that parallelize internally ask for more work per call.
+    /// </summary>
+    int PreferredBatchSize => 16;
 }
 
 public sealed record EmbeddingAvailability(bool Available, string Message);
