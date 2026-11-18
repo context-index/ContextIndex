@@ -54,12 +54,22 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         }
     }
 
+    /// <summary>
+    /// Memory-mapped reads (bytes): pages are read straight from the OS page cache, which all pooled connections share,
+    /// instead of being copied into each connection's private 2 MB page cache. On large indexes this makes FTS doclist
+    /// and row lookups several times faster. SQLite clamps the value to its compile-time maximum; files larger than the
+    /// mapping fall back to regular reads for the remainder. The database file is never truncated (no VACUUM), so the
+    /// mapping is safe on Windows as well.
+    /// </summary>
+    internal const long MmapSizeBytes = 2L * 1024 * 1024 * 1024;
+
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         var connection = new SqliteConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var pragma = connection.CreateCommand();
-        pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY;";
+        pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
+            $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)};";
         await pragma.ExecuteNonQueryAsync(cancellationToken);
         return connection;
     }
