@@ -186,12 +186,14 @@ else if (projects is not null)
     private void NameChanged(string? value)
     {
         newName = value;
+        FieldErrors.Remove("Name");
         if (!idEdited) newId = string.IsNullOrWhiteSpace(value) ? null : ProjectValidation.Slugify(value);
     }
 
     private void IdChanged(string? value)
     {
         newId = value?.Trim().ToLowerInvariant();
+        FieldErrors.Remove("Id");
         idEdited = !string.IsNullOrEmpty(value);
     }
 

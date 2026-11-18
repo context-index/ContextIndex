@@ -119,7 +119,11 @@ public static partial class ProjectValidation
         if (string.IsNullOrWhiteSpace(path)) return "";
         try
         {
-            var full = System.IO.Path.GetFullPath(Environment.ExpandEnvironmentVariables(path.Trim()));
+            var expanded = Environment.ExpandEnvironmentVariables(path.Trim());
+            // Relative paths are kept as entered so validation rejects them instead of silently resolving them
+            // against the server's working directory.
+            if (!System.IO.Path.IsPathFullyQualified(expanded)) return expanded;
+            var full = System.IO.Path.GetFullPath(expanded);
             return full.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)

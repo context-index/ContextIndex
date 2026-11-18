@@ -77,7 +77,14 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     /// </summary>
     protected async Task<bool> TryAsync(Func<Task> action, string? successMessage = null)
     {
-        FieldErrors.Clear();
+        if (FieldErrors.Count > 0)
+        {
+            // Render the cleared state first: MudBlazor inputs reset their error display when edited, so a field whose
+            // Error parameter stays true across two failed attempts would not show the second message otherwise.
+            FieldErrors.Clear();
+            StateHasChanged();
+            await Task.Yield();
+        }
         try
         {
             await action();
@@ -111,7 +118,8 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     protected string? ErrorFor(string key)
     {
         if (FieldErrors.TryGetValue(key, out var messages) && messages.Length > 0) return string.Join(" ", messages);
-        var match = FieldErrors.FirstOrDefault(e => e.Key.EndsWith("." + key, StringComparison.OrdinalIgnoreCase));
+        // Suffix matches ("Project.Name") must not pick up errors of collection items ("Folders[docs].Name").
+        var match = FieldErrors.FirstOrDefault(e => e.Key.EndsWith("." + key, StringComparison.OrdinalIgnoreCase) && !e.Key.Contains('['));
         return match.Value is { Length: > 0 } m ? string.Join(" ", m) : null;
     }
 

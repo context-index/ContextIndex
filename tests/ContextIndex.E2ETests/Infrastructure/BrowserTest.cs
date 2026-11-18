@@ -172,7 +172,18 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
 
     protected ILocator Snackbar(string text) => Page.Locator(".mud-snackbar").Filter(new() { HasText = text });
 
-    protected async Task ExpectSnackbarAsync(string text) => await Expect(Snackbar(text).First).ToBeVisibleAsync();
+    protected async Task ExpectSnackbarAsync(string text)
+    {
+        try
+        {
+            await Expect(Snackbar(text).First).ToBeVisibleAsync();
+        }
+        catch (PlaywrightException ex)
+        {
+            var shown = await Page.Locator(".mud-snackbar").AllInnerTextsAsync();
+            throw new PlaywrightException($"Snackbar '{text}' not shown. Visible snackbars: [{string.Join(" | ", shown)}]. {ex.Message}");
+        }
+    }
 
     protected ILocator Dialog => Page.GetByRole(AriaRole.Dialog);
 
