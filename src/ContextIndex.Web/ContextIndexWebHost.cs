@@ -218,7 +218,14 @@ public static class ContextIndexWebHost
         if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
         if (!app.Environment.IsDevelopment())
         {
-            app.UseExceptionHandler("/error", createScopeForErrors: true);
+            // API, MCP and OAuth callers get an RFC 7807 problem response, UI requests the error page; exception details are
+            // only logged (by the exception handler middleware).
+            app.UseWhen(context => IsMachineEndpoint(context.Request.Path), machine => machine.UseExceptionHandler(new ExceptionHandlerOptions
+            {
+                ExceptionHandler = context => Results.Problem(SafeErrors.GenericMessage, statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected error").ExecuteAsync(context),
+            }));
+            app.UseWhen(context => !IsMachineEndpoint(context.Request.Path), ui => ui.UseExceptionHandler("/error", createScopeForErrors: true));
             if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
         }
         if (options.OAuth.Enabled) app.UseMiddleware<OAuthTransportSecurityMiddleware>();
