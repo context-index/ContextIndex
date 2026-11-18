@@ -60,16 +60,22 @@ public sealed class SearchService(
             };
             var candidateLimit = Math.Min(600, page * pageSize * 4 + 20);
 
-            IReadOnlyList<ChunkScore> keyword = [];
-            if (mode != SearchModes.Semantic)
-                keyword = await reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit), cancellationToken);
-
-            var semanticLists = new List<IReadOnlyList<ChunkScore>>();
-            var semanticAvailable = false;
-            if (mode != SearchModes.Keyword)
-            {
-                (semanticLists, semanticAvailable) = await SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, cancellationToken);
-            }
+            // Keyword retrieval, semantic retrieval (query embedding + vector search) and the related-entity lookup are
+            // independent reads (each opens its own connection), so they run concurrently: hybrid latency becomes the
+            // slowest of them rather than the sum. Task.WhenAll observes every task, also when one of them fails.
+            var keywordTask = mode != SearchModes.Semantic
+                ? reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit), cancellationToken)
+                : Task.FromResult<IReadOnlyList<ChunkScore>>([]);
+            var semanticTask = mode != SearchModes.Keyword
+                ? SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, cancellationToken)
+                : Task.FromResult((new List<IReadOnlyList<ChunkScore>>(), false));
+            var relatedTask = request.IncludeRelatedEntities
+                ? RelatedEntitiesAsync(scope, query, projects, cancellationToken)
+                : Task.FromResult<IReadOnlyList<RelatedEntitySummary>>([]);
+            await Task.WhenAll(keywordTask, semanticTask, relatedTask);
+            var keyword = await keywordTask;
+            var (semanticLists, semanticAvailable) = await semanticTask;
+            var related = await relatedTask;
 
             var modeUsed = mode switch
             {
@@ -80,7 +86,6 @@ public sealed class SearchService(
                 warnings.Add("Semantic search is unavailable for the selected projects; results are keyword-only.");
 
             var fused = Fuse(keyword, semanticLists);
-            var related = request.IncludeRelatedEntities ? await RelatedEntitiesAsync(scope, query, projects, cancellationToken) : [];
             if (related.Count > 0) BoostDefiningDocuments(fused, related);
 
             var ordered = fused.Values.OrderByDescending(f => f.Score).ThenBy(f => f.DocumentId).ThenBy(f => f.ChunkId).ToList();
