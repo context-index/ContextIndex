@@ -10,7 +10,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | ModelContextProtocol (C# SDK) | MIT (Apache-2.0 for some files) | MCP server |
 | MudBlazor | MIT | UI components |
 | Scalar.AspNetCore | MIT | interactive API docs |
-| OpenIddict.EntityFrameworkCore | Apache-2.0 | identity data model |
+| OpenIddict (AspNetCore, EntityFrameworkCore) | Apache-2.0 | OAuth 2.1 authorization server for remote MCP clients, identity data model |
 | Markdig | BSD-2-Clause | Markdown parsing |
 | YamlDotNet | MIT | front matter |
 | AngleSharp | MIT | HTML/SVG parsing |

@@ -5,9 +5,44 @@ ContextIndex exposes the same read-only tools over two transports:
 | Transport | Endpoint | Authentication | Use |
 |---|---|---|---|
 | stdio | `contextindex mcp` (CLI) | local process (reads the local data directory) | a developer's own machine |
-| Streamable HTTP | `http(s)://<host>/mcp` | API key: `Authorization: Bearer cix_...` (or `X-Api-Key`) | shared/central servers |
+| Streamable HTTP | `http(s)://<host>/mcp` | OAuth 2.1 access token (`Authorization: Bearer <token>`, see below) or API key (`Authorization: Bearer cix_...` / `X-Api-Key`) | shared/central servers |
 
 No tool can modify sources, documentation, Git history or configuration. Results are limited to the projects the caller can read.
+
+## OAuth for remote MCP clients
+
+ContextIndex embeds an OAuth 2.1 authorization server (OpenIddict) following the MCP authorization specification, so MCP clients
+can sign users in interactively instead of handling API keys:
+
+1. An unauthenticated request to `/mcp` returns `401` with
+   `WWW-Authenticate: Bearer resource_metadata="https://<host>/.well-known/oauth-protected-resource/mcp"`.
+2. The protected resource metadata (RFC 9728, also at `/.well-known/oauth-protected-resource`) names the resource
+   `https://<host>/mcp`, the authorization server `https://<host>/` and the scope `contextindex.read`.
+3. The client reads the authorization server metadata (`/.well-known/oauth-authorization-server` or
+   `/.well-known/openid-configuration`) and starts the **authorization code flow with PKCE (S256 only)** at `/connect/authorize`,
+   passing `resource=https://<host>/mcp` (RFC 8707).
+4. The user signs in to ContextIndex (local account or company SSO) and approves the **consent page** (client name, requested
+   scopes, read-only notice). The decision is remembered per user and client until revoked.
+5. The client redeems the code at `/connect/token` and receives an access token (1 h) and, with `offline_access`, a rotating
+   refresh token (14 days). Tokens can be revoked at `/connect/revoke` (RFC 7009).
+
+Access tokens are **read-only** and bound to the MCP resource (audience): they work on `/mcp` and the read endpoints of the HTTP
+API, never on management or administration endpoints, and only for the projects the user can read. Every request re-checks the
+user: disabling or deleting the account, a password change or an administrator role change invalidates all of the user's tokens.
+
+**Register a client** under *Administration → OAuth clients* (or `POST /api/v1/admin/oauth-clients`, see [API.md](API.md)):
+display name, optional client ID, and redirect URIs. Clients are public (no secret). Loopback redirect URIs registered **without a
+port** (e.g. `http://127.0.0.1/callback`, `http://localhost/callback`) accept any port, as native/CLI agents use ephemeral ports
+(RFC 8252); HTTPS and reverse-domain private-use schemes (`com.example.app:/oauth`) are also allowed.
+
+**Dynamic client registration** (RFC 7591, `POST /connect/register`) is disabled by default. Enable it with
+`ContextIndex:RemoteMcp:AllowDynamicClientRegistration=true` for clients that can only self-register; it accepts public clients
+with loopback or HTTPS redirect URIs only, is rate limited and audited, and the consent page warns that such clients were not
+reviewed by an administrator.
+
+Configure the MCP client with the server URL only (`https://<host>/mcp`); clients that support OAuth discover everything else.
+If a client cannot self-register, give it the client ID created by the administrator and a matching loopback redirect URI.
+Plain HTTP is accepted only from loopback clients (local mode) or with `ContextIndex:AllowInsecureHttp` behind a TLS proxy.
 
 ## Client configuration
 
@@ -32,6 +67,9 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
   "inputs": [{ "id": "contextindexKey", "type": "promptString", "password": true, "description": "ContextIndex API key" }]
 }
 ```
+
+For OAuth instead of an API key, omit the header (`claude mcp add --transport http contextindex https://contextindex.example.org/mcp`,
+or `"type": "http", "url": ".../mcp"` without `headers` in VS Code); the client then runs the sign-in flow described above.
 
 **Cursor / other clients:** command `contextindex`, args `["mcp"]`, or URL + header as above. Set
 `ContextIndex__DataDirectory` in the server's environment if the index lives in a non-default folder.

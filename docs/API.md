@@ -11,6 +11,7 @@ All responses are JSON (`camelCase`, enums as strings, nulls omitted). Errors us
 |---|---|---|
 | Browser session | cookie from `/account/login` | everything the user's roles/permissions allow; state-changing requests must send `X-Requested-With: ContextIndex` |
 | API key | `X-Api-Key: cix_...` or `Authorization: Bearer cix_...` | **read-only** knowledge endpoints for the owner's projects (optionally restricted per key); never management or administration |
+| OAuth access token | `Authorization: Bearer <access token>` from the embedded authorization server ([MCP.md](MCP.md#oauth-for-remote-mcp-clients)) | **read-only** knowledge endpoints and `/mcp` for the user's projects; the token must be issued for the resource `https://<host>/mcp`; never management or administration |
 
 Create keys under **API keys** in the UI (`POST /api/v1/account/api-keys` with a browser session). Keys are shown once, stored as
 SHA-256 hashes, can expire and are revocable immediately. Revoking a user's access revokes their keys' access as well.
@@ -40,7 +41,22 @@ SHA-256 hashes, can expire and are revocable immediately. Revoking a user's acce
 `GET /api/v1/manage/runs/diagnostics`, `GET/POST/DELETE /api/v1/account/api-keys`, `GET /api/v1/reports/statistics`,
 `GET /api/v1/reports/summary.html`, `GET /api/v1/reports/summary.pdf`. Administrators: `GET/PUT /api/v1/admin/settings`,
 `GET/PUT /api/v1/admin/embedding-profiles/{id}`, `GET /api/v1/admin/models`, `POST /api/v1/admin/models/{id}/download`,
-`GET /api/v1/admin/users`, `GET /api/v1/admin/permissions`, `GET /api/v1/admin/audit`.
+`GET /api/v1/admin/users`, `GET /api/v1/admin/permissions`, `GET /api/v1/admin/audit`, OAuth clients:
+`GET/POST /api/v1/admin/oauth-clients`, `GET/PUT/DELETE /api/v1/admin/oauth-clients/{clientId}`
+(body `{"clientId": "optional", "displayName": "My agent", "redirectUris": ["http://127.0.0.1/callback"]}`; deleting a client
+revokes its consents and tokens).
+
+## OAuth 2.1 / OpenID Connect endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /.well-known/oauth-authorization-server`, `GET /.well-known/openid-configuration` | Authorization server metadata (RFC 8414 / OIDC discovery) |
+| `GET /.well-known/oauth-protected-resource[/mcp]` | Protected resource metadata for `/mcp` (RFC 9728) |
+| `GET/POST /connect/authorize` | Authorization code flow (PKCE S256 required, `resource` = `https://<host>/mcp`), sign-in and consent |
+| `POST /connect/token` | `authorization_code` and `refresh_token` grants (public clients: `client_id`, no secret) |
+| `POST /connect/revoke` | Token revocation (RFC 7009) |
+| `GET /.well-known/jwks` | Token signing keys |
+| `POST /connect/register` | Dynamic client registration (RFC 7591), only with `RemoteMcp:AllowDynamicClientRegistration=true` |
 
 ## Examples
 

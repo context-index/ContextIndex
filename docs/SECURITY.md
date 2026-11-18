@@ -8,7 +8,7 @@
 - **Offline by default:** no telemetry, no external AI APIs. The only outbound connections are an administrator-initiated model
   download (pinned revision, SHA-256 verified), configured Git remotes and the configured OIDC provider. Embedding endpoints are
   loopback-only unless explicitly allowed per profile.
-- **Least privilege:** API keys are read-only; administration requires an interactive session with the
+- **Least privilege:** API keys and OAuth access tokens are read-only; administration requires an interactive session with the
   Administrator role; project access is enforced in every query (unknown and unauthorized projects are indistinguishable).
 
 ## Authentication
@@ -17,25 +17,43 @@
 - Cookies: HttpOnly, SameSite=Lax, Secure in central mode, 8 h sliding expiration. Login, logout and setup forms use antiforgery
   tokens. Cookie-authenticated state-changing API calls additionally require `X-Requested-With: ContextIndex`.
 - First-run setup is possible only while no user exists, from the local machine or with a one-time token printed to the server log.
-- External OpenID Connect sign-in (authorization code + PKCE) with group-to-role mapping.
+- External OpenID Connect sign-in (authorization code + PKCE) with group-to-role mapping. Provider errors, invalid state, nonce or
+  correlation end on the sign-in page (audited). Accounts are linked only by provider subject (`sub`), never by user name or e-mail.
+  The integration is verified automatically against a **simulated** OIDC provider (`tests/ContextIndex.TestIdentityProvider`),
+  not against a real company IdP — validate your provider's claims (groups, `preferred_username`) before rollout.
+- OAuth 2.1 authorization server for remote MCP clients (see [MCP.md](MCP.md#oauth-for-remote-mcp-clients)): authorization code
+  flow with mandatory PKCE (S256 only), no implicit or password grants, public clients registered by administrators (dynamic
+  registration off by default), exact redirect URI matching (loopback any-port per RFC 8252), explicit antiforgery-protected
+  consent, rotating refresh tokens, revocation, authorization-code replay detection. Access tokens are encrypted and signed JWTs
+  bound to the MCP resource (audience), carry only `contextindex.read`, and are re-validated against the user (enabled, not locked
+  out, unchanged security stamp) and against the token/authorization store (revocation) on every request.
+- Token keys: RSA keys generated once per installation and stored in `<data>/keys/oauth-*.key`, encrypted with ASP.NET Core Data
+  Protection (whose key ring lives in the same folder — protect and back up that folder), or PKCS#12 certificates from
+  configuration. Development certificates and ephemeral keys are never used.
 - API keys: 256-bit random secrets (`cix_` prefix), stored as SHA-256, optional expiry and project restriction, revocable,
   last-use tracking. Effective access = key restriction ∩ the owner's current permissions.
 
 ## Authorization
 
 Roles: **Administrator** (everything), **Maintainer** (manage projects granted with *Manage*), **Reader** (read granted projects).
-Grants can target users, roles or external groups, per project or for all projects (`*`).
+Grants can target users, roles or external groups, per project or for all projects (`*`). API keys and OAuth tokens never satisfy
+the interactive, management or administration policies; their project access is the owner's user and role grants (group grants
+from an external sign-in apply to the interactive session only).
 
 ## Hardening
 
-Rate limiting (sign-in/setup: 10 per 5 minutes per IP; API/MCP: token bucket per user/key), security headers (CSP,
+Rate limiting (sign-in/setup and dynamic client registration: 10 per 5 minutes per IP; OAuth authorize/token/revoke: 60 per
+minute per IP; API/MCP: token bucket per user/key), OAuth endpoints over HTTPS only (plain HTTP from loopback clients or with
+`AllowInsecureHttp` behind a TLS proxy), CSP `form-action` extended only by the registered redirect origin of a pending
+authorization request, security headers (CSP,
 `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`), `Cache-Control: no-store` for API/MCP,
 HSTS in central mode, loopback-only binding in local mode, problem-details errors without stack traces in production.
 
 ## Audit
 
-Security-relevant events (sign-in success/failure/lockout, setup, user/permission changes, API key creation/revocation, project
-changes) are written to the audit log (UI: *Administration → Audit log*) and to the structured application log.
+Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
+creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
+rejected refreshes, project changes) are written to the audit log (UI: *Administration → Audit log*) and to the structured application log.
 
 ## Plugins
 
