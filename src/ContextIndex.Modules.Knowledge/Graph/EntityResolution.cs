@@ -20,7 +20,8 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader)
         var input = keyOrName.Trim();
         if (input.Length is 0 or > 512) throw new ArgumentException("An entity key or name of 1-512 characters is required.");
         var prefix = EntityKey.KindPrefix(input);
-        if (prefix.Length > 0 && !input.Contains(' ', StringComparison.Ordinal) && IsKnownPrefix(prefix))
+        // Keys may contain spaces ("endpoint:get /api/orders", "feature:order management").
+        if (prefix.Length > 0 && IsKnownPrefix(prefix))
         {
             var normalized = SqlKinds.Contains(prefix, StringComparer.Ordinal)
                 ? prefix + ":" + EntityKey.SqlName(input[(prefix.Length + 1)..])

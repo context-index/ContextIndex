@@ -44,7 +44,7 @@ public sealed class CrossProjectImpactTests
         // Verified database facts: FK from order lines, index on the table, procedure writing it.
         Assert.Contains("table:sales.orderlines", affected.Keys);
         Assert.Equal("verified", affected["table:sales.orderlines"].PathCertainty);
-        Assert.Contains(affected.Keys, k => k.StartsWith("index:sales.orders.", StringComparison.Ordinal));
+        Assert.Contains(impact.IncludedParts, p => p.Key.StartsWith("index:sales.orders.", StringComparison.Ordinal));
         Assert.Contains("procedure:sales.usp_closeorder", affected.Keys);
         // Backend code: the EF entity mapped to the table and the repository with SQL against it (inferred).
         Assert.Contains("type:shop.backend.order", affected.Keys);
@@ -60,6 +60,9 @@ public sealed class CrossProjectImpactTests
         Assert.All(strict.Groups.SelectMany(g => g.Items), i => Assert.NotEqual("inferred", i.PathCertainty));
 
         // The mobile client's REST call resolves to the backend endpoint across projects.
+        var endpoints = await env.WithScopeAsync(async sp => (await sp.GetRequiredService<GraphService>().FindEntitiesAsync(TestEnvironment.Admin,
+            new EntitySearchRequest { Kinds = ["endpoint"], PageSize = 50 }, CancellationToken.None)).Items.Select(e => e.Key + "@" + string.Join(",", e.Projects)).ToList());
+        Assert.Contains("endpoint:post /api/orders/{id}/close@shop-backend,shop-mobile", endpoints);
         var client = await env.WithScopeAsync(sp => sp.GetRequiredService<GraphService>().TraceAsync(TestEnvironment.Admin,
             new TraceRequest { Key = "endpoint:post /api/orders/{id}/close", Direction = TraversalDirection.Upstream, Depth = 2 }, CancellationToken.None));
         Assert.Contains(client.Nodes, n => n.Projects.Contains("shop-mobile"));
