@@ -124,8 +124,11 @@ public sealed class ConnectionStringLoggingTests
         Assert.SkipUnless(PostgresTestDatabase.IsConfigured, PostgresTestDatabase.SkipReason);
         await using var database = new PostgresTestDatabase();
         await database.InitializeAsync();
-        const string password = "Pg-password-never-logged-91";
-        var connectionString = new Npgsql.NpgsqlConnectionStringBuilder(database.ConnectionString) { Password = password }.ToString();
+        // Servers with password authentication need the configured password; trust-auth test servers accept a marker one.
+        var builder = new Npgsql.NpgsqlConnectionStringBuilder(database.ConnectionString);
+        var password = string.IsNullOrEmpty(builder.Password) ? "Pg-password-never-logged-91" : builder.Password;
+        builder.Password = password;
+        var connectionString = builder.ToString();
         await using var factory = new Factory(connectionString);
         await factory.EnsureAdminAsync();
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
