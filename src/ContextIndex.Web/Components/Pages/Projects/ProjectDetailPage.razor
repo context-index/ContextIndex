@@ -133,6 +133,10 @@ else
         {
             <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@folderError</MudAlert>
         }
+        @foreach (var mixing in WorktreeMixingWarnings())
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2" data-testid="worktree-mixing">@L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches)]</MudAlert>
+        }
         @if (edit.Folders.Count == 0)
         {
             <MudAlert Severity="Severity.Info" Dense="true">@L["NoFoldersHint"]</MudAlert>
@@ -450,6 +454,11 @@ else
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ProjectService>().DeleteAsync(scope, Id, ct)), L["ProjectDeleted", name]))
             Navigation.NavigateTo("/projects");
     }
+
+    /// <summary>GIT-09: working-tree folders of this project that are different worktrees/branches of one repository.</summary>
+    private IReadOnlyList<WorktreeMixingWarning> WorktreeMixingWarnings() => edit is null ? [] : WorktreeMixing.Detect(edit.Folders
+        .Where(f => f.GitMode is GitMode.Auto or GitMode.WorkingTree && git.ContainsKey(f.Id))
+        .Select(f => (f.Name, git[f.Id].Revision)));
 
     private async Task LoadGitAsync()
     {
