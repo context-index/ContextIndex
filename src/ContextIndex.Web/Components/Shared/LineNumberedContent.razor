@@ -1,0 +1,30 @@
+@* Renders document lines with stable line-number anchors (id = IdPrefix + line number). *@
+<div class="ci-source" role="region" aria-label="@AriaLabel">
+    @for (var i = 0; i < Lines.Count; i++)
+    {
+        var number = StartLine + i;
+        <div id="@(IdPrefix + number)" class="@(IsHighlighted(number) ? "ci-line ci-line-hl" : "ci-line")" data-line="@number">
+            <span class="ci-ln" aria-hidden="true">@number</span><span class="ci-lc">@(Lines[i].Length == 0 ? " " : Lines[i])</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Lines { get; set; } = [];
+    /// <summary>1-based number of the first line in <see cref="Lines"/>.</summary>
+    [Parameter] public int StartLine { get; set; } = 1;
+    [Parameter] public int? HighlightStart { get; set; }
+    [Parameter] public int? HighlightEnd { get; set; }
+    [Parameter] public string IdPrefix { get; set; } = "L";
+    [Parameter] public string? AriaLabel { get; set; }
+
+    private bool IsHighlighted(int line) =>
+        HighlightStart is { } start && line >= start && line <= (HighlightEnd is { } end && end >= start ? end : start);
+
+    /// <summary>Splits indexed content (LF or CRLF) into display lines.</summary>
+    public static IReadOnlyList<string> Split(string? content)
+    {
+        if (string.IsNullOrEmpty(content)) return [];
+        return content.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+    }
+}

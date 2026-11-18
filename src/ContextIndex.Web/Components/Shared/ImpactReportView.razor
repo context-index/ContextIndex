@@ -1,0 +1,118 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+
+<CompletenessAlert Completeness="Report.Completeness" IncludedCertainty="@Report.IncludedCertainty" />
+
+<MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-3">
+    <MudText Typo="Typo.subtitle1">@L["AffectedTotal", Report.Groups.Sum(g => g.Count)]</MudText>
+    <MudText Typo="Typo.body2" Class="ci-muted">@L["AffectedProjects"]:</MudText>
+    @foreach (var project in Report.AffectedProjects)
+    {
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Href="@Ui.ProjectUrl(project)" Class="ci-chip">@project</MudChip>
+    }
+</MudStack>
+
+@if (Report.IncludedParts.Count > 0)
+{
+    <MudText Typo="Typo.body2" Class="mb-2">
+        <span class="ci-muted">@L["IncludedParts", Report.IncludedParts.Count]:</span>
+        @foreach (var part in Report.IncludedParts.Take(30))
+        {
+            <MudLink Href="@Ui.EntityUrl(part.Key)" Typo="Typo.body2" Class="mr-2">@part.Name</MudLink>
+        }
+        @if (Report.IncludedParts.Count > 30)
+        {
+            <span class="ci-muted">@L["MoreItems", Report.IncludedParts.Count - 30]</span>
+        }
+    </MudText>
+}
+
+@if (Report.Groups.Count == 0)
+{
+    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["NoImpactFound"]</MudAlert>
+}
+else
+{
+    <MudExpansionPanels MultiExpansion="true" Elevation="0" Outlined="true">
+        @foreach (var group in Report.Groups)
+        {
+            <MudExpansionPanel Expanded="@(Report.Groups.Count <= 4)" @key="group.Kind">
+                <TitleContent>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudText Typo="Typo.subtitle1">@group.Kind</MudText>
+                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" Class="ci-chip">@group.Count</MudChip>
+                    </MudStack>
+                </TitleContent>
+                <ChildContent>
+                    <MudTable Items="group.Items" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="ImpactItem">
+                        <HeaderContent>
+                            <MudTh>@L["Name"]</MudTh>
+                            <MudTh Style="text-align:right">@L["Distance"]</MudTh>
+                            <MudTh>@L["PathCertainty"]</MudTh>
+                            <MudTh>@L["Explanation"]</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="@L["Name"]">
+                                <MudLink Href="@Ui.EntityUrl(context.Entity.Key)">@context.Entity.Name</MudLink>
+                                <MudText Typo="Typo.caption" Class="ci-muted">@string.Join(", ", context.Entity.Projects)</MudText>
+                                @if (context.Entity.Location is { } location)
+                                {
+                                    <div><LocationLink Location="location" /></div>
+                                }
+                            </MudTd>
+                            <MudTd DataLabel="@L["Distance"]" Style="text-align:right">@context.Distance</MudTd>
+                            <MudTd DataLabel="@L["PathCertainty"]"><CertaintyChip Certainty="@context.PathCertainty" /></MudTd>
+                            <MudTd DataLabel="@L["Explanation"]">
+                                <MudText Typo="Typo.body2" Class="ci-break">@context.Explanation</MudText>
+                                @if (context.Path.Count > 0)
+                                {
+                                    <div class="mt-1">
+                                        @foreach (var edge in context.Path)
+                                        {
+                                            <div class="ci-mono ci-break" style="font-size:.78rem">
+                                                <MudLink Href="@Ui.EntityUrl(edge.From)" Typo="Typo.caption">@edge.From</MudLink>
+                                                <span class="ci-muted"> —@edge.Kind→ </span>
+                                                <MudLink Href="@Ui.EntityUrl(edge.To)" Typo="Typo.caption">@edge.To</MudLink>
+                                                @if (edge.Evidence.DocumentId > 0)
+                                                {
+                                                    <MudLink Href="@Ui.DocumentUrl(edge.Evidence.DocumentId, edge.Evidence.StartLine)" Typo="Typo.caption" Class="ml-1">[@L["Evidence"]]</MudLink>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </ChildContent>
+            </MudExpansionPanel>
+        }
+    </MudExpansionPanels>
+}
+
+@if (Report.UnresolvedEdges.Count > 0)
+{
+    <MudText Typo="Typo.subtitle1" Class="mt-4">@L["UnresolvedReferences"] (@Report.UnresolvedEdges.Count)</MudText>
+    <MudText Typo="Typo.caption" Class="ci-muted">@L["UnresolvedReferencesHint"]</MudText>
+    <EdgeTable Edges="Report.UnresolvedEdges" />
+}
+
+@if (Report.Cycles.Count > 0)
+{
+    <MudText Typo="Typo.subtitle1" Class="mt-4">@L["Cycles"]</MudText>
+    @foreach (var cycle in Report.Cycles)
+    {
+        <MudText Typo="Typo.body2" Class="ci-mono ci-break">@string.Join(" → ", cycle)</MudText>
+    }
+}
+
+@if (!string.IsNullOrEmpty(Report.Mermaid))
+{
+    <CopyableCode Code="@Report.Mermaid" Title="@L["ImpactDiagramMermaid"]" Class="mt-4" />
+}
+
+<MudText Typo="Typo.caption" Class="ci-muted d-block mt-3">@Report.Disclaimer</MudText>
+
+@code {
+    [Parameter, EditorRequired] public ImpactReport Report { get; set; } = default!;
+}

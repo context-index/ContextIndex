@@ -1,0 +1,387 @@
+@page "/explore/entity"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Graph
+@inject ISettingsStore SettingsStore
+
+<PageTitle>@(details?.Entity.Name ?? L["Entity"]) · ContextIndex</PageTitle>
+
+@if (string.IsNullOrWhiteSpace(Key))
+{
+    <PageHeader Title="@L["Entity"]" />
+    <MudAlert Severity="Severity.Info">@L["EntityKeyMissing"]</MudAlert>
+    <MudButton Href="/explore" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="mt-3">@L["Explore"]</MudButton>
+}
+else if (loading && details is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (candidates is not null)
+{
+    <PageHeader Title="@Key" Subtitle="@L["AmbiguousEntity"]" />
+    <AmbiguousCandidates Candidates="candidates" />
+}
+else if (details is null)
+{
+    <PageHeader Title="@Key" />
+    <MudAlert Severity="Severity.Warning">@(notFound ?? L["EntityNotFound"])</MudAlert>
+    <MudButton Href="@("/explore?q=" + Uri.EscapeDataString(Key))" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Search" Class="mt-3">@L["SearchSimilarEntities"]</MudButton>
+}
+else
+{
+    var entity = details.Entity;
+    <PageHeader Title="@entity.Name" Subtitle="@(entity.QualifiedName ?? entity.Key)">
+        <MudSwitch T="bool" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" Color="Color.Warning" />
+        @if (Ui.IsTableKind(entity.Kind))
+        {
+            <MudButton Href="@Ui.TableUrl(entity.Key)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.TableChart">@L["OpenTableView"]</MudButton>
+        }
+        <CopyButton Text="@entity.Key" Label="@L["CopyKey"]" />
+    </PageHeader>
+
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="ci-chip">@entity.Kind</MudChip>
+        <CertaintyChip Certainty="@entity.Certainty" />
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["ProjectsList", string.Join(", ", entity.Projects)]</MudText>
+        <MudText Typo="Typo.body2" Class="ci-muted ci-mono">@entity.Key</MudText>
+    </MudStack>
+
+    @foreach (var note in details.Notes)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@note</MudAlert>
+    }
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="4">
+            <MudPaper Outlined="true" Class="pa-4 mb-3">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["Definitions"] (@details.Definitions.Count)</MudText>
+                @foreach (var definition in details.Definitions)
+                {
+                    <div class="mb-3">
+                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                            <CertaintyChip Certainty="@definition.Location.Certainty" />
+                            @if (!string.IsNullOrEmpty(definition.Origin))
+                            {
+                                <MudText Typo="Typo.caption" Class="ci-muted">@definition.Origin</MudText>
+                            }
+                        </MudStack>
+                        <LocationLink Location="@definition.Location" />
+                        @if (!string.IsNullOrEmpty(definition.Signature))
+                        {
+                            <div class="ci-excerpt">@definition.Signature</div>
+                        }
+                        @if (!string.IsNullOrEmpty(definition.Description))
+                        {
+                            <MudText Typo="Typo.body2" Class="mt-1">@definition.Description</MudText>
+                        }
+                        @if (definition.Properties is { Count: > 0 })
+                        {
+                            <MudSimpleTable Dense="true" Elevation="0" Class="mt-1">
+                                <tbody>
+                                    @foreach (var (propertyName, propertyValue) in definition.Properties.OrderBy(p => p.Key, StringComparer.Ordinal))
+                                    {
+                                        <tr><th scope="row" class="ci-mono">@propertyName</th><td class="ci-break">@propertyValue</td></tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
+                    </div>
+                }
+            </MudPaper>
+            @if (details.Children.Count > 0)
+            {
+                <MudPaper Outlined="true" Class="pa-4">
+                    <MudText Typo="Typo.h6" Class="ci-section-title">@L["Children"] (@details.Children.Count)</MudText>
+                    <MudList T="string" Dense="true">
+                        @foreach (var child in details.Children)
+                        {
+                            <MudListItem T="string" @key="child.Key">
+                                <MudLink Href="@Ui.EntityUrl(child.Key)" Typo="Typo.body2">@child.Name</MudLink>
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip ml-1">@child.Kind</MudChip>
+                                <MudText Typo="Typo.caption" Class="ci-muted">@L["LineNumber", child.PrimaryLocation.StartLine]</MudText>
+                            </MudListItem>
+                        }
+                    </MudList>
+                </MudPaper>
+            }
+        </MudItem>
+        <MudItem xs="12" lg="8">
+            <MudPaper Outlined="true">
+                <MudTabs Elevation="0" ApplyEffectsToContainer="true" TabPanelsClass="pa-4" ActivePanelIndex="activeTab" ActivePanelIndexChanged="TabChangedAsync">
+                    <MudTabPanel Text="@L["Relationships"]" Icon="@Icons.Material.Filled.Share">
+                        @if (details.Truncated)
+                        {
+                            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["RelationshipsTruncated"]</MudAlert>
+                        }
+                        <MudText Typo="Typo.subtitle1" Class="mb-1">@L["OutgoingRelationships"] (@details.Outgoing.Count)</MudText>
+                        <MudText Typo="Typo.caption" Class="ci-muted">@L["OutgoingHint"]</MudText>
+                        <RelationshipTable Items="details.Outgoing" OtherHeader="@L["Target"]" />
+                        <MudDivider Class="my-4" />
+                        <MudText Typo="Typo.subtitle1" Class="mb-1">@L["IncomingRelationships"] (@details.Incoming.Count)</MudText>
+                        <MudText Typo="Typo.caption" Class="ci-muted">@L["IncomingHint"]</MudText>
+                        <RelationshipTable Items="details.Incoming" OtherHeader="@L["SourceEntity"]" />
+                    </MudTabPanel>
+                    <MudTabPanel Text="@L["Trace"]" Icon="@Icons.Material.Filled.Route">
+                        <TraceOptions @bind-Direction="traceDirection" @bind-Depth="traceDepth" MaxDepth="maxDepth" @bind-Kinds="traceKinds"
+                                      @bind-IncludeUnresolved="traceIncludeUnresolved" ShowKinds="true" Busy="tracing" OnRun="RunTraceAsync" />
+                        @if (tracing)
+                        {
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                        }
+                        @if (trace is not null)
+                        {
+                            <CompletenessAlert Completeness="trace.Completeness" IncludedCertainty="@trace.IncludedCertainty" />
+                            <MudText Typo="Typo.subtitle1" Class="mt-3">@L["NodesCount", trace.Nodes.Count] · @L["EdgesCount", trace.Edges.Count]</MudText>
+                            <MudTable Items="trace.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="GraphNode">
+                                <HeaderContent>
+                                    <MudTh Style="text-align:right">@L["Distance"]</MudTh>
+                                    <MudTh>@L["Name"]</MudTh>
+                                    <MudTh>@L["Kind"]</MudTh>
+                                    <MudTh>@L["Projects"]</MudTh>
+                                    <MudTh>@L["Location"]</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd DataLabel="@L["Distance"]" Style="text-align:right">@context.Distance</MudTd>
+                                    <MudTd DataLabel="@L["Name"]">
+                                        <MudLink Href="@Ui.EntityUrl(context.Key)">@context.Name</MudLink>
+                                        @if (!context.Resolved)
+                                        {
+                                            <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Text" Class="ci-chip">@L["Unresolved"]</MudChip>
+                                        }
+                                    </MudTd>
+                                    <MudTd DataLabel="@L["Kind"]">@context.Kind</MudTd>
+                                    <MudTd DataLabel="@L["Projects"]">@string.Join(", ", context.Projects)</MudTd>
+                                    <MudTd DataLabel="@L["Location"]"><LocationLink Location="@context.Location" /></MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                            <MudText Typo="Typo.subtitle1" Class="mt-4">@L["Edges"]</MudText>
+                            <EdgeTable Edges="trace.Edges" Names="NameMap(trace.Nodes)" />
+                            @if (trace.Cycles.Count > 0)
+                            {
+                                <MudText Typo="Typo.subtitle1" Class="mt-4">@L["Cycles"]</MudText>
+                                @foreach (var cycle in trace.Cycles)
+                                {
+                                    <MudText Typo="Typo.body2" Class="ci-mono ci-break">@string.Join(" → ", cycle)</MudText>
+                                }
+                            }
+                            @if (trace.UnresolvedEdges.Count > 0)
+                            {
+                                <MudText Typo="Typo.subtitle1" Class="mt-4">@L["UnresolvedReferences"] (@trace.UnresolvedEdges.Count)</MudText>
+                                <EdgeTable Edges="trace.UnresolvedEdges" Names="NameMap(trace.Nodes)" />
+                            }
+                        }
+                    </MudTabPanel>
+                    <MudTabPanel Text="@L["Impact"]" Icon="@Icons.Material.Filled.CrisisAlert">
+                        <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mb-3">
+                            <MudNumericField T="int" @bind-Value="impactDepth" Label="@L["Depth"]" Min="1" Max="maxDepth" Variant="Variant.Outlined"
+                                             Margin="Margin.Dense" Style="max-width:120px" />
+                            <MudSwitch T="bool" @bind-Value="impactIncludeInferred" Label="@L["IncludeInferred"]" Color="Color.Warning" />
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="RunImpactAsync"
+                                       Disabled="analyzing">@L["AnalyzeImpact"]</MudButton>
+                        </MudStack>
+                        @if (analyzing)
+                        {
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                        }
+                        @if (impact is not null)
+                        {
+                            <ImpactReportView Report="impact" />
+                        }
+                    </MudTabPanel>
+                    <MudTabPanel Text="@L["Diagram"]" Icon="@Icons.Material.Filled.Schema">
+                        <TraceOptions @bind-Direction="diagramDirection" @bind-Depth="diagramDepth" MaxDepth="maxDepth" Busy="drawing" OnRun="RunDiagramAsync"
+                                      RunLabel="@L["RenderDiagram"]" />
+                        @if (drawing)
+                        {
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                        }
+                        @if (diagram is not null)
+                        {
+                            <CompletenessAlert Completeness="diagram.Completeness" IncludedCertainty="@diagram.IncludedCertainty" />
+                            @if (diagram.Nodes.Count > MermaidRenderer.MaxNodes)
+                            {
+                                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["DiagramNodeLimit", MermaidRenderer.MaxNodes]</MudAlert>
+                            }
+                            <GraphSvg Nodes="diagram.Nodes" Edges="diagram.Edges" RootKey="@diagram.Root.Key" Direction="@diagram.Direction"
+                                      AriaLabel="@L["DependencyGraphOf", entity.Name]" UnresolvedLabel="@L["Unresolved"]" OnNodeClick="OpenEntity" />
+                            <div class="ci-legend" aria-hidden="true">
+                                <span class="verified">@L["CertaintyVerified"]</span>
+                                <span class="documented">@L["CertaintyDocumented"]</span>
+                                <span class="inferred">@L["CertaintyInferred"]</span>
+                                <span class="unknown">@L["CertaintyUnknown"]</span>
+                            </div>
+                            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-1">@L["DiagramHint"]</MudText>
+                            <CopyableCode Code="@mermaid" Title="@L["MermaidSource"]" Class="mt-4" />
+                        }
+                    </MudTabPanel>
+                </MudTabs>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "key")] private string? Key { get; set; }
+    [SupplyParameterFromQuery(Name = "inferred")] private bool? InferredParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
+
+    private EntityDetails? details;
+    private IReadOnlyList<EntitySummary>? candidates;
+    private string? notFound;
+    private bool loading;
+    private bool includeInferred;
+    private string? loadedKey;
+    private int activeTab;
+    private int maxDepth = 8;
+
+    private TraversalDirection traceDirection = TraversalDirection.Downstream;
+    private int traceDepth = 3;
+    private IReadOnlyCollection<string>? traceKinds = [];
+    private bool traceIncludeUnresolved;
+    private bool tracing;
+    private GraphResult? trace;
+
+    private int impactDepth = 3;
+    private bool impactIncludeInferred;
+    private bool analyzing;
+    private ImpactReport? impact;
+
+    private TraversalDirection diagramDirection = TraversalDirection.Both;
+    private int diagramDepth = 2;
+    private bool drawing;
+    private GraphResult? diagram;
+    private string mermaid = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryAsync(async () =>
+        {
+            var settings = await SettingsStore.GetAsync(Aborted);
+            maxDepth = settings.GraphMaxDepth;
+            traceDepth = impactDepth = Math.Min(settings.GraphDefaultDepth, maxDepth);
+            diagramDepth = Math.Min(2, maxDepth);
+        });
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var inferred = InferredParameter ?? false;
+        if (Key == loadedKey && inferred == includeInferred && (details is not null || candidates is not null || notFound is not null)) return;
+        var keyChanged = Key != loadedKey;
+        loadedKey = Key;
+        includeInferred = inferred;
+        impactIncludeInferred = inferred;
+        if (keyChanged)
+        {
+            details = null;
+            trace = null;
+            impact = null;
+            diagram = null;
+            activeTab = TabParameter?.ToLowerInvariant() switch
+            {
+                "trace" => 1,
+                "impact" => 2,
+                "diagram" => 3,
+                _ => 0,
+            };
+        }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Key)) return;
+        loading = true;
+        candidates = null;
+        notFound = null;
+        await TryAsync(async () =>
+        {
+            try
+            {
+                details = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().GetEntityAsync(scope, Key, null, includeInferred, 200, ct));
+            }
+            catch (AmbiguousEntityException ex)
+            {
+                details = null;
+                candidates = ex.Candidates;
+            }
+            catch (NotFoundException ex)
+            {
+                details = null;
+                notFound = ex.Message;
+            }
+        });
+        loading = false;
+        // Results of the other tabs depend on the inferred toggle; refresh the visible one.
+        trace = null;
+        impact = null;
+        diagram = null;
+        await LoadActiveTabAsync();
+    }
+
+    private Task SetIncludeInferredAsync(bool value)
+    {
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("inferred", value ? true : null));
+        return Task.CompletedTask;
+    }
+
+    private async Task TabChangedAsync(int index)
+    {
+        activeTab = index;
+        await LoadActiveTabAsync();
+    }
+
+    private async Task LoadActiveTabAsync()
+    {
+        if (details is null) return;
+        switch (activeTab)
+        {
+            case 1 when trace is null: await RunTraceAsync(); break;
+            case 2 when impact is null: await RunImpactAsync(); break;
+            case 3 when diagram is null: await RunDiagramAsync(); break;
+        }
+    }
+
+    private async Task RunTraceAsync()
+    {
+        if (details is null) return;
+        tracing = true;
+        var request = new TraceRequest
+        {
+            Key = details.Entity.Key, Direction = traceDirection, Depth = traceDepth, IncludeInferred = includeInferred,
+            IncludeUnresolved = traceIncludeUnresolved, RelationKinds = traceKinds is { Count: > 0 } k ? k.ToList() : null,
+        };
+        await TryAsync(async () => trace = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().TraceAsync(scope, request, ct)));
+        tracing = false;
+    }
+
+    private async Task RunImpactAsync()
+    {
+        if (details is null) return;
+        analyzing = true;
+        var request = new ImpactRequest { Key = details.Entity.Key, Depth = impactDepth, IncludeInferred = impactIncludeInferred, IncludeDiagram = true };
+        await TryAsync(async () => impact = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().AnalyzeImpactAsync(scope, request, ct)));
+        analyzing = false;
+    }
+
+    private async Task RunDiagramAsync()
+    {
+        if (details is null) return;
+        drawing = true;
+        var request = new TraceRequest { Key = details.Entity.Key, Direction = diagramDirection, Depth = diagramDepth, IncludeInferred = includeInferred };
+        await TryAsync(async () =>
+        {
+            diagram = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().TraceAsync(scope, request, ct));
+            // Same output as GraphService.RenderMermaidAsync, without traversing the graph twice.
+            mermaid = MermaidRenderer.Render(diagram.Nodes, diagram.Edges, diagram.Root.Key);
+        });
+        drawing = false;
+    }
+
+    private void OpenEntity(string key) => Navigation.NavigateTo(Ui.EntityUrl(key));
+
+    private static IReadOnlyDictionary<string, string> NameMap(IReadOnlyList<GraphNode> nodes) =>
+        nodes.GroupBy(n => n.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
+}

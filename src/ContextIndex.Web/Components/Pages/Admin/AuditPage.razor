@@ -1,0 +1,116 @@
+@page "/admin/audit"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Auditing
+@using Microsoft.EntityFrameworkCore
+
+<PageTitle>@L["Audit"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Audit"]" Subtitle="@L["AuditSubtitle"]">
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="loading">@L["Refresh"]</MudButton>
+</PageHeader>
+
+<MudPaper Outlined="true" Class="pa-4">
+    <form @onsubmit="ApplyFiltersAsync">
+        <MudGrid Spacing="2" Class="mb-2">
+            <MudItem xs="12" sm="4" md="3">
+                <MudTextField T="string" @bind-Value="actionFilter" Label="@L["Action"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                              Placeholder="login, project., apikey." MaxLength="100" />
+            </MudItem>
+            <MudItem xs="12" sm="4" md="3">
+                <MudTextField T="string" @bind-Value="actorFilter" Label="@L["Actor"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" MaxLength="100" />
+            </MudItem>
+            <MudItem xs="12" sm="4" md="3" Class="d-flex align-center">
+                <MudSwitch T="bool" @bind-Value="failuresOnly" Label="@L["FailuresOnly"]" Color="Color.Error" />
+            </MudItem>
+            <MudItem xs="12" md="3" Class="d-flex align-center justify-end">
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FilterList">@L["ApplyFilters"]</MudButton>
+            </MudItem>
+        </MudGrid>
+    </form>
+    <MudTable Items="events" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="AuditEvent" Loading="loading">
+        <HeaderContent>
+            <MudTh>@L["Time"]</MudTh>
+            <MudTh>@L["Actor"]</MudTh>
+            <MudTh>@L["Action"]</MudTh>
+            <MudTh>@L["Target"]</MudTh>
+            <MudTh>@L["Result"]</MudTh>
+            <MudTh>@L["IpAddress"]</MudTh>
+            <MudTh>@L["Details"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Time"]" Class="ci-nowrap">@Ui.Date(context.Timestamp)</MudTd>
+            <MudTd DataLabel="@L["Actor"]">@context.Actor</MudTd>
+            <MudTd DataLabel="@L["Action"]"><span class="ci-mono">@context.Action</span></MudTd>
+            <MudTd DataLabel="@L["Target"]"><span class="ci-break">@(context.Target ?? "–")</span></MudTd>
+            <MudTd DataLabel="@L["Result"]">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(context.Success ? Color.Success : Color.Error)" Class="ci-chip">
+                    @(context.Success ? L["Success"] : L["Failure"])
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="@L["IpAddress"]"><span class="ci-mono">@(context.IpAddress ?? "–")</span></MudTd>
+            <MudTd DataLabel="@L["Details"]"><span class="ci-break">@(context.Details ?? "")</span></MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoAuditEvents"]</MudText>
+        </NoRecordsContent>
+    </MudTable>
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.caption" Class="ci-muted">@L["AuditTotal", total]</MudText>
+        @if (Pages > 1)
+        {
+            <MudPagination Count="Pages" Selected="page" SelectedChanged="PageChangedAsync" Size="Size.Small" Color="Color.Primary" ShowFirstButton="true" ShowLastButton="true" />
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    private const int PageSize = 50;
+
+    private IReadOnlyList<AuditEvent> events = [];
+    private int total;
+    private int page = 1;
+    private bool loading;
+    private string? actionFilter;
+    private string? actorFilter;
+    private bool failuresOnly;
+
+    private int Pages => (int)Math.Ceiling(total / (double)PageSize);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var action = string.IsNullOrWhiteSpace(actionFilter) ? null : actionFilter.Trim();
+        var actor = string.IsNullOrWhiteSpace(actorFilter) ? null : actorFilter.Trim();
+        var failures = failuresOnly;
+        var skip = (page - 1) * PageSize;
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.IsAdministrator) throw new AccessDeniedException(L["AdministratorRequired"]);
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var db = services.ServiceProvider.Get<IIdentityDb>();
+            var query = db.AuditEvents.AsNoTracking();
+            if (action is not null) query = query.Where(e => e.Action.Contains(action));
+            if (actor is not null) query = query.Where(e => e.Actor.Contains(actor));
+            if (failures) query = query.Where(e => !e.Success);
+            total = await query.CountAsync(Aborted);
+            events = await query.OrderByDescending(e => e.Id).Skip(skip).Take(PageSize).ToListAsync(Aborted);
+        });
+        loading = false;
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int value)
+    {
+        page = value;
+        await LoadAsync();
+    }
+}

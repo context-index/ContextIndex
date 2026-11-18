@@ -1,0 +1,17 @@
+@using ContextIndex.Modules.Knowledge
+
+<MudPaper Outlined="true" Class="pa-4 ci-card">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@Title (@Items.Count)</MudText>
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <MudText Typo="Typo.caption" Class="ci-muted">@Hint</MudText>
+    }
+    <RelationshipTable Items="Items" OtherHeader="@OtherHeader" />
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Hint { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<RelationshipItem> Items { get; set; } = [];
+    [Parameter] public string? OtherHeader { get; set; }
+}

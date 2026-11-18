@@ -1,0 +1,46 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+
+@if (Completeness.IsComplete && Completeness.Notes.Count == 0 && !Completeness.CyclesDetected)
+{
+    <MudAlert Severity="Severity.Success" Dense="true" Class="mb-2">
+        @L["GraphComplete"] <span class="ci-muted">· @L["IncludedCertainty", IncludedCertainty ?? "verified,documented"]</span>
+    </MudAlert>
+}
+else
+{
+    <MudAlert Severity="@(Completeness.IsComplete ? Severity.Info : Severity.Warning)" Dense="true" Class="mb-2">
+        <MudText Typo="Typo.body2"><strong>@(Completeness.IsComplete ? L["GraphCompleteWithNotes"] : L["GraphIncomplete"])</strong> · @L["IncludedCertainty", IncludedCertainty ?? "verified,documented"]</MudText>
+        <ul class="mt-1 mb-0" style="padding-left:18px">
+            @if (Completeness.Truncated)
+            {
+                <li>@L["GraphTruncated"]</li>
+            }
+            @if (Completeness.UnresolvedReferences > 0)
+            {
+                <li>@L["GraphUnresolvedReferences", Completeness.UnresolvedReferences]</li>
+            }
+            @if (Completeness.AmbiguousReferences > 0)
+            {
+                <li>@L["GraphAmbiguousReferences", Completeness.AmbiguousReferences]</li>
+            }
+            @if (Completeness.ExcludedInferredEdges > 0)
+            {
+                <li>@L["GraphExcludedInferred", Completeness.ExcludedInferredEdges]</li>
+            }
+            @if (Completeness.CyclesDetected)
+            {
+                <li>@L["GraphCyclesDetected"]</li>
+            }
+            @foreach (var note in Completeness.Notes)
+            {
+                <li>@note</li>
+            }
+        </ul>
+    </MudAlert>
+}
+
+@code {
+    [Parameter, EditorRequired] public GraphCompleteness Completeness { get; set; } = new();
+    [Parameter] public string? IncludedCertainty { get; set; }
+}

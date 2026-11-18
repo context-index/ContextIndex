@@ -1,0 +1,162 @@
+@page "/admin/plugins"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Plugins
+@using ContextIndex.Modules.Indexing.Analysis
+@inject IStringLocalizer<SharedResource> L
+@inject PluginLoader Loader
+@inject AnalyzerRegistry Registry
+@inject ContextIndexOptions Options
+@inject DataPaths Paths
+@inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
+
+<PageTitle>@L["Plugins"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]" />
+
+<MudGrid Spacing="3" Class="mb-1">
+    <MudItem xs="12" md="4">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["PluginLoading"]</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
+                <MudIcon Icon="@(Options.Plugins.Enabled ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Block)"
+                         Color="@(Options.Plugins.Enabled ? Color.Success : Color.Default)" />
+                <MudText Typo="Typo.body1">@(Options.Plugins.Enabled ? L["PluginLoadingEnabled"] : L["PluginLoadingDisabled"])</MudText>
+            </MudStack>
+            <MudText Typo="Typo.body2">@L["ApprovedHashes", Options.Plugins.ApprovedSha256.Count]</MudText>
+            <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break d-block mt-2">@Paths.PluginsDirectory</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="8">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["HowToApprovePlugin"]</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">@L["HowToApprovePluginText"]</MudText>
+            <CopyableCode Code="@ApprovalSnippet" Title="appsettings.json" />
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+<MudPaper Outlined="true" Class="pa-4 mt-3 mb-4">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["PluginAssemblies"] (@Loader.Statuses.Count)</MudText>
+    <MudTable Items="Loader.Statuses" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="PluginStatus">
+        <HeaderContent>
+            <MudTh>@L["File"]</MudTh>
+            <MudTh>@L["Status"]</MudTh>
+            <MudTh>@L["Plugin"]</MudTh>
+            <MudTh>@L["Contributions"]</MudTh>
+            <MudTh>SHA-256</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["File"]"><span class="ci-mono ci-break">@context.File</span></MudTd>
+            <MudTd DataLabel="@L["Status"]">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@StateColor(context.State)" Class="ci-chip">@StateLabel(context.State)</MudChip>
+                @if (!string.IsNullOrEmpty(context.Error))
+                {
+                    <MudText Typo="Typo.caption" Class="d-block ci-break" Color="@(context.State == "failed" ? Color.Error : Color.Default)">@context.Error</MudText>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Plugin"]">
+                @if (context.PluginId is not null)
+                {
+                    <span>@(context.DisplayName ?? context.PluginId)</span>
+                    <MudText Typo="Typo.caption" Class="ci-muted d-block ci-mono">@context.PluginId @context.Version</MudText>
+                }
+                else
+                {
+                    <span class="ci-muted">–</span>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Contributions"]">
+                @foreach (var contribution in context.Contributions)
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@contribution</MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="SHA-256">
+                <MudStack Row="true" Spacing="0" AlignItems="AlignItems.Center">
+                    <span class="ci-mono ci-break" style="font-size:.75rem">@context.Sha256</span>
+                    <CopyButton Text="@context.Sha256" IconOnly="true" Label="@L["CopyHash"]" />
+                </MudStack>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoPluginAssemblies"]</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="8">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["AnalyzerRegistry"] (@analyzers.Count)</MudText>
+            <MudTable Items="analyzers" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="AnalyzerDescriptor">
+                <HeaderContent>
+                    <MudTh>@L["Analyzer"]</MudTh>
+                    <MudTh>@L["Type"]</MudTh>
+                    <MudTh>@L["Version"]</MudTh>
+                    <MudTh>@L["Origin"]</MudTh>
+                    <MudTh>@L["Status"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Analyzer"]">
+                        @context.DisplayName
+                        <MudText Typo="Typo.caption" Class="ci-muted d-block ci-mono">@context.Id</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="@L["Type"]"><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@context.Type</MudChip></MudTd>
+                    <MudTd DataLabel="@L["Version"]"><span class="ci-mono">@context.Version</span></MudTd>
+                    <MudTd DataLabel="@L["Origin"]">@context.Origin</MudTd>
+                    <MudTd DataLabel="@L["Status"]">
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(context.Enabled ? Color.Success : Color.Warning)" Class="ci-chip">
+                            @(context.Enabled ? L["Active"] : L["CircuitOpen"])
+                        </MudChip>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" lg="4">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["EmbeddingProviders"]</MudText>
+            <MudList T="string" Dense="true">
+                @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
+                {
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.Psychology">
+                        <MudText Typo="Typo.body2">@factory.DisplayName</MudText>
+                        <MudText Typo="Typo.caption" Class="ci-muted ci-mono">@factory.ProviderId</MudText>
+                    </MudListItem>
+                }
+            </MudList>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
+
+    protected override void OnInitialized() =>
+        analyzers = Registry.Describe().OrderBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
+
+    private string ApprovalSnippet
+    {
+        get
+        {
+            var hashes = Loader.Statuses.Where(s => s.State == "not-approved").Select(s => s.Sha256).DefaultIfEmpty(L["ReviewedPluginHash"].Value);
+            return "{\n  \"ContextIndex\": {\n    \"Plugins\": {\n      \"Enabled\": true,\n      \"ApprovedSha256\": [\n" +
+                   string.Join(",\n", hashes.Select(h => $"        \"{h}\"")) + "\n      ]\n    }\n  }\n}";
+        }
+    }
+
+    private static Color StateColor(string state) => state switch
+    {
+        "loaded" => Color.Success,
+        "not-approved" => Color.Warning,
+        "failed" or "invalid" => Color.Error,
+        _ => Color.Default,
+    };
+
+    private string StateLabel(string state)
+    {
+        var text = L["PluginState_" + state];
+        return text.ResourceNotFound ? state : text.Value;
+    }
+}

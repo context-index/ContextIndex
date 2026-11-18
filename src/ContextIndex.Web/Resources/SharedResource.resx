@@ -84,4 +84,688 @@
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="AbsolutePath" xml:space="preserve"><value>Absolute path</value></data>
+  <data name="AbsolutePathHint" xml:space="preserve"><value>As seen by the server. The folder is only read, never modified.</value></data>
+  <data name="AccessLevel" xml:space="preserve"><value>Access level</value></data>
+  <data name="AccessManage" xml:space="preserve"><value>Manage</value></data>
+  <data name="AccessRead" xml:space="preserve"><value>Read</value></data>
+  <data name="Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ActiveApiKeys" xml:space="preserve"><value>Active API keys</value></data>
+  <data name="Actor" xml:space="preserve"><value>Actor</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="AddLink" xml:space="preserve"><value>Add link</value></data>
+  <data name="AdministratorRequired" xml:space="preserve"><value>Administrator permission is required.</value></data>
+  <data name="AffectedProjects" xml:space="preserve"><value>Affected projects</value></data>
+  <data name="AffectedTotal" xml:space="preserve"><value>{0} potentially affected entities</value></data>
+  <data name="AllAccessibleProjects" xml:space="preserve"><value>All projects you can access</value></data>
+  <data name="AllKindsWhenEmpty" xml:space="preserve"><value>Empty = all kinds</value></data>
+  <data name="AllProjects" xml:space="preserve"><value>All projects</value></data>
+  <data name="AllProjectsWhenEmpty" xml:space="preserve"><value>Empty = all projects you can read</value></data>
+  <data name="AllProjectsWildcard" xml:space="preserve"><value>All projects (*)</value></data>
+  <data name="AllowRemoteEndpoint" xml:space="preserve"><value>Allow remote endpoint</value></data>
+  <data name="AllowRemoteEndpointWarning" xml:space="preserve"><value>Source text will be sent to this endpoint for embedding. Only enable this for servers you trust.</value></data>
+  <data name="AmbiguousEntity" xml:space="preserve"><value>Several entities match this name.</value></data>
+  <data name="AmbiguousEntityHint" xml:space="preserve"><value>{0} entities match. Choose the one you mean:</value></data>
+  <data name="AnalysisStatus" xml:space="preserve"><value>Analysis status</value></data>
+  <data name="AnalyzeImpact" xml:space="preserve"><value>Analyze impact</value></data>
+  <data name="Analyzer" xml:space="preserve"><value>Analyzer</value></data>
+  <data name="AnalyzerRegistry" xml:space="preserve"><value>Analyzer registry</value></data>
+  <data name="ApiKeyCreated" xml:space="preserve"><value>API key created</value></data>
+  <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>e.g. Claude Code on my laptop</value></data>
+  <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Empty = the same projects you can read (evaluated on every request).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API keys are read-only. They authenticate tools, scripts and MCP clients (X-Api-Key or Authorization: Bearer).</value></data>
+  <data name="ApiKeySecret" xml:space="preserve"><value>API key secret</value></data>
+  <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copy the key now. It is shown only once and cannot be recovered.</value></data>
+  <data name="ApiKeyUsageHint" xml:space="preserve"><value>Send it as header X-Api-Key or Authorization: Bearer &lt;key&gt;. Store it in a secret store or environment variable.</value></data>
+  <data name="ApiKeysSubtitle" xml:space="preserve"><value>Personal read-only keys for the HTTP API and remote MCP clients.</value></data>
+  <data name="ApiReference" xml:space="preserve"><value>API reference</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>Apply filters</value></data>
+  <data name="ApprovedHashes" xml:space="preserve"><value>{0} approved assembly hash(es)</value></data>
+  <data name="ApprovedOnly" xml:space="preserve"><value>Approved knowledge only</value></data>
+  <data name="AttemptsCount" xml:space="preserve"><value>{0} attempts</value></data>
+  <data name="AuditEvents" xml:space="preserve"><value>Audit events</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Audit retention (days)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Security-relevant events: sign-ins, permission changes, API keys and configuration.</value></data>
+  <data name="AuditTotal" xml:space="preserve"><value>{0} events</value></data>
+  <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
+  <data name="Available" xml:space="preserve"><value>Available</value></data>
+  <data name="BackToSearch" xml:space="preserve"><value>Back to search</value></data>
+  <data name="BatchSize" xml:space="preserve"><value>Batch size</value></data>
+  <data name="Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="CancelRun" xml:space="preserve"><value>Cancel run</value></data>
+  <data name="Candidates" xml:space="preserve"><value>Candidates</value></data>
+  <data name="CannotManageProject" xml:space="preserve"><value>You cannot manage this project.</value></data>
+  <data name="Certainty" xml:space="preserve"><value>Certainty</value></data>
+  <data name="CertaintyDocumented" xml:space="preserve"><value>documented</value></data>
+  <data name="CertaintyDocumentedHint" xml:space="preserve"><value>Explicitly stated by documentation (tables, diagrams, documented DDL, links).</value></data>
+  <data name="CertaintyInferred" xml:space="preserve"><value>inferred</value></data>
+  <data name="CertaintyInferredHint" xml:space="preserve"><value>Derived heuristically (name matches, text mentions). A potential relationship only.</value></data>
+  <data name="CertaintyUnknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="CertaintyUnknownHint" xml:space="preserve"><value>The target or nature of the relationship could not be determined.</value></data>
+  <data name="CertaintyVerified" xml:space="preserve"><value>verified</value></data>
+  <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Proven by a parser or compiler from a source artifact.</value></data>
+  <data name="ChangeDatabase" xml:space="preserve"><value>Change database</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Use at least 12 characters. Other sessions stay signed in until their cookie expires.</value></data>
+  <data name="Children" xml:space="preserve"><value>Members</value></data>
+  <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maximum chunk size (characters)</value></data>
+  <data name="ChunkTargetCharacters" xml:space="preserve"><value>Target chunk size (characters)</value></data>
+  <data name="Chunking" xml:space="preserve"><value>Chunking</value></data>
+  <data name="ChunkingHint" xml:space="preserve"><value>Changing chunk sizes re-chunks and re-embeds documents on the next full rebuild.</value></data>
+  <data name="ChunksCount" xml:space="preserve"><value>{0} chunks</value></data>
+  <data name="CircuitOpen" xml:space="preserve"><value>Paused (repeated failures)</value></data>
+  <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (command line)</value></data>
+  <data name="CodeExtensions" xml:space="preserve"><value>Code file extensions</value></data>
+  <data name="Collapse" xml:space="preserve"><value>Collapse</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="Commit" xml:space="preserve"><value>Commit</value></data>
+  <data name="Committed" xml:space="preserve"><value>Committed</value></data>
+  <data name="CommittedOnly" xml:space="preserve"><value>Exclude uncommitted changes</value></data>
+  <data name="ConfigurationSource" xml:space="preserve"><value>Configured by</value></data>
+  <data name="ConnectionString" xml:space="preserve"><value>Connection string</value></data>
+  <data name="ConnectionStringRequired" xml:space="preserve"><value>A connection string is required.</value></data>
+  <data name="Consumer" xml:space="preserve"><value>Used by</value></data>
+  <data name="Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Contributions" xml:space="preserve"><value>Contributions</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>Copied to the clipboard.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Copying failed. Select the text and copy it manually.</value></data>
+  <data name="CopyHash" xml:space="preserve"><value>Copy hash</value></data>
+  <data name="CopyKey" xml:space="preserve"><value>Copy key</value></data>
+  <data name="CopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="CopySecret" xml:space="preserve"><value>Copy key</value></data>
+  <data name="CopyUrl" xml:space="preserve"><value>Copy URL</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="CreateApiKey" xml:space="preserve"><value>Create API key</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="CrossProject" xml:space="preserve"><value>cross-project</value></data>
+  <data name="CurrentDatabase" xml:space="preserve"><value>Current database</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="Cycles" xml:space="preserve"><value>Cycles</value></data>
+  <data name="DangerZone" xml:space="preserve"><value>Danger zone</value></data>
+  <data name="DataDirectory" xml:space="preserve"><value>Data directory</value></data>
+  <data name="DataType" xml:space="preserve"><value>Data type</value></data>
+  <data name="DatabaseHealth" xml:space="preserve"><value>Database health</value></data>
+  <data name="DatabaseLocked" xml:space="preserve"><value>The database is set by configuration (appsettings or environment variables) and cannot be changed here.</value></data>
+  <data name="DatabaseProvider" xml:space="preserve"><value>Database provider</value></data>
+  <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Selection saved. Restart ContextIndex, then re-index all projects – existing data is not migrated.</value></data>
+  <data name="DatabaseSubtitle" xml:space="preserve"><value>Choose where ContextIndex stores its index, users and settings.</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Switching the database takes effect after a restart. Data is NOT migrated automatically: users, settings and the index must be recreated (re-index all projects).</value></data>
+  <data name="Default" xml:space="preserve"><value>Default</value></data>
+  <data name="DefaultIndexingMode" xml:space="preserve"><value>Default indexing mode</value></data>
+  <data name="DefaultPageSize" xml:space="preserve"><value>Default page size</value></data>
+  <data name="DefaultProfile" xml:space="preserve"><value>Default profile</value></data>
+  <data name="DefaultSearchMode" xml:space="preserve"><value>Default search mode</value></data>
+  <data name="Definitions" xml:space="preserve"><value>Definitions</value></data>
+  <data name="DeleteNamed" xml:space="preserve"><value>Delete {0}</value></data>
+  <data name="DeleteProfileConfirm" xml:space="preserve"><value>Delete the embedding profile "{0}"? Its vectors are removed on the next indexing run.</value></data>
+  <data name="DeleteProject" xml:space="preserve"><value>Delete project</value></data>
+  <data name="DeleteProjectConfirm" xml:space="preserve"><value>Delete the project "{0}" and all of its index data? The original source files and repositories are never touched.</value></data>
+  <data name="DeleteProjectHint" xml:space="preserve"><value>Removes the project configuration and its indexed data. Source folders and repositories are read-only for ContextIndex and are never modified or deleted.</value></data>
+  <data name="DeleteProjectNamed" xml:space="preserve"><value>Delete project {0}</value></data>
+  <data name="DeleteUserConfirm" xml:space="preserve"><value>Delete the user "{0}"? Their API keys are revoked.</value></data>
+  <data name="DependencyGraphOf" xml:space="preserve"><value>Dependency graph of {0}</value></data>
+  <data name="DeploymentMode" xml:space="preserve"><value>Deployment mode</value></data>
+  <data name="Depth" xml:space="preserve"><value>Depth</value></data>
+  <data name="DetachedHead" xml:space="preserve"><value>detached HEAD</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="DevelopersSubtitle" xml:space="preserve"><value>Connect AI assistants via MCP and integrate the HTTP API.</value></data>
+  <data name="DiagnosticsRetentionDays" xml:space="preserve"><value>Diagnostics retention (days)</value></data>
+  <data name="DiagnosticsSubtitle" xml:space="preserve"><value>Version, environment, storage and recent errors.</value></data>
+  <data name="DiagnosticsTitle" xml:space="preserve"><value>Indexing diagnostics</value></data>
+  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Diagram" xml:space="preserve"><value>Diagram</value></data>
+  <data name="DiagramHint" xml:space="preserve"><value>Click a node to open the entity. Dashed lines are inferred or unresolved relationships.</value></data>
+  <data name="DiagramNodeLimit" xml:space="preserve"><value>The Mermaid source is limited to {0} nodes.</value></data>
+  <data name="Dimensions" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="DimensionsHint" xml:space="preserve"><value>0 = detect on first use</value></data>
+  <data name="Direction" xml:space="preserve"><value>Direction</value></data>
+  <data name="DirectionBoth" xml:space="preserve"><value>Both directions</value></data>
+  <data name="DirectionDownstream" xml:space="preserve"><value>Downstream (depends on)</value></data>
+  <data name="DirectionUpstream" xml:space="preserve"><value>Upstream (used by)</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="DiscardChanges" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Distance" xml:space="preserve"><value>Distance</value></data>
+  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1} source files</value></data>
+  <data name="Document" xml:space="preserve"><value>Document</value></data>
+  <data name="DocumentContent" xml:space="preserve"><value>Document content</value></data>
+  <data name="DocumentKinds" xml:space="preserve"><value>Document kinds</value></data>
+  <data name="DocumentNotFound" xml:space="preserve"><value>The document was not found or you do not have access to it.</value></data>
+  <data name="Documentation" xml:space="preserve"><value>Documentation</value></data>
+  <data name="DocumentationExtensions" xml:space="preserve"><value>Documentation file extensions</value></data>
+  <data name="DocumentationHierarchy" xml:space="preserve"><value>Documentation hierarchy</value></data>
+  <data name="DocumentationHierarchyHint" xml:space="preserve"><value>Chapters derived from heading numbering (e.g. 1.2.3) with missing or ambiguous parents.</value></data>
+  <data name="Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="DocumentsByKind" xml:space="preserve"><value>Documents by kind</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="DownloadAlreadyRunning" xml:space="preserve"><value>A download of this model is already running.</value></data>
+  <data name="DownloadFinished" xml:space="preserve"><value>Model download finished.</value></data>
+  <data name="DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
+  <data name="DownloadProgress" xml:space="preserve"><value>Download progress</value></data>
+  <data name="DownloadStarted" xml:space="preserve"><value>Download of {0} started.</value></data>
+  <data name="Downloading" xml:space="preserve"><value>Downloading</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Edges" xml:space="preserve"><value>Relationships</value></data>
+  <data name="EdgesCount" xml:space="preserve"><value>{0} relationships</value></data>
+  <data name="EditNamed" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="EditProfile" xml:space="preserve"><value>Edit embedding profile</value></data>
+  <data name="EditUser" xml:space="preserve"><value>Edit user</value></data>
+  <data name="ElapsedMs" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Embedded" xml:space="preserve"><value>Embedded</value></data>
+  <data name="EmbeddingModelsSubtitle" xml:space="preserve"><value>Local and server-based embedding models for semantic search.</value></data>
+  <data name="EmbeddingProfile" xml:space="preserve"><value>Embedding profile</value></data>
+  <data name="EmbeddingProfileHint" xml:space="preserve"><value>Changing the model re-embeds the project on the next indexing run.</value></data>
+  <data name="EmbeddingProfiles" xml:space="preserve"><value>Embedding profiles</value></data>
+  <data name="EmbeddingProviders" xml:space="preserve"><value>Embedding providers</value></data>
+  <data name="EmbeddingsByModel" xml:space="preserve"><value>Embeddings by model</value></data>
+  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0} embeddings pending</value></data>
+  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1} embeddings</value></data>
+  <data name="Endpoint" xml:space="preserve"><value>Endpoint</value></data>
+  <data name="EndpointHint" xml:space="preserve"><value>Loopback addresses only, unless remote endpoints are allowed.</value></data>
+  <data name="EndpointRequired" xml:space="preserve"><value>An endpoint URL is required for this provider.</value></data>
+  <data name="EntitiesByKind" xml:space="preserve"><value>Entities by kind</value></data>
+  <data name="Entity" xml:space="preserve"><value>Entity</value></data>
+  <data name="EntityKeyMissing" xml:space="preserve"><value>No entity was specified. Find one in the knowledge explorer.</value></data>
+  <data name="EntityKinds" xml:space="preserve"><value>Entity kinds</value></data>
+  <data name="EntityName" xml:space="preserve"><value>Name or key</value></data>
+  <data name="EntityNotFound" xml:space="preserve"><value>No entity with this key or name was found.</value></data>
+  <data name="ErrorsCount" xml:space="preserve"><value>{0} errors</value></data>
+  <data name="Evidence" xml:space="preserve"><value>Evidence</value></data>
+  <data name="ExactName" xml:space="preserve"><value>Exact name</value></data>
+  <data name="Excerpt" xml:space="preserve"><value>Excerpt</value></data>
+  <data name="ExcludePatterns" xml:space="preserve"><value>Exclude patterns</value></data>
+  <data name="ExcludePatternsHint" xml:space="preserve"><value>One gitignore-style pattern per line, e.g. drafts/ or *.tmp</value></data>
+  <data name="Expand" xml:space="preserve"><value>Expand</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="ExpiresInDays" xml:space="preserve"><value>Expires in {0} days</value></data>
+  <data name="Expiry" xml:space="preserve"><value>Expiry</value></data>
+  <data name="Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="ExploreSubtitle" xml:space="preserve"><value>Find entities, follow relationships and analyze the impact of changes.</value></data>
+  <data name="ExtensionsListHint" xml:space="preserve"><value>Comma-separated, e.g. .md, .txt</value></data>
+  <data name="ExternalAccount" xml:space="preserve"><value>external</value></data>
+  <data name="ExternalSignIn" xml:space="preserve"><value>External sign-in (OIDC)</value></data>
+  <data name="FailedRuns" xml:space="preserve"><value>Failed runs</value></data>
+  <data name="FailedRunsCount" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="Failure" xml:space="preserve"><value>Failure</value></data>
+  <data name="FailuresOnly" xml:space="preserve"><value>Failures only</value></data>
+  <data name="File" xml:space="preserve"><value>File</value></data>
+  <data name="FileErrors" xml:space="preserve"><value>File errors</value></data>
+  <data name="FileTypes" xml:space="preserve"><value>File types</value></data>
+  <data name="FilesChangedShort" xml:space="preserve"><value>Changed</value></data>
+  <data name="FilesDiscovered" xml:space="preserve"><value>Files</value></data>
+  <data name="FilesFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1} files</value></data>
+  <data name="FilterProjects" xml:space="preserve"><value>Filter projects</value></data>
+  <data name="FindEntities" xml:space="preserve"><value>Find entities</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="FolderNameHint" xml:space="preserve"><value>Short slug used in paths, e.g. docs</value></data>
+  <data name="FoldersCount" xml:space="preserve"><value>{0} source folders</value></data>
+  <data name="FoldersHint" xml:space="preserve"><value>Folders are indexed read-only. Removing a folder deletes its indexed data when you save.</value></data>
+  <data name="ForeignKeys" xml:space="preserve"><value>Foreign keys</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="FullRebuildConfirm" xml:space="preserve"><value>Re-read, re-analyze and re-embed every file of this project? This can take a while for large projects.</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="GeneratedAt" xml:space="preserve"><value>Generated {0}</value></data>
+  <data name="GitCounts" xml:space="preserve"><value>{0} local branches · {1} remotes</value></data>
+  <data name="GitInfo" xml:space="preserve"><value>Git</value></data>
+  <data name="GitInfoNotLoaded" xml:space="preserve"><value>Not inspected yet.</value></data>
+  <data name="GitMirrorsDirectory" xml:space="preserve"><value>Git mirrors</value></data>
+  <data name="GitMode" xml:space="preserve"><value>Git mode</value></data>
+  <data name="GitModeAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="GitModeAutoHint" xml:space="preserve"><value>Working tree via Git when the folder is a repository.</value></data>
+  <data name="GitModeNone" xml:space="preserve"><value>File system only</value></data>
+  <data name="GitModeNoneHint" xml:space="preserve"><value>Plain file enumeration, even inside a repository.</value></data>
+  <data name="GitModeRef" xml:space="preserve"><value>Branch / tag / commit</value></data>
+  <data name="GitModeRefHint" xml:space="preserve"><value>Committed content of a ref; the working tree is never touched.</value></data>
+  <data name="GitModeRemoteMirror" xml:space="preserve"><value>Remote mirror</value></data>
+  <data name="GitModeRemoteMirrorHint" xml:space="preserve"><value>Private bare mirror of a remote repository in the data directory.</value></data>
+  <data name="GitModeWorkingTree" xml:space="preserve"><value>Working tree</value></data>
+  <data name="GitModeWorkingTreeHint" xml:space="preserve"><value>Includes uncommitted local changes (flagged as such).</value></data>
+  <data name="GitNotAvailableHint" xml:space="preserve"><value>Install Git and make it available on the PATH to index Git refs and show repository information.</value></data>
+  <data name="GitRef" xml:space="preserve"><value>Git ref</value></data>
+  <data name="GlobalExcludePatterns" xml:space="preserve"><value>Global exclude patterns</value></data>
+  <data name="Grant" xml:space="preserve"><value>Grant</value></data>
+  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} ambiguous references could not be assigned to a single entity.</value></data>
+  <data name="GraphComplete" xml:space="preserve"><value>Complete within the selected limits.</value></data>
+  <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Complete, with notes</value></data>
+  <data name="GraphCyclesDetected" xml:space="preserve"><value>Cycles were detected; each cycle is shown once.</value></data>
+  <data name="GraphExcludedInferred" xml:space="preserve"><value>{0} inferred relationships were excluded.</value></data>
+  <data name="GraphIncomplete" xml:space="preserve"><value>The result may be incomplete</value></data>
+  <data name="GraphLimits" xml:space="preserve"><value>Graph limits</value></data>
+  <data name="GraphTruncated" xml:space="preserve"><value>The node or depth limit was reached.</value></data>
+  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0} references could not be resolved to indexed entities.</value></data>
+  <data name="GraphDefaultDepth" xml:space="preserve"><value>Default depth</value></data>
+  <data name="GraphDefaultNodeLimit" xml:space="preserve"><value>Default node limit</value></data>
+  <data name="GraphMaxDepth" xml:space="preserve"><value>Maximum depth</value></data>
+  <data name="GraphMaxNodeLimit" xml:space="preserve"><value>Maximum node limit</value></data>
+  <data name="GroupHint" xml:space="preserve"><value>Group name from the identity provider (groups claim).</value></data>
+  <data name="HealthEndpoint" xml:space="preserve"><value>Health endpoint</value></data>
+  <data name="Healthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="Hierarchy" xml:space="preserve"><value>Hierarchy</value></data>
+  <data name="HierarchyIssues" xml:space="preserve"><value>Hierarchy issues</value></data>
+  <data name="HierarchyTruncated" xml:space="preserve"><value>Not all sections are shown. Increase the depth or filter by numbering.</value></data>
+  <data name="HowToApprovePlugin" xml:space="preserve"><value>Approving a plugin</value></data>
+  <data name="HowToApprovePluginText" xml:space="preserve"><value>Review the plugin, then add its SHA-256 hash to the configuration and enable plugin loading. Changes take effect after a restart.</value></data>
+  <data name="HttpApiHint" xml:space="preserve"><value>All retrieval endpoints accept an API key in the X-Api-Key header. The OpenAPI document describes every endpoint.</value></data>
+  <data name="HttpApiTitle" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="Id" xml:space="preserve"><value>Id</value></data>
+  <data name="Impact" xml:space="preserve"><value>Impact</value></data>
+  <data name="ImpactDiagramMermaid" xml:space="preserve"><value>Impact diagram (Mermaid)</value></data>
+  <data name="IncludeExtensions" xml:space="preserve"><value>Include extensions</value></data>
+  <data name="IncludeExtensionsHint" xml:space="preserve"><value>Empty = defaults for the folder kind</value></data>
+  <data name="IncludeInferred" xml:space="preserve"><value>Include inferred</value></data>
+  <data name="IncludeLinkedProjects" xml:space="preserve"><value>Include linked projects</value></data>
+  <data name="IncludeUnnumbered" xml:space="preserve"><value>Include unnumbered headings</value></data>
+  <data name="IncludeUnresolved" xml:space="preserve"><value>Include unresolved</value></data>
+  <data name="IncludedCertainty" xml:space="preserve"><value>included: {0}</value></data>
+  <data name="IncludedParts" xml:space="preserve"><value>Includes {0} parts</value></data>
+  <data name="IncomingHint" xml:space="preserve"><value>Entities that reference this one.</value></data>
+  <data name="IncomingRelationships" xml:space="preserve"><value>Incoming</value></data>
+  <data name="Index" xml:space="preserve"><value>Index</value></data>
+  <data name="IndexAnyway" xml:space="preserve"><value>Index anyway</value></data>
+  <data name="IndexNowFor" xml:space="preserve"><value>Index {0} now</value></data>
+  <data name="IndexOnStartup" xml:space="preserve"><value>Index on startup</value></data>
+  <data name="IndexWithUnsavedChanges" xml:space="preserve"><value>You have unsaved changes. Indexing uses the saved configuration.</value></data>
+  <data name="IndexedAt" xml:space="preserve"><value>Indexed</value></data>
+  <data name="Indexes" xml:space="preserve"><value>Indexes</value></data>
+  <data name="IndexingDefaults" xml:space="preserve"><value>Indexing defaults</value></data>
+  <data name="IndexingDetails" xml:space="preserve"><value>Indexing details</value></data>
+  <data name="IndexingMode" xml:space="preserve"><value>Indexing mode</value></data>
+  <data name="IndexingModeInherit" xml:space="preserve"><value>System default</value></data>
+  <data name="IndexingModeInheritHint" xml:space="preserve"><value>Uses the default from the administration settings.</value></data>
+  <data name="IndexingModeInterval" xml:space="preserve"><value>Interval</value></data>
+  <data name="IndexingModeIntervalHint" xml:space="preserve"><value>Re-indexes changed files periodically.</value></data>
+  <data name="IndexingModeManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="IndexingModeManualHint" xml:space="preserve"><value>Only when started by a user or the API.</value></data>
+  <data name="IndexingModeWatch" xml:space="preserve"><value>Watch</value></data>
+  <data name="IndexingModeWatchHint" xml:space="preserve"><value>Watches the folders and re-indexes shortly after changes.</value></data>
+  <data name="IndexingProgress" xml:space="preserve"><value>Indexing progress</value></data>
+  <data name="IndexingQueued" xml:space="preserve"><value>Indexing of {0} queued.</value></data>
+  <data name="IndexingRuns" xml:space="preserve"><value>Indexing runs</value></data>
+  <data name="IndexingSubtitle" xml:space="preserve"><value>Live progress, run history and diagnostics.</value></data>
+  <data name="Installed" xml:space="preserve"><value>Installed</value></data>
+  <data name="IntervalMinutes" xml:space="preserve"><value>Interval (minutes)</value></data>
+  <data name="IntervalMinutesHint" xml:space="preserve"><value>Empty = system default</value></data>
+  <data name="IpAddress" xml:space="preserve"><value>IP address</value></data>
+  <data name="KeyRevoked" xml:space="preserve"><value>API key "{0}" revoked.</value></data>
+  <data name="Keys" xml:space="preserve"><value>Keys</value></data>
+  <data name="KindCode" xml:space="preserve"><value>Code</value></data>
+  <data name="KindDocumentation" xml:space="preserve"><value>Documentation</value></data>
+  <data name="KindMixed" xml:space="preserve"><value>Mixed</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LastDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="LastIndex" xml:space="preserve"><value>Last index</value></data>
+  <data name="LastIndexedAt" xml:space="preserve"><value>Indexed {0}</value></data>
+  <data name="LastLogin" xml:space="preserve"><value>Last sign-in</value></data>
+  <data name="LastUsed" xml:space="preserve"><value>Last used</value></data>
+  <data name="LineNumber" xml:space="preserve"><value>line {0}</value></data>
+  <data name="LinesLabel" xml:space="preserve"><value>Lines</value></data>
+  <data name="LinkDependsOn" xml:space="preserve"><value>Depends on</value></data>
+  <data name="LinkKind" xml:space="preserve"><value>Link type</value></data>
+  <data name="LinkRelated" xml:space="preserve"><value>Related</value></data>
+  <data name="LinkSharesDatabase" xml:space="preserve"><value>Shares database</value></data>
+  <data name="LinkedProjects" xml:space="preserve"><value>Linked projects</value></data>
+  <data name="LinkedProjectsHint" xml:space="preserve"><value>Links enable cross-project search and resolve references between applications (e.g. a client calling a backend).</value></data>
+  <data name="LinkedWorktree" xml:space="preserve"><value>linked worktree</value></data>
+  <data name="LoadEarlierLines" xml:space="preserve"><value>Load earlier lines</value></data>
+  <data name="LoadMoreLines" xml:space="preserve"><value>Load more ({0} lines remaining)</value></data>
+  <data name="LocalMcpDataDirectory" xml:space="preserve"><value>The local server reads the index in {0} (read-only, all projects).</value></data>
+  <data name="LocalMcpHint" xml:space="preserve"><value>Runs ContextIndex as a stdio MCP server on this machine. No network access and no API key required.</value></data>
+  <data name="LocalMcpTitle" xml:space="preserve"><value>Local MCP (stdio)</value></data>
+  <data name="Location" xml:space="preserve"><value>Location</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Locked out</value></data>
+  <data name="MachineName" xml:space="preserve"><value>Machine</value></data>
+  <data name="MainWorktree" xml:space="preserve"><value>main</value></data>
+  <data name="ManualInstall" xml:space="preserve"><value>Offline installation: copy the files into {0} ({1}) and use Verify.</value></data>
+  <data name="MatchedBy" xml:space="preserve"><value>Matched by</value></data>
+  <data name="MaxDepth" xml:space="preserve"><value>Maximum depth</value></data>
+  <data name="MaxFileSizeKb" xml:space="preserve"><value>Maximum file size (KB)</value></data>
+  <data name="MaxInputTokens" xml:space="preserve"><value>Maximum input tokens</value></data>
+  <data name="MaxPageSize" xml:space="preserve"><value>Maximum page size</value></data>
+  <data name="MaxRetryAttempts" xml:space="preserve"><value>Retry attempts</value></data>
+  <data name="McpByOperation" xml:space="preserve"><value>MCP tool calls</value></data>
+  <data name="McpJsonFromSource" xml:space="preserve"><value>From a source checkout</value></data>
+  <data name="McpJsonInstalled" xml:space="preserve"><value>Installed CLI</value></data>
+  <data name="McpTools" xml:space="preserve"><value>MCP tools</value></data>
+  <data name="McpToolsHint" xml:space="preserve"><value>All tools are read-only and respect the caller's project permissions.</value></data>
+  <data name="Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="MermaidSource" xml:space="preserve"><value>Mermaid source</value></data>
+  <data name="Message" xml:space="preserve"><value>Message</value></data>
+  <data name="MinimumSeverity" xml:space="preserve"><value>Minimum severity</value></data>
+  <data name="ModeFallback" xml:space="preserve"><value>{0} search was not available; {1} search was used instead.</value></data>
+  <data name="ModeHybrid" xml:space="preserve"><value>Hybrid</value></data>
+  <data name="ModeKeyword" xml:space="preserve"><value>Keyword</value></data>
+  <data name="ModeSemantic" xml:space="preserve"><value>Semantic</value></data>
+  <data name="Model" xml:space="preserve"><value>Model</value></data>
+  <data name="ModelCatalog" xml:space="preserve"><value>Model catalog</value></data>
+  <data name="ModelCatalogHint" xml:space="preserve"><value>Models are downloaded on request only, verified by SHA-256 and stored in {0}.</value></data>
+  <data name="ModelChangeHint" xml:space="preserve"><value>Changing a profile's model or provider requires new embeddings. This happens automatically on the next indexing run; vectors of different models are never mixed.</value></data>
+  <data name="ModelFacts" xml:space="preserve"><value>{0} dimensions · {1} tokens · {2} · license {3}</value></data>
+  <data name="ModelKeyChanged" xml:space="preserve"><value>The vector space changes from {0} to {1}. Affected projects are re-embedded on their next indexing run.</value></data>
+  <data name="ModelsDirectory" xml:space="preserve"><value>Models</value></data>
+  <data name="ModifiedAt" xml:space="preserve"><value>Modified</value></data>
+  <data name="MoreItems" xml:space="preserve"><value>{0} more</value></data>
+  <data name="Never" xml:space="preserve"><value>Never</value></data>
+  <data name="NeverExpires" xml:space="preserve"><value>Never expires</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="NewProfile" xml:space="preserve"><value>New profile</value></data>
+  <data name="NewProject" xml:space="preserve"><value>New project</value></data>
+  <data name="NewProjectHint" xml:space="preserve"><value>Create the project first, then add its source folders.</value></data>
+  <data name="NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="NoApiKeys" xml:space="preserve"><value>No API keys yet.</value></data>
+  <data name="NoAuditEvents" xml:space="preserve"><value>No audit events match the filters.</value></data>
+  <data name="NoColumns" xml:space="preserve"><value>No columns are known for this table.</value></data>
+  <data name="NoData" xml:space="preserve"><value>No data.</value></data>
+  <data name="NoDiagnostics" xml:space="preserve"><value>No diagnostics match the filters.</value></data>
+  <data name="NoEntitiesFound" xml:space="preserve"><value>No entities found.</value></data>
+  <data name="NoFoldersHint" xml:space="preserve"><value>Add at least one source folder to index this project.</value></data>
+  <data name="NoFoldersYet" xml:space="preserve"><value>No folders</value></data>
+  <data name="NoHierarchyIssues" xml:space="preserve"><value>No hierarchy issues found.</value></data>
+  <data name="NoImpactFound" xml:space="preserve"><value>No dependent entities were found within the selected depth.</value></data>
+  <data name="NoLinks" xml:space="preserve"><value>No linked projects.</value></data>
+  <data name="NoPermissions" xml:space="preserve"><value>No explicit permissions. Administrators can access everything; other users need a grant.</value></data>
+  <data name="NoPluginAssemblies" xml:space="preserve"><value>No plugin assemblies found in the plugins directory.</value></data>
+  <data name="NoProfiles" xml:space="preserve"><value>No embedding profiles.</value></data>
+  <data name="NoProjectAccess" xml:space="preserve"><value>No project access yet – ask an administrator.</value></data>
+  <data name="NoProjectsReaderHint" xml:space="preserve"><value>Ask an administrator to grant you access to a project.</value></data>
+  <data name="NoRecentErrors" xml:space="preserve"><value>No recent indexing errors.</value></data>
+  <data name="NoRelationships" xml:space="preserve"><value>No relationships.</value></data>
+  <data name="NoResultsHint" xml:space="preserve"><value>Try fewer words, another search mode or fewer filters.</value></data>
+  <data name="NoRunsYet" xml:space="preserve"><value>No indexing runs yet.</value></data>
+  <data name="NoSearchesInPeriod" xml:space="preserve"><value>No searches in this period.</value></data>
+  <data name="NoSections" xml:space="preserve"><value>No numbered sections found.</value></data>
+  <data name="NoUnsavedChanges" xml:space="preserve"><value>All changes are saved.</value></data>
+  <data name="NodesCount" xml:space="preserve"><value>{0} entities</value></data>
+  <data name="NotAGitRepository" xml:space="preserve"><value>Not a Git repository (file system).</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="NotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="NothingIndexing" xml:space="preserve"><value>No indexing run is active.</value></data>
+  <data name="Nullable" xml:space="preserve"><value>Nullable</value></data>
+  <data name="Numbering" xml:space="preserve"><value>Numbering</value></data>
+  <data name="NumberingPrefix" xml:space="preserve"><value>Numbering prefix</value></data>
+  <data name="OnnxModelHint" xml:space="preserve"><value>Runs fully offline once downloaded.</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="OpenAtLine" xml:space="preserve"><value>Open at line {0}</value></data>
+  <data name="OpenEntityView" xml:space="preserve"><value>Entity view</value></data>
+  <data name="OpenHtmlReport" xml:space="preserve"><value>Open HTML report</value></data>
+  <data name="OpenProject" xml:space="preserve"><value>Open project {0}</value></data>
+  <data name="OpenTableView" xml:space="preserve"><value>Table view</value></data>
+  <data name="OperatingSystem" xml:space="preserve"><value>Operating system</value></data>
+  <data name="Origin" xml:space="preserve"><value>Origin</value></data>
+  <data name="OtherMatchesInDocument" xml:space="preserve"><value>+{0} more matches in this document</value></data>
+  <data name="OutgoingHint" xml:space="preserve"><value>Entities this one depends on or points to.</value></data>
+  <data name="OutgoingRelationships" xml:space="preserve"><value>Outgoing</value></data>
+  <data name="Outline" xml:space="preserve"><value>Outline</value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="PageSize" xml:space="preserve"><value>Per page</value></data>
+  <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>The parent chapter was found in another document.</value></data>
+  <data name="PassagePrefix" xml:space="preserve"><value>Passage prefix</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Your password was changed.</value></data>
+  <data name="PasswordResetDone" xml:space="preserve"><value>The password of {0} was reset.</value></data>
+  <data name="PasswordRules" xml:space="preserve"><value>At least 12 characters with at least 4 different characters.</value></data>
+  <data name="PathCertainty" xml:space="preserve"><value>Path certainty</value></data>
+  <data name="PathPrefix" xml:space="preserve"><value>Path prefix</value></data>
+  <data name="PendingSelection" xml:space="preserve"><value>{0} was selected on {1} by {2}; it takes effect after a restart.</value></data>
+  <data name="PerProject" xml:space="preserve"><value>Per project</value></data>
+  <data name="PermissionGranted" xml:space="preserve"><value>Permission granted.</value></data>
+  <data name="PermissionRevoked" xml:space="preserve"><value>Permission revoked.</value></data>
+  <data name="Plugin" xml:space="preserve"><value>Plugin</value></data>
+  <data name="PluginAssemblies" xml:space="preserve"><value>Plugin assemblies</value></data>
+  <data name="PluginLoading" xml:space="preserve"><value>Plugin loading</value></data>
+  <data name="PluginLoadingDisabled" xml:space="preserve"><value>Disabled (ContextIndex:Plugins:Enabled = false)</value></data>
+  <data name="PluginLoadingEnabled" xml:space="preserve"><value>Enabled for approved assemblies</value></data>
+  <data name="PluginsDirectory" xml:space="preserve"><value>Plugins</value></data>
+  <data name="PluginsSubtitle" xml:space="preserve"><value>External analyzers, connectors and embedding providers. Only reviewed assemblies with an approved SHA-256 hash are loaded.</value></data>
+  <data name="PostgresConnectionHint" xml:space="preserve"><value>e.g. Host=db;Database=contextindex;Username=contextindex;Password=…  (requires the pgvector extension)</value></data>
+  <data name="PostgresNotAvailable" xml:space="preserve"><value>PostgreSQL is not part of this installation. Deploy the PostgreSQL provider assembly with the host to enable it.</value></data>
+  <data name="Prefix" xml:space="preserve"><value>Prefix</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Principal" xml:space="preserve"><value>Principal</value></data>
+  <data name="PrincipalGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="PrincipalRole" xml:space="preserve"><value>Role</value></data>
+  <data name="PrincipalType" xml:space="preserve"><value>Principal type</value></data>
+  <data name="PrincipalUser" xml:space="preserve"><value>User</value></data>
+  <data name="PrivacyRetention" xml:space="preserve"><value>Privacy &amp; retention</value></data>
+  <data name="ProcessUptime" xml:space="preserve"><value>Uptime</value></data>
+  <data name="Processors" xml:space="preserve"><value>Processors</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="ProfileDeleted" xml:space="preserve"><value>Profile "{0}" deleted.</value></data>
+  <data name="ProfileDisabledOrMissing" xml:space="preserve"><value>The profile is disabled or does not exist.</value></data>
+  <data name="ProfileFacts" xml:space="preserve"><value>{0} dimensions · {1} tokens · batch {2}</value></data>
+  <data name="ProfileId" xml:space="preserve"><value>Profile id</value></data>
+  <data name="ProfileIdExists" xml:space="preserve"><value>A profile with the id "{0}" already exists.</value></data>
+  <data name="ProfileIdHint" xml:space="preserve"><value>Lowercase letters, digits, '-', '_' or '.'</value></data>
+  <data name="ProfileIdInvalid" xml:space="preserve"><value>The profile id may only contain letters, digits, '-', '_' and '.'.</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Embedding profile saved.</value></data>
+  <data name="ProfileSubtitle" xml:space="preserve"><value>Your account, project access and password.</value></data>
+  <data name="ProfileTestResult" xml:space="preserve"><value>{0} · sample embedding with {1} dimensions</value></data>
+  <data name="ProjectAccess" xml:space="preserve"><value>Project access</value></data>
+  <data name="ProjectCreated" xml:space="preserve"><value>Project created. Add source folders next.</value></data>
+  <data name="ProjectDeleted" xml:space="preserve"><value>Project "{0}" deleted. Source files were not touched.</value></data>
+  <data name="ProjectId" xml:space="preserve"><value>Project id</value></data>
+  <data name="ProjectIdHint" xml:space="preserve"><value>Lowercase letters, digits, '-' or '_'. Cannot be changed later.</value></data>
+  <data name="ProjectIdImmutable" xml:space="preserve"><value>The id cannot be changed.</value></data>
+  <data name="ProjectNotFound" xml:space="preserve"><value>Project "{0}" was not found or you do not have access to it.</value></data>
+  <data name="ProjectPermissions" xml:space="preserve"><value>Project permissions</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. Manage grants take effect for maintainers and groups.</value></data>
+  <data name="ProjectReadOnly" xml:space="preserve"><value>You can read this project but not change its configuration.</value></data>
+  <data name="ProjectSaved" xml:space="preserve"><value>Project saved.</value></data>
+  <data name="ProjectStatus" xml:space="preserve"><value>Project status</value></data>
+  <data name="ProjectsList" xml:space="preserve"><value>Projects: {0}</value></data>
+  <data name="ProjectsSearched" xml:space="preserve"><value>{0} projects searched</value></data>
+  <data name="ProjectsSubtitle" xml:space="preserve"><value>Applications and knowledge areas with their read-only source folders.</value></data>
+  <data name="Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="PublicBaseUrl" xml:space="preserve"><value>Public base URL</value></data>
+  <data name="QueryPrefix" xml:space="preserve"><value>Query prefix</value></data>
+  <data name="QueuedAt" xml:space="preserve"><value>Queued</value></data>
+  <data name="QueuedCount" xml:space="preserve"><value>{0} queued</value></data>
+  <data name="RecentErrors" xml:space="preserve"><value>Recent indexing errors</value></data>
+  <data name="RecentProblems" xml:space="preserve"><value>Problems</value></data>
+  <data name="RecentRuns" xml:space="preserve"><value>Recent runs</value></data>
+  <data name="RecordQueryText" xml:space="preserve"><value>Record search query text</value></data>
+  <data name="RecordQueryTextHint" xml:space="preserve"><value>Off by default: only counts and timings are kept.</value></data>
+  <data name="Redownload" xml:space="preserve"><value>Download again</value></data>
+  <data name="RedownloadConfirm" xml:space="preserve"><value>{0} is already installed. Download and verify it again?</value></data>
+  <data name="ReferencedBy" xml:space="preserve"><value>Referenced by</value></data>
+  <data name="ReferencedTable" xml:space="preserve"><value>Referenced table</value></data>
+  <data name="ReferencingEntity" xml:space="preserve"><value>Referencing entity</value></data>
+  <data name="RefreshGitInfo" xml:space="preserve"><value>Refresh Git info</value></data>
+  <data name="RelatedEntities" xml:space="preserve"><value>Related entities</value></data>
+  <data name="RelatedEntitiesHint" xml:space="preserve"><value>Entities defined in or referenced by the results.</value></data>
+  <data name="RelatedEntity" xml:space="preserve"><value>Related entity</value></data>
+  <data name="RelationKind" xml:space="preserve"><value>Relation</value></data>
+  <data name="RelationKinds" xml:space="preserve"><value>Relation kinds</value></data>
+  <data name="RelationshipsByCertainty" xml:space="preserve"><value>Relationships by certainty</value></data>
+  <data name="RelationshipsTruncated" xml:space="preserve"><value>Only the first relationships are shown.</value></data>
+  <data name="RemoteAllowed" xml:space="preserve"><value>remote allowed</value></data>
+  <data name="RemoteMcpDisabled" xml:space="preserve"><value>The remote MCP endpoint is disabled (ContextIndex:RemoteMcp:Enabled = false).</value></data>
+  <data name="RemoteMcpHint" xml:space="preserve"><value>Streamable HTTP endpoint for AI assistants on other machines. Authenticate with a personal API key.</value></data>
+  <data name="RemoteMcpKeyHint" xml:space="preserve"><value>Replace cix_YOUR_API_KEY with a key from the API keys page, or keep it in an environment variable.</value></data>
+  <data name="RemoteMcpTitle" xml:space="preserve"><value>Remote MCP (Streamable HTTP)</value></data>
+  <data name="RemoteUrl" xml:space="preserve"><value>Remote URL</value></data>
+  <data name="RemoteUrlHint" xml:space="preserve"><value>https://, ssh://, git@host:path or file://</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveFolder" xml:space="preserve"><value>Remove folder</value></data>
+  <data name="RemoveFolderConfirm" xml:space="preserve"><value>Remove the folder "{0}"? Its indexed data is deleted when you save. The folder itself is not touched.</value></data>
+  <data name="RemoveLink" xml:space="preserve"><value>Remove link</value></data>
+  <data name="RenderDiagram" xml:space="preserve"><value>Render diagram</value></data>
+  <data name="ReportsSubtitle" xml:space="preserve"><value>Knowledge, indexing and usage statistics; export as HTML or PDF.</value></data>
+  <data name="RequestedBy" xml:space="preserve"><value>Requested by</value></data>
+  <data name="RequestsByChannel" xml:space="preserve"><value>Requests by channel</value></data>
+  <data name="RequestsPerMinute" xml:space="preserve"><value>{0} requests/minute</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="ResetPasswordFor" xml:space="preserve"><value>Reset password of {0}</value></data>
+  <data name="Resolution" xml:space="preserve"><value>Resolution</value></data>
+  <data name="RespectGitIgnore" xml:space="preserve"><value>Respect .gitignore</value></data>
+  <data name="RestoreDefaults" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>Load the default values into the form? Nothing is saved until you click Save.</value></data>
+  <data name="Result" xml:space="preserve"><value>Result</value></data>
+  <data name="ResultsSummary" xml:space="preserve"><value>{0} results for "{1}"</value></data>
+  <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 of the reviewed plugin assembly&gt;</value></data>
+  <data name="Revision" xml:space="preserve"><value>Revision</value></data>
+  <data name="RevisionHint" xml:space="preserve"><value>Part of the vector-space identity</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Revoke</value></data>
+  <data name="RevokeKeyConfirm" xml:space="preserve"><value>Revoke the API key "{0}" ({1}…)? Clients using it lose access immediately.</value></data>
+  <data name="RevokeKeyNamed" xml:space="preserve"><value>Revoke {0}</value></data>
+  <data name="RevokePermissionConfirm" xml:space="preserve"><value>Revoke the permission of {0} on {1}?</value></data>
+  <data name="Revoked" xml:space="preserve"><value>Revoked</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="RoleAdministrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="RoleAdministratorHint" xml:space="preserve"><value>Full access, including users, settings and all projects.</value></data>
+  <data name="RoleMaintainer" xml:space="preserve"><value>Maintainer</value></data>
+  <data name="RoleMaintainerHint" xml:space="preserve"><value>Manages projects with a Manage grant; reads granted projects.</value></data>
+  <data name="RoleReader" xml:space="preserve"><value>Reader</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Read-only access to granted projects.</value></data>
+  <data name="RunCancelRequested" xml:space="preserve"><value>Cancellation requested.</value></data>
+  <data name="RunChangesTooltip" xml:space="preserve"><value>{0} added · {1} changed · {2} deleted · {3} renamed · {4} unchanged · {5} skipped</value></data>
+  <data name="RunFilter" xml:space="preserve"><value>Run {0}</value></data>
+  <data name="RunHistory" xml:space="preserve"><value>Queue and run history</value></data>
+  <data name="RunHistoryHint" xml:space="preserve"><value>Click a run to show its diagnostics.</value></data>
+  <data name="RunNotCancellable" xml:space="preserve"><value>The run is no longer running or queued.</value></data>
+  <data name="RunTrace" xml:space="preserve"><value>Trace</value></data>
+  <data name="RunningIndexRuns" xml:space="preserve"><value>Running indexing runs</value></data>
+  <data name="RunsByStatus" xml:space="preserve"><value>Runs by status</value></data>
+  <data name="Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="SaveSelection" xml:space="preserve"><value>Save selection</value></data>
+  <data name="Scope" xml:space="preserve"><value>Scope</value></data>
+  <data name="ScopeApproved" xml:space="preserve"><value>approved</value></data>
+  <data name="ScopeHint" xml:space="preserve"><value>Approved = central, reviewed knowledge</value></data>
+  <data name="ScopeLocal" xml:space="preserve"><value>local</value></data>
+  <data name="Score" xml:space="preserve"><value>Score</value></data>
+  <data name="SearchDefaults" xml:space="preserve"><value>Search defaults</value></data>
+  <data name="SearchEmptyHint" xml:space="preserve"><value>Search documentation and code in any language. Use filters to narrow by project, kind, branch or path.</value></data>
+  <data name="SearchEmptyTitle" xml:space="preserve"><value>What are you looking for?</value></data>
+  <data name="SearchLatency" xml:space="preserve"><value>Ø {0} ms · p95 {1} ms</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>e.g. how is an order cancelled?</value></data>
+  <data name="SearchSimilarEntities" xml:space="preserve"><value>Search similar entities</value></data>
+  <data name="SearchSubtitle" xml:space="preserve"><value>Hybrid keyword and semantic search across documentation and source code.</value></data>
+  <data name="SearchesPerDay" xml:space="preserve"><value>Searches per day</value></data>
+  <data name="SecretStored" xml:space="preserve"><value>I have stored the key</value></data>
+  <data name="Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="SectionsShown" xml:space="preserve"><value>{0} of {1} sections</value></data>
+  <data name="SelectRunHint" xml:space="preserve"><value>Select a run above to show only its diagnostics.</value></data>
+  <data name="SemanticSearchDisabled" xml:space="preserve"><value>Semantic search disabled</value></data>
+  <data name="SettingsApplyHint" xml:space="preserve"><value>Changes apply to the next indexing run and to new searches.</value></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="SettingsSubtitle" xml:space="preserve"><value>System-wide defaults for indexing, search, graphs and privacy.</value></data>
+  <data name="Severity" xml:space="preserve"><value>Severity</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Error</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="ShowAllUsersKeys" xml:space="preserve"><value>Show all users' keys</value></data>
+  <data name="ShowHierarchy" xml:space="preserve"><value>Show hierarchy</value></data>
+  <data name="ShowRevokedKeys" xml:space="preserve"><value>Show revoked</value></data>
+  <data name="ShowingLines" xml:space="preserve"><value>Lines {0}–{1} of {2}</value></data>
+  <data name="Size" xml:space="preserve"><value>Size</value></data>
+  <data name="SourceConfiguration" xml:space="preserve"><value>Configuration (appsettings / environment)</value></data>
+  <data name="SourceDefault" xml:space="preserve"><value>Default (SQLite in the data directory)</value></data>
+  <data name="SourceEntity" xml:space="preserve"><value>Source</value></data>
+  <data name="SourceFolder" xml:space="preserve"><value>Source folder</value></data>
+  <data name="SourceSelection" xml:space="preserve"><value>Administrator selection (database.json)</value></data>
+  <data name="Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="SqliteConnectionHint" xml:space="preserve"><value>Empty = contextindex.db in the data directory</value></data>
+  <data name="Stage" xml:space="preserve"><value>Stage</value></data>
+  <data name="StorageAndTools" xml:space="preserve"><value>Storage &amp; tools</value></data>
+  <data name="Success" xml:space="preserve"><value>Success</value></data>
+  <data name="System" xml:space="preserve"><value>System</value></data>
+  <data name="TableDetails" xml:space="preserve"><value>Table details</value></data>
+  <data name="TableDetailsHint" xml:space="preserve"><value>Columns, keys, indexes, triggers, usages and documentation of a database table or view.</value></data>
+  <data name="TableName" xml:space="preserve"><value>Table name</value></data>
+  <data name="TableNotFound" xml:space="preserve"><value>No table or view with this name was found.</value></data>
+  <data name="Target" xml:space="preserve"><value>Target</value></data>
+  <data name="TestConnection" xml:space="preserve"><value>Test connection</value></data>
+  <data name="TestProfile" xml:space="preserve"><value>Test</value></data>
+  <data name="TestProfileNamed" xml:space="preserve"><value>Test {0}</value></data>
+  <data name="Time" xml:space="preserve"><value>Time</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="ToggleVisibility" xml:space="preserve"><value>Show or hide</value></data>
+  <data name="Tool" xml:space="preserve"><value>Tool</value></data>
+  <data name="Trace" xml:space="preserve"><value>Trace</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Triggers" xml:space="preserve"><value>Triggers</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Uncommitted" xml:space="preserve"><value>uncommitted</value></data>
+  <data name="UncommittedFiles" xml:space="preserve"><value>{0} uncommitted files</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>An unexpected error occurred.</value></data>
+  <data name="Unhealthy" xml:space="preserve"><value>Unhealthy</value></data>
+  <data name="UnresolvedCount" xml:space="preserve"><value>{0} unresolved</value></data>
+  <data name="UnresolvedReferences" xml:space="preserve"><value>Unresolved references</value></data>
+  <data name="UnresolvedReferencesHint" xml:space="preserve"><value>References that might point to the target but could not be resolved. The analysis may be incomplete.</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="UsageRetentionDays" xml:space="preserve"><value>Usage retention (days)</value></data>
+  <data name="UseDefaultProfile" xml:space="preserve"><value>Default profile</value></data>
+  <data name="UsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="UsedByHint" xml:space="preserve"><value>Code, SQL and procedures that read or write this table.</value></data>
+  <data name="User" xml:space="preserve"><value>User</value></data>
+  <data name="UserAccounts" xml:space="preserve"><value>User accounts</value></data>
+  <data name="UserCreated" xml:space="preserve"><value>User {0} created.</value></data>
+  <data name="UserDeleted" xml:space="preserve"><value>User {0} deleted.</value></data>
+  <data name="UserUpdated" xml:space="preserve"><value>User {0} updated.</value></data>
+  <data name="UsersSubtitle" xml:space="preserve"><value>Accounts, roles and project permissions.</value></data>
+  <data name="ValidationFailedMessage" xml:space="preserve"><value>Please correct the highlighted fields.</value></data>
+  <data name="Verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="WatchDebounceSeconds" xml:space="preserve"><value>Watch debounce (seconds)</value></data>
+  <data name="WorkingCopy" xml:space="preserve"><value>Working copy</value></data>
+  <data name="WorkingTreeClean" xml:space="preserve"><value>clean</value></data>
+  <data name="Worktree" xml:space="preserve"><value>Worktree</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="You" xml:space="preserve"><value>you</value></data>
+  <data name="YourApiKeys" xml:space="preserve"><value>API keys</value></data>
+  <data name="RunStatus_Queued" xml:space="preserve"><value>Queued</value></data>
+  <data name="RunStatus_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="RunStatus_Succeeded" xml:space="preserve"><value>Succeeded</value></data>
+  <data name="RunStatus_CompletedWithErrors" xml:space="preserve"><value>Completed with errors</value></data>
+  <data name="RunStatus_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="RunStatus_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="RunStatus_Interrupted" xml:space="preserve"><value>Interrupted</value></data>
+  <data name="Trigger_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Trigger_Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Trigger_Watch" xml:space="preserve"><value>File change</value></data>
+  <data name="Trigger_Startup" xml:space="preserve"><value>Startup</value></data>
+  <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
+  <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
+  <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>Configuration change</value></data>
+  <data name="Phase_scanning" xml:space="preserve"><value>Scanning</value></data>
+  <data name="Phase_indexing" xml:space="preserve"><value>Indexing files</value></data>
+  <data name="Phase_analyzing-corpus" xml:space="preserve"><value>Analyzing code</value></data>
+  <data name="Phase_linking" xml:space="preserve"><value>Linking</value></data>
+  <data name="Phase_embedding" xml:space="preserve"><value>Embedding</value></data>
+  <data name="Phase_completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Phase_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Resolution_exact" xml:space="preserve"><value>exact</value></data>
+  <data name="Resolution_name" xml:space="preserve"><value>by name</value></data>
+  <data name="Resolution_ambiguous" xml:space="preserve"><value>ambiguous</value></data>
+  <data name="Resolution_unresolved" xml:space="preserve"><value>unresolved</value></data>
+  <data name="Resolution_external" xml:space="preserve"><value>external</value></data>
+  <data name="Resolution_pending" xml:space="preserve"><value>pending</value></data>
+  <data name="HierarchyIssue_missing-parent" xml:space="preserve"><value>missing parent</value></data>
+  <data name="HierarchyIssue_ambiguous-parent" xml:space="preserve"><value>ambiguous parent</value></data>
+  <data name="HierarchyIssue_duplicate-numbering" xml:space="preserve"><value>duplicate numbering</value></data>
+  <data name="PluginState_loaded" xml:space="preserve"><value>Loaded</value></data>
+  <data name="PluginState_disabled" xml:space="preserve"><value>Plugin loading disabled</value></data>
+  <data name="PluginState_not-approved" xml:space="preserve"><value>Not approved</value></data>
+  <data name="PluginState_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="PluginState_invalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="Tool_search_knowledge" xml:space="preserve"><value>Hybrid/keyword/semantic search with excerpts, paths and line numbers.</value></data>
+  <data name="Tool_get_document" xml:space="preserve"><value>Read a document with line-range paging and optional outline.</value></data>
+  <data name="Tool_get_document_hierarchy" xml:space="preserve"><value>Chapter hierarchy from heading numbering with issue detection.</value></data>
+  <data name="Tool_get_table_details" xml:space="preserve"><value>Columns, keys, indexes, triggers, usages and documentation of a table.</value></data>
+  <data name="Tool_find_entities" xml:space="preserve"><value>Find tables, classes, methods, endpoints, features and more by name.</value></data>
+  <data name="Tool_get_entity_relationships" xml:space="preserve"><value>Definitions and direct relationships of an entity with certainty and evidence.</value></data>
+  <data name="Tool_trace_dependencies" xml:space="preserve"><value>Multi-level downstream/upstream dependency traversal.</value></data>
+  <data name="Tool_analyze_impact" xml:space="preserve"><value>What may be affected by changing an entity, grouped by kind.</value></data>
+  <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Impact or dependency graph as a Mermaid diagram.</value></data>
+  <data name="Tool_get_project_information" xml:space="preserve"><value>Projects, source folders, statistics and indexing state.</value></data>
+  <data name="Tool_get_indexing_status" xml:space="preserve"><value>Running and recent indexing runs with problems.</value></data>
 </root>

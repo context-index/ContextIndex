@@ -1,0 +1,34 @@
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+
+@if (IconOnly)
+{
+    <MudTooltip Text="@(Label ?? L["Copy"])">
+        <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small" OnClick="CopyAsync" aria-label="@(Label ?? L["Copy"])" />
+    </MudTooltip>
+}
+else
+{
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.ContentCopy" OnClick="CopyAsync" Color="Color.Default">@(Label ?? L["Copy"])</MudButton>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool IconOnly { get; set; }
+
+    private async Task CopyAsync()
+    {
+        bool ok;
+        try
+        {
+            ok = await JS.InvokeAsync<bool>("ciCopyText", Text);
+        }
+        catch (JSException)
+        {
+            ok = false;
+        }
+        Snackbar.Add(ok ? L["CopiedToClipboard"] : L["CopyFailed"], ok ? Severity.Success : Severity.Warning);
+    }
+}

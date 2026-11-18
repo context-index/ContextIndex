@@ -1,0 +1,61 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+
+<MudTable Items="Items" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0" T="RelationshipItem">
+    <HeaderContent>
+        <MudTh>@L["RelationKind"]</MudTh>
+        <MudTh>@OtherLabel</MudTh>
+        <MudTh>@L["Certainty"]</MudTh>
+        <MudTh>@L["Resolution"]</MudTh>
+        <MudTh>@L["Evidence"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["RelationKind"]"><span class="ci-mono">@context.Kind</span></MudTd>
+        <MudTd DataLabel="@OtherLabel">
+            <div class="ci-break">
+                <MudLink Href="@Ui.EntityUrl(context.OtherKey)">@(context.OtherName ?? context.OtherKey)</MudLink>
+                @if (!string.IsNullOrEmpty(context.OtherKind))
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip ml-1">@context.OtherKind</MudChip>
+                }
+                @if (Ui.IsTableKind(context.OtherKind))
+                {
+                    <MudTooltip Text="@L["OpenTableView"]">
+                        <MudIconButton Icon="@Icons.Material.Filled.TableChart" Size="Size.Small" Href="@Ui.TableUrl(context.OtherKey)" aria-label="@L["OpenTableView"]" />
+                    </MudTooltip>
+                }
+                @if (context.CrossProject)
+                {
+                    <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.Link" Variant="Variant.Text" Color="Color.Secondary" Class="ci-chip">@L["CrossProject"]</MudChip>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(context.Description))
+            {
+                <MudText Typo="Typo.caption" Class="ci-muted">@context.Description</MudText>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["Certainty"]"><CertaintyChip Certainty="@context.Certainty" /></MudTd>
+        <MudTd DataLabel="@L["Resolution"]">
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@Ui.ResolutionColor(context.Resolution)" Class="ci-chip">@ResolutionLabel(context.Resolution)</MudChip>
+        </MudTd>
+        <MudTd DataLabel="@L["Evidence"]"><LocationLink Location="@context.Evidence" /></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <MudText Typo="Typo.body2" Class="ci-muted">@(EmptyText ?? L["NoRelationships"])</MudText>
+    </NoRecordsContent>
+</MudTable>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RelationshipItem> Items { get; set; } = [];
+    [Parameter] public string? OtherHeader { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
+
+    private string OtherLabel => OtherHeader ?? L["RelatedEntity"];
+
+    private string ResolutionLabel(string? resolution)
+    {
+        if (string.IsNullOrEmpty(resolution)) return "–";
+        var text = L["Resolution_" + resolution];
+        return text.ResourceNotFound ? resolution : text.Value;
+    }
+}

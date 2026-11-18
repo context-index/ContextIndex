@@ -1,0 +1,209 @@
+@page "/account/api-keys"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Projects
+@inject IDialogService Dialogs
+
+<PageTitle>@L["ApiKeys"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["ApiKeys"]" Subtitle="@L["ApiKeysSubtitle"]">
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Code" Href="/developers">@L["Developers"]</MudButton>
+</PageHeader>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="4">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["CreateApiKey"]</MudText>
+            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ApiKeyReadOnlyHint"]</MudText>
+            <MudTextField T="string" @bind-Value="name" Label="@L["Name"]" Variant="Variant.Outlined" MaxLength="100" Required="true" Immediate="true"
+                          Placeholder="@L["ApiKeyNamePlaceholder"]" Error="@HasError("name")" ErrorText="@ErrorFor("name")" Class="mb-3" />
+            <MudSelect T="string" MultiSelection="true" @bind-SelectedValues="selectedProjects" Label="@L["Projects"]" Variant="Variant.Outlined" Clearable="true"
+                       HelperText="@L["ApiKeyProjectsHint"]" Error="@HasError("projectIds")" ErrorText="@ErrorFor("projectIds")" Class="mb-3">
+                @foreach (var project in projects)
+                {
+                    <MudSelectItem T="string" Value="@project.Id">@project.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="int" @bind-Value="expiryDays" Label="@L["Expiry"]" Variant="Variant.Outlined" Class="mb-3"
+                       Error="@HasError("expiresInDays")" ErrorText="@ErrorFor("expiresInDays")">
+                <MudSelectItem T="int" Value="30">@L["ExpiresInDays", 30]</MudSelectItem>
+                <MudSelectItem T="int" Value="90">@L["ExpiresInDays", 90]</MudSelectItem>
+                <MudSelectItem T="int" Value="180">@L["ExpiresInDays", 180]</MudSelectItem>
+                <MudSelectItem T="int" Value="365">@L["ExpiresInDays", 365]</MudSelectItem>
+                <MudSelectItem T="int" Value="0">@L["NeverExpires"]</MudSelectItem>
+            </MudSelect>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" FullWidth="true" OnClick="CreateAsync"
+                       Disabled="@(creating || string.IsNullOrWhiteSpace(name))">@L["CreateApiKey"]</MudButton>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" lg="8">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="mb-2">
+                <MudText Typo="Typo.h6">@L["YourApiKeys"]</MudText>
+                <MudSpacer />
+                @if (CurrentScope?.IsAdministrator == true)
+                {
+                    <MudSwitch T="bool" Value="showAll" ValueChanged="ShowAllChangedAsync" Label="@L["ShowAllUsersKeys"]" Color="Color.Primary" />
+                }
+                <MudSwitch T="bool" @bind-Value="showInactive" Label="@L["ShowRevokedKeys"]" Color="Color.Primary" />
+            </MudStack>
+            <MudTable Items="VisibleKeys" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="ApiKey" Loading="loading">
+                <HeaderContent>
+                    <MudTh>@L["Name"]</MudTh>
+                    <MudTh>@L["Prefix"]</MudTh>
+                    @if (showAll)
+                    {
+                        <MudTh>@L["Owner"]</MudTh>
+                    }
+                    <MudTh>@L["Projects"]</MudTh>
+                    <MudTh>@L["Created"]</MudTh>
+                    <MudTh>@L["LastUsed"]</MudTh>
+                    <MudTh>@L["Expires"]</MudTh>
+                    <MudTh>@L["Status"]</MudTh>
+                    <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Name"]">@context.Name</MudTd>
+                    <MudTd DataLabel="@L["Prefix"]"><span class="ci-mono">@context.Prefix…</span></MudTd>
+                    @if (showAll)
+                    {
+                        <MudTd DataLabel="@L["Owner"]">@(userNames.GetValueOrDefault(context.OwnerUserId) ?? context.OwnerUserId)</MudTd>
+                    }
+                    <MudTd DataLabel="@L["Projects"]">
+                        @if (context.ProjectIds.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2" Class="ci-muted">@L["AllAccessibleProjects"]</MudText>
+                        }
+                        @foreach (var projectId in context.ProjectIds)
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@projectId</MudChip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="@L["Created"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
+                    <MudTd DataLabel="@L["LastUsed"]" Class="ci-nowrap">@Ui.Date(context.LastUsedAt)</MudTd>
+                    <MudTd DataLabel="@L["Expires"]" Class="ci-nowrap">@(context.ExpiresAt is null ? L["Never"] : Ui.Date(context.ExpiresAt))</MudTd>
+                    <MudTd DataLabel="@L["Status"]">
+                        @if (context.RevokedAt is not null)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Text" Class="ci-chip" title="@Ui.Date(context.RevokedAt)">@L["Revoked"]</MudChip>
+                        }
+                        else if (!context.IsActive(DateTimeOffset.UtcNow))
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["Expired"]</MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Class="ci-chip">@L["Active"]</MudChip>
+                        }
+                    </MudTd>
+                    <MudTd>
+                        @if (context.RevokedAt is null)
+                        {
+                            <MudTooltip Text="@L["Revoke"]">
+                                <MudIconButton Icon="@Icons.Material.Filled.Block" Color="Color.Error" Size="Size.Small" OnClick="() => RevokeAsync(context)"
+                                               aria-label="@L["RevokeKeyNamed", context.Name]" />
+                            </MudTooltip>
+                        }
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Typo="Typo.body2" Class="ci-muted">@L["NoApiKeys"]</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+<MudDialog @bind-Visible="secretOpen" Options="secretOptions" AriaLabel="@L["ApiKeyCreated"]">
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.Key" Color="Color.Success" />
+            <MudText Typo="Typo.h6">@L["ApiKeyCreated"]</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">@L["ApiKeySecretOnce"]</MudAlert>
+        <div class="ci-secret" aria-label="@L["ApiKeySecret"]">@secret</div>
+        <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["ApiKeyUsageHint"]</MudText>
+    </DialogContent>
+    <DialogActions>
+        <CopyButton Text="@(secret ?? "")" Label="@L["CopySecret"]" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseSecret">@L["SecretStored"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly DialogOptions secretOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false, CloseOnEscapeKey = false };
+    private IReadOnlyList<Project> projects = [];
+    private IReadOnlyList<ApiKey> keys = [];
+    private Dictionary<string, string> userNames = [];
+    private string? name;
+    private IReadOnlyCollection<string>? selectedProjects = [];
+    private int expiryDays = 90;
+    private bool showAll;
+    private bool showInactive;
+    private bool loading;
+    private bool creating;
+    private bool secretOpen;
+    private string? secret;
+
+    private IReadOnlyList<ApiKey> VisibleKeys => showInactive ? keys : keys.Where(k => k.RevokedAt is null).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)));
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            keys = await services.ServiceProvider.Get<ApiKeyService>().ListAsync(scope, showAll, Aborted);
+            if (showAll && scope.IsAdministrator)
+                userNames = (await services.ServiceProvider.Get<UserService>().ListAsync(scope, Aborted)).ToDictionary(u => u.Id, u => u.UserName);
+        });
+        loading = false;
+    }
+
+    private async Task ShowAllChangedAsync(bool value)
+    {
+        showAll = value;
+        await LoadAsync();
+    }
+
+    private async Task CreateAsync()
+    {
+        creating = true;
+        var keyName = name ?? "";
+        var scopeProjects = selectedProjects is { Count: > 0 } p ? p.ToList() : null;
+        int? expiry = expiryDays > 0 ? expiryDays : null;
+        CreatedApiKey? created = null;
+        var ok = await TryAsync(async () =>
+            created = await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().CreateAsync(scope, keyName, scopeProjects, expiry, null, ct)));
+        creating = false;
+        if (!ok || created is null) return;
+        secret = created.Secret;
+        secretOpen = true;
+        name = null;
+        selectedProjects = [];
+        await LoadAsync();
+    }
+
+    private void CloseSecret()
+    {
+        secret = null;
+        secretOpen = false;
+    }
+
+    private async Task RevokeAsync(ApiKey key)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Revoke"], L["RevokeKeyConfirm", key.Name, key.Prefix], yesText: L["Revoke"], cancelText: L["Cancel"]);
+        if (confirmed != true) return;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ApiKeyService>().RevokeAsync(scope, key.Id, ct)), L["KeyRevoked", key.Name]))
+            await LoadAsync();
+    }
+}

@@ -1,0 +1,177 @@
+@page "/admin/database"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Auditing
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Persistence
+@inject EffectiveDatabase Database
+@inject IReadOnlyList<IDatabaseProviderModule> Providers
+@inject DataPaths Paths
+
+<PageTitle>@L["Database"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Database"]" Subtitle="@L["DatabaseSubtitle"]" />
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="5">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["CurrentDatabase"]</MudText>
+            <MudSimpleTable Dense="true" Elevation="0">
+                <tbody>
+                    <tr><th scope="row">@L["Provider"]</th><td>@ProviderName(Database.Provider)</td></tr>
+                    <tr><th scope="row">@L["ConfigurationSource"]</th><td>@SourceLabel(Database.Source)</td></tr>
+                    <tr><th scope="row">@L["ConnectionString"]</th><td class="ci-mono ci-break">@DatabaseBootstrap.Redact(Database.ConnectionString)</td></tr>
+                    <tr><th scope="row">@L["DataDirectory"]</th><td class="ci-mono ci-break">@Paths.DataDirectory</td></tr>
+                </tbody>
+            </MudSimpleTable>
+            @if (pending is not null && (pending.Provider != Database.Provider || Database.Source != "database.json"))
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">
+                    @L["PendingSelection", ProviderName(pending.Provider), Ui.Date(pending.SavedAt), pending.SavedBy ?? "–"]
+                </MudAlert>
+            }
+            @if (Database.LockedByConfiguration)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">@L["DatabaseLocked"]</MudAlert>
+            }
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" lg="7">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["ChangeDatabase"]</MudText>
+            <MudAlert Severity="Severity.Warning" Class="mb-3">@L["DatabaseSwitchWarning"]</MudAlert>
+            <MudSelect T="DatabaseProvider" Value="provider" ValueChanged="ProviderChanged" Label="@L["Provider"]" Variant="Variant.Outlined"
+                       Disabled="Database.LockedByConfiguration" Class="mb-3">
+                @foreach (var module in Providers)
+                {
+                    <MudSelectItem T="DatabaseProvider" Value="module.Provider">@module.DisplayName</MudSelectItem>
+                }
+            </MudSelect>
+            @if (Providers.All(p => p.Provider != DatabaseProvider.PostgreSql))
+            {
+                <MudText Typo="Typo.caption" Class="ci-muted d-block mb-3">@L["PostgresNotAvailable"]</MudText>
+            }
+            <MudTextField T="string" @bind-Value="connectionString" Label="@L["ConnectionString"]" Variant="Variant.Outlined" Immediate="true"
+                          Disabled="Database.LockedByConfiguration" InputType="@(showConnectionString ? InputType.Text : InputType.Password)"
+                          Adornment="Adornment.End" AdornmentIcon="@(showConnectionString ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                          OnAdornmentClick="() => showConnectionString = !showConnectionString" AdornmentAriaLabel="@L["ToggleVisibility"]"
+                          HelperText="@ConnectionHint" Class="ci-mono mb-3" MaxLength="2000"
+                          UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "off" })" />
+            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NetworkCheck" OnClick="TestAsync" Disabled="@(testing || Database.LockedByConfiguration)">
+                    @L["TestConnection"]
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync"
+                           Disabled="@(saving || Database.LockedByConfiguration || (provider != DatabaseProvider.Sqlite && string.IsNullOrWhiteSpace(connectionString)))">
+                    @L["SaveSelection"]
+                </MudButton>
+                @if (testing)
+                {
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="align-self-center" />
+                }
+            </MudStack>
+            @if (testResult is { } result)
+            {
+                <MudAlert Severity="@(result.Success ? Severity.Success : Severity.Error)" Dense="true" Class="mt-3">@result.Message</MudAlert>
+            }
+            @if (saved)
+            {
+                <MudAlert Severity="Severity.Info" Class="mt-3">@L["DatabaseSelectionSaved"]</MudAlert>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private DatabaseProvider provider;
+    private string? connectionString;
+    private bool showConnectionString;
+    private bool testing;
+    private bool saving;
+    private bool saved;
+    private (bool Success, string Message)? testResult;
+    private DatabaseSelection? pending;
+
+    private string ConnectionHint => provider == DatabaseProvider.Sqlite ? L["SqliteConnectionHint"] : L["PostgresConnectionHint"];
+
+    protected override void OnInitialized()
+    {
+        provider = Database.Provider;
+        try
+        {
+            pending = DatabaseBootstrap.ReadSelection(Paths);
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        {
+            Snackbar.Add(ex.Message, Severity.Warning);
+        }
+    }
+
+    private void ProviderChanged(DatabaseProvider value)
+    {
+        provider = value;
+        testResult = null;
+        saved = false;
+    }
+
+    private IDatabaseProviderModule? Module => Providers.FirstOrDefault(p => p.Provider == provider);
+
+    private string ProviderName(DatabaseProvider value) => Providers.FirstOrDefault(p => p.Provider == value)?.DisplayName ?? value.ToString();
+
+    private string SourceLabel(string source) => source switch
+    {
+        "configuration" => L["SourceConfiguration"],
+        "database.json" => L["SourceSelection"],
+        _ => L["SourceDefault"],
+    };
+
+    private string? EffectiveConnectionString() =>
+        string.IsNullOrWhiteSpace(connectionString) ? Module?.DefaultConnectionString(Paths) : connectionString.Trim();
+
+    private async Task TestAsync()
+    {
+        var module = Module;
+        if (module is null) return;
+        var cs = EffectiveConnectionString();
+        if (string.IsNullOrWhiteSpace(cs))
+        {
+            testResult = (false, L["ConnectionStringRequired"]);
+            return;
+        }
+        testing = true;
+        testResult = null;
+        await TryAsync(async () =>
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            testResult = await module.TestConnectionAsync(cs, timeout.Token);
+        });
+        testing = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (Database.LockedByConfiguration || Module is null) return;
+        saving = true;
+        saved = false;
+        var cs = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
+        var selected = provider;
+        var ok = await TryAsync(() => ExecuteAsync(async (sp, scope, ct) =>
+        {
+            DatabaseBootstrap.SaveSelection(Paths, selected, cs, scope.DisplayName);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "database.selection-saved", Target = selected.ToString(),
+                Details = "Takes effect after a restart; indexed data is not migrated.",
+            }, ct);
+        }));
+        if (ok)
+        {
+            saved = true;
+            connectionString = null;
+            pending = DatabaseBootstrap.ReadSelection(Paths);
+            Snackbar.Add(L["DatabaseSelectionSaved"], Severity.Info);
+        }
+        saving = false;
+    }
+}

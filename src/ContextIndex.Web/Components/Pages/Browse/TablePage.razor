@@ -1,0 +1,199 @@
+@page "/explore/table"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Graph
+
+<PageTitle>@(table?.Table.Name ?? L["TableDetails"]) · ContextIndex</PageTitle>
+
+@if (string.IsNullOrWhiteSpace(Name))
+{
+    <PageHeader Title="@L["TableDetails"]" Subtitle="@L["TableDetailsHint"]" />
+    <MudPaper Outlined="true" Class="pa-4">
+        <form @onsubmit="Open">
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudTextField T="string" @bind-Value="input" Label="@L["TableName"]" Variant="Variant.Outlined" Immediate="true" AutoFocus="true"
+                              Placeholder="dbo.Orders" MaxLength="512" />
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(input)">@L["Open"]</MudButton>
+            </MudStack>
+        </form>
+    </MudPaper>
+}
+else if (loading && table is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (candidates is not null)
+{
+    <PageHeader Title="@Name" Subtitle="@L["AmbiguousEntity"]" />
+    <AmbiguousCandidates Candidates="candidates" TableView="true" />
+}
+else if (table is null)
+{
+    <PageHeader Title="@Name" />
+    <MudAlert Severity="Severity.Warning">@(notFound ?? L["TableNotFound"])</MudAlert>
+    <MudButton Href="@("/explore?kind=table&kind=view&q=" + Uri.EscapeDataString(Name))" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Search" Class="mt-3">@L["SearchSimilarEntities"]</MudButton>
+}
+else
+{
+    var summary = table.Table;
+    <PageHeader Title="@summary.Name" Subtitle="@(summary.QualifiedName ?? summary.Key)">
+        <MudSwitch T="bool" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" Color="Color.Warning" />
+        <MudButton Href="@Ui.EntityUrl(summary.Key)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Hub">@L["OpenEntityView"]</MudButton>
+        <MudButton Href="@(Ui.EntityUrl(summary.Key) + "&tab=impact")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CrisisAlert">@L["Impact"]</MudButton>
+    </PageHeader>
+
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="ci-chip">@summary.Kind</MudChip>
+        <CertaintyChip Certainty="@summary.Certainty" />
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["ProjectsList", string.Join(", ", summary.Projects)]</MudText>
+    </MudStack>
+
+    @foreach (var note in table.Notes)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@note</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="ci-section-title">@L["Columns"] (@table.Columns.Count)</MudText>
+        <MudTable Items="table.Columns" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="TableColumnInfo">
+            <HeaderContent>
+                <MudTh>@L["Name"]</MudTh>
+                <MudTh>@L["DataType"]</MudTh>
+                <MudTh>@L["Nullable"]</MudTh>
+                <MudTh>@L["Keys"]</MudTh>
+                <MudTh>@L["Description"]</MudTh>
+                <MudTh>@L["Sources"]</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["Name"]"><span class="ci-mono" style="font-weight:600">@context.Name</span></MudTd>
+                <MudTd DataLabel="@L["DataType"]"><span class="ci-mono">@(context.DataType ?? "–")</span></MudTd>
+                <MudTd DataLabel="@L["Nullable"]">@(context.Nullable is null ? "–" : context.Nullable.Value ? L["Yes"] : L["No"])</MudTd>
+                <MudTd DataLabel="@L["Keys"]">
+                    @if (context.PrimaryKey)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Icon="@Icons.Material.Filled.Key" Variant="Variant.Text" Class="ci-chip">PK</MudChip>
+                    }
+                    @if (context.ForeignKey)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Info" Icon="@Icons.Material.Filled.Link" Variant="Variant.Text" Class="ci-chip">FK</MudChip>
+                    }
+                    @if (!string.IsNullOrEmpty(context.References))
+                    {
+                        <MudLink Href="@Ui.EntityUrl(context.References)" Typo="Typo.caption" Class="ci-mono ci-break">→ @context.References</MudLink>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["Description"]"><span class="ci-break">@(context.Description ?? "")</span></MudTd>
+                <MudTd DataLabel="@L["Sources"]">
+                    @foreach (var source in context.Sources)
+                    {
+                        <div class="ci-mono ci-break" style="font-size:.78rem">@source</div>
+                    }
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="ci-muted">@L["NoColumns"]</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" xl="6">
+            <TableSection Title="@L["ForeignKeys"]" Items="table.ForeignKeys" OtherHeader="@L["ReferencedTable"]" />
+        </MudItem>
+        <MudItem xs="12" xl="6">
+            <TableSection Title="@L["ReferencedBy"]" Items="table.ReferencedBy" OtherHeader="@L["ReferencingEntity"]" />
+        </MudItem>
+        <MudItem xs="12" xl="6">
+            <TableSection Title="@L["Indexes"]" Items="table.Indexes" OtherHeader="@L["Index"]" />
+        </MudItem>
+        <MudItem xs="12" xl="6">
+            <TableSection Title="@L["Triggers"]" Items="table.Triggers" OtherHeader="@L["Trigger"]" />
+        </MudItem>
+        <MudItem xs="12">
+            <TableSection Title="@L["UsedBy"]" Hint="@L["UsedByHint"]" Items="table.UsedBy" OtherHeader="@L["Consumer"]" />
+        </MudItem>
+        <MudItem xs="12">
+            <TableSection Title="@L["Documentation"]" Items="table.Documentation" OtherHeader="@L["Document"]" />
+        </MudItem>
+        <MudItem xs="12">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="ci-section-title">@L["Definitions"] (@table.Definitions.Count)</MudText>
+                @foreach (var definition in table.Definitions)
+                {
+                    <div class="mb-3">
+                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                            <CertaintyChip Certainty="@definition.Location.Certainty" />
+                            <LocationLink Location="@definition.Location" />
+                            @if (!string.IsNullOrEmpty(definition.Origin))
+                            {
+                                <MudText Typo="Typo.caption" Class="ci-muted">@definition.Origin</MudText>
+                            }
+                        </MudStack>
+                        @if (!string.IsNullOrEmpty(definition.Signature))
+                        {
+                            <div class="ci-excerpt">@definition.Signature</div>
+                        }
+                        @if (!string.IsNullOrEmpty(definition.Description))
+                        {
+                            <MudText Typo="Typo.body2" Class="mt-1">@definition.Description</MudText>
+                        }
+                    </div>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "name")] private string? Name { get; set; }
+    [SupplyParameterFromQuery(Name = "inferred")] private bool? InferredParameter { get; set; }
+
+    private TableDetails? table;
+    private IReadOnlyList<EntitySummary>? candidates;
+    private string? notFound;
+    private bool loading;
+    private bool includeInferred;
+    private string? input;
+    private string? loadedKey;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        includeInferred = InferredParameter ?? false;
+        var key = $"{Name}|{includeInferred}";
+        if (key == loadedKey || string.IsNullOrWhiteSpace(Name)) return;
+        loadedKey = key;
+        loading = true;
+        candidates = null;
+        notFound = null;
+        await TryAsync(async () =>
+        {
+            try
+            {
+                table = await QueryAsync((sp, scope, ct) => sp.Get<TableDetailsService>().GetAsync(scope, Name!, null, includeInferred, ct));
+            }
+            catch (AmbiguousEntityException ex)
+            {
+                table = null;
+                candidates = ex.Candidates;
+            }
+            catch (NotFoundException ex)
+            {
+                table = null;
+                notFound = ex.Message;
+            }
+        });
+        loading = false;
+    }
+
+    private void Open()
+    {
+        if (!string.IsNullOrWhiteSpace(input)) Navigation.NavigateTo(Ui.TableUrl(input.Trim()));
+    }
+
+    private Task SetIncludeInferredAsync(bool value)
+    {
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("inferred", value ? true : null));
+        return Task.CompletedTask;
+    }
+}

@@ -1,0 +1,186 @@
+@page "/admin/diagnostics"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using System.Diagnostics
+@using System.Reflection
+@using System.Runtime.InteropServices
+@using ContextIndex.Core.Projects
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Persistence
+@using ContextIndex.Modules.Indexing.Coordination
+@using Microsoft.EntityFrameworkCore
+@inject ContextIndexOptions Options
+@inject DataPaths Paths
+@inject EffectiveDatabase Database
+@inject IGitInspector Git
+@inject IIndexingCoordinator Coordinator
+
+<PageTitle>@L["Diagnostics"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Diagnostics"]" Subtitle="@L["DiagnosticsSubtitle"]">
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="loading">@L["Refresh"]</MudButton>
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.MonitorHeart" Href="/health" Target="_blank" Rel="noopener">@L["HealthEndpoint"]</MudButton>
+</PageHeader>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="6">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["System"]</MudText>
+            <MudSimpleTable Dense="true" Elevation="0">
+                <tbody>
+                    <tr><th scope="row">@L["Version"]</th><td class="ci-mono">@Version</td></tr>
+                    <tr><th scope="row">@L["Runtime"]</th><td>@RuntimeInformation.FrameworkDescription</td></tr>
+                    <tr><th scope="row">@L["OperatingSystem"]</th><td>@RuntimeInformation.OSDescription (@RuntimeInformation.OSArchitecture)</td></tr>
+                    <tr><th scope="row">@L["MachineName"]</th><td>@Environment.MachineName</td></tr>
+                    <tr><th scope="row">@L["ProcessUptime"]</th><td>@Uptime</td></tr>
+                    <tr><th scope="row">@L["Memory"]</th><td>@Ui.Bytes(Environment.WorkingSet) · GC @Ui.Bytes(GC.GetTotalMemory(false))</td></tr>
+                    <tr><th scope="row">@L["Processors"]</th><td>@Environment.ProcessorCount</td></tr>
+                    <tr><th scope="row">@L["DeploymentMode"]</th><td>@Options.DeploymentMode</td></tr>
+                    <tr><th scope="row">@L["PublicBaseUrl"]</th><td class="ci-mono">@(Options.PublicBaseUrl ?? "–")</td></tr>
+                    <tr><th scope="row">@L["RemoteMcpTitle"]</th><td>@(Options.RemoteMcp.Enabled ? L["Enabled"] : L["Disabled"]) · @L["RequestsPerMinute", Options.RemoteMcp.RequestsPerMinute]</td></tr>
+                    <tr><th scope="row">@L["ExternalSignIn"]</th><td>@(Options.Oidc.Enabled ? $"{L["Enabled"]} · {Options.Oidc.DisplayName} ({Options.Oidc.Authority})" : L["Disabled"])</td></tr>
+                    <tr><th scope="row">@L["Plugins"]</th><td>@(Options.Plugins.Enabled ? L["Enabled"] : L["Disabled"])</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" lg="6">
+        <MudPaper Outlined="true" Class="pa-4 ci-card">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["StorageAndTools"]</MudText>
+            <MudSimpleTable Dense="true" Elevation="0">
+                <tbody>
+                    <tr><th scope="row">@L["DataDirectory"]</th><td class="ci-mono ci-break">@Paths.DataDirectory</td></tr>
+                    <tr><th scope="row">@L["ModelsDirectory"]</th><td class="ci-mono ci-break">@Paths.ModelsDirectory</td></tr>
+                    <tr><th scope="row">@L["PluginsDirectory"]</th><td class="ci-mono ci-break">@Paths.PluginsDirectory</td></tr>
+                    <tr><th scope="row">@L["GitMirrorsDirectory"]</th><td class="ci-mono ci-break">@Paths.GitMirrorsDirectory</td></tr>
+                    <tr><th scope="row">@L["DatabaseProvider"]</th><td>@Database.Provider (@Database.Source)</td></tr>
+                    <tr><th scope="row">@L["ConnectionString"]</th><td class="ci-mono ci-break">@DatabaseBootstrap.Redact(Database.ConnectionString)</td></tr>
+                    <tr>
+                        <th scope="row">@L["DatabaseHealth"]</th>
+                        <td>
+                            @if (databaseOk is null)
+                            {
+                                <span class="ci-muted">–</span>
+                            }
+                            else
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(databaseOk == true ? Color.Success : Color.Error)" Class="ci-chip">
+                                    @(databaseOk == true ? L["Healthy"] : L["Unhealthy"])
+                                </MudChip>
+                                <span class="ci-muted">@databaseLatency</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Git</th>
+                        <td>
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(Git.IsGitAvailable ? Color.Success : Color.Warning)" Class="ci-chip">
+                                @(Git.IsGitAvailable ? L["Available"] : L["NotAvailable"])
+                            </MudChip>
+                            @if (!Git.IsGitAvailable)
+                            {
+                                <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["GitNotAvailableHint"]</MudText>
+                            }
+                        </td>
+                    </tr>
+                    <tr><th scope="row">@L["RunningIndexRuns"]</th><td>@Coordinator.RunningRuns.Count</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudGrid Spacing="3">
+            <StatCard Label="@L["Users"]" Value="@counts.Users.ToString("N0")" Icon="@Icons.Material.Filled.People" />
+            <StatCard Label="@L["ActiveApiKeys"]" Value="@counts.ActiveKeys.ToString("N0")" Icon="@Icons.Material.Filled.Key" />
+            <StatCard Label="@L["Projects"]" Value="@counts.Projects.ToString("N0")" Hint="@L["FoldersCount", counts.Folders]" Icon="@Icons.Material.Filled.Folder" />
+            <StatCard Label="@L["AuditEvents"]" Value="@counts.AuditEvents.ToString("N0")" Icon="@Icons.Material.Filled.Policy" />
+        </MudGrid>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
+                <MudText Typo="Typo.h6">@L["RecentErrors"]</MudText>
+                <MudSpacer />
+                <MudButton Variant="Variant.Text" Href="/indexing" EndIcon="@Icons.Material.Filled.ArrowForward">@L["Indexing"]</MudButton>
+            </MudStack>
+            <MudTable Items="errors" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="DiagnosticSummary" Loading="loading">
+                <HeaderContent>
+                    <MudTh>@L["Time"]</MudTh>
+                    <MudTh>@L["Project"]</MudTh>
+                    <MudTh>@L["Stage"]</MudTh>
+                    <MudTh>@L["Path"]</MudTh>
+                    <MudTh>@L["Message"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Time"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
+                    <MudTd DataLabel="@L["Project"]"><MudLink Href="@Ui.ProjectUrl(context.ProjectId)">@context.ProjectId</MudLink></MudTd>
+                    <MudTd DataLabel="@L["Stage"]"><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</MudTd>
+                    <MudTd DataLabel="@L["Path"]"><span class="ci-mono ci-break">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></MudTd>
+                    <MudTd DataLabel="@L["Message"]"><span class="ci-break">@context.Message</span></MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudAlert Severity="Severity.Success" Dense="true">@L["NoRecentErrors"]</MudAlert>
+                </NoRecordsContent>
+            </MudTable>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private sealed record Counts(int Users, int ActiveKeys, int Projects, int Folders, int AuditEvents);
+
+    private Counts counts = new(0, 0, 0, 0, 0);
+    private IReadOnlyList<DiagnosticSummary> errors = [];
+    private bool? databaseOk;
+    private string? databaseLatency;
+    private bool loading;
+
+    private static string Version =>
+        typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? typeof(App).Assembly.GetName().Version?.ToString() ?? "–";
+
+    private static string Uptime
+    {
+        get
+        {
+            var started = Process.GetCurrentProcess().StartTime.ToUniversalTime();
+            return Ui.Duration((DateTime.UtcNow - started).TotalSeconds);
+        }
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var sp = services.ServiceProvider;
+            var stopwatch = Stopwatch.StartNew();
+            var identity = sp.Get<IIdentityDb>();
+            try
+            {
+                var users = await identity.Users.CountAsync(Aborted);
+                databaseOk = true;
+                databaseLatency = $"{stopwatch.ElapsedMilliseconds} ms";
+                var now = DateTimeOffset.UtcNow;
+                var keys = (await identity.ApiKeys.AsNoTracking().Where(k => k.RevokedAt == null).ToListAsync(Aborted)).Count(k => k.IsActive(now));
+                var projectsDb = sp.Get<IProjectsDb>();
+                var projects = await projectsDb.Projects.CountAsync(Aborted);
+                var folders = await projectsDb.Projects.SelectMany(p => p.Folders).CountAsync(Aborted);
+                var audit = await identity.AuditEvents.CountAsync(Aborted);
+                counts = new Counts(users, keys, projects, folders, audit);
+            }
+            catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
+            {
+                databaseOk = false;
+                databaseLatency = ex.Message;
+            }
+            var (items, _) = await sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, null, null, "error", 0, 25, Aborted);
+            errors = items;
+        });
+        loading = false;
+    }
+}

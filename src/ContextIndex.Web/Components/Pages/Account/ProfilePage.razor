@@ -1,0 +1,108 @@
+@page "/account/profile"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+
+<PageTitle>@L["Profile"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["Profile"]" Subtitle="@L["ProfileSubtitle"]" />
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="5">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["Account"]</MudText>
+            <MudSimpleTable Dense="true" Elevation="0">
+                <tbody>
+                    <tr><th scope="row">@L["UserName"]</th><td>@userName</td></tr>
+                    <tr><th scope="row">@L["DisplayName"]</th><td>@(CurrentScope?.DisplayName ?? "–")</td></tr>
+                    <tr><th scope="row">@L["Role"]</th><td>@(roles.Count == 0 ? "–" : string.Join(", ", roles))</td></tr>
+                    <tr>
+                        <th scope="row">@L["ProjectAccess"]</th>
+                        <td>
+                            @if (CurrentScope?.ReadableProjects is null)
+                            {
+                                <span>@L["AllProjects"]</span>
+                            }
+                            else if (CurrentScope.ReadableProjects.Count == 0)
+                            {
+                                <span class="ci-muted">@L["NoProjectAccess"]</span>
+                            }
+                            else
+                            {
+                                @foreach (var project in CurrentScope.ReadableProjects.Order())
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip"
+                                             Color="@(CurrentScope.CanManage(project) ? Color.Primary : Color.Default)">@project</MudChip>
+                                }
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+            <MudStack Row="true" Spacing="2" Class="mt-3" Wrap="Wrap.Wrap">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Key" Href="/account/api-keys">@L["ApiKeys"]</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Translate" Href="@CultureLink("en")">English</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Translate" Href="@CultureLink("de")">Deutsch</MudButton>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="7">
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudText Typo="Typo.h6" Class="ci-section-title">@L["ChangePassword"]</MudText>
+            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ChangePasswordHint"]</MudText>
+            <form @onsubmit="ChangePasswordAsync">
+                <MudTextField T="string" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              Immediate="true" Required="true" MaxLength="256" Class="mb-3" UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "current-password" })" />
+                <MudTextField T="string" @bind-Value="newPassword" Label="@L["NewPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              Immediate="true" Required="true" MaxLength="256" Class="mb-3" HelperText="@L["PasswordRules"]"
+                              Error="@HasError("password")" ErrorText="@ErrorFor("password")"
+                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
+                <MudTextField T="string" @bind-Value="confirmPassword" Label="@L["ConfirmPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              Immediate="true" Required="true" MaxLength="256" Class="mb-3"
+                              Error="@Mismatch" ErrorText="@(Mismatch ? L["PasswordMismatch"].Value : null)"
+                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Password"
+                           Disabled="@(saving || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || Mismatch || string.IsNullOrEmpty(confirmPassword))">
+                    @L["ChangePassword"]
+                </MudButton>
+            </form>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private string? userName;
+    private IReadOnlyList<string> roles = [];
+    private string? currentPassword;
+    private string? newPassword;
+    private string? confirmPassword;
+    private bool saving;
+
+    private bool Mismatch => !string.IsNullOrEmpty(confirmPassword) && newPassword != confirmPassword;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationState is not null)
+        {
+            var user = (await AuthenticationState).User;
+            userName = user.Identity?.Name;
+            roles = user.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).Distinct().ToList();
+        }
+        await TryAsync(GetScopeAsync);
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        if (Mismatch || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword)) return;
+        saving = true;
+        var current = currentPassword;
+        var next = newPassword;
+        var ok = await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<UserService>().ChangeOwnPasswordAsync(scope, current, next, ct)), L["PasswordChanged"]);
+        if (ok) currentPassword = newPassword = confirmPassword = null;
+        saving = false;
+    }
+
+    private string CultureLink(string culture) =>
+        $"/culture/set?culture={culture}&returnUrl={Uri.EscapeDataString("/account/profile")}";
+}

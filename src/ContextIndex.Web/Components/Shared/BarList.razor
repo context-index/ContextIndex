@@ -1,0 +1,36 @@
+@inject IStringLocalizer<SharedResource> L
+
+<div class="ci-bars" role="list" aria-label="@Title">
+    @if (Items.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoData"]</MudText>
+    }
+    @foreach (var item in Items.Take(MaxItems))
+    {
+        <div class="ci-bar-row" role="listitem" title="@($"{item.Label}: {item.Value:N0}")">
+            <span class="ci-bar-label">@item.Label</span>
+            <div class="ci-bar-track" aria-hidden="true"><div class="ci-bar-fill" style="@($"width:{Percent(item.Value).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;{(Color is null ? "" : "background:" + Color)}")"></div></div>
+            <span class="ci-bar-value">@item.Value.ToString("N0")</span>
+        </div>
+    }
+    @if (Items.Count > MaxItems)
+    {
+        <MudText Typo="Typo.caption" Class="ci-muted">@L["MoreItems", Items.Count - MaxItems]</MudText>
+    }
+</div>
+
+@code {
+    public sealed record Bar(string Label, long Value);
+
+    [Parameter, EditorRequired] public IReadOnlyList<Bar> Items { get; set; } = [];
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public int MaxItems { get; set; } = 12;
+    /// <summary>Optional CSS color of the bars (default: primary).</summary>
+    [Parameter] public string? Color { get; set; }
+
+    private double Percent(long value)
+    {
+        var max = Items.Count == 0 ? 0 : Items.Max(i => i.Value);
+        return max <= 0 ? 0 : Math.Clamp(100.0 * value / max, 0, 100);
+    }
+}

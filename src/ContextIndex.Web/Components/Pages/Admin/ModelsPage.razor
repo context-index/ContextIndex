@@ -1,0 +1,466 @@
+@page "/admin/models"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Auditing
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Settings
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Embeddings
+@inject ModelDownloadService Downloads
+@inject EmbeddingService Embeddings
+@inject DataPaths Paths
+@inject IDialogService Dialogs
+
+<PageTitle>@L["EmbeddingModels"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["EmbeddingModels"]" Subtitle="@L["EmbeddingModelsSubtitle"]">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreate">@L["NewProfile"]</MudButton>
+</PageHeader>
+
+<MudAlert Severity="Severity.Info" Class="mb-4">@L["ModelChangeHint"]</MudAlert>
+
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["ModelCatalog"]</MudText>
+    <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ModelCatalogHint", Paths.ModelsDirectory]</MudText>
+    @foreach (var model in ModelCatalog.Models)
+    {
+        var state = states.GetValueOrDefault(model.Id) ?? Downloads.GetState(model.Id);
+        <MudPaper Outlined="true" Class="pa-3 mb-2" @key="model.Id">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+                <MudIcon Icon="@Icons.Material.Filled.Psychology" Color="Color.Primary" />
+                <div style="flex:1 1 320px;min-width:0">
+                    <MudText Typo="Typo.subtitle1">@model.DisplayName</MudText>
+                    <MudText Typo="Typo.body2" Class="ci-muted">@model.Description</MudText>
+                    <MudText Typo="Typo.caption" Class="ci-muted">
+                        @L["ModelFacts", model.Dimensions, model.MaxTokens, Ui.Bytes(model.TotalBytes), model.License] ·
+                        <MudLink Href="@model.Repository" Target="_blank" rel="noopener" Typo="Typo.caption">@model.Repository</MudLink>
+                    </MudText>
+                </div>
+                @if (state.Downloading)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Class="ci-chip">@L["Downloading"] @((state.Progress * 100).ToString("0")) %</MudChip>
+                }
+                else if (state.Installed)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Icon="@Icons.Material.Filled.CheckCircle" Class="ci-chip">@L["Installed"]</MudChip>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.VerifiedUser" OnClick="() => VerifyAsync(model.Id)"
+                               Disabled="@verifying.Contains(model.Id)">@L["Verify"]</MudButton>
+                }
+                else
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip">@L["NotInstalled"]</MudChip>
+                }
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download" OnClick="() => DownloadAsync(model)"
+                           Disabled="state.Downloading">@(state.Installed ? L["Redownload"] : L["Download"])</MudButton>
+            </MudStack>
+            @if (state.Downloading)
+            {
+                <MudProgressLinear Value="@(state.Progress * 100)" Color="Color.Info" Rounded="true" Class="mt-2" aria-label="@L["DownloadProgress"]" />
+                <MudText Typo="Typo.caption" Class="ci-muted">@Ui.Bytes(state.InstalledBytes) / @Ui.Bytes(model.TotalBytes)</MudText>
+            }
+            @if (!string.IsNullOrEmpty(state.Error))
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@state.Error</MudAlert>
+            }
+            @if (verification.TryGetValue(model.Id, out var verified))
+            {
+                <MudAlert Severity="@(verified.Valid ? Severity.Success : Severity.Warning)" Dense="true" Class="mt-2">@verified.Message</MudAlert>
+            }
+            <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break d-block mt-1">
+                @L["ManualInstall", System.IO.Path.Combine(Paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id)), string.Join(", ", model.Files.Select(f => f.LocalName))]
+            </MudText>
+        </MudPaper>
+    }
+</MudPaper>
+
+<MudPaper Outlined="true" Class="pa-4">
+    <MudText Typo="Typo.h6" Class="ci-section-title">@L["EmbeddingProfiles"]</MudText>
+    <MudTable Items="profiles" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="EmbeddingProfile" Loading="loading">
+        <HeaderContent>
+            <MudTh>@L["Name"]</MudTh>
+            <MudTh>@L["Provider"]</MudTh>
+            <MudTh>@L["Model"]</MudTh>
+            <MudTh>@L["Endpoint"]</MudTh>
+            <MudTh>@L["Status"]</MudTh>
+            <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Name"]">
+                <MudText Typo="Typo.body2">@context.DisplayName</MudText>
+                <MudText Typo="Typo.caption" Class="ci-muted ci-mono">@context.Id · @context.ModelKey</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Provider"]">@context.Provider</MudTd>
+            <MudTd DataLabel="@L["Model"]">
+                <span class="ci-mono">@context.Model</span>
+                <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["ProfileFacts", context.Dimensions == 0 ? L["AutoDetect"] : context.Dimensions.ToString(), context.MaxInputTokens, context.BatchSize]</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Endpoint"]">
+                <span class="ci-mono ci-break">@(context.Endpoint ?? "–")</span>
+                @if (context.AllowRemoteEndpoint)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["RemoteAllowed"]</MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Status"]">
+                @if (context.IsDefault)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" Class="ci-chip">@L["Default"]</MudChip>
+                }
+                <MudChip T="string" Size="Size.Small" Color="@(context.Enabled ? Color.Success : Color.Default)" Variant="Variant.Text" Class="ci-chip">
+                    @(context.Enabled ? L["Enabled"] : L["Disabled"])
+                </MudChip>
+                @if (tests.TryGetValue(context.Id, out var test))
+                {
+                    <MudText Typo="Typo.caption" Color="@(test.Ok ? Color.Success : Color.Error)" Class="d-block">@test.Message</MudText>
+                }
+            </MudTd>
+            <MudTd>
+                <MudStack Row="true" Spacing="0" Justify="Justify.FlexEnd">
+                    <MudTooltip Text="@L["TestProfile"]">
+                        <MudIconButton Icon="@Icons.Material.Filled.Science" OnClick="() => TestAsync(context)" Disabled="@testing.Contains(context.Id)"
+                                       aria-label="@L["TestProfileNamed", context.DisplayName]" />
+                    </MudTooltip>
+                    <MudTooltip Text="@L["Edit"]">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => OpenEdit(context)" aria-label="@L["EditNamed", context.DisplayName]" />
+                    </MudTooltip>
+                    <MudTooltip Text="@L["Delete"]">
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="() => DeleteAsync(context)" Disabled="context.IsDefault"
+                                       aria-label="@L["DeleteNamed", context.DisplayName]" />
+                    </MudTooltip>
+                </MudStack>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoProfiles"]</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+<MudDialog @bind-Visible="editorOpen" Options="dialogOptions" AriaLabel="@L["EmbeddingProfile"]">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@(isNew ? L["NewProfile"] : L["EditProfile"])</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (editing is not null)
+        {
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="editing.Id" Label="@L["ProfileId"]" Variant="Variant.Outlined" ReadOnly="@(!isNew)" MaxLength="64"
+                                  Required="true" Class="ci-mono" HelperText="@(isNew ? L["ProfileIdHint"].Value : null)" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="editing.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Required="true" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="string" Value="editing.Provider" ValueChanged="ProviderChanged" Label="@L["Provider"]" Variant="Variant.Outlined">
+                        @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
+                        {
+                            <MudSelectItem T="string" Value="@factory.ProviderId">@factory.DisplayName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    @if (editing.Provider == "onnx")
+                    {
+                        <MudSelect T="string" Value="editing.Model" ValueChanged="CatalogModelChanged" Label="@L["Model"]" Variant="Variant.Outlined" HelperText="@L["OnnxModelHint"]">
+                            @foreach (var model in ModelCatalog.Models)
+                            {
+                                <MudSelectItem T="string" Value="@model.Id">@model.DisplayName</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    else
+                    {
+                        <MudTextField T="string" @bind-Value="editing.Model" Label="@L["Model"]" Variant="Variant.Outlined" MaxLength="200" Required="true"
+                                      Placeholder="@(editing.Provider == "ollama" ? "bge-m3" : "text-embedding-nomic-embed-text-v1.5")" Class="ci-mono" />
+                    }
+                </MudItem>
+                @if (editing.Provider != "onnx")
+                {
+                    <MudItem xs="12" sm="8">
+                        <MudTextField T="string" @bind-Value="editing.Endpoint" Label="@L["Endpoint"]" Variant="Variant.Outlined" MaxLength="500" Class="ci-mono"
+                                      Placeholder="@(editing.Provider == "ollama" ? "http://localhost:11434" : "http://localhost:1234/v1")" HelperText="@L["EndpointHint"]" />
+                    </MudItem>
+                    <MudItem xs="12" sm="4" Class="d-flex align-center">
+                        <MudSwitch T="bool" @bind-Value="editing.AllowRemoteEndpoint" Label="@L["AllowRemoteEndpoint"]" Color="Color.Warning" />
+                    </MudItem>
+                    @if (editing.AllowRemoteEndpoint)
+                    {
+                        <MudItem xs="12"><MudAlert Severity="Severity.Warning" Dense="true">@L["AllowRemoteEndpointWarning"]</MudAlert></MudItem>
+                    }
+                }
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="int" @bind-Value="editing.Dimensions" Label="@L["Dimensions"]" Min="0" Max="16384" Variant="Variant.Outlined" HelperText="@L["DimensionsHint"]" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="int" @bind-Value="editing.MaxInputTokens" Label="@L["MaxInputTokens"]" Min="16" Max="8192" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="int" @bind-Value="editing.BatchSize" Label="@L["BatchSize"]" Min="1" Max="256" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudTextField T="string" @bind-Value="editing.Revision" Label="@L["Revision"]" Variant="Variant.Outlined" MaxLength="64" Class="ci-mono" HelperText="@L["RevisionHint"]" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="query: " />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="passage: " />
+                </MudItem>
+                <MudItem xs="12" Class="d-flex flex-wrap gap-4">
+                    <MudSwitch T="bool" @bind-Value="editing.Enabled" Label="@L["Enabled"]" Color="Color.Primary" />
+                    <MudSwitch T="bool" @bind-Value="editing.IsDefault" Label="@L["DefaultProfile"]" Color="Color.Primary" />
+                </MudItem>
+                @if (!isNew && originalModelKey is not null && originalModelKey != editing.ModelKey)
+                {
+                    <MudItem xs="12"><MudAlert Severity="Severity.Info" Dense="true">@L["ModelKeyChanged", originalModelKey, editing.ModelKey]</MudAlert></MudItem>
+                }
+            </MudGrid>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => editorOpen = false">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="saving">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true };
+    private readonly Dictionary<string, ModelInstallState> states = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (bool Valid, string Message)> verification = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (bool Ok, string Message)> tests = new(StringComparer.Ordinal);
+    private readonly HashSet<string> testing = new(StringComparer.Ordinal);
+    private readonly HashSet<string> verifying = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<EmbeddingProfile> profiles = [];
+    private EmbeddingProfile? editing;
+    private string? originalModelKey;
+    private bool isNew;
+    private bool editorOpen;
+    private bool loading;
+    private bool saving;
+    private PeriodicTimer? poll;
+
+    protected override async Task OnInitializedAsync()
+    {
+        RefreshStates();
+        await LoadProfilesAsync();
+        if (states.Values.Any(s => s.Downloading)) StartPolling();
+    }
+
+    private void RefreshStates()
+    {
+        foreach (var model in ModelCatalog.Models) states[model.Id] = Downloads.GetState(model.Id);
+    }
+
+    private async Task LoadProfilesAsync()
+    {
+        loading = true;
+        await TryAsync(async () => profiles = await QueryAsync((sp, _, ct) => sp.Get<IEmbeddingProfileStore>().ListAsync(ct)));
+        loading = false;
+    }
+
+    private async Task DownloadAsync(CatalogModel model)
+    {
+        if (states.GetValueOrDefault(model.Id)?.Installed == true)
+        {
+            var confirmed = await Dialogs.ShowMessageBoxAsync(L["Redownload"], L["RedownloadConfirm", model.DisplayName], yesText: L["Download"], cancelText: L["Cancel"]);
+            if (confirmed != true) return;
+        }
+        var ok = await TryAsync(() =>
+        {
+            if (!Downloads.StartDownload(model.Id)) throw new InvalidOperationException(L["DownloadAlreadyRunning"]);
+            return Task.CompletedTask;
+        }, L["DownloadStarted", model.DisplayName]);
+        verification.Remove(model.Id);
+        RefreshStates();
+        if (ok) StartPolling();
+        await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id,
+        }, ct)));
+    }
+
+    /// <summary>Polls the download state every second while a download is running.</summary>
+    private void StartPolling()
+    {
+        if (poll is not null) return;
+        poll = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        _ = PollAsync(poll);
+    }
+
+    private async Task PollAsync(PeriodicTimer timer)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(Aborted))
+            {
+                var before = states.Values.Count(s => s.Installed);
+                RefreshStates();
+                var stillRunning = states.Values.Any(s => s.Downloading);
+                if (!stillRunning && states.Values.Count(s => s.Installed) > before) Snackbar.Add(L["DownloadFinished"], Severity.Success);
+                await InvokeAsync(StateHasChanged);
+                if (!stillRunning) break;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Page closed.
+        }
+        finally
+        {
+            timer.Dispose();
+            if (ReferenceEquals(poll, timer)) poll = null;
+        }
+    }
+
+    private async Task VerifyAsync(string modelId)
+    {
+        verifying.Add(modelId);
+        await TryAsync(async () => verification[modelId] = await Downloads.VerifyAsync(modelId, Aborted));
+        verifying.Remove(modelId);
+    }
+
+    private void OpenCreate()
+    {
+        var model = ModelCatalog.Models[0];
+        editing = new EmbeddingProfile
+        {
+            Id = "", DisplayName = "", Provider = "onnx", Model = model.Id, Dimensions = model.Dimensions, MaxInputTokens = model.MaxTokens,
+            QueryPrefix = model.QueryPrefix, PassagePrefix = model.PassagePrefix, Revision = model.Revision[..12], BatchSize = 16, Enabled = true,
+        };
+        originalModelKey = null;
+        isNew = true;
+        editorOpen = true;
+    }
+
+    private void OpenEdit(EmbeddingProfile profile)
+    {
+        editing = Copy(profile);
+        originalModelKey = profile.ModelKey;
+        isNew = false;
+        editorOpen = true;
+    }
+
+    private static EmbeddingProfile Copy(EmbeddingProfile p) => new()
+    {
+        Id = p.Id, DisplayName = p.DisplayName, Provider = p.Provider, Model = p.Model, Dimensions = p.Dimensions, Endpoint = p.Endpoint,
+        AllowRemoteEndpoint = p.AllowRemoteEndpoint, MaxInputTokens = p.MaxInputTokens, BatchSize = p.BatchSize, QueryPrefix = p.QueryPrefix,
+        PassagePrefix = p.PassagePrefix, Enabled = p.Enabled, IsDefault = p.IsDefault, Revision = p.Revision, CreatedAt = p.CreatedAt,
+    };
+
+    private void ProviderChanged(string provider)
+    {
+        if (editing is null) return;
+        editing.Provider = provider;
+        if (provider == "onnx")
+        {
+            CatalogModelChanged(ModelCatalog.Models[0].Id);
+            editing.Endpoint = null;
+            editing.AllowRemoteEndpoint = false;
+        }
+        else
+        {
+            if (ModelCatalog.Find(editing.Model) is not null) editing.Model = "";
+            editing.Endpoint ??= provider == "ollama" ? "http://localhost:11434" : "http://localhost:1234/v1";
+            editing.Dimensions = 0;
+            editing.Revision = null;
+            editing.QueryPrefix = editing.PassagePrefix = null;
+        }
+    }
+
+    private void CatalogModelChanged(string modelId)
+    {
+        if (editing is null || ModelCatalog.Find(modelId) is not { } model) return;
+        editing.Model = model.Id;
+        editing.Dimensions = model.Dimensions;
+        editing.MaxInputTokens = model.MaxTokens;
+        editing.QueryPrefix = model.QueryPrefix;
+        editing.PassagePrefix = model.PassagePrefix;
+        editing.Revision = model.Revision[..12];
+    }
+
+    private async Task SaveAsync()
+    {
+        if (editing is null) return;
+        var profile = Copy(editing);
+        profile.Id = (profile.Id ?? "").Trim().ToLowerInvariant();
+        profile.Model = (profile.Model ?? "").Trim();
+        profile.Endpoint = string.IsNullOrWhiteSpace(profile.Endpoint) ? null : profile.Endpoint.Trim();
+        profile.Revision = string.IsNullOrWhiteSpace(profile.Revision) ? null : profile.Revision.Trim();
+        if (string.IsNullOrWhiteSpace(profile.DisplayName)) profile.DisplayName = profile.Id;
+        saving = true;
+        var ok = await TryAsync(async () =>
+        {
+            if (isNew && profiles.Any(p => p.Id == profile.Id)) throw new ArgumentException(L["ProfileIdExists", profile.Id]);
+            if (profile.Id.Length == 0 || profile.Id.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')))
+                throw new ArgumentException(L["ProfileIdInvalid"]);
+            if (profile.Provider != "onnx" && string.IsNullOrWhiteSpace(profile.Endpoint)) throw new ArgumentException(L["EndpointRequired"]);
+            await ExecuteAsync(async (sp, scope, ct) =>
+            {
+                await sp.Get<IEmbeddingProfileStore>().SaveAsync(profile, ct);
+                await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = isNew ? "embedding-profile.created" : "embedding-profile.updated",
+                    Target = profile.Id, Details = profile.ModelKey,
+                }, ct);
+            });
+            Embeddings.Invalidate();
+        }, L["ProfileSaved"]);
+        saving = false;
+        if (!ok) return;
+        tests.Remove(profile.Id);
+        editorOpen = false;
+        await LoadProfilesAsync();
+    }
+
+    private async Task DeleteAsync(EmbeddingProfile profile)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DeleteProfileConfirm", profile.DisplayName], yesText: L["Delete"], cancelText: L["Cancel"]);
+        if (confirmed != true) return;
+        var ok = await TryAsync(() => ExecuteAsync(async (sp, scope, ct) =>
+        {
+            await sp.Get<IEmbeddingProfileStore>().DeleteAsync(profile.Id, ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.deleted", Target = profile.Id,
+            }, ct);
+        }), L["ProfileDeleted", profile.DisplayName]);
+        if (!ok) return;
+        Embeddings.Invalidate();
+        await LoadProfilesAsync();
+    }
+
+    private async Task TestAsync(EmbeddingProfile profile)
+    {
+        testing.Add(profile.Id);
+        tests.Remove(profile.Id);
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
+            timeout.CancelAfter(TimeSpan.FromSeconds(60));
+            var provider = await Embeddings.GetProviderAsync(profile.Id, timeout.Token);
+            if (provider is null)
+            {
+                tests[profile.Id] = (false, L["ProfileDisabledOrMissing"]);
+                return;
+            }
+            var availability = await provider.CheckAvailabilityAsync(timeout.Token);
+            if (!availability.Available)
+            {
+                tests[profile.Id] = (false, availability.Message);
+                return;
+            }
+            var vectors = await provider.EmbedAsync(["ContextIndex embedding test: Bestellung storniert / order cancelled."], EmbeddingPurpose.Query, timeout.Token);
+            var dimension = vectors.Count > 0 ? vectors[0].Length : 0;
+            tests[profile.Id] = (dimension > 0, L["ProfileTestResult", availability.Message, dimension]);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !Aborted.IsCancellationRequested)
+        {
+            tests[profile.Id] = (false, ex.Message);
+        }
+        finally
+        {
+            testing.Remove(profile.Id);
+        }
+    }
+}

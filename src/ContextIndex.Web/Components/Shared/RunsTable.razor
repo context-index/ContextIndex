@@ -1,0 +1,106 @@
+@using ContextIndex.Modules.Indexing.Coordination
+@inject IStringLocalizer<SharedResource> L
+
+<MudTable Items="Items" Dense="true" Hover="true" Breakpoint="Breakpoint.Md" Elevation="0" T="IndexRunSummary"
+          OnRowClick="RowClicked" RowClassFunc="RowClass">
+    <HeaderContent>
+        <MudTh>@L["Status"]</MudTh>
+        @if (ShowProject)
+        {
+            <MudTh>@L["Project"]</MudTh>
+        }
+        <MudTh>@L["Trigger"]</MudTh>
+        <MudTh>@L["QueuedAt"]</MudTh>
+        <MudTh>@L["Duration"]</MudTh>
+        <MudTh Style="text-align:right">@L["FilesDiscovered"]</MudTh>
+        <MudTh Style="text-align:right">@L["FilesChangedShort"]</MudTh>
+        <MudTh Style="text-align:right">@L["FilesFailed"]</MudTh>
+        <MudTh Style="text-align:right">@L["Entities"]</MudTh>
+        <MudTh Style="text-align:right">@L["Relationships"]</MudTh>
+        <MudTh Style="text-align:right">@L["Embedded"]</MudTh>
+        <MudTh>@L["RequestedBy"]</MudTh>
+        <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Status"]">
+            <RunStatusChip Status="@context.Status" />
+            @if (context.FullRebuild)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip">@L["FullRebuild"]</MudChip>
+            }
+        </MudTd>
+        @if (ShowProject)
+        {
+            <MudTd DataLabel="@L["Project"]"><MudLink Href="@Ui.ProjectUrl(context.ProjectId)">@context.ProjectId</MudLink></MudTd>
+        }
+        <MudTd DataLabel="@L["Trigger"]">@TriggerLabel(context.Trigger)</MudTd>
+        <MudTd DataLabel="@L["QueuedAt"]" Class="ci-nowrap">@Ui.Date(context.QueuedAt)</MudTd>
+        <MudTd DataLabel="@L["Duration"]" Class="ci-nowrap">@Ui.Duration(context.DurationSeconds)</MudTd>
+        <MudTd DataLabel="@L["FilesDiscovered"]" Style="text-align:right">@context.FilesDiscovered.ToString("N0")</MudTd>
+        <MudTd DataLabel="@L["FilesChangedShort"]" Style="text-align:right">
+            <span title="@ChangeTooltip(context)">@((context.FilesAdded + context.FilesChanged + context.FilesDeleted + context.FilesRenamed).ToString("N0"))</span>
+        </MudTd>
+        <MudTd DataLabel="@L["FilesFailed"]" Style="text-align:right">
+            @if (context.FilesFailed > 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Error">@context.FilesFailed.ToString("N0")</MudText>
+            }
+            else
+            {
+                <span>0</span>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["Entities"]" Style="text-align:right">@context.EntitiesExtracted.ToString("N0")</MudTd>
+        <MudTd DataLabel="@L["Relationships"]" Style="text-align:right">@context.RelationsExtracted.ToString("N0")</MudTd>
+        <MudTd DataLabel="@L["Embedded"]" Style="text-align:right">
+            <span title="@L["EmbeddingsPendingCount", context.EmbeddingsPending]">@context.ChunksEmbedded.ToString("N0")</span>
+        </MudTd>
+        <MudTd DataLabel="@L["RequestedBy"]">@(context.RequestedBy ?? "–")</MudTd>
+        <MudTd>
+            <MudStack Row="true" Spacing="0" AlignItems="AlignItems.Center">
+                @if (!string.IsNullOrEmpty(context.Error) || !string.IsNullOrEmpty(context.Summary))
+                {
+                    <MudTooltip Text="@(context.Error ?? context.Summary)">
+                        <MudIcon Icon="@(string.IsNullOrEmpty(context.Error) ? Icons.Material.Outlined.Info : Icons.Material.Filled.ErrorOutline)"
+                                 Color="@(string.IsNullOrEmpty(context.Error) ? Color.Default : Color.Error)" Size="Size.Small" />
+                    </MudTooltip>
+                }
+                @if (OnCancel.HasDelegate && context.Status is "Queued" or "Running" && (CanCancel?.Invoke(context) ?? true))
+                {
+                    <MudTooltip Text="@L["CancelRun"]">
+                        <MudIconButton Icon="@Icons.Material.Filled.StopCircle" Size="Size.Small" Color="Color.Error"
+                                       OnClick="() => OnCancel.InvokeAsync(context)" aria-label="@L["CancelRun"]" />
+                    </MudTooltip>
+                }
+            </MudStack>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoRunsYet"]</MudText>
+    </NoRecordsContent>
+</MudTable>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<IndexRunSummary> Items { get; set; } = [];
+    [Parameter] public bool ShowProject { get; set; }
+    [Parameter] public EventCallback<IndexRunSummary> OnCancel { get; set; }
+    [Parameter] public Func<IndexRunSummary, bool>? CanCancel { get; set; }
+    /// <summary>Optional row selection (e.g. to filter diagnostics by run).</summary>
+    [Parameter] public EventCallback<IndexRunSummary> OnSelect { get; set; }
+    [Parameter] public Guid? SelectedRunId { get; set; }
+
+    private string RowClass(IndexRunSummary run, int index) =>
+        (OnSelect.HasDelegate ? "ci-clickable " : "") + (run.Id == SelectedRunId ? "mud-selected-item" : "");
+
+    private Task RowClicked(TableRowClickEventArgs<IndexRunSummary> args) =>
+        OnSelect.HasDelegate && args.Item is not null ? OnSelect.InvokeAsync(args.Item) : Task.CompletedTask;
+
+    private string TriggerLabel(string trigger)
+    {
+        var text = L["Trigger_" + trigger];
+        return text.ResourceNotFound ? trigger : text.Value;
+    }
+
+    private string ChangeTooltip(IndexRunSummary run) =>
+        L["RunChangesTooltip", run.FilesAdded, run.FilesChanged, run.FilesDeleted, run.FilesRenamed, run.FilesUnchanged, run.FilesSkipped];
+}
