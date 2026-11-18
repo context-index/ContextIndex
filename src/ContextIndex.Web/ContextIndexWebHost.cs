@@ -52,10 +52,27 @@ public static class ContextIndexWebHost
     internal static void ApplyDefaultLogLevels(ConfigurationManager configuration) =>
         configuration.Sources.Insert(0, new MemoryConfigurationSource { InitialData = DefaultLogLevels });
 
+    /// <summary>
+    /// The application folder when the host is started from another working directory (Windows service, scheduled task,
+    /// "dotnet path/to/ContextIndex.Web.dll" from elsewhere); otherwise ASP.NET Core's default (the working directory).
+    /// Without this, appsettings.json and the static web assets of the application folder were silently ignored.
+    /// An explicit content root (--contentRoot, ASPNETCORE_CONTENTROOT, DOTNET_CONTENTROOT) always wins.
+    /// </summary>
+    internal static string? DefaultContentRoot(string[] args)
+    {
+        if (args.Any(a => a.StartsWith("--contentRoot", StringComparison.OrdinalIgnoreCase))
+            || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_CONTENTROOT"))
+            || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_CONTENTROOT")))
+            return null;
+        if (File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json"))) return null;
+        var appFolder = AppContext.BaseDirectory;
+        return File.Exists(Path.Combine(appFolder, "appsettings.json")) ? appFolder : null;
+    }
+
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
         Core.Text.RegexDefaults.Apply();
-        var builder = WebApplication.CreateBuilder(args);
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = DefaultContentRoot(args) });
         ApplyDefaultLogLevels(builder.Configuration);
         configure?.Invoke(builder);
         using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
