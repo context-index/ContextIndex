@@ -13,6 +13,19 @@ public sealed class RepositoryHygieneTests
         @"(^|/)\.data/|(^|/)keys/key-[0-9a-f-]+\.xml$|\.(db|db-wal|db-shm|sqlite|onnx|pfx|p12|pem|key)$|(^|/)database\.json$|(^|/)\.env$|(^|/)appsettings\.[^/]*local[^/]*\.json$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    /// <summary>
+    /// AI assistant status, hand-off, progress and memory files (and assistant configuration folders) are working notes,
+    /// not project documentation, and must not be committed. Matched against the file name (or a folder segment),
+    /// case-insensitively; README, CONTRIBUTING, LICENSE, THIRD-PARTY-NOTICES and docs/*.md never match.
+    /// </summary>
+    private static readonly Regex AiNotes = new(
+        @"(^|/)(\.claude|\.cursor|\.windsurf|\.aider[^/]*|memory-bank|\.roo|\.codex)/" +
+        @"|(^|/)(IMPLEMENTATION_STATUS|AGENT_PROGRESS|AGENTS?_STATUS|TASK_STATUS|TODO_AI|PROGRESS_NOTES|SESSION_NOTES|NEXT_STEPS|WORK_LOG)[^/]*\.(md|txt)$" +
+        @"|(^|/)AI[_-][^/]*\.(md|txt)$" +
+        @"|(^|/)[^/]*HANDOFF[^/]*\.(md|txt)$" +
+        @"|(^|/)(CLAUDE|GEMINI)\.local\.md$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private static readonly Regex KeyMaterial = new(@"<masterKey|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----", RegexOptions.CultureInvariant);
 
     [Fact]
@@ -26,6 +39,8 @@ public sealed class RepositoryHygieneTests
 
         var forbidden = files.Where(f => Forbidden.IsMatch(f)).ToArray();
         Assert.True(forbidden.Length == 0, "Committed runtime data or keys: " + string.Join(", ", forbidden));
+        var notes = files.Where(f => AiNotes.IsMatch(f)).ToArray();
+        Assert.True(notes.Length == 0, "Committed AI status/hand-off/notes files: " + string.Join(", ", notes));
         var withKeys = files.Where(f => !f.StartsWith("tests/", StringComparison.Ordinal) && IsSmallText(Path.Combine(root!, f))
                                         && KeyMaterial.IsMatch(File.ReadAllText(Path.Combine(root!, f)))).ToArray();
         Assert.True(withKeys.Length == 0, "Committed key material: " + string.Join(", ", withKeys));
@@ -39,6 +54,42 @@ public sealed class RepositoryHygieneTests
     [InlineData("models/multilingual-e5-small/model.onnx")]
     [InlineData("certs/oauth-signing.pfx")]
     public void Rules_reject_known_sensitive_paths(string path) => Assert.Matches(Forbidden, path);
+
+    [Theory]
+    [InlineData("IMPLEMENTATION_STATUS.md")]
+    [InlineData("docs/implementation_status.md")]
+    [InlineData("AI_NOTES.md")]
+    [InlineData("ai-summary.md")]
+    [InlineData("src/AI_HANDOFF.md")]
+    [InlineData("HANDOFF.md")]
+    [InlineData("session-handoff-2026.md")]
+    [InlineData("AGENT_PROGRESS.md")]
+    [InlineData("Task_Status.md")]
+    [InlineData("TODO_AI.md")]
+    [InlineData("memory-bank/activeContext.md")]
+    [InlineData("Memory-Bank/progress.md")]
+    [InlineData(".claude/settings.local.json")]
+    [InlineData("src/.claude/agents/reviewer.md")]
+    [InlineData(".cursor/rules.md")]
+    public void Rules_reject_ai_status_and_notes_files(string path) => Assert.Matches(AiNotes, path);
+
+    [Theory]
+    [InlineData("README.md")]
+    [InlineData("CONTRIBUTING.md")]
+    [InlineData("LICENSE")]
+    [InlineData("THIRD-PARTY-NOTICES.md")]
+    [InlineData("docs/ARCHITECTURE.md")]
+    [InlineData("docs/MCP.md")]
+    [InlineData("docs/PLUGINS.md")]
+    [InlineData("examples/shop-system/docs/1.1 Order Management.md")]
+    [InlineData("examples/legacy-docs/1.2.3 Orders.md")]
+    [InlineData("src/ContextIndex.Modules.Knowledge/Graph/MermaidRenderer.cs")]
+    [InlineData("tests/ContextIndex.UnitTests/Analyzers/Html/HtmlAnalyzerTests.cs")]
+    public void Rules_keep_legitimate_documentation(string path)
+    {
+        Assert.DoesNotMatch(AiNotes, path);
+        Assert.DoesNotMatch(Forbidden, path);
+    }
 
     private static bool IsSmallText(string path)
     {
