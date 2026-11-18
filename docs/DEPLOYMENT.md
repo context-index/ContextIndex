@@ -126,6 +126,27 @@ Before or right after upgrading:
 k6 run -e BASE_URL=http://127.0.0.1:5184 -e API_KEY=cix_... -e PROJECT=<project> -e VUS=20 -e DURATION=60s scripts/perf/search-load.js
 ```
 
-Note that the per-user/key rate limit (`ContextIndex:RemoteMcp:RequestsPerMinute`, default 240) applies; raise it for load tests
-that share one key. Reference measurement (SQLite, local ONNX model, small example corpus, one workstation): 20 virtual users,
-≈600 requests/s, p95 ≈ 70 ms, 0 errors. Measure with your own corpus before sizing a team server.
+Each iteration runs one search (half hybrid, half keyword), in 30% of iterations an impact lookup and in 20% an MCP
+`search_knowledge` call. The per-key rate limit applies (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, default
+`RemoteMcp:RequestsPerMinute` = 240, and `RateLimiting:ApiBurst`); raise both for load tests that share one key, e.g.
+`ContextIndex__RateLimiting__ApiRequestsPerMinute=1000000` and `ContextIndex__RateLimiting__ApiBurst=100000`.
+
+Reference measurements (Release build, SQLite, local ONNX model multilingual-e5-small, one Windows 11 laptop with 24 logical
+CPUs shared with other work, rate limits raised as above):
+
+| Corpus | Warm single request (p50) | k6, 20 virtual users, 60 s |
+|---|---|---|
+| Small example corpus | — | ≈600 requests/s, p95 ≈ 70 ms |
+| dotnet/efcore: 5,530 documents, 72,340 chunks (384-dimensional vectors), 853 MB database | keyword 22–27 ms, semantic 38–87 ms, hybrid 58–104 ms, impact 6 ms | ≈446 requests/s, p95 103 ms (search p95 103 ms, MCP p95 112 ms), 0 errors |
+
+Before the search optimisations of this release the same efcore index answered in 1.2 s (keyword) and 2.3 s (hybrid) and k6 reached
+2.1 requests/s with p95 21 s. The lower single-request values were measured after the load test, the higher ones after a short
+warm-up (the .NET JIT is still optimising then). With 5 virtual users the efcore index served ≈145 requests/s (p95 ≈ 100 ms);
+with 50 it was CPU-bound at ≈350 requests/s (p95 ≈ 380 ms). Throughput is limited by CPU: exact vector scoring touches every
+vector of the model (≈110 MB for 72k × 384 floats, ≈5 ms per query), and FTS5 ranks every chunk that matches a common term.
+For several hundred thousand chunks or many concurrent users use PostgreSQL + pgvector (HNSW). On SQLite the first semantic
+search after a write (indexing run, branch switch) rebuilds the filter cache (≈0.1 s on this index).
+
+Measure with your own corpus before sizing a team server. Start the host from its own folder or keep the logging levels of
+`appsettings.json` (also the built-in defaults); logging every database command at `Information` level makes requests queue
+behind the console logger.
