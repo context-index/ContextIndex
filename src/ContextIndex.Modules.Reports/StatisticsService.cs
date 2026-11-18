@@ -119,6 +119,12 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
 
         var usageQuery = reportsDb.UsageEvents.AsNoTracking().Where(u => u.Timestamp >= since);
         if (projectId is not null) usageQuery = usageQuery.Where(u => u.ProjectId == projectId);
+        else if (!scope.IsAdministrator)
+        {
+            // Without a project filter, non-administrators only see usage of projects they can read and their own activity.
+            var userId = scope.UserId;
+            usageQuery = usageQuery.Where(u => (u.ProjectId != null && ids.Contains(u.ProjectId)) || (userId != null && u.UserId == userId));
+        }
         var usage = await usageQuery.OrderByDescending(u => u.Id).Take(200_000)
             .Select(u => new { u.Timestamp, u.Channel, u.Operation, u.DurationMs }).ToListAsync(cancellationToken);
         var searches = usage.Where(u => u.Operation == "search").ToList();
@@ -160,7 +166,8 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
                 .Select(g => new DailyPoint(g.Key, g.Count(), Math.Round(g.Average(x => x.DurationMs), 1))).OrderBy(p => p.Day).ToList(),
             DatabaseSizeBytes = storage.DatabaseSizeBytes,
             StorageProvider = storage.Provider,
-            StorageDescription = storage.Description,
+            // The description names the database file/server; it is only shown to administrators.
+            StorageDescription = scope.IsAdministrator ? storage.Description : storage.Provider,
         };
     }
 }

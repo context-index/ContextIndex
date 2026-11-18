@@ -21,7 +21,7 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         var channel = principal.FindFirstValue(ContextIndexClaims.Channel) ?? "ui";
         var authMethod = principal.FindFirstValue(ContextIndexClaims.AuthMethod) ?? "cookie";
 
-        var userScope = await cache.GetOrCreateAsync("access-scope:" + userId, async entry =>
+        var userScope = await cache.GetOrCreateAsync(CacheKey(userId), async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = CacheDuration;
             return await BuildUserScopeAsync(userId, cancellationToken);
@@ -54,7 +54,23 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         return userScope with { Channel = channel };
     }
 
-    public void Invalidate(string userId) => cache.Remove("access-scope:" + userId);
+    public void Invalidate(string userId) => cache.Remove(CacheKey(userId));
+
+    /// <summary>Invalidates every cached scope (role or group grants changed, projects deleted).</summary>
+    public void InvalidateAll()
+    {
+        lock (GenerationLock)
+        {
+            var next = (cache.TryGetValue(GenerationKey, out long current) ? current : 0) + 1;
+            cache.Set(GenerationKey, next, new MemoryCacheEntryOptions { Priority = CacheItemPriority.NeverRemove });
+        }
+    }
+
+    private const string GenerationKey = "access-scope:generation";
+    private static readonly object GenerationLock = new();
+
+    private string CacheKey(string userId) =>
+        "access-scope:" + (cache.TryGetValue(GenerationKey, out long generation) ? generation : 0) + ":" + userId;
 
     private async Task<AccessScope?> BuildUserScopeAsync(string userId, CancellationToken cancellationToken)
     {
@@ -77,7 +93,12 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
             .Where(p => (p.PrincipalType == PrincipalType.User && p.PrincipalId == userId)
                         || (p.PrincipalType == PrincipalType.Role && roles.Contains(p.PrincipalId)))
             .ToListAsync(cancellationToken);
-        return Combine(new AccessScope { IsAuthenticated = true, UserId = user.Id, DisplayName = Display(user) },
+        // Deny by default: a non-administrator reads/manages only explicitly granted projects.
+        return Combine(new AccessScope
+            {
+                IsAuthenticated = true, UserId = user.Id, DisplayName = Display(user),
+                ReadableProjects = new HashSet<string>(StringComparer.Ordinal), ManageableProjects = new HashSet<string>(StringComparer.Ordinal),
+            },
             permissions, roles.Contains(Roles.Maintainer));
     }
 

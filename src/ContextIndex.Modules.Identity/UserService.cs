@@ -133,6 +133,7 @@ public sealed class UserService(
         else existing.Level = level;
         await db.SaveChangesAsync(cancellationToken);
         if (principalType == PrincipalType.User) resolver.Invalidate(principalId);
+        else resolver.InvalidateAll();
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.granted",
             Target = $"{principalType}:{principalId}", Details = $"project={projectId}; level={level}" }, cancellationToken);
         return (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
@@ -145,6 +146,7 @@ public sealed class UserService(
         db.ProjectPermissions.Remove(permission);
         await db.SaveChangesAsync(cancellationToken);
         if (permission.PrincipalType == PrincipalType.User) resolver.Invalidate(permission.PrincipalId);
+        else resolver.InvalidateAll();
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.revoked",
             Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project={permission.ProjectId}" }, cancellationToken);
     }
