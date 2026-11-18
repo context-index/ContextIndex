@@ -4,6 +4,11 @@ Plugins extend ContextIndex with additional **content analyzers** (languages, do
 (whole-folder analysis like Roslyn), **diagram parsers**, **fragment analyzers** (fenced code blocks), **source connectors**
 and **embedding providers**. The built-in analyzers use exactly the same contracts.
 
+A corpus analyzer may additionally implement `IIncrementalCorpusAnalyzer`: it then receives the change set (changed paths,
+previous content of changed/removed files) and the state it returned last time, and returns analyses only for the files it
+re-analyzed; without a valid state it must analyze everything. An embedding provider that parallelizes internally can raise
+`IEmbeddingProvider.PreferredBatchSize` (default 16) to receive more passages per call.
+
 ## Security model
 
 Plugins run in-process with the permissions of ContextIndex: they can read every file and secret ContextIndex can read and

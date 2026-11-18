@@ -77,6 +77,20 @@ The AppHost uses the Aspire CLI bundle (orchestrator + dashboard) pinned to the 
 Sizing estimate (not benchmarked at that scale): start with 2 vCPU / 4 GB RAM for tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
 is CPU-bound (subsequent runs embed only changed text).
 
+Measured indexing of a large repository (dotnet/efcore shallow clone: 6,386 files, 5,530 indexed, 5,875 C#; SQLite; CLI;
+AMD Ryzen AI 9 HX 370, 12 cores / 24 threads, 15 GB RAM shared with other work, so expect ±20 % between runs):
+
+| Operation | Time | Peak working set |
+|---|---|---|
+| Full index without embedding model | 180–220 s | 2.0 GB |
+| Incremental, no changes | 11–13 s | 0.36 GB |
+| Incremental, 10 changed C# files (body edits) | 18 s | 1.2 GB |
+| Embedding with multilingual-e5-small int8 (CPU), 5,000-chunk subset | ≈ 56 chunks/s | 0.8 GB |
+
+Incremental runs re-analyze only the C# files affected by a change (see ARCHITECTURE.md); a change of base types or other
+non-local declarations falls back to a full C# analysis (≈ 2 min of the full-index time above). Embedding uses one worker per
+physical core; plan CPU headroom for searches during the initial embedding of a large corpus.
+
 ## Upgrading to 1.0: source roots
 
 Version 1.0 enforces a source-folder policy on the server (see [CONFIGURATION.md](CONFIGURATION.md#upgrading-to-10-source-roots)):
