@@ -35,6 +35,11 @@ jobs:
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      - name: Guard against committed secrets and runtime data
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          bad=$(git ls-files | grep -iE '(^|/)\.data/|(^|/)keys/key-[0-9a-f-]+\.xml$|\.(db|db-wal|db-shm|sqlite|onnx|pfx|p12|pem|key)$|(^|/)database\.json$|(^|/)\.env$' || true)
+          if [ -n "$bad" ]; then echo "Committed secrets/runtime data:"; echo "$bad"; exit 1; fi
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
