@@ -3,6 +3,10 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsAspireHost>true</IsAspireHost>
+    <!-- Use the Aspire CLI bundle (orchestrator + dashboard) pinned to the AppHost SDK version via `dotnet dnx`
+         instead of the legacy per-project DCP/dashboard NuGet packages (ASPIRE010). -->
+    <AspireUseCliBundle>true</AspireUseCliBundle>
+    <AspireCliInvocationMode>DnxPinned</AspireCliInvocationMode>
     <UserSecretsId>contextindex-apphost-3c2d1f0a</UserSecretsId>
     <Description>Optional .NET Aspire orchestration (dashboard, telemetry, optional PostgreSQL + pgvector container).</Description>
   </PropertyGroup>
