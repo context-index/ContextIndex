@@ -17,6 +17,7 @@ using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -233,6 +234,15 @@ public static class ContextIndexWebHost
             app.UseExceptionHandler("/error", createScopeForErrors: true);
             if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
         }
+        // Unknown UI URLs (and other body-less error statuses) render the localized error page instead of an empty
+        // browser error; API, MCP and framework endpoints keep their plain status codes.
+        app.UseStatusCodePagesWithReExecute("/error/{0}", createScopeForStatusCodePages: true);
+        app.Use((context, next) =>
+        {
+            if (IsMachineEndpoint(context.Request.Path) && context.Features.Get<IStatusCodePagesFeature>() is { } statusCodePages)
+                statusCodePages.Enabled = false;
+            return next(context);
+        });
         app.Use(async (context, next) =>
         {
             var headers = context.Response.Headers;
@@ -290,6 +300,11 @@ public static class ContextIndexWebHost
         context.Response.Redirect(context.RedirectUri);
         return Task.CompletedTask;
     }
+
+    private static bool IsMachineEndpoint(PathString path) =>
+        path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/openapi")
+        || path.StartsWithSegments("/_framework") || path.StartsWithSegments("/_blazor") || path.StartsWithSegments("/_content")
+        || path.StartsWithSegments("/health") || path.StartsWithSegments("/.well-known") || path.StartsWithSegments("/connect");
 
     private static bool IsApiKey(ClaimsPrincipal user) => user.FindFirstValue(ContextIndexClaims.AuthMethod) == "api_key";
 }

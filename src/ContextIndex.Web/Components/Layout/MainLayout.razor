@@ -45,6 +45,16 @@
     </AuthorizeView>
 </MudLayout>
 
+@* Rendered "true" once the Blazor circuit has taken over the prerendered page (used by end-to-end tests). *@
+<span id="ci-interactive" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")" hidden></span>
+
+@* Shown by blazor.web.js when the interactive circuit fails. *@
+<div id="blazor-error-ui" role="alert" data-nosnippet>
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
+    <button type="button" class="dismiss" aria-label="@L["Dismiss"]">✕</button>
+</div>
+
 @code {
     private bool drawerOpen = true;
     private bool isDarkMode;
