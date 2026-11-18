@@ -71,7 +71,7 @@ public class OAuthWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return new Browser(client);
     }
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         // First-run setup through the real form (loopback request), which also signs the administrator in.
         var setup = NewBrowser();
