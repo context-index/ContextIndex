@@ -10,9 +10,11 @@ using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests;
@@ -39,6 +41,14 @@ public class WebTestFactory : WebApplicationFactory<Program>
     /// <summary>Additional configuration (applied after the defaults).</summary>
     protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
 
+    /// <summary>Hosting environment (Production enables the exception handler and HSTS in central mode).</summary>
+    protected virtual string EnvironmentName => "Development";
+
+    /// <summary>Additional test services (e.g. log capture), registered after the application's services.</summary>
+    protected virtual void ConfigureTestServices(IServiceCollection services)
+    {
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
@@ -46,7 +56,24 @@ public class WebTestFactory : WebApplicationFactory<Program>
         builder.UseSetting("ContextIndex:RateLimiting:AuthPermitLimit", "10000");
         builder.UseSetting("ContextIndex:RateLimiting:ApiRequestsPerMinute", "100000");
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(EnvironmentName);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IStartupFilter, ClientAddressStartupFilter>();
+            ConfigureTestServices(services);
+        });
+    }
+
+    /// <summary>
+    /// A client whose requests come from <paramref name="address"/> (the in-memory test server has no client address
+    /// otherwise, i.e. requests are "remote"). Cookies are kept and redirects are not followed.
+    /// </summary>
+    public HttpClient CreateClientFrom(string address, string? host = null, string baseAddress = "http://localhost")
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true, BaseAddress = new Uri(baseAddress) });
+        client.DefaultRequestHeaders.Add(ClientAddressStartupFilter.Header, address);
+        if (host is not null) client.DefaultRequestHeaders.Host = host;
+        return client;
     }
 
     public async Task InitializeDatabaseAsync()
@@ -152,15 +179,21 @@ public class WebTestFactory : WebApplicationFactory<Program>
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         if (host is not null) client.DefaultRequestHeaders.Host = host;
-        var token = await AntiforgeryTokenAsync(client, "/account/login");
-        var response = await client.PostAsync("/account/login", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = token, ["userName"] = userName, ["password"] = password, ["returnUrl"] = "/",
-        }));
+        var response = await PostLoginAsync(client, userName, password);
         Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
         Assert.DoesNotContain("error=", response.Headers.Location?.ToString() ?? "", StringComparison.Ordinal);
         client.DefaultRequestHeaders.Add("X-Requested-With", "ContextIndex");
         return client;
+    }
+
+    /// <summary>Posts the login form (fetching its antiforgery token first) and returns the raw response.</summary>
+    public static async Task<HttpResponseMessage> PostLoginAsync(HttpClient client, string userName, string password)
+    {
+        var token = await AntiforgeryTokenAsync(client, "/account/login");
+        return await client.PostAsync("/account/login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token, ["userName"] = userName, ["password"] = password, ["returnUrl"] = "/",
+        }));
     }
 
     public static async Task<string> AntiforgeryTokenAsync(HttpClient client, string page)
@@ -206,5 +239,25 @@ public class WebTestFactory : WebApplicationFactory<Program>
         if (!disposing) return;
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         try { Directory.Delete(Root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Sets the connection's client address from <see cref="Header"/> (tests of loopback and proxy handling).</summary>
+    private sealed class ClientAddressStartupFilter : IStartupFilter
+    {
+        public const string Header = "X-Test-Client-Address";
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                if (System.Net.IPAddress.TryParse(context.Request.Headers[Header].ToString(), out var address))
+                {
+                    context.Connection.RemoteIpAddress = address;
+                    context.Request.Headers.Remove(Header);
+                }
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
     }
 }

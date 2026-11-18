@@ -5,6 +5,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure;
+using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Mcp;
@@ -66,19 +67,11 @@ static IServiceCollection AddCore(IServiceCollection services, IConfiguration co
 {
     services.AddSingleton(configuration);
     services.AddLogging(b => b.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace).SetMinimumLevel(LogLevel.Warning));
-    services.AddIdentityCore<ApplicationUser>(o =>
-        {
-            o.Password.RequiredLength = 12;
-            o.Password.RequireNonAlphanumeric = false;
-            o.Password.RequireUppercase = false;
-            o.Password.RequireLowercase = false;
-            o.Password.RequireDigit = false;
-        })
+    services.AddIdentityCore<ApplicationUser>(AccountPolicy.Apply)
         .AddRoles<IdentityRole>().AddEntityFrameworkStores<ContextIndexDbContext>().AddDefaultTokenProviders();
     var composition = services.AddContextIndex(configuration, CliProviders.All, kind);
-    Microsoft.AspNetCore.DataProtection.DataProtectionBuilderExtensions.SetApplicationName(
-        Microsoft.AspNetCore.DataProtection.DataProtectionBuilderExtensions.PersistKeysToFileSystem(
-            services.AddDataProtection(), new DirectoryInfo(composition.Paths.KeysDirectory)), "ContextIndex");
+    // Same key ring and key encryption at rest (DPAPI/certificate) as the web host: keys created here must not be stored unencrypted.
+    services.AddContextIndexDataProtection(composition.Paths.KeysDirectory, composition.Options);
     services.AddBuiltInAnalyzers();
     return services;
 }
@@ -244,6 +237,7 @@ static async Task<int> UnlockAsync(IServiceProvider services, ParsedCommand pars
     var user = await users.FindByNameAsync(parsed.Arguments[0]) ?? throw new NotFoundException("User not found.");
     await users.SetLockoutEndDateAsync(user, null);
     await users.ResetAccessFailedCountAsync(user);
+    await AuditAsync(scope.ServiceProvider, "user.unlocked", user);
     Console.WriteLine($"User '{user.UserName}' unlocked.");
     return 0;
 }
@@ -260,9 +254,17 @@ static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedComma
     if (!result.Succeeded) return Fail(string.Join(" ", result.Errors.Select(e => e.Description)));
     await users.SetLockoutEndDateAsync(user, null);
     await users.ResetAccessFailedCountAsync(user);
+    await AuditAsync(scope.ServiceProvider, "user.password-reset", user);
     Console.WriteLine("Password reset; the account is unlocked and existing sessions are signed out.");
     return 0;
 }
+
+// Account changes made with direct access to the data directory are security-relevant too: record them in the audit log.
+static Task AuditAsync(IServiceProvider services, string action, ApplicationUser user) =>
+    services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
+    {
+        Actor = "cli", Action = action, Target = user.UserName, Details = "command-line tool",
+    });
 
 static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand parsed)
 {

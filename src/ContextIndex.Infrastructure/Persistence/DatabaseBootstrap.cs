@@ -32,8 +32,9 @@ public static class DatabaseBootstrap
 {
     private const string Purpose = "ContextIndex.DatabaseSelection.v1";
 
-    public static IDataProtectionProvider CreateProtectionProvider(DataPaths paths) =>
-        DataProtectionProvider.Create(new DirectoryInfo(paths.KeysDirectory), b => b.SetApplicationName("ContextIndex"));
+    /// <summary>The installation's key ring (same location and key encryption at rest as the hosts).</summary>
+    public static IDataProtectionProvider CreateProtectionProvider(DataPaths paths, Configuration.DataProtectionOptions? protection = null) =>
+        DataProtectionProvider.Create(new DirectoryInfo(paths.KeysDirectory), b => b.UseContextIndexKeyRing(paths.KeysDirectory, protection));
 
     public static EffectiveDatabase Resolve(ContextIndexOptions options, bool providerConfigured, DataPaths paths, IReadOnlyList<IDatabaseProviderModule> modules)
     {
@@ -49,7 +50,7 @@ public static class DatabaseBootstrap
         {
             var module = Module(modules, selection.Provider);
             var cs = selection.ProtectedConnectionString is null ? module.DefaultConnectionString(paths)
-                : CreateProtectionProvider(paths).CreateProtector(Purpose).Unprotect(selection.ProtectedConnectionString);
+                : CreateProtectionProvider(paths, options.DataProtection).CreateProtector(Purpose).Unprotect(selection.ProtectedConnectionString);
             if (cs is not null) return new EffectiveDatabase(selection.Provider, cs, "database.json", false);
         }
         var sqlite = Module(modules, DatabaseProvider.Sqlite);
@@ -63,10 +64,11 @@ public static class DatabaseBootstrap
     }
 
     /// <summary>Persists the administrator's provider choice (connection string encrypted at rest). Requires a restart.</summary>
-    public static void SaveSelection(DataPaths paths, DatabaseProvider provider, string? connectionString, string? savedBy)
+    public static void SaveSelection(DataPaths paths, DatabaseProvider provider, string? connectionString, string? savedBy,
+        Configuration.DataProtectionOptions? protection = null)
     {
         var protectedCs = string.IsNullOrWhiteSpace(connectionString) ? null
-            : CreateProtectionProvider(paths).CreateProtector(Purpose).Protect(connectionString);
+            : CreateProtectionProvider(paths, protection).CreateProtector(Purpose).Protect(connectionString);
         var json = JsonSerializer.Serialize(new DatabaseSelection(provider, protectedCs, DateTimeOffset.UtcNow, savedBy), new JsonSerializerOptions { WriteIndented = true });
         var temp = paths.DatabaseBootstrapFile + ".tmp";
         File.WriteAllText(temp, json);
