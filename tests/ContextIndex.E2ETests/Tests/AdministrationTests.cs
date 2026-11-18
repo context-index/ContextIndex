@@ -1,0 +1,312 @@
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
+using ContextIndex.E2ETests.Infrastructure;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>Seeded server plus a project whose folder vanished (an indexing error).</summary>
+public sealed class AdministrationServerFixture : SeededServerFixture
+{
+    protected override async Task SeedAsync(AppServer app)
+    {
+        await base.SeedAsync(app);
+        var gone = app.CopyExample("legacy-docs", "gone");
+        await app.CreateProjectAsync("gone", "Gone folder", ("docs", gone, SourceKind.Documentation));
+        Directory.Delete(gone, recursive: true);
+        await app.IndexAndWaitAsync("gone");
+    }
+}
+
+/// <summary>Administration: settings, users and permissions, audit log, diagnostics, reports and the developer page.</summary>
+public sealed class AdministrationTests(AdministrationServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<AdministrationServerFixture>(fixture, playwright), IClassFixture<AdministrationServerFixture>
+{
+    [Fact]
+    public async Task Settings_are_validated_saved_persisted_and_take_effect()
+    {
+        await GotoAsync("/admin/settings");
+        await SelectAsync("Default search mode", "Keyword");
+        var defaultPageSize = Page.GetByLabel("Default page size");
+        await defaultPageSize.FillAsync("40");
+        await Page.GetByLabel("Maximum page size").FillAsync("20");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await Expect(Page.Locator(".mud-alert").Filter(new() { HasText = "Search page sizes must be between 1 and 50 (default ≤ maximum)." })).ToBeVisibleAsync();
+
+        await defaultPageSize.FillAsync("20");
+        await Page.GetByLabel("Maximum page size").FillAsync("30");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Settings saved.");
+
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Default search mode" })).ToHaveTextAsync("Keyword");
+        await Expect(Page.GetByLabel("Default page size")).ToHaveValueAsync("20");
+        await Expect(Page.GetByLabel("Maximum page size")).ToHaveValueAsync("30");
+
+        // The defaults apply to the search page (and are omitted from its URLs).
+        await GotoAsync("/search?q=orders");
+        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Mode" })).ToHaveTextAsync("Keyword");
+        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Per page" })).ToHaveTextAsync("20");
+        await Expect(Page.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex("^Keyword$") }).First).ToBeVisibleAsync();
+
+        // Discard and restore defaults.
+        await GotoAsync("/admin/settings");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Restore defaults" }).ClickAsync();
+        await ConfirmDialogAsync("Restore defaults");
+        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Default search mode" })).ToHaveTextAsync("Hybrid");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Discard changes" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Default search mode" })).ToHaveTextAsync("Keyword");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Restore defaults" }).ClickAsync();
+        await ConfirmDialogAsync("Restore defaults");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Settings saved.");
+
+        // Audited.
+        await GotoAsync("/admin/audit");
+        await Expect(AuditRows.Filter(new() { HasText = "settings.updated" }).First).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Users_can_be_created_granted_disabled_reset_and_deleted()
+    {
+        await GotoAsync("/admin/users");
+
+        // Create a reader.
+        await Page.GetByRole(AriaRole.Button, new() { Name = "New user" }).ClickAsync();
+        var dialog = Dialog;
+        await dialog.GetByLabel("User name").FillAsync("carol");
+        await dialog.GetByLabel("Display name").FillAsync("Carol Reader");
+        await dialog.GetByLabel("E-mail").FillAsync("carol@example.org");
+        await SelectAsync("Role", "Reader", dialog);
+        await dialog.GetByLabel("Password").FillAsync("short");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(dialog.Locator(".mud-alert").First).ToContainTextAsync("at least 12 characters");
+        await dialog.GetByLabel("Password").FillAsync("Carol-Password-1");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await ExpectSnackbarAsync("User carol created.");
+        var carol = UserRow("carol");
+        await Expect(carol).ToContainTextAsync("Carol Reader");
+        await Expect(carol).ToContainTextAsync("Reader");
+        await Expect(carol).ToContainTextAsync("Active");
+
+        // Without a grant the reader sees no projects.
+        await SwitchUserAsync("carol", "Carol-Password-1");
+        await GotoAsync("/projects");
+        await Expect(Page.GetByText("No projects yet.")).ToBeVisibleAsync();
+
+        // Grant all projects (*) to carol.
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+        await GotoAsync("/admin/users");
+        await SelectAsync("Project", "All projects (*)");
+        await SelectAsync("Principal type", "User");
+        await SelectAsync("User", "carol (Carol Reader)");
+        await SelectAsync("Access level", "Read");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Grant" }).ClickAsync();
+        await ExpectSnackbarAsync("Permission granted.");
+        var grant = PermissionRows.Filter(new() { HasText = "carol" });
+        await Expect(grant).ToContainTextAsync("All projects (*)");
+
+        // And manage permission on one project to a maintainer created through the dialog.
+        await Page.GetByRole(AriaRole.Button, new() { Name = "New user" }).ClickAsync();
+        await Dialog.GetByLabel("User name").FillAsync("mike");
+        await SelectAsync("Role", "Maintainer", Dialog);
+        await Dialog.GetByLabel("Password").FillAsync("Mike-Password-12");
+        await Dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await ExpectSnackbarAsync("User mike created.");
+        await SelectAsync("Project", "Shop system (shop)");
+        await SelectAsync("User", "mike (mike)");
+        await SelectAsync("Access level", "Manage");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Grant" }).ClickAsync();
+        await Expect(PermissionRows.Filter(new() { HasText = "mike" })).ToContainTextAsync("Manage");
+
+        await SwitchUserAsync("carol", "Carol-Password-1");
+        await GotoAsync("/projects");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Shop system", Exact = true })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Legacy docs", Exact = true })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "New project" })).ToHaveCountAsync(0);
+
+        // Disable carol: she cannot sign in any more.
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+        await GotoAsync("/admin/users");
+        await UserRow("carol").GetByRole(AriaRole.Button, new() { Name = "Edit carol" }).ClickAsync();
+        await Dialog.GetByText("Enabled").ClickAsync();
+        await Dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await ExpectSnackbarAsync("User carol updated.");
+        await Expect(UserRow("carol")).ToContainTextAsync("Disabled");
+        await AssertLoginFailsAsync("carol", "Carol-Password-1");
+
+        // Reset mike's password; the new one works.
+        await GotoAsync("/admin/users");
+        await UserRow("mike").GetByRole(AriaRole.Button, new() { Name = "Reset password of mike" }).ClickAsync();
+        await Dialog.GetByLabel("New password").FillAsync("Mike-New-Pass-34");
+        await Dialog.GetByLabel("Confirm password").FillAsync("Mike-New-Pass-34");
+        await Dialog.GetByRole(AriaRole.Button, new() { Name = "Reset password" }).ClickAsync();
+        await ExpectSnackbarAsync("The password of mike was reset.");
+        await SwitchUserAsync(null, null);
+        await LoginAsync("mike", "Mike-New-Pass-34");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard", Level = 1 })).ToBeVisibleAsync();
+
+        // Revoke a permission and delete a user (with confirmation); the own account cannot be deleted.
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+        await GotoAsync("/admin/users");
+        await PermissionRows.Filter(new() { HasText = "mike" }).GetByRole(AriaRole.Button, new() { Name = "Revoke" }).ClickAsync();
+        await ConfirmDialogAsync("Revoke");
+        await ExpectSnackbarAsync("Permission revoked.");
+        await Expect(PermissionRows.Filter(new() { HasText = "mike" })).ToHaveCountAsync(0);
+        await Expect(UserRow("admin").GetByRole(AriaRole.Button, new() { Name = "Delete admin" })).ToBeDisabledAsync();
+        await UserRow("carol").GetByRole(AriaRole.Button, new() { Name = "Delete carol" }).ClickAsync();
+        await Expect(Dialog.GetByText("Delete the user \"carol\"? Their API keys are revoked.")).ToBeVisibleAsync();
+        await ConfirmDialogAsync("Delete");
+        await ExpectSnackbarAsync("User carol deleted.");
+        await Expect(UserRow("carol")).ToHaveCountAsync(0);
+        await Expect(PermissionRows.Filter(new() { HasText = "carol" })).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Audit_log_lists_events_and_filters_by_action_actor_and_failures()
+    {
+        // Generate a failed and a successful sign-in plus an administrative action.
+        await Server.CreateUserAsync("auditee", "Auditee-Password-1", Roles.Reader);
+        await SwitchUserAsync(null, null);
+        await AssertLoginFailsAsync("auditee", "wrong-password-1");
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+        await GotoAsync("/projects/legacy");
+        await Page.GetByLabel("Description").FillAsync("Audited change");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Project saved.");
+
+        await GotoAsync("/admin/audit");
+        await Expect(AuditRows.Filter(new() { HasText = "project.updated" }).First).ToContainTextAsync("legacy");
+        await Expect(AuditRows.Filter(new() { HasText = "login.failed" }).First).ToContainTextAsync("Failure");
+
+        await Page.GetByLabel("Action").FillAsync("LOGIN.");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+        await Expect(AuditRows.Filter(new() { HasText = "project.updated" })).ToHaveCountAsync(0);
+        await Expect(AuditRows.Filter(new() { HasText = "login.succeeded" }).First).ToBeVisibleAsync();
+
+        await Page.GetByText("Failures only").ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+        await Expect(AuditRows.Filter(new() { HasText = "login.succeeded" })).ToHaveCountAsync(0);
+        await Expect(AuditRows.Filter(new() { HasText = "auditee" }).First).ToContainTextAsync("login.failed");
+
+        await Page.GetByLabel("Action").FillAsync("");
+        await Page.GetByText("Failures only").ClickAsync();
+        await Page.GetByLabel("Actor").FillAsync("administrator");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+        await Expect(AuditRows.Filter(new() { HasText = "project.updated" }).First).ToBeVisibleAsync();
+        await Expect(AuditRows.Filter(new() { HasText = "auditee" })).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Diagnostics_page_shows_system_information_and_recent_errors()
+    {
+        await GotoAsync("/admin/diagnostics");
+        var page = Page.Locator(".mud-main-content");
+        await Expect(page).ToContainTextAsync(Server.DataDirectory);
+        await Expect(page).ToContainTextAsync("Sqlite");
+        await Expect(page.GetByText("Healthy", new() { Exact = true })).ToBeVisibleAsync();
+        var errors = page.Locator(".mud-table tbody tr").Filter(new() { HasText = "gone" });
+        await Expect(errors.First).ToBeVisibleAsync();
+        await Expect(page.GetByText("Skipped binary file.")).ToHaveCountAsync(0);
+        await Expect(page.GetByText("The project has no enabled source folders.")).ToHaveCountAsync(0);
+
+        // The health endpoint link works.
+        var popup = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "Health endpoint", Exact = false }).ClickAsync());
+        await Expect(popup.Locator("body")).ToContainTextAsync("Healthy");
+        await popup.CloseAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Reports_filter_by_project_and_period_and_export_html_and_pdf()
+    {
+        await GotoAsync("/reports");
+        var content = Page.Locator(".mud-main-content");
+        await Expect(content).ToContainTextAsync("Shop system");
+        await SelectAsync("Project", "Shop system");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Download PDF" })).ToHaveAttributeAsync("href", new Regex("projectId=shop"));
+        await Page.GetByRole(AriaRole.Button, new() { Name = "7 days", Exact = true }).Or(Page.GetByText("7 days", new() { Exact = true })).First.ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Download PDF" })).ToHaveAttributeAsync("href", new Regex("days=7"));
+
+        // HTML report in a new tab.
+        var report = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "Open HTML report" }).ClickAsync());
+        await report.WaitForLoadStateAsync();
+        Assert.Contains("/api/v1/reports/summary.html", report.Url, StringComparison.Ordinal);
+        await Expect(report.Locator("body")).ToContainTextAsync("shop");
+        await report.CloseAsync();
+
+        // PDF download.
+        var download = await Page.RunAndWaitForDownloadAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "Download PDF" }).ClickAsync());
+        var file = Path.Combine(Server.Root, "report.pdf");
+        await download.SaveAsAsync(file);
+        var bytes = await File.ReadAllBytesAsync(file);
+        Assert.True(bytes.Length > 1000);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Developer_page_copy_buttons_and_api_links_work()
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await GotoAsync("/developers");
+        var mcpUrl = Server.BaseUrl + "/mcp";
+        await Expect(Page.Locator(".mud-main-content")).ToContainTextAsync(mcpUrl);
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Copy: curl" }).ClickAsync();
+        await ExpectSnackbarAsync("Copied to the clipboard.");
+        var curl = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
+        Assert.Contains("curl", curl, StringComparison.Ordinal);
+        Assert.Contains(Server.BaseUrl + "/api/v1/search", curl, StringComparison.Ordinal);
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL" }).First.ClickAsync();
+        Assert.Equal(mcpUrl, await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"));
+
+        var docs = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "API reference" }).First.ClickAsync());
+        await docs.WaitForLoadStateAsync();
+        Assert.Contains("/api/docs", docs.Url, StringComparison.Ordinal);
+        await Expect(docs.Locator("body")).ToContainTextAsync("ContextIndex API", new() { Timeout = 30_000 });
+        await docs.CloseAsync();
+
+        var openApi = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "OpenAPI (JSON)" }).ClickAsync());
+        await openApi.WaitForLoadStateAsync();
+        Assert.EndsWith("/openapi/v1.json", openApi.Url, StringComparison.Ordinal);
+        await Expect(openApi.Locator("body")).ToContainTextAsync("\"openapi\"");
+        await openApi.CloseAsync();
+        await AssertHealthyAsync();
+    }
+
+    private ILocator AuditRows => Page.Locator(".mud-table tbody tr");
+
+    private ILocator UserRow(string userName) =>
+        Page.Locator(".mud-table").First.Locator("tbody tr").Filter(new() { Has = Page.Locator(".ci-mono", new() { HasTextRegex = new Regex($"^{Regex.Escape(userName)}$") }) });
+
+    private ILocator PermissionRows => Page.Locator(".mud-table").Nth(1).Locator("tbody tr");
+
+    private async Task LoginAsync(string user, string password)
+    {
+        await Page.GotoAsync("/account/login");
+        await Page.GetByLabel("User name").FillAsync(user);
+        await Page.GetByLabel("Password").FillAsync(password);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
+        await Page.WaitForURLAsync(url => !url.Contains("/account/login", StringComparison.Ordinal));
+        await WaitForInteractiveAsync();
+    }
+
+    private async Task AssertLoginFailsAsync(string user, string password)
+    {
+        var page = await Context.NewPageAsync();
+        AttachListeners(page);
+        await page.GotoAsync("/account/login");
+        await page.GetByLabel("User name").FillAsync(user);
+        await page.GetByLabel("Password").FillAsync(password);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToHaveTextAsync("Invalid user name or password.");
+        await page.CloseAsync();
+    }
+}

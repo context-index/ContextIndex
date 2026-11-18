@@ -1,3 +1,4 @@
+using ContextIndex.Core.Auditing;
 using System.Text.Json;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Plugins;
@@ -50,6 +51,9 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         await db.SaveChangesAsync(cancellationToken);
         cached = settings.Clone();
         cachedAt = DateTimeOffset.UtcNow;
+        // Configuration changes made by a person are audited like other administrative actions.
+        if (actor is not null && scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+            await audit.WriteAsync(new AuditEvent { Actor = actor, Action = "settings.updated", Target = Key }, cancellationToken);
         var publisher = scope.ServiceProvider.GetService<IDomainEventPublisher>();
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
     }

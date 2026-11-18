@@ -174,7 +174,9 @@ public static class ContextIndexWebHost
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-        builder.Services.AddMudServices();
+        // Snackbars at the bottom: at the top right they covered the page header actions (Save, Index now, ...), and
+        // hovering a covered button kept the snackbar open indefinitely.
+        builder.Services.AddMudServices(o => o.SnackbarConfiguration.PositionClass = MudBlazor.Defaults.Classes.Position.BottomRight);
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";

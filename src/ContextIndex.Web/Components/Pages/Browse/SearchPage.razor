@@ -4,6 +4,8 @@
 @using ContextIndex.Core.Projects
 @using ContextIndex.Modules.Knowledge
 @using ContextIndex.Modules.Knowledge.Search
+@using ContextIndex.Core.Settings
+@inject ISettingsStore SettingsStore
 
 <PageTitle>@L["Search"] · ContextIndex</PageTitle>
 
@@ -26,7 +28,7 @@
             </MudItem>
             <MudItem xs="6" md="1">
                 <MudSelect T="int" @bind-Value="pageSize" Label="@L["PageSize"]" Variant="Variant.Outlined">
-                    @foreach (var size in PageSizes)
+                    @foreach (var size in pageSizes)
                     {
                         <MudSelectItem T="int" Value="size">@size</MudSelectItem>
                     }
@@ -210,7 +212,7 @@ else if (!searching)
 }
 
 @code {
-    private static readonly int[] PageSizes = [10, 20, 30, 50];
+    private static readonly int[] StandardPageSizes = [10, 20, 30, 50];
 
     [SupplyParameterFromQuery(Name = "q")] private string? Q { get; set; }
     [SupplyParameterFromQuery(Name = "mode")] private string? ModeParameter { get; set; }
@@ -225,6 +227,10 @@ else if (!searching)
     [SupplyParameterFromQuery(Name = "page")] private int? PageParameter { get; set; }
 
     private IReadOnlyList<Project> projects = [];
+    // Defaults come from the administrator's search settings; URLs only carry values that differ from them.
+    private string defaultMode = SearchModes.Hybrid;
+    private int defaultPageSize = 10;
+    private IReadOnlyList<int> pageSizes = StandardPageSizes;
     private string? query;
     private string mode = SearchModes.Hybrid;
     private IReadOnlyCollection<string>? selectedProjects = [];
@@ -245,13 +251,20 @@ else if (!searching)
 
     protected override async Task OnInitializedAsync()
     {
+        await TryAsync(async () =>
+        {
+            var settings = await SettingsStore.GetAsync(Aborted);
+            defaultMode = SearchModes.IsValid(settings.DefaultSearchMode) ? settings.DefaultSearchMode : SearchModes.Hybrid;
+            defaultPageSize = Math.Clamp(settings.SearchDefaultPageSize, 1, 50);
+            pageSizes = StandardPageSizes.Append(defaultPageSize).Distinct().Order().ToList();
+        });
         await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)));
     }
 
     protected override async Task OnParametersSetAsync()
     {
         query = Q;
-        mode = SearchModes.IsValid(ModeParameter) ? ModeParameter! : SearchModes.Hybrid;
+        mode = SearchModes.IsValid(ModeParameter) ? ModeParameter! : defaultMode;
         selectedProjects = (ProjectParameter ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToList();
         selectedKinds = (KindParameter ?? []).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToList();
         branch = BranchParameter;
@@ -259,7 +272,7 @@ else if (!searching)
         approvedOnly = ApprovedParameter ?? false;
         committedOnly = CommittedParameter ?? false;
         includeLinked = LinkedParameter ?? false;
-        pageSize = Math.Clamp(SizeParameter ?? 10, 1, 50);
+        pageSize = Math.Clamp(SizeParameter ?? defaultPageSize, 1, 50);
         page = Math.Max(1, PageParameter ?? 1);
         var current = Navigation.Uri;
         if (string.IsNullOrWhiteSpace(query) || current == lastExecuted) return;
@@ -306,7 +319,7 @@ else if (!searching)
         var parameters = new Dictionary<string, object?>
         {
             ["q"] = query.Trim(),
-            ["mode"] = mode == SearchModes.Hybrid ? null : mode,
+            ["mode"] = mode == defaultMode ? null : mode,
             ["project"] = Selected(selectedProjects)?.ToArray(),
             ["kind"] = Selected(selectedKinds)?.ToArray(),
             ["branch"] = string.IsNullOrWhiteSpace(branch) ? null : branch.Trim(),
@@ -314,7 +327,7 @@ else if (!searching)
             ["approved"] = approvedOnly ? true : null,
             ["committed"] = committedOnly ? true : null,
             ["linked"] = includeLinked ? true : null,
-            ["size"] = pageSize == 10 ? null : pageSize,
+            ["size"] = pageSize == defaultPageSize ? null : pageSize,
             ["page"] = targetPage <= 1 ? null : targetPage,
         };
         var target = Navigation.GetUriWithQueryParameters(Navigation.ToAbsoluteUri("/search").ToString(), parameters);

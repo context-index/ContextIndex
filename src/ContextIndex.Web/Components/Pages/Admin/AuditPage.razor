@@ -93,8 +93,11 @@
             await using var services = ScopeFactory.CreateAsyncScope();
             var db = services.ServiceProvider.Get<IIdentityDb>();
             var query = db.AuditEvents.AsNoTracking();
-            if (action is not null) query = query.Where(e => e.Action.Contains(action));
-            if (actor is not null) query = query.Where(e => e.Actor.Contains(actor));
+            // Case-insensitive on every provider (SQLite instr() and PostgreSQL strpos() are case-sensitive).
+            var actionLower = action?.ToLowerInvariant();
+            var actorLower = actor?.ToLowerInvariant();
+            if (actionLower is not null) query = query.Where(e => e.Action.ToLower().Contains(actionLower));
+            if (actorLower is not null) query = query.Where(e => e.Actor.ToLower().Contains(actorLower));
             if (failures) query = query.Where(e => !e.Success);
             total = await query.CountAsync(Aborted);
             events = await query.OrderByDescending(e => e.Id).Skip(skip).Take(PageSize).ToListAsync(Aborted);
