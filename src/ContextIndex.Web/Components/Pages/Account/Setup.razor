@@ -1,0 +1,47 @@
+@page "/account/setup"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using ContextIndex.Modules.Identity
+@inject IStringLocalizer<SharedResource> L
+@inject SetupService SetupService
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Setup"] · ContextIndex</PageTitle>
+
+<div class="ci-auth">
+    <h1 class="ci-auth-title">@L["SetupTitle"]</h1>
+    <p class="ci-muted">@L["SetupIntro"]</p>
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="ci-alert" role="alert">@(Error switch { "token" => L["SetupTokenInvalid"], "mismatch" => L["PasswordMismatch"], "username" => L["UserNameInvalid"], _ => Error })</div>
+    }
+    <form method="post" action="/account/setup" class="ci-form">
+        <AntiforgeryToken />
+        <label for="userName">@L["UserName"]</label>
+        <input id="userName" name="userName" required maxlength="64" autocomplete="username" value="admin" />
+        <label for="displayName">@L["DisplayName"]</label>
+        <input id="displayName" name="displayName" maxlength="120" value="Administrator" />
+        <label for="password">@L["Password"]</label>
+        <input id="password" name="password" type="password" required minlength="12" maxlength="256" autocomplete="new-password" />
+        <label for="confirmPassword">@L["ConfirmPassword"]</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" required minlength="12" maxlength="256" autocomplete="new-password" />
+        @if (!IsLocal)
+        {
+            <label for="setupToken">@L["SetupToken"]</label>
+            <input id="setupToken" name="setupToken" required autocomplete="off" />
+            <p class="ci-muted small">@L["SetupTokenHint"]</p>
+        }
+        <button type="submit" class="ci-button">@L["CreateAdministrator"]</button>
+    </form>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+    private bool IsLocal => AccountEndpoints.IsLocalRequest(HttpContext);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await SetupService.IsSetupRequiredAsync()) Navigation.NavigateTo("/account/login", forceLoad: true);
+    }
+}

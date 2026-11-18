@@ -1,0 +1,20 @@
+<MudItem xs="12" sm="6" md="4" lg="3">
+    <MudPaper Class="pa-4 ci-stat" Outlined="true">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icon" Color="Color.Primary" />
+            <MudText Typo="Typo.body2" Class="ci-muted">@Label</MudText>
+        </MudStack>
+        <MudText Typo="Typo.h5" Class="mt-2">@Value</MudText>
+        @if (!string.IsNullOrEmpty(Hint))
+        {
+            <MudText Typo="Typo.caption" Class="ci-muted">@Hint</MudText>
+        }
+    </MudPaper>
+</MudItem>
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public string Icon { get; set; } = Icons.Material.Filled.Info;
+}

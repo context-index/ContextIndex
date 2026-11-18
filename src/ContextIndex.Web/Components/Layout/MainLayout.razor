@@ -1,0 +1,57 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Navigation
+
+<MudThemeProvider @bind-IsDarkMode="isDarkMode" Theme="AppTheme.Theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <AuthorizeView>
+        <Authorized>
+            <MudAppBar Elevation="0" Dense="true" Class="ci-appbar">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="ToggleDrawer" aria-label="Menu" />
+                <MudText Typo="Typo.h6" Class="ml-2 ci-brand">ContextIndex</MudText>
+                <MudSpacer />
+                <MudMenu Icon="@Icons.Material.Filled.Translate" Color="Color.Inherit" aria-label="Language">
+                    <MudMenuItem Href="@CultureLink("en")">English</MudMenuItem>
+                    <MudMenuItem Href="@CultureLink("de")">Deutsch</MudMenuItem>
+                </MudMenu>
+                <MudIconButton Icon="@(isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" Color="Color.Inherit"
+                               OnClick="ToggleDarkMode" aria-label="@L["ToggleTheme"]" />
+                <MudText Typo="Typo.body2" Class="mx-2">@context.User.Identity?.Name</MudText>
+                <form method="post" action="/account/logout" class="d-inline">
+                    <AntiforgeryToken />
+                    <MudIconButton ButtonType="ButtonType.Submit" Icon="@Icons.Material.Filled.Logout" Color="Color.Inherit" aria-label="@L["SignOut"]" />
+                </form>
+            </MudAppBar>
+            <MudDrawer @bind-Open="drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1" Variant="DrawerVariant.Responsive">
+                <NavMenu />
+            </MudDrawer>
+            <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </Authorized>
+        <NotAuthorized>
+            <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.Small" Class="py-12">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </NotAuthorized>
+    </AuthorizeView>
+</MudLayout>
+
+@code {
+    private bool drawerOpen = true;
+    private bool isDarkMode;
+
+    private string CultureLink(string culture) =>
+        $"/culture/set?culture={culture}&returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+
+    private void ToggleDrawer() => drawerOpen = !drawerOpen;
+    private void ToggleDarkMode() => isDarkMode = !isDarkMode;
+}

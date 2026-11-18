@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Web</RootNamespace>
+    <Description>ContextIndex web host: Blazor administration UI, HTTP API, remote MCP endpoint and background indexing.</Description>
+    <UserSecretsId>contextindex-web-6b1f6c1e</UserSecretsId>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
+    <ProjectReference Include="..\ContextIndex.Api\ContextIndex.Api.csproj" />
+    <ProjectReference Include="..\ContextIndex.Mcp\ContextIndex.Mcp.csproj" />
+    <ProjectReference Include="..\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MudBlazor" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+    <InternalsVisibleTo Include="ContextIndex.Web.Tests" />
+  </ItemGroup>
+</Project>

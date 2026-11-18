@@ -1,0 +1,310 @@
+using System.Globalization;
+using System.Net;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using ContextIndex.Analyzers;
+using ContextIndex.Api;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Sqlite;
+using ContextIndex.Mcp;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Web.Components;
+using ContextIndex.Web.Security;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using MudBlazor.Services;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+using Scalar.AspNetCore;
+
+namespace ContextIndex.Web;
+
+/// <summary>Composition root of the web host (also used by integration tests).</summary>
+public static class ContextIndexWebHost
+{
+    public const string SmartScheme = "ContextIndex";
+
+    public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        configure?.Invoke(builder);
+        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
+        var startupLogger = startupLoggerFactory.CreateLogger("ContextIndex.Startup");
+        IReadOnlyList<IDatabaseProviderModule> providers = DatabaseProviders.All;
+        var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger);
+        var options = composition.Options;
+        builder.Services.AddBuiltInAnalyzers();
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.ConfigureHttpJsonOptions(o =>
+        {
+            o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+            o.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+        });
+
+        builder.Services.AddDataProtection()
+            .PersistKeysToFileSystem(new DirectoryInfo(composition.Paths.KeysDirectory))
+            .SetApplicationName("ContextIndex");
+
+        // ---------------------------------------------------------------- identity & authentication
+        builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
+            {
+                o.Password.RequiredLength = 12;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireDigit = false;
+                o.Password.RequiredUniqueChars = 4;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                o.Lockout.AllowedForNewUsers = true;
+                o.User.RequireUniqueEmail = false;
+                o.SignIn.RequireConfirmedAccount = false;
+            })
+            .AddEntityFrameworkStores<ContextIndexDbContext>()
+            .AddDefaultTokenProviders();
+        builder.Services.ConfigureApplicationCookie(o =>
+        {
+            o.Cookie.Name = "ContextIndex.Auth";
+            o.Cookie.HttpOnly = true;
+            o.Cookie.SameSite = SameSiteMode.Lax;
+            o.Cookie.SecurePolicy = options.DeploymentMode == DeploymentMode.Central && !options.AllowInsecureHttp
+                ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
+            o.ExpireTimeSpan = TimeSpan.FromHours(8);
+            o.SlidingExpiration = true;
+            o.LoginPath = "/account/login";
+            o.LogoutPath = "/account/logout";
+            o.AccessDeniedPath = "/account/denied";
+            o.Events.OnRedirectToLogin = context => ApiAwareRedirect(context, StatusCodes.Status401Unauthorized);
+            o.Events.OnRedirectToAccessDenied = context => ApiAwareRedirect(context, StatusCodes.Status403Forbidden);
+            o.Events.OnSigningIn = context =>
+            {
+                if (context.Principal?.Identity is ClaimsIdentity identity && !identity.HasClaim(c => c.Type == ContextIndexClaims.AuthMethod))
+                    identity.AddClaim(new Claim(ContextIndexClaims.AuthMethod, "cookie"));
+                return Task.CompletedTask;
+            };
+        });
+        builder.Services.AddScoped<ApiKeyAuthenticationHandler>();
+        var authentication = builder.Services.AddAuthentication(o =>
+            {
+                // AddIdentity sets its own defaults; the policy scheme must win so API keys are evaluated.
+                o.DefaultScheme = SmartScheme;
+                o.DefaultAuthenticateScheme = SmartScheme;
+                o.DefaultChallengeScheme = SmartScheme;
+                o.DefaultForbidScheme = SmartScheme;
+            })
+            .AddPolicyScheme(SmartScheme, "ContextIndex", o =>
+            {
+                // API keys (X-Api-Key or "Bearer cix_...") for tools and MCP clients, cookies for the browser.
+                o.ForwardDefaultSelector = context =>
+                    ApiKeyAuthenticationHandler.ExtractSecret(context.Request.Headers) is not null
+                        ? ApiKeyAuthentication.Scheme
+                        : IdentityConstants.ApplicationScheme;
+            })
+            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthentication.Scheme, null);
+        if (options.Oidc.Enabled)
+        {
+            if (string.IsNullOrWhiteSpace(options.Oidc.Authority) || string.IsNullOrWhiteSpace(options.Oidc.ClientId))
+                throw new InvalidOperationException("ContextIndex:Oidc requires Authority and ClientId when enabled.");
+            authentication.AddOpenIdConnect(ExternalLogin.Scheme, options.Oidc.DisplayName, o =>
+            {
+                o.Authority = options.Oidc.Authority;
+                o.ClientId = options.Oidc.ClientId;
+                o.ClientSecret = options.Oidc.ClientSecret;
+                o.ResponseType = "code";
+                o.UsePkce = true;
+                o.SaveTokens = false;
+                o.GetClaimsFromUserInfoEndpoint = true;
+                o.SignInScheme = IdentityConstants.ExternalScheme;
+                o.CallbackPath = "/signin-oidc";
+                o.RequireHttpsMetadata = !builder.Environment.IsDevelopment() || options.Oidc.Authority!.StartsWith("https", StringComparison.OrdinalIgnoreCase);
+                o.Scope.Clear();
+                foreach (var scope in options.Oidc.Scopes) o.Scope.Add(scope);
+                o.MapInboundClaims = false;
+                o.TokenValidationParameters.NameClaimType = "name";
+            });
+        }
+        builder.Services.AddAuthorizationBuilder()
+            .AddPolicy(Policies.KnowledgeRead, p => p.RequireAuthenticatedUser())
+            .AddPolicy(Policies.Interactive, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User)))
+            .AddPolicy(Policies.Manage, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User))
+                .RequireRole(Roles.Administrator, Roles.Maintainer))
+            .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c => !IsApiKey(c.User))
+                .RequireRole(Roles.Administrator));
+        builder.Services.AddCascadingAuthenticationState();
+        builder.Services.AddScoped<UiSession>();
+        builder.Services.AddScoped<ExternalLogin>();
+        builder.Services.AddSingleton<SetupState>();
+
+        // ---------------------------------------------------------------- rate limiting
+        builder.Services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
+            o.AddPolicy("api", context => RateLimitPartition.GetTokenBucketLimiter(
+                context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new TokenBucketRateLimiterOptions
+                {
+                    TokenLimit = Math.Max(30, options.RemoteMcp.RequestsPerMinute / 2),
+                    TokensPerPeriod = Math.Max(10, options.RemoteMcp.RequestsPerMinute), ReplenishmentPeriod = TimeSpan.FromMinutes(1),
+                    QueueLimit = 20, QueueProcessingOrder = QueueProcessingOrder.OldestFirst, AutoReplenishment = true,
+                }));
+        });
+
+        // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
+        builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
+        builder.Services.AddMcpServer(o =>
+            {
+                o.ServerInfo = new() { Name = McpRegistration.ServerName, Version = "1.0.0" };
+                o.ServerInstructions = McpRegistration.Instructions;
+            })
+            .WithHttpTransport(o => o.Stateless = true)
+            .WithTools<KnowledgeTools>(KnowledgeTools.Json);
+
+        // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
+        builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+        builder.Services.AddMudServices();
+        builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
+        {
+            document.Info.Title = "ContextIndex API";
+            document.Info.Version = "v1";
+            document.Info.Description = "Read-only knowledge retrieval (search, documents, hierarchy, graph, impact, tables) and authenticated management. " +
+                                        "Authenticate with the browser session cookie or an API key (header X-Api-Key or Authorization: Bearer cix_...). API keys are read-only.";
+            return Task.CompletedTask;
+        }));
+        builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
+        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+        {
+            builder.Services.AddOpenTelemetry()
+                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter())
+                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter());
+        }
+        if (options.DeploymentMode == DeploymentMode.Central)
+        {
+            builder.Services.Configure<ForwardedHeadersOptions>(o =>
+            {
+                o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+                foreach (var proxy in builder.Configuration.GetSection("ContextIndex:TrustedProxies").Get<string[]>() ?? [])
+                    if (IPAddress.TryParse(proxy, out var address)) o.KnownProxies.Add(address);
+            });
+        }
+        else if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]) && string.IsNullOrWhiteSpace(builder.Configuration["ASPNETCORE_URLS"])
+                 && string.IsNullOrWhiteSpace(builder.Configuration["Kestrel:Endpoints:Http:Url"]))
+        {
+            // Local mode never listens on external interfaces unless explicitly configured.
+            builder.WebHost.UseUrls("http://127.0.0.1:5184");
+        }
+        startupLogger.LogInformation("ContextIndex data directory: {Data}; database: {Provider} ({Source}); deployment mode: {Mode}",
+            composition.Paths.DataDirectory, composition.Database.Provider, composition.Database.Source, options.DeploymentMode);
+
+        var app = builder.Build();
+        Configure(app, options);
+        return app;
+    }
+
+    public static async Task InitializeAsync(WebApplication app)
+    {
+        await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+        var options = app.Services.GetRequiredService<ContextIndexOptions>();
+        if (options.DeploymentMode == DeploymentMode.Central && !options.AllowInsecureHttp)
+        {
+            var urls = app.Urls.Count > 0 ? app.Urls : (app.Configuration["urls"] ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries);
+            if (urls.Any(u => u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !u.Contains("127.0.0.1", StringComparison.Ordinal) && !u.Contains("localhost", StringComparison.OrdinalIgnoreCase)))
+                app.Logger.LogCritical("Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy " +
+                                       "(and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).");
+        }
+    }
+
+    private static void Configure(WebApplication app, ContextIndexOptions options)
+    {
+        if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseExceptionHandler("/error", createScopeForErrors: true);
+            if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
+        }
+        app.Use(async (context, next) =>
+        {
+            var headers = context.Response.Headers;
+            headers.XContentTypeOptions = "nosniff";
+            headers.XFrameOptions = "DENY";
+            headers["Referrer-Policy"] = "no-referrer";
+            headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+            headers.ContentSecurityPolicy =
+                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+                "font-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' " +
+                (options.Oidc.Enabled && options.Oidc.Authority is { } authority ? authority : "") + "; object-src 'none'";
+            if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+                headers.CacheControl = "no-store";
+            await next();
+        });
+        app.UseRequestLocalization(o =>
+        {
+            var cultures = new[] { new CultureInfo("en"), new CultureInfo("de") };
+            o.DefaultRequestCulture = new RequestCulture("en");
+            o.SupportedCultures = cultures;
+            o.SupportedUICultures = cultures;
+        });
+        app.UseStaticFiles();
+        app.UseMiddleware<SetupRedirectMiddleware>();
+        app.UseRateLimiter();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseAntiforgery();
+
+        app.MapStaticAssets();
+        app.MapHealthChecks("/health").AllowAnonymous();
+        app.MapOpenApi("/openapi/{documentName}.json").RequireAuthorization(Policies.KnowledgeRead);
+        app.MapScalarApiReference("/api/docs", o =>
+        {
+            o.Title = "ContextIndex API";
+            o.OpenApiRoutePattern = "/openapi/{documentName}.json";
+        }).RequireAuthorization(Policies.Interactive);
+        app.MapContextIndexApi();
+        if (options.RemoteMcp.Enabled)
+            app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
+        app.MapAccountEndpoints();
+        app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+    }
+
+    private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)
+    {
+        var path = context.Request.Path;
+        if (path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/openapi"))
+        {
+            context.Response.StatusCode = status;
+            if (status == StatusCodes.Status401Unauthorized)
+                context.Response.Headers.WWWAuthenticate = "Bearer realm=\"ContextIndex\", error=\"invalid_token\", error_description=\"Use an API key (X-Api-Key or Authorization: Bearer cix_...)\"";
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    }
+
+    private static bool IsApiKey(ClaimsPrincipal user) => user.FindFirstValue(ContextIndexClaims.AuthMethod) == "api_key";
+}
+
+/// <summary>Database providers available in this host.</summary>
+public static class DatabaseProviders
+{
+    public static IReadOnlyList<IDatabaseProviderModule> All { get; } = Discover();
+
+    private static IReadOnlyList<IDatabaseProviderModule> Discover()
+    {
+        var list = new List<IDatabaseProviderModule> { new SqliteProviderModule() };
+        // The PostgreSQL provider is loaded when its assembly is deployed with the host.
+        var postgres = Type.GetType("ContextIndex.Infrastructure.PostgreSql.PostgreSqlProviderModule, ContextIndex.Infrastructure.PostgreSql", throwOnError: false);
+        if (postgres is not null && Activator.CreateInstance(postgres) is IDatabaseProviderModule module) list.Add(module);
+        return list;
+    }
+}

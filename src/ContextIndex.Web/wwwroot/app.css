@@ -1,0 +1,23 @@
+:root { --ci-muted: #5b6475; --ci-border: #d8dee8; --ci-accent: #1f6feb; --ci-bg: #f6f8fb; --ci-surface: #fff; --ci-fg: #1d2433; }
+@media (prefers-color-scheme: dark) { :root { --ci-muted: #9aa3b2; --ci-border: #2c3443; --ci-accent: #58a6ff; --ci-bg: #0d1117; --ci-surface: #161b22; --ci-fg: #e6edf3; } }
+html, body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+.ci-muted { color: var(--mud-palette-text-secondary, var(--ci-muted)); }
+.ci-brand { letter-spacing: -0.02em; font-weight: 700; }
+.ci-stat { height: 100%; }
+.ci-code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
+.ci-excerpt { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.82rem; white-space: pre-wrap; background: rgba(127,127,127,.08); border-radius: 6px; padding: 8px 10px; margin-top: 6px; }
+.ci-lines { counter-reset: line; }
+
+/* Static server-rendered account pages (no MudBlazor interactivity required). */
+body:has(.ci-auth) { background: var(--ci-bg); color: var(--ci-fg); }
+.ci-auth { max-width: 420px; margin: 8vh auto; padding: 32px; background: var(--ci-surface); border: 1px solid var(--ci-border); border-radius: 12px; }
+.ci-auth-title { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: -0.03em; }
+.ci-form { display: grid; gap: 8px; margin-top: 18px; }
+.ci-form label { font-size: 0.85rem; color: var(--ci-muted); margin-top: 6px; }
+.ci-form input { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--ci-border); background: transparent; color: inherit; }
+.ci-form input:focus { outline: 2px solid var(--ci-accent); outline-offset: 1px; }
+.ci-button { display: inline-block; text-align: center; text-decoration: none; margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 0; background: var(--ci-accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.ci-button-secondary { background: transparent; color: var(--ci-accent); border: 1px solid var(--ci-border); width: 100%; box-sizing: border-box; }
+.ci-alert { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: #fde8e8; color: #8a1c1c; }
+@media (prefers-color-scheme: dark) { .ci-alert { background: #3b1414; color: #ffb4b4; } }
+.small { font-size: 0.8rem; }

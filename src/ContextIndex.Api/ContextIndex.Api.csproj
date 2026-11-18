@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Api</RootNamespace>
+    <Description>Versioned HTTP API (minimal APIs) for ContextIndex.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Infrastructure\ContextIndex.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

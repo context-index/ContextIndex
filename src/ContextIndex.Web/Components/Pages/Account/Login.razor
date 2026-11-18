@@ -1,0 +1,34 @@
+@page "/account/login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@inject IStringLocalizer<SharedResource> L
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+
+<PageTitle>@L["SignIn"] · ContextIndex</PageTitle>
+
+<div class="ci-auth">
+    <h1 class="ci-auth-title">ContextIndex</h1>
+    <p class="ci-muted">@L["SignInIntro"]</p>
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="ci-alert" role="alert">@(Error switch { "locked" => L["LoginLocked"], "external" => L["LoginExternalFailed"], _ => L["LoginInvalid"] })</div>
+    }
+    <form method="post" action="/account/login" class="ci-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+        <label for="userName">@L["UserName"]</label>
+        <input id="userName" name="userName" autocomplete="username" required autofocus maxlength="64" />
+        <label for="password">@L["Password"]</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" />
+        <button type="submit" class="ci-button">@L["SignIn"]</button>
+    </form>
+    @if (Options.Oidc.Enabled)
+    {
+        <a class="ci-button ci-button-secondary" href="/account/external?returnUrl=@Uri.EscapeDataString(ReturnUrl ?? "/")">@Options.Oidc.DisplayName</a>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+}

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Explore" xml:space="preserve"><value>Knowledge explorer</value></data>
+  <data name="Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Indexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Developers" xml:space="preserve"><value>Developers &amp; MCP</value></data>
+  <data name="ApiKeys" xml:space="preserve"><value>API keys</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Database" xml:space="preserve"><value>Database</value></data>
+  <data name="EmbeddingModels" xml:space="preserve"><value>Embedding models</value></data>
+  <data name="Users" xml:space="preserve"><value>Users &amp; permissions</value></data>
+  <data name="Plugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="Audit" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Toggle dark mode</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignInIntro" xml:space="preserve"><value>Sign in to your knowledge workspace.</value></data>
+  <data name="LoginInvalid" xml:space="preserve"><value>Invalid user name or password.</value></data>
+  <data name="LoginLocked" xml:space="preserve"><value>The account is temporarily locked after too many failed attempts.</value></data>
+  <data name="LoginExternalFailed" xml:space="preserve"><value>External sign-in failed or is not permitted.</value></data>
+  <data name="UserName" xml:space="preserve"><value>User name</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Display name</value></data>
+  <data name="Setup" xml:space="preserve"><value>Setup</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Welcome to ContextIndex</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>Create the first administrator account. The password must have at least 12 characters.</value></data>
+  <data name="SetupToken" xml:space="preserve"><value>Setup token</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Setup from another computer requires the one-time token printed in the server log.</value></data>
+  <data name="SetupTokenInvalid" xml:space="preserve"><value>The setup token is invalid.</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="UserNameInvalid" xml:space="preserve"><value>Enter a user name (max. 64 characters).</value></data>
+  <data name="CreateAdministrator" xml:space="preserve"><value>Create administrator</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="AccessDeniedText" xml:space="preserve"><value>You do not have permission to open this page.</value></data>
+  <data name="FilesIndexed" xml:space="preserve"><value>Files indexed</value></data>
+  <data name="MarkdownDocuments" xml:space="preserve"><value>Markdown documents</value></data>
+  <data name="SourceFiles" xml:space="preserve"><value>Source-code files</value></data>
+  <data name="Entities" xml:space="preserve"><value>Entities</value></data>
+  <data name="Relationships" xml:space="preserve"><value>Relationships</value></data>
+  <data name="Embeddings" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="SearchRequests" xml:space="preserve"><value>Search requests</value></data>
+  <data name="McpRequests" xml:space="preserve"><value>MCP requests</value></data>
+  <data name="IndexingFailures" xml:space="preserve"><value>Indexing failures</value></data>
+  <data name="LastSuccessfulIndex" xml:space="preserve"><value>Last successful index</value></data>
+  <data name="Storage" xml:space="preserve"><value>Storage</value></data>
+  <data name="IndexingNow" xml:space="preserve"><value>Indexing now</value></data>
+  <data name="Files" xml:space="preserve"><value>files</value></data>
+  <data name="Unresolved" xml:space="preserve"><value>Unresolved</value></data>
+  <data name="LastRun" xml:space="preserve"><value>Last run</value></data>
+  <data name="NoProjectsYet" xml:space="preserve"><value>No projects yet.</value></data>
+  <data name="CreateProject" xml:space="preserve"><value>Create a project</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="IndexNow" xml:space="preserve"><value>Index now</value></data>
+  <data name="FullRebuild" xml:space="preserve"><value>Full rebuild</value></data>
+  <data name="Folders" xml:space="preserve"><value>Source folders</value></data>
+  <data name="Path" xml:space="preserve"><value>Path</value></data>
+  <data name="Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Results" xml:space="preserve"><value>Results</value></data>
+  <data name="Query" xml:space="preserve"><value>Query</value></data>
+  <data name="NoResults" xml:space="preserve"><value>No results.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+</root>

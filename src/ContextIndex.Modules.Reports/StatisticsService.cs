@@ -153,8 +153,8 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
             SearchRequests = searches.Count,
             SearchAverageMs = searches.Count == 0 ? 0 : Math.Round(searches.Average(s => s.DurationMs), 1),
             SearchP95Ms = durations.Length == 0 ? 0 : durations[Math.Min(durations.Length - 1, (int)Math.Ceiling(durations.Length * 0.95) - 1)],
-            McpRequests = usage.Count(u => u.Channel == "mcp"),
-            McpByOperation = usage.Where(u => u.Channel == "mcp").GroupBy(u => u.Operation).Select(g => new CountItem(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList(),
+            McpRequests = usage.Count(u => u.Channel == "mcp" && u.Operation.StartsWith("tool:", StringComparison.Ordinal)),
+            McpByOperation = usage.Where(u => u.Channel == "mcp" && u.Operation.StartsWith("tool:", StringComparison.Ordinal)).GroupBy(u => u.Operation[5..]).Select(g => new CountItem(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList(),
             RequestsByChannel = usage.GroupBy(u => u.Channel).Select(g => new CountItem(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList(),
             SearchesPerDay = searches.GroupBy(s => DateOnly.FromDateTime(s.Timestamp.UtcDateTime))
                 .Select(g => new DailyPoint(g.Key, g.Count(), Math.Round(g.Average(x => x.DurationMs), 1))).OrderBy(p => p.Day).ToList(),

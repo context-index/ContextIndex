@@ -1,0 +1,108 @@
+@page "/"
+@attribute [Authorize(Policy = ContextIndex.Modules.Identity.Policies.Interactive)]
+@implements IDisposable
+@using ContextIndex.Modules.Reports
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Core.Indexing
+@inject IStringLocalizer<SharedResource> L
+@inject UiSession Session
+@inject StatisticsService Statistics
+@inject IIndexProgressTracker Progress
+
+<PageTitle>@L["Dashboard"] · ContextIndex</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.h4" id="dashboard-title">@L["Dashboard"]</MudText>
+    <MudSpacer />
+    <MudButton Href="/reports" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Assessment">@L["Reports"]</MudButton>
+</MudStack>
+
+@if (stats is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <MudGrid Spacing="3">
+        <StatCard Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Icon="@Icons.Material.Filled.Folder" />
+        <StatCard Label="@L["FilesIndexed"]" Value="@stats.Documents.ToString("N0")" Icon="@Icons.Material.Filled.Description" />
+        <StatCard Label="@L["MarkdownDocuments"]" Value="@stats.MarkdownDocuments.ToString("N0")" Icon="@Icons.Material.Filled.Article" />
+        <StatCard Label="@L["SourceFiles"]" Value="@stats.SourceCodeFiles.ToString("N0")" Icon="@Icons.Material.Filled.Code" />
+        <StatCard Label="@L["Entities"]" Value="@stats.Entities.ToString("N0")" Icon="@Icons.Material.Filled.Category" />
+        <StatCard Label="@L["Relationships"]" Value="@stats.Relations.ToString("N0")" Icon="@Icons.Material.Filled.Share" />
+        <StatCard Label="@L["Embeddings"]" Value="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Material.Filled.Psychology" />
+        <StatCard Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@($"p95 {stats.SearchP95Ms:0} ms")" Icon="@Icons.Material.Filled.Search" />
+        <StatCard Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Material.Filled.SmartToy" />
+        <StatCard Label="@L["IndexingFailures"]" Value="@stats.FailedRunsInPeriod.ToString("N0")" Hint="@($"{stats.FileErrorsInPeriod:N0} file errors")" Icon="@Icons.Material.Filled.ErrorOutline" />
+        <StatCard Label="@L["LastSuccessfulIndex"]" Value="@(stats.LastSuccessfulIndex?.LocalDateTime.ToString("g") ?? "–")" Icon="@Icons.Material.Filled.Schedule" />
+        <StatCard Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } b ? $"{b / 1024d / 1024d:0.0} MB" : stats.StorageProvider)" Hint="@stats.StorageProvider" Icon="@Icons.Material.Filled.Storage" />
+    </MudGrid>
+
+    @if (Progress.Current.Count > 0)
+    {
+        <MudPaper Class="pa-4 mt-6" Outlined="true">
+            <MudText Typo="Typo.h6" Class="mb-2">@L["IndexingNow"]</MudText>
+            @foreach (var p in Progress.Current)
+            {
+                <MudText Typo="Typo.body2">@p.ProjectId · @p.Phase · @p.FilesProcessed / @p.FilesTotal @L["Files"] @(p.EmbeddingsTotal > 0 ? $"· {p.EmbeddingsDone}/{p.EmbeddingsTotal} embeddings" : "")</MudText>
+                <MudProgressLinear Value="@p.Percent" Color="Color.Primary" Class="mb-3" />
+            }
+        </MudPaper>
+    }
+
+    <MudPaper Class="pa-4 mt-6" Outlined="true">
+        <MudText Typo="Typo.h6" Class="mb-2">@L["Projects"]</MudText>
+        <MudTable Items="stats.PerProject" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm">
+            <HeaderContent>
+                <MudTh>@L["Project"]</MudTh>
+                <MudTh Style="text-align:right">@L["FilesIndexed"]</MudTh>
+                <MudTh Style="text-align:right">@L["Entities"]</MudTh>
+                <MudTh Style="text-align:right">@L["Relationships"]</MudTh>
+                <MudTh Style="text-align:right">@L["Unresolved"]</MudTh>
+                <MudTh Style="text-align:right">@L["Embeddings"]</MudTh>
+                <MudTh>@L["LastSuccessfulIndex"]</MudTh>
+                <MudTh>@L["LastRun"]</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd><MudLink Href="@($"/projects/{context.ProjectId}")">@context.Name</MudLink></MudTd>
+                <MudTd Style="text-align:right">@context.Documents.ToString("N0")</MudTd>
+                <MudTd Style="text-align:right">@context.Entities.ToString("N0")</MudTd>
+                <MudTd Style="text-align:right">@context.Relations.ToString("N0")</MudTd>
+                <MudTd Style="text-align:right">@context.UnresolvedRelations.ToString("N0")</MudTd>
+                <MudTd Style="text-align:right">@context.EmbeddingCoverage.ToString("0.0") %</MudTd>
+                <MudTd>@(context.LastSuccessfulIndex?.LocalDateTime.ToString("g") ?? "–")</MudTd>
+                <MudTd>@(context.LastRunStatus ?? "–")</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText>@L["NoProjectsYet"] <MudLink Href="/projects">@L["CreateProject"]</MudLink></MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+}
+
+@code {
+    private DashboardStatistics? stats;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Progress.Changed += OnProgress;
+        Progress.Completed += OnCompleted;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var scope = await Session.GetScopeAsync();
+        stats = await Statistics.GetAsync(scope, null, 30, CancellationToken.None);
+    }
+
+    private void OnProgress(IndexProgress _) => InvokeAsync(StateHasChanged);
+
+    private void OnCompleted(string _) => InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+
+    public void Dispose()
+    {
+        Progress.Changed -= OnProgress;
+        Progress.Completed -= OnCompleted;
+    }
+}

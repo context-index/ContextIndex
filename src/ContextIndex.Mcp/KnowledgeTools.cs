@@ -1,0 +1,242 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
+using ContextIndex.Modules.Indexing.Coordination;
+using ContextIndex.Modules.Knowledge;
+using ContextIndex.Modules.Knowledge.Documents;
+using ContextIndex.Modules.Knowledge.Graph;
+using ContextIndex.Modules.Knowledge.Hierarchy;
+using ContextIndex.Modules.Knowledge.Projects;
+using ContextIndex.Modules.Knowledge.Search;
+using ContextIndex.Modules.Projects;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+
+namespace ContextIndex.Mcp;
+
+/// <summary>Resolves who is calling the MCP server (stdio: local process; HTTP: authenticated principal).</summary>
+public interface IMcpAccessContext
+{
+    Task<AccessScope> GetScopeAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>Local stdio server: read access to every project in the local index.</summary>
+public sealed class LocalMcpAccessContext : IMcpAccessContext
+{
+    public Task<AccessScope> GetScopeAsync(CancellationToken cancellationToken) => Task.FromResult(AccessScope.LocalReader("mcp"));
+}
+
+/// <summary>
+/// Read-only MCP tools. No tool modifies source files, documentation, Git history or configuration.
+/// All results are scoped to the projects the caller may read and carry source citations (path + lines).
+/// </summary>
+[McpServerToolType]
+public sealed class KnowledgeTools(IServiceProvider services)
+{
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver(),
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    [McpServerTool(Name = "search_knowledge", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Search indexed documentation and source code (hybrid keyword + semantic by default). Returns compact excerpts with project, path and exact line numbers; use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]
+    public Task<SearchResponse> SearchKnowledge(
+        [Description("Search query.")] string query,
+        [Description("Project ids to search. Omit to search all projects you can access.")] string[]? projectIds = null,
+        [Description("hybrid (default), keyword or semantic.")] string mode = "hybrid",
+        [Description("1-based page number.")] int page = 1,
+        [Description("Results per page (default 10, max 50).")] int pageSize = 10,
+        [Description("Filter by document kind: markdown, text, csharp, sql, dart, html, svg, mermaid.")] string[]? documentKinds = null,
+        [Description("Only documents indexed from this Git branch.")] string? branch = null,
+        [Description("Only paths starting with this prefix (relative path or source/relative path).")] string? pathPrefix = null,
+        [Description("Also search projects linked from the selected projects (cross-project dependencies).")] bool includeLinkedProjects = false,
+        [Description("Only approved/central knowledge (exclude local working copies).")] bool approvedOnly = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("search_knowledge", async (scope, sp) => await sp.GetRequiredService<SearchService>().SearchAsync(scope, new SearchRequest
+        {
+            Query = query, Mode = mode, Projects = projectIds, Page = page, PageSize = pageSize, DocumentKinds = documentKinds,
+            Branch = branch, PathPrefix = pathPrefix, IncludeLinkedProjects = includeLinkedProjects, ApprovedOnly = approvedOnly,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_document", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its 1-based start line.")]
+    public Task<DocumentContent> GetDocument(
+        [Description("Document id from a search result.")] long? documentId = null,
+        [Description("Project id (with path).")] string? projectId = null,
+        [Description("Path relative to the source folder, optionally prefixed with the source name (e.g. docs/orders.md).")] string? path = null,
+        [Description("First line to return (1-based).")] int? startLine = null,
+        [Description("Last line to return.")] int? endLine = null,
+        [Description("Maximum lines (default 400, max 2000).")] int maxLines = 400,
+        [Description("Include the heading outline.")] bool includeOutline = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_document", (scope, sp) => sp.GetRequiredService<DocumentService>()
+            .GetAsync(scope, documentId, projectId, path, startLine, endLine, maxLines, includeOutline, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_document_hierarchy", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Documentation hierarchy derived from numbered headings (e.g. 1.2.3) and document structure, with missing/ambiguous parent detection. Not a code dependency graph.")]
+    public Task<HierarchyResponse> GetDocumentHierarchy(
+        [Description("Project id.")] string projectId,
+        [Description("Restrict to one document (includes unnumbered headings).")] long? documentId = null,
+        [Description("Return only the subtree of this numbering, e.g. 1.2.")] string? numberingPrefix = null,
+        [Description("Include unnumbered headings.")] bool includeUnnumbered = false,
+        [Description("Maximum tree depth (default 6).")] int maxDepth = 6,
+        [Description("Maximum nodes (default 300, max 5000).")] int maxNodes = 300,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_document_hierarchy", (scope, sp) => sp.GetRequiredService<HierarchyService>().GetAsync(scope, new HierarchyRequest
+        {
+            ProjectId = projectId, DocumentId = documentId, NumberingPrefix = numberingPrefix, IncludeUnnumbered = includeUnnumbered,
+            MaxDepth = maxDepth, MaxNodes = maxNodes,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_table_details", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Consolidated database table/view details: columns, primary/foreign keys, indexes, triggers, code and SQL that read or write it, and documentation — each with source provenance and certainty.")]
+    public Task<TableDetails> GetTableDetails(
+        [Description("Table name or key, e.g. Orders, dbo.Orders or table:dbo.orders.")] string table,
+        [Description("Restrict to these projects.")] string[]? projectIds = null,
+        [Description("Include inferred (potential) usages such as text mentions.")] bool includeInferred = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_table_details", (scope, sp) => sp.GetRequiredService<TableDetailsService>().GetAsync(scope, table, projectIds, includeInferred, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "find_entities", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Find technical entities (tables, columns, triggers, procedures, classes, methods, endpoints, features, services, ...) by name.")]
+    public Task<object> FindEntities(
+        [Description("Name or part of a name.")] string name,
+        [Description("Entity kinds, e.g. table, view, trigger, procedure, class, interface, method, endpoint, feature, service.")] string[]? kinds = null,
+        [Description("Restrict to these projects.")] string[]? projectIds = null,
+        [Description("Exact (case-insensitive) name match.")] bool exact = false,
+        int page = 1,
+        int pageSize = 25,
+        CancellationToken cancellationToken = default) =>
+        RunAsync<object>("find_entities", async (scope, sp) =>
+        {
+            var (items, hasMore) = await sp.GetRequiredService<GraphService>().FindEntitiesAsync(scope, new EntitySearchRequest
+            {
+                Name = name, Kinds = kinds, Projects = projectIds, Exact = exact, Page = page, PageSize = pageSize,
+            }, cancellationToken);
+            return new { page, pageSize, hasMore, entities = items };
+        }, cancellationToken);
+
+    [McpServerTool(Name = "get_entity_relationships", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("An entity's definitions and its direct incoming/outgoing relationships with certainty (verified, documented, inferred) and evidence locations. Verified and documented only unless includeInferred is set.")]
+    public Task<EntityDetails> GetEntityRelationships(
+        [Description("Entity key (e.g. table:sales.orders) or name.")] string entity,
+        [Description("Restrict to these projects.")] string[]? projectIds = null,
+        [Description("Include inferred (potential) relationships.")] bool includeInferred = false,
+        [Description("Maximum relationships per direction (default 50).")] int limit = 50,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_entity_relationships", (scope, sp) => sp.GetRequiredService<GraphService>().GetEntityAsync(scope, entity, projectIds, includeInferred, limit, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "trace_dependencies", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Multi-level dependency traversal from an entity: downstream (what it depends on), upstream (what depends on it) or both. Bounded, deterministic, with cycle detection and completeness notes.")]
+    public Task<GraphResult> TraceDependencies(
+        [Description("Entity key or name.")] string entity,
+        [Description("downstream (default), upstream or both.")] string direction = "downstream",
+        [Description("Traversal depth (default 3).")] int? depth = null,
+        [Description("Only these relation kinds (e.g. calls, reads, writes, foreign_key, references, depends_on).")] string[]? relationKinds = null,
+        [Description("Include inferred (potential) relationships.")] bool includeInferred = false,
+        [Description("Include unresolved references as nodes.")] bool includeUnresolved = false,
+        [Description("Maximum nodes (default 100).")] int? maxNodes = null,
+        [Description("Restrict to these projects.")] string[]? projectIds = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("trace_dependencies", (scope, sp) => sp.GetRequiredService<GraphService>().TraceAsync(scope, new TraceRequest
+        {
+            Key = entity, Direction = ParseDirection(direction), Depth = depth, RelationKinds = relationKinds, IncludeInferred = includeInferred,
+            IncludeUnresolved = includeUnresolved, MaxNodes = maxNodes, Projects = projectIds,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "analyze_impact", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Which applications, services, classes, endpoints, tables, triggers, procedures, features and documents may be affected by changing an entity. Grouped by kind with dependency paths, weakest-link certainty, evidence and an explicit completeness assessment. Inferred relationships only on request.")]
+    public Task<ImpactReport> AnalyzeImpact(
+        [Description("Entity key or name, e.g. table:dbo.orders or Orders.")] string entity,
+        [Description("Restrict to these projects.")] string[]? projectIds = null,
+        [Description("Traversal depth (default 3).")] int? depth = null,
+        [Description("Include inferred (potential) relationships.")] bool includeInferred = false,
+        [Description("Maximum affected entities (default 100).")] int? maxNodes = null,
+        [Description("Also return a Mermaid diagram.")] bool includeDiagram = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("analyze_impact", (scope, sp) => sp.GetRequiredService<GraphService>().AnalyzeImpactAsync(scope, new ImpactRequest
+        {
+            Key = entity, Projects = projectIds, Depth = depth, IncludeInferred = includeInferred, MaxNodes = maxNodes, IncludeDiagram = includeDiagram,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_impact_diagram", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Mermaid flowchart of an entity's relationship graph (solid = verified/documented, dotted = inferred/unresolved).")]
+    public Task<string> GetImpactDiagram(
+        [Description("Entity key or name.")] string entity,
+        [Description("upstream (default), downstream or both.")] string direction = "upstream",
+        int? depth = null,
+        bool includeInferred = false,
+        string[]? projectIds = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_impact_diagram", (scope, sp) => sp.GetRequiredService<GraphService>().RenderMermaidAsync(scope, new TraceRequest
+        {
+            Key = entity, Direction = ParseDirection(direction), Depth = depth, IncludeInferred = includeInferred, Projects = projectIds,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_project_information", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Without projectId: list accessible projects with statistics. With projectId: folders, Git branch/commit, links to other projects, document/entity/relationship statistics and embedding model.")]
+    public Task<object> GetProjectInformation(
+        [Description("Project id (optional).")] string? projectId = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync<object>("get_project_information", async (scope, sp) =>
+        {
+            var service = sp.GetRequiredService<ProjectInfoService>();
+            return projectId is null ? await service.ListAsync(scope, cancellationToken) : await service.GetAsync(scope, projectId, cancellationToken);
+        }, cancellationToken);
+
+    [McpServerTool(Name = "get_indexing_status", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.")]
+    public Task<IndexingStatus> GetIndexingStatus(
+        [Description("Project id (optional).")] string? projectId = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_indexing_status", (scope, sp) => sp.GetRequiredService<IndexStatusService>().GetAsync(scope, projectId, 10, cancellationToken), cancellationToken);
+
+    private static TraversalDirection ParseDirection(string direction) => direction?.Trim().ToLowerInvariant() switch
+    {
+        "upstream" or "incoming" or "reverse" => TraversalDirection.Upstream,
+        "both" => TraversalDirection.Both,
+        "downstream" or "outgoing" or null or "" => TraversalDirection.Downstream,
+        _ => throw new ArgumentException("direction must be downstream, upstream or both."),
+    };
+
+    private async Task<T> RunAsync<T>(string tool, Func<AccessScope, IServiceProvider, Task<T>> action, CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var success = false;
+        AccessScope scope = AccessScope.Anonymous;
+        using var serviceScope = services.CreateScope();
+        try
+        {
+            scope = await serviceScope.ServiceProvider.GetRequiredService<IMcpAccessContext>().GetScopeAsync(cancellationToken);
+            if (!scope.IsAuthenticated) throw new McpException("Authentication is required.");
+            var result = await action(scope with { Channel = "mcp" }, serviceScope.ServiceProvider);
+            success = true;
+            return result;
+        }
+        catch (AmbiguousEntityException ex)
+        {
+            throw new McpException(ex.Message + " Candidates: " + string.Join(", ", ex.Candidates.Select(c => $"{c.Key} ({c.Kind}, {c.PrimaryLocation.Path}:{c.PrimaryLocation.StartLine})")));
+        }
+        catch (ValidationException ex)
+        {
+            throw new McpException(ex.Message);
+        }
+        catch (Exception ex) when (ex is NotFoundException or AccessDeniedException or ArgumentException or InvalidOperationException)
+        {
+            throw new McpException(ex.Message);
+        }
+        finally
+        {
+            serviceScope.ServiceProvider.GetService<IUsageRecorder>()?.Record(new UsageEvent
+            {
+                Channel = "mcp", Operation = "tool:" + tool, UserId = scope.UserId, DurationMs = (int)stopwatch.ElapsedMilliseconds, Success = success,
+            });
+        }
+    }
+}

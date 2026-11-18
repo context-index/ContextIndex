@@ -1,0 +1,196 @@
+using System.Net;
+using System.Security.Claims;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Web.Security;
+
+/// <summary>Cookie sign-in/out, first-run setup, external (OIDC) sign-in and UI culture selection.</summary>
+public static class AccountEndpoints
+{
+    public static void MapAccountEndpoints(this IEndpointRouteBuilder app)
+    {
+        var account = app.MapGroup("/account");
+
+        account.MapPost("/login", async (HttpContext http, SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users, IAuditLog audit,
+            [FromForm] string userName, [FromForm] string password, [FromForm] string? returnUrl) =>
+        {
+            var target = SafeReturnUrl(returnUrl);
+            var user = await users.FindByNameAsync(userName ?? "");
+            if (user is null || !user.IsEnabled)
+            {
+                await audit.WriteAsync(new AuditEvent { Actor = userName ?? "?", Action = "login.failed", Success = false, Details = "unknown or disabled user" });
+                return Results.Redirect("/account/login?error=invalid&returnUrl=" + Uri.EscapeDataString(target));
+            }
+            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: true);
+            if (!result.Succeeded)
+            {
+                await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = result.IsLockedOut ? "login.locked-out" : "login.failed", Success = false });
+                return Results.Redirect($"/account/login?error={(result.IsLockedOut ? "locked" : "invalid")}&returnUrl={Uri.EscapeDataString(target)}");
+            }
+            user.LastLoginAt = DateTimeOffset.UtcNow;
+            await users.UpdateAsync(user);
+            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded" });
+            return Results.LocalRedirect(target);
+        }).RequireRateLimiting("auth");
+
+        account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit) =>
+        {
+            var name = http.User.Identity?.Name;
+            await signIn.SignOutAsync();
+            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "logout" });
+            return Results.LocalRedirect("/account/login");
+        });
+
+        account.MapPost("/setup", async (HttpContext http, SetupService setup, SetupToken token, SignInManager<ApplicationUser> signIn, SetupState state,
+            [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken) =>
+        {
+            if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
+            if (!IsLocalRequest(http) && !token.Matches(setupToken))
+                return Results.Redirect("/account/setup?error=token");
+            if (string.IsNullOrWhiteSpace(userName) || userName.Length > 64) return Results.Redirect("/account/setup?error=username");
+            if (password != confirmPassword) return Results.Redirect("/account/setup?error=mismatch");
+            try
+            {
+                var user = await setup.CreateAdministratorAsync(userName, displayName ?? userName, password, null);
+                state.MarkCompleted();
+                await signIn.SignInAsync(user, isPersistent: false);
+                return Results.LocalRedirect("/");
+            }
+            catch (ValidationException ex)
+            {
+                return Results.Redirect("/account/setup?error=" + Uri.EscapeDataString(string.Join(" ", ex.Errors.SelectMany(e => e.Value))));
+            }
+        }).RequireRateLimiting("auth");
+
+        account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
+        {
+            if (!options.Oidc.Enabled) return Results.NotFound();
+            var properties = new AuthenticationProperties { RedirectUri = "/account/external-callback?returnUrl=" + Uri.EscapeDataString(SafeReturnUrl(returnUrl)) };
+            return Results.Challenge(properties, [ExternalLogin.Scheme]);
+        });
+        account.MapGet("/external-callback", async (HttpContext http, ExternalLogin external, string? returnUrl) =>
+        {
+            var ok = await external.CompleteAsync(http);
+            return ok ? Results.LocalRedirect(SafeReturnUrl(returnUrl)) : Results.Redirect("/account/login?error=external");
+        });
+
+        app.MapGet("/culture/set", (HttpContext http, string culture, string? returnUrl) =>
+        {
+            if (culture is "en" or "de")
+            {
+                http.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
+                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax });
+            }
+            return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+        });
+    }
+
+    public static bool IsLocalRequest(HttpContext http) =>
+        http.Connection.RemoteIpAddress is { } ip && (IPAddress.IsLoopback(ip) || ip.Equals(http.Connection.LocalIpAddress) && IPAddress.IsLoopback(ip));
+
+    public static string SafeReturnUrl(string? returnUrl) =>
+        !string.IsNullOrWhiteSpace(returnUrl) && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//", StringComparison.Ordinal) && !returnUrl.StartsWith("/\\", StringComparison.Ordinal)
+            ? returnUrl : "/";
+}
+
+/// <summary>Caches whether first-run setup is complete to avoid a database query per request.</summary>
+public sealed class SetupState(IServiceScopeFactory scopes)
+{
+    private volatile bool completed;
+
+    public async Task<bool> IsCompletedAsync()
+    {
+        if (completed) return true;
+        using var scope = scopes.CreateScope();
+        completed = !await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync();
+        return completed;
+    }
+
+    public void MarkCompleted() => completed = true;
+}
+
+/// <summary>Redirects UI requests to /account/setup until an administrator exists.</summary>
+public sealed class SetupRedirectMiddleware(RequestDelegate next, SetupState state)
+{
+    private static readonly string[] Passthrough = ["/account/setup", "/_framework", "/_content", "/_blazor", "/api", "/mcp", "/health", "/openapi", "/css", "/js", "/favicon", "/culture", "/lib"];
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        var path = context.Request.Path.Value ?? "/";
+        if (HttpMethods.IsGet(context.Request.Method) && !Passthrough.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase))
+            && !Path.HasExtension(path) && !await state.IsCompletedAsync())
+        {
+            context.Response.Redirect("/account/setup");
+            return;
+        }
+        await next(context);
+    }
+}
+
+/// <summary>External OpenID Connect sign-in: maps the external identity to a local user (auto-provisioned as Reader unless a group maps to a role).</summary>
+public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, ContextIndexOptions options,
+    IAuditLog audit, ILogger<ExternalLogin> logger)
+{
+    public const string Scheme = "oidc";
+
+    public async Task<bool> CompleteAsync(HttpContext http)
+    {
+        var result = await http.AuthenticateAsync(IdentityConstants.ExternalScheme);
+        if (!result.Succeeded || result.Principal is null) return false;
+        var principal = result.Principal;
+        var subject = principal.FindFirstValue("sub") ?? principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(subject)) return false;
+        var groups = principal.FindAll(options.Oidc.GroupsClaim).Select(c => c.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var role = groups.Overlaps(options.Oidc.AdministratorGroups) ? Roles.Administrator
+            : groups.Overlaps(options.Oidc.MaintainerGroups) ? Roles.Maintainer : Roles.Reader;
+
+        var user = await users.Users.FirstOrDefaultAsync(u => u.ExternalProvider == Scheme && u.ExternalSubject == subject);
+        if (user is null)
+        {
+            if (!options.Oidc.AutoProvisionUsers)
+            {
+                await audit.WriteAsync(new AuditEvent { Actor = subject, Action = "login.external-rejected", Success = false, Details = "auto-provisioning disabled" });
+                return false;
+            }
+            var name = principal.FindFirstValue("preferred_username") ?? principal.FindFirstValue("email") ?? subject;
+            user = new ApplicationUser
+            {
+                UserName = "ext-" + Guid.NewGuid().ToString("N")[..8] + "-" + new string(name.Where(char.IsLetterOrDigit).Take(32).ToArray()),
+                DisplayName = principal.FindFirstValue("name") ?? name, Email = principal.FindFirstValue("email"),
+                ExternalProvider = Scheme, ExternalSubject = subject,
+            };
+            var created = await users.CreateAsync(user);
+            if (!created.Succeeded)
+            {
+                logger.LogWarning("External user provisioning failed: {Errors}", string.Join("; ", created.Errors.Select(e => e.Description)));
+                return false;
+            }
+            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.provisioned-external", Details = "role: " + role });
+        }
+        if (!user.IsEnabled) return false;
+        var current = await users.GetRolesAsync(user);
+        if (!current.Contains(role))
+        {
+            await users.RemoveFromRolesAsync(user, current);
+            await users.AddToRoleAsync(user, role);
+        }
+        user.LastLoginAt = DateTimeOffset.UtcNow;
+        await users.UpdateAsync(user);
+        var claims = groups.Select(g => new Claim("groups", g)).ToList();
+        claims.Add(new Claim(ContextIndexClaims.AuthMethod, "cookie"));
+        await signIn.SignInWithClaimsAsync(user, isPersistent: false, claims);
+        await http.SignOutAsync(IdentityConstants.ExternalScheme);
+        await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.external-succeeded" });
+        return true;
+    }
+}
