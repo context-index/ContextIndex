@@ -44,7 +44,7 @@ Start `src/ContextIndex.AppHost`:
 5. Back up the database (PostgreSQL dumps) and the data directory's `keys` folder (Data Protection keys for cookies and the
    encrypted connection string).
 
-Sizing guideline: 2 vCPU / 4 GB RAM handles tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
+Sizing estimate (not benchmarked at that scale): start with 2 vCPU / 4 GB RAM for tens of thousands of documents and ~20 concurrent users; embedding the initial corpus
 is CPU-bound (subsequent runs embed only changed text).
 
 ## Load testing
