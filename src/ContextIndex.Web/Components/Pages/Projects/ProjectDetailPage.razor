@@ -571,25 +571,32 @@ else
         var folders = edit.Folders.Where(f => f.GitMode != GitMode.RemoteMirror && !string.IsNullOrWhiteSpace(f.Path)).ToList();
         foreach (var folder in folders) gitLoading.Add(folder.Id);
         StateHasChanged();
-        foreach (var folder in folders)
+        // Folders are inspected concurrently; each one shows its result as soon as it is ready.
+        await Task.WhenAll(folders.Select(LoadGitAsync));
+    }
+
+    private async Task LoadGitAsync(SourceFolder folder)
+    {
+        try
         {
-            try
-            {
-                git[folder.Id] = await GitInspector.InspectAsync(folder.Path, Aborted);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
-            {
-                Toast.Warning(L.Localize(ex.Message));
-            }
-            finally
+            var info = await GitInspector.InspectAsync(folder.Path, Aborted);
+            await InvokeAsync(() => git[folder.Id] = info);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was left; nothing to show.
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            Toast.Warning(L.Localize(ex.Message));
+        }
+        finally
+        {
+            await InvokeAsync(() =>
             {
                 gitLoading.Remove(folder.Id);
-            }
-            StateHasChanged();
+                StateHasChanged();
+            });
         }
     }
 

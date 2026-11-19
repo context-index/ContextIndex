@@ -30,12 +30,15 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe, GitWor
             if (!revision.IsGitRepository)
                 return new GitFolderInfo(folder, revision, 0, [], [], [], null);
             // Never "git status": it can run repository-configured filters. See GitWorkingTreeStatus.
-            string? statusError = null;
-            var uncommitted = 0;
-            try { uncommitted = await workingTree.CountUncommittedAsync(folder, cancellationToken); }
-            catch (IOException ex) { statusError = GitRefConnector.Redact(ex.Message); }
+            // The independent git calls run concurrently: each one is a process start, which is slow on loaded Windows hosts.
+            var uncommittedTask = CountUncommittedAsync(folder, cancellationToken);
+            var listTask = git.RunAsync(folder, ["worktree", "list", "--porcelain"], Timeout, cancellationToken);
+            var branchesTask = git.RunAsync(folder, ["for-each-ref", "--format=%(refname:short)", "refs/heads", "--count=200"], Timeout, cancellationToken);
+            var remotesTask = git.RunAsync(folder, ["remote"], Timeout, cancellationToken);
+            await Task.WhenAll(uncommittedTask, listTask, branchesTask, remotesTask);
+            var (uncommitted, statusError) = await uncommittedTask;
             var worktrees = new List<GitWorktreeInfo>();
-            var list = await git.RunAsync(folder, ["worktree", "list", "--porcelain"], Timeout, cancellationToken);
+            var list = await listTask;
             if (list.Success)
             {
                 string? path = null, head = null, branch = null;
@@ -55,8 +58,8 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe, GitWor
                     else if (line.StartsWith("detached", StringComparison.Ordinal)) branch = "(detached)";
                 }
             }
-            var branches = await git.RunAsync(folder, ["for-each-ref", "--format=%(refname:short)", "refs/heads", "--count=200"], Timeout, cancellationToken);
-            var remotes = await git.RunAsync(folder, ["remote"], Timeout, cancellationToken);
+            var branches = await branchesTask;
+            var remotes = await remotesTask;
             return new GitFolderInfo(folder, revision with { HasUncommittedChanges = uncommitted > 0 }, uncommitted, worktrees,
                 branches.Success ? branches.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : [],
                 remotes.Success ? remotes.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : [],
@@ -66,5 +69,11 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe, GitWor
         {
             return new GitFolderInfo(folder, GitRepositoryProbe.NotRepository, 0, [], [], [], ex.Message);
         }
+    }
+
+    private async Task<(int Count, string? Error)> CountUncommittedAsync(string folder, CancellationToken cancellationToken)
+    {
+        try { return (await workingTree.CountUncommittedAsync(folder, cancellationToken), null); }
+        catch (IOException ex) { return (0, GitRefConnector.Redact(ex.Message)); }
     }
 }
