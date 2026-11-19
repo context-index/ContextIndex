@@ -159,8 +159,6 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         return value;
     }
 
-    // The clipboard of headless Chromium is the operating system's clipboard, shared by all tests running in parallel.
-    private static readonly SemaphoreSlim ClipboardGate = new(1, 1);
 
     /// <summary>
     /// Clicks a copy button and returns the clipboard text once it satisfies <paramref name="expected"/>. Copying is
@@ -170,16 +168,30 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     /// </summary>
     protected async Task<string> CopyAndReadClipboardAsync(ILocator copyButton, Func<string, bool> expected, string what)
     {
-        await ClipboardGate.WaitAsync();
+        await ClipboardLock.Gate.WaitAsync();
         try
         {
-            await Page.EvaluateAsync("() => navigator.clipboard.writeText('')");
-            await copyButton.ClickAsync();
-            return await EventuallyAsync(() => Page.EvaluateAsync<string>("() => navigator.clipboard.readText()"), expected, what);
+            // Another browser process (for example a test outside this assembly's gate) may still overwrite the shared
+            // clipboard, so copy again a few times before giving up.
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            var last = "";
+            while (true)
+            {
+                await Page.EvaluateAsync("() => navigator.clipboard.writeText('')");
+                await copyButton.ClickAsync();
+                var attemptEnd = DateTime.UtcNow.AddSeconds(4);
+                while (DateTime.UtcNow < attemptEnd)
+                {
+                    last = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
+                    if (expected(last)) return last;
+                    await Task.Delay(100);
+                }
+                if (DateTime.UtcNow > deadline) Assert.Fail($"Timed out waiting for {what}; last value: {last}");
+            }
         }
         finally
         {
-            ClipboardGate.Release();
+            ClipboardLock.Gate.Release();
         }
     }
 
@@ -313,4 +325,14 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
 
     [GeneratedRegex("[^A-Za-z0-9_.-]+")]
     private static partial Regex InvalidFileChars();
+}
+
+/// <summary>
+/// One lock for every test class: the clipboard of headless Chromium is the operating system's clipboard (on macOS in
+/// particular), shared by all tests running in parallel. It must not live in the generic <see cref="BrowserTest{TFixture}"/>,
+/// whose static fields exist once per fixture type.
+/// </summary>
+internal static class ClipboardLock
+{
+    public static readonly SemaphoreSlim Gate = new(1, 1);
 }
