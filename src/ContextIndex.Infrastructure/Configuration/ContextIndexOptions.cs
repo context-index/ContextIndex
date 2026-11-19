@@ -11,6 +11,8 @@ public sealed class ContextIndexOptions
     public string? DataDirectory { get; set; }
     public DeploymentMode DeploymentMode { get; set; } = DeploymentMode.Local;
     public DatabaseOptions Database { get; set; } = new();
+    /// <summary>Per-project knowledge databases (layout for new projects, connection and resource limits).</summary>
+    public ProjectStorageOptions Storage { get; set; } = new();
     public PluginOptions Plugins { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
     public EmbeddingOptions Embeddings { get; set; } = new();
@@ -57,6 +59,30 @@ public sealed class DatabaseOptions
     public DatabaseProvider Provider { get; set; } = DatabaseProvider.Sqlite;
     /// <summary>PostgreSQL connection string, or an explicit SQLite connection string. Prefer environment variables/secret stores.</summary>
     public string? ConnectionString { get; set; }
+}
+
+/// <summary>Bound from <c>ContextIndex:Storage</c>.</summary>
+public sealed class ProjectStorageOptions
+{
+    /// <summary>
+    /// Allows new projects in the shared knowledge tables of the management database (compatibility mode for deployments
+    /// that cannot create additional databases). Existing shared projects keep working regardless of this switch.
+    /// </summary>
+    public bool AllowSharedStorage { get; set; }
+    /// <summary>Directory of the managed SQLite project databases. Default: <c>&lt;data&gt;/projects</c>.</summary>
+    public string? SqliteDirectory { get; set; }
+    /// <summary>Project databases kept open at the same time (least recently used ones are closed first).</summary>
+    public int MaxOpenDatabases { get; set; } = 64;
+    /// <summary>Project databases unused for this long are closed (connections, caches and vector snapshots are released).</summary>
+    public int IdleCloseMinutes { get; set; } = 10;
+    /// <summary>Maximum pooled PostgreSQL connections per project database.</summary>
+    public int PostgresMaxPoolSizePerDatabase { get; set; } = 8;
+    /// <summary>Project databases queried in parallel by one federated (cross-project) read.</summary>
+    public int FederatedQueryConcurrency { get; set; } = 8;
+    /// <summary>Time limit for one project database within a federated search; slower projects are reported as partial failures.</summary>
+    public int ProjectQueryTimeoutSeconds { get; set; } = 30;
+    /// <summary>How long assignments are cached before they are re-read (changes made by this process apply immediately).</summary>
+    public int CatalogRefreshSeconds { get; set; } = 15;
 }
 
 public sealed class PluginOptions

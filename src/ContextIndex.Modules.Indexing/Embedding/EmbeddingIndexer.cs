@@ -59,7 +59,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 if (vectors.Count != batch.Length)
                     return new EmbeddingRunResult(done, total - done, "Embedding provider returned an unexpected number of vectors.", true);
                 var pairs = batch.Zip(vectors, (w, v) => (w.TextHash, v)).ToList();
-                await writer.StoreEmbeddingsAsync(provider.ModelKey, provider.Dimensions, pairs, cancellationToken);
+                await writer.StoreEmbeddingsAsync(projectId, provider.ModelKey, provider.Dimensions, pairs, cancellationToken);
                 done += batch.Length;
                 progress?.Invoke(done, Math.Max(total, done));
             }

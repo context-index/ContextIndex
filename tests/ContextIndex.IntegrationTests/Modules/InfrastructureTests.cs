@@ -97,6 +97,8 @@ public sealed class DatabaseBootstrapTests : IDisposable
         public string? DefaultConnectionString(DataPaths paths) => defaultConnection;
         public void ConfigureDbContext(DbContextOptionsBuilder builder, string connectionString) => throw new NotSupportedException();
         public void AddKnowledgeStore(IServiceCollection services, string connectionString) => throw new NotSupportedException();
+        public Core.Storage.IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) => throw new NotSupportedException();
+        public void AddProviderServices(IServiceCollection services) => throw new NotSupportedException();
         public Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }

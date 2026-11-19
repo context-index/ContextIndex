@@ -109,7 +109,7 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         var dictionary = BuildMentionDictionary(resolver.Catalog);
         var namesHash = HashNames(dictionary);
         var metaKey = "linker:mentions:" + projectId;
-        var previous = await writer.GetMetaAsync(metaKey, cancellationToken);
+        var previous = await writer.GetMetaAsync(projectId, metaKey, cancellationToken);
         var full = fullScan || !string.Equals(previous, namesHash, StringComparison.Ordinal);
         if (!full && changedDocuments.Count == 0) return (0, 0);
 
@@ -167,7 +167,7 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         }).ToList();
         foreach (var batch in replacements.Chunk(200))
             await writer.ReplaceAnalysisAsync(batch, cancellationToken);
-        await writer.SetMetaAsync(metaKey, namesHash, cancellationToken);
+        await writer.SetMetaAsync(projectId, metaKey, namesHash, cancellationToken);
         return (replacements.Sum(r => r.Relations.Count), touched.Count);
     }
 

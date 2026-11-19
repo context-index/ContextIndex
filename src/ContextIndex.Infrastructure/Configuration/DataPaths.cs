@@ -27,6 +27,10 @@ public sealed class DataPaths : IDataPaths
     public string ReportsDirectory { get; }
     public string SqliteDatabaseFile => Path.Combine(DataDirectory, "contextindex.db");
     public string DatabaseBootstrapFile => Path.Combine(DataDirectory, "database.json");
+    /// <summary>Default directory of the managed SQLite project databases.</summary>
+    public string ProjectDatabasesDirectory => Path.Combine(DataDirectory, "projects");
+    /// <summary>Trusted root certificates that database connector profiles may reference (by file name only).</summary>
+    public string CertificatesDirectory => Path.Combine(DataDirectory, "certificates");
 
     public static string DefaultDataDirectory()
     {

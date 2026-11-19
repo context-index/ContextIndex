@@ -12,6 +12,8 @@ using ContextIndex.Infrastructure.Maintenance;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Infrastructure.Settings;
+using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Core.Storage;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Analysis;
@@ -88,7 +90,26 @@ public static class DependencyInjection
         services.AddScoped<IIndexingDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         services.AddScoped<IIdentityDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         services.AddScoped<IReportsDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Knowledge storage: the shared knowledge tables of the management database (slot 0) plus one database per project,
+        // opened lazily and reached through the router (the only IKnowledgeIndexReader/Writer the modules see).
         module.AddKnowledgeStore(services, database.ConnectionString);
+        foreach (var provider in providers) provider.AddProviderServices(services);
+        services.AddSingleton<ConnectorSecretProtector>();
+        services.AddSingleton<StorageCatalog>();
+        services.AddSingleton<IProjectStorageDirectory>(sp => sp.GetRequiredService<StorageCatalog>());
+        services.AddSingleton<ProjectDatabaseLocator>();
+        services.AddSingleton<KnowledgeStorePool>();
+        services.AddSingleton<KnowledgeStoreRouter>();
+        services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
+        services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
+        services.AddSingleton<IKnowledgeSchemaInitializer>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
+        services.AddScoped<DatabaseConnectorService>();
+        services.AddScoped<ProjectStorageSettings>();
+        services.AddScoped<ProjectStorageProvisioner>();
+        services.AddScoped<IProjectStorageProvisioner>(sp => sp.GetRequiredService<ProjectStorageProvisioner>());
+        services.AddScoped<StorageJobService>();
+        services.AddSingleton<StorageJobRunner>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<StorageJobRunner>());
         services.AddSingleton<DatabaseInitializer>();
 
         // Shared services
@@ -136,7 +157,9 @@ public static class DependencyInjection
         {
             o.MaxConcurrentRuns = options.Monitoring.Budgets.MaxConcurrentIndexingRuns is > 0 and var configured
                 ? Math.Min(configured, 16)
-                : database.Provider == DatabaseProvider.PostgreSql ? 2 : 1;
+                // Projects have their own databases (SQLite files or PostgreSQL databases), so different projects index in parallel;
+                // the shared SQLite tables still serialize their writes in-process.
+                : 2;
         }, enableBackgroundService: host == ContextIndexHostKind.Web);
         services.AddKnowledgeModule();
         services.AddIdentityModule();

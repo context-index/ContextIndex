@@ -49,7 +49,8 @@ public sealed class TestEnvironment : IAsyncDisposable
         Assert.SkipWhen(database == TestDatabase.PostgreSql && !PostgreSql.PostgresTestDatabase.IsConfigured, PostgreSql.PostgresTestDatabase.SkipReason);
 
     public static async Task<TestEnvironment> CreateAsync(bool fakeEmbeddings = true, string? modelsDirectory = null,
-        TestDatabase database = TestDatabase.Sqlite, Action<IServiceCollection>? configureServices = null)
+        TestDatabase database = TestDatabase.Sqlite, Action<IServiceCollection>? configureServices = null,
+        IReadOnlyDictionary<string, string?>? settingsOverrides = null)
     {
         SkipUnlessAvailable(database);
         var root = Path.Combine(Path.GetTempPath(), "contextindex-it-" + Guid.NewGuid().ToString("N")[..10]);
@@ -69,6 +70,7 @@ public sealed class TestEnvironment : IAsyncDisposable
             settings["ContextIndex:Database:Provider"] = "PostgreSql";
             settings["ContextIndex:Database:ConnectionString"] = new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = postgresDatabase }.ToString();
         }
+        if (settingsOverrides is not null) foreach (var (key, value) in settingsOverrides) settings[key] = value;
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         var services = new ServiceCollection();
         services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));

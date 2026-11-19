@@ -69,9 +69,17 @@ public sealed record KnowledgeFilter
     public bool CommittedOnly { get; init; }
 }
 
-public sealed record KeywordSearchRequest(string Query, KnowledgeFilter Filter, int Limit);
+public sealed record KeywordSearchRequest(string Query, KnowledgeFilter Filter, int Limit)
+{
+    /// <summary>When set, projects whose database fails are reported here instead of failing the whole search.</summary>
+    public PartialFailureCollector? Failures { get; init; }
+}
 
-public sealed record VectorSearchRequest(string ModelKey, float[] Vector, KnowledgeFilter Filter, int Limit);
+public sealed record VectorSearchRequest(string ModelKey, float[] Vector, KnowledgeFilter Filter, int Limit)
+{
+    /// <summary>When set, projects whose database fails are reported here instead of failing the whole search.</summary>
+    public PartialFailureCollector? Failures { get; init; }
+}
 
 public sealed record ChunkScore(long ChunkId, long DocumentId, double Score);
 

@@ -1,0 +1,261 @@
+using System.Data.Common;
+using ContextIndex.Core.Storage;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Infrastructure.Storage;
+
+/// <summary>Resolves where project databases live and how to connect to them (connection strings never leave the server).</summary>
+public sealed class ProjectDatabaseLocator(DataPaths paths, ContextIndexOptions options, IReadOnlyList<IDatabaseProviderModule> providers, IServiceScopeFactory scopeFactory)
+{
+    public string SqliteDirectory => string.IsNullOrWhiteSpace(options.Storage.SqliteDirectory)
+        ? paths.ProjectDatabasesDirectory
+        : Path.GetFullPath(Environment.ExpandEnvironmentVariables(options.Storage.SqliteDirectory));
+
+    public string SqliteFile(ProjectDatabase database) => Path.Combine(SqliteDirectory, Path.GetFileName(database.Location));
+
+    public IDatabaseProviderModule Module(StorageProviderKind provider) =>
+        providers.FirstOrDefault(p => p.Provider == (provider == StorageProviderKind.PostgreSql ? DatabaseProvider.PostgreSql : DatabaseProvider.Sqlite))
+        ?? throw new ProjectStorageUnavailableException($"The {provider} provider is not available in this build.");
+
+    public bool IsAvailable(StorageProviderKind provider) =>
+        providers.Any(p => p.Provider == (provider == StorageProviderKind.PostgreSql ? DatabaseProvider.PostgreSql : DatabaseProvider.Sqlite));
+
+    public static string SqliteConnectionString(string file) =>
+        new DbConnectionStringBuilder { ["Data Source"] = file, ["Foreign Keys"] = "True" }.ConnectionString;
+
+    /// <summary>Opens (does not initialize) the knowledge store of a project database.</summary>
+    public async Task<IKnowledgeStore> CreateStoreAsync(ProjectDatabase database, CancellationToken cancellationToken)
+    {
+        var module = Module(database.Provider);
+        if (database.Provider == StorageProviderKind.Sqlite)
+            return module.CreateKnowledgeStore(SqliteConnectionString(SqliteFile(database)), null, null);
+        var (settings, driver) = await ConnectorAsync(database, cancellationToken);
+        var runtime = driver.RuntimeConnectionString(settings, database.Location);
+        var owner = settings.HasRuntimeRole ? driver.OwnerConnectionString(settings, database.Location) : null;
+        return module.CreateKnowledgeStore(runtime, owner, Math.Clamp(options.Storage.PostgresMaxPoolSizePerDatabase, 1, 100));
+    }
+
+    public async Task<(ConnectorSettings Settings, IDatabaseServerConnector Driver)> ConnectorAsync(ProjectDatabase database, CancellationToken cancellationToken)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var connectors = scope.ServiceProvider.GetRequiredService<DatabaseConnectorService>();
+        var settings = (database.ConnectorId is { } id ? await connectors.GetSettingsAsync(id, cancellationToken) : null)
+                       ?? await connectors.GetSettingsAsync(ConnectorTypes.PostgreSql, cancellationToken)
+                       ?? throw new ProjectStorageUnavailableException(
+                           $"The PostgreSQL database of project '{database.ProjectId}' cannot be opened: no PostgreSQL connection profile is configured.",
+                           database.ProjectId);
+        return (settings, connectors.Driver(ConnectorTypes.PostgreSql));
+    }
+}
+
+/// <summary>A borrowed project database; disposing it returns it to the pool.</summary>
+public sealed class StoreLease : IDisposable
+{
+    private readonly KnowledgeStorePool.Entry entry;
+    private int disposed;
+
+    internal StoreLease(KnowledgeStorePool.Entry entry) => this.entry = entry;
+
+    public IKnowledgeStore Store => entry.Store;
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref disposed, 1) == 0) entry.Release();
+    }
+}
+
+public sealed record OpenDatabaseInfo(Guid StorageId, string ProjectId, StorageProviderKind Provider, int Leases, DateTimeOffset LastUsed);
+
+/// <summary>
+/// Lazily opened project databases: a database is opened (and its schema checked once) on first use, shared by all callers,
+/// closed after <see cref="ProjectStorageOptions.IdleCloseMinutes"/> without use, and the least recently used ones are closed
+/// beyond <see cref="ProjectStorageOptions.MaxOpenDatabases"/>. Closing releases pooled connections, caches and the SQLite
+/// in-memory vector snapshots, so inactive projects cost no resources. A database is never closed while it is leased.
+/// </summary>
+public sealed class KnowledgeStorePool : IAsyncDisposable
+{
+    private readonly Lock gate = new();
+    private readonly Dictionary<Guid, Entry> entries = [];
+    private readonly ProjectDatabaseLocator locator;
+    private readonly ProjectStorageOptions options;
+    private readonly ILogger<KnowledgeStorePool> logger;
+    private readonly TimeProvider time;
+    private readonly ITimer sweeper;
+    private bool disposed;
+
+    public KnowledgeStorePool(ProjectDatabaseLocator locator, ContextIndexOptions options, ILogger<KnowledgeStorePool> logger, TimeProvider? time = null)
+    {
+        this.locator = locator;
+        this.options = options.Storage;
+        this.logger = logger;
+        this.time = time ?? TimeProvider.System;
+        sweeper = this.time.CreateTimer(_ => _ = SweepAsync(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+    }
+
+    public int OpenCount
+    {
+        get
+        {
+            lock (gate) return entries.Count;
+        }
+    }
+
+    public IReadOnlyList<OpenDatabaseInfo> Snapshot()
+    {
+        lock (gate)
+            return entries.Values.Select(e => new OpenDatabaseInfo(e.Database.Id, e.Database.ProjectId, e.Database.Provider, e.Leases, e.LastUsed)).ToList();
+    }
+
+    public async Task<StoreLease> AcquireAsync(ProjectDatabase database, CancellationToken cancellationToken)
+    {
+        Entry entry;
+        lock (gate)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (!entries.TryGetValue(database.Id, out entry!))
+            {
+                entry = new Entry(database, this);
+                entries[database.Id] = entry;
+            }
+            entry.AddLease(time.GetUtcNow());
+        }
+        try
+        {
+            await entry.EnsureOpenAsync(locator, cancellationToken);
+        }
+        catch
+        {
+            entry.Release();
+            lock (gate)
+            {
+                // A failed open is not cached: the next request retries (for example after a server outage).
+                if (entry.Failed && entries.TryGetValue(database.Id, out var current) && ReferenceEquals(current, entry)) entries.Remove(database.Id);
+            }
+            throw;
+        }
+        await TrimAsync();
+        return new StoreLease(entry);
+    }
+
+    /// <summary>Closes a database (before it is moved, deleted or replaced). Waits for running leases up to the timeout.</summary>
+    public async Task CloseAsync(Guid storageId, TimeSpan? wait = null)
+    {
+        Entry? entry;
+        lock (gate)
+        {
+            if (!entries.Remove(storageId, out entry)) return;
+        }
+        var deadline = time.GetUtcNow() + (wait ?? TimeSpan.FromSeconds(30));
+        while (entry.Leases > 0 && time.GetUtcNow() < deadline) await Task.Delay(50);
+        await entry.CloseAsync(logger);
+    }
+
+    private async Task TrimAsync()
+    {
+        List<Entry> victims;
+        lock (gate)
+        {
+            var excess = entries.Count - Math.Max(1, options.MaxOpenDatabases);
+            if (excess <= 0) return;
+            victims = entries.Values.Where(e => e.Leases == 0).OrderBy(e => e.LastUsed).Take(excess).ToList();
+            foreach (var victim in victims) entries.Remove(victim.Database.Id);
+        }
+        foreach (var victim in victims) await victim.CloseAsync(logger);
+    }
+
+    internal async Task SweepAsync()
+    {
+        List<Entry> idle;
+        var cutoff = time.GetUtcNow() - TimeSpan.FromMinutes(Math.Max(1, options.IdleCloseMinutes));
+        lock (gate)
+        {
+            if (disposed) return;
+            idle = entries.Values.Where(e => e.Leases == 0 && e.LastUsed < cutoff).ToList();
+            foreach (var entry in idle) entries.Remove(entry.Database.Id);
+        }
+        foreach (var entry in idle) await entry.CloseAsync(logger);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        List<Entry> all;
+        lock (gate)
+        {
+            if (disposed) return;
+            disposed = true;
+            all = entries.Values.ToList();
+            entries.Clear();
+        }
+        await sweeper.DisposeAsync();
+        foreach (var entry in all) await entry.CloseAsync(logger);
+    }
+
+    internal sealed class Entry(ProjectDatabase database, KnowledgeStorePool pool)
+    {
+        private readonly SemaphoreSlim open = new(1, 1);
+        private IKnowledgeStore? store;
+        private int leases;
+
+        public ProjectDatabase Database { get; } = database;
+        public DateTimeOffset LastUsed { get; private set; }
+        public int Leases => Volatile.Read(ref leases);
+        public bool Failed { get; private set; }
+        public IKnowledgeStore Store => store ?? throw new InvalidOperationException("The project database is not open.");
+
+        public void AddLease(DateTimeOffset now)
+        {
+            Interlocked.Increment(ref leases);
+            LastUsed = now;
+        }
+
+        public void Release()
+        {
+            LastUsed = pool.time.GetUtcNow();
+            Interlocked.Decrement(ref leases);
+        }
+
+        public async Task EnsureOpenAsync(ProjectDatabaseLocator locator, CancellationToken cancellationToken)
+        {
+            if (store is not null) return;
+            await open.WaitAsync(cancellationToken);
+            try
+            {
+                if (store is not null) return;
+                var created = await locator.CreateStoreAsync(Database, cancellationToken);
+                try
+                {
+                    // Idempotent schema check (creates missing objects, applies knowledge schema upgrades).
+                    await created.InitializeAsync(cancellationToken);
+                }
+                catch
+                {
+                    Failed = true;
+                    await created.DisposeAsync();
+                    throw;
+                }
+                store = created;
+            }
+            finally
+            {
+                open.Release();
+            }
+        }
+
+        public async Task CloseAsync(ILogger logger)
+        {
+            var current = Interlocked.Exchange(ref store, null);
+            if (current is null) return;
+            try
+            {
+                await current.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Closing the knowledge database of {Project} failed", Database.ProjectId);
+            }
+        }
+    }
+}

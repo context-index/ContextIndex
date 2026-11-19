@@ -32,10 +32,15 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
     public void AddKnowledgeStore(IServiceCollection services, string connectionString)
     {
         services.AddSingleton(_ => new PostgresKnowledgeStore(connectionString));
-        services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<PostgresKnowledgeStore>());
-        services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<PostgresKnowledgeStore>());
-        services.AddSingleton<IKnowledgeSchemaInitializer>(sp => sp.GetRequiredService<PostgresKnowledgeStore>());
+        services.AddSingleton(sp => new Storage.SharedKnowledgeStore(sp.GetRequiredService<PostgresKnowledgeStore>(), Provider));
     }
+
+    public IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) =>
+        new PostgresKnowledgeStore(connectionString, schemaConnectionString, maxPoolSize);
+
+    public void AddProviderServices(IServiceCollection services) =>
+        services.AddSingleton<Storage.IDatabaseServerConnector>(sp => new PostgreSqlServerConnector(
+            sp.GetService<Microsoft.Extensions.Logging.ILogger<PostgreSqlServerConnector>>()));
 
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
     {

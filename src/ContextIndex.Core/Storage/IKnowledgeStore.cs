@@ -11,7 +11,7 @@ public interface IKnowledgeIndexWriter
     /// <summary>Replaces facts that a corpus analyzer or the linker produced for documents (scoped by origin).</summary>
     Task ReplaceAnalysisAsync(IReadOnlyList<AnalysisReplacement> replacements, CancellationToken cancellationToken);
     Task DeleteDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken);
-    Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken);
+    Task DeleteSourceAsync(string projectId, Guid sourceId, CancellationToken cancellationToken);
     /// <summary>Distinct source folder ids that still have indexed documents in a project.</summary>
     Task<IReadOnlyList<Guid>> GetSourceIdsAsync(string projectId, CancellationToken cancellationToken);
     Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken);
@@ -19,7 +19,8 @@ public interface IKnowledgeIndexWriter
 
     Task<IReadOnlyList<EmbeddingWorkItem>> GetPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, int limit, CancellationToken cancellationToken);
     Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken);
-    Task StoreEmbeddingsAsync(string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> vectors, CancellationToken cancellationToken);
+    /// <summary>Stores vectors for chunks of <paramref name="projectId"/> (the project selects the database; vectors are shared by text hash within it).</summary>
+    Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> vectors, CancellationToken cancellationToken);
     /// <summary>Removes vectors whose model is not in <paramref name="activeModelKeys"/> or whose text is no longer referenced.</summary>
     Task<int> PruneEmbeddingsAsync(IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken);
 
@@ -31,8 +32,9 @@ public interface IKnowledgeIndexWriter
     /// <summary>Document id → (document key, sections) for mention attribution.</summary>
     Task<IReadOnlyList<(long DocumentId, string DocumentKey, string Kind)>> ListDocumentKeysAsync(string projectId, CancellationToken cancellationToken);
 
-    Task<string?> GetMetaAsync(string key, CancellationToken cancellationToken);
-    Task SetMetaAsync(string key, string value, CancellationToken cancellationToken);
+    /// <summary>Index metadata of a project (analyzer state, linker fingerprints) in the project's database.</summary>
+    Task<string?> GetMetaAsync(string projectId, string key, CancellationToken cancellationToken);
+    Task SetMetaAsync(string projectId, string key, string value, CancellationToken cancellationToken);
 }
 
 /// <summary>Read side of the knowledge index. All queries are scoped to explicitly passed (access-checked) projects.</summary>
@@ -59,4 +61,66 @@ public interface IKnowledgeIndexReader
 public interface IKnowledgeSchemaInitializer
 {
     Task InitializeAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>Row counts of one project's knowledge, used to validate migrations.</summary>
+public sealed record KnowledgeCounts
+{
+    public long Documents { get; init; }
+    public long Chunks { get; init; }
+    public long Sections { get; init; }
+    public long Entities { get; init; }
+    public long Relations { get; init; }
+    public long ResolvedRelations { get; init; }
+    /// <summary>Vectors of the project's chunk texts per model key.</summary>
+    public IReadOnlyDictionary<string, long> EmbeddingsByModel { get; init; } = new Dictionary<string, long>();
+    public long ContentBytes { get; init; }
+    /// <summary>SHA-256 over the ordered (path, content hash) pairs of all documents.</summary>
+    public string DocumentFingerprint { get; init; } = "";
+}
+
+public sealed record DocumentRow(long Id, string ProjectId, string SourceId, string SourceName, string Path, string DocumentKey, string Title, string Kind,
+    string? Numbering, string? Language, string Content, string ContentHash, long SizeBytes, int LineCount, long? ModifiedAt, string? ChangeToken,
+    string? GitBranch, string? GitCommit, bool Uncommitted, string Scope, string AnalyzerFingerprint, string AnalysisStatus, long IndexedAt);
+
+public sealed record ChunkRow(long Id, long DocumentId, string ProjectId, int Ordinal, int StartLine, int EndLine, string? HeadingPath, string Text,
+    string SearchText, string TextHash, int TokenEstimate);
+
+public sealed record SectionRow(long Id, long DocumentId, string ProjectId, string SourceId, string? Numbering, string Title, int Level, int StartLine, int EndLine);
+
+public sealed record EntityRow(long Id, long DocumentId, string ProjectId, string Key, string Kind, string Name, string? QualifiedName, string? ContainerKey,
+    int StartLine, int EndLine, int Certainty, string? Signature, string? Description, string? Properties, string Origin);
+
+public sealed record RelationRow(long Id, long DocumentId, string ProjectId, string FromKey, string ToKey, string Kind, int Certainty, int Line,
+    string? Description, string? Properties, string Origin, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+
+public sealed record EmbeddingRow(string ModelKey, string TextHash, int Dimensions, float[] Vector, long CreatedAt);
+
+/// <summary>A self-contained part of a project's knowledge (documents with all their rows, or vectors, or metadata).</summary>
+public sealed record KnowledgeBatch
+{
+    public IReadOnlyList<DocumentRow> Documents { get; init; } = [];
+    public IReadOnlyList<ChunkRow> Chunks { get; init; } = [];
+    public IReadOnlyList<SectionRow> Sections { get; init; } = [];
+    public IReadOnlyList<EntityRow> Entities { get; init; } = [];
+    public IReadOnlyList<RelationRow> Relations { get; init; } = [];
+    public IReadOnlyList<EmbeddingRow> Embeddings { get; init; } = [];
+    public IReadOnlyList<KeyValuePair<string, string>> Meta { get; init; } = [];
+    public int RowCount => Documents.Count + Chunks.Count + Sections.Count + Entities.Count + Relations.Count + Embeddings.Count + Meta.Count;
+}
+
+/// <summary>
+/// Bulk export and import of one project's knowledge between databases (Method B of a storage migration). Imports keep
+/// the row identifiers, so documents, chunks, facts and their relationships keep their ids within the new database.
+/// </summary>
+public interface IKnowledgeTransfer
+{
+    IAsyncEnumerable<KnowledgeBatch> ExportProjectAsync(string projectId, int documentsPerBatch, CancellationToken cancellationToken);
+    /// <summary>Writes a batch exported from another database (the target must not contain the project yet).</summary>
+    Task ImportAsync(KnowledgeBatch batch, CancellationToken cancellationToken);
+    /// <summary>Called once after the last batch (identity sequences, vector indexes, generation counter).</summary>
+    Task CompleteImportAsync(CancellationToken cancellationToken);
+    Task<KnowledgeCounts> CountProjectAsync(string projectId, CancellationToken cancellationToken);
+    /// <summary>Approximate bytes used by the project (content, chunks, vectors), for disk-space estimates.</summary>
+    Task<long> EstimateProjectBytesAsync(string projectId, CancellationToken cancellationToken);
 }

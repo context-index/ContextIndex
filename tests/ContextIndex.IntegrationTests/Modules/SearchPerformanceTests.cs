@@ -63,7 +63,7 @@ internal sealed class SyntheticCorpus
             embeddings.AddRange(chunks.Select((c, i) => (c.TextHash, vectors[i])));
         }
         foreach (var batch in embeddings.Chunk(500))
-            await writer.StoreEmbeddingsAsync(provider.ModelKey, provider.Dimensions, batch, CancellationToken.None);
+            await writer.StoreEmbeddingsAsync(projectId, provider.ModelKey, provider.Dimensions, batch, CancellationToken.None);
         return ids;
     }
 

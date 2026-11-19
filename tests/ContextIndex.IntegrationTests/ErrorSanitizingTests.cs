@@ -43,13 +43,19 @@ public sealed class ErrorSanitizingTests : IClassFixture<ErrorSanitizingTests.Fi
             return new Restore(this);
         }
 
+        /// <summary>Breaks (or restores) the shared knowledge tables and every project database.</summary>
         private async Task RenameAsync(string from, string to)
         {
-            await using var connection = new SqliteConnection($"Data Source={Path.Combine(DataDirectory, "contextindex.db")};Pooling=False");
-            await connection.OpenAsync();
-            await using var command = connection.CreateCommand();
-            command.CommandText = $"ALTER TABLE {from} RENAME TO {to}";
-            await command.ExecuteNonQueryAsync();
+            var projectDatabases = Directory.Exists(Path.Combine(DataDirectory, "projects"))
+                ? Directory.EnumerateFiles(Path.Combine(DataDirectory, "projects"), "*.db") : [];
+            foreach (var file in projectDatabases.Prepend(Path.Combine(DataDirectory, "contextindex.db")))
+            {
+                await using var connection = new SqliteConnection($"Data Source={file};Pooling=False");
+                await connection.OpenAsync();
+                await using var command = connection.CreateCommand();
+                command.CommandText = $"ALTER TABLE {from} RENAME TO {to}";
+                await command.ExecuteNonQueryAsync();
+            }
         }
 
         private sealed class Restore(Fixture owner) : IAsyncDisposable

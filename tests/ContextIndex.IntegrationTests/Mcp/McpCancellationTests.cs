@@ -60,7 +60,7 @@ public sealed class McpCancellationFixture : ContextIndexWebFactory, IAsyncLifet
     {
         base.ConfigureWebHost(builder);
         builder.ConfigureTestServices(services =>
-            services.AddSingleton<IKnowledgeIndexReader>(sp => new BlockingKnowledgeReader(sp.GetRequiredService<SqliteKnowledgeStore>())));
+            services.AddSingleton<IKnowledgeIndexReader>(sp => new BlockingKnowledgeReader(sp.GetRequiredService<ContextIndex.Infrastructure.Storage.KnowledgeStoreRouter>())));
     }
 
     public async ValueTask InitializeAsync()

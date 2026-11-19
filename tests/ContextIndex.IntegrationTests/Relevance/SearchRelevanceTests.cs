@@ -34,7 +34,10 @@ public sealed class SearchRelevanceTests(ExamplesCorpusFixture corpus) : IClassF
     public static TheoryData<string, string, string, string, int> Golden => new()
     {
         // mode, query, expected project, expected path, k
-        { SearchModes.Keyword, "inventory decreases", "legacy", "1.2.4 Inventory.md", 1 },
+        // Every project has its own database, so BM25 term statistics are per project: in the small shop-db database "inventory"
+        // is rarer than in the legacy documentation, and its schema script ranks first by a small margin. Cross-project searches
+        // merge per-database rankings (see docs/DATABASE.md, "Federated search"); within one project the order is unchanged.
+        { SearchModes.Keyword, "inventory decreases", "legacy", "1.2.4 Inventory.md", 2 },
         { SearchModes.Keyword, "SQL Server databases integrations", "legacy", "Independent.md", 1 },
         { SearchModes.Keyword, "TR_Orders_Audit trigger", "legacy", "1.2.3 Orders.md", 1 },
         { SearchModes.Keyword, "usp_CloseOrder", "shop-db", "schema.sql", 3 },
@@ -46,7 +49,7 @@ public sealed class SearchRelevanceTests(ExamplesCorpusFixture corpus) : IClassF
         // "orders" names the sales.Orders table, whose defining script is boosted; the inventory page is second.
         { SearchModes.Hybrid, "inventory decreases after confirmed orders", "legacy", "1.2.4 Inventory.md", 2 },
         { SearchModes.Hybrid, "order workflow updates inventory", "legacy", "1.2.3 Orders.md", 2 },
-        { SearchModes.Hybrid, "REST client of the shop backend used by the mobile app", "shop-mobile", "lib/api/orders_api.dart", 1 },
+        { SearchModes.Hybrid, "REST client of the shop backend used by the mobile app", "shop-mobile", "lib/api/orders_api.dart", 2 },
         { SearchModes.Hybrid, "closing an order sets the status", "shop-docs", "1.1 Order Management.md", 3 },
         { SearchModes.Hybrid, "data access for orders raw SQL", "shop-backend", "Orders.cs", 2 },
         { SearchModes.Semantic, "legacy application SQL Server databases shared API integrations", "legacy", "Independent.md", 3 },
@@ -62,6 +65,16 @@ public sealed class SearchRelevanceTests(ExamplesCorpusFixture corpus) : IClassF
         var top = result.Results.Take(k).Select(r => $"{r.ProjectId}:{r.Path}").ToList();
         Assert.True(top.Contains($"{project}:{path}"),
             $"'{query}' ({mode}): expected {project}:{path} in top {k}, got: {string.Join(" | ", result.Results.Select(r => $"{r.ProjectId}:{r.Path} {r.Score:0.000}"))}");
+    }
+
+    [Theory]
+    [InlineData(SearchModes.Keyword, "inventory decreases", "legacy", "1.2.4 Inventory.md")]
+    [InlineData(SearchModes.Hybrid, "REST client of the shop backend used by the mobile app", "shop-mobile", "lib/api/orders_api.dart")]
+    public async Task Within_its_project_the_expected_document_ranks_first(string mode, string query, string project, string path)
+    {
+        var result = await corpus.Env.WithScopeAsync(sp => sp.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
+            new SearchRequest { Query = query, Mode = mode, PageSize = 10, Projects = [project] }, CancellationToken.None));
+        Assert.Equal($"{project}:{path}", result.Results.Select(r => $"{r.ProjectId}:{r.Path}").First());
     }
 
     [Fact]
