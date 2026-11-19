@@ -51,6 +51,7 @@ public static class ApiEndpoints
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithProblemResponses();
         MapManagement(manage);
         app.MapPluginAdministration();
+        app.MapStorageAdministration();
         app.MapMonitoringApi();
         return app;
     }
@@ -59,15 +60,18 @@ public static class ApiEndpoints
     {
         api.MapGet("/search", async (HttpContext http, SearchService search, [FromQuery] string q, [FromQuery] string? mode, [FromQuery] string[]? project,
                 [FromQuery] string[]? kind, [FromQuery] string? branch, [FromQuery] string? pathPrefix, [FromQuery] bool? includeLinked,
-                [FromQuery] bool? approvedOnly, [FromQuery] bool? committedOnly, [FromQuery] int? page, [FromQuery] int? pageSize) =>
+                [FromQuery] bool? approvedOnly, [FromQuery] bool? committedOnly, [FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] bool? collapseDuplicates) =>
             Results.Ok(await search.SearchAsync(await http.GetAccessScopeAsync(), new SearchRequest
             {
                 Query = q, Mode = mode ?? SearchModes.Hybrid, Projects = project, DocumentKinds = kind, Branch = branch, PathPrefix = pathPrefix,
                 IncludeLinkedProjects = includeLinked ?? false, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false,
-                Page = page ?? 1, PageSize = pageSize,
+                Page = page ?? 1, PageSize = pageSize, CollapseDuplicates = collapseDuplicates ?? false,
             }, http.RequestAborted)))
-            .WithSummary("Hybrid, keyword or semantic search.")
-            .WithDescription("Default mode hybrid, 10 results per page (max 50). Results carry project, path, line range and a compact excerpt; fetch full text via /documents.")
+            .WithSummary("Hybrid, keyword or semantic search in one, several (project=a&project=b) or all accessible projects.")
+            .WithDescription("Default mode hybrid, 10 results per page (max 50). Each project is authorized and searched in its own database (SQLite or " +
+                             "PostgreSQL); rankings of different databases are merged without comparing incompatible scores. Results carry project, " +
+                             "storage, citation, path, line range and a compact excerpt; fetch full text via /documents. failedProjects lists projects " +
+                             "whose database could not be searched (partial result). collapseDuplicates=true merges identical passages of different projects.")
             .Produces<SearchResponse>();
 
         api.MapGet("/documents/{id:long}", async (HttpContext http, DocumentService documents, long id, int? startLine, int? endLine, int? maxLines, bool? outline) =>
@@ -165,11 +169,18 @@ public static class ApiEndpoints
                 return Results.Ok((await service.ListAsync(scope, http.RequestAborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList());
             })
             .WithSummary("Project configurations visible to the caller (folder paths only for projects the caller can manage).").Produces<IReadOnlyList<Project>>();
-        projects.MapPost("", async (HttpContext http, ProjectService service, Project project) =>
+        projects.MapPost("", async (HttpContext http, ProjectService service, Project project, [FromQuery] string? storage, [FromQuery] bool? fallbackConfirmed,
+                [FromQuery] string? fallbackReason) =>
             {
-                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), project, http.RequestAborted);
+                var request = storage is null && fallbackConfirmed is null ? null
+                    : new Core.Storage.ProjectStorageRequest { Provider = storage, FallbackConfirmed = fallbackConfirmed ?? false, FallbackReason = fallbackReason };
+                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), project, request, http.RequestAborted);
                 return Results.Created($"/api/v1/manage/projects/{created.Id}", created);
-            }).RequireAuthorization(Policies.Administrator).WithSummary("Create a project.").Produces<Project>(StatusCodes.Status201Created);
+            }).RequireAuthorization(Policies.Administrator).WithSummary("Create a project and its knowledge database.")
+            .WithDescription("storage=sqlite|postgresql|shared selects the database (default: the installation default). When PostgreSQL cannot provision " +
+                             "the database, nothing is created and 409 storage-unavailable lists the reasons; repeat with storage=sqlite&fallbackConfirmed=true " +
+                             "(and fallbackReason) to use SQLite instead. The fallback is audited and recorded on the project.")
+            .Produces<Project>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status409Conflict);
         projects.MapPut("/{id}", async (HttpContext http, ProjectService service, string id, Project project) =>
             {
                 if (!string.Equals(id, project.Id, StringComparison.OrdinalIgnoreCase)) return Results.Problem("The project id cannot change.", statusCode: 400);

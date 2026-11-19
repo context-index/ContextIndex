@@ -142,6 +142,30 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
     }
 
     [Fact]
+    public async Task Search_across_selected_projects_names_the_originating_project_and_database_of_every_result()
+    {
+        await using var client = await host.ConnectAsync(host.AdminKey);
+        var search = await McpTestSupport.CallOkAsync(client, "search_knowledge",
+            new() { ["query"] = "orders", ["projectIds"] = new[] { "shop-db", "shop-backend" }, ["mode"] = "keyword", ["pageSize"] = 20 });
+        var results = search.GetProperty("results").EnumerateArray().ToList();
+        Assert.NotEmpty(results);
+        Assert.Equal(["shop-backend", "shop-db"], results.Select(r => r.GetProperty("projectId").GetString()).Distinct().Order().ToArray());
+        foreach (var result in results)
+        {
+            McpTestSupport.AssertCitation(result);
+            Assert.False(string.IsNullOrEmpty(result.GetProperty("source").GetString()));
+            Assert.False(string.IsNullOrEmpty(result.GetProperty("projectName").GetString()));
+            Assert.Equal("sqlite", result.GetProperty("storage").GetString());
+            Assert.StartsWith(result.GetProperty("projectId").GetString() + "/", result.GetProperty("citation").GetString());
+        }
+        var projects = search.GetProperty("projects").EnumerateArray().ToList();
+        Assert.Equal(["shop-backend", "shop-db"], projects.Select(p => p.GetProperty("id").GetString()).Order().ToArray());
+        Assert.All(projects, p => Assert.Equal("searched", p.GetProperty("status").GetString()));
+        Assert.Equal(0, search.GetProperty("failedProjects").GetArrayLength());
+        Assert.False(search.GetProperty("partial").GetBoolean());
+    }
+
+    [Fact]
     public async Task Project_scoped_keys_only_see_their_projects()
     {
         await using var client = await host.ConnectAsync(host.DocsOnlyKey);

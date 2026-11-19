@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Knowledge.Projects;
 
 /// <summary>Read-only project overview for agents and the UI. Absolute folder paths are only shown to project managers.</summary>
-public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb indexingDb, IKnowledgeIndexReader reader, IEmbeddingService embeddings)
+public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb indexingDb, IKnowledgeIndexReader reader, IEmbeddingService embeddings,
+    IProjectStorageDirectory? storageDirectory = null)
 {
     public async Task<IReadOnlyList<ProjectInformation>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -46,6 +47,7 @@ public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb index
         IndexRun? lastRun, bool includeModel, CancellationToken cancellationToken)
     {
         var showPaths = scope.CanManage(project.Id);
+        var storage = storageDirectory is null ? null : (await storageDirectory.GetAsync(project.Id, cancellationToken)).Label;
         string? model = null;
         if (includeModel)
         {
@@ -71,6 +73,7 @@ public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb index
             LastIndexedAt = stats?.LastIndexedAt ?? lastRun?.FinishedAt,
             LastRunStatus = lastRun?.Status.ToString(),
             EmbeddingModel = model,
+            Storage = storage,
         };
     }
 }

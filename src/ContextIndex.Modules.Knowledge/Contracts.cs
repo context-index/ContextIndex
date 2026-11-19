@@ -1,3 +1,5 @@
+using ContextIndex.Core.Storage;
+
 namespace ContextIndex.Modules.Knowledge;
 
 // ---------------------------------------------------------------- Search
@@ -30,6 +32,11 @@ public sealed record SearchRequest
     public int? PageSize { get; init; }
     public bool GroupByDocument { get; init; } = true;
     public bool IncludeRelatedEntities { get; init; } = true;
+    /// <summary>
+    /// Collapse passages that occur identically in several of the searched projects (vendored or copied files) into the
+    /// best-ranked result, listing the other locations in <see cref="SearchResultItem.AlsoFoundIn"/>. Off by default.
+    /// </summary>
+    public bool CollapseDuplicates { get; init; }
 }
 
 public sealed record SearchResultItem
@@ -55,6 +62,29 @@ public sealed record SearchResultItem
     public bool Uncommitted { get; init; }
     public string Scope { get; init; } = "local";
     public int OtherMatchesInDocument { get; init; }
+    /// <summary>Display name of the originating project.</summary>
+    public string? ProjectName { get; init; }
+    /// <summary>Database of the originating project: sqlite, postgresql, shared-sqlite or shared-postgresql.</summary>
+    public string? Storage { get; init; }
+    /// <summary>Citation of the source: <c>project/source/path:start-end</c>.</summary>
+    public string? Citation { get; init; }
+    /// <summary>Identical passages in other searched projects (collapsed into this result).</summary>
+    public IReadOnlyList<DuplicateLocation> AlsoFoundIn { get; init; } = [];
+}
+
+/// <summary>An identical passage found in another project.</summary>
+public sealed record DuplicateLocation(string ProjectId, string Source, string Path, int StartLine, long DocumentId);
+
+/// <summary>A project that a search included, with the outcome for it.</summary>
+public sealed record SearchedProject
+{
+    public required string Id { get; init; }
+    public string? Name { get; init; }
+    /// <summary>sqlite, postgresql, shared-sqlite or shared-postgresql.</summary>
+    public string? Storage { get; init; }
+    /// <summary>searched | failed.</summary>
+    public required string Status { get; init; }
+    public string? Error { get; init; }
 }
 
 public sealed record RelatedEntitySummary(string Key, string Kind, string Name, string ProjectId, long DocumentId, string Location,
@@ -74,6 +104,11 @@ public sealed record SearchResponse
     public IReadOnlyList<RelatedEntitySummary> RelatedEntities { get; init; } = [];
     public IReadOnlyList<string> Warnings { get; init; } = [];
     public long ElapsedMs { get; init; }
+    /// <summary>Every project the search included, with its database and whether it could be searched.</summary>
+    public IReadOnlyList<SearchedProject> Projects { get; init; } = [];
+    /// <summary>Projects whose database failed or timed out: their results are missing (partial result).</summary>
+    public IReadOnlyList<ProjectFailure> FailedProjects { get; init; } = [];
+    public bool Partial => FailedProjects.Count > 0;
 }
 
 // ---------------------------------------------------------------- Documents
@@ -460,4 +495,6 @@ public sealed record ProjectInformation
     public DateTimeOffset? LastIndexedAt { get; init; }
     public string? LastRunStatus { get; init; }
     public string? EmbeddingModel { get; init; }
+    /// <summary>The project's knowledge database: sqlite, postgresql, shared-sqlite or shared-postgresql (no location or credentials).</summary>
+    public string? Storage { get; init; }
 }

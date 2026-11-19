@@ -126,6 +126,9 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
                     else if (trusted == true && canCreate)
                         Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Verified,
                             "pgvector is a trusted extension: the owner of a new project database can enable it.");
+                    else if (canCreate && await VectorInTemplateAsync(settings, cancellationToken) is { } templateVersion)
+                        Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Verified,
+                            $"pgvector {templateVersion} is installed in template1: new project databases inherit it.");
                     else if (trusted == true)
                         Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.NotPermitted, "pgvector is trusted, but this role cannot create (and own) databases.");
                     else
@@ -162,6 +165,21 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             ServerVersion = version,
             ElapsedMs = stopwatch.ElapsedMilliseconds,
         };
+    }
+
+    /// <summary>The pgvector version installed in template1 (inherited by new databases), or null.</summary>
+    private static async Task<string?> VectorInTemplateAsync(ConnectorSettings settings, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var template = await OpenAsync(Build(settings, "template1", runtime: false, pooling: false), settings, cancellationToken);
+            return await template.ExecuteScalarAsync<string?>(new CommandDefinition(
+                "SELECT extversion FROM pg_extension WHERE extname = 'vector'", cancellationToken: cancellationToken));
+        }
+        catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
+        {
+            return null;
+        }
     }
 
     private static async Task<NpgsqlConnection> OpenAsync(NpgsqlConnectionStringBuilder builder, ConnectorSettings settings, CancellationToken cancellationToken)

@@ -14,13 +14,20 @@ namespace ContextIndex.Modules.Knowledge.Search;
 /// Keyword (BM25/full-text), semantic (vector) and hybrid search with reciprocal-rank fusion, project/kind/branch filters,
 /// per-document grouping, pagination, compact excerpts and relationship-aware context.
 /// </summary>
+/// <remarks>
+/// Federated project search: the requested projects are authorized one by one, the knowledge index reads each project's own
+/// database (SQLite or PostgreSQL) with bounded concurrency, and databases that fail or time out are reported as
+/// <see cref="SearchResponse.FailedProjects"/> instead of failing the search. Results carry project, storage and a citation;
+/// identical passages of different projects are collapsed; results of projects outside the authorized set are discarded.
+/// </remarks>
 public sealed class SearchService(
     IKnowledgeIndexReader reader,
     IEmbeddingService embeddingService,
     ProjectScopeService projectScope,
     ISettingsStore settingsStore,
     IUsageRecorder usage,
-    ILogger<SearchService> logger)
+    ILogger<SearchService> logger,
+    IProjectStorageDirectory? storageDirectory = null)
 {
     private const int RrfK = 60;
     private const int MaxOffset = 1000;
@@ -63,18 +70,20 @@ public sealed class SearchService(
                 CommittedOnly = request.CommittedOnly,
             };
             var candidateLimit = Math.Min(600, page * pageSize * 4 + 20);
+            var failures = new PartialFailureCollector();
+            var authorized = projects.Where(scope.CanRead).ToHashSet(StringComparer.Ordinal);
 
             // Keyword retrieval, semantic retrieval (query embedding + vector search) and the related-entity lookup are
             // independent reads (each opens its own connection), so they run concurrently: hybrid latency becomes the
             // slowest of them rather than the sum. Task.WhenAll observes every task, also when one of them fails.
             var keywordTask = mode != SearchModes.Semantic
-                ? reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit), cancellationToken)
+                ? reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit) { Failures = failures }, cancellationToken)
                 : Task.FromResult<IReadOnlyList<ChunkScore>>([]);
             var semanticTask = mode != SearchModes.Keyword
-                ? SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, cancellationToken)
+                ? SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, failures, cancellationToken)
                 : Task.FromResult((new List<IReadOnlyList<ChunkScore>>(), false));
             var relatedTask = request.IncludeRelatedEntities
-                ? RelatedEntitiesAsync(scope, query, projects, cancellationToken)
+                ? RelatedEntitiesSafeAsync(scope, query, projects, cancellationToken)
                 : Task.FromResult<IReadOnlyList<RelatedEntitySummary>>([]);
             await Task.WhenAll(keywordTask, semanticTask, relatedTask);
             var keyword = await keywordTask;
@@ -109,12 +118,23 @@ public sealed class SearchService(
             }
             else grouped = ordered;
 
+            // Identical passages of different projects (vendored or copied files) are collapsed into the best result.
+            var duplicates = new Dictionary<long, List<long>>();
+            if (request.CollapseDuplicates && projects.Count > 1 && grouped.Count > 1) grouped = await CollapseDuplicatesAsync(grouped, duplicates, cancellationToken);
+
             var total = grouped.Count;
             // Hybrid results whose best hit was found by only one retriever are a weak (low-confidence) answer.
             lowConfidence = modeUsed == SearchModes.Hybrid && grouped.Count > 0 && !(grouped[0].Keyword && grouped[0].Semantic);
             var pageItems = grouped.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-            var chunks = (await reader.GetChunksAsync(pageItems.Select(p => p.ChunkId).ToList(), cancellationToken)).ToDictionary(c => c.Id);
-            var documents = (await reader.GetDocumentsAsync(pageItems.Select(p => p.DocumentId).Distinct().ToList(), cancellationToken)).ToDictionary(d => d.Id);
+            var duplicateChunks = pageItems.SelectMany(p => duplicates.GetValueOrDefault(p.ChunkId) ?? []).ToList();
+            var chunks = (await reader.GetChunksAsync(pageItems.Select(p => p.ChunkId).Concat(duplicateChunks).ToList(), cancellationToken)).ToDictionary(c => c.Id);
+            var documents = (await reader.GetDocumentsAsync(pageItems.Select(p => p.DocumentId).Concat(chunks.Values.Select(c => c.DocumentId)).Distinct().ToList(),
+                    cancellationToken))
+                // Defense in depth: nothing outside the authorized projects leaves the search, whatever a database returned.
+                .Where(d => authorized.Contains(d.ProjectId)).ToDictionary(d => d.Id);
+            var names = await projectScope.GetNamesAsync(projects, cancellationToken);
+            var storage = storageDirectory is null ? new Dictionary<string, ProjectStorageInfo>()
+                : await storageDirectory.GetManyAsync(projects, cancellationToken);
             var terms = ExcerptBuilder.Terms(query);
             var maxScore = grouped.Count > 0 ? grouped[0].Score : 1;
             var results = new List<SearchResultItem>(pageItems.Count);
@@ -131,15 +151,30 @@ public sealed class SearchService(
                     MatchedBy = hit.Keyword && hit.Semantic ? SearchModes.Hybrid : hit.Semantic ? SearchModes.Semantic : SearchModes.Keyword,
                     Branch = doc.GitBranch, Commit = doc.GitCommit is { Length: > 12 } c ? c[..12] : doc.GitCommit, Uncommitted = doc.Uncommitted,
                     Scope = Mapping.ScopeName(doc.Scope), OtherMatchesInDocument = hit.OtherMatches,
+                    ProjectName = names.GetValueOrDefault(doc.ProjectId), Storage = storage.GetValueOrDefault(doc.ProjectId)?.Label,
+                    Citation = $"{doc.ProjectId}/{doc.SourceName}/{doc.Path}:{chunk.StartLine}-{chunk.EndLine}",
+                    AlsoFoundIn = (duplicates.GetValueOrDefault(hit.ChunkId) ?? [])
+                        .Select(id => chunks.GetValueOrDefault(id) is { } c && documents.GetValueOrDefault(c.DocumentId) is { } d
+                            ? new DuplicateLocation(d.ProjectId, d.SourceName, d.Path, c.StartLine, d.Id) : null)
+                        .OfType<DuplicateLocation>().ToList(),
                 });
             }
             resultCount = results.Count;
             success = true;
+            var failed = failures.Failures;
+            if (failed.Count > 0)
+                warnings.Add($"{failed.Count} of {projects.Count} project(s) could not be searched; their results are missing: " +
+                             string.Join(", ", failed.Select(f => f.ProjectId)) + ".");
             return new SearchResponse
             {
                 Query = query, ModeRequested = mode, ModeUsed = modeUsed, Page = page, PageSize = pageSize, TotalResults = total,
                 HasMore = page * pageSize < total, ProjectsSearched = projects, Results = results, RelatedEntities = related,
-                Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds,
+                Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds, FailedProjects = failed,
+                Projects = projects.Select(p => new SearchedProject
+                {
+                    Id = p, Name = names.GetValueOrDefault(p), Storage = storage.GetValueOrDefault(p)?.Label,
+                    Status = failures.Contains(p) ? "failed" : "searched", Error = failed.FirstOrDefault(f => f.ProjectId == p)?.Reason,
+                }).ToList(),
             };
         }
         finally
@@ -154,7 +189,7 @@ public sealed class SearchService(
     }
 
     private async Task<(List<IReadOnlyList<ChunkScore>> Lists, bool Available)> SemanticSearchAsync(string query, KnowledgeFilter filter,
-        IReadOnlyList<string> projects, int limit, List<string> warnings, CancellationToken cancellationToken)
+        IReadOnlyList<string> projects, int limit, List<string> warnings, PartialFailureCollector failures, CancellationToken cancellationToken)
     {
         // Projects may use different embedding models; each model is searched in its own vector space and fused by rank.
         var groups = new Dictionary<string, (IEmbeddingProvider Provider, List<string> Projects)>(StringComparer.Ordinal);
@@ -180,7 +215,8 @@ public sealed class SearchService(
                     continue;
                 }
                 var vectors = await provider.EmbedAsync([query], EmbeddingPurpose.Query, cancellationToken);
-                var hits = await reader.VectorSearchAsync(new VectorSearchRequest(modelKey, vectors[0], filter with { ProjectIds = groupProjects }, limit), cancellationToken);
+                var hits = await reader.VectorSearchAsync(new VectorSearchRequest(modelKey, vectors[0], filter with { ProjectIds = groupProjects }, limit)
+                    { Failures = failures }, cancellationToken);
                 lists.Add(hits);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -221,6 +257,50 @@ public sealed class SearchService(
         {
             if (defining.Contains(hit.DocumentId)) hit.Score += 0.5 / (RrfK + 1);
         }
+    }
+
+    /// <summary>Related entities are context only: an unavailable project database must not fail the search.</summary>
+    private async Task<IReadOnlyList<RelatedEntitySummary>> RelatedEntitiesSafeAsync(AccessScope scope, string query, IReadOnlyList<string> projects,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await RelatedEntitiesAsync(scope, query, projects, cancellationToken);
+        }
+        catch (ProjectStorageUnavailableException ex)
+        {
+            logger.LogInformation("Related entities skipped: {Reason}", ex.Message);
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// Keeps the best-ranked occurrence of passages that appear identically (same text hash) in several projects and records
+    /// the other locations. Passages repeated within one project are not collapsed (they are separate documents there).
+    /// </summary>
+    private async Task<List<FusedHit>> CollapseDuplicatesAsync(List<FusedHit> grouped, Dictionary<long, List<long>> duplicates, CancellationToken cancellationToken)
+    {
+        var chunks = (await reader.GetChunksAsync(grouped.Select(g => g.ChunkId).ToList(), cancellationToken)).ToDictionary(c => c.Id);
+        var documents = (await reader.GetDocumentsAsync(chunks.Values.Select(c => c.DocumentId).Distinct().ToList(), cancellationToken)).ToDictionary(d => d.Id);
+        var first = new Dictionary<string, (FusedHit Hit, string ProjectId)>(StringComparer.Ordinal);
+        var result = new List<FusedHit>(grouped.Count);
+        foreach (var hit in grouped)
+        {
+            if (!chunks.TryGetValue(hit.ChunkId, out var chunk) || !documents.TryGetValue(chunk.DocumentId, out var document))
+            {
+                result.Add(hit);
+                continue;
+            }
+            if (first.TryGetValue(chunk.TextHash, out var kept) && kept.ProjectId != document.ProjectId)
+            {
+                if (!duplicates.TryGetValue(kept.Hit.ChunkId, out var list)) duplicates[kept.Hit.ChunkId] = list = [];
+                list.Add(hit.ChunkId);
+                continue;
+            }
+            first.TryAdd(chunk.TextHash, (hit, document.ProjectId));
+            result.Add(hit);
+        }
+        return result;
     }
 
     /// <summary>Entities whose name exactly matches a query term, with a few direct relationships for context.</summary>

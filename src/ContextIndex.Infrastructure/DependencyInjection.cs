@@ -108,6 +108,7 @@ public static class DependencyInjection
         services.AddScoped<ProjectStorageProvisioner>();
         services.AddScoped<IProjectStorageProvisioner>(sp => sp.GetRequiredService<ProjectStorageProvisioner>());
         services.AddScoped<StorageJobService>();
+        services.AddScoped<ProjectStorageStatusService>();
         services.AddSingleton<StorageJobRunner>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<StorageJobRunner>());
         services.AddSingleton<DatabaseInitializer>();
