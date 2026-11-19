@@ -29,6 +29,8 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Plugins:Directory` | `<data>/plugins` | Where plugins are discovered (relative paths are resolved against the data directory). Symbolic links and junctions are not followed. |
 | `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of plugin assemblies and dependency files approved by configuration (read-only in the UI). Administrators can also approve plugins under *Administration → Plugins* (stored in the database). |
 | `Models:DownloadBaseUrl` | upstream (Hugging Face) | Mirror for catalog model downloads with the Hugging Face path layout (`{base}/{org}/{repo}/resolve/{revision}/{file}`), e.g. an internal artifact proxy. Files are still verified by SHA-256. |
+| `Embeddings:Acceleration` | `Auto` | Hardware of the built-in ONNX provider: `Auto` (GPU via DirectML for the fp16 catalog model when the build includes DirectML and a GPU is usable, else CPU; the int8 default model always runs on the CPU), `Cpu`, `DirectML` (GPU for every model). Always falls back to the CPU; see [Embeddings](#embeddings). |
+| `Embeddings:DeviceId` | `0` | DirectML adapter index (DXGI order; on laptops with two GPUs check which index is the discrete GPU). |
 | `RemoteMcp:Enabled` | `true` | Expose authenticated Streamable HTTP MCP at `/mcp`. |
 | `RemoteMcp:RequestsPerMinute` | `240` | Per-user/key rate limit for API and MCP (default for `RateLimiting:ApiRequestsPerMinute`). |
 | `RemoteMcp:AllowDynamicClientRegistration` | `false` | Allow anonymous RFC 7591 registration of public OAuth clients at `/connect/register` (loopback/HTTPS redirect URIs only). |
@@ -177,6 +179,25 @@ models** or `contextindex models download`; air-gapped: copy `model.onnx` and `t
 `<data>/models/multilingual-e5-small`). Additional profiles can use **Ollama** (`http://127.0.0.1:11434`, e.g. `bge-m3`) or an
 **OpenAI-compatible** local server (LM Studio, llama.cpp, vLLM). Endpoints are loopback-only unless "allow remote endpoint" is set.
 Projects can override the default profile; changing a project's model triggers re-embedding on the next run.
+
+### GPU acceleration (Windows, optional)
+
+The int8 default model is fastest on the CPU and runs there on every platform (Linux x64/ARM64, macOS ARM64, Windows). For a
+GPU on Windows:
+
+1. Build or publish with `-p:ContextIndexDirectML=true` (e.g. `dotnet publish src/ContextIndex.Web -c Release -r win-x64
+   -p:ContextIndexDirectML=true`). This replaces the CPU build of ONNX Runtime with its DirectML build (1.24.4, the last
+   DirectML release) and uses the `DirectML.dll` that ships with Windows 10/11; the DirectML redistributable is not bundled.
+   Default builds are unchanged.
+2. Download the catalog model **multilingual-e5-small (fp16)** (`contextindex models download multilingual-e5-small-fp16`) and
+   select it in the embedding profile. It is a different vector space (own model key), so switching re-embeds all chunks once.
+3. Keep `Embeddings:Acceleration` at `Auto` (or `DirectML`), and set `Embeddings:DeviceId` if the GPU is not adapter 0.
+
+The provider logs the hardware it uses ("Embedding model … runs on DirectML (GPU 0)") and shows it in the model's availability
+message. If DirectML is missing from the build, no adapter is usable, or the first inference fails, it uses the CPU and logs
+why. The fp16 model gives the same vectors on the GPU and on the CPU (minimum cosine 0.99999), so a fallback never mixes vector
+spaces; on the CPU it is slower than the int8 model. Measured quality (retrieval-quality gate, 111 queries): fp16 semantic
+Recall@10 96.4 % / MRR@10 0.675, hybrid 96.4 % / 0.691; int8 semantic 91.9 % / 0.680, hybrid 95.5 % / 0.687.
 
 ## Git
 

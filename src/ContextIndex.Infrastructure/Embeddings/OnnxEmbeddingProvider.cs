@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics.Tensors;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Configuration;
@@ -54,6 +55,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
     private string? outputName;
     private string? loadError;
     private string executionStatus = "not loaded";
+    private bool loaded;
     private bool disposed;
 
     public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory) : this(profile, modelsDirectory, DefaultParallelism)
@@ -106,7 +108,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         }
         if (loadError is not null) return Task.FromResult(new EmbeddingAvailability(false, loadError));
         return Task.FromResult(new EmbeddingAvailability(true,
-            Volatile.Read(ref session) is null ? "Local ONNX model ready." : $"Local ONNX model ready ({ExecutionStatus})."));
+            !Volatile.Read(ref loaded) ? "Local ONNX model ready." : $"Local ONNX model ready ({ExecutionStatus})."));
     }
 
     /// <remarks>
@@ -242,55 +244,40 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
 
     private void EnsureLoaded()
     {
-        if (Volatile.Read(ref session) is not null) return;
+        if (Volatile.Read(ref loaded)) return;
         lock (loadLock)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (session is not null) return;
+            if (loaded) return;
             try
             {
-                var loadedTokenizer = UnigramTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
+                tokenizer = UnigramTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
                 var modelPath = Path.Combine(modelDirectory, ModelCatalog.ModelFileName);
-                using var cpuOptions = new SessionOptions
+                string status;
+                string? gpuUnavailable = null;
+                var gpu = ShouldTryGpu(options.Acceleration, profile.Model) ? TryLoadGpu(modelPath, out gpuUnavailable) : null;
+                if (gpu is not null)
                 {
-                    GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
-                    ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
-                    // Parallelism comes from concurrent runs (one text each), not from splitting the small operators of one text.
-                    IntraOpNumThreads = 1,
-                    InterOpNumThreads = 1,
-                };
-                var loaded = new InferenceSession(modelPath, cpuOptions);
-                var names = loaded.InputMetadata.Keys.ToArray();
-                var unsupported = names.FirstOrDefault(n => n is not ("input_ids" or "attention_mask" or "token_type_ids"));
-                if (unsupported is not null)
-                {
-                    loaded.Dispose();
-                    throw new InvalidDataException($"Unsupported model input '{unsupported}'.");
+                    Volatile.Write(ref gpuSessions, gpu);
+                    status = $"DirectML (GPU {options.DeviceId})";
                 }
-                inputNames = names;
-                outputName = loaded.OutputMetadata.ContainsKey("last_hidden_state") ? "last_hidden_state" : loaded.OutputMetadata.Keys.First();
-                tokenizer = loadedTokenizer;
-
-                var status = $"CPU ({parallelism} threads)";
-                if (ShouldTryGpu(options.Acceleration, profile.Model))
+                else
                 {
-                    var gpu = TryLoadGpu(modelPath, loadedTokenizer, out var reason);
-                    if (gpu is not null)
+                    var cpu = CreateCpuSession(modelPath);
+                    ReadMetadata(cpu);
+                    session = cpu;
+                    status = $"CPU ({parallelism} threads)";
+                    if (gpuUnavailable is not null)
                     {
-                        Volatile.Write(ref gpuSessions, gpu);
-                        status = $"DirectML (GPU {options.DeviceId})";
-                    }
-                    else
-                    {
-                        status += $"; GPU unavailable: {reason}";
+                        status += $"; GPU unavailable: {gpuUnavailable}";
                         logger.Log(options.Acceleration == EmbeddingAcceleration.DirectML ? LogLevel.Warning : LogLevel.Information,
-                            "Embedding model {Model}: DirectML is unavailable ({Reason}); using the CPU.", profile.Model, reason);
+                            "Embedding model {Model}: DirectML is unavailable ({Reason}); using the CPU.", profile.Model, gpuUnavailable);
                     }
                 }
                 Volatile.Write(ref executionStatus, status);
                 logger.LogInformation("Embedding model {Model} runs on {Execution}.", profile.Model, status);
                 loadError = null;
-                Volatile.Write(ref session, loaded);
+                Volatile.Write(ref loaded, true);
             }
             catch (Exception ex) when (ex is OnnxRuntimeException or IOException or InvalidDataException or System.Text.Json.JsonException)
             {
@@ -300,8 +287,49 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         }
     }
 
+    /// <summary>
+    /// CPU session with all graph optimizations. Some ONNX Runtime versions fail to apply the layer-norm fusions to fp16
+    /// graphs on the CPU (DirectML build 1.24); such models are loaded with basic optimizations instead.
+    /// </summary>
+    private InferenceSession CreateCpuSession(string modelPath)
+    {
+        foreach (var level in new[] { GraphOptimizationLevel.ORT_ENABLE_ALL, GraphOptimizationLevel.ORT_ENABLE_BASIC })
+        {
+            using var cpuOptions = new SessionOptions
+            {
+                GraphOptimizationLevel = level,
+                ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
+                // Parallelism comes from concurrent runs (one text each), not from splitting the small operators of one text.
+                IntraOpNumThreads = 1,
+                InterOpNumThreads = 1,
+            };
+            try
+            {
+                return new InferenceSession(modelPath, cpuOptions);
+            }
+            catch (OnnxRuntimeException ex) when (level == GraphOptimizationLevel.ORT_ENABLE_ALL)
+            {
+                logger.LogInformation("Embedding model {Model}: full graph optimization failed ({Reason}); using basic optimization.", profile.Model, ex.Message);
+            }
+        }
+        throw new UnreachableException();
+    }
+
+    private void ReadMetadata(InferenceSession loadedSession)
+    {
+        var names = loadedSession.InputMetadata.Keys.ToArray();
+        var unsupported = names.FirstOrDefault(n => n is not ("input_ids" or "attention_mask" or "token_type_ids"));
+        if (unsupported is not null)
+        {
+            loadedSession.Dispose();
+            throw new InvalidDataException($"Unsupported model input '{unsupported}'.");
+        }
+        inputNames = names;
+        outputName = loadedSession.OutputMetadata.ContainsKey("last_hidden_state") ? "last_hidden_state" : loadedSession.OutputMetadata.Keys.First();
+    }
+
     /// <summary>Creates the GPU sessions and verifies them with one inference; null (with the reason) when that fails.</summary>
-    private InferenceSession[]? TryLoadGpu(string modelPath, UnigramTokenizer loadedTokenizer, out string? reason)
+    private InferenceSession[]? TryLoadGpu(string modelPath, out string? reason)
     {
         var created = new List<InferenceSession>();
         try
@@ -318,7 +346,8 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
                 reason = TryAddDirectML(gpuOptions, options.DeviceId);
                 if (reason is not null) return null;
                 created.Add(new InferenceSession(modelPath, gpuOptions));
-                Embed(created[^1], [loadedTokenizer.Encode("passage: warm-up", 32)]);
+                if (i == 0) ReadMetadata(created[0]);
+                Embed(created[^1], [tokenizer!.Encode("passage: warm-up", 32)]);
             }
             reason = null;
             var result = created.ToArray();
@@ -411,6 +440,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
             session = null;
             foreach (var s in gpuSessions ?? []) s.Dispose();
             gpuSessions = null;
+            loaded = false;
         }
     }
 }
