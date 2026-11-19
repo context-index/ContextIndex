@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using ContextIndex.Core.Auditing;
@@ -48,7 +49,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
             foreach (var job in open)
             {
                 if (job.Status == StorageJobStatuses.Queued) Enqueue(job.Id);
-                else await FailAsync(scope.ServiceProvider, job, "The application was restarted while the change was running.", CancellationToken.None);
+                else await FailAsync(scope.ServiceProvider, job, ServiceMessages.JobRestarted, CancellationToken.None);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -69,7 +70,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         try
         {
             var paths = sp.GetRequiredService<IDataPaths>();
-            await UpdateAsync(db, job, StorageJobStatuses.Running, 0, "waiting", "Waiting until the project is not being indexed.", cancellationToken);
+            await UpdateAsync(db, job, StorageJobStatuses.Running, 0, "waiting", ServiceMessages.JobWaitingForIndexing, cancellationToken);
             while ((lease = ProjectIndexLease.TryAcquire(paths, job.ProjectId)) is null)
                 await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
             job.StartedAt = DateTimeOffset.UtcNow;
@@ -77,7 +78,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         }
         catch (Exception ex)
         {
-            var reason = ex is OperationCanceledException ? "The change was cancelled." : SafeMessage(ex);
+            var reason = ex is OperationCanceledException ? ServiceMessages.JobCancelled : SafeMessage(ex);
             if (ex is not OperationCanceledException) logger.LogError(ex, "Database change {Job} of {Project} failed", job.Id, job.ProjectId);
             db.ChangeTracker.Clear();
             var fresh = await db.StorageJobs.FirstAsync(j => j.Id == jobId, CancellationToken.None);
@@ -98,18 +99,18 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         var source = job.SourceStorageId is { } sourceId ? await db.ProjectDatabases.FirstAsync(d => d.Id == sourceId, cancellationToken) : null;
         var route = await catalog.RouteAsync(job.ProjectId, cancellationToken);
         if (route.Database?.Id != source?.Id)
-            throw new InvalidOperationException("The project's database changed after the job was queued.");
+            throw new InvalidOperationException(ServiceMessages.JobSourceChanged);
 
         using var sourceHandle = source is null ? new StoreHandle(shared.Store, null) : new StoreHandle(null, await pool.AcquireAsync(source, cancellationToken));
         using var targetHandle = new StoreHandle(null, await pool.AcquireAsync(target, cancellationToken));
         var sourceCounts = await sourceHandle.Store.CountProjectAsync(job.ProjectId, cancellationToken);
         var targetBefore = await targetHandle.Store.CountProjectAsync(job.ProjectId, cancellationToken);
-        if (targetBefore.Documents > 0) throw new InvalidOperationException("The new database is not empty.");
+        if (targetBefore.Documents > 0) throw new InvalidOperationException(ServiceMessages.JobTargetNotEmpty);
 
         IndexRun? run = null;
         if (job.Method == StorageJobMethods.Copy)
         {
-            await UpdateAsync(db, job, StorageJobStatuses.Running, 1, "copying", "Copying documents, chunks, facts and relationships.", cancellationToken);
+            await UpdateAsync(db, job, StorageJobStatuses.Running, 1, "copying", ServiceMessages.JobCopying, cancellationToken);
             long documents = 0;
             await foreach (var batch in sourceHandle.Store.ExportProjectAsync(job.ProjectId, 200, cancellationToken))
             {
@@ -118,29 +119,29 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
                 if (batch.Documents.Count > 0)
                 {
                     var progress = sourceCounts.Documents == 0 ? 80 : (int)Math.Min(80, 1 + documents * 79 / sourceCounts.Documents);
-                    await UpdateAsync(db, job, StorageJobStatuses.Running, progress, "copying", $"Copied {documents} of {sourceCounts.Documents} documents.", cancellationToken);
+                    await UpdateAsync(db, job, StorageJobStatuses.Running, progress, "copying", ServiceMessages.Format(ServiceMessages.JobCopied, documents, sourceCounts.Documents), cancellationToken);
                 }
                 else if (batch.Embeddings.Count > 0)
-                    await UpdateAsync(db, job, StorageJobStatuses.Running, 85, "copying-vectors", "Copying vectors.", cancellationToken);
+                    await UpdateAsync(db, job, StorageJobStatuses.Running, 85, "copying-vectors", ServiceMessages.JobCopyingVectors, cancellationToken);
             }
             await targetHandle.Store.CompleteImportAsync(cancellationToken);
         }
         else
         {
-            await UpdateAsync(db, job, StorageJobStatuses.Running, 1, "reindexing", "Rebuilding the knowledge from the source folders.", cancellationToken);
+            await UpdateAsync(db, job, StorageJobStatuses.Running, 1, "reindexing", ServiceMessages.JobRebuilding, cancellationToken);
             run = await ReindexAsync(sp, db, job, target, catalog, cancellationToken);
             await targetHandle.Store.CompleteImportAsync(cancellationToken);
         }
 
-        await UpdateAsync(db, job, StorageJobStatuses.Validating, 90, "validating", "Validating record counts, relationships and search.", cancellationToken);
+        await UpdateAsync(db, job, StorageJobStatuses.Validating, 90, "validating", ServiceMessages.JobValidating, cancellationToken);
         var targetCounts = await targetHandle.Store.CountProjectAsync(job.ProjectId, cancellationToken);
         var report = await ValidateAsync(job, sourceCounts, targetCounts, targetHandle.Store, run, cancellationToken);
         job.ValidationJson = JsonSerializer.Serialize(report, StorageJsonOptions.Default);
         if (!report.Passed)
-            throw new InvalidOperationException("Validation failed: " + string.Join(" ", report.Checks.Where(c => !c.Passed).Select(c => $"{c.Name}: {c.Detail}")));
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.JobValidationFailed, string.Join(" ", report.Checks.Where(c => !c.Passed).Select(c => $"{c.Name}: {c.Detail}"))));
 
         // Atomic switch: the old database is retired and the new one activated in one transaction.
-        await UpdateAsync(db, job, StorageJobStatuses.Validating, 97, "switching", "Switching the project to the new database.", cancellationToken);
+        await UpdateAsync(db, job, StorageJobStatuses.Validating, 97, "switching", ServiceMessages.JobSwitching, cancellationToken);
         await using (var tx = await db.Database.BeginTransactionAsync(cancellationToken))
         {
             if (source is not null)
@@ -159,8 +160,8 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
             job.Progress = 100;
             job.Phase = "completed";
             job.Message = source is null
-                ? "The project now uses its own database. Its rows in the shared database were kept and can be removed by an administrator."
-                : "The project now uses the new database. The previous database was kept and can be reactivated or removed by an administrator.";
+                ? ServiceMessages.JobDoneFromShared
+                : ServiceMessages.JobDone;
             job.FinishedAt = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
             await tx.CommitAsync(cancellationToken);
@@ -195,7 +196,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         progress.Complete(job.ProjectId);
         run.FinishedAt = DateTimeOffset.UtcNow;
         await runs.SaveChangesAsync(CancellationToken.None);
-        job.Message = $"Reindexing finished: {run.Status}. {run.Summary}";
+        job.Message = ServiceMessages.Format(ServiceMessages.JobReindexFinished, run.Status, run.Summary);
         await db.SaveChangesAsync(cancellationToken);
         return run;
     }
@@ -266,7 +267,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         job.Status = rolledBack ? StorageJobStatuses.RolledBack : StorageJobStatuses.Failed;
         job.Error = reason.Length > 4000 ? reason[..4000] : reason;
         job.Phase = "rolled-back";
-        job.Message = "The project still uses its original database." + (rolledBack ? " The new database was removed." : "");
+        job.Message = rolledBack ? ServiceMessages.JobRolledBackRemoved : ServiceMessages.JobRolledBack;
         job.FinishedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         sp.GetRequiredService<StorageCatalog>().Invalidate();
@@ -316,7 +317,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
     private static string SafeMessage(Exception ex) => ex switch
     {
         InvalidOperationException or ArgumentException or IOException or ProjectStorageUnavailableException => ex.Message,
-        System.Data.Common.DbException => "A database error occurred: " + ex.Message,
-        _ => "An unexpected error occurred (" + ex.GetType().Name + "); see the server log.",
+        System.Data.Common.DbException => ServiceMessages.Format(ServiceMessages.JobDatabaseError, ex.Message),
+        _ => ServiceMessages.Format(ServiceMessages.JobUnexpectedError, ex.GetType().Name),
     };
 }

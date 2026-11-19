@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -71,8 +72,8 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         try
         {
             connection = await OpenAsync(Build(settings, settings.MaintenanceDatabase, runtime: false, pooling: false), settings, cancellationToken);
-            Set(ConnectorCheckIds.Connectivity, CheckStatus.Verified, $"The server {settings.Host}:{settings.Port} accepted the connection.");
-            Set(ConnectorCheckIds.Authentication, CheckStatus.Verified, $"Signed in as '{settings.Username}'.");
+            Set(ConnectorCheckIds.Connectivity, CheckStatus.Verified, ServiceMessages.Format(ServiceMessages.PgAccepted, $"{settings.Host}:{settings.Port}"));
+            Set(ConnectorCheckIds.Authentication, CheckStatus.Verified, ServiceMessages.Format(ServiceMessages.PgSignedIn, settings.Username));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -81,8 +82,8 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         catch (Exception ex)
         {
             var (connectivity, authentication, tls, message) = Classify(ex, settings);
-            Set(ConnectorCheckIds.Connectivity, connectivity, connectivity == CheckStatus.Verified ? $"The server {settings.Host}:{settings.Port} is reachable." : message);
-            Set(ConnectorCheckIds.Authentication, authentication, authentication == CheckStatus.Unknown ? "Not tested (the server could not be reached)." : message);
+            Set(ConnectorCheckIds.Connectivity, connectivity, connectivity == CheckStatus.Verified ? ServiceMessages.Format(ServiceMessages.PgReachable, $"{settings.Host}:{settings.Port}") : message);
+            Set(ConnectorCheckIds.Authentication, authentication, authentication == CheckStatus.Unknown ? ServiceMessages.PgNotTestedUnreachable : message);
             if (tls is { } tlsStatus) Set(ConnectorCheckIds.Tls, tlsStatus, message);
             logger.LogInformation("PostgreSQL connector test failed for {Server}: {Reason}", settings.ToString(), message);
         }
@@ -96,7 +97,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
                     Set(ConnectorCheckIds.ServerVersion, CheckStatus.Verified, $"PostgreSQL {connection.ServerVersion}.");
                 else
                     Set(ConnectorCheckIds.ServerVersion, CheckStatus.Failed,
-                        $"PostgreSQL {connection.ServerVersion} is not supported; version {MinimumServerMajorVersion} or later is required.");
+                        ServiceMessages.Format(ServiceMessages.PgVersionUnsupported, connection.ServerVersion, MinimumServerMajorVersion));
 
                 await CheckTlsAsync(connection, settings, Set, cancellationToken);
                 var role = await connection.QuerySingleAsync<(bool CreateDb, bool Super)>(new CommandDefinition(
@@ -104,50 +105,49 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
                 var canCreate = role.CreateDb || role.Super;
                 Set(ConnectorCheckIds.CreateDatabase, canCreate ? CheckStatus.Verified : CheckStatus.NotPermitted,
                     canCreate
-                        ? role.Super ? $"'{settings.Username}' is a superuser (a role with only CREATEDB is sufficient and safer)." : $"'{settings.Username}' has the CREATEDB privilege."
-                        : $"'{settings.Username}' cannot create databases. Grant it with: ALTER ROLE {QuoteIdentifier(settings.Username)} CREATEDB;");
+                        ? role.Super ? ServiceMessages.Format(ServiceMessages.PgSuperuser, settings.Username) : ServiceMessages.Format(ServiceMessages.PgCreateDb, settings.Username)
+                        : ServiceMessages.Format(ServiceMessages.PgNoCreateDb, settings.Username, QuoteIdentifier(settings.Username)));
 
                 var available = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
                     "SELECT default_version FROM pg_available_extensions WHERE name = 'vector'", cancellationToken: cancellationToken));
                 if (available is null)
                 {
                     Set(ConnectorCheckIds.PgvectorAvailable, CheckStatus.Failed,
-                        "The pgvector extension is not installed on the server. Install the pgvector package for this PostgreSQL version.");
-                    Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Unknown, "Not tested (pgvector is not available).");
+                        ServiceMessages.PgVectorMissing);
+                    Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Unknown, ServiceMessages.PgVectorNotTested);
                 }
                 else
                 {
-                    Set(ConnectorCheckIds.PgvectorAvailable, CheckStatus.Verified, $"pgvector {available} is available.");
+                    Set(ConnectorCheckIds.PgvectorAvailable, CheckStatus.Verified, ServiceMessages.Format(ServiceMessages.PgVectorAvailable, available));
                     var trusted = await connection.ExecuteScalarAsync<bool?>(new CommandDefinition(
                         "SELECT trusted FROM pg_available_extension_versions WHERE name = 'vector' AND version = @available",
                         new { available }, cancellationToken: cancellationToken));
                     if (role.Super)
-                        Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Verified, "Superusers can enable pgvector in new databases.");
+                        Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Verified, ServiceMessages.PgVectorSuperuser);
                     else if (trusted == true && canCreate)
                         Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Verified,
-                            "pgvector is a trusted extension: the owner of a new project database can enable it.");
+                            ServiceMessages.PgVectorTrusted);
                     else if (canCreate && await VectorInTemplateAsync(settings, cancellationToken) is { } templateVersion)
                         Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.Verified,
-                            $"pgvector {templateVersion} is installed in template1: new project databases inherit it.");
+                            ServiceMessages.Format(ServiceMessages.PgVectorTemplate, templateVersion));
                     else if (trusted == true)
-                        Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.NotPermitted, "pgvector is trusted, but this role cannot create (and own) databases.");
+                        Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.NotPermitted, ServiceMessages.PgVectorTrustedNoCreate);
                     else
                         Set(ConnectorCheckIds.PgvectorInstallable, CheckStatus.NotPermitted,
-                            "pgvector is not a trusted extension on this server: only a superuser can enable it. Install it into template1 " +
-                            "(new databases inherit it) or mark it trusted.");
+                            ServiceMessages.PgVectorUntrusted);
                 }
 
                 Set(ConnectorCheckIds.SchemaPrivileges, canCreate ? CheckStatus.Verified : CheckStatus.NotPermitted,
                     canCreate
-                        ? "Project databases are owned by this role, so it can create and migrate their schema."
-                        : "Without CREATEDB this role cannot own project databases and their schema.");
+                        ? ServiceMessages.PgSchemaOwner
+                        : ServiceMessages.PgSchemaNoCreateDb);
             }
         }
         else
         {
             foreach (var id in new[] { ConnectorCheckIds.ServerVersion, ConnectorCheckIds.Tls, ConnectorCheckIds.CreateDatabase, ConnectorCheckIds.PgvectorAvailable,
                          ConnectorCheckIds.PgvectorInstallable, ConnectorCheckIds.SchemaPrivileges })
-                if (!checks.ContainsKey(id)) Set(id, CheckStatus.Unknown, "Not tested (no connection).");
+                if (!checks.ContainsKey(id)) Set(id, CheckStatus.Unknown, ServiceMessages.PgNotTestedNoConnection);
         }
 
         await CheckRuntimeRoleAsync(settings, connection is not null, Set, cancellationToken);
@@ -156,8 +156,8 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             await ProbeProvisioningAsync(settings, Set, cancellationToken);
         else
             Set(ConnectorCheckIds.ProvisioningProbe, CheckStatus.Unknown, options.AllowProvisioningProbe
-                ? "Not run (this role cannot create databases)."
-                : "Not run. Authorize the provisioning test to create and remove a temporary database.");
+                ? ServiceMessages.PgProbeNoCreateDb
+                : ServiceMessages.PgProbeNotAuthorized);
 
         return new ConnectorTestReport
         {
@@ -195,7 +195,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             await connection.DisposeAsync();
-            throw new TimeoutException($"The server did not respond within {settings.ConnectTimeoutSeconds} seconds.");
+            throw new TimeoutException(ServiceMessages.Format(ServiceMessages.PgTimeoutPlain, settings.ConnectTimeoutSeconds));
         }
         catch
         {
@@ -212,17 +212,17 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         {
             case PostgresException pg when pg.SqlState is PostgresErrorCodes.InvalidPassword or PostgresErrorCodes.InvalidAuthorizationSpecification:
                 return (CheckStatus.Verified, CheckStatus.Failed, null,
-                    $"Authentication failed for '{settings.Username}': check the user name and password (and pg_hba.conf for this client address).");
+                    ServiceMessages.Format(ServiceMessages.PgAuthFailed, settings.Username));
             case PostgresException pg when pg.SqlState == PostgresErrorCodes.InvalidCatalogName:
                 return (CheckStatus.Verified, CheckStatus.Failed, null,
-                    $"The maintenance database '{settings.MaintenanceDatabase}' does not exist on {server}.");
+                    ServiceMessages.Format(ServiceMessages.PgMaintenanceMissing, settings.MaintenanceDatabase, server));
             case PostgresException pg when pg.SqlState is PostgresErrorCodes.TooManyConnections or PostgresErrorCodes.CannotConnectNow:
-                return (CheckStatus.Verified, CheckStatus.Unknown, null, $"The server {server} refused new connections ({pg.MessageText}). Try again later.");
+                return (CheckStatus.Verified, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgRefusesConnections, server, pg.MessageText));
             case PostgresException pg:
-                return (CheckStatus.Verified, CheckStatus.Failed, null, $"The server rejected the connection: {pg.MessageText}");
+                return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgRejected, pg.MessageText));
             case TimeoutException:
                 return (CheckStatus.Failed, CheckStatus.Unknown, null,
-                    $"{server} did not respond within {settings.ConnectTimeoutSeconds} seconds. Check host name, port, firewall and that PostgreSQL listens on this address.");
+                    ServiceMessages.Format(ServiceMessages.PgTimeoutListen, server, settings.ConnectTimeoutSeconds));
         }
         for (var inner = ex; inner is not null; inner = inner.InnerException)
         {
@@ -230,23 +230,22 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             {
                 case AuthenticationException:
                     return (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
-                        $"The TLS handshake with {server} failed: the server certificate could not be validated ({settings.CertificateValidation}). " +
-                        "Select the issuing root certificate, use a host name that matches the certificate, or relax the validation.");
+                        ServiceMessages.Format(ServiceMessages.PgTlsHandshake, server, settings.CertificateValidation));
                 case SocketException socket when socket.SocketErrorCode == SocketError.HostNotFound || socket.SocketErrorCode == SocketError.NoData:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null, $"The host name '{settings.Host}' could not be resolved.");
+                    return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgHostUnknown, settings.Host));
                 case SocketException socket when socket.SocketErrorCode == SocketError.ConnectionRefused:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null, $"Connection to {server} was refused: no PostgreSQL server listens on this port.");
+                    return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgRefused, server));
                 case SocketException socket when socket.SocketErrorCode == SocketError.TimedOut:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null, $"Connection to {server} timed out. Check the firewall and network route.");
+                    return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgTimedOut, server));
                 case TimeoutException:
                     return (CheckStatus.Failed, CheckStatus.Unknown, null,
-                        $"{server} did not respond within {settings.ConnectTimeoutSeconds} seconds. Check host name, port and firewall.");
+                        ServiceMessages.Format(ServiceMessages.PgTimeoutShort, server, settings.ConnectTimeoutSeconds));
             }
             if (inner is NpgsqlException && inner.Message.Contains("SSL", StringComparison.OrdinalIgnoreCase))
                 return (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
-                    $"TLS could not be negotiated with {server}: {inner.Message} Choose a different TLS mode or enable SSL on the server.");
+                    ServiceMessages.Format(ServiceMessages.PgTlsNotNegotiated, server, inner.Message));
         }
-        return (CheckStatus.Failed, CheckStatus.Unknown, null, $"Could not connect to {server}: {ex.GetType().Name}.");
+        return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgCouldNotConnect, server, ex.GetType().Name));
     }
 
     private static async Task CheckTlsAsync(NpgsqlConnection connection, ConnectorSettings settings, Action<string, CheckStatus, string, string?> set,
@@ -259,19 +258,19 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             var validation = settings.SslMode == ConnectorSslModes.Require
                 ? settings.CertificateValidation switch
                 {
-                    ConnectorCertificateValidation.Full => "certificate and host name validated",
-                    ConnectorCertificateValidation.CertificateAuthority => "certificate chain validated (host name not checked)",
-                    _ => "encrypted, but the server certificate is NOT validated",
+                    ConnectorCertificateValidation.Full => ServiceMessages.PgTlsValidatedFull,
+                    ConnectorCertificateValidation.CertificateAuthority => ServiceMessages.PgTlsValidatedCa,
+                    _ => ServiceMessages.PgTlsNotValidated,
                 }
-                : "encrypted, but the server certificate is NOT validated (TLS mode prefer)";
-            set(ConnectorCheckIds.Tls, CheckStatus.Verified, $"{info.Version} ({info.Cipher}); {validation}.", null);
+                : ServiceMessages.PgTlsNotValidatedPrefer;
+            set(ConnectorCheckIds.Tls, CheckStatus.Verified, ServiceMessages.Format(ServiceMessages.PgTlsVerified, info.Version, info.Cipher, validation), null);
         }
         else
         {
             set(ConnectorCheckIds.Tls, settings.SslMode == ConnectorSslModes.Disable ? CheckStatus.Unknown : CheckStatus.Failed,
                 settings.SslMode == ConnectorSslModes.Disable
-                    ? "TLS is disabled for this profile: credentials and data travel unencrypted."
-                    : "The server did not negotiate TLS: the connection is unencrypted. Enable ssl on the server or use TLS mode require.", null);
+                    ? ServiceMessages.PgTlsDisabled
+                    : ServiceMessages.PgTlsMissing, null);
         }
     }
 
@@ -281,12 +280,12 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         if (!settings.HasRuntimeRole)
         {
             set(ConnectorCheckIds.RuntimeRole, CheckStatus.Unknown,
-                "No separate runtime role is configured: the provisioning role also reads and writes project databases.", null);
+                ServiceMessages.PgNoRuntimeRole, null);
             return;
         }
         if (!serverReachable)
         {
-            set(ConnectorCheckIds.RuntimeRole, CheckStatus.Unknown, "Not tested (no connection).", null);
+            set(ConnectorCheckIds.RuntimeRole, CheckStatus.Unknown, ServiceMessages.PgNotTestedNoConnection, null);
             return;
         }
         try
@@ -295,8 +294,8 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             var createDb = await runtime.ExecuteScalarAsync<bool>(new CommandDefinition(
                 "SELECT rolcreatedb OR rolsuper FROM pg_roles WHERE rolname = current_user", cancellationToken: cancellationToken));
             set(ConnectorCheckIds.RuntimeRole, CheckStatus.Verified, createDb
-                ? $"'{settings.RuntimeUsername}' signed in, but it can create databases; a runtime role should not have CREATEDB or superuser."
-                : $"'{settings.RuntimeUsername}' signed in and has no database creation privileges (least privilege).", null);
+                ? ServiceMessages.Format(ServiceMessages.PgRuntimeCanCreate, settings.RuntimeUsername)
+                : ServiceMessages.Format(ServiceMessages.PgRuntimeLeastPrivilege, settings.RuntimeUsername), null);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -310,12 +309,12 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
     {
         if (options.ProjectDatabases.Count == 0)
         {
-            set(ConnectorCheckIds.ProjectDatabases, CheckStatus.Unknown, "No project databases use this connector yet.", null);
+            set(ConnectorCheckIds.ProjectDatabases, CheckStatus.Unknown, ServiceMessages.PgNoProjectDatabases, null);
             return;
         }
         if (!serverReachable)
         {
-            set(ConnectorCheckIds.ProjectDatabases, CheckStatus.Unknown, "Not tested (no connection).", null);
+            set(ConnectorCheckIds.ProjectDatabases, CheckStatus.Unknown, ServiceMessages.PgNotTestedNoConnection, null);
             return;
         }
         var failed = new List<string>();
@@ -333,8 +332,8 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         }
         set(ConnectorCheckIds.ProjectDatabases, failed.Count == 0 ? CheckStatus.Verified : CheckStatus.Failed,
             failed.Count == 0
-                ? $"All {options.ProjectDatabases.Count} project database(s) are accessible."
-                : $"{failed.Count} of {options.ProjectDatabases.Count} project database(s) are not accessible: {string.Join(", ", failed)}.", null);
+                ? ServiceMessages.Format(ServiceMessages.PgProjectDatabasesOk, options.ProjectDatabases.Count)
+                : ServiceMessages.Format(ServiceMessages.PgProjectDatabasesFailed, failed.Count, options.ProjectDatabases.Count, string.Join(", ", failed)), null);
     }
 
     /// <summary>Creates a temporary database, enables pgvector, creates and uses a table as the runtime role, and drops it again.</summary>
@@ -346,13 +345,12 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             await ProvisionCoreAsync(settings, name, "CREATE TABLE ci_probe (id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, embedding vector(3));",
                 "INSERT INTO ci_probe (embedding) VALUES ('[1,2,3]'); SELECT COUNT(*) FROM ci_probe;", cancellationToken);
             set(ConnectorCheckIds.ProvisioningProbe, CheckStatus.Verified,
-                "A temporary database was created, pgvector enabled, a table created and used" +
-                (settings.HasRuntimeRole ? " by the runtime role" : "") + ", and the database removed again.", null);
+                settings.HasRuntimeRole ? ServiceMessages.PgProbeOkRuntime : ServiceMessages.PgProbeOk, null);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             set(ConnectorCheckIds.ProvisioningProbe, CheckStatus.Failed, ex is PostgresException pg
-                ? $"Provisioning failed: {pg.MessageText}" : $"Provisioning failed: {Classify(ex, settings).Message}", null);
+                ? ServiceMessages.Format(ServiceMessages.PgProbeFailed, pg.MessageText) : ServiceMessages.Format(ServiceMessages.PgProbeFailed, Classify(ex, settings).Message), null);
         }
         finally
         {
@@ -378,7 +376,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         {
             var exists = await admin.ExecuteScalarAsync<bool>(new CommandDefinition("SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = @databaseName)",
                 new { databaseName }, cancellationToken: cancellationToken));
-            if (exists) throw new InvalidOperationException($"A database named '{databaseName}' already exists on the server.");
+            if (exists) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.PgDatabaseExists, databaseName));
             await using var create = new NpgsqlCommand($"CREATE DATABASE {QuoteIdentifier(databaseName)}", admin);
             await create.ExecuteNonQueryAsync(cancellationToken);
         }

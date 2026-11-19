@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using ContextIndex.Core.Storage;
@@ -57,8 +58,7 @@ public sealed class KnowledgeStoreRouter(
         {
             logger.LogWarning(ex, "The {Provider} knowledge database of project {Project} could not be opened", database.Provider, database.ProjectId);
             throw new ProjectStorageUnavailableException(
-                $"The {ProviderName(database.Provider)} knowledge database of project '{database.ProjectId}' is unavailable. It was not replaced by another database; " +
-                "check the database server and the connection profile.", database.ProjectId);
+                ServiceMessages.Format(ServiceMessages.StorageDatabaseUnavailable, ProviderName(database.Provider), database.ProjectId), database.ProjectId);
         }
     }
 
@@ -131,13 +131,12 @@ public sealed class KnowledgeStoreRouter(
                 }
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
-                    failures.Add(group.Projects, string.Create(CultureInfo.InvariantCulture,
-                        $"The project's knowledge database did not answer within {Storage.ProjectQueryTimeoutSeconds} seconds."));
+                    failures.Add(group.Projects, ServiceMessages.Format(ServiceMessages.StorageQueryTimeout, Storage.ProjectQueryTimeoutSeconds));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     logger.LogWarning(ex, "Federated read failed for projects {Projects}", string.Join(", ", group.Projects));
-                    failures.Add(group.Projects, ex is ProjectStorageUnavailableException ? ex.Message : "The project's knowledge database returned an error.");
+                    failures.Add(group.Projects, ex is ProjectStorageUnavailableException ? ex.Message : ServiceMessages.StorageQueryError);
                 }
             }
             finally

@@ -132,7 +132,7 @@
                         <ul class="ci-partial-list">
                             @foreach (var failure in response.FailedProjects)
                             {
-                                <li><span class="ci-mono">@failure.ProjectId</span>: @failure.Reason</li>
+                                <li><span class="ci-mono">@failure.ProjectId</span>: @L.Localize(failure.Reason)</li>
                             }
                         </ul>
                     </Callout>

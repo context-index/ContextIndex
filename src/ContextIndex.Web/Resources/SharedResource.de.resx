@@ -2107,4 +2107,147 @@
   <data name="ValidateFull" xml:space="preserve"><value>Zertifizierungsstelle und Hostname</value></data>
   <data name="ValidateNone" xml:space="preserve"><value>Keine (nur verschlüsseln)</value></data>
   <data name="EstimatedChangeDuration" xml:space="preserve"><value>Geschätzte Dauer</value></data>
+  <data name="Svc_ConnectorExists" xml:space="preserve"><value>Ein {0}-Verbindungsprofil existiert bereits. Bearbeiten oder ersetzen Sie es; ein zweites Profil ist nicht erlaubt.</value></data>
+  <data name="Svc_ConnectorTypeUnavailable" xml:space="preserve"><value>Der Verbindungstyp '{0}' ist in dieser Version nicht verfügbar.</value></data>
+  <data name="Svc_ConnectorProfileMissing" xml:space="preserve"><value>Es gibt kein {0}-Verbindungsprofil.</value></data>
+  <data name="Svc_ConnectorChangedConcurrently" xml:space="preserve"><value>Das Verbindungsprofil wurde von jemand anderem geändert. Laden Sie es neu und wenden Sie Ihre Änderungen erneut an.</value></data>
+  <data name="Svc_ConnectorInUse" xml:space="preserve"><value>Das Verbindungsprofil wird von {0} Projekt(en) verwendet ({1}). Verschieben Sie diese zuerst in eine andere Datenbank.</value></data>
+  <data name="Svc_ConnectorHostInvalid" xml:space="preserve"><value>Geben Sie einen Hostnamen oder eine IP-Adresse ein.</value></data>
+  <data name="Svc_ConnectorPortRange" xml:space="preserve"><value>Der Port muss zwischen 1 und 65535 liegen.</value></data>
+  <data name="Svc_ConnectorRoleInvalid" xml:space="preserve"><value>Geben Sie einen gültigen PostgreSQL-Rollennamen ein.</value></data>
+  <data name="Svc_ConnectorPasswordRequired" xml:space="preserve"><value>Ein Passwort ist erforderlich.</value></data>
+  <data name="Svc_ConnectorPasswordTooLong" xml:space="preserve"><value>Das Passwort ist zu lang.</value></data>
+  <data name="Svc_ConnectorRuntimeRoleSame" xml:space="preserve"><value>Die Laufzeitrolle muss sich von der Bereitstellungsrolle unterscheiden (oder leer bleiben).</value></data>
+  <data name="Svc_ConnectorTlsModeInvalid" xml:space="preserve"><value>Der TLS-Modus muss disable, prefer oder require sein.</value></data>
+  <data name="Svc_ConnectorValidationInvalid" xml:space="preserve"><value>Die Zertifikatsprüfung muss none, ca oder full sein.</value></data>
+  <data name="Svc_ConnectorCertificateMissing" xml:space="preserve"><value>Wählen Sie eine Zertifikatsdatei aus dem Ordner certificates des Datenverzeichnisses.</value></data>
+  <data name="Svc_ConnectorConnectTimeoutRange" xml:space="preserve"><value>Das Verbindungs-Timeout muss zwischen 1 und 300 Sekunden liegen.</value></data>
+  <data name="Svc_ConnectorCommandTimeoutRange" xml:space="preserve"><value>Das Befehls-Timeout muss zwischen 1 und 3600 Sekunden liegen.</value></data>
+  <data name="Svc_ConnectorDatabaseNameInvalid" xml:space="preserve"><value>Geben Sie einen gültigen Datenbanknamen ein.</value></data>
+  <data name="Svc_ConnectorNameTooLong" xml:space="preserve"><value>Der Name ist zu lang.</value></data>
+  <data name="Svc_ConnectorAdministratorRequired" xml:space="preserve"><value>Zum Verwalten von Datenbankverbindungen ist die Administratorberechtigung erforderlich.</value></data>
+  <data name="Svc_StorageProviderInvalid" xml:space="preserve"><value>Der Datenbankanbieter muss sqlite, postgresql oder shared sein.</value></data>
+  <data name="Svc_StorageFallbackSqliteOnly" xml:space="preserve"><value>Eine bestätigte Ausweichlösung verwendet immer SQLite.</value></data>
+  <data name="Svc_StorageSharedNotAllowed" xml:space="preserve"><value>Neue Projekte können die gemeinsame Datenbank nicht verwenden: Der Kompatibilitätsmodus ist nicht aktiviert (ContextIndex:Storage:AllowSharedStorage).</value></data>
+  <data name="Svc_StorageSqliteCreateFailed" xml:space="preserve"><value>Die SQLite-Datenbank des Projekts konnte nicht angelegt werden. Prüfen Sie freien Speicherplatz und Berechtigungen des Datenverzeichnisses.</value></data>
+  <data name="Svc_StoragePostgresNotInBuild" xml:space="preserve"><value>PostgreSQL ist in dieser Version nicht verfügbar.</value></data>
+  <data name="Svc_StoragePostgresNotConfigured" xml:space="preserve"><value>Es ist keine PostgreSQL-Verbindung eingerichtet (Administration → Datenbankverbindungen).</value></data>
+  <data name="Svc_StoragePostgresNotVerified" xml:space="preserve"><value>Die PostgreSQL-Verbindung konnte nicht bestätigt werden.</value></data>
+  <data name="Svc_StorageNoFreeName" xml:space="preserve"><value>Auf dem Server wurde kein freier Datenbankname gefunden.</value></data>
+  <data name="Svc_StorageProvisioningFailed" xml:space="preserve"><value>Die Bereitstellung der PostgreSQL-Datenbank ist fehlgeschlagen: {0}</value></data>
+  <data name="Svc_StorageProvisioningUnavailable" xml:space="preserve"><value>PostgreSQL kann für dieses Projekt keine Datenbank bereitstellen. Das Projekt wurde nicht angelegt. Sie können stattdessen SQLite verwenden (ausdrückliche Bestätigung erforderlich) und das Projekt später nach PostgreSQL verschieben.</value></data>
+  <data name="Svc_StorageMaxDatabases" xml:space="preserve"><value>Die maximale Anzahl an Projektdatenbanken ist erreicht.</value></data>
+  <data name="Svc_StorageTargetRequired" xml:space="preserve"><value>Wählen Sie den Anbieter der Zieldatenbank.</value></data>
+  <data name="Svc_StorageTargetInvalid" xml:space="preserve"><value>Das Ziel muss eine eigene SQLite- oder PostgreSQL-Datenbank sein.</value></data>
+  <data name="Svc_StorageMethodInvalid" xml:space="preserve"><value>Die Methode muss copy (Daten migrieren) oder reindex (aus den Quellen neu aufbauen) sein.</value></data>
+  <data name="Svc_StorageChangeRunning" xml:space="preserve"><value>Für dieses Projekt läuft bereits ein anderer Datenbankwechsel.</value></data>
+  <data name="Svc_StorageCopySourceUnreadable" xml:space="preserve"><value>Die aktuelle Datenbank kann nicht gelesen werden, daher können ihre Daten nicht kopiert werden. Verwenden Sie stattdessen die Neuindexierung.</value></data>
+  <data name="Svc_StorageReindexSourceUnreadable" xml:space="preserve"><value>Die aktuelle Datenbank kann nicht gelesen werden; das Projekt wird aus seinen Quellordnern neu aufgebaut.</value></data>
+  <data name="Svc_StorageDiskSpace" xml:space="preserve"><value>Nicht genug freier Speicherplatz für die neue SQLite-Datenbank (etwa {0} MB benötigt, {1} MB frei).</value></data>
+  <data name="Svc_StorageDiskSpaceUnknown" xml:space="preserve"><value>Der freie Speicherplatz konnte nicht ermittelt werden.</value></data>
+  <data name="Svc_StorageAlreadySqlite" xml:space="preserve"><value>Das Projekt verwendet bereits eine eigene SQLite-Datenbank; der Wechsel baut sie in eine neue SQLite-Datei um.</value></data>
+  <data name="Svc_StoragePostgresProblem" xml:space="preserve"><value>PostgreSQL-Server: {0}</value></data>
+  <data name="Svc_StorageNotEncrypted" xml:space="preserve"><value>Die PostgreSQL-Verbindung ist nicht mit TLS verschlüsselt.</value></data>
+  <data name="Svc_StorageReindexWarning" xml:space="preserve"><value>Die Neuindexierung baut Dokumente, Abschnitte, Embeddings und Beziehungen aus den Quellordnern neu auf. Wissen, das die aktuellen Quellen nicht reproduzieren (seit dem letzten Lauf gelöschte oder geänderte Dateien, Verlauf früherer Läufe, Analysezustand), wird nicht übernommen.</value></data>
+  <data name="Svc_StorageNoSourceFolders" xml:space="preserve"><value>Das Projekt hat keine aktivierten Quellordner für den Neuaufbau.</value></data>
+  <data name="Svc_StorageCopyWarning" xml:space="preserve"><value>Das Kopieren übernimmt Dokumente, Abschnitte, Fakten, Beziehungen, Analysezustand und Vektoren mit ihren Kennungen in die neue Datenbank. In Links oder Lesezeichen gezeigte Wissens-IDs ändern sich, weil sie den Datenbank-Slot enthalten.</value></data>
+  <data name="Svc_StorageVectorsCopied" xml:space="preserve"><value>Vektoren von {0} Embedding-Modellen werden kopiert; Vektoren nicht mehr verwendeter Modelle werden später entfernt.</value></data>
+  <data name="Svc_StorageOriginalKept" xml:space="preserve"><value>Die aktuelle Datenbank bleibt unverändert, bis die neue geprüft ist, und wird danach nicht automatisch gelöscht.</value></data>
+  <data name="Svc_StorageConfirmWarning" xml:space="preserve"><value>Bestätigen Sie die Warnung, bevor Sie die Datenbank wechseln.</value></data>
+  <data name="Svc_StorageConfirmNameChange" xml:space="preserve"><value>Geben Sie den Projektnamen exakt ein, um den Datenbankwechsel zu bestätigen.</value></data>
+  <data name="Svc_StorageCannotChange" xml:space="preserve"><value>Die Datenbank kann nicht gewechselt werden: {0}</value></data>
+  <data name="Svc_StorageJobWaiting" xml:space="preserve"><value>Wartet auf den Start.</value></data>
+  <data name="Svc_StorageTargetCreateFailed" xml:space="preserve"><value>Die neue {0}-Datenbank konnte nicht angelegt werden: {1}</value></data>
+  <data name="Svc_StorageJobNotFound" xml:space="preserve"><value>Der Datenbankwechsel wurde nicht gefunden.</value></data>
+  <data name="Svc_StorageConfirmName" xml:space="preserve"><value>Geben Sie den Projektnamen zur Bestätigung exakt ein.</value></data>
+  <data name="Svc_StorageChangeInProgress" xml:space="preserve"><value>Für dieses Projekt läuft ein Datenbankwechsel.</value></data>
+  <data name="Svc_StorageDatabaseNotFound" xml:space="preserve"><value>Die Datenbank wurde nicht gefunden.</value></data>
+  <data name="Svc_StorageOnlyRetiredReactivate" xml:space="preserve"><value>Nur eine stillgelegte Datenbank des Projekts kann reaktiviert werden.</value></data>
+  <data name="Svc_StorageRetiredMissing" xml:space="preserve"><value>Die stillgelegte Datenbank existiert nicht mehr.</value></data>
+  <data name="Svc_StorageAlreadyShared" xml:space="preserve"><value>Das Projekt verwendet bereits die gemeinsame Datenbank.</value></data>
+  <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>Das Projekt wird gerade indexiert; versuchen Sie es nach dem Lauf erneut.</value></data>
+  <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>Nur stillgelegte oder fehlgeschlagene Datenbanken können entfernt werden; die aktive Datenbank eines Projekts kann nicht gelöscht werden.</value></data>
+  <data name="Svc_StorageStillShared" xml:space="preserve"><value>Das Projekt verwendet noch die gemeinsame Datenbank.</value></data>
+  <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>Zum Ändern von Projektdatenbanken ist die Administratorberechtigung erforderlich.</value></data>
+  <data name="Svc_JobRestarted" xml:space="preserve"><value>Die Anwendung wurde während des Wechsels neu gestartet.</value></data>
+  <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>Wartet, bis das Projekt nicht mehr indexiert wird.</value></data>
+  <data name="Svc_JobCancelled" xml:space="preserve"><value>Der Wechsel wurde abgebrochen.</value></data>
+  <data name="Svc_JobSourceChanged" xml:space="preserve"><value>Die Datenbank des Projekts hat sich nach dem Einreihen des Jobs geändert.</value></data>
+  <data name="Svc_JobTargetNotEmpty" xml:space="preserve"><value>Die neue Datenbank ist nicht leer.</value></data>
+  <data name="Svc_JobCopying" xml:space="preserve"><value>Dokumente, Abschnitte, Fakten und Beziehungen werden kopiert.</value></data>
+  <data name="Svc_JobCopied" xml:space="preserve"><value>{0} von {1} Dokumenten kopiert.</value></data>
+  <data name="Svc_JobCopyingVectors" xml:space="preserve"><value>Vektoren werden kopiert.</value></data>
+  <data name="Svc_JobRebuilding" xml:space="preserve"><value>Das Wissen wird aus den Quellordnern neu aufgebaut.</value></data>
+  <data name="Svc_JobValidating" xml:space="preserve"><value>Datensatzanzahlen, Beziehungen und Suche werden geprüft.</value></data>
+  <data name="Svc_JobValidationFailed" xml:space="preserve"><value>Die Prüfung ist fehlgeschlagen: {0}</value></data>
+  <data name="Svc_JobSwitching" xml:space="preserve"><value>Das Projekt wird auf die neue Datenbank umgestellt.</value></data>
+  <data name="Svc_JobDoneFromShared" xml:space="preserve"><value>Das Projekt verwendet jetzt eine eigene Datenbank. Seine Zeilen in der gemeinsamen Datenbank wurden aufbewahrt und können von einem Administrator entfernt werden.</value></data>
+  <data name="Svc_JobDone" xml:space="preserve"><value>Das Projekt verwendet jetzt die neue Datenbank. Die bisherige Datenbank wurde aufbewahrt und kann von einem Administrator reaktiviert oder entfernt werden.</value></data>
+  <data name="Svc_JobReindexFinished" xml:space="preserve"><value>Neuindexierung beendet: {0}. {1}</value></data>
+  <data name="Svc_JobRolledBackRemoved" xml:space="preserve"><value>Das Projekt verwendet weiterhin seine ursprüngliche Datenbank. Die neue Datenbank wurde entfernt.</value></data>
+  <data name="Svc_JobRolledBack" xml:space="preserve"><value>Das Projekt verwendet weiterhin seine ursprüngliche Datenbank.</value></data>
+  <data name="Svc_JobDatabaseError" xml:space="preserve"><value>Ein Datenbankfehler ist aufgetreten: {0}</value></data>
+  <data name="Svc_JobUnexpectedError" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten ({0}); siehe Serverprotokoll.</value></data>
+  <data name="Svc_StorageBeingProvisioned" xml:space="preserve"><value>Die Wissensdatenbank des Projekts '{0}' wird noch bereitgestellt.</value></data>
+  <data name="Svc_StorageDatabaseUnavailable" xml:space="preserve"><value>Die {0}-Wissensdatenbank des Projekts '{1}' ist nicht verfügbar. Sie wurde nicht durch eine andere Datenbank ersetzt; prüfen Sie den Datenbankserver und das Verbindungsprofil.</value></data>
+  <data name="Svc_StorageQueryTimeout" xml:space="preserve"><value>Die Wissensdatenbank des Projekts hat nicht innerhalb von {0} Sekunden geantwortet.</value></data>
+  <data name="Svc_StorageQueryError" xml:space="preserve"><value>Die Wissensdatenbank des Projekts hat einen Fehler gemeldet.</value></data>
+  <data name="Svc_StorageProjectNotManageable" xml:space="preserve"><value>Projekt '{0}' wurde nicht gefunden, oder Sie können es nicht verwalten.</value></data>
+  <data name="Svc_StorageHealthy" xml:space="preserve"><value>Verbunden und Wissensschema in {0} ms gelesen.</value></data>
+  <data name="Svc_StorageHealthTimeout" xml:space="preserve"><value>Die Datenbank hat nicht innerhalb von 30 Sekunden geantwortet.</value></data>
+  <data name="Svc_StorageHealthError" xml:space="preserve"><value>Die Datenbank konnte nicht geöffnet oder gelesen werden; siehe Serverprotokoll.</value></data>
+  <data name="Svc_StorageProviderNotInBuild" xml:space="preserve"><value>Der Anbieter {0} ist in dieser Version nicht verfügbar.</value></data>
+  <data name="Svc_StorageNoConnectorForProject" xml:space="preserve"><value>Die PostgreSQL-Datenbank des Projekts '{0}' kann nicht geöffnet werden: Es ist kein PostgreSQL-Verbindungsprofil eingerichtet.</value></data>
+  <data name="Svc_StoragePostgresBusy" xml:space="preserve"><value>Zu viele PostgreSQL-Projektdatenbanken sind gleichzeitig in Gebrauch; versuchen Sie es gleich erneut (ContextIndex:Storage:PostgresMaxOpenDatabases).</value></data>
+  <data name="Svc_PgAccepted" xml:space="preserve"><value>Der Server {0} hat die Verbindung angenommen.</value></data>
+  <data name="Svc_PgSignedIn" xml:space="preserve"><value>Angemeldet als '{0}'.</value></data>
+  <data name="Svc_PgReachable" xml:space="preserve"><value>Der Server {0} ist erreichbar.</value></data>
+  <data name="Svc_PgNotTestedUnreachable" xml:space="preserve"><value>Nicht geprüft (der Server war nicht erreichbar).</value></data>
+  <data name="Svc_PgVersionUnsupported" xml:space="preserve"><value>PostgreSQL {0} wird nicht unterstützt; Version {1} oder neuer ist erforderlich.</value></data>
+  <data name="Svc_PgSuperuser" xml:space="preserve"><value>'{0}' ist ein Superuser (eine Rolle mit nur CREATEDB genügt und ist sicherer).</value></data>
+  <data name="Svc_PgCreateDb" xml:space="preserve"><value>'{0}' hat das Recht CREATEDB.</value></data>
+  <data name="Svc_PgNoCreateDb" xml:space="preserve"><value>'{0}' kann keine Datenbanken anlegen. Erteilen Sie das Recht mit: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgVectorMissing" xml:space="preserve"><value>Die Erweiterung pgvector ist auf dem Server nicht installiert. Installieren Sie das pgvector-Paket für diese PostgreSQL-Version.</value></data>
+  <data name="Svc_PgVectorNotTested" xml:space="preserve"><value>Nicht geprüft (pgvector ist nicht verfügbar).</value></data>
+  <data name="Svc_PgVectorAvailable" xml:space="preserve"><value>pgvector {0} ist verfügbar.</value></data>
+  <data name="Svc_PgVectorSuperuser" xml:space="preserve"><value>Superuser können pgvector in neuen Datenbanken aktivieren.</value></data>
+  <data name="Svc_PgVectorTrusted" xml:space="preserve"><value>pgvector ist eine vertrauenswürdige Erweiterung: Der Eigentümer einer neuen Projektdatenbank kann sie aktivieren.</value></data>
+  <data name="Svc_PgVectorTemplate" xml:space="preserve"><value>pgvector {0} ist in template1 installiert: Neue Projektdatenbanken übernehmen es.</value></data>
+  <data name="Svc_PgVectorTrustedNoCreate" xml:space="preserve"><value>pgvector ist vertrauenswürdig, aber diese Rolle kann keine Datenbanken anlegen (und besitzen).</value></data>
+  <data name="Svc_PgVectorUntrusted" xml:space="preserve"><value>pgvector ist auf diesem Server keine vertrauenswürdige Erweiterung: Nur ein Superuser kann sie aktivieren. Installieren Sie sie in template1 (neue Datenbanken übernehmen sie) oder markieren Sie sie als vertrauenswürdig.</value></data>
+  <data name="Svc_PgSchemaOwner" xml:space="preserve"><value>Projektdatenbanken gehören dieser Rolle, daher kann sie deren Schema anlegen und migrieren.</value></data>
+  <data name="Svc_PgSchemaNoCreateDb" xml:space="preserve"><value>Ohne CREATEDB kann diese Rolle keine Projektdatenbanken und deren Schema besitzen.</value></data>
+  <data name="Svc_PgNotTestedNoConnection" xml:space="preserve"><value>Nicht geprüft (keine Verbindung).</value></data>
+  <data name="Svc_PgProbeNoCreateDb" xml:space="preserve"><value>Nicht ausgeführt (diese Rolle kann keine Datenbanken anlegen).</value></data>
+  <data name="Svc_PgProbeNotAuthorized" xml:space="preserve"><value>Nicht ausgeführt. Erlauben Sie den Bereitstellungstest, um eine temporäre Datenbank anzulegen und zu entfernen.</value></data>
+  <data name="Svc_PgTimeoutPlain" xml:space="preserve"><value>Der Server hat nicht innerhalb von {0} Sekunden geantwortet.</value></data>
+  <data name="Svc_PgAuthFailed" xml:space="preserve"><value>Die Anmeldung für '{0}' ist fehlgeschlagen: Prüfen Sie Benutzername und Passwort (und pg_hba.conf für diese Client-Adresse).</value></data>
+  <data name="Svc_PgMaintenanceMissing" xml:space="preserve"><value>Die Wartungsdatenbank '{0}' existiert auf {1} nicht.</value></data>
+  <data name="Svc_PgRefusesConnections" xml:space="preserve"><value>Der Server {0} hat neue Verbindungen abgelehnt ({1}). Versuchen Sie es später erneut.</value></data>
+  <data name="Svc_PgRejected" xml:space="preserve"><value>Der Server hat die Verbindung abgelehnt: {0}</value></data>
+  <data name="Svc_PgTimeoutListen" xml:space="preserve"><value>{0} hat nicht innerhalb von {1} Sekunden geantwortet. Prüfen Sie Hostname, Port, Firewall und ob PostgreSQL auf dieser Adresse lauscht.</value></data>
+  <data name="Svc_PgTlsHandshake" xml:space="preserve"><value>Der TLS-Handshake mit {0} ist fehlgeschlagen: Das Serverzertifikat konnte nicht geprüft werden ({1}). Wählen Sie das ausstellende Stammzertifikat, verwenden Sie einen zum Zertifikat passenden Hostnamen oder lockern Sie die Prüfung.</value></data>
+  <data name="Svc_PgHostUnknown" xml:space="preserve"><value>Der Hostname '{0}' konnte nicht aufgelöst werden.</value></data>
+  <data name="Svc_PgRefused" xml:space="preserve"><value>Die Verbindung zu {0} wurde abgelehnt: Auf diesem Port lauscht kein PostgreSQL-Server.</value></data>
+  <data name="Svc_PgTimedOut" xml:space="preserve"><value>Die Verbindung zu {0} ist abgelaufen. Prüfen Sie Firewall und Netzwerkroute.</value></data>
+  <data name="Svc_PgTimeoutShort" xml:space="preserve"><value>{0} hat nicht innerhalb von {1} Sekunden geantwortet. Prüfen Sie Hostname, Port und Firewall.</value></data>
+  <data name="Svc_PgTlsNotNegotiated" xml:space="preserve"><value>TLS konnte mit {0} nicht ausgehandelt werden: {1} Wählen Sie einen anderen TLS-Modus oder aktivieren Sie SSL auf dem Server.</value></data>
+  <data name="Svc_PgCouldNotConnect" xml:space="preserve"><value>Verbindung zu {0} nicht möglich: {1}.</value></data>
+  <data name="Svc_PgTlsVerified" xml:space="preserve"><value>Verschlüsselt mit {0} ({1}); {2}.</value></data>
+  <data name="Svc_PgTlsValidatedFull" xml:space="preserve"><value>Zertifikat und Hostname geprüft</value></data>
+  <data name="Svc_PgTlsValidatedCa" xml:space="preserve"><value>Zertifikatskette geprüft (Hostname nicht geprüft)</value></data>
+  <data name="Svc_PgTlsNotValidated" xml:space="preserve"><value>verschlüsselt, aber das Serverzertifikat wird NICHT geprüft</value></data>
+  <data name="Svc_PgTlsNotValidatedPrefer" xml:space="preserve"><value>verschlüsselt, aber das Serverzertifikat wird NICHT geprüft (TLS-Modus prefer)</value></data>
+  <data name="Svc_PgTlsDisabled" xml:space="preserve"><value>TLS ist für dieses Profil deaktiviert: Zugangsdaten und Daten werden unverschlüsselt übertragen.</value></data>
+  <data name="Svc_PgTlsMissing" xml:space="preserve"><value>Der Server hat kein TLS ausgehandelt: Die Verbindung ist unverschlüsselt. Aktivieren Sie ssl auf dem Server oder verwenden Sie den TLS-Modus require.</value></data>
+  <data name="Svc_PgNoRuntimeRole" xml:space="preserve"><value>Es ist keine eigene Laufzeitrolle eingerichtet: Die Bereitstellungsrolle liest und schreibt auch die Projektdatenbanken.</value></data>
+  <data name="Svc_PgRuntimeCanCreate" xml:space="preserve"><value>'{0}' hat sich angemeldet, kann aber Datenbanken anlegen; eine Laufzeitrolle sollte weder CREATEDB noch Superuser-Rechte haben.</value></data>
+  <data name="Svc_PgRuntimeLeastPrivilege" xml:space="preserve"><value>'{0}' hat sich angemeldet und hat keine Rechte zum Anlegen von Datenbanken (least privilege).</value></data>
+  <data name="Svc_PgNoProjectDatabases" xml:space="preserve"><value>Noch keine Projektdatenbank verwendet diese Verbindung.</value></data>
+  <data name="Svc_PgProjectDatabasesOk" xml:space="preserve"><value>Alle {0} Projektdatenbank(en) sind erreichbar.</value></data>
+  <data name="Svc_PgProjectDatabasesFailed" xml:space="preserve"><value>{0} von {1} Projektdatenbank(en) sind nicht erreichbar: {2}.</value></data>
+  <data name="Svc_PgProbeOk" xml:space="preserve"><value>Eine temporäre Datenbank wurde angelegt, pgvector aktiviert, eine Tabelle angelegt und verwendet und die Datenbank wieder entfernt.</value></data>
+  <data name="Svc_PgProbeOkRuntime" xml:space="preserve"><value>Eine temporäre Datenbank wurde angelegt, pgvector aktiviert, eine Tabelle von der Laufzeitrolle angelegt und verwendet und die Datenbank wieder entfernt.</value></data>
+  <data name="Svc_PgProbeFailed" xml:space="preserve"><value>Die Bereitstellung ist fehlgeschlagen: {0}</value></data>
+  <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Auf dem Server existiert bereits eine Datenbank namens '{0}'.</value></data>
 </root>

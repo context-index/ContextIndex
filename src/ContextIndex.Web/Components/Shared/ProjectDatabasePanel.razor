@@ -31,10 +31,10 @@
                         else
                         {
                             <StatusChip Kind="@(status.Healthy == true ? StatusKind.Success : StatusKind.Failed)"
-                                        Label="@(status.Healthy == true ? L["DatabaseHealthy"] : L["DatabaseUnhealthy"])" Title="@status.HealthMessage" />
+                                        Label="@(status.Healthy == true ? L["DatabaseHealthy"] : L["DatabaseUnhealthy"])" Title="@L.Localize(status.HealthMessage)" />
                             @if (status.Healthy == false && !string.IsNullOrEmpty(status.HealthMessage))
                             {
-                                <div class="ci-small ci-error-text">@status.HealthMessage</div>
+                                <div class="ci-small ci-error-text">@L.Localize(status.HealthMessage)</div>
                             }
                         }
                     </dd>
@@ -68,10 +68,10 @@
                         {
                             <StatusChip Kind="@JobKind(job.Status)" Label="@JobLabel(job.Status)" Detail="@(JobOpen ? $"{job.Progress}%" : null)"
                                         Progress="@(JobOpen ? job.Progress : null)" ShowBar="@JobOpen" />
-                            <div class="ci-small ci-text-2">@job.Message</div>
+                            <div class="ci-small ci-text-2">@L.Localize(job.Message)</div>
                             @if (!string.IsNullOrEmpty(job.Error))
                             {
-                                <div class="ci-small ci-error-text">@job.Error</div>
+                                <div class="ci-small ci-error-text">@L.Localize(job.Error)</div>
                             }
                         }
                         else
@@ -153,13 +153,13 @@
                     </dl>
                     @foreach (var blocker in plan.Blockers)
                     {
-                        <Callout Tone="Tone.Error" Dense="true">@blocker</Callout>
+                        <Callout Tone="Tone.Error" Dense="true">@L.Localize(blocker)</Callout>
                     }
                     <Callout Tone="Tone.Warning" Title="@L["MigrationWarningTitle"]" data-testid="migration-warning">
                         <ul class="ci-list-plain">
                             @foreach (var warning in plan.Warnings)
                             {
-                                <li>@warning</li>
+                                <li>@L.Localize(warning)</li>
                             }
                             <li>@L["MigrationDowntimeHint"]</li>
                         </ul>

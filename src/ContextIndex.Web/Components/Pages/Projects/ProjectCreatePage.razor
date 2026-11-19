@@ -144,7 +144,7 @@
                                 <ul>
                                     @foreach (var reason in unavailable.Reasons)
                                     {
-                                        <li>@reason</li>
+                                        <li>@L.Localize(reason)</li>
                                     }
                                 </ul>
                             </ChildContent>
@@ -377,7 +377,7 @@
     {
         if (unavailable is null) return;
         var reasons = string.Join(" ", unavailable.Reasons);
-        if (!await Confirm.AskAsync(L["UseSqliteInstead"], L["UseSqliteInsteadConfirm", reasons], L["UseSqliteInstead"], L["Cancel"])) return;
+        if (!await Confirm.AskAsync(L["UseSqliteInstead"], L["UseSqliteInsteadConfirm", string.Join(" ", unavailable.Reasons.Select(r => L.Localize(r)))], L["UseSqliteInstead"], L["Cancel"])) return;
         storage = ProjectStorageProviders.Sqlite;
         fallback = new ProjectStorageRequest { Provider = ProjectStorageProviders.Sqlite, FallbackConfirmed = true, FallbackReason = reasons };
         await CreateAsync(false);

@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
@@ -142,11 +143,11 @@ public sealed class StorageJobService(
     {
         RequireAdministrator(scope);
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
-            ?? throw new NotFoundException($"Project '{projectId}' was not found.");
-        var target = ProjectStorageProviders.Normalize(targetProvider) ?? throw new ArgumentException("Choose the target database provider.");
-        if (!Targets.Contains(target)) throw new ArgumentException("The target must be a dedicated SQLite or PostgreSQL database.");
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
+        var target = ProjectStorageProviders.Normalize(targetProvider) ?? throw new ArgumentException(ServiceMessages.StorageTargetRequired);
+        if (!Targets.Contains(target)) throw new ArgumentException(ServiceMessages.StorageTargetInvalid);
         var chosen = method?.Trim().ToLowerInvariant() ?? StorageJobMethods.Copy;
-        if (!StorageJobMethods.All.Contains(chosen)) throw new ArgumentException("The method must be copy (migrate data) or reindex (rebuild from sources).");
+        if (!StorageJobMethods.All.Contains(chosen)) throw new ArgumentException(ServiceMessages.StorageMethodInvalid);
 
         var route = await catalog.RouteAsync(projectId, cancellationToken);
         var current = catalog.Describe(route);
@@ -154,7 +155,7 @@ public sealed class StorageJobService(
         var warnings = new List<string>();
         if (route.UnavailableReason is { } unavailable) blockers.Add(unavailable);
         if (await db.StorageJobs.AnyAsync(j => j.ProjectId == projectId && StorageJobStatuses.Open.Contains(j.Status), cancellationToken))
-            blockers.Add("Another database change of this project is already running.");
+            blockers.Add(ServiceMessages.StorageChangeRunning);
 
         KnowledgeCounts counts = new();
         long estimated = 0;
@@ -169,8 +170,8 @@ public sealed class StorageJobService(
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogWarning(ex, "Reading the current database of {Project} failed", projectId);
-                if (chosen == StorageJobMethods.Copy) blockers.Add("The current database cannot be read, so its data cannot be copied. Use reindex instead.");
-                else warnings.Add("The current database cannot be read; the project will be rebuilt from its source folders.");
+                if (chosen == StorageJobMethods.Copy) blockers.Add(ServiceMessages.StorageCopySourceUnreadable);
+                else warnings.Add(ServiceMessages.StorageReindexSourceUnreadable);
             }
         }
         // A conservative estimate: data plus full-text and vector indexes, with headroom.
@@ -183,38 +184,36 @@ public sealed class StorageJobService(
             {
                 Directory.CreateDirectory(locator.SqliteDirectory);
                 free = new DriveInfo(Path.GetPathRoot(locator.SqliteDirectory)!).AvailableFreeSpace;
-                if (free < estimated) blockers.Add($"Not enough free disk space for the new SQLite database (about {Mb(estimated)} MB needed, {Mb(free.Value)} MB free).");
+                if (free < estimated) blockers.Add(ServiceMessages.Format(ServiceMessages.StorageDiskSpace, Mb(estimated), Mb(free.Value)));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                warnings.Add("The free disk space could not be determined.");
+                warnings.Add(ServiceMessages.StorageDiskSpaceUnknown);
             }
             if (current.Provider == StorageProviderKind.Sqlite && current.Layout == StorageLayout.Dedicated)
-                warnings.Add("The project already uses a dedicated SQLite database; the change rebuilds it into a new SQLite file.");
+                warnings.Add(ServiceMessages.StorageAlreadySqlite);
         }
         else
         {
             var report = await connectors.PreflightAsync(ConnectorTypes.PostgreSql, cancellationToken);
-            if (report is null) blockers.Add("No PostgreSQL connection is configured (Administration → Database connections).");
-            else if (!report.CanProvision) blockers.AddRange(report.BlockingProblems().Select(p => "PostgreSQL: " + p));
-            else if (report.Status(ConnectorCheckIds.Tls) != CheckStatus.Verified) warnings.Add("The PostgreSQL connection is not encrypted with TLS.");
+            if (report is null) blockers.Add(ServiceMessages.StoragePostgresNotConfigured);
+            else if (!report.CanProvision) blockers.AddRange(report.BlockingProblems().Select(p => ServiceMessages.Format(ServiceMessages.StoragePostgresProblem, p)));
+            else if (report.Status(ConnectorCheckIds.Tls) != CheckStatus.Verified) warnings.Add(ServiceMessages.StorageNotEncrypted);
         }
 
         if (chosen == StorageJobMethods.Reindex)
         {
-            warnings.Add("Reindexing rebuilds documents, chunks, embeddings and relationships from the source folders. Knowledge that cannot be " +
-                         "reproduced from the current sources (files deleted or changed since the last run, history of earlier runs, analyzer state) is not carried over.");
+            warnings.Add(ServiceMessages.StorageReindexWarning);
             var folders = await projects.SourceFolders.AsNoTracking().Where(f => f.ProjectId == projectId && f.Enabled).ToListAsync(cancellationToken);
-            if (folders.Count == 0) blockers.Add("The project has no enabled source folders to rebuild from.");
+            if (folders.Count == 0) blockers.Add(ServiceMessages.StorageNoSourceFolders);
         }
         else
         {
-            warnings.Add("Copying keeps documents, chunks, facts, relationships, analyzer state and vectors with their identifiers inside the new database. " +
-                         "Knowledge ids shown in links or bookmarks change because they include the database slot.");
+            warnings.Add(ServiceMessages.StorageCopyWarning);
             if (counts.EmbeddingsByModel.Count > 1)
-                warnings.Add($"Vectors of {counts.EmbeddingsByModel.Count} embedding models are copied; vectors of models no longer in use are pruned later.");
+                warnings.Add(ServiceMessages.Format(ServiceMessages.StorageVectorsCopied, counts.EmbeddingsByModel.Count));
         }
-        warnings.Add("The current database is kept unchanged until the new one is validated, and is not deleted automatically afterwards.");
+        warnings.Add(ServiceMessages.StorageOriginalKept);
 
         var rows = counts.Documents + counts.Chunks + counts.Sections + counts.Entities + counts.Relations + counts.EmbeddingsByModel.Values.Sum();
         var seconds = chosen == StorageJobMethods.Copy
@@ -243,11 +242,11 @@ public sealed class StorageJobService(
         RequireAdministrator(scope);
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException($"Project '{projectId}' was not found.");
-        if (!request.Confirmed) throw new ArgumentException("Confirm the warning before changing the database.");
+        if (!request.Confirmed) throw new ArgumentException(ServiceMessages.StorageConfirmWarning);
         if (!string.Equals(request.ConfirmProjectName?.Trim(), project.Name, StringComparison.Ordinal))
-            throw new ArgumentException("Type the project name exactly to confirm the database change.");
+            throw new ArgumentException(ServiceMessages.StorageConfirmNameChange);
         var plan = await PlanAsync(scope, projectId, request.TargetProvider, request.Method, cancellationToken);
-        if (!plan.CanStart) throw new InvalidOperationException("The database cannot be changed: " + string.Join(" ", plan.Blockers));
+        if (!plan.CanStart) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.StorageCannotChange, string.Join(" ", plan.Blockers)));
 
         var route = await catalog.RouteAsync(projectId, cancellationToken);
         var provider = plan.TargetProvider == ProjectStorageProviders.PostgreSql ? StorageProviderKind.PostgreSql : StorageProviderKind.Sqlite;
@@ -256,7 +255,7 @@ public sealed class StorageJobService(
         {
             ProjectId = projectId, Method = plan.Method, SourceStorageId = route.Database?.Id, TargetStorageId = target.Id, TargetProvider = provider,
             RequestedBy = scope.DisplayName, RequestedById = scope.UserId, Phase = "queued",
-            Message = "Waiting to start.", EstimateJson = JsonSerializer.Serialize(plan, StorageJsonOptions.Default),
+            Message = ServiceMessages.StorageJobWaiting, EstimateJson = JsonSerializer.Serialize(plan, StorageJsonOptions.Default),
         };
         db.StorageJobs.Add(job);
         try
@@ -268,7 +267,7 @@ public sealed class StorageJobService(
             // The filtered unique index allows one open job per project (also across concurrent requests).
             db.ChangeTracker.Clear();
             await DiscardTargetAsync(target);
-            throw new InvalidOperationException("Another database change of this project is already running.");
+            throw new InvalidOperationException(ServiceMessages.StorageChangeRunning);
         }
         await audit.WriteAsync(new AuditEvent
         {
@@ -323,8 +322,7 @@ public sealed class StorageJobService(
         {
             logger.LogWarning(ex, "Creating the new database of {Project} failed", projectId);
             await DiscardTargetAsync(row);
-            throw new InvalidOperationException($"The new {ProjectStorageProviders.For(provider)} database could not be created: " +
-                                                (ex is System.Data.Common.DbException or InvalidOperationException ? ex.Message : ex.GetType().Name));
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.StorageTargetCreateFailed, ProjectStorageProviders.For(provider), ex is System.Data.Common.DbException or InvalidOperationException ? ex.Message : ex.GetType().Name));
         }
     }
 
@@ -352,7 +350,7 @@ public sealed class StorageJobService(
     {
         RequireAdministrator(scope);
         var job = await db.StorageJobs.AsNoTracking().FirstOrDefaultAsync(j => j.Id == jobId, cancellationToken)
-            ?? throw new NotFoundException("The database change was not found.");
+            ?? throw new NotFoundException(ServiceMessages.StorageJobNotFound);
         return StorageJobView.From(job);
     }
 
@@ -375,22 +373,22 @@ public sealed class StorageJobService(
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException($"Project '{projectId}' was not found.");
         if (!string.Equals(confirmProjectName?.Trim(), project.Name, StringComparison.Ordinal))
-            throw new ArgumentException("Type the project name exactly to confirm.");
+            throw new ArgumentException(ServiceMessages.StorageConfirmName);
         if (await db.StorageJobs.AnyAsync(j => j.ProjectId == projectId && StorageJobStatuses.Open.Contains(j.Status), cancellationToken))
-            throw new InvalidOperationException("A database change of this project is running.");
+            throw new InvalidOperationException(ServiceMessages.StorageChangeInProgress);
         var active = await db.ProjectDatabases.FirstOrDefaultAsync(d => d.ProjectId == projectId && d.State == ProjectDatabaseStates.Active, cancellationToken);
         ProjectDatabase? previous = null;
         if (storageId is { } id)
         {
             previous = await db.ProjectDatabases.FirstOrDefaultAsync(d => d.Id == id && d.ProjectId == projectId, cancellationToken)
-                       ?? throw new NotFoundException("The database was not found.");
-            if (previous.State != ProjectDatabaseStates.Retired) throw new InvalidOperationException("Only a retired database of the project can be reactivated.");
-            if (!await ExistsAsync(previous, cancellationToken)) throw new InvalidOperationException("The retired database no longer exists.");
+                       ?? throw new NotFoundException(ServiceMessages.StorageDatabaseNotFound);
+            if (previous.State != ProjectDatabaseStates.Retired) throw new InvalidOperationException(ServiceMessages.StorageOnlyRetiredReactivate);
+            if (!await ExistsAsync(previous, cancellationToken)) throw new InvalidOperationException(ServiceMessages.StorageRetiredMissing);
         }
-        else if (active is null) throw new InvalidOperationException("The project already uses the shared database.");
+        else if (active is null) throw new InvalidOperationException(ServiceMessages.StorageAlreadyShared);
 
         using var lease = ProjectIndexLease.TryAcquire(services.GetRequiredService<Core.Settings.IDataPaths>(), projectId)
-            ?? throw new InvalidOperationException("The project is being indexed; try again when the run has finished.");
+            ?? throw new InvalidOperationException(ServiceMessages.StorageProjectIndexing);
         if (active is not null)
         {
             active.State = ProjectDatabaseStates.Retired;
@@ -422,11 +420,11 @@ public sealed class StorageJobService(
     {
         RequireAdministrator(scope);
         var row = await db.ProjectDatabases.FirstOrDefaultAsync(d => d.Id == storageId, cancellationToken)
-                  ?? throw new NotFoundException("The database was not found.");
+                  ?? throw new NotFoundException(ServiceMessages.StorageDatabaseNotFound);
         if (row.State is not (ProjectDatabaseStates.Retired or ProjectDatabaseStates.Failed))
-            throw new InvalidOperationException("Only retired or failed databases can be removed; the active database of a project cannot be deleted.");
+            throw new InvalidOperationException(ServiceMessages.StorageOnlyRetiredDelete);
         var name = await projects.Projects.AsNoTracking().Where(p => p.Id == row.ProjectId).Select(p => p.Name).FirstOrDefaultAsync(cancellationToken) ?? row.ProjectId;
-        if (!string.Equals(confirmProjectName?.Trim(), name, StringComparison.Ordinal)) throw new ArgumentException("Type the project name exactly to confirm.");
+        if (!string.Equals(confirmProjectName?.Trim(), name, StringComparison.Ordinal)) throw new ArgumentException(ServiceMessages.StorageConfirmName);
         await StorageJobRunner.DropAsync(row, pool, locator, logger, throwOnError: true);
         row.State = ProjectDatabaseStates.Deleted;
         await db.SaveChangesAsync(cancellationToken);
@@ -443,9 +441,9 @@ public sealed class StorageJobService(
         RequireAdministrator(scope);
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException($"Project '{projectId}' was not found.");
-        if (!string.Equals(confirmProjectName?.Trim(), project.Name, StringComparison.Ordinal)) throw new ArgumentException("Type the project name exactly to confirm.");
+        if (!string.Equals(confirmProjectName?.Trim(), project.Name, StringComparison.Ordinal)) throw new ArgumentException(ServiceMessages.StorageConfirmName);
         var route = await catalog.RouteAsync(projectId, cancellationToken);
-        if (route.IsShared) throw new InvalidOperationException("The project still uses the shared database.");
+        if (route.IsShared) throw new InvalidOperationException(ServiceMessages.StorageStillShared);
         await shared.Store.DeleteProjectAsync(projectId, cancellationToken);
         await audit.WriteAsync(new AuditEvent
         {
@@ -477,7 +475,7 @@ public sealed class StorageJobService(
     internal static void RequireAdministrator(AccessScope scope)
     {
         if (!scope.IsAdministrator || scope.ApiKeyId is not null)
-            throw new AccessDeniedException("Administrator permission is required to change project databases.");
+            throw new AccessDeniedException(ServiceMessages.StorageAdministratorRequired);
     }
 }
 

@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Diagnostics;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Security;
@@ -52,7 +53,7 @@ public sealed class ProjectStorageStatusService(
     public async Task<ProjectStorageStatus> GetAsync(AccessScope scope, string projectId, bool check, CancellationToken cancellationToken)
     {
         if (!scope.CanManage(projectId) || !await db.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
-            throw new NotFoundException($"Project '{projectId}' was not found or you cannot manage it.");
+            throw new NotFoundException(ServiceMessages.Format(ServiceMessages.StorageProjectNotManageable, projectId));
         var admin = scope.IsAdministrator && scope.ApiKeyId is null;
         var route = await catalog.RouteAsync(projectId, cancellationToken);
         var info = catalog.Describe(route);
@@ -119,16 +120,16 @@ public sealed class ProjectStorageStatusService(
                 using var lease = await pool.AcquireAsync(route.Database, timeout.Token);
                 await lease.Store.GetGenerationAsync(timeout.Token);
             }
-            return (true, $"Connected and read the knowledge schema in {stopwatch.ElapsedMilliseconds} ms.");
+            return (true, ServiceMessages.Format(ServiceMessages.StorageHealthy, stopwatch.ElapsedMilliseconds));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return (false, "The database did not answer within 30 seconds.");
+            return (false, ServiceMessages.StorageHealthTimeout);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Health check of the database of {Project} failed", route.ProjectId);
-            return (false, ex is ProjectStorageUnavailableException ? ex.Message : "The database could not be opened or read; see the server log.");
+            return (false, ex is ProjectStorageUnavailableException ? ex.Message : ServiceMessages.StorageHealthError);
         }
     }
 

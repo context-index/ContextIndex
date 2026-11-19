@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -32,7 +33,7 @@ public static class ProjectStorageProviders
         "sqlite" => Sqlite,
         "postgresql" or "postgres" or "pgsql" => PostgreSql,
         "shared" => Shared,
-        _ => throw new ArgumentException("The database provider must be sqlite, postgresql or shared."),
+        _ => throw new ArgumentException(ServiceMessages.StorageProviderInvalid),
     };
 
     public static string For(StorageProviderKind provider) => provider == StorageProviderKind.PostgreSql ? PostgreSql : Sqlite;
@@ -108,12 +109,12 @@ public sealed class ProjectStorageProvisioner(
         var defaults = await settings.GetDefaultsAsync(cancellationToken);
         var provider = ProjectStorageProviders.Normalize(request?.Provider) ?? defaults.DefaultProvider;
         if (request?.FallbackConfirmed == true && provider != ProjectStorageProviders.Sqlite)
-            throw new ArgumentException("A confirmed fallback always uses SQLite.");
+            throw new ArgumentException(ServiceMessages.StorageFallbackSqliteOnly);
         switch (provider)
         {
             case ProjectStorageProviders.Shared:
                 if (!options.Storage.AllowSharedStorage)
-                    throw new ArgumentException("New projects cannot use the shared database: compatibility mode is not enabled (ContextIndex:Storage:AllowSharedStorage).");
+                    throw new ArgumentException(ServiceMessages.StorageSharedNotAllowed);
                 return new SharedStorage(projectId, catalog.SharedProvider, this, actor, actorId);
             case ProjectStorageProviders.PostgreSql:
                 return await PreparePostgresAsync(projectId, actor, cancellationToken);
@@ -143,7 +144,7 @@ public sealed class ProjectStorageProvisioner(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             await MarkFailedAsync(row, ex);
-            throw new InvalidOperationException("The SQLite database of the project could not be created. Check free disk space and permissions of the data directory.");
+            throw new InvalidOperationException(ServiceMessages.StorageSqliteCreateFailed);
         }
         return new DedicatedStorage(row, this);
     }
@@ -151,16 +152,16 @@ public sealed class ProjectStorageProvisioner(
     private async Task<IProvisionedProjectStorage> PreparePostgresAsync(string projectId, string actor, CancellationToken cancellationToken)
     {
         if (!locator.IsAvailable(StorageProviderKind.PostgreSql) || !connectors.IsSupported(ConnectorTypes.PostgreSql))
-            throw Unavailable(["PostgreSQL is not available in this build."]);
+            throw Unavailable([ServiceMessages.StoragePostgresNotInBuild]);
         var profile = await db.DatabaseConnectors.AsNoTracking().FirstOrDefaultAsync(c => c.ConnectorType == ConnectorTypes.PostgreSql, cancellationToken);
-        if (profile is null) throw Unavailable(["No PostgreSQL connection is configured (Administration → Database connections)."]);
+        if (profile is null) throw Unavailable([ServiceMessages.StoragePostgresNotConfigured]);
         var connector = connectors.ToSettings(profile);
         var driver = connectors.Driver(ConnectorTypes.PostgreSql);
         var report = await driver.TestAsync(connector, new ConnectorTestOptions(), cancellationToken);
         if (!report.CanProvision)
         {
             var problems = report.BlockingProblems();
-            throw Unavailable(problems.Count > 0 ? problems : ["The PostgreSQL connection could not be verified."]);
+            throw Unavailable(problems.Count > 0 ? problems : [ServiceMessages.StoragePostgresNotVerified]);
         }
         var installation = await settings.GetInstallationIdAsync(cancellationToken);
         var generation = await db.ProjectDatabases.CountAsync(d => d.ProjectId == projectId, cancellationToken) + 1;
@@ -170,7 +171,7 @@ public sealed class ProjectStorageProvisioner(
             name = DatabaseNames.PostgresDatabase(installation, projectId, generation + attempt);
             if (!await db.ProjectDatabases.AnyAsync(d => d.Provider == StorageProviderKind.PostgreSql && d.Location == name, cancellationToken)
                 && !await driver.DatabaseExistsAsync(connector, name, cancellationToken)) break;
-            if (attempt > 20) throw Unavailable(["No free database name could be found on the server."]);
+            if (attempt > 20) throw Unavailable([ServiceMessages.StorageNoFreeName]);
         }
         var row = new ProjectDatabase
         {
@@ -187,14 +188,13 @@ public sealed class ProjectStorageProvisioner(
         {
             await MarkFailedAsync(row, ex);
             var reason = ex is System.Data.Common.DbException or InvalidOperationException or ArgumentException ? ex.Message : ex.GetType().Name;
-            throw Unavailable([$"Provisioning the PostgreSQL database failed: {reason}"]);
+            throw Unavailable([ServiceMessages.Format(ServiceMessages.StorageProvisioningFailed, reason)]);
         }
         return new DedicatedStorage(row, this);
     }
 
     private static StorageProvisioningUnavailableException Unavailable(IReadOnlyList<string> reasons) =>
-        new("PostgreSQL cannot provision a database for this project. The project was not created. You can use SQLite instead (explicit confirmation " +
-            "required) and move the project to PostgreSQL later.", reasons, StorageProviderKind.Sqlite);
+        new(ServiceMessages.StorageProvisioningUnavailable, reasons, StorageProviderKind.Sqlite);
 
     /// <summary>Inserts the row with the next free slot (unique index; retried when another request took the slot).</summary>
     internal async Task AddWithSlotAsync(ProjectDatabase row, CancellationToken cancellationToken)
@@ -203,7 +203,7 @@ public sealed class ProjectStorageProvisioner(
         {
             var max = await db.ProjectDatabases.Select(d => (int?)d.Slot).MaxAsync(cancellationToken) ?? 0;
             row.Slot = max + 1;
-            if (row.Slot > KnowledgeIds.MaxSlot) throw new InvalidOperationException("The maximum number of project databases has been reached.");
+            if (row.Slot > KnowledgeIds.MaxSlot) throw new InvalidOperationException(ServiceMessages.StorageMaxDatabases);
             db.ProjectDatabases.Add(row);
             try
             {

@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Data.Common;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Configuration;
@@ -18,7 +19,7 @@ public sealed class ProjectDatabaseLocator(DataPaths paths, ContextIndexOptions 
 
     public IDatabaseProviderModule Module(StorageProviderKind provider) =>
         providers.FirstOrDefault(p => p.Provider == (provider == StorageProviderKind.PostgreSql ? DatabaseProvider.PostgreSql : DatabaseProvider.Sqlite))
-        ?? throw new ProjectStorageUnavailableException($"The {provider} provider is not available in this build.");
+        ?? throw new ProjectStorageUnavailableException(ServiceMessages.Format(ServiceMessages.StorageProviderNotInBuild, provider));
 
     public bool IsAvailable(StorageProviderKind provider) =>
         providers.Any(p => p.Provider == (provider == StorageProviderKind.PostgreSql ? DatabaseProvider.PostgreSql : DatabaseProvider.Sqlite));
@@ -45,7 +46,7 @@ public sealed class ProjectDatabaseLocator(DataPaths paths, ContextIndexOptions 
         var settings = (database.ConnectorId is { } id ? await connectors.GetSettingsAsync(id, cancellationToken) : null)
                        ?? await connectors.GetSettingsAsync(ConnectorTypes.PostgreSql, cancellationToken)
                        ?? throw new ProjectStorageUnavailableException(
-                           $"The PostgreSQL database of project '{database.ProjectId}' cannot be opened: no PostgreSQL connection profile is configured.",
+                           ServiceMessages.Format(ServiceMessages.StorageNoConnectorForProject, database.ProjectId),
                            database.ProjectId);
         return (settings, connectors.Driver(ConnectorTypes.PostgreSql));
     }
@@ -277,7 +278,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
                 if (holdsSlot) return;
                 if (!await slots.WaitAsync(TimeSpan.FromMinutes(1), cancellationToken))
                     throw new ProjectStorageUnavailableException(
-                        "Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).",
+                        ServiceMessages.StoragePostgresBusy,
                         Database.ProjectId);
                 holdsSlot = true;
             }

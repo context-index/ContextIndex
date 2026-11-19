@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
@@ -145,7 +146,7 @@ public sealed class StorageCatalog(IServiceScopeFactory scopeFactory, ContextInd
         {
             if (Active.TryGetValue(projectId, out var db)) return new StorageRoute(projectId, db.Slot, db, null);
             if (Provisioning.Contains(projectId))
-                return new StorageRoute(projectId, 0, null, $"The knowledge database of project '{projectId}' is still being provisioned.");
+                return new StorageRoute(projectId, 0, null, ServiceMessages.Format(ServiceMessages.StorageBeingProvisioned, projectId));
             return new StorageRoute(projectId, 0, null, null);
         }
     }

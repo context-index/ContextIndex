@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
@@ -86,7 +87,7 @@ public sealed record DatabaseConnectorTestRequest
 
 /// <summary>The profile already exists: only one profile per connector type is allowed.</summary>
 public sealed class ConnectorAlreadyExistsException(string connectorType)
-    : InvalidOperationException($"A {connectorType} connection profile already exists. Edit or replace it; a second profile is not allowed.")
+    : InvalidOperationException(ServiceMessages.Format(ServiceMessages.ConnectorExists, connectorType))
 {
     public string ConnectorType { get; } = connectorType;
 }
@@ -124,7 +125,7 @@ public sealed partial class DatabaseConnectorService(
 
     public IDatabaseServerConnector Driver(string connectorType) =>
         drivers.FirstOrDefault(d => d.ConnectorType == connectorType)
-        ?? throw new NotFoundException($"The connector type '{connectorType}' is not available in this build.");
+        ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ConnectorTypeUnavailable, connectorType));
 
     /// <summary>Trusted root certificate files that may be selected (placed in the data directory's certificates folder).</summary>
     public IReadOnlyList<string> ListRootCertificates()
@@ -186,9 +187,9 @@ public sealed partial class DatabaseConnectorService(
     {
         RequireAdministrator(scope);
         var profile = await db.DatabaseConnectors.FirstOrDefaultAsync(c => c.ConnectorType == connectorType, cancellationToken)
-            ?? throw new NotFoundException($"No {connectorType} connection profile exists.");
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ConnectorProfileMissing, connectorType));
         if (request.Version is { Length: > 0 } version && !string.Equals(version, profile.Version.ToString("N"), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("The connection profile was changed by someone else. Reload it and apply your changes again.");
+            throw new InvalidOperationException(ServiceMessages.ConnectorChangedConcurrently);
         Validate(request, requirePassword: false);
         var before = Describe(profile);
         Apply(profile, request);
@@ -201,7 +202,7 @@ public sealed partial class DatabaseConnectorService(
         }
         catch (DbUpdateConcurrencyException)
         {
-            throw new InvalidOperationException("The connection profile was changed by someone else. Reload it and apply your changes again.");
+            throw new InvalidOperationException(ServiceMessages.ConnectorChangedConcurrently);
         }
         await AuditAsync(scope, "database-connector.updated", connectorType, $"{before} → {Describe(profile)}" +
             (string.IsNullOrEmpty(request.Password) ? "" : "; password changed") + (string.IsNullOrEmpty(request.RuntimePassword) ? "" : "; runtime password changed"),
@@ -215,13 +216,12 @@ public sealed partial class DatabaseConnectorService(
     {
         RequireAdministrator(scope);
         var profile = await db.DatabaseConnectors.FirstOrDefaultAsync(c => c.ConnectorType == connectorType, cancellationToken)
-            ?? throw new NotFoundException($"No {connectorType} connection profile exists.");
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ConnectorProfileMissing, connectorType));
         var inUse = await db.ProjectDatabases.Where(d => d.ConnectorId == profile.Id &&
                 (d.State == ProjectDatabaseStates.Active || d.State == ProjectDatabaseStates.Provisioning || d.State == ProjectDatabaseStates.Preparing))
             .Select(d => d.ProjectId).ToListAsync(cancellationToken);
         if (inUse.Count > 0)
-            throw new InvalidOperationException($"The connection profile is used by {inUse.Count} project(s) ({string.Join(", ", inUse.Take(10))}). " +
-                                                "Move them to another database first.");
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ConnectorInUse, inUse.Count, string.Join(", ", inUse.Take(10))));
         db.DatabaseConnectors.Remove(profile);
         await db.SaveChangesAsync(cancellationToken);
         await AuditAsync(scope, "database-connector.removed", connectorType, Describe(profile), cancellationToken);
@@ -245,7 +245,7 @@ public sealed partial class DatabaseConnectorService(
         }
         else
         {
-            settings = profile is null ? throw new NotFoundException($"No {connectorType} connection profile exists.") : ToSettings(profile);
+            settings = profile is null ? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ConnectorProfileMissing, connectorType)) : ToSettings(profile);
         }
         var databases = profile is null ? [] : await db.ProjectDatabases.AsNoTracking()
             .Where(d => d.ConnectorId == profile.Id && d.State == ProjectDatabaseStates.Active).Select(d => d.Location).ToListAsync(cancellationToken);
@@ -315,31 +315,31 @@ public sealed partial class DatabaseConnectorService(
     {
         var errors = new Dictionary<string, string[]>();
         void Error(string field, string message) => errors[field] = [message];
-        if (string.IsNullOrWhiteSpace(request.Host) || !HostPattern().IsMatch(request.Host.Trim())) Error("host", "Enter a host name or IP address.");
-        if (request.Port is < 1 or > 65535) Error("port", "The port must be between 1 and 65535.");
-        if (string.IsNullOrWhiteSpace(request.Username) || !RolePattern().IsMatch(request.Username.Trim())) Error("username", "Enter a valid PostgreSQL role name.");
-        if (requirePassword && string.IsNullOrEmpty(request.Password)) Error("password", "A password is required.");
-        if (request.Password is { Length: > 1024 }) Error("password", "The password is too long.");
+        if (string.IsNullOrWhiteSpace(request.Host) || !HostPattern().IsMatch(request.Host.Trim())) Error("host", ServiceMessages.ConnectorHostInvalid);
+        if (request.Port is < 1 or > 65535) Error("port", ServiceMessages.ConnectorPortRange);
+        if (string.IsNullOrWhiteSpace(request.Username) || !RolePattern().IsMatch(request.Username.Trim())) Error("username", ServiceMessages.ConnectorRoleInvalid);
+        if (requirePassword && string.IsNullOrEmpty(request.Password)) Error("password", ServiceMessages.ConnectorPasswordRequired);
+        if (request.Password is { Length: > 1024 }) Error("password", ServiceMessages.ConnectorPasswordTooLong);
         if (!string.IsNullOrWhiteSpace(request.RuntimeUsername))
         {
-            if (!RolePattern().IsMatch(request.RuntimeUsername.Trim())) Error("runtimeUsername", "Enter a valid PostgreSQL role name.");
+            if (!RolePattern().IsMatch(request.RuntimeUsername.Trim())) Error("runtimeUsername", ServiceMessages.ConnectorRoleInvalid);
             else if (string.Equals(request.RuntimeUsername.Trim(), request.Username?.Trim(), StringComparison.Ordinal))
-                Error("runtimeUsername", "The runtime role must differ from the provisioning role (or be left empty).");
+                Error("runtimeUsername", ServiceMessages.ConnectorRuntimeRoleSame);
         }
-        if (request.RuntimePassword is { Length: > 1024 }) Error("runtimePassword", "The password is too long.");
-        if (!ConnectorSslModes.All.Contains(request.SslMode)) Error("sslMode", "TLS mode must be disable, prefer or require.");
-        if (!ConnectorCertificateValidation.All.Contains(request.CertificateValidation)) Error("certificateValidation", "Certificate validation must be none, ca or full.");
+        if (request.RuntimePassword is { Length: > 1024 }) Error("runtimePassword", ServiceMessages.ConnectorPasswordTooLong);
+        if (!ConnectorSslModes.All.Contains(request.SslMode)) Error("sslMode", ServiceMessages.ConnectorTlsModeInvalid);
+        if (!ConnectorCertificateValidation.All.Contains(request.CertificateValidation)) Error("certificateValidation", ServiceMessages.ConnectorValidationInvalid);
         if (!string.IsNullOrWhiteSpace(request.RootCertificateFile))
         {
             var file = request.RootCertificateFile.Trim();
             if (!CertificateFilePattern().IsMatch(file) || !File.Exists(Path.Combine(paths.CertificatesDirectory, file)))
-                Error("rootCertificateFile", "Select a certificate file from the certificates folder of the data directory.");
+                Error("rootCertificateFile", ServiceMessages.ConnectorCertificateMissing);
         }
-        if (request.ConnectTimeoutSeconds is < 1 or > 300) Error("connectTimeoutSeconds", "The connection timeout must be between 1 and 300 seconds.");
-        if (request.CommandTimeoutSeconds is < 1 or > 3600) Error("commandTimeoutSeconds", "The command timeout must be between 1 and 3600 seconds.");
+        if (request.ConnectTimeoutSeconds is < 1 or > 300) Error("connectTimeoutSeconds", ServiceMessages.ConnectorConnectTimeoutRange);
+        if (request.CommandTimeoutSeconds is < 1 or > 3600) Error("commandTimeoutSeconds", ServiceMessages.ConnectorCommandTimeoutRange);
         if (!string.IsNullOrWhiteSpace(request.MaintenanceDatabase) && !DatabasePattern().IsMatch(request.MaintenanceDatabase.Trim()))
-            Error("maintenanceDatabase", "Enter a valid database name.");
-        if (request.Name is { Length: > 100 }) Error("name", "The name is too long.");
+            Error("maintenanceDatabase", ServiceMessages.ConnectorDatabaseNameInvalid);
+        if (request.Name is { Length: > 100 }) Error("name", ServiceMessages.ConnectorNameTooLong);
         if (errors.Count > 0) throw new ValidationException(errors);
     }
 
@@ -379,7 +379,7 @@ public sealed partial class DatabaseConnectorService(
     private static void RequireAdministrator(AccessScope scope)
     {
         if (!scope.IsAdministrator || scope.ApiKeyId is not null)
-            throw new AccessDeniedException("Administrator permission is required to manage database connections.");
+            throw new AccessDeniedException(ServiceMessages.ConnectorAdministratorRequired);
     }
 
     private Task AuditAsync(AccessScope scope, string action, string target, string details, CancellationToken cancellationToken) =>
