@@ -1,0 +1,171 @@
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Modules.Identity;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+
+namespace ContextIndex.Api;
+
+public sealed record DatabaseConnectorSummary(string ConnectorType, bool Supported, DatabaseConnectorView? Profile);
+public sealed record StoragePlanRequest(string? TargetProvider, string? Method);
+public sealed record StorageConfirmationRequest(string? ConfirmProjectName);
+public sealed record StorageRevertRequest(Guid? StorageId, string? ConfirmProjectName);
+public sealed record StorageDefaultsResponse(string DefaultProvider, bool SharedStorageAllowed, IReadOnlyList<string> Providers);
+
+/// <summary>
+/// Database connectors (one profile per type), project database assignment, provisioning defaults, migrations and reindexing.
+/// Interactive administrator sessions only (API keys and OAuth tokens are rejected; read-only MCP keys never gain these
+/// permissions), administrator permission re-checked from the database per request, CSRF header for state changes. Responses
+/// never contain passwords or connection strings.
+/// </summary>
+public static class StorageEndpoints
+{
+    public static IEndpointRouteBuilder MapStorageAdministration(this IEndpointRouteBuilder app)
+    {
+        var connectors = app.MapGroup("/api/v1/admin/database-connectors").RequireAuthorization(Policies.Administrator)
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>()
+            .RequireRateLimiting("api").WithTags("Database connectors").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
+
+        connectors.MapGet("", async (HttpContext http, DatabaseConnectorService service) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var list = new List<DatabaseConnectorSummary>();
+                foreach (var type in ConnectorTypes.All)
+                    list.Add(new DatabaseConnectorSummary(type, service.IsSupported(type), service.IsSupported(type) ? await service.GetAsync(scope, type, http.RequestAborted) : null));
+                return Results.Ok(list);
+            })
+            .WithSummary("Connector types with their single connection profile (passwords are never returned).").Produces<IReadOnlyList<DatabaseConnectorSummary>>();
+
+        connectors.MapGet("/root-certificates", (DatabaseConnectorService service) => Results.Ok(service.ListRootCertificates()))
+            .WithSummary("Trusted root certificate files that a profile can reference (from the data directory's certificates folder).")
+            .Produces<IReadOnlyList<string>>();
+
+        connectors.MapGet("/{type}", async (HttpContext http, DatabaseConnectorService service, string type) =>
+                await service.GetAsync(await http.GetAccessScopeAsync(), type, http.RequestAborted) is { } profile
+                    ? Results.Ok(profile) : Results.Problem("No connection profile exists for this connector.", statusCode: 404, title: "Not found"))
+            .WithSummary("The connection profile of a connector type.").Produces<DatabaseConnectorView>();
+
+        connectors.MapPost("/{type}", async (HttpContext http, DatabaseConnectorService service, string type, DatabaseConnectorRequest request) =>
+            {
+                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), type, request, http.RequestAborted);
+                return Results.Created($"/api/v1/admin/database-connectors/{type}", created);
+            })
+            .WithSummary("Create the connection profile of a connector type (409 when one already exists: one profile per type).")
+            .WithDescription("The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended.")
+            .Produces<DatabaseConnectorView>(StatusCodes.Status201Created);
+
+        connectors.MapPut("/{type}", async (HttpContext http, DatabaseConnectorService service, string type, DatabaseConnectorRequest request) =>
+                Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), type, request, http.RequestAborted)))
+            .WithSummary("Edit or replace the connection profile (a blank password keeps the stored one; version guards concurrent edits).")
+            .Produces<DatabaseConnectorView>();
+
+        connectors.MapDelete("/{type}", async (HttpContext http, DatabaseConnectorService service, string type) =>
+            {
+                await service.DeleteAsync(await http.GetAccessScopeAsync(), type, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Remove the connection profile (409 while project databases on the server are in use).").Produces(StatusCodes.Status204NoContent);
+
+        connectors.MapPost("/{type}/test", async (HttpContext http, DatabaseConnectorService service, string type, DatabaseConnectorTestRequest? request) =>
+                Results.Ok(await service.TestAsync(await http.GetAccessScopeAsync(), type, request ?? new DatabaseConnectorTestRequest(), http.RequestAborted)))
+            .WithSummary("Test the saved profile or unsaved values: connectivity, authentication, version, TLS, CREATEDB, pgvector, privileges.")
+            .WithDescription("Each check is verified, notPermitted, unknown or failed. The server is not modified unless allowProvisioningProbe=true " +
+                             "explicitly authorizes creating and removing a temporary database.")
+            .Produces<ConnectorTestReport>();
+
+        var storage = app.MapGroup("/api/v1/admin/storage").RequireAuthorization(Policies.Administrator)
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>()
+            .RequireRateLimiting("api").WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
+
+        storage.MapGet("/defaults", async (ProjectStorageSettings settings, ContextIndexOptions options, HttpContext http) =>
+                Results.Ok(Defaults((await settings.GetDefaultsAsync(http.RequestAborted)).DefaultProvider, options)))
+            .WithSummary("The database provider of new projects.").Produces<StorageDefaultsResponse>();
+
+        storage.MapPut("/defaults", async (HttpContext http, ProjectStorageSettings settings, ContextIndexOptions options, IAuditLog audit, ProjectStorageDefaults request) =>
+            {
+                var provider = ProjectStorageProviders.Normalize(request.DefaultProvider) ?? ProjectStorageProviders.Sqlite;
+                if (provider == ProjectStorageProviders.Shared && !options.Storage.AllowSharedStorage)
+                    throw new ArgumentException("The shared database can only be the default when compatibility mode is enabled.");
+                var scope = await http.GetAccessScopeAsync();
+                await settings.SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = provider }, scope.DisplayName, http.RequestAborted);
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider },
+                    http.RequestAborted);
+                return Results.Ok(Defaults(provider, options));
+            })
+            .WithSummary("Set the database provider of new projects (sqlite, postgresql, or shared in compatibility mode).").Produces<StorageDefaultsResponse>();
+
+        storage.MapGet("/databases", async (HttpContext http, StorageJobService jobs, string? projectId) =>
+                Results.Ok(await jobs.ListDatabasesAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .WithSummary("Project databases (active, retired after a migration, failed) with provider, location and health.")
+            .Produces<IReadOnlyList<ProjectDatabaseView>>();
+
+        storage.MapDelete("/databases/{id:guid}", async (HttpContext http, StorageJobService jobs, Guid id, [FromQuery] string? confirmProjectName) =>
+            {
+                await jobs.DeleteDatabaseAsync(await http.GetAccessScopeAsync(), id, confirmProjectName, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Permanently remove a retired or failed project database (confirmProjectName must equal the project name).")
+            .Produces(StatusCodes.Status204NoContent);
+
+        storage.MapGet("/jobs", async (HttpContext http, StorageJobService jobs, string? projectId, int? limit) =>
+                Results.Ok(await jobs.ListJobsAsync(await http.GetAccessScopeAsync(), projectId, limit ?? 50, http.RequestAborted)))
+            .WithSummary("Database migrations and reindexing jobs (newest first).").Produces<IReadOnlyList<StorageJobView>>();
+
+        storage.MapGet("/jobs/{id:guid}", async (HttpContext http, StorageJobService jobs, Guid id) =>
+                Results.Ok(await jobs.GetJobAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .WithSummary("Progress, validation report and errors of a database change.").Produces<StorageJobView>();
+
+        // Project database of one project: status for managers, changes for administrators.
+        var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Interactive)
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api")
+            .WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
+
+        project.MapGet("", async (HttpContext http, ProjectStorageStatusService status, string projectId) =>
+                Results.Ok(await status.GetAsync(await http.GetAccessScopeAsync(), projectId, check: false, http.RequestAborted)))
+            .WithSummary("Database provider, health, size, last connection check, indexing and migration status of a project (location: administrators only).")
+            .Produces<ProjectStorageStatus>();
+
+        project.MapPost("/check", async (HttpContext http, ProjectStorageStatusService status, string projectId) =>
+                Results.Ok(await status.GetAsync(await http.GetAccessScopeAsync(), projectId, check: true, http.RequestAborted)))
+            .WithSummary("Check the connection to the project's database now.").Produces<ProjectStorageStatus>();
+
+        var change = project.MapGroup("").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>();
+        change.MapPost("/plan", async (HttpContext http, StorageJobService jobs, string projectId, StoragePlanRequest request) =>
+                Results.Ok(await jobs.PlanAsync(await http.GetAccessScopeAsync(), projectId, request.TargetProvider, request.Method, http.RequestAborted)))
+            .WithSummary("Check the target, estimate size and duration and list warnings before changing the project's database.")
+            .Produces<StorageChangePlan>();
+
+        change.MapPost("/change", async (HttpContext http, StorageJobService jobs, string projectId, StorageChangeRequest request) =>
+            {
+                var job = await jobs.StartAsync(await http.GetAccessScopeAsync(), projectId, request, http.RequestAborted);
+                return Results.Accepted($"/api/v1/admin/storage/jobs/{job.Id}", job);
+            })
+            .WithSummary("Move the project to a new database: copy (migrate data) or reindex (rebuild from sources), as a background job.")
+            .WithDescription("Requires confirmed=true and confirmProjectName equal to the project name. The original database stays active until the " +
+                             "new one is validated, the switch is atomic, failures roll back, and the original database is never deleted automatically.")
+            .Produces<StorageJobView>(StatusCodes.Status202Accepted);
+
+        change.MapPost("/revert", async (HttpContext http, StorageJobService jobs, string projectId, StorageRevertRequest request) =>
+            {
+                await jobs.RevertAsync(await http.GetAccessScopeAsync(), projectId, request.StorageId, request.ConfirmProjectName, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Roll back to a retired database of the project (or the shared database when storageId is null); an indexing run catches up.")
+            .Produces(StatusCodes.Status204NoContent);
+
+        change.MapPost("/purge-shared-copy", async (HttpContext http, StorageJobService jobs, string projectId, StorageConfirmationRequest request) =>
+            {
+                await jobs.PurgeSharedCopyAsync(await http.GetAccessScopeAsync(), projectId, request.ConfirmProjectName, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Remove the rows a project left in the shared database after moving to its own database.").Produces(StatusCodes.Status204NoContent);
+        return app;
+    }
+
+    private static StorageDefaultsResponse Defaults(string provider, ContextIndexOptions options) => new(provider, options.Storage.AllowSharedStorage,
+        options.Storage.AllowSharedStorage ? ProjectStorageProviders.All : [ProjectStorageProviders.Sqlite, ProjectStorageProviders.PostgreSql]);
+}

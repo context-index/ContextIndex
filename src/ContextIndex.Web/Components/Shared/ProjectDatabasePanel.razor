@@ -1,0 +1,417 @@
+@* Knowledge database of a project: provider, health, size, checks, migration status and the guarded "Change database" workflow. *@
+@inherits AppComponentBase
+@using ContextIndex.Core.Storage
+@using ContextIndex.Infrastructure.Storage
+
+<Section Title="@L["KnowledgeDatabase"]" Description="@L["KnowledgeDatabaseHint"]" data-testid="project-database">
+    <Actions>
+        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Pulse" OnClick="CheckAsync" Loading="checking">@L["CheckConnection"]</Button>
+        @if (IsAdministrator)
+        {
+            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Database" OnClick="OpenWizard"
+                    Disabled="@(status is null || JobOpen)" data-testid="change-database-button">@L["ChangeDatabase"]</Button>
+        }
+    </Actions>
+    <ChildContent>
+        @if (status is null)
+        {
+            <Skeleton Lines="3" />
+        }
+        else
+        {
+            <dl class="ci-db-facts" data-testid="project-database-facts">
+                <div><dt>@L["DatabaseProvider"]</dt><dd><StorageBadge Storage="@status.Storage" /></dd></div>
+                <div>
+                    <dt>@L["DatabaseHealth"]</dt>
+                    <dd>
+                        @if (status.Healthy is null)
+                        {
+                            <StatusChip Kind="StatusKind.Neutral" Label="@L["NotCheckedYet"]" />
+                        }
+                        else
+                        {
+                            <StatusChip Kind="@(status.Healthy == true ? StatusKind.Success : StatusKind.Failed)"
+                                        Label="@(status.Healthy == true ? L["DatabaseHealthy"] : L["DatabaseUnhealthy"])" Title="@L.Localize(status.HealthMessage)" />
+                            @if (status.Healthy == false && !string.IsNullOrEmpty(status.HealthMessage))
+                            {
+                                <div class="ci-small ci-error-text">@L.Localize(status.HealthMessage)</div>
+                            }
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt>@L["DatabaseSizeLabel"]</dt>
+                    <dd>@(status.SizeBytes is { } size ? Ui.Bytes(size) : L["SizeUnknown"])@(status.Layout == "shared" ? " · " + L["SharedDatabaseSizeNote"] : "")</dd>
+                </div>
+                <div><dt>@L["LastConnectionCheck"]</dt><dd>@(status.LastCheckedAt is null ? L["Never"] : Ui.Relative(L, status.LastCheckedAt))</dd></div>
+                <div>
+                    <dt>@L["IndexingStatus"]</dt>
+                    <dd>
+                        @if (status.IndexingRunning)
+                        {
+                            <StatusChip Kind="StatusKind.Running" Label="@L["StatusIndexing"]" />
+                        }
+                        else if (status.LastIndexStatus is { } last)
+                        {
+                            <RunStatusChip Status="@last" />
+                        }
+                        else
+                        {
+                            <span class="ci-muted">@L["NeverIndexed"]</span>
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt>@L["MigrationStatus"]</dt>
+                    <dd data-testid="migration-status">
+                        @if (status.Migration is { } job)
+                        {
+                            <StatusChip Kind="@JobKind(job.Status)" Label="@JobLabel(job.Status)" Detail="@(JobOpen ? $"{job.Progress}%" : null)"
+                                        Progress="@(JobOpen ? job.Progress : null)" ShowBar="@JobOpen" />
+                            <div class="ci-small ci-text-2">@L.Localize(job.Message)</div>
+                            @if (!string.IsNullOrEmpty(job.Error))
+                            {
+                                <div class="ci-small ci-error-text">@L.Localize(job.Error)</div>
+                            }
+                        }
+                        else
+                        {
+                            <span class="ci-muted">@L["NoMigrations"]</span>
+                        }
+                    </dd>
+                </div>
+                @if (IsAdministrator && !string.IsNullOrEmpty(status.Location))
+                {
+                    <div><dt>@L["DatabaseLocation"]</dt><dd class="ci-mono ci-small ci-break">@status.Location</dd></div>
+                }
+            </dl>
+            @if (!string.IsNullOrEmpty(status.FallbackReason))
+            {
+                <Callout Tone="Tone.Info" Dense="true" Title="@L["SqliteFallbackRecorded"]">@status.FallbackReason</Callout>
+            }
+            @if (status.Layout == "shared")
+            {
+                <Callout Tone="Tone.Warning" Dense="true" data-testid="shared-storage-hint">@L["SharedStorageHint"]</Callout>
+            }
+            @if (IsAdministrator && status.SharedCopyDocuments is > 0)
+            {
+                <Callout Tone="Tone.Info" Dense="true">
+                    <ChildContent>@L["SharedCopyKept", status.SharedCopyDocuments.Value.ToString("N0")]</ChildContent>
+                    <Actions><Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" OnClick="() => AskName(NameAction.PurgeShared, null)">@L["RemoveSharedCopy"]</Button></Actions>
+                </Callout>
+            }
+            @if (IsAdministrator && others.Count > 0)
+            {
+                <h3 class="ci-subheading">@L["OtherDatabasesOfProject"]</h3>
+                <ul class="ci-list" role="list" data-testid="other-databases">
+                    @foreach (var database in others)
+                    {
+                        <li class="ci-cluster ci-cluster-between" @key="database.Id">
+                            <span class="ci-cluster">
+                                <StorageBadge Storage="@database.Provider" />
+                                <span class="ci-mono ci-small">@database.Location</span>
+                                <Badge Tone="@(database.State == ProjectDatabaseStates.Failed ? Tone.Error : Tone.Neutral)">@StateLabel(database.State)</Badge>
+                                <span class="ci-small ci-muted">@(database.RetiredReason ?? "")</span>
+                            </span>
+                            <span class="ci-cluster">
+                                @if (database.State == ProjectDatabaseStates.Retired)
+                                {
+                                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.History" OnClick="() => AskName(NameAction.Revert, database.Id)"
+                                            Disabled="@JobOpen">@L["ReactivateDatabase"]</Button>
+                                }
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="() => AskName(NameAction.Delete, database.Id)"
+                                        Class="ci-danger-icon">@L["RemoveDatabase"]</Button>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </ChildContent>
+</Section>
+
+<Dialog @bind-Open="wizardOpen" Title="@L["ChangeDatabase"]" Description="@L["ChangeDatabaseHint"]" Icon="@Icons.Database" Size="DialogSize.Large"
+        TestId="change-database-dialog">
+    <ChildContent>
+        @if (step == 1)
+        {
+            <div class="ci-stack">
+                <RadioCards TValue="string" Label="@L["TargetDatabase"]" Options="TargetOptions" Value="target" ValueChanged="TargetChanged" Columns="true" />
+                <RadioCards TValue="string" Label="@L["MigrationMethod"]" Options="MethodOptions" Value="method" ValueChanged="MethodChanged" Columns="true" />
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" OnClick="PlanAsync" Loading="planning" data-testid="check-target">@L["CheckTarget"]</Button>
+                </div>
+                @if (plan is not null)
+                {
+                    <dl class="ci-db-facts" data-testid="migration-plan">
+                        <div><dt>@L["CurrentDatabase"]</dt><dd><StorageBadge Storage="@plan.Current.Label" /></dd></div>
+                        <div><dt>@L["Documents"]</dt><dd>@plan.Source.Documents.ToString("N0")</dd></div>
+                        <div><dt>@L["Chunks"]</dt><dd>@plan.Source.Chunks.ToString("N0")</dd></div>
+                        <div><dt>@L["Relations"]</dt><dd>@plan.Source.Relations.ToString("N0")</dd></div>
+                        <div><dt>@L["EstimatedDiskSpace"]</dt><dd>@Ui.Bytes(plan.EstimatedBytes)@(plan.FreeBytes is { } free ? " · " + L["FreeSpace", Ui.Bytes(free)] : "")</dd></div>
+                        <div><dt>@L["EstimatedChangeDuration"]</dt><dd>@Ui.Duration(plan.EstimatedSeconds)</dd></div>
+                    </dl>
+                    @foreach (var blocker in plan.Blockers)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true">@L.Localize(blocker)</Callout>
+                    }
+                    <Callout Tone="Tone.Warning" Title="@L["MigrationWarningTitle"]" data-testid="migration-warning">
+                        <ul class="ci-list-plain">
+                            @foreach (var warning in plan.Warnings)
+                            {
+                                <li>@L.Localize(warning)</li>
+                            }
+                            <li>@L["MigrationDowntimeHint"]</li>
+                        </ul>
+                    </Callout>
+                    <Checkbox Label="@L["MigrationFirstConfirmation"]" @bind-Value="firstConfirmation" Disabled="@(!plan.CanStart)" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ci-stack">
+                <Callout Tone="Tone.Error" Title="@L["MigrationSecondConfirmationTitle"]">@L["MigrationSecondConfirmation", ProjectName]</Callout>
+                <TextField @bind-Value="typedName" Immediate="true" Label="@L["TypeProjectName"]" AutoComplete="off" data-testid="confirm-project-name" />
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="CloseWizard">@L["Cancel"]</Button>
+        @if (step == 1)
+        {
+            <Button Variant="ButtonVariant.Primary" OnClick="() => step = 2" Disabled="@(plan is null || !plan.CanStart || !firstConfirmation)" IconEnd="@Icons.ArrowRight">@L["Continue"]</Button>
+        }
+        else
+        {
+            <Button Variant="ButtonVariant.Ghost" OnClick="() => step = 1">@L["Back"]</Button>
+            <Button Variant="ButtonVariant.Danger" Icon="@Icons.Database" OnClick="StartAsync" Loading="starting"
+                    Disabled="@(!string.Equals(typedName?.Trim(), ProjectName, StringComparison.Ordinal))" data-testid="start-migration">@L["StartDatabaseChange"]</Button>
+        }
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="nameOpen" Title="@NameTitle" Icon="@Icons.Warning" Tone="Tone.Warning" TestId="confirm-name-dialog">
+    <ChildContent>
+        <div class="ci-stack">
+            <p>@NameDescription</p>
+            <TextField @bind-Value="typedName" Immediate="true" Label="@L["TypeProjectName"]" AutoComplete="off" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => nameOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Danger" OnClick="ConfirmNameAsync" Disabled="@(!string.Equals(typedName?.Trim(), ProjectName, StringComparison.Ordinal))">@L["Confirm"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private enum NameAction { Revert, Delete, PurgeShared }
+
+    [Parameter, EditorRequired] public string ProjectId { get; set; } = "";
+    [Parameter, EditorRequired] public string ProjectName { get; set; } = "";
+    [Parameter] public bool IsAdministrator { get; set; }
+    /// <summary>Raised when the project's database changed (the page reloads its statistics).</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private ProjectStorageStatus? status;
+    private List<ProjectDatabaseView> others = [];
+    private bool checking;
+    private bool wizardOpen;
+    private int step = 1;
+    private string target = ProjectStorageProviders.PostgreSql;
+    private string method = StorageJobMethods.Copy;
+    private StorageChangePlan? plan;
+    private bool planning;
+    private bool firstConfirmation;
+    private string? typedName;
+    private bool starting;
+    private bool nameOpen;
+    private NameAction nameAction;
+    private Guid? nameTarget;
+    private CancellationTokenSource? polling;
+
+    private bool JobOpen => status?.Migration is { } job && StorageJobStatuses.IsOpen(job.Status);
+
+    private IReadOnlyList<UiOption<string>> TargetOptions =>
+    [
+        new(ProjectStorageProviders.Sqlite, L["StorageSqlite"], L["TargetSqliteHint"], Icons.Database),
+        new(ProjectStorageProviders.PostgreSql, L["StoragePostgreSql"], L["TargetPostgreSqlHint"], Icons.Server),
+    ];
+
+    private IReadOnlyList<UiOption<string>> MethodOptions =>
+    [
+        new(StorageJobMethods.Copy, L["MethodCopy"], L["MethodCopyHint"], Icons.Copy),
+        new(StorageJobMethods.Reindex, L["MethodReindex"], L["MethodReindexHint"], Icons.Refresh),
+    ];
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync(false);
+
+    private async Task LoadAsync(bool check)
+    {
+        await TryAsync(async () =>
+        {
+            status = await QueryAsync((sp, scope, ct) => sp.Get<ProjectStorageStatusService>().GetAsync(scope, ProjectId, check, ct));
+            others = IsAdministrator
+                ? (await QueryAdminAsync((sp, scope, ct) => sp.Get<StorageJobService>().ListDatabasesAsync(scope, ProjectId, ct)))
+                    .Where(d => d.Id != status.DatabaseId && d.State is ProjectDatabaseStates.Retired or ProjectDatabaseStates.Failed).ToList()
+                : [];
+        });
+        if (JobOpen) StartPolling();
+    }
+
+    private async Task CheckAsync()
+    {
+        checking = true;
+        await LoadAsync(true);
+        checking = false;
+    }
+
+    private void OpenWizard()
+    {
+        step = 1;
+        plan = null;
+        firstConfirmation = false;
+        typedName = null;
+        target = status?.Provider == ProjectStorageProviders.PostgreSql ? ProjectStorageProviders.Sqlite : ProjectStorageProviders.PostgreSql;
+        method = StorageJobMethods.Copy;
+        wizardOpen = true;
+    }
+
+    private void CloseWizard() => wizardOpen = false;
+
+    private void TargetChanged(string? value)
+    {
+        target = value ?? ProjectStorageProviders.Sqlite;
+        plan = null;
+        firstConfirmation = false;
+    }
+
+    private void MethodChanged(string? value)
+    {
+        method = value ?? StorageJobMethods.Copy;
+        plan = null;
+        firstConfirmation = false;
+    }
+
+    private async Task PlanAsync()
+    {
+        planning = true;
+        firstConfirmation = false;
+        await TryAsync(async () => plan = await QueryAdminAsync((sp, scope, ct) => sp.Get<StorageJobService>().PlanAsync(scope, ProjectId, target, method, ct)));
+        planning = false;
+    }
+
+    private async Task StartAsync()
+    {
+        starting = true;
+        var ok = await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<StorageJobService>().StartAsync(scope, ProjectId, new StorageChangeRequest
+        {
+            TargetProvider = target, Method = method, Confirmed = firstConfirmation, ConfirmProjectName = typedName,
+        }, ct)), L["DatabaseChangeStarted"]);
+        starting = false;
+        if (!ok) return;
+        wizardOpen = false;
+        await LoadAsync(false);
+    }
+
+    private void AskName(NameAction action, Guid? databaseId)
+    {
+        nameAction = action;
+        nameTarget = databaseId;
+        typedName = null;
+        nameOpen = true;
+    }
+
+    private string NameTitle => nameAction switch
+    {
+        NameAction.Revert => L["ReactivateDatabase"],
+        NameAction.Delete => L["RemoveDatabase"],
+        _ => L["RemoveSharedCopy"],
+    };
+
+    private string NameDescription => nameAction switch
+    {
+        NameAction.Revert => L["ReactivateDatabaseHint"],
+        NameAction.Delete => L["RemoveDatabaseHint"],
+        _ => L["RemoveSharedCopyHint"],
+    };
+
+    private async Task ConfirmNameAsync()
+    {
+        var name = typedName;
+        var target = nameTarget;
+        var ok = await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => nameAction switch
+        {
+            NameAction.Revert => sp.Get<StorageJobService>().RevertAsync(scope, ProjectId, target, name, ct),
+            NameAction.Delete => sp.Get<StorageJobService>().DeleteDatabaseAsync(scope, target!.Value, name, ct),
+            _ => sp.Get<StorageJobService>().PurgeSharedCopyAsync(scope, ProjectId, name, ct),
+        }), L["Saved"]);
+        if (!ok) return;
+        nameOpen = false;
+        await LoadAsync(false);
+        await Changed.InvokeAsync();
+    }
+
+    private void StartPolling()
+    {
+        if (polling is not null) return;
+        polling = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
+        var token = polling.Token;
+        _ = InvokeAsync(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token))
+                {
+                    await LoadAsync(false);
+                    StateHasChanged();
+                    if (!JobOpen)
+                    {
+                        await Changed.InvokeAsync();
+                        break;
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            finally
+            {
+                polling?.Dispose();
+                polling = null;
+            }
+        });
+    }
+
+    private string JobLabel(string jobStatus) => jobStatus switch
+    {
+        StorageJobStatuses.Queued => L["JobQueued"],
+        StorageJobStatuses.Running => L["JobRunning"],
+        StorageJobStatuses.Validating => L["JobValidating"],
+        StorageJobStatuses.Succeeded => L["JobSucceeded"],
+        StorageJobStatuses.RolledBack => L["JobRolledBack"],
+        StorageJobStatuses.Cancelled => L["JobCancelled"],
+        _ => L["JobFailed"],
+    };
+
+    private static StatusKind JobKind(string jobStatus) => jobStatus switch
+    {
+        StorageJobStatuses.Succeeded => StatusKind.Success,
+        StorageJobStatuses.Queued or StorageJobStatuses.Running or StorageJobStatuses.Validating => StatusKind.Running,
+        StorageJobStatuses.RolledBack or StorageJobStatuses.Cancelled => StatusKind.Warning,
+        _ => StatusKind.Failed,
+    };
+
+    private string StateLabel(string state) => state switch
+    {
+        ProjectDatabaseStates.Retired => L["DatabaseRetired"],
+        ProjectDatabaseStates.Failed => L["DatabaseFailed"],
+        _ => state,
+    };
+
+    protected override void OnDispose()
+    {
+        polling?.Cancel();
+    }
+}

@@ -21,7 +21,8 @@ public sealed class ProjectService(
     ILogger<ProjectService> logger,
     SourcePathPolicy? pathPolicy = null,
     IEnumerable<IProjectDeletionParticipant>? deletionParticipants = null,
-    WorktreeMixingGuard? mixingGuard = null)
+    WorktreeMixingGuard? mixingGuard = null,
+    IProjectStorageProvisioner? storageProvisioner = null)
 {
     private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
 
@@ -52,7 +53,7 @@ public sealed class ProjectService(
     public async Task<IReadOnlyList<Project>> ListAsync(AccessScope scope, CancellationToken cancellationToken = default)
     {
         var projects = await db.Projects.AsNoTracking()
-            .Include(p => p.Folders).Include(p => p.Links)
+            .Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .OrderBy(p => p.Name).ToListAsync(cancellationToken);
         return projects.Where(p => scope.CanRead(p.Id)).ToList();
     }
@@ -62,12 +63,19 @@ public sealed class ProjectService(
 
     public async Task<Project?> GetAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
     {
-        var project = await db.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links)
+        var project = await db.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         return project is not null && scope.CanRead(project.Id) ? project : null;
     }
 
-    public async Task<Project> CreateAsync(AccessScope scope, Project project, CancellationToken cancellationToken = default)
+    public Task<Project> CreateAsync(AccessScope scope, Project project, CancellationToken cancellationToken = default) =>
+        CreateAsync(scope, project, null, cancellationToken);
+
+    /// <summary>
+    /// Creates a project and its knowledge database (<paramref name="storage"/>: provider choice, or installation defaults). The
+    /// database is provisioned first; when that fails, nothing is created.
+    /// </summary>
+    public async Task<Project> CreateAsync(AccessScope scope, Project project, ProjectStorageRequest? storage, CancellationToken cancellationToken = default)
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectCreateAdminOnly);
         Normalize(project);
@@ -80,9 +88,38 @@ public sealed class ProjectService(
         project.CreatedAt = project.UpdatedAt = DateTimeOffset.UtcNow;
         foreach (var folder in project.Folders) folder.ProjectId = project.Id;
         foreach (var link in project.Links) link.ProjectId = project.Id;
-        db.Projects.Add(project);
-        await db.SaveChangesAsync(cancellationToken);
-        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.created", Target = project.Id }, cancellationToken);
+        var provisioned = storageProvisioner is null ? null
+            : await storageProvisioner.PrepareAsync(project.Id, scope.DisplayName, scope.UserId, storage, cancellationToken);
+        try
+        {
+            db.Projects.Add(project);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            if (provisioned is not null) await provisioned.AbortAsync(CancellationToken.None);
+            throw;
+        }
+        if (provisioned is not null)
+        {
+            try
+            {
+                await provisioned.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                // Without an active database the project must not exist (no silent fallback to another database).
+                db.Projects.Remove(project);
+                await db.SaveChangesAsync(CancellationToken.None);
+                await provisioned.AbortAsync(CancellationToken.None);
+                throw;
+            }
+        }
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.created", Target = project.Id,
+            Details = provisioned is null ? null : $"knowledge database: {provisioned.Info.Label}",
+        }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(project.Id, "created"), cancellationToken);
         logger.LogInformation("Project {ProjectId} created by {Actor}", project.Id, scope.DisplayName);
         return project;
@@ -94,7 +131,7 @@ public sealed class ProjectService(
         if (!scope.CanManage(update.Id)) throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.ProjectCannotManage, update.Id));
         Normalize(update);
         ProjectValidation.ValidateProject(update);
-        var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links)
+        var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
             ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, update.Id));
 
@@ -144,7 +181,7 @@ public sealed class ProjectService(
 
         await db.SaveChangesAsync(cancellationToken);
         foreach (var folder in removed)
-            await index.DeleteSourceAsync(folder.Id, cancellationToken);
+            await index.DeleteSourceAsync(existing.Id, folder.Id, cancellationToken);
 
         await audit.WriteAsync(new AuditEvent
         {
@@ -158,7 +195,7 @@ public sealed class ProjectService(
     public async Task DeleteAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectDeleteAdminOnly);
-        var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links)
+        var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
             ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
         var participants = deletionParticipants?.ToList() ?? [];
@@ -169,6 +206,7 @@ public sealed class ProjectService(
         db.Projects.Remove(existing);
         await db.SaveChangesAsync(cancellationToken);
         await index.DeleteProjectAsync(id, cancellationToken);
+        if (storageProvisioner is not null) await storageProvisioner.OnProjectDeletedAsync(id, scope.DisplayName, cancellationToken);
         // Permissions, API-key project scopes, runs and diagnostics (the audit log is kept).
         foreach (var participant in participants) await participant.OnProjectDeletedAsync(id, cancellationToken);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.deleted", Target = id,

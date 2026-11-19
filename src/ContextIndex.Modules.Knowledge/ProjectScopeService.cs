@@ -39,4 +39,8 @@ public sealed class ProjectScopeService(IProjectsDb db)
         }
         return result;
     }
+
+    /// <summary>Display names of projects (callers pass access-checked ids only).</summary>
+    public async Task<IReadOnlyDictionary<string, string>> GetNamesAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) =>
+        await db.Projects.AsNoTracking().Where(p => projectIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name, StringComparer.Ordinal, cancellationToken);
 }

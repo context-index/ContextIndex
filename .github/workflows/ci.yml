@@ -62,6 +62,8 @@ jobs:
         run: |
           if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
             export CONTEXTINDEX_TEST_POSTGRES="Host=127.0.0.1;Port=55433;Database=contextindex_test;Username=postgres;Password=ci-only-password"
+            # Connector tests: password authentication and separate roles (created and dropped by the tests).
+            export CONTEXTINDEX_TEST_POSTGRES_ADMIN="Host=127.0.0.1;Port=55433;Database=postgres;Username=postgres;Password=ci-only-password"
           fi
           dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
       - name: Blazor component tests

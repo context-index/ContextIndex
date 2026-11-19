@@ -23,9 +23,15 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
     public void AddKnowledgeStore(IServiceCollection services, string connectionString)
     {
         services.AddSingleton(_ => new SqliteKnowledgeStore(connectionString));
-        services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<SqliteKnowledgeStore>());
-        services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<SqliteKnowledgeStore>());
-        services.AddSingleton<IKnowledgeSchemaInitializer>(sp => sp.GetRequiredService<SqliteKnowledgeStore>());
+        services.AddSingleton(sp => new Storage.SharedKnowledgeStore(sp.GetRequiredService<SqliteKnowledgeStore>(), Provider));
+    }
+
+    public IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) =>
+        new SqliteKnowledgeStore(connectionString);
+
+    /// <summary>SQLite is built in and managed; it has no external connector.</summary>
+    public void AddProviderServices(IServiceCollection services)
+    {
     }
 
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)

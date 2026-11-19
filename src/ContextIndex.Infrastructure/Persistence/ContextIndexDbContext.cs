@@ -4,6 +4,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Monitoring;
@@ -42,6 +43,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<RequestMetric> RequestMetrics => Set<RequestMetric>();
     public DbSet<MonitoringNotification> Notifications => Set<MonitoringNotification>();
     public DbSet<ReferenceQuery> ReferenceQueries => Set<ReferenceQuery>();
+    public DbSet<DatabaseConnectorProfile> DatabaseConnectors => Set<DatabaseConnectorProfile>();
+    public DbSet<ProjectDatabase> ProjectDatabases => Set<ProjectDatabase>();
+    public DbSet<StorageJob> StorageJobs => Set<StorageJob>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -253,6 +257,61 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(p => p.PassagePrefix).HasMaxLength(64);
             e.Property(p => p.Revision).HasMaxLength(128);
             e.Ignore(p => p.ModelKey);
+        });
+        builder.Entity<DatabaseConnectorProfile>(e =>
+        {
+            e.ToTable("ci_database_connectors");
+            e.HasKey(c => c.Id);
+            e.Property(c => c.ConnectorType).HasMaxLength(32).IsRequired();
+            e.Property(c => c.Name).HasMaxLength(100).IsRequired();
+            e.Property(c => c.Host).HasMaxLength(255).IsRequired();
+            e.Property(c => c.Username).HasMaxLength(63).IsRequired();
+            e.Property(c => c.ProtectedPassword).IsRequired();
+            e.Property(c => c.RuntimeUsername).HasMaxLength(63);
+            e.Property(c => c.SslMode).HasMaxLength(16).IsRequired();
+            e.Property(c => c.CertificateValidation).HasMaxLength(16).IsRequired();
+            e.Property(c => c.RootCertificateFile).HasMaxLength(255);
+            e.Property(c => c.MaintenanceDatabase).HasMaxLength(63).IsRequired();
+            e.Property(c => c.CreatedBy).HasMaxLength(256);
+            e.Property(c => c.UpdatedBy).HasMaxLength(256);
+            e.Property(c => c.Version).IsConcurrencyToken();
+            // One profile per connector type, enforced by the database (also under concurrent requests).
+            e.HasIndex(c => c.ConnectorType).IsUnique();
+        });
+        builder.Entity<ProjectDatabase>(e =>
+        {
+            e.ToTable("ci_project_databases");
+            e.HasKey(d => d.Id);
+            e.Property(d => d.ProjectId).HasMaxLength(63).IsRequired();
+            e.Property(d => d.Provider).HasConversion<string>().HasMaxLength(16);
+            e.Property(d => d.State).HasMaxLength(16).IsRequired();
+            e.Property(d => d.Location).HasMaxLength(255).IsRequired();
+            e.Property(d => d.FallbackReason).HasMaxLength(1000);
+            e.Property(d => d.CreatedBy).HasMaxLength(256);
+            e.Property(d => d.RetiredReason).HasMaxLength(500);
+            e.Property(d => d.LastCheckMessage).HasMaxLength(1000);
+            e.HasIndex(d => d.Slot).IsUnique();
+            e.HasIndex(d => new { d.Provider, d.Location }).IsUnique();
+            e.HasIndex(d => d.ProjectId);
+            // At most one active database per project: the mapping switch is atomic and cannot produce split-brain storage.
+            e.HasIndex(d => d.ProjectId, "IX_ci_project_databases_ProjectId_Active").IsUnique().HasFilter("\"State\" = 'active'");
+        });
+        builder.Entity<StorageJob>(e =>
+        {
+            e.ToTable("ci_storage_jobs");
+            e.HasKey(j => j.Id);
+            e.Property(j => j.ProjectId).HasMaxLength(63).IsRequired();
+            e.Property(j => j.Method).HasMaxLength(16).IsRequired();
+            e.Property(j => j.TargetProvider).HasConversion<string>().HasMaxLength(16);
+            e.Property(j => j.Status).HasMaxLength(16).IsRequired();
+            e.Property(j => j.Phase).HasMaxLength(64);
+            e.Property(j => j.Message).HasMaxLength(2000);
+            e.Property(j => j.Error).HasMaxLength(4000);
+            e.Property(j => j.RequestedBy).HasMaxLength(256).IsRequired();
+            e.Property(j => j.RequestedById).HasMaxLength(450);
+            e.HasIndex(j => new { j.ProjectId, j.CreatedAt });
+            // At most one open (queued, running or validating) job per project.
+            e.HasIndex(j => j.ProjectId, "IX_ci_storage_jobs_ProjectId_Open").IsUnique().HasFilter("\"Status\" IN ('queued', 'running', 'validating')");
         });
         builder.Entity<PluginApproval>(e =>
         {

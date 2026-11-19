@@ -20,7 +20,7 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 /// indexes are created automatically and used once a model holds more than <see cref="ApproximateSearchThreshold"/> vectors.
 /// Semantics (fact origins, generation counter, filters, statistics, relation resolution) mirror the SQLite store.
 /// </summary>
-public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IAsyncDisposable, IDisposable
+public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposable
 {
     /// <summary>Vectors per model (and dimension) above which the HNSW index is used instead of an exact scan.</summary>
     internal const int DefaultApproximateSearchThreshold = 5000;
@@ -56,20 +56,43 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         """;
 
     private readonly NpgsqlDataSource dataSource;
+    /// <summary>Connections of the schema owner for DDL (schema, vector indexes); the runtime data source when no separate owner is configured.</summary>
+    private readonly NpgsqlDataSource schemaSource;
     private readonly string host;
     private readonly string database;
     private readonly ConcurrentDictionary<string, byte> ensuredIndexes = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<(string ModelKey, int Dimensions), ModelStats> modelStats = new();
     private long approximateSearches;
 
-    public PostgresKnowledgeStore(string connectionString)
+    /// <param name="connectionString">Runtime connection (reads and writes).</param>
+    /// <param name="schemaConnectionString">
+    /// Optional connection of the schema owner, used only for DDL (schema creation and per-model vector indexes) when the
+    /// runtime role is restricted to data access. Null = the runtime connection performs DDL as well.
+    /// </param>
+    /// <param name="maxPoolSize">Upper bound of pooled connections for this database (project databases use small pools).</param>
+    public PostgresKnowledgeStore(string connectionString, string? schemaConnectionString = null, int? maxPoolSize = null)
+    {
+        dataSource = BuildDataSource(connectionString, maxPoolSize);
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+        host = builder.Host ?? "";
+        database = builder.Database ?? builder.Username ?? "";
+        schemaSource = string.IsNullOrEmpty(schemaConnectionString) ? dataSource : BuildDataSource(schemaConnectionString, 1);
+    }
+
+    private static NpgsqlDataSource BuildDataSource(string connectionString, int? maxPoolSize)
     {
         var builder = new NpgsqlDataSourceBuilder(connectionString);
         if (string.IsNullOrEmpty(builder.ConnectionStringBuilder.ApplicationName)) builder.ConnectionStringBuilder.ApplicationName = "ContextIndex";
+        if (maxPoolSize is > 0 and var size)
+        {
+            builder.ConnectionStringBuilder.MaxPoolSize = size;
+            builder.ConnectionStringBuilder.MinPoolSize = 0;
+            // Idle connections of inactive project databases are closed quickly.
+            builder.ConnectionStringBuilder.ConnectionIdleLifetime = 15;
+            builder.ConnectionStringBuilder.ConnectionPruningInterval = 5;
+        }
         builder.UseVector();
-        host = builder.ConnectionStringBuilder.Host ?? "";
-        database = builder.ConnectionStringBuilder.Database ?? builder.ConnectionStringBuilder.Username ?? "";
-        dataSource = builder.Build();
+        return builder.Build();
     }
 
     /// <summary>Exact search is used up to this many vectors per model; above it the per-model HNSW index is used.</summary>
@@ -82,17 +105,39 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        // The DDL is applied by EF migrations; executing it again is idempotent and repairs a partially created schema.
-        await using (var command = new NpgsqlCommand(PostgresKnowledgeSchema.V1, connection))
-            await command.ExecuteNonQueryAsync(cancellationToken);
-        // The vector type may have been created after this data source loaded its type catalog.
-        await connection.ReloadTypesAsync(cancellationToken);
+        await using (var connection = await schemaSource.OpenConnectionAsync(cancellationToken))
+        {
+            // The DDL is applied by EF migrations; executing it again is idempotent and repairs a partially created schema.
+            await using (var command = new NpgsqlCommand(PostgresKnowledgeSchema.V1, connection))
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            // The vector type may have been created after this data source loaded its type catalog.
+            await connection.ReloadTypesAsync(cancellationToken);
+        }
+        if (!ReferenceEquals(schemaSource, dataSource))
+        {
+            await using var runtime = await dataSource.OpenConnectionAsync(cancellationToken);
+            await runtime.ReloadTypesAsync(cancellationToken);
+        }
     }
 
-    public void Dispose() => dataSource.Dispose();
+    public ValueTask ReleaseIdleConnectionsAsync()
+    {
+        dataSource.Clear();
+        if (!ReferenceEquals(schemaSource, dataSource)) schemaSource.Clear();
+        return ValueTask.CompletedTask;
+    }
 
-    public ValueTask DisposeAsync() => dataSource.DisposeAsync();
+    public void Dispose()
+    {
+        dataSource.Dispose();
+        if (!ReferenceEquals(schemaSource, dataSource)) schemaSource.Dispose();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await dataSource.DisposeAsync();
+        if (!ReferenceEquals(schemaSource, dataSource)) await schemaSource.DisposeAsync();
+    }
 
     // ------------------------------------------------------------------ writes
 
@@ -211,8 +256,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         }, cancellationToken);
     }
 
-    public Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken) =>
-        DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value", sourceId.ToString(), cancellationToken);
+    public Task DeleteSourceAsync(string projectId, Guid sourceId, CancellationToken cancellationToken) =>
+        DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value AND project_id = @projectId", sourceId.ToString(), cancellationToken, projectId);
 
     public async Task<IReadOnlyList<Guid>> GetSourceIdsAsync(string projectId, CancellationToken cancellationToken)
     {
@@ -224,10 +269,10 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
     public Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken) =>
         DeleteWhereAsync("DELETE FROM kn_documents WHERE project_id = @value", projectId, cancellationToken);
 
-    private Task DeleteWhereAsync(string sql, string value, CancellationToken cancellationToken) =>
+    private Task DeleteWhereAsync(string sql, string value, CancellationToken cancellationToken, string? projectId = null) =>
         WriteAsync(async (connection, tx) =>
         {
-            await connection.ExecuteAsync(new CommandDefinition(sql, new { value }, tx, cancellationToken: cancellationToken));
+            await connection.ExecuteAsync(new CommandDefinition(sql, new { value, projectId }, tx, cancellationToken: cancellationToken));
             await BumpGenerationAsync(connection, tx, cancellationToken);
             return true;
         }, cancellationToken);
@@ -264,7 +309,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
             """, new { modelKey, projectIds = projectIds.ToArray() }, cancellationToken: cancellationToken));
     }
 
-    public async Task StoreEmbeddingsAsync(string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
+    public async Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
     {
         if (items.Count == 0) return;
         foreach (var (_, vector) in items)
@@ -307,7 +352,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
             WHERE NOT (e.model_key = ANY(@active))
                OR NOT EXISTS (SELECT 1 FROM kn_chunks c WHERE c.text_hash = e.text_hash)
             """, new { active }, commandTimeout: 0, cancellationToken: cancellationToken));
-        await DropStaleVectorIndexesAsync(connection, active, cancellationToken);
+        await using (var schema = await schemaSource.OpenConnectionAsync(cancellationToken))
+            await DropStaleVectorIndexesAsync(schema, active, cancellationToken);
         modelStats.Clear();
         return removed;
     }
@@ -385,13 +431,13 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         return rows.ToList();
     }
 
-    public async Task<string?> GetMetaAsync(string key, CancellationToken cancellationToken)
+    public async Task<string?> GetMetaAsync(string projectId, string key, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         return await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = @key", new { key }, cancellationToken: cancellationToken));
     }
 
-    public async Task SetMetaAsync(string key, string value, CancellationToken cancellationToken)
+    public async Task SetMetaAsync(string projectId, string key, string value, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition(
@@ -732,7 +778,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeIndexWriter, IKno
         if (dimensions <= 0 || dimensions > MaxIndexedDimensions) return;
         var name = VectorIndexName(modelKey, dimensions);
         if (ensuredIndexes.ContainsKey(name)) return;
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var connection = await schemaSource.OpenConnectionAsync(cancellationToken);
         try
         {
             var exists = await connection.ExecuteScalarAsync<bool>(new CommandDefinition("SELECT to_regclass(@name::text) IS NOT NULL", new { name },

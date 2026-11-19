@@ -18,7 +18,7 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// SQLite knowledge store: WAL journaling for concurrent readers, a single in-process writer, transactional
 /// per-document updates, FTS5 (BM25) keyword search and exact in-process vector search.
 /// </summary>
-public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer
+public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
 {
     private const string DocumentColumns = """
         d.id AS Id, d.project_id AS ProjectId, d.source_id AS SourceId, d.source_name AS SourceName, d.path AS Path,
@@ -68,15 +68,40 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
     /// </summary>
     internal const long MmapSizeBytes = 2L * 1024 * 1024 * 1024;
 
+    /// <summary>Native connections that already carry the session settings (pooled connections keep them).</summary>
+    private static readonly ConditionalWeakTable<SQLitePCL.sqlite3, object> Configured = new();
+    private static readonly object ConfiguredMarker = new();
+
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         var connection = new SqliteConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
+        // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
+        if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
         await using var pragma = connection.CreateCommand();
         pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
             $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)};";
         await pragma.ExecuteNonQueryAsync(cancellationToken);
+        if (connection.Handle is { } opened) Configured.AddOrUpdate(opened, ConfiguredMarker);
         return connection;
+    }
+
+    /// <summary>Releases pooled connections (the file can then be moved or deleted) and the in-memory vector snapshots.</summary>
+    public ValueTask DisposeAsync()
+    {
+        vectors.Invalidate();
+        using (var connection = new SqliteConnection(connectionString)) SqliteConnection.ClearPool(connection);
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>The database file (null for in-memory databases).</summary>
+    internal string? DatabaseFile
+    {
+        get
+        {
+            var source = new SqliteConnectionStringBuilder(connectionString).DataSource;
+            return string.IsNullOrEmpty(source) || source == ":memory:" ? null : Path.GetFullPath(source);
+        }
     }
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
@@ -281,8 +306,8 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         }
     }
 
-    public Task DeleteSourceAsync(Guid sourceId, CancellationToken cancellationToken) =>
-        DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value", sourceId.ToString(), cancellationToken);
+    public Task DeleteSourceAsync(string projectId, Guid sourceId, CancellationToken cancellationToken) =>
+        DeleteWhereAsync("DELETE FROM kn_documents WHERE source_id = @value AND project_id = @projectId", sourceId.ToString(), cancellationToken, projectId);
 
     public async Task<IReadOnlyList<Guid>> GetSourceIdsAsync(string projectId, CancellationToken cancellationToken)
     {
@@ -294,14 +319,14 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
     public Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken) =>
         DeleteWhereAsync("DELETE FROM kn_documents WHERE project_id = @value", projectId, cancellationToken);
 
-    private async Task DeleteWhereAsync(string sql, string value, CancellationToken cancellationToken)
+    private async Task DeleteWhereAsync(string sql, string value, CancellationToken cancellationToken, string? projectId = null)
     {
         await writeGate.WaitAsync(cancellationToken);
         try
         {
             await using var connection = await OpenAsync(cancellationToken);
             await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-            await connection.ExecuteAsync(new CommandDefinition(sql, new { value }, tx, cancellationToken: cancellationToken));
+            await connection.ExecuteAsync(new CommandDefinition(sql, new { value, projectId }, tx, cancellationToken: cancellationToken));
             await BumpGenerationAsync(connection, tx, cancellationToken);
             await tx.CommitAsync(cancellationToken);
         }
@@ -343,7 +368,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
             """, new { modelKey, projectIds }, cancellationToken: cancellationToken));
     }
 
-    public async Task StoreEmbeddingsAsync(string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
+    public async Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
     {
         if (items.Count == 0) return;
         await writeGate.WaitAsync(cancellationToken);
@@ -457,13 +482,13 @@ public sealed class SqliteKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeInde
         return rows.ToList();
     }
 
-    public async Task<string?> GetMetaAsync(string key, CancellationToken cancellationToken)
+    public async Task<string?> GetMetaAsync(string projectId, string key, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
         return await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = @key", new { key }, cancellationToken: cancellationToken));
     }
 
-    public async Task SetMetaAsync(string key, string value, CancellationToken cancellationToken)
+    public async Task SetMetaAsync(string projectId, string key, string value, CancellationToken cancellationToken)
     {
         await writeGate.WaitAsync(cancellationToken);
         try

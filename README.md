@@ -32,7 +32,9 @@ change the Orders table?"* and get a grouped answer with dependency paths, certa
   read directly from Git objects, private mirrors of remote repositories.
 - **Incremental indexing:** content hashes, Git blob ids, rename detection, deletions, retries, cancellation, progress,
   scheduled/watch/manual modes, per-file diagnostics.
-- **Two databases:** SQLite (default, zero configuration, FTS5 + in-process SIMD vector search) and PostgreSQL + pgvector (HNSW).
+- **One database per project:** managed SQLite files (default, zero configuration, FTS5 + in-process SIMD vector search) or PostgreSQL +
+  pgvector (HNSW) databases provisioned through one PostgreSQL connection; safe migration and reindexing between them, and
+  federated search across projects in different databases.
 - **Security:** local accounts (ASP.NET Core Identity), first-run setup, optional company SSO (OpenID Connect), roles and
   project permissions, read-only revocable API keys, audit log, rate limiting, hardened headers.
 - **Plugins** for analyzers, diagram parsers, source connectors and embedding providers (disabled by default; approved per SHA-256 of the whole package in *Administration → Plugins* or in the configuration; analyzer plugins activate and deactivate without a restart; loaded from verified bytes into their own load context with timeouts and circuit breakers; plugins run with ContextIndex's permissions, so approve only trusted code).
@@ -108,7 +110,7 @@ Tools: `search_knowledge`, `get_document`, `get_document_hierarchy`, `get_table_
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) · [Database providers & switching](docs/DATABASE.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) · [Databases, project storage & migrations](docs/DATABASE.md)
 - [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md)
 - [Plugins](docs/PLUGINS.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -122,8 +124,9 @@ pwsh ./scripts/verify.ps1     # Windows (or: powershell -ExecutionPolicy Bypass 
 Optional environment variables enable additional suites: `CONTEXTINDEX_TEST_MODEL_DIR` (folder with `model.onnx` +
 `tokenizer.json`), `CONTEXTINDEX_TEST_MODELS_ROOT` (folder with one sub-folder per catalog model id: tokenizer golden ids and
 reference vectors of the other catalog models; `CONTEXTINDEX_TEST_COMPARE_MODELS` + `CONTEXTINDEX_TEST_EFCORE_DIR` run the model
-comparison of [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md)) and `CONTEXTINDEX_TEST_POSTGRES` (PostgreSQL connection string with
-pgvector available).
+comparison of [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md)), `CONTEXTINDEX_TEST_POSTGRES` (PostgreSQL connection string with
+pgvector available) and `CONTEXTINDEX_TEST_POSTGRES_ADMIN` (superuser connection string of a password-authenticated PostgreSQL
+server for the connector tests; optional `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT`).
 
 ## License
 

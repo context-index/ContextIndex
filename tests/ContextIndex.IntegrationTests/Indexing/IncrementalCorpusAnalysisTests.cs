@@ -109,7 +109,7 @@ public sealed class IncrementalCorpusAnalysisTests
         // Only part of the corpus was analyzed again.
         Assert.True(second.RelationsExtracted < first.RelationsExtracted, $"{second.RelationsExtracted} >= {first.RelationsExtracted}");
         var state = await env.WithScopeAsync(sp => sp.GetRequiredService<IKnowledgeIndexWriter>().GetMetaAsync(
-            "corpus-state:csharp-roslyn:" + FolderId(env), Ct));
+            "shop", "corpus-state:csharp-roslyn:" + FolderId(env), Ct));
         Assert.False(string.IsNullOrEmpty(state));
 
         var rebuild = await env.IndexAsync("shop", full: true);

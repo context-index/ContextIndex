@@ -90,13 +90,13 @@ public sealed class EmbeddingProfileOverrideTests
         var defaultKey = (await env.WithScopeAsync(sp => sp.GetRequiredService<IEmbeddingProfileStore>().GetDefaultAsync()))!.ModelKey;
         Assert.StartsWith("hash-test:", defaultKey);
         var stats = (await reader.GetStatisticsAsync(["alpha", "beta"], CancellationToken.None)).ToDictionary(s => s.ProjectId);
-        // Vectors are content-addressed per (text hash, model key): each project has a vector of its own model for every chunk;
-        // the other model only has vectors for the text both projects share.
+        // Vectors are content-addressed per (text hash, model key) inside a project database: each project has a vector of its
+        // own model for every chunk. Projects have separate databases, so the other project's model leaves no vectors here.
         long Count(ProjectKnowledgeStatistics s, string key) => s.EmbeddingsByModel.SingleOrDefault(e => e.Key == key)?.Count ?? 0;
         Assert.Equal(stats["alpha"].Chunks, Count(stats["alpha"], defaultKey));
         Assert.Equal(stats["beta"].Chunks, Count(stats["beta"], SmallKey));
-        Assert.InRange(Count(stats["alpha"], SmallKey), 1, stats["alpha"].Chunks - 1);
-        Assert.InRange(Count(stats["beta"], defaultKey), 1, stats["beta"].Chunks - 1);
+        Assert.Equal(0, Count(stats["alpha"], SmallKey));
+        Assert.Equal(0, Count(stats["beta"], defaultKey));
         Assert.Equal(stats["beta"].Chunks, stats["beta"].EmbeddedChunks);
         Assert.All(small.Calls, c => Assert.Equal(SmallKey, c.ModelKey));
         Assert.DoesNotContain(small.Calls, c => c.Text.Contains("Invoices", StringComparison.Ordinal)); // alpha-only text never reached beta's model

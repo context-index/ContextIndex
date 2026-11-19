@@ -14,7 +14,12 @@ public interface IDatabaseProviderModule
     /// <summary>Default connection string when none is configured (SQLite: file in the data directory).</summary>
     string? DefaultConnectionString(DataPaths paths);
     void ConfigureDbContext(DbContextOptionsBuilder builder, string connectionString);
+    /// <summary>Registers the knowledge store of the management database's shared knowledge tables (<see cref="Storage.SharedKnowledgeStore"/>).</summary>
     void AddKnowledgeStore(IServiceCollection services, string connectionString);
+    /// <summary>Opens a project knowledge database (dedicated per project).</summary>
+    Core.Storage.IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize);
+    /// <summary>Provider services such as the external database connector (PostgreSQL).</summary>
+    void AddProviderServices(IServiceCollection services);
     /// <summary>Validates that the server is reachable and has the required extensions.</summary>
     Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken);
 }

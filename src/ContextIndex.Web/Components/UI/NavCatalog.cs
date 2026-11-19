@@ -53,6 +53,7 @@ public static class NavCatalog
             new("NavSecurityAudit", "/admin/audit", Icons.Shield, AdminOnly: true),
             new("Diagnostics", "/admin/diagnostics", Icons.Pulse, AdminOnly: true),
             new("NavMonitoringSettings", "/admin/monitoring", Icons.Bell, AdminOnly: true),
+            new("DatabaseConnections", "/admin/database-connections", Icons.Server, AdminOnly: true),
             new("Database", "/admin/database", Icons.Database, AdminOnly: true),
             new("Settings", "/admin/settings", Icons.Sliders, AdminOnly: true),
         ]),

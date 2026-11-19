@@ -7,6 +7,8 @@
 @using ContextIndex.Core.Settings
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Core.Storage
+@using ContextIndex.Infrastructure.Storage
 @inject IIndexingCoordinator Coordinator
 @inject ContextIndexOptions Options
 
@@ -96,6 +98,13 @@
                                      HelperText="@L["IntervalRangeHint"]" Error="@ErrorFor("IntervalMinutes")" Class="ci-interval-field" />
                     }
                 </Section>
+                <Section Title="@L["KnowledgeDatabase"]" Description="@L["NewProjectDatabaseHint"]" data-testid="project-storage">
+                    <RadioCards TValue="string" Label="@L["DatabaseProvider"]" HideLabel="true" Options="StorageOptions" @bind-Value="storage" Columns="true" />
+                    @if (!postgresReady)
+                    {
+                        <p class="ci-help">@(postgresConfigured ? L["PostgresConnectorNotVerified"] : L["PostgresConnectorMissing"])</p>
+                    }
+                </Section>
                 <Section Title="@L["EmbeddingProfile"]" Description="@L["EmbeddingProfileHint"]">
                     <Select TValue="string" Label="@L["EmbeddingModelOverride"]" @bind-Value="profileId">
                         <SelectOption Value="@((string?)null)">@L["UseDefaultProfile"] @(defaultProfile is null ? "" : $"· {defaultProfile.DisplayName}")</SelectOption>
@@ -125,7 +134,25 @@
                         </div>
                         <div><dt>@L["IndexingMode"]</dt><dd>@scheduleOptions.First(o => o.Value == schedule).Label @(schedule == Schedule.Custom ? $"· {customMinutes} {L["MinutesShort"]}" : "")</dd></div>
                         <div><dt>@L["EmbeddingProfile"]</dt><dd>@(profiles.FirstOrDefault(p => p.Id == profileId)?.DisplayName ?? L["UseDefaultProfile"])</dd></div>
+                        <div><dt>@L["KnowledgeDatabase"]</dt><dd><StorageBadge Storage="@StorageLabel(storage)" /></dd></div>
                     </dl>
+                    @if (unavailable is not null)
+                    {
+                        <Callout Tone="Tone.Error" Title="@L["PostgresUnavailableTitle"]" data-testid="storage-unavailable">
+                            <ChildContent>
+                                <p>@L["PostgresUnavailableText"]</p>
+                                <ul>
+                                    @foreach (var reason in unavailable.Reasons)
+                                    {
+                                        <li>@L.Localize(reason)</li>
+                                    }
+                                </ul>
+                            </ChildContent>
+                            <Actions>
+                                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Database" OnClick="UseSqliteInsteadAsync" data-testid="use-sqlite-instead">@L["UseSqliteInstead"]</Button>
+                            </Actions>
+                        </Callout>
+                    }
                     <Callout Tone="Tone.Neutral" Icon="@Icons.Info" Dense="true">@L["NoDryRunHint"]</Callout>
                     <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" Dense="true">@L["SourcesReadOnlyHint"]</Callout>
                 </Section>
@@ -185,6 +212,27 @@
     private int customMinutes = 30;
     private string? profileId;
     private bool creating;
+    private string storage = ProjectStorageProviders.Sqlite;
+    private bool postgresConfigured;
+    private bool postgresReady;
+    private StorageProvisioningUnavailableException? unavailable;
+    private ProjectStorageRequest? fallback;
+
+    private IReadOnlyList<UiOption<string>> StorageOptions =>
+    [
+        new(ProjectStorageProviders.Sqlite, L["StorageSqlite"], L["NewProjectSqliteHint"], Icons.Database),
+        new(ProjectStorageProviders.PostgreSql, L["StoragePostgreSql"], L["NewProjectPostgresHint"], Icons.Server, !postgresConfigured),
+        .. Options.Storage.AllowSharedStorage
+            ? [new UiOption<string>(ProjectStorageProviders.Shared, L["StorageShared"], L["NewProjectSharedHint"], Icons.Layers)]
+            : Array.Empty<UiOption<string>>(),
+    ];
+
+    private string StorageLabel(string provider) => provider switch
+    {
+        ProjectStorageProviders.PostgreSql => ProjectStorageLabels.PostgreSql,
+        ProjectStorageProviders.Shared => Options.Database.Provider == DatabaseProvider.PostgreSql ? ProjectStorageLabels.SharedPostgreSql : ProjectStorageLabels.SharedSqlite,
+        _ => ProjectStorageLabels.Sqlite,
+    };
 
     private IEnumerable<SourceFolder> AllFolders => codeFolders.Concat(docFolders);
     private int TotalFolders => codeFolders.Count + docFolders.Count;
@@ -224,7 +272,12 @@
             profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
             defaultProfile = await sp.Get<IEmbeddingProfileStore>().GetDefaultAsync(Aborted);
             policy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
+            storage = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(Aborted)).DefaultProvider;
+            var connector = await sp.Get<DatabaseConnectorService>().GetAsync(scope, ConnectorTypes.PostgreSql, Aborted);
+            postgresConfigured = connector is not null;
+            postgresReady = connector?.LastTestSucceeded == true;
         });
+        if (storage == ProjectStorageProviders.PostgreSql && !postgresConfigured) storage = ProjectStorageProviders.Sqlite;
         var defaultMode = settings is null ? "" : settings.DefaultIndexingMode switch
         {
             IndexingMode.Manual => L["ScheduleManual"].Value,
@@ -319,6 +372,17 @@
 
     private Task NextAsync() => BlockReason is null ? GoToAsync(step + 1) : Task.CompletedTask;
 
+    /// <summary>The explicit, audited SQLite fallback after PostgreSQL could not provision the project database.</summary>
+    private async Task UseSqliteInsteadAsync()
+    {
+        if (unavailable is null) return;
+        var reasons = string.Join(" ", unavailable.Reasons);
+        if (!await Confirm.AskAsync(L["UseSqliteInstead"], L["UseSqliteInsteadConfirm", string.Join(" ", unavailable.Reasons.Select(r => L.Localize(r)))], L["UseSqliteInstead"], L["Cancel"])) return;
+        storage = ProjectStorageProviders.Sqlite;
+        fallback = new ProjectStorageRequest { Provider = ProjectStorageProviders.Sqlite, FallbackConfirmed = true, FallbackReason = reasons };
+        await CreateAsync(false);
+    }
+
     private Task BackAsync() => GoToAsync(step - 1);
 
     private async Task CreateAsync(bool startIndexing)
@@ -345,9 +409,21 @@
             }).ToList(),
         };
         Project? created = null;
+        var request = fallback ?? new ProjectStorageRequest { Provider = storage };
+        fallback = null;
+        unavailable = null;
         var ok = await TryAsync(async () =>
         {
-            created = await QueryAsync((sp, scope, ct) => sp.Get<ContextIndex.Modules.Projects.ProjectService>().CreateAsync(scope, project, ct));
+            try
+            {
+                created = await QueryAsync((sp, scope, ct) => sp.Get<ContextIndex.Modules.Projects.ProjectService>().CreateAsync(scope, project, request, ct));
+            }
+            catch (StorageProvisioningUnavailableException ex)
+            {
+                // Nothing was created. The administrator decides explicitly whether SQLite is used instead.
+                unavailable = ex;
+                throw;
+            }
             if (startIndexing && created.Folders.Count > 0)
             {
                 var scope = await GetScopeAsync();
@@ -360,6 +436,7 @@
             Navigation.NavigateTo(Ui.ProjectUrl(created.Id));
             return;
         }
+        if (unavailable is not null) step = steps.Count - 1;
         // Field errors: show the step that holds them.
         if (FieldErrors.Keys.Any(k => k is "Name" or "Id" or "Description")) step = 0;
         else if (FieldErrors.Keys.Any(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))) step = 1;

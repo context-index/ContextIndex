@@ -9,11 +9,12 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Knowledge.Projects;
 
 /// <summary>Read-only project overview for agents and the UI. Absolute folder paths are only shown to project managers.</summary>
-public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb indexingDb, IKnowledgeIndexReader reader, IEmbeddingService embeddings)
+public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb indexingDb, IKnowledgeIndexReader reader, IEmbeddingService embeddings,
+    IProjectStorageDirectory? storageDirectory = null)
 {
     public async Task<IReadOnlyList<ProjectInformation>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
-        var projects = await projectsDb.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links).OrderBy(p => p.Name).ToListAsync(cancellationToken);
+        var projects = await projectsDb.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links).AsSplitQuery().OrderBy(p => p.Name).ToListAsync(cancellationToken);
         var readable = projects.Where(p => scope.CanRead(p.Id)).ToList();
         var stats = (await reader.GetStatisticsAsync(readable.Select(p => p.Id).ToList(), cancellationToken)).ToDictionary(s => s.ProjectId);
         var lastRuns = await LastRunsAsync(readable.Select(p => p.Id).ToList(), cancellationToken);
@@ -26,7 +27,7 @@ public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb index
     public async Task<ProjectInformation> GetAsync(AccessScope scope, string projectId, CancellationToken cancellationToken)
     {
         var id = projectId.Trim().ToLowerInvariant();
-        var project = await projectsDb.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links)
+        var project = await projectsDb.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (project is null || !scope.CanRead(project.Id)) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
         var stats = (await reader.GetStatisticsAsync([project.Id], cancellationToken)).FirstOrDefault();
@@ -46,6 +47,7 @@ public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb index
         IndexRun? lastRun, bool includeModel, CancellationToken cancellationToken)
     {
         var showPaths = scope.CanManage(project.Id);
+        var storage = storageDirectory is null ? null : (await storageDirectory.GetAsync(project.Id, cancellationToken)).Label;
         string? model = null;
         if (includeModel)
         {
@@ -71,6 +73,7 @@ public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb index
             LastIndexedAt = stats?.LastIndexedAt ?? lastRun?.FinishedAt,
             LastRunStatus = lastRun?.Status.ToString(),
             EmbeddingModel = model,
+            Storage = storage,
         };
     }
 }

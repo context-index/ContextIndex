@@ -189,7 +189,7 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
         var source = Guid.NewGuid();
         var docA = await store.UpsertDocumentAsync(Document(a, source, "a.md", [("alpha", "va1"), ("beta", "va2")]), Ct);
         var docB = await store.UpsertDocumentAsync(Document(b, source, "b.md", [("alpha like", "vb1")]), Ct);
-        await store.StoreEmbeddingsAsync(model, Dimensions, [("va1", Unit(0)), ("va2", Unit(1)), ("vb1", Normalize([1, 0, 0.05f, 0, 0, 0, 0, 0]))], Ct);
+        await store.StoreEmbeddingsAsync("test", model, Dimensions, [("va1", Unit(0)), ("va2", Unit(1)), ("vb1", Normalize([1, 0, 0.05f, 0, 0, 0, 0, 0]))], Ct);
         var chunksA = await store.GetDocumentChunksAsync(docA, Ct);
         var chunkB = Assert.Single(await store.GetDocumentChunksAsync(docB, Ct));
         var query = Normalize([0.9f, 0.1f, 0, 0, 0, 0, 0, 0]);
@@ -314,7 +314,7 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
         Assert.Equal(0L, await RowsOf(store, doc1));
         Assert.Equal(2, (await store.GetDocumentsAsync([doc1, doc2, doc3], Ct)).Count);
 
-        await store.DeleteSourceAsync(source1, Ct);
+        await store.DeleteSourceAsync(project, source1, Ct);
         Assert.Equal(0L, await RowsOf(store, doc2));
         Assert.Equal(doc3, Assert.Single(await store.ListDocumentsAsync(new DocumentListQuery { ProjectIds = [project] }, Ct)).Id);
 
@@ -337,7 +337,7 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
             sections: [new ExtractedSection("1", "A", 1, 1, 2), new ExtractedSection("1.1", "B", 2, 2, 2)], sizeBytes: 300), Ct);
         await store.UpsertDocumentAsync(Document(project, source, "b.sql", [("b1", "sb1")], kind: "sql",
             entities: [Entity("table:u", "table", "U")], sizeBytes: 200), Ct);
-        await store.StoreEmbeddingsAsync(model, Dimensions, [("sa1", Unit(0)), ("sb1", Unit(1))], Ct);
+        await store.StoreEmbeddingsAsync("test", model, Dimensions, [("sa1", Unit(0)), ("sb1", Unit(1))], Ct);
 
         var statistics = await store.GetStatisticsAsync([project, "missing-project"], Ct);
         Assert.Equal([project, "missing-project"], statistics.Select(s => s.ProjectId));
@@ -369,15 +369,15 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
         Assert.Equal(["p1", "p2"], pending.Select(p => p.TextHash));
         Assert.StartsWith("Guide > Heading\nfirst", pending[0].Text, StringComparison.Ordinal);
 
-        await store.StoreEmbeddingsAsync(model, Dimensions, [("p1", Unit(0)), ("p2", Unit(1))], Ct);
-        await store.StoreEmbeddingsAsync(model, Dimensions, [("p1", Unit(2))], Ct); // existing vectors are kept
+        await store.StoreEmbeddingsAsync("test", model, Dimensions, [("p1", Unit(0)), ("p2", Unit(1))], Ct);
+        await store.StoreEmbeddingsAsync("test", model, Dimensions, [("p1", Unit(2))], Ct); // existing vectors are kept
         Assert.Equal(1, await store.CountPendingEmbeddingsAsync(model, [project], Ct));
         Assert.Equal(["p3"], (await store.GetPendingEmbeddingsAsync(model, [project], 10, Ct)).Select(p => p.TextHash));
         Assert.Equal(3, await store.CountPendingEmbeddingsAsync(oldModel, [project], Ct));
-        await Assert.ThrowsAsync<InvalidDataException>(() => store.StoreEmbeddingsAsync(model, Dimensions, [("p3", new float[3])], Ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.StoreEmbeddingsAsync("test", model, Dimensions, [("p3", new float[3])], Ct));
 
-        await store.StoreEmbeddingsAsync(oldModel, Dimensions, [("p1", Unit(0))], Ct);
-        await store.StoreEmbeddingsAsync(model, Dimensions, [("unreferenced", Unit(3))], Ct);
+        await store.StoreEmbeddingsAsync("test", oldModel, Dimensions, [("p1", Unit(0))], Ct);
+        await store.StoreEmbeddingsAsync("test", model, Dimensions, [("unreferenced", Unit(3))], Ct);
         await using var connection = Open();
         Assert.Equal(["p1"], await Hashes(connection, oldModel));
 
@@ -425,8 +425,8 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
         var project = NewProject();
         var model = NewModel();
         await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "dims.md", [("one", "d1"), ("two", "d2")]), Ct);
-        await store.StoreEmbeddingsAsync(model, Dimensions, [("d1", Unit(0))], Ct);
-        await Assert.ThrowsAsync<InvalidDataException>(() => store.StoreEmbeddingsAsync(model, Dimensions, [("d2", new float[4])], Ct));
+        await store.StoreEmbeddingsAsync("test", model, Dimensions, [("d1", Unit(0))], Ct);
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.StoreEmbeddingsAsync("test", model, Dimensions, [("d2", new float[4])], Ct));
         Assert.Equal(1, await store.CountPendingEmbeddingsAsync(model, [project], Ct));
         Assert.Empty(await store.VectorSearchAsync(new VectorSearchRequest(model, [1, 0, 0, 0], Filter(project), 5), Ct));
         Assert.Single(await store.VectorSearchAsync(new VectorSearchRequest(model, Unit(0), Filter(project), 5), Ct));

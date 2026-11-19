@@ -44,7 +44,8 @@ public static class ServiceMessageLocalizer
     {
         if (string.IsNullOrEmpty(message)) return message ?? "";
         if (Match(message) is not { } found) return message;
-        var localized = localizer[ResourcePrefix + found.Code, found.Arguments.Cast<object>().ToArray()];
+        // An argument can itself be a service message (for example a connector problem inside a migration blocker).
+        var localized = localizer[ResourcePrefix + found.Code, found.Arguments.Select(a => (object)localizer.Localize(a)).ToArray()];
         return localized.ResourceNotFound ? message : localized.Value;
     }
 }

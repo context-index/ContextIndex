@@ -70,6 +70,20 @@ public sealed class DomainExceptionFilter : IEndpointFilter
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Ambiguous entity",
                 extensions: new Dictionary<string, object?> { ["candidates"] = ex.Candidates });
         }
+        catch (Core.Storage.StorageProvisioningUnavailableException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Project database unavailable",
+                extensions: new Dictionary<string, object?>
+                {
+                    ["code"] = "storage-unavailable", ["reasons"] = ex.Reasons,
+                    ["fallbackProvider"] = ex.FallbackProvider is { } fallback ? fallback.ToString().ToLowerInvariant() : null,
+                });
+        }
+        catch (Core.Storage.ProjectStorageUnavailableException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status503ServiceUnavailable, title: "Project database unavailable",
+                extensions: new Dictionary<string, object?> { ["code"] = "project-database-unavailable", ["projectId"] = ex.ProjectId });
+        }
         catch (NotFoundException ex)
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status404NotFound, title: "Not found");

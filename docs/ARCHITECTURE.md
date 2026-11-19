@@ -69,10 +69,15 @@ src/
 
 ## Persistence
 
-One database per installation. Management data (projects, users, OpenIddict OAuth applications/authorizations/tokens, permissions, API keys, runs,
-diagnostics, audit, usage, settings) uses EF Core migrations; knowledge tables are created by provider-specific SQL inside the
-same migration history (schema versioning). SQLite uses WAL and a single in-process writer; PostgreSQL supports concurrent
-indexing (two parallel runs by default).
+A **management database** (SQLite or PostgreSQL) holds projects, users, OpenIddict OAuth data, permissions, API keys, runs,
+diagnostics, audit, usage, settings, the database connector profile, the per-project database assignments and storage jobs (EF Core
+migrations). **Project knowledge** lives in one database per project — a managed SQLite file or a PostgreSQL database provisioned
+through the single PostgreSQL connector — or, for existing installations and in compatibility mode, in the shared knowledge tables of
+the management database. The modules see one `IKnowledgeIndexReader`/`IKnowledgeIndexWriter`: the `KnowledgeStoreRouter` routes
+project calls to the project's active database, id calls by the storage slot encoded in the id, and fans multi-project reads out with
+bounded concurrency (rankings of different engines are merged by rank). Project databases are opened lazily and closed when idle
+(`KnowledgeStorePool`). Details: [DATABASE.md](DATABASE.md). SQLite uses WAL and one in-process writer per file; different projects
+index in parallel (two runs by default).
 
 ## Hosts and background work
 

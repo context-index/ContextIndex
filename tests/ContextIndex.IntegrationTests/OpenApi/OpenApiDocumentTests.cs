@@ -66,6 +66,15 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
         Assert.Equal(["Cookie"], Schemes(operations["PUT /api/v1/admin/settings"]));
         Assert.Equal(["Cookie"], Schemes(operations["POST /api/v1/manage/projects"]));
         Assert.Equal(["Cookie"], Schemes(operations["POST /api/v1/account/api-keys"]));
+        // Database connectors, provisioning and migrations are never reachable with API keys or OAuth tokens.
+        foreach (var key in new[] { "GET /api/v1/admin/database-connectors", "POST /api/v1/admin/database-connectors/{type}",
+                     "POST /api/v1/admin/database-connectors/{type}/test", "DELETE /api/v1/admin/database-connectors/{type}", "PUT /api/v1/admin/storage/defaults",
+                     "POST /api/v1/manage/projects/{projectId}/storage/change", "POST /api/v1/manage/projects/{projectId}/storage/revert",
+                     "DELETE /api/v1/admin/storage/databases/{id}" })
+            Assert.Equal(["Cookie"], Schemes(operations[key]));
+        var test = operations["POST /api/v1/admin/database-connectors/{type}/test"].GetProperty("responses").GetProperty("200");
+        Assert.Contains("ConnectorTestReport", test.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+        Assert.True(operations["POST /api/v1/manage/projects"].GetProperty("responses").TryGetProperty("409", out _));
     }
 
     [Fact]

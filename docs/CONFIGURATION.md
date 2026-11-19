@@ -24,7 +24,8 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `RateLimiting:InteractiveConcurrency` | `4` | Concurrent UI queries (search, impact, reports) per user. |
 | `RateLimiting:PluginAdminRequestsPerMinute` | `30` | Requests per minute and user to `/api/v1/admin/plugins` (approving and re-scanning hash and load files). |
 | `Database:Provider` | `Sqlite` | `Sqlite` or `PostgreSql`. When set, overrides the UI selection. |
-| `Database:ConnectionString` | SQLite file in data dir | Required for PostgreSQL. Keep it in environment variables or a secret store. |
+| `Database:ConnectionString` | SQLite file in data dir | Management database; required for PostgreSQL. Keep it in environment variables or a secret store. |
+| `Storage:*` | see [DATABASE.md](DATABASE.md#configuration) | Per-project databases: `AllowSharedStorage` (compatibility mode), `SqliteDirectory`, `MaxOpenDatabases`, `IdleCloseMinutes`, `PostgresMaxPoolSizePerDatabase`, `FederatedQueryConcurrency`, `ProjectQueryTimeoutSeconds`, `CatalogRefreshSeconds`. The PostgreSQL connection of project databases is configured in the UI (*Administration → Database connections*), not in settings files. |
 | `Plugins:Enabled` | `false` | Master switch for external plugins (deployment decision; not switchable in the UI). See [PLUGINS.md](PLUGINS.md). |
 | `Plugins:Directory` | `<data>/plugins` | Where plugins are discovered (relative paths are resolved against the data directory). Symbolic links and junctions are not followed. |
 | `Plugins:ApprovedSha256` | `[]` | SHA-256 hashes of plugin assemblies and dependency files approved by configuration (read-only in the UI). Administrators can also approve plugins under *Administration → Plugins* (stored in the database). |

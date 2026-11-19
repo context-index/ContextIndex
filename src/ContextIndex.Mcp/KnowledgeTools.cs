@@ -46,10 +46,10 @@ public sealed class KnowledgeTools(IServiceProvider services)
     };
 
     [McpServerTool(Name = "search_knowledge", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Search indexed documentation and source code (hybrid keyword + semantic by default). Returns compact excerpts with project, path and exact line numbers; use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]
+    [Description("Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]
     public Task<SearchResponse> SearchKnowledge(
         [Description("Search query.")] string query,
-        [Description("Project ids to search. Omit to search all projects you can access.")] string[]? projectIds = null,
+        [Description("Project ids to search (one or several). Omit to search all projects you can access.")] string[]? projectIds = null,
         [Description("hybrid (default), keyword or semantic.")] string mode = "hybrid",
         [Description("1-based page number.")] int page = 1,
         [Description("Results per page (default 10, max 50).")] int pageSize = 10,
@@ -59,12 +59,13 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Also search projects linked from the selected projects (cross-project dependencies).")] bool includeLinkedProjects = false,
         [Description("Only approved/central knowledge (exclude local working copies).")] bool approvedOnly = false,
         [Description("Exclude documents with uncommitted local changes (Git working trees).")] bool committedOnly = false,
+        [Description("Merge passages that occur identically in several projects into one result (other locations in alsoFoundIn).")] bool collapseDuplicates = false,
         CancellationToken cancellationToken = default) =>
         RunAsync("search_knowledge", async (scope, sp) => await sp.GetRequiredService<SearchService>().SearchAsync(scope, new SearchRequest
         {
             Query = query, Mode = mode, Projects = projectIds, Page = page, PageSize = pageSize, DocumentKinds = documentKinds,
             Branch = branch, PathPrefix = pathPrefix, IncludeLinkedProjects = includeLinkedProjects, ApprovedOnly = approvedOnly,
-            CommittedOnly = committedOnly,
+            CommittedOnly = committedOnly, CollapseDuplicates = collapseDuplicates,
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_document", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]

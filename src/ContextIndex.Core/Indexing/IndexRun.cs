@@ -4,7 +4,7 @@ namespace ContextIndex.Core.Indexing;
 
 public enum IndexRunStatus { Queued = 0, Running = 1, Succeeded = 2, CompletedWithErrors = 3, Failed = 4, Cancelled = 5, Interrupted = 6 }
 
-public enum IndexTrigger { Manual = 0, Schedule = 1, Watch = 2, Startup = 3, Api = 4, Cli = 5, ConfigurationChange = 6 }
+public enum IndexTrigger { Manual = 0, Schedule = 1, Watch = 2, Startup = 3, Api = 4, Cli = 5, ConfigurationChange = 6, StorageMigration = 7 }
 
 /// <summary>Persisted history of one indexing run for one project.</summary>
 public sealed class IndexRun

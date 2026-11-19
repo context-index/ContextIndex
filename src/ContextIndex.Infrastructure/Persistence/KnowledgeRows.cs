@@ -181,3 +181,63 @@ public static class KnowledgeRows
         return terms.Distinct(StringComparer.Ordinal).Take(24).ToList();
     }
 }
+
+/// <summary>Column lists and reader mapping for moving a project's knowledge between databases (both providers share the schema).</summary>
+public static class KnowledgeTransferRows
+{
+    public const string DocumentColumns = "id, project_id, source_id, source_name, path, document_key, title, kind, numbering, language, content, content_hash, " +
+        "size_bytes, line_count, modified_at, change_token, git_branch, git_commit, uncommitted, scope, analyzer_fingerprint, analysis_status, indexed_at";
+    public const string ChunkColumns = "id, document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate";
+    public const string SectionColumns = "id, document_id, project_id, source_id, numbering, title, level, start_line, end_line";
+    public const string EntityColumns = "id, document_id, project_id, key, kind, name, qualified_name, container_key, start_line, end_line, certainty, " +
+        "signature, description, properties, origin";
+    public const string RelationColumns = "id, document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin, " +
+        "resolved_key, resolved_project_id, resolution";
+
+    public static DocumentRow ReadDocument(System.Data.Common.DbDataReader r) => new(
+        I64(r, 0), Str(r, 1), Str(r, 2), Str(r, 3), Str(r, 4), Str(r, 5), Str(r, 6), Str(r, 7), NStr(r, 8), NStr(r, 9), Str(r, 10), Str(r, 11),
+        I64(r, 12), I32(r, 13), NI64(r, 14), NStr(r, 15), NStr(r, 16), NStr(r, 17), Bool(r, 18), Str(r, 19), Str(r, 20), Str(r, 21), I64(r, 22));
+
+    public static ChunkRow ReadChunk(System.Data.Common.DbDataReader r) => new(
+        I64(r, 0), I64(r, 1), Str(r, 2), I32(r, 3), I32(r, 4), I32(r, 5), NStr(r, 6), Str(r, 7), Str(r, 8), Str(r, 9), I32(r, 10));
+
+    public static SectionRow ReadSection(System.Data.Common.DbDataReader r) => new(
+        I64(r, 0), I64(r, 1), Str(r, 2), Str(r, 3), NStr(r, 4), Str(r, 5), I32(r, 6), I32(r, 7), I32(r, 8));
+
+    public static EntityRow ReadEntity(System.Data.Common.DbDataReader r) => new(
+        I64(r, 0), I64(r, 1), Str(r, 2), Str(r, 3), Str(r, 4), Str(r, 5), NStr(r, 6), NStr(r, 7), I32(r, 8), I32(r, 9), I32(r, 10), NStr(r, 11),
+        NStr(r, 12), NStr(r, 13), Str(r, 14));
+
+    public static RelationRow ReadRelation(System.Data.Common.DbDataReader r) => new(
+        I64(r, 0), I64(r, 1), Str(r, 2), Str(r, 3), Str(r, 4), Str(r, 5), I32(r, 6), I32(r, 7), NStr(r, 8), NStr(r, 9), Str(r, 10), NStr(r, 11),
+        NStr(r, 12), Str(r, 13));
+
+    /// <summary>Meta keys that belong to a project: the linker fingerprint and the corpus-analyzer state of its source folders.</summary>
+    public static bool IsProjectMetaKey(string key, string projectId, IReadOnlyCollection<Guid> sourceIds)
+    {
+        if (string.Equals(key, "linker:mentions:" + projectId, StringComparison.Ordinal)) return true;
+        if (!key.StartsWith("corpus-state:", StringComparison.Ordinal)) return false;
+        var last = key.LastIndexOf(':');
+        return last > 0 && Guid.TryParseExact(key[(last + 1)..], "N", out var folder) && sourceIds.Contains(folder);
+    }
+
+    /// <summary>SHA-256 over the ordered "source/path:hash" lines of a project's documents.</summary>
+    public static string Fingerprint(IEnumerable<(string Source, string Path, string Hash)> documents)
+    {
+        using var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (var (source, path, hash) in documents.OrderBy(d => d.Source, StringComparer.Ordinal).ThenBy(d => d.Path, StringComparer.Ordinal))
+            sha.AppendData(System.Text.Encoding.UTF8.GetBytes(source + "/" + path + ":" + hash + "\n"));
+        return Convert.ToHexStringLower(sha.GetHashAndReset());
+    }
+
+    private static string Str(System.Data.Common.DbDataReader r, int i) => Convert.ToString(r.GetValue(i), System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    private static string? NStr(System.Data.Common.DbDataReader r, int i) => r.IsDBNull(i) ? null : Str(r, i);
+    private static long I64(System.Data.Common.DbDataReader r, int i) => Convert.ToInt64(r.GetValue(i), System.Globalization.CultureInfo.InvariantCulture);
+    private static long? NI64(System.Data.Common.DbDataReader r, int i) => r.IsDBNull(i) ? null : I64(r, i);
+    private static int I32(System.Data.Common.DbDataReader r, int i) => Convert.ToInt32(r.GetValue(i), System.Globalization.CultureInfo.InvariantCulture);
+    private static bool Bool(System.Data.Common.DbDataReader r, int i) => r.GetValue(i) switch
+    {
+        bool b => b,
+        var v => Convert.ToInt64(v, System.Globalization.CultureInfo.InvariantCulture) != 0,
+    };
+}

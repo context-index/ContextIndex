@@ -359,7 +359,7 @@ public sealed class IndexingPipeline(
             string? previousState = null;
             if (incremental is not null && !state.Run.FullRebuild)
             {
-                previousState = await writer.GetMetaAsync(stateKey, cancellationToken);
+                previousState = await writer.GetMetaAsync(project.Id, stateKey, cancellationToken);
                 // No state: the last analysis did not complete (or predates incremental analysis); analyze everything once.
                 if (string.IsNullOrEmpty(previousState)) dirty.Add(analyzer.Id);
             }
@@ -387,7 +387,7 @@ public sealed class IndexingPipeline(
             if (files.Count == 0)
             {
                 // Nothing left to analyze: a later corpus starts from a full analysis.
-                if (incremental is not null && !string.IsNullOrEmpty(previousState)) await writer.SetMetaAsync(stateKey, "", cancellationToken);
+                if (incremental is not null && !string.IsNullOrEmpty(previousState)) await writer.SetMetaAsync(project.Id, stateKey, "", cancellationToken);
                 continue;
             }
             var filter = FileFilter.Create(folder, await settingsStore.GetAsync(cancellationToken));
@@ -425,7 +425,7 @@ public sealed class IndexingPipeline(
             {
                 state.Diagnostic(folder.Id, null, "analyze", analyzer.Id, DiagnosticSeverity.Error, error ?? "Corpus analysis failed.");
                 // The stored facts of the changed files are now outdated: the next run must analyze everything.
-                if (incremental is not null) await writer.SetMetaAsync(stateKey, "", cancellationToken);
+                if (incremental is not null) await writer.SetMetaAsync(project.Id, stateKey, "", cancellationToken);
                 continue;
             }
             if (incrementalResult is not null)
@@ -433,7 +433,7 @@ public sealed class IndexingPipeline(
                 logger.LogInformation("Corpus analyzer {Analyzer} on {Project}/{Folder}: {Mode}, {Explanation}", analyzer.Id, project.Id, folder.Name,
                     incrementalResult.IsFullAnalysis ? "full analysis" : "incremental analysis", incrementalResult.Explanation);
                 // Replacing facts in several transactions: until all are written, the state must not claim a complete analysis.
-                await writer.SetMetaAsync(stateKey, "", cancellationToken);
+                await writer.SetMetaAsync(project.Id, stateKey, "", cancellationToken);
             }
             // A full analysis replaces the facts of every file (files without results get none); an incremental one only those it returned.
             var targets = incrementalResult is { IsFullAnalysis: false } ? files.Where(f => results.ContainsKey(f.RelativePath)).ToList() : files;
@@ -459,7 +459,7 @@ public sealed class IndexingPipeline(
             foreach (var batch in replacements.Chunk(200))
                 await writer.ReplaceAnalysisAsync(batch, cancellationToken);
             // "complete" marks an analysis that the analyzer cannot continue incrementally: the next change analyzes everything.
-            if (incrementalResult is not null) await writer.SetMetaAsync(stateKey, incrementalResult.State ?? "complete", cancellationToken);
+            if (incrementalResult is not null) await writer.SetMetaAsync(project.Id, stateKey, incrementalResult.State ?? "complete", cancellationToken);
         }
     }
 
@@ -486,7 +486,7 @@ public sealed class IndexingPipeline(
         {
             if (current.Contains(sourceId)) continue;
             logger.LogInformation("Removing index data of deleted folder {Source} from {Project}", sourceId, project.Id);
-            await writer.DeleteSourceAsync(sourceId, cancellationToken);
+            await writer.DeleteSourceAsync(project.Id, sourceId, cancellationToken);
         }
     }
 
