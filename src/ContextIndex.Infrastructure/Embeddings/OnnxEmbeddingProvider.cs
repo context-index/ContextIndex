@@ -151,15 +151,24 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         // Longest texts first, so that the last texts of a call are short and all workers finish at about the same time.
         var order = Enumerable.Range(0, inputs.Count).OrderByDescending(i => encoded[i].Length).ToArray();
         var next = -1;
-        RunParallel(() => Parallel.For(0, Math.Min(parallelism, inputs.Count), parallelOptions, _ =>
+        var failed = 0;
+        RunWorkers(Math.Min(parallelism, inputs.Count), lowPriority: purpose == EmbeddingPurpose.Passage, () =>
         {
             int position;
-            while (!cancellationToken.IsCancellationRequested && (position = Interlocked.Increment(ref next)) < order.Length)
+            try
             {
-                var index = order[position];
-                results[index] = Embed(session!, [encoded[index]])[0];
+                while (!cancellationToken.IsCancellationRequested && Volatile.Read(ref failed) == 0 && (position = Interlocked.Increment(ref next)) < order.Length)
+                {
+                    var index = order[position];
+                    results[index] = Embed(session!, [encoded[index]])[0];
+                }
             }
-        }));
+            catch
+            {
+                Volatile.Write(ref failed, 1);
+                throw;
+            }
+        });
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult<IReadOnlyList<float[]>>(results);
     }
@@ -209,6 +218,44 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
     }
 
     private static int PaddedLength(int length) => (length + GpuLengthBucket - 1) / GpuLengthBucket * GpuLengthBucket;
+
+    /// <summary>
+    /// Runs <paramref name="count"/> CPU inference workers. Passage embedding (indexing) uses dedicated threads with
+    /// below-normal priority: it still uses all idle CPU, but the operating system runs web requests, Blazor circuits and
+    /// search queries first, and no thread-pool threads are blocked for minutes. Queries run on the thread pool at normal
+    /// priority. The first failure is rethrown as itself.
+    /// </summary>
+    internal static void RunWorkers(int count, bool lowPriority, Action worker)
+    {
+        if (!lowPriority || count <= 1)
+        {
+            RunParallel(() => Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, count) }, _ => worker()));
+            return;
+        }
+        Exception? failure = null;
+        var threads = new Thread[count];
+        for (var i = 0; i < count; i++)
+        {
+            threads[i] = new Thread(() =>
+            {
+                try { worker(); }
+                catch (Exception ex) { Interlocked.CompareExchange(ref failure, ex, null); }
+            })
+            {
+                IsBackground = true, Name = "ContextIndex embedding worker",
+            };
+            TrySetBelowNormal(threads[i]);
+            threads[i].Start();
+        }
+        foreach (var thread in threads) thread.Join();
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    private static void TrySetBelowNormal(Thread thread)
+    {
+        try { thread.Priority = ThreadPriority.BelowNormal; }
+        catch (Exception ex) when (ex is ThreadStateException or PlatformNotSupportedException or System.Security.SecurityException) { }
+    }
 
     /// <summary>Surfaces the first failure of a parallel loop as itself (callers report its message).</summary>
     private static void RunParallel(Action loop)
