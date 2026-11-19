@@ -1,0 +1,15 @@
+@* Hover/focus hint. Supplementary only: never the sole carrier of information. *@
+<span class="ci-tooltip @Class">
+    <span class="ci-tooltip-anchor" aria-describedby="@id">@ChildContent</span>
+    <span class="ci-tooltip-bubble ci-tooltip-@Placement" role="tooltip" id="@id">@Text</span>
+</span>
+
+@code {
+    private readonly string id = UiIds.Next("tip");
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    /// <summary>top | bottom.</summary>
+    [Parameter] public string Placement { get; set; } = "top";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

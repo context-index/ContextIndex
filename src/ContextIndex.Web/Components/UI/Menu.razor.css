@@ -1,0 +1,32 @@
+.ci-menu { position: relative; display: inline-flex; }
+.ci-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border-radius: var(--ci-radius-md);
+}
+.ci-menu-backdrop { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
+.ci-menu-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    z-index: 50;
+    min-width: 220px;
+    max-width: min(360px, calc(100vw - 24px));
+    max-height: min(70vh, 520px);
+    overflow: auto;
+    padding: 6px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border-strong);
+    background: var(--ci-surface);
+    box-shadow: var(--ci-shadow-overlay);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.ci-menu-end { right: 0; }
+.ci-menu-start { left: 0; }
+.ci-menu-header { padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--ci-border); font-size: var(--ci-text-sm); color: var(--ci-text-muted); }

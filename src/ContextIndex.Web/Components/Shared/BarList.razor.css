@@ -1,0 +1,6 @@
+.ci-bars { display: grid; gap: 8px; }
+.ci-bar-row { display: grid; grid-template-columns: minmax(80px, 34%) 1fr auto; align-items: center; gap: 12px; font-size: var(--ci-text-md); }
+.ci-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ci-font-mono); font-size: 12.5px; color: var(--ci-text-2); }
+.ci-bar-track { height: 6px; border-radius: 99px; background: var(--ci-track); overflow: hidden; }
+.ci-bar-fill { height: 100%; border-radius: 99px; background: var(--ci-chart-1); min-width: 2px; }
+.ci-bar-value { font-variant-numeric: tabular-nums; color: var(--ci-text-muted); min-width: 4ch; text-align: right; font-size: 12.5px; }

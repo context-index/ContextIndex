@@ -2,5 +2,7 @@
 @attribute [AllowAnonymous]
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["AccessDenied"]</PageTitle>
-<MudAlert Severity="Severity.Warning" Class="mt-8">@L["AccessDeniedText"]</MudAlert>
+<PageTitle>@L["AccessDenied"] · ContextIndex</PageTitle>
+
+<PageHeader Title="@L["AccessDenied"]" />
+<AccessDenied />

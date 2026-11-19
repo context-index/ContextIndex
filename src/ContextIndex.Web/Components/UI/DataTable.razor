@@ -1,0 +1,170 @@
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
+@inject IStringLocalizer<SharedResource> L
+@* Data table: sticky header, horizontal scroll container, sortable columns (<SortHeader>, aria-sort), client-side
+   pagination (10 per page by default, at most 50), loading/empty/error states. Header cells are <th scope="col"> or
+   <SortHeader>; rows come from RowTemplate (<td> cells). *@
+<div class="ci-table-block @Class" data-testid="@TestId">
+    @if (Loading && Items.Count == 0)
+    {
+        <div class="ci-table-state"><Skeleton Lines="4" Height="16" /></div>
+    }
+    else if (!string.IsNullOrEmpty(Error) || ErrorContent is not null)
+    {
+        <div class="ci-table-state">
+            @if (ErrorContent is not null)
+            {
+                @ErrorContent
+            }
+            else
+            {
+                <ErrorState Message="@Error" OnRetry="OnRetry" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ci-table-scroll" style="@(MaxHeight is null ? null : $"max-height:{MaxHeight}")" tabindex="@(Scrollable ? "0" : null)"
+             role="@(Scrollable ? "region" : null)" aria-label="@(Scrollable ? Caption : null)">
+            <table class="ci-table @(Dense ? "ci-table-dense" : "")" style="@(MinWidth is null ? null : $"min-width:{MinWidth}")" aria-busy="@(Loading ? "true" : null)">
+                @if (!string.IsNullOrEmpty(Caption))
+                {
+                    <caption class="visually-hidden">@Caption</caption>
+                }
+                @if (HeaderContent is not null)
+                {
+                    <thead><tr><CascadingValue Value="this" IsFixed="true">@HeaderContent</CascadingValue></tr></thead>
+                }
+                <tbody>
+                    @if (Items.Count == 0)
+                    {
+                        <tr class="ci-table-empty-row">
+                            <td colspan="99">
+                                @if (EmptyContent is not null)
+                                {
+                                    @EmptyContent
+                                }
+                                else
+                                {
+                                    <span class="ci-muted">@L["NoData"]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in PageItems)
+                        {
+                            if (Key is null)
+                            {
+                                <tr class="@RowClass?.Invoke(item)" data-selected="@(IsSelected?.Invoke(item) == true ? "true" : null)">@RowTemplate?.Invoke(item)</tr>
+                            }
+                            else
+                            {
+                                <tr class="@RowClass?.Invoke(item)" data-selected="@(IsSelected?.Invoke(item) == true ? "true" : null)" @key="Key(item)">@RowTemplate?.Invoke(item)</tr>
+                            }
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (ShowPagination)
+        {
+            <Pagination Page="page" PageCount="PageCount" TotalItems="Items.Count" PageSize="pageSize" PageChanged="GoTo" PageSizeChanged="ChangePageSize"
+                        PageSizeOptions="PageSizeOptions" Class="ci-table-pager" />
+        }
+    }
+</div>
+
+@code {
+    private int page = 1;
+    private int pageSize;
+    private Func<TItem, object?>? sortKey;
+    private string? sortId;
+    private bool descending;
+    private IReadOnlyList<TItem>? sorted;
+    private IReadOnlyList<TItem>? sortedSource;
+
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    [Parameter] public RenderFragment<TItem>? RowTemplate { get; set; }
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public RenderFragment? ErrorContent { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    /// <summary>Accessible name of the table.</summary>
+    [Parameter] public string? Caption { get; set; }
+    [Parameter] public bool Dense { get; set; }
+    /// <summary>Client-side pagination (false: all rows).</summary>
+    [Parameter] public bool Paginate { get; set; } = true;
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public IReadOnlyList<int> PageSizeOptions { get; set; } = [10, 25, 50];
+    [Parameter] public string? MinWidth { get; set; }
+    /// <summary>Vertical scrolling with a sticky header (e.g. "60vh").</summary>
+    [Parameter] public string? MaxHeight { get; set; }
+    [Parameter] public Func<TItem, string?>? RowClass { get; set; }
+    [Parameter] public Func<TItem, bool>? IsSelected { get; set; }
+    [Parameter] public Func<TItem, object>? Key { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private bool Scrollable => MinWidth is not null || MaxHeight is not null;
+    private int PageCount => Math.Max(1, (int)Math.Ceiling(Items.Count / (double)Math.Max(1, pageSize)));
+    private bool ShowPagination => Paginate && Items.Count > PageSizeOptions.DefaultIfEmpty(10).Min();
+
+    private IReadOnlyList<TItem> Sorted
+    {
+        get
+        {
+            if (sortKey is null) return Items;
+            if (sorted is not null && ReferenceEquals(sortedSource, Items)) return sorted;
+            var comparer = Comparer<object?>.Create(CompareValues);
+            sorted = (descending ? Items.OrderByDescending(sortKey, comparer) : Items.OrderBy(sortKey, comparer)).ToList();
+            sortedSource = Items;
+            return sorted;
+        }
+    }
+
+    private IEnumerable<TItem> PageItems => !Paginate ? Sorted : Sorted.Skip((page - 1) * pageSize).Take(pageSize);
+
+    protected override void OnParametersSet()
+    {
+        if (pageSize == 0) pageSize = Math.Clamp(PageSize, 1, 50);
+        if (!ReferenceEquals(sortedSource, Items)) sorted = null;
+        if (page > PageCount) page = PageCount;
+    }
+
+    internal string? AriaSort(string id) => sortId != id ? null : descending ? "descending" : "ascending";
+
+    internal void Sort(string id, Func<TItem, object?> key)
+    {
+        if (sortId == id) descending = !descending;
+        else
+        {
+            sortId = id;
+            descending = false;
+        }
+        sortKey = key;
+        sorted = null;
+        page = 1;
+        StateHasChanged();
+    }
+
+    private void GoTo(int target) => page = Math.Clamp(target, 1, PageCount);
+
+    private void ChangePageSize(int size)
+    {
+        pageSize = Math.Clamp(size, 1, 50);
+        page = 1;
+    }
+
+    private static int CompareValues(object? a, object? b)
+    {
+        if (a is null) return b is null ? 0 : -1;
+        if (b is null) return 1;
+        if (a is string sa && b is string sb) return string.Compare(sa, sb, StringComparison.CurrentCultureIgnoreCase);
+        if (a is IComparable ca && a.GetType() == b.GetType()) return ca.CompareTo(b);
+        return string.Compare(a.ToString(), b.ToString(), StringComparison.CurrentCultureIgnoreCase);
+    }
+}

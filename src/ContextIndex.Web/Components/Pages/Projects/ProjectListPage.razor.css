@@ -1,0 +1,3 @@
+.ci-page ::deep .ci-project-filter { width: min(320px, 100%); }
+.ci-project-status { min-width: 170px; }
+.ci-page ::deep .ci-danger-icon:hover { color: var(--ci-error-text); }

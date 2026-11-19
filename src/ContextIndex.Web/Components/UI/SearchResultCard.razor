@@ -1,0 +1,55 @@
+@* Search hit: index, kind icon, title link, badges, source reference, excerpt and actions. *@
+<article class="ci-result @Class" aria-labelledby="@titleId" data-testid="search-result" @attributes="AdditionalAttributes">
+    <div class="ci-result-head">
+        <span class="ci-result-kind" aria-hidden="true"><Icon Path="@KindIcon" Size="16" /></span>
+        <div class="ci-result-titles">
+            <div class="ci-result-titleline">
+                @if (Index is not null)
+                {
+                    <span class="ci-result-index" aria-hidden="true">[@Index]</span>
+                }
+                <h3 id="@titleId" class="ci-result-title"><a href="@Href">@Title</a></h3>
+                @Badges
+            </div>
+            @Reference
+        </div>
+        @if (!string.IsNullOrEmpty(Score))
+        {
+            <span class="ci-result-score" title="@ScoreLabel"><span class="visually-hidden">@ScoreLabel </span>@Score</span>
+        }
+    </div>
+    @if (Context is not null)
+    {
+        <div class="ci-result-context">@Context</div>
+    }
+    @if (Excerpt is not null)
+    {
+        <div class="ci-result-excerpt" aria-label="@ExcerptLabel">@Excerpt</div>
+    }
+    @if (Actions is not null)
+    {
+        <div class="ci-result-actions">@Actions</div>
+    }
+</article>
+
+@code {
+    private readonly string titleId = UiIds.Next("res");
+
+    [Parameter] public int? Index { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    /// <summary>Document kind (markdown, csharp, sql …) for the icon.</summary>
+    [Parameter] public string? Kind { get; set; }
+    [Parameter] public string? Score { get; set; }
+    [Parameter] public string? ScoreLabel { get; set; }
+    [Parameter] public string? ExcerptLabel { get; set; }
+    [Parameter] public RenderFragment? Badges { get; set; }
+    [Parameter] public RenderFragment? Reference { get; set; }
+    [Parameter] public RenderFragment? Context { get; set; }
+    [Parameter] public RenderFragment? Excerpt { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string KindIcon => KindIcons.For(Kind);
+}

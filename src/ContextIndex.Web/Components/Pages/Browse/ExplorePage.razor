@@ -7,128 +7,124 @@
 
 <PageTitle>@L["Explore"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Explore"]" Subtitle="@L["ExploreSubtitle"]" />
+<div class="ci-page">
+    <PageHeader Title="@L["Explore"]" Subtitle="@L["ExploreSubtitle"]" />
 
-<MudGrid Spacing="3">
-    <MudItem xs="12" lg="8">
-        <MudPaper Outlined="true" Class="pa-4">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["FindEntities"]</MudText>
-            <form @onsubmit="SubmitAsync" role="search" aria-label="@L["FindEntities"]">
-                <MudGrid Spacing="2">
-                    <MudItem xs="12" md="5">
-                        <MudTextField T="string" @bind-Value="name" Label="@L["EntityName"]" Variant="Variant.Outlined" Immediate="true" AutoFocus="true"
-                                      Clearable="true" MaxLength="512" Placeholder="Orders, OrderService, dbo.Orders" Adornment="Adornment.Start"
-                                      AdornmentIcon="@Icons.Material.Filled.Hub" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="3">
-                        <MudSelect T="string" MultiSelection="true" @bind-SelectedValues="selectedKinds" Label="@L["EntityKinds"]" Variant="Variant.Outlined" Clearable="true">
-                            @foreach (var kind in Ui.EntityKinds)
-                            {
-                                <MudSelectItem T="string" Value="@kind">@kind</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="4">
-                        <MudSelect T="string" MultiSelection="true" @bind-SelectedValues="selectedProjects" Label="@L["Projects"]" Variant="Variant.Outlined" Clearable="true">
+    <div class="ci-page-grid">
+        <Section Title="@L["FindEntities"]" Class="ci-explore-search">
+            <form @onsubmit="SubmitAsync" role="search" aria-label="@L["FindEntities"]" class="ci-stack">
+                <div class="ci-form-row">
+                    <TextField @bind-Value="name" Label="@L["EntityName"]" Immediate="true" MaxLength="512" Mono="true" Icon="@Icons.Explorer"
+                               Placeholder="@L["EntityNamePlaceholder"]" data-ci-search-target="true" />
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Search" Loading="searching">@L["Search"]</Button>
+                </div>
+                <div class="ci-cluster ci-cluster-lg">
+                    <Checkbox Switch="true" @bind-Value="exact" Label="@L["ExactName"]" />
+                    <Checkbox Switch="true" @bind-Value="approvedOnly" Label="@L["ApprovedOnly"]" data-testid="explore-approved-only" />
+                    <Checkbox Switch="true" @bind-Value="committedOnly" Label="@L["CommittedOnly"]" data-testid="explore-committed-only" />
+                </div>
+                <fieldset class="ci-fieldset">
+                    <legend>@L["EntityKinds"] <span class="ci-muted">· @L["AllKindsWhenEmpty"]</span></legend>
+                    <div class="ci-cluster">
+                        @foreach (var kind in Ui.EntityKinds)
+                        {
+                            <FilterChip Label="@kind" Pressed="@selectedKinds.Contains(kind)" OnClick="() => Toggle(selectedKinds, kind)" Class="ci-mono" />
+                        }
+                    </div>
+                </fieldset>
+                @if (projects.Count > 1)
+                {
+                    <fieldset class="ci-fieldset">
+                        <legend>@L["Projects"] <span class="ci-muted">· @L["AllProjectsWhenEmpty"]</span></legend>
+                        <div class="ci-cluster ci-cluster-lg">
                             @foreach (var project in projects)
                             {
-                                <MudSelectItem T="string" Value="@project.Id">@project.Name</MudSelectItem>
+                                <Checkbox Label="@project.Name" Value="@selectedProjects.Contains(project.Id)" ValueChanged="_ => Toggle(selectedProjects, project.Id)" />
                             }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="12" Class="d-flex align-center flex-wrap gap-4">
-                        <MudSwitch T="bool" @bind-Value="exact" Label="@L["ExactName"]" Color="Color.Primary" />
-                        <MudSwitch T="bool" @bind-Value="approvedOnly" Label="@L["ApprovedOnly"]" Color="Color.Primary" data-testid="explore-approved-only" />
-                        <MudSwitch T="bool" @bind-Value="committedOnly" Label="@L["CommittedOnly"]" Color="Color.Primary" data-testid="explore-committed-only" />
-                        <MudSpacer />
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search"
-                                   Disabled="searching">@L["Search"]</MudButton>
-                    </MudItem>
-                </MudGrid>
+                        </div>
+                    </fieldset>
+                }
             </form>
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" lg="4">
-        <MudPaper Outlined="true" Class="pa-4 mb-3">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["DocumentationHierarchy"]</MudText>
-            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["DocumentationHierarchyHint"]</MudText>
-            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                <MudSelect T="string" @bind-Value="hierarchyProject" Label="@L["Project"]" Variant="Variant.Outlined" Dense="true">
-                    @foreach (var project in projects)
-                    {
-                        <MudSelectItem T="string" Value="@project.Id">@project.Name</MudSelectItem>
-                    }
-                </MudSelect>
-                <MudButton Variant="Variant.Outlined" Disabled="@string.IsNullOrEmpty(hierarchyProject)"
-                           Href="@(string.IsNullOrEmpty(hierarchyProject) ? null : Ui.HierarchyUrl(hierarchyProject))">@L["Open"]</MudButton>
-            </MudStack>
-        </MudPaper>
-        <MudPaper Outlined="true" Class="pa-4">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["TableDetails"]</MudText>
-            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["TableDetailsHint"]</MudText>
-            <form @onsubmit="OpenTable">
-                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                    <MudTextField T="string" @bind-Value="tableName" Label="@L["TableName"]" Variant="Variant.Outlined" Immediate="true" Margin="Margin.Dense"
-                                  Placeholder="dbo.Orders" MaxLength="512" />
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Disabled="@string.IsNullOrWhiteSpace(tableName)">@L["Open"]</MudButton>
-                </MudStack>
-            </form>
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+        </Section>
+        <div class="ci-stack">
+            <Section Title="@L["NavImpactAnalysis"]" Description="@L["ImpactEntryHint"]">
+                <Button Href="/impact" Variant="ButtonVariant.Secondary" Icon="@Icons.Impact">@L["OpenImpactAnalysis"]</Button>
+            </Section>
+            <Section Title="@L["DocumentationHierarchy"]" Description="@L["DocumentationHierarchyHint"]">
+                <div class="ci-form-row">
+                    <Select TValue="string" @bind-Value="hierarchyProject" Label="@L["HierarchyProject"]">
+                        @foreach (var project in projects)
+                        {
+                            <SelectOption Value="@project.Id">@project.Name</SelectOption>
+                        }
+                    </Select>
+                    <Button Variant="ButtonVariant.Secondary" Disabled="@string.IsNullOrEmpty(hierarchyProject)"
+                            Href="@(string.IsNullOrEmpty(hierarchyProject) ? null : Ui.HierarchyUrl(hierarchyProject))" Icon="@Icons.Tree">@L["Open"]</Button>
+                </div>
+            </Section>
+            <Section Title="@L["TableDetails"]" Description="@L["TableDetailsHint"]">
+                <form @onsubmit="OpenTable" class="ci-form-row">
+                    <TextField @bind-Value="tableName" Label="@L["TableName"]" Immediate="true" Placeholder="dbo.Orders" MaxLength="512" Mono="true" />
+                    <Button Type="submit" Variant="ButtonVariant.Secondary" Disabled="@string.IsNullOrWhiteSpace(tableName)" Icon="@Icons.Table">@L["Open"]</Button>
+                </form>
+            </Section>
+        </div>
+    </div>
 
-@if (searching)
-{
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
-}
+    @if (searching && results is null)
+    {
+        <Card><Skeleton Lines="6" /></Card>
+    }
 
-@if (results is not null)
-{
-    <MudPaper Outlined="true" Class="pa-4 mt-4">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
-            <MudText Typo="Typo.h6">@L["Results"]</MudText>
-            <MudSpacer />
-            <MudText Typo="Typo.caption" Class="ci-muted">@L["PageNumber", page]</MudText>
-            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Disabled="@(page <= 1)" OnClick="() => GoToPageAsync(page - 1)" aria-label="@L["PreviousPage"]" />
-            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Disabled="@(!hasMore)" OnClick="() => GoToPageAsync(page + 1)" aria-label="@L["NextPage"]" />
-        </MudStack>
-        <MudTable Items="results" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0" T="EntitySummary">
-            <HeaderContent>
-                <MudTh>@L["Name"]</MudTh>
-                <MudTh>@L["Kind"]</MudTh>
-                <MudTh>@L["Projects"]</MudTh>
-                <MudTh>@L["Certainty"]</MudTh>
-                <MudTh Style="text-align:right">@L["Definitions"]</MudTh>
-                <MudTh>@L["Location"]</MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Name"]">
-                    <MudLink Href="@Ui.EntityUrl(context.Key)">@context.Name</MudLink>
-                    @if (context.UncommittedOnly)
-                    {
-                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.EditNote" Class="ci-chip" data-testid="entity-uncommitted">@L["Uncommitted"]</MudChip>
-                    }
-                    @if (Ui.IsTableKind(context.Kind))
-                    {
-                        <MudIconButton Icon="@Icons.Material.Filled.TableChart" Size="Size.Small" Href="@Ui.TableUrl(context.Key)" aria-label="@L["OpenTableView"]" />
-                    }
-                    @if (!string.IsNullOrEmpty(context.QualifiedName) && context.QualifiedName != context.Name)
-                    {
-                        <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break">@context.QualifiedName</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Kind"]"><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@context.Kind</MudChip></MudTd>
-                <MudTd DataLabel="@L["Projects"]">@string.Join(", ", context.Projects)</MudTd>
-                <MudTd DataLabel="@L["Certainty"]"><CertaintyChip Certainty="@context.Certainty" /></MudTd>
-                <MudTd DataLabel="@L["Definitions"]" Style="text-align:right">@context.Definitions</MudTd>
-                <MudTd DataLabel="@L["Location"]"><LocationLink Location="@context.PrimaryLocation" /></MudTd>
-            </RowTemplate>
-            <NoRecordsContent>
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["NoEntitiesFound"]</MudText>
-            </NoRecordsContent>
-        </MudTable>
-    </MudPaper>
-}
+    @if (results is not null)
+    {
+        <Section Flush="true" Title="@L["Results"]" data-testid="entity-results">
+            <Actions>
+                <span class="ci-help">@L["PageNumber", page]</span>
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.ChevronLeft" Disabled="@(page <= 1)" OnClick="() => GoToPageAsync(page - 1)" AriaLabel="@L["PreviousPage"]" />
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.ChevronRight" Disabled="@(!hasMore)" OnClick="() => GoToPageAsync(page + 1)" AriaLabel="@L["NextPage"]" />
+            </Actions>
+            <ChildContent>
+                <DataTable Items="results" Caption="@L["Results"]" MinWidth="880px" Paginate="false" TestId="entity-table">
+                    <HeaderContent>
+                        <SortHeader Title="@L["Name"]" SortBy="e => e.Name" />
+                        <SortHeader Title="@L["Kind"]" SortBy="e => e.Kind" />
+                        <th scope="col">@L["Projects"]</th>
+                        <SortHeader Title="@L["Certainty"]" SortBy="e => EdgeTable.CertaintyOrder(e.Certainty)" />
+                        <SortHeader Title="@L["Definitions"]" SortBy="e => e.Definitions" Numeric="true" />
+                        <th scope="col">@L["Location"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td>
+                            <div class="ci-cluster">
+                                <a href="@Ui.EntityUrl(context.Key)" class="ci-cell-title ci-mono">@context.Name</a>
+                                @if (context.UncommittedOnly)
+                                {
+                                    <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit" data-testid="entity-uncommitted">@L["Uncommitted"]</Badge>
+                                }
+                                @if (Ui.IsTableKind(context.Kind))
+                                {
+                                    <Button Href="@Ui.TableUrl(context.Key)" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Table"
+                                            AriaLabel="@($"{L["OpenTableView"]}: {context.Name}")" Title="@L["OpenTableView"]" />
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(context.QualifiedName) && context.QualifiedName != context.Name)
+                            {
+                                <div class="ci-cell-sub ci-mono ci-break">@context.QualifiedName</div>
+                            }
+                        </td>
+                        <td>@context.Kind</td>
+                        <td>@string.Join(", ", context.Projects)</td>
+                        <td><CertaintyBadge Certainty="@context.Certainty" /></td>
+                        <td class="ci-num">@context.Definitions</td>
+                        <td><LocationLink Location="@context.PrimaryLocation" /></td>
+                    </RowTemplate>
+                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoEntitiesFound"]" /></EmptyContent>
+                </DataTable>
+            </ChildContent>
+        </Section>
+    }
+</div>
 
 @code {
     private const int PageSize = 25;
@@ -143,8 +139,8 @@
 
     private IReadOnlyList<Project> projects = [];
     private string? name;
-    private IReadOnlyCollection<string>? selectedKinds = [];
-    private IReadOnlyCollection<string>? selectedProjects = [];
+    private List<string> selectedKinds = [];
+    private List<string> selectedProjects = [];
     private bool exact;
     private bool approvedOnly;
     private bool committedOnly;
@@ -177,6 +173,11 @@
         await RunAsync();
     }
 
+    private static void Toggle(List<string> list, string value)
+    {
+        if (!list.Remove(value)) list.Add(value);
+    }
+
     private async Task RunAsync()
     {
         searching = true;
@@ -186,8 +187,8 @@
             Exact = exact,
             ApprovedOnly = approvedOnly,
             CommittedOnly = committedOnly,
-            Kinds = selectedKinds is { Count: > 0 } k ? k.ToList() : null,
-            Projects = selectedProjects is { Count: > 0 } p ? p.ToList() : null,
+            Kinds = selectedKinds.Count > 0 ? selectedKinds.ToList() : null,
+            Projects = selectedProjects.Count > 0 ? selectedProjects.ToList() : null,
             Page = page,
             PageSize = PageSize,
         };
@@ -209,8 +210,8 @@
         var target = Navigation.GetUriWithQueryParameters(Navigation.ToAbsoluteUri("/explore").ToString(), new Dictionary<string, object?>
         {
             ["q"] = string.IsNullOrWhiteSpace(name) ? null : name.Trim(),
-            ["kind"] = selectedKinds is { Count: > 0 } k ? k.ToArray() : null,
-            ["project"] = selectedProjects is { Count: > 0 } p ? p.ToArray() : null,
+            ["kind"] = selectedKinds.Count > 0 ? selectedKinds.ToArray() : null,
+            ["project"] = selectedProjects.Count > 0 ? selectedProjects.ToArray() : null,
             ["exact"] = exact ? true : null,
             ["approved"] = approvedOnly ? true : null,
             ["committed"] = committedOnly ? true : null,

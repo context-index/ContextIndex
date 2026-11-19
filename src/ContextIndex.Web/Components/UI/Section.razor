@@ -1,0 +1,53 @@
+@* Titled card section: heading, optional description and actions, body, optional footer. *@
+<section class="ci-section @(Evidence ? "ci-section-evidence" : "") @(Flush ? "ci-section-flush" : "") @Class" aria-labelledby="@(string.IsNullOrEmpty(Title) && TitleContent is null ? null : headingId)"
+         id="@Id" @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Title) || TitleContent is not null || Actions is not null)
+    {
+        <div class="ci-section-head">
+            <div class="ci-section-titles">
+                @if (Level == 3)
+                {
+                    <h3 id="@headingId" class="ci-section-title">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))</h3>
+                }
+                else
+                {
+                    <h2 id="@headingId" class="ci-section-title">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))</h2>
+                }
+                @if (!string.IsNullOrEmpty(Description))
+                {
+                    <p class="ci-section-desc">@Description</p>
+                }
+                @DescriptionContent
+            </div>
+            @if (Actions is not null)
+            {
+                <div class="ci-section-actions">@Actions</div>
+            }
+        </div>
+    }
+    <div class="ci-section-body">@ChildContent</div>
+    @if (Footer is not null)
+    {
+        <div class="ci-section-foot">@Footer</div>
+    }
+</section>
+
+@code {
+    private readonly string headingId = UiIds.Next("sec");
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? TitleContent { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? DescriptionContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    /// <summary>Heading level (2 or 3).</summary>
+    [Parameter] public int Level { get; set; } = 2;
+    /// <summary>Body without padding (tables touching the edges).</summary>
+    [Parameter] public bool Flush { get; set; }
+    [Parameter] public bool Evidence { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

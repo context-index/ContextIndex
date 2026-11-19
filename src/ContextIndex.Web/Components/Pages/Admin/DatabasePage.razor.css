@@ -1,0 +1,4 @@
+.ci-db-facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.ci-db-facts > div { display: grid; grid-template-columns: 140px 1fr; gap: 10px; }
+.ci-db-facts dt { color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-db-facts dd { margin: 0; min-width: 0; }

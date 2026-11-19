@@ -6,19 +6,20 @@
 }
 else
 {
-    @if (Location.DocumentId > 0)
-    {
-        <MudLink Href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" Typo="Typo.body2" Class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</MudLink>
-    }
-    else
-    {
-        <span class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</span>
-    }
-    @if (Location.Uncommitted)
-    {
-        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.EditNote" Class="ci-chip ml-1"
-                 data-testid="evidence-uncommitted">@L["Uncommitted"]</MudChip>
-    }
+    <span class="ci-location">
+        @if (Location.DocumentId > 0)
+        {
+            <a href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</a>
+        }
+        else
+        {
+            <span class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</span>
+        }
+        @if (Location.Uncommitted)
+        {
+            <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit" data-testid="evidence-uncommitted">@L["Uncommitted"]</Badge>
+        }
+    </span>
 }
 
 @code {

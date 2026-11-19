@@ -1,0 +1,19 @@
+.ci-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--ci-text-sm); color: var(--ci-text-muted); }
+.ci-pagination-range { font-variant-numeric: tabular-nums; margin-right: auto; }
+.ci-pagination-size { display: inline-flex; align-items: center; gap: 8px; }
+.ci-pagination-size .ci-select { min-height: 32px; width: auto; padding-right: 30px; font-size: var(--ci-text-sm); }
+.ci-pagination-pages { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.ci-page-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: var(--ci-radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ci-text-2);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--ci-text-sm);
+}
+.ci-page-btn:hover { background: var(--ci-hover); color: var(--ci-text-strong); }
+.ci-page-current, .ci-page-current:hover { background: var(--ci-surface-3); border-color: var(--ci-border-strong); color: var(--ci-text-strong); font-weight: 600; }
+.ci-pagination-gap { padding: 0 4px; }

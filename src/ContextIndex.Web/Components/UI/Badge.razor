@@ -1,0 +1,19 @@
+@* Compact metadata label. Mono for identifiers (scopes, extensions, hashes). *@
+<span class="ci-badge ci-badge-@ToneClass.Of(Tone) ci-badge-@Variant.ToString().ToLowerInvariant() @(Mono ? "ci-badge-mono" : "") @Class" title="@Title" @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Icon))
+    {
+        <Icon Path="@Icon" Size="12" StrokeWidth="2.2" />
+    }
+    @ChildContent
+</span>
+
+@code {
+    [Parameter] public Tone Tone { get; set; } = Tone.Neutral;
+    [Parameter] public BadgeVariant Variant { get; set; } = BadgeVariant.Soft;
+    [Parameter] public bool Mono { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

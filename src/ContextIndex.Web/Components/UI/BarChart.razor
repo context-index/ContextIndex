@@ -1,0 +1,110 @@
+@inject IStringLocalizer<SharedResource> L
+@* Vertical bar chart in plain SVG. role="img" with a summary label, plus a visually hidden data table as the text alternative.
+   Secondary values (e.g. failures) are stacked on top in the error color. Only real metrics. *@
+<figure class="ci-barchart @Class">
+    @if (Bars.Count == 0)
+    {
+        <p class="ci-muted ci-small">@L["NoData"]</p>
+    }
+    else
+    {
+        <div class="ci-barchart-plot">
+            <div class="ci-barchart-axis" aria-hidden="true">
+                @foreach (var tick in Ticks)
+                {
+                    <span>@Format(tick)</span>
+                }
+            </div>
+            <svg class="ci-barchart-svg" viewBox="0 0 @Width @Height" preserveAspectRatio="none" role="img" aria-label="@Summary" height="@Height">
+                @foreach (var tick in Ticks)
+                {
+                    var y = Y(tick);
+                    <line x1="0" x2="@Width" y1="@N(y)" y2="@N(y)" class="ci-barchart-grid" vector-effect="non-scaling-stroke" />
+                }
+                @for (var i = 0; i < Bars.Count; i++)
+                {
+                    var bar = Bars[i];
+                    var x = i * Slot + Gap / 2;
+                    var top = Y(bar.Value);
+                    var stackTop = Y(bar.Value + bar.Secondary);
+                    <g>
+                        <title>@($"{bar.Label}: {Format(bar.Value)}{(bar.Secondary > 0 ? $" · {SecondaryLabel} {Format(bar.Secondary)}" : "")}{(string.IsNullOrEmpty(bar.Detail) ? "" : " · " + bar.Detail)}")</title>
+                        <rect x="@N(x)" y="@N(top)" width="@N(BarWidth)" height="@N(Math.Max(0, Height - top))" rx="2"
+                              class="@(bar.Highlight ? "ci-barchart-bar-hl" : "ci-barchart-bar")" />
+                        @if (bar.Secondary > 0)
+                        {
+                            <rect x="@N(x)" y="@N(stackTop)" width="@N(BarWidth)" height="@N(Math.Max(1.5, top - stackTop - 1))" rx="1.5" class="ci-barchart-bar-secondary" />
+                        }
+                    </g>
+                }
+            </svg>
+        </div>
+        <div class="ci-barchart-xaxis" aria-hidden="true">
+            @foreach (var label in AxisLabels)
+            {
+                <span>@label</span>
+            }
+        </div>
+        <table class="visually-hidden">
+            <caption>@Title</caption>
+            <thead><tr><th scope="col">@(CategoryLabel ?? L["Item"])</th><th scope="col">@(ValueLabel ?? L["Value"])</th>@if (HasSecondary){<th scope="col">@SecondaryLabel</th>}</tr></thead>
+            <tbody>
+                @foreach (var bar in Bars)
+                {
+                    <tr><th scope="row">@bar.Label</th><td>@Format(bar.Value)</td>@if (HasSecondary){<td>@Format(bar.Secondary)</td>}</tr>
+                }
+            </tbody>
+        </table>
+    }
+</figure>
+
+@code {
+    private const double Width = 600;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChartBar> Bars { get; set; } = [];
+    /// <summary>Name of the chart (caption of the data table).</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? CategoryLabel { get; set; }
+    [Parameter] public string? ValueLabel { get; set; }
+    [Parameter] public string SecondaryLabel { get; set; } = "";
+    [Parameter] public int Height { get; set; } = 200;
+    /// <summary>X-axis labels shown under the chart (e.g. first, middle and last bar).</summary>
+    [Parameter] public IReadOnlyList<string>? XLabels { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private bool HasSecondary => Bars.Any(b => b.Secondary > 0);
+    private double Max => Math.Max(1, NiceMax(Bars.Count == 0 ? 0 : Bars.Max(b => b.Value + b.Secondary)));
+    private double Slot => Width / Math.Max(1, Bars.Count);
+    private double Gap => Math.Max(Math.Min(10, Slot * 0.25), Slot - 48);
+    private double BarWidth => Math.Max(1, Slot - Gap);
+    private IEnumerable<double> Ticks => new[] { Max, Max * 2 / 3, Max / 3, 0 }.Select(v => Math.Round(v)).Distinct();
+    private IReadOnlyList<string> AxisLabels => XLabels ?? (Bars.Count == 0 ? [] : Bars.Count == 1 ? [Bars[0].Label] : [Bars[0].Label, Bars[^1].Label]);
+
+    private string Summary
+    {
+        get
+        {
+            if (Bars.Count == 0) return Title;
+            var peak = Bars.MaxBy(b => b.Value)!;
+            var total = Bars.Sum(b => b.Value);
+            var text = L["ChartSummary", Title, Bars.Count, Format(total), peak.Label, Format(peak.Value)].Value;
+            var secondary = Bars.Sum(b => b.Secondary);
+            return secondary > 0 ? text + " " + L["ChartSecondarySummary", SecondaryLabel, Format(secondary)] : text;
+        }
+    }
+
+    private double Y(double value) => Height - Height * Math.Clamp(value / Max, 0, 1);
+
+    private static double NiceMax(double value)
+    {
+        if (value <= 3) return 3;
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(value)));
+        foreach (var step in new[] { 1.5, 3, 6, 9, 12, 15 })
+            if (step * magnitude >= value) return step * magnitude;
+        return Math.Ceiling(value / magnitude) * magnitude;
+    }
+
+    private static string N(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Format(double value) => value >= 10_000 ? (value / 1000).ToString("0.#") + "k" : value.ToString("N0");
+}

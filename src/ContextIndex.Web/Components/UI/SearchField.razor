@@ -1,0 +1,44 @@
+@inject IStringLocalizer<SharedResource> L
+@* Large search input. "/" and Ctrl/⌘ K focus it (js/ci.js, data-ci-search-target). Enter submits. *@
+<div class="ci-searchfield @(Large ? "ci-searchfield-lg" : "") @Class">
+    <label for="@InputId" class="visually-hidden">@Label</label>
+    <Icon Path="@Icons.Search" Size="@(Large ? 18 : 16)" StrokeWidth="2" Class="ci-searchfield-icon" />
+    <input id="@InputId" type="search" class="ci-searchfield-input" placeholder="@Placeholder" value="@Value" autocomplete="off" spellcheck="false"
+           enterkeyhint="search" maxlength="@MaxLength" aria-describedby="@DescribedBy" data-ci-search-target="@(ShortcutTarget ? "true" : null)"
+           @oninput="OnInput" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes" />
+    @Adornment
+    @if (ShortcutTarget && ShowShortcut)
+    {
+        <Kbd Class="ci-searchfield-kbd">/</Kbd>
+    }
+</div>
+
+@code {
+    private readonly string generatedId = UiIds.Next("search");
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool Large { get; set; } = true;
+    /// <summary>The field focused by "/" and Ctrl/⌘ K (one per page).</summary>
+    [Parameter] public bool ShortcutTarget { get; set; } = true;
+    [Parameter] public bool ShowShortcut { get; set; } = true;
+    [Parameter] public int MaxLength { get; set; } = 2000;
+    [Parameter] public string? DescribedBy { get; set; }
+    [Parameter] public RenderFragment? Adornment { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string InputId => Id ?? generatedId;
+
+    private async Task OnInput(ChangeEventArgs args)
+    {
+        Value = args.Value?.ToString();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs args) => args.Key == "Enter" && OnSubmit.HasDelegate ? OnSubmit.InvokeAsync() : Task.CompletedTask;
+}

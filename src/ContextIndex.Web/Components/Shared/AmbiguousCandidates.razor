@@ -1,31 +1,33 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<MudAlert Severity="Severity.Info" Class="mb-3">@L["AmbiguousEntityHint", Candidates.Count]</MudAlert>
-<MudPaper Outlined="true" Class="pa-2">
-    <MudTable Items="Candidates" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="EntitySummary">
+<Callout Tone="Tone.Info">@L["AmbiguousEntityHint", Candidates.Count]</Callout>
+<Card Flush="true">
+    <DataTable Items="Candidates" Caption="@L["AmbiguousEntityHint", Candidates.Count]" MinWidth="720px">
         <HeaderContent>
-            <MudTh>@L["Name"]</MudTh>
-            <MudTh>@L["Kind"]</MudTh>
-            <MudTh>@L["Projects"]</MudTh>
-            <MudTh>@L["Certainty"]</MudTh>
-            <MudTh>@L["Location"]</MudTh>
+            <SortHeader Title="@L["Name"]" SortBy="c => c.QualifiedName ?? c.Name" />
+            <SortHeader Title="@L["Kind"]" SortBy="c => c.Kind" />
+            <th scope="col">@L["Projects"]</th>
+            <SortHeader Title="@L["Certainty"]" SortBy="c => c.Certainty" />
+            <th scope="col">@L["Location"]</th>
         </HeaderContent>
         <RowTemplate>
-            <MudTd DataLabel="@L["Name"]">
-                <MudLink Href="@(TableView && Ui.IsTableKind(context.Kind) ? Ui.TableUrl(context.Key) : Ui.EntityUrl(context.Key))">@(context.QualifiedName ?? context.Name)</MudLink>
-                <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break">@context.Key</MudText>
-            </MudTd>
-            <MudTd DataLabel="@L["Kind"]"><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@context.Kind</MudChip></MudTd>
-            <MudTd DataLabel="@L["Projects"]">@string.Join(", ", context.Projects)</MudTd>
-            <MudTd DataLabel="@L["Certainty"]"><CertaintyChip Certainty="@context.Certainty" /></MudTd>
-            <MudTd DataLabel="@L["Location"]"><LocationLink Location="@context.PrimaryLocation" /></MudTd>
+            <td>
+                <a href="@(Href?.Invoke(context) ?? (TableView && Ui.IsTableKind(context.Kind) ? Ui.TableUrl(context.Key) : Ui.EntityUrl(context.Key)))" class="ci-cell-title">@(context.QualifiedName ?? context.Name)</a>
+                <div class="ci-cell-sub ci-mono ci-break">@context.Key</div>
+            </td>
+            <td><Badge Mono="true">@context.Kind</Badge></td>
+            <td>@string.Join(", ", context.Projects)</td>
+            <td><CertaintyBadge Certainty="@context.Certainty" /></td>
+            <td><LocationLink Location="@context.PrimaryLocation" /></td>
         </RowTemplate>
-    </MudTable>
-</MudPaper>
+    </DataTable>
+</Card>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<EntitySummary> Candidates { get; set; } = [];
     /// <summary>Link tables and views to the table view instead of the entity view.</summary>
     [Parameter] public bool TableView { get; set; }
+    /// <summary>Link of a candidate (default: entity or table view).</summary>
+    [Parameter] public Func<EntitySummary, string>? Href { get; set; }
 }

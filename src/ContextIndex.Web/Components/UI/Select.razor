@@ -1,0 +1,62 @@
+@typeparam TValue
+@attribute [CascadingTypeParameter(nameof(TValue))]
+@* Native <select>, styled. Options are <SelectOption> children (any value type: string, enum, int, bool, Guid, nullable). *@
+<div class="ci-field @Class">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@InputId" class="ci-label @(Required ? "ci-label-required" : "") @(HideLabel ? "visually-hidden" : "")">@Label</label>
+    }
+    <select id="@InputId" class="ci-select @(HasError ? "ci-select-invalid" : "")" disabled="@(Disabled || ReadOnly)" required="@Required"
+            aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy" value="@KeyOf(Value)" @onchange="OnChange" @attributes="AdditionalAttributes">
+        <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    </select>
+    @if (HasError)
+    {
+        <div id="@(InputId + "-error")" class="ci-field-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@Error</div>
+    }
+    else if (!string.IsNullOrEmpty(HelperText))
+    {
+        <div id="@(InputId + "-help")" class="ci-help">@HelperText</div>
+    }
+</div>
+
+@code {
+    private readonly string generatedId = UiIds.Next("sel");
+    private readonly Dictionary<string, TValue?> options = new(StringComparer.Ordinal);
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string InputId => Id ?? generatedId;
+    private bool HasError => !string.IsNullOrEmpty(Error);
+    private string? DescribedBy => HasError ? InputId + "-error" : string.IsNullOrEmpty(HelperText) ? null : InputId + "-help";
+
+    /// <summary>Stable option key of a value ("" for null).</summary>
+    internal static string KeyOf(TValue? value) =>
+        value is null ? "" : Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    internal bool IsSelected(TValue? value) => EqualityComparer<TValue?>.Default.Equals(value, Value);
+
+    internal void Register(TValue? value) => options[KeyOf(value)] = value;
+
+    internal void Unregister(TValue? value) => options.Remove(KeyOf(value));
+
+    private async Task OnChange(ChangeEventArgs args)
+    {
+        var key = args.Value?.ToString() ?? "";
+        if (!options.TryGetValue(key, out var value)) return;
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

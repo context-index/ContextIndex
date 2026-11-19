@@ -1,0 +1,81 @@
+@typeparam TValue
+@inject IStringLocalizer<SharedResource> L
+@* Labelled numeric input (int, long, double, nullable variants). *@
+<div class="ci-field @Class">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@InputId" class="ci-label @(Required ? "ci-label-required" : "") @(HideLabel ? "visually-hidden" : "")">@Label</label>
+    }
+    <div class="ci-control @(ShownError is not null ? "ci-control-invalid" : "") @(Disabled ? "ci-control-disabled" : "") @(ReadOnly ? "ci-control-readonly" : "")">
+        <input id="@InputId" type="number" class="ci-input" inputmode="numeric" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly" required="@Required"
+               min="@Min" max="@Max" step="@Step" aria-invalid="@(ShownError is not null ? "true" : null)" aria-describedby="@DescribedBy"
+               value="@text" @onchange="OnChange" @attributes="AdditionalAttributes" />
+        @if (!string.IsNullOrEmpty(Suffix))
+        {
+            <span class="ci-help">@Suffix</span>
+        }
+    </div>
+    @if (ShownError is not null)
+    {
+        <div id="@(InputId + "-error")" class="ci-field-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@ShownError</div>
+    }
+    else if (!string.IsNullOrEmpty(HelperText))
+    {
+        <div id="@(InputId + "-help")" class="ci-help">@HelperText</div>
+    }
+</div>
+
+@code {
+    private readonly string generatedId = UiIds.Next("nf");
+    private string? text;
+    private string? parseError;
+    private TValue? shown;
+    private bool initialized;
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string? Min { get; set; }
+    [Parameter] public string? Max { get; set; }
+    [Parameter] public string? Step { get; set; }
+    [Parameter] public string? Suffix { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string InputId => Id ?? generatedId;
+    private string? ShownError => parseError ?? (string.IsNullOrEmpty(Error) ? null : Error);
+    private string? DescribedBy => ShownError is not null ? InputId + "-error" : string.IsNullOrEmpty(HelperText) ? null : InputId + "-help";
+
+    protected override void OnParametersSet()
+    {
+        if (initialized && EqualityComparer<TValue?>.Default.Equals(shown, Value)) return;
+        initialized = true;
+        shown = Value;
+        text = BindConverter.FormatValue(Value, System.Globalization.CultureInfo.InvariantCulture)?.ToString();
+        parseError = null;
+    }
+
+    private async Task OnChange(ChangeEventArgs args)
+    {
+        text = args.Value?.ToString();
+        if (BindConverter.TryConvertTo<TValue>(text, System.Globalization.CultureInfo.InvariantCulture, out var value))
+        {
+            parseError = null;
+            shown = value;
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+        }
+        else
+        {
+            parseError = L["NotANumber"];
+        }
+    }
+}

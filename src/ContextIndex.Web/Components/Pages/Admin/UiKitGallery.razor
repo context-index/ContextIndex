@@ -1,0 +1,251 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+@inject ToastService Toasts
+@inject ConfirmService Confirm
+
+<div class="ci-stack ci-stack-lg">
+    <Section Title="@L["KitButtons"]">
+        <div class="ci-cluster">
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus">@L["AddProject"]</Button>
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh">@L["Refresh"]</Button>
+            <Button Variant="ButtonVariant.Ghost">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash">@L["Delete"]</Button>
+            <Button Variant="ButtonVariant.Inverse" IconEnd="@Icons.ArrowRight">@L["Search"]</Button>
+            <Button Variant="ButtonVariant.Link">@L["Open"]</Button>
+        </div>
+        <div class="ci-cluster">
+            <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small">@L["Save"]</Button>
+            <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large">@L["Save"]</Button>
+            <Button Variant="ButtonVariant.Secondary" IconOnly="true" Icon="@Icons.Copy" AriaLabel="@L["Copy"]" />
+            <Button Variant="ButtonVariant.Primary" Disabled="true">@L["Save"]</Button>
+            <Button Variant="ButtonVariant.Secondary" Loading="true">@L["Loading"]</Button>
+            <Kbd>@L["CommandShortcut"]</Kbd>
+            <Avatar Name="ada lovelace" />
+            <Avatar Name="core" Square="true" />
+        </div>
+    </Section>
+
+    <Section Title="@L["KitStatus"]">
+        <div class="ci-cluster">
+            @foreach (var kind in Enum.GetValues<StatusKind>())
+            {
+                <StatusChip Kind="kind" Detail="@(kind == StatusKind.Running ? "64%" : null)" />
+            }
+        </div>
+        <StatusChip Kind="StatusKind.Running" Progress="64" ShowBar="true" Detail="64%" />
+        <div class="ci-cluster">
+            @foreach (var certainty in new[] { "verified", "documented", "inferred", "unknown" })
+            {
+                <CertaintyBadge Certainty="@certainty" />
+            }
+            <CertaintyBadge Certainty="verified" Long="true" />
+        </div>
+        <div class="ci-cluster">
+            @foreach (var tone in Enum.GetValues<Tone>())
+            {
+                <Badge Tone="tone">@tone</Badge>
+            }
+            <Badge Mono="true" Tone="Tone.Accent">@SampleExtension</Badge>
+            <Badge Variant="BadgeVariant.Dashed" Tone="Tone.Warning">@L["PossibleImpact"]</Badge>
+        </div>
+    </Section>
+
+    <Section Title="@L["KitFeedback"]">
+        <Callout Tone="Tone.Info" Title="@L["CentralPathsTitle"]">@L["CentralPathsText"]</Callout>
+        <Callout Tone="Tone.Success">@L["SourcePolicyNoViolations"]</Callout>
+        <Callout Tone="Tone.Warning">@L["PossibleImpactHint"]</Callout>
+        <Callout Tone="Tone.Error" Title="@L["SomethingWentWrong"]">@L["UnexpectedError"]</Callout>
+        <StaleIndexNotice Project="example" LastIndexed="@DateTimeOffset.UtcNow.AddDays(-2)" ActionHref="/projects" />
+        <DegradedModeNotice />
+        <div class="ci-cluster">
+            <Button Variant="ButtonVariant.Secondary" OnClick="@(() => Toasts.Success(L["CopiedToClipboard"]))">@L["KitToastSuccess"]</Button>
+            <Button Variant="ButtonVariant.Secondary" OnClick="@(() => Toasts.Error(L["UnexpectedError"]))">@L["KitToastError"]</Button>
+            <Button Variant="ButtonVariant.Secondary" OnClick="AskAsync">@L["KitConfirm"]</Button>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => dialogOpen = true">@L["KitDialog"]</Button>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => drawerOpen = true">@L["KitDrawer"]</Button>
+            <Tooltip Text="@L["CertaintyVerifiedHint"]"><Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Help" AriaLabel="@L["Help"]" /></Tooltip>
+            <Menu AriaLabel="@L["Actions"]" TriggerClass="ci-kit-menu">
+                <Trigger><Icon Path="@Icons.More" Size="18" /></Trigger>
+                <ChildContent>
+                    <MenuItem Icon="@Icons.Edit">@L["Edit"]</MenuItem>
+                    <MenuItem Icon="@Icons.Copy">@L["Copy"]</MenuItem>
+                    <MenuItem Icon="@Icons.Trash" Danger="true">@L["Delete"]</MenuItem>
+                </ChildContent>
+            </Menu>
+        </div>
+        @if (confirmResult is not null)
+        {
+            <p class="ci-help" role="status">@confirmResult</p>
+        }
+        <ProgressBar Value="42" Label="@L["Progress"]" />
+        <ProgressBar Label="@L["InProgress"]" />
+        <Skeleton Lines="2" />
+    </Section>
+
+    <Section Title="@L["KitStates"]">
+        <EmptyState Icon="@Icons.Folder" Title="@L["FirstRunTitle"]" Description="@L["FirstRunText"]">
+            <Actions><Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus">@L["AddProject"]</Button></Actions>
+        </EmptyState>
+        <ErrorState Message="@L["SearchFailedHint"]" OnRetry="() => { }" />
+        <AccessDenied ShowHome="false" />
+    </Section>
+
+    <Section Title="@L["KitInputs"]">
+        <div class="ci-form-grid" style="--ci-min:200px">
+            <TextField Label="@L["Name"]" @bind-Value="text" HelperText="@L["ProjectIdHint"]" />
+            <TextField Label="@L["ProjectId"]" Value="bad id" Error="@L["FixFolderNames"]" Mono="true" />
+            <TextField Label="@L["Description"]" Disabled="true" Value="–" />
+            <NumberField TValue="int" Label="@L["MaxDepth"]" @bind-Value="number" Min="1" Max="20" />
+            <Select TValue="string" Label="@L["Mode"]" @bind-Value="mode">
+                <SelectOption Value="@("hybrid")">@L["ModeHybrid"]</SelectOption>
+                <SelectOption Value="@("keyword")">@L["ModeKeyword"]</SelectOption>
+            </Select>
+        </div>
+        <SearchField Label="@L["Query"]" @bind-Value="query" Placeholder="@L["SearchPlaceholder"]" ShortcutTarget="false" />
+        <div class="ci-cluster ci-cluster-lg">
+            <Checkbox Label="@L["RespectGitIgnore"]" @bind-Value="check" />
+            <Checkbox Switch="true" Label="@L["Enabled"]" @bind-Value="toggle" />
+        </div>
+        <SegmentedControl TValue="string" Label="@L["Mode"]" Options="modes" @bind-Value="mode" ShowDot="true" />
+        <RadioCards TValue="string" Label="@L["IndexingSchedule"]" Options="schedules" @bind-Value="schedule" Columns="true" />
+        <div class="ci-cluster">
+            <FilterChip Label="@L["Project"]" Value="example" Pressed="true" OnClick="() => { }" />
+            <FilterChip Label="@L["Branch"]" Value="main" Mono="true" OnRemove="() => { }" />
+            <FilterChip Label="@L["MoreFilters"]" Dashed="true" Icon="@Icons.Plus" OnClick="() => { }" />
+        </div>
+        <Tabs Label="@L["KitTabs"]" Active="@tab" ActiveChanged="t => tab = t">
+            <TabPanel Key="one" Title="@L["AllResults"]" Count="12"><p class="ci-small">@L["AllResults"]</p></TabPanel>
+            <TabPanel Key="two" Title="@L["Code"]" Count="4"><p class="ci-small">@L["Code"]</p></TabPanel>
+            <TabPanel Key="three" Title="@L["Schema"]"><p class="ci-small">@L["Schema"]</p></TabPanel>
+        </Tabs>
+        <Stepper Label="@L["ProjectSetupSteps"]" Steps="steps" Current="1" MaxReachable="2" />
+        @foreach (var state in Enum.GetValues<PathState>())
+        {
+            <PathInput Label="@state.ToString()" Value="/srv/repos/example" State="state" Message="@(state is PathState.Ok or PathState.Unknown or PathState.Checking ? null : L["KitPathMessage"].Value)" />
+        }
+    </Section>
+
+    <Section Title="@L["KitData"]" Flush="true">
+        <DataTable Items="rows" Caption="@L["KitData"]" MinWidth="520px">
+            <HeaderContent>
+                <SortHeader Title="@L["Name"]" SortBy="r => r.Name" />
+                <SortHeader Title="@L["Documents"]" SortBy="r => r.Count" Numeric="true" />
+                <th scope="col">@L["Status"]</th>
+            </HeaderContent>
+            <RowTemplate>
+                <td class="ci-mono">@context.Name</td>
+                <td class="ci-num">@context.Count</td>
+                <td><StatusChip Kind="@context.Kind" /></td>
+            </RowTemplate>
+        </DataTable>
+    </Section>
+
+    <Section Title="@L["KitCharts"]">
+        <div class="ci-grid" style="--ci-min:180px;--ci-gap:12px">
+            <StatTile Label="@L["Entities"]" Value="1,234" Hint="@L["SectionsCount", 56]" Icon="@Icons.Cube" />
+            <StatTile Label="@L["Relationships"]" Value="5,678" Icon="@Icons.Relation" />
+        </div>
+        <BarChart Bars="bars" Title="@L["KitCharts"]" SecondaryLabel="@L["FilesFailed"]" Height="120" />
+        <Sparkline Values="spark" Label="@L["KitCharts"]" />
+        <BarList Items="barList" Title="@L["DocumentsByKind"]" />
+        <TokenBudgetMeter Label="@L["KitBudget"]" Used="1840" Budget="4000" Unit="chars" Segments="segments" />
+        <ActivityList Items="activity" />
+    </Section>
+
+    <Section Title="@L["KitEvidence"]">
+        <CodeBlock Code="@sampleCode" Language="csharp" Title="src/Example.cs" LineNumbers="true" StartLine="10" HighlightFrom="11" />
+        <SourceRef Project="example" Path="src/Example.cs" StartLine="10" EndLine="14" Commit="0123456789abcdef" Href="#" />
+        <SearchResultCard Index="1" Title="Example.Run" Href="#" Kind="csharp" Score="0.912" ScoreLabel="@L["Score"]">
+            <Badges><Badge Tone="Tone.Accent">@L["ModeHybrid"]</Badge><CertaintyBadge Certainty="verified" /></Badges>
+            <Reference><SourceRef Project="example" Path="src/Example.cs" StartLine="10" EndLine="14" /></Reference>
+            <Excerpt>@sampleCode</Excerpt>
+            <Actions><Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small">@L["OpenAtLine", 10]</Button><CopyButton Text="example/src/Example.cs:10-14" Label="@L["CopyCitation"]" /></Actions>
+        </SearchResultCard>
+        <EvidencePanel Certainty="documented">
+            <Subject><span>@SampleRelation</span></Subject>
+            <ChildContent><p class="ci-small ci-text-2">@L["EvidenceEmpty"]</p></ChildContent>
+        </EvidencePanel>
+        <DependencyGraph Nodes="nodes" Edges="edges" RootKey="root" Direction="both" @bind-SelectedKey="selected" />
+    </Section>
+</div>
+
+<Dialog @bind-Open="dialogOpen" Title="@L["KitDialog"]" Description="@L["CertaintyVerifiedHint"]" Icon="@Icons.Info">
+    <ChildContent><TextField Label="@L["Name"]" @bind-Value="text" autofocus /></ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => dialogOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="() => dialogOpen = false">@L["Save"]</Button>
+    </Footer>
+</Dialog>
+<Drawer @bind-Open="drawerOpen" Title="@L["KitDrawer"]"><p class="ci-small">@L["EvidenceEmpty"]</p></Drawer>
+
+@code {
+    private sealed record Row(string Name, int Count, StatusKind Kind);
+
+    private string? text = "example";
+    private int number = 3;
+    private string? mode = "hybrid";
+    private string? query;
+    private bool check = true;
+    private bool toggle;
+    private string? schedule = "manual";
+    private string tab = "one";
+    private string? selected;
+    private bool dialogOpen;
+    private bool drawerOpen;
+    private string? confirmResult;
+    private IReadOnlyList<UiOption<string>> modes = [];
+    private IReadOnlyList<UiOption<string>> schedules = [];
+    private IReadOnlyList<string> steps = [];
+
+    private readonly IReadOnlyList<Row> rows = Enumerable.Range(1, 23)
+        .Select(i => new Row($"item-{i:00}", (i * 37) % 101, (StatusKind)(i % 5))).ToList();
+    private readonly IReadOnlyList<ChartBar> bars = Enumerable.Range(1, 12)
+        .Select(i => new ChartBar($"#{i}", (i * 13) % 40 + 4, i % 5 == 0 ? 3 : 0, Highlight: i == 12)).ToList();
+    private readonly IReadOnlyList<double> spark = [3, 5, 4, 8, 6, 9, 7, 12];
+    private readonly IReadOnlyList<BarList.Bar> barList = [new("markdown", 120), new("csharp", 80), new("sql", 24)];
+    private readonly IReadOnlyList<TokenBudgetMeter.Segment> segments =
+        [new("excerpts", 1500, "var(--ci-chart-1)"), new("relations", 340, "var(--ci-chart-3)")];
+    private const string SampleExtension = ".cs";
+    private const string SampleRelation = "Example.Run → Store.Save";
+    private const string sampleCode = "public void Run()\n{\n    store.Save(item);\n}";
+
+    private readonly IReadOnlyList<GraphNode> nodes =
+    [
+        new() { Key = "root", Name = "Store", Kind = "class", Projects = ["example"] },
+        new() { Key = "a", Name = "Example.Run", Kind = "method", Distance = 1, Projects = ["example"] },
+        new() { Key = "b", Name = "dbo.Items", Kind = "table", Distance = 1, Projects = ["example"] },
+        new() { Key = "c", Name = "1.2 Items", Kind = "feature", Distance = 2, Projects = ["docs"] },
+    ];
+    private readonly IReadOnlyList<GraphEdge> edges =
+    [
+        Edge("a", "root", "calls", "verified"),
+        Edge("root", "b", "writes", "documented"),
+        Edge("c", "b", "describes", "inferred"),
+    ];
+
+    private IReadOnlyList<ActivityEntry> activity = [];
+
+    protected override void OnInitialized()
+    {
+        modes = [new("hybrid", L["ModeHybrid"]), new("keyword", L["ModeKeyword"]), new("semantic", L["ModeSemantic"])];
+        schedules = [new("manual", L["ScheduleManual"], L["IndexingModeManualHint"]), new("watch", L["ScheduleOnChange"], L["IndexingModeWatchHint"])];
+        steps = [L["StepDetails"], L["StepSources"], L["StepIndexing"], L["StepReview"]];
+        activity =
+        [
+            new("08:32", L["RunStatus_Succeeded"], "item-01", Tone.Success),
+            new("08:20", L["RunStatus_Failed"], "item-02", Tone.Error),
+        ];
+    }
+
+    private static GraphEdge Edge(string from, string to, string kind, string certainty) => new()
+    {
+        From = from, To = to, Kind = kind, Certainty = certainty, Resolution = "exact",
+        Evidence = new EntityLocation(0, "example", "src", "Example.cs", 10, 12, certainty),
+    };
+
+    private async Task AskAsync()
+    {
+        var confirmed = await Confirm.AskAsync(L["DeleteProject"], L["DeleteProjectConfirm", "example"], L["Delete"], L["Cancel"]);
+        confirmResult = confirmed ? L["Delete"] : L["Cancel"];
+    }
+}

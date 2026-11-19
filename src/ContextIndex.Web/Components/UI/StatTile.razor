@@ -1,0 +1,35 @@
+@* Metric tile: label, value, supporting line. Only real metrics. *@
+<div class="ci-stat @(Href is null ? "" : "ci-stat-link") @Class" @attributes="AdditionalAttributes">
+    <div class="ci-stat-label">
+        @if (Href is null)
+        {
+            <span>@Label</span>
+        }
+        else
+        {
+            <a href="@Href" class="ci-stat-anchor">@Label</a>
+        }
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <Icon Path="@Icon" Size="15" Class="ci-stat-icon" />
+        }
+    </div>
+    <div class="ci-stat-value">@(ValueContent ?? (RenderFragment)(b => b.AddContent(0, Value)))</div>
+    @if (!string.IsNullOrEmpty(Hint) || HintContent is not null)
+    {
+        <div class="ci-stat-hint">@Hint @HintContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public RenderFragment? ValueContent { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public RenderFragment? HintContent { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    /// <summary>Makes the label a link (the whole tile is clickable).</summary>
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

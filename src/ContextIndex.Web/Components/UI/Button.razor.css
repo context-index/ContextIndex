@@ -1,0 +1,62 @@
+.ci-btn {
+    --ci-btn-h: var(--ci-control-h);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--ci-btn-h);
+    padding: 0 14px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid transparent;
+    font-weight: 500;
+    font-size: var(--ci-text-md);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ci-duration) var(--ci-ease), border-color var(--ci-duration) var(--ci-ease), color var(--ci-duration) var(--ci-ease), filter var(--ci-duration) var(--ci-ease);
+    -webkit-user-select: none;
+    user-select: none;
+}
+.ci-btn:hover { text-decoration: none; }
+.ci-btn-sm { --ci-btn-h: var(--ci-control-h-sm); padding: 0 10px; font-size: var(--ci-text-sm); gap: 6px; border-radius: var(--ci-radius-sm); }
+.ci-btn-lg { --ci-btn-h: var(--ci-control-h-lg); padding: 0 18px; font-size: var(--ci-text-base); }
+.ci-btn-icon { width: var(--ci-btn-h); padding: 0; }
+.ci-btn-full { width: 100%; }
+.ci-btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.ci-btn-primary { background: var(--ci-accent); color: var(--ci-on-accent); font-weight: 600; }
+.ci-btn-primary:hover { background: var(--ci-accent-hover); color: var(--ci-on-accent); }
+
+.ci-btn-secondary { background: var(--ci-surface-2); border-color: var(--ci-border-strong); color: var(--ci-text); }
+.ci-btn-secondary:hover { background: var(--ci-surface-3); border-color: var(--ci-control-border); color: var(--ci-text-strong); }
+
+.ci-btn-ghost { background: transparent; color: var(--ci-text-2); }
+.ci-btn-ghost:hover { background: var(--ci-hover); color: var(--ci-text-strong); }
+
+.ci-btn-danger { background: var(--ci-error-soft); border-color: var(--ci-error-border); color: var(--ci-error-text); }
+.ci-btn-danger:hover { border-color: var(--ci-error); color: var(--ci-error-text); filter: brightness(1.1); }
+
+.ci-btn-inverse { background: var(--ci-inverse-bg); color: var(--ci-inverse-text); font-weight: 600; }
+.ci-btn-inverse:hover { filter: brightness(1.08); color: var(--ci-inverse-text); }
+
+.ci-btn-link { background: transparent; color: var(--ci-accent-text); padding: 0 4px; min-height: 0; height: auto; }
+.ci-btn-link:hover { color: var(--ci-accent-hover); text-decoration: underline; }
+
+.ci-btn:disabled, .ci-btn-disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    filter: none;
+    pointer-events: none;
+}
+.ci-btn:disabled { pointer-events: auto; }
+
+.ci-btn-spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: ci-spin .8s linear infinite;
+}
+@keyframes ci-spin { to { transform: rotate(360deg); } }

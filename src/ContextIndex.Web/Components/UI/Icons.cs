@@ -1,0 +1,99 @@
+namespace ContextIndex.Web.Components.UI;
+
+/// <summary>
+/// SVG path data of the icon set (24×24 view box, drawn as 1.8 px strokes by <see cref="Icon"/>). The navigation and
+/// status glyphs follow the design mockup; the rest use the same construction (simple geometric strokes).
+/// </summary>
+public static class Icons
+{
+    // Navigation
+    public const string Overview = "M4 4h6v8H4zM14 4h6v5h-6zM14 13h6v7h-6zM4 16h6v4H4z";
+    public const string Folder = "M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z";
+    public const string Search = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4";
+    public const string Explorer = "M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM18 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM12 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM7 7.8l4 8.4M17 7.8l-4 8.4M8 6h8";
+    public const string Impact = "M13 3L5 13h6l-1 8 8-10h-6z";
+    public const string Refresh = "M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4";
+    public const string Chip = "M8 8h8v8H8zM10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4";
+    public const string Plug = "M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3";
+    public const string Link = "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1";
+    public const string Code = "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14";
+    public const string Brackets = "M8 7l-5 5 5 5M16 7l5 5-5 5";
+    public const string Chart = "M4 20V11M10 20V5M16 20v-6M3 20h18";
+    public const string Users = "M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7zM21 19v-1a4 4 0 0 0-3-3.8M15.5 4.2a3.5 3.5 0 0 1 0 6.6";
+    public const string User = "M19 20v-1a5 5 0 0 0-5-5h-4a5 5 0 0 0-5 5v1M12 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z";
+    public const string Shield = "M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z";
+    public const string ShieldCheck = "M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6zM9 12l2 2 4-4";
+    public const string Sliders = "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4";
+    public const string Database = "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3";
+    public const string Pulse = "M3 12h4l3-7 4 14 3-7h4";
+    public const string Key = "M14 10a4 4 0 1 0-1.2 2.8L20 20M17 17l2-2M15 15l1.5-1.5";
+    public const string Book = "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6";
+    public const string Help = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17v.5";
+    public const string Tree = "M5 4h5v4H5zM14 10h5v4h-5zM14 17h5v4h-5zM7.5 8v11H14M7.5 12H14";
+    public const string Table = "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14";
+
+    // Status
+    public const string Check = "M5 12l5 5 9-10";
+    public const string Warning = "M12 8v5M12 16.5v.5M10.3 3.9L2.5 17.5A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z";
+    public const string Clock = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 8v4l3 2";
+    public const string ErrorCircle = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM9.5 9.5l5 5M14.5 9.5l-5 5";
+    public const string Info = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 11v5M12 8v.5";
+    public const string Ban = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM6.3 6.3l11.4 11.4";
+    public const string Exclamation = "M12 7v6M12 16.5v.5";
+    public const string Sparkle = "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z";
+    public const string Dot = "M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z";
+
+    // Objects
+    public const string File = "M6 3h8l4 4v14H6zM14 3v4h4";
+    public const string FileText = "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4";
+    public const string Lines = "M4 6h16M4 12h16M4 18h10";
+    public const string Cube = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
+    public const string Relation = "M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM18 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM7.5 7.5l9 9";
+    public const string Branch = "M6 3v12M18 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM18 9a9 9 0 0 1-9 9";
+    public const string Commit = "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM3 12h6M15 12h6";
+    public const string Server = "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01";
+    public const string Terminal = "M4 5h16v14H4zM8 10l2.5 2L8 14M13 14h3";
+    public const string Lock = "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z";
+    public const string Globe = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z";
+    public const string Eye = "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z";
+    public const string History = "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2";
+    public const string Layers = "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5";
+    public const string Graph = "M5 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM19 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM12 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM6.5 8.5l4.5 6.5M17.5 8.5l-4.5 6.5M7 7h10";
+    public const string ListIcon = "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01";
+
+    // Actions
+    public const string Plus = "M12 5v14M5 12h14";
+    public const string Minus = "M5 12h14";
+    public const string Close = "M6 6l12 12M18 6L6 18";
+    public const string ArrowRight = "M5 12h14M13 6l6 6-6 6";
+    public const string ArrowLeft = "M19 12H5M11 6l-6 6 6 6";
+    public const string ArrowUp = "M12 19V5M6 11l6-6 6 6";
+    public const string ArrowDown = "M12 5v14M6 13l6 6 6-6";
+    public const string ChevronDown = "M6 9l6 6 6-6";
+    public const string ChevronUp = "M6 15l6-6 6 6";
+    public const string ChevronRight = "M9 6l6 6-6 6";
+    public const string ChevronLeft = "M15 6l-6 6 6 6";
+    public const string ChevronsUpDown = "M8 9l4-4 4 4M8 15l4 4 4-4";
+    public const string Copy = "M9 9h10v10H9zM5 15V5h10";
+    public const string Download = "M12 4v11M7 10l5 5 5-5M5 20h14";
+    public const string Upload = "M12 20V9M7 14l5-5 5 5M5 4h14";
+    public const string External = "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5";
+    public const string Trash = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
+    public const string Edit = "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";
+    public const string Play = "M7 5l12 7-12 7z";
+    public const string Stop = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM9.5 9.5h5v5h-5z";
+    public const string Filter = "M4 5h16l-6 7.5V19l-4 2v-8.5z";
+    public const string Menu = "M4 7h16M4 12h16M4 17h16";
+    public const string More = "M5 12h.01M12 12h.01M19 12h.01";
+    public const string Sun = "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4";
+    public const string Moon = "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z";
+    public const string Logout = "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11";
+    public const string ZoomIn = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4M11 8v6M8 11h6";
+    public const string ZoomOut = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4M8 11h6";
+    public const string Fit = "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5";
+    public const string Collapse = "M15 6l-6 6 6 6M20 4v16";
+    public const string Expand = "M9 6l6 6-6 6M4 4v16";
+    public const string Save = "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6";
+    public const string Send = "M4 12l16-8-6 16-3-7z";
+    public const string Language = "M4 6h9M8.5 4v2M11 6c-1 4-3.5 7-7 9M6.5 9.5c1 2 2.6 3.6 4.5 4.5M13 20l3.5-8 3.5 8M14 17.5h5";
+}

@@ -1,0 +1,8 @@
+.ci-plugin { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: var(--ci-radius-lg); border: 1px solid var(--ci-border); background: var(--ci-surface); }
+.ci-plugin-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ci-plugin-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--ci-accent-2-soft); color: var(--ci-accent-2-text); flex: none; }
+.ci-plugin-title { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ci-plugin-title h3 { font-size: var(--ci-text-lg); }
+.ci-hash-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ci-providers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ci-providers li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

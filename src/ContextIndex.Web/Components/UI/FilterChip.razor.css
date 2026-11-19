@@ -1,0 +1,33 @@
+.ci-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: var(--ci-radius-pill);
+    border: 1px solid var(--ci-border-strong);
+    background: var(--ci-surface);
+    color: var(--ci-text-2);
+    font-size: var(--ci-text-sm);
+    white-space: nowrap;
+    max-width: 100%;
+    transition: border-color var(--ci-duration) var(--ci-ease), color var(--ci-duration) var(--ci-ease);
+}
+button.ci-chip:hover:not(:disabled) { border-color: var(--ci-control-border); color: var(--ci-text-strong); }
+.ci-chip-dashed { border-style: dashed; background: transparent; }
+.ci-chip-pressed { border-color: var(--ci-accent); background: var(--ci-accent-soft); color: var(--ci-text-strong); }
+.ci-chip-applied { padding-right: 4px; }
+.ci-chip-label { color: var(--ci-text-muted); }
+.ci-chip-pressed .ci-chip-label { color: var(--ci-text-2); }
+.ci-chip-value { color: var(--ci-text-strong); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.ci-chip-remove {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--ci-text-muted);
+}
+.ci-chip-remove:hover { background: var(--ci-hover); color: var(--ci-text-strong); }

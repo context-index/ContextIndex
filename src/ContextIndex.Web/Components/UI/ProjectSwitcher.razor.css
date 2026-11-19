@@ -1,0 +1,33 @@
+.ci-switcher-wrap { display: flex; width: 100%; }
+.ci-switcher-wrap ::deep .ci-switcher-menu { display: flex; width: 100%; }
+.ci-switcher-wrap ::deep .ci-switcher {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border-strong);
+    background: var(--ci-surface);
+    color: var(--ci-text);
+    text-align: left;
+}
+.ci-switcher-wrap ::deep .ci-switcher:hover { border-color: var(--ci-control-border); }
+.ci-switcher-mark {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 7px;
+    background: var(--ci-accent-soft);
+    color: var(--ci-accent-text);
+    display: grid;
+    place-items: center;
+    font-family: var(--ci-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+}
+.ci-switcher-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ci-switcher-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-switcher-branch { font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-switcher-wrap ::deep .ci-switcher-chevron { color: var(--ci-text-muted); }

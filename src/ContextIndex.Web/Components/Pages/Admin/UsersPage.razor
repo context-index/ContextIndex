@@ -2,236 +2,208 @@
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
 @using ContextIndex.Core.Projects
-@inject IDialogService Dialogs
 
 <PageTitle>@L["Users"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Users"]" Subtitle="@L["UsersSubtitle"]">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="OpenCreate">@L["NewUser"]</MudButton>
-</PageHeader>
+<div class="ci-page">
+    <PageHeader Title="@L["Users"]" Subtitle="@L["UsersSubtitle"]">
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="OpenCreate">@L["NewUser"]</Button>
+    </PageHeader>
 
-<MudPaper Outlined="true" Class="pa-4 mb-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["UserAccounts"]</MudText>
-    <MudTable Items="users" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="UserSummary" Loading="loading">
-        <HeaderContent>
-            <MudTh>@L["UserName"]</MudTh>
-            <MudTh>@L["DisplayName"]</MudTh>
-            <MudTh>@L["Role"]</MudTh>
-            <MudTh>@L["Status"]</MudTh>
-            <MudTh>@L["LastLogin"]</MudTh>
-            <MudTh>@L["Created"]</MudTh>
-            <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@L["UserName"]">
-                <span class="ci-mono">@context.UserName</span>
-                @if (context.Id == CurrentScope?.UserId)
-                {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Class="ci-chip">@L["You"]</MudChip>
-                }
-                @if (!string.IsNullOrEmpty(context.Email))
-                {
-                    <MudText Typo="Typo.caption" Class="ci-muted d-block">@context.Email</MudText>
-                }
-            </MudTd>
-            <MudTd DataLabel="@L["DisplayName"]">@context.DisplayName</MudTd>
-            <MudTd DataLabel="@L["Role"]">
-                @foreach (var role in context.Roles)
-                {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(role == Roles.Administrator ? Color.Secondary : Color.Default)" Class="ci-chip">@RoleLabel(role)</MudChip>
-                }
-            </MudTd>
-            <MudTd DataLabel="@L["Status"]">
-                @if (!context.IsEnabled)
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Text" Class="ci-chip">@L["Disabled"]</MudChip>
-                }
-                else if (context.IsLockedOut)
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["LockedOut"]</MudChip>
-                }
-                else
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Class="ci-chip">@L["Active"]</MudChip>
-                }
-                @if (!string.IsNullOrEmpty(context.ExternalProvider))
-                {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Icon="@Icons.Material.Filled.Badge" Class="ci-chip">@L["ExternalAccount"]</MudChip>
-                }
-            </MudTd>
-            <MudTd DataLabel="@L["LastLogin"]" Class="ci-nowrap">@Ui.Date(context.LastLoginAt)</MudTd>
-            <MudTd DataLabel="@L["Created"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
-            <MudTd>
-                <MudStack Row="true" Spacing="0" Justify="Justify.FlexEnd">
-                    <MudTooltip Text="@L["Edit"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="() => OpenEdit(context)" aria-label="@L["EditNamed", context.UserName]" />
-                    </MudTooltip>
-                    @if (string.IsNullOrEmpty(context.ExternalProvider))
+    <Section Title="@L["UserAccounts"]" Flush="true">
+        <DataTable Items="users" Caption="@L["UserAccounts"]" MinWidth="900px" Loading="loading" Key="u => u.Id">
+            <HeaderContent>
+                <SortHeader Title="@L["UserName"]" SortBy="u => u.UserName" />
+                <SortHeader Title="@L["DisplayName"]" SortBy="u => u.DisplayName" />
+                <th scope="col">@L["Role"]</th>
+                <th scope="col">@L["Status"]</th>
+                <SortHeader Title="@L["LastLogin"]" SortBy="u => u.LastLoginAt" />
+                <SortHeader Title="@L["Created"]" SortBy="u => u.CreatedAt" />
+                <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+            </HeaderContent>
+            <RowTemplate>
+                <td>
+                    <div class="ci-cluster">
+                        <Avatar Name="@context.UserName" Size="28" />
+                        <span class="ci-mono">@context.UserName</span>
+                        @if (context.Id == CurrentScope?.UserId)
+                        {
+                            <Badge Tone="Tone.Accent">@L["You"]</Badge>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(context.Email))
                     {
-                        <MudTooltip Text="@L["ResetPassword"]">
-                            <MudIconButton Icon="@Icons.Material.Filled.LockReset" Size="Size.Small" OnClick="() => OpenReset(context)" aria-label="@L["ResetPasswordFor", context.UserName]" />
-                        </MudTooltip>
+                        <div class="ci-cell-sub">@context.Email</div>
                     }
-                    <MudTooltip Text="@L["Delete"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteAsync(context)"
-                                       Disabled="@(context.Id == CurrentScope?.UserId)" aria-label="@L["DeleteNamed", context.UserName]" />
-                    </MudTooltip>
-                </MudStack>
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
-</MudPaper>
+                </td>
+                <td>@context.DisplayName</td>
+                <td>
+                    <div class="ci-cluster">
+                        @foreach (var role in context.Roles)
+                        {
+                            <Badge Tone="@(role == Roles.Administrator ? Tone.Violet : Tone.Neutral)" Icon="@(role == Roles.Administrator ? Icons.Shield : null)">@RoleLabel(role)</Badge>
+                        }
+                    </div>
+                </td>
+                <td>
+                    <div class="ci-cluster">
+                        @if (!context.IsEnabled)
+                        {
+                            <StatusChip Kind="StatusKind.Disabled" Label="@L["Disabled"]" />
+                        }
+                        else if (context.IsLockedOut)
+                        {
+                            <StatusChip Kind="StatusKind.Warning" Label="@L["LockedOut"]" />
+                        }
+                        else
+                        {
+                            <StatusChip Kind="StatusKind.Success" Label="@L["Active"]" />
+                        }
+                        @if (!string.IsNullOrEmpty(context.ExternalProvider))
+                        {
+                            <Badge Icon="@Icons.Globe">@L["ExternalAccount"]</Badge>
+                        }
+                    </div>
+                </td>
+                <td class="ci-nowrap">@Ui.Date(context.LastLoginAt)</td>
+                <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
+                <td class="ci-actions">
+                    <div class="ci-cluster ci-cluster-end">
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)" AriaLabel="@L["EditNamed", context.UserName]" Title="@L["Edit"]" />
+                        @if (string.IsNullOrEmpty(context.ExternalProvider))
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Key" OnClick="() => OpenReset(context)" AriaLabel="@L["ResetPasswordFor", context.UserName]" Title="@L["ResetPassword"]" />
+                        }
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
+                                Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]" Title="@L["Delete"]" />
+                    </div>
+                </td>
+            </RowTemplate>
+        </DataTable>
+    </Section>
 
-<MudPaper Outlined="true" Class="pa-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["ProjectPermissions"]</MudText>
-    <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ProjectPermissionsHint"]</MudText>
-    <MudGrid Spacing="2" Class="mb-3">
-        <MudItem xs="12" sm="6" md="3">
-            <MudSelect T="string" @bind-Value="grantProject" Label="@L["Project"]" Variant="Variant.Outlined" Margin="Margin.Dense">
-                <MudSelectItem T="string" Value="@("*")">@L["AllProjectsWildcard"]</MudSelectItem>
-                @foreach (var project in projects)
+    <Section Title="@L["ProjectPermissions"]" Description="@L["ProjectPermissionsHint"]" Flush="true" data-testid="project-permissions">
+        <ChildContent>
+            <div class="ci-grant">
+                <Select TValue="string" @bind-Value="grantProject" Label="@L["Project"]">
+                    <SelectOption Value="@("*")">@L["AllProjectsWildcard"]</SelectOption>
+                    @foreach (var project in projects)
+                    {
+                        <SelectOption Value="@project.Id">@project.Name (@project.Id)</SelectOption>
+                    }
+                </Select>
+                <Select TValue="PrincipalType" Value="grantType" ValueChanged="PrincipalTypeChanged" Label="@L["PrincipalType"]">
+                    <SelectOption Value="PrincipalType.User">@L["PrincipalUser"]</SelectOption>
+                    <SelectOption Value="PrincipalType.Role">@L["PrincipalRole"]</SelectOption>
+                    <SelectOption Value="PrincipalType.Group">@L["PrincipalGroup"]</SelectOption>
+                </Select>
+                @switch (grantType)
                 {
-                    <MudSelectItem T="string" Value="@project.Id">@project.Name (@project.Id)</MudSelectItem>
+                    case PrincipalType.User:
+                        <Select TValue="string" @bind-Value="grantPrincipal" Label="@L["PrincipalUser"]">
+                            <SelectOption Value="@((string?)null)">–</SelectOption>
+                            @foreach (var user in users)
+                            {
+                                <SelectOption Value="@user.Id">@user.UserName (@user.DisplayName)</SelectOption>
+                            }
+                        </Select>
+                        break;
+                    case PrincipalType.Role:
+                        <Select TValue="string" @bind-Value="grantPrincipal" Label="@L["PrincipalRole"]">
+                            <SelectOption Value="@((string?)null)">–</SelectOption>
+                            @foreach (var role in Roles.All.Where(r => r != Roles.Administrator))
+                            {
+                                <SelectOption Value="@role">@RoleLabel(role)</SelectOption>
+                            }
+                        </Select>
+                        break;
+                    default:
+                        <TextField @bind-Value="grantPrincipal" Label="@L["PrincipalGroup"]" MaxLength="256" HelperText="@L["GroupHint"]" Immediate="true" />
+                        break;
                 }
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="2">
-            <MudSelect T="PrincipalType" Value="grantType" ValueChanged="PrincipalTypeChanged" Label="@L["PrincipalType"]" Variant="Variant.Outlined" Margin="Margin.Dense">
-                <MudSelectItem T="PrincipalType" Value="PrincipalType.User">@L["PrincipalUser"]</MudSelectItem>
-                <MudSelectItem T="PrincipalType" Value="PrincipalType.Role">@L["PrincipalRole"]</MudSelectItem>
-                <MudSelectItem T="PrincipalType" Value="PrincipalType.Group">@L["PrincipalGroup"]</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="3">
-            @switch (grantType)
+                <Select TValue="AccessLevel" @bind-Value="grantLevel" Label="@L["AccessLevel"]">
+                    <SelectOption Value="AccessLevel.Read">@L["AccessRead"]</SelectOption>
+                    <SelectOption Value="AccessLevel.Manage">@L["AccessManage"]</SelectOption>
+                </Select>
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="GrantAsync"
+                        Disabled="@(string.IsNullOrWhiteSpace(grantPrincipal) || string.IsNullOrWhiteSpace(grantProject))">@L["Grant"]</Button>
+            </div>
+            @if (ErrorFor("principalId") is { } principalError)
             {
-                case PrincipalType.User:
-                    <MudSelect T="string" @bind-Value="grantPrincipal" Label="@L["PrincipalUser"]" Variant="Variant.Outlined" Margin="Margin.Dense">
-                        @foreach (var user in users)
-                        {
-                            <MudSelectItem T="string" Value="@user.Id">@user.UserName (@user.DisplayName)</MudSelectItem>
-                        }
-                    </MudSelect>
-                    break;
-                case PrincipalType.Role:
-                    <MudSelect T="string" @bind-Value="grantPrincipal" Label="@L["PrincipalRole"]" Variant="Variant.Outlined" Margin="Margin.Dense">
-                        @foreach (var role in Roles.All.Where(r => r != Roles.Administrator))
-                        {
-                            <MudSelectItem T="string" Value="@role">@RoleLabel(role)</MudSelectItem>
-                        }
-                    </MudSelect>
-                    break;
-                default:
-                    <MudTextField T="string" @bind-Value="grantPrincipal" Label="@L["PrincipalGroup"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="256"
-                                  HelperText="@L["GroupHint"]" Immediate="true" />
-                    break;
+                <Callout Tone="Tone.Error" Dense="true" Class="ci-grant-error">@principalError</Callout>
             }
-        </MudItem>
-        <MudItem xs="12" sm="6" md="2">
-            <MudSelect T="AccessLevel" @bind-Value="grantLevel" Label="@L["AccessLevel"]" Variant="Variant.Outlined" Margin="Margin.Dense">
-                <MudSelectItem T="AccessLevel" Value="AccessLevel.Read">@L["AccessRead"]</MudSelectItem>
-                <MudSelectItem T="AccessLevel" Value="AccessLevel.Manage">@L["AccessManage"]</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="12" md="2" Class="d-flex align-center">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddModerator" FullWidth="true" OnClick="GrantAsync"
-                       Disabled="@(string.IsNullOrWhiteSpace(grantPrincipal) || string.IsNullOrWhiteSpace(grantProject))">@L["Grant"]</MudButton>
-        </MudItem>
-    </MudGrid>
-    @if (ErrorFor("principalId") is { } principalError)
-    {
-        <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@principalError</MudAlert>
-    }
-    <MudTable Items="permissions" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="PermissionSummary">
-        <HeaderContent>
-            <MudTh>@L["Project"]</MudTh>
-            <MudTh>@L["PrincipalType"]</MudTh>
-            <MudTh>@L["Principal"]</MudTh>
-            <MudTh>@L["AccessLevel"]</MudTh>
-            <MudTh>@L["Created"]</MudTh>
-            <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@L["Project"]">@(context.ProjectId == "*" ? L["AllProjectsWildcard"] : context.ProjectId)</MudTd>
-            <MudTd DataLabel="@L["PrincipalType"]">@PrincipalTypeLabel(context.PrincipalType)</MudTd>
-            <MudTd DataLabel="@L["Principal"]">@(context.PrincipalName ?? context.PrincipalId)</MudTd>
-            <MudTd DataLabel="@L["AccessLevel"]">
-                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(context.Level == "Manage" ? Color.Primary : Color.Default)" Class="ci-chip">
-                    @(context.Level == "Manage" ? L["AccessManage"] : L["AccessRead"])
-                </MudChip>
-            </MudTd>
-            <MudTd DataLabel="@L["Created"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
-            <MudTd>
-                <MudTooltip Text="@L["Revoke"]">
-                    <MudIconButton Icon="@Icons.Material.Filled.RemoveModerator" Size="Size.Small" Color="Color.Error" OnClick="() => RevokeAsync(context)" aria-label="@L["Revoke"]" />
-                </MudTooltip>
-            </MudTd>
-        </RowTemplate>
-        <NoRecordsContent>
-            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoPermissions"]</MudText>
-        </NoRecordsContent>
-    </MudTable>
-</MudPaper>
+            <DataTable Items="permissions" Caption="@L["ProjectPermissions"]" MinWidth="760px">
+                <HeaderContent>
+                    <SortHeader Title="@L["Project"]" SortBy="p => p.ProjectId" />
+                    <SortHeader Title="@L["PrincipalType"]" SortBy="p => p.PrincipalType" />
+                    <SortHeader Title="@L["Principal"]" SortBy="p => p.PrincipalName ?? p.PrincipalId" />
+                    <th scope="col">@L["AccessLevel"]</th>
+                    <SortHeader Title="@L["Created"]" SortBy="p => p.CreatedAt" />
+                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td>@(context.ProjectId == "*" ? L["AllProjectsWildcard"] : context.ProjectId)</td>
+                    <td>@PrincipalTypeLabel(context.PrincipalType)</td>
+                    <td>@(context.PrincipalName ?? context.PrincipalId)</td>
+                    <td><Badge Tone="@(context.Level == "Manage" ? Tone.Accent : Tone.Neutral)">@(context.Level == "Manage" ? L["AccessManage"] : L["AccessRead"])</Badge></td>
+                    <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
+                    <td class="ci-actions">
+                        <Button Variant="ButtonVariant.Danger" Size="ControlSize.Small" Icon="@Icons.Ban" OnClick="() => RevokeAsync(context)"
+                                AriaLabel="@($"{L["Revoke"]}: {context.PrincipalName ?? context.PrincipalId} · {context.ProjectId}")">@L["Revoke"]</Button>
+                    </td>
+                </RowTemplate>
+                <EmptyContent><span class="ci-muted">@L["NoPermissions"]</span></EmptyContent>
+            </DataTable>
+        </ChildContent>
+    </Section>
+</div>
 
-<MudDialog @bind-Visible="userDialogOpen" Options="dialogOptions" AriaLabel="@L["User"]">
-    <TitleContent>
-        <MudText Typo="Typo.h6">@(editingUserId is null ? L["NewUser"] : L["EditUser"])</MudText>
-    </TitleContent>
-    <DialogContent>
-        <MudTextField T="string" @bind-Value="formUserName" Label="@L["UserName"]" Variant="Variant.Outlined" MaxLength="64" Required="true" Class="mb-3 ci-mono"
-                      ReadOnly="@(editingUserId is not null)" Immediate="true" />
-        <MudTextField T="string" Immediate="true" @bind-Value="formDisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Class="mb-3" />
-        <MudTextField T="string" Immediate="true" @bind-Value="formEmail" Label="@L["Email"]" Variant="Variant.Outlined" MaxLength="256" InputType="InputType.Email" Class="mb-3" />
-        <MudSelect T="string" @bind-Value="formRole" Label="@L["Role"]" Variant="Variant.Outlined" Class="mb-3" HelperText="@RoleHint(formRole)">
+<Dialog @bind-Open="userDialogOpen" Title="@(editingUserId is null ? L["NewUser"] : L["EditUser"])" Icon="@Icons.User" TestId="user-dialog">
+    <ChildContent>
+        <TextField @bind-Value="formUserName" Label="@L["UserName"]" MaxLength="64" Required="true" Mono="true" ReadOnly="@(editingUserId is not null)" Immediate="true" />
+        <TextField Immediate="true" @bind-Value="formDisplayName" Label="@L["DisplayName"]" MaxLength="120" />
+        <TextField Immediate="true" @bind-Value="formEmail" Label="@L["Email"]" MaxLength="256" Type="email" />
+        <Select TValue="string" @bind-Value="formRole" Label="@L["Role"]" HelperText="@RoleHint(formRole)">
             @foreach (var role in Roles.All)
             {
-                <MudSelectItem T="string" Value="@role">@RoleLabel(role)</MudSelectItem>
+                <SelectOption Value="@role">@RoleLabel(role)</SelectOption>
             }
-        </MudSelect>
+        </Select>
         @if (editingUserId is null)
         {
-            <MudTextField T="string" @bind-Value="formPassword" Label="@L["Password"]" Variant="Variant.Outlined" InputType="InputType.Password" MaxLength="256"
-                          Immediate="true" HelperText="@L["PasswordRules"]" Class="mb-3"
-                          UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
+            <TextField Type="password" @bind-Value="formPassword" Label="@L["Password"]" MaxLength="256" Immediate="true" HelperText="@L["PasswordRules"]" AutoComplete="new-password" />
         }
         else
         {
-            <MudSwitch T="bool" @bind-Value="formEnabled" Label="@L["Enabled"]" Color="Color.Primary" />
+            <Checkbox Switch="true" @bind-Value="formEnabled" Label="@L["Enabled"]" />
         }
         @foreach (var error in FieldErrors.Where(e => e.Key is "user" or "role").SelectMany(e => e.Value))
         {
-            <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@error</MudAlert>
+            <Callout Tone="Tone.Error" Dense="true">@error</Callout>
         }
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="() => userDialogOpen = false">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveUserAsync"
-                   Disabled="@(busy || string.IsNullOrWhiteSpace(formUserName) || (editingUserId is null && string.IsNullOrEmpty(formPassword)))">@L["Save"]</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => userDialogOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="SaveUserAsync" Loading="busy"
+                Disabled="@(string.IsNullOrWhiteSpace(formUserName) || (editingUserId is null && string.IsNullOrEmpty(formPassword)))">@L["Save"]</Button>
+    </Footer>
+</Dialog>
 
-<MudDialog @bind-Visible="resetDialogOpen" Options="smallDialogOptions" AriaLabel="@L["ResetPassword"]">
-    <TitleContent>
-        <MudText Typo="Typo.h6">@L["ResetPasswordFor", resetUserName ?? ""]</MudText>
-    </TitleContent>
-    <DialogContent>
-        <MudTextField T="string" @bind-Value="resetPassword" Label="@L["NewPassword"]" Variant="Variant.Outlined" InputType="InputType.Password" MaxLength="256"
-                      Immediate="true" HelperText="@L["PasswordRules"]" Class="mb-3" Error="@HasError("password")" ErrorText="@ErrorFor("password")"
-                      UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
-        <MudTextField T="string" @bind-Value="resetConfirm" Label="@L["ConfirmPassword"]" Variant="Variant.Outlined" InputType="InputType.Password" MaxLength="256"
-                      Immediate="true" Error="@ResetMismatch" ErrorText="@(ResetMismatch ? L["PasswordMismatch"].Value : null)"
-                      UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="() => resetDialogOpen = false">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ResetPasswordAsync"
-                   Disabled="@(busy || string.IsNullOrEmpty(resetPassword) || ResetMismatch || string.IsNullOrEmpty(resetConfirm))">@L["ResetPassword"]</MudButton>
-    </DialogActions>
-</MudDialog>
+<Dialog @bind-Open="resetDialogOpen" Title="@L["ResetPasswordFor", resetUserName ?? ""]" Size="DialogSize.Small" Icon="@Icons.Key" TestId="reset-dialog">
+    <ChildContent>
+        <TextField Type="password" @bind-Value="resetPassword" Label="@L["NewPassword"]" MaxLength="256" Immediate="true" HelperText="@L["PasswordRules"]"
+                   Error="@ErrorFor("password")" AutoComplete="new-password" />
+        <TextField Type="password" @bind-Value="resetConfirm" Label="@L["ConfirmPassword"]" MaxLength="256" Immediate="true"
+                   Error="@(ResetMismatch ? L["PasswordMismatch"].Value : null)" AutoComplete="new-password" />
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => resetDialogOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="ResetPasswordAsync" Loading="busy"
+                Disabled="@(string.IsNullOrEmpty(resetPassword) || ResetMismatch || string.IsNullOrEmpty(resetConfirm))">@L["ResetPassword"]</Button>
+    </Footer>
+</Dialog>
 
 @code {
-    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true };
-    private readonly DialogOptions smallDialogOptions = new() { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseButton = true };
     private IReadOnlyList<UserSummary> users = [];
     private IReadOnlyList<PermissionSummary> permissions = [];
     private IReadOnlyList<Project> projects = [];
@@ -367,8 +339,7 @@
 
     private async Task DeleteAsync(UserSummary user)
     {
-        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DeleteUserConfirm", user.UserName], yesText: L["Delete"], cancelText: L["Cancel"]);
-        if (confirmed != true) return;
+        if (!await Confirm.AskAsync(L["Delete"], L["DeleteUserConfirm", user.UserName], L["Delete"], L["Cancel"])) return;
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<UserService>().DeleteAsync(scope, user.Id, ct)), L["UserDeleted", user.UserName]))
             await LoadAsync();
     }
@@ -394,9 +365,7 @@
 
     private async Task RevokeAsync(PermissionSummary permission)
     {
-        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Revoke"], L["RevokePermissionConfirm", permission.PrincipalName ?? permission.PrincipalId, permission.ProjectId],
-            yesText: L["Revoke"], cancelText: L["Cancel"]);
-        if (confirmed != true) return;
+        if (!await Confirm.AskAsync(L["Revoke"], L["RevokePermissionConfirm", permission.PrincipalName ?? permission.PrincipalId, permission.ProjectId], L["Revoke"], L["Cancel"])) return;
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<UserService>().RevokePermissionAsync(scope, permission.Id, ct)), L["PermissionRevoked"]))
             await LoadAsync();
     }

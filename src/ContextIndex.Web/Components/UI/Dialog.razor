@@ -1,0 +1,114 @@
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@implements IAsyncDisposable
+@* Modal dialog on the native <dialog> element: showModal() makes the rest of the page inert (focus stays inside),
+   Escape closes (unless Dismissible is false), the title labels the dialog, focus returns to the opener on close. *@
+<dialog @ref="element" class="ci-dialog ci-dialog-@Size.ToString().ToLowerInvariant() @(Tone == Tone.Error ? "ci-dialog-danger" : "") @Class"
+        aria-labelledby="@titleId" aria-describedby="@(string.IsNullOrEmpty(Description) ? null : descriptionId)"
+        role="@(Alert ? "alertdialog" : null)" data-testid="@TestId" @onclose="HandleClosed" @oncancel="HandleCancel" @oncancel:preventDefault="!Dismissible">
+    @if (Open)
+    {
+        <div class="ci-dialog-head">
+            @if (!string.IsNullOrEmpty(Icon))
+            {
+                <span class="ci-dialog-icon ci-dialog-icon-@ToneClass.Of(Tone)" aria-hidden="true"><Icon Path="@Icon" Size="18" StrokeWidth="2" /></span>
+            }
+            <div class="ci-dialog-titles">
+                <h2 id="@titleId" class="ci-dialog-title">@Title</h2>
+                @if (!string.IsNullOrEmpty(Description))
+                {
+                    <p id="@descriptionId" class="ci-dialog-desc">@Description</p>
+                }
+            </div>
+            @if (Dismissible)
+            {
+                <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@L["Close"]" Size="ControlSize.Small" OnClick="CloseAsync" Class="ci-dialog-close" />
+            }
+        </div>
+        <div class="ci-dialog-body">@ChildContent</div>
+        @if (Footer is not null)
+        {
+            <div class="ci-dialog-foot">@Footer</div>
+        }
+    }
+</dialog>
+
+@code {
+    private readonly string titleId = UiIds.Next("dlg");
+    private readonly string descriptionId = UiIds.Next("dlgd");
+    private ElementReference element;
+    private bool shown;
+    private bool disposed;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public Tone Tone { get; set; } = Tone.Neutral;
+    [Parameter] public DialogSize Size { get; set; } = DialogSize.Medium;
+    /// <summary>Escape and the close button dismiss the dialog.</summary>
+    [Parameter] public bool Dismissible { get; set; } = true;
+    /// <summary>role="alertdialog" (confirmations of destructive operations).</summary>
+    [Parameter] public bool Alert { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (disposed || Open == shown) return;
+        shown = Open;
+        try
+        {
+            await JS.InvokeVoidAsync(Open ? "ci.dialog.open" : "ci.dialog.close", element);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerendering: no JS runtime yet.
+            shown = false;
+        }
+    }
+
+    /// <summary>Closes the dialog (as Cancel / Escape would).</summary>
+    public async Task CloseAsync()
+    {
+        if (!Open) return;
+        Open = false;
+        await OpenChanged.InvokeAsync(false);
+        await OnClose.InvokeAsync();
+    }
+
+    private Task HandleCancel() => Task.CompletedTask;
+
+    private async Task HandleClosed()
+    {
+        // The browser closed the dialog (Escape). Sync the state.
+        shown = false;
+        if (Open) await CloseAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (!shown) return;
+        try
+        {
+            await JS.InvokeVoidAsync("ci.dialog.close", element);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+    }
+}

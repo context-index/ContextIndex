@@ -1,0 +1,51 @@
+@inject IStringLocalizer<SharedResource> L
+@* Wizard steps (ordered list). Completed steps can be revisited; the current step has aria-current="step". *@
+<nav class="ci-stepper @Class" aria-label="@Label">
+    <ol role="list">
+        @for (var i = 0; i < Steps.Count; i++)
+        {
+            var index = i;
+            var state = index < Current ? "done" : index == Current ? "current" : "todo";
+            <li class="ci-step ci-step-@state">
+                <button type="button" class="ci-step-btn" aria-current="@(index == Current ? "step" : null)" disabled="@(!CanVisit(index))"
+                        @onclick="() => Visit(index)">
+                    <span class="ci-step-num" aria-hidden="true">
+                        @if (index < Current)
+                        {
+                            <Icon Path="@Icons.Check" Size="13" StrokeWidth="2.6" />
+                        }
+                        else
+                        {
+                            @(index + 1)
+                        }
+                    </span>
+                    <span class="ci-step-label">@Steps[index]</span>
+                    @if (index < Current)
+                    {
+                        <span class="visually-hidden">(@L["StepCompleted"])</span>
+                    }
+                </button>
+            </li>
+        }
+    </ol>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<string> Steps { get; set; } = [];
+    /// <summary>Zero-based index of the current step.</summary>
+    [Parameter] public int Current { get; set; }
+    [Parameter] public EventCallback<int> CurrentChanged { get; set; }
+    /// <summary>Highest step that may be opened (later steps are disabled until earlier ones are valid).</summary>
+    [Parameter] public int MaxReachable { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private bool CanVisit(int index) => index != Current && index <= Math.Max(MaxReachable, Current);
+
+    private async Task Visit(int index)
+    {
+        if (!CanVisit(index)) return;
+        Current = index;
+        await CurrentChanged.InvokeAsync(index);
+    }
+}

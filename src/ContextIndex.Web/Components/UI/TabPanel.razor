@@ -1,0 +1,19 @@
+@implements IDisposable
+@if (Parent is not null && Parent.CurrentKey == Key)
+{
+    <div role="tabpanel" id="@Parent.PanelId" aria-labelledby="@Parent.TabId(Key)" tabindex="0" class="ci-tabpanel @Class">@ChildContent</div>
+}
+
+@code {
+    [CascadingParameter] private Tabs? Parent { get; set; }
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnParametersSet() => Parent?.Register(new TabItem(Key, Title, Count, Icon));
+
+    public void Dispose() => Parent?.Unregister(Key);
+}

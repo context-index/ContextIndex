@@ -1,0 +1,41 @@
+@inject IStringLocalizer<SharedResource> L
+@* Evidence of a selected relation or entity: what, certainty, source location, excerpt, explanation, actions.
+   Uses the mint→violet evidence line. *@
+<section class="ci-evidence @Class" aria-labelledby="@titleId" aria-live="polite" data-testid="evidence-panel">
+    <div class="ci-evidence-head">
+        <h2 id="@titleId" class="ci-evidence-title">@(Title ?? L["Evidence"])</h2>
+        @if (!string.IsNullOrEmpty(Certainty))
+        {
+            <CertaintyBadge Certainty="@Certainty" Long="true" />
+        }
+    </div>
+    @if (ChildContent is null && Subject is null)
+    {
+        <p class="ci-muted ci-small">@(EmptyText ?? L["EvidenceEmpty"])</p>
+    }
+    else
+    {
+        @if (Subject is not null)
+        {
+            <div class="ci-evidence-subject">@Subject</div>
+        }
+        @ChildContent
+    }
+    @if (Actions is not null)
+    {
+        <div class="ci-evidence-actions">@Actions</div>
+    }
+</section>
+
+@code {
+    private readonly string titleId = UiIds.Next("ev");
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Certainty { get; set; }
+    /// <summary>What the evidence is about (relation "A → B" or an entity), in mono.</summary>
+    [Parameter] public RenderFragment? Subject { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

@@ -7,209 +7,246 @@
 @using ContextIndex.Core.Settings
 @inject ISettingsStore SettingsStore
 
-<PageTitle>@L["Search"] · ContextIndex</PageTitle>
+<PageTitle>@(string.IsNullOrWhiteSpace(Q) ? L["Search"] : $"{Q} · {L["Search"]}") · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Search"]" Subtitle="@L["SearchSubtitle"]" />
+<div class="ci-page">
+    <h1 class="visually-hidden" tabindex="-1">@L["Search"]</h1>
 
-<MudPaper Outlined="true" Class="pa-4 mb-4">
-    <form @onsubmit="SubmitAsync" role="search" aria-label="@L["Search"]">
-        <MudGrid Spacing="2">
-            <MudItem xs="12" md="7">
-                <MudTextField T="string" @bind-Value="query" Label="@L["Query"]" Variant="Variant.Outlined" Immediate="true" AutoFocus="true"
-                              MaxLength="1000" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true"
-                              Placeholder="@L["SearchPlaceholder"]" />
-            </MudItem>
-            <MudItem xs="6" md="2">
-                <MudSelect T="string" @bind-Value="mode" Label="@L["Mode"]" Variant="Variant.Outlined">
-                    <MudSelectItem T="string" Value="@SearchModes.Hybrid">@L["ModeHybrid"]</MudSelectItem>
-                    <MudSelectItem T="string" Value="@SearchModes.Keyword">@L["ModeKeyword"]</MudSelectItem>
-                    <MudSelectItem T="string" Value="@SearchModes.Semantic">@L["ModeSemantic"]</MudSelectItem>
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="6" md="1">
-                <MudSelect T="int" @bind-Value="pageSize" Label="@L["PageSize"]" Variant="Variant.Outlined">
-                    @foreach (var size in pageSizes)
-                    {
-                        <MudSelectItem T="int" Value="size">@size</MudSelectItem>
-                    }
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="12" md="2" Class="d-flex align-center">
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large"
-                           StartIcon="@Icons.Material.Filled.Search" Disabled="@(string.IsNullOrWhiteSpace(query) || searching)">@L["Search"]</MudButton>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="4">
-                <MudSelect T="string" MultiSelection="true" @bind-SelectedValues="selectedProjects" Label="@L["Projects"]" Variant="Variant.Outlined"
-                           Clearable="true" HelperText="@L["AllProjectsWhenEmpty"]" MultiSelectionTextFunc="ProjectSelectionText">
-                    @foreach (var project in projects)
-                    {
-                        <MudSelectItem T="string" Value="@project.Id">@project.Name</MudSelectItem>
-                    }
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudSelect T="string" MultiSelection="true" @bind-SelectedValues="selectedKinds" Label="@L["DocumentKinds"]" Variant="Variant.Outlined"
-                           Clearable="true" HelperText="@L["AllKindsWhenEmpty"]">
-                    @foreach (var kind in Ui.DocumentKinds)
-                    {
-                        <MudSelectItem T="string" Value="@kind">@kind</MudSelectItem>
-                    }
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="6" md="2">
-                <MudTextField T="string" Immediate="true" @bind-Value="branch" Label="@L["Branch"]" Variant="Variant.Outlined" Clearable="true" MaxLength="200" />
-            </MudItem>
-            <MudItem xs="6" md="3">
-                <MudTextField T="string" Immediate="true" @bind-Value="pathPrefix" Label="@L["PathPrefix"]" Variant="Variant.Outlined" Clearable="true" MaxLength="400"
-                              Placeholder="docs/orders" />
-            </MudItem>
-            <MudItem xs="12" Class="d-flex flex-wrap gap-4">
-                <MudSwitch T="bool" @bind-Value="approvedOnly" Label="@L["ApprovedOnly"]" Color="Color.Primary" />
-                <MudSwitch T="bool" @bind-Value="committedOnly" Label="@L["CommittedOnly"]" Color="Color.Primary" />
-                <MudSwitch T="bool" @bind-Value="includeLinked" Label="@L["IncludeLinkedProjects"]" Color="Color.Primary" />
-            </MudItem>
-        </MudGrid>
-    </form>
-</MudPaper>
-
-@if (searching)
-{
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
-}
-
-@if (response is not null)
-{
-    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mb-3">
-        <MudText Typo="Typo.subtitle1">@L["ResultsSummary", response.TotalResults, response.Query]</MudText>
-        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@ModeLabel(response.ModeUsed)</MudChip>
-        <MudText Typo="Typo.caption" Class="ci-muted">@L["ElapsedMs", response.ElapsedMs] · @L["ProjectsSearched", response.ProjectsSearched.Count]</MudText>
-    </MudStack>
-    @if (!string.Equals(response.ModeRequested, response.ModeUsed, StringComparison.OrdinalIgnoreCase))
-    {
-        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["ModeFallback", ModeLabel(response.ModeRequested), ModeLabel(response.ModeUsed)]</MudAlert>
-    }
-    @foreach (var warning in response.Warnings)
-    {
-        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@warning</MudAlert>
-    }
-
-    <MudGrid Spacing="3">
-        <MudItem xs="12" md="@(response.RelatedEntities.Count > 0 ? 8 : 12)">
-            @if (response.Results.Count == 0)
+    <Card Hero="true" Class="ci-search-panel">
+        <form @onsubmit="SubmitAsync" role="search" aria-label="@L["Search"]" class="ci-stack">
+            <div class="ci-search-row">
+                <SearchField Label="@L["Query"]" @bind-Value="query" Placeholder="@L["SearchPlaceholder"]" MaxLength="1000" OnSubmit="SubmitAsync" />
+                <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" Disabled="@(string.IsNullOrWhiteSpace(query) || searching)" Class="ci-search-submit">@L["Search"]</Button>
+            </div>
+            <div class="ci-cluster ci-cluster-lg">
+                <SegmentedControl TValue="string" Label="@L["Mode"]" Options="modes" @bind-Value="mode" ShowDot="true" DescribedBy="mode-hint" />
+                <span id="mode-hint" class="ci-small ci-text-2">@ModeHint(mode)</span>
+            </div>
+            <div class="ci-cluster" aria-label="@L["ActiveFilters"]" role="group">
+                <FilterChip Label="@L["Projects"]" Value="@ProjectSummary" OnClick="ToggleFilters" Icon="@Icons.Folder"
+                            Extra="@(includeLinked ? (RenderFragment)(b => { b.OpenElement(0, "span"); b.AddAttribute(1, "class", "ci-chip-extra"); b.AddContent(2, L["PlusLinked"]); b.CloseElement(); }) : null)" />
+                @if (!string.IsNullOrWhiteSpace(branch))
+                {
+                    <FilterChip Label="@L["Branch"]" Value="@branch" Mono="true" OnRemove="() => ClearAsync(() => branch = null)" />
+                }
+                @if (!string.IsNullOrWhiteSpace(pathPrefix))
+                {
+                    <FilterChip Label="@L["PathPrefix"]" Value="@pathPrefix" Mono="true" OnRemove="() => ClearAsync(() => pathPrefix = null)" />
+                }
+                @foreach (var kind in selectedKinds)
+                {
+                    <FilterChip Label="@L["Kind"]" Value="@kind" Mono="true" OnRemove="() => ClearAsync(() => selectedKinds.Remove(kind))" />
+                }
+                @if (approvedOnly)
+                {
+                    <FilterChip Label="@L["ApprovedOnly"]" OnRemove="() => ClearAsync(() => approvedOnly = false)" />
+                }
+                @if (committedOnly)
+                {
+                    <FilterChip Label="@L["CommittedOnly"]" OnRemove="() => ClearAsync(() => committedOnly = false)" />
+                }
+                <button type="button" class="ci-filter-toggle" aria-expanded="@(filtersOpen ? "true" : "false")" aria-controls="search-filters" @onclick="ToggleFilters">
+                    <Icon Path="@Icons.Filter" Size="13" StrokeWidth="2" /> @(filtersOpen ? L["HideFilters"] : L["MoreFilters"])
+                </button>
+            </div>
+            @if (filtersOpen)
             {
-                <MudPaper Outlined="true" Class="pa-6">
-                    <MudText Typo="Typo.body1">@L["NoResults"]</MudText>
-                    <MudText Typo="Typo.body2" Class="ci-muted mt-1">@L["NoResultsHint"]</MudText>
-                </MudPaper>
-            }
-            @foreach (var result in response.Results)
-            {
-                var line = result.ExcerptStartLine > 0 ? result.ExcerptStartLine : result.StartLine;
-                <MudPaper Outlined="true" Class="pa-4 mb-3 ci-result" @key="result.ChunkId">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="1">
-                        <a class="ci-result-title" href="@Ui.DocumentUrl(result.DocumentId, line)">@result.Title</a>
-                        <MudSpacer />
-                        <MudChip T="string" Size="Size.Small" Color="@MatchColor(result.MatchedBy)" Variant="Variant.Text" Class="ci-chip"
-                                 title="@L["MatchedBy"]">@ModeLabel(result.MatchedBy)</MudChip>
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@result.Kind</MudChip>
-                        @if (result.Uncommitted)
-                        {
-                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.EditNote" Class="ci-chip">@L["Uncommitted"]</MudChip>
-                        }
-                        @if (result.Scope == "approved")
-                        {
-                            <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Icon="@Icons.Material.Filled.Verified" Class="ci-chip">@L["ScopeApproved"]</MudChip>
-                        }
-                        <MudText Typo="Typo.caption" Class="ci-muted" title="@L["Score"]">@result.Score.ToString("0.000")</MudText>
-                    </MudStack>
-                    <MudText Typo="Typo.body2" Class="ci-mono ci-break ci-muted mt-1">
-                        @($"{result.ProjectId} / {result.Source} / {result.Path}:{Ui.Lines(result.StartLine, result.EndLine)}")
-                        @if (!string.IsNullOrEmpty(result.Branch))
-                        {
-                            <span> · @result.Branch</span>
-                        }
-                        @if (!string.IsNullOrEmpty(result.Commit))
-                        {
-                            <span> @@ @Ui.ShortCommit(result.Commit)</span>
-                        }
-                    </MudText>
-                    @if (!string.IsNullOrEmpty(result.HeadingPath))
-                    {
-                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="mt-1">
-                            <MudIcon Icon="@Icons.Material.Filled.Segment" Size="Size.Small" Class="ci-muted" />
-                            <MudText Typo="Typo.body2">@result.HeadingPath</MudText>
-                        </MudStack>
-                    }
-                    <div class="ci-excerpt" aria-label="@L["Excerpt"]">@result.Excerpt</div>
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mt-2">
-                        <MudButton Href="@Ui.DocumentUrl(result.DocumentId, line)" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
-                                   StartIcon="@Icons.Material.Filled.OpenInNew">@L["OpenAtLine", line]</MudButton>
-                        @if (result.OtherMatchesInDocument > 0)
-                        {
-                            <MudText Typo="Typo.caption" Class="ci-muted">@L["OtherMatchesInDocument", result.OtherMatchesInDocument]</MudText>
-                        }
-                    </MudStack>
-                </MudPaper>
-            }
-            @if (PageCount > 1)
-            {
-                <div class="d-flex justify-center mt-2">
-                    <MudPagination Count="PageCount" Selected="page" SelectedChanged="GoToPageAsync" Color="Color.Primary" ShowFirstButton="true" />
+                <div id="search-filters" class="ci-filters" data-testid="search-filters">
+                    <fieldset class="ci-fieldset">
+                        <legend>@L["Projects"] <span class="ci-muted">· @L["AllProjectsWhenEmpty"]</span></legend>
+                        <div class="ci-filter-options">
+                            @foreach (var project in projects)
+                            {
+                                <Checkbox Label="@project.Name" Value="@selectedProjects.Contains(project.Id)" ValueChanged="v => Toggle(selectedProjects, project.Id, v)" />
+                            }
+                        </div>
+                        <Checkbox Switch="true" Label="@L["IncludeLinkedProjects"]" @bind-Value="includeLinked" />
+                    </fieldset>
+                    <fieldset class="ci-fieldset">
+                        <legend>@L["DocumentKinds"] <span class="ci-muted">· @L["AllKindsWhenEmpty"]</span></legend>
+                        <div class="ci-filter-options">
+                            @foreach (var kind in Ui.DocumentKinds)
+                            {
+                                <Checkbox Label="@kind" Value="@selectedKinds.Contains(kind)" ValueChanged="v => Toggle(selectedKinds, kind, v)" Class="ci-mono" />
+                            }
+                        </div>
+                    </fieldset>
+                    <div class="ci-form-grid" style="--ci-min:200px">
+                        <TextField Label="@L["Branch"]" @bind-Value="branch" Immediate="true" MaxLength="200" Mono="true" Placeholder="main" />
+                        <TextField Label="@L["PathPrefix"]" @bind-Value="pathPrefix" Immediate="true" MaxLength="400" Mono="true" Placeholder="docs/orders" />
+                        <Select TValue="int" Label="@L["PageSize"]" @bind-Value="pageSize">
+                            @foreach (var size in pageSizes)
+                            {
+                                <SelectOption Value="size">@size</SelectOption>
+                            }
+                        </Select>
+                    </div>
+                    <div class="ci-cluster ci-cluster-lg">
+                        <Checkbox Switch="true" Label="@L["ApprovedOnly"]" @bind-Value="approvedOnly" />
+                        <Checkbox Switch="true" Label="@L["CommittedOnly"]" @bind-Value="committedOnly" />
+                    </div>
+                    <div class="ci-form-actions">
+                        <Button Variant="ButtonVariant.Ghost" OnClick="ResetFilters">@L["ResetFilters"]</Button>
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Search" Disabled="@string.IsNullOrWhiteSpace(query)">@L["ApplyFilters"]</Button>
+                    </div>
                 </div>
             }
-        </MudItem>
-        @if (response.RelatedEntities.Count > 0)
-        {
-            <MudItem xs="12" md="4">
-                <MudPaper Outlined="true" Class="pa-4 ci-sticky">
-                    <MudText Typo="Typo.h6" Class="ci-section-title">@L["RelatedEntities"]</MudText>
-                    <MudText Typo="Typo.caption" Class="ci-muted">@L["RelatedEntitiesHint"]</MudText>
-                    <MudList T="string" Dense="true">
+        </form>
+    </Card>
+
+    @if (searching && response is null)
+    {
+        <div class="ci-stack" data-testid="search-loading"><Card><Skeleton Lines="4" /></Card><Card><Skeleton Lines="4" /></Card></div>
+    }
+    else if (failed)
+    {
+        <ErrorState Title="@L["SearchFailed"]" Message="@L["SearchFailedHint"]" OnRetry="RunSearchAsync" />
+    }
+    else if (response is not null)
+    {
+        <div class="ci-page-grid ci-page-grid-wide-aside">
+            <div class="ci-stack" aria-busy="@(searching ? "true" : "false")">
+                <div class="ci-results-bar">
+                    <TabBar Label="@L["ResultTypes"]" Items="Tabs" Active="@ActiveTab" ActiveChanged="TabChangedAsync" PanelId="search-results" IdPrefix="search-tab" />
+                    <span class="ci-results-meta ci-mono">@L["ElapsedMs", response.ElapsedMs] · @L["ProjectsSearched", response.ProjectsSearched.Count]</span>
+                </div>
+                <div class="ci-cluster">
+                    <h2 class="ci-results-summary" aria-live="polite">@L["ResultsSummary", response.TotalResults, response.Query]</h2>
+                    <Badge Tone="Tone.Accent" Title="@L["ModeUsed"]">@ModeLabel(response.ModeUsed)</Badge>
+                </div>
+                @if (!string.Equals(response.ModeRequested, response.ModeUsed, StringComparison.OrdinalIgnoreCase))
+                {
+                    <DegradedModeNotice Reason="@L["ModeFallback", ModeLabel(response.ModeRequested), ModeLabel(response.ModeUsed)]" ShowModelsLink="@(CurrentScope?.IsAdministrator == true)" />
+                }
+                @foreach (var warning in response.Warnings)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true">@warning</Callout>
+                }
+
+                <div id="search-results" role="tabpanel" aria-labelledby="@($"search-tab-{ActiveTab ?? "all"}")" class="ci-stack ci-stack-sm">
+                    @if (response.Results.Count == 0)
+                    {
+                        <EmptyState Icon="@Icons.Search" Title="@L["NoResults"]" Description="@L["NoResultsHint"]">
+                            <Actions>
+                                @if (ActiveFilterCount > 0)
+                                {
+                                    <Button Variant="ButtonVariant.Secondary" OnClick="ClearAllAsync">@L["ResetFilters"]</Button>
+                                }
+                                @if (mode != SearchModes.Hybrid)
+                                {
+                                    <Button Variant="ButtonVariant.Secondary" OnClick="() => SwitchModeAsync(SearchModes.Hybrid)">@L["TryHybrid"]</Button>
+                                }
+                            </Actions>
+                        </EmptyState>
+                    }
+                    @for (var i = 0; i < response.Results.Count; i++)
+                    {
+                        var result = response.Results[i];
+                        var line = result.ExcerptStartLine > 0 ? result.ExcerptStartLine : result.StartLine;
+                        <SearchResultCard @key="result.ChunkId" Index="@((response.Page - 1) * response.PageSize + i + 1)" Title="@result.Title"
+                                          Href="@Ui.DocumentUrl(result.DocumentId, line)" Kind="@result.Kind" Score="@result.Score.ToString("0.000")"
+                                          ScoreLabel="@L["Score"]" ExcerptLabel="@L["Excerpt"]">
+                            <Badges>
+                                <Badge Tone="@MatchTone(result.MatchedBy)" Title="@L["MatchedBy"]">@ModeLabel(result.MatchedBy)</Badge>
+                                <Badge Mono="true">@result.Kind</Badge>
+                                @if (result.Uncommitted)
+                                {
+                                    <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit">@L["Uncommitted"]</Badge>
+                                }
+                                @if (result.Scope == "approved")
+                                {
+                                    <Badge Tone="Tone.Success" Icon="@Icons.ShieldCheck">@L["ScopeApproved"]</Badge>
+                                }
+                            </Badges>
+                            <Reference>
+                                <SourceRef Project="@result.ProjectId" Path="@($"{result.Source}/{result.Path}")" StartLine="@result.StartLine" EndLine="@result.EndLine"
+                                           Commit="@result.Commit" State="@(string.IsNullOrEmpty(result.Branch) ? null : result.Branch)" />
+                            </Reference>
+                            <Context>
+                                @if (!string.IsNullOrEmpty(result.HeadingPath))
+                                {
+                                    <Icon Path="@Icons.Tree" Size="13" /><span>@result.HeadingPath</span>
+                                }
+                            </Context>
+                            <Excerpt><span class="ci-excerpt">@result.Excerpt</span></Excerpt>
+                            <Actions>
+                                <Button Href="@Ui.DocumentUrl(result.DocumentId, line)" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Brackets">@L["OpenAtLine", line]</Button>
+                                <Button Href="@Ui.DocumentUrl(result.DocumentId)" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.File">@L["FetchFullDocument"]</Button>
+                                <CopyButton Text="@Citation(result)" Label="@L["CopyCitation"]" />
+                                @if (result.OtherMatchesInDocument > 0)
+                                {
+                                    <span class="ci-help">@L["OtherMatchesInDocument", result.OtherMatchesInDocument]</span>
+                                }
+                            </Actions>
+                        </SearchResultCard>
+                    }
+                </div>
+                @if (PageCount > 1)
+                {
+                    <Pagination Page="page" PageCount="PageCount" TotalItems="response.TotalResults" PageSize="response.PageSize" PageChanged="GoToPageAsync"
+                                Label="@L["SearchResultPages"]" />
+                }
+            </div>
+            <aside class="ci-sticky-aside" aria-label="@L["SearchDetails"]">
+                <Section Title="@L["RelatedEntities"]" Description="@L["RelatedEntitiesHint"]" data-testid="related-entities">
+                    @if (response.RelatedEntities.Count == 0)
+                    {
+                        <p class="ci-help">@L["NoRelatedEntities"]</p>
+                    }
+                    <ul class="ci-related" role="list">
                         @foreach (var entity in response.RelatedEntities)
                         {
-                            <MudListItem T="string" @key="entity.Key">
-                                <div>
-                                    <MudLink Href="@Ui.EntityUrl(entity.Key)" Typo="Typo.body2">@entity.Name</MudLink>
-                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip ml-1">@entity.Kind</MudChip>
-                                    @if (Ui.IsTableKind(entity.Kind))
+                            <li class="ci-related-item" @key="entity.Key">
+                                <span class="ci-related-kind">@entity.Kind</span>
+                                <div class="ci-related-body">
+                                    <a href="@Ui.EntityUrl(entity.Key)" class="ci-related-name">@entity.Name</a>
+                                    <span class="ci-related-loc">
+                                        @if (entity.DocumentId > 0)
+                                        {
+                                            <a href="@Ui.DocumentUrl(entity.DocumentId)">@($"{entity.ProjectId} · {entity.Location}")</a>
+                                        }
+                                        else
+                                        {
+                                            @($"{entity.ProjectId} · {entity.Location}")
+                                        }
+                                    </span>
+                                    @if (entity.Relations.Count > 0)
                                     {
-                                        <MudIconButton Icon="@Icons.Material.Filled.TableChart" Size="Size.Small" Href="@Ui.TableUrl(entity.Key)" aria-label="@L["OpenTableView"]" />
+                                        <span class="ci-related-rel">@string.Join(", ", entity.Relations.Take(6))</span>
                                     }
                                 </div>
-                                <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break">
-                                    @if (entity.DocumentId > 0)
+                                <div class="ci-related-actions">
+                                    @if (Ui.IsTableKind(entity.Kind))
                                     {
-                                        <MudLink Href="@Ui.DocumentUrl(entity.DocumentId)" Typo="Typo.caption">@($"{entity.ProjectId} · {entity.Location}")</MudLink>
+                                        <Button Href="@Ui.TableUrl(entity.Key)" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Table"
+                                                AriaLabel="@($"{L["OpenTableView"]}: {entity.Name}")" Title="@L["OpenTableView"]" />
                                     }
-                                    else
-                                    {
-                                        @($"{entity.ProjectId} · {entity.Location}")
-                                    }
-                                </MudText>
-                                @if (entity.Relations.Count > 0)
-                                {
-                                    <MudText Typo="Typo.caption" Class="ci-break">@string.Join(", ", entity.Relations.Take(6))</MudText>
-                                }
-                            </MudListItem>
+                                    <Button Href="@($"/impact?key={Uri.EscapeDataString(entity.Key)}")" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true"
+                                            Icon="@Icons.Impact" AriaLabel="@($"{L["NavImpactAnalysis"]}: {entity.Name}")" Title="@L["NavImpactAnalysis"]" />
+                                </div>
+                            </li>
                         }
-                    </MudList>
-                </MudPaper>
-            </MudItem>
-        }
-    </MudGrid>
-}
-else if (!searching)
-{
-    <MudPaper Outlined="true" Class="pa-6">
-        <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center">
-            <MudIcon Icon="@Icons.Material.Filled.ManageSearch" Size="Size.Large" Color="Color.Primary" />
-            <div>
-                <MudText Typo="Typo.subtitle1">@L["SearchEmptyTitle"]</MudText>
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["SearchEmptyHint"]</MudText>
-            </div>
-        </MudStack>
-    </MudPaper>
-}
+                    </ul>
+                </Section>
+                <Card Class="ci-legend-card">
+                    <h2 class="ci-legend-title">@L["HowToReadResults"]</h2>
+                    <dl class="ci-legend-list">
+                        <div><dt><Badge Tone="Tone.Accent">@L["ModeHybrid"]</Badge></dt><dd>@L["MatchHybridHint"]</dd></div>
+                        <div><dt><Badge>@L["ModeKeyword"]</Badge></dt><dd>@L["MatchKeywordHint"]</dd></div>
+                        <div><dt><Badge Tone="Tone.Violet">@L["ModeSemantic"]</Badge></dt><dd>@L["MatchSemanticHint"]</dd></div>
+                        <div><dt><Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline">@L["Uncommitted"]</Badge></dt><dd>@L["UncommittedHint"]</dd></div>
+                    </dl>
+                </Card>
+            </aside>
+        </div>
+    }
+    else
+    {
+        <EmptyState Icon="@Icons.Search" Title="@L["SearchEmptyTitle"]" Description="@L["SearchEmptyHint"]">
+            <Kbd>/</Kbd> <span class="ci-help">@L["SlashFocusesSearch"]</span>
+        </EmptyState>
+    }
+</div>
 
 @code {
     private static readonly int[] StandardPageSizes = [10, 20, 30, 50];
@@ -226,31 +263,65 @@ else if (!searching)
     [SupplyParameterFromQuery(Name = "size")] private int? SizeParameter { get; set; }
     [SupplyParameterFromQuery(Name = "page")] private int? PageParameter { get; set; }
 
+    /// <summary>Result type tabs: shortcuts for document kind filters.</summary>
+    private static readonly IReadOnlyDictionary<string, string[]> TabKinds = new Dictionary<string, string[]>
+    {
+        ["docs"] = ["markdown", "text", "html", "mermaid", "svg"],
+        ["code"] = ["csharp", "dart"],
+        ["schema"] = ["sql"],
+    };
+
     private IReadOnlyList<Project> projects = [];
     // Defaults come from the administrator's search settings; URLs only carry values that differ from them.
     private string defaultMode = SearchModes.Hybrid;
     private int defaultPageSize = 10;
     private IReadOnlyList<int> pageSizes = StandardPageSizes;
+    private IReadOnlyList<UiOption<string>> modes = [];
     private string? query;
     private string mode = SearchModes.Hybrid;
-    private IReadOnlyCollection<string>? selectedProjects = [];
-    private IReadOnlyCollection<string>? selectedKinds = [];
+    private List<string> selectedProjects = [];
+    private List<string> selectedKinds = [];
     private string? branch;
     private string? pathPrefix;
     private bool approvedOnly;
     private bool committedOnly;
     private bool includeLinked;
+    private bool filtersOpen;
     private int pageSize = 10;
     private int page = 1;
     private bool searching;
+    private bool failed;
     private SearchResponse? response;
     private string? lastExecuted;
 
     private int PageCount => response is null ? 0
         : Math.Max(response.Page + (response.HasMore ? 1 : 0), (int)Math.Ceiling(response.TotalResults / (double)Math.Max(1, response.PageSize)));
 
+    private int ActiveFilterCount => selectedProjects.Count + selectedKinds.Count + (string.IsNullOrWhiteSpace(branch) ? 0 : 1)
+        + (string.IsNullOrWhiteSpace(pathPrefix) ? 0 : 1) + (approvedOnly ? 1 : 0) + (committedOnly ? 1 : 0) + (includeLinked ? 1 : 0);
+
+    private string ProjectSummary => selectedProjects.Count == 0 ? L["AllProjects"]
+        : string.Join(", ", selectedProjects.Select(id => projects.FirstOrDefault(p => p.Id == id)?.Name ?? id));
+
+    private string? ActiveTab => selectedKinds.Count == 0 ? "all"
+        : TabKinds.FirstOrDefault(t => t.Value.Order().SequenceEqual(selectedKinds.Order())).Key;
+
+    private IReadOnlyList<TabItem> Tabs =>
+    [
+        new("all", L["AllResults"], ActiveTab == "all" ? response?.TotalResults : null),
+        new("docs", L["Documentation"], ActiveTab == "docs" ? response?.TotalResults : null, Icons.FileText),
+        new("code", L["Code"], ActiveTab == "code" ? response?.TotalResults : null, Icons.Brackets),
+        new("schema", L["Schema"], ActiveTab == "schema" ? response?.TotalResults : null, Icons.Database),
+    ];
+
     protected override async Task OnInitializedAsync()
     {
+        modes =
+        [
+            new(SearchModes.Hybrid, L["ModeHybrid"]),
+            new(SearchModes.Keyword, L["ModeKeyword"]),
+            new(SearchModes.Semantic, L["ModeSemantic"]),
+        ];
         await TryAsync(async () =>
         {
             var settings = await SettingsStore.GetAsync(Aborted);
@@ -274,8 +345,16 @@ else if (!searching)
         includeLinked = LinkedParameter ?? false;
         pageSize = Math.Clamp(SizeParameter ?? defaultPageSize, 1, 50);
         page = Math.Max(1, PageParameter ?? 1);
+        if (!string.IsNullOrWhiteSpace(branch) || !string.IsNullOrWhiteSpace(pathPrefix) || approvedOnly || committedOnly || includeLinked || selectedProjects.Count > 0
+            || SizeParameter is not null)
+            filtersOpen = true;
         var current = Navigation.Uri;
-        if (string.IsNullOrWhiteSpace(query) || current == lastExecuted) return;
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            response = null;
+            return;
+        }
+        if (current == lastExecuted) return;
         lastExecuted = current;
         await RunSearchAsync();
     }
@@ -283,6 +362,7 @@ else if (!searching)
     private async Task RunSearchAsync()
     {
         searching = true;
+        failed = false;
         StateHasChanged();
         var request = new SearchRequest
         {
@@ -299,7 +379,11 @@ else if (!searching)
             PageSize = pageSize,
         };
         var ok = await TryAsync(async () => response = await QueryAsync((sp, scope, ct) => sp.Get<SearchService>().SearchAsync(scope, request, ct)));
-        if (!ok) response = null;
+        if (!ok)
+        {
+            response = null;
+            failed = true;
+        }
         searching = false;
     }
 
@@ -307,6 +391,47 @@ else if (!searching)
     {
         var list = values?.Where(v => !string.IsNullOrWhiteSpace(v)).ToList();
         return list is { Count: > 0 } ? list : null;
+    }
+
+    private static void Toggle(List<string> list, string value, bool on)
+    {
+        if (on && !list.Contains(value)) list.Add(value);
+        else if (!on) list.Remove(value);
+    }
+
+    private void ToggleFilters() => filtersOpen = !filtersOpen;
+
+    private void ResetFilters()
+    {
+        selectedProjects.Clear();
+        selectedKinds.Clear();
+        branch = pathPrefix = null;
+        approvedOnly = committedOnly = includeLinked = false;
+        pageSize = defaultPageSize;
+    }
+
+    private Task ClearAllAsync()
+    {
+        ResetFilters();
+        return NavigateToAsync(1);
+    }
+
+    private Task ClearAsync(Action clear)
+    {
+        clear();
+        return string.IsNullOrWhiteSpace(query) ? Task.CompletedTask : NavigateToAsync(1);
+    }
+
+    private Task TabChangedAsync(string key)
+    {
+        selectedKinds = key == "all" ? [] : [.. TabKinds[key]];
+        return string.IsNullOrWhiteSpace(query) ? Task.CompletedTask : NavigateToAsync(1);
+    }
+
+    private Task SwitchModeAsync(string target)
+    {
+        mode = target;
+        return NavigateToAsync(1);
     }
 
     private Task SubmitAsync() => NavigateToAsync(1);
@@ -342,8 +467,8 @@ else if (!searching)
         Navigation.NavigateTo(target);
     }
 
-    private string ProjectSelectionText(IReadOnlyList<string> values) =>
-        string.Join(", ", values.Select(v => projects.FirstOrDefault(p => p.Id == v)?.Name ?? v));
+    private static string Citation(SearchResultItem result) =>
+        $"{result.ProjectId}/{result.Source}/{result.Path}:{Ui.Lines(result.StartLine, result.EndLine)}{(string.IsNullOrEmpty(result.Commit) ? "" : $" @ {Ui.ShortCommit(result.Commit)}")}";
 
     private string ModeLabel(string? value) => value switch
     {
@@ -353,10 +478,17 @@ else if (!searching)
         _ => value ?? "–",
     };
 
-    private static Color MatchColor(string matchedBy) => matchedBy switch
+    private string ModeHint(string? value) => value switch
     {
-        SearchModes.Hybrid => Color.Primary,
-        SearchModes.Semantic => Color.Secondary,
-        _ => Color.Default,
+        SearchModes.Keyword => L["ModeKeywordHint"],
+        SearchModes.Semantic => L["ModeSemanticHint"],
+        _ => L["ModeHybridHint"],
+    };
+
+    private static Tone MatchTone(string matchedBy) => matchedBy switch
+    {
+        SearchModes.Hybrid => Tone.Accent,
+        SearchModes.Semantic => Tone.Violet,
+        _ => Tone.Neutral,
     };
 }

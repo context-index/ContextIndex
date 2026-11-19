@@ -1,0 +1,20 @@
+@inject IStringLocalizer<SharedResource> L
+@* Semantic search is unavailable: results come from lexical (keyword) matching only. *@
+<Callout Tone="Tone.Warning" Icon="@Icons.Warning" Title="@L["DegradedModeTitle"]" Dense="Dense" Class="@Class" data-testid="degraded-mode">
+    <ChildContent>@(Reason ?? L["DegradedModeText"])</ChildContent>
+    <Actions>
+        @if (ShowModelsLink)
+        {
+            <a href="/admin/models">@L["OpenEmbeddingModels"]</a>
+        }
+        @Actions
+    </Actions>
+</Callout>
+
+@code {
+    [Parameter] public string? Reason { get; set; }
+    [Parameter] public bool ShowModelsLink { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public bool Dense { get; set; } = true;
+    [Parameter] public string? Class { get; set; }
+}

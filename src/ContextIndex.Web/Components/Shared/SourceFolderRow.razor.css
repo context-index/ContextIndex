@@ -1,0 +1,3 @@
+.ci-folder-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 10px 12px; align-items: start; }
+.ci-folder-row ::deep .ci-folder-row-name .ci-help { display: none; }
+@media (max-width: 799.98px) { .ci-folder-row { grid-template-columns: minmax(0, 1fr); } }

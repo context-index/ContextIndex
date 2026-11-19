@@ -3,15 +3,16 @@
 
 @if (Completeness.IsComplete && Completeness.Notes.Count == 0 && !Completeness.CyclesDetected)
 {
-    <MudAlert Severity="Severity.Success" Dense="true" Class="mb-2">
+    <Callout Tone="Tone.Success" Dense="true" data-testid="completeness">
         @L["GraphComplete"] <span class="ci-muted">· @L["IncludedCertainty", IncludedCertainty ?? "verified,documented"]</span>
-    </MudAlert>
+    </Callout>
 }
 else
 {
-    <MudAlert Severity="@(Completeness.IsComplete ? Severity.Info : Severity.Warning)" Dense="true" Class="mb-2">
-        <MudText Typo="Typo.body2"><strong>@(Completeness.IsComplete ? L["GraphCompleteWithNotes"] : L["GraphIncomplete"])</strong> · @L["IncludedCertainty", IncludedCertainty ?? "verified,documented"]</MudText>
-        <ul class="mt-1 mb-0" style="padding-left:18px">
+    <Callout Tone="@(Completeness.IsComplete ? Tone.Info : Tone.Warning)" Dense="true" Title="@(Completeness.IsComplete ? L["GraphCompleteWithNotes"] : L["GraphIncomplete"])"
+             data-testid="completeness">
+        <span class="ci-muted">@L["IncludedCertainty", IncludedCertainty ?? "verified,documented"]</span>
+        <ul class="ci-completeness-list">
             @if (Completeness.Truncated)
             {
                 <li>@L["GraphTruncated"]</li>
@@ -37,7 +38,7 @@ else
                 <li>@note</li>
             }
         </ul>
-    </MudAlert>
+    </Callout>
 }
 
 @code {

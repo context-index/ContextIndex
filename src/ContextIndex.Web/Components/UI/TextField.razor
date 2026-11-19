@@ -1,0 +1,94 @@
+@* Labelled text input (or textarea when Lines > 1). Helper and error texts are linked with aria-describedby. *@
+<div class="ci-field @Class">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@InputId" class="ci-label @(Required ? "ci-label-required" : "") @(HideLabel ? "visually-hidden" : "")">@Label</label>
+    }
+    <div class="ci-control @(HasError ? "ci-control-invalid" : "") @(Disabled ? "ci-control-disabled" : "") @(ReadOnly ? "ci-control-readonly" : "") @(Lines > 1 ? "ci-control-multiline" : "") @(Large ? "ci-control-lg" : "")">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <Icon Path="@Icon" Size="16" />
+        }
+        @if (Lines > 1)
+        {
+            <textarea id="@InputId" class="ci-input @(Mono ? "ci-input-mono" : "")" rows="@Lines" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+                      required="@Required" maxlength="@MaxLength" aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy"
+                      value="@Value" @oninput="OnInput" @onchange="OnChange" @onblur="OnBlurInternal" @attributes="AdditionalAttributes"></textarea>
+        }
+        else
+        {
+            <input id="@InputId" type="@Type" class="ci-input @(Mono ? "ci-input-mono" : "")" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+                   required="@Required" maxlength="@MaxLength" autocomplete="@AutoComplete" spellcheck="@(Mono ? "false" : null)"
+                   aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy"
+                   value="@Value" @oninput="OnInput" @onchange="OnChange" @onblur="OnBlurInternal" @onkeydown="OnKeyDownInternal" @attributes="AdditionalAttributes" />
+        }
+        @Adornment
+    </div>
+    @if (HasError)
+    {
+        <div id="@ErrorId" class="ci-field-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@Error</div>
+    }
+    else if (!string.IsNullOrEmpty(HelperText))
+    {
+        <div id="@HelpId" class="ci-help">@HelperText</div>
+    }
+</div>
+
+@code {
+    private readonly string generatedId = UiIds.Next("tf");
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    /// <summary>Validation message (renders the field invalid).</summary>
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string Type { get; set; } = "text";
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>Textarea rows (1 = single-line input).</summary>
+    [Parameter] public int Lines { get; set; } = 1;
+    /// <summary>Update the value on every keystroke instead of on change.</summary>
+    [Parameter] public bool Immediate { get; set; }
+    [Parameter] public bool Mono { get; set; }
+    [Parameter] public bool Large { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public int? MaxLength { get; set; }
+    [Parameter] public string? AutoComplete { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? Adornment { get; set; }
+    [Parameter] public EventCallback OnBlur { get; set; }
+    /// <summary>Raised when Enter is pressed in a single-line field (after the value was committed).</summary>
+    [Parameter] public EventCallback OnEnter { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string InputId => Id ?? generatedId;
+    private string ErrorId => InputId + "-error";
+    private string HelpId => InputId + "-help";
+    private bool HasError => !string.IsNullOrEmpty(Error);
+    private string? DescribedBy => HasError ? ErrorId : string.IsNullOrEmpty(HelperText) ? null : HelpId;
+
+    private async Task OnInput(ChangeEventArgs args)
+    {
+        if (!Immediate) return;
+        Value = args.Value?.ToString();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task OnChange(ChangeEventArgs args)
+    {
+        var value = args.Value?.ToString();
+        if (Immediate && value == Value) return;
+        Value = value;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private Task OnBlurInternal() => OnBlur.HasDelegate ? OnBlur.InvokeAsync() : Task.CompletedTask;
+
+    private Task OnKeyDownInternal(KeyboardEventArgs args) =>
+        args.Key == "Enter" && OnEnter.HasDelegate ? OnEnter.InvokeAsync() : Task.CompletedTask;
+}

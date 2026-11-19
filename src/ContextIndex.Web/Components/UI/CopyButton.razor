@@ -1,0 +1,54 @@
+@inject IJSRuntime JS
+@inject ToastService Toasts
+@inject IStringLocalizer<SharedResource> L
+@* Copies text to the clipboard (js/ci.js) and confirms it (button text + polite toast). *@
+<Button Variant="Variant" Size="Size" Icon="@(copied ? Icons.Check : Icons.Copy)" IconOnly="IconOnly" AriaLabel="@(IconOnly ? AccessibleLabel : null)"
+        Title="@(IconOnly ? AccessibleLabel : null)" OnClick="CopyAsync" Class="@Class" data-testid="@TestId">@(copied ? L["Copied"] : (Label ?? L["Copy"]))</Button>
+
+@code {
+    private bool copied;
+    private CancellationTokenSource? reset;
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Label { get; set; }
+    /// <summary>What is copied (accessible name of icon-only buttons, e.g. "Copy: appsettings.json").</summary>
+    [Parameter] public string? What { get; set; }
+    [Parameter] public bool IconOnly { get; set; }
+    [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Secondary;
+    [Parameter] public ControlSize Size { get; set; } = ControlSize.Small;
+    [Parameter] public bool Announce { get; set; } = true;
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string AccessibleLabel => string.IsNullOrEmpty(What) ? Label ?? L["Copy"] : $"{Label ?? L["Copy"]}: {What}";
+
+    private async Task CopyAsync()
+    {
+        bool ok;
+        try
+        {
+            ok = await JS.InvokeAsync<bool>("ci.copyText", Text);
+        }
+        catch (JSException)
+        {
+            ok = false;
+        }
+        if (!ok)
+        {
+            Toasts.Warning(L["CopyFailed"]);
+            return;
+        }
+        if (Announce) Toasts.Success(L["CopiedToClipboard"]);
+        copied = true;
+        reset?.Cancel();
+        var cancellation = reset = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(1800, cancellation.Token);
+            copied = false;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+}

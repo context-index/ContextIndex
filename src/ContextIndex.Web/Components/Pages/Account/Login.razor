@@ -1,4 +1,5 @@
 @page "/account/login"
+@layout AuthLayout
 @attribute [AllowAnonymous]
 @attribute [ExcludeFromInteractiveRouting]
 @inject IStringLocalizer<SharedResource> L
@@ -6,27 +7,34 @@
 
 <PageTitle>@L["SignIn"] · ContextIndex</PageTitle>
 
-<div class="ci-auth">
-    <h1 class="ci-auth-title">ContextIndex</h1>
-    <p class="ci-muted">@L["SignInIntro"]</p>
-    @if (!string.IsNullOrEmpty(Error))
-    {
-        <div class="ci-alert" role="alert">@(Error switch { "locked" => L["LoginLocked"], "external" => L["LoginExternalFailed"], _ => L["LoginInvalid"] })</div>
-    }
-    <form method="post" action="/account/login" class="ci-form">
-        <AntiforgeryToken />
-        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-        <label for="userName">@L["UserName"]</label>
-        <input id="userName" name="userName" autocomplete="username" required autofocus maxlength="64" />
-        <label for="password">@L["Password"]</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" />
-        <button type="submit" class="ci-button">@L["SignIn"]</button>
-    </form>
-    @if (Options.Oidc.Enabled)
-    {
-        <a class="ci-button ci-button-secondary" href="/account/external?returnUrl=@Uri.EscapeDataString(ReturnUrl ?? "/")">@Options.Oidc.DisplayName</a>
-    }
+<div class="ci-stack ci-stack-sm">
+    <h1>@L["SignIn"]</h1>
+    <p class="ci-text-2">@L["SignInIntro"]</p>
 </div>
+@if (!string.IsNullOrEmpty(Error))
+{
+    <Callout Tone="Tone.Error" Live="true" id="login-error">@(Error switch { "locked" => L["LoginLocked"], "external" => L["LoginExternalFailed"], _ => L["LoginInvalid"] })</Callout>
+}
+<form method="post" action="/account/login" class="ci-stack">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    <div class="ci-field">
+        <label for="userName" class="ci-label">@L["UserName"]</label>
+        <div class="ci-control"><input id="userName" name="userName" class="ci-input" autocomplete="username" required autofocus maxlength="64"
+                                        aria-describedby="@(string.IsNullOrEmpty(Error) ? null : "login-error")" /></div>
+    </div>
+    <div class="ci-field">
+        <label for="password" class="ci-label">@L["Password"]</label>
+        <div class="ci-control"><input id="password" name="password" type="password" class="ci-input" autocomplete="current-password" required maxlength="256" /></div>
+    </div>
+    <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true">@L["SignIn"]</Button>
+</form>
+@if (Options.Oidc.Enabled)
+{
+    <div class="ci-auth-divider" aria-hidden="true"></div>
+    <Button Href="@($"/account/external?returnUrl={Uri.EscapeDataString(ReturnUrl ?? "/")}")" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" FullWidth="true"
+            Icon="@Icons.Globe">@Options.Oidc.DisplayName</Button>
+}
 
 @code {
     [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }

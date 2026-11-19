@@ -3,6 +3,7 @@ using AngleSharp.Dom;
 using System.Globalization;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Web.Components.Shared;
+using ContextIndex.Web.Components.UI;
 
 namespace ContextIndex.Web.Tests;
 
@@ -17,39 +18,43 @@ public sealed class SharedComponentTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("verified", "verified", "mud-chip-color-success")]
-    [InlineData("documented", "documented", "mud-chip-color-info")]
-    [InlineData("inferred", "inferred", "mud-chip-color-warning")]
-    [InlineData("potential", "inferred", "mud-chip-color-warning")]
-    [InlineData("unresolved", "unknown", "mud-chip-color-default")]
-    public void CertaintyChip_uses_label_and_color_per_certainty(string certainty, string expectedLabel, string expectedClass)
+    [InlineData("verified", "verified", "Verified")]
+    [InlineData("documented", "documented", "Documented")]
+    [InlineData("inferred", "inferred", "Inferred")]
+    [InlineData("potential", "inferred", "Inferred")]
+    [InlineData("unresolved", "unknown", "Unknown")]
+    public void CertaintyBadge_uses_label_and_style_per_certainty(string certainty, string expectedCertainty, string expectedLabel)
     {
-        var cut = context.Render<CertaintyChip>(p => p.Add(c => c.Certainty, certainty));
+        var cut = context.Render<CertaintyBadge>(p => p.Add(c => c.Certainty, certainty));
 
-        var chip = One(cut, ".mud-chip");
-        Assert.Contains(expectedLabel, chip.TextContent, StringComparison.Ordinal);
-        Assert.Contains(expectedClass, chip.ClassName, StringComparison.Ordinal);
+        var badge = One(cut, ".ci-certainty");
+        Assert.Equal(expectedCertainty, badge.GetAttribute("data-certainty"));
+        Assert.Contains("ci-certainty-" + expectedCertainty, badge.ClassName, StringComparison.Ordinal);
+        Assert.Contains(expectedLabel, badge.TextContent, StringComparison.OrdinalIgnoreCase);
+        // Never color only: an icon and a tooltip explaining the certainty accompany the label.
+        Assert.NotNull(badge.QuerySelector("svg"));
+        Assert.False(string.IsNullOrEmpty(badge.GetAttribute("title")));
     }
 
     [Fact]
-    public void CertaintyChip_is_localized_in_german()
+    public void CertaintyBadge_is_localized_in_german()
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
-        var cut = context.Render<CertaintyChip>(p => p.Add(c => c.Certainty, "verified"));
-        Assert.Contains("verifiziert", One(cut, ".mud-chip").TextContent, StringComparison.Ordinal);
+        var cut = context.Render<CertaintyBadge>(p => p.Add(c => c.Certainty, "verified"));
+        Assert.Contains("verifiziert", One(cut, ".ci-certainty").TextContent, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public void StatCard_renders_label_value_and_hint()
+    public void StatTile_renders_label_value_and_hint()
     {
-        var cut = context.Render<StatCard>(p => p
+        var cut = context.Render<StatTile>(p => p
             .Add(c => c.Label, "Documents")
             .Add(c => c.Value, "1,234")
             .Add(c => c.Hint, "12 code files"));
 
-        Assert.Contains("Documents", cut.Markup, StringComparison.Ordinal);
-        Assert.Contains("1,234", One(cut, "h5").TextContent, StringComparison.Ordinal);
-        Assert.Contains("12 code files", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Documents", One(cut, ".ci-stat-label").TextContent, StringComparison.Ordinal);
+        Assert.Equal("1,234", One(cut, ".ci-stat-value").TextContent.Trim());
+        Assert.Contains("12 code files", One(cut, ".ci-stat-hint").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -100,7 +105,7 @@ public sealed class SharedComponentTests : IAsyncDisposable
     }
 
     [Fact]
-    public void GraphSvg_renders_nodes_edges_and_reports_clicks()
+    public void DependencyGraph_renders_node_buttons_certainty_edges_and_reports_selection()
     {
         var nodes = new List<GraphNode>
         {
@@ -113,23 +118,23 @@ public sealed class SharedComponentTests : IAsyncDisposable
             Edge("type:orderservice", "table:dbo.orders", "verified"),
             Edge("type:ordercontroller", "type:orderservice", "inferred"),
         };
-        string? clicked = null;
-        var cut = context.Render<GraphSvg>(p => p
+        string? selected = null;
+        var cut = context.Render<DependencyGraph>(p => p
             .Add(c => c.Nodes, nodes)
             .Add(c => c.Edges, edges)
             .Add(c => c.RootKey, "table:dbo.orders")
             .Add(c => c.Direction, "upstream")
-            .Add(c => c.OnNodeClick, key => clicked = key));
+            .Add(c => c.SelectedKeyChanged, key => selected = key));
 
-        Assert.Equal(3, All(cut, "g.ci-node").Count);
-        Assert.Single(All(cut, "g.ci-root"));
-        var paths = All(cut, "path.ci-edge");
-        Assert.Equal(2, paths.Count);
-        Assert.Contains(paths, p => p.GetAttribute("stroke-dasharray") is not null);
-        Assert.Contains("OrderController", cut.Markup, StringComparison.Ordinal);
+        Assert.Equal(3, All(cut, "button.ci-dnode").Count);
+        Assert.Single(All(cut, "button.ci-dnode-root"));
+        Assert.Single(All(cut, "path.ci-dedge-verified"));
+        Assert.Single(All(cut, "path.ci-dedge-inferred"));
+        Assert.Contains("OrderController", One(cut, "button[data-key='type:ordercontroller']").GetAttribute("aria-label"), StringComparison.Ordinal);
 
-        One(cut, "g[data-key='type:orderservice']").Click();
-        Assert.Equal("type:orderservice", clicked);
+        One(cut, "button[data-key='type:orderservice']").Click();
+        Assert.Equal("type:orderservice", selected);
+        Assert.Equal("true", One(cut, "button[data-key='type:orderservice']").GetAttribute("aria-pressed"));
     }
 
     [Fact]

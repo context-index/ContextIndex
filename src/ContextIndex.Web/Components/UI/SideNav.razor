@@ -1,0 +1,63 @@
+@inject IStringLocalizer<SharedResource> L
+@* Primary navigation: grouped sections, active item with aria-current="page", optional badges. *@
+<div class="ci-sidenav @(Collapsed ? "ci-sidenav-collapsed" : "")">
+    <div class="ci-sidenav-brand">
+        <a href="/" class="ci-sidenav-logo" aria-label="@L["BrandHome"]">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+                <rect x="1" y="1" width="30" height="30" rx="9" class="ci-logo-box"></rect>
+                <path d="M9.5 11h8M9.5 16h13M9.5 21h6" class="ci-logo-lines" stroke-width="2" stroke-linecap="round"></path>
+                <circle cx="21.5" cy="21" r="2.4" class="ci-logo-dot"></circle>
+            </svg>
+            <span class="ci-sidenav-brand-text">
+                <span class="ci-sidenav-name">ContextIndex</span>
+                <span class="ci-sidenav-instance">@InstanceLabel</span>
+            </span>
+        </a>
+    </div>
+    @if (Switcher is not null)
+    {
+        <div class="ci-sidenav-switcher">@Switcher</div>
+    }
+    <nav aria-label="@L["PrimaryNavigation"]" class="ci-sidenav-nav" data-testid="side-nav">
+        @foreach (var section in NavCatalog.Sections)
+        {
+            var entries = section.Entries.Where(e => IsAdministrator || !e.AdminOnly).ToList();
+            if (entries.Count == 0) continue;
+            <div class="ci-sidenav-section">
+                <div class="ci-sidenav-heading" id="@($"nav-{section.LabelKey}")">@L[section.LabelKey]</div>
+                <ul role="list" aria-labelledby="@($"nav-{section.LabelKey}")">
+                    @foreach (var entry in entries)
+                    {
+                        var badge = Badges?.GetValueOrDefault(entry.Href);
+                        <li>
+                            <NavLink href="@entry.Href" Match="@entry.Match" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? L[entry.LabelKey].Value : null)"
+                                     @onclick="() => OnNavigate.InvokeAsync()">
+                                <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
+                                <span class="ci-nav-label">@L[entry.LabelKey]</span>
+                                @if (!string.IsNullOrEmpty(badge))
+                                {
+                                    <span class="ci-nav-badge">@badge</span>
+                                }
+                            </NavLink>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </nav>
+    @if (Footer is not null)
+    {
+        <div class="ci-sidenav-footer">@Footer</div>
+    }
+</div>
+
+@code {
+    [Parameter] public bool Collapsed { get; set; }
+    [Parameter] public bool IsAdministrator { get; set; }
+    [Parameter] public string InstanceLabel { get; set; } = "";
+    /// <summary>Badge text per entry href (e.g. "/indexing" → "1 running").</summary>
+    [Parameter] public IReadOnlyDictionary<string, string>? Badges { get; set; }
+    [Parameter] public RenderFragment? Switcher { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public EventCallback OnNavigate { get; set; }
+}

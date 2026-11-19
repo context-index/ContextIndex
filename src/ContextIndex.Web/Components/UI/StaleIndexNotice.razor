@@ -1,0 +1,29 @@
+@inject IStringLocalizer<SharedResource> L
+@* The index of a project is older than its sources (or incomplete): results may be outdated. *@
+<Callout Tone="Tone.Warning" Icon="@Icons.Clock" Title="@L["StaleIndexTitle", Project]" Dense="Dense" Class="@Class" data-testid="stale-index">
+    <ChildContent>
+        @(Reason ?? L["StaleIndexText"])
+        @if (LastIndexed is { } at)
+        {
+            <span> @L["LastIndexedAt", Ui.Date(at)]</span>
+        }
+    </ChildContent>
+    <Actions>
+        @if (!string.IsNullOrEmpty(ActionHref))
+        {
+            <a href="@ActionHref">@(ActionText ?? L["OpenProjectAction"])</a>
+        }
+        @Actions
+    </Actions>
+</Callout>
+
+@code {
+    [Parameter, EditorRequired] public string Project { get; set; } = "";
+    [Parameter] public string? Reason { get; set; }
+    [Parameter] public DateTimeOffset? LastIndexed { get; set; }
+    [Parameter] public string? ActionHref { get; set; }
+    [Parameter] public string? ActionText { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public bool Dense { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

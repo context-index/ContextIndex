@@ -1,0 +1,45 @@
+@inject IStringLocalizer<SharedResource> L
+@* Source reference: project · path · line range · commit / worktree state, with a deep link. *@
+<span class="ci-sourceref @Class">
+    @if (!string.IsNullOrEmpty(Project))
+    {
+        <span class="ci-sourceref-project">@Project</span>
+        <span class="ci-sourceref-sep" aria-hidden="true">·</span>
+    }
+    @if (!string.IsNullOrEmpty(Href))
+    {
+        <a class="ci-sourceref-path" href="@Href" title="@Path">@Path</a>
+    }
+    else
+    {
+        <span class="ci-sourceref-path" title="@Path">@Path</span>
+    }
+    @if (StartLine is > 0)
+    {
+        <span class="ci-sourceref-lines">@LineText</span>
+    }
+    @if (!string.IsNullOrEmpty(Commit))
+    {
+        <span class="ci-sourceref-sep" aria-hidden="true">·</span>
+        <span class="ci-sourceref-commit" title="@Commit">@Ui.ShortCommit(Commit)</span>
+    }
+    @if (!string.IsNullOrEmpty(State))
+    {
+        <span class="ci-sourceref-sep" aria-hidden="true">·</span>
+        <span class="ci-sourceref-state">@State</span>
+    }
+</span>
+
+@code {
+    [Parameter] public string? Project { get; set; }
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+    [Parameter] public int? StartLine { get; set; }
+    [Parameter] public int? EndLine { get; set; }
+    [Parameter] public string? Commit { get; set; }
+    /// <summary>Worktree / revision state, e.g. "uncommitted changes".</summary>
+    [Parameter] public string? State { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string LineText => EndLine is { } end && end > StartLine ? $"L{StartLine}–L{end}" : $"L{StartLine}";
+}

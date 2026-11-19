@@ -1,0 +1,6 @@
+@inject IStringLocalizer<SharedResource> L
+@* Theme switch for static server-rendered pages (handled by js/ci.js, no circuit needed). *@
+<button type="button" class="ci-static-theme" data-ci-theme-toggle aria-label="@L["ToggleTheme"]" title="@L["ToggleTheme"]">
+    <Icon Path="@Icons.Sun" Size="17" Class="ci-static-theme-sun" />
+    <Icon Path="@Icons.Moon" Size="17" Class="ci-static-theme-moon" />
+</button>

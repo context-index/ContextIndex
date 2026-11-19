@@ -1,0 +1,15 @@
+.ci-error-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: var(--ci-radius-lg);
+    background: var(--ci-error-soft);
+    border: 1px solid var(--ci-error-border);
+}
+.ci-error-state-icon { color: var(--ci-error-text); margin-top: 1px; }
+.ci-error-state-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px; min-width: 0; }
+.ci-error-state-title { font-weight: 600; color: var(--ci-text-strong); }
+.ci-error-state-message { color: var(--ci-text-2); overflow-wrap: anywhere; }
+.ci-error-state-actions { display: flex; gap: 8px; flex-wrap: wrap; }

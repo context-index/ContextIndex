@@ -1,0 +1,23 @@
+@inject IStringLocalizer<SharedResource> L
+@* Determinate only when measurable (Value set); otherwise an indeterminate stripe with text for screen readers. *@
+<div class="ci-progress ci-progress-@(Size == ControlSize.Small ? "sm" : "md") ci-progress-@ToneClass.Of(Tone) @(Value is null ? "ci-progress-indeterminate" : "") @Class"
+     role="progressbar" aria-label="@(Label ?? L["Progress"])" aria-valuemin="@(Value is null ? null : "0")" aria-valuemax="@(Value is null ? null : "100")"
+     aria-valuenow="@(Value is null ? null : Percent.ToString("0", System.Globalization.CultureInfo.InvariantCulture))"
+     aria-valuetext="@(Value is null ? (ValueText ?? L["InProgress"]) : ValueText)" data-testid="@TestId">
+    <div class="ci-progress-fill @(Animated ? "ci-progress-run" : "")" style="@(Value is null ? null : $"width:{Percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+</div>
+
+@code {
+    /// <summary>Percent 0–100, or null when progress cannot be measured.</summary>
+    [Parameter] public double? Value { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? ValueText { get; set; }
+    [Parameter] public ControlSize Size { get; set; } = ControlSize.Medium;
+    [Parameter] public Tone Tone { get; set; } = Tone.Info;
+    /// <summary>Moving stripes on a determinate bar (running work).</summary>
+    [Parameter] public bool Animated { get; set; } = true;
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private double Percent => Math.Clamp(Value ?? 0, 0, 100);
+}

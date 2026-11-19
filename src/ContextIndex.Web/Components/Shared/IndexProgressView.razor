@@ -1,35 +1,32 @@
 @using ContextIndex.Core.Indexing
 @inject IStringLocalizer<SharedResource> L
 
-<div class="mb-3" data-testid="index-progress">
-    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+<div class="ci-progress-view" data-testid="index-progress">
+    <div class="ci-progress-line">
         @if (ShowProject)
         {
-            <MudLink Href="@Ui.ProjectUrl(Progress.ProjectId)" Typo="Typo.subtitle2">@(ProjectName ?? Progress.ProjectId)</MudLink>
+            <a href="@Ui.ProjectUrl(Progress.ProjectId)" class="ci-strong">@(ProjectName ?? Progress.ProjectId)</a>
         }
-        <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Class="ci-chip">@PhaseLabel</MudChip>
-        <MudText Typo="Typo.body2">@L["FilesProgress", Progress.FilesProcessed, Progress.FilesTotal]</MudText>
+        <StatusChip Kind="StatusKind.Running" Label="@PhaseLabel" />
+        <span class="ci-text-2">@L["FilesProgress", Progress.FilesProcessed, Progress.FilesTotal]</span>
         @if (Progress.EmbeddingsTotal > 0)
         {
-            <MudText Typo="Typo.body2">· @L["EmbeddingsProgress", Progress.EmbeddingsDone, Progress.EmbeddingsTotal]</MudText>
+            <span class="ci-text-2">· @L["EmbeddingsProgress", Progress.EmbeddingsDone, Progress.EmbeddingsTotal]</span>
         }
         @if (Progress.Errors > 0)
         {
-            <MudText Typo="Typo.body2" Color="Color.Error">· @L["ErrorsCount", Progress.Errors]</MudText>
+            <span class="ci-error-text">· @L["ErrorsCount", Progress.Errors]</span>
         }
-        <MudSpacer />
-        <MudText Typo="Typo.caption" Class="ci-muted">@Progress.Percent.ToString("0") %</MudText>
+        <span class="ci-push ci-mono ci-muted">@Progress.Percent.ToString("0") %</span>
         @if (OnCancel.HasDelegate)
         {
-            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.StopCircle"
-                       OnClick="() => OnCancel.InvokeAsync(Progress.RunId)">@L["CancelRun"]</MudButton>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(Progress.RunId)">@L["CancelRun"]</Button>
         }
-    </MudStack>
-    <MudProgressLinear Value="@Progress.Percent" Color="Color.Primary" Rounded="true" Size="Size.Medium" Class="my-1"
-                       aria-label="@L["IndexingProgress"]" />
+    </div>
+    <ProgressBar Value="Progress.Percent" Label="@L["IndexingProgressOf", ProjectName ?? Progress.ProjectId]" ValueText="@($"{Progress.Percent:0} %")" />
     @if (!string.IsNullOrEmpty(Progress.CurrentFile))
     {
-        <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break">@($"{Progress.CurrentSource}/{Progress.CurrentFile}")</MudText>
+        <div class="ci-progress-file">@($"{Progress.CurrentSource}/{Progress.CurrentFile}")</div>
     }
 </div>
 

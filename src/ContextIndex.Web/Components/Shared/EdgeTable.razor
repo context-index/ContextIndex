@@ -1,40 +1,45 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<MudTable Items="Edges" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="GraphEdge">
+<DataTable Items="Edges" Caption="@(Caption ?? L["Relationships"])" MinWidth="820px" TestId="edge-table">
     <HeaderContent>
-        <MudTh>@L["From"]</MudTh>
-        <MudTh>@L["RelationKind"]</MudTh>
-        <MudTh>@L["To"]</MudTh>
-        <MudTh>@L["Certainty"]</MudTh>
-        <MudTh>@L["Resolution"]</MudTh>
-        <MudTh>@L["Evidence"]</MudTh>
+        <SortHeader Title="@L["From"]" SortBy="e => Name(e.From)" />
+        <SortHeader Title="@L["RelationKind"]" SortBy="e => e.Kind" />
+        <SortHeader Title="@L["To"]" SortBy="e => Name(e.To)" />
+        <SortHeader Title="@L["Certainty"]" SortBy="e => CertaintyOrder(e.Certainty)" />
+        <SortHeader Title="@L["Resolution"]" SortBy="e => e.Resolution" />
+        <th scope="col">@L["Evidence"]</th>
     </HeaderContent>
     <RowTemplate>
-        <MudTd DataLabel="@L["From"]"><MudLink Href="@Ui.EntityUrl(context.From)" Class="ci-break">@Name(context.From)</MudLink></MudTd>
-        <MudTd DataLabel="@L["RelationKind"]">
+        <td><a href="@Ui.EntityUrl(context.From)" class="ci-mono ci-break">@Name(context.From)</a></td>
+        <td>
             <span class="ci-mono">@context.Kind</span>
             @if (context.CrossProject)
             {
-                <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.Link" Variant="Variant.Text" Color="Color.Secondary" Class="ci-chip">@L["CrossProject"]</MudChip>
+                <Badge Tone="Tone.Violet" Icon="@Icons.Link">@L["CrossProject"]</Badge>
             }
-        </MudTd>
-        <MudTd DataLabel="@L["To"]"><MudLink Href="@Ui.EntityUrl(context.To)" Class="ci-break">@Name(context.To)</MudLink></MudTd>
-        <MudTd DataLabel="@L["Certainty"]"><CertaintyChip Certainty="@context.Certainty" /></MudTd>
-        <MudTd DataLabel="@L["Resolution"]">
-            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@Ui.ResolutionColor(context.Resolution)" Class="ci-chip">@context.Resolution</MudChip>
-        </MudTd>
-        <MudTd DataLabel="@L["Evidence"]"><LocationLink Location="@context.Evidence" /></MudTd>
+        </td>
+        <td><a href="@Ui.EntityUrl(context.To)" class="ci-mono ci-break">@Name(context.To)</a></td>
+        <td><CertaintyBadge Certainty="@context.Certainty" /></td>
+        <td><ResolutionBadge Resolution="@context.Resolution" /></td>
+        <td><LocationLink Location="@context.Evidence" /></td>
     </RowTemplate>
-    <NoRecordsContent>
-        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoRelationships"]</MudText>
-    </NoRecordsContent>
-</MudTable>
+    <EmptyContent><span class="ci-muted">@L["NoRelationships"]</span></EmptyContent>
+</DataTable>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<GraphEdge> Edges { get; set; } = [];
     /// <summary>Display names by entity key (falls back to the key).</summary>
     [Parameter] public IReadOnlyDictionary<string, string>? Names { get; set; }
+    [Parameter] public string? Caption { get; set; }
 
     private string Name(string key) => Names is not null && Names.TryGetValue(key, out var name) ? name : key;
+
+    internal static int CertaintyOrder(string? certainty) => certainty?.ToLowerInvariant() switch
+    {
+        "verified" => 0,
+        "documented" => 1,
+        "inferred" or "potential" => 2,
+        _ => 3,
+    };
 }

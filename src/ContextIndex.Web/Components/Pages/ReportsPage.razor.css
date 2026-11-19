@@ -1,0 +1,9 @@
+.ci-page ::deep .ci-report-project { min-width: 240px; flex: 0 1 280px; }
+.ci-cert-bars { display: grid; gap: 10px; }
+.ci-cert-row { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 12px; }
+.ci-cert-track { height: 6px; border-radius: 99px; background: var(--ci-track); overflow: hidden; }
+.ci-cert-fill { height: 100%; border-radius: 99px; min-width: 2px; background: var(--ci-text-dim); }
+.ci-cert-verified { background: var(--ci-accent); }
+.ci-cert-documented { background: var(--ci-info); }
+.ci-cert-inferred, .ci-cert-potential { background: repeating-linear-gradient(90deg, var(--ci-warning) 0 6px, transparent 6px 9px); }
+.ci-cert-value { font-variant-numeric: tabular-nums; color: var(--ci-text-muted); font-size: 12.5px; min-width: 4ch; text-align: right; }

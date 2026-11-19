@@ -1,0 +1,17 @@
+@inject IStringLocalizer<SharedResource> L
+@* Loading placeholder; announces "Loading…" once (role=status). *@
+<div class="ci-skeleton @Class" role="status" aria-live="polite" data-testid="loading">
+    <span class="visually-hidden">@(Label ?? L["Loading"])</span>
+    @for (var i = 0; i < Lines; i++)
+    {
+        var width = i == Lines - 1 && Lines > 1 ? "62%" : "100%";
+        <div class="ci-skeleton-line" style="@($"height:{Height}px;width:{width}")" aria-hidden="true"></div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Lines { get; set; } = 3;
+    [Parameter] public int Height { get; set; } = 14;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

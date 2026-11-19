@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Web.Components.Pages;
+using ContextIndex.Web.Components.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,17 +27,25 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
     {
         context.Services.AddSingleton(new ContextIndexOptions());
         context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.ComponentFactories.AddStub<McpCredentialsPanel>();
         context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
 
         var cut = context.Render<DevelopersPage>();
 
-        Assert.Contains("http://localhost/mcp", cut.Markup, StringComparison.Ordinal);
-        Assert.Contains("claude mcp add --transport http contextindex http://localhost/mcp", cut.Markup, StringComparison.Ordinal);
+        // Local (stdio) is the default transport: CLI location and the Claude Code registration command.
         Assert.Contains("ContextIndex__DataDirectory", cut.Markup, StringComparison.Ordinal);
-        Assert.Contains("search_knowledge", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("claude mcp add --transport stdio contextindex", cut.Markup, StringComparison.Ordinal);
+        // The tool directory is read from the MCP server's tool type and flags read-only tools.
+        Assert.Contains("search_knowledge", One(cut, "[data-testid=tool-directory]").TextContent, StringComparison.Ordinal);
+        Assert.NotNull(cut.Nodes.QuerySelector("[data-testid=tools-read-only]"));
         Assert.Contains("X-Api-Key", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("/openapi/v1.json", cut.Markup, StringComparison.Ordinal);
-        Assert.True(All(cut, ".ci-codeblock").Count >= 6);
+
+        // Remote (HTTP): the endpoint of this host and the client configurations.
+        One(cut, "[role=tab][id$='-remote']").Click();
+        Assert.Contains("http://localhost/mcp", One(cut, "[data-testid=mcp-endpoint]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("claude mcp add --transport http contextindex http://localhost/mcp", cut.Markup, StringComparison.Ordinal);
+        Assert.True(All(cut, ".ci-codeblock").Count >= 3);
     }
 
     [Fact]

@@ -1,0 +1,27 @@
+.ci-callout {
+    --c-fg: var(--ci-info-text);
+    --c-bg: var(--ci-info-soft);
+    --c-border: var(--ci-info-border);
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--ci-radius-md);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    color: var(--ci-text);
+    font-size: var(--ci-text-md);
+    min-width: 0;
+}
+.ci-callout-dense { padding: 8px 12px; font-size: var(--ci-text-sm); }
+.ci-callout ::deep .ci-callout-icon { color: var(--c-fg); margin-top: 1px; }
+.ci-callout-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.ci-callout-title { font-weight: 600; color: var(--ci-text-strong); }
+.ci-callout-text { color: var(--ci-text-2); overflow-wrap: anywhere; }
+.ci-callout-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 4px; align-items: center; }
+
+.ci-callout-success { --c-fg: var(--ci-success-text); --c-bg: var(--ci-success-soft); --c-border: var(--ci-success-border); }
+.ci-callout-warning { --c-fg: var(--ci-warning-text); --c-bg: var(--ci-warning-soft); --c-border: var(--ci-warning-border); }
+.ci-callout-error { --c-fg: var(--ci-error-text); --c-bg: var(--ci-error-soft); --c-border: var(--ci-error-border); }
+.ci-callout-violet { --c-fg: var(--ci-accent-2-text); --c-bg: var(--ci-accent-2-soft); --c-border: var(--ci-accent-2-border); }
+.ci-callout-neutral { --c-fg: var(--ci-text-2); --c-bg: var(--ci-surface-2); --c-border: var(--ci-border); }
+.ci-callout-accent { --c-fg: var(--ci-accent-text); --c-bg: var(--ci-accent-soft); --c-border: var(--ci-accent-soft-border); }

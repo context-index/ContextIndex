@@ -6,177 +6,126 @@
 
 <PageTitle>@L["Reports"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Reports"]" Subtitle="@L["ReportsSubtitle"]">
-    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Html" Href="@ReportUrl("html")" Target="_blank" Rel="noopener">@L["OpenHtmlReport"]</MudButton>
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PictureAsPdf" Href="@ReportUrl("pdf")" download="contextindex-report.pdf">@L["DownloadPdf"]</MudButton>
-</PageHeader>
+<div class="ci-page">
+    <PageHeader Title="@L["Reports"]" Subtitle="@L["ReportsSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.External" Href="@ReportUrl("html")" Target="_blank">@L["OpenHtmlReport"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="@ReportUrl("pdf")" Download="contextindex-report.pdf">@L["DownloadPdf"]</Button>
+    </PageHeader>
 
-<MudPaper Outlined="true" Class="pa-4 mb-4">
-    <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
-        <MudSelect T="string" Value="@(projectId ?? AllProjects)" ValueChanged="ProjectChangedAsync" Label="@L["Project"]" Variant="Variant.Outlined"
-                   Margin="Margin.Dense" Style="min-width:240px">
-            <MudSelectItem T="string" Value="@AllProjects">@L["AllProjects"]</MudSelectItem>
-            @foreach (var project in projects)
+    <Card>
+        <div class="ci-cluster ci-cluster-lg">
+            <Select TValue="string" Value="@(projectId ?? AllProjects)" ValueChanged="ProjectChangedAsync" Label="@L["Project"]" Class="ci-report-project">
+                <SelectOption Value="@AllProjects">@L["AllProjects"]</SelectOption>
+                @foreach (var project in projects)
+                {
+                    <SelectOption Value="@project.Id">@project.Name</SelectOption>
+                }
+            </Select>
+            <div class="ci-field">
+                <span class="ci-label" id="report-period">@L["Period"]</span>
+                <SegmentedControl TValue="int" Label="@L["Period"]" Options="periods" Value="days" ValueChanged="DaysChangedAsync" aria-labelledby="report-period" />
+            </div>
+            @if (stats is not null)
             {
-                <MudSelectItem T="string" Value="@project.Id">@project.Name</MudSelectItem>
+                <span class="ci-help ci-push">@L["GeneratedAt", Ui.Date(stats.GeneratedAt)]</span>
             }
-        </MudSelect>
-        <MudToggleGroup T="int" Value="days" ValueChanged="DaysChangedAsync" Color="Color.Primary" Outlined="true" Size="Size.Small" CheckMark="false">
-            @foreach (var period in Periods)
+        </div>
+    </Card>
+
+    @if (loading && stats is null)
+    {
+        <Card><Skeleton Lines="6" /></Card>
+    }
+
+    @if (stats is not null)
+    {
+        <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px" aria-busy="@(loading ? "true" : "false")">
+            <StatTile Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Icon="@Icons.Folder" />
+            <StatTile Label="@L["FilesIndexed"]" Value="@stats.Documents.ToString("N0")" Hint="@L["DocsAndCode", stats.MarkdownDocuments, stats.SourceCodeFiles]" Icon="@Icons.File" />
+            <StatTile Label="@L["Sections"]" Value="@stats.Sections.ToString("N0")" Hint="@L["ChunksCount", stats.Chunks]" Icon="@Icons.Lines" />
+            <StatTile Label="@L["Entities"]" Value="@stats.Entities.ToString("N0")" Icon="@Icons.Cube" />
+            <StatTile Label="@L["Relationships"]" Value="@stats.Relations.ToString("N0")" Hint="@L["UnresolvedCount", stats.UnresolvedRelations]" Icon="@Icons.Relation" />
+            <StatTile Label="@L["Embeddings"]" Value="@Coverage" Hint="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Chip" />
+            <StatTile Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@L["SearchLatency", stats.SearchAverageMs.ToString("0"), stats.SearchP95Ms.ToString("0")]" Icon="@Icons.Search" />
+            <StatTile Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Link" />
+            <StatTile Label="@L["IndexingRuns"]" Value="@stats.RunsInPeriod.ToString("N0")" Hint="@L["FailedRunsCount", stats.FailedRunsInPeriod]" Icon="@Icons.Refresh" />
+            <StatTile Label="@L["FileErrors"]" Value="@stats.FileErrorsInPeriod.ToString("N0")" Icon="@Icons.ErrorCircle" />
+            <StatTile Label="@L["LastSuccessfulIndex"]" Value="@Ui.Relative(L, stats.LastSuccessfulIndex)" Hint="@Ui.Date(stats.LastSuccessfulIndex)" Icon="@Icons.Clock" />
+            <StatTile Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } bytes ? Ui.Bytes(bytes) : stats.StorageProvider)" Hint="@stats.StorageProvider" Icon="@Icons.Database" />
+        </div>
+
+        <Section Title="@L["SearchesPerDay"]" Description="@L["SearchesPerDayHint"]">
+            @if (stats.SearchesPerDay.Count == 0 || stats.SearchesPerDay.All(d => d.Count == 0))
             {
-                <MudToggleItem Value="period" Text="@L["LastDays", period]" />
+                <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoSearchesInPeriod"]" />
             }
-        </MudToggleGroup>
-        <MudSpacer />
-        @if (stats is not null)
-        {
-            <MudText Typo="Typo.caption" Class="ci-muted">@L["GeneratedAt", Ui.Date(stats.GeneratedAt)]</MudText>
-        }
-    </MudStack>
-</MudPaper>
+            else
+            {
+                <BarChart Bars="SearchBars" Title="@L["SearchesPerDay"]" CategoryLabel="@L["Day"]" ValueLabel="@L["SearchRequests"]" Height="160" />
+            }
+        </Section>
 
-@if (loading)
-{
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
-}
-
-@if (stats is not null)
-{
-    <MudGrid Spacing="3">
-        <StatCard Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Icon="@Icons.Material.Filled.Folder" />
-        <StatCard Label="@L["FilesIndexed"]" Value="@stats.Documents.ToString("N0")" Hint="@L["DocsAndCode", stats.MarkdownDocuments, stats.SourceCodeFiles]" Icon="@Icons.Material.Filled.Description" />
-        <StatCard Label="@L["Sections"]" Value="@stats.Sections.ToString("N0")" Hint="@L["ChunksCount", stats.Chunks]" Icon="@Icons.Material.Filled.Segment" />
-        <StatCard Label="@L["Entities"]" Value="@stats.Entities.ToString("N0")" Icon="@Icons.Material.Filled.Category" />
-        <StatCard Label="@L["Relationships"]" Value="@stats.Relations.ToString("N0")" Hint="@L["UnresolvedCount", stats.UnresolvedRelations]" Icon="@Icons.Material.Filled.Share" />
-        <StatCard Label="@L["Embeddings"]" Value="@Coverage" Hint="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Material.Filled.Psychology" />
-        <StatCard Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@L["SearchLatency", stats.SearchAverageMs.ToString("0"), stats.SearchP95Ms.ToString("0")]" Icon="@Icons.Material.Filled.Search" />
-        <StatCard Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Material.Filled.SmartToy" />
-        <StatCard Label="@L["IndexingRuns"]" Value="@stats.RunsInPeriod.ToString("N0")" Hint="@L["FailedRunsCount", stats.FailedRunsInPeriod]" Icon="@Icons.Material.Filled.Sync" />
-        <StatCard Label="@L["FileErrors"]" Value="@stats.FileErrorsInPeriod.ToString("N0")" Icon="@Icons.Material.Filled.ErrorOutline" />
-        <StatCard Label="@L["LastSuccessfulIndex"]" Value="@Ui.Date(stats.LastSuccessfulIndex)" Icon="@Icons.Material.Filled.Schedule" />
-        <StatCard Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } bytes ? Ui.Bytes(bytes) : stats.StorageProvider)" Hint="@stats.StorageDescription" Icon="@Icons.Material.Filled.Storage" />
-    </MudGrid>
-
-    <MudGrid Spacing="3" Class="mt-2">
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["DocumentsByKind"]</MudText>
-                <BarList Items="Bars(stats.DocumentsByKind)" Title="@L["DocumentsByKind"]" />
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["EntitiesByKind"]</MudText>
-                <BarList Items="Bars(stats.EntitiesByKind)" Title="@L["EntitiesByKind"]" Color="var(--mud-palette-secondary)" />
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["RelationshipsByCertainty"]</MudText>
-                <div class="ci-bars" role="list" aria-label="@L["RelationshipsByCertainty"]">
+        <div class="ci-grid-2">
+            <Section Title="@L["DocumentsByKind"]"><BarList Items="Bars(stats.DocumentsByKind)" Title="@L["DocumentsByKind"]" /></Section>
+            <Section Title="@L["EntitiesByKind"]"><BarList Items="Bars(stats.EntitiesByKind)" Title="@L["EntitiesByKind"]" Color="var(--ci-chart-3)" /></Section>
+            <Section Title="@L["RelationshipsByCertainty"]">
+                <div class="ci-cert-bars" role="list" aria-label="@L["RelationshipsByCertainty"]">
                     @if (stats.RelationsByCertainty.Count == 0)
                     {
-                        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoData"]</MudText>
+                        <p class="ci-muted ci-small">@L["NoData"]</p>
                     }
                     @{
                         var maxCertainty = stats.RelationsByCertainty.Count == 0 ? 1 : Math.Max(1, stats.RelationsByCertainty.Max(c => c.Count));
                     }
                     @foreach (var item in stats.RelationsByCertainty)
                     {
-                        <div class="ci-bar-row" role="listitem">
-                            <span class="ci-bar-label"><CertaintyChip Certainty="@item.Name" /></span>
-                            <div class="ci-bar-track" aria-hidden="true">
-                                <div class="ci-bar-fill" style="@($"width:{(100.0 * item.Count / maxCertainty).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;background:{Ui.CertaintyStroke(item.Name)}")"></div>
+                        <div class="ci-cert-row" role="listitem">
+                            <CertaintyBadge Certainty="@item.Name" />
+                            <div class="ci-cert-track" aria-hidden="true">
+                                <div class="ci-cert-fill ci-cert-@item.Name.ToLowerInvariant()" style="@($"width:{(100.0 * item.Count / maxCertainty).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
                             </div>
-                            <span class="ci-bar-value">@item.Count.ToString("N0")</span>
+                            <span class="ci-cert-value">@item.Count.ToString("N0")</span>
                         </div>
                     }
                 </div>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["SearchesPerDay"]</MudText>
-                @if (stats.SearchesPerDay.Count == 0 || stats.SearchesPerDay.All(d => d.Count == 0))
-                {
-                    <MudText Typo="Typo.body2" Class="ci-muted">@L["NoSearchesInPeriod"]</MudText>
-                }
-                else
-                {
-                    var maxDay = Math.Max(1, stats.SearchesPerDay.Max(d => d.Count));
-                    <div class="ci-columns" role="list" aria-label="@L["SearchesPerDay"]">
-                        @foreach (var day in stats.SearchesPerDay)
-                        {
-                            <div class="ci-column" role="listitem" title="@($"{day.Day:d}: {day.Count:N0} · Ø {day.AverageMs:0} ms")"
-                                 style="@($"height:{(100.0 * day.Count / maxDay).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
-                        }
-                    </div>
-                    <MudStack Row="true" Justify="Justify.SpaceBetween">
-                        <MudText Typo="Typo.caption" Class="ci-muted">@stats.SearchesPerDay.First().Day.ToString("d")</MudText>
-                        <MudText Typo="Typo.caption" Class="ci-muted">@stats.SearchesPerDay.Last().Day.ToString("d")</MudText>
-                    </MudStack>
-                }
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["RequestsByChannel"]</MudText>
-                <BarList Items="Bars(stats.RequestsByChannel)" Title="@L["RequestsByChannel"]" />
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["McpByOperation"]</MudText>
-                <BarList Items="Bars(stats.McpByOperation)" Title="@L["McpByOperation"]" Color="var(--mud-palette-tertiary)" />
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["RunsByStatus"]</MudText>
-                <BarList Items="Bars(stats.RunsByStatus)" Title="@L["RunsByStatus"]" />
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudPaper Outlined="true" Class="pa-4 ci-card">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["EmbeddingsByModel"]</MudText>
-                <BarList Items="Bars(stats.EmbeddingsByModel)" Title="@L["EmbeddingsByModel"]" />
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+            </Section>
+            <Section Title="@L["RequestsByChannel"]"><BarList Items="Bars(stats.RequestsByChannel)" Title="@L["RequestsByChannel"]" Color="var(--ci-chart-2)" /></Section>
+            <Section Title="@L["McpByOperation"]"><BarList Items="Bars(stats.McpByOperation)" Title="@L["McpByOperation"]" Color="var(--ci-chart-3)" /></Section>
+            <Section Title="@L["RunsByStatus"]"><BarList Items="Bars(stats.RunsByStatus)" Title="@L["RunsByStatus"]" /></Section>
+            <Section Title="@L["EmbeddingsByModel"]"><BarList Items="Bars(stats.EmbeddingsByModel)" Title="@L["EmbeddingsByModel"]" Color="var(--ci-chart-2)" /></Section>
+        </div>
 
-    <MudPaper Outlined="true" Class="pa-4 mt-4">
-        <MudText Typo="Typo.h6" Class="ci-section-title">@L["PerProject"]</MudText>
-        <MudTable Items="stats.PerProject" Dense="true" Hover="true" Breakpoint="Breakpoint.Md" Elevation="0" T="ProjectStatisticsRow">
-            <HeaderContent>
-                <MudTh>@L["Project"]</MudTh>
-                <MudTh Style="text-align:right">@L["FilesIndexed"]</MudTh>
-                <MudTh Style="text-align:right">@L["Entities"]</MudTh>
-                <MudTh Style="text-align:right">@L["Relationships"]</MudTh>
-                <MudTh Style="text-align:right">@L["Unresolved"]</MudTh>
-                <MudTh Style="text-align:right">@L["Embeddings"]</MudTh>
-                <MudTh Style="text-align:right">@L["Content"]</MudTh>
-                <MudTh Style="text-align:right">@L["FailedRuns"]</MudTh>
-                <MudTh Style="text-align:right">@L["FileErrors"]</MudTh>
-                <MudTh>@L["LastSuccessfulIndex"]</MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Project"]"><MudLink Href="@Ui.ProjectUrl(context.ProjectId)">@context.Name</MudLink></MudTd>
-                <MudTd DataLabel="@L["FilesIndexed"]" Style="text-align:right">@context.Documents.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["Entities"]" Style="text-align:right">@context.Entities.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["Relationships"]" Style="text-align:right">@context.Relations.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["Unresolved"]" Style="text-align:right">@context.UnresolvedRelations.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["Embeddings"]" Style="text-align:right">@context.EmbeddingCoverage.ToString("0.0") %</MudTd>
-                <MudTd DataLabel="@L["Content"]" Style="text-align:right">@Ui.Bytes(context.ContentBytes)</MudTd>
-                <MudTd DataLabel="@L["FailedRuns"]" Style="text-align:right">@context.FailedRuns</MudTd>
-                <MudTd DataLabel="@L["FileErrors"]" Style="text-align:right">@context.FileErrors</MudTd>
-                <MudTd DataLabel="@L["LastSuccessfulIndex"]" Class="ci-nowrap">@Ui.Date(context.LastSuccessfulIndex)</MudTd>
-            </RowTemplate>
-            <NoRecordsContent>
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["NoProjectsYet"]</MudText>
-            </NoRecordsContent>
-        </MudTable>
-    </MudPaper>
-}
+        <Section Title="@L["PerProject"]" Flush="true">
+            <DataTable Items="stats.PerProject" Caption="@L["PerProject"]" MinWidth="1000px" Key="r => r.ProjectId">
+                <HeaderContent>
+                    <SortHeader Title="@L["Project"]" SortBy="r => r.Name" />
+                    <SortHeader Title="@L["FilesIndexed"]" SortBy="r => r.Documents" Numeric="true" />
+                    <SortHeader Title="@L["Entities"]" SortBy="r => r.Entities" Numeric="true" />
+                    <SortHeader Title="@L["Relationships"]" SortBy="r => r.Relations" Numeric="true" />
+                    <SortHeader Title="@L["Unresolved"]" SortBy="r => r.UnresolvedRelations" Numeric="true" />
+                    <SortHeader Title="@L["Embeddings"]" SortBy="r => r.EmbeddingCoverage" Numeric="true" />
+                    <SortHeader Title="@L["Content"]" SortBy="r => r.ContentBytes" Numeric="true" />
+                    <SortHeader Title="@L["FailedRuns"]" SortBy="r => r.FailedRuns" Numeric="true" />
+                    <SortHeader Title="@L["FileErrors"]" SortBy="r => r.FileErrors" Numeric="true" />
+                    <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="r => r.LastSuccessfulIndex" />
+                </HeaderContent>
+                <RowTemplate>
+                    <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-cell-title">@context.Name</a></td>
+                    <td class="ci-num">@context.Documents.ToString("N0")</td>
+                    <td class="ci-num">@context.Entities.ToString("N0")</td>
+                    <td class="ci-num">@context.Relations.ToString("N0")</td>
+                    <td class="ci-num">@context.UnresolvedRelations.ToString("N0")</td>
+                    <td class="ci-num">@context.EmbeddingCoverage.ToString("0.0") %</td>
+                    <td class="ci-num">@Ui.Bytes(context.ContentBytes)</td>
+                    <td class="ci-num">@context.FailedRuns</td>
+                    <td class="ci-num">@context.FileErrors</td>
+                    <td class="ci-nowrap">@Ui.Date(context.LastSuccessfulIndex)</td>
+                </RowTemplate>
+                <EmptyContent><span class="ci-muted">@L["NoProjectsYet"]</span></EmptyContent>
+            </DataTable>
+        </Section>
+    }
+</div>
 
 @code {
     private const string AllProjects = "__all";
@@ -191,10 +140,15 @@
     private bool loading;
     private DashboardStatistics? stats;
 
+    private IReadOnlyList<UiOption<int>> periods = [];
+
+    private IReadOnlyList<ChartBar> SearchBars => stats?.SearchesPerDay.Select(d => new ChartBar(d.Day.ToString("d"), d.Count, Detail: $"Ø {d.AverageMs:0} ms")).ToList() ?? [];
+
     private string Coverage => stats is { Chunks: > 0 } s ? $"{100.0 * s.EmbeddedChunks / s.Chunks:0.0} %" : "–";
 
     protected override async Task OnInitializedAsync()
     {
+        periods = Periods.Select(p => new UiOption<int>(p, L["LastDays", p])).ToList();
         projectId = string.IsNullOrWhiteSpace(ProjectParameter) ? null : ProjectParameter;
         days = DaysParameter is { } d && Periods.Contains(d) ? d : 30;
         await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)));
@@ -208,9 +162,9 @@
         loading = false;
     }
 
-    private async Task ProjectChangedAsync(string value)
+    private async Task ProjectChangedAsync(string? value)
     {
-        projectId = value == AllProjects ? null : value;
+        projectId = value is null or AllProjects ? null : value;
         await LoadAsync();
     }
 

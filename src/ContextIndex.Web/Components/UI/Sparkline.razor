@@ -1,0 +1,28 @@
+@* Small trend line (plain SVG, role="img" with a text alternative). *@
+<svg class="ci-sparkline @Class" viewBox="0 0 @Width @Height" width="@Width" height="@Height" role="img" aria-label="@Label" preserveAspectRatio="none">
+    @if (Values.Count > 1)
+    {
+        <polyline points="@Points" fill="none" class="ci-sparkline-line" vector-effect="non-scaling-stroke" />
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<double> Values { get; set; } = [];
+    /// <summary>Text alternative (what the line shows and its range).</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public int Width { get; set; } = 120;
+    [Parameter] public int Height { get; set; } = 28;
+    [Parameter] public string? Class { get; set; }
+
+    private string Points
+    {
+        get
+        {
+            var max = Values.Max();
+            var min = Values.Min();
+            var range = Math.Max(1e-9, max - min);
+            return string.Join(" ", Values.Select((v, i) =>
+                FormattableString.Invariant($"{i * (Width - 2) / (double)(Values.Count - 1) + 1:0.##},{Height - 2 - (v - min) / range * (Height - 4):0.##}")));
+        }
+    }
+}

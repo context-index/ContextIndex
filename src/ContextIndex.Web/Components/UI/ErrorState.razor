@@ -1,0 +1,30 @@
+@inject IStringLocalizer<SharedResource> L
+@* Failure with an actionable recovery (retry or a link). *@
+<div class="ci-error-state @Class" role="alert">
+    <span class="ci-error-state-icon" aria-hidden="true"><Icon Path="@Icons.ErrorCircle" Size="20" StrokeWidth="2" /></span>
+    <div class="ci-error-state-text">
+        <p class="ci-error-state-title">@(Title ?? L["SomethingWentWrong"])</p>
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p class="ci-error-state-message">@Message</p>
+        }
+        @ChildContent
+    </div>
+    <div class="ci-error-state-actions">
+        @if (OnRetry.HasDelegate)
+        {
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => OnRetry.InvokeAsync()">@(RetryText ?? L["TryAgain"])</Button>
+        }
+        @Actions
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public string? RetryText { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

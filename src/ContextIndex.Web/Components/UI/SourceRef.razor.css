@@ -1,0 +1,8 @@
+.ci-sourceref { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-family: var(--ci-font-mono); font-size: 12px; color: var(--ci-text-muted); min-width: 0; }
+.ci-sourceref-project { color: var(--ci-text-2); }
+.ci-sourceref-sep { color: var(--ci-text-dim); }
+.ci-sourceref-path { color: var(--ci-text-muted); overflow-wrap: anywhere; min-width: 0; }
+a.ci-sourceref-path:hover { color: var(--ci-accent-hover); }
+.ci-sourceref-lines { color: var(--ci-accent-text); }
+.ci-sourceref-commit { color: var(--ci-text-muted); }
+.ci-sourceref-state { color: var(--ci-warning-text); }

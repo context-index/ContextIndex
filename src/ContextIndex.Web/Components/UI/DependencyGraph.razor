@@ -1,0 +1,137 @@
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Web.Components.Shared
+@inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
+@* Dependency graph: SVG edges (arrows; solid = verified, blue = documented, dashed = inferred/unknown) and HTML node
+   buttons laid out by GraphLayout. Zoom buttons, drag or scroll to pan, fit to view. The selected node drives the
+   caller's evidence panel. Below 720 px the graph is replaced by ListFallback (always provide one). *@
+<div class="ci-dgraph @Class" data-testid="dependency-graph">
+    <div class="ci-dgraph-toolbar" role="toolbar" aria-label="@L["GraphControls"]">
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.ZoomOut" AriaLabel="@L["ZoomOut"]" Title="@L["ZoomOut"]" OnClick="() => Zoom(-0.15)" Disabled="@(zoom <= MinZoom)" />
+        <span class="ci-dgraph-zoom" aria-live="polite">@((zoom * 100).ToString("0"))%</span>
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.ZoomIn" AriaLabel="@L["ZoomIn"]" Title="@L["ZoomIn"]" OnClick="() => Zoom(0.15)" Disabled="@(zoom >= MaxZoom)" />
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Fit" AriaLabel="@L["FitToView"]" Title="@L["FitToView"]" OnClick="FitAsync" />
+        <span class="ci-dgraph-hint">@L["GraphPanHint"]</span>
+    </div>
+    <div class="ci-dgraph-viewport" @ref="viewport" data-ci-pan tabindex="0" role="group" aria-label="@(AriaLabel ?? L["DependencyGraph"])">
+        <div class="ci-dgraph-canvas" style="@CanvasStyle">
+          <div class="ci-dgraph-stage" style="@StageStyle">
+            <svg class="ci-dgraph-edges" width="@F(layout.Width)" height="@F(layout.Height)" viewBox="0 0 @F(layout.Width) @F(layout.Height)" aria-hidden="true" focusable="false">
+                <defs>
+                    @foreach (var certainty in CertaintyClasses)
+                    {
+                        <marker id="@($"{idPrefix}-arrow-{certainty}")" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" class="@($"ci-arrow ci-arrow-{certainty}")" />
+                        </marker>
+                    }
+                </defs>
+                @foreach (var edge in layout.Edges)
+                {
+                    var certainty = Normalize(edge.Certainty);
+                    var active = SelectedKey is not null && (edge.From == SelectedKey || edge.To == SelectedKey);
+                    <path d="@edge.Path" class="@($"ci-dedge ci-dedge-{certainty}{(active ? " ci-dedge-active" : "")}")" marker-end="@($"url(#{idPrefix}-arrow-{certainty})")"
+                          data-from="@edge.From" data-to="@edge.To" data-certainty="@certainty"></path>
+                }
+            </svg>
+            @foreach (var node in layout.Nodes)
+            {
+                var selected = node.Key == SelectedKey;
+                <button type="button" class="ci-dnode @(node.IsRoot ? "ci-dnode-root" : "") @(node.Resolved ? "" : "ci-dnode-unresolved") @(selected ? "ci-dnode-selected" : "")"
+                        style="@($"left:{F(node.X)}px;top:{F(node.Y)}px;width:{F(GraphLayout.NodeWidth)}px;height:{F(GraphLayout.NodeHeight)}px")"
+                        aria-pressed="@(selected ? "true" : "false")" data-key="@node.Key" data-layer="@node.Layer" title="@node.Key"
+                        aria-label="@($"{node.Name} ({node.Kind}{(node.IsRoot ? ", " + L["AnalysisTarget"] : "")}{(node.Resolved ? "" : ", " + L["Unresolved"])})")"
+                        @onclick="() => SelectAsync(node.Key)" @key="node.Key">
+                    <span class="ci-dnode-top"><span class="ci-dnode-kind">@node.Kind</span><span class="ci-dnode-project">@ProjectOf(node.Key)</span></span>
+                    <span class="ci-dnode-name">@node.Name</span>
+                    <span class="ci-dnode-sub">@(node.IsRoot ? L["AnalysisTarget"] : node.Resolved ? Relation(node.Key) : L["Unresolved"])</span>
+                </button>
+            }
+          </div>
+        </div>
+    </div>
+    <div class="ci-dgraph-narrow">
+        <Callout Tone="Tone.Info" Dense="true">@L["GraphNarrowFallback"]</Callout>
+        @ListFallback
+    </div>
+    <div class="ci-dgraph-legend" aria-label="@L["Legend"]">
+        <span><span class="ci-legend-line ci-legend-verified" aria-hidden="true"></span>@L["LegendVerified"]</span>
+        <span><span class="ci-legend-line ci-legend-documented" aria-hidden="true"></span>@L["LegendDocumented"]</span>
+        <span><span class="ci-legend-line ci-legend-inferred" aria-hidden="true"></span>@L["LegendInferred"]</span>
+        @if (!string.IsNullOrEmpty(Footnote))
+        {
+            <span class="ci-dgraph-footnote">@Footnote</span>
+        }
+    </div>
+</div>
+
+@code {
+    private const double MinZoom = 0.3;
+    private const double MaxZoom = 1.6;
+    private static readonly string[] CertaintyClasses = ["verified", "documented", "inferred", "unknown"];
+    private readonly string idPrefix = UiIds.Next("dg");
+    private ElementReference viewport;
+    private GraphLayout.Result layout = new([], [], 0, 0);
+    private Dictionary<string, GraphNode> nodes = [];
+    private double zoom = 1;
+
+    [Parameter, EditorRequired] public IReadOnlyList<GraphNode> Nodes { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<GraphEdge> Edges { get; set; } = [];
+    [Parameter] public string? RootKey { get; set; }
+    /// <summary>downstream | upstream | both.</summary>
+    [Parameter] public string? Direction { get; set; }
+    [Parameter] public string? SelectedKey { get; set; }
+    [Parameter] public EventCallback<string?> SelectedKeyChanged { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Accessible list/table of the same data, shown instead of the canvas on narrow screens.</summary>
+    [Parameter] public RenderFragment? ListFallback { get; set; }
+    /// <summary>E.g. "1 cycle collapsed · 7 of max 20 shown".</summary>
+    [Parameter] public string? Footnote { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string CanvasStyle => $"width:{F(layout.Width * zoom)}px;height:{F(layout.Height * zoom)}px";
+    private string StageStyle => $"width:{F(layout.Width)}px;height:{F(layout.Height)}px;transform:scale({F(zoom)})";
+
+    protected override void OnParametersSet()
+    {
+        layout = GraphLayout.Compute(Nodes, Edges, RootKey, Direction);
+        nodes = Nodes.GroupBy(n => n.Key).ToDictionary(g => g.Key, g => g.First());
+    }
+
+    private void Zoom(double delta) => zoom = Math.Clamp(Math.Round(zoom + delta, 2), MinZoom, MaxZoom);
+
+    private async Task FitAsync()
+    {
+        try
+        {
+            var size = await JS.InvokeAsync<Size>("ci.measure", viewport);
+            if (size.Width <= 0 || layout.Width <= 0) return;
+            zoom = Math.Clamp(Math.Min((size.Width - 8) / layout.Width, Math.Max(240, size.Height - 8) / layout.Height), MinZoom, 1);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private async Task SelectAsync(string key)
+    {
+        SelectedKey = key == SelectedKey ? null : key;
+        await SelectedKeyChanged.InvokeAsync(SelectedKey);
+    }
+
+    private string ProjectOf(string key) => nodes.TryGetValue(key, out var node) && node.Projects.Count > 0 ? node.Projects[0] : "";
+
+    /// <summary>Relation kind(s) that connect the node to its neighbours (shown under the name).</summary>
+    private string Relation(string key) => string.Join(" · ", Edges.Where(e => e.From == key || e.To == key).Select(e => e.Kind).Distinct().Take(2));
+
+    private static string Normalize(string? certainty) => certainty?.ToLowerInvariant() switch
+    {
+        "verified" => "verified",
+        "documented" => "documented",
+        "inferred" or "potential" => "inferred",
+        _ => "unknown",
+    };
+
+    private static string F(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    private sealed record Size(double Width, double Height);
+}

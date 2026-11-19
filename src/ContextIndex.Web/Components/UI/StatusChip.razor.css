@@ -1,0 +1,9 @@
+.ci-status { display: inline-flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: var(--ci-text-md); min-width: 0; }
+.ci-status-line { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ci-status-success { color: var(--ci-success-text); }
+.ci-status-info { color: var(--ci-info-text); }
+.ci-status-warning { color: var(--ci-warning-text); }
+.ci-status-error { color: var(--ci-error-text); }
+.ci-status-neutral { color: var(--ci-text-2); }
+.ci-status-pulse { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--ci-info); animation: ci-pulse 1.8s infinite; }
+.ci-status ::deep .ci-status-bar { min-width: 120px; }

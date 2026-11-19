@@ -4,6 +4,380 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Help" xml:space="preserve"><value>Help</value></data>
+  <data name="KitEvidence" xml:space="preserve"><value>Code, evidence and graph</value></data>
+  <data name="KitBudget" xml:space="preserve"><value>Context budget</value></data>
+  <data name="KitCharts" xml:space="preserve"><value>Metrics and charts</value></data>
+  <data name="KitData" xml:space="preserve"><value>Data table</value></data>
+  <data name="KitPathMessage" xml:space="preserve"><value>Reason for this state and how to fix it.</value></data>
+  <data name="KitTabs" xml:space="preserve"><value>Example tabs</value></data>
+  <data name="KitInputs" xml:space="preserve"><value>Inputs</value></data>
+  <data name="KitStates" xml:space="preserve"><value>Empty, error and denied states</value></data>
+  <data name="KitDrawer" xml:space="preserve"><value>Drawer</value></data>
+  <data name="KitDialog" xml:space="preserve"><value>Dialog</value></data>
+  <data name="KitConfirm" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="KitToastError" xml:space="preserve"><value>Error toast</value></data>
+  <data name="KitToastSuccess" xml:space="preserve"><value>Success toast</value></data>
+  <data name="KitFeedback" xml:space="preserve"><value>Feedback and overlays</value></data>
+  <data name="KitStatus" xml:space="preserve"><value>Status, certainty and badges</value></data>
+  <data name="KitButtons" xml:space="preserve"><value>Buttons and identity</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light theme</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>Every component and state in both themes, for design review. Placeholder values only.</value></data>
+  <data name="UiKit" xml:space="preserve"><value>UI kit</value></data>
+  <data name="PathNestedHint" xml:space="preserve"><value>Inside folder '{0}' ({1}): its files are also covered there.</value></data>
+  <data name="PathDuplicateHint" xml:space="preserve"><value>Same folder as '{0}': remove one of them.</value></data>
+  <data name="LastUsedAgo" xml:space="preserve"><value>used {0}</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="YourCredentialsHint" xml:space="preserve"><value>Active API keys you can use for remote MCP and the HTTP API.</value></data>
+  <data name="YourCredentials" xml:space="preserve"><value>Your credentials</value></data>
+  <data name="WizardSummaryHint" xml:space="preserve"><value>Each folder is checked against the server's source policy as you type.</value></data>
+  <data name="WaitingForValidation" xml:space="preserve"><value>Waiting for the server to check the folders…</value></data>
+  <data name="UncommittedHint" xml:space="preserve"><value>From a working copy with uncommitted changes.</value></data>
+  <data name="TryHybrid" xml:space="preserve"><value>Try hybrid search</value></data>
+  <data name="TargetEntityPlaceholder" xml:space="preserve"><value>table:dbo.orders or Orders</value></data>
+  <data name="TargetEntity" xml:space="preserve"><value>Target entity</value></data>
+  <data name="TableNotFoundHint" xml:space="preserve"><value>The table may not be indexed yet, or it is defined in a project you cannot read.</value></data>
+  <data name="StepVerifyHint" xml:space="preserve"><value>Ask your agent to list the ContextIndex projects (get_project_information). The call appears in the MCP request statistics.</value></data>
+  <data name="StepVerify" xml:space="preserve"><value>Verify</value></data>
+  <data name="StepUseCliHint" xml:space="preserve"><value>The MCP server runs as the "mcp" command of the CLI, on the machine where your agent runs.</value></data>
+  <data name="StepUseCli" xml:space="preserve"><value>Use the ContextIndex CLI</value></data>
+  <data name="StepSources" xml:space="preserve"><value>Sources</value></data>
+  <data name="StepReview" xml:space="preserve"><value>Review</value></data>
+  <data name="StepRegisterServer" xml:space="preserve"><value>Register the server with your client</value></data>
+  <data name="StepIndexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="StepDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="StepCreateKey" xml:space="preserve"><value>Create an API key</value></data>
+  <data name="SqliteProviderHint" xml:space="preserve"><value>Default, local, no server needed.</value></data>
+  <data name="SourcesReadOnlyHint" xml:space="preserve"><value>Sources stay read-only: ContextIndex never modifies or deletes files in these folders.</value></data>
+  <data name="SourceLocation" xml:space="preserve"><value>Where the sources are</value></data>
+  <data name="SlashFocusesSearch" xml:space="preserve"><value>focuses the search field</value></data>
+  <data name="SecretsShownOnce" xml:space="preserve"><value>Secrets are shown once, when a key is created. Keys are read-only: they cannot change project configuration or see server paths.</value></data>
+  <data name="SearchesPerDayHint" xml:space="preserve"><value>Search requests per day in the selected period.</value></data>
+  <data name="SearchResultPages" xml:space="preserve"><value>Search result pages</value></data>
+  <data name="SearchRelated" xml:space="preserve"><value>Search related</value></data>
+  <data name="SearchFailedHint" xml:space="preserve"><value>Try again. If the problem persists, check the indexing status and the embedding models.</value></data>
+  <data name="SearchFailed" xml:space="preserve"><value>The search could not be completed</value></data>
+  <data name="SearchDetails" xml:space="preserve"><value>Search details</value></data>
+  <data name="Schema" xml:space="preserve"><value>Schema</value></data>
+  <data name="ScheduleRecommendedShared" xml:space="preserve"><value>Recommended for shared instances</value></data>
+  <data name="ScheduleOnChange" xml:space="preserve"><value>On change</value></data>
+  <data name="ScheduleManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="ScheduleIncremental" xml:space="preserve"><value>Incremental · Git-aware</value></data>
+  <data name="ScheduleDefaultHint" xml:space="preserve"><value>Currently: {0}</value></data>
+  <data name="ScheduleDefault" xml:space="preserve"><value>System default</value></data>
+  <data name="ScheduleCustomHint" xml:space="preserve"><value>Any interval from 1 minute to a week.</value></data>
+  <data name="ScheduleCustom" xml:space="preserve"><value>Custom interval</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="ReviewProject" xml:space="preserve"><value>Review</value></data>
+  <data name="ResultTypes" xml:space="preserve"><value>Result types</value></data>
+  <data name="RespectGitIgnoreHint" xml:space="preserve"><value>Files ignored by Git are not indexed.</value></data>
+  <data name="ResetFilters" xml:space="preserve"><value>Reset filters</value></data>
+  <data name="RemoveDuplicate" xml:space="preserve"><value>Remove duplicate</value></data>
+  <data name="RemoteHttpTab" xml:space="preserve"><value>Remote · HTTP</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>read-only</value></data>
+  <data name="ProjectSummary" xml:space="preserve"><value>Project summary</value></data>
+  <data name="ProjectSetupSteps" xml:space="preserve"><value>Project setup steps</value></data>
+  <data name="ProjectDetailsHint" xml:space="preserve"><value>The id is used in URLs, API calls and MCP tools and cannot be changed later.</value></data>
+  <data name="ProjectDetails" xml:space="preserve"><value>Project details</value></data>
+  <data name="ProjectCreatedWithFolders" xml:space="preserve"><value>Project created with its source folders.</value></data>
+  <data name="ProjectCreatedIndexing" xml:space="preserve"><value>Project created. Indexing has been queued.</value></data>
+  <data name="PrimaryKey" xml:space="preserve"><value>Primary key</value></data>
+  <data name="PostgresProviderHint" xml:space="preserve"><value>Central option with pgvector; needs a server.</value></data>
+  <data name="PlusLinked" xml:space="preserve"><value>+ linked</value></data>
+  <data name="PluginExtensionsHint" xml:space="preserve"><value>Approved plugins can add further file types.</value></data>
+  <data name="Period" xml:space="preserve"><value>Period</value></data>
+  <data name="OpenSource" xml:space="preserve"><value>Open source</value></data>
+  <data name="OpenImpactAnalysis" xml:space="preserve"><value>Open impact analysis</value></data>
+  <data name="OpenEntity" xml:space="preserve"><value>Open entity</value></data>
+  <data name="OAuthDisabledTitle" xml:space="preserve"><value>OAuth is disabled</value></data>
+  <data name="OAuthAlternative" xml:space="preserve"><value>Clients that support OAuth can sign in instead of using a key.</value></data>
+  <data name="NotApproved" xml:space="preserve"><value>Not approved</value></data>
+  <data name="NoRelationsInView" xml:space="preserve"><value>No relations of this node are in the current view.</value></data>
+  <data name="NoRelatedEntities" xml:space="preserve"><value>No entities are linked to these results.</value></data>
+  <data name="NoMatchingProjects" xml:space="preserve"><value>No project matches the filter.</value></data>
+  <data name="NoFoldersInGroup" xml:space="preserve"><value>No folders in this group.</value></data>
+  <data name="NoDryRunHint" xml:space="preserve"><value>ContextIndex does not scan the folders before you save: file counts, skipped files and errors are reported by the first indexing run.</value></data>
+  <data name="NoApiKeysYet" xml:space="preserve"><value>No API keys yet</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="NeverUsed" xml:space="preserve"><value>Never used</value></data>
+  <data name="MoreFilters" xml:space="preserve"><value>Filters</value></data>
+  <data name="ModeUsed" xml:space="preserve"><value>Search mode used</value></data>
+  <data name="ModeSemanticHint" xml:space="preserve"><value>Meaning only, across languages; needs an embedding model.</value></data>
+  <data name="ModeKeywordHint" xml:space="preserve"><value>Exact words, identifiers and symbols only.</value></data>
+  <data name="ModeHybridHint" xml:space="preserve"><value>Exact identifiers + meaning + relationships. Recommended.</value></data>
+  <data name="MinutesShort" xml:space="preserve"><value>min</value></data>
+  <data name="MinimumCertainty" xml:space="preserve"><value>Minimum certainty</value></data>
+  <data name="McpTransport" xml:space="preserve"><value>MCP transport</value></data>
+  <data name="MatchSemanticHint" xml:space="preserve"><value>Similar meaning, possibly in another language.</value></data>
+  <data name="MatchKeywordHint" xml:space="preserve"><value>Exact terms or identifiers matched.</value></data>
+  <data name="MatchHybridHint" xml:space="preserve"><value>Found by keyword and meaning.</value></data>
+  <data name="ManageApiKeys" xml:space="preserve"><value>Manage API keys</value></data>
+  <data name="LocalStdioTab" xml:space="preserve"><value>Local · stdio</value></data>
+  <data name="LocalPathsTitle" xml:space="preserve"><value>Local mode: folders on this machine</value></data>
+  <data name="LocalPathsText" xml:space="preserve"><value>Paths are folders on the machine that runs ContextIndex. They are read, never modified.</value></data>
+  <data name="ListTab" xml:space="preserve"><value>List</value></data>
+  <data name="LegendVerified" xml:space="preserve"><value>Verified edge</value></data>
+  <data name="LegendInferred" xml:space="preserve"><value>Inferred</value></data>
+  <data name="LegendDocumented" xml:space="preserve"><value>Documented only</value></data>
+  <data name="Legend" xml:space="preserve"><value>Legend</value></data>
+  <data name="IntervalRangeHint" xml:space="preserve"><value>1 to 10,080 minutes (one week).</value></data>
+  <data name="IndexingScheduleHint" xml:space="preserve"><value>When ContextIndex refreshes the index of this project. Only modes supported by the server are offered.</value></data>
+  <data name="IndexingSchedule" xml:space="preserve"><value>Indexing schedule</value></data>
+  <data name="ImpactSubtitle" xml:space="preserve"><value>Bounded traversal across {0} projects. Confirmed and possible impact are kept separate.</value></data>
+  <data name="ImpactQuestionSuffix" xml:space="preserve"><value>, what breaks?</value></data>
+  <data name="ImpactQuestionPrefix" xml:space="preserve"><value>If I change</value></data>
+  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>{0} had {1} failed files in its last index, so results for that project may be incomplete.</value></data>
+  <data name="ImpactParameters" xml:space="preserve"><value>Impact analysis parameters</value></data>
+  <data name="ImpactPageSubtitle" xml:space="preserve"><value>Bounded traversal over indexed, source-backed relations. Confirmed and possible impact are kept separate.</value></data>
+  <data name="ImpactNotFoundHint" xml:space="preserve"><value>Check the spelling or search the knowledge explorer for similar entities.</value></data>
+  <data name="ImpactEntryHint" xml:space="preserve"><value>What breaks if a table, class or feature changes? Confirmed and possible impact are kept separate.</value></data>
+  <data name="ImpactEmptyTitle" xml:space="preserve"><value>Choose a target entity</value></data>
+  <data name="ImpactEmptyHint" xml:space="preserve"><value>Enter the key or exact name of a table, class, feature or other entity to see what depends on it.</value></data>
+  <data name="HttpApiExamples" xml:space="preserve"><value>HTTP API examples</value></data>
+  <data name="HowToReadResults" xml:space="preserve"><value>How to read results</value></data>
+  <data name="HierarchyProject" xml:space="preserve"><value>Project for the hierarchy</value></data>
+  <data name="HideFilters" xml:space="preserve"><value>Hide filters</value></data>
+  <data name="GraphView" xml:space="preserve"><value>Graph view</value></data>
+  <data name="GraphTruncatedShort" xml:space="preserve"><value>truncated</value></data>
+  <data name="GraphTab" xml:space="preserve"><value>Graph</value></data>
+  <data name="GraphPanHint" xml:space="preserve"><value>Drag or scroll to pan · select a node to see its evidence</value></data>
+  <data name="GraphNarrowFallback" xml:space="preserve"><value>The graph needs a wider screen; the same relations are listed below.</value></data>
+  <data name="GraphDirection" xml:space="preserve"><value>Graph direction</value></data>
+  <data name="GraphDepthHint" xml:space="preserve"><value>depth ≤ {0}</value></data>
+  <data name="GraphControls" xml:space="preserve"><value>Graph controls</value></data>
+  <data name="GlobalExcludesApply" xml:space="preserve"><value>These system-wide exclusions also apply (Settings):</value></data>
+  <data name="FromSource" xml:space="preserve"><value>From source (dotnet run)</value></data>
+  <data name="ForeignKey" xml:space="preserve"><value>Foreign key</value></data>
+  <data name="FoldersUnchecked" xml:space="preserve"><value>not checked yet</value></data>
+  <data name="FoldersRejected" xml:space="preserve"><value>rejected</value></data>
+  <data name="FoldersAccepted" xml:space="preserve"><value>accepted</value></data>
+  <data name="FolderNamesUnique" xml:space="preserve"><value>Folder names must be unique within the project.</value></data>
+  <data name="FixRejectedFolders" xml:space="preserve"><value>Fix {0} rejected folders to continue.</value></data>
+  <data name="FixFolderNames" xml:space="preserve"><value>Fix the folder names (lowercase letters, digits, - or _).</value></data>
+  <data name="FitToView" xml:space="preserve"><value>Fit to view</value></data>
+  <data name="FileTypesExclusionsHint" xml:space="preserve"><value>Folders index the default file types of their kind; you can narrow them per folder on the project page after creating it.</value></data>
+  <data name="FileTypesExclusions" xml:space="preserve"><value>File types &amp; exclusions</value></data>
+  <data name="FetchFullDocument" xml:space="preserve"><value>Fetch full document</value></data>
+  <data name="ExcludePatternsAllHint" xml:space="preserve"><value>One gitignore-style pattern per line, applied to every folder of this project.</value></data>
+  <data name="EvidenceFilters" xml:space="preserve"><value>Evidence filters</value></data>
+  <data name="EveryNMinutes" xml:space="preserve"><value>Every {0} min</value></data>
+  <data name="EntityViews" xml:space="preserve"><value>Entity views</value></data>
+  <data name="EntityNamePlaceholder" xml:space="preserve"><value>Orders, OrderService, dbo.Orders</value></data>
+  <data name="EnterNameAndId" xml:space="preserve"><value>Enter a name and a valid project id.</value></data>
+  <data name="EnterFolderPaths" xml:space="preserve"><value>Enter a path for every folder or remove empty folders.</value></data>
+  <data name="EmbeddingModelOverride" xml:space="preserve"><value>Embedding model for this project</value></data>
+  <data name="DownloadMermaid" xml:space="preserve"><value>Download Mermaid</value></data>
+  <data name="DownloadFailed" xml:space="preserve"><value>The download could not be started.</value></data>
+  <data name="DocumentationFoldersHint" xml:space="preserve"><value>Markdown, text, Mermaid and HTML diagrams — flat exports are supported.</value></data>
+  <data name="DocumentationFolders" xml:space="preserve"><value>Documentation folders</value></data>
+  <data name="DocumentationFolderPath" xml:space="preserve"><value>Documentation folder {0}: server path</value></data>
+  <data name="DocumentNotFoundHint" xml:space="preserve"><value>The document may have been removed by a later indexing run, or you may not have access to its project.</value></data>
+  <data name="DiagnosticsPages" xml:space="preserve"><value>Diagnostics pages</value></data>
+  <data name="DependencyGraph" xml:space="preserve"><value>Dependency graph</value></data>
+  <data name="DefaultDocumentationExtensions" xml:space="preserve"><value>Documentation file types (defaults)</value></data>
+  <data name="DefaultCodeExtensions" xml:space="preserve"><value>Code file types (defaults)</value></data>
+  <data name="Day" xml:space="preserve"><value>Day</value></data>
+  <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>A switch is a migration, not a hot swap</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Switch the database to {0}? After the restart, ContextIndex starts with an empty index on the new database and every project is indexed again. Indexed data is not migrated.</value></data>
+  <data name="CyclesCollapsed" xml:space="preserve"><value>{0} cycles collapsed</value></data>
+  <data name="CreateOnly" xml:space="preserve"><value>Create project</value></data>
+  <data name="CreateAndIndex" xml:space="preserve"><value>Create and start indexing</value></data>
+  <data name="CopySettingsSnippet" xml:space="preserve"><value>Copy settings snippet</value></data>
+  <data name="CopyMermaid" xml:space="preserve"><value>Copy Mermaid</value></data>
+  <data name="CopyCitation" xml:space="preserve"><value>Copy citation</value></data>
+  <data name="ConnectAgentsTitle" xml:space="preserve"><value>Connect your coding agents</value></data>
+  <data name="ConnectAgentsSubtitle" xml:space="preserve"><value>Give MCP-aware agents precise, cited context — without letting them touch your repositories.</value></data>
+  <data name="CodeFoldersHint" xml:space="preserve"><value>C#, SQL, Dart and plugin-supported languages — parsed into classes, methods, tables and triggers.</value></data>
+  <data name="CodeFolders" xml:space="preserve"><value>Code folders</value></data>
+  <data name="CodeFolderPath" xml:space="preserve"><value>Code folder {0}: server path</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Client" xml:space="preserve"><value>Client</value></data>
+  <data name="CliLocation" xml:space="preserve"><value>ContextIndex CLI on this server</value></data>
+  <data name="CentralPathsTitle" xml:space="preserve"><value>Central mode: server paths</value></data>
+  <data name="CentralPathsText" xml:space="preserve"><value>Paths are folders on the ContextIndex server, not on your computer. Only folders inside AllowedSourceRoots can be added.</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="AnyMcpClientJson" xml:space="preserve"><value>Any MCP client (JSON)</value></data>
+  <data name="Analyze" xml:space="preserve"><value>Analyze</value></data>
+  <data name="AnalysisTarget" xml:space="preserve"><value>analysis target</value></data>
+  <data name="AllToolsReadOnly" xml:space="preserve"><value>All tools are read-only for your repositories</value></data>
+  <data name="AllResults" xml:space="preserve"><value>All</value></data>
+  <data name="AddAProjectSubtitle" xml:space="preserve"><value>Register any number of code and documentation folders. Sources stay read-only — ContextIndex only writes to its own index.</value></data>
+  <data name="AddAProject" xml:space="preserve"><value>Add a project</value></data>
+  <data name="ActiveFilters" xml:space="preserve"><value>Active filters</value></data>
+  <data name="SizeUnknown" xml:space="preserve"><value>Size not reported by this provider</value></data>
+  <data name="DatabaseSize" xml:space="preserve"><value>Database size {0}</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Next: sign in, add a project with its code and documentation folders, then connect your coding agent.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>First run · step 1 of 2</value></data>
+  <data name="AgoDays" xml:space="preserve"><value>{0} d ago</value></data>
+  <data name="AgoHours" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="AgoMinutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="AgoNow" xml:space="preserve"><value>now</value></data>
+  <data name="Why" xml:space="preserve"><value>Why</value></data>
+  <data name="VectorStore" xml:space="preserve"><value>Vector store</value></data>
+  <data name="Value" xml:space="preserve"><value>Value</value></data>
+  <data name="UserMenuFor" xml:space="preserve"><value>Account menu for {0}</value></data>
+  <data name="Updated" xml:space="preserve"><value>Updated</value></data>
+  <data name="TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="SystemHealth" xml:space="preserve"><value>System health</value></data>
+  <data name="SwitchToLightTheme" xml:space="preserve"><value>Switch to light theme</value></data>
+  <data name="SwitchToDarkTheme" xml:space="preserve"><value>Switch to dark theme</value></data>
+  <data name="SwitchProject" xml:space="preserve"><value>Switch project</value></data>
+  <data name="StepCompleted" xml:space="preserve"><value>completed</value></data>
+  <data name="StatusUnsupported" xml:space="preserve"><value>Unsupported</value></data>
+  <data name="StatusSucceeded" xml:space="preserve"><value>Succeeded</value></data>
+  <data name="StatusStale" xml:space="preserve"><value>Stale</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="StatusQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="StatusPartial" xml:space="preserve"><value>Partial</value></data>
+  <data name="StatusIndexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="StatusIndexed" xml:space="preserve"><value>Indexed</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="StatusDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="StaleIndexTitle" xml:space="preserve"><value>{0} may be stale</value></data>
+  <data name="StaleIndexText" xml:space="preserve"><value>Sources changed after the last successful index. Results may be outdated until the project is indexed again.</value></data>
+  <data name="SourcesSplit" xml:space="preserve"><value>{0} code · {1} docs · {2} mixed</value></data>
+  <data name="SortBy" xml:space="preserve"><value>Sort by {0}</value></data>
+  <data name="SomethingWentWrong" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Sidebar" xml:space="preserve"><value>Sidebar</value></data>
+  <data name="ShowDiagnostics" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="SectionsCount" xml:space="preserve"><value>{0} documentation sections</value></data>
+  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{0} searches in {1} days</value></data>
+  <data name="SearchLatencyP95" xml:space="preserve"><value>Search latency p95</value></data>
+  <data name="RunsInPeriod" xml:space="preserve"><value>{0} in {1} days</value></data>
+  <data name="RunningCount" xml:space="preserve"><value>{0} running</value></data>
+  <data name="Run" xml:space="preserve"><value>Run</value></data>
+  <data name="RowsPerPage" xml:space="preserve"><value>Rows per page</value></data>
+  <data name="Role_Reader" xml:space="preserve"><value>Reader</value></data>
+  <data name="Role_Maintainer" xml:space="preserve"><value>Maintainer</value></data>
+  <data name="Role_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="RemoveFilter" xml:space="preserve"><value>Remove filter {0}</value></data>
+  <data name="RemoteMcpOff" xml:space="preserve"><value>Remote MCP endpoint disabled</value></data>
+  <data name="RemoteMcpEnabled" xml:space="preserve"><value>Remote MCP endpoint enabled</value></data>
+  <data name="RecentActivity" xml:space="preserve"><value>Recent activity</value></data>
+  <data name="RangeOfTotal" xml:space="preserve"><value>{0}–{1} of {2}</value></data>
+  <data name="ProjectCount" xml:space="preserve"><value>{0} projects</value></data>
+  <data name="Progress" xml:space="preserve"><value>Progress</value></data>
+  <data name="PrimaryNavigation" xml:space="preserve"><value>Primary</value></data>
+  <data name="PossibleImpactHint" xml:space="preserve"><value>At least one relation on the path is only documented or inferred. Check the evidence before relying on it.</value></data>
+  <data name="PossibleImpact" xml:space="preserve"><value>Possible impact</value></data>
+  <data name="PossibleCount" xml:space="preserve"><value>{0} possible</value></data>
+  <data name="PathUnreadable" xml:space="preserve"><value>Not readable</value></data>
+  <data name="PathOk" xml:space="preserve"><value>Accepted</value></data>
+  <data name="PathNotChecked" xml:space="preserve"><value>Not checked</value></data>
+  <data name="PathNotAllowed" xml:space="preserve"><value>Not allowed</value></data>
+  <data name="PathNested" xml:space="preserve"><value>Nested</value></data>
+  <data name="PathMissing" xml:space="preserve"><value>Not found</value></data>
+  <data name="PathInvalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="PathDuplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="PathChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Pagination" xml:space="preserve"><value>Pagination</value></data>
+  <data name="PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="PageNotFoundTitle" xml:space="preserve"><value>Not found</value></data>
+  <data name="PageNotFoundHint" xml:space="preserve"><value>The address may be mistyped, or the item was removed.</value></data>
+  <data name="OverviewSummaryRunning" xml:space="preserve"><value>{0} running</value></data>
+  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0} projects</value></data>
+  <data name="OverviewSummaryLastIndex" xml:space="preserve"><value>last successful index</value></data>
+  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0} need attention</value></data>
+  <data name="OverviewSubtitle" xml:space="preserve"><value>Indexed projects, health and recent activity.</value></data>
+  <data name="OverviewLoadFailed" xml:space="preserve"><value>The overview could not be loaded.</value></data>
+  <data name="OpenProjectAction" xml:space="preserve"><value>Open project</value></data>
+  <data name="OpenNavigation" xml:space="preserve"><value>Open navigation</value></data>
+  <data name="OpenJobAndRetry" xml:space="preserve"><value>Open job and retry</value></data>
+  <data name="OpenEmbeddingModels" xml:space="preserve"><value>Open models &amp; embeddings</value></data>
+  <data name="OpenDiagnostics" xml:space="preserve"><value>Open diagnostics</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="NothingNeedsAttention" xml:space="preserve"><value>Nothing needs attention right now.</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>Enter a number.</value></data>
+  <data name="NoneInThisGroup" xml:space="preserve"><value>None.</value></data>
+  <data name="NoRelationshipsYet" xml:space="preserve"><value>no relationships yet</value></data>
+  <data name="NoRecentActivity" xml:space="preserve"><value>No recent activity.</value></data>
+  <data name="NoItems" xml:space="preserve"><value>No items</value></data>
+  <data name="NoImpactFoundHint" xml:space="preserve"><value>No indexed relation leads to this entity with the selected certainty. This does not prove that nothing depends on it.</value></data>
+  <data name="NoEmbeddingsYet" xml:space="preserve"><value>no embeddings yet</value></data>
+  <data name="NeverIndexed" xml:space="preserve"><value>never indexed</value></data>
+  <data name="NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="NavWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="NavUsersAccess" xml:space="preserve"><value>Users &amp; Access</value></data>
+  <data name="NavSecurityAudit" xml:space="preserve"><value>Security &amp; Audit</value></data>
+  <data name="NavOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="NavOperations" xml:space="preserve"><value>Operations</value></data>
+  <data name="NavModels" xml:space="preserve"><value>Models &amp; Embeddings</value></data>
+  <data name="NavKnowledgeExplorer" xml:space="preserve"><value>Knowledge Explorer</value></data>
+  <data name="NavIntegrations" xml:space="preserve"><value>Integrations &amp; MCP</value></data>
+  <data name="NavIndexingJobs" xml:space="preserve"><value>Indexing Jobs</value></data>
+  <data name="NavImpactAnalysis" xml:space="preserve"><value>Impact Analysis</value></data>
+  <data name="NavApiAccess" xml:space="preserve"><value>API Access</value></data>
+  <data name="McpStdioAvailable" xml:space="preserve"><value>stdio · local CLI</value></data>
+  <data name="McpHttpOff" xml:space="preserve"><value>http · disabled</value></data>
+  <data name="McpHttpOAuth" xml:space="preserve"><value>http · OAuth or API keys</value></data>
+  <data name="McpHttpKeys" xml:space="preserve"><value>http · API keys</value></data>
+  <data name="Manage" xml:space="preserve"><value>Manage</value></data>
+  <data name="Item" xml:space="preserve"><value>Item</value></data>
+  <data name="InstanceLocal" xml:space="preserve"><value>Local instance</value></data>
+  <data name="InstanceCentral" xml:space="preserve"><value>Central · team instance</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Files changed per run · last {0} runs · all projects you can read</value></data>
+  <data name="IndexingThroughput" xml:space="preserve"><value>Indexing throughput</value></data>
+  <data name="IndexingProgressOf" xml:space="preserve"><value>Indexing progress of {0}</value></data>
+  <data name="InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>Ask about your systems. Get answers cited to file and line.</value></data>
+  <data name="HeroPlaceholder" xml:space="preserve"><value>Search code, documentation, tables and features…</value></data>
+  <data name="HeroImpact" xml:space="preserve"><value>Analyze the impact of a change</value></data>
+  <data name="HeroEyebrow" xml:space="preserve"><value>hybrid retrieval · keyword + semantic + relationships</value></data>
+  <data name="HeroExploreEntities" xml:space="preserve"><value>Explore entities and relationships</value></data>
+  <data name="HeroConnectAgent" xml:space="preserve"><value>Connect a coding agent (MCP)</value></data>
+  <data name="GitAvailableHint" xml:space="preserve"><value>Branches, commits and worktrees are recorded.</value></data>
+  <data name="FirstRunTitle" xml:space="preserve"><value>Add your first project</value></data>
+  <data name="FirstRunText" xml:space="preserve"><value>Register code and documentation folders. Sources stay read-only — ContextIndex only writes to its own index.</value></data>
+  <data name="FirstRunReaderText" xml:space="preserve"><value>No projects are shared with you yet. Ask an administrator to grant access to a project.</value></data>
+  <data name="FilesSplit" xml:space="preserve"><value>{0} documentation · {1} source files</value></data>
+  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0} failed runs · {1} file errors</value></data>
+  <data name="FailedFilesCount" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="ExpandNavigation" xml:space="preserve"><value>Expand navigation</value></data>
+  <data name="EvidenceEmpty" xml:space="preserve"><value>Select a node or relation to see where it was found.</value></data>
+  <data name="EmbeddingCoverageLabel" xml:space="preserve"><value>Embedding coverage</value></data>
+  <data name="EmbeddingCoverage" xml:space="preserve"><value>{0} % of {1} chunks</value></data>
+  <data name="EmbeddingBacklog" xml:space="preserve"><value>Embedding backlog</value></data>
+  <data name="DependencyPath" xml:space="preserve"><value>Dependency path ({0} relations)</value></data>
+  <data name="DegradedModeTitle" xml:space="preserve"><value>Keyword-only results</value></data>
+  <data name="DegradedModeText" xml:space="preserve"><value>Semantic search is unavailable, so results come from keyword matching only. Exact identifiers still match; paraphrases and other languages may not.</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="ConfirmedImpactHint" xml:space="preserve"><value>Every relation on the dependency path is verified in code or schema.</value></data>
+  <data name="ConfirmedImpact" xml:space="preserve"><value>Confirmed impact</value></data>
+  <data name="ConfirmedCount" xml:space="preserve"><value>{0} confirmed</value></data>
+  <data name="Component" xml:space="preserve"><value>Component</value></data>
+  <data name="CommandShortcut" xml:space="preserve"><value>Ctrl K</value></data>
+  <data name="CommandSearchPlaceholder" xml:space="preserve"><value>Search code, docs, entities…</value></data>
+  <data name="CollapseNavigation" xml:space="preserve"><value>Collapse navigation</value></data>
+  <data name="CloseNavigation" xml:space="preserve"><value>Close navigation</value></data>
+  <data name="ChunksEmbeddings" xml:space="preserve"><value>Chunks · embeddings</value></data>
+  <data name="Check" xml:space="preserve"><value>Check</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>{0}: {1} bars, total {2}, highest {3} with {4}.</value></data>
+  <data name="ChartSecondarySummary" xml:space="preserve"><value>{0}: {1} in total.</value></data>
+  <data name="CertaintyVerifiedLong" xml:space="preserve"><value>Verified in code</value></data>
+  <data name="CertaintyShare" xml:space="preserve"><value>{0} % verified · {1} % inferred</value></data>
+  <data name="BudgetValueText" xml:space="preserve"><value>{0} of {1} {2}</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>Breadcrumb</value></data>
+  <data name="BrandHome" xml:space="preserve"><value>ContextIndex home</value></data>
+  <data name="BranchWorktree" xml:space="preserve"><value>Branch / worktree</value></data>
+  <data name="BacklogPendingHint" xml:space="preserve"><value>Embeddings are created after indexing; semantic results are incomplete until then.</value></data>
+  <data name="BacklogEmptyHint" xml:space="preserve"><value>All indexed chunks have embeddings.</value></data>
+  <data name="BacklogEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="BackToOverview" xml:space="preserve"><value>Back to the overview</value></data>
+  <data name="AttentionRunFailed" xml:space="preserve"><value>Last indexing run failed · {0}</value></data>
+  <data name="AttentionNeverIndexedHint" xml:space="preserve"><value>Start a first indexing run to make the project searchable.</value></data>
+  <data name="AttentionNeverIndexed" xml:space="preserve"><value>{0} has not been indexed yet</value></data>
+  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0} files failed · {1}</value></data>
+  <data name="AttentionBacklogHint" xml:space="preserve"><value>Semantic search covers only the embedded part until the backlog is processed.</value></data>
+  <data name="AttentionBacklog" xml:space="preserve"><value>{0} chunks are waiting for embeddings</value></data>
+  <data name="AddProject" xml:space="preserve"><value>Add project</value></data>
+  <data name="ActivityRunDetail" xml:space="preserve"><value>{0} files changed · {1} chunks embedded · {2}</value></data>
+  <data name="ActivityRun" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="AccessDeniedTitle" xml:space="preserve"><value>Access denied</value></data>
   <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Search" xml:space="preserve"><value>Search</value></data>
   <data name="Explore" xml:space="preserve"><value>Knowledge explorer</value></data>

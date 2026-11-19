@@ -7,113 +7,120 @@
 
 <PageTitle>@(document?.Title ?? L["Document"]) · ContextIndex</PageTitle>
 
+<div class="ci-page">
 @if (loading && document is null)
 {
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <PageHeader Title="@L["Document"]" />
+    <Card><Skeleton Lines="12" /></Card>
 }
 else if (document is null)
 {
     <PageHeader Title="@L["Document"]" />
-    <MudAlert Severity="Severity.Warning">@(errorMessage ?? L["DocumentNotFound"])</MudAlert>
-    <MudButton Href="/search" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="mt-3">@L["BackToSearch"]</MudButton>
+    <EmptyState Icon="@Icons.File" Title="@(errorMessage ?? L["DocumentNotFound"])" Description="@L["DocumentNotFoundHint"]">
+        <Actions><Button Href="/search" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft">@L["BackToSearch"]</Button></Actions>
+    </EmptyState>
 }
 else
 {
-    <PageHeader Title="@document.Title" Subtitle="@($"{document.ProjectId} / {document.Source} / {document.Path}")">
-        <CopyButton Text="@($"{document.Source}/{document.Path}")" Label="@L["CopyPath"]" />
-        <MudButton Href="@Ui.HierarchyUrl(document.ProjectId)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AccountTree">@L["Hierarchy"]</MudButton>
-        <MudButton Href="@Ui.ProjectUrl(document.ProjectId)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Folder">@L["Project"]</MudButton>
+    <PageHeader Title="@document.Title">
+        <Description>
+            <SourceRef Project="@document.ProjectId" Path="@($"{document.Source}/{document.Path}")" Commit="@document.Commit"
+                       State="@(document.Uncommitted ? L["Uncommitted"].Value : null)" />
+        </Description>
+        <ChildContent>
+            <CopyButton Text="@($"{document.Source}/{document.Path}")" Label="@L["CopyPath"]" Size="ControlSize.Medium" />
+            <CopyButton Text="@Citation" Label="@L["CopyCitation"]" Size="ControlSize.Medium" />
+            <Button Href="@Ui.HierarchyUrl(document.ProjectId)" Variant="ButtonVariant.Secondary" Icon="@Icons.Tree">@L["Hierarchy"]</Button>
+            <Button Href="@Ui.ProjectUrl(document.ProjectId)" Variant="ButtonVariant.Secondary" Icon="@Icons.Folder">@L["Project"]</Button>
+        </ChildContent>
     </PageHeader>
 
-    <MudGrid Spacing="3">
-        <MudItem xs="12" md="3">
-            <MudPaper Outlined="true" Class="pa-4 mb-3">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["Details"]</MudText>
-                <MudSimpleTable Dense="true" Elevation="0">
-                    <tbody>
-                        <tr><th scope="row">@L["Project"]</th><td><MudLink Href="@Ui.ProjectUrl(document.ProjectId)">@document.ProjectId</MudLink></td></tr>
-                        <tr><th scope="row">@L["SourceFolder"]</th><td>@document.Source</td></tr>
-                        <tr><th scope="row">@L["Path"]</th><td class="ci-mono ci-break">@document.Path</td></tr>
-                        <tr><th scope="row">@L["Kind"]</th><td><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@document.Kind</MudChip></td></tr>
-                        @if (!string.IsNullOrEmpty(document.Language))
-                        {
-                            <tr><th scope="row">@L["Language"]</th><td>@document.Language</td></tr>
-                        }
-                        @if (!string.IsNullOrEmpty(document.Numbering))
-                        {
-                            <tr><th scope="row">@L["Numbering"]</th><td>@document.Numbering</td></tr>
-                        }
-                        <tr><th scope="row">@L["LinesLabel"]</th><td>@document.LineCount.ToString("N0")</td></tr>
-                        <tr><th scope="row">@L["Size"]</th><td>@Ui.Bytes(document.SizeBytes)</td></tr>
-                        <tr><th scope="row">@L["Branch"]</th><td>@(document.Branch ?? "–")</td></tr>
-                        <tr><th scope="row">@L["Commit"]</th><td class="ci-mono" title="@document.Commit">@Ui.ShortCommit(document.Commit)</td></tr>
-                        <tr>
-                            <th scope="row">@L["WorkingCopy"]</th>
-                            <td>
-                                @if (document.Uncommitted)
-                                {
-                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["Uncommitted"]</MudChip>
-                                }
-                                else
-                                {
-                                    <span>@L["Committed"]</span>
-                                }
-                            </td>
-                        </tr>
-                        <tr><th scope="row">@L["Scope"]</th><td>@(document.Scope == "approved" ? L["ScopeApproved"] : L["ScopeLocal"])</td></tr>
-                        <tr><th scope="row">@L["IndexedAt"]</th><td>@Ui.Date(document.IndexedAt)</td></tr>
-                        <tr><th scope="row">@L["ModifiedAt"]</th><td>@Ui.Date(document.ModifiedAt)</td></tr>
-                        <tr><th scope="row">@L["AnalysisStatus"]</th><td>@document.AnalysisStatus</td></tr>
-                    </tbody>
-                </MudSimpleTable>
-            </MudPaper>
-            @if (outline.Count > 0)
-            {
-                <MudPaper Outlined="true" Class="pa-4 ci-sticky">
-                    <MudText Typo="Typo.h6" Class="ci-section-title">@L["Outline"]</MudText>
-                    <nav class="ci-outline" aria-label="@L["Outline"]">
-                        @foreach (var item in outline)
-                        {
-                            <a href="@Ui.DocumentUrl(Id, item.StartLine)" style="@($"padding-left:{6 + Math.Max(0, item.Level - 1) * 12}px")"
-                               @onclick="() => GoToLineAsync(item.StartLine)" @onclick:preventDefault="true">
-                                @if (!string.IsNullOrEmpty(item.Numbering))
-                                {
-                                    <span class="ci-tree-number">@item.Numbering </span>
-                                }
-                                @item.Title
-                                <span class="ci-muted"> · @item.StartLine</span>
-                            </a>
-                        }
-                    </nav>
-                </MudPaper>
-            }
-        </MudItem>
-        <MudItem xs="12" md="9">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2" Wrap="Wrap.Wrap">
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["ShowingLines", firstLine, LastLine, totalLines]</MudText>
-                <MudSpacer />
+    <div class="ci-page-grid">
+        <div class="ci-stack">
+            <div class="ci-doc-toolbar">
+                <span class="ci-muted ci-small" aria-live="polite">@L["ShowingLines", firstLine, LastLine, totalLines]</span>
+                @if (highlight is { } h)
+                {
+                    <Badge Tone="Tone.Warning" Mono="true">L@(h)</Badge>
+                }
                 @if (firstLine > 1)
                 {
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.KeyboardArrowUp" OnClick="LoadEarlierAsync"
-                               Disabled="loading">@L["LoadEarlierLines"]</MudButton>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.ChevronUp" OnClick="LoadEarlierAsync" Disabled="loading" Class="ci-push">@L["LoadEarlierLines"]</Button>
                 }
-            </MudStack>
+            </div>
             <LineNumberedContent Lines="lines" StartLine="firstLine" HighlightStart="highlight" AriaLabel="@L["DocumentContent"]" />
             @if (nextStartLine is not null)
             {
-                <div class="d-flex justify-center mt-3">
-                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.KeyboardArrowDown" OnClick="LoadMoreAsync" Disabled="loading">
-                        @L["LoadMoreLines", totalLines - LastLine]
-                    </MudButton>
+                <div class="ci-cluster" style="justify-content:center">
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ChevronDown" OnClick="LoadMoreAsync" Loading="loading">@L["LoadMoreLines", totalLines - LastLine]</Button>
                 </div>
             }
             @if (loading)
             {
-                <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mt-2" />
+                <ProgressBar Label="@L["Loading"]" />
             }
-        </MudItem>
-    </MudGrid>
+        </div>
+        <aside class="ci-sticky-aside" aria-label="@L["Details"]">
+            @if (outline.Count > 0)
+            {
+                <Section Title="@L["Outline"]">
+                    <nav class="ci-outline" aria-label="@L["Outline"]">
+                        @foreach (var item in outline)
+                        {
+                            <a href="@Ui.DocumentUrl(Id, item.StartLine)" style="@($"padding-left:{8 + Math.Max(0, item.Level - 1) * 12}px")"
+                               aria-current="@(highlight is { } hl && hl >= item.StartLine && hl <= item.EndLine ? "location" : null)"
+                               @onclick="() => GoToLineAsync(item.StartLine)" @onclick:preventDefault="true">
+                                @if (!string.IsNullOrEmpty(item.Numbering))
+                                {
+                                    <span class="ci-outline-number">@item.Numbering</span>
+                                }
+                                <span class="ci-outline-title">@item.Title</span>
+                                <span class="ci-outline-line">@item.StartLine</span>
+                            </a>
+                        }
+                    </nav>
+                </Section>
+            }
+            <Section Title="@L["Details"]">
+                <dl class="ci-doc-facts">
+                    <div><dt>@L["Project"]</dt><dd><a href="@Ui.ProjectUrl(document.ProjectId)" class="ci-mono">@document.ProjectId</a></dd></div>
+                    <div><dt>@L["SourceFolder"]</dt><dd class="ci-mono">@document.Source</dd></div>
+                    <div><dt>@L["Path"]</dt><dd class="ci-mono ci-break">@document.Path</dd></div>
+                    <div><dt>@L["Kind"]</dt><dd><Badge Mono="true">@document.Kind</Badge></dd></div>
+                    @if (!string.IsNullOrEmpty(document.Language))
+                    {
+                        <div><dt>@L["Language"]</dt><dd>@document.Language</dd></div>
+                    }
+                    @if (!string.IsNullOrEmpty(document.Numbering))
+                    {
+                        <div><dt>@L["Numbering"]</dt><dd class="ci-mono">@document.Numbering</dd></div>
+                    }
+                    <div><dt>@L["LinesLabel"]</dt><dd>@document.LineCount.ToString("N0") · @Ui.Bytes(document.SizeBytes)</dd></div>
+                    <div><dt>@L["Branch"]</dt><dd class="ci-mono">@(document.Branch ?? "–")</dd></div>
+                    <div><dt>@L["Commit"]</dt><dd class="ci-mono" title="@document.Commit">@Ui.ShortCommit(document.Commit)</dd></div>
+                    <div>
+                        <dt>@L["WorkingCopy"]</dt>
+                        <dd>
+                            @if (document.Uncommitted)
+                            {
+                                <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit">@L["Uncommitted"]</Badge>
+                            }
+                            else
+                            {
+                                <span>@L["Committed"]</span>
+                            }
+                        </dd>
+                    </div>
+                    <div><dt>@L["Scope"]</dt><dd>@(document.Scope == "approved" ? L["ScopeApproved"] : L["ScopeLocal"])</dd></div>
+                    <div><dt>@L["IndexedAt"]</dt><dd>@Ui.Date(document.IndexedAt)</dd></div>
+                    <div><dt>@L["ModifiedAt"]</dt><dd>@Ui.Date(document.ModifiedAt)</dd></div>
+                    <div><dt>@L["AnalysisStatus"]</dt><dd>@document.AnalysisStatus</dd></div>
+                </dl>
+            </Section>
+        </aside>
+    </div>
 }
+</div>
 
 @code {
     private const int PageLines = 400;
@@ -135,6 +142,9 @@ else
 
     private int LastLine => firstLine + lines.Count - 1;
 
+    private string Citation => document is null ? ""
+        : $"{document.ProjectId}/{document.Source}/{document.Path}{(highlight is { } h ? $":{h}" : "")}{(string.IsNullOrEmpty(document.Commit) ? "" : $" @ {Ui.ShortCommit(document.Commit)}")}";
+
     protected override async Task OnParametersSetAsync()
     {
         highlight = Line is > 0 ? Line : null;
@@ -148,6 +158,7 @@ else
         document = null;
         await LoadWindowAsync(Line ?? 1, includeOutline: true);
         pendingScroll = Line;
+        if (document is not null) Shell.SetCrumbs(document.Title);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -156,7 +167,7 @@ else
         pendingScroll = null;
         try
         {
-            await JS.InvokeAsync<bool>("ciScrollToElement", "L" + line);
+            await JS.InvokeAsync<bool>("ci.scrollToId", "L" + line);
         }
         catch (JSException)
         {

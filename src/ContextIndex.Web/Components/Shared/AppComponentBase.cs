@@ -5,14 +5,14 @@ using ContextIndex.Modules.Projects;
 using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
-using MudBlazor;
+using ContextIndex.Web.Components.UI;
 
 namespace ContextIndex.Web.Components.Shared;
 
 /// <summary>
 /// Base class for interactive pages. Every service call runs in its own DI scope (and therefore with its own
 /// DbContext), so concurrent UI activity in one circuit (live progress events, timers, user clicks) never shares a
-/// context instance. Exceptions are reported in a snackbar instead of tearing down the circuit.
+/// context instance. Exceptions are reported as toasts instead of tearing down the circuit.
 /// </summary>
 public abstract class AppComponentBase : ComponentBase, IDisposable
 {
@@ -27,7 +27,9 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     [Inject] protected IStringLocalizer<SharedResource> L { get; set; } = default!;
     [Inject] protected UiSession Session { get; set; } = default!;
     [Inject] protected IServiceScopeFactory ScopeFactory { get; set; } = default!;
-    [Inject] protected ISnackbar Snackbar { get; set; } = default!;
+    [Inject] protected ToastService Toast { get; set; } = default!;
+    [Inject] protected ConfirmService Confirm { get; set; } = default!;
+    [Inject] protected ShellState Shell { get; set; } = default!;
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
     [Inject] private ILoggerFactory LoggerFactory { get; set; } = default!;
     [Inject] private InteractiveOperationLimiter Limiter { get; set; } = default!;
@@ -105,15 +107,14 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     }
 
     /// <summary>
-    /// Executes <paramref name="action"/> and reports failures in a snackbar. Validation errors are also stored per field
+    /// Executes <paramref name="action"/> and reports failures as toasts. Validation errors are also stored per field
     /// in <see cref="FieldErrors"/>. Returns true on success.
     /// </summary>
     protected async Task<bool> TryAsync(Func<Task> action, string? successMessage = null)
     {
         if (FieldErrors.Count > 0)
         {
-            // Render the cleared state first: MudBlazor inputs reset their error display when edited, so a field whose
-            // Error parameter stays true across two failed attempts would not show the second message otherwise.
+            // Render the cleared state first so a field that fails again shows (and announces) its new message.
             FieldErrors.Clear();
             StateHasChanged();
             await Task.Yield();
@@ -121,14 +122,14 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         try
         {
             await action();
-            if (successMessage is not null) Snackbar.Add(successMessage, Severity.Success);
+            if (successMessage is not null) Toast.Success(successMessage);
             return true;
         }
         catch (ValidationException ex)
         {
             // Service messages are English; show them in the UI culture (see ServiceMessageLocalizer).
             foreach (var (key, messages) in ex.Errors) FieldErrors[key] = messages.Select(m => L.Localize(m)).ToArray();
-            Snackbar.Add(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()), Severity.Error);
+            Toast.Error(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()));
         }
         catch (OperationCanceledException) when (disposed || Aborted.IsCancellationRequested)
         {
@@ -136,13 +137,13 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         }
         catch (Exception ex) when (ex is AmbiguousEntityException || SafeErrors.IsUserFacing(ex))
         {
-            Snackbar.Add(L.Localize(ex.Message), Severity.Error);
+            Toast.Error(L.Localize(ex.Message));
         }
         catch (Exception ex)
         {
             // Messages of framework/library exceptions (SQL, paths, internals) are logged, not shown.
             LoggerFactory.CreateLogger(GetType()).LogError(ex, "UI operation failed");
-            Snackbar.Add(L["UnexpectedError"], Severity.Error);
+            Toast.Error(L["UnexpectedError"]);
         }
         return false;
     }

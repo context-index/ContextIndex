@@ -1,0 +1,21 @@
+.ci-page ::deep .ci-project-enabled { align-self: end; min-height: var(--ci-control-h); align-items: center; }
+.ci-policy-line { display: block; margin-top: 4px; }
+.ci-link-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
+.ci-link-row ::deep .ci-field { flex: 1 1 220px; }
+.ci-savebar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 15;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--ci-radius-lg);
+    border: 1px solid var(--ci-border);
+    background: color-mix(in srgb, var(--ci-surface) 94%, transparent);
+    backdrop-filter: blur(6px);
+}
+.ci-savebar-dirty { border-color: var(--ci-warning-strong-border); box-shadow: var(--ci-shadow-overlay); }
+.ci-page ::deep .ci-danger-zone { border-color: var(--ci-error-border); }
+.ci-danger-text { flex: 1 1 320px; }

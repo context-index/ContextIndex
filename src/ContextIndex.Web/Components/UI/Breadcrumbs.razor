@@ -1,0 +1,33 @@
+@inject IStringLocalizer<SharedResource> L
+<nav aria-label="@L["Breadcrumb"]" class="ci-breadcrumbs @Class" data-testid="breadcrumbs">
+    <ol role="list">
+        @for (var i = 0; i < Items.Count; i++)
+        {
+            var crumb = Items[i];
+            var last = i == Items.Count - 1;
+            <li>
+                @if (last)
+                {
+                    <span aria-current="page" class="ci-crumb-current">@crumb.Label</span>
+                }
+                else if (!string.IsNullOrEmpty(crumb.Href))
+                {
+                    <a href="@crumb.Href">@crumb.Label</a>
+                }
+                else
+                {
+                    <span>@crumb.Label</span>
+                }
+                @if (!last)
+                {
+                    <span class="ci-crumb-sep" aria-hidden="true">/</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Crumb> Items { get; set; } = [];
+    [Parameter] public string? Class { get; set; }
+}

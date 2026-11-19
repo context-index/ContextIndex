@@ -1,0 +1,49 @@
+@inject IStringLocalizer<SharedResource> L
+@* Evidence certainty: Verified (solid), Documented (blue), Inferred (dashed amber), Unknown (neutral). *@
+<span class="ci-certainty ci-certainty-@Normalized @Class" data-certainty="@Normalized" title="@Description" @attributes="AdditionalAttributes">
+    <Icon Path="@IconPath" Size="12" StrokeWidth="2.4" />
+    <span>@Text</span>
+</span>
+
+@code {
+    /// <summary>verified | documented | inferred | unknown (potential = inferred, unresolved = unknown).</summary>
+    [Parameter, EditorRequired] public string? Certainty { get; set; }
+    /// <summary>Longer label ("Verified in code").</summary>
+    [Parameter] public bool Long { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string Normalized => (Certainty ?? "").Trim().ToLowerInvariant() switch
+    {
+        "potential" => "inferred",
+        "verified" => "verified",
+        "documented" => "documented",
+        "inferred" => "inferred",
+        _ => "unknown",
+    };
+
+    private string Text => Label ?? Normalized switch
+    {
+        "verified" => Long ? L["CertaintyVerifiedLong"] : L["CertaintyVerified"],
+        "documented" => L["CertaintyDocumented"],
+        "inferred" => L["CertaintyInferred"],
+        _ => L["CertaintyUnknown"],
+    };
+
+    private string Description => Normalized switch
+    {
+        "verified" => L["CertaintyVerifiedHint"],
+        "documented" => L["CertaintyDocumentedHint"],
+        "inferred" => L["CertaintyInferredHint"],
+        _ => L["CertaintyUnknownHint"],
+    };
+
+    private string IconPath => Normalized switch
+    {
+        "verified" => Icons.Check,
+        "documented" => Icons.File,
+        "inferred" => Icons.Sparkle,
+        _ => Icons.Help,
+    };
+}
