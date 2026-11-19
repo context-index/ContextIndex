@@ -34,7 +34,7 @@ public sealed class OnnxEmbeddingEquivalenceTests
     }
 
     /// <summary>Realistic passages: chunks of this repository's sources and documentation of very different lengths.</summary>
-    private static List<string> Passages()
+    internal static List<string> Passages()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources not found.");

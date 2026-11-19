@@ -13,6 +13,7 @@ public sealed class ContextIndexOptions
     public DatabaseOptions Database { get; set; } = new();
     public PluginOptions Plugins { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
+    public EmbeddingOptions Embeddings { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
     public ExternalOidcOptions Oidc { get; set; } = new();
     public OAuthServerOptions OAuth { get; set; } = new();
@@ -89,6 +90,28 @@ public sealed class ModelOptions
     /// corporate networks. Default: the upstream repository. Downloaded files are verified by SHA-256 either way.
     /// </summary>
     public string? DownloadBaseUrl { get; set; }
+}
+
+/// <summary>Hardware used by the built-in local ONNX embedding provider.</summary>
+public enum EmbeddingAcceleration
+{
+    /// <summary>
+    /// GPU (DirectML) for models that profit from it (the fp16 catalog model) when this build includes DirectML and a GPU is
+    /// usable; CPU otherwise. The int8 default model always runs on the CPU (fastest there).
+    /// </summary>
+    Auto = 0,
+    /// <summary>Always the CPU.</summary>
+    Cpu = 1,
+    /// <summary>DirectML (Windows GPU) for any model; falls back to the CPU when DirectML is unavailable.</summary>
+    DirectML = 2,
+}
+
+public sealed class EmbeddingOptions
+{
+    /// <summary>Execution hardware of the local ONNX provider. Default: <see cref="EmbeddingAcceleration.Auto"/>.</summary>
+    public EmbeddingAcceleration Acceleration { get; set; } = EmbeddingAcceleration.Auto;
+    /// <summary>DirectML adapter index (DXGI enumeration order, 0 = first adapter).</summary>
+    public int DeviceId { get; set; }
 }
 
 public sealed class RemoteMcpOptions

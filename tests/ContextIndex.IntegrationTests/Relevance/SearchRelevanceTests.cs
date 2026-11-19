@@ -88,7 +88,7 @@ public sealed class MultilingualRelevanceTests
 {
     private static string? ModelDirectory => Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
 
-    private static readonly (string Path, string Text)[] Documents =
+    internal static readonly (string Path, string Text)[] Documents =
     [
         ("en/cancellation.md", "# Order cancellation\n\nCustomers can cancel an order within 14 days. The refund is paid back to the original payment method.\n"),
         ("de/lagerbestand.md", "# Lagerbestand\n\nDer Lagerbestand sinkt mit jeder Auslieferung. Fällt er unter den Mindestbestand, wird beim Lieferanten automatisch Ware nachgeordert.\n"),
@@ -157,11 +157,21 @@ public sealed class MultilingualRelevanceTests
     }
 
     /// <summary>The built-in ONNX provider, reading the model from the test model folder instead of the data directory.</summary>
-    private sealed class LocalModelFactory(string modelsDirectory) : IEmbeddingProviderFactory
+    /// <remarks><c>CONTEXTINDEX_TEST_EMBEDDINGS_ACCELERATION</c> (Auto, Cpu, DirectML) selects the hardware; default Auto.</remarks>
+    internal sealed class LocalModelFactory(string modelsDirectory) : IEmbeddingProviderFactory
     {
         public const string Id = "onnx-test";
         public string ProviderId => Id;
         public string DisplayName => "ONNX (test model folder)";
-        public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) => new OnnxEmbeddingProvider(profile, modelsDirectory);
+
+        public static Infrastructure.Configuration.EmbeddingOptions Options => new()
+        {
+            Acceleration = Enum.TryParse<Infrastructure.Configuration.EmbeddingAcceleration>(
+                Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EMBEDDINGS_ACCELERATION"), true, out var acceleration)
+                ? acceleration : Infrastructure.Configuration.EmbeddingAcceleration.Auto,
+        };
+
+        public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) =>
+            new OnnxEmbeddingProvider(profile, modelsDirectory, OnnxEmbeddingProvider.DefaultParallelism, Options);
     }
 }

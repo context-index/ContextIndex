@@ -1,0 +1,890 @@
+[
+ {
+  "id": "cosmos-autoindex",
+  "query": "configure the automatic indexing policy of a Cosmos container with a fluent API",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Builders/CosmosAutomaticIndexingBuilder.cs"
+  ]
+ },
+ {
+  "id": "sqlserver-output-triggers",
+  "query": "tables that have triggers must not use the OUTPUT clause when saving changes",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Conventions/SqlServerOutputClauseConvention.cs"
+  ]
+ },
+ {
+  "id": "reveng-options",
+  "query": "options for reverse engineering a model from an existing database",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Scaffolding/ModelReverseEngineerOptions.cs"
+  ]
+ },
+ {
+  "id": "sqlite-migrations-sql",
+  "query": "generate SQL for migrations on SQLite",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Migrations/SqliteMigrationsSqlGenerator.cs"
+  ]
+ },
+ {
+  "id": "cosmos-autotx-event",
+  "query": "diagnostic event payload for Cosmos auto transaction behavior",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Diagnostics/AutoTransactionBehaviorEventData.cs"
+  ]
+ },
+ {
+  "id": "sqlite-apply",
+  "query": "SQLite has no APPLY support so lateral joins are flattened using table valued functions",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Query/Internal/SqliteApplyFlatteningExpressionVisitor.cs"
+  ]
+ },
+ {
+  "id": "precision-attr",
+  "query": "attribute to set the allowed precision of a numeric property",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/PrecisionAttribute.cs"
+  ]
+ },
+ {
+  "id": "designtime-services",
+  "query": "register design-time services in the dependency injection container",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/DesignTimeServiceCollectionExtensions.cs"
+  ]
+ },
+ {
+  "id": "delete-behavior-attr",
+  "query": "attribute on a navigation to choose what happens to dependents when the principal is deleted",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/DeleteBehaviorAttribute.cs"
+  ]
+ },
+ {
+  "id": "vector-search-result",
+  "query": "result object returned by a SQL Server vector similarity search",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Extensions/VectorSearchResult.cs"
+  ]
+ },
+ {
+  "id": "sqlite-event-ids",
+  "query": "event identifiers for messages logged by the SQLite provider",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Diagnostics/SqliteEventId.cs"
+  ]
+ },
+ {
+  "id": "fulltext-catalog-builder",
+  "query": "configure a SQL Server full-text catalog",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Builders/SqlServerFullTextCatalogBuilder.cs"
+  ]
+ },
+ {
+  "id": "sqlite-datareader",
+  "query": "read the rows returned by a command executed against a SQLite database",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteDataReader.cs"
+  ]
+ },
+ {
+  "id": "comment-attr",
+  "query": "attribute that puts a comment on the database table or column",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/CommentAttribute.cs"
+  ]
+ },
+ {
+  "id": "cosmos-linq",
+  "query": "Cosmos specific LINQ query operators",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Extensions/CosmosQueryableExtensions.cs"
+  ]
+ },
+ {
+  "id": "context-activator",
+  "query": "create an instance of the DbContext at design time",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/DbContextActivator.cs"
+  ]
+ },
+ {
+  "id": "sqlite-transaction",
+  "query": "a transaction against a SQLite database connection",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteTransaction.cs"
+  ]
+ },
+ {
+  "id": "vector-search-warning",
+  "query": "warn when a vector search query has no approximate limit",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Query/Internal/SqlServerVectorSearchWithoutApproximateDetector.cs"
+  ]
+ },
+ {
+  "id": "sqlserver-json-quirks",
+  "query": "post-processing rewrite of queries to work around SQL Server JSON quirks",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Query/Internal/SqlServerJsonPostprocessor.cs"
+  ]
+ },
+ {
+  "id": "data-compression",
+  "query": "which kind of data compression an index uses",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/DataCompressionType.cs"
+  ]
+ },
+ {
+  "id": "query-locator",
+  "query": "static analysis that finds LINQ queries in user code for precompilation",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Query/Internal/QueryLocator.cs"
+  ]
+ },
+ {
+  "id": "sqlite-factory",
+  "query": "factory that creates the ADO.NET objects of the SQLite library",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteFactory.cs"
+  ]
+ },
+ {
+  "id": "migration-op-csharp",
+  "query": "generate C# code that creates migration operations",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Migrations/Design/CSharpMigrationOperationGenerator.cs"
+  ]
+ },
+ {
+  "id": "cosmos-many-to-many",
+  "query": "join entity for many-to-many relationships in Cosmos with a shared partition key",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosManyToManyJoinEntityTypeConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlite-functions",
+  "query": "database functions available in queries for the SQLite provider",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Extensions/SqliteDbFunctionsExtensions.cs"
+  ]
+ },
+ {
+  "id": "backing-field-attr",
+  "query": "name the backing field that stores a property value",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/BackingFieldAttribute.cs"
+  ]
+ },
+ {
+  "id": "inmemory-options",
+  "query": "configure the in-memory database provider options",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.InMemory/Infrastructure/InMemoryDbContextOptionsBuilder.cs"
+  ]
+ },
+ {
+  "id": "cosmos-container-name",
+  "query": "use the context class name as the default container name",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/ContextContainerConvention.cs"
+  ]
+ },
+ {
+  "id": "pluralizer",
+  "query": "turn identifiers into plural or singular form",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/IPluralizer.cs"
+  ]
+ },
+ {
+  "id": "compiled-model-options",
+  "query": "options for generating source code of a compiled model",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Scaffolding/CompiledModelCodeGenerationOptions.cs"
+  ]
+ },
+ {
+  "id": "transient-errors",
+  "query": "detect transient SQL Server failures that can be retried",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Storage/Internal/SqlServerTransientExceptionDetector.cs"
+  ]
+ },
+ {
+  "id": "json-each",
+  "query": "expression for the SQLite json_each table function in the SQL tree",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Query/Internal/SqlExpressions/JsonEachExpression.cs"
+  ]
+ },
+ {
+  "id": "conflicting-valuegen",
+  "query": "event data when value generation strategies conflict",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Diagnostics/ConflictingValueGenerationStrategiesEventData.cs"
+  ]
+ },
+ {
+  "id": "json-object",
+  "query": "expression representing a SQL Server JSON_OBJECT call",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Query/Internal/SqlExpressions/SqlServerJsonObjectExpression.cs"
+  ]
+ },
+ {
+  "id": "language-service",
+  "query": "service resolved by the programming language it supports",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/ILanguageBasedService.cs"
+  ]
+ },
+ {
+  "id": "cosmos-readitem",
+  "query": "turn Cosmos queries into point reads and extract partition key comparisons",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Query/Internal/CosmosReadItemAndPartitionKeysExtractor.cs"
+  ]
+ },
+ {
+  "id": "drop-database-op",
+  "query": "migration operation that drops a SQL Server database",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Migrations/Operations/SqlServerDropDatabaseOperation.cs"
+  ]
+ },
+ {
+  "id": "sqlite-parameter",
+  "query": "a parameter with its value for a SQLite command",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteParameter.cs"
+  ]
+ },
+ {
+  "id": "cosmos-valuegen",
+  "query": "store generated values on add for primary key properties in Cosmos",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosValueGenerationConvention.cs"
+  ]
+ },
+ {
+  "id": "lazy-loader-ext",
+  "query": "helpers to make lazy loading convenient from entity classes",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/Infrastructure/LazyLoaderExtensions.cs"
+  ]
+ },
+ {
+  "id": "inmemory-root",
+  "query": "share in-memory databases across context instances and service providers",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.InMemory/Storage/InMemoryDatabaseRoot.cs"
+  ]
+ },
+ {
+  "id": "namespace-sort",
+  "query": "sort using directives so that System namespaces come first",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/NamespaceComparer.cs"
+  ]
+ },
+ {
+  "id": "cosmos-unconstrained-fk",
+  "query": "Cosmos does not enforce foreign key constraints between documents",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosUnconstrainedForeignKeyConvention.cs"
+  ]
+ },
+ {
+  "id": "temporal-tables",
+  "query": "temporal table settings for entities mapped to system-versioned tables",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Conventions/SqlServerTemporalConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlite-cache-mode",
+  "query": "shared or private cache mode when opening a SQLite connection",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteCacheMode.cs"
+  ]
+ },
+ {
+  "id": "templated-generator",
+  "query": "base class for code generators that use text templates",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Design/Scaffolding/TemplatedModelGenerator.cs"
+  ]
+ },
+ {
+  "id": "create-database-op",
+  "query": "migration operation that creates a SQL Server database",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Migrations/Operations/SqlServerCreateDatabaseOperation.cs"
+  ]
+ },
+ {
+  "id": "sqlite-valuegen-strategy",
+  "query": "strategies for generating key values from SQLite columns",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Metadata/SqliteValueGenerationStrategy.cs"
+  ]
+ },
+ {
+  "id": "cosmos-json-id",
+  "query": "map the primary key and discriminator to the JSON id property",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosJsonIdConvention.cs"
+  ]
+ },
+ {
+  "id": "delete-behavior",
+  "query": "how deletes cascade to dependent entities when a relationship is severed",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/DeleteBehavior.cs"
+  ]
+ },
+ {
+  "id": "proxies",
+  "query": "enable proxies for lazy loading and change tracking",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Proxies/ProxiesExtensions.cs"
+  ]
+ },
+ {
+  "id": "store-generation-conflict",
+  "query": "a property must not have a default value and a computed column at the same time",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Conventions/SqlServerStoreGenerationConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlite-type-affinity",
+  "query": "type affinities of columns in SQLite tables",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteType.cs"
+  ]
+ },
+ {
+  "id": "cosmos-session-tokens",
+  "query": "how session tokens of Cosmos DB are managed",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Infrastructure/SessionTokenManagementMode.cs"
+  ]
+ },
+ {
+  "id": "primary-key-attr",
+  "query": "attribute declaring the primary key of an entity class",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/PrimaryKeyAttribute.cs"
+  ]
+ },
+ {
+  "id": "unicode-attr",
+  "query": "attribute to store a property as unicode text",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/UnicodeAttribute.cs"
+  ]
+ },
+ {
+  "id": "fulltext-change-tracking",
+  "query": "change tracking mode of a full-text index",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/FullTextChangeTracking.cs"
+  ]
+ },
+ {
+  "id": "id-discriminator",
+  "query": "whether the discriminator value is included in the JSON id",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/IdDiscriminatorMode.cs"
+  ]
+ },
+ {
+  "id": "vector-autoload",
+  "query": "vector columns are not loaded automatically",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Conventions/SqlServerAutoLoadConvention.cs"
+  ]
+ },
+ {
+  "id": "cosmos-fragment",
+  "query": "SQL fragment inserted verbatim into a Cosmos query",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Query/Internal/Expressions/FragmentExpression.cs"
+  ]
+ },
+ {
+  "id": "defining-query-rewrite",
+  "query": "rewrite DbSet access inside query filters for the in-memory provider",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.InMemory/Metadata/Conventions/DefiningQueryRewritingConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlserver-temporal-relationship-discovery",
+  "query": "discover relationships from navigation properties for Cosmos entities",
+  "lang": "en",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosRelationshipDiscoveryConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlserver-output-triggers.de",
+  "query": "Tabellen mit Triggern dürfen beim Speichern keine OUTPUT-Klausel verwenden",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Conventions/SqlServerOutputClauseConvention.cs"
+  ]
+ },
+ {
+  "id": "reveng-options.de",
+  "query": "Optionen für das Reverse Engineering eines Modells aus einer bestehenden Datenbank",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.Design/Scaffolding/ModelReverseEngineerOptions.cs"
+  ]
+ },
+ {
+  "id": "transient-errors.de",
+  "query": "vorübergehende SQL-Server-Fehler erkennen, die wiederholt werden können",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Storage/Internal/SqlServerTransientExceptionDetector.cs"
+  ]
+ },
+ {
+  "id": "sqlite-transaction.de",
+  "query": "eine Transaktion auf einer SQLite-Datenbankverbindung",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteTransaction.cs"
+  ]
+ },
+ {
+  "id": "delete-behavior.de",
+  "query": "wie sich Löschungen auf abhängige Entitäten auswirken, wenn eine Beziehung getrennt wird",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/DeleteBehavior.cs"
+  ]
+ },
+ {
+  "id": "pluralizer.de",
+  "query": "Bezeichner in Plural- oder Singularform umwandeln",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/IPluralizer.cs"
+  ]
+ },
+ {
+  "id": "inmemory-root.de",
+  "query": "In-Memory-Datenbanken über mehrere Kontextinstanzen hinweg gemeinsam nutzen",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.InMemory/Storage/InMemoryDatabaseRoot.cs"
+  ]
+ },
+ {
+  "id": "cosmos-session-tokens.de",
+  "query": "wie Sitzungstoken von Cosmos DB verwaltet werden",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Infrastructure/SessionTokenManagementMode.cs"
+  ]
+ },
+ {
+  "id": "comment-attr.de",
+  "query": "Attribut, das einen Kommentar an die Datenbanktabelle oder Spalte schreibt",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/CommentAttribute.cs"
+  ]
+ },
+ {
+  "id": "temporal-tables.de",
+  "query": "Einstellungen für temporale Tabellen von Entitäten mit Systemversionierung",
+  "lang": "de",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Conventions/SqlServerTemporalConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlite-migrations-sql.fr",
+  "query": "générer le SQL des migrations pour SQLite",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Migrations/SqliteMigrationsSqlGenerator.cs"
+  ]
+ },
+ {
+  "id": "query-locator.fr",
+  "query": "analyse statique qui trouve les requêtes LINQ dans le code utilisateur pour la précompilation",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.Design/Query/Internal/QueryLocator.cs"
+  ]
+ },
+ {
+  "id": "cosmos-unconstrained-fk.fr",
+  "query": "Cosmos n’impose pas de contraintes de clé étrangère entre les documents",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosUnconstrainedForeignKeyConvention.cs"
+  ]
+ },
+ {
+  "id": "sqlite-datareader.fr",
+  "query": "lire les lignes renvoyées par une commande exécutée sur une base SQLite",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteDataReader.cs"
+  ]
+ },
+ {
+  "id": "namespace-sort.fr",
+  "query": "trier les directives using pour que les espaces de noms System viennent en premier",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/NamespaceComparer.cs"
+  ]
+ },
+ {
+  "id": "drop-database-op.fr",
+  "query": "opération de migration qui supprime une base de données SQL Server",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Migrations/Operations/SqlServerDropDatabaseOperation.cs"
+  ]
+ },
+ {
+  "id": "proxies.fr",
+  "query": "activer les proxys pour le chargement différé et le suivi des modifications",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.Proxies/ProxiesExtensions.cs"
+  ]
+ },
+ {
+  "id": "sqlite-type-affinity.fr",
+  "query": "affinités de type des colonnes dans les tables SQLite",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteType.cs"
+  ]
+ },
+ {
+  "id": "data-compression.fr",
+  "query": "quel type de compression de données un index utilise",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/DataCompressionType.cs"
+  ]
+ },
+ {
+  "id": "cosmos-many-to-many.fr",
+  "query": "entité de jointure pour les relations plusieurs-à-plusieurs dans Cosmos avec une clé de partition partagée",
+  "lang": "fr",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosManyToManyJoinEntityTypeConvention.cs"
+  ]
+ },
+ {
+  "id": "context-activator.it",
+  "query": "creare un’istanza del DbContext in fase di progettazione",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.Design/Design/DbContextActivator.cs"
+  ]
+ },
+ {
+  "id": "precision-attr.it",
+  "query": "attributo per impostare la precisione consentita di una proprietà numerica",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/PrecisionAttribute.cs"
+  ]
+ },
+ {
+  "id": "sqlite-cache-mode.it",
+  "query": "modalità di cache condivisa o privata quando si apre una connessione SQLite",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/Microsoft.Data.Sqlite.Core/SqliteCacheMode.cs"
+  ]
+ },
+ {
+  "id": "vector-search-result.it",
+  "query": "risultato restituito da una ricerca di similarità vettoriale in SQL Server",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Extensions/VectorSearchResult.cs"
+  ]
+ },
+ {
+  "id": "cosmos-json-id.it",
+  "query": "mappare la chiave primaria e il discriminatore alla proprietà JSON id",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.Cosmos/Metadata/Conventions/CosmosJsonIdConvention.cs"
+  ]
+ },
+ {
+  "id": "create-database-op.it",
+  "query": "operazione di migrazione che crea un database SQL Server",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Migrations/Operations/SqlServerCreateDatabaseOperation.cs"
+  ]
+ },
+ {
+  "id": "unicode-attr.it",
+  "query": "attributo per memorizzare una proprietà come testo unicode",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/UnicodeAttribute.cs"
+  ]
+ },
+ {
+  "id": "lazy-loader-ext.it",
+  "query": "metodi di supporto per rendere comodo il caricamento lazy dalle classi entità",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.Abstractions/Infrastructure/LazyLoaderExtensions.cs"
+  ]
+ },
+ {
+  "id": "fulltext-catalog-builder.it",
+  "query": "configurare un catalogo full-text di SQL Server",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.SqlServer/Metadata/Builders/SqlServerFullTextCatalogBuilder.cs"
+  ]
+ },
+ {
+  "id": "sqlite-functions.it",
+  "query": "funzioni di database disponibili nelle query per il provider SQLite",
+  "lang": "it",
+  "relevant": [
+   "efcore:src/EFCore.Sqlite.Core/Extensions/SqliteDbFunctionsExtensions.cs"
+  ]
+ },
+ {
+  "id": "ex-inventory",
+  "query": "inventory decreases after confirmed orders",
+  "lang": "en",
+  "relevant": [
+   "legacy:1.2.4 Inventory.md"
+  ]
+ },
+ {
+  "id": "ex-orders-workflow",
+  "query": "order workflow updates inventory",
+  "lang": "en",
+  "relevant": [
+   "legacy:1.2.3 Orders.md"
+  ]
+ },
+ {
+  "id": "ex-rest-client",
+  "query": "REST client of the shop backend used by the mobile app",
+  "lang": "en",
+  "relevant": [
+   "shop:mobile/lib/api/orders_api.dart"
+  ]
+ },
+ {
+  "id": "ex-order-mgmt",
+  "query": "closing an order sets the status",
+  "lang": "en",
+  "relevant": [
+   "shop:docs/1.1 Order Management.md"
+  ]
+ },
+ {
+  "id": "ex-data-access",
+  "query": "data access for orders with raw SQL",
+  "lang": "en",
+  "relevant": [
+   "shop:backend/Orders.cs"
+  ]
+ },
+ {
+  "id": "ex-independent",
+  "query": "legacy application SQL Server databases shared API integrations",
+  "lang": "en",
+  "relevant": [
+   "legacy:Independent.md"
+  ]
+ },
+ {
+  "id": "ex-inventory.de",
+  "query": "Lagerbestand sinkt nach bestätigten Bestellungen",
+  "lang": "de",
+  "relevant": [
+   "legacy:1.2.4 Inventory.md"
+  ]
+ },
+ {
+  "id": "ex-schema.fr",
+  "query": "schéma de base de données avec procédure stockée pour clôturer une commande",
+  "lang": "fr",
+  "relevant": [
+   "shop:database/schema.sql"
+  ]
+ },
+ {
+  "id": "m-de-en",
+  "query": "Wie viele Zeichen muss ein Passwort mindestens haben?",
+  "lang": "de",
+  "relevant": [
+   "multi:en/passwords.md"
+  ]
+ },
+ {
+  "id": "m-fr-de",
+  "query": "Qui approuve les demandes de vacances des employés ?",
+  "lang": "fr",
+  "relevant": [
+   "multi:de/urlaub.md"
+  ]
+ },
+ {
+  "id": "m-fr-it",
+  "query": "Quand les factures mensuelles sont-elles envoyées au client ?",
+  "lang": "fr",
+  "relevant": [
+   "multi:it/fatturazione.md"
+  ]
+ },
+ {
+  "id": "m-en-it",
+  "query": "When are invoices generated?",
+  "lang": "en",
+  "relevant": [
+   "multi:it/fatturazione.md"
+  ]
+ },
+ {
+  "id": "m-en-fr",
+  "query": "How long are nightly database backups kept?",
+  "lang": "en",
+  "relevant": [
+   "multi:fr/sauvegarde.md"
+  ]
+ },
+ {
+  "id": "m-de-de",
+  "query": "Wann wird Ware beim Lieferanten nachbestellt?",
+  "lang": "de",
+  "relevant": [
+   "multi:de/lagerbestand.md"
+  ]
+ },
+ {
+  "id": "m-it-it",
+  "query": "Quando si tiene la riunione settimanale del team?",
+  "lang": "it",
+  "relevant": [
+   "multi:it/riunioni.md"
+  ]
+ },
+ {
+  "id": "m-fr-fr",
+  "query": "Combien de temps faut-il pour expédier un colis ?",
+  "lang": "fr",
+  "relevant": [
+   "multi:fr/livraison.md"
+  ]
+ },
+ {
+  "id": "m-en-en",
+  "query": "Can I get my money back after cancelling a purchase?",
+  "lang": "en",
+  "relevant": [
+   "multi:en/cancellation.md"
+  ]
+ },
+ {
+  "id": "m-it-de",
+  "query": "Che cosa offre la mensa ogni giorno?",
+  "lang": "it",
+  "relevant": [
+   "multi:de/kantine.md"
+  ]
+ },
+ {
+  "id": "m-de-en2",
+  "query": "Wo parken Besucher?",
+  "lang": "de",
+  "relevant": [
+   "multi:en/parking.md"
+  ]
+ }
+]
