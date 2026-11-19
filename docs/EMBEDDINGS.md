@@ -23,17 +23,17 @@ chunks of at most 2,400 characters fit completely); multilingual-e5-small is lim
 
 Based on the measurements below (Recall@10 / MRR@10 on 111 queries, passage throughput on the CPU):
 
-* **multilingual-e5-small – Fastest (factory default).** The smallest and by far the quickest model (68 chunks/s); hybrid search finds
+* **multilingual-e5-small – Fastest (factory default).** The smallest and by far the quickest model (66 chunks/s); hybrid search finds
   the relevant document in the top 10 for 95.5 % of the queries (MRR@10 0.687). The right choice for large repositories, slow
   machines and as a start.
 * **EmbeddingGemma 300M – best quality, also for code.** The highest MRR@10 of the catalog in semantic (0.795) and hybrid
   (0.761) search, also for the source-code queries, with semantic Recall@10 99.1 % (default: 91.9 %). About 4× slower than the
-  default (17.5 chunks/s) but the fastest of the larger models and only 217 MB. Requires accepting the Gemma Terms of Use.
+  default (17.1 chunks/s) but the fastest of the larger models and only 217 MB. Requires accepting the Gemma Terms of Use.
 * **Snowflake Arctic Embed L v2.0 – the Apache-2.0 alternative.** Practically the same quality as EmbeddingGemma (the only model
-  with semantic Recall@10 100 %; MRR@10 0.787 semantic / 0.750 hybrid) under a permissive license, at half of EmbeddingGemma's
-  speed (8.8 chunks/s, 587 MB).
+  with semantic Recall@10 100 %; MRR@10 0.787 semantic / 0.750 hybrid) under a permissive license, at a bit more than half of
+  EmbeddingGemma's speed (9.9 chunks/s, 587 MB).
 * **BGE-M3** (hybrid 98.2 % / 0.741) and **Qwen3-Embedding 0.6B** (hybrid 95.5 % / 0.720) are full-precision models of 2.3–2.4 GB
-  and 15–17× slower than the default on the CPU, without a quality advantage on this evaluation set. Consider them only with GPU
+  and 17–23× slower than the default on the CPU, without a quality advantage on this evaluation set. Consider them only with GPU
   acceleration or for very long inputs (8k/32k tokens). Qwen3-Embedding is offered in full precision because its int8 and 4-bit
   exports measurably damage the vectors (see below).
 
@@ -70,7 +70,7 @@ preset (prompts, pooling, 1,024 input tokens; e5: 512) with the built-in ONNX pr
 | BGE-M3 | 92.9 % / 0.810 · 92.9 % / 0.687 | 95.8 % / 0.708 · 98.6 % / 0.763 | 100 % / 0.696 · 100 % / 0.726 | 100 % / 0.757 · 100 % / 0.688 |
 | Qwen3-Embedding 0.6B (fp32) | 92.9 % / 0.821 · 92.9 % / 0.735 | 100 % / 0.737 · 98.6 % / 0.741 | 92.9 % / 0.701 · 78.6 % / 0.613 | 100 % / 0.764 · 100 % / 0.704 |
 
-**Speed (CPU, measured under contention – other workloads ran on the machine; not final numbers)**
+**Speed (CPU, measured one model at a time on an otherwise idle machine)**
 
 Reference machine: AMD Ryzen AI 9 HX 370 (12 cores / 24 threads), 32 GB, Windows 11, 12 inference workers. Throughput: passages
 per second for a fixed sample of 2,000 corpus chunks (1,138 characters on average), one model at a time. Indexing: indexing and
@@ -78,13 +78,14 @@ embedding the whole evaluation corpus (14,944 chunks).
 
 | Model | Download | Passages/s | Relative | Indexing the corpus |
 |---|---|---|---|---|
-| multilingual-e5-small | 135 MB | 68.2 | 1× | 271 s |
-| EmbeddingGemma 300M | 217 MB | 17.5 | 3.9× slower | 1,199 s |
-| Snowflake Arctic Embed L v2.0 | 587 MB | 8.8 | 7.8× slower | 1,658 s |
-| BGE-M3 | 2.3 GB | 4.4 | 15.5× slower | 4,130 s |
-| Qwen3-Embedding 0.6B (fp32) | 2.4 GB | 4.0 | 17× slower | 4,690 s (partly concurrent with another measurement) |
+| multilingual-e5-small | 135 MB | 65.9 | 1× | 271 s |
+| EmbeddingGemma 300M | 217 MB | 17.1 | 3.9× slower | 1,199 s |
+| Snowflake Arctic Embed L v2.0 | 587 MB | 9.9 | 6.7× slower | 1,658 s |
+| BGE-M3 | 2.3 GB | 3.8 | 17× slower | 4,130 s |
+| Qwen3-Embedding 0.6B (fp32) | 2.4 GB | 2.9 | 23× slower | 4,690 s |
 
-The UI scales the passages/s by the number of processor cores of the server to estimate re-embedding times.
+The "Indexing the corpus" column comes from the earlier quality runs, which shared the machine with other workloads; treat it
+as an upper bound. The UI scales the passages/s by the number of processor cores of the server to estimate re-embedding times.
 
 **Fidelity of the published ONNX exports.** Every pipeline was checked against a reference: identical token ids (Hugging Face
 `tokenizers`/`transformers`) and the vectors of 24 queries and passages compared by cosine similarity. ContextIndex reproduces the

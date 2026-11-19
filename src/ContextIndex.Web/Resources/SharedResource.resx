@@ -1886,11 +1886,11 @@
   <data name="ModelBadgeBest" xml:space="preserve"><value>Best quality, also for code</value></data>
   <data name="ModelBadgeLarge" xml:space="preserve"><value>High quality, large</value></data>
   <data name="LicenseAcceptanceRequired" xml:space="preserve"><value>License acceptance required</value></data>
-  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Smallest and fastest (68 chunks/s on the reference CPU); baseline quality (hybrid search: Recall@10 95.5 %, MRR@10 0.687). Good for large repositories and slower machines.</value></data>
+  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Smallest and fastest (66 chunks/s on the reference CPU); baseline quality (hybrid search: Recall@10 95.5 %, MRR@10 0.687). Good for large repositories and slower machines.</value></data>
   <data name="ModelAdvice_embeddinggemma_300m" xml:space="preserve"><value>Best measured quality, also for source code (MRR@10 0.795 semantic / 0.761 hybrid, semantic Recall@10 99.1 %); about 4× slower than the default. Requires accepting the Gemma Terms of Use.</value></data>
-  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Full-precision 2.4 GB model; measured below EmbeddingGemma and Arctic Embed (hybrid MRR@10 0.720) and the slowest model on the CPU (about 17× slower than the default). Only worthwhile with GPU acceleration or very long inputs.</value></data>
-  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>High quality (hybrid search: Recall@10 98.2 %, MRR@10 0.741), but a 2.3 GB full-precision model, about 15× slower than the default on the CPU. Mainly for GPUs or very long inputs.</value></data>
-  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Practically the quality of EmbeddingGemma (semantic Recall@10 100 %, MRR@10 0.787) under the permissive Apache-2.0 license; about 8× slower than the default.</value></data>
+  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Full-precision 2.4 GB model; measured below EmbeddingGemma and Arctic Embed (hybrid MRR@10 0.720) and the slowest model on the CPU (about 23× slower than the default). Only worthwhile with GPU acceleration or very long inputs.</value></data>
+  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>High quality (hybrid search: Recall@10 98.2 %, MRR@10 0.741), but a 2.3 GB full-precision model, about 17× slower than the default on the CPU. Mainly for GPUs or very long inputs.</value></data>
+  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Practically the quality of EmbeddingGemma (semantic Recall@10 100 %, MRR@10 0.787) under the permissive Apache-2.0 license; about 7× slower than the default.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Only for GPU acceleration (DirectML): on the CPU the int8 default is faster. Not part of the quality comparison.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>The default model in half precision for GPU inference (DirectML on Windows); its vectors form a space of their own. About 252 MB.</value></data>
   <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 118 MB.</value></data>
@@ -1903,7 +1903,7 @@
   <data name="ModelSizes" xml:space="preserve"><value>download {0} · on disk {1}</value></data>
   <data name="ModelLicense" xml:space="preserve"><value>license</value></data>
   <data name="ModelMeasured" xml:space="preserve"><value>measured: Recall@10 {0} · MRR@10 {1} (hybrid search, evaluation set)</value></data>
-  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} chunks/s on this machine – a rough estimate from {1} chunks/s measured on a 24-thread reference CPU under load; compare the models relative to each other</value></data>
+  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} chunks/s on this machine – a rough estimate from {1} chunks/s measured on an otherwise idle 24-thread reference CPU, one model at a time; actual speed depends on the CPU and the text lengths</value></data>
   <data name="ModelInUseBy" xml:space="preserve"><value>Used by the profiles: {0}</value></data>
   <data name="DeleteModel" xml:space="preserve"><value>Delete files</value></data>
   <data name="DeleteModelNamed" xml:space="preserve"><value>Delete the files of {0}</value></data>
@@ -1926,7 +1926,7 @@
   <data name="UseModelSetDefault" xml:space="preserve"><value>Make it the system default (all projects without an own profile)</value></data>
   <data name="UseModelNoProjects" xml:space="preserve"><value>No project uses this profile yet. Make it the default or select it on a project page.</value></data>
   <data name="UseModelAffected" xml:space="preserve"><value>{0} project(s) will use this model: {1}</value></data>
-  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} chunks need new vectors – estimated time ≈ {1} on this machine (a rough estimate from speeds measured under load).</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} chunks need new vectors – estimated time ≈ {1} on this machine (a rough estimate from the measured reference speeds).</value></data>
   <data name="UseModelUpToDate" xml:space="preserve"><value>All chunks already have vectors of this model.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Switching the model creates a new vector space, so the affected projects must be re-embedded. Vectors of the previous model are kept until the daily maintenance removes vectors that no profile uses – switching back before then needs no re-embedding. Until the new vectors exist, semantic search of these projects finds only re-embedded chunks; keyword search keeps working.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Re-embed now (queue indexing runs for the affected projects)</value></data>
