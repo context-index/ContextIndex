@@ -72,6 +72,14 @@ jobs:
         run: |
           ./tests/ContextIndex.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
           dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+      - name: Upload Playwright screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts-${{ matrix.os }}
+          path: tests/ContextIndex.E2ETests/bin/Release/net10.0/playwright-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
   docker:
     name: Docker image + Compose (SQLite and PostgreSQL)
