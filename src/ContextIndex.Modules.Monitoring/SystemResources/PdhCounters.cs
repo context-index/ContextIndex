@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace ContextIndex.Modules.Monitoring.SystemResources;
 
 /// <summary>
-/// Windows performance counters (PDH, part of every Windows installation): host disk throughput and GPU engine
+/// Windows performance counters (PDH, part of every Windows installation): host CPU utility, disk throughput and GPU engine
 /// utilization / dedicated video memory of any vendor (WDDM 2.x). Rate counters need two collections, so the first
 /// sample after start reports no values.
 /// </summary>
@@ -13,6 +13,7 @@ namespace ContextIndex.Modules.Monitoring.SystemResources;
 internal sealed partial class PdhCounters : IDisposable
 {
     private readonly IntPtr query;
+    private readonly IntPtr cpuUtility;
     private readonly IntPtr diskRead;
     private readonly IntPtr diskWrite;
     private readonly IntPtr gpuEngine;
@@ -21,6 +22,9 @@ internal sealed partial class PdhCounters : IDisposable
     private PdhCounters(IntPtr query, bool includeGpu)
     {
         this.query = query;
+        // "% Processor Utility" is what Task Manager shows: work done relative to the nominal frequency (turbo boost
+        // counts), so it is higher than the time-based "% Processor Time" under load. Values above 100 are capped.
+        cpuUtility = Add(@"\Processor Information(_Total)\% Processor Utility");
         diskRead = Add(@"\PhysicalDisk(_Total)\Disk Read Bytes/sec");
         diskWrite = Add(@"\PhysicalDisk(_Total)\Disk Write Bytes/sec");
         if (includeGpu)
@@ -50,6 +54,9 @@ internal sealed partial class PdhCounters : IDisposable
     private IntPtr Add(string path) => WindowsNative.PdhAddEnglishCounter(query, path, IntPtr.Zero, out var counter) == 0 ? counter : IntPtr.Zero;
 
     public void Collect() => WindowsNative.PdhCollectQueryData(query);
+
+    /// <summary>Host CPU use as Task Manager reports it (0-100), or null before the second collection or without the counter.</summary>
+    public double? CpuUtilityPercent() => Value(cpuUtility) is { } value ? Math.Clamp(value, 0, 100) : null;
 
     public (double? Read, double? Write) DiskBytesPerSecond() => (Value(diskRead), Value(diskWrite));
 
