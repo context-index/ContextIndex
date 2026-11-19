@@ -91,7 +91,9 @@ public sealed class RetrievalQualityTests
             Assert.True(run.Status == IndexRunStatus.Succeeded, $"{project}: {run.Status} {run.Summary} {run.Error}");
             embedded += run.ChunksEmbedded;
         }
-        var lines = new List<string> { $"indexed and embedded {embedded} chunks in {watch.Elapsed.TotalSeconds:n1} s" };
+        var provider = await env.Services.GetRequiredService<IEmbeddingService>().GetProviderForProjectAsync("efcore", CancellationToken.None);
+        var execution = (provider as Infrastructure.Embeddings.OnnxEmbeddingProvider)?.ExecutionStatus ?? "?";
+        var lines = new List<string> { $"{Path.GetFileName(modelDir)} on {execution}: indexed and embedded {embedded} chunks in {watch.Elapsed.TotalSeconds:n1} s" };
 
         var report = new List<object>();
         var measured = new Dictionary<string, Metrics>();

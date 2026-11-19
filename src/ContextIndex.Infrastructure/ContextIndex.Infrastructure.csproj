@@ -19,7 +19,12 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <PackageReference Include="Dapper" />
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <!-- CPU inference everywhere by default. With -p:ContextIndexDirectML=true (Windows only) the DirectML build of ONNX Runtime
+         is used instead; the DirectML redistributable (Microsoft.AI.DirectML, not MIT-licensed) is excluded and the DirectML.dll
+         that ships with Windows (System32) is used. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(ContextIndexDirectML)' != 'true'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" />
+    <PackageReference Include="Microsoft.AI.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="System.Numerics.Tensors" />
   </ItemGroup>
   <ItemGroup>
