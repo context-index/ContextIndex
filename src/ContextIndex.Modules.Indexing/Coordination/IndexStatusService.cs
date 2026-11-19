@@ -34,6 +34,8 @@ public sealed record IndexRunSummary
     public string? Summary { get; init; }
     public string? Error { get; init; }
     public string? RequestedBy { get; init; }
+    /// <summary>Phase timings and resource use (null for runs recorded before they were measured).</summary>
+    public IndexRunTimings? Timings { get; init; }
 
     public static IndexRunSummary From(IndexRun r) => new()
     {
@@ -43,7 +45,47 @@ public sealed record IndexRunSummary
         FilesDeleted = r.FilesDeleted, FilesRenamed = r.FilesRenamed, FilesFailed = r.FilesFailed, FilesSkipped = r.FilesSkipped,
         ChunksEmbedded = r.ChunksEmbedded, EmbeddingsPending = r.EmbeddingsPending, EntitiesExtracted = r.EntitiesExtracted,
         RelationsExtracted = r.RelationsExtracted, Summary = r.Summary, Error = r.Error, RequestedBy = r.RequestedBy,
+        Timings = IndexRunTimings.From(r),
     };
+}
+
+/// <summary>Phase timings (milliseconds), queue wait, throughput and resource use of a run.</summary>
+public sealed record IndexRunTimings
+{
+    public double? QueueWaitMs { get; init; }
+    public long ScanMs { get; init; }
+    public long ReadMs { get; init; }
+    public long ParseMs { get; init; }
+    public long StoreMs { get; init; }
+    public long CorpusMs { get; init; }
+    public long LinkMs { get; init; }
+    public long EmbedMs { get; init; }
+    public long BytesRead { get; init; }
+    public long CpuTimeMs { get; init; }
+    /// <summary>Average process CPU use during the run in percent of all logical processors.</summary>
+    public double? CpuPercent { get; init; }
+    public long PeakWorkingSetBytes { get; init; }
+    /// <summary>Changed files (added, changed, renamed) processed per second of run time.</summary>
+    public double? FilesPerSecond { get; init; }
+    /// <summary>Chunks embedded per second of embedding phase.</summary>
+    public double? EmbeddingsPerSecond { get; init; }
+
+    public static IndexRunTimings? From(IndexRun r)
+    {
+        var measured = r.ScanMs + r.ReadMs + r.ParseMs + r.StoreMs + r.CorpusMs + r.LinkMs + r.EmbedMs + r.CpuTimeMs > 0 || r.PeakWorkingSetBytes > 0;
+        if (!measured) return null;
+        var seconds = r.Duration?.TotalSeconds;
+        var changed = r.FilesAdded + r.FilesChanged + r.FilesRenamed;
+        return new IndexRunTimings
+        {
+            QueueWaitMs = r.StartedAt is { } started ? Math.Max(0, (started - r.QueuedAt).TotalMilliseconds) : null,
+            ScanMs = r.ScanMs, ReadMs = r.ReadMs, ParseMs = r.ParseMs, StoreMs = r.StoreMs, CorpusMs = r.CorpusMs, LinkMs = r.LinkMs,
+            EmbedMs = r.EmbedMs, BytesRead = r.BytesRead, CpuTimeMs = r.CpuTimeMs, PeakWorkingSetBytes = r.PeakWorkingSetBytes,
+            CpuPercent = seconds is > 0 ? Math.Round(100.0 * r.CpuTimeMs / 1000.0 / seconds.Value / Environment.ProcessorCount, 1) : null,
+            FilesPerSecond = seconds is > 0 ? Math.Round(changed / seconds.Value, 2) : null,
+            EmbeddingsPerSecond = r.EmbedMs > 0 ? Math.Round(r.ChunksEmbedded / (r.EmbedMs / 1000.0), 2) : null,
+        };
+    }
 }
 
 public sealed record DiagnosticSummary(long Id, Guid RunId, string ProjectId, string? Path, string Stage, string? Component,

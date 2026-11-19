@@ -180,6 +180,7 @@ public static class ContextIndexWebHost
 
         // ---------------------------------------------------------------- rate limiting
         builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
+        builder.Services.AddSingleton<ContextIndex.Modules.Monitoring.IBudgetSource, RateLimitBudgetSource>();
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
@@ -189,7 +190,8 @@ public static class ContextIndexWebHost
                 o.ServerInstructions = McpRegistration.Instructions;
             })
             .WithHttpTransport(o => o.Stateless = true)
-            .WithTools<KnowledgeTools>(KnowledgeTools.Json);
+            .WithTools<KnowledgeTools>(KnowledgeTools.Json)
+            .WithContextIndexTelemetry("http");
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
@@ -212,7 +214,8 @@ public static class ContextIndexWebHost
         {
             builder.Services.AddOpenTelemetry()
                 .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter())
-                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter());
+                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
+                    .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
         }
         if (options.DeploymentMode == DeploymentMode.Central)
         {
@@ -305,6 +308,9 @@ public static class ContextIndexWebHost
             o.SupportedUICultures = cultures;
         });
         app.UseStaticFiles();
+        // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
+        // rejected requests are counted.
+        app.UseMiddleware<HttpTelemetryMiddleware>();
         app.UseMiddleware<SetupRedirectMiddleware>();
         // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).

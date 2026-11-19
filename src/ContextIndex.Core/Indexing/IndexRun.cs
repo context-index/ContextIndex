@@ -34,6 +34,25 @@ public sealed class IndexRun
     public string? Error { get; set; }
     public string? Summary { get; set; }
 
+    // Phase timings and resource use of the run (milliseconds / bytes; 0 for runs recorded before they were measured).
+    /// <summary>Folder scans (listing files, Git status).</summary>
+    public long ScanMs { get; set; }
+    /// <summary>Reading and decoding changed files (summed over files).</summary>
+    public long ReadMs { get; set; }
+    /// <summary>File analyzers and chunking (summed over files).</summary>
+    public long ParseMs { get; set; }
+    /// <summary>Writing documents, chunks and facts (summed over files).</summary>
+    public long StoreMs { get; set; }
+    public long CorpusMs { get; set; }
+    public long LinkMs { get; set; }
+    public long EmbedMs { get; set; }
+    /// <summary>Bytes read from changed files.</summary>
+    public long BytesRead { get; set; }
+    /// <summary>Process CPU time consumed while the run was active (all threads of the process, so concurrent work is included).</summary>
+    public long CpuTimeMs { get; set; }
+    /// <summary>Highest process working set observed during the run.</summary>
+    public long PeakWorkingSetBytes { get; set; }
+
     public TimeSpan? Duration => StartedAt is { } s && FinishedAt is { } f ? f - s : null;
 }
 

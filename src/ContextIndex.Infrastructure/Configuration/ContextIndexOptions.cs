@@ -28,6 +28,8 @@ public sealed class ContextIndexOptions
     public List<string> AllowedSourceRoots { get; set; } = [];
     public GitOptions Git { get; set; } = new();
     public DataProtectionOptions DataProtection { get; set; } = new();
+    /// <summary>Resource monitor, request analytics, alerts and resource budgets (local only unless an OTLP exporter is configured).</summary>
+    public ContextIndex.Modules.Monitoring.MonitoringOptions Monitoring { get; set; } = new();
 }
 
 public sealed class GitOptions
