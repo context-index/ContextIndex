@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using ContextIndex.Core.Events;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Configuration;
 using Microsoft.Extensions.Logging;
@@ -8,12 +9,20 @@ namespace ContextIndex.Infrastructure.Embeddings;
 
 public sealed record ModelInstallState(string ModelId, bool Installed, bool Downloading, double Progress, string? Error, long InstalledBytes);
 
+/// <summary>The model's license must be accepted explicitly before it is downloaded (<see cref="CatalogModel.RequiresLicenseAcceptance"/>).</summary>
+public sealed class ModelLicenseNotAcceptedException(CatalogModel model)
+    : InvalidOperationException($"Downloading '{model.Id}' requires accepting its license ({model.License}: {model.LicenseUrl}).")
+{
+    public CatalogModel Model { get; } = model;
+}
+
 /// <summary>
 /// Downloads catalog models into the data directory with SHA-256 verification and atomic placement.
 /// This is the only component that contacts the network for models, and only when an administrator requests it.
+/// After a successful download it publishes <see cref="ModelInstalled"/> (the server then queues embedding of pending chunks).
 /// </summary>
 public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ContextIndexOptions options,
-    ILogger<ModelDownloadService> logger)
+    ILogger<ModelDownloadService> logger, IDomainEventPublisher? events = null)
 {
     private readonly ConcurrentDictionary<string, ModelInstallState> active = new(StringComparer.OrdinalIgnoreCase);
 
@@ -29,22 +38,30 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         return new ModelInstallState(modelId, installed, false, installed ? 1 : 0, error, files.Where(f => f.Exists).Sum(f => f.Length));
     }
 
-    /// <summary>Starts (or joins) a background download. Returns immediately.</summary>
-    public bool StartDownload(string modelId)
+    /// <summary>
+    /// Starts a background download. Returns immediately; false when a download of the model is already running.
+    /// </summary>
+    /// <param name="modelId">Catalog model id.</param>
+    /// <param name="licenseAccepted">The administrator accepted the model's license (required for models with <see cref="CatalogModel.RequiresLicenseAcceptance"/>).</param>
+    /// <exception cref="ModelLicenseNotAcceptedException">The license must be accepted first.</exception>
+    public bool StartDownload(string modelId, bool licenseAccepted = false)
     {
         var model = ModelCatalog.Find(modelId) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
+        if (model.RequiresLicenseAcceptance && !licenseAccepted) throw new ModelLicenseNotAcceptedException(model);
         if (active.TryGetValue(model.Id, out var state) && state.Downloading) return false;
         active[model.Id] = new ModelInstallState(model.Id, false, true, 0, null, 0);
         _ = Task.Run(async () =>
         {
-            try { await DownloadAsync(model, CancellationToken.None); }
+            try { await DownloadAsync(model, CancellationToken.None, licenseAccepted: true); }
             catch (Exception ex) { logger.LogError(ex, "Model download for {Model} failed", model.Id); }
         });
         return true;
     }
 
-    public async Task DownloadAsync(CatalogModel model, CancellationToken cancellationToken, IProgress<double>? progress = null)
+    /// <exception cref="ModelLicenseNotAcceptedException">The model's license must be accepted first.</exception>
+    public async Task DownloadAsync(CatalogModel model, CancellationToken cancellationToken, IProgress<double>? progress = null, bool licenseAccepted = false)
     {
+        if (model.RequiresLicenseAcceptance && !licenseAccepted) throw new ModelLicenseNotAcceptedException(model);
         var target = Path.Combine(paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id));
         var staging = target + ".download-" + Guid.NewGuid().ToString("N")[..8];
         // Leftovers of earlier failed attempts (see DeleteStagingAsync) are removed first.
@@ -100,6 +117,28 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             await DeleteStagingAsync(staging);
             throw;
         }
+        if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Removes an installed model's folder. Vectors computed with it stay in the database (they are removed by maintenance once
+    /// no profile uses the model); profiles that use it stop embedding until the model is installed again.
+    /// </summary>
+    /// <returns>False when nothing was installed.</returns>
+    /// <exception cref="InvalidOperationException">A download of the model is running.</exception>
+    public bool Delete(string modelId)
+    {
+        var model = ModelCatalog.Find(modelId) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
+        if (active.TryGetValue(model.Id, out var state) && state.Downloading)
+            throw new InvalidOperationException($"A download of '{model.Id}' is running.");
+        var directory = Path.Combine(paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id));
+        // The cached sessions keep the files open (memory-mapped on some platforms): release them first.
+        embeddings.Invalidate();
+        if (!Directory.Exists(directory)) return false;
+        Directory.Delete(directory, recursive: true);
+        active.TryRemove(model.Id, out _);
+        logger.LogInformation("Model {Model} deleted from {Directory}", model.Id, directory);
+        return true;
     }
 
     /// <summary>

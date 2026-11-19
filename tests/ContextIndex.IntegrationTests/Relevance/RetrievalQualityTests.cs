@@ -4,6 +4,8 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
+using ContextIndex.Core.Storage;
+using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Search;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +28,105 @@ namespace ContextIndex.IntegrationTests.Relevance;
 /// </remarks>
 public sealed class RetrievalQualityTests
 {
+    [Fact]
+    public async Task Recall_and_MRR_stay_within_one_point_of_the_baseline()
+    {
+        var modelDir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        var efcore = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EFCORE_DIR");
+        Assert.SkipWhen(modelDir is null || !File.Exists(Path.Combine(modelDir, "model.onnx")) || !File.Exists(Path.Combine(modelDir, "tokenizer.json")),
+            "Set CONTEXTINDEX_TEST_MODEL_DIR to a folder with model.onnx and tokenizer.json.");
+        RetrievalEvaluation.RequireEfCore(efcore);
+
+        var result = await RetrievalEvaluation.RunAsync(efcore!, Path.GetDirectoryName(modelDir!)!, profile => profile.Model = Path.GetFileName(modelDir!), throughputSample: 0);
+        foreach (var line in result.Lines) TestContext.Current.SendDiagnosticMessage(line);
+        var reportPath = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_REPORT");
+        if (!string.IsNullOrWhiteSpace(reportPath))
+            await File.WriteAllTextAsync(reportPath, JsonSerializer.Serialize(new { model = Path.GetFileName(modelDir), summary = result.Lines, result.Measured, result.Report }, RetrievalEvaluation.Json),
+                TestContext.Current.CancellationToken);
+
+        var data = Path.Combine(AppContext.BaseDirectory, "TestData", "retrieval-eval");
+        var baseline = JsonSerializer.Deserialize<Dictionary<string, RetrievalEvaluation.Metrics>>(File.ReadAllText(Path.Combine(data, "baseline.json")), RetrievalEvaluation.Json)!;
+        foreach (var (mode, expected) in baseline)
+        {
+            var actual = result.Measured[mode];
+            Assert.True(actual.Recall >= expected.Recall - 0.01,
+                $"{mode}: Recall@10 {actual.Recall:P2} is more than one point below the baseline {expected.Recall:P2}.\n{string.Join('\n', result.Lines)}");
+            Assert.True(actual.Mrr >= expected.Mrr - 0.01,
+                $"{mode}: MRR@10 {actual.Mrr:0.0000} is more than 0.01 below the baseline {expected.Mrr:0.0000}.\n{string.Join('\n', result.Lines)}");
+        }
+    }
+}
+
+/// <summary>
+/// Compares catalog models on the retrieval-quality evaluation set (same corpus and queries as <see cref="RetrievalQualityTests"/>):
+/// Recall@10 / MRR@10 in semantic and hybrid mode, per query language and for code and documentation targets, and the
+/// passage throughput of the built-in ONNX provider on a fixed sample of 2,000 corpus chunks (CPU). Each model runs with its
+/// catalog preset (prefixes, pooling, input tokens). Only runs when <c>CONTEXTINDEX_TEST_COMPARE_MODELS</c> lists catalog model ids
+/// (comma-separated), <c>CONTEXTINDEX_TEST_MODELS_ROOT</c> contains them and <c>CONTEXTINDEX_TEST_EFCORE_DIR</c> is set; writes
+/// one JSON report per model to <c>CONTEXTINDEX_TEST_EVAL_REPORT_DIR</c> (default: the temporary directory). Measurement only, no
+/// thresholds: the numbers are documented in docs/EMBEDDINGS.md.
+/// </summary>
+public sealed class EmbeddingModelComparisonTests
+{
+    [Fact]
+    public async Task Measure_quality_and_throughput_of_catalog_models()
+    {
+        var list = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_COMPARE_MODELS");
+        var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
+        var efcore = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EFCORE_DIR");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(list) || root is null, "Set CONTEXTINDEX_TEST_COMPARE_MODELS and CONTEXTINDEX_TEST_MODELS_ROOT to compare catalog models.");
+        RetrievalEvaluation.RequireEfCore(efcore);
+        var reports = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_REPORT_DIR") is { Length: > 0 } dir ? dir : Path.GetTempPath();
+        Directory.CreateDirectory(reports);
+        foreach (var id in list!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var model = ModelCatalog.Find(id) ?? throw new ArgumentException($"Unknown catalog model '{id}'.");
+            Assert.True(model.Files.All(f => File.Exists(Path.Combine(root!, id, f.LocalName))), $"{id} is not installed in {root}.");
+            var preset = ModelCatalog.CreateProfile(model, "compare", id);
+            var result = await RetrievalEvaluation.RunAsync(efcore!, root!, profile =>
+            {
+                profile.Model = preset.Model;
+                profile.Dimensions = preset.Dimensions;
+                profile.MaxInputTokens = preset.MaxInputTokens;
+                profile.QueryPrefix = preset.QueryPrefix;
+                profile.PassagePrefix = preset.PassagePrefix;
+                profile.Revision = preset.Revision;
+            }, throughputSample: 0);
+            foreach (var line in result.Lines) TestContext.Current.SendDiagnosticMessage($"{id}: {line}");
+            await File.WriteAllTextAsync(Path.Combine(reports, $"eval-{id}.json"),
+                JsonSerializer.Serialize(new { model = id, variant = model.Variant, summary = result.Lines, result.Measured, result.Groups, result.Report }, RetrievalEvaluation.Json),
+                TestContext.Current.CancellationToken);
+            Assert.True(result.Measured[SearchModes.Hybrid].Recall > 0.5, $"{id}: implausible hybrid recall.");
+        }
+    }
+
+    [Fact]
+    public async Task Measure_passage_throughput_of_catalog_models()
+    {
+        var list = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_COMPARE_MODELS");
+        var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
+        var efcore = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EFCORE_DIR");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(list) || root is null, "Set CONTEXTINDEX_TEST_COMPARE_MODELS and CONTEXTINDEX_TEST_MODELS_ROOT to compare catalog models.");
+        RetrievalEvaluation.RequireEfCore(efcore);
+        var sample = await RetrievalEvaluation.CorpusSampleAsync(efcore!, 2000);
+        var lines = new List<string> { $"sample: {sample.Count} chunks, {sample.Average(s => s.Length):n0} characters on average" };
+        foreach (var id in list!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var model = ModelCatalog.Find(id) ?? throw new ArgumentException($"Unknown catalog model '{id}'.");
+            using var provider = new OnnxEmbeddingProvider(ModelCatalog.CreateProfile(model, "throughput", id), root!, OnnxEmbeddingProvider.DefaultParallelism);
+            var throughput = await RetrievalEvaluation.MeasureThroughputAsync(provider, sample);
+            lines.Add($"{id,-32} {throughput.ChunksPerSecond,7:n1} chunks/s  ({throughput.Seconds:n1} s, {throughput.Parallelism} workers, {throughput.ProcessorCount} logical processors)");
+            TestContext.Current.SendDiagnosticMessage(lines[^1]);
+        }
+        var reports = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_REPORT_DIR") is { Length: > 0 } dir ? dir : Path.GetTempPath();
+        Directory.CreateDirectory(reports);
+        await File.AppendAllLinesAsync(Path.Combine(reports, "throughput.txt"), lines, TestContext.Current.CancellationToken);
+    }
+}
+
+/// <summary>Builds the evaluation corpus with a given model, indexes it and measures retrieval quality (and optionally throughput).</summary>
+internal static class RetrievalEvaluation
+{
     /// <summary>Projects of dotnet/efcore that form the evaluation corpus (with README.md and docs/).</summary>
     private static readonly string[] EfCoreProjects =
     [
@@ -34,37 +135,43 @@ public sealed class RetrievalQualityTests
         "EFCore.SqlServer.HierarchyId", "EFCore.SqlServer.NTS", "Microsoft.Data.Sqlite.Core",
     ];
 
-    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, WriteIndented = true };
+    public static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, WriteIndented = true };
 
-    [Fact]
-    public async Task Recall_and_MRR_stay_within_one_point_of_the_baseline()
-    {
-        var modelDir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
-        var efcore = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EFCORE_DIR");
-        Assert.SkipWhen(modelDir is null || !File.Exists(Path.Combine(modelDir, "model.onnx")) || !File.Exists(Path.Combine(modelDir, "tokenizer.json")),
-            "Set CONTEXTINDEX_TEST_MODEL_DIR to a folder with model.onnx and tokenizer.json.");
+    public sealed record Metrics(double Recall, double Mrr);
+
+    public sealed record Throughput(int Chunks, double Seconds, double ChunksPerSecond, int Parallelism, int ProcessorCount);
+
+    public sealed record Result(List<string> Lines, Dictionary<string, Metrics> Measured, Dictionary<string, Dictionary<string, Metrics>> Groups,
+        Throughput? Throughput, List<object> Report);
+
+    public static void RequireEfCore(string? efcore) =>
         Assert.SkipWhen(efcore is null || !Directory.Exists(Path.Combine(efcore, "src", "EFCore.Relational")),
             "Set CONTEXTINDEX_TEST_EFCORE_DIR to a checkout of dotnet/efcore.");
 
+    /// <param name="efcore">Checkout of dotnet/efcore.</param>
+    /// <param name="modelsDirectory">Folder with one sub-folder per model.</param>
+    /// <param name="configure">Adjusts the default profile (model, prefixes, dimensions).</param>
+    /// <param name="throughputSample">Chunks of the corpus embedded again to measure passage throughput (0: skip).</param>
+    public static async Task<Result> RunAsync(string efcore, string modelsDirectory, Action<EmbeddingProfile> configure, int throughputSample)
+    {
         var data = Path.Combine(AppContext.BaseDirectory, "TestData", "retrieval-eval");
         var queries = JsonSerializer.Deserialize<List<EvalQuery>>(File.ReadAllText(Path.Combine(data, "queries.json")), Json)!;
-        var baseline = JsonSerializer.Deserialize<Dictionary<string, Metrics>>(File.ReadAllText(Path.Combine(data, "baseline.json")), Json)!;
         Assert.True(queries.Count >= 60);
 
         await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false,
-            configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(new MultilingualRelevanceTests.LocalModelFactory(Path.GetDirectoryName(modelDir!)!)));
+            configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(new MultilingualRelevanceTests.LocalModelFactory(modelsDirectory)));
         await env.WithScopeAsync(async sp =>
         {
             var profiles = sp.GetRequiredService<IEmbeddingProfileStore>();
             var profile = (await profiles.GetDefaultAsync())!;
             profile.Provider = MultilingualRelevanceTests.LocalModelFactory.Id;
-            profile.Model = Path.GetFileName(modelDir!);
+            configure(profile);
             await profiles.SaveAsync(profile);
             return 0;
         });
 
         var sources = Path.Combine(env.Root, "sources");
-        var efcoreCopy = CopyEfCoreSubset(efcore!, Path.Combine(sources, "efcore"));
+        var efcoreCopy = CopyEfCoreSubset(efcore, Path.Combine(sources, "efcore"));
         var multi = Path.Combine(sources, "multi");
         foreach (var (path, text) in MultilingualRelevanceTests.Documents)
         {
@@ -89,12 +196,14 @@ public sealed class RetrievalQualityTests
         {
             var run = await env.IndexAsync(project);
             Assert.True(run.Status == IndexRunStatus.Succeeded, $"{project}: {run.Status} {run.Summary} {run.Error}");
+            Assert.True(run.EmbeddingsPending == 0, $"{project}: {run.EmbeddingsPending} chunks were not embedded ({run.Summary}).");
             embedded += run.ChunksEmbedded;
         }
         var lines = new List<string> { $"indexed and embedded {embedded} chunks in {watch.Elapsed.TotalSeconds:n1} s" };
 
         var report = new List<object>();
         var measured = new Dictionary<string, Metrics>();
+        var groupsByMode = new Dictionary<string, Dictionary<string, Metrics>>();
         foreach (var mode in new[] { SearchModes.Semantic, SearchModes.Hybrid })
         {
             var groups = new SortedDictionary<string, (int N, int Hits, double ReciprocalRanks)>(StringComparer.Ordinal);
@@ -105,7 +214,7 @@ public sealed class RetrievalQualityTests
                 Assert.Equal(mode, result.ModeUsed);
                 var top = result.Results.Take(10).Select(r => $"{r.ProjectId}:{r.Path.Replace('\\', '/')}").ToList();
                 var rank = top.FindIndex(t => query.Relevant.Contains(t, StringComparer.OrdinalIgnoreCase)) + 1;
-                foreach (var group in new[] { "all", query.Lang })
+                foreach (var group in new[] { "all", query.Lang, Target(query) })
                 {
                     var current = groups.GetValueOrDefault(group);
                     groups[group] = (current.N + 1, current.Hits + (rank > 0 ? 1 : 0), current.ReciprocalRanks + (rank > 0 ? 1.0 / rank : 0));
@@ -113,25 +222,55 @@ public sealed class RetrievalQualityTests
                 report.Add(new { mode, query.Id, query.Lang, rank, top = top.Take(3) });
             }
             foreach (var (group, value) in groups)
-                lines.Add($"{mode,-8} {group,-3} n={value.N,3}  Recall@10 {100.0 * value.Hits / value.N,6:n2}%  MRR@10 {value.ReciprocalRanks / value.N:0.0000}");
-            var all = groups["all"];
-            measured[mode] = new Metrics((double)all.Hits / all.N, all.ReciprocalRanks / all.N);
+                lines.Add($"{mode,-8} {group,-4} n={value.N,3}  Recall@10 {100.0 * value.Hits / value.N,6:n2}%  MRR@10 {value.ReciprocalRanks / value.N:0.0000}");
+            groupsByMode[mode] = groups.ToDictionary(g => g.Key, g => new Metrics((double)g.Value.Hits / g.Value.N, g.Value.ReciprocalRanks / g.Value.N));
+            measured[mode] = groupsByMode[mode]["all"];
         }
 
-        foreach (var line in lines) TestContext.Current.SendDiagnosticMessage(line);
-        var reportPath = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_REPORT");
-        if (!string.IsNullOrWhiteSpace(reportPath))
-            await File.WriteAllTextAsync(reportPath, JsonSerializer.Serialize(new { model = Path.GetFileName(modelDir), summary = lines, measured, report }, Json), TestContext.Current.CancellationToken);
-
-        foreach (var (mode, expected) in baseline)
+        Throughput? throughput = null;
+        if (throughputSample > 0)
         {
-            var actual = measured[mode];
-            Assert.True(actual.Recall >= expected.Recall - 0.01,
-                $"{mode}: Recall@10 {actual.Recall:P2} is more than one point below the baseline {expected.Recall:P2}.\n{string.Join('\n', lines)}");
-            Assert.True(actual.Mrr >= expected.Mrr - 0.01,
-                $"{mode}: MRR@10 {actual.Mrr:0.0000} is more than 0.01 below the baseline {expected.Mrr:0.0000}.\n{string.Join('\n', lines)}");
+            var (provider, work) = await env.WithScopeAsync(async sp =>
+                ((await sp.GetRequiredService<IEmbeddingService>().GetProviderForProjectAsync("efcore", CancellationToken.None))!, await SampleAsync(sp, throughputSample)));
+            throughput = await MeasureThroughputAsync(provider, work);
+            lines.Add($"throughput {throughput.ChunksPerSecond:n1} chunks/s ({throughput.Chunks} chunks in {throughput.Seconds:n1} s, {throughput.Parallelism} workers, {throughput.ProcessorCount} logical processors)");
         }
+        return new Result(lines, measured, groupsByMode, throughput, report);
     }
+
+    /// <summary>A fixed sample of the efcore corpus chunks as embedded texts: the first <paramref name="count"/> by text hash (independent of the model).</summary>
+    private static async Task<List<string>> SampleAsync(IServiceProvider services, int count)
+    {
+        var all = await services.GetRequiredService<IKnowledgeIndexWriter>().GetPendingEmbeddingsAsync("throughput:none", ["efcore"], 1_000_000, CancellationToken.None);
+        return all.OrderBy(w => w.TextHash, StringComparer.Ordinal).Take(count).Select(w => w.Text).ToList();
+    }
+
+    /// <summary>Indexes the efcore part of the corpus with hash embeddings (fast) and returns the fixed chunk sample.</summary>
+    public static async Task<List<string>> CorpusSampleAsync(string efcore, int count)
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var copy = CopyEfCoreSubset(efcore, Path.Combine(env.Root, "sources", "efcore"));
+        await env.CreateProjectAsync("efcore", ("src", copy, SourceKind.Code));
+        var run = await env.IndexAsync("efcore");
+        Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        return await env.WithScopeAsync(sp => SampleAsync(sp, count));
+    }
+
+    /// <summary>Embeds <paramref name="work"/> as passages in calls of the provider's preferred size, after one warm-up call.</summary>
+    public static async Task<Throughput> MeasureThroughputAsync(IEmbeddingProvider provider, IReadOnlyList<string> work)
+    {
+        await provider.EmbedAsync(["warm-up"], EmbeddingPurpose.Passage, CancellationToken.None);
+        var watch = Stopwatch.StartNew();
+        foreach (var batch in work.Chunk(Math.Max(1, provider.PreferredBatchSize)))
+            await provider.EmbedAsync(batch, EmbeddingPurpose.Passage, CancellationToken.None);
+        watch.Stop();
+        return new Throughput(work.Count, watch.Elapsed.TotalSeconds, work.Count / watch.Elapsed.TotalSeconds,
+            OnnxEmbeddingProvider.DefaultParallelism, Environment.ProcessorCount);
+    }
+
+    /// <summary>"code" when every relevant document is source code, "doc" otherwise.</summary>
+    private static string Target(EvalQuery query) =>
+        query.Relevant.All(r => r.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || r.EndsWith(".sql", StringComparison.OrdinalIgnoreCase)) ? "code" : "doc";
 
     private static (string Project, string Path) Split(string relevant)
     {
@@ -154,6 +293,4 @@ public sealed class RetrievalQualityTests
     }
 
     private sealed record EvalQuery(string Id, string Query, string Lang, List<string> Relevant);
-
-    private sealed record Metrics(double Recall, double Mrr);
 }

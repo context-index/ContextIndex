@@ -24,3 +24,5 @@ public sealed record IndexRunProgressed(IndexProgress Progress) : IDomainEvent {
 public sealed record IndexRunCompleted(IndexRun Run) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
 public sealed record ProjectChanged(string ProjectId, string Change) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
 public sealed record SettingsChanged(string Section) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }
+/// <summary>A built-in embedding model was downloaded and verified (its files are in the models directory).</summary>
+public sealed record ModelInstalled(string ModelId) : IDomainEvent { public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow; }

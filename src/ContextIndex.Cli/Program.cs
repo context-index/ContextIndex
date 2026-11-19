@@ -279,26 +279,39 @@ static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand pars
             foreach (var m in ModelCatalog.Models)
             {
                 var state = downloads.GetState(m.Id);
-                Console.WriteLine($"{m.Id}  {(state.Installed ? "installed" : "not installed")}  {m.TotalBytes / 1024 / 1024} MB  {m.DisplayName}");
+                Console.WriteLine($"{m.Id}  {(state.Installed ? "installed" : "not installed")}  {m.TotalBytes / 1024 / 1024} MB  {m.DisplayName}  " +
+                                  $"[{m.Recommendation}; {m.License}{(m.RequiresLicenseAcceptance ? ", needs --accept-license" : "")}]");
             }
             return 0;
         case "download":
             var model = ModelCatalog.Find(modelId) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
+            if (model.RequiresLicenseAcceptance && !parsed.Has("accept-license"))
+                return Fail($"'{model.Id}' is licensed under the {model.License} ({model.LicenseUrl}). Read the terms and repeat with --accept-license to accept them.");
+            if (model.RequiresLicenseAcceptance)
+                await services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
+                {
+                    Actor = "cli", Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl}); command-line tool",
+                });
             var last = -1;
             await downloads.DownloadAsync(model, CancellationToken.None, new Progress<double>(p =>
             {
                 var pct = (int)(p * 100);
                 if (pct / 5 != last / 5) { last = pct; Console.Error.Write($"\r{pct,3}%"); }
-            }));
+            }), licenseAccepted: true);
             Console.Error.WriteLine();
-            Console.WriteLine($"Model '{model.Id}' installed and verified.");
+            Console.WriteLine($"Model '{model.Id}' installed and verified. A running server embeds pending chunks with its next indexing run.");
             return 0;
+        case "delete":
+            if (ModelCatalog.Find(modelId) is null) throw new ArgumentException($"Unknown model '{modelId}'.");
+            var deleted = downloads.Delete(modelId);
+            Console.WriteLine(deleted ? $"Model '{modelId}' deleted. Its vectors are removed by maintenance once no profile uses it." : $"Model '{modelId}' is not installed.");
+            return deleted ? 0 : 1;
         case "verify":
             var (valid, message) = await downloads.VerifyAsync(modelId, CancellationToken.None);
             Console.WriteLine(message);
             return valid ? 0 : 1;
         default:
-            return Fail("Usage: contextindex models [list|download|verify] [model]");
+            return Fail("Usage: contextindex models [list|download|verify|delete] [model] [--accept-license]");
     }
 }
 

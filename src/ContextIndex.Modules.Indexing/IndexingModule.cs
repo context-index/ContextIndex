@@ -25,6 +25,8 @@ public static class IndexingModule
         services.TryAddSingleton<IIndexProgressTracker, IndexProgressTracker>();
         services.TryAddScoped<KnowledgeLinker>();
         services.TryAddScoped<EmbeddingIndexer>();
+        services.TryAddScoped<EmbeddingModelUsageService>();
+        services.AddSingleton<IDomainEventHandler<ModelInstalled>, ModelInstalledHandler>();
         services.TryAddScoped<IndexingPipeline>();
         services.TryAddScoped<IndexStatusService>();
         services.TryAddScoped<SourcePolicyService>();

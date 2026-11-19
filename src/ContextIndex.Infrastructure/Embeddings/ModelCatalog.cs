@@ -105,8 +105,8 @@ public static class ModelCatalog
         },
         new CatalogModel(
             Id: EmbeddingGemmaId,
-            DisplayName: "EmbeddingGemma 300M (int8, 768 dimensions)",
-            Description: "Google's multilingual embedding model (over 100 languages) with task prompts. About 330 MB.",
+            DisplayName: "EmbeddingGemma 300M (4-bit, 768 dimensions)",
+            Description: "Google's multilingual embedding model (over 100 languages) with task prompts. About 217 MB.",
             Repository: "https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX",
             Revision: "5090578d9565bb06545b4552f76e6bc2c93e4a66",
             Dimensions: 768,
@@ -116,12 +116,15 @@ public static class ModelCatalog
             License: "Gemma Terms of Use",
             Files:
             [
-                new ModelFile("onnx/model_quantized.onnx", ModelFileName, "172efde319fe1542dc41f31be6154910b05b78f7a861c265c4600eec906bd6d8", 567_874),
-                new ModelFile("onnx/model_quantized.onnx_data", "model_quantized.onnx_data", "705626e28e4c23c82ade34566b4197d97f534c12275fa406dfb71e9937d388c0", 308_890_624),
+                new ModelFile("onnx/model_q4.onnx", ModelFileName, "ad1dfee81a70f7944b9b9d1cc6e48075b832881cf33fab2f2b248be78f3f0043", 519_322),
+                new ModelFile("onnx/model_q4.onnx_data", "model_q4.onnx_data", "599962c3143b040de2dd05e5975be3e9091dd067cacc6a8f7186e3203bab9e02", 196_725_760),
                 new ModelFile("tokenizer.json", TokenizerFileName, "4dda02faaf32bc91031dc8c88457ac272b00c1016cc679757d1c441b248b9c47", 20_323_312),
             ])
         {
-            Variant = "int8 (onnx/model_quantized.onnx + external data)",
+            // The 4-bit export gathers token embeddings directly from the quantized table. The int8 export (model_quantized.onnx)
+            // dequantizes the whole 262k x 768 embedding table in every run: about 0.8 GB per concurrent inference and a third
+            // of the throughput (measured), so it is not used.
+            Variant = "4-bit weights (onnx/model_q4.onnx + external data)",
             Pooling = EmbeddingPooling.SentenceEmbedding,
             Recommendation = ModelRecommendation.Balanced,
             Languages = "over 100 languages",

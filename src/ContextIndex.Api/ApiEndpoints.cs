@@ -253,18 +253,48 @@ public static class ApiEndpoints
                 return Results.Ok(profile);
             }).WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
         admin.MapGet("/models", (ModelDownloadService models) =>
-            Results.Ok(ModelCatalog.Models.Select(m => new { m.Id, m.DisplayName, m.Description, m.Dimensions, m.License, m.TotalBytes, state = models.GetState(m.Id) })))
-            .WithSummary("Built-in embedding models and their download state.").Produces(StatusCodes.Status200OK, contentType: "application/json");
-        admin.MapPost("/models/{id}/download", async (HttpContext http, ModelDownloadService models, IAuditLog audit, string id) =>
+            Results.Ok(ModelCatalog.Models.Select(m => new
             {
-                if (!models.StartDownload(id)) return Results.Problem("A download is already running.", statusCode: 409);
-                // Administrator-initiated outbound connection: audited like the UI action.
+                m.Id, m.DisplayName, m.Description, m.Dimensions, m.MaxTokens, m.License, m.LicenseUrl, m.RequiresLicenseAcceptance, m.Variant,
+                recommendation = m.Recommendation.ToString(), m.Languages, m.MatryoshkaDimensions, m.TotalBytes, m.ReferenceChunksPerSecond,
+                state = models.GetState(m.Id),
+            })))
+            .WithSummary("Built-in embedding models and their download state.").Produces(StatusCodes.Status200OK, contentType: "application/json");
+        admin.MapPost("/models/{id}/download", async (HttpContext http, ModelDownloadService models, IAuditLog audit, string id, [FromQuery] bool? acceptLicense) =>
+            {
+                var model = ModelCatalog.Find(id);
+                if (model is null) return Results.Problem($"Unknown model '{id}'.", statusCode: 404);
+                if (model.RequiresLicenseAcceptance && acceptLicense != true)
+                    return Results.Problem($"Downloading '{model.Id}' requires accepting its license ({model.License}: {model.LicenseUrl}); repeat the request with acceptLicense=true.",
+                        statusCode: 400);
+                if (!models.StartDownload(id, acceptLicense == true)) return Results.Problem("A download is already running.", statusCode: 409);
+                // Administrator-initiated outbound connection: audited like the UI action, together with the license acceptance.
                 var scope = await http.GetAccessScopeAsync();
+                if (model.RequiresLicenseAcceptance)
+                    await audit.WriteAsync(new AuditEvent
+                    {
+                        Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.license-accepted", Target = id, Details = $"{model.License} ({model.LicenseUrl})",
+                    }, http.RequestAborted);
                 await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = id },
                     http.RequestAborted);
                 return Results.Accepted();
             })
-            .WithSummary("Start downloading a built-in embedding model.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+            .WithSummary("Start downloading a built-in embedding model (models with license terms need acceptLicense=true; the acceptance is audited).")
+            .Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        admin.MapDelete("/models/{id}", async (HttpContext http, ModelDownloadService models, IAuditLog audit, string id) =>
+            {
+                if (ModelCatalog.Find(id) is null) return Results.Problem($"Unknown model '{id}'.", statusCode: 404);
+                bool deleted;
+                try { deleted = models.Delete(id); }
+                catch (InvalidOperationException ex) { return Results.Problem(ex.Message, statusCode: 409); }
+                var scope = await http.GetAccessScopeAsync();
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.deleted", Target = id, Success = deleted },
+                    http.RequestAborted);
+                return deleted ? Results.NoContent() : Results.Problem($"Model '{id}' is not installed.", statusCode: 404);
+            })
+            .WithSummary("Delete the files of an installed built-in embedding model (audited). Stored vectors are kept until maintenance removes unused ones.")
+            .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         admin.MapGet("/users", async (HttpContext http, UserService users) => Results.Ok(await users.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Users with roles.").Produces<IReadOnlyList<UserSummary>>();
         admin.MapGet("/permissions", async (HttpContext http, UserService users, string? projectId) =>
