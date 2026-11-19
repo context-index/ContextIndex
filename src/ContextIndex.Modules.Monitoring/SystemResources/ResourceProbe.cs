@@ -73,7 +73,12 @@ public sealed partial class ResourceProbe : IResourceProbe
                 hostPercent = Math.Round(Math.Clamp(100.0 * (current.Busy - previous.Busy) / (current.Total - previous.Total), 0, 100), 1);
             lastHostCpu = hostTicks ?? lastHostCpu;
 
-            if (OperatingSystem.IsWindows() && pdh is PdhCounters counters) Safe(counters.Collect);
+            if (OperatingSystem.IsWindows() && pdh is PdhCounters counters)
+            {
+                Safe(counters.Collect);
+                // Prefer the frequency-aware utility counter (matches Task Manager); GetSystemTimes is the fallback.
+                if (Safe(counters.CpuUtilityPercent) is { } utility) hostPercent = Math.Round(utility, 1);
+            }
 
             var (hostTotal, hostAvailable) = HostMemory();
             using var process = Process.GetCurrentProcess();

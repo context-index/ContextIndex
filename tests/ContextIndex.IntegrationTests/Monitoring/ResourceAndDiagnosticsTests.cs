@@ -61,6 +61,25 @@ public sealed class ResourceProbeTests
     }
 
     [Fact]
+    public async Task Windows_host_cpu_uses_the_task_manager_utility_counter()
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Skip("Windows performance counters only.");
+        else await AssertUtilityCounterAsync();
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static async Task AssertUtilityCounterAsync()
+    {
+        using var counters = PdhCounters.TryCreate(includeGpu: false);
+        Assert.SkipWhen(counters is null, "PDH is unavailable.");
+        await Task.Delay(1100, TestContext.Current.CancellationToken);
+        counters!.Collect();
+        var utility = counters.CpuUtilityPercent();
+        Assert.NotNull(utility);
+        Assert.InRange(utility!.Value, 0, 100);
+    }
+
+    [Fact]
     public void Gpu_collection_can_be_disabled()
     {
         using var probe = new ResourceProbe(collectGpu: false);
