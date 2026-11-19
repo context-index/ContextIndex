@@ -116,6 +116,31 @@ Queries use minute buckets for ranges up to 6 hours and hourly rollups for 24 h,
   budget of background indexing (with the number of throttling pauses), embedding workers, maximum file size, response size
   limits (search page size, graph nodes and depth, document lines) and the HTTP/MCP rate limits; notes on Local vs Central mode.
 
+## User interface
+
+The web UI uses the same services as the HTTP API (in-process, with the same permission checks); administrator pages re-check
+the role in the database on every load and action. Navigation entries of administrator pages are hidden for other users.
+
+| Where | Who | Content | Data source (`/api/v1/…monitoring`) |
+|---|---|---|---|
+| Top bar: resource indicator | Administrators | `CPU 24 % \| RAM 18.4 GB \| GPU 42 %` (GPU only when measured), a warning mark when a threshold is exceeded, icon only below 1280 px; refreshed every 5 s while the browser tab is visible (paused while it is hidden); opens the system monitor | `resource-indicator` |
+| Top bar: notification bell | Everyone (project alerts of readable projects, system alerts for administrators) | Number of open, unacknowledged alerts; side sheet with severity, localized title, server message, project link and occurrences; **Acknowledge** (project managers or administrators); "show resolved"; new alerts are announced in a polite live region (critical ones also in an alert region); refreshed every 30 s while visible | `notifications`, `notifications/{id}/acknowledge` |
+| **Operations dashboard** `/operations` | Administrators | Projects, documents, index health (24 h), MCP and API activity, CPU · RAM; panels for resource use (1 h), indexing activity, API/MCP trend (24 h), service health, recent indexing errors, recent events and storage, each linked to its detail page. The Overview (`/`) stays the general landing page and links here | `dashboard`, `resources/history`, `requests`, run and diagnostic queries |
+| **System monitor** `/monitoring/system` | Administrators | Host vs. process CPU and memory, processor, cores and architecture, disk capacity, free space and I/O, database and index size, GPU (or "unavailable" with the reason), container limits when present, threads, thread pool, GC, uptime, version and active runs; live chart of the samples since the page was opened; history 1 h / 24 h / 7 d / 30 d (instance selector when several instances wrote samples); refresh interval 2–60 s or paused; warnings at the configured thresholds | `resources`, `resources/history`, `settings` |
+| **Indexing** `/indexing` | Readers of the projects | Run history filterable by project, status, trigger, run kind (full or incremental), date range and file; every run links to its log | `indexing/runs` |
+| **Indexing run** `/indexing/runs/{id}` | Readers of the project | Status, trigger, metrics, throughput, CPU and peak memory, phase timings, diagnostics by level and stage, live progress while running; chronological log with minimum level, stage, file and text filters and paging; JSON/CSV export with the current filters (server paths always redacted); **Retry failed files** and **Cancel** for project managers | `indexing/runs/{id}`, `…/log`, `…/log/export`, `…/retry-failed`, `manage/runs/{id}/cancel` |
+| **Statistics & quality** `/projects/{id}/statistics` (button on the project page) | Readers of the project | Indexing statistics, freshness (stale warning), durations and throughput, reindex estimate and its basis, embedding model, content by kind, run duration chart and recent runs; tab *Knowledge quality* (score, unresolved and ambiguous relations, broken references, hierarchy issues, duplicates, undocumented entities with samples); tab *Usage* (API and MCP requests of the project) | `projects/{id}/indexing`, `projects/{id}/quality`, `projects/{id}/usage` |
+| **API analytics** `/monitoring/api` | Administrators | Filters: time range, channel (HTTP API, MCP endpoint, OAuth), group by, user, project, API key, authentication method, OAuth client and endpoint; totals, rate, failures, latency P50/P95/P99, payload sizes, rejected requests, timeouts, distinct callers, request/error and latency trends, status codes, slowest groups and a sortable group table; CSV/JSON export of the aggregates | `requests`, `requests/export` |
+| **MCP analytics** `/monitoring/mcp` | Administrators | Filters: time range, group by, transport, user, project, API key, authentication method, OAuth client and tool; active stdio sessions and HTTP clients, `/mcp` endpoint requests and rejections, tool analytics (as above plus estimated tokens), breakdowns by transport, authenticated client, **client label (marked "self-reported (untrusted)")**, user and project; CSV export | `mcp`, `requests/export?channel=mcp` |
+| **Search quality** `/monitoring/search` | Administrators | Zero-result, low-confidence and degraded searches, searches per day, latency by mode and channel, the most frequent zero-result queries (only with query text recording), index freshness per project; reference queries: add, delete, evaluate (hit@1/3/10, MRR, latency, rank per query) | `search-quality`, `reference-queries`, `reference-queries/evaluate` |
+| **Model performance** `/monitoring/models` | Administrators | Per embedding profile: model, dimensions, projects, coverage and pending chunks, embeddings/s, query latency, model files size, optional availability check; vectors of unused models (read-only; models are managed on `/admin/models`) | `models` |
+| **Monitoring** `/admin/monitoring` | Administrators | Settings (collection, client labels, sampling interval, retention periods, alert thresholds; validated and audited), *Run retention now*, *Evaluate alerts now*, budgets in effect, **Download diagnostics package** | `settings`, `retention/run`, `alerts/evaluate`, `budgets`, `diagnostics-package` |
+
+Charts are plain SVG (`LineChart`, `BarChart` and `BarList` of the design system) with a text alternative; missing samples
+are shown as gaps, never interpolated or invented. Every view has loading, empty, error and permission states and fits a
+390 px wide screen. Notification titles, analytics warnings, budget names and reindex estimate bases are localized in the UI;
+other server texts (notification messages, budget units, configuration keys) are shown as the server returns them.
+
 ## Indexing budgets
 
 `ContextIndex:Monitoring:Budgets` (see [CONFIGURATION.md](CONFIGURATION.md#monitoring)) can limit background indexing:
@@ -137,5 +162,3 @@ Collector (`prometheus` exporter); ContextIndex itself does not expose an unauth
   tree or ref and re-indexing replaces its facts, so no historical graph exists to compare. It would need per-revision snapshots
   of entities and relations (a separate storage model); comparing two refs today means indexing them as two folders/projects.
 - A built-in Prometheus `/metrics` endpoint (see above) and per-client quotas beyond the existing per-key/per-user rate limiter.
-- UI pages: the endpoints are designed for the upcoming dashboard pages (resource indicator, operations dashboard, analytics,
-  indexing logs, quality reports, notifications).

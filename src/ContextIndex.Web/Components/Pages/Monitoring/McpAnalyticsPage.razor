@@ -49,7 +49,15 @@
                     <SelectOption Value="@key.Id.ToString("D")">@directory.KeyName(key.Id.ToString("D"))</SelectOption>
                 }
             </Select>
+            <Select TValue="string" Value="authMethod" ValueChanged="v => SetAsync(() => authMethod = v)" Label="@L["AuthMethod"]">
+                <SelectOption Value="@((string?)null)">@L["AllAuthMethods"]</SelectOption>
+                @foreach (var method in AuthMethods)
+                {
+                    <SelectOption Value="@method">@AnalyticsDirectory.AuthMethodName(L, method)</SelectOption>
+                }
+            </Select>
             <TextField Label="@L["OAuthClientFilter"]" Value="@clientId" ValueChanged="v => clientId = v" Mono="true" />
+            <TextField Label="@L["ToolFilter"]" Value="@tool" ValueChanged="v => tool = v" Mono="true" Placeholder="search_knowledge" />
             <div class="ci-analytics-filter-actions">
                 <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
                 <Button Variant="ButtonVariant.Ghost" OnClick="ResetAsync">@L["ClearFilters"]</Button>
@@ -74,9 +82,12 @@
         <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="mcp-sessions">
             <StatTile Label="@L["ActiveStdioSessions"]" Value="@MonitoringUi.Number(mcp.ActiveStdioSessions)" Icon="@Icons.Terminal" Hint="@L["ActiveLastFiveMinutes"]" />
             <StatTile Label="@L["ActiveHttpClients"]" Value="@MonitoringUi.Number(mcp.ActiveHttpClients)" Icon="@Icons.Globe" Hint="@L["ActiveLastFiveMinutes"]" />
+            @if (string.IsNullOrWhiteSpace(tool))
+            {
             <StatTile Label="@L["McpEndpointRequests"]" Value="@MonitoringUi.Number(mcp.Endpoint.Requests)" Icon="@Icons.Link"
                       Hint="@L["EndpointRejections", mcp.Endpoint.AuthFailures, mcp.Endpoint.RateLimited]" data-testid="mcp-endpoint" />
             <StatTile Label="@L["McpEndpointLatency"]" Value="@MonitoringUi.Ms(mcp.Endpoint.P95Ms)" Icon="@Icons.Timer" Hint="@L["ErrorRateValue", MonitoringUi.Percent(mcp.Endpoint.ErrorRatePercent)]" />
+            }
         </div>
 
         <RequestAnalyticsView Analytics="mcp.Tools" GroupTitle="@GroupName(mcp.Tools.GroupBy)" ShowTokens="true" SlowThresholdMs="settings.SlowRequestWarningMs"
@@ -108,6 +119,9 @@
     private string? projectId;
     private string? apiKeyId;
     private string? clientId;
+    private string? tool;
+    private string? authMethod;
+    private static readonly string[] AuthMethods = ["api_key", "oauth", "cookie", "local", "other"];
     private bool loading;
     private string? loadError;
 
@@ -125,7 +139,8 @@
     private RequestQuery Query() => new()
     {
         Range = range, GroupBy = groupBy, Transport = transport, UserId = userId, ProjectId = projectId, ApiKeyId = apiKeyId,
-        ClientId = string.IsNullOrWhiteSpace(clientId) ? null : clientId.Trim(), MaxGroups = 200,
+        ClientId = string.IsNullOrWhiteSpace(clientId) ? null : clientId.Trim(), Operation = string.IsNullOrWhiteSpace(tool) ? null : tool.Trim(),
+        AuthMethod = authMethod, MaxGroups = 200,
     };
 
     private async Task LoadAsync()
@@ -153,7 +168,7 @@
     {
         range = DefaultRange;
         groupBy = DefaultGroup;
-        transport = userId = projectId = apiKeyId = clientId = null;
+        transport = userId = projectId = apiKeyId = clientId = tool = authMethod = null;
         await LoadAsync();
     }
 
@@ -170,6 +185,8 @@
         Add("projectId", q.ProjectId);
         Add("apiKeyId", q.ApiKeyId);
         Add("clientId", q.ClientId);
+        Add("operation", q.Operation);
+        Add("authMethod", q.AuthMethod);
         return "/api/v1/admin/monitoring/requests/export?" + string.Join("&", parameters);
     }
 
