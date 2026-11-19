@@ -109,6 +109,8 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
     {
         await GotoAsync("/explore");
         await Page.GetByLabel("Table name").FillAsync("sales.Orders");
+        // The Open button is enabled once the circuit has the typed name; submitting earlier would submit an empty name.
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Open", Exact = true })).ToBeEnabledAsync();
         await Page.GetByLabel("Table name").PressAsync("Enter");
         await Expect(Page).ToHaveURLAsync(new Regex("/explore/table\\?name=sales.Orders$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Orders", Level = 1 })).ToBeVisibleAsync();

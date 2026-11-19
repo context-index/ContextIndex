@@ -17,6 +17,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | Microsoft.CodeAnalysis (Roslyn) | MIT | C# analysis |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | T-SQL parsing |
 | Microsoft.ML.OnnxRuntime | MIT | local embedding inference |
+| Microsoft.ML.OnnxRuntime.DirectML (only in Windows builds with `-p:ContextIndexDirectML=true`) | MIT | GPU embedding inference; uses the `DirectML.dll` that ships with Windows. The DirectML redistributable package (`Microsoft.AI.DirectML`, Microsoft Software License Terms) is restored but excluded from the output and not distributed. |
 | PDFsharp / MigraDoc 6.2.x | MIT | PDF reports (6.5 and later are AGPL-3.0 or commercial; do not upgrade without a license decision) |
 | OpenTelemetry .NET | Apache-2.0 | telemetry (optional) |
 | Noto Sans fonts (embedded in reports) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF rendering |
@@ -25,7 +26,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 
 | Model (catalog id) | Source repository @ revision | License |
 |---|---|---|
-| `multilingual-e5-small` | `Xenova/multilingual-e5-small` @ `761b726dd34fb83930e26aab4e9ac3899aa1fa78` (ONNX conversion of `intfloat/multilingual-e5-small`) | MIT |
+| `multilingual-e5-small`, `multilingual-e5-small-fp16` | `Xenova/multilingual-e5-small` @ `761b726dd34fb83930e26aab4e9ac3899aa1fa78` (ONNX conversion of `intfloat/multilingual-e5-small`; `onnx/model_quantized.onnx` int8, `onnx/model_fp16.onnx` for the optional GPU model) | MIT |
 | `embeddinggemma-300m` | `onnx-community/embeddinggemma-300m-ONNX` @ `5090578d9565bb06545b4552f76e6bc2c93e4a66` (of `google/embeddinggemma-300m`) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy) – shown in the UI; downloading requires explicit acceptance (audited) |
 | `qwen3-embedding-0.6b` | `onnx-community/Qwen3-Embedding-0.6B-ONNX` @ `c25a394dd583836952667c12f008335071b3f43d` (of `Qwen/Qwen3-Embedding-0.6B`) | Apache-2.0 |
 | `bge-m3` | `BAAI/bge-m3` @ `5617a9f61b028005a4858fdac845db406aefb181` | MIT |

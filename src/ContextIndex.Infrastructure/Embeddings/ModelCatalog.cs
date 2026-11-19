@@ -29,7 +29,8 @@ public sealed record CatalogModel(
     string QueryPrefix,
     string PassagePrefix,
     string License,
-    IReadOnlyList<ModelFile> Files)
+    IReadOnlyList<ModelFile> Files,
+    bool PreferGpu = false)
 {
     public long TotalBytes => Files.Sum(f => f.SizeBytes);
 
@@ -104,6 +105,31 @@ public static class ModelCatalog
             ReferenceChunksPerSecond = 68.2,
             HybridRecallAt10 = 0.9550,
             HybridMrrAt10 = 0.6874,
+            Languages = "about 100 languages",
+            LicenseUrl = "https://huggingface.co/intfloat/multilingual-e5-small",
+        },
+        // The same model in half precision for GPUs (DirectML). Its vectors differ from the int8 model (own model key:
+        // switching re-embeds); on the CPU it is slower than the int8 model but produces the same vectors as on the GPU.
+        new CatalogModel(
+            Id: Fp16ModelId,
+            DisplayName: "multilingual-e5-small (fp16, 384 dimensions, GPU)",
+            Description: "The default model in half precision, for GPU inference (DirectML on Windows). Runs on the CPU too, but slower than the int8 model. About 252 MB.",
+            Repository: "https://huggingface.co/Xenova/multilingual-e5-small",
+            Revision: "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+            Dimensions: 384,
+            MaxTokens: 512,
+            QueryPrefix: "query: ",
+            PassagePrefix: "passage: ",
+            License: "MIT",
+            Files:
+            [
+                new ModelFile("onnx/model_fp16.onnx", ModelFileName, "0e0fe349c99ea21c6f3aa273af21f7fb753c1e1174ef1647032029c2be3251c3", 235_336_732),
+                new ModelFile("tokenizer.json", TokenizerFileName, "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39", 17_082_730),
+            ],
+            PreferGpu: true)
+        {
+            Variant = "fp16 (onnx/model_fp16.onnx)",
+            Pooling = EmbeddingPooling.Mean,
             Languages = "about 100 languages",
             LicenseUrl = "https://huggingface.co/intfloat/multilingual-e5-small",
         },
@@ -229,6 +255,8 @@ public static class ModelCatalog
             MatryoshkaDimensions = [256],
         },
     ];
+
+    public const string Fp16ModelId = "multilingual-e5-small-fp16";
 
     public static CatalogModel? Find(string id) => Models.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
 

@@ -139,6 +139,7 @@ public sealed class TokenizerAndPoolingTests
             Assert.Contains(m.Files, f => f.LocalName == ModelCatalog.ModelFileName);
             Assert.Contains(m.Files, f => f.LocalName == ModelCatalog.TokenizerFileName);
             Assert.StartsWith("https://", m.LicenseUrl, StringComparison.Ordinal);
+            if (m.PreferGpu) return; // GPU variant of the default model: no CPU measurement, no recommendation of its own.
             Assert.NotEqual(ModelRecommendation.None, m.Recommendation);
             Assert.True(m.ReferenceChunksPerSecond > 0, $"{m.Id}: measured throughput missing");
         });

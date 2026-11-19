@@ -157,11 +157,21 @@ public sealed class MultilingualRelevanceTests
     }
 
     /// <summary>The built-in ONNX provider, reading the model from the test model folder instead of the data directory.</summary>
+    /// <remarks><c>CONTEXTINDEX_TEST_EMBEDDINGS_ACCELERATION</c> (Auto, Cpu, DirectML) selects the hardware; default Auto.</remarks>
     internal sealed class LocalModelFactory(string modelsDirectory) : IEmbeddingProviderFactory
     {
         public const string Id = "onnx-test";
         public string ProviderId => Id;
         public string DisplayName => "ONNX (test model folder)";
-        public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) => new OnnxEmbeddingProvider(profile, modelsDirectory);
+
+        public static Infrastructure.Configuration.EmbeddingOptions Options => new()
+        {
+            Acceleration = Enum.TryParse<Infrastructure.Configuration.EmbeddingAcceleration>(
+                Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EMBEDDINGS_ACCELERATION"), true, out var acceleration)
+                ? acceleration : Infrastructure.Configuration.EmbeddingAcceleration.Auto,
+        };
+
+        public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) =>
+            new OnnxEmbeddingProvider(profile, modelsDirectory, OnnxEmbeddingProvider.DefaultParallelism, Options);
     }
 }

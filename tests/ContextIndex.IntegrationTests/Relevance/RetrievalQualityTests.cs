@@ -201,7 +201,9 @@ internal static class RetrievalEvaluation
             Assert.True(run.EmbeddingsPending == 0, $"{project}: {run.EmbeddingsPending} chunks were not embedded ({run.Summary}).");
             embedded += run.ChunksEmbedded;
         }
-        var lines = new List<string> { $"indexed and embedded {embedded} chunks in {watch.Elapsed.TotalSeconds:n1} s" };
+        var provider = await env.Services.GetRequiredService<IEmbeddingService>().GetProviderForProjectAsync("efcore", CancellationToken.None);
+        var execution = (provider as Infrastructure.Embeddings.OnnxEmbeddingProvider)?.ExecutionStatus ?? "?";
+        var lines = new List<string> { $"{provider?.ModelKey} on {execution}: indexed and embedded {embedded} chunks in {watch.Elapsed.TotalSeconds:n1} s" };
 
         var report = new List<object>();
         var measured = new Dictionary<string, Metrics>();
@@ -232,9 +234,8 @@ internal static class RetrievalEvaluation
         Throughput? throughput = null;
         if (throughputSample > 0)
         {
-            var (provider, work) = await env.WithScopeAsync(async sp =>
-                ((await sp.GetRequiredService<IEmbeddingService>().GetProviderForProjectAsync("efcore", CancellationToken.None))!, await SampleAsync(sp, throughputSample)));
-            throughput = await MeasureThroughputAsync(provider, work);
+            var work = await env.WithScopeAsync(sp => SampleAsync(sp, throughputSample));
+            throughput = await MeasureThroughputAsync(provider!, work);
             lines.Add($"throughput {throughput.ChunksPerSecond:n1} chunks/s ({throughput.Chunks} chunks in {throughput.Seconds:n1} s, {throughput.Parallelism} workers, {throughput.ProcessorCount} logical processors)");
         }
         return new Result(lines, measured, groupsByMode, throughput, report);

@@ -91,10 +91,20 @@ AMD Ryzen AI 9 HX 370, 12 cores / 24 threads, 15 GB RAM shared with other work, 
 | Incremental, no changes | 11–13 s | 0.36 GB |
 | Incremental, 10 changed C# files (body edits) | 18 s | 1.2 GB |
 | Embedding with multilingual-e5-small int8 (CPU), 5,000-chunk subset | ≈ 56 chunks/s | 0.8 GB |
+| Embedding with multilingual-e5-small fp16 on DirectML (NVIDIA GeForce RTX 5080 Laptop GPU), same subset | ≈ 240–246 chunks/s | 0.8 GB |
+| Embedding with multilingual-e5-small fp16 on the CPU (fallback without GPU), same subset | ≈ 33 chunks/s | 0.9 GB |
 
 Incremental runs re-analyze only the C# files affected by a change (see ARCHITECTURE.md); a change of base types or other
 non-local declarations falls back to a full C# analysis (≈ 2 min of the full-index time above). Embedding uses one worker per
 physical core; plan CPU headroom for searches during the initial embedding of a large corpus.
+
+On the CPU (all platforms) the int8 default model is the fastest option measured: the fp32 and fp16 exports of the same model
+(28–36 chunks/s), Intel's AVX-512-VNNI int8 export (47 chunks/s), more workers (16/24: 54 chunks/s), two intra-operator threads
+per text (23 chunks/s) and disabling the memory arena or memory patterns (29/36 chunks/s) were all slower. A GPU is only used in
+Windows builds with DirectML (see [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration-windows-optional)); with the fp16 model it
+embeds a large corpus about 4× faster than the CPU, e.g. ≈ 5 minutes instead of ≈ 21 minutes for dotnet/efcore's 72,340 chunks
+(extrapolated from the subset). Integrated GPUs can be slower than the CPU (Radeon 890M: ≈ 17 chunks/s), so select the
+discrete adapter with `Embeddings:DeviceId`.
 
 ## Upgrading to 1.0: source roots
 
