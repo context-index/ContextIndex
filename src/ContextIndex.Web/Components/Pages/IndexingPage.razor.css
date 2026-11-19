@@ -1,3 +1,5 @@
 .ci-page ::deep .ci-diag-filters { gap: 10px; }
 .ci-page ::deep .ci-diag-filters .ci-field { flex: 0 1 200px; }
 .ci-diag-run { padding: 0 20px 12px; }
+.ci-run-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; padding: 16px 20px; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-run-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

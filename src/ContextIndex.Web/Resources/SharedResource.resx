@@ -1333,4 +1333,550 @@
   <data name="Svc_EntityAmbiguous" xml:space="preserve"><value>'{0}' matches {1} entities. Use one of the keys.</value></data>
   <data name="Svc_EntityNotATable" xml:space="preserve"><value>'{0}' resolves to a {1}, not a table or view.</value></data>
   <data name="Svc_MinimumCertaintyInvalid" xml:space="preserve"><value>minimumCertainty must be verified, documented or inferred.</value></data>
+  <!-- Monitoring and observability UI -->
+  <data name="NavOperationsDashboard" xml:space="preserve"><value>Operations dashboard</value></data>
+  <data name="NavSystemMonitor" xml:space="preserve"><value>System monitor</value></data>
+  <data name="NavMcpAnalytics" xml:space="preserve"><value>MCP analytics</value></data>
+  <data name="NavApiAnalytics" xml:space="preserve"><value>API analytics</value></data>
+  <data name="NavSearchQuality" xml:space="preserve"><value>Search quality</value></data>
+  <data name="NavModelPerformance" xml:space="preserve"><value>Model performance</value></data>
+  <data name="NavMonitoringSettings" xml:space="preserve"><value>Monitoring</value></data>
+  <data name="OpenOperationsDashboard" xml:space="preserve"><value>Open operations dashboard</value></data>
+  <data name="Range15m" xml:space="preserve"><value>15 min</value></data>
+  <data name="Range1h" xml:space="preserve"><value>1 h</value></data>
+  <data name="Range6h" xml:space="preserve"><value>6 h</value></data>
+  <data name="Range24h" xml:space="preserve"><value>24 h</value></data>
+  <data name="Range7d" xml:space="preserve"><value>7 days</value></data>
+  <data name="Range30d" xml:space="preserve"><value>30 days</value></data>
+  <data name="Range90d" xml:space="preserve"><value>90 days</value></data>
+  <data name="TimeRange" xml:space="preserve"><value>Time range</value></data>
+  <data name="ResolutionMinute" xml:space="preserve"><value>minute</value></data>
+  <data name="ResolutionHour" xml:space="preserve"><value>hour</value></data>
+  <data name="BucketResolution" xml:space="preserve"><value>One point per {0}.</value></data>
+  <data name="Threshold" xml:space="preserve"><value>Threshold</value></data>
+  <data name="WarningThreshold" xml:space="preserve"><value>Warning threshold</value></data>
+  <data name="LineChartSummary" xml:space="preserve"><value>{0} from {1} to {2}.</value></data>
+  <data name="LineChartSeriesSummary" xml:space="preserve"><value>{0}: minimum {1}, average {2}, maximum {3}, latest {4}.</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="ExportJson" xml:space="preserve"><value>Export JSON</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="UsedOfTotal" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="FreeOfTotal" xml:space="preserve"><value>{0} free of {1}</value></data>
+  <data name="ReadWrite" xml:space="preserve"><value>Read {0} · write {1}</value></data>
+  <data name="Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Failures" xml:space="preserve"><value>Failures</value></data>
+  <data name="PerSecond" xml:space="preserve"><value>Per second</value></data>
+  <data name="PerSecondValue" xml:space="preserve"><value>{0} per second</value></data>
+  <data name="ErrorRate" xml:space="preserve"><value>Error rate</value></data>
+  <data name="ErrorRateValue" xml:space="preserve"><value>Error rate {0}</value></data>
+  <data name="LatencyP50" xml:space="preserve"><value>P50</value></data>
+  <data name="LatencyP95" xml:space="preserve"><value>P95</value></data>
+  <data name="LatencyP99" xml:space="preserve"><value>P99</value></data>
+  <data name="LatencyAverage" xml:space="preserve"><value>Average</value></data>
+  <data name="LatencyP50P95" xml:space="preserve"><value>Latency P50 / P95</value></data>
+  <data name="LatencyP99Max" xml:space="preserve"><value>P99 {0} · max {1} · avg {2}</value></data>
+  <data name="Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="ChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="ChannelMcpTools" xml:space="preserve"><value>MCP tool calls</value></data>
+  <data name="ChannelMcpEndpoint" xml:space="preserve"><value>MCP endpoint (HTTP)</value></data>
+  <data name="ChannelOAuth" xml:space="preserve"><value>OAuth server</value></data>
+  <data name="SeverityCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="Monitoring" xml:space="preserve"><value>Monitoring</value></data>
+  <data name="Reachable" xml:space="preserve"><value>Reachable</value></data>
+  <data name="Fresh" xml:space="preserve"><value>Up to date</value></data>
+  <data name="Freshness" xml:space="preserve"><value>Freshness</value></data>
+  <data name="NotEnoughData" xml:space="preserve"><value>Not enough data yet</value></data>
+  <data name="NoRequestsInPeriod" xml:space="preserve"><value>No requests in this period.</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>No samples in this period yet.</value></data>
+  <data name="MonitoringDisabledTitle" xml:space="preserve"><value>Monitoring is disabled</value></data>
+  <data name="MonitoringDisabledText" xml:space="preserve"><value>Resource monitoring is switched off by configuration (ContextIndex:Monitoring:Enabled).</value></data>
+  <data name="MonitoringCollectionOffText" xml:space="preserve"><value>No new metrics are recorded. Enable collection in the monitoring settings.</value></data>
+  <data name="Examples" xml:space="preserve"><value>Examples</value></data>
+  <data name="Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Level" xml:space="preserve"><value>Level</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Instance" xml:space="preserve"><value>Instance</value></data>
+  <data name="Transport" xml:space="preserve"><value>Transport</value></data>
+  <data name="TransportHttp" xml:space="preserve"><value>HTTP</value></data>
+  <data name="TransportStdio" xml:space="preserve"><value>stdio (local)</value></data>
+  <data name="AllTransports" xml:space="preserve"><value>All transports</value></data>
+  <data name="Operation" xml:space="preserve"><value>Operation</value></data>
+  <data name="Usage" xml:space="preserve"><value>Usage</value></data>
+  <data name="CpuShort" xml:space="preserve"><value>CPU</value></data>
+  <data name="RamShort" xml:space="preserve"><value>RAM</value></data>
+  <data name="GpuShort" xml:space="preserve"><value>GPU</value></data>
+  <data name="ResourceIndicatorName" xml:space="preserve"><value>System monitor: CPU {0}, memory {1} of {2} in use.</value></data>
+  <data name="ResourceIndicatorGpu" xml:space="preserve"><value>GPU {0}.</value></data>
+  <data name="ResourceIndicatorWarning" xml:space="preserve"><value>A usage threshold is exceeded.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Acknowledge</value></data>
+  <data name="AcknowledgeNamed" xml:space="preserve"><value>Acknowledge: {0}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Acknowledged by {0} · {1}</value></data>
+  <data name="NotificationAcknowledged" xml:space="preserve"><value>Notification acknowledged.</value></data>
+  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0} open · {1} critical · {2} warnings</value></data>
+  <data name="NotificationsWithCount" xml:space="preserve"><value>Notifications ({0} unacknowledged)</value></data>
+  <data name="NotificationsLoadFailed" xml:space="preserve"><value>Notifications could not be loaded.</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>No notifications</value></data>
+  <data name="NoNotificationsHint" xml:space="preserve"><value>Health alerts (failed indexing, stale indexes, resources, API errors) appear here.</value></data>
+  <data name="ShowResolved" xml:space="preserve"><value>Show resolved</value></data>
+  <data name="SystemAlert" xml:space="preserve"><value>System</value></data>
+  <data name="OccurrencesCount" xml:space="preserve"><value>{0} occurrences</value></data>
+  <data name="NotificationTransient" xml:space="preserve"><value>not stored (database unreachable)</value></data>
+  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0} new alert(s): {1}</value></data>
+  <data name="NotifyIndexingFailed" xml:space="preserve"><value>Indexing of {0} failed</value></data>
+  <data name="NotifyIndexingFileErrors" xml:space="preserve"><value>Files of {0} failed to index</value></data>
+  <data name="NotifyIndexStale" xml:space="preserve"><value>Index of {0} is stale</value></data>
+  <data name="NotifyEmbeddingUnavailable" xml:space="preserve"><value>Embedding model unavailable</value></data>
+  <data name="NotifyDatabaseUnreachable" xml:space="preserve"><value>Database unreachable</value></data>
+  <data name="NotifyCpuHigh" xml:space="preserve"><value>High CPU use</value></data>
+  <data name="NotifyMemoryHigh" xml:space="preserve"><value>High memory use</value></data>
+  <data name="NotifyDiskLow" xml:space="preserve"><value>Low disk space</value></data>
+  <data name="NotifyApiErrorSpike" xml:space="preserve"><value>HTTP API error spike</value></data>
+  <data name="NotifyMcpAuthFailures" xml:space="preserve"><value>Rejected MCP requests</value></data>
+  <data name="SystemMonitorSubtitle" xml:space="preserve"><value>Host and process resources of this server, live and as history.</value></data>
+  <data name="SystemMonitorLoadFailed" xml:space="preserve"><value>The resource data could not be loaded.</value></data>
+  <data name="MonitorRefreshFailed" xml:space="preserve"><value>The last automatic refresh failed; the values shown may be outdated.</value></data>
+  <data name="RefreshInterval" xml:space="preserve"><value>Refresh interval</value></data>
+  <data name="RefreshPaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="EverySeconds" xml:space="preserve"><value>Every {0} s</value></data>
+  <data name="SampledAt" xml:space="preserve"><value>Sampled {0}</value></data>
+  <data name="AutoRefreshOn" xml:space="preserve"><value>auto refresh every {0} s (paused while the tab is hidden)</value></data>
+  <data name="AutoRefreshOff" xml:space="preserve"><value>auto refresh paused</value></data>
+  <data name="HostCpu" xml:space="preserve"><value>Host CPU</value></data>
+  <data name="ProcessCpu" xml:space="preserve"><value>ContextIndex CPU</value></data>
+  <data name="ProcessCpuHint" xml:space="preserve"><value>Share of all logical processors</value></data>
+  <data name="CoresSummary" xml:space="preserve"><value>{0} physical · {1} logical cores</value></data>
+  <data name="HostMemory" xml:space="preserve"><value>Host memory</value></data>
+  <data name="HostMemoryUsed" xml:space="preserve"><value>Host memory used</value></data>
+  <data name="ProcessMemory" xml:space="preserve"><value>ContextIndex memory</value></data>
+  <data name="GcHeapHint" xml:space="preserve"><value>Managed heap {0}</value></data>
+  <data name="DiskFree" xml:space="preserve"><value>Free disk space</value></data>
+  <data name="Gpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="GpuUnavailable" xml:space="preserve"><value>No GPU metrics</value></data>
+  <data name="GpuUnavailableReason" xml:space="preserve"><value>Unavailable: {0}</value></data>
+  <data name="GpuNoDevices" xml:space="preserve"><value>No GPU found.</value></data>
+  <data name="GpuUsage" xml:space="preserve"><value>GPU utilization</value></data>
+  <data name="GpuUtilization" xml:space="preserve"><value>Utilization</value></data>
+  <data name="GpuMemory" xml:space="preserve"><value>GPU memory</value></data>
+  <data name="Temperature" xml:space="preserve"><value>Temperature</value></data>
+  <data name="LiveUsage" xml:space="preserve"><value>Live usage</value></data>
+  <data name="LiveUsageHint" xml:space="preserve"><value>Samples since this page was opened ({0}).</value></data>
+  <data name="LiveUsageEmpty" xml:space="preserve"><value>Waiting for samples…</value></data>
+  <data name="CpuUsage" xml:space="preserve"><value>CPU usage</value></data>
+  <data name="MemoryUsage" xml:space="preserve"><value>Memory usage</value></data>
+  <data name="ResourceHistory" xml:space="preserve"><value>History</value></data>
+  <data name="ResourceHistoryHint" xml:space="preserve"><value>Stored resource samples.</value></data>
+  <data name="ResourceHistoryResolution" xml:space="preserve"><value>One point per {0} · instance {1}.</value></data>
+  <data name="ResourceHistoryLoadFailed" xml:space="preserve"><value>The resource history could not be loaded.</value></data>
+  <data name="ContainerMemory" xml:space="preserve"><value>Container memory</value></data>
+  <data name="DiskThroughput" xml:space="preserve"><value>Disk throughput (host)</value></data>
+  <data name="DiskThroughputUnavailable" xml:space="preserve"><value>No disk throughput samples (not available on every platform).</value></data>
+  <data name="DiskRead" xml:space="preserve"><value>Read</value></data>
+  <data name="DiskWrite" xml:space="preserve"><value>Write</value></data>
+  <data name="IndexingActivity" xml:space="preserve"><value>Indexing activity</value></data>
+  <data name="ActiveIndexingRuns" xml:space="preserve"><value>Active indexing runs</value></data>
+  <data name="Processor" xml:space="preserve"><value>Processor</value></data>
+  <data name="ProcessorModel" xml:space="preserve"><value>Model</value></data>
+  <data name="PhysicalCores" xml:space="preserve"><value>Physical cores</value></data>
+  <data name="LogicalCores" xml:space="preserve"><value>Logical cores</value></data>
+  <data name="Architecture" xml:space="preserve"><value>Architecture</value></data>
+  <data name="HostTotal" xml:space="preserve"><value>Host total</value></data>
+  <data name="HostAvailable" xml:space="preserve"><value>Host available</value></data>
+  <data name="ProcessWorkingSet" xml:space="preserve"><value>Process working set</value></data>
+  <data name="ProcessPrivateBytes" xml:space="preserve"><value>Process private bytes</value></data>
+  <data name="GcHeap" xml:space="preserve"><value>Managed heap</value></data>
+  <data name="GcCommitted" xml:space="preserve"><value>committed {0}</value></data>
+  <data name="DiskAndStorage" xml:space="preserve"><value>Disk and storage</value></data>
+  <data name="DataVolume" xml:space="preserve"><value>Data directory volume</value></data>
+  <data name="Capacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="HostDiskIo" xml:space="preserve"><value>Host disk I/O</value></data>
+  <data name="ProcessDiskIo" xml:space="preserve"><value>Process I/O</value></data>
+  <data name="DatabaseIndexSize" xml:space="preserve"><value>Database and index size</value></data>
+  <data name="ContainerLimits" xml:space="preserve"><value>Container limits</value></data>
+  <data name="CgroupVersion" xml:space="preserve"><value>cgroup version</value></data>
+  <data name="CpuLimit" xml:space="preserve"><value>CPU limit</value></data>
+  <data name="CoresCount" xml:space="preserve"><value>{0} cores</value></data>
+  <data name="MemoryLimit" xml:space="preserve"><value>Memory limit</value></data>
+  <data name="ProcessAndWorkers" xml:space="preserve"><value>Process and workers</value></data>
+  <data name="StartedAt" xml:space="preserve"><value>started {0}</value></data>
+  <data name="ProcessId" xml:space="preserve"><value>Process id</value></data>
+  <data name="Threads" xml:space="preserve"><value>Threads</value></data>
+  <data name="ThreadPool" xml:space="preserve"><value>Thread pool</value></data>
+  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0} threads · {1} queued work items</value></data>
+  <data name="GarbageCollections" xml:space="preserve"><value>Garbage collections</value></data>
+  <data name="GcCollections" xml:space="preserve"><value>gen 0: {0} · gen 2: {1}</value></data>
+  <data name="HighCpuTitle" xml:space="preserve"><value>High CPU use</value></data>
+  <data name="HighCpuText" xml:space="preserve"><value>The host CPU is at {0} (threshold {1}).</value></data>
+  <data name="HighMemoryTitle" xml:space="preserve"><value>High memory use</value></data>
+  <data name="HighMemoryText" xml:space="preserve"><value>Host memory is at {0} (threshold {1}).</value></data>
+  <data name="LowDiskTitle" xml:space="preserve"><value>Low disk space</value></data>
+  <data name="LowDiskText" xml:space="preserve"><value>Only {0} of the data volume is free (threshold {1}).</value></data>
+  <data name="ContainerMemoryTitle" xml:space="preserve"><value>Container memory limit almost reached</value></data>
+  <data name="ContainerMemoryText" xml:space="preserve"><value>The container uses {0} of its {1} limit.</value></data>
+  <data name="OperationsSubtitle" xml:space="preserve"><value>Projects, index health, API and MCP activity, resources and alerts at a glance.</value></data>
+  <data name="OperationsLoadFailed" xml:space="preserve"><value>The operations dashboard could not be loaded.</value></data>
+  <data name="DashboardMeta" xml:space="preserve"><value>Version {0} · {1} mode · up {2} · updated {3}</value></data>
+  <data name="ProjectsHealthHint" xml:space="preserve"><value>{0} indexed · {1} stale · {2} failing</value></data>
+  <data name="KnowledgeHint" xml:space="preserve"><value>{0} entities · {1} relationships</value></data>
+  <data name="IndexHealth" xml:space="preserve"><value>Index health (24 h)</value></data>
+  <data name="FailedRunsShort" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="IndexHealthHint" xml:space="preserve"><value>{0} runs · {1} file errors · {2} pending embeddings</value></data>
+  <data name="McpActivity" xml:space="preserve"><value>MCP calls (1 h)</value></data>
+  <data name="McpActivityHint" xml:space="preserve"><value>{0} in 24 h · {1} HTTP clients · {2} stdio sessions active</value></data>
+  <data name="ApiActivity" xml:space="preserve"><value>API requests (1 h)</value></data>
+  <data name="ApiActivityHint" xml:space="preserve"><value>{0} in 24 h · error rate {1}</value></data>
+  <data name="CpuRam" xml:space="preserve"><value>CPU · RAM</value></data>
+  <data name="CpuRamHint" xml:space="preserve"><value>{0} of {1} memory in use</value></data>
+  <data name="ResourceUsage" xml:space="preserve"><value>Resource usage</value></data>
+  <data name="LastHour" xml:space="preserve"><value>Last hour</value></data>
+  <data name="Last24Hours" xml:space="preserve"><value>Last 24 hours</value></data>
+  <data name="McpApiTrends" xml:space="preserve"><value>API and MCP trends</value></data>
+  <data name="RequestsPerBucket" xml:space="preserve"><value>Requests per hour</value></data>
+  <data name="ServiceHealth" xml:space="preserve"><value>Service health</value></data>
+  <data name="IndexingErrors" xml:space="preserve"><value>Indexing errors</value></data>
+  <data name="NoIndexingErrors" xml:space="preserve"><value>No indexing errors.</value></data>
+  <data name="RecentEvents" xml:space="preserve"><value>Recent events</value></data>
+  <data name="NoRecentEvents" xml:space="preserve"><value>No finished runs yet.</value></data>
+  <data name="ModelsSize" xml:space="preserve"><value>Models</value></data>
+  <data name="DataVolumeFree" xml:space="preserve"><value>Free on the data volume</value></data>
+  <data name="ContentSize" xml:space="preserve"><value>Content size</value></data>
+  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} of {1} chunks embedded</value></data>
+  <data name="ResourceStatusDetail" xml:space="preserve"><value>Resources: {0}</value></data>
+  <data name="ResourceStatusOk" xml:space="preserve"><value>within thresholds</value></data>
+  <data name="ResourceStatusWarning" xml:space="preserve"><value>threshold exceeded</value></data>
+  <data name="ResourceStatusUnknown" xml:space="preserve"><value>no sample yet</value></data>
+  <data name="FailingProjects" xml:space="preserve"><value>{0} failing</value></data>
+  <data name="RunningQueued" xml:space="preserve"><value>{0} running · {1} queued</value></data>
+  <data name="IndexFreshness" xml:space="preserve"><value>Index freshness</value></data>
+  <data name="StaleProjects" xml:space="preserve"><value>{0} stale</value></data>
+  <data name="LastSuccessfulIndexAt" xml:space="preserve"><value>Last successful index {0}</value></data>
+  <data name="OpenAlerts" xml:space="preserve"><value>Open alerts</value></data>
+  <data name="NoneOpen" xml:space="preserve"><value>None open</value></data>
+  <data name="OpenAlertsCount" xml:space="preserve"><value>{0} open</value></data>
+  <data name="AlertsBySeverity" xml:space="preserve"><value>{0} critical · {1} warnings</value></data>
+  <data name="RunFilters" xml:space="preserve"><value>Run filters</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="AllTriggers" xml:space="preserve"><value>All triggers</value></data>
+  <data name="RunKind" xml:space="preserve"><value>Run kind</value></data>
+  <data name="AllRunKinds" xml:space="preserve"><value>Full and incremental</value></data>
+  <data name="Incremental" xml:space="preserve"><value>Incremental</value></data>
+  <data name="FromDate" xml:space="preserve"><value>From</value></data>
+  <data name="ToDate" xml:space="preserve"><value>To</value></data>
+  <data name="FileContains" xml:space="preserve"><value>File path contains</value></data>
+  <data name="FileContainsPlaceholder" xml:space="preserve"><value>e.g. orders.sql</value></data>
+  <data name="RunsShownOfTotal" xml:space="preserve"><value>{0} of {1} matching runs shown (newest first).</value></data>
+  <data name="RunLog" xml:space="preserve"><value>Log</value></data>
+  <data name="OpenRunLogOf" xml:space="preserve"><value>Open run log of {0} ({1})</value></data>
+  <data name="IndexingRun" xml:space="preserve"><value>Indexing run</value></data>
+  <data name="IndexingRunOf" xml:space="preserve"><value>Indexing run · {0}</value></data>
+  <data name="RunShort" xml:space="preserve"><value>Run {0}</value></data>
+  <data name="RunNotFound" xml:space="preserve"><value>Run not found</value></data>
+  <data name="RunNotFoundHint" xml:space="preserve"><value>The run does not exist (any more) or belongs to a project you cannot read.</value></data>
+  <data name="RunLoadFailed" xml:space="preserve"><value>The run could not be loaded.</value></data>
+  <data name="QueuedAtBy" xml:space="preserve"><value>queued {0} by {1}</value></data>
+  <data name="ProjectStatistics" xml:space="preserve"><value>Statistics &amp; quality</value></data>
+  <data name="RetryFailedFiles" xml:space="preserve"><value>Retry failed files</value></data>
+  <data name="RetryFailedConfirm" xml:space="preserve"><value>Queue an incremental run for this project? Files that could not be read or stored ({0} failed in this run) are retried; files with analyzer errors are only analyzed again when they change or with a full rebuild.</value></data>
+  <data name="RetryQueuedTitle" xml:space="preserve"><value>Retry queued</value></data>
+  <data name="RetryQueuedText" xml:space="preserve"><value>{0} file(s) that could not be read or stored are retried; {1} file(s) had analyzer errors.</value></data>
+  <data name="RetryAnalyzerErrorsHint" xml:space="preserve"><value>Files with analyzer errors were stored and are analyzed again when they change or with a full rebuild.</value></data>
+  <data name="OpenQueuedRun" xml:space="preserve"><value>Open the queued run</value></data>
+  <data name="RunError" xml:space="preserve"><value>Run error</value></data>
+  <data name="QueueWait" xml:space="preserve"><value>Queue wait {0}</value></data>
+  <data name="FailedFilesDistinct" xml:space="preserve"><value>{0} distinct files with errors</value></data>
+  <data name="Throughput" xml:space="preserve"><value>Throughput</value></data>
+  <data name="FilesPerSecondValue" xml:space="preserve"><value>{0} files/s</value></data>
+  <data name="EmbeddingsPerSecondValue" xml:space="preserve"><value>{0} embeddings/s</value></data>
+  <data name="CpuAndMemory" xml:space="preserve"><value>CPU and memory</value></data>
+  <data name="PeakMemoryAndRead" xml:space="preserve"><value>peak {0} · read {1}</value></data>
+  <data name="PhaseTimings" xml:space="preserve"><value>Phase timings (ms)</value></data>
+  <data name="PhaseTimingsHint" xml:space="preserve"><value>Time spent in each pipeline phase.</value></data>
+  <data name="PhaseScanMs" xml:space="preserve"><value>Scan</value></data>
+  <data name="PhaseReadMs" xml:space="preserve"><value>Read</value></data>
+  <data name="PhaseParseMs" xml:space="preserve"><value>Parse and analyze</value></data>
+  <data name="PhaseStoreMs" xml:space="preserve"><value>Store</value></data>
+  <data name="PhaseCorpusMs" xml:space="preserve"><value>Corpus analysis</value></data>
+  <data name="PhaseLinkMs" xml:space="preserve"><value>Linking</value></data>
+  <data name="PhaseEmbedMs" xml:space="preserve"><value>Embedding</value></data>
+  <data name="NoTimings" xml:space="preserve"><value>No timings</value></data>
+  <data name="NoTimingsHint" xml:space="preserve"><value>The run was recorded before phase timings were measured, or it has not finished.</value></data>
+  <data name="RunResults" xml:space="preserve"><value>Results</value></data>
+  <data name="StartedFinished" xml:space="preserve"><value>Started – finished</value></data>
+  <data name="DiagnosticsBySeverity" xml:space="preserve"><value>Diagnostics by level</value></data>
+  <data name="DiagnosticsByStage" xml:space="preserve"><value>Diagnostics by stage</value></data>
+  <data name="RunLogTitle" xml:space="preserve"><value>Run log</value></data>
+  <data name="RunLogHint" xml:space="preserve"><value>Chronological log: lifecycle and phase timings (Debug), queued/started/finished (Information), per-file diagnostics (Warning/Error).</value></data>
+  <data name="LogFilters" xml:space="preserve"><value>Log filters</value></data>
+  <data name="MinimumLevel" xml:space="preserve"><value>Minimum level</value></data>
+  <data name="AllStages" xml:space="preserve"><value>All stages</value></data>
+  <data name="SearchLog" xml:space="preserve"><value>Search text</value></data>
+  <data name="SearchLogPlaceholder" xml:space="preserve"><value>Message or path</value></data>
+  <data name="Order" xml:space="preserve"><value>Order</value></data>
+  <data name="OldestFirst" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="NewestFirst" xml:space="preserve"><value>Newest first</value></data>
+  <data name="LogPathsRedacted" xml:space="preserve"><value>Server paths are hidden because you cannot manage this project.</value></data>
+  <data name="NoLogEntries" xml:space="preserve"><value>No log entries match the filters.</value></data>
+  <data name="LogEntriesTotal" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="LogPages" xml:space="preserve"><value>Log pages</value></data>
+  <data name="LogLevel_Debug" xml:space="preserve"><value>Debug</value></data>
+  <data name="LogLevel_Information" xml:space="preserve"><value>Information</value></data>
+  <data name="LogLevel_Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LogLevel_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="ProjectStatisticsOf" xml:space="preserve"><value>{0}: statistics &amp; quality</value></data>
+  <data name="ProjectStatisticsSubtitle" xml:space="preserve"><value>Indexing statistics, freshness, reindex estimate, knowledge quality and usage of this project.</value></data>
+  <data name="ProjectStatisticsLoadFailed" xml:space="preserve"><value>The project statistics could not be loaded.</value></data>
+  <data name="BackToProject" xml:space="preserve"><value>Back to project</value></data>
+  <data name="IndexStaleTitle" xml:space="preserve"><value>The index is stale</value></data>
+  <data name="IndexStaleText" xml:space="preserve"><value>The last successful indexing run was {0}.</value></data>
+  <data name="FilesRegisteredHint" xml:space="preserve"><value>{0} found by the last scan · {1} unsupported · {2} failed</value></data>
+  <data name="DocsCodeFiles" xml:space="preserve"><value>Documentation / code files</value></data>
+  <data name="OtherFilesCount" xml:space="preserve"><value>{0} other files</value></data>
+  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0} chunks · {1} sections</value></data>
+  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0} relationships · {1} unresolved</value></data>
+  <data name="LastRunStatusHint" xml:space="preserve"><value>last run: {0} · {1} queued</value></data>
+  <data name="IndexingStatistics" xml:space="preserve"><value>Indexing</value></data>
+  <data name="DurationsThroughput" xml:space="preserve"><value>Durations and throughput</value></data>
+  <data name="LastRunDuration" xml:space="preserve"><value>Last run</value></data>
+  <data name="LastFullRebuild" xml:space="preserve"><value>Last full rebuild</value></data>
+  <data name="AverageFullRebuild" xml:space="preserve"><value>Average full rebuild</value></data>
+  <data name="AverageIncremental" xml:space="preserve"><value>Average incremental run</value></data>
+  <data name="AverageQueueWait" xml:space="preserve"><value>Average queue wait</value></data>
+  <data name="ThroughputSummary" xml:space="preserve"><value>{0} files/s · {1} MB/s read · {2} embeddings/s</value></data>
+  <data name="ReindexEstimate" xml:space="preserve"><value>Reindex estimate</value></data>
+  <data name="EstimatedDuration" xml:space="preserve"><value>Estimated full rebuild</value></data>
+  <data name="Basis" xml:space="preserve"><value>Basis</value></data>
+  <data name="ReindexBasisFullRebuild" xml:space="preserve"><value>Last full rebuild, scaled to the current document count</value></data>
+  <data name="ReindexBasisThroughput" xml:space="preserve"><value>Measured file and embedding throughput of recent runs</value></data>
+  <data name="ReindexBasisNone" xml:space="preserve"><value>No completed runs with measurements yet</value></data>
+  <data name="Chunks" xml:space="preserve"><value>Chunks</value></data>
+  <data name="EmbeddingModel" xml:space="preserve"><value>Embedding model</value></data>
+  <data name="PendingEmbeddings" xml:space="preserve"><value>Pending embeddings</value></data>
+  <data name="ContentByKind" xml:space="preserve"><value>Content by kind</value></data>
+  <data name="RunHistoryChart" xml:space="preserve"><value>Run durations</value></data>
+  <data name="RunHistoryChartHint" xml:space="preserve"><value>Duration of the last {0} runs; queue wait stacked on top, full rebuilds highlighted.</value></data>
+  <data name="DurationSeconds" xml:space="preserve"><value>Duration (s)</value></data>
+  <data name="QueueWaitSeconds" xml:space="preserve"><value>Queue wait (s)</value></data>
+  <data name="KnowledgeQuality" xml:space="preserve"><value>Knowledge quality</value></data>
+  <data name="QualityLoadFailed" xml:space="preserve"><value>The quality report could not be loaded.</value></data>
+  <data name="QualityScore" xml:space="preserve"><value>Quality score</value></data>
+  <data name="QualityScoreHint" xml:space="preserve"><value>0–100: resolved relations, documented entities, hierarchy without issues (rough indicator).</value></data>
+  <data name="UnresolvedRelations" xml:space="preserve"><value>Unresolved relations</value></data>
+  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0} ambiguous · {1} relations in total</value></data>
+  <data name="BrokenReferences" xml:space="preserve"><value>Broken document references</value></data>
+  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0} missing parents · {1} ambiguous parents · {2} duplicate numbers</value></data>
+  <data name="DuplicateEntityNames" xml:space="preserve"><value>Duplicate entity names</value></data>
+  <data name="UndocumentedEntities" xml:space="preserve"><value>Undocumented entities</value></data>
+  <data name="OfEntities" xml:space="preserve"><value>of {0} entities</value></data>
+  <data name="QualityNote" xml:space="preserve"><value>Undocumented means: no documentation relation (describes, mentions, links to, references) resolves to the entity. Every entity carries a source citation by construction.</value></data>
+  <data name="TopUnresolvedTargets" xml:space="preserve"><value>Most frequent unresolved targets</value></data>
+  <data name="UndocumentedByKind" xml:space="preserve"><value>Undocumented by kind</value></data>
+  <data name="HierarchyAndDuplicates" xml:space="preserve"><value>Hierarchy issues and duplicates</value></data>
+  <data name="NoIssues" xml:space="preserve"><value>No issues found.</value></data>
+  <data name="ProjectUsage" xml:space="preserve"><value>API and MCP usage</value></data>
+  <data name="ProjectUsageHint" xml:space="preserve"><value>Requests and tool calls for this project (operations and status codes only).</value></data>
+  <data name="UsageLoadFailed" xml:space="preserve"><value>The usage could not be loaded.</value></data>
+  <data name="LatencyTrend" xml:space="preserve"><value>Latency trend</value></data>
+  <data name="RequestTrend" xml:space="preserve"><value>Requests and errors</value></data>
+  <data name="PayloadSizes" xml:space="preserve"><value>Average response size</value></data>
+  <data name="PayloadTotals" xml:space="preserve"><value>requests {0} · responses {1} in total</value></data>
+  <data name="RejectedRequests" xml:space="preserve"><value>Rejected (429, 401/403)</value></data>
+  <data name="RejectedSplit" xml:space="preserve"><value>{0} rate limited · {1} authentication/authorization failures</value></data>
+  <data name="TimeoutsCancellations" xml:space="preserve"><value>Timeouts / cancellations</value></data>
+  <data name="TimeoutRateValue" xml:space="preserve"><value>Timeout rate {0}</value></data>
+  <data name="DistinctCallers" xml:space="preserve"><value>Distinct callers</value></data>
+  <data name="EstimatedTokens" xml:space="preserve"><value>Estimated tokens</value></data>
+  <data name="EstimatedTokensHint" xml:space="preserve"><value>Returned characters / 4 (an estimate)</value></data>
+  <data name="StatusDistribution" xml:space="preserve"><value>Status codes</value></data>
+  <data name="Status499" xml:space="preserve"><value>499 (client closed request)</value></data>
+  <data name="SlowestGroups" xml:space="preserve"><value>Slowest by {0} (P95, ms)</value></data>
+  <data name="SlowestGroupsHint" xml:space="preserve"><value>P95 latency estimated from histograms.</value></data>
+  <data name="TopGroups" xml:space="preserve"><value>Top by {0}</value></data>
+  <data name="AverageResponse" xml:space="preserve"><value>Avg response</value></data>
+  <data name="AnalyticsTruncated" xml:space="preserve"><value>More buckets matched than can be analyzed; narrow the time range or filters for complete results.</value></data>
+  <data name="WarnErrorRate" xml:space="preserve"><value>The error rate of {0} is above the configured threshold.</value></data>
+  <data name="WarnP95Latency" xml:space="preserve"><value>The P95 latency of {0} is above the configured threshold.</value></data>
+  <data name="SlowRequestThreshold" xml:space="preserve"><value>Slow request threshold</value></data>
+  <data name="GroupNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="GroupOther" xml:space="preserve"><value>(other, merged)</value></data>
+  <data name="GroupBy" xml:space="preserve"><value>Group by</value></data>
+  <data name="GroupBy_operation" xml:space="preserve"><value>Endpoint / tool</value></data>
+  <data name="GroupBy_status" xml:space="preserve"><value>Status code</value></data>
+  <data name="GroupBy_statusClass" xml:space="preserve"><value>Status class</value></data>
+  <data name="GroupBy_channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="GroupBy_transport" xml:space="preserve"><value>Transport</value></data>
+  <data name="GroupBy_user" xml:space="preserve"><value>User</value></data>
+  <data name="GroupBy_apiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="GroupBy_client" xml:space="preserve"><value>OAuth client</value></data>
+  <data name="GroupBy_clientLabel" xml:space="preserve"><value>Client label (self-reported)</value></data>
+  <data name="GroupBy_caller" xml:space="preserve"><value>Caller</value></data>
+  <data name="GroupBy_project" xml:space="preserve"><value>Project</value></data>
+  <data name="GroupBy_authMethod" xml:space="preserve"><value>Authentication method</value></data>
+  <data name="GroupBy_instance" xml:space="preserve"><value>Instance</value></data>
+  <data name="AnalyticsFilters" xml:space="preserve"><value>Analytics filters</value></data>
+  <data name="AnalyticsLoadFailed" xml:space="preserve"><value>The analytics could not be loaded.</value></data>
+  <data name="AnalyticsPeriod" xml:space="preserve"><value>{0} – {1} · {2}</value></data>
+  <data name="AllUsers" xml:space="preserve"><value>All users</value></data>
+  <data name="ApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="AllApiKeys" xml:space="preserve"><value>All API keys</value></data>
+  <data name="AuthMethod" xml:space="preserve"><value>Authentication method</value></data>
+  <data name="AllAuthMethods" xml:space="preserve"><value>All methods</value></data>
+  <data name="AuthMethodCookie" xml:space="preserve"><value>Browser session</value></data>
+  <data name="AuthMethodApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="AuthMethodOAuth" xml:space="preserve"><value>OAuth token</value></data>
+  <data name="AuthMethodLocal" xml:space="preserve"><value>Local (stdio)</value></data>
+  <data name="AuthMethodOther" xml:space="preserve"><value>Other</value></data>
+  <data name="CallerUser" xml:space="preserve"><value>User {0}</value></data>
+  <data name="CallerApiKey" xml:space="preserve"><value>API key {0}</value></data>
+  <data name="CallerOAuthClient" xml:space="preserve"><value>OAuth client {0}</value></data>
+  <data name="OAuthClientFilter" xml:space="preserve"><value>OAuth client id</value></data>
+  <data name="EndpointFilter" xml:space="preserve"><value>Endpoint (route template)</value></data>
+  <data name="EndpointPlaceholder" xml:space="preserve"><value>GET /api/v1/search</value></data>
+  <data name="ApiAnalyticsSubtitle" xml:space="preserve"><value>HTTP API requests: totals, rate, status codes, latency percentiles, payload sizes and errors (aggregates only).</value></data>
+  <data name="McpAnalyticsSubtitle" xml:space="preserve"><value>MCP tool calls over HTTP and stdio: tools, clients, users and projects (aggregates only).</value></data>
+  <data name="ActiveStdioSessions" xml:space="preserve"><value>Active stdio sessions</value></data>
+  <data name="ActiveHttpClients" xml:space="preserve"><value>Active HTTP clients</value></data>
+  <data name="ActiveLastFiveMinutes" xml:space="preserve"><value>with calls in the last 5 minutes</value></data>
+  <data name="McpEndpointRequests" xml:space="preserve"><value>MCP endpoint requests</value></data>
+  <data name="EndpointRejections" xml:space="preserve"><value>{0} authentication failures · {1} rate limited</value></data>
+  <data name="McpEndpointLatency" xml:space="preserve"><value>MCP endpoint P95</value></data>
+  <data name="ByTransport" xml:space="preserve"><value>By transport</value></data>
+  <data name="ByAuthenticatedClient" xml:space="preserve"><value>By authenticated client</value></data>
+  <data name="ByAuthenticatedClientHint" xml:space="preserve"><value>OAuth client or API key (verified by the server).</value></data>
+  <data name="ByClientLabel" xml:space="preserve"><value>By client label</value></data>
+  <data name="ByClientLabelHint" xml:space="preserve"><value>The clientInfo name the MCP client reports about itself; it is not verified.</value></data>
+  <data name="SelfReportedUntrusted" xml:space="preserve"><value>self-reported (untrusted)</value></data>
+  <data name="ByUser" xml:space="preserve"><value>By user</value></data>
+  <data name="ByProject" xml:space="preserve"><value>By project</value></data>
+  <data name="SearchQualitySubtitle" xml:space="preserve"><value>Zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference queries.</value></data>
+  <data name="SearchQualityLoadFailed" xml:space="preserve"><value>The search quality report could not be loaded.</value></data>
+  <data name="Searches" xml:space="preserve"><value>Searches</value></data>
+  <data name="FailedCount" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="ZeroResults" xml:space="preserve"><value>Zero results</value></data>
+  <data name="LowConfidence" xml:space="preserve"><value>Low confidence</value></data>
+  <data name="LowConfidenceHint" xml:space="preserve"><value>{0} of hybrid searches whose best hit came from only one retriever</value></data>
+  <data name="DegradedSearches" xml:space="preserve"><value>Degraded</value></data>
+  <data name="DegradedHint" xml:space="preserve"><value>Semantic search was unavailable</value></data>
+  <data name="SearchSignalsPerDay" xml:space="preserve"><value>Searches per day</value></data>
+  <data name="LatencyByMode" xml:space="preserve"><value>Latency by mode</value></data>
+  <data name="LatencyByChannel" xml:space="preserve"><value>Latency by channel</value></data>
+  <data name="TopZeroResultQueries" xml:space="preserve"><value>Most frequent queries without results</value></data>
+  <data name="QueryTextNotRecorded" xml:space="preserve"><value>Query text is not recorded</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Enable "Record query text" in the system settings to see queries without results (kept only for the configured retention).</value></data>
+  <data name="ReferenceQueries" xml:space="preserve"><value>Reference queries</value></data>
+  <data name="ReferenceQueriesHint" xml:space="preserve"><value>Queries with the document that should be found; evaluated against the live index (rank within the top 10).</value></data>
+  <data name="EvaluateNow" xml:space="preserve"><value>Evaluate now</value></data>
+  <data name="HitAt1" xml:space="preserve"><value>Hit@1</value></data>
+  <data name="HitAt3" xml:space="preserve"><value>Hit@3</value></data>
+  <data name="HitAt10" xml:space="preserve"><value>Hit@10</value></data>
+  <data name="MeanReciprocalRank" xml:space="preserve"><value>Mean reciprocal rank</value></data>
+  <data name="AverageLatency" xml:space="preserve"><value>Average latency</value></data>
+  <data name="EvaluatedOf" xml:space="preserve"><value>{0} of {1} queries evaluated</value></data>
+  <data name="AddReferenceQuery" xml:space="preserve"><value>Add reference query</value></data>
+  <data name="ExpectedPath" xml:space="preserve"><value>Expected document path</value></data>
+  <data name="ReferenceQueryRequired" xml:space="preserve"><value>Enter the query.</value></data>
+  <data name="ExpectedPathRequired" xml:space="preserve"><value>Enter the path of the document that should be found.</value></data>
+  <data name="ReferenceQueryAdded" xml:space="preserve"><value>Reference query added.</value></data>
+  <data name="ReferenceQueryDeleted" xml:space="preserve"><value>Reference query deleted.</value></data>
+  <data name="ReferenceQueryNotFound" xml:space="preserve"><value>Reference query not found.</value></data>
+  <data name="ReferenceEvaluationDone" xml:space="preserve"><value>Reference queries evaluated.</value></data>
+  <data name="DeleteReferenceQuery" xml:space="preserve"><value>Delete reference query {0}</value></data>
+  <data name="DeleteReferenceQueryTitle" xml:space="preserve"><value>Delete reference query</value></data>
+  <data name="DeleteReferenceQueryConfirm" xml:space="preserve"><value>Delete the reference query "{0}"?</value></data>
+  <data name="LastRank" xml:space="preserve"><value>Last rank</value></data>
+  <data name="LastLatency" xml:space="preserve"><value>Last latency</value></data>
+  <data name="LastEvaluated" xml:space="preserve"><value>Last evaluated</value></data>
+  <data name="NotInTop10" xml:space="preserve"><value>not in top 10</value></data>
+  <data name="NoReferenceQueries" xml:space="preserve"><value>No reference queries yet</value></data>
+  <data name="NoReferenceQueriesHint" xml:space="preserve"><value>Add queries your users ask, with the document they expect, to track retrieval quality over time.</value></data>
+  <data name="ModelPerformanceSubtitle" xml:space="preserve"><value>Embedding profiles: coverage, reindex requirements, indexing throughput, query latency and memory (read-only).</value></data>
+  <data name="ModelPerformanceLoadFailed" xml:space="preserve"><value>The model performance could not be loaded.</value></data>
+  <data name="CheckAvailability" xml:space="preserve"><value>Check availability</value></data>
+  <data name="ManageEmbeddingModels" xml:space="preserve"><value>Manage embedding models</value></data>
+  <data name="ReindexRequiredCount" xml:space="preserve"><value>{0} need embedding of pending chunks</value></data>
+  <data name="ModelMemoryNote" xml:space="preserve"><value>In-process models share this memory</value></data>
+  <data name="EmbeddingWorkers" xml:space="preserve"><value>Embedding workers</value></data>
+  <data name="AccelerationValue" xml:space="preserve"><value>Acceleration: {0}</value></data>
+  <data name="Availability" xml:space="preserve"><value>Availability</value></data>
+  <data name="NotChecked" xml:space="preserve"><value>Not checked</value></data>
+  <data name="EmbeddingsPerSecond" xml:space="preserve"><value>Embeddings/s</value></data>
+  <data name="QueryLatency" xml:space="preserve"><value>Query latency</value></data>
+  <data name="AverageP95" xml:space="preserve"><value>avg {0} · P95 {1}</value></data>
+  <data name="QueriesCount" xml:space="preserve"><value>{0} queries</value></data>
+  <data name="ModelFiles" xml:space="preserve"><value>Model files</value></data>
+  <data name="UsedByProjects" xml:space="preserve"><value>Projects: {0}</value></data>
+  <data name="NoProjectsUseProfile" xml:space="preserve"><value>No project uses this profile.</value></data>
+  <data name="PendingChunksCount" xml:space="preserve"><value>{0} pending</value></data>
+  <data name="NoEmbeddingProfiles" xml:space="preserve"><value>No embedding profiles.</value></data>
+  <data name="InactiveModelVectors" xml:space="preserve"><value>Vectors of unused models</value></data>
+  <data name="InactiveModelVectorsHint" xml:space="preserve"><value>Stored vectors of model keys no profile uses any more; the daily maintenance removes them.</value></data>
+  <data name="NoInactiveVectors" xml:space="preserve"><value>No vectors of unused models.</value></data>
+  <data name="ModelPerformanceNote" xml:space="preserve"><value>In-process ONNX models share the process memory; the working set includes them. Throughput comes from indexing runs, latency from semantic and hybrid searches.</value></data>
+  <data name="MonitoringSettingsSubtitle" xml:space="preserve"><value>Sampling, retention and alert thresholds of the built-in monitoring; budgets in effect; diagnostics package.</value></data>
+  <data name="MonitoringSettingsLoadFailed" xml:space="preserve"><value>The monitoring settings could not be loaded.</value></data>
+  <data name="MonitoringSettingsSaved" xml:space="preserve"><value>Monitoring settings saved.</value></data>
+  <data name="Collection" xml:space="preserve"><value>Collection</value></data>
+  <data name="CollectionHint" xml:space="preserve"><value>What is recorded. Nothing leaves this machine unless an OpenTelemetry endpoint is configured.</value></data>
+  <data name="CollectionEnabled" xml:space="preserve"><value>Record request analytics and resource history</value></data>
+  <data name="CollectionEnabledHint" xml:space="preserve"><value>Off: nothing new is recorded; existing data is kept until retention removes it.</value></data>
+  <data name="StoreMcpClientLabels" xml:space="preserve"><value>Store MCP client labels</value></data>
+  <data name="StoreMcpClientLabelsHint" xml:space="preserve"><value>The clientInfo name reported by MCP clients (self-reported, untrusted).</value></data>
+  <data name="SampleInterval" xml:space="preserve"><value>Resource sample interval</value></data>
+  <data name="Retention" xml:space="preserve"><value>Retention</value></data>
+  <data name="RetentionHint" xml:space="preserve"><value>How long monitoring data is kept; the daily maintenance applies it.</value></data>
+  <data name="DaysUnit" xml:space="preserve"><value>days</value></data>
+  <data name="RawMetricsRetention" xml:space="preserve"><value>Minute buckets</value></data>
+  <data name="RollupRetention" xml:space="preserve"><value>Hourly rollups</value></data>
+  <data name="IndexRunRetention" xml:space="preserve"><value>Indexing runs</value></data>
+  <data name="NotificationRetention" xml:space="preserve"><value>Resolved notifications</value></data>
+  <data name="QueryTextRetention" xml:space="preserve"><value>Recorded query text</value></data>
+  <data name="AlertThresholds" xml:space="preserve"><value>Alert thresholds</value></data>
+  <data name="AlertThresholdsHint" xml:space="preserve"><value>Evaluated every minute; notifications resolve automatically when the condition clears.</value></data>
+  <data name="AlertsEnabled" xml:space="preserve"><value>Raise alerts</value></data>
+  <data name="CpuWarning" xml:space="preserve"><value>Host CPU (5-minute average)</value></data>
+  <data name="MemoryWarning" xml:space="preserve"><value>Host memory</value></data>
+  <data name="DiskFreeWarning" xml:space="preserve"><value>Free disk space below</value></data>
+  <data name="ApiErrorRateWarning" xml:space="preserve"><value>HTTP API error rate (15 min)</value></data>
+  <data name="ApiErrorMinimumRequests" xml:space="preserve"><value>Minimum requests for the error rate</value></data>
+  <data name="McpAuthFailureWarning" xml:space="preserve"><value>Rejected MCP requests (15 min)</value></data>
+  <data name="SlowRequestWarning" xml:space="preserve"><value>Slow request threshold (P95)</value></data>
+  <data name="StaleIndexHours" xml:space="preserve"><value>Index is stale after</value></data>
+  <data name="RangeError" xml:space="preserve"><value>Enter a value between {0} and {1}.</value></data>
+  <data name="RollupRetentionError" xml:space="preserve"><value>Enter at least the minute bucket retention and at most 3650 days.</value></data>
+  <data name="MaintenanceActions" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="RunRetentionHint" xml:space="preserve"><value>Apply the retention periods now instead of waiting for the daily maintenance.</value></data>
+  <data name="RunRetentionNow" xml:space="preserve"><value>Run retention now</value></data>
+  <data name="RunRetentionConfirm" xml:space="preserve"><value>Delete monitoring data older than the retention periods now? This cannot be undone.</value></data>
+  <data name="RetentionDone" xml:space="preserve"><value>Retention applied.</value></data>
+  <data name="RetentionResult" xml:space="preserve"><value>Removed {0} minute buckets, {1} hourly buckets, {2} notifications and {3} indexing runs; cleared {4} query texts.</value></data>
+  <data name="EvaluateAlertsNow" xml:space="preserve"><value>Evaluate alerts now</value></data>
+  <data name="AlertsEvaluated" xml:space="preserve"><value>Alerts evaluated.</value></data>
+  <data name="AlertsDisabledByConfiguration" xml:space="preserve"><value>Alerts are disabled by configuration.</value></data>
+  <data name="DownloadDiagnosticsPackage" xml:space="preserve"><value>Download diagnostics package</value></data>
+  <data name="DiagnosticsPackageHint" xml:space="preserve"><value>The diagnostics package (ZIP) contains versions, providers, health, resources, settings and recent sanitized errors – no secrets, tokens, connection strings, document contents, query texts or server paths. Downloads are audited.</value></data>
+  <data name="Budgets" xml:space="preserve"><value>Usage and resource budgets</value></data>
+  <data name="BudgetsHint" xml:space="preserve"><value>Limits in effect (read-only).</value></data>
+  <data name="BudgetsSummary" xml:space="preserve"><value>{0} mode · {1} indexing throttle pauses · process CPU {2} · working set {3}</value></data>
+  <data name="Budget" xml:space="preserve"><value>Budget</value></data>
+  <data name="ConfiguredBy" xml:space="preserve"><value>Configured by</value></data>
+  <data name="BudgetCategoryIndexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="BudgetCategoryEmbeddings" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="BudgetCategoryResponses" xml:space="preserve"><value>Response sizes</value></data>
+  <data name="BudgetCategoryRequests" xml:space="preserve"><value>Requests</value></data>
+  <data name="BudgetConcurrentRuns" xml:space="preserve"><value>Concurrent indexing runs</value></data>
+  <data name="BudgetIndexingCpu" xml:space="preserve"><value>Indexing CPU budget</value></data>
+  <data name="BudgetIndexingMemory" xml:space="preserve"><value>Indexing memory budget</value></data>
+  <data name="BudgetMaxFileSize" xml:space="preserve"><value>Maximum file size</value></data>
+  <data name="BudgetEmbeddingWorkers" xml:space="preserve"><value>Embedding workers (local ONNX sessions)</value></data>
+  <data name="BudgetSearchPageSize" xml:space="preserve"><value>Search results per page</value></data>
+  <data name="BudgetGraphNodes" xml:space="preserve"><value>Graph nodes per response</value></data>
+  <data name="BudgetGraphDepth" xml:space="preserve"><value>Graph traversal depth</value></data>
+  <data name="BudgetDocumentLines" xml:space="preserve"><value>Document lines per response</value></data>
+  <data name="BudgetRequestsPerMinute" xml:space="preserve"><value>API and MCP requests per minute</value></data>
+  <data name="BudgetBurst" xml:space="preserve"><value>API and MCP burst</value></data>
+  <data name="BudgetQueue" xml:space="preserve"><value>Queued requests per caller</value></data>
+  <data name="BudgetUiConcurrency" xml:space="preserve"><value>Concurrent UI operations per user</value></data>
+  <data name="BudgetSignIn" xml:space="preserve"><value>Sign-in attempts per window</value></data>
+  <data name="BudgetPluginAdmin" xml:space="preserve"><value>Plugin administration requests</value></data>
 </root>

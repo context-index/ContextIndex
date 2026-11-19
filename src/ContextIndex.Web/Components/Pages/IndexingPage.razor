@@ -3,6 +3,7 @@
 @inherits AppComponentBase
 @using ContextIndex.Core.Indexing
 @using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Monitoring.Diagnostics
 @inject IIndexProgressTracker Progress
 @inject IIndexingCoordinator Coordinator
 
@@ -95,9 +96,45 @@
             </DataTable>
         </Section>
 
-        <Section Title="@L["RunHistory"]" Description="@L["RunHistoryHint"]" Flush="true">
-            <RunsTable Items="runs" ShowProject="true" OnCancel="run => CancelAsync(run.Id)" CanCancel="run => CurrentScope?.CanManage(run.ProjectId) == true"
-                       OnSelect="SelectRunAsync" SelectedRunId="runFilter" />
+        <Section Title="@L["RunHistory"]" Description="@L["RunHistoryHint"]" Flush="true" data-testid="run-history">
+            <ChildContent>
+                <form class="ci-run-filters" role="search" aria-label="@L["RunFilters"]" data-testid="run-filters" @onsubmit="ApplyRunFiltersAsync" @onsubmit:preventDefault>
+                    <Select TValue="string" Value="statusFilter" ValueChanged="v => SetRunFilterAsync(() => statusFilter = v)" Label="@L["Status"]">
+                        <SelectOption Value="@((string?)null)">@L["AllStatuses"]</SelectOption>
+                        @foreach (var value in RunStatuses)
+                        {
+                            <SelectOption Value="@value">@RunStatusText(value)</SelectOption>
+                        }
+                    </Select>
+                    <Select TValue="string" Value="triggerFilter" ValueChanged="v => SetRunFilterAsync(() => triggerFilter = v)" Label="@L["Trigger"]">
+                        <SelectOption Value="@((string?)null)">@L["AllTriggers"]</SelectOption>
+                        @foreach (var value in Enum.GetNames<IndexTrigger>())
+                        {
+                            <SelectOption Value="@value">@MonitoringUi.TriggerName(L, value)</SelectOption>
+                        }
+                    </Select>
+                    <Select TValue="string" Value="rebuildFilter" ValueChanged="v => SetRunFilterAsync(() => rebuildFilter = v)" Label="@L["RunKind"]">
+                        <SelectOption Value="@((string?)null)">@L["AllRunKinds"]</SelectOption>
+                        <SelectOption Value="@("full")">@L["FullRebuild"]</SelectOption>
+                        <SelectOption Value="@("incremental")">@L["Incremental"]</SelectOption>
+                    </Select>
+                    <TextField Type="date" Label="@L["FromDate"]" Value="@fromFilter" ValueChanged="v => SetRunFilterAsync(() => fromFilter = v)" />
+                    <TextField Type="date" Label="@L["ToDate"]" Value="@toFilter" ValueChanged="v => SetRunFilterAsync(() => toFilter = v)" />
+                    <TextField Label="@L["FileContains"]" Value="@fileFilter" ValueChanged="v => fileFilter = v" Placeholder="@L["FileContainsPlaceholder"]" />
+                    <div class="ci-run-filter-actions">
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+                        @if (HasRunFilters)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" OnClick="ClearRunFiltersAsync">@L["ClearFilters"]</Button>
+                        }
+                    </div>
+                </form>
+                <RunsTable Items="runs" ShowProject="true" OnCancel="run => CancelAsync(run.Id)" CanCancel="run => CurrentScope?.CanManage(run.ProjectId) == true"
+                           OnSelect="SelectRunAsync" SelectedRunId="runFilter" />
+            </ChildContent>
+            <Footer>
+                <span class="ci-help" data-testid="run-history-total">@L["RunsShownOfTotal", runs.Count, runsTotal]</span>
+            </Footer>
         </Section>
     }
     else if (loading)
@@ -176,7 +213,16 @@
     [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
 
     private IndexingStatus? status;
+    private const int RunHistoryLimit = 100;
+    private static readonly IReadOnlyList<string> RunStatuses = Enum.GetNames<IndexRunStatus>();
     private IReadOnlyList<IndexRunSummary> runs = [];
+    private int runsTotal;
+    private string? statusFilter;
+    private string? triggerFilter;
+    private string? rebuildFilter;
+    private string? fromFilter;
+    private string? toFilter;
+    private string? fileFilter;
     private IReadOnlyList<DiagnosticSummary> diagnostics = [];
     private int diagnosticsTotal;
     private int diagnosticsPage = 1;
@@ -207,11 +253,49 @@
             await using var services = ScopeFactory.CreateAsyncScope();
             var statusService = services.ServiceProvider.Get<IndexStatusService>();
             status = await statusService.GetAsync(scope, null, 0, Aborted);
-            runs = await statusService.GetRunsAsync(scope, projectFilter, 50, Aborted);
+            var page = await services.ServiceProvider.Get<IndexingLogService>().ListRunsAsync(scope, RunQuery(), Aborted);
+            runs = page.Items;
+            runsTotal = page.Total;
         });
         loading = false;
         lastRefresh = DateTime.UtcNow;
         await LoadDiagnosticsAsync();
+    }
+
+    private bool HasRunFilters => statusFilter is not null || triggerFilter is not null || rebuildFilter is not null || !string.IsNullOrEmpty(fromFilter)
+                                  || !string.IsNullOrEmpty(toFilter) || !string.IsNullOrWhiteSpace(fileFilter);
+
+    /// <summary>Run history filters (project from the project selector; dates are local days, the "to" day included).</summary>
+    private IndexRunQuery RunQuery() => new()
+    {
+        ProjectId = projectFilter, Status = statusFilter, Trigger = triggerFilter, File = string.IsNullOrWhiteSpace(fileFilter) ? null : fileFilter.Trim(),
+        FullRebuild = rebuildFilter switch { "full" => true, "incremental" => false, _ => null },
+        From = LocalDay(fromFilter), To = LocalDay(toFilter)?.AddDays(1), Limit = RunHistoryLimit,
+    };
+
+    private static DateTimeOffset? LocalDay(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)
+            ? new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local))
+            : null;
+
+    private async Task SetRunFilterAsync(Action apply)
+    {
+        apply();
+        await RefreshAsync();
+    }
+
+    private Task ApplyRunFiltersAsync() => RefreshAsync();
+
+    private async Task ClearRunFiltersAsync()
+    {
+        statusFilter = triggerFilter = rebuildFilter = fromFilter = toFilter = fileFilter = null;
+        await RefreshAsync();
+    }
+
+    private string RunStatusText(string value)
+    {
+        var text = L["RunStatus_" + value];
+        return text.ResourceNotFound ? value : text.Value;
     }
 
     private async Task LoadDiagnosticsAsync()

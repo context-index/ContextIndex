@@ -225,13 +225,13 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await ConfirmDialogAsync("Cancel");
 
         // Leaving the page asks too; staying keeps the edit.
-        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
+        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Dialog.GetByText("Leave this page and discard them?", new() { Exact = false })).ToBeVisibleAsync();
         await ConfirmDialogAsync("Stay on this page");
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/guard-test$"));
         await Expect(name).ToHaveValueAsync("Guard test (edited)");
 
-        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
+        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search", Exact = true }).ClickAsync();
         await ConfirmDialogAsync("Leave without saving");
         await Expect(Page).ToHaveURLAsync(new Regex("/search$"));
         var stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "guard-test"));

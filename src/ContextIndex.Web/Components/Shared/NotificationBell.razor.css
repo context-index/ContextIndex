@@ -1,0 +1,32 @@
+.ci-bell { position: relative; display: inline-flex; }
+.ci-bell-button { position: relative; }
+.ci-bell-count {
+    position: absolute;
+    top: 2px;
+    right: 1px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: var(--ci-radius-pill);
+    font-family: var(--ci-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    pointer-events: none;
+}
+.ci-bell-count-warning { background: var(--ci-surface); color: var(--ci-warning-text); box-shadow: inset 0 0 0 1px var(--ci-warning-border); }
+.ci-bell-count-critical { background: var(--ci-surface); color: var(--ci-error-text); box-shadow: inset 0 0 0 1px var(--ci-error-border); }
+.ci-notifications { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ci-notification {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--ci-border);
+    border-radius: var(--ci-radius-md);
+    background: var(--ci-surface-2);
+}
+.ci-notification-resolved { opacity: .8; }
+.ci-notification-title { margin: 0; font-weight: 600; color: var(--ci-text-strong); font-size: var(--ci-text-sm); }
+.ci-notification-message { margin: 0; color: var(--ci-text-2); font-size: var(--ci-text-sm); }

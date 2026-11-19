@@ -1,0 +1,228 @@
+@using ContextIndex.Modules.Monitoring.Notifications
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceScopeFactory ScopeFactory
+@inject UiSession Session
+@inject PageVisibility Visibility
+@inject ToastService Toast
+@inject ILoggerFactory LoggerFactory
+@* In-app notifications (health alerts) of the top bar: a bell with the number of open, unacknowledged alerts and a side
+   sheet with the list. Project alerts are visible to readers of the project, system alerts to administrators; acknowledging
+   needs manage permission (project) or the administrator role (system). New alerts are announced in a live region. *@
+<div class="ci-bell">
+    <button type="button" class="ci-btn ci-btn-ghost ci-btn-md ci-btn-icon ci-bell-button" aria-label="@ButtonName" title="@ButtonName"
+            aria-haspopup="dialog" aria-expanded="@(open ? "true" : "false")" data-testid="notification-bell" @onclick="OpenAsync">
+        <Icon Path="@Icons.Bell" Size="16" StrokeWidth="2" />
+        @if (Unacknowledged > 0)
+        {
+            <span class="ci-bell-count ci-bell-count-@(list?.Critical > 0 ? "critical" : "warning")" aria-hidden="true" data-testid="notification-count">@(Unacknowledged > 99 ? "99+" : Unacknowledged.ToString(System.Globalization.CultureInfo.CurrentCulture))</span>
+        }
+    </button>
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="notification-announcer">@announcement</div>
+    <div class="visually-hidden" role="alert" aria-atomic="true">@criticalAnnouncement</div>
+
+    <Drawer Open="open" OpenChanged="v => open = v" Title="@L["Notifications"]" TestId="notification-drawer">
+        <ChildContent>
+            <div class="ci-stack ci-stack-sm">
+                <div class="ci-cluster ci-cluster-between">
+                    <span class="ci-small ci-text-2">@L["NotificationsOpenSummary", list?.Open ?? 0, list?.Critical ?? 0, list?.Warning ?? 0]</span>
+                    <Checkbox Switch="true" Label="@L["ShowResolved"]" Value="includeResolved" ValueChanged="ToggleResolvedAsync" />
+                </div>
+                @if (loadFailed)
+                {
+                    <ErrorState Message="@L["NotificationsLoadFailed"]" OnRetry="RefreshAsync" />
+                }
+                else if (list is null)
+                {
+                    <Skeleton Lines="4" />
+                }
+                else if (list.Items.Count == 0)
+                {
+                    <EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NoNotifications"]" Description="@L["NoNotificationsHint"]" />
+                }
+                else
+                {
+                    <ul class="ci-notifications" role="list" data-testid="notification-list">
+                        @foreach (var item in list.Items)
+                        {
+                            <li class="ci-notification @(item.ResolvedAt is null ? "" : "ci-notification-resolved")" data-testid="notification-item" data-kind="@item.Kind">
+                                <div class="ci-cluster ci-cluster-between">
+                                    <StatusChip Kind="@(item.ResolvedAt is null ? MonitoringUi.SeverityKind(item.Severity) : StatusKind.Success)"
+                                                Label="@(item.ResolvedAt is null ? MonitoringUi.SeverityName(L, item.Severity) : L["Resolved"].Value)" />
+                                    <time class="ci-xs ci-muted" datetime="@item.UpdatedAt.ToString("O")" title="@Ui.Date(item.UpdatedAt)">@Ui.Relative(L, item.UpdatedAt)</time>
+                                </div>
+                                <p class="ci-notification-title">@MonitoringUi.NotificationTitle(L, item.Kind, item.ProjectId, item.Title)</p>
+                                <p class="ci-notification-message ci-break">@item.Message</p>
+                                <div class="ci-cluster ci-xs ci-muted">
+                                    @if (item.ProjectId is { } projectId)
+                                    {
+                                        <a href="@Ui.ProjectUrl(projectId)" class="ci-mono" @onclick="() => open = false">@projectId</a>
+                                    }
+                                    else
+                                    {
+                                        <span>@L["SystemAlert"]</span>
+                                    }
+                                    @if (item.Occurrences > 1)
+                                    {
+                                        <span>· @L["OccurrencesCount", item.Occurrences]</span>
+                                    }
+                                    @if (item.Transient)
+                                    {
+                                        <span>· @L["NotificationTransient"]</span>
+                                    }
+                                </div>
+                                <div class="ci-cluster">
+                                    @if (item.AcknowledgedAt is { } acknowledged)
+                                    {
+                                        <Badge Tone="Tone.Neutral" Icon="@Icons.Check">@L["AcknowledgedBy", item.AcknowledgedBy ?? "–", Ui.Date(acknowledged)]</Badge>
+                                    }
+                                    else if (item.ResolvedAt is null && !item.Transient && CanAcknowledge(item))
+                                    {
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Check" Loading="@(acknowledging == item.Id)"
+                                                OnClick="() => AcknowledgeAsync(item)" AriaLabel="@L["AcknowledgeNamed", MonitoringUi.NotificationTitle(L, item.Kind, item.ProjectId, item.Title)]">@L["Acknowledge"]</Button>
+                                    }
+                                    @if (LinkOf(item) is { } link)
+                                    {
+                                        <a href="@link.Href" class="ci-small" @onclick="() => open = false">@link.Text</a>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="RefreshAsync" Loading="loading">@L["Refresh"]</Button>
+            @if (scope?.IsAdministrator == true)
+            {
+                <Button Variant="ButtonVariant.Secondary" Href="@MonitoringUi.OperationsUrl" IconEnd="@Icons.ArrowRight" OnClick="() => open = false">@L["NavOperationsDashboard"]</Button>
+            }
+        </Footer>
+    </Drawer>
+</div>
+
+@code {
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+    private NotificationList? list;
+    private ContextIndex.Core.Security.AccessScope? scope;
+    private readonly HashSet<long> seen = [];
+    private Poller? poller;
+    private bool open;
+    private bool includeResolved;
+    private bool loading;
+    private bool loadFailed;
+    private bool initialized;
+    private bool disposed;
+    private long? acknowledging;
+    private string? announcement;
+    private string? criticalAnnouncement;
+
+    /// <summary>Open notifications nobody has acknowledged yet (shown on the bell).</summary>
+    private int Unacknowledged => list?.Items.Count(n => n.ResolvedAt is null && n.AcknowledgedAt is null) ?? 0;
+
+    private string ButtonName => Unacknowledged > 0 ? L["NotificationsWithCount", Unacknowledged] : L["Notifications"];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await RefreshAsync();
+        if (disposed) return;
+        poller = new Poller(() => InvokeAsync(RefreshAsync), Visibility);
+        poller.Start(Interval);
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (disposed) return;
+        loading = true;
+        try
+        {
+            scope = await Session.GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var latest = await services.ServiceProvider.GetRequiredService<NotificationService>().ListAsync(scope, includeResolved, null, 50, CancellationToken.None);
+            Announce(latest);
+            list = latest;
+            loadFailed = false;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LoggerFactory.CreateLogger<NotificationBell>().LogDebug(ex, "Notification refresh failed");
+            loadFailed = list is null;
+        }
+        loading = false;
+        if (!disposed) StateHasChanged();
+    }
+
+    /// <summary>Announces alerts that appeared since the last refresh (not the ones present when the page loaded).</summary>
+    private void Announce(NotificationList latest)
+    {
+        var fresh = latest.Items.Where(n => n.ResolvedAt is null && n.Id != 0 && !seen.Contains(n.Id)).ToList();
+        foreach (var item in latest.Items) seen.Add(item.Id);
+        if (!initialized)
+        {
+            initialized = true;
+            return;
+        }
+        if (fresh.Count == 0) return;
+        var titles = string.Join("; ", fresh.Take(3).Select(n => MonitoringUi.NotificationTitle(L, n.Kind, n.ProjectId, n.Title)));
+        announcement = L["NewAlertsAnnouncement", fresh.Count, titles];
+        if (fresh.Any(n => n.Severity == "critical")) criticalAnnouncement = announcement;
+    }
+
+    private async Task OpenAsync()
+    {
+        open = true;
+        await RefreshAsync();
+    }
+
+    private async Task ToggleResolvedAsync(bool value)
+    {
+        includeResolved = value;
+        await RefreshAsync();
+    }
+
+    private bool CanAcknowledge(NotificationItem item) =>
+        scope is not null && (item.ProjectId is null ? scope.IsAdministrator : scope.CanManage(item.ProjectId));
+
+    private async Task AcknowledgeAsync(NotificationItem item)
+    {
+        acknowledging = item.Id;
+        try
+        {
+            Session.Invalidate();
+            scope = await Session.GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            await services.ServiceProvider.GetRequiredService<NotificationService>().AcknowledgeAsync(scope, item.Id, CancellationToken.None);
+            Toast.Success(L["NotificationAcknowledged"]);
+        }
+        catch (Exception ex) when (ex is ContextIndex.Core.Security.AccessDeniedException or ContextIndex.Core.Security.NotFoundException)
+        {
+            Toast.Error(L.Localize(ex.Message));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LoggerFactory.CreateLogger<NotificationBell>().LogError(ex, "Acknowledging notification {Id} failed", item.Id);
+            Toast.Error(L["UnexpectedError"]);
+        }
+        acknowledging = null;
+        await RefreshAsync();
+    }
+
+    private (string Href, string Text)? LinkOf(NotificationItem item) => item.Kind switch
+    {
+        "indexing.failed" or "indexing.file_errors" or "index.stale" when item.ProjectId is not null =>
+            ("/indexing?project=" + Uri.EscapeDataString(item.ProjectId), L["NavIndexingJobs"]),
+        "resource.cpu" or "resource.memory" or "resource.disk" when scope?.IsAdministrator == true => (MonitoringUi.SystemMonitorUrl, L["NavSystemMonitor"]),
+        "api.error_spike" when scope?.IsAdministrator == true => (MonitoringUi.ApiAnalyticsUrl, L["NavApiAnalytics"]),
+        "mcp.auth_failures" when scope?.IsAdministrator == true => (MonitoringUi.McpAnalyticsUrl, L["NavMcpAnalytics"]),
+        "embedding.unavailable" when scope?.IsAdministrator == true => (MonitoringUi.ModelPerformanceUrl, L["NavModelPerformance"]),
+        _ => null,
+    };
+
+    public void Dispose()
+    {
+        disposed = true;
+        poller?.Dispose();
+    }
+}

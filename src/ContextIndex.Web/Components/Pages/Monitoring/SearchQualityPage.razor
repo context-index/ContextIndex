@@ -1,0 +1,285 @@
+@page "/monitoring/search"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Auditing
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Monitoring.Analytics
+
+<PageTitle>@L["NavSearchQuality"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavSearchQuality"]" Subtitle="@L["SearchQualitySubtitle"]">
+        <SegmentedControl TValue="int" Label="@L["Period"]" Options="PeriodOptions" Value="days" ValueChanged="ChangeDaysAsync" Size="ControlSize.Small" />
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
+
+    @if (report is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        var r = report;
+        <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="search-quality-kpis">
+            <StatTile Label="@L["Searches"]" Value="@MonitoringUi.Number(r.Searches)" Icon="@Icons.Search" Hint="@L["FailedCount", r.Failures]" />
+            <StatTile Label="@L["ZeroResults"]" Value="@MonitoringUi.Number(r.ZeroResults)" Icon="@Icons.Ban" Hint="@MonitoringUi.Percent(r.ZeroResultPercent)" data-testid="zero-results" />
+            <StatTile Label="@L["LowConfidence"]" Value="@MonitoringUi.Number(r.LowConfidence)" Icon="@Icons.Warning" Hint="@L["LowConfidenceHint", MonitoringUi.Percent(r.LowConfidencePercent)]" />
+            <StatTile Label="@L["DegradedSearches"]" Value="@MonitoringUi.Number(r.Degraded)" Icon="@Icons.ErrorCircle" Hint="@L["DegradedHint"]" />
+        </div>
+
+        <div class="ci-grid-2">
+            <Section Title="@L["SearchSignalsPerDay"]" Level="2">
+                <LineChart Title="@L["SearchSignalsPerDay"]" ShowLegend="true" Height="160" EmptyText="@L["NoSearchesInPeriod"]" ValueFormat="v => MonitoringUi.Number((long)Math.Round(v))"
+                           MaxGap="TimeSpan.FromDays(1.5)" TestId="search-days-chart"
+                           Series="@([DaySeries(L["Searches"], d => d.Searches), DaySeries(L["ZeroResults"], d => d.ZeroResults), DaySeries(L["LowConfidence"], d => d.LowConfidence), DaySeries(L["DegradedSearches"], d => d.Degraded)])" />
+            </Section>
+            <Section Title="@L["LatencyByMode"]" Flush="true" data-testid="latency-by-mode">
+                @LatencyTable(L["LatencyByMode"], L["Mode"], r.LatencyByMode)
+                <h3 class="ci-subheading">@L["LatencyByChannel"]</h3>
+                @LatencyTable(L["LatencyByChannel"], L["Channel"], r.LatencyByChannel)
+            </Section>
+            <Section Title="@L["TopZeroResultQueries"]" data-testid="zero-result-queries">
+                @if (!r.QueryTextRecorded)
+                {
+                    <EmptyState Compact="true" Icon="@Icons.Lock" Title="@L["QueryTextNotRecorded"]" Description="@L["QueryTextNotRecordedHint"]">
+                        <Actions><Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="/admin/settings" IconEnd="@Icons.ArrowRight">@L["Settings"]</Button></Actions>
+                    </EmptyState>
+                }
+                else
+                {
+                    <BarList Title="@L["TopZeroResultQueries"]" Items="@(r.TopZeroResultQueries.Select(q => new BarList.Bar(q.Name, q.Count)).ToList())" MaxItems="15" />
+                }
+            </Section>
+            <Section Title="@L["IndexFreshness"]" Flush="true" data-testid="freshness">
+                <DataTable Items="r.Freshness" Caption="@L["IndexFreshness"]" Dense="true" MinWidth="460px" PageSize="10">
+                    <HeaderContent>
+                        <SortHeader Title="@L["Project"]" SortBy="f => f.ProjectId" />
+                        <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="f => f.LastSuccessfulIndex" />
+                        <th scope="col">@L["Status"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td><a href="@MonitoringUi.ProjectStatisticsUrl(context.ProjectId)" class="ci-mono">@context.ProjectId</a></td>
+                        <td class="ci-nowrap">@Ui.Relative(L, context.LastSuccessfulIndex)</td>
+                        <td>
+                            @if (context.LastSuccessfulIndex is null)
+                            {
+                                <StatusChip Kind="StatusKind.Neutral" Label="@L["NeverIndexed"]" />
+                            }
+                            else
+                            {
+                                <StatusChip Kind="@(context.Stale ? StatusKind.Stale : StatusKind.Indexed)" />
+                            }
+                        </td>
+                    </RowTemplate>
+                    <EmptyContent><span class="ci-muted ci-small">@L["NoProjectsYet"]</span></EmptyContent>
+                </DataTable>
+            </Section>
+        </div>
+
+        <Section Title="@L["ReferenceQueries"]" Description="@L["ReferenceQueriesHint"]" data-testid="reference-queries">
+            <Actions>
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="EvaluateAsync" Loading="evaluating" Disabled="@(references.Count == 0)" data-testid="evaluate-references">@L["EvaluateNow"]</Button>
+            </Actions>
+            <ChildContent>
+                <div class="ci-stack">
+                    @if (evaluation is { } e)
+                    {
+                        <div class="ci-grid ci-kpis" style="--ci-min:150px;--ci-gap:12px" data-testid="evaluation-summary">
+                            <StatTile Label="@L["HitAt1"]" Value="@MonitoringUi.Percent(e.HitAt1Percent)" />
+                            <StatTile Label="@L["HitAt3"]" Value="@MonitoringUi.Percent(e.HitAt3Percent)" />
+                            <StatTile Label="@L["HitAt10"]" Value="@MonitoringUi.Percent(e.HitAt10Percent)" />
+                            <StatTile Label="@L["MeanReciprocalRank"]" Value="@e.MeanReciprocalRank.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)" />
+                            <StatTile Label="@L["AverageLatency"]" Value="@MonitoringUi.Ms(e.AverageLatencyMs)" Hint="@L["EvaluatedOf", e.Evaluated, e.Queries]" />
+                        </div>
+                    }
+                    <form class="ci-reference-form" @onsubmit="AddAsync" @onsubmit:preventDefault aria-label="@L["AddReferenceQuery"]" data-testid="reference-form">
+                        <TextField Label="@L["Query"]" @bind-Value="newQuery" Required="true" MaxLength="500" Error="@ErrorFor("referenceQuery")" />
+                        <TextField Label="@L["ExpectedPath"]" @bind-Value="newPath" Required="true" Mono="true" MaxLength="512" Placeholder="docs/orders.md" Error="@ErrorFor("referencePath")" />
+                        <Select TValue="string" @bind-Value="newProject" Label="@L["Project"]">
+                            <SelectOption Value="@((string?)null)">@L["AllProjects"]</SelectOption>
+                            @foreach (var project in r.Freshness)
+                            {
+                                <SelectOption Value="@project.ProjectId">@project.ProjectId</SelectOption>
+                            }
+                        </Select>
+                        <Select TValue="string" @bind-Value="newMode" Label="@L["Mode"]">
+                            <SelectOption Value="@SearchModes.Hybrid">@L["ModeHybrid"]</SelectOption>
+                            <SelectOption Value="@SearchModes.Keyword">@L["ModeKeyword"]</SelectOption>
+                            <SelectOption Value="@SearchModes.Semantic">@L["ModeSemantic"]</SelectOption>
+                        </Select>
+                        <div class="ci-reference-actions"><Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" Loading="adding">@L["AddReferenceQuery"]</Button></div>
+                    </form>
+                    <DataTable Items="references" Caption="@L["ReferenceQueries"]" MinWidth="820px" TestId="reference-table" Key="q => q.Id">
+                        <HeaderContent>
+                            <SortHeader Title="@L["Query"]" SortBy="q => q.Query" />
+                            <SortHeader Title="@L["ExpectedPath"]" SortBy="q => q.ExpectedPath" />
+                            <SortHeader Title="@L["Project"]" SortBy="q => q.ProjectId" />
+                            <th scope="col">@L["Mode"]</th>
+                            <SortHeader Title="@L["LastRank"]" SortBy="q => q.LastRank ?? int.MaxValue" Numeric="true" />
+                            <SortHeader Title="@L["LastLatency"]" SortBy="q => q.LastLatencyMs" Numeric="true" />
+                            <SortHeader Title="@L["LastEvaluated"]" SortBy="q => q.LastEvaluatedAt" />
+                            <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td class="ci-break">@context.Query</td>
+                            <td class="ci-mono ci-small ci-break">@context.ExpectedPath</td>
+                            <td class="ci-mono">@(context.ProjectId ?? "–")</td>
+                            <td>@ModeName(context.Mode)</td>
+                            <td class="ci-num">
+                                @if (context.LastEvaluatedAt is null)
+                                {
+                                    <span class="ci-muted">–</span>
+                                }
+                                else if (context.LastRank is { } rank)
+                                {
+                                    <Badge Tone="@(rank == 1 ? Tone.Success : rank <= 3 ? Tone.Info : Tone.Warning)">#@rank</Badge>
+                                }
+                                else
+                                {
+                                    <Badge Tone="Tone.Error" Icon="@Icons.Ban">@L["NotInTop10"]</Badge>
+                                }
+                            </td>
+                            <td class="ci-num">@(context.LastLatencyMs is { } ms ? MonitoringUi.Ms(ms) : "–")</td>
+                            <td class="ci-nowrap ci-small">@Ui.Relative(L, context.LastEvaluatedAt)</td>
+                            <td class="ci-actions">
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@L["DeleteReferenceQuery", context.Query]"
+                                        OnClick="() => DeleteAsync(context)" />
+                            </td>
+                        </RowTemplate>
+                        <EmptyContent><EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoReferenceQueries"]" Description="@L["NoReferenceQueriesHint"]" /></EmptyContent>
+                    </DataTable>
+                </div>
+            </ChildContent>
+        </Section>
+    }
+</div>
+
+@code {
+    private SearchQualityReport? report;
+    private ReferenceEvaluationSummary? evaluation;
+    private IReadOnlyList<ReferenceQueryResult> references = [];
+    private int days = 7;
+    private bool loading;
+    private bool evaluating;
+    private bool adding;
+    private string? loadError;
+    private string? newQuery;
+    private string? newPath;
+    private string? newProject;
+    private string? newMode = SearchModes.Hybrid;
+
+    private IReadOnlyList<UiOption<int>> PeriodOptions =>
+        [new(1, L["Range24h"]), new(7, L["Range7d"]), new(30, L["Range30d"]), new(90, L["Range90d"])];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            var quality = sp.Get<SearchQualityService>();
+            report = await quality.GetAsync(scope, days, ct);
+            references = await quality.ListReferenceQueriesAsync(ct);
+            evaluation ??= report.ReferenceQueries is { Evaluated: > 0 } summary ? summary : null;
+        }));
+        if (!ok && report is null) loadError = L["SearchQualityLoadFailed"];
+        loading = false;
+    }
+
+    private async Task ChangeDaysAsync(int value)
+    {
+        days = value;
+        await LoadAsync();
+    }
+
+    private ChartSeries DaySeries(string name, Func<SearchQualityDay, long> value) =>
+        new(name, (report?.Days ?? []).Select(d => new ChartPoint(new DateTimeOffset(d.Day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero), value(d))).ToList());
+
+    private async Task AddAsync()
+    {
+        FieldErrors.Clear();
+        if (string.IsNullOrWhiteSpace(newQuery)) FieldErrors["referenceQuery"] = [L["ReferenceQueryRequired"]];
+        if (string.IsNullOrWhiteSpace(newPath)) FieldErrors["referencePath"] = [L["ExpectedPathRequired"]];
+        if (FieldErrors.Count > 0) return;
+        adding = true;
+        var request = new ReferenceQueryRequest(newQuery!.Trim(), newPath!.Trim(), newProject, newMode);
+        var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            var created = await sp.Get<SearchQualityService>().AddReferenceQueryAsync(scope, request, ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "reference-query.created", Target = created.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            }, ct);
+        }), L["ReferenceQueryAdded"]);
+        adding = false;
+        if (!ok) return;
+        newQuery = newPath = null;
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(ReferenceQueryResult query)
+    {
+        if (!await Confirm.AskAsync(L["DeleteReferenceQueryTitle"], L["DeleteReferenceQueryConfirm", query.Query], L["Delete"], L["Cancel"], destructive: true)) return;
+        var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            if (!await sp.Get<SearchQualityService>().DeleteReferenceQueryAsync(query.Id, ct)) throw new NotFoundException(L["ReferenceQueryNotFound"]);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "reference-query.deleted", Target = query.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            }, ct);
+        }), L["ReferenceQueryDeleted"]);
+        if (ok) await LoadAsync();
+    }
+
+    private async Task EvaluateAsync()
+    {
+        evaluating = true;
+        await TryAsync(async () =>
+        {
+            evaluation = await QueryAdminAsync((sp, scope, ct) => sp.Get<SearchQualityService>().EvaluateAsync(scope, ct));
+            references = evaluation.Items;
+        }, L["ReferenceEvaluationDone"]);
+        evaluating = false;
+    }
+
+    private string ModeName(string mode) => mode switch
+    {
+        SearchModes.Keyword => L["ModeKeyword"],
+        SearchModes.Semantic => L["ModeSemantic"],
+        _ => L["ModeHybrid"],
+    };
+
+    private RenderFragment LatencyTable(string caption, string nameTitle, IReadOnlyList<LatencySummary> rows) => __builder =>
+    {
+        <DataTable Items="rows" Caption="@caption" Dense="true" Paginate="false" MinWidth="420px">
+            <HeaderContent>
+                <th scope="col">@nameTitle</th>
+                <th scope="col" class="ci-num">@L["Requests"]</th>
+                <th scope="col" class="ci-num">@L["LatencyAverage"]</th>
+                <th scope="col" class="ci-num">@L["LatencyP50"]</th>
+                <th scope="col" class="ci-num">@L["LatencyP95"]</th>
+            </HeaderContent>
+            <RowTemplate>
+                <td class="ci-mono">@context.Name</td>
+                <td class="ci-num">@MonitoringUi.Number(context.Requests)</td>
+                <td class="ci-num">@MonitoringUi.Ms(context.AverageMs)</td>
+                <td class="ci-num">@MonitoringUi.Ms(context.P50Ms)</td>
+                <td class="ci-num">@MonitoringUi.Ms(context.P95Ms)</td>
+            </RowTemplate>
+            <EmptyContent><span class="ci-muted ci-small">@L["NoSearchesInPeriod"]</span></EmptyContent>
+        </DataTable>
+    };
+}

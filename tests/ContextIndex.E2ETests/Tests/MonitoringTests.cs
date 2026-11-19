@@ -1,0 +1,317 @@
+using System.Text.RegularExpressions;
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Modules.Monitoring.Notifications;
+using Microsoft.Extensions.DependencyInjection;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>
+/// Observability UI: resource indicator → system monitor, operations dashboard, indexing run log (filters, export),
+/// analytics filters and export, notifications, search quality, monitoring settings and permissions.
+/// </summary>
+public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
+{
+    [Fact]
+    public async Task Resource_indicator_shows_live_values_and_opens_the_system_monitor()
+    {
+        await GotoAsync("/");
+        var indicator = Page.GetByTestId("resource-indicator");
+        await Expect(indicator).ToBeVisibleAsync();
+        await Expect(indicator).ToContainTextAsync(new Regex(@"CPU\s+\d"));
+        await Expect(indicator).ToContainTextAsync(new Regex(@"RAM\s+[\d.,]+ GB"));
+        await Expect(indicator).ToHaveAttributeAsync("aria-label", new Regex("^System monitor: CPU"));
+
+        await indicator.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system$"));
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
+        var kpis = Page.GetByTestId("resource-kpis");
+        await Expect(kpis).ToContainTextAsync("Host CPU");
+        await Expect(kpis).ToContainTextAsync("ContextIndex memory");
+        await Expect(Page.GetByTestId("processor-facts")).ToContainTextAsync("Logical cores");
+        await Expect(Page.GetByTestId("disk-facts")).ToContainTextAsync("Database and index size");
+        // GPU: either measured values or "unavailable" with the reason, never invented numbers.
+        await Expect(Page.GetByTestId("gpu-facts")).ToContainTextAsync(new Regex("Utilization|Unavailable|No GPU"));
+
+        // History ranges (minute buckets for 1 h, hourly rollups for 24 h).
+        var history = Page.GetByTestId("resource-history");
+        await Expect(history).ToContainTextAsync("One point per minute");
+        await history.GetByRole(AriaRole.Radio, new() { Name = "24 h" }).ClickAsync();
+        await Expect(history).ToContainTextAsync("One point per hour");
+
+        // The refresh interval is configurable; pausing stops the automatic refresh.
+        await SelectAsync("Refresh interval", "Paused");
+        await Expect(Page.GetByTestId("sample-time")).ToContainTextAsync("auto refresh paused");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Operations_dashboard_is_linked_from_the_overview_and_shows_real_metrics()
+    {
+        await GotoAsync("/");
+        await Page.GetByTestId("overview-operations-link").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/operations$"));
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Operations dashboard");
+
+        var kpis = Page.GetByTestId("operations-kpis");
+        await Expect(kpis.Locator(".ci-stat").Filter(new() { HasText = "Projects" }).Locator(".ci-stat-value")).ToHaveTextAsync("2");
+        await Expect(Page.GetByTestId("kpi-index-health")).ToContainTextAsync("0 failed");
+        await Expect(Page.GetByTestId("panel-health")).ToContainTextAsync("Database");
+        await Expect(Page.GetByTestId("panel-events")).ToContainTextAsync("shop");
+        await Expect(Page.GetByTestId("panel-storage")).ToContainTextAsync("Database provider");
+
+        // Panels link to the detail pages.
+        await Page.GetByTestId("kpi-api").GetByRole(AriaRole.Link).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/api$"));
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Run_log_can_be_filtered_searched_and_exported()
+    {
+        await GotoAsync("/indexing?project=shop");
+        var row = Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "shop" }).First;
+        await row.GetByTestId("run-log-link").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/indexing/runs/[0-9a-f-]{36}$"));
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Indexing run · shop");
+        await Expect(Page.GetByTestId("run-metrics")).ToContainTextAsync("Throughput");
+        await Expect(Page.GetByTestId("phase-timings")).ToContainTextAsync("Scan");
+
+        var log = Page.GetByTestId("run-log-table");
+        await Expect(log).ToContainTextAsync("Run queued");
+        await Expect(log).ToContainTextAsync("Phase scan");
+
+        // Minimum level Information hides the Debug phase timings.
+        await SelectAsync("Minimum level", "Information");
+        await Expect(log.GetByText("Phase scan", new() { Exact = false })).ToHaveCountAsync(0);
+        await Expect(log).ToContainTextAsync("Run started");
+
+        // Text search.
+        await SelectAsync("Minimum level", "Debug");
+        await Page.GetByLabel("Search text").FillAsync("succeeded");
+        await Page.GetByTestId("log-filters").GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+        await Expect(Page.GetByTestId("log-total")).ToHaveTextAsync("1 entries");
+        await Expect(log).ToContainTextAsync("Run Succeeded");
+
+        // Exports carry the filters and are sanitized files.
+        var csv = await Page.RunAndWaitForDownloadAsync(() => Page.GetByTestId("export-csv").ClickAsync());
+        Assert.EndsWith(".csv", csv.SuggestedFilename, StringComparison.Ordinal);
+        var csvText = await File.ReadAllTextAsync(await csv.PathAsync());
+        Assert.StartsWith("timestamp,level,stage,component,path,line,attempts,message", csvText, StringComparison.Ordinal);
+        Assert.Contains("Succeeded", csvText, StringComparison.Ordinal);
+        Assert.DoesNotContain("Run queued", csvText, StringComparison.Ordinal);
+
+        var json = await Page.RunAndWaitForDownloadAsync(() => Page.GetByTestId("export-json").ClickAsync());
+        Assert.EndsWith(".json", json.SuggestedFilename, StringComparison.Ordinal);
+        Assert.Contains("\"entries\"", await File.ReadAllTextAsync(await json.PathAsync()), StringComparison.Ordinal);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Run_history_can_be_filtered_by_status_and_kind()
+    {
+        await GotoAsync("/indexing");
+        var history = Page.GetByTestId("run-history");
+        await Expect(Page.GetByTestId("run-history-total")).ToContainTextAsync(new Regex(@"^\s*[2-9]\d* of [2-9]\d* matching runs"));
+
+        await SelectAsync("Status", "Failed", history);
+        await Expect(Page.GetByTestId("runs-table")).ToContainTextAsync("No indexing runs yet.");
+        await Expect(Page.GetByTestId("run-history-total")).ToContainTextAsync("0 of 0");
+
+        await SelectAsync("Status", "All statuses", history);
+        await SelectAsync("Run kind", "Incremental", history);
+        await Expect(Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "Succeeded" }).First).ToBeVisibleAsync();
+        await history.GetByRole(AriaRole.Button, new() { Name = "Clear filters" }).ClickAsync();
+        await Expect(SelectedOption("Run kind", history)).ToHaveTextAsync("Full and incremental");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Api_analytics_shows_requests_and_filters_and_exports_them()
+    {
+        await GotoAsync("/");
+        // Real API traffic of this browser session (cookie authentication).
+        for (var i = 0; i < 3; i++) Assert.True((await Page.APIRequest.GetAsync("/api/v1/projects")).Ok);
+
+        await GotoAsync("/monitoring/api");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("API analytics");
+        var groups = Page.GetByTestId("analytics-groups");
+        await Expect(groups).ToContainTextAsync("GET /api/v1/projects");
+        await Expect(Page.GetByTestId("total-requests").Locator(".ci-stat-value")).Not.ToHaveTextAsync("0");
+
+        await SelectAsync("Group by", "Status code");
+        await Expect(groups.Locator("tbody tr").First).ToContainTextAsync("200");
+        await SelectAsync("Authentication method", "API key");
+        await Expect(Page.GetByTestId("total-requests").Locator(".ci-stat-value")).ToHaveTextAsync("0");
+        await SelectAsync("Authentication method", "Browser session");
+        await Expect(Page.GetByTestId("total-requests").Locator(".ci-stat-value")).Not.ToHaveTextAsync("0");
+        await Expect(Page.GetByTestId("export-requests-csv")).ToHaveAttributeAsync("href", new Regex("authMethod=cookie"));
+
+        var download = await Page.RunAndWaitForDownloadAsync(() => Page.GetByTestId("export-requests-csv").ClickAsync());
+        var text = await File.ReadAllTextAsync(await download.PathAsync());
+        Assert.StartsWith("group,requests,", text, StringComparison.Ordinal);
+        Assert.Contains("200,", text, StringComparison.Ordinal);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Mcp_analytics_marks_client_labels_as_untrusted_and_filters_by_transport()
+    {
+        await GotoAsync("/monitoring/mcp");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("MCP analytics");
+        await Expect(Page.GetByTestId("mcp-sessions")).ToContainTextAsync("Active stdio sessions");
+        await Expect(Page.GetByTestId("mcp-by-clientLabel")).ToContainTextAsync("self-reported (untrusted)");
+        await SelectAsync("Transport", "stdio (local)");
+        await Expect(Page.GetByTestId("export-mcp-csv")).ToHaveAttributeAsync("href", new Regex("transport=stdio"));
+        await Expect(Page.GetByTestId("analytics-totals")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Notifications_are_listed_and_can_be_acknowledged()
+    {
+        await Server.WithScopeAsync(sp => sp.GetRequiredService<NotificationService>().RaiseAsync("e2e:disk", NotificationKinds.DiskLow, "warning",
+            "Low disk space", "Only 4% of the data volume is free (e2e).", null, CancellationToken.None));
+
+        await GotoAsync("/");
+        var bell = Page.GetByTestId("notification-bell");
+        await Expect(bell).ToHaveAttributeAsync("aria-label", new Regex(@"^Notifications \(\d+ unacknowledged\)$"));
+        await bell.ClickAsync();
+        var drawer = Page.GetByTestId("notification-drawer");
+        await Expect(drawer).ToBeVisibleAsync();
+        var item = drawer.GetByTestId("notification-item").Filter(new() { HasText = "Only 4% of the data volume is free (e2e)." });
+        await Expect(item).ToContainTextAsync("Low disk space");
+        await item.GetByRole(AriaRole.Button, new() { Name = "Acknowledge: Low disk space" }).ClickAsync();
+        await ExpectSnackbarAsync("Notification acknowledged.");
+        await Expect(item).ToContainTextAsync("Acknowledged by");
+        await Expect(item.GetByRole(AriaRole.Button, new() { Name = "Acknowledge: Low disk space" })).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Search_quality_reference_queries_can_be_added_evaluated_and_deleted()
+    {
+        await GotoAsync("/monitoring/search");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Search quality");
+        await Expect(Page.GetByTestId("zero-result-queries")).ToContainTextAsync("Query text is not recorded");
+
+        var form = Page.GetByTestId("reference-form");
+        await form.GetByLabel("Query").FillAsync("usp_CloseOrder");
+        await form.GetByLabel("Expected document path").FillAsync("database/schema.sql");
+        await SelectAsync("Project", "shop", form);
+        await SelectAsync("Mode", "Keyword", form);
+        await form.GetByRole(AriaRole.Button, new() { Name = "Add reference query" }).ClickAsync();
+        await ExpectSnackbarAsync("Reference query added.");
+        var table = Page.GetByTestId("reference-table");
+        await Expect(table).ToContainTextAsync("database/schema.sql");
+
+        await Page.GetByTestId("evaluate-references").ClickAsync();
+        await ExpectSnackbarAsync("Reference queries evaluated.");
+        await Expect(Page.GetByTestId("evaluation-summary")).ToContainTextAsync("Hit@10");
+        await Expect(table.Locator("tbody tr").First).ToContainTextAsync(new Regex(@"#\d+|not in top 10"));
+
+        await table.GetByRole(AriaRole.Button, new() { Name = "Delete reference query usp_CloseOrder" }).ClickAsync();
+        await ConfirmDialogAsync("Delete");
+        await ExpectSnackbarAsync("Reference query deleted.");
+        await Expect(table).ToContainTextAsync("No reference queries yet");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Monitoring_settings_are_validated_saved_and_retention_runs()
+    {
+        await GotoAsync("/admin/monitoring");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Monitoring");
+        var stale = Page.GetByLabel("Index is stale after");
+        await stale.FillAsync("0");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await Expect(Page.GetByText("Enter a value between 1 and 87600.")).ToBeVisibleAsync();
+
+        await stale.FillAsync("48");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Monitoring settings saved.");
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Expect(Page.GetByLabel("Index is stale after")).ToHaveValueAsync("48");
+
+        await Expect(Page.GetByTestId("budget-table")).ToContainTextAsync("Concurrent indexing runs");
+        await Expect(Page.GetByTestId("diagnostics-package")).ToHaveAttributeAsync("href", "/api/v1/admin/monitoring/diagnostics-package");
+
+        await Page.GetByTestId("run-retention").ClickAsync();
+        await ConfirmDialogAsync("Run retention now");
+        await ExpectSnackbarAsync("Retention applied.");
+        await Expect(Page.GetByTestId("retention-result")).ToContainTextAsync("Removed");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Project_statistics_show_indexing_quality_and_usage()
+    {
+        await GotoAsync("/projects/shop");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Statistics & quality" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/projects/shop/statistics$"));
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Shop system: statistics & quality");
+        await Expect(Page.GetByTestId("project-kpis")).ToContainTextAsync("Files indexed");
+        await Expect(Page.GetByTestId("reindex-estimate")).ToContainTextAsync("Estimated full rebuild");
+        await Expect(Page.GetByTestId("statistics-runs").Locator("tbody tr").First).ToContainTextAsync("Succeeded");
+
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Knowledge quality" }).ClickAsync();
+        await Expect(Page.GetByTestId("quality-score").Locator(".ci-stat-value")).ToHaveTextAsync(new Regex(@"^\d{1,3}$"));
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Usage" }).ClickAsync();
+        await Expect(Page.GetByTestId("project-usage")).ToContainTextAsync("Requests");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Reader_sees_no_administrative_monitoring()
+    {
+        await SwitchUserAsync(SeededServerFixture.ReaderUser, SeededServerFixture.ReaderPassword);
+        await GotoAsync("/");
+        await Expect(Page.GetByTestId("notification-bell")).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("resource-indicator")).ToHaveCountAsync(0);
+        var navigation = Page.GetByTestId("side-nav");
+        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Indexing Jobs" })).ToBeVisibleAsync();
+        foreach (var name in new[] { "Operations dashboard", "System monitor", "MCP analytics", "API analytics", "Search quality", "Model performance", "Monitoring" })
+            await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).ToHaveCountAsync(0);
+
+        foreach (var path in new[] { "/operations", "/monitoring/system", "/monitoring/api", "/monitoring/mcp", "/monitoring/search", "/monitoring/models", "/admin/monitoring" })
+        {
+            await GotoAsync(path);
+            await Expect(Page).ToHaveURLAsync(new Regex("/account/denied"));
+        }
+
+        // The server enforces the administrator role on the API as well.
+        AllowFailedRequest("/api/v1/admin/monitoring/resource-indicator: HTTP 403");
+        AllowConsoleError("403");
+        var response = await Page.APIRequest.GetAsync("/api/v1/admin/monitoring/resource-indicator");
+        Assert.Equal(403, response.Status);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Phone_viewport_shows_a_compact_indicator_and_monitoring_pages_fit()
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        await GotoAsync("/monitoring/system");
+        var indicator = Page.GetByTestId("resource-indicator");
+        await Expect(indicator).ToBeVisibleAsync();
+        await Expect(indicator.Locator(".ci-sysind-text")).ToBeHiddenAsync();
+        await Expect(Page.GetByTestId("resource-kpis")).ToBeVisibleAsync();
+        foreach (var path in new[] { "/monitoring/system", "/operations", "/indexing" })
+        {
+            await GotoAsync(path);
+            await WaitForLoadedAsync();
+            var overflow = await Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - window.innerWidth");
+            if (overflow > 0)
+            {
+                var offenders = await Page.EvaluateAsync<string[]>("""
+                    () => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > window.innerWidth + 1)
+                      .slice(-8).map(el => `${Math.round(el.getBoundingClientRect().right)}px ${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`)
+                    """);
+                Assert.Fail($"{path} scrolls horizontally by {overflow}px: {string.Join(", ", offenders)}");
+            }
+        }
+        await AssertHealthyAsync();
+    }
+}

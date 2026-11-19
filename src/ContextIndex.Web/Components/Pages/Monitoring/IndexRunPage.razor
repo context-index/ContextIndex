@@ -1,0 +1,417 @@
+@page "/indexing/runs/{RunId:guid}"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Monitoring.Analytics
+@using ContextIndex.Modules.Monitoring.Diagnostics
+@inject IIndexProgressTracker Progress
+@inject IIndexingCoordinator Coordinator
+
+<PageTitle>@L["IndexingRun"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    @if (detail is null)
+    {
+        <PageHeader Title="@L["IndexingRun"]" />
+        @if (notFound)
+        {
+            <EmptyState Icon="@Icons.Refresh" Title="@L["RunNotFound"]" Description="@L["RunNotFoundHint"]" data-testid="run-not-found">
+                <Actions><Button Href="/indexing" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft">@L["NavIndexingJobs"]</Button></Actions>
+            </EmptyState>
+        }
+        else if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        var run = detail.Run;
+        var timings = run.Timings;
+        <PageHeader Title="@L["IndexingRunOf", run.ProjectId]">
+            <Description>
+                <div class="ci-cluster">
+                    <RunStatusChip Status="@run.Status" />
+                    <Badge Mono="true" Title="@run.Id.ToString()">@(run.Id.ToString()[..8])</Badge>
+                    <Badge>@MonitoringUi.TriggerName(L, run.Trigger)</Badge>
+                    <Badge>@(run.FullRebuild ? L["FullRebuild"] : L["Incremental"])</Badge>
+                    <span class="ci-small ci-muted">@L["QueuedAtBy", Ui.Date(run.QueuedAt), run.RequestedBy ?? "–"]</span>
+                </div>
+            </Description>
+            <ChildContent>
+                <Button Variant="ButtonVariant.Ghost" Href="@MonitoringUi.ProjectStatisticsUrl(run.ProjectId)" Icon="@Icons.Chart">@L["ProjectStatistics"]</Button>
+                @if (detail.CanManage && run.Status is "Queued" or "Running")
+                {
+                    <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="CancelAsync">@L["CancelRun"]</Button>
+                }
+                @if (detail.CanManage && run.Status is not ("Queued" or "Running") && (detail.FailedFiles > 0 || run.FilesFailed > 0))
+                {
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Refresh" OnClick="RetryAsync" Loading="retrying" data-testid="retry-failed">@L["RetryFailedFiles"]</Button>
+                }
+            </ChildContent>
+        </PageHeader>
+
+        @if (LiveProgress is { } live)
+        {
+            <Section Title="@L["IndexingNow"]" data-testid="run-progress">
+                <div role="status" aria-live="polite">
+                    @if (detail.CanManage)
+                    {
+                        <IndexProgressView Progress="live" ShowProject="false" OnCancel="_ => CancelAsync()" />
+                    }
+                    else
+                    {
+                        <IndexProgressView Progress="live" ShowProject="false" />
+                    }
+                </div>
+            </Section>
+        }
+
+        @if (!string.IsNullOrEmpty(run.Error))
+        {
+            <Callout Tone="Tone.Error" Title="@L["RunError"]"><span class="ci-break">@run.Error</span></Callout>
+        }
+        @if (retryResult is { } retry)
+        {
+            <Callout Tone="Tone.Info" Title="@L["RetryQueuedTitle"]" Live="true" data-testid="retry-result">
+                <ChildContent>
+                    @L["RetryQueuedText", retry.RetriedFiles.Count, retry.AnalyzerErrorFiles.Count]
+                    @if (retry.AnalyzerErrorFiles.Count > 0)
+                    {
+                        <span> @L["RetryAnalyzerErrorsHint"]</span>
+                    }
+                </ChildContent>
+                <Actions><a href="@MonitoringUi.RunUrl(retry.Run.Id)">@L["OpenQueuedRun"]</a></Actions>
+            </Callout>
+        }
+
+        <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="run-metrics">
+            <StatTile Label="@L["Duration"]" Value="@Ui.Duration(run.DurationSeconds)" Icon="@Icons.Clock" Hint="@L["QueueWait", Ui.Duration(timings?.QueueWaitMs / 1000)]" />
+            <StatTile Label="@L["FilesDiscovered"]" Value="@MonitoringUi.Number(run.FilesDiscovered)" Icon="@Icons.File"
+                      Hint="@L["RunChangesTooltip", run.FilesAdded, run.FilesChanged, run.FilesDeleted, run.FilesRenamed, run.FilesUnchanged, run.FilesSkipped]" />
+            <StatTile Label="@L["FilesFailed"]" Value="@MonitoringUi.Number(run.FilesFailed)" Icon="@Icons.ErrorCircle" Hint="@L["FailedFilesDistinct", detail.FailedFiles]" />
+            <StatTile Label="@L["Embedded"]" Value="@MonitoringUi.Number(run.ChunksEmbedded)" Icon="@Icons.Chip" Hint="@L["EmbeddingsPendingCount", run.EmbeddingsPending]" />
+            <StatTile Label="@L["Throughput"]" Value="@L["FilesPerSecondValue", MonitoringUi.Rate(timings?.FilesPerSecond)]" Icon="@Icons.Activity"
+                      Hint="@L["EmbeddingsPerSecondValue", MonitoringUi.Rate(timings?.EmbeddingsPerSecond)]" />
+            <StatTile Label="@L["CpuAndMemory"]" Value="@MonitoringUi.Percent(timings?.CpuPercent)" Icon="@Icons.Gauge"
+                      Hint="@L["PeakMemoryAndRead", timings is null ? "–" : Ui.Bytes(timings.PeakWorkingSetBytes), timings is null ? "–" : Ui.Bytes(timings.BytesRead)]" />
+        </div>
+
+        <div class="ci-grid-2">
+            <Section Title="@L["PhaseTimings"]" Description="@L["PhaseTimingsHint"]" data-testid="phase-timings">
+                @if (timings is null)
+                {
+                    <EmptyState Compact="true" Icon="@Icons.Clock" Title="@L["NoTimings"]" Description="@L["NoTimingsHint"]" />
+                }
+                else
+                {
+                    <BarList Title="@L["PhaseTimings"]" Items="Phases(timings)" />
+                }
+            </Section>
+            <Section Title="@L["RunResults"]" data-testid="run-results">
+                <dl class="ci-facts">
+                    <div><dt>@L["Entities"]</dt><dd>@MonitoringUi.Number(run.EntitiesExtracted)</dd></div>
+                    <div><dt>@L["Relationships"]</dt><dd>@MonitoringUi.Number(run.RelationsExtracted)</dd></div>
+                    <div><dt>@L["StartedFinished"]</dt><dd>@Ui.Date(run.StartedAt) – @Ui.Date(run.FinishedAt)</dd></div>
+                    <div>
+                        <dt>@L["DiagnosticsBySeverity"]</dt>
+                        <dd class="ci-cluster">
+                            @foreach (var item in detail.DiagnosticsBySeverity)
+                            {
+                                <Badge Tone="@LevelTone(item.Name)">@LevelText(item.Name) · @item.Count.ToString("N0")</Badge>
+                            }
+                            @if (detail.DiagnosticsBySeverity.Count == 0)
+                            {
+                                <span class="ci-muted">0</span>
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>@L["DiagnosticsByStage"]</dt>
+                        <dd class="ci-cluster">
+                            @foreach (var item in detail.DiagnosticsByStage)
+                            {
+                                <Badge Mono="true">@item.Name · @item.Count.ToString("N0")</Badge>
+                            }
+                            @if (detail.DiagnosticsByStage.Count == 0)
+                            {
+                                <span class="ci-muted">0</span>
+                            }
+                        </dd>
+                    </div>
+                    @if (!string.IsNullOrEmpty(run.Summary))
+                    {
+                        <div><dt>@L["Summary"]</dt><dd class="ci-break ci-small">@run.Summary</dd></div>
+                    }
+                </dl>
+            </Section>
+        </div>
+
+        <Section Title="@L["RunLogTitle"]" Description="@L["RunLogHint"]" Flush="true" data-testid="run-log">
+            <Actions>
+                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" Href="@ExportUrl("json")" Download="" data-testid="export-json">@L["ExportJson"]</Button>
+                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" Href="@ExportUrl("csv")" Download="" data-testid="export-csv">@L["ExportCsv"]</Button>
+            </Actions>
+            <ChildContent>
+                <form class="ci-log-filters" role="search" aria-label="@L["LogFilters"]" @onsubmit="ApplyLogFiltersAsync" @onsubmit:preventDefault data-testid="log-filters">
+                    <Select TValue="string" Value="level" ValueChanged="v => SetLogFilterAsync(() => level = v ?? LogLevels.Debug)" Label="@L["MinimumLevel"]">
+                        @foreach (var value in LogLevels.All)
+                        {
+                            <SelectOption Value="@value">@LevelText(value)</SelectOption>
+                        }
+                    </Select>
+                    <Select TValue="string" Value="stage" ValueChanged="v => SetLogFilterAsync(() => stage = v)" Label="@L["Stage"]">
+                        <SelectOption Value="@((string?)null)">@L["AllStages"]</SelectOption>
+                        @foreach (var value in Stages)
+                        {
+                            <SelectOption Value="@value">@value</SelectOption>
+                        }
+                    </Select>
+                    <TextField Label="@L["FileContains"]" Value="@file" ValueChanged="v => file = v" />
+                    <TextField Label="@L["SearchLog"]" Value="@text" ValueChanged="v => text = v" Placeholder="@L["SearchLogPlaceholder"]" />
+                    <Select TValue="bool" Value="descending" ValueChanged="v => SetLogFilterAsync(() => descending = v)" Label="@L["Order"]">
+                        <SelectOption Value="false">@L["OldestFirst"]</SelectOption>
+                        <SelectOption Value="true">@L["NewestFirst"]</SelectOption>
+                    </Select>
+                    <div class="ci-log-filter-actions">
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+                    </div>
+                </form>
+                @if (log?.PathsRedacted == true)
+                {
+                    <p class="ci-help ci-log-note">@L["LogPathsRedacted"]</p>
+                }
+                <DataTable Items="log?.Items ?? []" Caption="@L["RunLogTitle"]" MinWidth="900px" TestId="run-log-table" Loading="loadingLog" Paginate="false" Dense="true">
+                    <HeaderContent>
+                        <th scope="col">@L["Time"]</th>
+                        <th scope="col">@L["Level"]</th>
+                        <th scope="col">@L["Stage"]</th>
+                        <th scope="col">@L["Path"]</th>
+                        <th scope="col">@L["Message"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td class="ci-nowrap ci-mono ci-xs">@context.Timestamp.ToLocalTime().ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        <td><StatusChip Kind="@LevelKind(context.Level)" Label="@LevelText(context.Level)" /></td>
+                        <td><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</td>
+                        <td><span class="ci-mono ci-break ci-small">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></td>
+                        <td>
+                            <span class="ci-break">@context.Message</span>
+                            @if (context.Attempts > 1)
+                            {
+                                <div class="ci-help">@L["AttemptsCount", context.Attempts]</div>
+                            }
+                        </td>
+                    </RowTemplate>
+                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoLogEntries"]" /></EmptyContent>
+                </DataTable>
+            </ChildContent>
+            <Footer>
+                <span class="ci-help" data-testid="log-total">@L["LogEntriesTotal", log?.Total ?? 0]</span>
+                @if (LogPages > 1)
+                {
+                    <Pagination Page="logPage" PageCount="LogPages" TotalItems="log?.Total ?? 0" PageSize="LogPageSize" PageChanged="LogPageChangedAsync" Class="ci-push" Label="@L["LogPages"]" />
+                }
+            </Footer>
+        </Section>
+    }
+</div>
+
+@code {
+    private const int LogPageSize = 100;
+
+    [Parameter] public Guid RunId { get; set; }
+
+    private IndexRunDetail? detail;
+    private IndexLogPage? log;
+    private RetryFailedResult? retryResult;
+    private string level = LogLevels.Debug;
+    private string? stage;
+    private string? file;
+    private string? text;
+    private bool descending;
+    private int logPage = 1;
+    private bool loadingLog;
+    private bool retrying;
+    private bool notFound;
+    private string? loadError;
+    private Guid? loadedId;
+    private DateTime lastRefresh;
+
+    private int LogPages => (int)Math.Ceiling((log?.Total ?? 0) / (double)LogPageSize);
+
+    /// <summary>Live progress of this run (pushed by the indexing coordinator while it runs).</summary>
+    private IndexProgress? LiveProgress => detail is null ? null : Progress.Get(detail.Run.ProjectId) is { } p && p.RunId == RunId ? p : null;
+
+    private static readonly string[] LifecycleStages = ["run", "scan", "read", "parse", "analyze", "store", "corpus", "link", "embed", "plugin"];
+
+    private IEnumerable<string> Stages => LifecycleStages.Concat(detail?.DiagnosticsByStage.Select(s => s.Name) ?? []).Distinct(StringComparer.Ordinal);
+
+    protected override void OnInitialized()
+    {
+        Progress.Changed += OnProgress;
+        Progress.Completed += OnCompleted;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedId == RunId) return;
+        loadedId = RunId;
+        detail = null;
+        log = null;
+        retryResult = null;
+        logPage = 1;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loadError = null;
+        notFound = false;
+        var ok = await TryAsync(async () =>
+        {
+            try
+            {
+                var result = await QueryAsync((sp, scope, ct) => sp.Get<IndexingLogService>().GetRunAsync(scope, RunId, ct));
+                detail = result;
+                Shell.SetCrumbs(L["RunShort", RunId.ToString()[..8]], new Crumb(result.Run.ProjectId, "/indexing?project=" + Uri.EscapeDataString(result.Run.ProjectId)));
+            }
+            catch (NotFoundException)
+            {
+                // Unknown run or a project the caller cannot read: the same answer (no details about hidden data).
+                notFound = true;
+            }
+        });
+        if (!ok) loadError = L["RunLoadFailed"];
+        if (detail is null || notFound) return;
+        lastRefresh = DateTime.UtcNow;
+        await LoadLogAsync();
+    }
+
+    private async Task LoadLogAsync()
+    {
+        loadingLog = true;
+        var query = Query() with { Offset = (logPage - 1) * LogPageSize, Limit = LogPageSize };
+        await TryAsync(async () => log = await QueryAsync((sp, scope, ct) => sp.Get<IndexingLogService>().GetLogAsync(scope, RunId, query, ct)));
+        loadingLog = false;
+    }
+
+    private IndexLogQuery Query() => new()
+    {
+        Level = level, Stage = stage, File = string.IsNullOrWhiteSpace(file) ? null : file.Trim(), Text = string.IsNullOrWhiteSpace(text) ? null : text.Trim(),
+        Descending = descending,
+    };
+
+    private string ExportUrl(string format)
+    {
+        var q = Query();
+        var parameters = new List<string> { "format=" + format, "level=" + Uri.EscapeDataString(q.Level ?? LogLevels.Debug) };
+        if (q.Stage is { } s) parameters.Add("stage=" + Uri.EscapeDataString(s));
+        if (q.File is { } f) parameters.Add("file=" + Uri.EscapeDataString(f));
+        if (q.Text is { } t) parameters.Add("q=" + Uri.EscapeDataString(t));
+        return $"/api/v1/monitoring/indexing/runs/{RunId:D}/log/export?{string.Join("&", parameters)}";
+    }
+
+    private async Task SetLogFilterAsync(Action apply)
+    {
+        apply();
+        logPage = 1;
+        await LoadLogAsync();
+    }
+
+    private async Task ApplyLogFiltersAsync()
+    {
+        logPage = 1;
+        await LoadLogAsync();
+    }
+
+    private async Task LogPageChangedAsync(int page)
+    {
+        logPage = page;
+        await LoadLogAsync();
+    }
+
+    private async Task RetryAsync()
+    {
+        if (detail is null) return;
+        if (!await Confirm.AskAsync(L["RetryFailedFiles"], L["RetryFailedConfirm", detail.FailedFiles], L["RetryFailedFiles"], L["Cancel"], destructive: false)) return;
+        retrying = true;
+        await TryAsync(async () =>
+        {
+            retryResult = await QueryAsync((sp, scope, ct) => sp.Get<IndexingLogService>().RetryFailedAsync(scope, RunId, false, ct));
+        }, L["IndexingQueued", detail.Run.ProjectId]);
+        retrying = false;
+    }
+
+    private async Task CancelAsync()
+    {
+        if (detail is null) return;
+        var projectId = detail.Run.ProjectId;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (!await Coordinator.CancelAsync(RunId, Aborted)) throw new InvalidOperationException(L["RunNotCancellable"]);
+        }, L["RunCancelRequested"]);
+        if (ok) await LoadAsync();
+    }
+
+    private IReadOnlyList<BarList.Bar> Phases(IndexRunTimings t) =>
+    [
+        new(L["PhaseScanMs"], t.ScanMs), new(L["PhaseReadMs"], t.ReadMs), new(L["PhaseParseMs"], t.ParseMs), new(L["PhaseStoreMs"], t.StoreMs),
+        new(L["PhaseCorpusMs"], t.CorpusMs), new(L["PhaseLinkMs"], t.LinkMs), new(L["PhaseEmbedMs"], t.EmbedMs),
+    ];
+
+    private string LevelText(string value)
+    {
+        var localized = L["LogLevel_" + value];
+        return localized.ResourceNotFound ? value : localized.Value;
+    }
+
+    private static StatusKind LevelKind(string value) => value switch
+    {
+        LogLevels.Error => StatusKind.Failed,
+        LogLevels.Warning => StatusKind.Warning,
+        LogLevels.Information => StatusKind.Info,
+        _ => StatusKind.Neutral,
+    };
+
+    private static Tone LevelTone(string value) => value switch
+    {
+        LogLevels.Error => Tone.Error,
+        LogLevels.Warning => Tone.Warning,
+        LogLevels.Information => Tone.Info,
+        _ => Tone.Neutral,
+    };
+
+    private void OnProgress(IndexProgress progress)
+    {
+        if (progress.RunId != RunId) return;
+        _ = InvokeAsync(async () =>
+        {
+            // The status (queued → running) and counters follow the live progress at most every 5 seconds.
+            if (DateTime.UtcNow - lastRefresh > TimeSpan.FromSeconds(5) && detail?.Run.Status != "Running") await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    private void OnCompleted(string projectId)
+    {
+        if (detail?.Run.ProjectId != projectId) return;
+        _ = InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    protected override void OnDispose()
+    {
+        Progress.Changed -= OnProgress;
+        Progress.Completed -= OnCompleted;
+    }
+}

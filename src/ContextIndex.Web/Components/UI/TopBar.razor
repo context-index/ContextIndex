@@ -1,5 +1,5 @@
 @inject IStringLocalizer<SharedResource> L
-@* Breadcrumbs, command search (Ctrl/⌘ K), EN/DE, theme and the user menu. *@
+@* Breadcrumbs, command search (Ctrl/⌘ K), status (resource indicator, notifications), EN/DE, theme and the user menu. *@
 <header class="ci-topbar">
     <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Menu" AriaLabel="@L["OpenNavigation"]" Class="ci-topbar-drawer"
             OnClick="() => OnOpenDrawer.InvokeAsync()" aria-expanded="@(DrawerOpen ? "true" : "false")" aria-controls="ci-sidebar" />
@@ -13,6 +13,7 @@
         <Kbd Class="ci-command-kbd">@L["CommandShortcut"]</Kbd>
     </a>
     <div class="ci-topbar-tools">
+        @Status
         <LanguageSwitch />
         <ThemeToggle />
         <UserMenu UserName="@UserName" Role="@Role" />
@@ -27,4 +28,6 @@
     [Parameter] public bool DrawerOpen { get; set; }
     [Parameter] public EventCallback OnToggleCollapse { get; set; }
     [Parameter] public EventCallback OnOpenDrawer { get; set; }
+    /// <summary>Live status controls before the language switch (resource indicator, notifications).</summary>
+    [Parameter] public RenderFragment? Status { get; set; }
 }

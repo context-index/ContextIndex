@@ -52,6 +52,7 @@ else
         <ChildContent>
             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Search" Href="@($"/search?project={Uri.EscapeDataString(original.Id)}")">@L["Search"]</Button>
             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Tree" Href="@Ui.HierarchyUrl(original.Id)">@L["Hierarchy"]</Button>
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Chart" Href="@MonitoringUi.ProjectStatisticsUrl(original.Id)">@L["ProjectStatistics"]</Button>
             @if (canManage)
             {
                 <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => IndexAsync(true)" Disabled="@(edit.Folders.Count == 0)">@L["FullRebuild"]</Button>

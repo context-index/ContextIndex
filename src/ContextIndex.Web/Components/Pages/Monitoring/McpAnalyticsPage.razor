@@ -1,0 +1,209 @@
+@page "/monitoring/mcp"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Monitoring
+@using ContextIndex.Modules.Monitoring.Analytics
+
+<PageTitle>@L["NavMcpAnalytics"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavMcpAnalytics"]" Subtitle="@L["McpAnalyticsSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl("csv")" Download="" data-testid="export-mcp-csv">@L["ExportCsv"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
+
+    <Card>
+        <form class="ci-analytics-filters" role="search" aria-label="@L["AnalyticsFilters"]" data-testid="analytics-filters" @onsubmit="LoadAsync" @onsubmit:preventDefault>
+            <div class="ci-analytics-range">
+                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.AnalyticsRanges(L)" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+            </div>
+            <Select TValue="string" Value="groupBy" ValueChanged="v => SetAsync(() => groupBy = v ?? DefaultGroup)" Label="@L["GroupBy"]">
+                @foreach (var option in GroupOptions)
+                {
+                    <SelectOption Value="@option">@GroupName(option)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="transport" ValueChanged="v => SetAsync(() => transport = v)" Label="@L["Transport"]">
+                <SelectOption Value="@((string?)null)">@L["AllTransports"]</SelectOption>
+                <SelectOption Value="@("http")">@L["TransportHttp"]</SelectOption>
+                <SelectOption Value="@("stdio")">@L["TransportStdio"]</SelectOption>
+            </Select>
+            <Select TValue="string" Value="userId" ValueChanged="v => SetAsync(() => userId = v)" Label="@L["User"]">
+                <SelectOption Value="@((string?)null)">@L["AllUsers"]</SelectOption>
+                @foreach (var user in directory.Users)
+                {
+                    <SelectOption Value="@user.Id">@directory.UserName(user.Id)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="projectId" ValueChanged="v => SetAsync(() => projectId = v)" Label="@L["Project"]">
+                <SelectOption Value="@((string?)null)">@L["AllProjects"]</SelectOption>
+                @foreach (var project in directory.Projects)
+                {
+                    <SelectOption Value="@project.Id">@project.Id</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="apiKeyId" ValueChanged="v => SetAsync(() => apiKeyId = v)" Label="@L["ApiKey"]">
+                <SelectOption Value="@((string?)null)">@L["AllApiKeys"]</SelectOption>
+                @foreach (var key in directory.Keys)
+                {
+                    <SelectOption Value="@key.Id.ToString("D")">@directory.KeyName(key.Id.ToString("D"))</SelectOption>
+                }
+            </Select>
+            <TextField Label="@L["OAuthClientFilter"]" Value="@clientId" ValueChanged="v => clientId = v" Mono="true" />
+            <div class="ci-analytics-filter-actions">
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+                <Button Variant="ButtonVariant.Ghost" OnClick="ResetAsync">@L["ClearFilters"]</Button>
+            </div>
+        </form>
+    </Card>
+
+    @if (mcp is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        <p class="ci-xs ci-muted" data-testid="analytics-period">@L["AnalyticsPeriod", Ui.Date(mcp.Tools.From), Ui.Date(mcp.Tools.To), L["ChannelMcpTools"]]</p>
+        <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="mcp-sessions">
+            <StatTile Label="@L["ActiveStdioSessions"]" Value="@MonitoringUi.Number(mcp.ActiveStdioSessions)" Icon="@Icons.Terminal" Hint="@L["ActiveLastFiveMinutes"]" />
+            <StatTile Label="@L["ActiveHttpClients"]" Value="@MonitoringUi.Number(mcp.ActiveHttpClients)" Icon="@Icons.Globe" Hint="@L["ActiveLastFiveMinutes"]" />
+            <StatTile Label="@L["McpEndpointRequests"]" Value="@MonitoringUi.Number(mcp.Endpoint.Requests)" Icon="@Icons.Link"
+                      Hint="@L["EndpointRejections", mcp.Endpoint.AuthFailures, mcp.Endpoint.RateLimited]" data-testid="mcp-endpoint" />
+            <StatTile Label="@L["McpEndpointLatency"]" Value="@MonitoringUi.Ms(mcp.Endpoint.P95Ms)" Icon="@Icons.Timer" Hint="@L["ErrorRateValue", MonitoringUi.Percent(mcp.Endpoint.ErrorRatePercent)]" />
+        </div>
+
+        <RequestAnalyticsView Analytics="mcp.Tools" GroupTitle="@GroupName(mcp.Tools.GroupBy)" ShowTokens="true" SlowThresholdMs="settings.SlowRequestWarningMs"
+                              KeyLabel="key => directory.Label(L, mcp.Tools.GroupBy, key)" KeyHint="UntrustedHint" />
+
+        <div class="ci-grid-2">
+            @Breakdown(L["ByTransport"], "transport", mcp.ByTransport, null)
+            @Breakdown(L["ByAuthenticatedClient"], "caller", mcp.ByClient, L["ByAuthenticatedClientHint"])
+            @Breakdown(L["ByClientLabel"], ClientLabelGroup, mcp.ByClientLabel, L["ByClientLabelHint"])
+            @Breakdown(L["ByUser"], "user", mcp.ByUser, null)
+            @Breakdown(L["ByProject"], "project", mcp.ByProject, null)
+        </div>
+    }
+</div>
+
+@code {
+    private const string DefaultRange = "24h";
+    private const string DefaultGroup = "operation";
+    private const string ClientLabelGroup = "clientLabel";
+    private static readonly string[] GroupOptions = ["operation", "transport", "user", "apiKey", "client", "clientLabel", "caller", "project", "status", "statusClass", "authMethod"];
+
+    private McpAnalytics? mcp;
+    private AnalyticsDirectory directory = AnalyticsDirectory.Empty;
+    private MonitoringSettings settings = new();
+    private string range = DefaultRange;
+    private string groupBy = DefaultGroup;
+    private string? transport;
+    private string? userId;
+    private string? projectId;
+    private string? apiKeyId;
+    private string? clientId;
+    private bool loading;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await TryAsync(async () =>
+        {
+            directory = await QueryAdminAsync((sp, scope, ct) => AnalyticsDirectory.LoadAsync(sp, scope, ct));
+            settings = await QueryAdminAsync((sp, _, ct) => sp.Get<IMonitoringSettingsStore>().GetAsync(ct));
+        });
+        await LoadAsync();
+    }
+
+    private RequestQuery Query() => new()
+    {
+        Range = range, GroupBy = groupBy, Transport = transport, UserId = userId, ProjectId = projectId, ApiKeyId = apiKeyId,
+        ClientId = string.IsNullOrWhiteSpace(clientId) ? null : clientId.Trim(), MaxGroups = 200,
+    };
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        var query = Query();
+        var ok = await TryAsync(async () => mcp = await QueryAdminAsync(async (sp, _, ct) =>
+        {
+            var requests = sp.Get<RequestAnalyticsService>();
+            await requests.FlushPendingAsync(ct);
+            return await requests.GetMcpAsync(query, ct);
+        }));
+        if (!ok && mcp is null) loadError = L["AnalyticsLoadFailed"];
+        loading = false;
+    }
+
+    private async Task SetAsync(Action apply)
+    {
+        apply();
+        await LoadAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        range = DefaultRange;
+        groupBy = DefaultGroup;
+        transport = userId = projectId = apiKeyId = clientId = null;
+        await LoadAsync();
+    }
+
+    private string ExportUrl(string format)
+    {
+        var q = Query();
+        var parameters = new List<string> { "format=" + format, "channel=mcp", "range=" + range, "groupBy=" + groupBy };
+        void Add(string name, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) parameters.Add(name + "=" + Uri.EscapeDataString(value));
+        }
+        Add("transport", q.Transport);
+        Add("userId", q.UserId);
+        Add("projectId", q.ProjectId);
+        Add("apiKeyId", q.ApiKeyId);
+        Add("clientId", q.ClientId);
+        return "/api/v1/admin/monitoring/requests/export?" + string.Join("&", parameters);
+    }
+
+    /// <summary>MCP clientInfo names are reported by the client itself and are not verified.</summary>
+    private string? UntrustedHint(string key) => mcp?.Tools.GroupBy == ClientLabelGroup ? L["SelfReportedUntrusted"].Value : null;
+
+    private string GroupName(string option)
+    {
+        var text = L["GroupBy_" + option];
+        return text.ResourceNotFound ? option : text.Value;
+    }
+
+    private RenderFragment Breakdown(string title, string dimension, IReadOnlyList<RequestGroup> groups, string? hint) => __builder =>
+    {
+        <Section Title="@title" Description="@hint" Level="3" Flush="true" data-testid="@($"mcp-by-{dimension}")">
+            @if (dimension == ClientLabelGroup)
+            {
+                <div class="ci-untrusted"><Badge Tone="Tone.Warning" Icon="@Icons.Warning">@L["SelfReportedUntrusted"]</Badge></div>
+            }
+            <DataTable Items="groups" Caption="@title" Dense="true" MinWidth="520px" PageSize="5" PageSizeOptions="@([5, 10, 25])">
+                <HeaderContent>
+                    <SortHeader Title="@GroupName(dimension)" SortBy="g => g.Key" />
+                    <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
+                    <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" />
+                    <SortHeader Title="@L["LatencyP95"]" SortBy="g => g.Stats.P95Ms" Numeric="true" />
+                </HeaderContent>
+                <RowTemplate>
+                    <td><span class="ci-mono ci-small ci-break">@(context.Key == "(none)" ? L["GroupNone"].Value : directory.Label(L, dimension, context.Key))</span></td>
+                    <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
+                    <td class="ci-num">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
+                    <td class="ci-num">@MonitoringUi.Ms(context.Stats.P95Ms)</td>
+                </RowTemplate>
+                <EmptyContent><span class="ci-muted ci-small">@L["NoData"]</span></EmptyContent>
+            </DataTable>
+        </Section>
+    };
+}

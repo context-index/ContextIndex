@@ -2,7 +2,8 @@
 @inject IStringLocalizer<SharedResource> L
 @implements IAsyncDisposable
 @* Side sheet on the native <dialog> element (modal, Escape closes, focus returns to the opener). *@
-<dialog @ref="element" class="ci-drawer ci-drawer-@Side @Class" aria-labelledby="@titleId" data-testid="@TestId" @onclose="HandleClosed">
+<dialog @ref="element" class="ci-drawer ci-drawer-@Side @Class" aria-labelledby="@(Open ? titleId : null)" aria-label="@(Open ? null : Title)" data-testid="@TestId"
+        @onclose="HandleClosed">
     @if (Open)
     {
         <div class="ci-drawer-head">

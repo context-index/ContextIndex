@@ -94,6 +94,8 @@ public sealed class ResponsiveAndAccessibilityTests(SeededServerFixture fixture,
     {
         "/", "/search?q=orders", "/explore?q=Order", "/impact?key=table%3Asales.orders", "/projects", "/projects/shop", "/projects/new",
         "/indexing", "/developers", "/admin/settings", "/admin/users", "/admin/models",
+        "/operations", "/monitoring/system", "/monitoring/api", "/monitoring/mcp", "/monitoring/search", "/monitoring/models", "/admin/monitoring",
+        "/projects/shop/statistics",
     };
 
     [Fact]
@@ -102,11 +104,11 @@ public sealed class ResponsiveAndAccessibilityTests(SeededServerFixture fixture,
         await Page.SetViewportSizeAsync(390, 844);
         await GotoAsync("/");
         var navigation = Page.GetByTestId("side-nav");
-        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Search" })).Not.ToBeInViewportAsync();
+        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Search", Exact = true })).Not.ToBeInViewportAsync();
         var open = Page.GetByRole(AriaRole.Button, new() { Name = "Open navigation" });
         await open.ClickAsync();
         await Expect(open).ToHaveAttributeAsync("aria-expanded", "true");
-        await navigation.GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
+        await navigation.GetByRole(AriaRole.Link, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/search$"));
         await Expect(Page.Locator(".ci-shell")).ToHaveAttributeAsync("data-drawer", "closed");
         await AssertHealthyAsync();

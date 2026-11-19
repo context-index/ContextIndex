@@ -64,6 +64,8 @@
                         </span>
                     </Tooltip>
                 }
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.FileText" Href="@MonitoringUi.RunUrl(context.Id)"
+                        AriaLabel="@L["OpenRunLogOf", context.ProjectId, Ui.Date(context.QueuedAt)]" data-testid="run-log-link">@L["RunLog"]</Button>
                 @if (OnSelect.HasDelegate)
                 {
                     <Button Size="ControlSize.Small" Variant="@(context.Id == SelectedRunId ? ButtonVariant.Secondary : ButtonVariant.Ghost)" Pressed="@(context.Id == SelectedRunId)"

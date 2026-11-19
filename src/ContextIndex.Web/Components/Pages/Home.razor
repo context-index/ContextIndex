@@ -31,6 +31,7 @@
         <Button Href="/reports" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Chart">@L["Reports"]</Button>
         @if (CurrentScope?.IsAdministrator == true)
         {
+            <Button Href="@MonitoringUi.OperationsUrl" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Activity" data-testid="overview-operations-link">@L["NavOperationsDashboard"]</Button>
             <Button Href="/projects/new" Variant="ButtonVariant.Primary" Size="ControlSize.Large" Icon="@Icons.Plus">@L["AddProject"]</Button>
         }
     </ChildContent>
@@ -128,6 +129,7 @@ else
             <Footer>
                 @if (CurrentScope?.IsAdministrator == true)
                 {
+                    <a href="@MonitoringUi.OperationsUrl" class="ci-cluster">@L["OpenOperationsDashboard"] <Icon Path="@Icons.ArrowRight" Size="14" StrokeWidth="2" /></a>
                     <a href="/admin/diagnostics" class="ci-cluster">@L["OpenDiagnostics"] <Icon Path="@Icons.ArrowRight" Size="14" StrokeWidth="2" /></a>
                 }
                 else
