@@ -78,7 +78,7 @@
                        Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]" Error="@Get("IncludeExtensions")" Mono="true" />
             @if (Folder.IncludeExtensions.Count > 0)
             {
-                <div class="ci-cluster" aria-label="@L["IncludeExtensions"]">
+                <div class="ci-cluster">
                     @foreach (var extension in Folder.IncludeExtensions)
                     {
                         if (ReadOnly || LocationReadOnly)

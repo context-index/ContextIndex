@@ -2,7 +2,7 @@
 @inject ToastService Toasts
 @inject IStringLocalizer<SharedResource> L
 @* Copies text to the clipboard (js/ci.js) and confirms it (button text + polite toast). *@
-<Button Variant="Variant" Size="Size" Icon="@(copied ? Icons.Check : Icons.Copy)" IconOnly="IconOnly" AriaLabel="@(IconOnly ? AccessibleLabel : null)"
+<Button Variant="Variant" Size="Size" Icon="@(copied ? Icons.Check : Icons.Copy)" IconOnly="IconOnly" AriaLabel="@(IconOnly || !string.IsNullOrEmpty(What) ? AccessibleLabel : null)"
         Title="@(IconOnly ? AccessibleLabel : null)" OnClick="CopyAsync" Class="@Class" data-testid="@TestId">@(copied ? L["Copied"] : (Label ?? L["Copy"]))</Button>
 
 @code {

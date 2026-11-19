@@ -86,7 +86,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
 {
     private ILocator Card => Page.Locator($"[data-testid=plugin-card][data-plugin-path='{PluginFiles.RelativePath}']");
     private ILocator Registry => Page.Locator("[data-testid=analyzer-registry] tbody tr");
-    private ILocator EntityRows => Page.Locator(".mud-table").Last.Locator("tbody tr");
+    private ILocator EntityRows => Page.GetByTestId("entity-table").Locator("tbody tr");
 
     [Fact]
     public async Task Plugin_is_approved_in_the_ui_activated_without_restart_used_for_indexing_and_revoked()
@@ -123,7 +123,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(confirm).ToBeEnabledAsync();
         await confirm.ClickAsync();
         await ExpectSnackbarAsync("The plugin is active.");
-        await Expect(dialog).ToHaveCountAsync(0);
+        await Expect(dialog).ToBeHiddenAsync();
 
         // Active immediately: no restart, the analyzer is in the registry.
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");

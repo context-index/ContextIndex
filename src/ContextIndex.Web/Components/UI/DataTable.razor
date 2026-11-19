@@ -57,11 +57,11 @@
                         {
                             if (Key is null)
                             {
-                                <tr class="@RowClass?.Invoke(item)" data-selected="@(IsSelected?.Invoke(item) == true ? "true" : null)">@RowTemplate?.Invoke(item)</tr>
+                                <tr class="@RowClass?.Invoke(item)" data-selected="@(IsSelected?.Invoke(item) == true ? "true" : null)" data-testid="@RowTestId">@RowTemplate?.Invoke(item)</tr>
                             }
                             else
                             {
-                                <tr class="@RowClass?.Invoke(item)" data-selected="@(IsSelected?.Invoke(item) == true ? "true" : null)" @key="Key(item)">@RowTemplate?.Invoke(item)</tr>
+                                <tr class="@RowClass?.Invoke(item)" data-selected="@(IsSelected?.Invoke(item) == true ? "true" : null)" data-testid="@RowTestId" @key="Key(item)">@RowTemplate?.Invoke(item)</tr>
                             }
                         }
                     }
@@ -104,6 +104,8 @@
     /// <summary>Vertical scrolling with a sticky header (e.g. "60vh").</summary>
     [Parameter] public string? MaxHeight { get; set; }
     [Parameter] public Func<TItem, string?>? RowClass { get; set; }
+    /// <summary>data-testid of every body row (for tests that address rows).</summary>
+    [Parameter] public string? RowTestId { get; set; }
     [Parameter] public Func<TItem, bool>? IsSelected { get; set; }
     [Parameter] public Func<TItem, object>? Key { get; set; }
     [Parameter] public string? TestId { get; set; }

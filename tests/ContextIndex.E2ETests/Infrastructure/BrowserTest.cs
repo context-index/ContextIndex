@@ -5,7 +5,7 @@ namespace ContextIndex.E2ETests.Infrastructure;
 
 /// <summary>
 /// Base class for browser tests: a fresh browser context per test (signed in as <see cref="DefaultUser"/>), console and
-/// network error collection, Blazor interactivity waits, MudBlazor helpers, and a screenshot plus Playwright trace in
+/// network error collection, Blazor interactivity waits, UI component helpers, and a screenshot plus Playwright trace in
 /// the test output directory (<c>playwright-artifacts</c>) when a test fails.
 /// </summary>
 public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixture : ServerFixture
@@ -183,41 +183,52 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         }
     }
 
-    // ------------------------------------------------------------------ MudBlazor helpers
+    // ------------------------------------------------------------------ UI component helpers
 
-    /// <summary>Selects an option of a MudSelect identified by its label.</summary>
+    /// <summary>
+    /// Selects an option of a select (a native <c>&lt;select&gt;</c> of the Select component) identified by its label. The
+    /// change is a server round trip; the helper waits until the select shows the chosen option.
+    /// </summary>
     protected async Task SelectAsync(string label, string option, ILocator? scope = null)
     {
         var root = scope ?? Page.Locator("body");
-        await root.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).ClickAsync();
-        await Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
-        await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
+        var select = root.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true });
+        await select.SelectOptionAsync(new SelectOptionValue { Label = option });
+        await Expect(select.Locator("option:checked")).ToHaveTextAsync(option);
     }
 
     /// <summary>
-    /// Toggles options of a multi-selection MudSelect and closes its list. Each option click is a server round trip: the
-    /// helper waits until the option's <c>aria-selected</c> state has flipped (the server applied the selection and
-    /// re-rendered) before the next click or key. Pressing Escape while a selection was still in flight left the list open
-    /// on a busy machine, where it then covered the controls below it.
+    /// Toggles checkboxes (e.g. the filter options of a filter group) identified by their labels inside the group with the
+    /// given accessible name. Each toggle is a server round trip: the helper waits until the checkbox state has flipped
+    /// before the next click.
     /// </summary>
     protected async Task ToggleMultiSelectAsync(string label, params string[] options)
     {
-        var combobox = Page.GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true });
-        await combobox.ClickAsync();
+        // Fieldset legends may carry a hint after the label ("Projects · all projects when empty").
+        var group = Page.GetByRole(AriaRole.Group, new() { Name = label }).First;
         foreach (var name in options)
         {
-            var option = Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option, new() { Name = name, Exact = true });
-            var wasSelected = await option.GetAttributeAsync("aria-selected") == "true";
-            await option.ClickAsync();
-            await Expect(option).ToHaveAttributeAsync("aria-selected", wasSelected ? "false" : "true");
+            var checkbox = group.GetByRole(AriaRole.Checkbox, new() { Name = name, Exact = true });
+            var wasChecked = await checkbox.IsCheckedAsync();
+            await checkbox.ClickAsync();
+            if (wasChecked) await Expect(checkbox).Not.ToBeCheckedAsync();
+            else await Expect(checkbox).ToBeCheckedAsync();
         }
-        // Escape is handled by the select's key interceptor, i.e. while the focus is on the select.
-        await Expect(combobox).ToBeFocusedAsync();
-        await Page.Keyboard.PressAsync("Escape");
-        await Expect(Page.Locator(".mud-popover-open").GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
     }
 
-    protected ILocator Snackbar(string text) => Page.Locator(".mud-snackbar").Filter(new() { HasText = text });
+    /// <summary>The selected option of the select with the given label (a native select's own text lists all options).</summary>
+    protected ILocator SelectedOption(string label, ILocator? scope = null) =>
+        (scope ?? Page.Locator("body")).GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).Locator("option:checked");
+
+    /// <summary>Signs out through the user menu (a form POST with an antiforgery token).</summary>
+    protected async Task SignOutAsync()
+    {
+        await Page.GetByTestId("user-menu").ClickAsync();
+        await Page.GetByRole(AriaRole.Menuitem, new() { Name = "Sign out" }).ClickAsync();
+    }
+
+    /// <summary>Toast notifications (status and alert live regions) containing the text.</summary>
+    protected ILocator Snackbar(string text) => Page.Locator(".ci-toast").Filter(new() { HasText = text });
 
     protected async Task ExpectSnackbarAsync(string text)
     {
@@ -227,14 +238,15 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         }
         catch (PlaywrightException ex)
         {
-            var shown = await Page.Locator(".mud-snackbar").AllInnerTextsAsync();
-            throw new PlaywrightException($"Snackbar '{text}' not shown. Visible snackbars: [{string.Join(" | ", shown)}]. {ex.Message}");
+            var shown = await Page.Locator(".ci-toast").AllInnerTextsAsync();
+            throw new PlaywrightException($"Toast '{text}' not shown. Visible toasts: [{string.Join(" | ", shown)}]. {ex.Message}");
         }
     }
 
-    protected ILocator Dialog => Page.GetByRole(AriaRole.Dialog);
+    /// <summary>Open modal dialogs (native <c>&lt;dialog open&gt;</c>: role dialog, or alertdialog for destructive confirmations).</summary>
+    protected ILocator Dialog => Page.Locator("dialog[open]");
 
-    /// <summary>Confirms an open MudBlazor message box by clicking the button with the given text.</summary>
+    /// <summary>Answers an open confirmation dialog by clicking the button with the given text.</summary>
     protected async Task ConfirmDialogAsync(string button)
     {
         var dialog = Dialog.Last;
@@ -242,6 +254,9 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         await dialog.GetByRole(AriaRole.Button, new() { Name = button, Exact = true }).ClickAsync();
         await Expect(Dialog).ToHaveCountAsync(0);
     }
+
+    /// <summary>Waits until no loading skeleton is shown.</summary>
+    protected async Task WaitForLoadedAsync() => await Expect(Page.Locator("[data-testid=loading]")).ToHaveCountAsync(0);
 
     // ------------------------------------------------------------------ teardown
 

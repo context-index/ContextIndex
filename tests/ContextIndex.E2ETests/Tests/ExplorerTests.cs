@@ -17,11 +17,14 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Page.GetByLabel("Name or key").FillAsync("Order");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/explore\\?q=Order$"));
-        var rows = Page.Locator(".mud-table").Last.Locator("tbody tr");
+        var rows = Page.GetByTestId("entity-table").Locator("tbody tr");
         await Expect(rows.Filter(new() { HasText = "OrderService" }).First).ToBeVisibleAsync();
         await Expect(rows.Filter(new() { HasText = "Shop.Backend.OrderService" }).First).ToContainTextAsync("class");
 
-        await ToggleMultiSelectAsync("Entity kinds", "table");
+        // Entity kinds are toggle chips (aria-pressed).
+        var tableKind = Page.GetByRole(AriaRole.Group, new() { Name = "Entity kinds" }).GetByRole(AriaRole.Button, new() { Name = "table", Exact = true });
+        await tableKind.ClickAsync();
+        await Expect(tableKind).ToHaveAttributeAsync("aria-pressed", "true");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("kind=table"));
         await Expect(rows.Filter(new() { HasText = "OrderService" })).ToHaveCountAsync(0);
@@ -30,7 +33,7 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
 
         // Exact name.
         await Page.GetByLabel("Name or key").FillAsync("Orders");
-        await Page.GetByText("Exact name").ClickAsync();
+        await Page.GetByRole(AriaRole.Switch, new() { Name = "Exact name" }).CheckAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("exact=true", RegexOptions.IgnoreCase));
         await Expect(rows).ToHaveCountAsync(1);
@@ -48,13 +51,15 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByText("sales.Orders", new() { Exact = true }).First).ToBeVisibleAsync();
 
         // Relationships (default tab): the stored procedure and service code reference the table.
-        var panel = Page.Locator(".mud-tabs-panels");
+        var panel = Page.GetByRole(AriaRole.Tabpanel);
         await Expect(panel.GetByText(new Regex("^Incoming \\(\\d+\\)$"))).ToBeVisibleAsync();
         await Expect(panel).ToContainTextAsync("usp_CloseOrder");
 
         // Trace.
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Trace" }).ClickAsync();
-        await SelectAsync("Direction", "Upstream (used by)", panel);
+        var upstream = panel.GetByRole(AriaRole.Radiogroup, new() { Name = "Direction" }).GetByRole(AriaRole.Radio, new() { Name = "Upstream (used by)" });
+        await upstream.ClickAsync();
+        await Expect(upstream).ToBeCheckedAsync();
         await panel.GetByRole(AriaRole.Button, new() { Name = "Trace", Exact = true }).ClickAsync();
         await Expect(panel.GetByText(new Regex("^\\d+ entities · \\d+ relationships$"))).ToBeVisibleAsync();
         await Expect(panel.Locator("tbody tr").Filter(new() { HasText = "usp_CloseOrder" }).First).ToBeVisibleAsync();
@@ -64,24 +69,26 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await panel.GetByRole(AriaRole.Button, new() { Name = "Analyze impact" }).ClickAsync();
         await Expect(panel).ToContainTextAsync("usp_CloseOrder");
 
-        // Diagram: an SVG graph with the root highlighted; clicking a node opens that entity.
+        // Diagram: node buttons over SVG edges with the root highlighted; selecting a node shows its evidence and links to it.
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Diagram" }).ClickAsync();
-        var svg = panel.Locator(".ci-graph svg");
-        await Expect(svg).ToBeVisibleAsync();
-        await Expect(svg.Locator("g.ci-node.ci-root")).ToHaveCountAsync(1);
-        Assert.True(await svg.Locator("g.ci-node").CountAsync() > 1);
-        Assert.True(await svg.Locator(".ci-edge").CountAsync() > 0);
+        var graph = panel.GetByTestId("dependency-graph");
+        await Expect(graph).ToBeVisibleAsync();
+        await Expect(graph.Locator("button.ci-dnode-root")).ToHaveCountAsync(1);
+        Assert.True(await graph.Locator("button.ci-dnode").CountAsync() > 1);
+        Assert.True(await graph.Locator("path.ci-dedge").CountAsync() > 0);
         await Expect(panel.GetByText("Mermaid source")).ToBeVisibleAsync();
-        await Expect(panel.Locator("pre code")).ToContainTextAsync("flowchart");
+        await Expect(panel.GetByTestId("mermaid-source").Locator("pre code")).ToContainTextAsync("flowchart");
 
-        var other = svg.Locator("g.ci-node:not(.ci-root)").Filter(new() { HasText = "usp_CloseOrder" }).First;
+        var other = graph.Locator("button.ci-dnode:not(.ci-dnode-root)").Filter(new() { HasText = "usp_CloseOrder" }).First;
         var key = await other.GetAttributeAsync("data-key");
         Assert.False(string.IsNullOrEmpty(key));
         await other.ClickAsync();
+        await Expect(other).ToHaveAttributeAsync("aria-pressed", "true");
+        await panel.GetByRole(AriaRole.Link, new() { Name = "Open entity" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/explore/entity\\?key=" + Regex.Escape(Uri.EscapeDataString(key!))));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "usp_CloseOrder", Level = 1 })).ToBeVisibleAsync();
 
-        // Keyboard: nodes are focusable links.
+        // Back to the table.
         await Page.GoBackAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Orders", Level = 1 })).ToBeVisibleAsync();
         await AssertHealthyAsync();
@@ -91,15 +98,15 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
     public async Task Ambiguous_names_list_the_candidates()
     {
         await GotoAsync("/explore/entity?key=OrdersApi");
-        await Expect(Page.GetByText(new Regex("^\\d+ entities match\\. Choose the one you mean:$"))).ToBeVisibleAsync();
-        var candidates = Page.Locator(".mud-table tbody tr");
+        await Expect(Page.GetByText(new Regex("^\\d+ entities match\\. Choose the one you mean:$")).First).ToBeVisibleAsync();
+        var candidates = Page.Locator(".ci-table tbody tr");
         Assert.True(await candidates.CountAsync() > 1);
         await candidates.Filter(new() { HasText = "type:dart:api/orders_api#ordersapi" }).GetByRole(AriaRole.Link).First.ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("key=type%3Adart%3Aapi%2Forders_api%23ordersapi$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "OrdersApi", Level = 1 })).ToBeVisibleAsync();
 
         await GotoAsync("/explore/entity?key=does-not-exist-anywhere");
-        await Expect(Page.GetByRole(AriaRole.Alert).Or(Page.Locator(".mud-alert")).First).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Alert).Or(Page.Locator(".ci-callout")).First).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Search similar entities", Exact = false }).Or(Page.GetByRole(AriaRole.Button, new() { Name = "Search similar", Exact = false })).First).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
@@ -121,7 +128,7 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Expect(columns.Locator("tbody tr").Filter(new() { HasText = "Status" })).ToContainTextAsync("NVARCHAR");
         await Expect(Section("Indexes")).ToContainTextAsync("IX_Orders_CustomerId");
         await Expect(Section("Foreign keys")).ToContainTextAsync("Customers");
-        await Expect(Page.Locator(".mud-main-content")).ToContainTextAsync("usp_CloseOrder");
+        await Expect(Page.Locator("#ci-main")).ToContainTextAsync("usp_CloseOrder");
 
         await Page.GetByRole(AriaRole.Link, new() { Name = "Entity view", Exact = true }).Or(Page.GetByRole(AriaRole.Button, new() { Name = "Entity view", Exact = true })).First.ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/explore/entity\\?key=table%3Asales.orders"));
@@ -158,5 +165,5 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
     }
 
     private ILocator Section(string title) =>
-        Page.Locator(".mud-paper").Filter(new() { Has = Page.GetByText(new Regex($"^{Regex.Escape(title)}( \\(\\d+\\))?$")) }).Last;
+        Page.Locator(".ci-section").Filter(new() { Has = Page.GetByText(new Regex($"^{Regex.Escape(title)}( \\(\\d+\\))?$")) }).Last;
 }

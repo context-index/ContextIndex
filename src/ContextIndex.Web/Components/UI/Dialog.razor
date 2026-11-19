@@ -4,8 +4,8 @@
 @* Modal dialog on the native <dialog> element: showModal() makes the rest of the page inert (focus stays inside),
    Escape closes (unless Dismissible is false), the title labels the dialog, focus returns to the opener on close. *@
 <dialog @ref="element" class="ci-dialog ci-dialog-@Size.ToString().ToLowerInvariant() @(Tone == Tone.Error ? "ci-dialog-danger" : "") @Class"
-        aria-labelledby="@titleId" aria-describedby="@(string.IsNullOrEmpty(Description) ? null : descriptionId)"
-        role="@(Alert ? "alertdialog" : null)" data-testid="@TestId" @onclose="HandleClosed" @oncancel="HandleCancel" @oncancel:preventDefault="!Dismissible">
+        aria-labelledby="@(Open ? titleId : null)" aria-describedby="@(Open && !string.IsNullOrEmpty(Description) ? descriptionId : null)"
+        role="@(Alert ? "alertdialog" : null)" data-testid="@TestId" data-dismissible="@(Dismissible ? "true" : "false")" @onclose="HandleClosed">
     @if (Open)
     {
         <div class="ci-dialog-head">
@@ -86,8 +86,6 @@
         await OpenChanged.InvokeAsync(false);
         await OnClose.InvokeAsync();
     }
-
-    private Task HandleCancel() => Task.CompletedTask;
 
     private async Task HandleClosed()
     {

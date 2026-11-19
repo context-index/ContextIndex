@@ -71,7 +71,7 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Manual");
         await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Administrator");
         // Statistics refresh when the run completes (live update, no reload).
-        await Expect(Page.Locator(".mud-paper").Filter(new() { HasText = "Documents" }).First).Not.ToContainTextAsync(new Regex("^\\s*Documents\\s*0\\s*$"));
+        await Expect(Page.Locator(".ci-stat").Filter(new() { HasText = "Documents" }).First.Locator(".ci-stat-value")).Not.ToHaveTextAsync(new Regex("^\\s*0\\s*$"));
 
         await GotoAsync("/indexing?project=shop");
         var history = Page.GetByTestId("runs-table");
@@ -152,11 +152,11 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
 
         // Selecting a run restricts the diagnostics to it; the chip clears the filter.
         await SelectAsync("Project", "nofolders");
-        await Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "nofolders" }).First.ClickAsync();
-        var chip = Page.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex("^Run [0-9a-f]{8}") });
+        await Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "nofolders" }).First.GetByRole(AriaRole.Button, new() { Name = "Diagnostics" }).ClickAsync();
+        var chip = Page.Locator(".ci-chip-applied").Filter(new() { HasTextRegex = new Regex("^\\s*Run [0-9a-f]{8}") });
         await Expect(chip).ToBeVisibleAsync();
         await Expect(diagnostics).ToContainTextAsync("The project has no enabled source folders.");
-        await chip.Locator(".mud-chip-close-button").ClickAsync();
+        await chip.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Remove filter Run") }).ClickAsync();
         await Expect(chip).ToHaveCountAsync(0);
         await Expect(Page.GetByText("Select a run above to show only its diagnostics.")).ToBeVisibleAsync();
         await AssertHealthyAsync();

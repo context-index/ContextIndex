@@ -29,6 +29,17 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
 {
     private ILocator Results => Page.Locator(".ci-result");
 
+    private ILocator ModeOption(string label) =>
+        Page.GetByRole(AriaRole.Radiogroup, new() { Name = "Mode" }).GetByRole(AriaRole.Radio, new() { Name = label, Exact = true });
+
+    /// <summary>Opens the filter panel (it opens by itself when the URL carries filters).</summary>
+    private async Task OpenFiltersAsync()
+    {
+        var toggle = Page.Locator("button[aria-controls=search-filters]");
+        if (await toggle.GetAttributeAsync("aria-expanded") != "true") await toggle.ClickAsync();
+        await Expect(Page.GetByTestId("search-filters")).ToBeVisibleAsync();
+    }
+
     [Fact]
     public async Task Query_shows_results_and_opening_one_highlights_the_line()
     {
@@ -46,7 +57,7 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await open.ClickAsync();
 
         await Expect(Page).ToHaveURLAsync(new Regex($"/documents/\\d+\\?line={line}$"));
-        await Expect(Page.Locator(".ci-page-header")).ToContainTextAsync("shop / code / database/schema.sql");
+        await Expect(Page.Locator(".ci-page-header")).ToContainTextAsync(new Regex("shop\\s*·\\s*code/database/schema\\.sql"));
         var highlighted = Page.Locator(".ci-line-hl");
         await Expect(highlighted).ToHaveAttributeAsync("data-line", line.ToString(System.Globalization.CultureInfo.InvariantCulture));
         await Expect(highlighted).ToBeInViewportAsync();
@@ -66,13 +77,14 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
     public async Task Search_modes_can_be_switched(string label, string? parameter)
     {
         await GotoAsync("/search?q=invoice&mode=keyword");
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Mode" })).ToHaveTextAsync("Keyword");
-        await SelectAsync("Mode", label);
+        await Expect(ModeOption("Keyword")).ToBeCheckedAsync();
+        await ModeOption(label).ClickAsync();
+        await Expect(ModeOption(label)).ToBeCheckedAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         if (parameter is null) await Expect(Page).ToHaveURLAsync(new Regex("/search\\?q=invoice$"));
         else await Expect(Page).ToHaveURLAsync(new Regex($"mode={parameter}"));
-        // The chip next to the result count shows the mode that was actually used.
-        await Expect(Page.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex($"^{label}$") }).First).ToBeVisibleAsync();
+        // The badge next to the result count shows the mode that was actually used.
+        await Expect(Page.Locator(".ci-badge").Filter(new() { HasTextRegex = new Regex($"^{label}$") }).First).ToBeVisibleAsync();
         await Expect(Results.First).ToBeVisibleAsync();
         await Expect(Page.GetByText("Semantic search is not available", new() { Exact = false })).ToHaveCountAsync(0);
         await AssertHealthyAsync();
@@ -82,15 +94,16 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
     public async Task Filters_restrict_results_and_survive_a_reload()
     {
         await GotoAsync("/search?q=orders&mode=keyword");
-        await Expect(Results.Filter(new() { HasText = "legacy /" }).First).ToBeVisibleAsync();
-        await Expect(Results.Filter(new() { HasText = "shop /" }).First).ToBeVisibleAsync();
+        await Expect(Results.Filter(new() { HasText = "legacy ·" }).First).ToBeVisibleAsync();
+        await Expect(Results.Filter(new() { HasText = "shop ·" }).First).ToBeVisibleAsync();
 
         // Project filter.
+        await OpenFiltersAsync();
         await ToggleMultiSelectAsync("Projects", "Shop system");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("project=shop"));
-        await Expect(Results.Filter(new() { HasText = "legacy /" })).ToHaveCountAsync(0);
-        await Expect(Results.Filter(new() { HasText = "shop /" }).First).ToBeVisibleAsync();
+        await Expect(Results.Filter(new() { HasText = "legacy ·" })).ToHaveCountAsync(0);
+        await Expect(Results.Filter(new() { HasText = "shop ·" }).First).ToBeVisibleAsync();
 
         // Kind filter.
         await ToggleMultiSelectAsync("Document kinds", "sql");
@@ -101,7 +114,7 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
 
         // Path prefix (kind filter removed again).
         await ToggleMultiSelectAsync("Document kinds", "sql");
-        await Page.GetByLabel("Path prefix").FillAsync("mobile");
+        await Page.GetByRole(AriaRole.Textbox, new() { Name = "Path prefix" }).FillAsync("mobile");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("path=mobile"));
         await Expect(Results).ToHaveCountAsync(1);
@@ -113,9 +126,10 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await WaitForInteractiveAsync();
         Assert.Equal(url, Page.Url);
         await Expect(Page.GetByLabel("Query")).ToHaveValueAsync("orders");
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Mode" })).ToHaveTextAsync("Keyword");
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Projects" })).ToHaveValueAsync("Shop system");
-        await Expect(Page.GetByLabel("Path prefix")).ToHaveValueAsync("mobile");
+        await Expect(ModeOption("Keyword")).ToBeCheckedAsync();
+        await Expect(Page.GetByRole(AriaRole.Group, new() { Name = "Active filters" })).ToContainTextAsync("Shop system");
+        await Expect(Page.GetByRole(AriaRole.Group, new() { Name = "Projects" }).First.GetByRole(AriaRole.Checkbox, new() { Name = "Shop system", Exact = true })).ToBeCheckedAsync();
+        await Expect(Page.GetByRole(AriaRole.Textbox, new() { Name = "Path prefix" })).ToHaveValueAsync("mobile");
         await Expect(Results).ToHaveCountAsync(1);
         await Expect(Results.First).ToContainTextAsync("orders_api.dart");
         await AssertHealthyAsync();
@@ -129,24 +143,25 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await Expect(Results).ToHaveCountAsync(10);
         var firstPageTitles = await Results.Locator(".ci-result-title").AllInnerTextsAsync();
 
-        var pagination = Page.Locator(".mud-pagination");
-        await pagination.GetByRole(AriaRole.Button, new() { Name = "Page 3", Exact = false }).Or(pagination.GetByText("3", new() { Exact = true })).First.ClickAsync();
+        var pagination = Page.GetByTestId("pagination");
+        await pagination.GetByRole(AriaRole.Button, new() { Name = "Page 3", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("page=3"));
         await Expect(Results).ToHaveCountAsync(SearchServerFixture.NoteCount - 20);
         var thirdPageTitles = await Results.Locator(".ci-result-title").AllInnerTextsAsync();
         Assert.Empty(firstPageTitles.Intersect(thirdPageTitles));
 
+        await OpenFiltersAsync();
         await SelectAsync("Per page", "20");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("size=20"));
         Assert.DoesNotContain("page=", Page.Url, StringComparison.Ordinal);
         await Expect(Results).ToHaveCountAsync(20);
-        await pagination.GetByText("2", new() { Exact = true }).ClickAsync();
+        await pagination.GetByRole(AriaRole.Button, new() { Name = "Page 2", Exact = true }).ClickAsync();
         await Expect(Results).ToHaveCountAsync(SearchServerFixture.NoteCount - 20);
 
         await Page.ReloadAsync();
         await WaitForInteractiveAsync();
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Per page" })).ToHaveTextAsync("20");
+        await Expect(SelectedOption("Per page")).ToHaveTextAsync("20");
         await Expect(Results).ToHaveCountAsync(SearchServerFixture.NoteCount - 20);
         await AssertHealthyAsync();
     }

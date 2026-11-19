@@ -16,7 +16,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
     {
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await GotoAsync("/account/api-keys");
-        await Expect(Page.GetByText("No API keys yet", new() { Exact = false }).Or(Page.Locator(".mud-table tbody tr")).First).ToBeVisibleAsync();
+        await Expect(Page.GetByText("No API keys yet", new() { Exact = false }).Or(Page.Locator(".ci-table tbody tr")).First).ToBeVisibleAsync();
 
         await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("ci-tool");
         await ToggleMultiSelectAsync("Projects", "Shop system");
@@ -36,7 +36,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Expect(Page.GetByText(secret)).ToHaveCountAsync(0);
 
         // Listed with prefix and project scope, never with the secret.
-        var row = Page.Locator(".mud-table tbody tr").Filter(new() { HasText = "ci-tool" });
+        var row = Page.Locator(".ci-table tbody tr").Filter(new() { HasText = "ci-tool" });
         await Expect(row).ToContainTextAsync("shop");
         await Expect(row).ToContainTextAsync("Active");
         await Expect(row).ToContainTextAsync("Never");
@@ -78,8 +78,9 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Server.CreateUserAsync(user, oldPassword, Roles.Reader);
         await SwitchUserAsync(user, oldPassword);
         await GotoAsync("/account/profile");
-        await Expect(Page.Locator("table").First).ToContainTextAsync(user);
-        await Expect(Page.Locator("table").First).ToContainTextAsync("Reader");
+        var account = Page.GetByRole(AriaRole.Region, new() { Name = "Account" });
+        await Expect(account).ToContainTextAsync(user);
+        await Expect(account).ToContainTextAsync("Reader");
 
         var current = Page.GetByLabel("Current password");
         var next = Page.GetByLabel("New password");
@@ -93,7 +94,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Expect(change).ToBeDisabledAsync();
         await confirm.FillAsync(newPassword);
         await change.ClickAsync();
-        var currentField = Page.Locator(".mud-input-control").Filter(new() { Has = current });
+        var currentField = Page.Locator(".ci-field").Filter(new() { Has = current });
         await Expect(currentField).ToContainTextAsync("Incorrect password.");
 
         await current.FillAsync(oldPassword);
@@ -102,7 +103,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Expect(current).ToHaveValueAsync("");
 
         // Sign out and back in: the old password is rejected, the new one works.
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
+        await SignOutAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/account/login"));
         await Page.GetByLabel("User name").FillAsync(user);
         await Page.GetByLabel("Password").FillAsync(oldPassword);
@@ -113,7 +114,7 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         await Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/$"));
         await WaitForInteractiveAsync();
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard", Level = 1 })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Overview", Level = 1 })).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 }

@@ -52,7 +52,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
         var alert = Page.GetByTestId("worktree-mixing");
         await Expect(alert).ToBeVisibleAsync();
         await Expect(alert).ToContainTextAsync("Folders feat, main are different worktrees or branches (feature, main)");
-        await Expect(alert).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("mud-alert-.*warning"));
+        await Expect(alert).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("ci-callout-warning"));
         await AssertHealthyAsync();
     }
 
@@ -82,7 +82,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
             await Page.GetByRole(AriaRole.Button, new() { Name = "Refresh Git info" }).ClickAsync();
             var alert = Page.GetByTestId("worktree-mixing");
             await Expect(alert).ToContainTextAsync("This server blocks mixing them in one project");
-            await Expect(alert).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("mud-alert-.*error"));
+            await Expect(alert).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("ci-callout-error"));
             await AssertHealthyAsync();
         }
         finally
@@ -107,7 +107,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
     });
 
     private ILocator Folder(string name) =>
-        Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".mud-typography-subtitle1", new() { HasText = name }) });
+        Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".ci-folder-name", new() { HasText = name }) });
 
     private static void Write(string root, string relative, string content)
     {

@@ -50,7 +50,7 @@
             @L["SourcePolicyViolationsHint"]
         </Callout>
         <Card Flush="true">
-            <DataTable Items="Report.Violations" Caption="@L["SourcePolicyViolationsTitle", Report.Violations.Count]" MinWidth="880px" TestId="source-policy-violation-table">
+            <DataTable Items="Report.Violations" Caption="@L["SourcePolicyViolationsTitle", Report.Violations.Count]" MinWidth="880px" TestId="source-policy-violation-table" RowTestId="source-policy-violation">
                 <HeaderContent>
                     <SortHeader Title="@L["Project"]" SortBy="v => v.ProjectName" />
                     <SortHeader Title="@L["FolderName"]" SortBy="v => v.FolderName" />
@@ -59,7 +59,7 @@
                     <SortHeader Title="@L["SourcePolicyLastReported"]" SortBy="v => v.LastReportedAt" />
                 </HeaderContent>
                 <RowTemplate>
-                    <td data-testid="source-policy-violation"><a href="@Ui.ProjectUrl(context.ProjectId)">@context.ProjectName</a> <span class="ci-muted ci-mono">(@context.ProjectId)</span></td>
+                    <td><a href="@Ui.ProjectUrl(context.ProjectId)">@context.ProjectName</a> <span class="ci-muted ci-mono">(@context.ProjectId)</span></td>
                     <td class="ci-mono">@context.FolderName</td>
                     <td class="ci-mono ci-break">@context.Location</td>
                     <td class="ci-break">

@@ -1,0 +1,93 @@
+# Design system
+
+The web UI (`src/ContextIndex.Web`) is a developer console built with plain CSS and Razor components — no UI framework.
+This page describes the building blocks; the live reference is the administrator-only page **`/ui-kit`**, which renders
+every component in the dark and the light theme side by side.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `wwwroot/css/tokens.css` | Design tokens (`--ci-*` custom properties) for the dark default and `[data-theme="light"]`. |
+| `wwwroot/css/fonts.css` | `@font-face` rules for the self-hosted fonts in `wwwroot/fonts` (OFL 1.1, see THIRD-PARTY-NOTICES.md). |
+| `wwwroot/css/base.css` | Element defaults, focus ring, selection, scrollbars, reduced motion, skip link. |
+| `wwwroot/css/layout.css` | Application shell (sidebar, drawer, top bar), page wrapper, page grids, auth card, print rules. |
+| `wwwroot/css/forms.css` | Fields, labels, inputs, selects, checkboxes/switches, radios, fieldsets, form grids. |
+| `wwwroot/css/utilities.css` | Small layout and text helpers (`ci-stack`, `ci-cluster`, `ci-grid`, `ci-mono`, `ci-muted`, …). |
+| `wwwroot/js/theme-init.js` | Sets `data-theme` on `<html>` before the first paint (stored choice, else `prefers-color-scheme`). |
+| `wwwroot/js/ci.js` | ES module: theme, clipboard, `<dialog>` helpers, keyboard shortcuts, roving focus, graph panning. |
+| `Components/UI/*` | The component library (namespace `ContextIndex.Web.Components.UI`). |
+| `*.razor.css` | Component-scoped styles (CSS isolation). Pages wrap their markup in `<div class="ci-page">` so `::deep` works. |
+
+The stylesheets are loaded in `Components/App.razor` in the order above, followed by the bundled scoped styles. The CSP
+allows only `script-src 'self' 'unsafe-inline'`; all scripts are files under `wwwroot/js`.
+
+## Themes
+
+Dark is the default. The theme toggle in the top bar (and on the sign-in pages) stores the choice in `localStorage`
+(`ci-theme`); without a stored choice the operating system preference applies. Any element can set `data-theme` to render
+a subtree in the other theme (used by `/ui-kit`).
+
+## Tokens
+
+- **Surfaces:** `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `inset`, `hover`, `selected`, borders
+  (`border`, `border-subtle`, `border-strong`, `border-focus`) and `control-border` for form controls.
+- **Text:** `text`, `text-strong`, `text-2`, `text-muted`, `text-dim`.
+- **Accent:** `accent` (teal), `accent-2` (violet, used sparingly), `on-accent`, soft/border variants, `inverse-*`.
+- **Status:** `success`, `info`, `warning`, `error`, each with `-text`, `-soft` and `-border`.
+- **Code and evidence:** `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*`.
+- **Charts:** `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis`.
+- **Type:** `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); sizes `text-xs` … `text-xl`.
+- **Spacing, radius, motion:** `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`.
+- **Layout:** `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h(-sm|-lg)`.
+
+Use tokens, never literal colors, in component styles.
+
+## Contrast (WCAG 2.2 AA)
+
+Every text token is checked on every surface token (4.5:1), and non-text elements — control borders, focus ring, status
+and chart marks — against the surfaces they sit on (3:1): 122 pairs per theme, no failures. Lowest values:
+
+| Theme | Text (≥ 4.5) | Non-text (≥ 3) |
+|---|---|---|
+| Dark | `text-dim` / `line-number` on `surface-3`: 4.85 | `control-border` on `surface-2`: 3.21 |
+| Light | `text-dim` / `line-number` on `surface-3`: 4.77 | `chart-1` on `surface`: 3.30 |
+
+Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check the pairs.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar`, `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
+| Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip` |
+| Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
+| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `Sparkline`, `ActivityList` |
+| Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
+| Graph | `DependencyGraph` — node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom/fit/pan, a list fallback below 720 px |
+| Overlays and feedback | `Dialog` (native `<dialog>`), `ConfirmService` + `ConfirmHost`, `ToastService` + `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
+| States | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
+
+## Rules
+
+- **Real data only.** Components never show sample values; features the backend does not have are hidden or disabled with
+  an explanation.
+- **Never color alone.** Status, certainty and validation use an icon and text besides the color.
+- **Keyboard.** Every action is reachable by keyboard; composite widgets (segmented controls, tabs, menus) use roving
+  focus with arrow keys; `/` or Ctrl/⌘+K focuses the page search; dialogs trap focus and return it on close.
+- **Names.** Icon-only buttons require `AriaLabel` (the component throws otherwise); copy buttons name what they copy.
+- **Live regions.** Toasts use a polite status region (errors: an assertive alert region, kept until dismissed);
+  long-running work shows a determinate progress bar when measurable.
+- **Secrets and paths.** Secrets are shown once (API key creation) and never again; server paths are shown only to
+  administrators.
+- **Localization.** All text comes from `Resources/SharedResource(.de).resx`; the completeness test fails on hard-coded
+  English in markup.
+- **Responsive.** The sidebar becomes a drawer below 1024 px; pages must not scroll horizontally at 390 px (wide tables
+  scroll inside their own region).
+
+## Tests
+
+- bUnit (`tests/ContextIndex.Web.Tests`): component behavior (`UiComponentTests`), shared components, pages, localization.
+- Playwright (`tests/ContextIndex.E2ETests`): role/label locators and `data-testid` attributes; `ResponsiveAndAccessibilityTests`
+  checks a 390 px viewport for horizontal overflow and runs structural accessibility checks (names, labels, landmarks,
+  ARIA references, duplicate ids) on the main pages.

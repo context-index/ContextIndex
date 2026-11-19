@@ -32,7 +32,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await defaultPageSize.FillAsync("40");
         await Page.GetByLabel("Maximum page size").FillAsync("20");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
-        await Expect(Page.Locator(".mud-alert").Filter(new() { HasText = "Search page sizes must be between 1 and 50 (default ≤ maximum)." })).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-callout").Filter(new() { HasText = "Search page sizes must be between 1 and 50 (default ≤ maximum)." })).ToBeVisibleAsync();
 
         await defaultPageSize.FillAsync("20");
         await Page.GetByLabel("Maximum page size").FillAsync("30");
@@ -41,23 +41,24 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
 
         await Page.ReloadAsync();
         await WaitForInteractiveAsync();
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Default search mode" })).ToHaveTextAsync("Keyword");
+        await Expect(SelectedOption("Default search mode")).ToHaveTextAsync("Keyword");
         await Expect(Page.GetByLabel("Default page size")).ToHaveValueAsync("20");
         await Expect(Page.GetByLabel("Maximum page size")).ToHaveValueAsync("30");
 
         // The defaults apply to the search page (and are omitted from its URLs).
         await GotoAsync("/search?q=orders");
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Mode" })).ToHaveTextAsync("Keyword");
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Per page" })).ToHaveTextAsync("20");
-        await Expect(Page.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex("^Keyword$") }).First).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Radiogroup, new() { Name = "Mode" }).GetByRole(AriaRole.Radio, new() { Name = "Keyword", Exact = true })).ToBeCheckedAsync();
+        await Page.Locator("button[aria-controls=search-filters]").ClickAsync();
+        await Expect(SelectedOption("Per page")).ToHaveTextAsync("20");
+        await Expect(Page.Locator(".ci-badge").Filter(new() { HasTextRegex = new Regex("^Keyword$") }).First).ToBeVisibleAsync();
 
         // Discard and restore defaults.
         await GotoAsync("/admin/settings");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Restore defaults" }).ClickAsync();
         await ConfirmDialogAsync("Restore defaults");
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Default search mode" })).ToHaveTextAsync("Hybrid");
+        await Expect(SelectedOption("Default search mode")).ToHaveTextAsync("Hybrid");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Discard changes" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Default search mode" })).ToHaveTextAsync("Keyword");
+        await Expect(SelectedOption("Default search mode")).ToHaveTextAsync("Keyword");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Restore defaults" }).ClickAsync();
         await ConfirmDialogAsync("Restore defaults");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
@@ -83,7 +84,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await SelectAsync("Role", "Reader", dialog);
         await dialog.GetByLabel("Password").FillAsync("short");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Expect(dialog.Locator(".mud-alert").First).ToContainTextAsync("at least 12 characters");
+        await Expect(dialog.Locator(".ci-callout").First).ToContainTextAsync("at least 12 characters");
         await dialog.GetByLabel("Password").FillAsync("Carol-Password-1");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await ExpectSnackbarAsync("User carol created.");
@@ -147,7 +148,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await ExpectSnackbarAsync("The password of mike was reset.");
         await SwitchUserAsync(null, null);
         await LoginAsync("mike", "Mike-New-Pass-34");
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard", Level = 1 })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Overview", Level = 1 })).ToBeVisibleAsync();
 
         // Revoke a permission and delete a user (with confirmation); the own account cannot be deleted.
         await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
@@ -206,11 +207,11 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     public async Task Diagnostics_page_shows_system_information_and_recent_errors()
     {
         await GotoAsync("/admin/diagnostics");
-        var page = Page.Locator(".mud-main-content");
+        var page = Page.Locator("#ci-main");
         await Expect(page).ToContainTextAsync(Server.DataDirectory);
         await Expect(page).ToContainTextAsync("Sqlite");
-        await Expect(page.GetByText("Healthy", new() { Exact = true })).ToBeVisibleAsync();
-        var errors = page.Locator(".mud-table tbody tr").Filter(new() { HasText = "gone" });
+        await Expect(page.Locator(".ci-status").Filter(new() { HasTextRegex = new Regex("^\\s*Healthy") })).ToBeVisibleAsync();
+        var errors = page.Locator(".ci-table tbody tr").Filter(new() { HasText = "gone" });
         await Expect(errors.First).ToBeVisibleAsync();
         await Expect(page.GetByText("Skipped binary file.")).ToHaveCountAsync(0);
         await Expect(page.GetByText("The project has no enabled source folders.")).ToHaveCountAsync(0);
@@ -226,7 +227,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     public async Task Reports_filter_by_project_and_period_and_export_html_and_pdf()
     {
         await GotoAsync("/reports");
-        var content = Page.Locator(".mud-main-content");
+        var content = Page.Locator("#ci-main");
         await Expect(content).ToContainTextAsync("Shop system");
         await SelectAsync("Project", "Shop system");
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Download PDF" })).ToHaveAttributeAsync("href", new Regex("projectId=shop"));
@@ -256,7 +257,9 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await GotoAsync("/developers");
         var mcpUrl = Server.BaseUrl + "/mcp";
-        await Expect(Page.Locator(".mud-main-content")).ToContainTextAsync(mcpUrl);
+        // The remote (HTTP) tab shows this host's MCP endpoint.
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Remote · HTTP" }).ClickAsync();
+        await Expect(Page.GetByTestId("mcp-endpoint")).ToHaveTextAsync(mcpUrl);
 
         var curl = await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy: curl" }), text => text.Length > 0, "the curl example");
         await ExpectSnackbarAsync("Copied to the clipboard.");
@@ -279,12 +282,12 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await AssertHealthyAsync();
     }
 
-    private ILocator AuditRows => Page.Locator(".mud-table tbody tr");
+    private ILocator AuditRows => Page.Locator(".ci-table tbody tr");
 
     private ILocator UserRow(string userName) =>
-        Page.Locator(".mud-table").First.Locator("tbody tr").Filter(new() { Has = Page.Locator(".ci-mono", new() { HasTextRegex = new Regex($"^{Regex.Escape(userName)}$") }) });
+        Page.Locator(".ci-table").First.Locator("tbody tr").Filter(new() { Has = Page.Locator(".ci-mono", new() { HasTextRegex = new Regex($"^{Regex.Escape(userName)}$") }) });
 
-    private ILocator PermissionRows => Page.Locator(".mud-table").Nth(1).Locator("tbody tr");
+    private ILocator PermissionRows => Page.Locator(".ci-table").Nth(1).Locator("tbody tr");
 
     private async Task LoginAsync(string user, string password)
     {

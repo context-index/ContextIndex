@@ -63,6 +63,13 @@ const dialog = {
     open(element) {
         if (!element || element.open) return;
         element.__ciReturnFocus = document.activeElement;
+        if (!element.__ciCancelGuard) {
+            // Escape closes the dialog unless it is not dismissible (e.g. a secret that must be acknowledged).
+            element.addEventListener("cancel", event => {
+                if (element.dataset.dismissible === "false") event.preventDefault();
+            });
+            element.__ciCancelGuard = true;
+        }
         if (typeof element.showModal === "function") element.showModal();
         else element.setAttribute("open", "");
         const autofocus = element.querySelector("[autofocus]") || element.querySelector("[data-dialog-initial]");

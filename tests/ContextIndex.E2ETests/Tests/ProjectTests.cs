@@ -12,34 +12,37 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
     [Fact]
-    public async Task Create_project_dialog_suggests_an_id_validates_and_creates()
+    public async Task Create_project_wizard_suggests_an_id_validates_and_creates()
     {
         await GotoAsync("/projects");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "New project" }).First.ClickAsync();
-        var dialog = Dialog;
-        await Expect(dialog).ToBeVisibleAsync();
-        var create = dialog.GetByRole(AriaRole.Button, new() { Name = "Create" });
-        await Expect(create).ToBeDisabledAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "New project" }).First.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/projects/new$"));
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Add a project", Level = 1 })).ToBeVisibleAsync();
+        var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
+        await Expect(next).ToBeDisabledAsync();
 
         // The id is suggested from the name (umlauts transliterated) until it is edited by hand.
-        await dialog.GetByLabel("Name").FillAsync("Billing Größe Service");
-        await Expect(dialog.GetByLabel("Project id")).ToHaveValueAsync("billing-groesse-service");
+        await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Billing Größe Service");
+        await Expect(Page.GetByLabel("Project id")).ToHaveValueAsync("billing-groesse-service");
 
-        // Invalid id: server-side validation shown on the field.
-        await CommitFieldAsync(dialog.GetByLabel("Project id"), "Bad Id!");
-        await create.ClickAsync();
-        await Expect(dialog.GetByText("Use 1-63 lowercase letters", new() { Exact = false })).ToBeVisibleAsync();
+        // An invalid id blocks the wizard with an explanation.
+        await Page.GetByLabel("Project id").FillAsync("Bad Id!");
+        await Expect(next).ToBeDisabledAsync();
+        await Expect(Page.GetByText("Enter a name and a valid project id.")).ToBeVisibleAsync();
+
+        // A duplicate id is rejected by the server on creation; the wizard returns to the details step and marks the field.
+        await CommitFieldAsync(Page.GetByLabel("Project id"), SeededServerFixture.ShopProject);
+        await WalkToReviewWithoutFoldersAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true }).ClickAsync();
+        await Expect(Page.Locator(".ci-field-error").Filter(new() { HasText = "A project with id 'shop' already exists." })).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Please correct the highlighted fields.");
 
-        // Duplicate id.
-        await CommitFieldAsync(dialog.GetByLabel("Project id"), SeededServerFixture.ShopProject);
-        await create.ClickAsync();
-        await Expect(dialog.GetByText("A project with id 'shop' already exists.")).ToBeVisibleAsync();
-
         // Valid.
-        await dialog.GetByLabel("Project id").FillAsync("billing");
-        await dialog.GetByLabel("Description").FillAsync("Invoices and payments");
-        await create.ClickAsync();
+        await CommitFieldAsync(Page.GetByLabel("Project id"), "billing");
+        await Page.GetByLabel("Description").FillAsync("Invoices and payments");
+        await WalkToReviewWithoutFoldersAsync();
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Create and start indexing" })).ToBeDisabledAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/billing$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Billing Größe Service", Level = 1 })).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Project created. Add source folders next.");
@@ -48,6 +51,23 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await GotoAsync("/projects");
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Billing Größe Service", Exact = true })).ToBeVisibleAsync();
         await AssertHealthyAsync();
+    }
+
+    /// <summary>From the details step: removes the initial (empty) folder rows and walks through scheduling to the review step.</summary>
+    private async Task WalkToReviewWithoutFoldersAsync()
+    {
+        var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
+        await next.ClickAsync();
+        await Expect(Page.GetByTestId("folders-code")).ToBeVisibleAsync();
+        var remove = Page.GetByRole(AriaRole.Button, new() { Name = "Remove folder" });
+        for (var count = await remove.CountAsync(); count > 0; count--)
+        {
+            await remove.First.ClickAsync();
+            await Expect(remove).ToHaveCountAsync(count - 1);
+        }
+        await next.ClickAsync();
+        await next.ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true })).ToBeVisibleAsync();
     }
 
     [Fact]
@@ -81,8 +101,8 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         // Valid folder with include/exclude patterns.
         await folder.GetByLabel("Include extensions").FillAsync("md, .TXT");
         await folder.GetByLabel("Include extensions").PressAsync("Tab");
-        await Expect(folder.Locator(".mud-chip").Filter(new() { HasText = ".md" })).ToBeVisibleAsync();
-        await Expect(folder.Locator(".mud-chip").Filter(new() { HasText = ".txt" })).ToBeVisibleAsync();
+        await Expect(folder.Locator(".ci-chip").Filter(new() { HasText = ".md" })).ToBeVisibleAsync();
+        await Expect(folder.Locator(".ci-chip").Filter(new() { HasText = ".txt" })).ToBeVisibleAsync();
         await folder.GetByLabel("Exclude patterns").FillAsync("drafts/\n*.tmp");
         await SelectAsync("Kind", "Mixed", folder);
         await SaveAsync();
@@ -105,7 +125,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await SaveAsync();
         await Expect(Page.GetByTestId("folder-editor").GetByText("Use 1-63 lowercase letters, digits, '-' or '_'.")).ToBeVisibleAsync();
         // The project's own Name field is not marked invalid by the folder's error.
-        await Expect(Page.Locator(".mud-input-control").Filter(new() { Has = Page.GetByLabel("Name", new() { Exact = true }) }).GetByText("Use 1-63")).ToHaveCountAsync(0);
+        await Expect(Page.Locator(".ci-field").Filter(new() { Has = Page.GetByLabel("Name", new() { Exact = true }) }).GetByText("Use 1-63")).ToHaveCountAsync(0);
         await Page.GetByTestId("folder-editor").GetByLabel("Folder name").FillAsync("manuals");
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
@@ -159,8 +179,8 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await ExpectSnackbarAsync("Project saved.");
 
         await GotoAsync("/projects/links-test");
-        await Expect(LinksSection.GetByRole(AriaRole.Combobox, new() { Name = "Project" })).ToHaveTextAsync("Legacy docs (legacy)");
-        await Expect(LinksSection.GetByRole(AriaRole.Combobox, new() { Name = "Link type" })).ToHaveTextAsync("Shares database");
+        await Expect(SelectedOption("Project", LinksSection)).ToHaveTextAsync("Legacy docs (legacy)");
+        await Expect(SelectedOption("Link type", LinksSection)).ToHaveTextAsync("Shares database");
         var stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "links-test"));
         var link = Assert.Single(stored!.Links);
         Assert.Equal((SeededServerFixture.LegacyProject, ProjectLinkKind.SharesDatabase), (link.LinkedProjectId, link.Kind));
@@ -205,13 +225,13 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await ConfirmDialogAsync("Cancel");
 
         // Leaving the page asks too; staying keeps the edit.
-        await Page.Locator(".mud-navmenu").GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
+        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
         await Expect(Dialog.GetByText("Leave this page and discard them?", new() { Exact = false })).ToBeVisibleAsync();
         await ConfirmDialogAsync("Stay on this page");
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/guard-test$"));
         await Expect(name).ToHaveValueAsync("Guard test (edited)");
 
-        await Page.Locator(".mud-navmenu").GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
+        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search" }).ClickAsync();
         await ConfirmDialogAsync("Leave without saving");
         await Expect(Page).ToHaveURLAsync(new Regex("/search$"));
         var stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "guard-test"));
@@ -222,7 +242,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Guard test (saved)");
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
-        await Page.Locator(".mud-navmenu").GetByRole(AriaRole.Link, new() { Name = "Projects" }).ClickAsync();
+        await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Projects" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/projects$"));
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Guard test (saved)", Exact = true })).ToBeVisibleAsync();
         await AssertHealthyAsync();
@@ -262,10 +282,10 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
 
     /// <summary>The folder editor showing a folder (by its heading, which is the folder name).</summary>
     private ILocator Folder(string name) =>
-        Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".mud-typography-subtitle1", new() { HasText = name }) });
+        Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".ci-folder-name", new() { HasText = name }) });
 
     private ILocator LinksSection =>
-        Page.Locator(".mud-paper").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = "Linked projects" }) });
+        Page.Locator(".ci-section").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = "Linked projects" }) });
 
     private async Task SaveAsync() => await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
 
