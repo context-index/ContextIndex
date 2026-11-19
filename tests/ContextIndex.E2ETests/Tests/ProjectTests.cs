@@ -26,13 +26,13 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(dialog.GetByLabel("Project id")).ToHaveValueAsync("billing-groesse-service");
 
         // Invalid id: server-side validation shown on the field.
-        await dialog.GetByLabel("Project id").FillAsync("Bad Id!");
+        await CommitFieldAsync(dialog.GetByLabel("Project id"), "Bad Id!");
         await create.ClickAsync();
         await Expect(dialog.GetByText("Use 1-63 lowercase letters", new() { Exact = false })).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Please correct the highlighted fields.");
 
         // Duplicate id.
-        await dialog.GetByLabel("Project id").FillAsync(SeededServerFixture.ShopProject);
+        await CommitFieldAsync(dialog.GetByLabel("Project id"), SeededServerFixture.ShopProject);
         await create.ClickAsync();
         await Expect(dialog.GetByText("A project with id 'shop' already exists.")).ToBeVisibleAsync();
 
@@ -268,4 +268,16 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         Page.Locator(".mud-paper").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = "Linked projects" }) });
 
     private async Task SaveAsync() => await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+
+    /// <summary>
+    /// Types a value and leaves the field so the circuit has the committed value before the next click (clicking right
+    /// after typing could submit the previous value on a busy runner).
+    /// </summary>
+    private static async Task CommitFieldAsync(ILocator field, string value)
+    {
+        await field.FillAsync(value);
+        await field.PressAsync("Tab");
+        // The id field normalizes to lower case when it is committed.
+        await Expect(field).ToHaveValueAsync(new Regex("^" + Regex.Escape(value) + "$", RegexOptions.IgnoreCase));
+    }
 }
