@@ -29,6 +29,7 @@
 .ci-table ::deep tbody tr[data-selected="true"] td { background: var(--ci-selected); }
 .ci-table ::deep .ci-num, .ci-table ::deep th.ci-num { text-align: right; }
 .ci-table ::deep td.ci-actions { text-align: right; white-space: nowrap; width: 1%; }
+.ci-table ::deep td.ci-actions > .ci-cluster { flex-wrap: nowrap; }
 .ci-table ::deep .ci-cell-title { font-weight: 500; color: var(--ci-text-strong); }
 .ci-table ::deep .ci-cell-sub { font-size: 12px; color: var(--ci-text-muted); }
 .ci-table-empty-row td { padding: 20px !important; }
