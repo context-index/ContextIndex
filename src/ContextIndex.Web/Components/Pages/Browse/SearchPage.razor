@@ -5,7 +5,9 @@
 @using ContextIndex.Modules.Knowledge
 @using ContextIndex.Modules.Knowledge.Search
 @using ContextIndex.Core.Settings
+@using ContextIndex.Core.Storage
 @inject ISettingsStore SettingsStore
+@inject IProjectStorageDirectory StorageDirectory
 
 <PageTitle>@(string.IsNullOrWhiteSpace(Q) ? L["Search"] : $"{Q} · {L["Search"]}") · ContextIndex</PageTitle>
 
@@ -21,6 +23,9 @@
             <div class="ci-cluster ci-cluster-lg">
                 <SegmentedControl TValue="string" Label="@L["Mode"]" Options="modes" @bind-Value="mode" ShowDot="true" DescribedBy="mode-hint" />
                 <span id="mode-hint" class="ci-small ci-text-2">@ModeHint(mode)</span>
+            </div>
+            <div class="ci-cluster ci-cluster-lg" data-testid="search-scope">
+                <SegmentedControl TValue="string" Label="@L["SearchIn"]" Options="ScopeOptions" Value="@ScopeValue" ValueChanged="ScopeChanged" />
             </div>
             <div class="ci-cluster" aria-label="@L["ActiveFilters"]" role="group">
                 <FilterChip Label="@L["Projects"]" Value="@ProjectSummary" OnClick="ToggleFilters" Icon="@Icons.Folder"
@@ -57,7 +62,9 @@
                         <div class="ci-filter-options">
                             @foreach (var project in projects)
                             {
-                                <Checkbox Label="@project.Name" Value="@selectedProjects.Contains(project.Id)" ValueChanged="v => Toggle(selectedProjects, project.Id, v)" />
+                                <Checkbox Value="@selectedProjects.Contains(project.Id)" ValueChanged="v => Toggle(selectedProjects, project.Id, v)" data-project="@project.Id">
+                                    <LabelContent>@project.Name <StorageBadge Storage="@storage.GetValueOrDefault(project.Id)?.Label" Decorative="true" /></LabelContent>
+                                </Checkbox>
                             }
                         </div>
                         <Checkbox Switch="true" Label="@L["IncludeLinkedProjects"]" @bind-Value="includeLinked" />
@@ -84,6 +91,7 @@
                     <div class="ci-cluster ci-cluster-lg">
                         <Checkbox Switch="true" Label="@L["ApprovedOnly"]" @bind-Value="approvedOnly" />
                         <Checkbox Switch="true" Label="@L["CommittedOnly"]" @bind-Value="committedOnly" />
+                        <Checkbox Switch="true" Label="@L["CollapseDuplicates"]" Description="@L["CollapseDuplicatesHint"]" @bind-Value="collapseDuplicates" />
                     </div>
                     <div class="ci-form-actions">
                         <Button Variant="ButtonVariant.Ghost" OnClick="ResetFilters">@L["ResetFilters"]</Button>
@@ -118,7 +126,18 @@
                 {
                     <DegradedModeNotice Reason="@L["ModeFallback", ModeLabel(response.ModeRequested), ModeLabel(response.ModeUsed)]" ShowModelsLink="@(CurrentScope?.IsAdministrator == true)" />
                 }
-                @foreach (var warning in response.Warnings)
+                @if (response.Partial)
+                {
+                    <Callout Tone="Tone.Warning" Title="@L["PartialResultsTitle", response.FailedProjects.Count, response.Projects.Count]" data-testid="partial-results">
+                        <ul class="ci-partial-list">
+                            @foreach (var failure in response.FailedProjects)
+                            {
+                                <li><span class="ci-mono">@failure.ProjectId</span>: @failure.Reason</li>
+                            }
+                        </ul>
+                    </Callout>
+                }
+                @foreach (var warning in response.Partial ? response.Warnings.Take(response.Warnings.Count - 1) : response.Warnings)
                 {
                     <Callout Tone="Tone.Warning" Dense="true">@warning</Callout>
                 }
@@ -149,6 +168,7 @@
                             <Badges>
                                 <Badge Tone="@MatchTone(result.MatchedBy)" Title="@L["MatchedBy"]">@ModeLabel(result.MatchedBy)</Badge>
                                 <Badge Mono="true">@result.Kind</Badge>
+                                <StorageBadge Storage="@result.Storage" />
                                 @if (result.Uncommitted)
                                 {
                                     <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit">@L["Uncommitted"]</Badge>
@@ -168,7 +188,13 @@
                                     <Icon Path="@Icons.Tree" Size="13" /><span>@result.HeadingPath</span>
                                 }
                             </Context>
-                            <Excerpt><span class="ci-excerpt">@result.Excerpt</span></Excerpt>
+                            <Excerpt>
+                                <span class="ci-excerpt">@result.Excerpt</span>
+                                @if (result.AlsoFoundIn.Count > 0)
+                                {
+                                    <span class="ci-also-in" data-testid="also-found-in">@L["AlsoFoundIn"] @string.Join(" · ", result.AlsoFoundIn.Select(d => $"{d.ProjectId}/{d.Source}/{d.Path}:{d.StartLine}"))</span>
+                                }
+                            </Excerpt>
                             <Actions>
                                 <Button Href="@Ui.DocumentUrl(result.DocumentId, line)" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Brackets">@L["OpenAtLine", line]</Button>
                                 <Button Href="@Ui.DocumentUrl(result.DocumentId)" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.File">@L["FetchFullDocument"]</Button>
@@ -262,6 +288,7 @@
     [SupplyParameterFromQuery(Name = "linked")] private bool? LinkedParameter { get; set; }
     [SupplyParameterFromQuery(Name = "size")] private int? SizeParameter { get; set; }
     [SupplyParameterFromQuery(Name = "page")] private int? PageParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "dedupe")] private bool? DedupeParameter { get; set; }
 
     /// <summary>Result type tabs: shortcuts for document kind filters.</summary>
     private static readonly IReadOnlyDictionary<string, string[]> TabKinds = new Dictionary<string, string[]>
@@ -272,6 +299,8 @@
     };
 
     private IReadOnlyList<Project> projects = [];
+    private IReadOnlyDictionary<string, ProjectStorageInfo> storage = new Dictionary<string, ProjectStorageInfo>();
+    private bool collapseDuplicates;
     // Defaults come from the administrator's search settings; URLs only carry values that differ from them.
     private string defaultMode = SearchModes.Hybrid;
     private int defaultPageSize = 10;
@@ -329,7 +358,41 @@
             defaultPageSize = Math.Clamp(settings.SearchDefaultPageSize, 1, 50);
             pageSizes = StandardPageSizes.Append(defaultPageSize).Distinct().Order().ToList();
         });
-        await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)));
+        await TryAsync(async () =>
+        {
+            projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct));
+            storage = await StorageDirectory.GetManyAsync(projects.Select(p => p.Id).ToList(), Aborted);
+        });
+    }
+
+    private const string ScopeCurrent = "current";
+    private const string ScopeSelected = "selected";
+    private const string ScopeAll = "all";
+
+    private IReadOnlyList<UiOption<string>> ScopeOptions =>
+    [
+        new(ScopeCurrent, Shell.CurrentProjectName is { } current ? L["SearchInCurrent", current] : L["SearchInCurrentNone"], Disabled: Shell.CurrentProjectId is null),
+        new(ScopeSelected, L["SearchInSelected"]),
+        new(ScopeAll, L["SearchInAll"]),
+    ];
+
+    private string ScopeValue => selectedProjects.Count == 0 ? ScopeAll
+        : selectedProjects.Count == 1 && selectedProjects[0] == Shell.CurrentProjectId ? ScopeCurrent : ScopeSelected;
+
+    private void ScopeChanged(string? value)
+    {
+        switch (value)
+        {
+            case ScopeCurrent when Shell.CurrentProjectId is { } current:
+                selectedProjects = [current];
+                break;
+            case ScopeAll:
+                selectedProjects.Clear();
+                break;
+            default:
+                filtersOpen = true;
+                break;
+        }
     }
 
     protected override async Task OnParametersSetAsync()
@@ -343,6 +406,7 @@
         approvedOnly = ApprovedParameter ?? false;
         committedOnly = CommittedParameter ?? false;
         includeLinked = LinkedParameter ?? false;
+        collapseDuplicates = DedupeParameter ?? false;
         pageSize = Math.Clamp(SizeParameter ?? defaultPageSize, 1, 50);
         page = Math.Max(1, PageParameter ?? 1);
         if (!string.IsNullOrWhiteSpace(branch) || !string.IsNullOrWhiteSpace(pathPrefix) || approvedOnly || committedOnly || includeLinked || selectedProjects.Count > 0
@@ -377,6 +441,7 @@
             IncludeLinkedProjects = includeLinked,
             Page = page,
             PageSize = pageSize,
+            CollapseDuplicates = collapseDuplicates,
         };
         var ok = await TryAsync(async () => response = await QueryAsync((sp, scope, ct) => sp.Get<SearchService>().SearchAsync(scope, request, ct)));
         if (!ok)
@@ -406,7 +471,7 @@
         selectedProjects.Clear();
         selectedKinds.Clear();
         branch = pathPrefix = null;
-        approvedOnly = committedOnly = includeLinked = false;
+        approvedOnly = committedOnly = includeLinked = collapseDuplicates = false;
         pageSize = defaultPageSize;
     }
 
@@ -452,6 +517,7 @@
             ["approved"] = approvedOnly ? true : null,
             ["committed"] = committedOnly ? true : null,
             ["linked"] = includeLinked ? true : null,
+            ["dedupe"] = collapseDuplicates ? true : null,
             ["size"] = pageSize == defaultPageSize ? null : pageSize,
             ["page"] = targetPage <= 1 ? null : targetPage,
         };

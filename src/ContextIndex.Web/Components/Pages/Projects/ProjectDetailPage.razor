@@ -39,6 +39,7 @@ else
         <Description>
             <div class="ci-cluster">
                 <span class="ci-mono ci-small ci-muted">@original.Id</span>
+                <StorageBadge Storage="@info?.Storage" />
                 @if (!original.Enabled)
                 {
                     <Badge>@L["Disabled"]</Badge>
@@ -238,6 +239,11 @@ else
             <Button Variant="ButtonVariant.Ghost" OnClick="Reset" Disabled="@(!IsDirty || saving)" Class="ci-push">@L["DiscardChanges"]</Button>
             <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(!IsDirty)">@L["Save"]</Button>
         </div>
+    }
+
+    @if (canManage)
+    {
+        <ProjectDatabasePanel ProjectId="@original.Id" ProjectName="@original.Name" IsAdministrator="@isAdministrator" />
     }
 
     <Section Title="@L["RecentRuns"]" Flush="true">

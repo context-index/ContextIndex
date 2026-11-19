@@ -1880,4 +1880,160 @@
   <data name="BudgetUiConcurrency" xml:space="preserve"><value>Concurrent UI operations per user</value></data>
   <data name="BudgetSignIn" xml:space="preserve"><value>Sign-in attempts per window</value></data>
   <data name="BudgetPluginAdmin" xml:space="preserve"><value>Plugin administration requests</value></data>
+  <data name="AllowProvisioningProbe" xml:space="preserve"><value>Authorize a provisioning test</value></data>
+  <data name="AllowProvisioningProbeHint" xml:space="preserve"><value>The test creates a temporary database (ci_probe_…), enables pgvector, creates and uses a table and removes the database again. Without this the server is never modified.</value></data>
+  <data name="AlsoFoundIn" xml:space="preserve"><value>Identical passage also in:</value></data>
+  <data name="CertificateValidation" xml:space="preserve"><value>Certificate validation</value></data>
+  <data name="ChangeDatabaseHint" xml:space="preserve"><value>Moves the project's knowledge into a new database. The current database stays in use until the new one is validated and is kept afterwards.</value></data>
+  <data name="CheckAuthentication" xml:space="preserve"><value>Authentication</value></data>
+  <data name="CheckConnection" xml:space="preserve"><value>Check connection</value></data>
+  <data name="CheckConnectivity" xml:space="preserve"><value>Server connectivity</value></data>
+  <data name="CheckCreateDatabase" xml:space="preserve"><value>Database creation privilege</value></data>
+  <data name="CheckFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="CheckNotPermitted" xml:space="preserve"><value>Not permitted</value></data>
+  <data name="CheckPgvectorAvailable" xml:space="preserve"><value>pgvector available</value></data>
+  <data name="CheckPgvectorInstallable" xml:space="preserve"><value>pgvector in new databases</value></data>
+  <data name="CheckProjectDatabases" xml:space="preserve"><value>Existing project databases</value></data>
+  <data name="CheckProvisioningProbe" xml:space="preserve"><value>Provisioning test</value></data>
+  <data name="CheckRuntimeRole" xml:space="preserve"><value>Runtime role</value></data>
+  <data name="CheckSchemaPrivileges" xml:space="preserve"><value>Schema and migration privileges</value></data>
+  <data name="CheckServerVersion" xml:space="preserve"><value>PostgreSQL version</value></data>
+  <data name="CheckTarget" xml:space="preserve"><value>Check target</value></data>
+  <data name="CheckTls" xml:space="preserve"><value>TLS</value></data>
+  <data name="CheckUnknown" xml:space="preserve"><value>Unknown – not tested</value></data>
+  <data name="CheckVerified" xml:space="preserve"><value>Verified</value></data>
+  <data name="CollapseDuplicates" xml:space="preserve"><value>Merge identical passages</value></data>
+  <data name="CollapseDuplicatesHint" xml:space="preserve"><value>Passages that occur identically in several projects are shown once, with the other locations.</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ConnectionName" xml:space="preserve"><value>Connection name</value></data>
+  <data name="ConnectionNameFixed" xml:space="preserve"><value>There is exactly one PostgreSQL connection; it can provision many project databases.</value></data>
+  <data name="ConnectionNotTested" xml:space="preserve"><value>Not tested yet</value></data>
+  <data name="ConnectionRemoved" xml:space="preserve"><value>The PostgreSQL connection was removed.</value></data>
+  <data name="ConnectionSaved" xml:space="preserve"><value>The PostgreSQL connection was saved.</value></data>
+  <data name="ConnectionTimeout" xml:space="preserve"><value>Connection timeout</value></data>
+  <data name="ConnectorNotReady" xml:space="preserve"><value>New project databases cannot be provisioned with these settings yet. Check the items below.</value></data>
+  <data name="ConnectorReady" xml:space="preserve"><value>Ready to provision project databases (tested in {0} ms).</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="DatabaseActive" xml:space="preserve"><value>Active</value></data>
+  <data name="DatabaseChangeStarted" xml:space="preserve"><value>The database change was started; progress is shown on the project.</value></data>
+  <data name="DatabaseConnections" xml:space="preserve"><value>Database connections</value></data>
+  <data name="DatabaseConnectionsSubtitle" xml:space="preserve"><value>The PostgreSQL connection that provisions project databases, the database of new projects and all project databases.</value></data>
+  <data name="DatabaseFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="DatabaseHealthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="DatabaseLocation" xml:space="preserve"><value>Database file or name</value></data>
+  <data name="DatabasePreparing" xml:space="preserve"><value>Preparing</value></data>
+  <data name="DatabaseProvisioning" xml:space="preserve"><value>Provisioning</value></data>
+  <data name="DatabaseRetired" xml:space="preserve"><value>Retired</value></data>
+  <data name="DatabaseSizeLabel" xml:space="preserve"><value>Database size</value></data>
+  <data name="DatabaseUnhealthy" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="DefaultDatabaseProvider" xml:space="preserve"><value>Database of new projects</value></data>
+  <data name="EstimatedDiskSpace" xml:space="preserve"><value>Estimated space</value></data>
+  <data name="FreeSpace" xml:space="preserve"><value>{0} free</value></data>
+  <data name="HostOrIp" xml:space="preserve"><value>Host name or IP address</value></data>
+  <data name="IndexingStatus" xml:space="preserve"><value>Indexing status</value></data>
+  <data name="JobCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="JobFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="JobQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="JobRolledBack" xml:space="preserve"><value>Rolled back</value></data>
+  <data name="JobRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="JobSucceeded" xml:space="preserve"><value>Completed</value></data>
+  <data name="JobValidating" xml:space="preserve"><value>Validating</value></data>
+  <data name="KnowledgeDatabase" xml:space="preserve"><value>Knowledge database</value></data>
+  <data name="KnowledgeDatabaseHint" xml:space="preserve"><value>Where this project's documents, chunks, facts and vectors are stored.</value></data>
+  <data name="LastConnectionCheck" xml:space="preserve"><value>Last connection check</value></data>
+  <data name="LastTestedAt" xml:space="preserve"><value>Tested {0}</value></data>
+  <data name="MaintenanceDatabase" xml:space="preserve"><value>Maintenance database</value></data>
+  <data name="MaintenanceDatabaseHint" xml:space="preserve"><value>Used for server-level checks and CREATE DATABASE (usually postgres).</value></data>
+  <data name="ManagementDatabase" xml:space="preserve"><value>Management database</value></data>
+  <data name="ManagementDatabaseHint" xml:space="preserve"><value>Users, projects, permissions, settings, audit and jobs are stored separately from the project databases.</value></data>
+  <data name="ManagementDatabaseOpen" xml:space="preserve"><value>Management database settings</value></data>
+  <data name="MethodCopy" xml:space="preserve"><value>Migrate existing data</value></data>
+  <data name="MethodCopyHint" xml:space="preserve"><value>Copies documents, chunks, facts, relationships, analyzer state and vectors; identifiers are kept inside the new database.</value></data>
+  <data name="MethodReindex" xml:space="preserve"><value>Reindex from source</value></data>
+  <data name="MethodReindexHint" xml:space="preserve"><value>Rebuilds everything from the source folders. Knowledge that the current sources cannot reproduce is not carried over.</value></data>
+  <data name="MigrationDowntimeHint" xml:space="preserve"><value>Searches keep using the current database during the change; indexing of this project waits until it is finished.</value></data>
+  <data name="MigrationFirstConfirmation" xml:space="preserve"><value>I have read the warning and want to move this project to a new database.</value></data>
+  <data name="MigrationMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="MigrationSecondConfirmation" xml:space="preserve"><value>Type the project name "{0}" to start the change. Only administrators can do this; it is recorded in the audit log.</value></data>
+  <data name="MigrationSecondConfirmationTitle" xml:space="preserve"><value>Second confirmation</value></data>
+  <data name="MigrationStatus" xml:space="preserve"><value>Migration status</value></data>
+  <data name="MigrationWarningTitle" xml:space="preserve"><value>Before you change the database</value></data>
+  <data name="NewProjectDatabaseHint" xml:space="preserve"><value>Every project gets its own database. PostgreSQL uses the configured connection; nothing switches to another database without your confirmation.</value></data>
+  <data name="NewProjectDefaults" xml:space="preserve"><value>New projects</value></data>
+  <data name="NewProjectDefaultsHint" xml:space="preserve"><value>The database that the project wizard and the API use when no provider is chosen.</value></data>
+  <data name="NewProjectPostgresHint" xml:space="preserve"><value>A separate database on the PostgreSQL server (pgvector, concurrent indexing).</value></data>
+  <data name="NewProjectSharedHint" xml:space="preserve"><value>Compatibility mode: the shared tables of the management database.</value></data>
+  <data name="NewProjectSqliteHint" xml:space="preserve"><value>A managed SQLite file in the data directory; no setup needed.</value></data>
+  <data name="NoMigrations" xml:space="preserve"><value>No database changes yet</value></data>
+  <data name="NoProjectDatabases" xml:space="preserve"><value>No project databases yet.</value></data>
+  <data name="NotCheckedYet" xml:space="preserve"><value>Not checked</value></data>
+  <data name="NotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="OneProfilePerConnector" xml:space="preserve"><value>ContextIndex keeps exactly one connection per database type. Edit or replace it here; a second PostgreSQL connection cannot be created.</value></data>
+  <data name="OtherDatabasesOfProject" xml:space="preserve"><value>Earlier databases of this project</value></data>
+  <data name="PartialResultsTitle" xml:space="preserve"><value>{0} of {1} projects could not be searched – results are incomplete</value></data>
+  <data name="PasswordKeepHint" xml:space="preserve"><value>Leave empty to keep the stored password. Saved passwords are never shown again.</value></data>
+  <data name="PasswordRequiredHint" xml:space="preserve"><value>Stored encrypted; never shown again.</value></data>
+  <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (stored)</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
+  <data name="PostgresConnection" xml:space="preserve"><value>PostgreSQL connection</value></data>
+  <data name="PostgresConnectorMissing" xml:space="preserve"><value>PostgreSQL needs a connection: an administrator sets it up under Database connections.</value></data>
+  <data name="PostgresConnectorNotVerified" xml:space="preserve"><value>The PostgreSQL connection has not passed a test yet; creating the project checks it again.</value></data>
+  <data name="PostgresConnectorHint" xml:space="preserve"><value>Server, credentials and TLS settings used to create and access project databases.</value></data>
+  <data name="PostgresUnavailableText" xml:space="preserve"><value>PostgreSQL could not provision the project database, so the project was not created:</value></data>
+  <data name="PostgresUnavailableTitle" xml:space="preserve"><value>PostgreSQL is not available for this project</value></data>
+  <data name="ProjectDatabases" xml:space="preserve"><value>Project databases</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Active databases and databases kept after a change or project deletion.</value></data>
+  <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>The test creates a temporary database on the server and removes it again. Continue?</value></data>
+  <data name="ProvisioningUser" xml:space="preserve"><value>Provisioning user</value></data>
+  <data name="ProvisioningUserHint" xml:space="preserve"><value>Needs CREATEDB; owns the project databases and their schema.</value></data>
+  <data name="ReactivateDatabase" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="ReactivateDatabaseHint" xml:space="preserve"><value>The project switches back to this database. Changes indexed since it was retired are rebuilt by an indexing run.</value></data>
+  <data name="Relations" xml:space="preserve"><value>Relationships</value></data>
+  <data name="RemoveConnection" xml:space="preserve"><value>Remove connection</value></data>
+  <data name="RemoveConnectionConfirm" xml:space="preserve"><value>Remove the PostgreSQL connection? It can only be removed while no project uses a PostgreSQL database.</value></data>
+  <data name="RemoveDatabase" xml:space="preserve"><value>Remove database</value></data>
+  <data name="RemoveDatabaseHint" xml:space="preserve"><value>The database is deleted permanently (SQLite file or PostgreSQL database). This cannot be undone.</value></data>
+  <data name="RemoveSharedCopy" xml:space="preserve"><value>Remove shared copy</value></data>
+  <data name="RemoveSharedCopyHint" xml:space="preserve"><value>Deletes the rows this project left in the shared database after it moved to its own database.</value></data>
+  <data name="RetestConnection" xml:space="preserve"><value>Re-test saved connection</value></data>
+  <data name="RootCertificate" xml:space="preserve"><value>Root certificate</value></data>
+  <data name="RootCertificateHint" xml:space="preserve"><value>Certificates (.crt, .pem, .cer) in the data directory's certificates folder.</value></data>
+  <data name="RunTest" xml:space="preserve"><value>Run test</value></data>
+  <data name="RuntimePassword" xml:space="preserve"><value>Runtime password</value></data>
+  <data name="RuntimeUser" xml:space="preserve"><value>Runtime user (recommended)</value></data>
+  <data name="RuntimeUserHint" xml:space="preserve"><value>A restricted role without CREATEDB for all reads and writes; empty = the provisioning user.</value></data>
+  <data name="SaveDefaults" xml:space="preserve"><value>Save default</value></data>
+  <data name="SearchIn" xml:space="preserve"><value>Search in</value></data>
+  <data name="SearchInAll" xml:space="preserve"><value>All my projects</value></data>
+  <data name="SearchInCurrent" xml:space="preserve"><value>Current project ({0})</value></data>
+  <data name="SearchInCurrentNone" xml:space="preserve"><value>Current project</value></data>
+  <data name="SearchInSelected" xml:space="preserve"><value>Selected projects</value></data>
+  <data name="SharedCopyKept" xml:space="preserve"><value>{0} documents of this project are still in the shared database (kept after the move).</value></data>
+  <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>whole shared database</value></data>
+  <data name="SharedStorageDisabledHint" xml:space="preserve"><value>The shared database is available for new projects only in compatibility mode (ContextIndex:Storage:AllowSharedStorage).</value></data>
+  <data name="SharedStorageHint" xml:space="preserve"><value>This project still uses the shared database of the installation. Move it to its own database with Change database.</value></data>
+  <data name="SqliteFallbackRecorded" xml:space="preserve"><value>SQLite was chosen after PostgreSQL was unavailable</value></data>
+  <data name="StartDatabaseChange" xml:space="preserve"><value>Start database change</value></data>
+  <data name="StorageBadgePrefix" xml:space="preserve"><value>Database:</value></data>
+  <data name="StorageBadgeTitle" xml:space="preserve"><value>Database: {0}</value></data>
+  <data name="StoragePostgreSql" xml:space="preserve"><value>PostgreSQL</value></data>
+  <data name="StorageShared" xml:space="preserve"><value>Shared database</value></data>
+  <data name="StorageSharedPostgreSql" xml:space="preserve"><value>Shared PostgreSQL</value></data>
+  <data name="StorageSharedSqlite" xml:space="preserve"><value>Shared SQLite</value></data>
+  <data name="StorageSqlite" xml:space="preserve"><value>SQLite</value></data>
+  <data name="SystemTrustStore" xml:space="preserve"><value>Operating system trust store</value></data>
+  <data name="TargetDatabase" xml:space="preserve"><value>New database</value></data>
+  <data name="TargetPostgreSqlHint" xml:space="preserve"><value>A new database on the PostgreSQL connection.</value></data>
+  <data name="TargetSqliteHint" xml:space="preserve"><value>A new managed SQLite file.</value></data>
+  <data name="TlsDisable" xml:space="preserve"><value>Disable (unencrypted)</value></data>
+  <data name="TlsMode" xml:space="preserve"><value>SSL/TLS mode</value></data>
+  <data name="TlsModeHint" xml:space="preserve"><value>Require TLS for servers reached over a network.</value></data>
+  <data name="TlsPrefer" xml:space="preserve"><value>Prefer (TLS when offered)</value></data>
+  <data name="TlsRequire" xml:space="preserve"><value>Require</value></data>
+  <data name="TypeProjectName" xml:space="preserve"><value>Project name</value></data>
+  <data name="UseSqliteInstead" xml:space="preserve"><value>Use SQLite instead</value></data>
+  <data name="UseSqliteInsteadConfirm" xml:space="preserve"><value>Create the project with its own SQLite database instead? Reason: {0} The choice is recorded in the audit log; you can move the project to PostgreSQL later.</value></data>
+  <data name="ValidateCa" xml:space="preserve"><value>Certificate authority</value></data>
+  <data name="ValidateFull" xml:space="preserve"><value>Certificate authority and host name</value></data>
+  <data name="ValidateNone" xml:space="preserve"><value>None (encrypt only)</value></data>
 </root>

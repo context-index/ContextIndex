@@ -1,0 +1,340 @@
+@page "/admin/database-connections"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Storage
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Storage
+@inject ContextIndexOptions Options
+
+<PageTitle>@L["DatabaseConnections"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["DatabaseConnections"]" Subtitle="@L["DatabaseConnectionsSubtitle"]" />
+
+    <div class="ci-page-grid ci-page-grid-wide-aside">
+        <div class="ci-stack">
+            <Section Title="@L["PostgresConnection"]" Description="@L["PostgresConnectorHint"]" data-testid="postgres-connector">
+                <Actions>
+                    @if (profile is null)
+                    {
+                        <Badge Tone="Tone.Neutral" Icon="@Icons.Info">@L["NotConfigured"]</Badge>
+                    }
+                    else
+                    {
+                        <Badge Tone="@(profile.LastTestSucceeded == true ? Tone.Success : profile.LastTestSucceeded == false ? Tone.Error : Tone.Neutral)"
+                               Icon="@(profile.LastTestSucceeded == true ? Icons.Check : Icons.Info)">
+                            @(profile.LastTestedAt is null ? L["ConnectionNotTested"] : L["LastTestedAt", Ui.Relative(L, profile.LastTestedAt)])
+                        </Badge>
+                    }
+                </Actions>
+                <ChildContent>
+                    @if (!supported)
+                    {
+                        <Callout Tone="Tone.Warning">@L["PostgresNotAvailable"]</Callout>
+                    }
+                    <p class="ci-help">@L["OneProfilePerConnector"]</p>
+                    <div class="ci-form-grid" style="--ci-min:220px">
+                        <TextField Value="@L["StoragePostgreSql"]" Label="@L["ConnectionName"]" ReadOnly="true" HelperText="@L["ConnectionNameFixed"]" />
+                        <TextField @bind-Value="host" Immediate="true" Label="@L["HostOrIp"]" Required="true" MaxLength="253" Mono="true" AutoComplete="off" Error="@ErrorFor("host")" />
+                        <NumberField TValue="int" @bind-Value="port" Label="@L["Port"]" Min="1" Max="65535" Error="@ErrorFor("port")" />
+                        <TextField @bind-Value="username" Immediate="true" Label="@L["ProvisioningUser"]" Required="true" MaxLength="63" Mono="true" AutoComplete="off"
+                                   HelperText="@L["ProvisioningUserHint"]" Error="@ErrorFor("username")" />
+                        <TextField @bind-Value="password" Immediate="true" Label="@L["Password"]" Type="password" MaxLength="1024" AutoComplete="new-password"
+                                   Placeholder="@(profile?.HasPassword == true ? L["PasswordStoredPlaceholder"].Value : null)"
+                                   HelperText="@(profile?.HasPassword == true ? L["PasswordKeepHint"] : L["PasswordRequiredHint"])" Error="@ErrorFor("password")" />
+                        <TextField @bind-Value="runtimeUsername" Immediate="true" Label="@L["RuntimeUser"]" MaxLength="63" Mono="true" AutoComplete="off"
+                                   HelperText="@L["RuntimeUserHint"]" Error="@ErrorFor("runtimeUsername")" />
+                        <TextField @bind-Value="runtimePassword" Immediate="true" Label="@L["RuntimePassword"]" Type="password" MaxLength="1024" AutoComplete="new-password"
+                                   Placeholder="@(profile?.HasRuntimePassword == true ? L["PasswordStoredPlaceholder"].Value : null)" Disabled="@string.IsNullOrWhiteSpace(runtimeUsername)"
+                                   Error="@ErrorFor("runtimePassword")" />
+                        <Select TValue="string" @bind-Value="sslMode" Label="@L["TlsMode"]" HelperText="@L["TlsModeHint"]" Error="@ErrorFor("sslMode")">
+                            <SelectOption Value="@ConnectorSslModes.Require">@L["TlsRequire"]</SelectOption>
+                            <SelectOption Value="@ConnectorSslModes.Prefer">@L["TlsPrefer"]</SelectOption>
+                            <SelectOption Value="@ConnectorSslModes.Disable">@L["TlsDisable"]</SelectOption>
+                        </Select>
+                        <Select TValue="string" @bind-Value="certificateValidation" Label="@L["CertificateValidation"]" Disabled="@(sslMode != ConnectorSslModes.Require)"
+                                Error="@ErrorFor("certificateValidation")">
+                            <SelectOption Value="@ConnectorCertificateValidation.Full">@L["ValidateFull"]</SelectOption>
+                            <SelectOption Value="@ConnectorCertificateValidation.CertificateAuthority">@L["ValidateCa"]</SelectOption>
+                            <SelectOption Value="@ConnectorCertificateValidation.None">@L["ValidateNone"]</SelectOption>
+                        </Select>
+                        <Select TValue="string" @bind-Value="rootCertificate" Label="@L["RootCertificate"]" HelperText="@L["RootCertificateHint"]"
+                                Disabled="@(sslMode != ConnectorSslModes.Require || certificateValidation == ConnectorCertificateValidation.None)" Error="@ErrorFor("rootCertificateFile")">
+                            <SelectOption Value="@((string?)null)">@L["SystemTrustStore"]</SelectOption>
+                            @foreach (var file in certificates)
+                            {
+                                <SelectOption Value="@file">@file</SelectOption>
+                            }
+                        </Select>
+                        <NumberField TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" Min="1" Max="300" Suffix="s" Error="@ErrorFor("connectTimeoutSeconds")" />
+                        <TextField @bind-Value="maintenanceDatabase" Immediate="true" Label="@L["MaintenanceDatabase"]" MaxLength="63" Mono="true" HelperText="@L["MaintenanceDatabaseHint"]"
+                                   Error="@ErrorFor("maintenanceDatabase")" />
+                    </div>
+                    <Checkbox Label="@L["AllowProvisioningProbe"]" Description="@L["AllowProvisioningProbeHint"]" @bind-Value="allowProbe" />
+                    <div class="ci-cluster">
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" OnClick="TestDraftAsync" Loading="testing" Disabled="@(!supported)">@L["TestConnection"]</Button>
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(!supported)">@L["SaveChanges"]</Button>
+                        @if (profile is not null)
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RetestAsync" Loading="testing">@L["RetestConnection"]</Button>
+                            <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="RemoveAsync" Loading="removing">@L["RemoveConnection"]</Button>
+                        }
+                    </div>
+                    @if (report is not null)
+                    {
+                        <div class="ci-stack ci-stack-sm" data-testid="connector-checks" aria-live="polite">
+                            <Callout Tone="@(report.CanProvision ? Tone.Success : Tone.Warning)" Dense="true">
+                                @(report.CanProvision ? L["ConnectorReady", report.ElapsedMs] : L["ConnectorNotReady"])
+                            </Callout>
+                            <ul class="ci-checks" role="list">
+                                @foreach (var check in report.Checks)
+                                {
+                                    <li class="ci-check" @key="check.Id" data-check="@check.Id">
+                                        <StatusChip Kind="@CheckKind(check.Status)" Label="@CheckStatusLabel(check.Status)" />
+                                        <div class="ci-check-body">
+                                            <span class="ci-check-name">@CheckName(check.Id)</span>
+                                            <span class="ci-small ci-text-2">@check.Message</span>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </ChildContent>
+            </Section>
+
+            <Section Title="@L["ProjectDatabases"]" Description="@L["ProjectDatabasesHint"]" Flush="true" data-testid="project-databases">
+                <DataTable Items="databases" Caption="@L["ProjectDatabases"]" MinWidth="820px" Key="d => d.Id">
+                    <HeaderContent>
+                        <SortHeader Title="@L["Project"]" SortBy="d => d.ProjectId" />
+                        <th scope="col">@L["DatabaseProvider"]</th>
+                        <SortHeader Title="@L["Status"]" SortBy="d => d.State" />
+                        <th scope="col">@L["DatabaseLocation"]</th>
+                        <SortHeader Title="@L["Created"]" SortBy="d => d.CreatedAt" />
+                        <th scope="col">@L["DatabaseHealth"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono">@context.ProjectId</a></td>
+                        <td><StorageBadge Storage="@context.Provider" /></td>
+                        <td><Badge Tone="@(context.State == ProjectDatabaseStates.Active ? Tone.Success : context.State == ProjectDatabaseStates.Failed ? Tone.Error : Tone.Neutral)">@StateLabel(context.State)</Badge></td>
+                        <td class="ci-mono ci-small ci-break">@context.Location</td>
+                        <td class="ci-nowrap ci-muted">@Ui.Relative(L, context.CreatedAt)</td>
+                        <td>
+                            @if (context.LastCheckHealthy is { } healthy)
+                            {
+                                <StatusChip Kind="@(healthy ? StatusKind.Success : StatusKind.Failed)" Label="@(healthy ? L["DatabaseHealthy"] : L["DatabaseUnhealthy"])" Title="@context.LastCheckMessage" />
+                            }
+                            else
+                            {
+                                <span class="ci-muted">@L["NotCheckedYet"]</span>
+                            }
+                        </td>
+                    </RowTemplate>
+                    <EmptyContent><span class="ci-muted">@L["NoProjectDatabases"]</span></EmptyContent>
+                </DataTable>
+            </Section>
+        </div>
+
+        <aside class="ci-stack" aria-label="@L["NewProjectDefaults"]">
+            <Section Title="@L["NewProjectDefaults"]" Description="@L["NewProjectDefaultsHint"]" data-testid="storage-defaults">
+                <RadioCards TValue="string" Label="@L["DefaultDatabaseProvider"]" Options="DefaultOptions" @bind-Value="defaultProvider" />
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Save" OnClick="SaveDefaultsAsync">@L["SaveDefaults"]</Button>
+                @if (!Options.Storage.AllowSharedStorage)
+                {
+                    <p class="ci-help">@L["SharedStorageDisabledHint"]</p>
+                }
+            </Section>
+            <Section Title="@L["ManagementDatabase"]" Description="@L["ManagementDatabaseHint"]">
+                <Button Variant="ButtonVariant.Ghost" Href="/admin/database" IconEnd="@Icons.ArrowRight">@L["ManagementDatabaseOpen"]</Button>
+            </Section>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private DatabaseConnectorView? profile;
+    private bool supported;
+    private IReadOnlyList<string> certificates = [];
+    private IReadOnlyList<ProjectDatabaseView> databases = [];
+    private ConnectorTestReport? report;
+    private string? host;
+    private int port = 5432;
+    private string? username;
+    private string? password;
+    private string? runtimeUsername;
+    private string? runtimePassword;
+    private string sslMode = ConnectorSslModes.Require;
+    private string certificateValidation = ConnectorCertificateValidation.Full;
+    private string? rootCertificate;
+    private int connectTimeout = 15;
+    private string? maintenanceDatabase = "postgres";
+    private bool allowProbe;
+    private bool testing;
+    private bool saving;
+    private bool removing;
+    private string defaultProvider = ProjectStorageProviders.Sqlite;
+
+    private IReadOnlyList<UiOption<string>> DefaultOptions =>
+    [
+        new(ProjectStorageProviders.Sqlite, L["StorageSqlite"], L["NewProjectSqliteHint"], Icons.Database),
+        new(ProjectStorageProviders.PostgreSql, L["StoragePostgreSql"], L["NewProjectPostgresHint"], Icons.Server, profile is null),
+        .. Options.Storage.AllowSharedStorage
+            ? [new UiOption<string>(ProjectStorageProviders.Shared, L["StorageShared"], L["NewProjectSharedHint"], Icons.Layers)]
+            : Array.Empty<UiOption<string>>(),
+    ];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await TryAsync(async () =>
+        {
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var sp = services.ServiceProvider;
+            var scope = await RequireAdministratorAsync();
+            var connectors = sp.Get<DatabaseConnectorService>();
+            supported = connectors.IsSupported(ConnectorTypes.PostgreSql);
+            certificates = connectors.ListRootCertificates();
+            profile = supported ? await connectors.GetAsync(scope, ConnectorTypes.PostgreSql, Aborted) : null;
+            databases = await sp.Get<StorageJobService>().ListDatabasesAsync(scope, null, Aborted);
+            defaultProvider = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(Aborted)).DefaultProvider;
+            report ??= profile?.LastTest;
+            if (profile is not null) Fill(profile);
+        });
+    }
+
+    private void Fill(DatabaseConnectorView view)
+    {
+        host = view.Host;
+        port = view.Port;
+        username = view.Username;
+        runtimeUsername = view.RuntimeUsername;
+        sslMode = view.SslMode;
+        certificateValidation = view.CertificateValidation;
+        rootCertificate = view.RootCertificateFile;
+        connectTimeout = view.ConnectTimeoutSeconds;
+        maintenanceDatabase = view.MaintenanceDatabase;
+        // Passwords are never sent to the browser; the fields only take new values.
+        password = runtimePassword = null;
+    }
+
+    private DatabaseConnectorRequest Draft() => new()
+    {
+        Name = "PostgreSQL", Host = host?.Trim(), Port = port, Username = username?.Trim(), Password = string.IsNullOrEmpty(password) ? null : password,
+        RuntimeUsername = string.IsNullOrWhiteSpace(runtimeUsername) ? null : runtimeUsername.Trim(),
+        RuntimePassword = string.IsNullOrEmpty(runtimePassword) ? null : runtimePassword,
+        ClearRuntimeRole = string.IsNullOrWhiteSpace(runtimeUsername), SslMode = sslMode,
+        CertificateValidation = sslMode == ConnectorSslModes.Require ? certificateValidation : ConnectorCertificateValidation.None,
+        RootCertificateFile = sslMode == ConnectorSslModes.Require ? rootCertificate : null, ConnectTimeoutSeconds = connectTimeout,
+        MaintenanceDatabase = maintenanceDatabase, Version = profile?.Version,
+    };
+
+    private async Task TestDraftAsync() => await TestAsync(Draft());
+
+    private async Task RetestAsync() => await TestAsync(null);
+
+    private async Task TestAsync(DatabaseConnectorRequest? draft)
+    {
+        testing = true;
+        report = null;
+        var probe = allowProbe;
+        if (probe && !await Confirm.AskAsync(L["AllowProvisioningProbe"], L["ProvisioningProbeConfirm"], L["RunTest"], L["Cancel"]))
+        {
+            testing = false;
+            return;
+        }
+        await TryAsync(async () =>
+        {
+            report = await QueryAdminAsync((sp, scope, ct) => sp.Get<DatabaseConnectorService>().TestAsync(scope, ConnectorTypes.PostgreSql,
+                new DatabaseConnectorTestRequest { Draft = draft, AllowProvisioningProbe = probe }, ct));
+            if (draft is null) profile = await QueryAdminAsync((sp, scope, ct) => sp.Get<DatabaseConnectorService>().GetAsync(scope, ConnectorTypes.PostgreSql, ct));
+        });
+        testing = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        var request = Draft();
+        DatabaseConnectorView? saved = null;
+        var ok = await TryAsync(async () => saved = await QueryAdminAsync((sp, scope, ct) => profile is null
+            ? sp.Get<DatabaseConnectorService>().CreateAsync(scope, ConnectorTypes.PostgreSql, request, ct)
+            : sp.Get<DatabaseConnectorService>().UpdateAsync(scope, ConnectorTypes.PostgreSql, request, ct)), L["ConnectionSaved"]);
+        if (ok && saved is not null)
+        {
+            profile = saved;
+            Fill(saved);
+        }
+        saving = false;
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (!await Confirm.AskAsync(L["RemoveConnection"], L["RemoveConnectionConfirm"], L["RemoveConnection"], L["Cancel"])) return;
+        removing = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<DatabaseConnectorService>().DeleteAsync(scope, ConnectorTypes.PostgreSql, ct)),
+                L["ConnectionRemoved"]))
+        {
+            profile = null;
+            report = null;
+            host = username = password = runtimeUsername = runtimePassword = rootCertificate = null;
+            port = 5432;
+        }
+        removing = false;
+    }
+
+    private async Task SaveDefaultsAsync()
+    {
+        var provider = defaultProvider;
+        await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            await sp.Get<ProjectStorageSettings>().SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = provider }, scope.DisplayName, ct);
+            await sp.Get<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider,
+            }, ct);
+        }), L["Saved"]);
+    }
+
+    private static StatusKind CheckKind(CheckStatus status) => status switch
+    {
+        CheckStatus.Verified => StatusKind.Success,
+        CheckStatus.NotPermitted => StatusKind.Warning,
+        CheckStatus.Failed => StatusKind.Failed,
+        _ => StatusKind.Neutral,
+    };
+
+    private string CheckStatusLabel(CheckStatus status) => status switch
+    {
+        CheckStatus.Verified => L["CheckVerified"],
+        CheckStatus.NotPermitted => L["CheckNotPermitted"],
+        CheckStatus.Failed => L["CheckFailed"],
+        _ => L["CheckUnknown"],
+    };
+
+    private string CheckName(string id) => id switch
+    {
+        ConnectorCheckIds.Connectivity => L["CheckConnectivity"],
+        ConnectorCheckIds.Authentication => L["CheckAuthentication"],
+        ConnectorCheckIds.ServerVersion => L["CheckServerVersion"],
+        ConnectorCheckIds.Tls => L["CheckTls"],
+        ConnectorCheckIds.CreateDatabase => L["CheckCreateDatabase"],
+        ConnectorCheckIds.PgvectorAvailable => L["CheckPgvectorAvailable"],
+        ConnectorCheckIds.PgvectorInstallable => L["CheckPgvectorInstallable"],
+        ConnectorCheckIds.SchemaPrivileges => L["CheckSchemaPrivileges"],
+        ConnectorCheckIds.RuntimeRole => L["CheckRuntimeRole"],
+        ConnectorCheckIds.ProjectDatabases => L["CheckProjectDatabases"],
+        ConnectorCheckIds.ProvisioningProbe => L["CheckProvisioningProbe"],
+        _ => id,
+    };
+
+    private string StateLabel(string state) => state switch
+    {
+        ProjectDatabaseStates.Active => L["DatabaseActive"],
+        ProjectDatabaseStates.Retired => L["DatabaseRetired"],
+        ProjectDatabaseStates.Failed => L["DatabaseFailed"],
+        ProjectDatabaseStates.Preparing => L["DatabasePreparing"],
+        ProjectDatabaseStates.Provisioning => L["DatabaseProvisioning"],
+        _ => state,
+    };
+}

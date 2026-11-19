@@ -1,0 +1,35 @@
+@* The database provider of a project (SQLite, PostgreSQL, shared): icon, name and an accessible label. *@
+@inject IStringLocalizer<SharedResource> L
+
+@if (!string.IsNullOrEmpty(Storage))
+{
+    <Badge Icon="@Icon" Tone="@ToneFor(Storage)" Variant="@(IsShared ? BadgeVariant.Dashed : BadgeVariant.Soft)" Title="@L["StorageBadgeTitle", Name]"
+           Class="@($"ci-storage-badge {Class}")" data-storage="@Storage" data-testid="storage-badge" aria-hidden="@(Decorative ? "true" : null)"><span class="visually-hidden">@(L["StorageBadgePrefix"] + " ")</span>@Name</Badge>
+}
+
+@code {
+    /// <summary>sqlite, postgresql, shared-sqlite or shared-postgresql (<c>ProjectStorageInfo.Label</c>).</summary>
+    [Parameter] public string? Storage { get; set; }
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Hidden from assistive technology (inside a label whose accessible name must stay the project name).</summary>
+    [Parameter] public bool Decorative { get; set; }
+
+    private bool IsShared => Storage?.StartsWith("shared-", StringComparison.Ordinal) == true;
+
+    private string Name => Storage switch
+    {
+        "postgresql" => L["StoragePostgreSql"],
+        "shared-postgresql" => L["StorageSharedPostgreSql"],
+        "shared-sqlite" => L["StorageSharedSqlite"],
+        _ => L["StorageSqlite"],
+    };
+
+    private string Icon => Storage is "postgresql" or "shared-postgresql" ? Icons.Server : Icons.Database;
+
+    private static Tone ToneFor(string storage) => storage switch
+    {
+        "postgresql" => Tone.Info,
+        "shared-postgresql" or "shared-sqlite" => Tone.Warning,
+        _ => Tone.Neutral,
+    };
+}

@@ -31,11 +31,12 @@ else if (projects is not null)
             <TextField @bind-Value="filter" Immediate="true" Label="@L["FilterProjects"]" HideLabel="true" Placeholder="@L["FilterProjects"]" Icon="@Icons.Filter" Class="ci-project-filter" />
         </Actions>
         <ChildContent>
-            <DataTable Items="Filtered" Caption="@L["Projects"]" MinWidth="980px" Key="p => p.Id">
+            <DataTable Items="Filtered" Caption="@L["Projects"]" MinWidth="1080px" Key="p => p.Id">
                 <HeaderContent>
                     <SortHeader Title="@L["Name"]" SortBy="p => p.Name" />
                     <SortHeader Title="@L["Id"]" SortBy="p => p.Id" />
                     <th scope="col">@L["Folders"]</th>
+                    <SortHeader Title="@L["DatabaseProvider"]" SortBy="p => p.Storage" />
                     <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" />
                     <SortHeader Title="@L["Entities"]" SortBy="p => p.Entities" Numeric="true" />
                     <SortHeader Title="@L["LastIndex"]" SortBy="p => p.LastIndexedAt" />
@@ -68,6 +69,7 @@ else if (projects is not null)
                             }
                         </div>
                     </td>
+                    <td><StorageBadge Storage="@context.Storage" /></td>
                     <td class="ci-num">@context.Documents.ToString("N0")</td>
                     <td class="ci-num">@context.Entities.ToString("N0")</td>
                     <td class="ci-nowrap ci-muted">@Ui.Relative(L, context.LastIndexedAt)</td>

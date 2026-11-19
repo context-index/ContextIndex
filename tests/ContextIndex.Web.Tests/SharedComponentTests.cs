@@ -44,6 +44,36 @@ public sealed class SharedComponentTests : IAsyncDisposable
         Assert.Contains("verifiziert", One(cut, ".ci-certainty").TextContent, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("sqlite", "SQLite", "ci-badge-neutral")]
+    [InlineData("postgresql", "PostgreSQL", "ci-badge-info")]
+    [InlineData("shared-postgresql", "Shared PostgreSQL", "ci-badge-warning")]
+    [InlineData("shared-sqlite", "Shared SQLite", "ci-badge-warning")]
+    public void StorageBadge_names_the_database_provider_with_icon_and_accessible_label(string storage, string name, string toneClass)
+    {
+        var cut = context.Render<StorageBadge>(p => p.Add(c => c.Storage, storage));
+        var badge = One(cut, "[data-testid=storage-badge]");
+        Assert.Equal(storage, badge.GetAttribute("data-storage"));
+        Assert.Contains(toneClass, badge.ClassName, StringComparison.Ordinal);
+        Assert.NotNull(badge.QuerySelector("svg"));
+        // Never color only: the provider name is visible text, prefixed for screen readers, and in the tooltip.
+        Assert.Equal("Database: " + name, badge.TextContent.Trim());
+        Assert.Equal("Database: " + name, badge.GetAttribute("title"));
+        Assert.Null(badge.GetAttribute("aria-hidden"));
+        Assert.Equal(storage.StartsWith("shared-", StringComparison.Ordinal), badge.ClassName!.Contains("ci-badge-dashed", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void StorageBadge_is_localized_hidden_when_decorative_and_empty_without_storage()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var german = context.Render<StorageBadge>(p => p.Add(c => c.Storage, "shared-postgresql").Add(c => c.Decorative, true));
+        var badge = One(german, "[data-testid=storage-badge]");
+        Assert.Equal("Datenbank: Gemeinsames PostgreSQL", badge.TextContent.Trim());
+        Assert.Equal("true", badge.GetAttribute("aria-hidden"));
+        Assert.Empty(context.Render<StorageBadge>(p => p.Add(c => c.Storage, null)).Markup.Trim());
+    }
+
     [Fact]
     public void StatTile_renders_label_value_and_hint()
     {

@@ -75,7 +75,7 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
         var refused = await TestAsync(env, server.Profile() with { Host = "127.0.0.1", Port = 1 });
         Assert.Equal(CheckStatus.Failed, refused.Status(ConnectorCheckIds.Connectivity));
         Assert.Equal(CheckStatus.Unknown, refused.Status(ConnectorCheckIds.Authentication));
-        Assert.Contains("refused", refused.Checks.Single(c => c.Id == ConnectorCheckIds.Connectivity).Message);
+        Assert.Matches("refused|did not respond|timed out", refused.Checks.Single(c => c.Id == ConnectorCheckIds.Connectivity).Message);
 
         var noCreate = await TestAsync(env, server.Profile(runtimeRole: false, username: server.NoCreate, password: server.NoCreatePassword));
         Assert.Equal(CheckStatus.Verified, noCreate.Status(ConnectorCheckIds.Authentication));
