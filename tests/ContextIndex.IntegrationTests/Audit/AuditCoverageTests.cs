@@ -142,6 +142,13 @@ public sealed class AuditCoverageTests : IClassFixture<AuditCoverageTests.Fixtur
 
         Assert.Equal(HttpStatusCode.Accepted, (await admin.PostAsync("/api/v1/admin/models/multilingual-e5-small/download", null)).StatusCode);
         await SingleAsync("model.download-started", "multilingual-e5-small");
+        // Models with license terms: refused without explicit acceptance; the acceptance is audited.
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/api/v1/admin/models/embeddinggemma-300m/download", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, (await admin.PostAsync("/api/v1/admin/models/embeddinggemma-300m/download?acceptLicense=true", null)).StatusCode);
+        await SingleAsync("model.license-accepted", "embeddinggemma-300m");
+        await SingleAsync("model.download-started", "embeddinggemma-300m");
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.DeleteAsync("/api/v1/admin/models/bge-m3")).StatusCode);
+        await SingleAsync("model.deleted", "bge-m3");
     }
 
     private async Task<AccessScope> AdminScopeAsync()

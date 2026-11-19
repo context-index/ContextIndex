@@ -52,6 +52,18 @@ public sealed class EmbeddingModelUsageService(IEmbeddingProfileStore profiles, 
         return new EmbeddingProfileUsage(profile, projectIds, chunks, pending);
     }
 
+    /// <summary>
+    /// Counts for a profile that is about to be saved: the enabled projects that select it explicitly plus, when it is or becomes
+    /// the default, those without an own profile, and how many of their chunks have no vector of its model yet.
+    /// </summary>
+    public async Task<EmbeddingProfileUsage> PreviewAsync(EmbeddingProfile candidate, bool asDefault, CancellationToken cancellationToken)
+    {
+        var projects = await EnabledProjectsAsync(cancellationToken);
+        asDefault |= candidate.IsDefault;
+        var ids = projects.Where(p => p.EmbeddingProfileId == candidate.Id || (asDefault && p.EmbeddingProfileId is null)).Select(p => p.Id).ToList();
+        return await CountAsync(candidate, ids, cancellationToken);
+    }
+
     /// <summary>Enabled projects whose effective profile (own or the default) uses <paramref name="provider"/>/<paramref name="model"/>.</summary>
     public async Task<IReadOnlyList<EmbeddingProfileUsage>> UsageOfModelAsync(string provider, string model, CancellationToken cancellationToken) =>
         (await GetUsageAsync(cancellationToken))

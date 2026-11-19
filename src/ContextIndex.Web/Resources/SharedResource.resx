@@ -959,4 +959,68 @@
   <data name="Svc_EntityAmbiguous" xml:space="preserve"><value>'{0}' matches {1} entities. Use one of the keys.</value></data>
   <data name="Svc_EntityNotATable" xml:space="preserve"><value>'{0}' resolves to a {1}, not a table or view.</value></data>
   <data name="Svc_MinimumCertaintyInvalid" xml:space="preserve"><value>minimumCertainty must be verified, documented or inferred.</value></data>
+  <!-- Embedding model catalog (recommendations, license, switching) -->
+  <data name="ModelCatalogIntro" xml:space="preserve"><value>All catalog models run locally with the built-in ONNX runtime on the CPU – no Ollama or LM Studio needed. Larger models find more, especially in source code, but embed more slowly. Recommendations and numbers come from a measured comparison (docs/EMBEDDINGS.md).</value></data>
+  <data name="ModelBadgeFast" xml:space="preserve"><value>Fast (default)</value></data>
+  <data name="ModelBadgeBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="ModelBadgeBest" xml:space="preserve"><value>Best for code / highest quality</value></data>
+  <data name="ModelBadgeLarge" xml:space="preserve"><value>High quality, large</value></data>
+  <data name="LicenseAcceptanceRequired" xml:space="preserve"><value>License acceptance required</value></data>
+  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Smallest and quickest on the CPU; good multilingual quality. The right choice for most installations.</value></data>
+  <data name="ModelAdvice_embeddinggemma_300m" xml:space="preserve"><value>Better quality at moderate cost (draft).</value></data>
+  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Highest quality (draft).</value></data>
+  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>Large (draft).</value></data>
+  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Large (draft).</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 118 MB.</value></data>
+  <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Google's multilingual embedding model (over 100 languages) with task prompts; 4-bit weights. About 217 MB.</value></data>
+  <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Alibaba's Qwen3 embedding model (over 100 natural and programming languages); int8. About 625 MB.</value></data>
+  <data name="ModelDescription_bge_m3" xml:space="preserve"><value>BAAI's multilingual retrieval model (over 100 languages, inputs up to 8,192 tokens). Only published in full precision: a 2.3 GB download.</value></data>
+  <data name="ModelDescription_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Snowflake's multilingual retrieval model (inputs up to 8,192 tokens); int8. About 590 MB.</value></data>
+  <data name="ModelFactsExtended" xml:space="preserve"><value>{0} dimensions · up to {1} tokens · {2} · {3}</value></data>
+  <data name="ModelMatryoshka" xml:space="preserve"><value>smaller vector sizes: {0}</value></data>
+  <data name="ModelSizes" xml:space="preserve"><value>download {0} · on disk {1}</value></data>
+  <data name="ModelLicense" xml:space="preserve"><value>license</value></data>
+  <data name="ModelMeasured" xml:space="preserve"><value>measured: Recall@10 {0} · MRR@10 {1} (hybrid search, evaluation set)</value></data>
+  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} chunks/s on this machine (CPU estimate; {1} chunks/s measured on a 24-thread reference CPU)</value></data>
+  <data name="ModelInUseBy" xml:space="preserve"><value>Used by the profiles: {0}</value></data>
+  <data name="DeleteModel" xml:space="preserve"><value>Delete files</value></data>
+  <data name="DeleteModelNamed" xml:space="preserve"><value>Delete the files of {0}</value></data>
+  <data name="DeleteModelConfirm" xml:space="preserve"><value>Delete the files of {0} ({1})? Profiles that use it ({2}) stop embedding until it is downloaded again; stored vectors are kept until the maintenance removes vectors that no profile uses.</value></data>
+  <data name="NoProfilesUseModel" xml:space="preserve"><value>none</value></data>
+  <data name="ModelDeleted" xml:space="preserve"><value>Model {0} deleted.</value></data>
+  <data name="UseThisModel" xml:space="preserve"><value>Use this model</value></data>
+  <data name="ModelAlternatives" xml:space="preserve"><value>Alternatives: embedding servers such as Ollama, LM Studio, llama.cpp or vLLM (OpenAI-compatible API) can be used with a new profile – useful for GPU servers or models outside the catalog.</value></data>
+  <data name="EmbeddingProgress" xml:space="preserve"><value>Embedding progress</value></data>
+  <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Embedding progress of {0}</value></data>
+  <data name="NoProjectsUseProfile" xml:space="preserve"><value>No project uses this profile.</value></data>
+  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1} chunks embedded · {2} project(s)</value></data>
+  <data name="ProfilePendingEstimate" xml:space="preserve"><value>{0} pending · ≈ {1}</value></data>
+  <data name="ReembedProfile" xml:space="preserve"><value>Re-embed now</value></data>
+  <data name="ReembedProfileNamed" xml:space="preserve"><value>Re-embed the projects of {0} now</value></data>
+  <data name="ReembedQueued" xml:space="preserve"><value>{0} indexing run(s) queued.</value></data>
+  <data name="UseModelTitle" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="UseModelProfileNote" xml:space="preserve"><value>Creates or updates the embedding profile "{0}" with the model's settings (task prompts, pooling, input length). Projects use it when it is the default or when it is selected on the project page.</value></data>
+  <data name="UseModelDimensions" xml:space="preserve"><value>Vector size</value></data>
+  <data name="UseModelDimensionsHint" xml:space="preserve"><value>Smaller vectors need less storage and search faster at slightly lower quality; each size is a vector space of its own.</value></data>
+  <data name="UseModelSetDefault" xml:space="preserve"><value>Make it the system default (all projects without an own profile)</value></data>
+  <data name="UseModelNoProjects" xml:space="preserve"><value>No project uses this profile yet. Make it the default or select it on a project page.</value></data>
+  <data name="UseModelAffected" xml:space="preserve"><value>{0} project(s) will use this model: {1}</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} chunks need new vectors – estimated time ≈ {1} on this machine.</value></data>
+  <data name="UseModelUpToDate" xml:space="preserve"><value>All chunks already have vectors of this model.</value></data>
+  <data name="UseModelVectorsKept" xml:space="preserve"><value>Switching the model creates a new vector space, so the affected projects must be re-embedded. Vectors of the previous model are kept until the daily maintenance removes vectors that no profile uses – switching back before then needs no re-embedding. Until the new vectors exist, semantic search of these projects finds only re-embedded chunks; keyword search keeps working.</value></data>
+  <data name="ReembedNow" xml:space="preserve"><value>Re-embed now (queue indexing runs for the affected projects)</value></data>
+  <data name="UseModelNotInstalled" xml:space="preserve"><value>The model is not installed yet. Download it in the catalog; afterwards the affected projects are embedded automatically (setting "Index automatically after a model download").</value></data>
+  <data name="UseModelApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="EstimateUnknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="LicenseDialogTitle" xml:space="preserve"><value>License of {0}</value></data>
+  <data name="LicenseDialogText" xml:space="preserve"><value>{0} is provided under the {1}. ContextIndex does not include the model: it downloads it from {2} on your request, and its use is subject to these terms. Read them before downloading.</value></data>
+  <data name="LicenseOpen" xml:space="preserve"><value>Read the {0}</value></data>
+  <data name="LicenseAccept" xml:space="preserve"><value>I have read and accept the {0}.</value></data>
+  <data name="LicenseAcceptAndDownload" xml:space="preserve"><value>Accept and download</value></data>
+  <data name="AutoIndexAfterModelDownload" xml:space="preserve"><value>Index automatically after a model download</value></data>
+  <data name="AutoIndexAfterModelDownloadHint" xml:space="preserve"><value>Queues indexing runs for the projects that use the downloaded model and still have chunks without vectors (not for projects in manual mode).</value></data>
+  <data name="ProjectProfileConsequence" xml:space="preserve"><value>Switching to {0} needs new vectors for {1} chunks of this project (≈ {2} on this machine). Old vectors are kept until the maintenance removes unused ones; until then semantic search of this project finds only re-embedded chunks.</value></data>
+  <data name="ProjectProfileNoReembed" xml:space="preserve"><value>All chunks of this project already have vectors of {0}; switching needs no re-embedding.</value></data>
+  <data name="ProjectProfileAutoReembed" xml:space="preserve"><value>Saving queues an indexing run that computes them.</value></data>
+  <data name="ProjectProfileManualReembed" xml:space="preserve"><value>The project is indexed manually: start an indexing run after saving.</value></data>
 </root>

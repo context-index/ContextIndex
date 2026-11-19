@@ -6,6 +6,8 @@
 @using ContextIndex.Core.Settings
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Indexing.Embedding
+@using ContextIndex.Core.Security
 @inject ModelDownloadService Downloads
 @inject EmbeddingService Embeddings
 @inject DataPaths Paths
@@ -21,20 +23,53 @@
 
 <MudPaper Outlined="true" Class="pa-4 mb-4">
     <MudText Typo="Typo.h6" Class="ci-section-title">@L["ModelCatalog"]</MudText>
+    <MudText Typo="Typo.body2" Class="mb-1">@L["ModelCatalogIntro"]</MudText>
     <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ModelCatalogHint", Paths.ModelsDirectory]</MudText>
     @foreach (var model in ModelCatalog.Models)
     {
         var state = states.GetValueOrDefault(model.Id) ?? Downloads.GetState(model.Id);
+        var badge = ModelAdvice.BadgeKey(model.Recommendation);
+        var users = UsersOf(model);
         <MudPaper Outlined="true" Class="pa-3 mb-2" @key="model.Id">
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
                 <MudIcon Icon="@Icons.Material.Filled.Psychology" Color="Color.Primary" />
                 <div style="flex:1 1 320px;min-width:0">
-                    <MudText Typo="Typo.subtitle1">@model.DisplayName</MudText>
-                    <MudText Typo="Typo.body2" Class="ci-muted">@model.Description</MudText>
-                    <MudText Typo="Typo.caption" Class="ci-muted">
-                        @L["ModelFacts", model.Dimensions, model.MaxTokens, Ui.Bytes(model.TotalBytes), model.License] ·
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                        <MudText Typo="Typo.subtitle1">@model.DisplayName</MudText>
+                        @if (badge is not null)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="@ModelAdvice.BadgeColor(model.Recommendation)" Variant="Variant.Outlined" Class="ci-chip">@L[badge]</MudChip>
+                        }
+                        @if (model.RequiresLicenseAcceptance)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.Gavel" Class="ci-chip">@L["LicenseAcceptanceRequired"]</MudChip>
+                        }
+                    </MudStack>
+                    <MudText Typo="Typo.body2">@L[ModelAdvice.AdviceKey(model)]</MudText>
+                    <MudText Typo="Typo.body2" Class="ci-muted">@Description(model)</MudText>
+                    <MudText Typo="Typo.caption" Class="ci-muted d-block">
+                        @L["ModelFactsExtended", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), model.Languages, model.Variant]
+                        @if (model.MatryoshkaDimensions.Count > 0)
+                        {
+                            <span> · @L["ModelMatryoshka", string.Join(", ", model.MatryoshkaDimensions)]</span>
+                        }
+                    </MudText>
+                    <MudText Typo="Typo.caption" Class="ci-muted d-block">
+                        @L["ModelSizes", Ui.Bytes(model.TotalBytes), state.Installed ? Ui.Bytes(state.InstalledBytes) : "–"] ·
+                        @L["ModelLicense"] <MudLink Href="@model.LicenseUrl" Target="_blank" rel="noopener" Typo="Typo.caption">@model.License</MudLink> ·
                         <MudLink Href="@model.Repository" Target="_blank" rel="noopener" Typo="Typo.caption">@model.Repository</MudLink>
                     </MudText>
+                    @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
+                    {
+                        <MudText Typo="Typo.caption" Class="ci-muted d-block">
+                            @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)] ·
+                            @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
+                        </MudText>
+                    }
+                    @if (users.Count > 0)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</MudText>
+                    }
                 </div>
                 @if (state.Downloading)
                 {
@@ -45,6 +80,8 @@
                     <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Icon="@Icons.Material.Filled.CheckCircle" Class="ci-chip">@L["Installed"]</MudChip>
                     <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.VerifiedUser" OnClick="() => VerifyAsync(model.Id)"
                                Disabled="@verifying.Contains(model.Id)">@L["Verify"]</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline" OnClick="() => DeleteModelAsync(model)"
+                               aria-label="@L["DeleteModelNamed", model.DisplayName]">@L["DeleteModel"]</MudButton>
                 }
                 else
                 {
@@ -52,6 +89,7 @@
                 }
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download" OnClick="() => DownloadAsync(model)"
                            Disabled="state.Downloading">@(state.Installed ? L["Redownload"] : L["Download"])</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="() => OpenUse(model)">@L["UseThisModel"]</MudButton>
             </MudStack>
             @if (state.Downloading)
             {
@@ -71,6 +109,7 @@
             </MudText>
         </MudPaper>
     }
+    <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["ModelAlternatives"]</MudText>
 </MudPaper>
 
 <MudPaper Outlined="true" Class="pa-4">
@@ -82,6 +121,7 @@
             <MudTh>@L["Model"]</MudTh>
             <MudTh>@L["Endpoint"]</MudTh>
             <MudTh>@L["Status"]</MudTh>
+            <MudTh>@L["EmbeddingProgress"]</MudTh>
             <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
         </HeaderContent>
         <RowTemplate>
@@ -114,8 +154,34 @@
                     <MudText Typo="Typo.caption" Color="@(test.Ok ? Color.Success : Color.Error)" Class="d-block">@test.Message</MudText>
                 }
             </MudTd>
+            <MudTd DataLabel="@L["EmbeddingProgress"]">
+                @if (UsageOf(context) is { } u)
+                {
+                    @if (u.ProjectIds.Count == 0)
+                    {
+                        <MudText Typo="Typo.caption" Class="ci-muted">@L["NoProjectsUseProfile"]</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["ProfileEmbedded", u.Embedded.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.Chunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.ProjectIds.Count]</MudText>
+                        <MudProgressLinear Value="@(u.Chunks == 0 ? 100 : 100.0 * u.Embedded / u.Chunks)" Color="@(u.Pending == 0 ? Color.Success : Color.Info)" Rounded="true"
+                                           aria-label="@L["EmbeddingProgressNamed", context.DisplayName]" />
+                        @if (u.Pending > 0)
+                        {
+                            <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["ProfilePendingEstimate", u.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(context, u.Pending)]</MudText>
+                        }
+                    }
+                }
+            </MudTd>
             <MudTd>
                 <MudStack Row="true" Spacing="0" Justify="Justify.FlexEnd">
+                    @if (UsageOf(context) is { ProjectIds.Count: > 0 } reembedUsage)
+                    {
+                        <MudTooltip Text="@L["ReembedProfile"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.Autorenew" OnClick="() => ReembedProfileAsync(reembedUsage)" Disabled="@reembedding.Contains(context.Id)"
+                                           aria-label="@L["ReembedProfileNamed", context.DisplayName]" />
+                        </MudTooltip>
+                    }
                     <MudTooltip Text="@L["TestProfile"]">
                         <MudIconButton Icon="@Icons.Material.Filled.Science" OnClick="() => TestAsync(context)" Disabled="@testing.Contains(context.Id)"
                                        aria-label="@L["TestProfileNamed", context.DisplayName]" />
@@ -224,6 +290,75 @@
     </DialogActions>
 </MudDialog>
 
+
+<MudDialog @bind-Visible="useOpen" Options="dialogOptions" AriaLabel="@L["UseThisModel"]">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@(useModel is null ? "" : L["UseModelTitle", useModel.DisplayName])</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (useModel is not null)
+        {
+            <MudText Typo="Typo.body2" Class="mb-3">@L["UseModelProfileNote", UseProfileId]</MudText>
+            @if (useModel.MatryoshkaDimensions.Count > 0)
+            {
+                <MudSelect T="int" Value="useDimensions" ValueChanged="UseDimensionsChanged" Label="@L["UseModelDimensions"]" Variant="Variant.Outlined"
+                           HelperText="@L["UseModelDimensionsHint"]" Class="mb-3">
+                    <MudSelectItem T="int" Value="0">@useModel.Dimensions</MudSelectItem>
+                    @foreach (var size in useModel.MatryoshkaDimensions)
+                    {
+                        <MudSelectItem T="int" Value="size">@size</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            <MudSwitch T="bool" Value="useAsDefault" ValueChanged="UseAsDefaultChanged" Label="@L["UseModelSetDefault"]" Color="Color.Primary" />
+            @if (usePreview is { } preview)
+            {
+                @if (preview.ProjectIds.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">@L["UseModelNoProjects"]</MudAlert>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="mt-2">@L["UseModelAffected", preview.ProjectIds.Count, string.Join(", ", preview.ProjectIds)]</MudText>
+                    <MudAlert Severity="@(preview.Pending > 0 ? Severity.Warning : Severity.Success)" Dense="true" Class="mt-2">
+                        @(preview.Pending > 0
+                            ? L["UseModelReembedEstimate", preview.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(usePreview.Profile, preview.Pending)]
+                            : L["UseModelUpToDate"])
+                    </MudAlert>
+                    <MudText Typo="Typo.body2" Class="ci-muted mt-2">@L["UseModelVectorsKept"]</MudText>
+                    <MudCheckBox T="bool" @bind-Value="useReembed" Label="@L["ReembedNow"]" Color="Color.Primary" Disabled="@(preview.Pending == 0)" />
+                }
+            }
+            @if (!Downloads.GetState(useModel.Id).Installed)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">@L["UseModelNotInstalled"]</MudAlert>
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => useOpen = false">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ApplyUseAsync" Disabled="saving">@L["UseModelApply"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="licenseOpen" Options="dialogOptions" AriaLabel="@L["LicenseDialogTitle", licenseModel?.DisplayName ?? ""]">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@L["LicenseDialogTitle", licenseModel?.DisplayName ?? ""]</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (licenseModel is not null)
+        {
+            <MudText Typo="Typo.body2" Class="mb-2">@L["LicenseDialogText", licenseModel.DisplayName, licenseModel.License, licenseModel.Repository]</MudText>
+            <MudLink Href="@licenseModel.LicenseUrl" Target="_blank" rel="noopener">@L["LicenseOpen", licenseModel.License]</MudLink>
+            <MudCheckBox T="bool" @bind-Value="licenseAccepted" Label="@L["LicenseAccept", licenseModel.License]" Color="Color.Primary" Class="mt-3" />
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => licenseOpen = false">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!licenseAccepted)" OnClick="AcceptLicenseAndDownloadAsync">@L["LicenseAcceptAndDownload"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
 @code {
     private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true };
     private readonly Dictionary<string, ModelInstallState> states = new(StringComparer.OrdinalIgnoreCase);
@@ -244,6 +379,7 @@
     {
         RefreshStates();
         await LoadProfilesAsync();
+        await LoadUsageAsync();
         if (states.Values.Any(s => s.Downloading)) StartPolling();
     }
 
@@ -266,18 +402,37 @@
             var confirmed = await Dialogs.ShowMessageBoxAsync(L["Redownload"], L["RedownloadConfirm", model.DisplayName], yesText: L["Download"], cancelText: L["Cancel"]);
             if (confirmed != true) return;
         }
+        if (model.RequiresLicenseAcceptance)
+        {
+            // Explicit acceptance first (license dialog); the acceptance is recorded in the audit log.
+            licenseModel = model;
+            licenseAccepted = false;
+            licenseOpen = true;
+            return;
+        }
+        await StartDownloadAsync(model, licenseAccepted: false);
+    }
+
+    private async Task StartDownloadAsync(CatalogModel model, bool licenseAccepted)
+    {
         var ok = await TryAsync(async () =>
         {
             await RequireAdministratorAsync();
-            if (!Downloads.StartDownload(model.Id)) throw new InvalidOperationException(L["DownloadAlreadyRunning"]);
+            if (!Downloads.StartDownload(model.Id, licenseAccepted)) throw new InvalidOperationException(L["DownloadAlreadyRunning"]);
         }, L["DownloadStarted", model.DisplayName]);
         verification.Remove(model.Id);
         RefreshStates();
         if (ok) StartPolling();
-        if (ok) await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+        if (ok) await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
-            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id,
-        }, ct)));
+            var audit = sp.Get<IAuditLog>();
+            if (licenseAccepted)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl})",
+                }, ct);
+            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id }, ct);
+        }));
     }
 
     /// <summary>Polls the download state every second while a download is running.</summary>
@@ -297,7 +452,11 @@
                 var before = states.Values.Count(s => s.Installed);
                 RefreshStates();
                 var stillRunning = states.Values.Any(s => s.Downloading);
-                if (!stillRunning && states.Values.Count(s => s.Installed) > before) Snackbar.Add(L["DownloadFinished"], Severity.Success);
+                if (!stillRunning && states.Values.Count(s => s.Installed) > before)
+                {
+                    Snackbar.Add(L["DownloadFinished"], Severity.Success);
+                    await LoadUsageAsync();
+                }
                 await InvokeAsync(StateHasChanged);
                 if (!stillRunning) break;
             }
@@ -467,5 +626,199 @@
         {
             testing.Remove(profile.Id);
         }
+    }
+
+    // ---- Catalog: usage, license, delete, "use this model" ----
+
+    private IReadOnlyList<EmbeddingProfileUsage> usage = [];
+    private CatalogModel? useModel;
+    private EmbeddingProfileUsage? usePreview;
+    private int useDimensions;
+    private bool useAsDefault;
+    private bool useReembed = true;
+    private bool useOpen;
+    private CatalogModel? licenseModel;
+    private bool licenseAccepted;
+    private bool licenseOpen;
+    private readonly HashSet<string> reembedding = new(StringComparer.Ordinal);
+    private PeriodicTimer? usagePoll;
+
+    private string UseProfileId => useModel is null ? "" : ModelCatalog.SafeDirectoryName(useModel.Id) + (useDimensions > 0 ? $"-d{useDimensions}" : "");
+
+    private string Description(CatalogModel model)
+    {
+        var text = L[ModelAdvice.DescriptionKey(model)];
+        return text.ResourceNotFound ? model.Description : text.Value;
+    }
+
+    private IReadOnlyList<EmbeddingProfileUsage> UsersOf(CatalogModel model) =>
+        usage.Where(u => ModelAdvice.Catalog(u.Profile)?.Id == model.Id).ToList();
+
+    private EmbeddingProfileUsage? UsageOf(EmbeddingProfile profile) => usage.FirstOrDefault(u => u.Profile.Id == profile.Id);
+
+    private string EstimateText(EmbeddingProfile profile, long chunks) =>
+        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? ModelAdvice.Duration(duration) : L["EstimateUnknown"].Value;
+
+    private async Task LoadUsageAsync()
+    {
+        await TryAsync(async () => usage = await QueryAdminAsync((sp, _, ct) => sp.Get<EmbeddingModelUsageService>().GetUsageAsync(ct)));
+        if (usagePoll is null && usage.Any(u => u.Pending > 0 && u.ProjectIds.Count > 0)) StartUsagePolling();
+    }
+
+    /// <summary>Refreshes the embedding progress every 10 seconds while chunks are waiting for vectors.</summary>
+    private void StartUsagePolling()
+    {
+        usagePoll = new PeriodicTimer(TimeSpan.FromSeconds(10));
+        _ = PollUsageAsync(usagePoll);
+    }
+
+    private async Task PollUsageAsync(PeriodicTimer timer)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(Aborted))
+            {
+                usage = await QueryAdminAsync((sp, _, ct) => sp.Get<EmbeddingModelUsageService>().GetUsageAsync(ct));
+                await InvokeAsync(StateHasChanged);
+                if (!usage.Any(u => u.Pending > 0 && u.ProjectIds.Count > 0)) break;
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or AccessDeniedException)
+        {
+            // Page closed or permissions changed.
+        }
+        finally
+        {
+            timer.Dispose();
+            if (ReferenceEquals(usagePoll, timer)) usagePoll = null;
+        }
+    }
+
+    private async Task ReembedProfileAsync(EmbeddingProfileUsage profileUsage)
+    {
+        reembedding.Add(profileUsage.Profile.Id);
+        var queued = 0;
+        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            queued = await sp.Get<EmbeddingModelUsageService>().EnqueueAsync(profileUsage.ProjectIds, scope.DisplayName, ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.reembed", Target = profileUsage.Profile.Id,
+                Details = string.Join(", ", profileUsage.ProjectIds),
+            }, ct);
+        }));
+        reembedding.Remove(profileUsage.Profile.Id);
+        if (ok) Snackbar.Add(L["ReembedQueued", queued], Severity.Success);
+        await LoadUsageAsync();
+    }
+
+    private async Task OpenUse(CatalogModel model)
+    {
+        useModel = model;
+        useDimensions = 0;
+        var existing = profiles.FirstOrDefault(p => p.Id == ModelCatalog.SafeDirectoryName(model.Id));
+        useAsDefault = existing?.IsDefault == true;
+        useReembed = true;
+        usePreview = null;
+        useOpen = true;
+        await RefreshUsePreviewAsync();
+    }
+
+    private async Task UseDimensionsChanged(int dimensions)
+    {
+        useDimensions = dimensions;
+        await RefreshUsePreviewAsync();
+    }
+
+    private async Task UseAsDefaultChanged(bool value)
+    {
+        useAsDefault = value;
+        await RefreshUsePreviewAsync();
+    }
+
+    private EmbeddingProfile BuildUseProfile()
+    {
+        var model = useModel!;
+        var id = UseProfileId;
+        var existing = profiles.FirstOrDefault(p => p.Id == id);
+        var profile = ModelCatalog.CreateProfile(model, id, useDimensions > 0 ? $"{model.DisplayName} · {useDimensions}" : model.DisplayName, useDimensions);
+        profile.IsDefault = useAsDefault || existing?.IsDefault == true;
+        if (existing is not null) profile.CreatedAt = existing.CreatedAt;
+        return profile;
+    }
+
+    private async Task RefreshUsePreviewAsync()
+    {
+        if (useModel is null) return;
+        var candidate = BuildUseProfile();
+        await TryAsync(async () => usePreview = await QueryAdminAsync((sp, _, ct) => sp.Get<EmbeddingModelUsageService>().PreviewAsync(candidate, useAsDefault, ct)));
+    }
+
+    private async Task ApplyUseAsync()
+    {
+        if (useModel is null) return;
+        var profile = BuildUseProfile();
+        var previous = profiles.FirstOrDefault(p => p.Id == profile.Id);
+        var reembed = useReembed && usePreview is { Pending: > 0 };
+        var queued = 0;
+        saving = true;
+        var ok = await TryAsync(async () =>
+        {
+            await ExecuteAdminAsync(async (sp, scope, ct) =>
+            {
+                await sp.Get<IEmbeddingProfileStore>().SaveAsync(profile, ct);
+                await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = previous is null ? "embedding-profile.created" : "embedding-profile.updated",
+                    Target = profile.Id, Details = $"{profile.ModelKey}{(profile.IsDefault ? " (default)" : "")}",
+                }, ct);
+            });
+            Embeddings.Invalidate();
+            if (reembed)
+            {
+                await ExecuteAdminAsync(async (sp, scope, ct) =>
+                {
+                    var preview = await sp.Get<EmbeddingModelUsageService>().PreviewAsync(profile, profile.IsDefault, ct);
+                    queued = await sp.Get<EmbeddingModelUsageService>().EnqueueAsync(preview.ProjectIds, scope.DisplayName, ct);
+                });
+            }
+        }, L["ProfileSaved"]);
+        saving = false;
+        if (!ok) return;
+        if (queued > 0) Snackbar.Add(L["ReembedQueued", queued], Severity.Success);
+        useOpen = false;
+        await LoadProfilesAsync();
+        await LoadUsageAsync();
+    }
+
+    private async Task AcceptLicenseAndDownloadAsync()
+    {
+        if (licenseModel is not { } model || !licenseAccepted) return;
+        licenseOpen = false;
+        await StartDownloadAsync(model, licenseAccepted: true);
+    }
+
+    private async Task DeleteModelAsync(CatalogModel model)
+    {
+        var users = UsersOf(model);
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["DeleteModel"],
+            L["DeleteModelConfirm", model.DisplayName, Ui.Bytes(Downloads.GetState(model.Id).InstalledBytes),
+                users.Count == 0 ? L["NoProfilesUseModel"].Value : string.Join(", ", users.Select(u => u.Profile.DisplayName))],
+            yesText: L["DeleteModel"], cancelText: L["Cancel"]);
+        if (confirmed != true) return;
+        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            Downloads.Delete(model.Id);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.deleted", Target = model.Id }, ct);
+        }), L["ModelDeleted", model.DisplayName]);
+        if (!ok) return;
+        verification.Remove(model.Id);
+        RefreshStates();
+    }
+
+    protected override void OnDispose()
+    {
+        usagePoll?.Dispose();
+        base.OnDispose();
     }
 }
