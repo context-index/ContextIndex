@@ -9,7 +9,7 @@ when an administrator requests it, from pinned Hugging Face revisions, and every
 
 | Model (catalog id) | Recommendation | Variant | Download | Vector size | Max. tokens | License |
 |---|---|---|---|---|---|---|
-| multilingual-e5-small (`multilingual-e5-small`) | **Fast (default)** | int8 (`onnx/model_quantized.onnx`) | 135 MB | 384 | 512 | MIT |
+| multilingual-e5-small (`multilingual-e5-small`) | **Fastest** (factory default) | int8 (`onnx/model_quantized.onnx`) | 135 MB | 384 | 512 | MIT |
 | EmbeddingGemma 300M (`embeddinggemma-300m`) | **Best quality, also for code** | 4-bit weights (`onnx/model_q4.onnx` + `model_q4.onnx_data`) | 217 MB | 768 (512, 256, 128) | 2,048 | Gemma Terms of Use |
 | Qwen3-Embedding 0.6B (`qwen3-embedding-0.6b`) | High quality, large | fp32 (`onnx/model.onnx` + `model.onnx_data`) | 2.4 GB | 1,024 (768, 512, 256, 128) | 32,768 | Apache-2.0 |
 | BGE-M3 (`bge-m3`) | High quality, large | fp32 (`onnx/model.onnx` + `model.onnx_data` + `Constant_7_attr__value`) | 2.3 GB | 1,024 | 8,192 | MIT |
@@ -23,7 +23,7 @@ chunks of at most 2,400 characters fit completely); multilingual-e5-small is lim
 
 Based on the measurements below (Recall@10 / MRR@10 on 111 queries, passage throughput on the CPU):
 
-* **multilingual-e5-small – Fast (default).** The smallest and by far the quickest model (68 chunks/s); hybrid search finds
+* **multilingual-e5-small – Fastest (factory default).** The smallest and by far the quickest model (68 chunks/s); hybrid search finds
   the relevant document in the top 10 for 95.5 % of the queries (MRR@10 0.687). The right choice for large repositories, slow
   machines and as a start.
 * **EmbeddingGemma 300M – best quality, also for code.** The highest MRR@10 of the catalog in semantic (0.795) and hybrid

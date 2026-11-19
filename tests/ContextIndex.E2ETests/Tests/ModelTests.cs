@@ -144,7 +144,7 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
     {
         await GotoAsync("/admin/models");
         var e5 = CatalogEntry;
-        await Expect(e5).ToContainTextAsync("Fast (default)");
+        await Expect(e5).ToContainTextAsync("Fastest");
         await Expect(e5.GetByTestId("model-measured")).ToContainTextAsync("Recall@10");
         // The model behind the default profile is marked and offers no redundant "Use this model".
         await Expect(e5.GetByTestId("model-default-badge")).ToHaveTextAsync("Default model");
