@@ -14,12 +14,13 @@
     <ChildContent>
         <MenuItem Href="/account/profile" Icon="@Icons.User">@L["Profile"]</MenuItem>
         <MenuItem Href="/account/api-keys" Icon="@Icons.Key">@L["ApiKeys"]</MenuItem>
-        <form method="post" action="/account/logout" class="ci-user-logout">
-            <AntiforgeryToken />
-            <MenuItem Type="submit" Icon="@Icons.Logout">@L["SignOut"]</MenuItem>
-        </form>
+        <MenuItem Type="submit" Icon="@Icons.Logout" form="ci-logout-form">@L["SignOut"]</MenuItem>
     </ChildContent>
 </Menu>
+@* The sign-out form stays in the page (also in the prerendered HTML) so its antiforgery token exists while the menu is closed. *@
+<form id="ci-logout-form" method="post" action="/account/logout" hidden>
+    <AntiforgeryToken />
+</form>
 
 @code {
     [Parameter, EditorRequired] public string UserName { get; set; } = "";
