@@ -134,8 +134,8 @@ public static class ModelCatalog
         },
         new CatalogModel(
             Id: Qwen3EmbeddingId,
-            DisplayName: "Qwen3-Embedding 0.6B (int8, 1024 dimensions)",
-            Description: "Alibaba's Qwen3 embedding model (over 100 natural and programming languages). About 625 MB.",
+            DisplayName: "Qwen3-Embedding 0.6B (fp32, 1024 dimensions)",
+            Description: "Alibaba's Qwen3 embedding model (over 100 natural and programming languages) in full precision. About 2.4 GB.",
             Repository: "https://huggingface.co/onnx-community/Qwen3-Embedding-0.6B-ONNX",
             Revision: "c25a394dd583836952667c12f008335071b3f43d",
             Dimensions: 1024,
@@ -145,11 +145,15 @@ public static class ModelCatalog
             License: "Apache-2.0",
             Files:
             [
-                new ModelFile("onnx/model_int8.onnx", ModelFileName, "6d0ea863f78b4a84afa3c7fcba1ec341572b5e28121aef77b7092b1dfdf679c7", 613_527_539),
+                new ModelFile("onnx/model.onnx", ModelFileName, "bf27b2f3f9ef9c32ca337d75b361fa99439deaeaefe82e4701b2dbd8439197cc", 307_161_415),
+                new ModelFile("onnx/model.onnx_data", "model.onnx_data", "f0a61604465929a27e68aa6217c8c89ec6186572f0209fdb7711adda48a9b9a9", 2_093_436_928),
                 new ModelFile("tokenizer.json", TokenizerFileName, "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a", 11_423_705),
             ])
         {
-            Variant = "int8 (onnx/model_int8.onnx)",
+            // Full precision on purpose. Compared with the official PyTorch model (sentence vectors of 24 queries and passages), the
+            // fp32 export matches (cosine 1.0000), the 4-bit export reaches 0.944 on average and the int8 export only 0.853 (minimum
+            // 0.61), which cost it its whole quality advantage in the retrieval evaluation (docs/EMBEDDINGS.md).
+            Variant = "fp32 (onnx/model.onnx + external data)",
             Pooling = EmbeddingPooling.LastToken,
             Recommendation = ModelRecommendation.BestQuality,
             Languages = "over 100 natural and programming languages",
