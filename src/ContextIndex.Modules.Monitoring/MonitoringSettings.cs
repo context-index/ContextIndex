@@ -86,8 +86,10 @@ public sealed class MonitoringSettings
 public interface IMonitoringSettingsStore
 {
     Task<MonitoringSettings> GetAsync(CancellationToken cancellationToken = default);
-    /// <summary>The last loaded settings without a database round trip (defaults before the first load).</summary>
+    /// <summary>The last loaded settings without a database round trip (defaults before the first load); a copy.</summary>
     MonitoringSettings Current { get; }
+    /// <summary>The last loaded settings without copying (request path); callers must not modify it.</summary>
+    MonitoringSettings Snapshot { get; }
     Task SaveAsync(MonitoringSettings settings, string? actor, string? actorId, CancellationToken cancellationToken = default);
 }
 
@@ -101,6 +103,7 @@ public sealed class MonitoringSettingsStore(IServiceScopeFactory scopeFactory) :
     private DateTimeOffset loadedAt = DateTimeOffset.MinValue;
 
     public MonitoringSettings Current => current.Clone();
+    public MonitoringSettings Snapshot => current;
 
     public async Task<MonitoringSettings> GetAsync(CancellationToken cancellationToken = default)
     {

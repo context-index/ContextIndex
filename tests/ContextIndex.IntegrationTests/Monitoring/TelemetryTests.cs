@@ -9,6 +9,7 @@ internal sealed class FixedSettings(MonitoringSettings? settings = null) : IMoni
 {
     public MonitoringSettings Value { get; set; } = settings ?? new MonitoringSettings();
     public MonitoringSettings Current => Value.Clone();
+    public MonitoringSettings Snapshot => Value;
     public Task<MonitoringSettings> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(Value.Clone());
     public Task SaveAsync(MonitoringSettings settings, string? actor, string? actorId, CancellationToken cancellationToken = default)
     {

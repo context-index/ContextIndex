@@ -117,6 +117,10 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
             Assert.Equal(HttpStatusCode.Forbidden, (await maintainer.PostAsync(path, null, TestContext.Current.CancellationToken)).StatusCode);
         }
         Assert.Equal(HttpStatusCode.Forbidden, (await reader.PutAsJsonAsync("/api/v1/admin/monitoring/settings", new MonitoringSettings(), TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await maintainer.PostAsJsonAsync("/api/v1/admin/monitoring/reference-queries",
+            new { query = "x", expectedPath = "y" }, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.DeleteAsync("/api/v1/admin/monitoring/reference-queries/1", TestContext.Current.CancellationToken)).StatusCode);
+        Assert.True((await adminKey.DeleteAsync("/api/v1/admin/monitoring/reference-queries/1", TestContext.Current.CancellationToken)).StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
         // Without the CSRF header a cookie session cannot change anything.
         var noCsrf = fixture.CreateClient(new() { AllowAutoRedirect = false, HandleCookies = true });
         Assert.Equal(HttpStatusCode.Redirect, (await WebTestFactory.PostLoginAsync(noCsrf, "admin", WebTestFactory.AdminPassword)).StatusCode);

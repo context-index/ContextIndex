@@ -95,10 +95,10 @@ public sealed class RequestTelemetry(MonitoringOptions options, IMonitoringSetti
         "Duration of HTTP API requests and MCP tool calls.");
 
     /// <summary>False when monitoring is disabled by configuration or by the administrator.</summary>
-    public bool Enabled => options.Enabled && settings.Current.CollectionEnabled;
+    public bool Enabled => options.Enabled && settings.Snapshot.CollectionEnabled;
 
     /// <summary>Whether MCP clientInfo labels may be stored (administrator setting).</summary>
-    public bool StoreClientLabels => settings.Current.StoreMcpClientLabels;
+    public bool StoreClientLabels => settings.Snapshot.StoreMcpClientLabels;
 
     /// <summary>Observations merged into "(other)" because of the per-minute series limit (since start).</summary>
     public long Collapsed => Interlocked.Read(ref dropped);
