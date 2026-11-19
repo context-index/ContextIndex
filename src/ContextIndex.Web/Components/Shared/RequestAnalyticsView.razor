@@ -1,0 +1,129 @@
+@using ContextIndex.Modules.Monitoring.Analytics
+@inject IStringLocalizer<SharedResource> L
+@* Request analytics (HTTP API, MCP tool calls, project usage): totals, rate, status distribution, latency percentiles,
+   payload sizes, request and error trend, top and slowest groups. Percentiles are estimated from latency histograms. *@
+<div class="ci-stack" data-testid="request-analytics">
+    @foreach (var warning in Warnings)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="analytics-warning">@warning</Callout>
+    }
+    <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="analytics-totals">
+        <StatTile Label="@L["Requests"]" Value="@MonitoringUi.Number(T.Requests)" Icon="@Icons.Activity" Hint="@L["PerSecondValue", MonitoringUi.Rate(T.RequestsPerSecond)]" data-testid="total-requests" />
+        <StatTile Label="@L["Failures"]" Value="@MonitoringUi.Number(T.Failures)" Icon="@Icons.ErrorCircle" Hint="@L["ErrorRateValue", MonitoringUi.Percent(T.ErrorRatePercent)]" />
+        <StatTile Label="@L["LatencyP50P95"]" Value="@($"{MonitoringUi.Ms(T.P50Ms)} / {MonitoringUi.Ms(T.P95Ms)}")" Icon="@Icons.Timer"
+                  Hint="@L["LatencyP99Max", MonitoringUi.Ms(T.P99Ms), MonitoringUi.Ms(T.MaxMs), MonitoringUi.Ms(T.AverageMs)]" />
+        <StatTile Label="@L["PayloadSizes"]" Value="@MonitoringUi.Bytes(T.AverageResponseBytes)" Icon="@Icons.Download"
+                  Hint="@L["PayloadTotals", Ui.Bytes(T.RequestBytes), Ui.Bytes(T.ResponseBytes)]" />
+        <StatTile Label="@L["RejectedRequests"]" Value="@MonitoringUi.Number(T.RateLimited + T.AuthFailures)" Icon="@Icons.Shield"
+                  Hint="@L["RejectedSplit", T.RateLimited, T.AuthFailures]" />
+        <StatTile Label="@L["TimeoutsCancellations"]" Value="@($"{MonitoringUi.Number(T.Timeouts)} / {MonitoringUi.Number(T.Cancellations)}")" Icon="@Icons.Clock"
+                  Hint="@L["TimeoutRateValue", MonitoringUi.Percent(T.TimeoutRatePercent)]" />
+        @if (ShowCallers)
+        {
+            <StatTile Label="@L["DistinctCallers"]" Value="@MonitoringUi.Number(Analytics.DistinctCallers)" Icon="@Icons.Users" />
+        }
+        @if (ShowTokens)
+        {
+            <StatTile Label="@L["EstimatedTokens"]" Value="@Ui.Compact(T.EstimatedTokens)" Icon="@Icons.Lines" Hint="@L["EstimatedTokensHint"]" />
+        }
+    </div>
+
+    <div class="ci-grid-2">
+        <Section Title="@L["RequestTrend"]" Level="3" Description="@ResolutionText">
+            <LineChart Title="@L["RequestTrend"]" ShowLegend="true" Height="160" From="Analytics.From" To="Analytics.To" MaxGap="MonitoringUi.GapFor(Analytics.ResolutionMinutes)"
+                       EmptyText="@L["NoRequestsInPeriod"]" ValueFormat="v => MonitoringUi.Number((long)Math.Round(v))" TestId="request-trend"
+                       Series="@([new ChartSeries(L["Requests"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.Requests)).ToList()), new ChartSeries(L["Failures"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.Failures)).ToList()), new ChartSeries(L["RejectedRequests"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.RateLimited + p.AuthFailures)).ToList())])" />
+        </Section>
+        <Section Title="@L["LatencyTrend"]" Level="3" Description="@ResolutionText">
+            <LineChart Title="@L["LatencyTrend"]" ShowLegend="true" Height="160" From="Analytics.From" To="Analytics.To" MaxGap="MonitoringUi.GapFor(Analytics.ResolutionMinutes)"
+                       EmptyText="@L["NoRequestsInPeriod"]" ValueFormat="v => MonitoringUi.Ms(v)" Threshold="SlowThresholdMs" ThresholdLabel="@L["SlowRequestThreshold"]"
+                       Series="@([new ChartSeries(L["LatencyP95"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.P95Ms)).ToList()), new ChartSeries(L["LatencyAverage"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.AverageMs)).ToList())])" />
+        </Section>
+        <Section Title="@L["StatusDistribution"]" Level="3" data-testid="status-distribution">
+            <BarList Title="@L["StatusDistribution"]" Items="@(Analytics.StatusCodes.Select(s => new BarList.Bar(StatusLabel(s.Name), s.Count)).ToList())" MaxItems="10" />
+        </Section>
+        <Section Title="@L["SlowestGroups", GroupTitle]" Level="3" Description="@L["SlowestGroupsHint"]" data-testid="slowest-groups">
+            <BarList Title="@L["SlowestGroups", GroupTitle]" Items="@(Analytics.Groups.Where(g => g.Stats.Requests > 0).OrderByDescending(g => g.Stats.P95Ms).Take(8).Select(g => new BarList.Bar(Label(g.Key), (long)Math.Round(g.Stats.P95Ms))).ToList())" MaxItems="8" />
+        </Section>
+    </div>
+
+    <Section Title="@L["TopGroups", GroupTitle]" Level="3" Flush="true" Description="@(Analytics.Truncated ? L["AnalyticsTruncated"].Value : null)">
+        <DataTable Items="Analytics.Groups" Caption="@L["TopGroups", GroupTitle]" MinWidth="980px" TestId="analytics-groups" Key="g => g.Key">
+            <HeaderContent>
+                <SortHeader Title="@GroupTitle" SortBy="g => g.Key" />
+                <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
+                <SortHeader Title="@L["PerSecond"]" SortBy="g => g.Stats.RequestsPerSecond" Numeric="true" />
+                <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" />
+                <SortHeader Title="@L["LatencyP50"]" SortBy="g => g.Stats.P50Ms" Numeric="true" />
+                <SortHeader Title="@L["LatencyP95"]" SortBy="g => g.Stats.P95Ms" Numeric="true" />
+                <SortHeader Title="@L["LatencyP99"]" SortBy="g => g.Stats.P99Ms" Numeric="true" />
+                <SortHeader Title="@L["AverageResponse"]" SortBy="g => g.Stats.AverageResponseBytes" Numeric="true" />
+                @if (ShowTokens)
+                {
+                    <SortHeader Title="@L["EstimatedTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" />
+                }
+                else
+                {
+                    <SortHeader Title="@L["RejectedRequests"]" SortBy="g => g.Stats.RateLimited + g.Stats.AuthFailures" Numeric="true" />
+                }
+            </HeaderContent>
+            <RowTemplate>
+                <td><span class="ci-mono ci-small ci-break">@Label(context.Key)</span>@if (KeyHint?.Invoke(context.Key) is { } hint){<div class="ci-help">@hint</div>}</td>
+                <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
+                <td class="ci-num">@MonitoringUi.Rate(context.Stats.RequestsPerSecond)</td>
+                <td class="ci-num @(context.Stats.ErrorRatePercent > 0 ? "ci-error-text" : "")">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
+                <td class="ci-num">@MonitoringUi.Ms(context.Stats.P50Ms)</td>
+                <td class="ci-num">@MonitoringUi.Ms(context.Stats.P95Ms)</td>
+                <td class="ci-num">@MonitoringUi.Ms(context.Stats.P99Ms)</td>
+                <td class="ci-num">@MonitoringUi.Bytes(context.Stats.AverageResponseBytes)</td>
+                @if (ShowTokens)
+                {
+                    <td class="ci-num">@Ui.Compact(context.Stats.EstimatedTokens)</td>
+                }
+                else
+                {
+                    <td class="ci-num">@MonitoringUi.Number(context.Stats.RateLimited + context.Stats.AuthFailures)</td>
+                }
+            </RowTemplate>
+            <EmptyContent><EmptyState Compact="true" Icon="@Icons.Activity" Title="@L["NoRequestsInPeriod"]" /></EmptyContent>
+        </DataTable>
+    </Section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RequestAnalytics Analytics { get; set; } = default!;
+    /// <summary>Name of the grouping dimension (column title).</summary>
+    [Parameter, EditorRequired] public string GroupTitle { get; set; } = "";
+    [Parameter] public bool ShowCallers { get; set; } = true;
+    [Parameter] public bool ShowTokens { get; set; }
+    /// <summary>Display text of a group key (e.g. a user name for a user id).</summary>
+    [Parameter] public Func<string, string>? KeyLabel { get; set; }
+    /// <summary>Second line under a group key (e.g. "self-reported (untrusted)").</summary>
+    [Parameter] public Func<string, string?>? KeyHint { get; set; }
+    /// <summary>Slow request threshold of the monitoring settings (reference line of the latency chart).</summary>
+    [Parameter] public double? SlowThresholdMs { get; set; }
+
+    private RequestStats T => Analytics.Totals;
+
+    private string Label(string key) => key switch
+    {
+        "(none)" => L["GroupNone"],
+        "(other)" => L["GroupOther"],
+        _ => KeyLabel?.Invoke(key) ?? key,
+    };
+
+    private string StatusLabel(string code) => code switch
+    {
+        "499" => L["Status499"],
+        _ => code,
+    };
+
+    private string ResolutionText => L["BucketResolution", Analytics.ResolutionMinutes == 1 ? L["ResolutionMinute"] : L["ResolutionHour"]];
+
+    /// <summary>The service's threshold warnings in the UI language (values from the totals).</summary>
+    private IEnumerable<string> Warnings => Analytics.Warnings.Select(w =>
+        w.StartsWith("Error rate", StringComparison.Ordinal) ? L["WarnErrorRate", MonitoringUi.Percent(T.ErrorRatePercent)].Value
+        : w.StartsWith("P95 latency", StringComparison.Ordinal) ? L["WarnP95Latency", MonitoringUi.Ms(T.P95Ms)].Value
+        : w.StartsWith("More than", StringComparison.Ordinal) ? L["AnalyticsTruncated"].Value
+        : w);
+}

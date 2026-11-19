@@ -8,6 +8,7 @@
 @inject ShellState Shell
 @inject IIndexProgressTracker Progress
 @inject ContextIndexOptions Options
+@inject PageVisibility Visibility
 
 <AuthorizeView>
     <Authorized>
@@ -32,7 +33,15 @@
             </Sidebar>
             <TopBar>
                 <TopBar Crumbs="Crumbs" UserName="@(context.User.Identity?.Name ?? "")" Role="@RoleOf(context.User)" NavCollapsed="navCollapsed" DrawerOpen="drawerOpen"
-                        OnToggleCollapse="() => navCollapsed = !navCollapsed" OnOpenDrawer="() => drawerOpen = true" />
+                        OnToggleCollapse="() => navCollapsed = !navCollapsed" OnOpenDrawer="() => drawerOpen = true">
+                    <Status>
+                        @if (context.User.IsInRole(Roles.Administrator))
+                        {
+                            <SystemIndicator />
+                        }
+                        <NotificationBell />
+                    </Status>
+                </TopBar>
             </TopBar>
             <ChildContent>@Body</ChildContent>
         </AppShell>
@@ -103,6 +112,11 @@
 
     private string? RoleOf(System.Security.Claims.ClaimsPrincipal user) =>
         Roles.All.FirstOrDefault(user.IsInRole) is { } role ? L["Role_" + role].Value : null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && RendererInfo.IsInteractive) await Visibility.StartAsync();
+    }
 
     private void UpdateBadges()
     {

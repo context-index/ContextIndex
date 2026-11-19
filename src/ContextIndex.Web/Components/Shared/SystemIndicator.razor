@@ -1,0 +1,84 @@
+@using ContextIndex.Modules.Monitoring
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceScopeFactory ScopeFactory
+@inject UiSession Session
+@inject PageVisibility Visibility
+@inject ILoggerFactory LoggerFactory
+@* Compact live resource indicator of the top bar (administrators): "CPU 24 % | RAM 18.4 GB | GPU 42 %" (GPU only when
+   available), refreshed every few seconds while the tab is visible; an icon with a status mark on narrow screens. Opens the
+   system monitor. Values come from /api/v1/admin/monitoring/resource-indicator (OperationsService). *@
+@if (indicator is { } value)
+{
+    <a href="@MonitoringUi.SystemMonitorUrl" class="ci-sysind ci-sysind-@value.Status" data-testid="resource-indicator" data-status="@value.Status"
+       aria-label="@AccessibleName(value)" title="@AccessibleName(value)">
+        <Icon Path="@(value.Status == "warning" ? Icons.Warning : Icons.Gauge)" Size="16" StrokeWidth="2" Class="ci-sysind-icon" />
+        <span class="ci-sysind-text" aria-hidden="true">
+            <span class="ci-sysind-metric">@L["CpuShort"] <b>@MonitoringUi.Percent(value.CpuPercent)</b></span>
+            <span class="ci-sysind-sep">|</span>
+            <span class="ci-sysind-metric">@L["RamShort"] <b>@MonitoringUi.Gigabytes(value.MemoryUsedBytes)</b></span>
+            @if (value.GpuAvailable && value.GpuPercent is not null)
+            {
+                <span class="ci-sysind-sep">|</span>
+                <span class="ci-sysind-metric">@L["GpuShort"] <b>@MonitoringUi.Percent(value.GpuPercent)</b></span>
+            }
+        </span>
+    </a>
+}
+
+@code {
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
+    private ContextIndex.Modules.Monitoring.ResourceIndicator? indicator;
+    private Poller? poller;
+    private bool disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await RefreshAsync();
+        if (disposed) return;
+        poller = new Poller(() => InvokeAsync(RefreshAsync), Visibility);
+        poller.Start(Interval);
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (disposed) return;
+        try
+        {
+            // The role is re-read from the database at most every 30 seconds (UiSession); the indicator disappears for non-administrators.
+            var scope = await Session.GetScopeAsync();
+            if (!scope.IsAdministrator)
+            {
+                indicator = null;
+                poller?.Stop();
+            }
+            else
+            {
+                await using var services = ScopeFactory.CreateAsyncScope();
+                indicator = await services.ServiceProvider.GetRequiredService<OperationsService>().GetIndicatorAsync(CancellationToken.None);
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // A transient failure keeps the last value; the system monitor shows errors in detail.
+            LoggerFactory.CreateLogger<SystemIndicator>().LogDebug(ex, "Resource indicator refresh failed");
+        }
+        if (!disposed) StateHasChanged();
+    }
+
+    private string AccessibleName(ContextIndex.Modules.Monitoring.ResourceIndicator value)
+    {
+        var text = L["ResourceIndicatorName", MonitoringUi.Percent(value.CpuPercent), MonitoringUi.Gigabytes(value.MemoryUsedBytes),
+            MonitoringUi.Gigabytes(value.MemoryTotalBytes)].Value;
+        if (value.GpuAvailable && value.GpuPercent is not null) text += " " + L["ResourceIndicatorGpu", MonitoringUi.Percent(value.GpuPercent)];
+        if (value.Status == "warning") text += " " + L["ResourceIndicatorWarning"];
+        return text;
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        poller?.Dispose();
+    }
+}

@@ -213,6 +213,27 @@ if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
     });
 }
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure };
+// Page visibility for polling views (resource indicator, monitors): the circuit pauses its timers while the tab is hidden.
+const visibility = {
+    target: null,
+    bound: false,
+    /** Reports changes of document.hidden to a .NET object (method SetHidden); returns the current state. */
+    watch(reference) {
+        visibility.target = reference;
+        if (!visibility.bound) {
+            document.addEventListener("visibilitychange", () => {
+                const target = visibility.target;
+                if (target) target.invokeMethodAsync("SetHidden", document.hidden).catch(() => { /* circuit gone */ });
+            });
+            visibility.bound = true;
+        }
+        return document.hidden;
+    },
+    unwatch() {
+        visibility.target = null;
+    },
+};
 
-export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility };
+
+export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility };

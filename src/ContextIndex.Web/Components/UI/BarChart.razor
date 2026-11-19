@@ -45,7 +45,9 @@
                 <span>@label</span>
             }
         </div>
-        <table class="visually-hidden">
+        @* A table ignores width/overflow; the hidden wrapper keeps long labels from widening the page. *@
+        <div class="visually-hidden">
+        <table>
             <caption>@Title</caption>
             <thead><tr><th scope="col">@(CategoryLabel ?? L["Item"])</th><th scope="col">@(ValueLabel ?? L["Value"])</th>@if (HasSecondary){<th scope="col">@SecondaryLabel</th>}</tr></thead>
             <tbody>
@@ -55,6 +57,7 @@
                 }
             </tbody>
         </table>
+        </div>
     }
 </figure>
 

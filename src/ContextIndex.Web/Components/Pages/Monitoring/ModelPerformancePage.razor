@@ -1,0 +1,137 @@
+@page "/monitoring/models"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Monitoring.Analytics
+
+<PageTitle>@L["NavModelPerformance"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavModelPerformance"]" Subtitle="@L["ModelPerformanceSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Check" OnClick="() => LoadAsync(true)" Loading="checking" data-testid="check-availability">@L["CheckAvailability"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => LoadAsync(false)" Loading="loading">@L["Refresh"]</Button>
+        <Button Variant="ButtonVariant.Ghost" Href="/admin/models" IconEnd="@Icons.ArrowRight">@L["ManageEmbeddingModels"]</Button>
+    </PageHeader>
+
+    @if (report is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="() => LoadAsync(false)" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        var r = report;
+        <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="model-kpis">
+            <StatTile Label="@L["EmbeddingProfiles"]" Value="@r.Profiles.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)" Icon="@Icons.Chip"
+                      Hint="@L["ReindexRequiredCount", r.Profiles.Count(p => p.ReindexRequired)]" />
+            <StatTile Label="@L["ProcessMemory"]" Value="@Ui.Bytes(r.ProcessWorkingSetBytes)" Icon="@Icons.Layers" Hint="@L["ModelMemoryNote"]" />
+            <StatTile Label="@L["EmbeddingWorkers"]" Value="@r.EmbeddingParallelism.ToString(System.Globalization.CultureInfo.CurrentCulture)" Icon="@Icons.Activity"
+                      Hint="@L["AccelerationValue", string.IsNullOrEmpty(r.EmbeddingAcceleration) ? "–" : r.EmbeddingAcceleration]" />
+            <StatTile Label="@L["ModelsSize"]" Value="@Ui.Bytes(r.ModelsDirectoryBytes)" Icon="@Icons.Database" />
+        </div>
+
+        <Section Title="@L["EmbeddingProfiles"]" Flush="true" data-testid="model-profiles">
+            <DataTable Items="r.Profiles" Caption="@L["EmbeddingProfiles"]" MinWidth="1100px" TestId="model-table" Key="p => p.ProfileId">
+                <HeaderContent>
+                    <SortHeader Title="@L["Profile"]" SortBy="p => p.DisplayName" />
+                    <th scope="col">@L["Model"]</th>
+                    <SortHeader Title="@L["Dimensions"]" SortBy="p => p.Dimensions" Numeric="true" />
+                    <th scope="col">@L["Availability"]</th>
+                    <SortHeader Title="@L["EmbeddingCoverageLabel"]" SortBy="p => p.Chunks == 0 ? 0 : (double)p.EmbeddedChunks / p.Chunks" Numeric="true" />
+                    <SortHeader Title="@L["EmbeddingsPerSecond"]" SortBy="p => p.EmbeddingsPerSecond" Numeric="true" />
+                    <SortHeader Title="@L["QueryLatency"]" SortBy="p => p.QueryP95Ms" Numeric="true" />
+                    <SortHeader Title="@L["ModelFiles"]" SortBy="p => p.ModelFilesBytes" Numeric="true" />
+                </HeaderContent>
+                <RowTemplate>
+                    <td>
+                        <div class="ci-cell-title">@context.DisplayName</div>
+                        <div class="ci-cluster ci-xs">
+                            <span class="ci-mono ci-muted">@context.ProfileId</span>
+                            @if (context.IsDefault)
+                            {
+                                <Badge Tone="Tone.Accent">@L["Default"]</Badge>
+                            }
+                            @if (!context.Enabled)
+                            {
+                                <Badge>@L["Disabled"]</Badge>
+                            }
+                        </div>
+                        <div class="ci-help">@(context.Projects.Count == 0 ? L["NoProjectsUseProfile"].Value : L["UsedByProjects", string.Join(", ", context.Projects)].Value)</div>
+                    </td>
+                    <td><span class="ci-mono ci-small ci-break">@context.Provider · @context.Model</span><div class="ci-help ci-mono ci-break">@context.ModelKey</div></td>
+                    <td class="ci-num">@(context.Dimensions?.ToString() ?? "–")</td>
+                    <td>
+                        @if (context.Available is null)
+                        {
+                            <span class="ci-muted ci-small">@L["NotChecked"]</span>
+                        }
+                        else
+                        {
+                            <StatusChip Kind="@(context.Available == true ? StatusKind.Success : StatusKind.Failed)" Label="@(context.Available == true ? L["Available"].Value : L["Unavailable"].Value)"
+                                        Title="@context.AvailabilityMessage" />
+                            @if (!string.IsNullOrEmpty(context.AvailabilityMessage) && context.Available != true)
+                            {
+                                <div class="ci-help ci-break">@context.AvailabilityMessage</div>
+                            }
+                        }
+                    </td>
+                    <td class="ci-num">
+                        <div>@MonitoringUi.Percent(context.Chunks == 0 ? null : 100.0 * context.EmbeddedChunks / context.Chunks)</div>
+                        <div class="ci-help">@L["ChunksEmbeddedOf", MonitoringUi.Number(context.EmbeddedChunks), MonitoringUi.Number(context.Chunks)]</div>
+                        @if (context.ReindexRequired)
+                        {
+                            <Badge Tone="Tone.Warning" Icon="@Icons.Warning">@L["PendingChunksCount", MonitoringUi.Number(context.PendingChunks)]</Badge>
+                        }
+                    </td>
+                    <td class="ci-num">@MonitoringUi.Rate(context.EmbeddingsPerSecond)</td>
+                    <td class="ci-num">
+                        <div>@L["AverageP95", MonitoringUi.Ms(context.QueryAverageMs), MonitoringUi.Ms(context.QueryP95Ms)]</div>
+                        <div class="ci-help">@L["QueriesCount", MonitoringUi.Number(context.Queries)]</div>
+                    </td>
+                    <td class="ci-num">@MonitoringUi.Bytes(context.ModelFilesBytes)</td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Chip" Title="@L["NoEmbeddingProfiles"]" /></EmptyContent>
+            </DataTable>
+        </Section>
+
+        <Section Title="@L["InactiveModelVectors"]" Description="@L["InactiveModelVectorsHint"]" data-testid="inactive-vectors">
+            @if (r.InactiveModelVectors.Count == 0)
+            {
+                <p class="ci-muted ci-small">@L["NoInactiveVectors"]</p>
+            }
+            else
+            {
+                <BarList Title="@L["InactiveModelVectors"]" Items="@(r.InactiveModelVectors.Select(v => new BarList.Bar(v.Name, v.Count)).ToList())" />
+            }
+        </Section>
+        <p class="ci-help">@L["ModelPerformanceNote"]</p>
+    }
+</div>
+
+@code {
+    private ModelPerformanceReport? report;
+    private bool loading;
+    private bool checking;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await LoadAsync(false);
+    }
+
+    private async Task LoadAsync(bool check)
+    {
+        if (check) checking = true;
+        else loading = true;
+        loadError = null;
+        var ok = await TryAsync(async () => report = await QueryAdminAsync((sp, _, ct) => sp.Get<ModelPerformanceService>().GetAsync(check, ct)));
+        if (!ok && report is null) loadError = L["ModelPerformanceLoadFailed"];
+        loading = checking = false;
+    }
+}

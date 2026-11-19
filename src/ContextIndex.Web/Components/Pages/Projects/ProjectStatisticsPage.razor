@@ -1,0 +1,342 @@
+@page "/projects/{Id}/statistics"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Monitoring.Analytics
+@using ContextIndex.Modules.Monitoring.Diagnostics
+@inject IIndexProgressTracker Progress
+
+<PageTitle>@L["ProjectStatistics"] · @(stats?.Name ?? Id) · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    @if (stats is null)
+    {
+        <PageHeader Title="@L["ProjectStatistics"]" />
+        @if (notFound)
+        {
+            <EmptyState Icon="@Icons.Folder" Title="@L["ProjectNotFound", Id]" data-testid="statistics-not-found">
+                <Actions><Button Href="/projects" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft">@L["Projects"]</Button></Actions>
+            </EmptyState>
+        }
+        else if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="8" /></Card>
+        }
+    }
+    else
+    {
+        var s = stats;
+        <PageHeader Title="@L["ProjectStatisticsOf", s.Name]" Subtitle="@L["ProjectStatisticsSubtitle"]">
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft" Href="@Ui.ProjectUrl(s.ProjectId)">@L["BackToProject"]</Button>
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+        </PageHeader>
+
+        @if (Progress.Get(s.ProjectId) is { } running)
+        {
+            <Section Title="@L["IndexingNow"]">
+                <div role="status" aria-live="polite"><IndexProgressView Progress="running" ShowProject="false" /></div>
+            </Section>
+        }
+        @if (s.Freshness.Stale)
+        {
+            <Callout Tone="Tone.Warning" Title="@L["IndexStaleTitle"]" data-testid="stale-warning">@L["IndexStaleText", Ui.Relative(L, s.Freshness.LastSuccessfulIndex)]</Callout>
+        }
+
+        <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="project-kpis">
+            <StatTile Label="@L["FilesIndexed"]" Value="@MonitoringUi.Number(s.Files.Indexed)" Icon="@Icons.File"
+                      Hint="@L["FilesRegisteredHint", s.Files.Registered, s.Files.Unsupported, s.Files.Failed]" />
+            <StatTile Label="@L["DocsCodeFiles"]" Value="@($"{MonitoringUi.Number(s.Files.DocumentationFiles)} / {MonitoringUi.Number(s.Files.CodeFiles)}")" Icon="@Icons.FileText"
+                      Hint="@L["OtherFilesCount", s.Files.OtherFiles]" />
+            <StatTile Label="@L["ContentSize"]" Value="@Ui.Bytes(s.Content.ContentBytes)" Icon="@Icons.Database" Hint="@L["ChunksSectionsHint", MonitoringUi.Number(s.Content.Chunks), MonitoringUi.Number(s.Content.Sections)]" />
+            <StatTile Label="@L["EmbeddingCoverageLabel"]" Value="@MonitoringUi.Percent(s.Content.EmbeddingCoveragePercent)" Icon="@Icons.Chip"
+                      Hint="@L["ChunksEmbeddedOf", MonitoringUi.Number(s.Content.EmbeddedChunks), MonitoringUi.Number(s.Content.Chunks)]" />
+            <StatTile Label="@L["Entities"]" Value="@Ui.Compact(s.Content.Entities)" Icon="@Icons.Cube"
+                      Hint="@L["RelationsUnresolvedHint", MonitoringUi.Number(s.Content.Relations), MonitoringUi.Number(s.Content.UnresolvedRelations)]" />
+            <StatTile Label="@L["Freshness"]" Value="@Ui.Relative(L, s.Freshness.LastSuccessfulIndex)" Icon="@Icons.Clock"
+                      Hint="@L["LastRunStatusHint", RunStatusText(s.Freshness.LastRunStatus), s.Freshness.QueuedRuns]" data-testid="freshness-tile" />
+        </div>
+
+        <Tabs Label="@L["ProjectStatistics"]" Active="@tab" ActiveChanged="TabChangedAsync">
+            <TabPanel Key="indexing" Title="@L["IndexingStatistics"]">
+                <div class="ci-stack">
+                    <div class="ci-grid-2">
+                        <Section Title="@L["DurationsThroughput"]" data-testid="durations">
+                            <dl class="ci-facts">
+                                <div><dt>@L["LastRunDuration"]</dt><dd>@Ui.Duration(s.Durations.LastRunSeconds)</dd></div>
+                                <div><dt>@L["LastFullRebuild"]</dt><dd>@Ui.Duration(s.Durations.LastFullRebuildSeconds)</dd></div>
+                                <div><dt>@L["AverageFullRebuild"]</dt><dd>@Ui.Duration(s.Durations.AverageFullRebuildSeconds)</dd></div>
+                                <div><dt>@L["AverageIncremental"]</dt><dd>@Ui.Duration(s.Durations.AverageIncrementalSeconds)</dd></div>
+                                <div><dt>@L["AverageQueueWait"]</dt><dd>@Ui.Duration(s.Durations.AverageQueueWaitSeconds)</dd></div>
+                                <div><dt>@L["Throughput"]</dt><dd>@L["ThroughputSummary", MonitoringUi.Rate(s.Durations.FilesPerSecond), MonitoringUi.Rate(s.Durations.ReadMegabytesPerSecond), MonitoringUi.Rate(s.Durations.EmbeddingsPerSecond)]</dd></div>
+                            </dl>
+                        </Section>
+                        <Section Title="@L["ReindexEstimate"]" data-testid="reindex-estimate">
+                            <dl class="ci-facts">
+                                <div><dt>@L["EstimatedDuration"]</dt><dd class="ci-strong">@(s.Reindex.EstimatedSeconds is { } seconds ? Ui.Duration(seconds) : L["NotEnoughData"].Value)</dd></div>
+                                <div><dt>@L["Basis"]</dt><dd>@MonitoringUi.ReindexBasis(L, s.Reindex.Basis)</dd></div>
+                                <div><dt>@L["Documents"]</dt><dd>@MonitoringUi.Number(s.Reindex.Documents)</dd></div>
+                                <div><dt>@L["Chunks"]</dt><dd>@MonitoringUi.Number(s.Reindex.Chunks)</dd></div>
+                                <div><dt>@L["IndexingMode"]</dt><dd>@(string.IsNullOrEmpty(s.Freshness.EffectiveIndexingMode) ? "–" : s.Freshness.EffectiveIndexingMode)</dd></div>
+                            </dl>
+                        </Section>
+                        <Section Title="@L["EmbeddingModel"]" data-testid="embedding-info">
+                            <dl class="ci-facts">
+                                <div><dt>@L["Profile"]</dt><dd>@(s.Embedding.ProfileId ?? "–")@(s.Embedding.UsesDefault ? $" ({L["Default"]})" : "")</dd></div>
+                                <div><dt>@L["Provider"]</dt><dd>@(s.Embedding.Provider ?? "–")</dd></div>
+                                <div><dt>@L["Model"]</dt><dd class="ci-mono ci-break">@(s.Embedding.Model ?? "–")</dd></div>
+                                <div><dt>@L["Dimensions"]</dt><dd>@(s.Embedding.Dimensions?.ToString() ?? "–")</dd></div>
+                                <div><dt>@L["Status"]</dt><dd>@(s.Embedding.Enabled ? L["Enabled"] : L["SemanticSearchDisabled"])</dd></div>
+                                <div><dt>@L["PendingEmbeddings"]</dt><dd>@MonitoringUi.Number(s.Files.PendingEmbeddings)</dd></div>
+                            </dl>
+                        </Section>
+                        <Section Title="@L["ContentByKind"]">
+                            <div class="ci-stack ci-stack-sm">
+                                <BarList Title="@L["DocumentsByKind"]" Items="@(s.Content.DocumentsByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="8" />
+                                <BarList Title="@L["EntitiesByKind"]" Items="@(s.Content.EntitiesByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="8" />
+                            </div>
+                        </Section>
+                    </div>
+                    <Section Title="@L["RunHistoryChart"]" Description="@L["RunHistoryChartHint", s.History.Count]" data-testid="run-history-chart">
+                        <BarChart Bars="HistoryBars" Title="@L["RunHistoryChart"]" CategoryLabel="@L["Run"]" ValueLabel="@L["DurationSeconds"]" SecondaryLabel="@L["QueueWaitSeconds"]" />
+                    </Section>
+                    <Section Title="@L["RecentRuns"]" Flush="true">
+                        <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(s.ProjectId)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
+                        <ChildContent>
+                            <DataTable Items="s.History" Caption="@L["RecentRuns"]" MinWidth="820px" TestId="statistics-runs">
+                                <HeaderContent>
+                                    <th scope="col">@L["Status"]</th>
+                                    <th scope="col">@L["QueuedAt"]</th>
+                                    <th scope="col">@L["Trigger"]</th>
+                                    <th scope="col" class="ci-num">@L["Duration"]</th>
+                                    <th scope="col" class="ci-num">@L["FilesChangedShort"]</th>
+                                    <th scope="col" class="ci-num">@L["FilesFailed"]</th>
+                                    <th scope="col" class="ci-num">@L["Embedded"]</th>
+                                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <td><div class="ci-cluster"><RunStatusChip Status="@context.Status" />@if (context.FullRebuild){<Badge>@L["FullRebuild"]</Badge>}</div></td>
+                                    <td class="ci-nowrap">@Ui.Date(context.QueuedAt)</td>
+                                    <td>@MonitoringUi.TriggerName(L, context.Trigger)</td>
+                                    <td class="ci-num ci-mono">@Ui.Duration(context.DurationSeconds)</td>
+                                    <td class="ci-num">@MonitoringUi.Number(context.FilesChanged)</td>
+                                    <td class="ci-num">@MonitoringUi.Number(context.FilesFailed)</td>
+                                    <td class="ci-num">@MonitoringUi.Number(context.ChunksEmbedded)</td>
+                                    <td class="ci-actions"><a href="@MonitoringUi.RunUrl(context.RunId)">@L["RunLog"]</a></td>
+                                </RowTemplate>
+                                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Refresh" Title="@L["NoRunsYet"]" /></EmptyContent>
+                            </DataTable>
+                        </ChildContent>
+                    </Section>
+                </div>
+            </TabPanel>
+            <TabPanel Key="quality" Title="@L["KnowledgeQuality"]">
+                @if (quality is null)
+                {
+                    @if (qualityError is not null)
+                    {
+                        <ErrorState Message="@qualityError" OnRetry="LoadQualityAsync" />
+                    }
+                    else
+                    {
+                        <Skeleton Lines="6" />
+                    }
+                }
+                else
+                {
+                    var q = quality;
+                    <div class="ci-stack" data-testid="quality-report">
+                        <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px">
+                            <StatTile Label="@L["QualityScore"]" Value="@q.Score.ToString("0", System.Globalization.CultureInfo.CurrentCulture)" Icon="@Icons.ShieldCheck" Hint="@L["QualityScoreHint"]" data-testid="quality-score">
+                                <HintContent><ProgressBar Value="q.Score" Size="ControlSize.Small" Tone="@(q.Score >= 80 ? Tone.Success : q.Score >= 50 ? Tone.Warning : Tone.Error)" Label="@L["QualityScore"]" Animated="false" /></HintContent>
+                            </StatTile>
+                            <StatTile Label="@L["UnresolvedRelations"]" Value="@MonitoringUi.Number(q.UnresolvedRelations)" Icon="@Icons.Relation" Hint="@L["AmbiguousOfTotal", q.AmbiguousRelations, q.Relations]" />
+                            <StatTile Label="@L["BrokenReferences"]" Value="@MonitoringUi.Number(q.BrokenDocumentReferences)" Icon="@Icons.Link" />
+                            <StatTile Label="@L["HierarchyIssues"]" Value="@MonitoringUi.Number(q.MissingHierarchyParents + q.AmbiguousHierarchyParents + q.DuplicateNumberings)" Icon="@Icons.Tree"
+                                      Hint="@L["HierarchyIssuesHint", q.MissingHierarchyParents, q.AmbiguousHierarchyParents, q.DuplicateNumberings]" />
+                            <StatTile Label="@L["DuplicateEntityNames"]" Value="@MonitoringUi.Number(q.DuplicateEntityNames)" Icon="@Icons.Cube" />
+                            <StatTile Label="@L["UndocumentedEntities"]" Value="@MonitoringUi.Number(q.UndocumentedEntities)" Icon="@Icons.FileText" Hint="@L["OfEntities", q.Entities]" />
+                        </div>
+                        <p class="ci-help">@L["QualityNote"]</p>
+                        <div class="ci-grid-2">
+                            <Section Title="@L["TopUnresolvedTargets"]" Level="3">
+                                <BarList Title="@L["TopUnresolvedTargets"]" Items="@(q.TopUnresolvedTargets.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />
+                            </Section>
+                            <Section Title="@L["BrokenReferences"]" Level="3">
+                                <BarList Title="@L["BrokenReferences"]" Items="@(q.BrokenDocumentReferenceSamples.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />
+                            </Section>
+                            <Section Title="@L["UndocumentedByKind"]" Level="3">
+                                <BarList Title="@L["UndocumentedByKind"]" Items="@(q.UndocumentedEntitiesByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="10" />
+                                @if (q.UndocumentedEntitySamples.Count > 0)
+                                {
+                                    <ul class="ci-sample-list" aria-label="@L["Examples"]">
+                                        @foreach (var key in q.UndocumentedEntitySamples.Take(12))
+                                        {
+                                            <li><a href="@Ui.EntityUrl(key)" class="ci-mono ci-small ci-break">@key</a></li>
+                                        }
+                                    </ul>
+                                }
+                            </Section>
+                            <Section Title="@L["HierarchyAndDuplicates"]" Level="3">
+                                @if (q.HierarchyIssueSamples.Count == 0 && q.DuplicateEntitySamples.Count == 0)
+                                {
+                                    <p class="ci-muted ci-small">@L["NoIssues"]</p>
+                                }
+                                <ul class="ci-sample-list">
+                                    @foreach (var issue in q.HierarchyIssueSamples.Take(8))
+                                    {
+                                        <li><Badge Mono="true">@issue.Type</Badge> <span class="ci-mono ci-small ci-break">@issue.Path@(issue.Numbering is null ? "" : $" ({issue.Numbering})")</span></li>
+                                    }
+                                    @foreach (var duplicate in q.DuplicateEntitySamples.Take(8))
+                                    {
+                                        <li><Badge Mono="true">@duplicate.Kind</Badge> <span class="ci-small">@duplicate.Name</span> <span class="ci-xs ci-muted ci-mono ci-break">@string.Join(", ", duplicate.Keys)</span></li>
+                                    }
+                                </ul>
+                            </Section>
+                        </div>
+                    </div>
+                }
+            </TabPanel>
+            <TabPanel Key="usage" Title="@L["Usage"]">
+                <Section Title="@L["ProjectUsage"]" Description="@L["ProjectUsageHint"]" data-testid="project-usage">
+                    <Actions>
+                        <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.AnalyticsRanges(L)" Value="usageRange" ValueChanged="ChangeUsageRangeAsync" Size="ControlSize.Small" />
+                    </Actions>
+                    <ChildContent>
+                        @if (usage is null)
+                        {
+                            @if (usageError is not null)
+                            {
+                                <ErrorState Message="@usageError" OnRetry="LoadUsageAsync" />
+                            }
+                            else
+                            {
+                                <Skeleton Lines="5" />
+                            }
+                        }
+                        else
+                        {
+                            <RequestAnalyticsView Analytics="usage" GroupTitle="@L["Operation"]" ShowCallers="false" />
+                        }
+                    </ChildContent>
+                </Section>
+            </TabPanel>
+        </Tabs>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
+
+    private ProjectIndexingAnalytics? stats;
+    private KnowledgeQualityReport? quality;
+    private RequestAnalytics? usage;
+    private string tab = "indexing";
+    private string usageRange = "24h";
+    private bool loading;
+    private bool notFound;
+    private string? loadError;
+    private string? qualityError;
+    private string? usageError;
+    private string? loadedId;
+
+    private IReadOnlyList<ChartBar> HistoryBars => stats is null ? [] : stats.History.OrderBy(h => h.QueuedAt).Select(h => new ChartBar(
+        $"{Ui.Date(h.StartedAt ?? h.QueuedAt)} · {MonitoringUi.TriggerName(L, h.Trigger)}", Math.Round(h.DurationSeconds ?? 0, 1),
+        Math.Round((h.Timings?.QueueWaitMs ?? 0) / 1000, 1), RunStatusText(h.Status), Highlight: h.FullRebuild)).ToList();
+
+    protected override void OnInitialized()
+    {
+        Progress.Completed += OnCompleted;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (TabParameter is "indexing" or "quality" or "usage") tab = TabParameter;
+        if (loadedId == Id) return;
+        loadedId = Id;
+        stats = null;
+        quality = null;
+        usage = null;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        notFound = false;
+        var ok = await TryAsync(async () =>
+        {
+            try
+            {
+                stats = await QueryAsync((sp, scope, ct) => sp.Get<IndexingAnalyticsService>().GetAsync(scope, Id, 50, ct));
+                Shell.SetCrumbs(L["ProjectStatistics"], new Crumb(stats.Name, Ui.ProjectUrl(stats.ProjectId)));
+            }
+            catch (NotFoundException)
+            {
+                notFound = true;
+            }
+        });
+        if (!ok) loadError = L["ProjectStatisticsLoadFailed"];
+        loading = false;
+        if (stats is null) return;
+        if (tab == "quality") await LoadQualityAsync();
+        if (tab == "usage") await LoadUsageAsync();
+    }
+
+    private async Task LoadQualityAsync()
+    {
+        qualityError = null;
+        if (!await TryAsync(async () => quality = await QueryAsync((sp, scope, ct) => sp.Get<KnowledgeQualityService>().GetAsync(scope, Id, ct))))
+            qualityError = L["QualityLoadFailed"];
+    }
+
+    private async Task LoadUsageAsync()
+    {
+        usageError = null;
+        if (!await TryAsync(async () => usage = await QueryAsync(async (sp, scope, ct) =>
+            {
+                var requests = sp.Get<RequestAnalyticsService>();
+                await requests.FlushPendingAsync(ct);
+                return await requests.GetProjectAsync(scope, Id, usageRange, "operation", ct);
+            })))
+            usageError = L["UsageLoadFailed"];
+    }
+
+    private async Task TabChangedAsync(string key)
+    {
+        tab = key;
+        if (key == "quality" && quality is null) await LoadQualityAsync();
+        if (key == "usage" && usage is null) await LoadUsageAsync();
+    }
+
+    private async Task ChangeUsageRangeAsync(string? value)
+    {
+        usageRange = value ?? "24h";
+        usage = null;
+        await LoadUsageAsync();
+    }
+
+    private string RunStatusText(string? status)
+    {
+        if (string.IsNullOrEmpty(status)) return L["NeverIndexed"];
+        var text = L["RunStatus_" + status];
+        return text.ResourceNotFound ? status : text.Value;
+    }
+
+    private void OnCompleted(string projectId)
+    {
+        if (projectId != Id) return;
+        _ = InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    protected override void OnDispose() => Progress.Completed -= OnCompleted;
+}

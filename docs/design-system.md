@@ -62,11 +62,22 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 | Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar`, `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
 | Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip` |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
-| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `Sparkline`, `ActivityList` |
+| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `Sparkline`, `ActivityList` |
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
 | Graph | `DependencyGraph` — node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom/fit/pan, a list fallback below 720 px |
 | Overlays and feedback | `Dialog` (native `<dialog>`), `ConfirmService` + `ConfirmHost`, `ToastService` + `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
 | States | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
+| Live data | `PageVisibility` (Page Visibility API through `ci.visibility`) and `Poller` (interval refresh that pauses while the tab is hidden and refreshes once when it becomes visible again) |
+
+`LineChart` draws up to four time series in plain SVG: chart colors 1–4 plus distinct dash patterns (never color alone), an
+optional threshold line, a legend with the latest values, `role="img"` with a summary (minimum, average, maximum and latest
+value per series) and a visually hidden data table (at most 48 evenly spaced rows, always including the latest sample).
+Samples further apart than `MaxGap` are not connected, so missing data shows as a gap. Hidden chart tables sit inside a
+`visually-hidden` wrapper: tables ignore width and overflow and would otherwise widen the page on phones.
+
+The monitoring UI's application components live in `Components/Shared`: `SystemIndicator` and `NotificationBell` (top bar),
+`RequestAnalyticsView` (totals, trends, status codes, slowest and top groups of request analytics) and the `MonitoringUi`
+formatting helpers (see [OBSERVABILITY.md](OBSERVABILITY.md#user-interface)).
 
 ## Rules
 

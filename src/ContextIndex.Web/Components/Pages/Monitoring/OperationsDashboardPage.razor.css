@@ -1,0 +1,6 @@
+.ci-ops-health, .ci-ops-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ci-ops-health-item { display: flex; align-items: flex-start; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-ops-health-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.ci-ops-health-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-ops-events { margin-bottom: 12px; }
+.ci-ops-events li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

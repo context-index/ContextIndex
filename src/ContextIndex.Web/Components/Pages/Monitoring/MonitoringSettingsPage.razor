@@ -1,0 +1,233 @@
+@page "/admin/monitoring"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Auditing
+@using ContextIndex.Modules.Monitoring
+@using ContextIndex.Modules.Monitoring.Notifications
+
+<PageTitle>@L["NavMonitoringSettings"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavMonitoringSettings"]" Subtitle="@L["MonitoringSettingsSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="/api/v1/admin/monitoring/diagnostics-package" Download="" data-testid="diagnostics-package">@L["DownloadDiagnosticsPackage"]</Button>
+    </PageHeader>
+
+    @if (edit is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="8" /></Card>
+        }
+    }
+    else
+    {
+        <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="monitoring-settings-form">
+            <Section Title="@L["Collection"]" Description="@L["CollectionHint"]">
+                <div class="ci-form-grid" style="--ci-min:240px">
+                    <Checkbox Switch="true" Label="@L["CollectionEnabled"]" Description="@L["CollectionEnabledHint"]" @bind-Value="edit.CollectionEnabled" />
+                    <Checkbox Switch="true" Label="@L["StoreMcpClientLabels"]" Description="@L["StoreMcpClientLabelsHint"]" @bind-Value="edit.StoreMcpClientLabels" />
+                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="2" Max="300" Suffix="s" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
+                </div>
+            </Section>
+            <Section Title="@L["Retention"]" Description="@L["RetentionHint"]">
+                <div class="ci-form-grid" style="--ci-min:220px">
+                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="90" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["IndexRunRetention"]" @bind-Value="edit.IndexRunRetentionDays" Min="7" Max="3650" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.IndexRunRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["NotificationRetention"]" @bind-Value="edit.NotificationRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.NotificationRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["QueryTextRetention"]" @bind-Value="edit.QueryTextRetentionDays" Min="1" Max="365" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.QueryTextRetentionDays))" />
+                </div>
+            </Section>
+            <Section Title="@L["AlertThresholds"]" Description="@L["AlertThresholdsHint"]">
+                <div class="ci-form-grid" style="--ci-min:220px">
+                    <Checkbox Switch="true" Label="@L["AlertsEnabled"]" @bind-Value="edit.AlertsEnabled" />
+                    <NumberField TValue="double" Label="@L["CpuWarning"]" @bind-Value="edit.CpuWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.CpuWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["MemoryWarning"]" @bind-Value="edit.MemoryWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.MemoryWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["DiskFreeWarning"]" @bind-Value="edit.DiskFreeWarningPercent" Min="0" Max="99" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.DiskFreeWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
+                    <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
+                    <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
+                    <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
+                    <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="h" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
+                </div>
+            </Section>
+            <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">
+                <Button Variant="ButtonVariant.Ghost" OnClick="LoadAsync" Class="ci-push">@L["DiscardChanges"]</Button>
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="saving">@L["Save"]</Button>
+            </div>
+        </form>
+
+        <div class="ci-grid-2">
+            <Section Title="@L["MaintenanceActions"]" data-testid="maintenance">
+                <div class="ci-stack ci-stack-sm">
+                    <p class="ci-small ci-text-2 ci-m0">@L["RunRetentionHint"]</p>
+                    <div class="ci-cluster">
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Trash" OnClick="RunRetentionAsync" Loading="runningRetention" data-testid="run-retention">@L["RunRetentionNow"]</Button>
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Bell" OnClick="EvaluateAlertsAsync" Loading="evaluatingAlerts">@L["EvaluateAlertsNow"]</Button>
+                    </div>
+                    @if (cleanup is { } c)
+                    {
+                        <Callout Tone="Tone.Success" Dense="true" Live="true" data-testid="retention-result">
+                            @L["RetentionResult", c.MinuteBuckets + c.RequestMinuteBuckets, c.HourlyBuckets + c.RequestHourlyBuckets, c.Notifications, c.IndexRuns, c.QueryTexts]
+                        </Callout>
+                    }
+                    <p class="ci-small ci-text-2 ci-m0">@L["DiagnosticsPackageHint"]</p>
+                </div>
+            </Section>
+            <Section Title="@L["Budgets"]" Description="@BudgetDescription" Flush="true" data-testid="budgets">
+                @if (budgets is null)
+                {
+                    <div class="ci-pad"><Skeleton Lines="4" /></div>
+                }
+                else
+                {
+                    <DataTable Items="budgets.Items" Caption="@L["Budgets"]" Dense="true" MinWidth="560px" PageSize="25" TestId="budget-table">
+                        <HeaderContent>
+                            <th scope="col">@L["Budget"]</th>
+                            <th scope="col" class="ci-num">@L["Value"]</th>
+                            <th scope="col">@L["ConfiguredBy"]</th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td>
+                                <div>@BudgetName(context.Name)</div>
+                                <div class="ci-help">@CategoryName(context.Category)</div>
+                            </td>
+                            <td class="ci-num ci-nowrap"><span class="ci-strong">@BudgetValue(context.Value)</span> <span class="ci-muted ci-small">@context.Unit</span></td>
+                            <td class="ci-mono ci-xs ci-break">@context.ConfiguredBy</td>
+                        </RowTemplate>
+                    </DataTable>
+                }
+            </Section>
+        </div>
+    }
+</div>
+
+@code {
+    private MonitoringSettings? edit;
+    private BudgetReport? budgets;
+    private MonitoringCleanupResult? cleanup;
+    private bool saving;
+    private bool runningRetention;
+    private bool evaluatingAlerts;
+    private string? loadError;
+
+    private string BudgetDescription => budgets is null ? L["BudgetsHint"] :
+        L["BudgetsSummary", budgets.DeploymentMode, budgets.IndexingThrottleWaits, MonitoringUi.Percent(budgets.ProcessCpuPercent), Ui.Bytes(budgets.ProcessWorkingSetBytes)];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loadError = null;
+        FieldErrors.Clear();
+        var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, _, ct) =>
+        {
+            edit = (await sp.Get<IMonitoringSettingsStore>().GetAsync(ct)).Clone();
+            budgets = await sp.Get<BudgetService>().GetAsync(ct);
+        }));
+        if (!ok && edit is null) loadError = L["MonitoringSettingsLoadFailed"];
+    }
+
+    /// <summary>The ranges of <see cref="MonitoringSettings.Validate"/>, reported per field in the UI language (the service validates again).</summary>
+    private bool ValidateFields(MonitoringSettings s)
+    {
+        FieldErrors.Clear();
+        void Check(bool ok, string field, string message)
+        {
+            if (!ok) FieldErrors[field] = [message];
+        }
+        Check(s.ResourceSampleIntervalSeconds is >= 2 and <= 300, nameof(s.ResourceSampleIntervalSeconds), L["RangeError", 2, 300]);
+        Check(s.RawMetricsRetentionDays is >= 1 and <= 90, nameof(s.RawMetricsRetentionDays), L["RangeError", 1, 90]);
+        Check(s.RollupRetentionDays >= s.RawMetricsRetentionDays && s.RollupRetentionDays <= 3650, nameof(s.RollupRetentionDays), L["RollupRetentionError"]);
+        Check(s.IndexRunRetentionDays is >= 7 and <= 3650, nameof(s.IndexRunRetentionDays), L["RangeError", 7, 3650]);
+        Check(s.NotificationRetentionDays is >= 1 and <= 3650, nameof(s.NotificationRetentionDays), L["RangeError", 1, 3650]);
+        Check(s.QueryTextRetentionDays is >= 1 and <= 365, nameof(s.QueryTextRetentionDays), L["RangeError", 1, 365]);
+        Check(s.CpuWarningPercent is > 0 and <= 100, nameof(s.CpuWarningPercent), L["RangeError", 1, 100]);
+        Check(s.MemoryWarningPercent is > 0 and <= 100, nameof(s.MemoryWarningPercent), L["RangeError", 1, 100]);
+        Check(s.DiskFreeWarningPercent is >= 0 and < 100, nameof(s.DiskFreeWarningPercent), L["RangeError", 0, 99]);
+        Check(s.ApiErrorRateWarningPercent is > 0 and <= 100, nameof(s.ApiErrorRateWarningPercent), L["RangeError", 1, 100]);
+        Check(s.ApiErrorMinimumRequests is >= 1 and <= 1_000_000, nameof(s.ApiErrorMinimumRequests), L["RangeError", 1, "1000000"]);
+        Check(s.McpAuthFailureWarningCount is >= 1 and <= 1_000_000, nameof(s.McpAuthFailureWarningCount), L["RangeError", 1, "1000000"]);
+        Check(s.SlowRequestWarningMs is >= 10 and <= 600_000, nameof(s.SlowRequestWarningMs), L["RangeError", 10, "600000"]);
+        Check(s.StaleIndexHours is >= 1 and <= 87_600, nameof(s.StaleIndexHours), L["RangeError", 1, "87600"]);
+        return FieldErrors.Count == 0;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (edit is null) return;
+        if (!ValidateFields(edit))
+        {
+            Toast.Error(L["ValidationFailedMessage"]);
+            return;
+        }
+        saving = true;
+        var value = edit.Clone();
+        await TryAsync(async () => await ExecuteAdminAsync((sp, scope, ct) =>
+            sp.Get<IMonitoringSettingsStore>().SaveAsync(value, scope.DisplayName, scope.UserId, ct)), L["MonitoringSettingsSaved"]);
+        saving = false;
+    }
+
+    private async Task RunRetentionAsync()
+    {
+        if (!await Confirm.AskAsync(L["RunRetentionNow"], L["RunRetentionConfirm"], L["RunRetentionNow"], L["Cancel"], destructive: true)) return;
+        runningRetention = true;
+        await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            cleanup = await sp.Get<MonitoringMaintenance>().RunAsync(ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.retention-run", Target = "monitoring" }, ct);
+        }), L["RetentionDone"]);
+        runningRetention = false;
+    }
+
+    private async Task EvaluateAlertsAsync()
+    {
+        evaluatingAlerts = true;
+        await TryAsync(async () => await ExecuteAdminAsync(async (sp, _, ct) =>
+        {
+            var evaluator = sp.GetServices<IHostedService>().OfType<AlertEvaluator>().FirstOrDefault()
+                            ?? throw new InvalidOperationException(L["AlertsDisabledByConfiguration"]);
+            await evaluator.EvaluateOnceAsync(ct);
+        }), L["AlertsEvaluated"]);
+        evaluatingAlerts = false;
+    }
+
+    private string CategoryName(string category) => category switch
+    {
+        "indexing" => L["BudgetCategoryIndexing"],
+        "embeddings" => L["BudgetCategoryEmbeddings"],
+        "responses" => L["BudgetCategoryResponses"],
+        "requests" => L["BudgetCategoryRequests"],
+        _ => category,
+    };
+
+    private string BudgetName(string name) => name switch
+    {
+        "Concurrent indexing runs" => L["BudgetConcurrentRuns"],
+        "Indexing CPU budget" => L["BudgetIndexingCpu"],
+        "Indexing memory budget" => L["BudgetIndexingMemory"],
+        "Maximum file size" => L["BudgetMaxFileSize"],
+        "Embedding workers (local ONNX sessions)" => L["BudgetEmbeddingWorkers"],
+        "Search results per page" => L["BudgetSearchPageSize"],
+        "Graph nodes per response" => L["BudgetGraphNodes"],
+        "Graph traversal depth" => L["BudgetGraphDepth"],
+        "Document lines per response" => L["BudgetDocumentLines"],
+        "API and MCP requests per minute" => L["BudgetRequestsPerMinute"],
+        "API and MCP burst" => L["BudgetBurst"],
+        "Queued requests per caller" => L["BudgetQueue"],
+        "Concurrent UI operations per user" => L["BudgetUiConcurrency"],
+        "Sign-in attempts per window" => L["BudgetSignIn"],
+        "Plugin administration requests" => L["BudgetPluginAdmin"],
+        _ => name,
+    };
+
+    private string BudgetValue(string value) => value == "unlimited" ? L["Unlimited"] : value;
+}

@@ -35,6 +35,15 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/admin/audit", "Audit log" },
         { "/admin/diagnostics", "Diagnostics" },
         { "/admin/oauth-clients", "OAuth clients" },
+        { "/operations", "Operations dashboard" },
+        { "/monitoring/system", "System monitor" },
+        { "/monitoring/api", "API analytics" },
+        { "/monitoring/mcp", "MCP analytics" },
+        { "/monitoring/search", "Search quality" },
+        { "/monitoring/models", "Model performance" },
+        { "/admin/monitoring", "Monitoring" },
+        { "/projects/shop/statistics", "Shop system: statistics & quality" },
+        { "/indexing/runs/{run}", "Indexing run · shop" },
     };
 
     [Theory]
@@ -45,7 +54,8 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         var entity = (await Fixture.FindEntitiesAsync("Orders", "table")).First();
         path = path.Replace("{document}", hit.DocumentId.ToString(), StringComparison.Ordinal)
             .Replace("{line}", hit.StartLine.ToString(), StringComparison.Ordinal)
-            .Replace("{entity}", Uri.EscapeDataString(entity.Key), StringComparison.Ordinal);
+            .Replace("{entity}", Uri.EscapeDataString(entity.Key), StringComparison.Ordinal)
+            .Replace("{run}", Fixture.ShopRun.Id.ToString("D"), StringComparison.Ordinal);
         heading = heading.Replace("{documentTitle}", hit.Title, StringComparison.Ordinal);
 
         await GotoAsync(path);

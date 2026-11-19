@@ -147,6 +147,7 @@
         </div>
         <BarChart Bars="bars" Title="@L["KitCharts"]" SecondaryLabel="@L["FilesFailed"]" Height="120" />
         <Sparkline Values="spark" Label="@L["KitCharts"]" />
+        <LineChart Title="@L["KitCharts"]" Series="lines" MaxValue="100" Threshold="80" ShowLegend="true" Height="120" MaxGap="TimeSpan.FromMinutes(3)" />
         <BarList Items="barList" Title="@L["DocumentsByKind"]" />
         <TokenBudgetMeter Label="@L["KitBudget"]" Used="1840" Budget="4000" Unit="chars" Segments="segments" />
         <ActivityList Items="activity" />
@@ -202,6 +203,12 @@
     private readonly IReadOnlyList<ChartBar> bars = Enumerable.Range(1, 12)
         .Select(i => new ChartBar($"#{i}", (i * 13) % 40 + 4, i % 5 == 0 ? 3 : 0, Highlight: i == 12)).ToList();
     private readonly IReadOnlyList<double> spark = [3, 5, 4, 8, 6, 9, 7, 12];
+    private static readonly DateTimeOffset KitStart = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+    private readonly IReadOnlyList<ChartSeries> lines =
+    [
+        new("A", Enumerable.Range(0, 30).Where(i => i is < 12 or > 15).Select(i => new ChartPoint(KitStart.AddMinutes(i), 30 + (i * 17) % 45)).ToList()),
+        new("B", Enumerable.Range(0, 30).Select(i => new ChartPoint(KitStart.AddMinutes(i), 10 + (i * 7) % 20)).ToList()),
+    ];
     private readonly IReadOnlyList<BarList.Bar> barList = [new("markdown", 120), new("csharp", 80), new("sql", 24)];
     private readonly IReadOnlyList<TokenBudgetMeter.Segment> segments =
         [new("excerpts", 1500, "var(--ci-chart-1)"), new("relations", 340, "var(--ci-chart-3)")];

@@ -1,0 +1,213 @@
+@inject IStringLocalizer<SharedResource> L
+@* Time series line chart in plain SVG (up to four series, distinct colors and dash patterns, never color alone).
+   role="img" with a summary label (minimum, average, maximum and latest value per series) plus a visually hidden data
+   table. Gaps in the data (no samples) break the line instead of being interpolated. Only real metrics. *@
+<figure class="ci-linechart @Class" data-testid="@TestId">
+    @if (!HasData)
+    {
+        <p class="ci-muted ci-small">@(EmptyText ?? L["NoData"])</p>
+    }
+    else
+    {
+        @if (Series.Count > 1 || ShowLegend)
+        {
+            <ul class="ci-linechart-legend" role="list">
+                @for (var i = 0; i < Series.Count; i++)
+                {
+                    var series = Series[i];
+                    <li class="ci-linechart-key">
+                        <svg width="22" height="8" aria-hidden="true" focusable="false"><line x1="1" x2="21" y1="4" y2="4" class="@SeriesClass(i)" /></svg>
+                        <span>@series.Name</span>
+                        @if (series.Points.Count > 0)
+                        {
+                            <span class="ci-mono ci-muted">@Format(series.Points[^1].Value)</span>
+                        }
+                    </li>
+                }
+                @if (Threshold is { } limit)
+                {
+                    <li class="ci-linechart-key">
+                        <svg width="22" height="8" aria-hidden="true" focusable="false"><line x1="1" x2="21" y1="4" y2="4" class="ci-linechart-threshold" /></svg>
+                        <span>@(ThresholdLabel ?? L["Threshold"]) @Format(limit)</span>
+                    </li>
+                }
+            </ul>
+        }
+        <div class="ci-linechart-plot">
+            <div class="ci-linechart-axis" aria-hidden="true">
+                @foreach (var tick in Ticks)
+                {
+                    <span>@Format(tick)</span>
+                }
+            </div>
+            <svg class="ci-linechart-svg" viewBox="0 0 @Width @Height" preserveAspectRatio="none" role="img" aria-label="@Summary" height="@Height">
+                @foreach (var tick in Ticks)
+                {
+                    <line x1="0" x2="@Width" y1="@N(Y(tick))" y2="@N(Y(tick))" class="ci-linechart-grid" vector-effect="non-scaling-stroke" />
+                }
+                @if (Threshold is { } threshold && threshold <= Top)
+                {
+                    <line x1="0" x2="@Width" y1="@N(Y(threshold))" y2="@N(Y(threshold))" class="ci-linechart-threshold" vector-effect="non-scaling-stroke" />
+                }
+                @for (var i = 0; i < Series.Count; i++)
+                {
+                    foreach (var segment in Segments(Series[i].Points))
+                    {
+                        <polyline points="@segment" fill="none" class="@SeriesClass(i)" vector-effect="non-scaling-stroke" />
+                    }
+                }
+            </svg>
+        </div>
+        <div class="ci-linechart-xaxis" aria-hidden="true">
+            <span>@TimeLabel(Start)</span>
+            <span>@TimeLabel(Start + (End - Start) / 2)</span>
+            <span>@TimeLabel(End)</span>
+        </div>
+        @* A table ignores width/overflow; the hidden wrapper keeps it from widening the page. *@
+        <div class="visually-hidden">
+        <table>
+            <caption>@Title</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["Time"]</th>
+                    @foreach (var series in Series)
+                    {
+                        <th scope="col">@series.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var time in TableTimes)
+                {
+                    <tr>
+                        <th scope="row">@TimeLabel(time)</th>
+                        @foreach (var series in Series)
+                        {
+                            var point = series.Points.FirstOrDefault(p => p.Time == time);
+                            <td>@(point is null ? "–" : Format(point.Value))</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+</figure>
+
+@code {
+    private const double Width = 600;
+    private const int MaxTableRows = 48;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+    /// <summary>Name of the chart (summary and caption of the data table).</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>Value formatting (axis, legend, summary, table); default: number with up to one decimal.</summary>
+    [Parameter] public Func<double, string>? ValueFormat { get; set; }
+    /// <summary>Fixed top of the value axis (e.g. 100 for percentages); default: a rounded maximum of the data.</summary>
+    [Parameter] public double? MaxValue { get; set; }
+    /// <summary>Horizontal reference line (e.g. a warning threshold).</summary>
+    [Parameter] public double? Threshold { get; set; }
+    [Parameter] public string? ThresholdLabel { get; set; }
+    /// <summary>Start and end of the time axis (default: first and last sample).</summary>
+    [Parameter] public DateTimeOffset? From { get; set; }
+    [Parameter] public DateTimeOffset? To { get; set; }
+    /// <summary>Samples further apart than this are not connected (missing data is shown as a gap).</summary>
+    [Parameter] public TimeSpan? MaxGap { get; set; }
+    [Parameter] public int Height { get; set; } = 180;
+    [Parameter] public bool ShowLegend { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private bool HasData => Series.Any(s => s.Points.Count > 0);
+
+    private IEnumerable<ChartPoint> AllPoints => Series.SelectMany(s => s.Points);
+
+    private DateTimeOffset Start => From ?? AllPoints.Min(p => p.Time);
+
+    private DateTimeOffset End
+    {
+        get
+        {
+            var end = To ?? AllPoints.Max(p => p.Time);
+            return end <= Start ? Start.AddMinutes(1) : end;
+        }
+    }
+
+    private double Top => MaxValue ?? NiceMax(AllPoints.Select(p => p.Value).DefaultIfEmpty(0).Max());
+
+    private IEnumerable<double> Ticks => new[] { Top, Top * 2 / 3, Top / 3, 0 }.Select(v => Math.Round(v, Top < 10 ? 1 : 0)).Distinct();
+
+    private string Format(double value) => ValueFormat?.Invoke(value) ?? value.ToString(value >= 100 || value == Math.Round(value) ? "N0" : "N1");
+
+    private double X(DateTimeOffset time) => Width * Math.Clamp((time - Start).TotalSeconds / (End - Start).TotalSeconds, 0, 1);
+
+    private double Y(double value) => Height - Height * Math.Clamp(value / Math.Max(Top, 1e-9), 0, 1);
+
+    private IEnumerable<string> Segments(IReadOnlyList<ChartPoint> points)
+    {
+        var ordered = points.Where(p => p.Time >= Start && p.Time <= End).OrderBy(p => p.Time).ToList();
+        var segment = new List<ChartPoint>();
+        foreach (var point in ordered)
+        {
+            if (segment.Count > 0 && MaxGap is { } gap && point.Time - segment[^1].Time > gap)
+            {
+                yield return Points(segment);
+                segment.Clear();
+            }
+            segment.Add(point);
+        }
+        if (segment.Count > 0) yield return Points(segment);
+    }
+
+    private string Points(List<ChartPoint> segment)
+    {
+        // A single sample is drawn as a short horizontal mark so it stays visible.
+        if (segment.Count == 1)
+        {
+            var x = X(segment[0].Time);
+            var y = Y(segment[0].Value);
+            return $"{N(Math.Max(0, x - 3))},{N(y)} {N(Math.Min(Width, x + 3))},{N(y)}";
+        }
+        return string.Join(" ", segment.Select(p => $"{N(X(p.Time))},{N(Y(p.Value))}"));
+    }
+
+    private string Summary
+    {
+        get
+        {
+            var parts = Series.Where(s => s.Points.Count > 0).Select(s => L["LineChartSeriesSummary", s.Name, Format(s.Points.Min(p => p.Value)),
+                Format(s.Points.Average(p => p.Value)), Format(s.Points.Max(p => p.Value)), Format(s.Points.OrderBy(p => p.Time).Last().Value)].Value);
+            return L["LineChartSummary", Title, TimeLabel(Start), TimeLabel(End)] + " " + string.Join(" ", parts);
+        }
+    }
+
+    /// <summary>Rows of the hidden table: at most <see cref="MaxTableRows"/> evenly spaced sample times (always the latest).</summary>
+    private IReadOnlyList<DateTimeOffset> TableTimes
+    {
+        get
+        {
+            var times = AllPoints.Select(p => p.Time).Distinct().Order().ToList();
+            if (times.Count <= MaxTableRows) return times;
+            var step = (times.Count - 1) / (double)(MaxTableRows - 1);
+            return Enumerable.Range(0, MaxTableRows).Select(i => times[(int)Math.Round(i * step)]).Distinct().ToList();
+        }
+    }
+
+    private string TimeLabel(DateTimeOffset time) =>
+        (End - Start) > TimeSpan.FromHours(24) ? time.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) : time.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+
+    private static string SeriesClass(int index) => "ci-linechart-line ci-linechart-s" + (index % 4 + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static double NiceMax(double value)
+    {
+        if (value <= 0) return 1;
+        if (value <= 3) return Math.Ceiling(value * 2) / 2;
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(value)));
+        foreach (var step in new[] { 1.5, 2, 3, 4, 5, 6, 8, 10 })
+            if (step * magnitude >= value) return step * magnitude;
+        return Math.Ceiling(value / magnitude) * magnitude;
+    }
+
+    private static string N(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

@@ -201,6 +201,7 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ToastService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";

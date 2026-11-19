@@ -1,0 +1,15 @@
+.ci-linechart { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-linechart-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }
+.ci-linechart-key { display: inline-flex; align-items: center; gap: 6px; }
+.ci-linechart-plot { display: flex; gap: 10px; min-width: 0; }
+.ci-linechart-axis { display: flex; flex-direction: column; justify-content: space-between; font-family: var(--ci-font-mono); font-size: 10.5px; color: var(--ci-text-dim); text-align: right; min-width: 34px; }
+.ci-linechart-svg { flex: 1; width: 100%; min-width: 0; border-bottom: 1px solid var(--ci-chart-axis); overflow: visible; }
+.ci-linechart-grid { stroke: var(--ci-chart-grid); stroke-width: 1; }
+.ci-linechart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ci-linechart-s1 { stroke: var(--ci-chart-1); }
+.ci-linechart-s2 { stroke: var(--ci-chart-2); stroke-dasharray: 6 3; }
+.ci-linechart-s3 { stroke: var(--ci-chart-3); stroke-dasharray: 2 3; }
+.ci-linechart-s4 { stroke: var(--ci-chart-4); stroke-dasharray: 8 3 2 3; }
+.ci-linechart-threshold { stroke: var(--ci-warning); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.ci-linechart-xaxis { display: flex; justify-content: space-between; padding-left: 44px; font-family: var(--ci-font-mono); font-size: 10.5px; color: var(--ci-text-dim); gap: 8px; }
+.ci-linechart-xaxis span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
