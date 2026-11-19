@@ -30,13 +30,22 @@
                 var badge = ModelAdvice.BadgeKey(model.Recommendation);
                 var advice = Advice(model);
                 var users = UsersOf(model);
-                <Card Inset="true" @key="model.Id" data-testid="model-entry" data-model="@model.Id">
+                var isDefaultModel = users.Any(u => u.Profile.IsDefault);
+                <Card Inset="true" @key="model.Id" Class="@(isDefaultModel ? "ci-model-active" : null)" data-testid="model-entry" data-model="@model.Id">
                     <div class="ci-stack-sm">
                         <div class="ci-model-entry">
                             <span class="ci-model-icon" aria-hidden="true"><Icon Path="@Icons.Cube" /></span>
                             <div class="ci-model-body ci-stack-xs">
                                 <div class="ci-cluster">
                                     <h3 class="ci-model-name">@model.DisplayName</h3>
+                                    @if (isDefaultModel)
+                                    {
+                                        <Badge Tone="Tone.Accent" Icon="@Icons.Check" data-testid="model-default-badge">@L["ModelIsDefault"]</Badge>
+                                    }
+                                    else if (users.Count > 0)
+                                    {
+                                        <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="model-in-use-badge">@L["ModelInUse"]</Badge>
+                                    }
                                     @if (badge is not null)
                                     {
                                         <Badge Tone="@ModelAdvice.BadgeTone(model.Recommendation)" Icon="@Icons.Sparkle">@L[badge]</Badge>
@@ -94,7 +103,11 @@
                                 }
                                 <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => DownloadAsync(model)"
                                         Disabled="state.Downloading">@(state.Installed ? L["Redownload"] : L["Download"])</Button>
-                                <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => OpenUse(model)">@L["UseThisModel"]</Button>
+                                @if (!isDefaultModel)
+                                {
+                                    @* The default model is already used by every project without an own profile; its profile is edited in the table below. *@
+                                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => OpenUse(model)">@L["UseThisModel"]</Button>
+                                }
                             </div>
                         </div>
                         @if (state.Downloading)

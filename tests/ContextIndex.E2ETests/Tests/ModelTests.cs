@@ -146,9 +146,15 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         var e5 = CatalogEntry;
         await Expect(e5).ToContainTextAsync("Fast (default)");
         await Expect(e5.GetByTestId("model-measured")).ToContainTextAsync("Recall@10");
+        // The model behind the default profile is marked and offers no redundant "Use this model".
+        await Expect(e5.GetByTestId("model-default-badge")).ToHaveTextAsync("Default model");
+        await Expect(e5.GetByRole(AriaRole.Button, new() { Name = "Use this model" })).ToHaveCountAsync(0);
         var gemma = Entry("EmbeddingGemma 300M");
         await Expect(gemma).ToContainTextAsync("Best quality, also for code");
         await Expect(gemma).ToContainTextAsync("License acceptance required");
+        await Expect(gemma.GetByTestId("model-default-badge")).ToHaveCountAsync(0);
+        await Expect(gemma.GetByTestId("model-in-use-badge")).ToHaveCountAsync(0);
+        await Expect(gemma.GetByRole(AriaRole.Button, new() { Name = "Use this model" })).ToBeVisibleAsync();
         await Expect(gemma.GetByTestId("model-advice")).ToContainTextAsync("Gemma Terms of Use");
         // The GPU variant has its own advice text, never a raw resource key.
         await Expect(Entry("multilingual-e5-small (fp16")).Not.ToContainTextAsync("ModelAdvice_");
