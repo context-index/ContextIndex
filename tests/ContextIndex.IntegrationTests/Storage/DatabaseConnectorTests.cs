@@ -69,9 +69,19 @@ public sealed class DatabaseConnectorTests
         var row = await env.WithScopeAsync(sp => sp.GetRequiredService<ContextIndexDbContext>().DatabaseConnectors.AsNoTracking().SingleAsync());
         Assert.DoesNotContain(Secret, row.ProtectedPassword);
         Assert.DoesNotContain(Secret, row.ProtectedRuntimePassword);
-        foreach (var file in Directory.EnumerateFiles(env.DataDirectory, "contextindex.db*"))
+        // The database and its write-ahead log (the -shm index holds no row data and may disappear at any time).
+        foreach (var file in Directory.EnumerateFiles(env.DataDirectory, "contextindex.db*").Where(f => !f.EndsWith("-shm", StringComparison.Ordinal)))
         {
-            await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            FileStream stream;
+            try
+            {
+                stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            }
+            catch (FileNotFoundException)
+            {
+                continue; // the write-ahead log was checkpointed and removed meanwhile
+            }
+            await using var owned = stream;
             using var reader = new StreamReader(stream, System.Text.Encoding.Latin1);
             Assert.DoesNotContain(Secret, await reader.ReadToEndAsync());
         }
