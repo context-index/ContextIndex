@@ -13,6 +13,7 @@
     <ProjectReference Include="..\ContextIndex.Modules.Knowledge\ContextIndex.Modules.Knowledge.csproj" />
     <ProjectReference Include="..\ContextIndex.Modules.Identity\ContextIndex.Modules.Identity.csproj" />
     <ProjectReference Include="..\ContextIndex.Modules.Reports\ContextIndex.Modules.Reports.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Monitoring\ContextIndex.Modules.Monitoring.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
