@@ -1,0 +1,32 @@
+.ci-stepper ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ci-step-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface);
+    color: var(--ci-text-2);
+    font-size: var(--ci-text-base);
+    text-align: left;
+}
+.ci-step-btn:disabled { cursor: default; opacity: 1; }
+.ci-step-btn:not(:disabled):hover { border-color: var(--ci-border-strong); color: var(--ci-text-strong); }
+.ci-step-num {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--ci-border-strong);
+    font-size: 12px;
+    font-weight: 600;
+}
+.ci-step-done .ci-step-num { background: var(--ci-success-soft); border-color: var(--ci-success-border); color: var(--ci-success-text); }
+.ci-step-current .ci-step-btn { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); color: var(--ci-text-strong); font-weight: 600; }
+.ci-step-current .ci-step-num { background: var(--ci-accent); border-color: var(--ci-accent); color: var(--ci-on-accent); }
+.ci-step-label { min-width: 0; overflow-wrap: anywhere; }

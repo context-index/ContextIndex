@@ -1,0 +1,2 @@
+.ci-oauth-grid { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+@media (max-width: 1099.98px) { .ci-oauth-grid { grid-template-columns: minmax(0, 1fr); } }

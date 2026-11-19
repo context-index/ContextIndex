@@ -1,0 +1,4 @@
+.ci-progress-view { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
+.ci-progress-view + .ci-progress-view { border-top: 1px solid var(--ci-border-subtle); }
+.ci-progress-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--ci-text-md); }
+.ci-progress-file { font-family: var(--ci-font-mono); font-size: 11.5px; color: var(--ci-text-muted); overflow-wrap: anywhere; }

@@ -1,10 +1,10 @@
 @* Renders document lines with stable line-number anchors (id = IdPrefix + line number). *@
-<div class="ci-source" role="region" aria-label="@AriaLabel">
+<div class="ci-source" role="region" aria-label="@AriaLabel" tabindex="0">
     @for (var i = 0; i < Lines.Count; i++)
     {
         var number = StartLine + i;
         <div id="@(IdPrefix + number)" class="@(IsHighlighted(number) ? "ci-line ci-line-hl" : "ci-line")" data-line="@number">
-            <span class="ci-ln" aria-hidden="true">@number</span><span class="ci-lc">@(Lines[i].Length == 0 ? " " : Lines[i])</span>
+            <a class="ci-ln" href="@($"#{IdPrefix}{number}")" tabindex="-1" aria-hidden="true">@number</a><span class="ci-lc">@(Lines[i].Length == 0 ? " " : Lines[i])</span>
         </div>
     }
 </div>

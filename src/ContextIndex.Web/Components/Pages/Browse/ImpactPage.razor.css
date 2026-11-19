@@ -1,0 +1,4 @@
+.ci-impact-target { font-family: var(--ci-font-mono); color: var(--ci-accent-text); font-weight: 600; }
+.ci-impact-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.ci-page ::deep .ci-impact-target-field { flex: 1 1 320px; }
+.ci-page ::deep .ci-impact-depth { width: 110px; }

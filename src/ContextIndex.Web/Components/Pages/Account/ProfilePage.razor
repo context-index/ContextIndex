@@ -4,20 +4,24 @@
 
 <PageTitle>@L["Profile"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Profile"]" Subtitle="@L["ProfileSubtitle"]" />
+<div class="ci-page">
+    <PageHeader Title="@L["Profile"]" Subtitle="@L["ProfileSubtitle"]" />
 
-<MudGrid Spacing="3">
-    <MudItem xs="12" md="5">
-        <MudPaper Outlined="true" Class="pa-4">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["Account"]</MudText>
-            <MudSimpleTable Dense="true" Elevation="0">
-                <tbody>
-                    <tr><th scope="row">@L["UserName"]</th><td>@userName</td></tr>
-                    <tr><th scope="row">@L["DisplayName"]</th><td>@(CurrentScope?.DisplayName ?? "–")</td></tr>
-                    <tr><th scope="row">@L["Role"]</th><td>@(roles.Count == 0 ? "–" : string.Join(", ", roles))</td></tr>
-                    <tr>
-                        <th scope="row">@L["ProjectAccess"]</th>
-                        <td>
+    <div class="ci-grid-2">
+        <Section Title="@L["Account"]">
+            <ChildContent>
+                <div class="ci-cluster ci-cluster-lg">
+                    <Avatar Name="@(userName ?? "?")" Size="48" />
+                    <div class="ci-stack ci-stack-xs">
+                        <span class="ci-strong">@(CurrentScope?.DisplayName ?? userName)</span>
+                        <span class="ci-mono ci-small ci-muted">@userName</span>
+                    </div>
+                </div>
+                <dl class="ci-profile-facts">
+                    <div><dt>@L["Role"]</dt><dd>@(roles.Count == 0 ? "–" : string.Join(", ", roles.Select(r => L["Role_" + r].ResourceNotFound ? r : L["Role_" + r].Value)))</dd></div>
+                    <div>
+                        <dt>@L["ProjectAccess"]</dt>
+                        <dd>
                             @if (CurrentScope?.ReadableProjects is null)
                             {
                                 <span>@L["AllProjects"]</span>
@@ -28,47 +32,39 @@
                             }
                             else
                             {
-                                @foreach (var project in CurrentScope.ReadableProjects.Order())
-                                {
-                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip"
-                                             Color="@(CurrentScope.CanManage(project) ? Color.Primary : Color.Default)">@project</MudChip>
-                                }
+                                <div class="ci-cluster">
+                                    @foreach (var project in CurrentScope.ReadableProjects.Order())
+                                    {
+                                        var manage = CurrentScope.CanManage(project);
+                                        <Badge Mono="true" Tone="@(manage ? Tone.Accent : Tone.Neutral)" Title="@(manage ? L["AccessManage"] : L["AccessRead"])">@project</Badge>
+                                    }
+                                </div>
                             }
-                        </td>
-                    </tr>
-                </tbody>
-            </MudSimpleTable>
-            <MudStack Row="true" Spacing="2" Class="mt-3" Wrap="Wrap.Wrap">
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Key" Href="/account/api-keys">@L["ApiKeys"]</MudButton>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Translate" Href="@CultureLink("en")">English</MudButton>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Translate" Href="@CultureLink("de")">Deutsch</MudButton>
-            </MudStack>
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" md="7">
-        <MudPaper Outlined="true" Class="pa-4">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["ChangePassword"]</MudText>
-            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ChangePasswordHint"]</MudText>
-            <form @onsubmit="ChangePasswordAsync">
-                <MudTextField T="string" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
-                              Immediate="true" Required="true" MaxLength="256" Class="mb-3" Error="@HasError("currentPassword")" ErrorText="@ErrorFor("currentPassword")"
-                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "current-password" })" />
-                <MudTextField T="string" @bind-Value="newPassword" Label="@L["NewPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
-                              Immediate="true" Required="true" MaxLength="256" Class="mb-3" HelperText="@L["PasswordRules"]"
-                              Error="@HasError("password")" ErrorText="@ErrorFor("password")"
-                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
-                <MudTextField T="string" @bind-Value="confirmPassword" Label="@L["ConfirmPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
-                              Immediate="true" Required="true" MaxLength="256" Class="mb-3"
-                              Error="@Mismatch" ErrorText="@(Mismatch ? L["PasswordMismatch"].Value : null)"
-                              UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "new-password" })" />
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Password"
-                           Disabled="@(saving || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || Mismatch || string.IsNullOrEmpty(confirmPassword))">
-                    @L["ChangePassword"]
-                </MudButton>
+                        </dd>
+                    </div>
+                    <div><dt>@L["Language"]</dt><dd><LanguageSwitch /></dd></div>
+                </dl>
+            </ChildContent>
+            <Footer>
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Key" Href="/account/api-keys">@L["ApiKeys"]</Button>
+            </Footer>
+        </Section>
+        <Section Title="@L["ChangePassword"]" Description="@L["ChangePasswordHint"]">
+            <form @onsubmit="ChangePasswordAsync" class="ci-stack">
+                <TextField Type="password" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Immediate="true" Required="true" MaxLength="256"
+                           Error="@ErrorFor("currentPassword")" AutoComplete="current-password" />
+                <TextField Type="password" @bind-Value="newPassword" Label="@L["NewPassword"]" Immediate="true" Required="true" MaxLength="256"
+                           HelperText="@L["PasswordRules"]" Error="@ErrorFor("password")" AutoComplete="new-password" />
+                <TextField Type="password" @bind-Value="confirmPassword" Label="@L["ConfirmPassword"]" Immediate="true" Required="true" MaxLength="256"
+                           Error="@(Mismatch ? L["PasswordMismatch"].Value : null)" AutoComplete="new-password" />
+                <div>
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Lock" Loading="saving"
+                            Disabled="@(string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || Mismatch || string.IsNullOrEmpty(confirmPassword))">@L["ChangePassword"]</Button>
+                </div>
             </form>
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+        </Section>
+    </div>
+</div>
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
@@ -103,7 +99,4 @@
         if (ok) currentPassword = newPassword = confirmPassword = null;
         saving = false;
     }
-
-    private string CultureLink(string culture) =>
-        $"/culture/set?culture={culture}&returnUrl={Uri.EscapeDataString("/account/profile")}";
 }

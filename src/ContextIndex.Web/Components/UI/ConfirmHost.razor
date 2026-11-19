@@ -1,0 +1,43 @@
+@implements IDisposable
+@inject ConfirmService Confirm
+@inject IStringLocalizer<SharedResource> L
+@* Renders the pending ConfirmService request (one instance in the layout). *@
+<Dialog Open="request is not null" Title="@(request?.Title ?? "")" Size="DialogSize.Small" Alert="@(request?.Destructive ?? false)"
+        Tone="@(request?.Destructive == true ? Tone.Error : Tone.Neutral)" Icon="@(request?.Icon ?? (request?.Destructive == true ? Icons.Warning : Icons.Info))"
+        OnClose="() => Complete(false)" TestId="confirm-dialog">
+    <ChildContent>
+        @if (request is { } current)
+        {
+            <p class="ci-text-2 ci-break">@current.Message</p>
+            @current.Details
+        }
+    </ChildContent>
+    <Footer>
+        @if (request is { } pending)
+        {
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => Complete(false)">@(pending.CancelText ?? L["Cancel"])</Button>
+            <Button Variant="@(pending.Destructive ? ButtonVariant.Danger : ButtonVariant.Primary)" OnClick="() => Complete(true)" data-dialog-initial>@pending.ConfirmText</Button>
+        }
+    </Footer>
+</Dialog>
+
+@code {
+    private ConfirmRequest? request;
+
+    protected override void OnInitialized() => Confirm.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        request = Confirm.Current;
+        StateHasChanged();
+    });
+
+    private void Complete(bool result)
+    {
+        if (request is null) return;
+        request = null;
+        Confirm.Complete(result);
+    }
+
+    public void Dispose() => Confirm.Changed -= OnChanged;
+}

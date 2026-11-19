@@ -1,0 +1,110 @@
+@using ContextIndex.Core.Projects
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject ShellState Shell
+@inject UiSession Session
+@inject IServiceScopeFactory ScopeFactory
+@inject NavigationManager Navigation
+@* Current project (with the indexed branch / commit) and quick switching between the projects the user can read. *@
+<div class="ci-switcher-wrap">
+<Menu AriaLabel="@L["SwitchProject"]" Title="@L["SwitchProject"]" Align="start" TestId="project-switcher" TriggerClass="ci-switcher" Class="ci-switcher-menu">
+    <Trigger>
+        <span class="ci-switcher-mark" aria-hidden="true">@Initials</span>
+        <span class="ci-switcher-text">
+            <span class="ci-switcher-name">@(current?.Name ?? L["AllProjects"])</span>
+            <span class="ci-switcher-branch">@(BranchOf(current) ?? L["ProjectCount", projects.Count])</span>
+        </span>
+        <Icon Path="@Icons.ChevronsUpDown" Size="14" StrokeWidth="2" Class="ci-switcher-chevron" />
+    </Trigger>
+    <ChildContent>
+        @if (projects.Count == 0)
+        {
+            <MenuItem Href="/projects" Icon="@Icons.Plus">@L["NoProjectsYet"]</MenuItem>
+        }
+        @foreach (var project in projects.Take(20))
+        {
+            <MenuItem Href="@Ui.ProjectUrl(project.Id)" Description="@BranchOf(project)" Selected="@(project.Id == current?.Id)">@project.Name</MenuItem>
+        }
+        <MenuItem Href="/projects" Icon="@Icons.Folder">@L["AllProjects"]</MenuItem>
+    </ChildContent>
+</Menu>
+</div>
+
+@code {
+    private IReadOnlyList<Project> projects = [];
+    private Project? current;
+
+    protected override void OnInitialized()
+    {
+        Shell.Changed += OnShellChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !RendererInfo.IsInteractive) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var scope = await Session.GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            projects = (await services.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(scope)).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            Resolve();
+            StateHasChanged();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The switcher is a convenience; pages show their own errors.
+        }
+    }
+
+    private void Resolve()
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+        var fromRoute = path.StartsWith("projects/", StringComparison.OrdinalIgnoreCase) ? Uri.UnescapeDataString(path["projects/".Length..]) : null;
+        var id = fromRoute ?? Shell.CurrentProjectId;
+        current = id is null ? null : projects.FirstOrDefault(p => p.Id == id);
+        if (fromRoute is not null && current is not null) Shell.SetProject(current.Id, current.Name);
+    }
+
+    private void OnShellChanged() => InvokeAsync(() =>
+    {
+        Resolve();
+        StateHasChanged();
+    });
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => OnShellChanged();
+
+    private string Initials
+    {
+        get
+        {
+            var name = current?.Name ?? "*";
+            var parts = name.Split([' ', '.', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length switch
+            {
+                0 => "*",
+                1 => parts[0][..Math.Min(2, parts[0].Length)].ToUpperInvariant(),
+                _ => $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}",
+            };
+        }
+    }
+
+    private static string? BranchOf(Project? project)
+    {
+        var folder = project?.Folders.FirstOrDefault(f => f.LastIndexedBranch is not null || f.LastIndexedCommit is not null);
+        if (folder is null) return null;
+        return folder.LastIndexedBranch is null ? Ui.ShortCommit(folder.LastIndexedCommit)
+            : folder.LastIndexedCommit is null ? folder.LastIndexedBranch : $"{folder.LastIndexedBranch} @ {Ui.ShortCommit(folder.LastIndexedCommit)}";
+    }
+
+    public void Dispose()
+    {
+        Shell.Changed -= OnShellChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

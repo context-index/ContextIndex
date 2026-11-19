@@ -1,0 +1,7 @@
+.ci-breadcrumbs { min-width: 0; }
+.ci-breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--ci-text-md); color: var(--ci-text-muted); }
+.ci-breadcrumbs li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ci-breadcrumbs a { color: var(--ci-text-muted); }
+.ci-breadcrumbs a:hover { color: var(--ci-text-strong); }
+.ci-crumb-current { color: var(--ci-text-strong); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+.ci-crumb-sep { color: var(--ci-text-dim); }

@@ -1,0 +1,83 @@
+@implements IDisposable
+@inject ToastService Toasts
+@inject IStringLocalizer<SharedResource> L
+@* Live regions for notifications: polite (info/success/warning) and assertive (errors). Errors stay until dismissed. *@
+<div class="ci-toast-region" aria-label="@L["Notifications"]">
+    <div role="status" aria-live="polite" aria-atomic="false" class="ci-toast-stack">
+        @foreach (var toast in items.Where(t => t.Level != ToastLevel.Error))
+        {
+            @Render(toast)
+        }
+    </div>
+    <div role="alert" aria-live="assertive" aria-atomic="false" class="ci-toast-stack">
+        @foreach (var toast in items.Where(t => t.Level == ToastLevel.Error))
+        {
+            @Render(toast)
+        }
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<Toast> items = [];
+    private readonly Dictionary<long, CancellationTokenSource> timers = [];
+
+    /// <summary>How long non-error toasts stay visible.</summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(6);
+
+    protected override void OnInitialized()
+    {
+        Toasts.Changed += OnChanged;
+        items = Toasts.Items;
+    }
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        items = Toasts.Items;
+        foreach (var toast in items.Where(t => t.Level != ToastLevel.Error && !timers.ContainsKey(t.Id)))
+        {
+            var cancellation = new CancellationTokenSource();
+            timers[toast.Id] = cancellation;
+            _ = ExpireAsync(toast.Id, cancellation.Token);
+        }
+        StateHasChanged();
+    });
+
+    private async Task ExpireAsync(long id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(Lifetime, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        timers.Remove(id);
+        Toasts.Dismiss(id);
+    }
+
+    private RenderFragment Render(Toast toast) => __builder =>
+    {
+        <div class="ci-toast ci-toast-@toast.Level.ToString().ToLowerInvariant()" data-level="@toast.Level.ToString().ToLowerInvariant()" @key="toast.Id">
+            <Icon Path="@IconOf(toast.Level)" Size="16" StrokeWidth="2" Class="ci-toast-icon" />
+            <span class="ci-toast-text">@toast.Message</span>
+            <button type="button" class="ci-toast-close" aria-label="@L["Dismiss"]" @onclick="() => Toasts.Dismiss(toast.Id)">
+                <Icon Path="@Icons.Close" Size="14" StrokeWidth="2" />
+            </button>
+        </div>
+    };
+
+    private static string IconOf(ToastLevel level) => level switch
+    {
+        ToastLevel.Success => Icons.Check,
+        ToastLevel.Warning => Icons.Warning,
+        ToastLevel.Error => Icons.ErrorCircle,
+        _ => Icons.Info,
+    };
+
+    public void Dispose()
+    {
+        Toasts.Changed -= OnChanged;
+        foreach (var timer in timers.Values) timer.Cancel();
+    }
+}

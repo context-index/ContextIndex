@@ -49,8 +49,8 @@ public sealed class ModelServerFixture : ServerFixture
 public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<ModelServerFixture>(fixture, playwright), IClassFixture<ModelServerFixture>
 {
-    private ILocator CatalogEntry => Page.Locator(".mud-paper").Filter(new() { HasText = "multilingual-e5-small (int8, 384 dimensions)" }).Last;
-    private ILocator ProfileRow(string name) => Page.Locator(".mud-table tbody tr").Filter(new() { HasText = name });
+    private ILocator CatalogEntry => Page.GetByTestId("model-entry").Filter(new() { HasText = "multilingual-e5-small (int8, 384 dimensions)" }).Last;
+    private ILocator ProfileRow(string name) => Page.GetByTestId("profile-table").Locator("tbody tr").Filter(new() { HasText = name });
 
     [Fact]
     public async Task Embedding_profiles_can_be_created_tested_edited_and_deleted()
@@ -82,8 +82,7 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
 
         // Test: the endpoint is not reachable, which is reported on the row.
         await row.GetByRole(AriaRole.Button, new() { Name = "Test Local Ollama" }).ClickAsync();
-        // The error caption (the red Delete icon button carries the same colour class, so match the message element).
-        await Expect(row.Locator(".mud-typography.mud-error-text").Filter(new() { HasText = "is not reachable" })).ToBeVisibleAsync(new() { Timeout = 60_000 });
+        await Expect(row.Locator("[data-testid=profile-test-result][data-ok=false]").Filter(new() { HasText = "is not reachable" })).ToBeVisibleAsync(new() { Timeout = 60_000 });
 
         // Edit.
         await row.GetByRole(AriaRole.Button, new() { Name = "Edit Local Ollama" }).ClickAsync();
@@ -118,7 +117,7 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         await ExpectSnackbarAsync("Download of multilingual-e5-small (int8, 384 dimensions) started.");
         // Live progress (polled every second while the download runs).
         await Expect(entry.GetByRole(AriaRole.Progressbar, new() { Name = "Download progress" })).ToBeVisibleAsync();
-        await Expect(entry.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex("^Downloading \\d+ %$") })).ToBeVisibleAsync();
+        await Expect(entry.Locator(".ci-status").Filter(new() { HasTextRegex = new Regex("^\\s*Downloading \\d+ %\\s*$") })).ToBeVisibleAsync();
         await Expect(entry).ToContainTextAsync("Installed", new() { Timeout = 120_000 });
         await ExpectSnackbarAsync("Model download finished.");
         Assert.True(Fixture.Mirror!.Requests >= 2);

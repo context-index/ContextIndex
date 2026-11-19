@@ -1,0 +1,14 @@
+.ci-lang { display: inline-flex; border: 1px solid var(--ci-border-strong); border-radius: 9px; overflow: hidden; height: var(--ci-control-h); }
+.ci-lang-option {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    padding: 0 10px;
+    color: var(--ci-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.ci-lang-option:hover { color: var(--ci-text-strong); background: var(--ci-hover); text-decoration: none; }
+.ci-lang-current, .ci-lang-current:hover { background: var(--ci-surface-3); color: var(--ci-text-strong); }
+.ci-lang-option:focus-visible { outline-offset: -2px; }

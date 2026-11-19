@@ -1,0 +1,41 @@
+@inject IStringLocalizer<SharedResource> L
+@* Share of a context budget (e.g. characters or tokens of excerpts) with optional segments. Use only with measured values. *@
+<div class="ci-budget @Class">
+    <div class="ci-budget-head">
+        <span>@Label</span>
+        <span class="ci-mono">@Used.ToString("N0") / @Budget.ToString("N0") @Unit</span>
+    </div>
+    <div class="ci-budget-track" role="meter" aria-label="@Label" aria-valuemin="0" aria-valuemax="@Budget" aria-valuenow="@Used"
+         aria-valuetext="@L["BudgetValueText", Used.ToString("N0"), Budget.ToString("N0"), Unit]">
+        @foreach (var segment in Segments)
+        {
+            <span class="ci-budget-seg" style="@($"width:{Share(segment.Value).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;background:{segment.Color}")"></span>
+        }
+        @if (Segments.Count == 0)
+        {
+            <span class="ci-budget-seg" style="@($"width:{Share(Used).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;background:var(--ci-accent)")"></span>
+        }
+    </div>
+    @if (Segments.Count > 0)
+    {
+        <ul class="ci-budget-legend" role="list">
+            @foreach (var segment in Segments)
+            {
+                <li><span class="ci-budget-swatch" style="@($"background:{segment.Color}")" aria-hidden="true"></span>@segment.Label · @segment.Value.ToString("N0")</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    public sealed record Segment(string Label, long Value, string Color);
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public long Used { get; set; }
+    [Parameter] public long Budget { get; set; } = 1;
+    [Parameter] public string Unit { get; set; } = "";
+    [Parameter] public IReadOnlyList<Segment> Segments { get; set; } = [];
+    [Parameter] public string? Class { get; set; }
+
+    private double Share(long value) => Budget <= 0 ? 0 : Math.Clamp(100.0 * value / Budget, 0, 100);
+}

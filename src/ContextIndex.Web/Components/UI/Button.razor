@@ -1,0 +1,72 @@
+@* Button or link styled as a button. Icon-only buttons require AriaLabel. *@
+@if (!string.IsNullOrEmpty(Href) && !Disabled)
+{
+    <a href="@Href" class="@CssClass" aria-label="@AriaLabel" title="@Title" target="@Target" rel="@(Target == "_blank" ? NoOpener : null)" download="@Download" @attributes="AdditionalAttributes">@Inner</a>
+}
+else
+{
+    <button type="@Type" class="@CssClass" disabled="@(Disabled || Loading)" aria-busy="@(Loading ? "true" : null)" aria-label="@AriaLabel" title="@Title"
+            aria-pressed="@(Pressed is null ? null : Pressed.Value ? "true" : "false")" @onclick="HandleClick" @attributes="AdditionalAttributes">@Inner</button>
+}
+
+@code {
+    private const string NoOpener = "noopener noreferrer";
+
+    [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Secondary;
+    [Parameter] public ControlSize Size { get; set; } = ControlSize.Medium;
+    /// <summary>Leading icon (path data from <see cref="Icons"/>).</summary>
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? IconEnd { get; set; }
+    /// <summary>Renders only the icon; <see cref="AriaLabel"/> is then required.</summary>
+    [Parameter] public bool IconOnly { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Target { get; set; }
+    [Parameter] public string? Download { get; set; }
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool FullWidth { get; set; }
+    /// <summary>Toggle state (renders aria-pressed) when set.</summary>
+    [Parameter] public bool? Pressed { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (IconOnly && string.IsNullOrWhiteSpace(AriaLabel))
+            throw new InvalidOperationException("Icon-only buttons need an AriaLabel.");
+    }
+
+    private Task HandleClick(MouseEventArgs args) => OnClick.HasDelegate ? OnClick.InvokeAsync(args) : Task.CompletedTask;
+
+    private int IconSize => Size == ControlSize.Small ? 14 : 16;
+
+    private string CssClass =>
+        $"ci-btn ci-btn-{Variant.ToString().ToLowerInvariant()} ci-btn-{(Size == ControlSize.Small ? "sm" : Size == ControlSize.Large ? "lg" : "md")}" +
+        (IconOnly ? " ci-btn-icon" : "") + (FullWidth ? " ci-btn-full" : "") + (Loading ? " ci-btn-loading" : "") +
+        (Disabled && !string.IsNullOrEmpty(Href) ? " ci-btn-disabled" : "") + (string.IsNullOrEmpty(Class) ? "" : " " + Class);
+
+    private RenderFragment Inner => __builder =>
+    {
+        if (Loading)
+        {
+            <span class="ci-btn-spinner" aria-hidden="true"></span>
+        }
+        else if (!string.IsNullOrEmpty(Icon))
+        {
+            <Icon Path="@Icon" Size="IconSize" StrokeWidth="2" />
+        }
+        if (!IconOnly && ChildContent is not null)
+        {
+            <span class="ci-btn-label">@ChildContent</span>
+        }
+        if (!string.IsNullOrEmpty(IconEnd))
+        {
+            <Icon Path="@IconEnd" Size="IconSize" StrokeWidth="2" />
+        }
+    };
+}

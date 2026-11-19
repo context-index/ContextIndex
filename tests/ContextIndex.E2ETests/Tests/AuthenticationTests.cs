@@ -39,7 +39,7 @@ public sealed class FirstRunSetupTests(FirstRunServerFixture fixture, Playwright
         await FillSetupAsync("admin", Password, Password);
         await Expect(Page).ToHaveURLAsync(new Regex("/$"));
         await WaitForInteractiveAsync();
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard", Level = 1 })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Overview", Level = 1 })).ToBeVisibleAsync();
 
         // Setup cannot be repeated.
         await Page.GotoAsync("/account/setup");
@@ -47,7 +47,7 @@ public sealed class FirstRunSetupTests(FirstRunServerFixture fixture, Playwright
 
         // Sign out.
         await GotoAsync("/");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
+        await SignOutAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/account/login"));
         await Page.GotoAsync("/indexing");
         await Expect(Page).ToHaveURLAsync(new Regex("/account/login\\?returnUrl=%2Findexing", RegexOptions.IgnoreCase));
@@ -106,7 +106,7 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
     {
         await SwitchUserAsync(SeededServerFixture.ReaderUser, SeededServerFixture.ReaderPassword);
         await GotoAsync("/");
-        await Expect(Page.Locator(".mud-navmenu").GetByText("Administration")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-testid=side-nav]").GetByText("Administration")).ToHaveCountAsync(0);
 
         // Client-side (interactive router) navigation to an administrator page.
         await Page.EvaluateAsync("Blazor.navigateTo('/admin/users')");
@@ -124,11 +124,11 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
     public async Task Administrator_sees_the_administration_navigation()
     {
         await GotoAsync("/");
-        var navigation = Page.Locator(".mud-navmenu");
-        await navigation.GetByText("Administration").ClickAsync();
-        foreach (var name in new[] { "Settings", "Database", "Embedding models", "Users & permissions", "Plugins", "Audit log", "Diagnostics" })
+        var navigation = Page.Locator("[data-testid=side-nav]");
+        await Expect(navigation.GetByText("Administration", new() { Exact = true })).ToBeVisibleAsync();
+        foreach (var name in new[] { "Settings", "Database", "Models & Embeddings", "Users & Access", "Plugins", "Security & Audit", "Diagnostics" })
             await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).ToBeVisibleAsync();
-        await navigation.GetByRole(AriaRole.Link, new() { Name = "Audit log" }).ClickAsync();
+        await navigation.GetByRole(AriaRole.Link, new() { Name = "Security & Audit" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/admin/audit$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Audit log", Level = 1 })).ToBeVisibleAsync();
         await AssertHealthyAsync();
@@ -140,20 +140,18 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
         await GotoAsync("/projects");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Projects", Level = 1 })).ToBeVisibleAsync();
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Language" }).ClickAsync();
-        await Page.GetByRole(AriaRole.Menuitem, new() { Name = "Deutsch" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Group, new() { Name = "Language" }).GetByRole(AriaRole.Link, new() { Name = "Deutsch" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/projects$"));
         await WaitForInteractiveAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Projekte", Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "de");
-        await Expect(Page.Locator(".mud-navmenu").GetByRole(AriaRole.Link, new() { Name = "Suche" })).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Suche" })).ToBeVisibleAsync();
 
         // The choice survives navigation and reloads.
         await GotoAsync("/search");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Suche", Level = 1 })).ToBeVisibleAsync();
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Sprache" }).ClickAsync();
-        await Page.GetByRole(AriaRole.Menuitem, new() { Name = "English" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Group, new() { Name = "Sprache" }).GetByRole(AriaRole.Link, new() { Name = "English" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/search$"));
         await WaitForInteractiveAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Search", Level = 1 })).ToBeVisibleAsync();
@@ -165,16 +163,18 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
     public async Task Dark_mode_can_be_toggled_and_is_remembered()
     {
         await GotoAsync("/");
-        var light = await BackgroundAsync();
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Toggle dark mode" }).ClickAsync();
-        await EventuallyAsync(BackgroundAsync, b => b != light, "dark background");
-        var dark = await BackgroundAsync();
+        // The default theme follows the operating system (dark in headless Chromium unless emulated otherwise).
+        var initial = await BackgroundAsync();
+        await Page.GetByTestId("theme-toggle").ClickAsync();
+        await EventuallyAsync(BackgroundAsync, b => b != initial, "other theme background");
+        var toggled = await BackgroundAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", new Regex("^(light|dark)$"));
 
         await GotoAsync("/projects");
-        await EventuallyAsync(BackgroundAsync, b => b == dark, "dark background after reload");
+        await EventuallyAsync(BackgroundAsync, b => b == toggled, "toggled theme after reload");
 
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Toggle dark mode" }).ClickAsync();
-        await EventuallyAsync(BackgroundAsync, b => b == light, "light background");
+        await Page.GetByTestId("theme-toggle").ClickAsync();
+        await EventuallyAsync(BackgroundAsync, b => b == initial, "initial theme background");
         await AssertHealthyAsync();
     }
 

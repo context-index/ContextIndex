@@ -1,0 +1,368 @@
+@page "/projects/new"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Projects
+@using ContextIndex.Core.Settings
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Modules.Indexing.Coordination
+@inject IIndexingCoordinator Coordinator
+@inject ContextIndexOptions Options
+
+<PageTitle>@L["AddAProject"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["AddAProject"]" Subtitle="@L["AddAProjectSubtitle"]" />
+
+    <Stepper Label="@L["ProjectSetupSteps"]" Steps="steps" Current="step" CurrentChanged="GoToAsync" MaxReachable="MaxReachable" />
+
+    <div class="ci-page-grid ci-page-grid-wide-aside">
+        <div class="ci-stack" id="wizard-step" aria-live="polite">
+            @if (step == 0)
+            {
+                <Section Title="@L["ProjectDetails"]" Description="@L["ProjectDetailsHint"]">
+                    <div class="ci-form-grid" style="--ci-min:240px">
+                        <TextField Label="@L["Name"]" Value="@name" ValueChanged="NameChanged" Immediate="true" Required="true" MaxLength="120" Error="@ErrorFor("Name")" autofocus />
+                        <TextField Label="@L["ProjectId"]" Value="@id" ValueChanged="IdChanged" Immediate="true" Required="true" MaxLength="63" Mono="true"
+                                   HelperText="@L["ProjectIdHint"]" Error="@ErrorFor("Id")" />
+                    </div>
+                    <TextField Label="@L["Description"]" @bind-Value="description" Lines="3" MaxLength="2000" Error="@ErrorFor("Description")" />
+                </Section>
+            }
+            else if (step == 1)
+            {
+                <Section Title="@L["SourceLocation"]">
+                    @if (Options.DeploymentMode == DeploymentMode.Central)
+                    {
+                        <Callout Tone="Tone.Info" Title="@L["CentralPathsTitle"]">@L["CentralPathsText"]</Callout>
+                    }
+                    else
+                    {
+                        <Callout Tone="Tone.Info" Title="@L["LocalPathsTitle"]">@L["LocalPathsText"]</Callout>
+                    }
+                    @if (policy is not null)
+                    {
+                        <div class="ci-cluster ci-small">
+                            <span class="ci-muted">@L["SourcePolicyAllowedRoots"]:</span>
+                            @if (policy.AllowedSourceRoots.Count > 0)
+                            {
+                                @foreach (var root in policy.AllowedSourceRoots)
+                                {
+                                    <Badge Mono="true">@root</Badge>
+                                }
+                            }
+                            else if (policy.RootsMissing)
+                            {
+                                <span class="ci-error-text">@L["SourcePolicyRootsMissing"]</span>
+                            }
+                            else
+                            {
+                                <span>@L["SourcePolicyAnyLocalPath"]</span>
+                            }
+                        </div>
+                    }
+                </Section>
+                @FolderGroup(SourceKind.Code, codeFolders, L["CodeFolders"], L["CodeFoldersHint"], Icons.Brackets)
+                @FolderGroup(SourceKind.Documentation, docFolders, L["DocumentationFolders"], L["DocumentationFoldersHint"], Icons.FileText)
+                <Section Title="@L["FileTypesExclusions"]" Description="@L["FileTypesExclusionsHint"]">
+                    <div class="ci-stack ci-stack-sm">
+                        <span class="ci-label">@L["DefaultCodeExtensions"]</span>
+                        <div class="ci-cluster">@foreach (var ext in settings?.CodeExtensions ?? []) { <Badge Mono="true" Tone="Tone.Accent">@ext</Badge> }</div>
+                        <span class="ci-label">@L["DefaultDocumentationExtensions"]</span>
+                        <div class="ci-cluster">@foreach (var ext in settings?.DocumentationExtensions ?? []) { <Badge Mono="true" Tone="Tone.Info">@ext</Badge> }</div>
+                        <p class="ci-help">@L["PluginExtensionsHint"]</p>
+                    </div>
+                    <div class="ci-form-grid" style="--ci-min:260px">
+                        <TextField Label="@L["ExcludePatterns"]" @bind-Value="excludes" Lines="3" Mono="true" Placeholder="drafts/" HelperText="@L["ExcludePatternsAllHint"]" />
+                        <div class="ci-stack ci-stack-sm">
+                            <Checkbox @bind-Value="respectGitIgnore" Label="@L["RespectGitIgnore"]" Description="@L["RespectGitIgnoreHint"]" />
+                            @if (settings is not null && settings.GlobalExcludePatterns.Count > 0)
+                            {
+                                <span class="ci-help">@L["GlobalExcludesApply"]</span>
+                                <div class="ci-cluster">@foreach (var pattern in settings.GlobalExcludePatterns.Take(12)) { <Badge Mono="true">@pattern</Badge> }</div>
+                            }
+                        </div>
+                    </div>
+                </Section>
+            }
+            else if (step == 2)
+            {
+                <Section Title="@L["IndexingSchedule"]" Description="@L["IndexingScheduleHint"]">
+                    <RadioCards TValue="Schedule" Label="@L["IndexingMode"]" HideLabel="true" Options="scheduleOptions" @bind-Value="schedule" Columns="true" />
+                    @if (schedule == Schedule.Custom)
+                    {
+                        <NumberField TValue="int" Label="@L["IntervalMinutes"]" @bind-Value="customMinutes" Min="1" Max="10080" Suffix="@L["MinutesShort"]"
+                                     HelperText="@L["IntervalRangeHint"]" Error="@ErrorFor("IntervalMinutes")" Class="ci-interval-field" />
+                    }
+                </Section>
+                <Section Title="@L["EmbeddingProfile"]" Description="@L["EmbeddingProfileHint"]">
+                    <Select TValue="string" Label="@L["EmbeddingModelOverride"]" @bind-Value="profileId">
+                        <SelectOption Value="@((string?)null)">@L["UseDefaultProfile"] @(defaultProfile is null ? "" : $"· {defaultProfile.DisplayName}")</SelectOption>
+                        @foreach (var profile in profiles)
+                        {
+                            <SelectOption Value="@profile.Id">@profile.DisplayName · @profile.Model</SelectOption>
+                        }
+                    </Select>
+                </Section>
+            }
+            else
+            {
+                <Section Title="@L["ReviewProject"]" data-testid="wizard-review">
+                    <dl class="ci-review">
+                        <div><dt>@L["Name"]</dt><dd>@name <span class="ci-mono ci-muted">(@id)</span></dd></div>
+                        @if (!string.IsNullOrWhiteSpace(description))
+                        {
+                            <div><dt>@L["Description"]</dt><dd>@description</dd></div>
+                        }
+                        <div>
+                            <dt>@L["CodeFolders"]</dt>
+                            <dd>@if (codeFolders.Count == 0) { <span class="ci-muted">–</span> } @foreach (var f in codeFolders) { <div class="ci-mono ci-break">@f.Name · @f.Path</div> }</dd>
+                        </div>
+                        <div>
+                            <dt>@L["DocumentationFolders"]</dt>
+                            <dd>@if (docFolders.Count == 0) { <span class="ci-muted">–</span> } @foreach (var f in docFolders) { <div class="ci-mono ci-break">@f.Name · @f.Path</div> }</dd>
+                        </div>
+                        <div><dt>@L["IndexingMode"]</dt><dd>@scheduleOptions.First(o => o.Value == schedule).Label @(schedule == Schedule.Custom ? $"· {customMinutes} {L["MinutesShort"]}" : "")</dd></div>
+                        <div><dt>@L["EmbeddingProfile"]</dt><dd>@(profiles.FirstOrDefault(p => p.Id == profileId)?.DisplayName ?? L["UseDefaultProfile"])</dd></div>
+                    </dl>
+                    <Callout Tone="Tone.Neutral" Icon="@Icons.Info" Dense="true">@L["NoDryRunHint"]</Callout>
+                    <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" Dense="true">@L["SourcesReadOnlyHint"]</Callout>
+                </Section>
+            }
+
+            <div class="ci-wizard-footer">
+                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.ArrowLeft" OnClick="BackAsync" Disabled="@(step == 0)">@L["Back"]</Button>
+                <span class="ci-push ci-wizard-reason" role="status">@BlockReason</span>
+                @if (step < steps.Count - 1)
+                {
+                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" IconEnd="@Icons.ArrowRight" OnClick="NextAsync" Disabled="@(BlockReason is not null)">@L["Next"]</Button>
+                }
+                else
+                {
+                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Large" OnClick="() => CreateAsync(false)" Loading="creating" Disabled="@(BlockReason is not null)">@L["CreateOnly"]</Button>
+                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" Icon="@Icons.Play" OnClick="() => CreateAsync(true)" Loading="creating"
+                            Disabled="@(BlockReason is not null || TotalFolders == 0)">@L["CreateAndIndex"]</Button>
+                }
+            </div>
+        </div>
+
+        <aside class="ci-sticky-aside" aria-label="@L["ProjectSummary"]">
+            <Card Evidence="true" Class="ci-wizard-summary">
+                <h2 class="ci-wizard-summary-title">@(string.IsNullOrWhiteSpace(name) ? L["NewProject"] : name)</h2>
+                <span class="ci-mono ci-small ci-muted">@(string.IsNullOrWhiteSpace(id) ? "–" : id)</span>
+                <div class="ci-grid" style="--ci-min:90px;--ci-gap:8px">
+                    <div class="ci-mini-stat"><span class="ci-mini-value">@AcceptedCount</span><span class="ci-help">@L["FoldersAccepted"]</span></div>
+                    <div class="ci-mini-stat"><span class="ci-mini-value">@PendingCount</span><span class="ci-help">@L["FoldersUnchecked"]</span></div>
+                    <div class="ci-mini-stat"><span class="ci-mini-value @(RejectedCount > 0 ? "ci-error-text" : "")">@RejectedCount</span><span class="ci-help">@L["FoldersRejected"]</span></div>
+                </div>
+                <p class="ci-help">@L["WizardSummaryHint"]</p>
+            </Card>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private enum Schedule { Default, Manual, Watch, Every1, Every5, Custom }
+
+    private readonly List<SourceFolder> codeFolders = [];
+    private readonly List<SourceFolder> docFolders = [];
+    private readonly Dictionary<SourceFolder, SourceFolderRow> rows = [];
+    private IReadOnlyList<string> steps = [];
+    private IReadOnlyList<UiOption<Schedule>> scheduleOptions = [];
+    private IReadOnlyList<EmbeddingProfile> profiles = [];
+    private EmbeddingProfile? defaultProfile;
+    private SystemSettings? settings;
+    private SourcePolicyReport? policy;
+    private int step;
+    private string? name;
+    private string? id;
+    private string? description;
+    private bool idEdited;
+    private string? excludes;
+    private bool respectGitIgnore = true;
+    private Schedule schedule = Schedule.Default;
+    private int customMinutes = 30;
+    private string? profileId;
+    private bool creating;
+
+    private IEnumerable<SourceFolder> AllFolders => codeFolders.Concat(docFolders);
+    private int TotalFolders => codeFolders.Count + docFolders.Count;
+    private int AcceptedCount => AllFolders.Count(f => rows.TryGetValue(f, out var r) && r.Accepted && FolderOverlap.Check(f, AllFolders.ToList(), L)?.State != PathState.Duplicate);
+    private int RejectedCount => AllFolders.Count(f => (rows.TryGetValue(f, out var r) && r.Rejected) || FolderOverlap.Check(f, AllFolders.ToList(), L)?.State == PathState.Duplicate);
+    private int PendingCount => TotalFolders - AcceptedCount - RejectedCount;
+
+    private int MaxReachable => DetailsValid ? (SourcesBlock is null ? 3 : 1) : 0;
+    private bool DetailsValid => !string.IsNullOrWhiteSpace(name) && ContextIndex.Modules.Projects.ProjectValidation.IsValidSlug(id);
+
+    private string? SourcesBlock =>
+        RejectedCount > 0 ? L["FixRejectedFolders", RejectedCount].Value
+        : PendingCount > 0 && AllFolders.Any(f => string.IsNullOrWhiteSpace(f.Path)) ? L["EnterFolderPaths"].Value
+        : PendingCount > 0 ? L["WaitingForValidation"].Value
+        : AllFolders.Any(f => !ContextIndex.Modules.Projects.ProjectValidation.IsValidSlug(f.Name)) ? L["FixFolderNames"].Value
+        : AllFolders.GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1) ? L["FolderNamesUnique"].Value
+        : null;
+
+    private string? BlockReason => step switch
+    {
+        0 => DetailsValid ? null : L["EnterNameAndId"].Value,
+        1 => SourcesBlock,
+        2 => schedule == Schedule.Custom && customMinutes is < 1 or > 10080 ? L["IntervalRangeHint"].Value : null,
+        _ => !DetailsValid ? L["EnterNameAndId"].Value : SourcesBlock,
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        steps = [L["StepDetails"], L["StepSources"], L["StepIndexing"], L["StepReview"]];
+        Shell.SetCrumbs(L["NewProject"]);
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var sp = services.ServiceProvider;
+            settings = await sp.Get<ISettingsStore>().GetAsync(Aborted);
+            profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
+            defaultProfile = await sp.Get<IEmbeddingProfileStore>().GetDefaultAsync(Aborted);
+            policy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
+        });
+        var defaultMode = settings is null ? "" : settings.DefaultIndexingMode switch
+        {
+            IndexingMode.Manual => L["ScheduleManual"].Value,
+            IndexingMode.Watch => L["ScheduleOnChange"].Value,
+            _ => L["EveryNMinutes", settings.DefaultIntervalMinutes].Value,
+        };
+        scheduleOptions =
+        [
+            new(Schedule.Default, L["ScheduleDefault"], L["ScheduleDefaultHint", defaultMode]),
+            new(Schedule.Manual, L["ScheduleManual"], L["IndexingModeManualHint"]),
+            new(Schedule.Watch, L["ScheduleOnChange"], L["IndexingModeWatchHint"]),
+            new(Schedule.Every1, L["EveryNMinutes", 1], L["ScheduleIncremental"]),
+            new(Schedule.Every5, L["EveryNMinutes", 5], L["ScheduleRecommendedShared"]),
+            new(Schedule.Custom, L["ScheduleCustom"], L["ScheduleCustomHint"]),
+        ];
+        AddFolder(SourceKind.Code);
+        AddFolder(SourceKind.Documentation);
+    }
+
+    private RenderFragment FolderGroup(SourceKind kind, List<SourceFolder> folders, string title, string hint, string icon) => __builder =>
+    {
+        <Section Description="@hint" data-testid="@($"folders-{kind.ToString().ToLowerInvariant()}")">
+            <TitleContent><Icon Path="@icon" Size="16" /> @title <Badge>@folders.Count</Badge></TitleContent>
+            <Actions><Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => AddFolder(kind)">@L["AddFolder"]</Button></Actions>
+            <ChildContent>
+                @if (folders.Count == 0)
+                {
+                    <p class="ci-help">@L["NoFoldersInGroup"]</p>
+                }
+                @for (var i = 0; i < folders.Count; i++)
+                {
+                    var folder = folders[i];
+                    var label = kind == SourceKind.Code ? L["CodeFolderPath", i + 1].Value : L["DocumentationFolderPath", i + 1].Value;
+                    <SourceFolderRow @key="folder.Id" @ref="rows[folder]" Folder="folder" Siblings="AllFolders.ToList()" Validate="CheckLocationAsync" PathLabel="@label"
+                                     Errors="FolderErrors(folder)" OnRemove="() => RemoveFolder(folders, folder)" Changed="StateHasChanged" />
+                }
+            </ChildContent>
+        </Section>
+    };
+
+    private void AddFolder(SourceKind kind)
+    {
+        var folder = new SourceFolder
+        {
+            Kind = kind, Path = "", Name = "", RespectGitIgnore = respectGitIgnore, MaxFileSizeKb = settings?.MaxFileSizeKb ?? 2048,
+        };
+        (kind == SourceKind.Code ? codeFolders : docFolders).Add(folder);
+    }
+
+    private void RemoveFolder(List<SourceFolder> folders, SourceFolder folder)
+    {
+        folders.Remove(folder);
+        rows.Remove(folder);
+    }
+
+    private async Task<SourcePathViolation?> CheckLocationAsync(SourceFolder folder, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            return services.ServiceProvider.Get<SourcePolicyService>().CheckPath(scope, folder.Path, folder.GitMode, folder.RemoteUrl);
+        }
+        catch (Exception ex) when (ex is AccessDeniedException or OperationCanceledException or ObjectDisposedException)
+        {
+            return null;
+        }
+    }
+
+    private IReadOnlyDictionary<string, string> FolderErrors(SourceFolder folder) =>
+        ErrorsWithPrefix($"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}]");
+
+    private void NameChanged(string? value)
+    {
+        name = value;
+        FieldErrors.Remove("Name");
+        if (!idEdited) id = string.IsNullOrWhiteSpace(value) ? null : ContextIndex.Modules.Projects.ProjectValidation.Slugify(value);
+    }
+
+    private void IdChanged(string? value)
+    {
+        id = value?.Trim().ToLowerInvariant();
+        FieldErrors.Remove("Id");
+        idEdited = !string.IsNullOrEmpty(value);
+    }
+
+    private Task GoToAsync(int target)
+    {
+        step = Math.Clamp(target, 0, steps.Count - 1);
+        return Task.CompletedTask;
+    }
+
+    private Task NextAsync() => BlockReason is null ? GoToAsync(step + 1) : Task.CompletedTask;
+
+    private Task BackAsync() => GoToAsync(step - 1);
+
+    private async Task CreateAsync(bool startIndexing)
+    {
+        if (BlockReason is not null) return;
+        creating = true;
+        var patterns = Ui.SplitLines(excludes);
+        var project = new Project
+        {
+            Id = id ?? "", Name = name?.Trim() ?? "", Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+            IndexingMode = schedule switch
+            {
+                Schedule.Manual => IndexingMode.Manual,
+                Schedule.Watch => IndexingMode.Watch,
+                Schedule.Default => IndexingMode.Inherit,
+                _ => IndexingMode.Interval,
+            },
+            IntervalMinutes = schedule switch { Schedule.Every1 => 1, Schedule.Every5 => 5, Schedule.Custom => customMinutes, _ => null },
+            EmbeddingProfileId = profileId,
+            Folders = AllFolders.Select(f => new SourceFolder
+            {
+                Name = f.Name, Path = f.Path.Trim(), Kind = f.Kind, RespectGitIgnore = respectGitIgnore, ExcludePatterns = [.. patterns],
+                MaxFileSizeKb = f.MaxFileSizeKb, GitMode = GitMode.Auto, Scope = KnowledgeScope.Local, Enabled = true,
+            }).ToList(),
+        };
+        Project? created = null;
+        var ok = await TryAsync(async () =>
+        {
+            created = await QueryAsync((sp, scope, ct) => sp.Get<ContextIndex.Modules.Projects.ProjectService>().CreateAsync(scope, project, ct));
+            if (startIndexing && created.Folders.Count > 0)
+            {
+                var scope = await GetScopeAsync();
+                await Coordinator.EnqueueAsync(created.Id, IndexTrigger.Manual, false, scope.DisplayName, Aborted);
+            }
+        }, startIndexing ? L["ProjectCreatedIndexing"] : created?.Folders.Count > 0 || TotalFolders > 0 ? L["ProjectCreatedWithFolders"] : L["ProjectCreated"]);
+        creating = false;
+        if (ok && created is not null)
+        {
+            Navigation.NavigateTo(Ui.ProjectUrl(created.Id));
+            return;
+        }
+        // Field errors: show the step that holds them.
+        if (FieldErrors.Keys.Any(k => k is "Name" or "Id" or "Description")) step = 0;
+        else if (FieldErrors.Keys.Any(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))) step = 1;
+        else if (FieldErrors.ContainsKey("IntervalMinutes")) step = 2;
+    }
+}

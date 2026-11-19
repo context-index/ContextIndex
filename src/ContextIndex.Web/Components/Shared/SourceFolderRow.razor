@@ -1,0 +1,135 @@
+@using ContextIndex.Core.Projects
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+
+@* A folder of the project wizard: server path with live source-policy validation, overlap check and the folder slug. *@
+<div class="ci-folder-row" data-testid="source-folder-row">
+    <PathInput Label="@PathLabel" Value="@Folder.Path" ValueChanged="PathChangedAsync" OnBlur="CheckNowAsync" State="State" Message="@Message"
+               Placeholder="@Placeholder" Detail="@(State == PathState.Ok ? Folder.Name : null)">
+        <Actions>
+            @if (violation?.SuggestedEnvironmentVariable is { } env && checkedPath == Folder.Path)
+            {
+                <CopyButton Text="@env" Label="@L["CopySettingsSnippet"]" Variant="ButtonVariant.Link" />
+            }
+            @if (Overlap?.State == PathState.Duplicate)
+            {
+                <Button Variant="ButtonVariant.Link" OnClick="() => OnRemove.InvokeAsync()">@L["RemoveDuplicate"]</Button>
+            }
+        </Actions>
+        <Trailing>
+            <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@($"{L["RemoveFolder"]}: {Folder.Path}")" OnClick="() => OnRemove.InvokeAsync()" />
+        </Trailing>
+    </PathInput>
+    <TextField Value="@Folder.Name" ValueChanged="NameChanged" Immediate="true" Label="@L["FolderName"]" Mono="true" MaxLength="63" HelperText="@L["FolderNameHint"]"
+               Error="@NameError" Class="ci-folder-row-name" />
+</div>
+
+@code {
+    private CancellationTokenSource? pending;
+    private SourcePathViolation? violation;
+    private string? checkedPath;
+    private bool checking;
+    private bool nameEdited;
+
+    [Parameter, EditorRequired] public SourceFolder Folder { get; set; } = default!;
+    [Parameter] public IReadOnlyList<SourceFolder>? Siblings { get; set; }
+    [Parameter] public Func<SourceFolder, CancellationToken, Task<SourcePathViolation?>>? Validate { get; set; }
+    [Parameter] public IReadOnlyDictionary<string, string> Errors { get; set; } = new Dictionary<string, string>();
+    [Parameter] public EventCallback OnRemove { get; set; }
+    /// <summary>Raised after the path, the validation result or the name changed (the page recomputes its state).</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+    [Parameter] public string PathLabel { get; set; } = "";
+
+    /// <summary>The location has been checked and the server accepts it.</summary>
+    public bool Accepted => checkedPath == Folder.Path && violation is null && !string.IsNullOrWhiteSpace(Folder.Path);
+    public bool Rejected => checkedPath == Folder.Path && violation is not null;
+
+    private static readonly string Placeholder = OperatingSystem.IsWindows() ? "C:\\repos\\product\\src" : "/srv/repos/product/src";
+
+    private FolderEditor.OverlapInfo? Overlap => FolderOverlap.Check(Folder, Siblings, L);
+
+    private PathState State
+    {
+        get
+        {
+            if (Errors.ContainsKey("Path") && checkedPath != Folder.Path) return PathState.Invalid;
+            if (checkedPath == Folder.Path && violation is { } v) return FolderEditor.StateOf(v);
+            if (Overlap is { } overlap) return overlap.State;
+            if (checking) return PathState.Checking;
+            return Accepted ? PathState.Ok : PathState.Unknown;
+        }
+    }
+
+    private string? Message => checkedPath == Folder.Path && violation is { } v ? SourcePolicyText.Describe(L, v)
+        : Errors.TryGetValue("Path", out var error) ? error : Overlap?.Message;
+
+    private string? NameError => Errors.TryGetValue("Name", out var error) ? error : null;
+
+    private async Task PathChangedAsync(string? value)
+    {
+        Folder.Path = value ?? "";
+        if (!nameEdited) Folder.Name = SuggestName(Folder.Path);
+        await Changed.InvokeAsync();
+        pending?.Cancel();
+        var cancellation = pending = new CancellationTokenSource();
+        checking = true;
+        try
+        {
+            await Task.Delay(FolderEditor.ValidationDelay, cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        await CheckAsync(cancellation.Token);
+    }
+
+    private async Task CheckNowAsync()
+    {
+        pending?.Cancel();
+        var cancellation = pending = new CancellationTokenSource();
+        await CheckAsync(cancellation.Token);
+    }
+
+    private async Task CheckAsync(CancellationToken cancellationToken)
+    {
+        var path = Folder.Path;
+        if (Validate is null || path == checkedPath)
+        {
+            checking = false;
+            return;
+        }
+        checking = true;
+        var result = await Validate(Folder, cancellationToken);
+        if (cancellationToken.IsCancellationRequested || path != Folder.Path) return;
+        violation = result;
+        checkedPath = path;
+        checking = false;
+        await Changed.InvokeAsync();
+    }
+
+    private async Task NameChanged(string? value)
+    {
+        Folder.Name = (value ?? "").Trim().ToLowerInvariant();
+        nameEdited = !string.IsNullOrEmpty(value);
+        await Changed.InvokeAsync();
+    }
+
+    /// <summary>Slug of the last path segment, unique among the siblings.</summary>
+    private string SuggestName(string path)
+    {
+        var segment = path.Replace('\\', '/').TrimEnd('/').Split('/').LastOrDefault(s => s.Length > 0) ?? "";
+        var slug = ContextIndex.Modules.Projects.ProjectValidation.Slugify(segment);
+        if (string.IsNullOrEmpty(slug)) slug = Folder.Kind == SourceKind.Code ? "code" : "docs";
+        var taken = (Siblings ?? []).Where(s => !ReferenceEquals(s, Folder)).Select(s => s.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var candidate = slug;
+        for (var i = 2; taken.Contains(candidate); i++) candidate = $"{slug}-{i}";
+        return candidate;
+    }
+
+    public void Dispose()
+    {
+        pending?.Cancel();
+        pending?.Dispose();
+    }
+}

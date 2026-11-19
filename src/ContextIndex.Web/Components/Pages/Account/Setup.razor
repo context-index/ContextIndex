@@ -1,4 +1,5 @@
 @page "/account/setup"
+@layout AuthLayout
 @attribute [AllowAnonymous]
 @attribute [ExcludeFromInteractiveRouting]
 @using ContextIndex.Modules.Identity
@@ -8,32 +9,46 @@
 
 <PageTitle>@L["Setup"] · ContextIndex</PageTitle>
 
-<div class="ci-auth">
-    <h1 class="ci-auth-title">@L["SetupTitle"]</h1>
-    <p class="ci-muted">@L["SetupIntro"]</p>
-    @if (!string.IsNullOrEmpty(Error))
-    {
-        <div class="ci-alert" role="alert">@(Error switch { "token" => L["SetupTokenInvalid"], "mismatch" => L["PasswordMismatch"], "username" => L["UserNameInvalid"], _ => Error })</div>
-    }
-    <form method="post" action="/account/setup" class="ci-form">
-        <AntiforgeryToken />
-        <label for="userName">@L["UserName"]</label>
-        <input id="userName" name="userName" required maxlength="64" autocomplete="username" value="admin" />
-        <label for="displayName">@L["DisplayName"]</label>
-        <input id="displayName" name="displayName" maxlength="120" value="Administrator" />
-        <label for="password">@L["Password"]</label>
-        <input id="password" name="password" type="password" required minlength="12" maxlength="256" autocomplete="new-password" />
-        <label for="confirmPassword">@L["ConfirmPassword"]</label>
-        <input id="confirmPassword" name="confirmPassword" type="password" required minlength="12" maxlength="256" autocomplete="new-password" />
-        @if (!IsLocal)
-        {
-            <label for="setupToken">@L["SetupToken"]</label>
-            <input id="setupToken" name="setupToken" required autocomplete="off" />
-            <p class="ci-muted small">@L["SetupTokenHint"]</p>
-        }
-        <button type="submit" class="ci-button">@L["CreateAdministrator"]</button>
-    </form>
+<div class="ci-stack ci-stack-sm">
+    <span class="ci-mono ci-small ci-muted">@L["SetupStep"]</span>
+    <h1>@L["SetupTitle"]</h1>
+    <p class="ci-text-2">@L["SetupIntro"]</p>
 </div>
+@if (!string.IsNullOrEmpty(Error))
+{
+    <Callout Tone="Tone.Error" Live="true" id="setup-error">@(Error switch { "token" => L["SetupTokenInvalid"], "mismatch" => L["PasswordMismatch"], "username" => L["UserNameInvalid"], _ => Error })</Callout>
+}
+<form method="post" action="/account/setup" class="ci-stack">
+    <AntiforgeryToken />
+    <div class="ci-field">
+        <label for="userName" class="ci-label ci-label-required">@L["UserName"]</label>
+        <div class="ci-control"><input id="userName" name="userName" class="ci-input" required maxlength="64" autocomplete="username" value="admin" /></div>
+    </div>
+    <div class="ci-field">
+        <label for="displayName" class="ci-label">@L["DisplayName"]</label>
+        <div class="ci-control"><input id="displayName" name="displayName" class="ci-input" maxlength="120" value="Administrator" /></div>
+    </div>
+    <div class="ci-field">
+        <label for="password" class="ci-label ci-label-required">@L["Password"]</label>
+        <div class="ci-control"><input id="password" name="password" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password"
+                                        aria-describedby="password-help" /></div>
+        <div class="ci-help" id="password-help">@L["PasswordRules"]</div>
+    </div>
+    <div class="ci-field">
+        <label for="confirmPassword" class="ci-label ci-label-required">@L["ConfirmPassword"]</label>
+        <div class="ci-control"><input id="confirmPassword" name="confirmPassword" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password" /></div>
+    </div>
+    @if (!IsLocal)
+    {
+        <div class="ci-field">
+            <label for="setupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+            <div class="ci-control"><input id="setupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" aria-describedby="token-help" /></div>
+            <div class="ci-help" id="token-help">@L["SetupTokenHint"]</div>
+        </div>
+    }
+    <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck">@L["CreateAdministrator"]</Button>
+</form>
+<p class="ci-help">@L["SetupNextSteps"]</p>
 
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;

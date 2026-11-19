@@ -7,103 +7,92 @@
 
 <PageTitle>@L["DocumentationHierarchy"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["DocumentationHierarchy"]" Subtitle="@L["DocumentationHierarchyHint"]" />
+<div class="ci-page">
+    <PageHeader Title="@L["DocumentationHierarchy"]" Subtitle="@L["DocumentationHierarchyHint"]" />
 
-<MudPaper Outlined="true" Class="pa-4 mb-4">
-    <MudGrid Spacing="2">
-        <MudItem xs="12" sm="6" md="4">
-            <MudSelect T="string" Value="project" ValueChanged="ProjectChangedAsync" Label="@L["Project"]" Variant="Variant.Outlined">
+    <Card>
+        <div class="ci-form-row">
+            <Select TValue="string" Value="project" ValueChanged="ProjectChangedAsync" Label="@L["Project"]">
                 @foreach (var item in projects)
                 {
-                    <MudSelectItem T="string" Value="@item.Id">@item.Name</MudSelectItem>
+                    <SelectOption Value="@item.Id">@item.Name</SelectOption>
                 }
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="6" sm="3" md="2">
-            <MudTextField T="string" Immediate="true" @bind-Value="numberingPrefix" Label="@L["NumberingPrefix"]" Variant="Variant.Outlined" Placeholder="1.2" MaxLength="40" Clearable="true" />
-        </MudItem>
-        <MudItem xs="6" sm="3" md="2">
-            <MudNumericField T="int" Immediate="true" @bind-Value="maxDepth" Label="@L["MaxDepth"]" Min="1" Max="20" Variant="Variant.Outlined" />
-        </MudItem>
-        <MudItem xs="12" md="4" Class="d-flex align-center flex-wrap gap-2">
-            <MudSwitch T="bool" @bind-Value="includeUnnumbered" Label="@L["IncludeUnnumbered"]" Color="Color.Primary" />
-            <MudSpacer />
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AccountTree" OnClick="LoadAsync"
-                       Disabled="@(loading || string.IsNullOrEmpty(project))">@L["ShowHierarchy"]</MudButton>
-        </MudItem>
-    </MudGrid>
-</MudPaper>
+            </Select>
+            <TextField Immediate="true" @bind-Value="numberingPrefix" Label="@L["NumberingPrefix"]" Placeholder="1.2" MaxLength="40" Mono="true" />
+            <NumberField TValue="int" @bind-Value="maxDepth" Label="@L["MaxDepth"]" Min="1" Max="20" />
+            <Checkbox Switch="true" @bind-Value="includeUnnumbered" Label="@L["IncludeUnnumbered"]" />
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Tree" OnClick="LoadAsync" Loading="loading" Disabled="@string.IsNullOrEmpty(project)">@L["ShowHierarchy"]</Button>
+        </div>
+    </Card>
 
-@if (loading)
-{
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
-}
-
-@if (hierarchy is not null)
-{
-    <MudGrid Spacing="3">
-        <MudItem xs="12" lg="8">
-            <MudPaper Outlined="true" Class="pa-4">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mb-2">
-                    <MudText Typo="Typo.h6">@L["Sections"]</MudText>
-                    <MudText Typo="Typo.caption" Class="ci-muted">@L["SectionsShown", hierarchy.ReturnedNodes, hierarchy.TotalSections]</MudText>
-                    <MudSpacer />
-                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SetExpansion(20)">@L["ExpandAll"]</MudButton>
-                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SetExpansion(1)">@L["CollapseAll"]</MudButton>
-                </MudStack>
-                @if (hierarchy.Truncated)
-                {
-                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["HierarchyTruncated"]</MudAlert>
-                }
-                @if (hierarchy.Roots.Count == 0)
-                {
-                    <MudText Typo="Typo.body2" Class="ci-muted">@L["NoSections"]</MudText>
-                }
-                else
-                {
-                    <ul class="ci-tree" @key="treeVersion">
-                        @foreach (var root in hierarchy.Roots)
-                        {
-                            <HierarchyNodeView @key="root.SectionId" Node="root" ExpandToDepth="expandToDepth" />
-                        }
-                    </ul>
-                }
-                <MudText Typo="Typo.caption" Class="ci-muted d-block mt-3">@hierarchy.Note</MudText>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" lg="4">
-            <MudPaper Outlined="true" Class="pa-4">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["HierarchyIssues"] (@hierarchy.Issues.Count)</MudText>
-                @if (hierarchy.Issues.Count == 0)
-                {
-                    <MudAlert Severity="Severity.Success" Dense="true">@L["NoHierarchyIssues"]</MudAlert>
-                }
-                @foreach (var issue in hierarchy.Issues)
-                {
-                    <div class="mb-3">
-                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
-                            <MudChip T="string" Size="Size.Small" Color="@Ui.HierarchyIssueColor(issue.Type)" Variant="Variant.Outlined" Class="ci-chip">@IssueLabel(issue.Type)</MudChip>
-                            @if (!string.IsNullOrEmpty(issue.Numbering))
+    @if (loading && hierarchy is null)
+    {
+        <Card><Skeleton Lines="8" /></Card>
+    }
+    @if (hierarchy is not null)
+    {
+        <div class="ci-page-grid">
+            <Section data-testid="hierarchy-sections">
+                <TitleContent>@L["Sections"] <span class="ci-help">@L["SectionsShown", hierarchy.ReturnedNodes, hierarchy.TotalSections]</span></TitleContent>
+                <Actions>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.ChevronDown" OnClick="() => SetExpansion(20)">@L["ExpandAll"]</Button>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.ChevronRight" OnClick="() => SetExpansion(1)">@L["CollapseAll"]</Button>
+                </Actions>
+                <ChildContent>
+                    @if (hierarchy.Truncated)
+                    {
+                        <Callout Tone="Tone.Info" Dense="true">@L["HierarchyTruncated"]</Callout>
+                    }
+                    @if (hierarchy.Roots.Count == 0)
+                    {
+                        <EmptyState Compact="true" Icon="@Icons.Tree" Title="@L["NoSections"]" />
+                    }
+                    else
+                    {
+                        <ul class="ci-tree" role="tree" aria-label="@L["Sections"]" @key="treeVersion">
+                            @foreach (var root in hierarchy.Roots)
                             {
-                                <span class="ci-tree-number">@issue.Numbering</span>
+                                <HierarchyNodeView @key="root.SectionId" Node="root" ExpandToDepth="expandToDepth" />
                             }
-                        </MudStack>
-                        <MudText Typo="Typo.body2">@issue.Message</MudText>
-                        <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break">@issue.Path</MudText>
-                        @if (issue.Candidates.Count > 0)
-                        {
-                            <MudText Typo="Typo.caption" Class="d-block">@L["Candidates"]: @string.Join(", ", issue.Candidates)</MudText>
-                        }
-                    </div>
-                }
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
-}
-else if (!loading && projects.Count == 0)
-{
-    <MudAlert Severity="Severity.Info">@L["NoProjectsYet"]</MudAlert>
-}
+                        </ul>
+                    }
+                    <p class="ci-help">@hierarchy.Note</p>
+                </ChildContent>
+            </Section>
+            <Section>
+                <TitleContent>@L["HierarchyIssues"] <Badge Tone="@(hierarchy.Issues.Count == 0 ? Tone.Success : Tone.Warning)">@hierarchy.Issues.Count</Badge></TitleContent>
+                <ChildContent>
+                    @if (hierarchy.Issues.Count == 0)
+                    {
+                        <Callout Tone="Tone.Success" Dense="true">@L["NoHierarchyIssues"]</Callout>
+                    }
+                    @foreach (var issue in hierarchy.Issues)
+                    {
+                        <div class="ci-issue">
+                            <div class="ci-cluster">
+                                <Badge Tone="@IssueTone(issue.Type)" Variant="BadgeVariant.Outline" Icon="@Icons.Warning">@IssueLabel(issue.Type)</Badge>
+                                @if (!string.IsNullOrEmpty(issue.Numbering))
+                                {
+                                    <span class="ci-mono ci-small ci-muted">@issue.Numbering</span>
+                                }
+                            </div>
+                            <p class="ci-small">@issue.Message</p>
+                            <span class="ci-mono ci-xs ci-muted ci-break">@issue.Path</span>
+                            @if (issue.Candidates.Count > 0)
+                            {
+                                <span class="ci-xs">@L["Candidates"]: @string.Join(", ", issue.Candidates)</span>
+                            }
+                        </div>
+                    }
+                </ChildContent>
+            </Section>
+        </div>
+    }
+    else if (!loading && projects.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Folder" Title="@L["NoProjectsYet"]" />
+    }
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
@@ -158,6 +147,14 @@ else if (!loading && projects.Count == 0)
         expandToDepth = depth;
         treeVersion++;
     }
+
+    private static Tone IssueTone(string issue) => issue switch
+    {
+        "missing-parent" => Tone.Error,
+        "ambiguous-parent" => Tone.Warning,
+        "duplicate-numbering" => Tone.Violet,
+        _ => Tone.Neutral,
+    };
 
     private string IssueLabel(string issue)
     {

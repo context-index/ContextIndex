@@ -10,7 +10,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
 {
     public static TheoryData<string, string> AdministratorPages => new()
     {
-        { "/", "Dashboard" },
+        { "/", "Overview" },
         { "/search", "Search" },
         { "/search?q=orders", "Search" },
         { "/documents/{document}", "{documentTitle}" },
@@ -24,7 +24,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/projects/shop", "Shop system" },
         { "/indexing", "Indexing" },
         { "/reports", "Reports" },
-        { "/developers", "Developers & MCP" },
+        { "/developers", "Connect your coding agents" },
         { "/account/api-keys", "API keys" },
         { "/account/profile", "Profile" },
         { "/admin/settings", "Settings" },
@@ -78,7 +78,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
     {
         await SwitchUserAsync(SeededServerFixture.ReaderUser, SeededServerFixture.ReaderPassword);
         await GotoAsync("/");
-        var navigation = Page.Locator(".mud-navmenu");
+        var navigation = Page.Locator("[data-testid=side-nav]");
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Search" })).ToBeVisibleAsync();
         await Expect(navigation.GetByText("Administration")).ToHaveCountAsync(0);
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Settings" })).ToHaveCountAsync(0);
@@ -91,8 +91,4 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         }
         await AssertHealthyAsync();
     }
-
-    /// <summary>Waits until no indeterminate progress bar (data loading) is visible.</summary>
-    private async Task WaitForLoadedAsync() =>
-        await Expect(Page.Locator(".mud-progress-linear.mud-progress-indeterminate")).ToHaveCountAsync(0);
 }

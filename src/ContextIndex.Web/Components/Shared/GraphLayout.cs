@@ -11,10 +11,10 @@ namespace ContextIndex.Web.Components.Shared;
 /// </summary>
 public static class GraphLayout
 {
-    public const double NodeWidth = 196;
-    public const double NodeHeight = 44;
-    public const double ColumnGap = 84;
-    public const double RowGap = 14;
+    public const double NodeWidth = 208;
+    public const double NodeHeight = 58;
+    public const double ColumnGap = 96;
+    public const double RowGap = 20;
     public const double Margin = 16;
 
     public sealed record PlacedNode(string Key, string Name, string Kind, double X, double Y, int Layer, bool IsRoot, bool Resolved)

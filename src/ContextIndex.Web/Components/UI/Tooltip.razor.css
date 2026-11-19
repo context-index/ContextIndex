@@ -1,0 +1,25 @@
+.ci-tooltip { position: relative; display: inline-flex; }
+.ci-tooltip-anchor { display: inline-flex; }
+.ci-tooltip-bubble {
+    position: absolute;
+    left: 50%;
+    z-index: 60;
+    width: max-content;
+    max-width: 280px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--ci-inverse-bg);
+    color: var(--ci-inverse-text);
+    font-size: var(--ci-text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 4px);
+    transition: opacity var(--ci-duration) var(--ci-ease), transform var(--ci-duration) var(--ci-ease);
+}
+.ci-tooltip-top { bottom: calc(100% + 6px); }
+.ci-tooltip-bottom { top: calc(100% + 6px); }
+.ci-tooltip:hover .ci-tooltip-bubble, .ci-tooltip:focus-within .ci-tooltip-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0); }

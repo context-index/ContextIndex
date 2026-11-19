@@ -1,0 +1,62 @@
+@* Read-only code: language label, optional title and line numbers, copy button, horizontal scroll. *@
+<div class="ci-codeblock @Class" data-testid="@TestId">
+    @if (ShowBar)
+    {
+        <div class="ci-codeblock-bar">
+            <span class="ci-codeblock-title">
+                @if (!string.IsNullOrEmpty(Language))
+                {
+                    <span class="ci-codeblock-lang">@Language</span>
+                }
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <span class="ci-codeblock-name">@Title</span>
+                }
+                @TitleContent
+            </span>
+            @if (Copy)
+            {
+                <CopyButton Text="@Code" What="@(Title ?? Language)" Variant="ButtonVariant.Secondary" />
+            }
+        </div>
+    }
+    <div class="ci-codeblock-scroll" style="@(MaxHeight is null ? null : $"max-height:{MaxHeight}")" tabindex="0" role="region" aria-label="@(Title ?? Language ?? AriaLabel)">
+        @if (LineNumbers)
+        {
+            <div class="ci-codeblock-lines">
+                @{ var number = StartLine; }
+                @foreach (var line in Lines)
+                {
+                    <div class="ci-codeblock-line @(HighlightFrom <= number && number <= (HighlightTo ?? HighlightFrom) ? "ci-codeblock-hl" : "")">
+                        <span class="ci-codeblock-ln" aria-hidden="true">@number</span><span class="ci-codeblock-lc">@line</span>
+                    </div>
+                    number++;
+                }
+            </div>
+        }
+        else
+        {
+            <pre class="@(Wrap ? "ci-codeblock-wrap" : null)"><code>@Code</code></pre>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter] public string? Language { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? TitleContent { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public bool Copy { get; set; } = true;
+    [Parameter] public bool LineNumbers { get; set; }
+    [Parameter] public int StartLine { get; set; } = 1;
+    [Parameter] public int? HighlightFrom { get; set; }
+    [Parameter] public int? HighlightTo { get; set; }
+    [Parameter] public bool Wrap { get; set; }
+    [Parameter] public string? MaxHeight { get; set; } = "420px";
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private bool ShowBar => Copy || !string.IsNullOrEmpty(Language) || !string.IsNullOrEmpty(Title) || TitleContent is not null;
+    private IEnumerable<string> Lines => Code.Replace("\r\n", "\n").Split('\n');
+}

@@ -1,0 +1,29 @@
+.ci-searchfield {
+    flex: 1 1 420px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--ci-control-h);
+    padding: 0 12px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-control-border);
+    background: var(--ci-inset);
+    transition: border-color var(--ci-duration) var(--ci-ease), box-shadow var(--ci-duration) var(--ci-ease);
+}
+.ci-searchfield-lg { min-height: 52px; padding: 0 14px; border-radius: 12px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ci-accent) 5%, transparent); }
+.ci-searchfield:focus-within { border-color: var(--ci-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ci-accent) 20%, transparent); }
+.ci-searchfield ::deep .ci-searchfield-icon { color: var(--ci-accent-text); }
+.ci-searchfield-input {
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--ci-control-h) - 2px);
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ci-text-strong);
+    font-size: var(--ci-text-md);
+}
+.ci-searchfield-lg .ci-searchfield-input { height: 50px; font-size: var(--ci-text-lg); }
+.ci-searchfield-input::placeholder { color: var(--ci-text-dim); opacity: 1; }
+.ci-searchfield-input:focus-visible { outline: none; }

@@ -1,0 +1,93 @@
+@* Menu button with a popup list (role=menu). Enter/Space/ArrowDown open it and focus the first item, arrow keys move
+   (js/ci.js), Escape closes and returns focus to the button, a click outside closes it. *@
+<div class="ci-menu @Class" @onkeydown="OnKeyDown">
+    <button @ref="trigger" type="button" class="ci-menu-trigger @TriggerClass" aria-haspopup="menu" aria-expanded="@(open ? "true" : "false")"
+            aria-controls="@menuId" aria-label="@AriaLabel" title="@Title" @onclick="ToggleAsync" data-testid="@TestId">
+        @Trigger
+    </button>
+    @if (open)
+    {
+        <button type="button" class="ci-menu-backdrop" tabindex="-1" aria-hidden="true" @onclick="() => CloseAsync(false)"></button>
+        <div id="@menuId" class="ci-menu-list ci-menu-@Align" role="menu" aria-label="@(AriaLabel ?? Title)" data-ci-roving="vertical" data-ci-roving-select="false">
+            @if (Header is not null)
+            {
+                <div class="ci-menu-header" role="presentation">@Header</div>
+            }
+            <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string menuId = UiIds.Next("menu");
+    private ElementReference trigger;
+    private bool open;
+    private bool focusFirst;
+    private readonly List<MenuItem> items = [];
+
+    [Parameter, EditorRequired] public RenderFragment Trigger { get; set; } = default!;
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? Header { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>start | end (horizontal alignment of the popup).</summary>
+    [Parameter] public string Align { get; set; } = "end";
+    [Parameter] public string? TriggerClass { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    internal void Register(MenuItem item)
+    {
+        if (!items.Contains(item)) items.Add(item);
+    }
+
+    internal void Unregister(MenuItem item) => items.Remove(item);
+
+    private async Task ToggleAsync()
+    {
+        if (open)
+        {
+            await CloseAsync(true);
+            return;
+        }
+        open = true;
+        focusFirst = true;
+    }
+
+    internal async Task CloseAsync(bool returnFocus)
+    {
+        open = false;
+        StateHasChanged();
+        if (returnFocus)
+        {
+            try
+            {
+                await trigger.FocusAsync();
+            }
+            catch (InvalidOperationException)
+            {
+            }
+            catch (Microsoft.JSInterop.JSException)
+            {
+            }
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && open) await CloseAsync(true);
+        else if (args.Key == "ArrowDown" && !open)
+        {
+            open = true;
+            focusFirst = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusFirst || !open) return;
+        focusFirst = false;
+        var first = items.FirstOrDefault(i => !i.Disabled);
+        if (first is not null) await first.FocusAsync();
+    }
+}

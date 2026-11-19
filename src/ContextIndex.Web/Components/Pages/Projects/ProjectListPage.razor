@@ -8,152 +8,133 @@
 @using ContextIndex.Modules.Knowledge.Projects
 @inject IIndexProgressTracker Progress
 @inject IIndexingCoordinator Coordinator
-@inject IDialogService Dialogs
 
 <PageTitle>@L["Projects"] · ContextIndex</PageTitle>
 
+<div class="ci-page">
 <PageHeader Title="@L["Projects"]" Subtitle="@L["ProjectsSubtitle"]">
-    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="loading">@L["Refresh"]</MudButton>
+    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
     @if (CurrentScope?.IsAdministrator == true)
     {
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreate">@L["NewProject"]</MudButton>
+        <Button Href="/projects/new" Variant="ButtonVariant.Primary" Icon="@Icons.Plus">@L["NewProject"]</Button>
     }
 </PageHeader>
 
 @if (loading && projects is null)
 {
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <Card><Skeleton Lines="5" Height="18" /></Card>
 }
 else if (projects is not null)
 {
-    <MudPaper Outlined="true" Class="pa-2">
-        <MudTable Items="projects" Dense="false" Hover="true" Breakpoint="Breakpoint.Md" Elevation="0" T="ProjectInformation"
-                  Filter="Matches" Loading="loading">
-            <ToolBarContent>
-                <MudTextField T="string" @bind-Value="filter" Placeholder="@L["FilterProjects"]" Adornment="Adornment.Start" Immediate="true"
-                              AdornmentIcon="@Icons.Material.Filled.FilterList" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Class="mt-0" />
-            </ToolBarContent>
-            <HeaderContent>
-                <MudTh>@L["Name"]</MudTh>
-                <MudTh>@L["Id"]</MudTh>
-                <MudTh>@L["Folders"]</MudTh>
-                <MudTh Style="text-align:right">@L["Documents"]</MudTh>
-                <MudTh Style="text-align:right">@L["Entities"]</MudTh>
-                <MudTh>@L["LastIndex"]</MudTh>
-                <MudTh>@L["Status"]</MudTh>
-                <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Name"]">
-                    <MudLink Href="@Ui.ProjectUrl(context.Id)" Typo="Typo.subtitle2">@context.Name</MudLink>
-                    @if (!context.Enabled)
+    <Section Flush="true" Title="@L["ProjectCount", projects.Count]" data-testid="project-list">
+        <Actions>
+            <TextField @bind-Value="filter" Immediate="true" Label="@L["FilterProjects"]" HideLabel="true" Placeholder="@L["FilterProjects"]" Icon="@Icons.Filter" Class="ci-project-filter" />
+        </Actions>
+        <ChildContent>
+            <DataTable Items="Filtered" Caption="@L["Projects"]" MinWidth="980px" Key="p => p.Id">
+                <HeaderContent>
+                    <SortHeader Title="@L["Name"]" SortBy="p => p.Name" />
+                    <SortHeader Title="@L["Id"]" SortBy="p => p.Id" />
+                    <th scope="col">@L["Folders"]</th>
+                    <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" />
+                    <SortHeader Title="@L["Entities"]" SortBy="p => p.Entities" Numeric="true" />
+                    <SortHeader Title="@L["LastIndex"]" SortBy="p => p.LastIndexedAt" />
+                    <SortHeader Title="@L["Status"]" SortBy="p => p.LastRunStatus" />
+                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td>
+                        <a href="@Ui.ProjectUrl(context.Id)" class="ci-cell-title">@context.Name</a>
+                        @if (!context.Enabled)
+                        {
+                            <Badge>@L["Disabled"]</Badge>
+                        }
+                        @if (!string.IsNullOrEmpty(context.Description))
+                        {
+                            <div class="ci-cell-sub">@Ui.Truncate(context.Description, 140)</div>
+                        }
+                    </td>
+                    <td><span class="ci-mono ci-small">@context.Id</span></td>
+                    <td>
+                        @if (context.Folders.Count == 0)
+                        {
+                            <span class="ci-warning-text ci-small">@L["NoFoldersYet"]</span>
+                        }
+                        <div class="ci-cluster">
+                            @foreach (var folder in context.Folders)
+                            {
+                                <Badge Mono="true" Tone="@(folder.Enabled ? Tone.Neutral : Tone.Neutral)" Variant="@(folder.Enabled ? BadgeVariant.Soft : BadgeVariant.Dashed)"
+                                       Icon="@KindIcon(folder.Kind)" Title="@(folder.Enabled ? folder.Kind : $"{folder.Kind} · {L["Disabled"]}")">@folder.Name</Badge>
+                            }
+                        </div>
+                    </td>
+                    <td class="ci-num">@context.Documents.ToString("N0")</td>
+                    <td class="ci-num">@context.Entities.ToString("N0")</td>
+                    <td class="ci-nowrap ci-muted">@Ui.Relative(L, context.LastIndexedAt)</td>
+                    <td class="ci-project-status">
+                        @if (Progress.Get(context.Id) is { } running)
+                        {
+                            var measurable = running.FilesTotal + running.EmbeddingsTotal > 0;
+                            <StatusChip Kind="StatusKind.Running" Label="@L["StatusIndexing"]" Detail="@(measurable ? $"{running.Percent:0}%" : null)"
+                                        Progress="@(measurable ? running.Percent : null)" ShowBar="true" />
+                        }
+                        else if (context.LastRunStatus is null)
+                        {
+                            <StatusChip Kind="StatusKind.Neutral" Label="@L["NeverIndexed"]" />
+                        }
+                        else
+                        {
+                            <RunStatusChip Status="@context.LastRunStatus" />
+                        }
+                    </td>
+                    <td class="ci-actions">
+                        <div class="ci-cluster ci-cluster-end">
+                            @if (CurrentScope?.CanManage(context.Id) == true)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Play" OnClick="() => IndexAsync(context)"
+                                        Disabled="@(context.Folders.Count == 0)" AriaLabel="@L["IndexNowFor", context.Name]" Title="@L["IndexNow"]" />
+                            }
+                            <Button Href="@Ui.ProjectUrl(context.Id)" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit"
+                                    AriaLabel="@L["OpenProject", context.Name]" Title="@L["Open"]" />
+                            @if (CurrentScope?.IsAdministrator == true)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
+                                        AriaLabel="@L["DeleteProjectNamed", context.Name]" Title="@L["Delete"]" Class="ci-danger-icon" />
+                            }
+                        </div>
+                    </td>
+                </RowTemplate>
+                <EmptyContent>
+                    @if (projects.Count == 0)
                     {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip">@L["Disabled"]</MudChip>
-                    }
-                    @if (!string.IsNullOrEmpty(context.Description))
-                    {
-                        <MudText Typo="Typo.caption" Class="ci-muted d-block">@Ui.Truncate(context.Description, 140)</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Id"]"><span class="ci-mono">@context.Id</span></MudTd>
-                <MudTd DataLabel="@L["Folders"]">
-                    @if (context.Folders.Count == 0)
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Warning">@L["NoFoldersYet"]</MudText>
-                    }
-                    @foreach (var folder in context.Folders)
-                    {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip" Disabled="@(!folder.Enabled)">@folder.Name · @folder.Kind</MudChip>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Documents"]" Style="text-align:right">@context.Documents.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["Entities"]" Style="text-align:right">@context.Entities.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["LastIndex"]" Class="ci-nowrap">@Ui.Date(context.LastIndexedAt)</MudTd>
-                <MudTd DataLabel="@L["Status"]">
-                    @if (Progress.Get(context.Id) is { } running)
-                    {
-                        <MudStack Spacing="0" Style="min-width:140px">
-                            <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Icon="@Icons.Material.Filled.Sync" Class="ci-chip">@L["RunStatus_Running"] · @running.Percent.ToString("0") %</MudChip>
-                            <MudProgressLinear Value="@running.Percent" Color="Color.Info" Size="Size.Small" Rounded="true" />
-                        </MudStack>
+                        <EmptyState Icon="@Icons.Folder" Title="@L["NoProjectsYet"]"
+                                    Description="@(CurrentScope?.IsAdministrator == true ? L["FirstRunText"] : L["NoProjectsReaderHint"])">
+                            <Actions>
+                                @if (CurrentScope?.IsAdministrator == true)
+                                {
+                                    <Button Href="/projects/new" Variant="ButtonVariant.Primary" Icon="@Icons.Plus">@L["NewProject"]</Button>
+                                }
+                            </Actions>
+                        </EmptyState>
                     }
                     else
                     {
-                        <RunStatusChip Status="@context.LastRunStatus" />
+                        <span class="ci-muted">@L["NoMatchingProjects"]</span>
                     }
-                </MudTd>
-                <MudTd>
-                    <MudStack Row="true" Spacing="0" Justify="Justify.FlexEnd">
-                        @if (CurrentScope?.CanManage(context.Id) == true)
-                        {
-                            <MudTooltip Text="@L["IndexNow"]">
-                                <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Color="Color.Primary" OnClick="() => IndexAsync(context)"
-                                               Disabled="@(context.Folders.Count == 0)" aria-label="@L["IndexNowFor", context.Name]" />
-                            </MudTooltip>
-                        }
-                        <MudTooltip Text="@L["Open"]">
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Href="@Ui.ProjectUrl(context.Id)" aria-label="@L["OpenProject", context.Name]" />
-                        </MudTooltip>
-                        @if (CurrentScope?.IsAdministrator == true)
-                        {
-                            <MudTooltip Text="@L["Delete"]">
-                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="() => DeleteAsync(context)"
-                                               aria-label="@L["DeleteProjectNamed", context.Name]" />
-                            </MudTooltip>
-                        }
-                    </MudStack>
-                </MudTd>
-            </RowTemplate>
-            <NoRecordsContent>
-                <MudStack AlignItems="AlignItems.Center" Class="pa-6">
-                    <MudIcon Icon="@Icons.Material.Filled.FolderOff" Size="Size.Large" Class="ci-muted" />
-                    <MudText>@L["NoProjectsYet"]</MudText>
-                    @if (CurrentScope?.IsAdministrator == true)
-                    {
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreate">@L["NewProject"]</MudButton>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoProjectsReaderHint"]</MudText>
-                    }
-                </MudStack>
-            </NoRecordsContent>
-        </MudTable>
-    </MudPaper>
+                </EmptyContent>
+            </DataTable>
+        </ChildContent>
+    </Section>
 }
 
-<MudDialog @bind-Visible="createOpen" Options="dialogOptions" AriaLabel="@L["NewProject"]">
-    <TitleContent>
-        <MudText Typo="Typo.h6">@L["NewProject"]</MudText>
-    </TitleContent>
-    <DialogContent>
-        <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["NewProjectHint"]</MudText>
-        <MudTextField T="string" Value="newName" ValueChanged="NameChanged" Label="@L["Name"]" Variant="Variant.Outlined" Immediate="true" AutoFocus="true"
-                      MaxLength="120" Required="true" Error="@HasError("Name")" ErrorText="@ErrorFor("Name")" Class="mb-3" />
-        <MudTextField T="string" Value="newId" ValueChanged="IdChanged" Label="@L["ProjectId"]" Variant="Variant.Outlined" Immediate="true" MaxLength="63"
-                      HelperText="@L["ProjectIdHint"]" Error="@HasError("Id")" ErrorText="@ErrorFor("Id")" Class="ci-mono mb-3" Required="true" />
-        <MudTextField T="string" @bind-Value="newDescription" Label="@L["Description"]" Variant="Variant.Outlined" Lines="3" MaxLength="2000"
-                      Error="@HasError("Description")" ErrorText="@ErrorFor("Description")" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="() => createOpen = false">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync" Disabled="@(creating || string.IsNullOrWhiteSpace(newName) || string.IsNullOrWhiteSpace(newId))">
-            @L["Create"]
-        </MudButton>
-    </DialogActions>
-</MudDialog>
+</div>
 
 @code {
-    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true };
     private IReadOnlyList<ProjectInformation>? projects;
     private bool loading;
     private string? filter;
-    private bool createOpen;
-    private bool creating;
-    private string? newName;
-    private string? newId;
-    private string? newDescription;
-    private bool idEdited;
+
+    private IReadOnlyList<ProjectInformation> Filtered => projects?.Where(Matches).ToList() ?? [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -175,42 +156,12 @@ else if (projects is not null)
         || project.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)
         || (project.Description?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false);
 
-    private void OpenCreate()
+    private static string KindIcon(string kind) => kind.ToLowerInvariant() switch
     {
-        FieldErrors.Clear();
-        newName = newId = newDescription = null;
-        idEdited = false;
-        createOpen = true;
-    }
-
-    private void NameChanged(string? value)
-    {
-        newName = value;
-        FieldErrors.Remove("Name");
-        if (!idEdited) newId = string.IsNullOrWhiteSpace(value) ? null : ProjectValidation.Slugify(value);
-    }
-
-    private void IdChanged(string? value)
-    {
-        newId = value?.Trim().ToLowerInvariant();
-        FieldErrors.Remove("Id");
-        idEdited = !string.IsNullOrEmpty(value);
-    }
-
-    private async Task CreateAsync()
-    {
-        creating = true;
-        var project = new Project { Id = newId ?? "", Name = newName ?? "", Description = newDescription };
-        Project? created = null;
-        var ok = await TryAsync(async () =>
-            created = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().CreateAsync(scope, project, ct)), L["ProjectCreated"]);
-        creating = false;
-        if (ok && created is not null)
-        {
-            createOpen = false;
-            Navigation.NavigateTo(Ui.ProjectUrl(created.Id));
-        }
-    }
+        "code" => Icons.Brackets,
+        "mixed" => Icons.Layers,
+        _ => Icons.FileText,
+    };
 
     private async Task IndexAsync(ProjectInformation project)
     {
@@ -224,8 +175,8 @@ else if (projects is not null)
 
     private async Task DeleteAsync(ProjectInformation project)
     {
-        var confirmed = await Dialogs.ShowMessageBoxAsync(L["DeleteProject"], L["DeleteProjectConfirm", project.Name], yesText: L["Delete"], cancelText: L["Cancel"]);
-        if (confirmed != true) return;
+        var confirmed = await Confirm.AskAsync(L["DeleteProject"], L["DeleteProjectConfirm", project.Name], L["Delete"], L["Cancel"]);
+        if (!confirmed) return;
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ProjectService>().DeleteAsync(scope, project.Id, ct)), L["ProjectDeleted", project.Name]))
             await LoadAsync();
     }

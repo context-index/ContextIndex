@@ -1,6 +1,5 @@
 using System.Globalization;
 using ContextIndex.Modules.Knowledge;
-using MudBlazor;
 
 namespace ContextIndex.Web.Components.Shared;
 
@@ -29,6 +28,29 @@ public static class Ui
 
     public static string Date(DateTimeOffset? value) => value?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "–";
 
+    public static string Time(DateTimeOffset? value) => value?.ToLocalTime().ToString("t", CultureInfo.CurrentCulture) ?? "–";
+
+    /// <summary>"now", "5 min ago", "3 h ago", "2 d ago" (localized), falling back to the date after a week.</summary>
+    public static string Relative(Microsoft.Extensions.Localization.IStringLocalizer localizer, DateTimeOffset? value)
+    {
+        if (value is not { } at) return "–";
+        var age = DateTimeOffset.UtcNow - at;
+        if (age < TimeSpan.FromMinutes(1)) return localizer["AgoNow"];
+        if (age < TimeSpan.FromHours(1)) return localizer["AgoMinutes", (int)age.TotalMinutes];
+        if (age < TimeSpan.FromDays(1)) return localizer["AgoHours", (int)age.TotalHours];
+        if (age < TimeSpan.FromDays(7)) return localizer["AgoDays", (int)age.TotalDays];
+        return Date(at);
+    }
+
+    /// <summary>Compact number (12.3k, 4.1M) for metric tiles.</summary>
+    public static string Compact(long value) => value switch
+    {
+        >= 1_000_000 => (value / 1_000_000d).ToString("0.#", CultureInfo.CurrentCulture) + "M",
+        >= 100_000 => (value / 1_000d).ToString("0", CultureInfo.CurrentCulture) + "k",
+        >= 10_000 => (value / 1_000d).ToString("0.#", CultureInfo.CurrentCulture) + "k",
+        _ => value.ToString("N0", CultureInfo.CurrentCulture),
+    };
+
     public static string Duration(double? seconds)
     {
         if (seconds is null) return "–";
@@ -48,14 +70,6 @@ public static class Ui
 
     public static string ShortCommit(string? commit) => string.IsNullOrEmpty(commit) ? "–" : commit.Length > 10 ? commit[..10] : commit;
 
-    /// <summary>Colors of relationship/definition certainty (verified, documented, inferred, unknown).</summary>
-    public static Color CertaintyColor(string? certainty) => certainty?.ToLowerInvariant() switch
-    {
-        "verified" => Color.Success,
-        "documented" => Color.Info,
-        "inferred" or "potential" => Color.Warning,
-        _ => Color.Default,
-    };
 
     /// <summary>Stroke colors used by the SVG graph (work in light and dark mode).</summary>
     public static string CertaintyStroke(string? certainty) => certainty?.ToLowerInvariant() switch
@@ -66,40 +80,9 @@ public static class Ui
         _ => "#8b949e",
     };
 
-    public static Color RunStatusColor(string? status) => status switch
-    {
-        "Succeeded" => Color.Success,
-        "CompletedWithErrors" => Color.Warning,
-        "Failed" or "Interrupted" => Color.Error,
-        "Running" => Color.Info,
-        "Queued" => Color.Primary,
-        "Cancelled" => Color.Default,
-        _ => Color.Default,
-    };
 
-    public static Color SeverityColor(string? severity) => severity?.ToLowerInvariant() switch
-    {
-        "error" => Color.Error,
-        "warning" => Color.Warning,
-        _ => Color.Info,
-    };
 
-    public static Color ResolutionColor(string? resolution) => resolution switch
-    {
-        "exact" => Color.Success,
-        "name" => Color.Info,
-        "ambiguous" => Color.Warning,
-        "unresolved" => Color.Error,
-        _ => Color.Default,
-    };
 
-    public static Color HierarchyIssueColor(string issue) => issue switch
-    {
-        "missing-parent" => Color.Error,
-        "ambiguous-parent" => Color.Warning,
-        "duplicate-numbering" => Color.Secondary,
-        _ => Color.Default,
-    };
 
     /// <summary>Splits a comma/semicolon/whitespace separated list.</summary>
     public static List<string> SplitList(string? text) =>

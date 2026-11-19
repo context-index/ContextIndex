@@ -1,0 +1,23 @@
+.ci-tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.ci-tabs-line { gap: 0; border-bottom: 1px solid var(--ci-border); }
+.ci-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ci-radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ci-text-2);
+    font-size: var(--ci-text-md);
+    font-weight: 500;
+    white-space: nowrap;
+}
+.ci-tab:hover { color: var(--ci-text-strong); background: var(--ci-hover); }
+.ci-tabs-pills .ci-tab-selected { background: var(--ci-surface-2); border-color: var(--ci-border-strong); color: var(--ci-text-strong); font-weight: 600; }
+.ci-tabs-line .ci-tab { border-radius: 0; border-width: 0 0 2px; margin-bottom: -1px; min-height: 42px; }
+.ci-tabs-line .ci-tab:hover { background: transparent; }
+.ci-tabs-line .ci-tab-selected { border-bottom-color: var(--ci-accent); color: var(--ci-text-strong); font-weight: 600; }
+.ci-tab-count { font-family: var(--ci-font-mono); font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-tab-selected .ci-tab-count { color: var(--ci-text-2); }

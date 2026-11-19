@@ -1,0 +1,12 @@
+.ci-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+.ci-page-header-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 360px; }
+.ci-page-header-text h1 { overflow-wrap: anywhere; }
+.ci-page-header-eyebrow { font-family: var(--ci-font-mono); font-size: var(--ci-text-sm); color: var(--ci-accent-text); display: flex; align-items: center; gap: 8px; }
+.ci-page-header-desc { color: var(--ci-text-2); font-size: var(--ci-text-base); max-width: 860px; }
+.ci-page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

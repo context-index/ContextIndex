@@ -1,0 +1,35 @@
+@inject IStringLocalizer<SharedResource> L
+@* How a reference was resolved (exact, by name, ambiguous, unresolved …). *@
+<Badge Tone="@ToneOf(Resolution)" Variant="@(Resolution is "ambiguous" or "unresolved" ? BadgeVariant.Dashed : BadgeVariant.Soft)" Icon="@IconOf(Resolution)"
+       data-resolution="@Resolution">@Label</Badge>
+
+@code {
+    [Parameter, EditorRequired] public string? Resolution { get; set; }
+
+    private string Label
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(Resolution)) return "–";
+            var text = L["Resolution_" + Resolution];
+            return text.ResourceNotFound ? Resolution : text.Value;
+        }
+    }
+
+    private static Tone ToneOf(string? resolution) => resolution switch
+    {
+        "exact" => Tone.Success,
+        "name" => Tone.Info,
+        "ambiguous" => Tone.Warning,
+        "unresolved" => Tone.Error,
+        _ => Tone.Neutral,
+    };
+
+    private static string? IconOf(string? resolution) => resolution switch
+    {
+        "exact" => Icons.Check,
+        "ambiguous" => Icons.Warning,
+        "unresolved" => Icons.Help,
+        _ => null,
+    };
+}

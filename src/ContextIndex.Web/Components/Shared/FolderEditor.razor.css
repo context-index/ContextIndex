@@ -1,0 +1,20 @@
+.ci-folder {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: var(--ci-radius-lg);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface);
+    min-width: 0;
+}
+.ci-folder-disabled { border-style: dashed; }
+.ci-folder-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ci-folder-kind { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--ci-surface-2); color: var(--ci-text-2); flex: none; }
+.ci-folder-title { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.ci-folder-name { font-size: var(--ci-text-base); font-family: var(--ci-font-mono); font-weight: 500; overflow-wrap: anywhere; }
+.ci-folder-git { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 12px; border-top: 1px solid var(--ci-border-subtle); }
+.ci-folder-worktrees { overflow-x: auto; }
+.ci-mini-table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.ci-mini-table th { text-align: left; font-weight: 500; color: var(--ci-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--ci-border); }
+.ci-mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--ci-border-subtle); }

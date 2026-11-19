@@ -1,182 +1,178 @@
-﻿@using ContextIndex.Core.Projects
+@using ContextIndex.Core.Projects
 @implements IDisposable
 @implements IHandleEvent
 @inject IStringLocalizer<SharedResource> L
 
-<MudPaper Outlined="true" Class="pa-4 mb-3" data-testid="folder-editor">
-    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
-        <MudIcon Icon="@(Folder.Kind == SourceKind.Code ? Icons.Material.Filled.Code : Folder.Kind == SourceKind.Mixed ? Icons.Material.Filled.FolderSpecial : Icons.Material.Filled.Article)" Color="Color.Primary" />
-        <MudText Typo="Typo.subtitle1">@(string.IsNullOrWhiteSpace(Folder.Name) ? L["NewFolder"] : Folder.Name)</MudText>
-        @if (Folder.LastIndexedAt is not null)
-        {
-            <MudText Typo="Typo.caption" Class="ci-muted">@L["LastIndexedAt", Ui.Date(Folder.LastIndexedAt)] @(Folder.LastIndexedBranch is null ? "" : $"· {Folder.LastIndexedBranch}") @(Folder.LastIndexedCommit is null ? "" : $"@ {Ui.ShortCommit(Folder.LastIndexedCommit)}")</MudText>
-        }
-        <MudSpacer />
+<div class="ci-folder @(Folder.Enabled ? "" : "ci-folder-disabled")" data-testid="folder-editor">
+    <div class="ci-folder-head">
+        <span class="ci-folder-kind" aria-hidden="true"><Icon Path="@KindIcon" Size="16" /></span>
+        <div class="ci-folder-title">
+            <h3 class="ci-folder-name">@(string.IsNullOrWhiteSpace(Folder.Name) ? L["NewFolder"] : Folder.Name)</h3>
+            @if (Folder.LastIndexedAt is not null)
+            {
+                <span class="ci-help">@L["LastIndexedAt", Ui.Date(Folder.LastIndexedAt)] @(Folder.LastIndexedBranch is null ? "" : $"· {Folder.LastIndexedBranch}") @(Folder.LastIndexedCommit is null ? "" : $"@ {Ui.ShortCommit(Folder.LastIndexedCommit)}")</span>
+            }
+        </div>
         @if (LocationReadOnly && !ReadOnly)
         {
-            <MudText Typo="Typo.caption" Class="ci-muted">@L["FolderLocationAdminOnly"]</MudText>
+            <span class="ci-help">@L["FolderLocationAdminOnly"]</span>
         }
-        <MudSwitch T="bool" @bind-Value="Folder.Enabled" Label="@L["Enabled"]" Color="Color.Primary" Disabled="ReadOnly" />
+        <Checkbox Switch="true" @bind-Value="Folder.Enabled" Label="@L["Enabled"]" Disabled="ReadOnly" />
         @if (!ReadOnly)
         {
-            <MudTooltip Text="@L["RemoveFolder"]">
-                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="OnRemove" aria-label="@L["RemoveFolder"]" />
-            </MudTooltip>
+            <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@($"{L["RemoveFolder"]}: {Folder.Name}")" Title="@L["RemoveFolder"]"
+                    OnClick="() => OnRemove.InvokeAsync()" Class="ci-folder-remove" />
         }
-    </MudStack>
-    <MudGrid Spacing="2">
-        <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
-                          MaxLength="63" HelperText="@L["FolderNameHint"]" Error="@Has("Name")" ErrorText="@Get("Name")" Required="true" />
-        </MudItem>
-        <MudItem xs="12" sm="8" md="6">
-            <MudTextField T="string" Immediate="true" @bind-Value="Folder.Path" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["AbsolutePath"]"
-                          Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
-                          Disabled="@(Folder.GitMode == GitMode.RemoteMirror)" Placeholder="@PathPlaceholder" MaxLength="1024" Class="ci-mono"
-                          HelperText="@PathHelperText" Error="@(PathError is not null)" ErrorText="@PathError" />
-        </MudItem>
-        <MudItem xs="6" sm="4" md="3">
-            <MudSelect T="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly">
-                <MudSelectItem T="SourceKind" Value="SourceKind.Documentation">@L["KindDocumentation"]</MudSelectItem>
-                <MudSelectItem T="SourceKind" Value="SourceKind.Code">@L["KindCode"]</MudSelectItem>
-                <MudSelectItem T="SourceKind" Value="SourceKind.Mixed">@L["KindMixed"]</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="6" sm="4" md="3">
-            <MudSelect T="GitMode" @bind-Value="Folder.GitMode" @bind-Value:after="CheckNowAsync" Label="@L["GitMode"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
-                       HelperText="@GitModeHint">
-                <MudSelectItem T="GitMode" Value="GitMode.Auto">@L["GitModeAuto"]</MudSelectItem>
-                <MudSelectItem T="GitMode" Value="GitMode.WorkingTree">@L["GitModeWorkingTree"]</MudSelectItem>
-                <MudSelectItem T="GitMode" Value="GitMode.Ref">@L["GitModeRef"]</MudSelectItem>
-                <MudSelectItem T="GitMode" Value="GitMode.RemoteMirror">@L["GitModeRemoteMirror"]</MudSelectItem>
-                <MudSelectItem T="GitMode" Value="GitMode.None">@L["GitModeNone"]</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="6" sm="4" md="3">
-            <MudTextField T="string" Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
-                          Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))" Placeholder="main" MaxLength="200"
-                          Error="@Has("GitRef")" ErrorText="@Get("GitRef")" />
-        </MudItem>
-        <MudItem xs="6" sm="4" md="3">
-            <MudSelect T="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="ReadOnly"
-                       HelperText="@L["ScopeHint"]">
-                <MudSelectItem T="KnowledgeScope" Value="KnowledgeScope.Local">@L["ScopeLocal"]</MudSelectItem>
-                <MudSelectItem T="KnowledgeScope" Value="KnowledgeScope.Approved">@L["ScopeApproved"]</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-        @if (Folder.GitMode == GitMode.RemoteMirror)
-        {
-            <MudItem xs="12" md="6">
-                <MudTextField T="string" Immediate="true" @bind-Value="Folder.RemoteUrl" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["RemoteUrl"]"
-                              Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)"
-                              Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
-                              Error="@(RemoteError is not null)" ErrorText="@RemoteError" />
-            </MudItem>
-        }
-        <MudItem xs="6" sm="4" md="3">
-            <MudNumericField T="int" @bind-Value="Folder.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" Variant="Variant.Outlined"
-                             Margin="Margin.Dense" ReadOnly="ReadOnly" Error="@Has("MaxFileSizeKb")" ErrorText="@Get("MaxFileSizeKb")" />
-        </MudItem>
-        <MudItem xs="6" sm="4" md="3" Class="d-flex align-center">
-            <MudSwitch T="bool" @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Color="Color.Primary" Disabled="ReadOnly" />
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudTextField T="string" Immediate="true" Value="extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" Variant="Variant.Outlined"
-                          Margin="Margin.Dense" ReadOnly="@(ReadOnly || LocationReadOnly)" Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]"
-                          Error="@Has("IncludeExtensions")" ErrorText="@Get("IncludeExtensions")" />
+    </div>
+
+    @if (Folder.GitMode == GitMode.RemoteMirror)
+    {
+        <TextField Immediate="true" @bind-Value="Folder.RemoteUrl" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["RemoteUrl"]"
+                   ReadOnly="@(ReadOnly || LocationReadOnly)" Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
+                   Error="@RemoteError" Mono="true" Icon="@Icons.Globe" />
+    }
+    else
+    {
+        <PathInput Label="@L["AbsolutePath"]" Value="@Folder.Path" ValueChanged="PathChanged" OnBlur="CheckNowAsync" State="PathStateNow"
+                   Message="@PathMessage" HelperText="@PathHelperText" Placeholder="@PathPlaceholder" ReadOnly="@(ReadOnly || LocationReadOnly)" Compact="true">
+            <Actions>
+                @if (LocationChecked && liveViolation?.SuggestedEnvironmentVariable is { } env)
+                {
+                    <CopyButton Text="@env" Label="@L["CopySettingsSnippet"]" Variant="ButtonVariant.Link" />
+                }
+                @if (Overlap?.State == PathState.Duplicate && !ReadOnly)
+                {
+                    <Button Variant="ButtonVariant.Link" OnClick="() => OnRemove.InvokeAsync()">@L["RemoveDuplicate"]</Button>
+                }
+            </Actions>
+        </PathInput>
+    }
+
+    <div class="ci-form-grid" style="--ci-min:180px">
+        <TextField Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" ReadOnly="ReadOnly" MaxLength="63" HelperText="@L["FolderNameHint"]"
+                   Error="@Get("Name")" Required="true" Mono="true" />
+        <Select TValue="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" ReadOnly="ReadOnly">
+            <SelectOption Value="SourceKind.Documentation">@L["KindDocumentation"]</SelectOption>
+            <SelectOption Value="SourceKind.Code">@L["KindCode"]</SelectOption>
+            <SelectOption Value="SourceKind.Mixed">@L["KindMixed"]</SelectOption>
+        </Select>
+        <Select TValue="GitMode" @bind-Value="Folder.GitMode" @bind-Value:after="CheckNowAsync" Label="@L["GitMode"]" ReadOnly="@(ReadOnly || LocationReadOnly)" HelperText="@GitModeHint">
+            <SelectOption Value="GitMode.Auto">@L["GitModeAuto"]</SelectOption>
+            <SelectOption Value="GitMode.WorkingTree">@L["GitModeWorkingTree"]</SelectOption>
+            <SelectOption Value="GitMode.Ref">@L["GitModeRef"]</SelectOption>
+            <SelectOption Value="GitMode.RemoteMirror">@L["GitModeRemoteMirror"]</SelectOption>
+            <SelectOption Value="GitMode.None">@L["GitModeNone"]</SelectOption>
+        </Select>
+        <TextField Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" ReadOnly="ReadOnly" Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))"
+                   Placeholder="main" MaxLength="200" Error="@Get("GitRef")" Mono="true" />
+        <Select TValue="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" ReadOnly="ReadOnly" HelperText="@L["ScopeHint"]">
+            <SelectOption Value="KnowledgeScope.Local">@L["ScopeLocal"]</SelectOption>
+            <SelectOption Value="KnowledgeScope.Approved">@L["ScopeApproved"]</SelectOption>
+        </Select>
+        <NumberField TValue="int" @bind-Value="Folder.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" ReadOnly="ReadOnly" Error="@Get("MaxFileSizeKb")" />
+    </div>
+
+    <div class="ci-form-grid" style="--ci-min:280px">
+        <div class="ci-stack ci-stack-sm">
+            <TextField Immediate="true" Value="@extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" ReadOnly="@(ReadOnly || LocationReadOnly)"
+                       Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]" Error="@Get("IncludeExtensions")" Mono="true" />
             @if (Folder.IncludeExtensions.Count > 0)
             {
-                <div class="mt-1">
+                <div class="ci-cluster">
                     @foreach (var extension in Folder.IncludeExtensions)
                     {
                         if (ReadOnly || LocationReadOnly)
                         {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip">@extension</MudChip>
+                            <Badge Mono="true" Tone="Tone.Accent">@extension</Badge>
                         }
                         else
                         {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ci-chip" OnClose="() => RemoveExtension(extension)">@extension</MudChip>
+                            <FilterChip Label="@extension" OnRemove="() => RemoveExtension(extension)" Class="ci-mono" />
                         }
                     }
                 </div>
             }
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudTextField T="string" Immediate="true" Value="excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" Variant="Variant.Outlined"
-                          Margin="Margin.Dense" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/" HelperText="@L["ExcludePatternsHint"]"
-                          Error="@Has("ExcludePatterns")" ErrorText="@Get("ExcludePatterns")" Class="ci-mono" />
-        </MudItem>
-        @foreach (var error in Errors.Where(e => !KnownKeys.Contains(e.Key)))
-        {
-            <MudItem xs="12"><MudAlert Severity="Severity.Error" Dense="true">@error.Value</MudAlert></MudItem>
-        }
-    </MudGrid>
+            <Checkbox @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Disabled="ReadOnly" />
+        </div>
+        <TextField Immediate="true" Value="@excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/"
+                   HelperText="@L["ExcludePatternsHint"]" Error="@Get("ExcludePatterns")" Mono="true" />
+    </div>
+
+    @foreach (var error in Errors.Where(e => !KnownKeys.Contains(e.Key)))
+    {
+        <Callout Tone="Tone.Error" Dense="true">@error.Value</Callout>
+    }
 
     @if (ShowGit && Folder.GitMode != GitMode.RemoteMirror && !string.IsNullOrWhiteSpace(Folder.Path))
     {
-        <MudDivider Class="my-3" />
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
-            <MudIcon Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" Class="ci-muted" />
-            <MudText Typo="Typo.subtitle2">@L["GitInfo"]</MudText>
+        <div class="ci-folder-git" data-testid="git-info">
+            <Icon Path="@Icons.Branch" Size="15" Class="ci-muted" />
+            <span class="ci-strong ci-small">@L["GitInfo"]</span>
             @if (GitLoading)
             {
-                <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+                <span class="ci-help" role="status">@L["Loading"]</span>
             }
             else if (Git is null)
             {
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["GitInfoNotLoaded"]</MudText>
+                <span class="ci-help">@L["GitInfoNotLoaded"]</span>
             }
             else if (!string.IsNullOrEmpty(Git.Error))
             {
-                <MudText Typo="Typo.body2" Color="Color.Warning">@Git.Error</MudText>
+                <span class="ci-warning-text ci-small">@Git.Error</span>
             }
             else if (!Git.Revision.IsGitRepository)
             {
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["NotAGitRepository"]</MudText>
+                <span class="ci-help">@L["NotAGitRepository"]</span>
             }
             else
             {
-                <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.CallSplit" Variant="Variant.Outlined" Class="ci-chip">@(Git.Revision.Branch ?? L["DetachedHead"])</MudChip>
-                <MudText Typo="Typo.body2" Class="ci-mono" title="@Git.Revision.Commit">@Ui.ShortCommit(Git.Revision.Commit)</MudText>
+                <Badge Icon="@Icons.Branch" Mono="true">@(Git.Revision.Branch ?? L["DetachedHead"])</Badge>
+                <span class="ci-mono ci-small" title="@Git.Revision.Commit">@Ui.ShortCommit(Git.Revision.Commit)</span>
                 @if (Git.UncommittedFiles > 0)
                 {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["UncommittedFiles", Git.UncommittedFiles]</MudChip>
+                    <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline">@L["UncommittedFiles", Git.UncommittedFiles]</Badge>
                 }
                 else
                 {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Class="ci-chip">@L["WorkingTreeClean"]</MudChip>
+                    <Badge Tone="Tone.Success">@L["WorkingTreeClean"]</Badge>
                 }
                 @if (Git.Revision.IsWorktree)
                 {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip">@L["LinkedWorktree"]</MudChip>
+                    <Badge Tone="Tone.Violet">@L["LinkedWorktree"]</Badge>
                 }
-                <MudText Typo="Typo.caption" Class="ci-muted">@L["GitCounts", Git.LocalBranches.Count, Git.Remotes.Count]</MudText>
+                <span class="ci-help">@L["GitCounts", Git.LocalBranches.Count, Git.Remotes.Count]</span>
             }
-        </MudStack>
+        </div>
         @if (Git is { Worktrees.Count: > 1 })
         {
-            <MudSimpleTable Dense="true" Elevation="0" Class="mt-2">
-                <thead><tr><th>@L["Worktree"]</th><th>@L["Branch"]</th><th>@L["Commit"]</th></tr></thead>
-                <tbody>
-                    @foreach (var worktree in Git.Worktrees)
-                    {
-                        <tr>
-                            <td class="ci-mono ci-break">@worktree.Path @(worktree.IsMain ? $"({L["MainWorktree"]})" : "")</td>
-                            <td>@(worktree.Branch ?? "–")</td>
-                            <td class="ci-mono">@Ui.ShortCommit(worktree.Commit)</td>
-                        </tr>
-                    }
-                </tbody>
-            </MudSimpleTable>
+            <div class="ci-folder-worktrees">
+                <table class="ci-mini-table">
+                    <caption class="visually-hidden">@L["Worktree"]</caption>
+                    <thead><tr><th scope="col">@L["Worktree"]</th><th scope="col">@L["Branch"]</th><th scope="col">@L["Commit"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var worktree in Git.Worktrees)
+                        {
+                            <tr>
+                                <td class="ci-mono ci-break">@worktree.Path @(worktree.IsMain ? $"({L["MainWorktree"]})" : "")</td>
+                                <td>@(worktree.Branch ?? "–")</td>
+                                <td class="ci-mono">@Ui.ShortCommit(worktree.Commit)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     }
-</MudPaper>
+</div>
 
 @code {
     private static readonly HashSet<string> KnownKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "Name", "Path", "GitRef", "RemoteUrl", "MaxFileSizeKb", "IncludeExtensions", "ExcludePatterns",
     };
+
+    /// <summary>Duplicate or nested location relative to the other folders of the project.</summary>
+    public sealed record OverlapInfo(PathState State, string Message);
 
     [Parameter, EditorRequired] public SourceFolder Folder { get; set; } = default!;
     /// <summary>Validation messages for this folder keyed by property name.</summary>
@@ -198,6 +194,8 @@
     /// or remote URL is typed, on blur and when the Git mode changes. Null: no live validation (read-only editors).
     /// </summary>
     [Parameter] public Func<SourceFolder, CancellationToken, Task<SourcePathViolation?>>? ValidateLocation { get; set; }
+    /// <summary>The other folders of the project (duplicate and nesting checks).</summary>
+    [Parameter] public IReadOnlyList<SourceFolder>? Siblings { get; set; }
 
     /// <summary>Delay after the last keystroke before the location is validated.</summary>
     public static readonly TimeSpan ValidationDelay = TimeSpan.FromMilliseconds(400);
@@ -205,6 +203,7 @@
     private SourcePathViolation? liveViolation;
     private string? checkedLocation;
     private CancellationTokenSource? pendingCheck;
+    private bool checking;
 
     private bool LiveValidation => ValidateLocation is not null && !ReadOnly && !LocationReadOnly;
 
@@ -222,14 +221,45 @@
     private string? RemoteError => Folder.GitMode != GitMode.RemoteMirror ? Get("RemoteUrl")
         : LocationChecked ? (liveViolation is { } v ? SourcePolicyText.Describe(L, v) : null) : Get("RemoteUrl");
 
+    private OverlapInfo? Overlap => FolderOverlap.Check(Folder, Siblings, L);
+
+    private PathState PathStateNow
+    {
+        get
+        {
+            if (PathError is not null) return LocationChecked && liveViolation is { } v ? StateOf(v) : PathState.Invalid;
+            if (Overlap is { } overlap) return overlap.State;
+            if (checking) return PathState.Checking;
+            return LocationChecked && !string.IsNullOrWhiteSpace(Folder.Path) ? PathState.Ok : PathState.Unknown;
+        }
+    }
+
+    private string? PathMessage => PathError ?? Overlap?.Message;
+
     private string PathHelperText => LocationChecked && liveViolation is null && !string.IsNullOrWhiteSpace(Folder.Path)
         ? L["SourcePathAccepted"] : L["AbsolutePathHint"];
+
+    internal static PathState StateOf(SourcePathViolation violation) => violation.Reason switch
+    {
+        SourcePathViolationReason.DoesNotExist => PathState.Missing,
+        SourcePathViolationReason.Unresolvable => PathState.Unreadable,
+        SourcePathViolationReason.Required or SourcePathViolationReason.InvalidCharacters or SourcePathViolationReason.DevicePath
+            or SourcePathViolationReason.Relative or SourcePathViolationReason.RemoteNotSupported => PathState.Invalid,
+        _ => PathState.OutsideRoots,
+    };
 
     private static readonly string PathPlaceholder = OperatingSystem.IsWindows() ? "C:\\repos\\product\\docs" : "/srv/repos/product/docs";
 
     private SourceFolder? bound;
     private string extensionsText = "";
     private string excludeText = "";
+
+    private string KindIcon => Folder.Kind switch
+    {
+        SourceKind.Code => Icons.Brackets,
+        SourceKind.Mixed => Icons.Layers,
+        _ => Icons.FileText,
+    };
 
     private string GitModeHint => Folder.GitMode switch
     {
@@ -258,11 +288,18 @@
             await CheckNowAsync();
     }
 
+    private async Task PathChanged(string? value)
+    {
+        Folder.Path = value ?? "";
+        await LocationEditedAsync();
+    }
+
     private async Task LocationEditedAsync()
     {
         if (!LiveValidation) return;
         pendingCheck?.Cancel();
         var cancellation = pendingCheck = new CancellationTokenSource();
+        checking = true;
         try
         {
             await Task.Delay(ValidationDelay, cancellation.Token);
@@ -285,12 +322,18 @@
     private async Task CheckAsync(CancellationToken cancellationToken)
     {
         var location = CurrentLocation;
-        if (location == checkedLocation || ValidateLocation is null) return;
+        if (location == checkedLocation || ValidateLocation is null)
+        {
+            checking = false;
+            return;
+        }
+        checking = true;
         var violation = await ValidateLocation(Folder, cancellationToken);
         // A newer edit (or check) supersedes this result.
         if (cancellationToken.IsCancellationRequested || location != CurrentLocation) return;
         liveViolation = violation;
         checkedLocation = location;
+        checking = false;
         StateHasChanged();
     }
 
@@ -313,8 +356,6 @@
         pendingCheck?.Cancel();
         pendingCheck?.Dispose();
     }
-
-    private bool Has(string key) => Errors.ContainsKey(key);
 
     private string? Get(string key) => Errors.TryGetValue(key, out var message) ? message : null;
 

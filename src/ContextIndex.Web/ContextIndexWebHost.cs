@@ -23,7 +23,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration.Memory;
-using MudBlazor.Services;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
@@ -199,7 +198,9 @@ public static class ContextIndexWebHost
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         // Snackbars at the bottom: at the top right they covered the page header actions (Save, Index now, ...), and
         // hovering a covered button kept the snackbar open indefinitely.
-        builder.Services.AddMudServices(o => o.SnackbarConfiguration.PositionClass = MudBlazor.Defaults.Classes.Position.BottomRight);
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.ToastService>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";

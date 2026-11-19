@@ -1,38 +1,35 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<li>
+<li role="treeitem" aria-expanded="@(Node.Children.Count > 0 ? (expanded ? "true" : "false") : null)" aria-level="@Depth">
     <div class="ci-tree-row">
         @if (Node.Children.Count > 0)
         {
-            <MudIconButton Icon="@(expanded ? Icons.Material.Filled.ExpandMore : Icons.Material.Filled.ChevronRight)" Size="Size.Small"
-                           OnClick="Toggle" aria-expanded="@(expanded ? "true" : "false")"
-                           aria-label="@(expanded ? L["Collapse"] : L["Expand"])" />
+            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@(expanded ? Icons.ChevronDown : Icons.ChevronRight)" OnClick="Toggle"
+                    AriaLabel="@($"{(expanded ? L["Collapse"] : L["Expand"])}: {Node.Title}")" aria-expanded="@(expanded ? "true" : "false")" />
         }
         else
         {
-            <span class="ci-tree-spacer"></span>
+            <span class="ci-tree-spacer" aria-hidden="true"></span>
         }
         @if (!string.IsNullOrEmpty(Node.Numbering))
         {
             <span class="ci-tree-number">@Node.Numbering</span>
         }
-        <MudLink Href="@Ui.DocumentUrl(Node.DocumentId, Node.StartLine)" Typo="Typo.body2">@Node.Title</MudLink>
-        <MudText Typo="Typo.caption" Class="ci-muted ci-mono">@($"{Node.Path}:{Node.StartLine}")</MudText>
+        <a href="@Ui.DocumentUrl(Node.DocumentId, Node.StartLine)" class="ci-tree-title">@Node.Title</a>
+        <span class="ci-tree-path">@($"{Node.Path}:{Node.StartLine}")</span>
         @foreach (var issue in Node.Issues)
         {
-            <MudChip T="string" Size="Size.Small" Color="@Ui.HierarchyIssueColor(issue)" Variant="Variant.Outlined" Class="ci-chip">@IssueLabel(issue)</MudChip>
+            <Badge Tone="@IssueTone(issue)" Variant="BadgeVariant.Outline" Icon="@Icons.Warning">@IssueLabel(issue)</Badge>
         }
         @if (Node.ParentResolution is "same-directory" or "source")
         {
-            <MudTooltip Text="@L["ParentResolvedAcrossDocuments"]">
-                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Icon="@Icons.Material.Filled.CallSplit" Class="ci-chip">@Node.ParentResolution</MudChip>
-            </MudTooltip>
+            <Badge Title="@L["ParentResolvedAcrossDocuments"]" Icon="@Icons.Branch">@Node.ParentResolution</Badge>
         }
     </div>
     @if (expanded && Node.Children.Count > 0)
     {
-        <ul>
+        <ul role="group">
             @foreach (var child in Node.Children)
             {
                 <HierarchyNodeView @key="child.SectionId" Node="child" Depth="Depth + 1" ExpandToDepth="ExpandToDepth" />
@@ -64,4 +61,12 @@
         var text = L["HierarchyIssue_" + issue];
         return text.ResourceNotFound ? issue : text.Value;
     }
+
+    private static Tone IssueTone(string issue) => issue switch
+    {
+        "missing-parent" => Tone.Error,
+        "ambiguous-parent" => Tone.Warning,
+        "duplicate-numbering" => Tone.Violet,
+        _ => Tone.Neutral,
+    };
 }

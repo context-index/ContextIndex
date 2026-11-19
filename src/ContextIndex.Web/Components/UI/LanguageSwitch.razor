@@ -1,0 +1,20 @@
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+@* EN / DE switch: links to /culture/set (sets the culture cookie and returns to the current page). *@
+<div class="ci-lang @Class" role="group" aria-label="@L["Language"]">
+    @foreach (var (lang, label, name) in Languages)
+    {
+        var current = string.Equals(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, lang, StringComparison.OrdinalIgnoreCase);
+        <a href="@Link(lang)" class="ci-lang-option @(current ? "ci-lang-current" : "")" aria-current="@(current ? "true" : null)" hreflang="@lang" lang="@lang"
+           aria-label="@name" data-enhance-nav="false">@label</a>
+    }
+</div>
+
+@code {
+    private static readonly (string Code, string Label, string Name)[] Languages = [("en", "EN", "English"), ("de", "DE", "Deutsch")];
+
+    [Parameter] public string? Class { get; set; }
+
+    private string Link(string culture) =>
+        $"/culture/set?culture={culture}&returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+}

@@ -1,0 +1,37 @@
+@inject IStringLocalizer<SharedResource> L
+@* Timeline of recent events (time, what, detail). *@
+@if (Items.Count == 0)
+{
+    <p class="ci-muted ci-small">@(EmptyText ?? L["NoRecentActivity"])</p>
+}
+else
+{
+    <ol class="ci-activity @Class" role="list">
+        @foreach (var item in Items)
+        {
+            <li class="ci-activity-item ci-activity-@ToneClass.Of(item.Tone)">
+                <time class="ci-activity-time" datetime="@item.DateTime">@item.Time</time>
+                <div class="ci-activity-body">
+                    @if (string.IsNullOrEmpty(item.Href))
+                    {
+                        <span class="ci-activity-title">@item.Title</span>
+                    }
+                    else
+                    {
+                        <a class="ci-activity-title" href="@item.Href">@item.Title</a>
+                    }
+                    @if (!string.IsNullOrEmpty(item.Detail))
+                    {
+                        <span class="ci-activity-detail">@item.Detail</span>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ActivityEntry> Items { get; set; } = [];
+    [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

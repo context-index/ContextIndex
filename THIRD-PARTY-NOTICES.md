@@ -8,7 +8,6 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | Npgsql, Npgsql.EntityFrameworkCore.PostgreSQL, Pgvector | PostgreSQL / MIT | PostgreSQL provider |
 | Dapper | Apache-2.0 | data access |
 | ModelContextProtocol (C# SDK) | MIT (Apache-2.0 for some files) | MCP server |
-| MudBlazor | MIT | UI components |
 | Scalar.AspNetCore | MIT | interactive API docs |
 | OpenIddict (AspNetCore, EntityFrameworkCore) | Apache-2.0 | OAuth 2.1 authorization server for remote MCP clients, identity data model |
 | Markdig | BSD-2-Clause | Markdown parsing |
@@ -21,6 +20,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | PDFsharp / MigraDoc 6.2.x | MIT | PDF reports (6.5 and later are AGPL-3.0 or commercial; do not upgrade without a license decision) |
 | OpenTelemetry .NET | Apache-2.0 | telemetry (optional) |
 | Noto Sans fonts (embedded in reports) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF rendering |
+| Inter, JetBrains Mono, Space Grotesk (variable web-font subsets, latin and latin-ext, as distributed by Google Fonts) | SIL Open Font License 1.1 (`src/ContextIndex.Web/wwwroot/fonts/OFL-*.txt`) | self-hosted web UI fonts (`src/ContextIndex.Web/wwwroot/fonts`) |
 
 **Embedding model (not distributed, downloaded on demand):** `intfloat/multilingual-e5-small` (MIT), ONNX conversion by
 `Xenova/multilingual-e5-small` (MIT), pinned revision `761b726dd34fb83930e26aab4e9ac3899aa1fa78`, verified by SHA-256

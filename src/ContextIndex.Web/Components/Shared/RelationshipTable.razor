@@ -1,61 +1,50 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<MudTable Items="Items" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0" T="RelationshipItem">
+<DataTable Items="Items" Caption="@(Caption ?? OtherLabel)" MinWidth="760px" TestId="relationship-table">
     <HeaderContent>
-        <MudTh>@L["RelationKind"]</MudTh>
-        <MudTh>@OtherLabel</MudTh>
-        <MudTh>@L["Certainty"]</MudTh>
-        <MudTh>@L["Resolution"]</MudTh>
-        <MudTh>@L["Evidence"]</MudTh>
+        <SortHeader Title="@L["RelationKind"]" SortBy="r => r.Kind" />
+        <SortHeader Title="@OtherLabel" SortBy="r => r.OtherName ?? r.OtherKey" />
+        <SortHeader Title="@L["Certainty"]" SortBy="r => EdgeTable.CertaintyOrder(r.Certainty)" />
+        <SortHeader Title="@L["Resolution"]" SortBy="r => r.Resolution" />
+        <th scope="col">@L["Evidence"]</th>
     </HeaderContent>
     <RowTemplate>
-        <MudTd DataLabel="@L["RelationKind"]"><span class="ci-mono">@context.Kind</span></MudTd>
-        <MudTd DataLabel="@OtherLabel">
-            <div class="ci-break">
-                <MudLink Href="@Ui.EntityUrl(context.OtherKey)">@(context.OtherName ?? context.OtherKey)</MudLink>
+        <td><span class="ci-mono">@context.Kind</span></td>
+        <td>
+            <div class="ci-cluster">
+                <a href="@Ui.EntityUrl(context.OtherKey)" class="ci-break">@(context.OtherName ?? context.OtherKey)</a>
                 @if (!string.IsNullOrEmpty(context.OtherKind))
                 {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip ml-1">@context.OtherKind</MudChip>
+                    <Badge Mono="true">@context.OtherKind</Badge>
                 }
                 @if (Ui.IsTableKind(context.OtherKind))
                 {
-                    <MudTooltip Text="@L["OpenTableView"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.TableChart" Size="Size.Small" Href="@Ui.TableUrl(context.OtherKey)" aria-label="@L["OpenTableView"]" />
-                    </MudTooltip>
+                    <Button Href="@Ui.TableUrl(context.OtherKey)" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Table"
+                            AriaLabel="@L["OpenTableView"]" Title="@L["OpenTableView"]" />
                 }
                 @if (context.CrossProject)
                 {
-                    <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.Link" Variant="Variant.Text" Color="Color.Secondary" Class="ci-chip">@L["CrossProject"]</MudChip>
+                    <Badge Tone="Tone.Violet" Icon="@Icons.Link">@L["CrossProject"]</Badge>
                 }
             </div>
             @if (!string.IsNullOrEmpty(context.Description))
             {
-                <MudText Typo="Typo.caption" Class="ci-muted">@context.Description</MudText>
+                <div class="ci-cell-sub">@context.Description</div>
             }
-        </MudTd>
-        <MudTd DataLabel="@L["Certainty"]"><CertaintyChip Certainty="@context.Certainty" /></MudTd>
-        <MudTd DataLabel="@L["Resolution"]">
-            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@Ui.ResolutionColor(context.Resolution)" Class="ci-chip">@ResolutionLabel(context.Resolution)</MudChip>
-        </MudTd>
-        <MudTd DataLabel="@L["Evidence"]"><LocationLink Location="@context.Evidence" /></MudTd>
+        </td>
+        <td><CertaintyBadge Certainty="@context.Certainty" /></td>
+        <td><ResolutionBadge Resolution="@context.Resolution" /></td>
+        <td><LocationLink Location="@context.Evidence" /></td>
     </RowTemplate>
-    <NoRecordsContent>
-        <MudText Typo="Typo.body2" Class="ci-muted">@(EmptyText ?? L["NoRelationships"])</MudText>
-    </NoRecordsContent>
-</MudTable>
+    <EmptyContent><span class="ci-muted">@(EmptyText ?? L["NoRelationships"])</span></EmptyContent>
+</DataTable>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<RelationshipItem> Items { get; set; } = [];
     [Parameter] public string? OtherHeader { get; set; }
     [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public string? Caption { get; set; }
 
     private string OtherLabel => OtherHeader ?? L["RelatedEntity"];
-
-    private string ResolutionLabel(string? resolution)
-    {
-        if (string.IsNullOrEmpty(resolution)) return "–";
-        var text = L["Resolution_" + resolution];
-        return text.ResourceNotFound ? resolution : text.Value;
-    }
 }
