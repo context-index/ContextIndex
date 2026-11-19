@@ -136,4 +136,61 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         await ConfirmDialogAsync("Cancel");
         await AssertHealthyAsync();
     }
+
+    private ILocator Entry(string displayName) => Page.GetByTestId("model-entry").Filter(new() { HasText = displayName }).Last;
+
+    [Fact]
+    public async Task Catalog_shows_recommendations_and_requires_accepting_the_Gemma_license()
+    {
+        await GotoAsync("/admin/models");
+        var e5 = CatalogEntry;
+        await Expect(e5).ToContainTextAsync("Fast (default)");
+        await Expect(e5.GetByTestId("model-measured")).ToContainTextAsync("Recall@10");
+        var gemma = Entry("EmbeddingGemma 300M");
+        await Expect(gemma).ToContainTextAsync("Best quality, also for code");
+        await Expect(gemma).ToContainTextAsync("License acceptance required");
+        await Expect(gemma.GetByTestId("model-advice")).ToContainTextAsync("Gemma Terms of Use");
+        // The GPU variant has its own advice text, never a raw resource key.
+        await Expect(Entry("multilingual-e5-small (fp16")).Not.ToContainTextAsync("ModelAdvice_");
+
+        // Downloading Gemma opens the license dialog first; the download button stays disabled until the terms are accepted.
+        await gemma.GetByRole(AriaRole.Button, new() { Name = "Download" }).ClickAsync();
+        var license = Page.GetByTestId("license-dialog");
+        await Expect(license).ToBeVisibleAsync();
+        await Expect(license.GetByRole(AriaRole.Link, new() { Name = "Read the Gemma Terms of Use" })).ToHaveAttributeAsync("href", "https://ai.google.dev/gemma/terms");
+        var accept = license.GetByRole(AriaRole.Button, new() { Name = "Accept and download" });
+        await Expect(accept).ToBeDisabledAsync();
+        await license.GetByLabel("I have read and accept the Gemma Terms of Use.").CheckAsync();
+        await Expect(accept).ToBeEnabledAsync();
+        await license.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(license).ToBeHiddenAsync();
+        await Expect(gemma).ToContainTextAsync("Not installed");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Use_this_model_creates_a_profile_from_the_catalog_preset()
+    {
+        await GotoAsync("/admin/models");
+        var arctic = Entry("Snowflake Arctic Embed L v2.0");
+        await arctic.GetByRole(AriaRole.Button, new() { Name = "Use this model" }).ClickAsync();
+        var dialog = Page.GetByTestId("use-model-dialog");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Expect(dialog).ToContainTextAsync("snowflake-arctic-embed-l-v2.0");
+        await Expect(dialog).ToContainTextAsync("The model is not installed yet.");
+        // As the system default, every project without an own profile would switch (none exist in this test server).
+        await dialog.GetByLabel("Make it the system default (all projects without an own profile)").CheckAsync();
+        await dialog.GetByLabel("Make it the system default (all projects without an own profile)").UncheckAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Apply" }).ClickAsync();
+        await ExpectSnackbarAsync("Embedding profile saved.");
+        var row = ProfileRow("Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)");
+        await Expect(row).ToContainTextAsync("snowflake-arctic-embed-l-v2.0");
+        await Expect(row).ToContainTextAsync("1024 dimensions");
+        await Expect(row).Not.ToContainTextAsync("Default");
+
+        await row.GetByRole(AriaRole.Button, new() { Name = "Delete Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)" }).ClickAsync();
+        await ConfirmDialogAsync("Delete");
+        await Expect(row).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
 }

@@ -12,7 +12,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// exactly like the reference implementation), whitespace collapsing, Metaspace pre-tokenization and Viterbi
 /// segmentation. Verified against the reference tokenizer in the test suite.
 /// </summary>
-public sealed partial class UnigramTokenizer
+public sealed partial class UnigramTokenizer : IEmbeddingTokenizer
 {
     private const char Metaspace = '▁';
     private readonly Dictionary<string, (int Id, float Score)> vocab;
@@ -22,13 +22,16 @@ public sealed partial class UnigramTokenizer
     private readonly uint[] trie;
     private readonly byte[] normalized;
     private readonly bool collapseSpaces;
+    /// <summary>Special tokens written literally in the text (e.g. "&lt;pad&gt;"), longest first; matched like the reference.</summary>
+    private readonly (string Content, int Id, bool LeftStrip, bool RightStrip)[] specialTokens;
 
     [GeneratedRegex(" {2,}")]
     private static partial Regex MultipleSpaces();
 
     private UnigramTokenizer(Dictionary<string, (int Id, float Score)> vocab, int unknownId, int bosId, int eosId, int padId,
-        uint[] trie, byte[] normalized, bool collapseSpaces)
+        uint[] trie, byte[] normalized, bool collapseSpaces, (string Content, int Id, bool LeftStrip, bool RightStrip)[] specialTokens)
     {
+        this.specialTokens = specialTokens;
         this.vocab = vocab;
         lookup = vocab.GetAlternateLookup<ReadOnlySpan<char>>();
         maxPieceLength = vocab.Keys.Max(k => k.Length);
@@ -51,18 +54,29 @@ public sealed partial class UnigramTokenizer
     {
         using var stream = File.OpenRead(tokenizerJsonPath);
         using var document = JsonDocument.Parse(stream);
-        var root = document.RootElement;
+        return FromJson(document.RootElement);
+    }
+
+    /// <summary>Creates the tokenizer from the parsed root of a <c>tokenizer.json</c>.</summary>
+    public static UnigramTokenizer FromJson(JsonElement root)
+    {
         var model = root.GetProperty("model");
         if (model.GetProperty("type").GetString() != "Unigram") throw new InvalidDataException("Only Unigram tokenizers are supported.");
         var unknownId = model.TryGetProperty("unk_id", out var unk) && unk.ValueKind == JsonValueKind.Number ? unk.GetInt32() : 3;
         var special = new HashSet<int>();
+        var specialTokens = new List<(string Content, int Id, bool LeftStrip, bool RightStrip)>();
         int bos = 0, eos = 2, pad = 1;
         if (root.TryGetProperty("added_tokens", out var added))
         {
             foreach (var token in added.EnumerateArray())
             {
                 var id = token.GetProperty("id").GetInt32();
-                if (token.TryGetProperty("special", out var s) && s.GetBoolean()) special.Add(id);
+                if (token.TryGetProperty("special", out var s) && s.GetBoolean())
+                {
+                    special.Add(id);
+                    if (token.GetProperty("content").GetString() is { Length: > 0 } content)
+                        specialTokens.Add((content, id, Flag(token, "lstrip"), Flag(token, "rstrip")));
+                }
                 switch (token.GetProperty("content").GetString())
                 {
                     case "<s>": bos = id; break;
@@ -102,13 +116,29 @@ public sealed partial class UnigramTokenizer
                 }
             }
         }
-        return new UnigramTokenizer(vocab, unknownId, bos, eos, pad, trie, pool, collapse);
+        return new UnigramTokenizer(vocab, unknownId, bos, eos, pad, trie, pool, collapse,
+            [.. specialTokens.OrderByDescending(t => t.Content.Length)]);
     }
+
+    private static bool Flag(JsonElement element, string name) => element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
 
     /// <summary>Encodes text to token ids including &lt;s&gt; and &lt;/s&gt;, truncated to <paramref name="maxTokens"/>.</summary>
     public int[] Encode(string text, int maxTokens = 512)
     {
         var ids = new List<int>(64) { BosId };
+        foreach (var (segment, specialId) in SplitSpecialTokens(text))
+        {
+            if (ids.Count >= maxTokens - 1) break;
+            if (specialId >= 0) ids.Add(specialId);
+            else EncodeSegment(segment, ids, maxTokens);
+        }
+        if (ids.Count > maxTokens - 1) ids.RemoveRange(maxTokens - 1, ids.Count - (maxTokens - 1));
+        ids.Add(EosId);
+        return [.. ids];
+    }
+
+    private void EncodeSegment(string text, List<int> ids, int maxTokens)
+    {
         var normalizedText = Normalize(text);
         // Metaspace pre-tokenizer: spaces become ▁, a ▁ prefix is added, pieces start at each ▁.
         var replaced = normalizedText.Replace(' ', Metaspace);
@@ -121,9 +151,42 @@ public sealed partial class UnigramTokenizer
             start = i;
             if (ids.Count >= maxTokens - 1) break;
         }
-        if (ids.Count > maxTokens - 1) ids.RemoveRange(maxTokens - 1, ids.Count - (maxTokens - 1));
-        ids.Add(EosId);
-        return [.. ids];
+    }
+
+    /// <summary>
+    /// Splits off special tokens written literally in the text (leftmost-longest match, like the reference added-vocabulary
+    /// split); tokens marked lstrip/rstrip absorb the whitespace before/after them.
+    /// </summary>
+    private List<(string Text, int Id)> SplitSpecialTokens(string text)
+    {
+        var segments = new List<(string Text, int Id)>();
+        var start = 0;
+        var i = 0;
+        while (i < text.Length)
+        {
+            var match = -1;
+            for (var t = 0; t < specialTokens.Length; t++)
+            {
+                if (specialTokens[t].Content[0] != text[i] || !text.AsSpan(i).StartsWith(specialTokens[t].Content, StringComparison.Ordinal)) continue;
+                match = t;
+                break;
+            }
+            if (match < 0)
+            {
+                i++;
+                continue;
+            }
+            var token = specialTokens[match];
+            var end = i;
+            if (token.LeftStrip) while (end > start && char.IsWhiteSpace(text[end - 1])) end--;
+            if (end > start) segments.Add((text[start..end], -1));
+            segments.Add((token.Content, token.Id));
+            i += token.Content.Length;
+            if (token.RightStrip) while (i < text.Length && char.IsWhiteSpace(text[i])) i++;
+            start = i;
+        }
+        if (start < text.Length) segments.Add((text[start..], -1));
+        return segments;
     }
 
     internal string Normalize(string text)

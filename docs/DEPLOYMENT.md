@@ -32,7 +32,9 @@ container with the owning UID (`user: "1000:1000"`) or, for trusted repositories
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` (see CONFIGURATION.md → Git for the risk).
 The image runs as a non-root user, contains `git`, stores data in the `/data` volume and publishes port 8080 (mapped to
 `127.0.0.1:5184` by Compose). To download the embedding model inside the container use the UI or
-`docker compose exec contextindex contextindex models download`.
+`docker compose exec contextindex contextindex models download` (another catalog model:
+`... models download qwen3-embedding-0.6b`; EmbeddingGemma additionally needs `--accept-license`, see
+[EMBEDDINGS.md](EMBEDDINGS.md)).
 
 ### Verifying a Docker deployment
 

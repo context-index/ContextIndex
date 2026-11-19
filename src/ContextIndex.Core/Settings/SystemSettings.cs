@@ -10,6 +10,11 @@ public sealed class SystemSettings
     public bool IndexOnStartup { get; set; } = true;
     public int WatchDebounceSeconds { get; set; } = 5;
     public int MaxRetryAttempts { get; set; } = 3;
+    /// <summary>
+    /// After an embedding model has been downloaded, queue indexing runs for the projects whose embedding profile uses it and
+    /// that still have chunks without vectors (projects in manual indexing mode excepted). Default: on.
+    /// </summary>
+    public bool AutoIndexAfterModelDownload { get; set; } = true;
 
     /// <summary>Indexed in documentation folders (plus <c>.sql</c>, treated as documented DDL).</summary>
     public List<string> DocumentationExtensions { get; set; } = [".md", ".markdown", ".txt", ".html", ".htm", ".mmd", ".mermaid", ".svg"];

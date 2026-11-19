@@ -6,6 +6,8 @@
 @using ContextIndex.Core.Settings
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Indexing.Embedding
+@using ContextIndex.Core.Security
 @inject ModelDownloadService Downloads
 @inject EmbeddingService Embeddings
 @inject DataPaths Paths
@@ -21,20 +23,57 @@
 
     <Section Title="@L["ModelCatalog"]" Description="@L["ModelCatalogHint", Paths.ModelsDirectory]">
         <div class="ci-stack">
+            <p class="ci-m0 ci-text-2 ci-small">@L["ModelCatalogIntro"]</p>
             @foreach (var model in ModelCatalog.Models)
             {
                 var state = states.GetValueOrDefault(model.Id) ?? Downloads.GetState(model.Id);
-                <Card Inset="true" @key="model.Id" data-testid="model-entry">
+                var badge = ModelAdvice.BadgeKey(model.Recommendation);
+                var advice = Advice(model);
+                var users = UsersOf(model);
+                <Card Inset="true" @key="model.Id" data-testid="model-entry" data-model="@model.Id">
                     <div class="ci-stack-sm">
                         <div class="ci-model-entry">
                             <span class="ci-model-icon" aria-hidden="true"><Icon Path="@Icons.Cube" /></span>
                             <div class="ci-model-body ci-stack-xs">
-                                <h3 class="ci-model-name">@model.DisplayName</h3>
-                                <p class="ci-m0 ci-text-2 ci-small">@model.Description</p>
+                                <div class="ci-cluster">
+                                    <h3 class="ci-model-name">@model.DisplayName</h3>
+                                    @if (badge is not null)
+                                    {
+                                        <Badge Tone="@ModelAdvice.BadgeTone(model.Recommendation)" Icon="@Icons.Sparkle">@L[badge]</Badge>
+                                    }
+                                    @if (model.RequiresLicenseAcceptance)
+                                    {
+                                        <Badge Tone="Tone.Warning" Icon="@Icons.Book">@L["LicenseAcceptanceRequired"]</Badge>
+                                    }
+                                </div>
+                                @if (advice is not null)
+                                {
+                                    <p class="ci-m0 ci-small" data-testid="model-advice">@advice</p>
+                                }
+                                <p class="ci-m0 ci-text-2 ci-small">@Description(model)</p>
                                 <p class="ci-m0 ci-muted ci-xs">
-                                    @L["ModelFacts", model.Dimensions, model.MaxTokens, Ui.Bytes(model.TotalBytes), model.License] ·
+                                    @L["ModelFactsExtended", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), model.Languages, model.Variant]
+                                    @if (model.MatryoshkaDimensions.Count > 0)
+                                    {
+                                        <span> · @L["ModelMatryoshka", string.Join(", ", model.MatryoshkaDimensions)]</span>
+                                    }
+                                </p>
+                                <p class="ci-m0 ci-muted ci-xs">
+                                    @L["ModelSizes", Ui.Bytes(model.TotalBytes), state.Installed ? Ui.Bytes(state.InstalledBytes) : "–"] ·
+                                    @L["ModelLicense"] <a href="@model.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@model.License</a> ·
                                     <a href="@model.Repository" target="_blank" rel="noopener noreferrer" class="ci-link ci-break">@model.Repository</a>
                                 </p>
+                                @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
+                                {
+                                    <p class="ci-m0 ci-muted ci-xs" data-testid="model-measured">
+                                        @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)] ·
+                                        @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
+                                    </p>
+                                }
+                                @if (users.Count > 0)
+                                {
+                                    <p class="ci-m0 ci-xs">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</p>
+                                }
                             </div>
                             <div class="ci-cluster ci-cluster-end">
                                 @if (state.Downloading)
@@ -46,6 +85,8 @@
                                     <StatusChip Kind="StatusKind.Success" Label="@L["Installed"]" />
                                     <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ShieldCheck" OnClick="() => VerifyAsync(model.Id)"
                                             Loading="@verifying.Contains(model.Id)">@L["Verify"]</Button>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="() => DeleteModelAsync(model)"
+                                            AriaLabel="@L["DeleteModelNamed", model.DisplayName]">@L["DeleteModel"]</Button>
                                 }
                                 else
                                 {
@@ -53,6 +94,7 @@
                                 }
                                 <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => DownloadAsync(model)"
                                         Disabled="state.Downloading">@(state.Installed ? L["Redownload"] : L["Download"])</Button>
+                                <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => OpenUse(model)">@L["UseThisModel"]</Button>
                             </div>
                         </div>
                         @if (state.Downloading)
@@ -74,17 +116,19 @@
                     </div>
                 </Card>
             }
+            <p class="ci-m0 ci-muted ci-xs">@L["ModelAlternatives"]</p>
         </div>
     </Section>
 
     <Section Title="@L["EmbeddingProfiles"]" Flush="true">
-        <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="880px" Key="p => p.Id" TestId="profile-table">
+        <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="1040px" Key="p => p.Id" TestId="profile-table">
             <HeaderContent>
                 <SortHeader Title="@L["Name"]" SortBy="p => p.DisplayName" />
                 <SortHeader Title="@L["Provider"]" SortBy="p => p.Provider" />
                 <th scope="col">@L["Model"]</th>
                 <th scope="col">@L["Endpoint"]</th>
                 <th scope="col">@L["Status"]</th>
+                <th scope="col">@L["EmbeddingProgress"]</th>
                 <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
             </HeaderContent>
             <RowTemplate>
@@ -124,8 +168,34 @@
                         }
                     </div>
                 </td>
+                <td data-testid="profile-progress">
+                    @if (UsageOf(context) is { } u)
+                    {
+                        @if (u.ProjectIds.Count == 0)
+                        {
+                            <span class="ci-muted ci-xs">@L["NoProjectsUseProfile"]</span>
+                        }
+                        else
+                        {
+                            <div class="ci-stack-xs">
+                                <span class="ci-xs">@L["ProfileEmbedded", u.Embedded.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.Chunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.ProjectIds.Count]</span>
+                                <ProgressBar Value="@(u.Chunks == 0 ? 100 : 100.0 * u.Embedded / u.Chunks)" Size="ControlSize.Small" Animated="false"
+                                             Tone="@(u.Pending == 0 ? Tone.Success : Tone.Info)" Label="@L["EmbeddingProgressNamed", context.DisplayName]" />
+                                @if (u.Pending > 0)
+                                {
+                                    <span class="ci-muted ci-xs">@L["ProfilePendingEstimate", u.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(context, u.Pending)]</span>
+                                }
+                            </div>
+                        }
+                    }
+                </td>
                 <td class="ci-actions">
                     <div class="ci-cluster ci-cluster-end ci-nowrap">
+                        @if (UsageOf(context) is { ProjectIds.Count: > 0 } reembedUsage)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Refresh" OnClick="() => ReembedProfileAsync(reembedUsage)"
+                                    Disabled="@reembedding.Contains(context.Id)" AriaLabel="@L["ReembedProfileNamed", context.DisplayName]" Title="@L["ReembedProfile"]" />
+                        }
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Play" OnClick="() => TestAsync(context)"
                                 Disabled="@testing.Contains(context.Id)" AriaLabel="@L["TestProfileNamed", context.DisplayName]" Title="@L["TestProfile"]" />
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)"
@@ -205,6 +275,72 @@
     </Footer>
 </Dialog>
 
+
+<Dialog @bind-Open="useOpen" Title="@(useModel is null ? L["UseThisModel"] : L["UseModelTitle", useModel.DisplayName])" Size="DialogSize.Medium" TestId="use-model-dialog">
+    <ChildContent>
+        @if (useModel is not null)
+        {
+            <div class="ci-stack">
+                <p class="ci-m0 ci-small">@L["UseModelProfileNote", UseProfileId]</p>
+                @if (useModel.MatryoshkaDimensions.Count > 0)
+                {
+                    <Select TValue="int" Value="useDimensions" ValueChanged="UseDimensionsChanged" Label="@L["UseModelDimensions"]" HelperText="@L["UseModelDimensionsHint"]">
+                        <SelectOption Value="0">@useModel.Dimensions</SelectOption>
+                        @foreach (var size in useModel.MatryoshkaDimensions)
+                        {
+                            <SelectOption Value="size">@size</SelectOption>
+                        }
+                    </Select>
+                }
+                <Checkbox Switch="true" Value="useAsDefault" ValueChanged="UseAsDefaultChanged" Label="@L["UseModelSetDefault"]" />
+                @if (usePreview is { } preview)
+                {
+                    @if (preview.ProjectIds.Count == 0)
+                    {
+                        <Callout Tone="Tone.Info" Dense="true" Live="true">@L["UseModelNoProjects"]</Callout>
+                    }
+                    else
+                    {
+                        <p class="ci-m0 ci-small" data-testid="use-model-affected">@L["UseModelAffected", preview.ProjectIds.Count, string.Join(", ", preview.ProjectIds)]</p>
+                        <Callout Tone="@(preview.Pending > 0 ? Tone.Warning : Tone.Success)" Dense="true" Live="true">
+                            @(preview.Pending > 0
+                                ? L["UseModelReembedEstimate", preview.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(preview.Profile, preview.Pending)]
+                                : L["UseModelUpToDate"])
+                        </Callout>
+                        <p class="ci-m0 ci-muted ci-xs">@L["UseModelVectorsKept"]</p>
+                        <Checkbox @bind-Value="useReembed" Label="@L["ReembedNow"]" Disabled="@(preview.Pending == 0)" />
+                    }
+                }
+                @if (!Downloads.GetState(useModel.Id).Installed)
+                {
+                    <Callout Tone="Tone.Info" Dense="true">@L["UseModelNotInstalled"]</Callout>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => useOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="ApplyUseAsync" Loading="saving">@L["UseModelApply"]</Button>
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="licenseOpen" Title="@L["LicenseDialogTitle", licenseModel?.DisplayName ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Book" TestId="license-dialog">
+    <ChildContent>
+        @if (licenseModel is not null)
+        {
+            <div class="ci-stack">
+                <p class="ci-m0 ci-small">@L["LicenseDialogText", licenseModel.DisplayName, licenseModel.License, licenseModel.Repository]</p>
+                <a href="@licenseModel.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@L["LicenseOpen", licenseModel.License]</a>
+                <Checkbox @bind-Value="licenseAccepted" Label="@L["LicenseAccept", licenseModel.License]" />
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => licenseOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Disabled="@(!licenseAccepted)" OnClick="AcceptLicenseAndDownloadAsync">@L["LicenseAcceptAndDownload"]</Button>
+    </Footer>
+</Dialog>
+
 @code {
     private const string OllamaModelExample = "bge-m3";
     private const string OpenAiModelExample = "text-embedding-nomic-embed-text-v1.5";
@@ -230,6 +366,7 @@
     {
         RefreshStates();
         await LoadProfilesAsync();
+        await LoadUsageAsync();
         if (states.Values.Any(s => s.Downloading)) StartPolling();
     }
 
@@ -254,18 +391,37 @@
         {
             if (!await Confirm.AskAsync(L["Redownload"], L["RedownloadConfirm", model.DisplayName], L["Download"], L["Cancel"], destructive: false)) return;
         }
+        if (model.RequiresLicenseAcceptance)
+        {
+            // Explicit acceptance first (license dialog); the acceptance is recorded in the audit log.
+            licenseModel = model;
+            licenseAccepted = false;
+            licenseOpen = true;
+            return;
+        }
+        await StartDownloadAsync(model, licenseAccepted: false);
+    }
+
+    private async Task StartDownloadAsync(CatalogModel model, bool licenseAccepted)
+    {
         var ok = await TryAsync(async () =>
         {
             await RequireAdministratorAsync();
-            if (!Downloads.StartDownload(model.Id)) throw new InvalidOperationException(L["DownloadAlreadyRunning"]);
+            if (!Downloads.StartDownload(model.Id, licenseAccepted)) throw new InvalidOperationException(L["DownloadAlreadyRunning"]);
         }, L["DownloadStarted", model.DisplayName]);
         verification.Remove(model.Id);
         RefreshStates();
         if (ok) StartPolling();
-        if (ok) await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+        if (ok) await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
-            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id,
-        }, ct)));
+            var audit = sp.Get<IAuditLog>();
+            if (licenseAccepted)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl})",
+                }, ct);
+            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id }, ct);
+        }));
     }
 
     /// <summary>Polls the download state every second while a download is running.</summary>
@@ -285,7 +441,11 @@
                 var before = states.Values.Count(s => s.Installed);
                 RefreshStates();
                 var stillRunning = states.Values.Any(s => s.Downloading);
-                if (!stillRunning && states.Values.Count(s => s.Installed) > before) Toast.Success(L["DownloadFinished"]);
+                if (!stillRunning && states.Values.Count(s => s.Installed) > before)
+                {
+                    Toast.Success(L["DownloadFinished"]);
+                    await LoadUsageAsync();
+                }
                 await InvokeAsync(StateHasChanged);
                 if (!stillRunning) break;
             }
@@ -454,5 +614,205 @@
         {
             testing.Remove(profile.Id);
         }
+    }
+
+    // ---- Catalog: usage, license, delete, "use this model" ----
+
+    private IReadOnlyList<EmbeddingProfileUsage> usage = [];
+    private CatalogModel? useModel;
+    private EmbeddingProfileUsage? usePreview;
+    private int useDimensions;
+    private bool useAsDefault;
+    private bool useReembed = true;
+    private bool useOpen;
+    private CatalogModel? licenseModel;
+    private bool licenseAccepted;
+    private bool licenseOpen;
+    private readonly HashSet<string> reembedding = new(StringComparer.Ordinal);
+    private PeriodicTimer? usagePoll;
+
+    private string UseProfileId => useModel is null ? "" : ModelCatalog.SafeDirectoryName(useModel.Id) + (useDimensions > 0 ? $"-d{useDimensions}" : "");
+
+    private string Description(CatalogModel model)
+    {
+        var text = L[ModelAdvice.DescriptionKey(model)];
+        return text.ResourceNotFound ? model.Description : text.Value;
+    }
+
+    /// <summary>The localized recommendation of a model, or null (line hidden) when there is none.</summary>
+    private string? Advice(CatalogModel model)
+    {
+        var text = L[ModelAdvice.AdviceKey(model)];
+        return text.ResourceNotFound ? null : text.Value;
+    }
+
+    private IReadOnlyList<EmbeddingProfileUsage> UsersOf(CatalogModel model) =>
+        usage.Where(u => ModelAdvice.Catalog(u.Profile)?.Id == model.Id).ToList();
+
+    private EmbeddingProfileUsage? UsageOf(EmbeddingProfile profile) => usage.FirstOrDefault(u => u.Profile.Id == profile.Id);
+
+    private string EstimateText(EmbeddingProfile profile, long chunks) =>
+        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? ModelAdvice.Duration(duration) : L["EstimateUnknown"].Value;
+
+    private async Task LoadUsageAsync()
+    {
+        await TryAsync(async () => usage = await QueryAdminAsync((sp, _, ct) => sp.Get<EmbeddingModelUsageService>().GetUsageAsync(ct)));
+        if (usagePoll is null && usage.Any(u => u.Pending > 0 && u.ProjectIds.Count > 0)) StartUsagePolling();
+    }
+
+    /// <summary>Refreshes the embedding progress every 10 seconds while chunks are waiting for vectors.</summary>
+    private void StartUsagePolling()
+    {
+        usagePoll = new PeriodicTimer(TimeSpan.FromSeconds(10));
+        _ = PollUsageAsync(usagePoll);
+    }
+
+    private async Task PollUsageAsync(PeriodicTimer timer)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(Aborted))
+            {
+                usage = await QueryAdminAsync((sp, _, ct) => sp.Get<EmbeddingModelUsageService>().GetUsageAsync(ct));
+                await InvokeAsync(StateHasChanged);
+                if (!usage.Any(u => u.Pending > 0 && u.ProjectIds.Count > 0)) break;
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or AccessDeniedException)
+        {
+            // Page closed or permissions changed.
+        }
+        finally
+        {
+            timer.Dispose();
+            if (ReferenceEquals(usagePoll, timer)) usagePoll = null;
+        }
+    }
+
+    private async Task ReembedProfileAsync(EmbeddingProfileUsage profileUsage)
+    {
+        reembedding.Add(profileUsage.Profile.Id);
+        var queued = 0;
+        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            queued = await sp.Get<EmbeddingModelUsageService>().EnqueueAsync(profileUsage.ProjectIds, scope.DisplayName, ct);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.reembed", Target = profileUsage.Profile.Id,
+                Details = string.Join(", ", profileUsage.ProjectIds),
+            }, ct);
+        }));
+        reembedding.Remove(profileUsage.Profile.Id);
+        if (ok) Toast.Success(L["ReembedQueued", queued]);
+        await LoadUsageAsync();
+    }
+
+    private async Task OpenUse(CatalogModel model)
+    {
+        useModel = model;
+        useDimensions = 0;
+        var existing = profiles.FirstOrDefault(p => p.Id == ModelCatalog.SafeDirectoryName(model.Id));
+        useAsDefault = existing?.IsDefault == true;
+        useReembed = true;
+        usePreview = null;
+        useOpen = true;
+        await RefreshUsePreviewAsync();
+    }
+
+    private async Task UseDimensionsChanged(int dimensions)
+    {
+        useDimensions = dimensions;
+        await RefreshUsePreviewAsync();
+    }
+
+    private async Task UseAsDefaultChanged(bool value)
+    {
+        useAsDefault = value;
+        await RefreshUsePreviewAsync();
+    }
+
+    private EmbeddingProfile BuildUseProfile()
+    {
+        var model = useModel!;
+        var id = UseProfileId;
+        var existing = profiles.FirstOrDefault(p => p.Id == id);
+        var profile = ModelCatalog.CreateProfile(model, id, useDimensions > 0 ? $"{model.DisplayName} · {useDimensions}" : model.DisplayName, useDimensions);
+        profile.IsDefault = useAsDefault || existing?.IsDefault == true;
+        if (existing is not null) profile.CreatedAt = existing.CreatedAt;
+        return profile;
+    }
+
+    private async Task RefreshUsePreviewAsync()
+    {
+        if (useModel is null) return;
+        var candidate = BuildUseProfile();
+        await TryAsync(async () => usePreview = await QueryAdminAsync((sp, _, ct) => sp.Get<EmbeddingModelUsageService>().PreviewAsync(candidate, useAsDefault, ct)));
+    }
+
+    private async Task ApplyUseAsync()
+    {
+        if (useModel is null) return;
+        var profile = BuildUseProfile();
+        var previous = profiles.FirstOrDefault(p => p.Id == profile.Id);
+        var reembed = useReembed && usePreview is { Pending: > 0 };
+        var queued = 0;
+        saving = true;
+        var ok = await TryAsync(async () =>
+        {
+            await ExecuteAdminAsync(async (sp, scope, ct) =>
+            {
+                await sp.Get<IEmbeddingProfileStore>().SaveAsync(profile, ct);
+                await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = previous is null ? "embedding-profile.created" : "embedding-profile.updated",
+                    Target = profile.Id, Details = $"{profile.ModelKey}{(profile.IsDefault ? " (default)" : "")}",
+                }, ct);
+            });
+            Embeddings.Invalidate();
+            if (reembed)
+            {
+                await ExecuteAdminAsync(async (sp, scope, ct) =>
+                {
+                    var preview = await sp.Get<EmbeddingModelUsageService>().PreviewAsync(profile, profile.IsDefault, ct);
+                    queued = await sp.Get<EmbeddingModelUsageService>().EnqueueAsync(preview.ProjectIds, scope.DisplayName, ct);
+                });
+            }
+        }, L["ProfileSaved"]);
+        saving = false;
+        if (!ok) return;
+        if (queued > 0) Toast.Success(L["ReembedQueued", queued]);
+        useOpen = false;
+        await LoadProfilesAsync();
+        await LoadUsageAsync();
+    }
+
+    private async Task AcceptLicenseAndDownloadAsync()
+    {
+        if (licenseModel is not { } model || !licenseAccepted) return;
+        licenseOpen = false;
+        await StartDownloadAsync(model, licenseAccepted: true);
+    }
+
+    private async Task DeleteModelAsync(CatalogModel model)
+    {
+        var users = UsersOf(model);
+        if (!await Confirm.AskAsync(L["DeleteModel"],
+                L["DeleteModelConfirm", model.DisplayName, Ui.Bytes(Downloads.GetState(model.Id).InstalledBytes),
+                    users.Count == 0 ? L["NoProfilesUseModel"].Value : string.Join(", ", users.Select(u => u.Profile.DisplayName))],
+                L["DeleteModel"], L["Cancel"])) return;
+        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            Downloads.Delete(model.Id);
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.deleted", Target = model.Id }, ct);
+        }), L["ModelDeleted", model.DisplayName]);
+        if (!ok) return;
+        verification.Remove(model.Id);
+        RefreshStates();
+    }
+
+    protected override void OnDispose()
+    {
+        usagePoll?.Dispose();
+        base.OnDispose();
     }
 }

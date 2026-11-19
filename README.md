@@ -51,6 +51,8 @@ No Docker, database server, GPU or cloud service is required.
 5. Open **Projects → New project**, add one or more documentation/source folders (absolute paths on this machine).
 6. Choose the indexing schedule (manual, interval or watch) and click **Index now**.
 7. Optional: **Administration → Embedding models → Download** to enable semantic search (≈ 135 MB, one-time, verified by SHA-256).
+   Larger local models with better quality (EmbeddingGemma, Qwen3-Embedding, …) are in the same catalog; see
+   [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md).
 8. Connect your coding agent via MCP (see below). Copy-ready snippets are on the **Developers & MCP** page.
 
 Command line instead of Visual Studio:
@@ -118,7 +120,10 @@ pwsh ./scripts/verify.ps1     # Windows (or: powershell -ExecutionPolicy Bypass 
 ```
 
 Optional environment variables enable additional suites: `CONTEXTINDEX_TEST_MODEL_DIR` (folder with `model.onnx` +
-`tokenizer.json`) and `CONTEXTINDEX_TEST_POSTGRES` (PostgreSQL connection string with pgvector available).
+`tokenizer.json`), `CONTEXTINDEX_TEST_MODELS_ROOT` (folder with one sub-folder per catalog model id: tokenizer golden ids and
+reference vectors of the other catalog models; `CONTEXTINDEX_TEST_COMPARE_MODELS` + `CONTEXTINDEX_TEST_EFCORE_DIR` run the model
+comparison of [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md)) and `CONTEXTINDEX_TEST_POSTGRES` (PostgreSQL connection string with
+pgvector available).
 
 ## License
 

@@ -44,6 +44,8 @@
                     <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
                     <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" />
                 </div>
+                <Checkbox Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"
+                          Description="@L["AutoIndexAfterModelDownloadHint"]" />
                 <Select TValue="WorktreeMixingPolicy" @bind-Value="settings.WorktreeMixing" Label="@L["WorktreeMixingPolicy"]" HelperText="@L["WorktreeMixingPolicyHint"]"
                         data-testid="worktree-mixing-policy">
                     <SelectOption Value="WorktreeMixingPolicy.Automatic">
