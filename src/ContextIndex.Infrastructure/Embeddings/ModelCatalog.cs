@@ -4,6 +4,20 @@ namespace ContextIndex.Infrastructure.Embeddings;
 
 public sealed record ModelFile(string RemotePath, string LocalName, string Sha256, long SizeBytes);
 
+/// <summary>Recommendation shown with a catalog model.</summary>
+public enum ModelRecommendation
+{
+    None = 0,
+    /// <summary>Smallest and quickest; the default.</summary>
+    Fast = 1,
+    /// <summary>Better quality at a moderate cost.</summary>
+    Balanced = 2,
+    /// <summary>Highest quality, also for source code; slow on the CPU.</summary>
+    BestQuality = 3,
+    /// <summary>High quality, large download and slow on the CPU.</summary>
+    Large = 4,
+}
+
 public sealed record CatalogModel(
     string Id,
     string DisplayName,
@@ -18,11 +32,37 @@ public sealed record CatalogModel(
     IReadOnlyList<ModelFile> Files)
 {
     public long TotalBytes => Files.Sum(f => f.SizeBytes);
+
+    /// <summary>Exact ONNX variant from the repository (e.g. "int8 (onnx/model_quantized.onnx)").</summary>
+    public string Variant { get; init; } = "";
+    /// <summary>How token states become the sentence vector.</summary>
+    public EmbeddingPooling Pooling { get; init; } = EmbeddingPooling.Mean;
+    public ModelRecommendation Recommendation { get; init; }
+    /// <summary>Supported language coverage, in English (shown as is).</summary>
+    public string Languages { get; init; } = "";
+    /// <summary>License text to read before use (shown and linked in the UI).</summary>
+    public string LicenseUrl { get; init; } = "";
+    /// <summary>The license has terms beyond a standard open-source license: downloading requires an explicit acknowledgement.</summary>
+    public bool RequiresLicenseAcceptance { get; init; }
+    /// <summary>Smaller vector sizes the model was trained for (Matryoshka representation learning), largest first.</summary>
+    public IReadOnlyList<int> MatryoshkaDimensions { get; init; } = [];
+    /// <summary>Input tokens per passage in profiles created from the catalog (whole default chunks fit; longer inputs cost quadratic time).</summary>
+    public int ProfileInputTokens => Math.Min(MaxTokens, 1024);
+    /// <summary>
+    /// Measured passage throughput (chunks per second) on the reference machine, CPU, built-in ONNX provider (see
+    /// docs/EMBEDDINGS.md). Used for time estimates, scaled by the number of processors.
+    /// </summary>
+    public double ReferenceChunksPerSecond { get; init; }
+    /// <summary>Measured Recall@10 of hybrid search on the evaluation set (see docs/EMBEDDINGS.md).</summary>
+    public double? HybridRecallAt10 { get; init; }
+    /// <summary>Measured MRR@10 of hybrid search on the evaluation set.</summary>
+    public double? HybridMrrAt10 { get; init; }
 }
 
 /// <summary>
 /// Built-in local embedding models. Files are pinned to an exact upstream revision and verified by SHA-256 after
-/// download; models can also be copied manually for air-gapped installations.
+/// download; models can also be copied manually for air-gapped installations. Every model runs with the built-in ONNX
+/// provider on the CPU (no Ollama or LM Studio needed).
 /// </summary>
 public static class ModelCatalog
 {
@@ -30,6 +70,13 @@ public static class ModelCatalog
     public const string TokenizerFileName = "tokenizer.json";
     public const string DefaultModelId = "multilingual-e5-small";
     public const string DefaultProfileId = "default";
+    public const string EmbeddingGemmaId = "embeddinggemma-300m";
+    public const string Qwen3EmbeddingId = "qwen3-embedding-0.6b";
+    public const string BgeM3Id = "bge-m3";
+    public const string ArcticEmbedId = "snowflake-arctic-embed-l-v2.0";
+
+    /// <summary>Logical processors of the machine on which <see cref="CatalogModel.ReferenceChunksPerSecond"/> was measured.</summary>
+    public const int ReferenceProcessorCount = 16;
 
     public static readonly IReadOnlyList<CatalogModel> Models =
     [
@@ -48,7 +95,113 @@ public static class ModelCatalog
             [
                 new ModelFile("onnx/model_quantized.onnx", ModelFileName, "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193", 118_308_185),
                 new ModelFile("tokenizer.json", TokenizerFileName, "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39", 17_082_730),
-            ]),
+            ])
+        {
+            Variant = "int8 (onnx/model_quantized.onnx)",
+            Pooling = EmbeddingPooling.Mean,
+            Recommendation = ModelRecommendation.Fast,
+            Languages = "about 100 languages",
+            LicenseUrl = "https://huggingface.co/intfloat/multilingual-e5-small",
+        },
+        new CatalogModel(
+            Id: EmbeddingGemmaId,
+            DisplayName: "EmbeddingGemma 300M (int8, 768 dimensions)",
+            Description: "Google's multilingual embedding model (over 100 languages) with task prompts. About 330 MB.",
+            Repository: "https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX",
+            Revision: "5090578d9565bb06545b4552f76e6bc2c93e4a66",
+            Dimensions: 768,
+            MaxTokens: 2048,
+            QueryPrefix: "task: search result | query: ",
+            PassagePrefix: "title: none | text: ",
+            License: "Gemma Terms of Use",
+            Files:
+            [
+                new ModelFile("onnx/model_quantized.onnx", ModelFileName, "172efde319fe1542dc41f31be6154910b05b78f7a861c265c4600eec906bd6d8", 567_874),
+                new ModelFile("onnx/model_quantized.onnx_data", "model_quantized.onnx_data", "705626e28e4c23c82ade34566b4197d97f534c12275fa406dfb71e9937d388c0", 308_890_624),
+                new ModelFile("tokenizer.json", TokenizerFileName, "4dda02faaf32bc91031dc8c88457ac272b00c1016cc679757d1c441b248b9c47", 20_323_312),
+            ])
+        {
+            Variant = "int8 (onnx/model_quantized.onnx + external data)",
+            Pooling = EmbeddingPooling.SentenceEmbedding,
+            Recommendation = ModelRecommendation.Balanced,
+            Languages = "over 100 languages",
+            LicenseUrl = "https://ai.google.dev/gemma/terms",
+            RequiresLicenseAcceptance = true,
+            MatryoshkaDimensions = [512, 256, 128],
+        },
+        new CatalogModel(
+            Id: Qwen3EmbeddingId,
+            DisplayName: "Qwen3-Embedding 0.6B (int8, 1024 dimensions)",
+            Description: "Alibaba's Qwen3 embedding model (over 100 natural and programming languages). About 625 MB.",
+            Repository: "https://huggingface.co/onnx-community/Qwen3-Embedding-0.6B-ONNX",
+            Revision: "c25a394dd583836952667c12f008335071b3f43d",
+            Dimensions: 1024,
+            MaxTokens: 32768,
+            QueryPrefix: "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery:",
+            PassagePrefix: "",
+            License: "Apache-2.0",
+            Files:
+            [
+                new ModelFile("onnx/model_int8.onnx", ModelFileName, "6d0ea863f78b4a84afa3c7fcba1ec341572b5e28121aef77b7092b1dfdf679c7", 613_527_539),
+                new ModelFile("tokenizer.json", TokenizerFileName, "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a", 11_423_705),
+            ])
+        {
+            Variant = "int8 (onnx/model_int8.onnx)",
+            Pooling = EmbeddingPooling.LastToken,
+            Recommendation = ModelRecommendation.BestQuality,
+            Languages = "over 100 natural and programming languages",
+            LicenseUrl = "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
+            MatryoshkaDimensions = [768, 512, 256, 128],
+        },
+        new CatalogModel(
+            Id: BgeM3Id,
+            DisplayName: "BGE-M3 (fp32, 1024 dimensions)",
+            Description: "BAAI's multilingual retrieval model (over 100 languages, inputs up to 8,192 tokens). Only published in full precision: a 2.3 GB download.",
+            Repository: "https://huggingface.co/BAAI/bge-m3",
+            Revision: "5617a9f61b028005a4858fdac845db406aefb181",
+            Dimensions: 1024,
+            MaxTokens: 8192,
+            QueryPrefix: "",
+            PassagePrefix: "",
+            License: "MIT",
+            Files:
+            [
+                new ModelFile("onnx/model.onnx", ModelFileName, "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b", 724_923),
+                new ModelFile("onnx/model.onnx_data", "model.onnx_data", "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4", 2_266_820_608),
+                new ModelFile("onnx/Constant_7_attr__value", "Constant_7_attr__value", "cdf16f72c5d07b36484056e601ed9687f78477e5d85cee85a34f2406b7fb5906", 65_552),
+                new ModelFile("onnx/tokenizer.json", TokenizerFileName, "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790", 17_082_821),
+            ])
+        {
+            Variant = "fp32 (onnx/model.onnx + external data)",
+            Pooling = EmbeddingPooling.Cls,
+            Recommendation = ModelRecommendation.Large,
+            Languages = "over 100 languages",
+            LicenseUrl = "https://huggingface.co/BAAI/bge-m3",
+        },
+        new CatalogModel(
+            Id: ArcticEmbedId,
+            DisplayName: "Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)",
+            Description: "Snowflake's multilingual retrieval model (inputs up to 8,192 tokens). About 590 MB.",
+            Repository: "https://huggingface.co/Snowflake/snowflake-arctic-embed-l-v2.0",
+            Revision: "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+            Dimensions: 1024,
+            MaxTokens: 8192,
+            QueryPrefix: "query: ",
+            PassagePrefix: "",
+            License: "Apache-2.0",
+            Files:
+            [
+                new ModelFile("onnx/model_int8.onnx", ModelFileName, "4b164a8bd09dd9806e035bdf3c34a2d81848b3db9642ba2e342b8367c00872d8", 569_721_975),
+                new ModelFile("tokenizer.json", TokenizerFileName, "39feb9863a378165ab9c5c689047203d789422966c0c58721c5309fd039a8edc", 17_083_074),
+            ])
+        {
+            Variant = "int8 (onnx/model_int8.onnx)",
+            Pooling = EmbeddingPooling.Cls,
+            Recommendation = ModelRecommendation.Large,
+            Languages = "multilingual (about 75 languages)",
+            LicenseUrl = "https://huggingface.co/Snowflake/snowflake-arctic-embed-l-v2.0",
+            MatryoshkaDimensions = [256],
+        },
     ];
 
     public static CatalogModel? Find(string id) => Models.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -64,20 +217,30 @@ public static class ModelCatalog
 
     public static EmbeddingProfile CreateDefaultProfile()
     {
-        var model = Models[0];
+        var profile = CreateProfile(Models[0], DefaultProfileId, "Local multilingual (default)");
+        profile.IsDefault = true;
+        return profile;
+    }
+
+    /// <summary>
+    /// A profile that uses a catalog model with its preset (prefixes, input tokens, revision). <paramref name="dimensions"/>
+    /// selects one of the model's smaller Matryoshka sizes; it becomes part of the revision marker (a vector space of its own).
+    /// </summary>
+    public static EmbeddingProfile CreateProfile(CatalogModel model, string id, string displayName, int dimensions = 0)
+    {
+        var truncated = dimensions > 0 && dimensions < model.Dimensions && model.MatryoshkaDimensions.Contains(dimensions);
         return new EmbeddingProfile
         {
-            Id = DefaultProfileId,
-            DisplayName = "Local multilingual (default)",
+            Id = id,
+            DisplayName = displayName,
             Provider = "onnx",
             Model = model.Id,
-            Dimensions = model.Dimensions,
-            MaxInputTokens = model.MaxTokens,
+            Dimensions = truncated ? dimensions : model.Dimensions,
+            MaxInputTokens = model.ProfileInputTokens,
             BatchSize = 16,
             QueryPrefix = model.QueryPrefix,
             PassagePrefix = model.PassagePrefix,
-            Revision = model.Revision[..12],
-            IsDefault = true,
+            Revision = truncated ? $"{model.Revision[..12]}-d{dimensions}" : model.Revision[..12],
             Enabled = true,
         };
     }

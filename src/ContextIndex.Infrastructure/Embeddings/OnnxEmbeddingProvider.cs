@@ -1,13 +1,13 @@
-using System.Numerics.Tensors;
 using ContextIndex.Core.Plugins;
 using Microsoft.ML.OnnxRuntime;
+using Microsoft.ML.OnnxRuntime.Tensors;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
 /// <summary>
 /// Local, offline sentence-embedding inference with ONNX Runtime (CPU). Default model: multilingual-e5-small
 /// (int8-quantized, 384 dimensions; German/English documentation, queries in many languages including French
-/// and Italian). Mean pooling + L2 normalization. No network access.
+/// and Italian). No network access.
 /// </summary>
 /// <remarks>
 /// Every text is inferred on its own (batch size 1, no padding) and several texts run concurrently on one shared
@@ -16,6 +16,13 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// lengths, and the small matrices of one text do not parallelize well inside an operator. It also makes the vector of
 /// a text independent of the other texts of a call (the int8 model quantizes activations dynamically per tensor, so with
 /// padded batches the batch-mates influenced every vector) and reproducible across runs.
+/// <para>
+/// Model-specific behaviour comes from the catalog entry of the profile's model: the tokenizer type is read from
+/// <c>tokenizer.json</c> (<see cref="EmbeddingTokenizer"/>), the pooling (mean, first token, last token or the model's own
+/// <c>sentence_embedding</c> output) from <see cref="CatalogModel.Pooling"/>, followed by optional Matryoshka truncation and
+/// L2 normalization (<see cref="EmbeddingPoolingMath"/>). Decoder exports with a key/value cache (Qwen3) get position ids and
+/// empty past states. Weights in external data files (<c>*.onnx_data</c>) next to <c>model.onnx</c> are loaded by ONNX Runtime.
+/// </para>
 /// </remarks>
 public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
 {
@@ -23,10 +30,14 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
     private readonly string modelDirectory;
     private readonly Lock loadLock = new();
     private readonly int parallelism;
+    private readonly CatalogModel? catalogModel;
     private InferenceSession? session;
-    private UnigramTokenizer? tokenizer;
+    private IEmbeddingTokenizer? tokenizer;
     private string[]? inputNames;
     private string? outputName;
+    private EmbeddingPooling pooling;
+    /// <summary>Empty key/value cache inputs of decoder exports: element type and dimensions (past length 0).</summary>
+    private Dictionary<string, (TensorElementType Type, long[] Shape)>? pastInputs;
     private string? loadError;
     private bool disposed;
 
@@ -42,6 +53,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         this.profile = profile;
         modelDirectory = Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(profile.Model));
         Dimensions = profile.Dimensions;
+        catalogModel = ModelCatalog.Find(profile.Model);
         this.parallelism = Math.Max(1, parallelism);
     }
 
@@ -60,13 +72,12 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
 
     public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken)
     {
-        var model = Path.Combine(modelDirectory, ModelCatalog.ModelFileName);
-        var tokenizerFile = Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName);
-        if (!File.Exists(model) || !File.Exists(tokenizerFile))
+        var required = catalogModel?.Files.Select(f => f.LocalName).ToArray() ?? [ModelCatalog.ModelFileName, ModelCatalog.TokenizerFileName];
+        if (!required.All(f => File.Exists(Path.Combine(modelDirectory, f))))
         {
             return Task.FromResult(new EmbeddingAvailability(false,
                 $"Model files for '{profile.Model}' are not installed. Download them under Administration › Embedding models " +
-                $"or run 'contextindex models download {profile.Model}', or copy {ModelCatalog.ModelFileName} and {ModelCatalog.TokenizerFileName} into {modelDirectory}."));
+                $"or run 'contextindex models download {profile.Model}', or copy {string.Join(", ", required)} into {modelDirectory}."));
         }
         if (loadError is not null) return Task.FromResult(new EmbeddingAvailability(false, loadError));
         return Task.FromResult(new EmbeddingAvailability(true, "Local ONNX model ready."));
@@ -82,7 +93,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         cancellationToken.ThrowIfCancellationRequested();
         EnsureLoaded();
         var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
-        var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, 512);
+        var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
         var results = new float[inputs.Count][];
         if (inputs.Count == 1 || parallelism == 1)
         {
@@ -135,7 +146,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
             if (session is not null) return;
             try
             {
-                var loadedTokenizer = UnigramTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
+                var loadedTokenizer = EmbeddingTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
                 using var options = new SessionOptions
                 {
                     GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
@@ -146,14 +157,17 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
                 };
                 var loaded = new InferenceSession(Path.Combine(modelDirectory, ModelCatalog.ModelFileName), options);
                 var names = loaded.InputMetadata.Keys.ToArray();
-                var unsupported = names.FirstOrDefault(n => n is not ("input_ids" or "attention_mask" or "token_type_ids"));
+                var unsupported = names.FirstOrDefault(n => n is not ("input_ids" or "attention_mask" or "token_type_ids" or "position_ids")
+                                                            && !n.StartsWith("past_key_values.", StringComparison.Ordinal));
                 if (unsupported is not null)
                 {
                     loaded.Dispose();
                     throw new InvalidDataException($"Unsupported model input '{unsupported}'.");
                 }
                 inputNames = names;
-                outputName = loaded.OutputMetadata.ContainsKey("last_hidden_state") ? "last_hidden_state" : loaded.OutputMetadata.Keys.First();
+                pastInputs = loaded.InputMetadata.Where(i => i.Key.StartsWith("past_key_values.", StringComparison.Ordinal))
+                    .ToDictionary(i => i.Key, i => (i.Value.ElementDataType, PastShape(i.Value.Dimensions)), StringComparer.Ordinal);
+                (pooling, outputName) = SelectOutput(catalogModel?.Pooling ?? EmbeddingPooling.Auto, loaded.OutputMetadata.Keys.ToList());
                 tokenizer = loadedTokenizer;
                 loadError = null;
                 Volatile.Write(ref session, loaded);
@@ -166,47 +180,98 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         }
     }
 
-    /// <summary>Runs the model on one tokenized text and returns the mean-pooled, L2-normalized vector.</summary>
+    /// <summary>
+    /// Pooling and output for the configured strategy: the <c>sentence_embedding</c> output for
+    /// <see cref="EmbeddingPooling.SentenceEmbedding"/> (and for <see cref="EmbeddingPooling.Auto"/> when the model has one),
+    /// otherwise the token states (<c>last_hidden_state</c> or <c>token_embeddings</c>).
+    /// </summary>
+    internal static (EmbeddingPooling Pooling, string Output) SelectOutput(EmbeddingPooling configured, IReadOnlyCollection<string> outputs)
+    {
+        const string sentence = "sentence_embedding";
+        if (configured == EmbeddingPooling.SentenceEmbedding || (configured == EmbeddingPooling.Auto && outputs.Contains(sentence)))
+        {
+            if (!outputs.Contains(sentence)) throw new InvalidDataException($"The model has no '{sentence}' output.");
+            return (EmbeddingPooling.SentenceEmbedding, sentence);
+        }
+        var tokens = outputs.Contains("last_hidden_state") ? "last_hidden_state"
+            : outputs.Contains("token_embeddings") ? "token_embeddings"
+            : outputs.First();
+        return (configured == EmbeddingPooling.Auto ? EmbeddingPooling.Mean : configured, tokens);
+    }
+
+    /// <summary>Key/value cache dimensions with a past length of 0 (batch size 1; the other symbolic size is the past length).</summary>
+    private static long[] PastShape(int[] dimensions) =>
+        dimensions.Select((d, i) => d > 0 ? d : i == 0 ? 1L : 0L).ToArray();
+
+    /// <summary>
+    /// Vector size after pooling: the model's size, or a smaller Matryoshka size of the catalog model that the profile asks for.
+    /// </summary>
+    private int TargetDimensions(int modelDimensions)
+    {
+        var expected = Dimensions;
+        if (expected == 0) Dimensions = expected = modelDimensions;
+        if (expected == modelDimensions) return modelDimensions;
+        if (expected < modelDimensions && catalogModel?.MatryoshkaDimensions.Contains(expected) == true) return expected;
+        throw new InvalidDataException($"Model returned {modelDimensions} dimensions, profile expects {expected}.");
+    }
+
+    /// <summary>Runs the model on one tokenized text and returns the pooled, L2-normalized vector.</summary>
     private float[] Embed(int[] ids)
     {
         var length = ids.Length;
         var inputIds = new long[length];
         var mask = new long[length];
         var types = new long[length];
+        var positions = new long[length];
         for (var i = 0; i < length; i++)
         {
             inputIds[i] = ids[i];
             mask[i] = 1;
+            positions[i] = i;
         }
         long[] shape = [1, length];
         using var idsValue = OrtValue.CreateTensorValueFromMemory(inputIds, shape);
         using var maskValue = OrtValue.CreateTensorValueFromMemory(mask, shape);
         using var typesValue = OrtValue.CreateTensorValueFromMemory(types, shape);
+        using var positionsValue = OrtValue.CreateTensorValueFromMemory(positions, shape);
         var names = inputNames!;
         var values = new OrtValue[names.Length];
-        for (var i = 0; i < values.Length; i++)
+        var pastValues = new List<OrtValue>();
+        try
         {
-            values[i] = names[i] switch
+            for (var i = 0; i < values.Length; i++)
             {
-                "input_ids" => idsValue,
-                "attention_mask" => maskValue,
-                _ => typesValue,
-            };
+                values[i] = names[i] switch
+                {
+                    "input_ids" => idsValue,
+                    "attention_mask" => maskValue,
+                    "position_ids" => positionsValue,
+                    "token_type_ids" => typesValue,
+                    var past => EmptyPast(pastValues, pastInputs![past]),
+                };
+            }
+            using var runOptions = new RunOptions();
+            using var outputs = session!.Run(runOptions, names, values, [outputName!]);
+            var dims = (int)outputs[0].GetTensorTypeAndShape().Shape[^1];
+            var target = TargetDimensions(dims);
+            var data = outputs[0].GetTensorDataAsSpan<float>();
+            var vector = pooling == EmbeddingPooling.SentenceEmbedding
+                ? data[..dims].ToArray()
+                : EmbeddingPoolingMath.Pool(pooling, data, 0, length, length, dims);
+            return EmbeddingPoolingMath.Finish(vector, target);
         }
-        using var runOptions = new RunOptions();
-        using var outputs = session!.Run(runOptions, names, values, [outputName!]);
-        var hidden = outputs[0].GetTensorDataAsSpan<float>();
-        var dims = (int)outputs[0].GetTensorTypeAndShape().Shape[^1];
-        if (Dimensions == 0) Dimensions = dims;
-        else if (Dimensions != dims) throw new InvalidDataException($"Model returned {dims} dimensions, profile expects {Dimensions}.");
+        finally
+        {
+            foreach (var value in pastValues) value.Dispose();
+        }
+    }
 
-        // Mean pooling over all tokens (one unpadded sequence: every token is attended), then L2 normalization.
-        var vector = new float[dims];
-        for (var t = 0; t < length; t++) TensorPrimitives.Add(vector, hidden.Slice(t * dims, dims), vector);
-        TensorPrimitives.Divide(vector, length, vector);
-        var norm = TensorPrimitives.Norm(vector);
-        if (norm > 0) TensorPrimitives.Divide(vector, norm, vector);
-        return vector;
+    /// <summary>An empty (past length 0) key/value cache tensor; disposed by the caller.</summary>
+    private static OrtValue EmptyPast(List<OrtValue> created, (TensorElementType Type, long[] Shape) input)
+    {
+        var value = OrtValue.CreateAllocatedTensorValue(OrtAllocator.DefaultInstance, input.Type, input.Shape);
+        created.Add(value);
+        return value;
     }
 
     public void Dispose()
