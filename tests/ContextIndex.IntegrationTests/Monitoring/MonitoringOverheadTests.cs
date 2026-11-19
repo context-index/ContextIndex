@@ -10,6 +10,9 @@ namespace ContextIndex.IntegrationTests.Monitoring;
 /// Search latency through the HTTP API with request analytics switched off and on (same host, interleaved batches).
 /// Collection costs a dictionary update and a counting response stream per request, so the difference must stay small.
 /// </summary>
+// A timing comparison: run it alone (not in parallel with other test classes), like the search performance tests.
+[Trait("Category", "Performance")]
+[Collection(ContextIndex.IntegrationTests.Modules.PerformanceCollection.Name)]
 public sealed class MonitoringOverheadTests(MonitoringOverheadTests.Fixture fixture) : IClassFixture<MonitoringOverheadTests.Fixture>
 {
     public sealed class Fixture : WebTestFactory, IAsyncLifetime
