@@ -82,7 +82,8 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
 
         // Test: the endpoint is not reachable, which is reported on the row.
         await row.GetByRole(AriaRole.Button, new() { Name = "Test Local Ollama" }).ClickAsync();
-        await Expect(row.Locator(".mud-error-text")).ToBeVisibleAsync(new() { Timeout = 60_000 });
+        // The error caption (the red Delete icon button carries the same colour class, so match the message element).
+        await Expect(row.Locator(".mud-typography.mud-error-text").Filter(new() { HasText = "is not reachable" })).ToBeVisibleAsync(new() { Timeout = 60_000 });
 
         // Edit.
         await row.GetByRole(AriaRole.Button, new() { Name = "Edit Local Ollama" }).ClickAsync();
