@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Modules.Monitoring</RootNamespace>
+    <Description>Observability: system resource monitor, HTTP/MCP request analytics, indexing logs and metrics, knowledge and search quality, notifications and diagnostics export. Local only unless an exporter is configured.</Description>
+    <!-- Platform API calls (P/Invoke source generators) for CPU, memory, GPU and disk statistics. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Indexing\ContextIndex.Modules.Indexing.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Knowledge\ContextIndex.Modules.Knowledge.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+  </ItemGroup>
+</Project>

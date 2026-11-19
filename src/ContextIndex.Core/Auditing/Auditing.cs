@@ -32,7 +32,14 @@ public sealed class UsageEvent
     public int DurationMs { get; set; }
     public int ResultCount { get; set; }
     public bool Success { get; set; } = true;
+    /// <summary>Query text, only when <c>RecordQueryText</c> is enabled (off by default; cleared after the query-text retention).</summary>
     public string? Detail { get; set; }
+    /// <summary>Search mode actually used (hybrid, keyword, semantic); null for other operations.</summary>
+    public string? Mode { get; set; }
+    /// <summary>Search returned results but none was confirmed by both keyword and semantic retrieval (hybrid mode).</summary>
+    public bool LowConfidence { get; set; }
+    /// <summary>The requested mode could not be served (e.g. semantic search unavailable, results are keyword-only).</summary>
+    public bool Degraded { get; set; }
 }
 
 public interface IUsageRecorder

@@ -1,0 +1,243 @@
+using ContextIndex.Core.Auditing;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Modules.Monitoring;
+using ContextIndex.Modules.Monitoring.Analytics;
+using ContextIndex.Modules.Monitoring.Diagnostics;
+using ContextIndex.Modules.Monitoring.Notifications;
+using ContextIndex.Modules.Monitoring.SystemResources;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Api;
+
+/// <summary>
+/// Observability API. Every endpoint requires a signed-in browser session (API keys and OAuth tokens never get
+/// analytics). <c>/api/v1/monitoring</c>: project-level data following project read permission (indexing logs, project
+/// analytics, knowledge quality, notifications). <c>/api/v1/admin/monitoring</c>: system-wide and per-user analytics for
+/// administrators (re-checked against the database on every request).
+/// </summary>
+public static class MonitoringEndpoints
+{
+    public static IEndpointRouteBuilder MapMonitoringApi(this IEndpointRouteBuilder app)
+    {
+        var monitoring = app.MapGroup("/api/v1/monitoring").RequireAuthorization(Policies.Interactive)
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().AddEndpointFilter<QueryArrayLimitFilter>()
+            .RequireRateLimiting("api").WithTags("Monitoring").WithProblemResponses();
+        MapProjectMonitoring(monitoring);
+
+        var admin = app.MapGroup("/api/v1/admin/monitoring").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().AddEndpointFilter<QueryArrayLimitFilter>()
+            .RequireRateLimiting("api").WithTags("Monitoring administration").WithProblemResponses();
+        MapAdministration(admin);
+        return app;
+    }
+
+    private static void MapProjectMonitoring(RouteGroupBuilder api)
+    {
+        api.MapGet("/notifications", async (HttpContext http, NotificationService notifications, string? projectId, bool? includeResolved, int? limit) =>
+                Results.Ok(await notifications.ListAsync(await http.GetAccessScopeAsync(), includeResolved ?? false, projectId, limit ?? 100, http.RequestAborted)))
+            .WithSummary("In-app notifications (health alerts) visible to the caller: project alerts for readers of the project, system alerts for administrators.")
+            .Produces<NotificationList>();
+        api.MapPost("/notifications/{id:long}/acknowledge", async (HttpContext http, NotificationService notifications, long id) =>
+                Results.Ok(await notifications.AcknowledgeAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .WithSummary("Acknowledge a notification (project alerts: project managers; system alerts: administrators).").Produces<NotificationItem>();
+
+        api.MapGet("/projects/{projectId}/indexing", async (HttpContext http, IndexingAnalyticsService analytics, string projectId, int? history) =>
+                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), projectId, history ?? 50, http.RequestAborted)))
+            .WithSummary("Indexing statistics of a project: files, content, durations, throughput, freshness, embedding model, reindex estimate and run performance history.")
+            .Produces<ProjectIndexingAnalytics>();
+        api.MapGet("/projects/{projectId}/quality", async (HttpContext http, KnowledgeQualityService quality, string projectId) =>
+                Results.Ok(await quality.GetAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .WithSummary("Knowledge quality report: unresolved relations, broken document references, hierarchy issues, duplicate and undocumented entities.")
+            .Produces<KnowledgeQualityReport>();
+        api.MapGet("/projects/{projectId}/usage", async (HttpContext http, RequestAnalyticsService requests, string projectId, string? range, string? groupBy) =>
+            {
+                await requests.FlushPendingAsync(http.RequestAborted);
+                return Results.Ok(await requests.GetProjectAsync(await http.GetAccessScopeAsync(), projectId, range, groupBy, http.RequestAborted));
+            })
+            .WithSummary("HTTP API and MCP usage of a project (operations and status codes; no per-user or per-key breakdown).")
+            .Produces<RequestAnalytics>();
+
+        api.MapGet("/indexing/runs", async (HttpContext http, IndexingLogService logs, string? projectId, string? status, string? trigger, DateTimeOffset? from,
+                DateTimeOffset? to, string? file, bool? fullRebuild, int? offset, int? limit) =>
+                Results.Ok(await logs.ListRunsAsync(await http.GetAccessScopeAsync(), new IndexRunQuery
+                {
+                    ProjectId = projectId, Status = status, Trigger = trigger, From = from, To = to, File = file, FullRebuild = fullRebuild,
+                    Offset = offset ?? 0, Limit = limit ?? 50,
+                }, http.RequestAborted)))
+            .WithSummary("Indexing runs of readable projects with phase timings, filterable by project, status, trigger, date range and file.")
+            .Produces<IndexRunPage>();
+        api.MapGet("/indexing/runs/{runId:guid}", async (HttpContext http, IndexingLogService logs, Guid runId) =>
+                Results.Ok(await logs.GetRunAsync(await http.GetAccessScopeAsync(), runId, http.RequestAborted)))
+            .WithSummary("One indexing run: metrics, timings, live progress and diagnostic counts.").Produces<IndexRunDetail>();
+        api.MapGet("/indexing/runs/{runId:guid}/log", async (HttpContext http, IndexingLogService logs, Guid runId, string? level, string? stage, string? file,
+                string? q, bool? descending, int? offset, int? limit) =>
+                Results.Ok(await logs.GetLogAsync(await http.GetAccessScopeAsync(), runId, new IndexLogQuery
+                {
+                    Level = level, Stage = stage, File = file, Text = q, Descending = descending ?? false, Offset = offset ?? 0, Limit = limit ?? 200,
+                }, http.RequestAborted)))
+            .WithSummary("Chronological, searchable log of an indexing run (Debug/Information/Warning/Error; filter by level, stage, file and text).")
+            .Produces<IndexLogPage>();
+        api.MapGet("/indexing/runs/{runId:guid}/log/export", async (HttpContext http, IndexingLogService logs, Guid runId, string? format, string? level, string? stage,
+                string? file, string? q) =>
+            {
+                var (content, contentType, fileName) = await logs.ExportAsync(await http.GetAccessScopeAsync(), runId, format,
+                    new IndexLogQuery { Level = level, Stage = stage, File = file, Text = q }, http.RequestAborted);
+                return Results.File(System.Text.Encoding.UTF8.GetBytes(content), contentType, fileName);
+            })
+            .WithSummary("Export the log of an indexing run as JSON or CSV (server paths redacted).")
+            .Produces<string>(StatusCodes.Status200OK, "application/json", "text/csv");
+        api.MapPost("/indexing/runs/{runId:guid}/retry-failed", async (HttpContext http, IndexingLogService logs, Guid runId, bool? fullRebuild) =>
+            {
+                var result = await logs.RetryFailedAsync(await http.GetAccessScopeAsync(), runId, fullRebuild ?? false, http.RequestAborted);
+                return Results.Accepted($"/api/v1/monitoring/indexing/runs/{result.Run.Id}", result);
+            })
+            .WithSummary("Queue a run that retries the failed files of a run (project managers).")
+            .Produces<RetryFailedResult>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+    }
+
+    private static void MapAdministration(RouteGroupBuilder admin)
+    {
+        admin.MapGet("/settings", async (IMonitoringSettingsStore settings, HttpContext http) => Results.Ok(await settings.GetAsync(http.RequestAborted)))
+            .WithSummary("Monitoring settings (sampling, retention, alert thresholds).").Produces<MonitoringSettings>();
+        admin.MapPut("/settings", async (HttpContext http, IMonitoringSettingsStore settings, MonitoringSettings value) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                await settings.SaveAsync(value, scope.DisplayName, scope.UserId, http.RequestAborted);
+                return Results.Ok(value);
+            })
+            .WithSummary("Replace the monitoring settings (validated, audited).").Produces<MonitoringSettings>();
+
+        admin.MapGet("/dashboard", async (HttpContext http, OperationsService operations) =>
+                Results.Ok(await operations.GetDashboardAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Operations dashboard: projects, knowledge, index health, API/MCP activity, resources, storage and open notifications.")
+            .Produces<OperationsDashboard>();
+        admin.MapGet("/resource-indicator", async (HttpContext http, OperationsService operations) =>
+                Results.Ok(await operations.GetIndicatorAsync(http.RequestAborted)))
+            .WithSummary("Compact live resource indicator (CPU, RAM, GPU when available) for the navigation bar.").Produces<ResourceIndicator>();
+        admin.MapGet("/resources", (OperationsService operations) =>
+                operations.Current() is { } snapshot ? Results.Ok(snapshot) : Results.Problem("Monitoring is disabled by configuration.", statusCode: StatusCodes.Status404NotFound))
+            .WithSummary("Current host, process, container, GPU and disk resources.").Produces<ResourceSnapshot>();
+        admin.MapGet("/resources/history", async (HttpContext http, ResourceHistoryService history, [FromQuery] string[]? metric, string? range, DateTimeOffset? from,
+                DateTimeOffset? to, string? instance) =>
+                Results.Ok(await history.GetAsync(metric, range, from, to, instance, http.RequestAborted)))
+            .WithSummary("Resource time series (minute buckets up to 6 h, hourly rollups for 24h/7d/30d/90d).").Produces<ResourceHistory>();
+
+        admin.MapGet("/requests", async (HttpContext http, RequestAnalyticsService requests, [FromQuery] string[]? channel, string? range, DateTimeOffset? from,
+                DateTimeOffset? to, string? groupBy, string? projectId, string? userId, string? apiKeyId, string? clientId, string? authMethod, string? instance,
+                string? operation, string? transport, int? maxGroups) =>
+            {
+                await requests.FlushPendingAsync(http.RequestAborted);
+                return Results.Ok(await requests.GetAsync(Query(channel, range, from, to, groupBy, projectId, userId, apiKeyId, clientId, authMethod, instance,
+                    operation, transport, maxGroups), http.RequestAborted));
+            })
+            .WithSummary("HTTP API (and MCP) request analytics: totals, rate, status codes, latency percentiles, payload sizes, rate limits and auth failures, grouped by a dimension.")
+            .Produces<RequestAnalytics>();
+        admin.MapGet("/requests/export", async (HttpContext http, RequestAnalyticsService requests, [FromQuery] string[]? channel, string? range, DateTimeOffset? from,
+                DateTimeOffset? to, string? groupBy, string? projectId, string? userId, string? apiKeyId, string? clientId, string? authMethod, string? instance,
+                string? operation, string? transport, string? format) =>
+            {
+                await requests.FlushPendingAsync(http.RequestAborted);
+                var analytics = await requests.GetAsync(Query(channel, range, from, to, groupBy, projectId, userId, apiKeyId, clientId, authMethod, instance,
+                    operation, transport, 1000), http.RequestAborted);
+                var name = $"contextindex-requests-{analytics.GroupBy}-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}";
+                return (format ?? "csv").Trim().ToLowerInvariant() switch
+                {
+                    "csv" => Results.File(System.Text.Encoding.UTF8.GetBytes(RequestAnalyticsService.ToCsv(analytics)), "text/csv; charset=utf-8", name + ".csv"),
+                    "json" => Results.File(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(analytics, ExportJson), "application/json; charset=utf-8", name + ".json"),
+                    _ => Results.Problem("format must be csv or json.", statusCode: StatusCodes.Status400BadRequest),
+                };
+            })
+            .WithSummary("Export aggregated request analytics as CSV or JSON (aggregates only, no individual requests).")
+            .Produces<string>(StatusCodes.Status200OK, "text/csv", "application/json");
+        admin.MapGet("/mcp", async (HttpContext http, RequestAnalyticsService requests, string? range, DateTimeOffset? from, DateTimeOffset? to, string? groupBy,
+                string? projectId, string? userId, string? apiKeyId, string? clientId, string? transport, int? maxGroups) =>
+            {
+                await requests.FlushPendingAsync(http.RequestAborted);
+                return Results.Ok(await requests.GetMcpAsync(Query(null, range, from, to, groupBy, projectId, userId, apiKeyId, clientId, null, null, null, transport,
+                    maxGroups), http.RequestAborted));
+            })
+            .WithSummary("MCP analytics: tool calls per tool, transport (HTTP/stdio), client, user and project; endpoint auth failures and active sessions.")
+            .Produces<McpAnalytics>();
+
+        admin.MapGet("/indexing", async (HttpContext http, IndexingAnalyticsService analytics, int? history) =>
+                Results.Ok(await analytics.GetManyAsync(await http.GetAccessScopeAsync(), null, history ?? 10, http.RequestAborted)))
+            .WithSummary("Indexing statistics and performance of every project.").Produces<IReadOnlyList<ProjectIndexingAnalytics>>();
+        admin.MapGet("/search-quality", async (HttpContext http, SearchQualityService quality, int? days) =>
+                Results.Ok(await quality.GetAsync(await http.GetAccessScopeAsync(), days ?? 7, http.RequestAborted)))
+            .WithSummary("Search quality signals: zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results.")
+            .Produces<SearchQualityReport>();
+        admin.MapGet("/reference-queries", async (HttpContext http, SearchQualityService quality) =>
+                Results.Ok(await quality.ListReferenceQueriesAsync(http.RequestAborted)))
+            .WithSummary("Reference queries of the search quality check.").Produces<IReadOnlyList<ReferenceQueryResult>>();
+        admin.MapPost("/reference-queries", async (HttpContext http, SearchQualityService quality, IAuditLog audit, ReferenceQueryRequest request) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var created = await quality.AddReferenceQueryAsync(scope, request, http.RequestAborted);
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "reference-query.created", Target = created.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                    http.RequestAborted);
+                return Results.Created($"/api/v1/admin/monitoring/reference-queries/{created.Id}", created);
+            })
+            .WithSummary("Add a reference query (query, expected document path, optional project and mode).").Produces<ReferenceQueryResult>(StatusCodes.Status201Created);
+        admin.MapDelete("/reference-queries/{id:long}", async (HttpContext http, SearchQualityService quality, IAuditLog audit, long id) =>
+            {
+                if (!await quality.DeleteReferenceQueryAsync(id, http.RequestAborted)) return Results.Problem("Reference query not found.", statusCode: StatusCodes.Status404NotFound);
+                var scope = await http.GetAccessScopeAsync();
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "reference-query.deleted", Target = id.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                    http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Delete a reference query.").Produces(StatusCodes.Status204NoContent);
+        admin.MapPost("/reference-queries/evaluate", async (HttpContext http, SearchQualityService quality) =>
+                Results.Ok(await quality.EvaluateAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Run every reference query against the live index (top 10) and store rank and latency.").Produces<ReferenceEvaluationSummary>();
+
+        admin.MapGet("/models", async (HttpContext http, ModelPerformanceService models, bool? check) =>
+                Results.Ok(await models.GetAsync(check ?? false, http.RequestAborted)))
+            .WithSummary("Embedding model performance: dimensions, throughput, query latency, memory, coverage and reindex requirements (check=true tests availability).")
+            .Produces<ModelPerformanceReport>();
+        admin.MapGet("/budgets", async (HttpContext http, BudgetService budgets) => Results.Ok(await budgets.GetAsync(http.RequestAborted)))
+            .WithSummary("Usage and resource budgets in effect (indexing concurrency and CPU/memory budgets, embedding workers, rate limits, response sizes).")
+            .Produces<BudgetReport>();
+        admin.MapGet("/diagnostics-package", async (HttpContext http, DiagnosticsPackageService package, IAuditLog audit) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var (content, fileName) = await package.BuildAsync(scope, http.RequestAborted);
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "diagnostics.exported", Target = fileName }, http.RequestAborted);
+                return Results.File(content, "application/zip", fileName);
+            })
+            .WithSummary("Download a sanitized diagnostics package (ZIP: version, runtime, providers, health, resources, settings, configuration findings, recent errors).")
+            .Produces<byte[]>(StatusCodes.Status200OK, "application/zip");
+        admin.MapPost("/alerts/evaluate", async (HttpContext http, IServiceProvider services) =>
+            {
+                var evaluator = services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<AlertEvaluator>().FirstOrDefault();
+                if (evaluator is null) return Results.Problem("Alerts are disabled by configuration.", statusCode: StatusCodes.Status409Conflict);
+                await evaluator.EvaluateOnceAsync(http.RequestAborted);
+                return Results.Ok(await services.GetRequiredService<NotificationService>().ListAsync(await http.GetAccessScopeAsync(), false, null, 100, http.RequestAborted));
+            })
+            .WithSummary("Evaluate the alert thresholds now and return the open notifications.").Produces<NotificationList>().ProducesProblem(StatusCodes.Status409Conflict);
+        admin.MapPost("/retention/run", async (HttpContext http, MonitoringMaintenance maintenance, IAuditLog audit) =>
+            {
+                var result = await maintenance.RunAsync(http.RequestAborted);
+                var scope = await http.GetAccessScopeAsync();
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.retention-run", Target = "monitoring" }, http.RequestAborted);
+                return Results.Ok(result);
+            })
+            .WithSummary("Apply the monitoring retention now (otherwise daily).").Produces<MonitoringCleanupResult>();
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions ExportJson = new(System.Text.Json.JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    private static RequestQuery Query(string[]? channel, string? range, DateTimeOffset? from, DateTimeOffset? to, string? groupBy, string? projectId, string? userId,
+        string? apiKeyId, string? clientId, string? authMethod, string? instance, string? operation, string? transport, int? maxGroups) => new()
+    {
+        Channels = channel, Range = range, From = from, To = to, GroupBy = groupBy, ProjectId = Blank(projectId), UserId = Blank(userId), ApiKeyId = Blank(apiKeyId),
+        ClientId = Blank(clientId), AuthMethod = Blank(authMethod), Instance = Blank(instance), Operation = Blank(operation), Transport = Blank(transport),
+        MaxGroups = maxGroups ?? 100,
+    };
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

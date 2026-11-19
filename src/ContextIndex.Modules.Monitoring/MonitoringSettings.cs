@@ -1,0 +1,157 @@
+using System.Globalization;
+using System.Reflection;
+using System.Text.Json;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Settings;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Modules.Monitoring;
+
+/// <summary>
+/// Administrator-editable monitoring settings (stored in the database next to the system settings). Configuration options
+/// (<see cref="MonitoringOptions"/>, section <c>ContextIndex:Monitoring</c>) decide what is collected at all; these settings
+/// tune sampling, retention and alert thresholds at runtime.
+/// </summary>
+public sealed class MonitoringSettings
+{
+    /// <summary>Collect request analytics and resource history. Off: nothing new is recorded (existing data is kept until retention).</summary>
+    public bool CollectionEnabled { get; set; } = true;
+    public int ResourceSampleIntervalSeconds { get; set; } = 10;
+    /// <summary>Minute buckets of resource and request metrics.</summary>
+    public int RawMetricsRetentionDays { get; set; } = 7;
+    /// <summary>Hourly rollups of resource and request metrics (24 h / 7 d / 30 d views).</summary>
+    public int RollupRetentionDays { get; set; } = 90;
+    /// <summary>Finished indexing runs (with their timings); the latest run and the latest successful run of each project are always kept.</summary>
+    public int IndexRunRetentionDays { get; set; } = 365;
+    /// <summary>Resolved notifications.</summary>
+    public int NotificationRetentionDays { get; set; } = 90;
+    /// <summary>Query text recorded when <c>RecordQueryText</c> (system settings) is on is cleared after this many days.</summary>
+    public int QueryTextRetentionDays { get; set; } = 7;
+    /// <summary>Store the MCP <c>clientInfo</c> name as an untrusted label of MCP requests.</summary>
+    public bool StoreMcpClientLabels { get; set; } = true;
+
+    // ---------------------------------------------------------------- alert thresholds
+    public bool AlertsEnabled { get; set; } = true;
+    public double CpuWarningPercent { get; set; } = 90;
+    public double MemoryWarningPercent { get; set; } = 90;
+    public double DiskFreeWarningPercent { get; set; } = 10;
+    /// <summary>HTTP API error rate (5xx and timeouts) over 15 minutes.</summary>
+    public double ApiErrorRateWarningPercent { get; set; } = 10;
+    /// <summary>Minimum requests in 15 minutes before an error rate is evaluated.</summary>
+    public int ApiErrorMinimumRequests { get; set; } = 20;
+    /// <summary>Rejected (401/403) MCP requests in 15 minutes.</summary>
+    public int McpAuthFailureWarningCount { get; set; } = 20;
+    /// <summary>P95 latency of the HTTP API or MCP tools above which a warning is shown in the analytics.</summary>
+    public double SlowRequestWarningMs { get; set; } = 3000;
+    /// <summary>Enabled projects with scheduled/watched indexing whose last successful run is older are reported as stale.</summary>
+    public int StaleIndexHours { get; set; } = 72;
+
+    public MonitoringSettings Clone() => (MonitoringSettings)MemberwiseClone();
+
+    /// <summary>Validates ranges; throws <see cref="ArgumentException"/> with a user-facing message.</summary>
+    public void Validate()
+    {
+        static void Check(bool ok, string message)
+        {
+            if (!ok) throw new ArgumentException(message);
+        }
+        Check(ResourceSampleIntervalSeconds is >= 2 and <= 300, "The resource sample interval must be between 2 and 300 seconds.");
+        Check(RawMetricsRetentionDays is >= 1 and <= 90, "Raw metrics retention must be between 1 and 90 days.");
+        Check(RollupRetentionDays >= RawMetricsRetentionDays && RollupRetentionDays <= 3650, "Rollup retention must be at least the raw retention and at most 3650 days.");
+        Check(IndexRunRetentionDays is >= 7 and <= 3650, "Indexing run retention must be between 7 and 3650 days.");
+        Check(NotificationRetentionDays is >= 1 and <= 3650, "Notification retention must be between 1 and 3650 days.");
+        Check(QueryTextRetentionDays is >= 1 and <= 365, "Query text retention must be between 1 and 365 days.");
+        Check(CpuWarningPercent is > 0 and <= 100 && MemoryWarningPercent is > 0 and <= 100, "CPU and memory thresholds must be between 1 and 100 percent.");
+        Check(DiskFreeWarningPercent is >= 0 and < 100, "The free disk space threshold must be between 0 and 99 percent.");
+        Check(ApiErrorRateWarningPercent is > 0 and <= 100 && ApiErrorMinimumRequests is >= 1 and <= 1_000_000, "The API error rate threshold must be between 1 and 100 percent.");
+        Check(McpAuthFailureWarningCount is >= 1 and <= 1_000_000, "The MCP authentication failure threshold must be at least 1.");
+        Check(SlowRequestWarningMs is >= 10 and <= 600_000, "The slow request threshold must be between 10 ms and 10 minutes.");
+        Check(StaleIndexHours is >= 1 and <= 87_600, "The stale index threshold must be between 1 hour and 10 years.");
+    }
+
+    /// <summary>"Name: old → new; …" of changed settings (audit log), or null when nothing changed.</summary>
+    public static string? DescribeChanges(MonitoringSettings before, MonitoringSettings after)
+    {
+        var changes = typeof(MonitoringSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.CanWrite && !Equals(p.GetValue(before), p.GetValue(after)))
+            .OrderBy(p => p.MetadataToken)
+            .Select(p => $"{p.Name}: {Format(p.GetValue(before))} → {Format(p.GetValue(after))}").ToList();
+        return changes.Count == 0 ? null : string.Join("; ", changes);
+
+        static string Format(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "null";
+    }
+}
+
+public interface IMonitoringSettingsStore
+{
+    Task<MonitoringSettings> GetAsync(CancellationToken cancellationToken = default);
+    /// <summary>The last loaded settings without a database round trip (defaults before the first load); a copy.</summary>
+    MonitoringSettings Current { get; }
+    /// <summary>The last loaded settings without copying (request path); callers must not modify it.</summary>
+    MonitoringSettings Snapshot { get; }
+    Task SaveAsync(MonitoringSettings settings, string? actor, string? actorId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Database-backed monitoring settings (row <c>monitoring</c> of the settings table) with a 30 s cache.</summary>
+public sealed class MonitoringSettingsStore(IServiceScopeFactory scopeFactory) : IMonitoringSettingsStore
+{
+    public const string Key = "monitoring";
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private MonitoringSettings current = new();
+    private DateTimeOffset loadedAt = DateTimeOffset.MinValue;
+
+    public MonitoringSettings Current => current.Clone();
+    public MonitoringSettings Snapshot => current;
+
+    public async Task<MonitoringSettings> GetAsync(CancellationToken cancellationToken = default)
+    {
+        if (DateTimeOffset.UtcNow - loadedAt < TimeSpan.FromSeconds(30)) return current.Clone();
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (DateTimeOffset.UtcNow - loadedAt < TimeSpan.FromSeconds(30)) return current.Clone();
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<IMonitoringDb>();
+            var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
+            current = Parse(row?.Value);
+            loadedAt = DateTimeOffset.UtcNow;
+            return current.Clone();
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public async Task SaveAsync(MonitoringSettings settings, string? actor, string? actorId, CancellationToken cancellationToken = default)
+    {
+        settings.Validate();
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IMonitoringDb>();
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
+        var previous = Parse(row?.Value);
+        var json = JsonSerializer.Serialize(settings, Json);
+        if (row is null) db.Settings.Add(new SettingEntry { Key = Key, Value = json, UpdatedBy = actor });
+        else { row.Value = json; row.UpdatedAt = DateTimeOffset.UtcNow; row.UpdatedBy = actor; }
+        await db.SaveChangesAsync(cancellationToken);
+        current = settings.Clone();
+        loadedAt = DateTimeOffset.UtcNow;
+        if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit && MonitoringSettings.DescribeChanges(previous, settings) is { } changes)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = actor ?? "system", ActorId = actorId, Action = "monitoring-settings.updated", Target = Key,
+                Details = changes.Length > 2000 ? changes[..2000] : changes,
+            }, cancellationToken);
+        }
+    }
+
+    private static MonitoringSettings Parse(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new MonitoringSettings();
+        try { return JsonSerializer.Deserialize<MonitoringSettings>(json, Json) ?? new MonitoringSettings(); }
+        catch (JsonException) { return new MonitoringSettings(); }
+    }
+}

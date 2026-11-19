@@ -22,7 +22,8 @@ public static class McpRegistration
                 o.ServerInstructions = Instructions;
             })
             .WithStdioServerTransport()
-            .WithTools<KnowledgeTools>(KnowledgeTools.Json);
+            .WithTools<KnowledgeTools>(KnowledgeTools.Json)
+            .WithContextIndexTelemetry("stdio");
         return services;
     }
 }
