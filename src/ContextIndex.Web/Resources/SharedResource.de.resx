@@ -1886,11 +1886,11 @@
   <data name="ModelBadgeBest" xml:space="preserve"><value>Beste Qualität, auch für Code</value></data>
   <data name="ModelBadgeLarge" xml:space="preserve"><value>Hohe Qualität, groß</value></data>
   <data name="LicenseAcceptanceRequired" xml:space="preserve"><value>Lizenzzustimmung erforderlich</value></data>
-  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Am kleinsten und schnellsten (68 Chunks/s auf der Referenz-CPU); Basisqualität (hybride Suche: Recall@10 95,5 %, MRR@10 0,687). Gut für große Repositories und langsamere Rechner.</value></data>
+  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Am kleinsten und schnellsten (66 Chunks/s auf der Referenz-CPU); Basisqualität (hybride Suche: Recall@10 95,5 %, MRR@10 0,687). Gut für große Repositories und langsamere Rechner.</value></data>
   <data name="ModelAdvice_embeddinggemma_300m" xml:space="preserve"><value>Beste gemessene Qualität, auch für Quellcode (MRR@10 0,795 semantisch / 0,761 hybrid, semantischer Recall@10 99,1 %); etwa 4× langsamer als der Standard. Erfordert die Zustimmung zu den Gemma-Nutzungsbedingungen.</value></data>
-  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Modell in voller Genauigkeit (2,4 GB); gemessen schwächer als EmbeddingGemma und Arctic Embed (hybrid MRR@10 0,720) und auf der CPU das langsamste Modell (etwa 17× langsamer als der Standard). Nur mit GPU-Beschleunigung oder für sehr lange Eingaben sinnvoll.</value></data>
-  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>Hohe Qualität (hybride Suche: Recall@10 98,2 %, MRR@10 0,741), aber ein 2,3-GB-Modell in voller Genauigkeit, auf der CPU etwa 15× langsamer als der Standard. Vor allem für GPUs oder sehr lange Eingaben.</value></data>
-  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praktisch die Qualität von EmbeddingGemma (semantischer Recall@10 100 %, MRR@10 0,787) unter der freizügigen Apache-2.0-Lizenz; etwa 8× langsamer als der Standard.</value></data>
+  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Modell in voller Genauigkeit (2,4 GB); gemessen schwächer als EmbeddingGemma und Arctic Embed (hybrid MRR@10 0,720) und auf der CPU das langsamste Modell (etwa 23× langsamer als der Standard). Nur mit GPU-Beschleunigung oder für sehr lange Eingaben sinnvoll.</value></data>
+  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>Hohe Qualität (hybride Suche: Recall@10 98,2 %, MRR@10 0,741), aber ein 2,3-GB-Modell in voller Genauigkeit, auf der CPU etwa 17× langsamer als der Standard. Vor allem für GPUs oder sehr lange Eingaben.</value></data>
+  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praktisch die Qualität von EmbeddingGemma (semantischer Recall@10 100 %, MRR@10 0,787) unter der freizügigen Apache-2.0-Lizenz; etwa 7× langsamer als der Standard.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Nur für GPU-Beschleunigung (DirectML): Auf der CPU ist das int8-Standardmodell schneller. Nicht Teil des Qualitätsvergleichs.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Das Standardmodell in halber Genauigkeit für GPU-Inferenz (DirectML unter Windows); seine Vektoren bilden einen eigenen Vektorraum. Etwa 252 MB.</value></data>
   <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell (rund 100 Sprachen, u. a. Deutsch, Englisch, Französisch, Italienisch). Für CPU-Inferenz quantisiert; etwa 118 MB.</value></data>
@@ -1903,7 +1903,7 @@
   <data name="ModelSizes" xml:space="preserve"><value>Download {0} · auf dem Datenträger {1}</value></data>
   <data name="ModelLicense" xml:space="preserve"><value>Lizenz</value></data>
   <data name="ModelMeasured" xml:space="preserve"><value>gemessen: Recall@10 {0} · MRR@10 {1} (hybride Suche, Evaluationsdatensatz)</value></data>
-  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} Chunks/s auf diesem Rechner – grobe Schätzung aus {1} Chunks/s, gemessen auf einer Referenz-CPU mit 24 Threads unter Last; zum relativen Vergleich der Modelle</value></data>
+  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} Chunks/s auf diesem Rechner – grobe Schätzung aus {1} Chunks/s, gemessen auf einer sonst unbelasteten Referenz-CPU mit 24 Threads, ein Modell nach dem anderen; die tatsächliche Geschwindigkeit hängt von CPU und Textlängen ab</value></data>
   <data name="ModelInUseBy" xml:space="preserve"><value>Verwendet von den Profilen: {0}</value></data>
   <data name="DeleteModel" xml:space="preserve"><value>Dateien löschen</value></data>
   <data name="DeleteModelNamed" xml:space="preserve"><value>Dateien von {0} löschen</value></data>
@@ -1926,7 +1926,7 @@
   <data name="UseModelSetDefault" xml:space="preserve"><value>Als Systemstandard festlegen (alle Projekte ohne eigenes Profil)</value></data>
   <data name="UseModelNoProjects" xml:space="preserve"><value>Noch kein Projekt verwendet dieses Profil. Legen Sie es als Standard fest oder wählen Sie es auf einer Projektseite aus.</value></data>
   <data name="UseModelAffected" xml:space="preserve"><value>{0} Projekt(e) verwenden dann dieses Modell: {1}</value></data>
-  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} Chunks brauchen neue Vektoren – geschätzte Dauer ≈ {1} auf diesem Rechner (grobe Schätzung aus unter Last gemessenen Geschwindigkeiten).</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} Chunks brauchen neue Vektoren – geschätzte Dauer ≈ {1} auf diesem Rechner (grobe Schätzung aus den gemessenen Referenzgeschwindigkeiten).</value></data>
   <data name="UseModelUpToDate" xml:space="preserve"><value>Alle Chunks haben bereits Vektoren dieses Modells.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Ein Modellwechsel erzeugt einen neuen Vektorraum; die betroffenen Projekte müssen neu eingebettet werden. Vektoren des bisherigen Modells bleiben erhalten, bis die tägliche Wartung Vektoren entfernt, die kein Profil mehr verwendet – ein Zurückwechseln davor erfordert keine Neuberechnung. Bis die neuen Vektoren vorliegen, findet die semantische Suche dieser Projekte nur bereits neu berechnete Chunks; die Stichwortsuche funktioniert weiter.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Jetzt neu berechnen (Indizierungsläufe für die betroffenen Projekte einreihen)</value></data>
