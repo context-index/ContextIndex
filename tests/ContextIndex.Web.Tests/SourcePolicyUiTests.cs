@@ -66,8 +66,12 @@ public sealed class SourcePolicyUiTests : IAsyncDisposable
         var folder = new SourceFolder { Name = "docs", Path = @"C:\docs" };
         var cut = context.Render<FolderEditor>(p => p.Add(c => c.Folder, folder).Add(c => c.Changed, () => changes++));
         cut.FindAll("input[maxlength='63']").Single().Input("manuals");
-        Assert.Equal("manuals", folder.Name);
-        Assert.True(changes >= 1, "The page was not notified, so its Save button would stay disabled.");
+        // The input event is handled by the renderer asynchronously; wait for its effects instead of asserting at once.
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal("manuals", folder.Name);
+            Assert.True(changes >= 1, "The page was not notified, so its Save button would stay disabled.");
+        });
     }
 
     [Fact]
