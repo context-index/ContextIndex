@@ -1882,7 +1882,7 @@
   <data name="BudgetPluginAdmin" xml:space="preserve"><value>Plugin administration requests</value></data>
   <!-- Embedding model catalog (recommendations, license, switching) -->
   <data name="ModelCatalogIntro" xml:space="preserve"><value>All catalog models run locally with the built-in ONNX runtime on the CPU – no Ollama or LM Studio needed. Larger models find more, especially in source code, but embed more slowly. Recommendations and numbers come from a measured comparison (docs/EMBEDDINGS.md).</value></data>
-  <data name="ModelBadgeFast" xml:space="preserve"><value>Fast (default)</value></data>
+  <data name="ModelBadgeFast" xml:space="preserve"><value>Fastest</value></data>
   <data name="ModelBadgeBest" xml:space="preserve"><value>Best quality, also for code</value></data>
   <data name="ModelBadgeLarge" xml:space="preserve"><value>High quality, large</value></data>
   <data name="LicenseAcceptanceRequired" xml:space="preserve"><value>License acceptance required</value></data>
