@@ -6,6 +6,10 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     background: var(--ci-bg);
+    /* Elements scrolled into view (keyboard focus, anchors, automation) stay clear of the sticky top bar and the sticky
+       save bar at the bottom of edit pages (WCAG 2.4.11 Focus Not Obscured). */
+    scroll-padding-top: calc(var(--ci-topbar-h) + 12px);
+    scroll-padding-bottom: 104px;
 }
 
 body {
