@@ -21,5 +21,12 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | OpenTelemetry .NET | Apache-2.0 | telemetry (optional) |
 | Noto Sans fonts (embedded in reports) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF rendering |
 
-**Embedding model (not distributed, downloaded on demand):** `intfloat/multilingual-e5-small` (MIT), ONNX conversion by
-`Xenova/multilingual-e5-small` (MIT), pinned revision `761b726dd34fb83930e26aab4e9ac3899aa1fa78`, verified by SHA-256.
+**Embedding models (not distributed, downloaded on demand by an administrator, pinned revisions, verified by SHA-256):**
+
+| Model (catalog id) | Source repository @ revision | License |
+|---|---|---|
+| `multilingual-e5-small` | `Xenova/multilingual-e5-small` @ `761b726dd34fb83930e26aab4e9ac3899aa1fa78` (ONNX conversion of `intfloat/multilingual-e5-small`) | MIT |
+| `embeddinggemma-300m` | `onnx-community/embeddinggemma-300m-ONNX` @ `5090578d9565bb06545b4552f76e6bc2c93e4a66` (of `google/embeddinggemma-300m`) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy) – shown in the UI; downloading requires explicit acceptance (audited) |
+| `qwen3-embedding-0.6b` | `onnx-community/Qwen3-Embedding-0.6B-ONNX` @ `c25a394dd583836952667c12f008335071b3f43d` (of `Qwen/Qwen3-Embedding-0.6B`) | Apache-2.0 |
+| `bge-m3` | `BAAI/bge-m3` @ `5617a9f61b028005a4858fdac845db406aefb181` | MIT |
+| `snowflake-arctic-embed-l-v2.0` | `Snowflake/snowflake-arctic-embed-l-v2.0` @ `ac6544c8a46e00af67e330e85a9028c66b8cfd9a` | Apache-2.0 |

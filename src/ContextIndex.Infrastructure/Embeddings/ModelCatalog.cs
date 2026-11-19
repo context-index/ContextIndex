@@ -49,8 +49,9 @@ public sealed record CatalogModel(
     /// <summary>Input tokens per passage in profiles created from the catalog (whole default chunks fit; longer inputs cost quadratic time).</summary>
     public int ProfileInputTokens => Math.Min(MaxTokens, 1024);
     /// <summary>
-    /// Measured passage throughput (chunks per second) on the reference machine, CPU, built-in ONNX provider (see
-    /// docs/EMBEDDINGS.md). Used for time estimates, scaled by the number of processors.
+    /// Measured passage throughput (chunks per second) on the reference machine (AMD Ryzen AI 9 HX 370, 24 logical processors,
+    /// 12 workers), CPU, built-in ONNX provider, fixed sample of 2,000 corpus chunks (docs/EMBEDDINGS.md). Measured while other
+    /// workloads ran on the machine (not final). Used for time estimates, scaled by the number of processors.
     /// </summary>
     public double ReferenceChunksPerSecond { get; init; }
     /// <summary>Measured Recall@10 of hybrid search on the evaluation set (see docs/EMBEDDINGS.md).</summary>
@@ -100,6 +101,9 @@ public static class ModelCatalog
             Variant = "int8 (onnx/model_quantized.onnx)",
             Pooling = EmbeddingPooling.Mean,
             Recommendation = ModelRecommendation.Fast,
+            ReferenceChunksPerSecond = 68.2,
+            HybridRecallAt10 = 0.9550,
+            HybridMrrAt10 = 0.6874,
             Languages = "about 100 languages",
             LicenseUrl = "https://huggingface.co/intfloat/multilingual-e5-small",
         },
@@ -126,7 +130,11 @@ public static class ModelCatalog
             // of the throughput (measured), so it is not used.
             Variant = "4-bit weights (onnx/model_q4.onnx + external data)",
             Pooling = EmbeddingPooling.SentenceEmbedding,
-            Recommendation = ModelRecommendation.Balanced,
+            // Highest measured MRR@10 (semantic 0.7945, hybrid 0.7609; also for source code) and the fastest of the larger models.
+            Recommendation = ModelRecommendation.BestQuality,
+            ReferenceChunksPerSecond = 17.5,
+            HybridRecallAt10 = 0.9820,
+            HybridMrrAt10 = 0.7609,
             Languages = "over 100 languages",
             LicenseUrl = "https://ai.google.dev/gemma/terms",
             RequiresLicenseAcceptance = true,
@@ -155,7 +163,11 @@ public static class ModelCatalog
             // 0.61), which cost it its whole quality advantage in the retrieval evaluation (docs/EMBEDDINGS.md).
             Variant = "fp32 (onnx/model.onnx + external data)",
             Pooling = EmbeddingPooling.LastToken,
-            Recommendation = ModelRecommendation.BestQuality,
+            // Measured below EmbeddingGemma and Arctic Embed on the evaluation set and the slowest model on the CPU.
+            Recommendation = ModelRecommendation.Large,
+            ReferenceChunksPerSecond = 4.0,
+            HybridRecallAt10 = 0.9550,
+            HybridMrrAt10 = 0.7200,
             Languages = "over 100 natural and programming languages",
             LicenseUrl = "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
             MatryoshkaDimensions = [768, 512, 256, 128],
@@ -182,6 +194,9 @@ public static class ModelCatalog
             Variant = "fp32 (onnx/model.onnx + external data)",
             Pooling = EmbeddingPooling.Cls,
             Recommendation = ModelRecommendation.Large,
+            ReferenceChunksPerSecond = 4.4,
+            HybridRecallAt10 = 0.9820,
+            HybridMrrAt10 = 0.7405,
             Languages = "over 100 languages",
             LicenseUrl = "https://huggingface.co/BAAI/bge-m3",
         },
@@ -204,7 +219,11 @@ public static class ModelCatalog
         {
             Variant = "int8 (onnx/model_int8.onnx)",
             Pooling = EmbeddingPooling.Cls,
+            // Practically EmbeddingGemma's quality (semantic Recall@10 100 %) under Apache-2.0, at half its speed.
             Recommendation = ModelRecommendation.Large,
+            ReferenceChunksPerSecond = 8.8,
+            HybridRecallAt10 = 0.9820,
+            HybridMrrAt10 = 0.7504,
             Languages = "multilingual (about 75 languages)",
             LicenseUrl = "https://huggingface.co/Snowflake/snowflake-arctic-embed-l-v2.0",
             MatryoshkaDimensions = [256],

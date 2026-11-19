@@ -174,9 +174,13 @@ can additionally be restricted with `branch`, `approvedOnly` and `committedOnly`
 
 The default profile uses the built-in ONNX model `multilingual-e5-small` (download once under **Administration → Embedding
 models** or `contextindex models download`; air-gapped: copy `model.onnx` and `tokenizer.json` into
-`<data>/models/multilingual-e5-small`). Additional profiles can use **Ollama** (`http://127.0.0.1:11434`, e.g. `bge-m3`) or an
-**OpenAI-compatible** local server (LM Studio, llama.cpp, vLLM). Endpoints are loopback-only unless "allow remote endpoint" is set.
-Projects can override the default profile; changing a project's model triggers re-embedding on the next run.
+`<data>/models/multilingual-e5-small`). The catalog also contains EmbeddingGemma-300m, Qwen3-Embedding-0.6B, BGE-M3 and
+Snowflake Arctic Embed L v2.0, all running locally with the built-in ONNX provider; **[EMBEDDINGS.md](EMBEDDINGS.md)** explains how
+to choose, the measured quality/speed comparison, switching and re-embedding, and the licenses. Additional profiles can use
+**Ollama** (`http://127.0.0.1:11434`, e.g. `bge-m3`) or an **OpenAI-compatible** local server (LM Studio, llama.cpp, vLLM).
+Endpoints are loopback-only unless "allow remote endpoint" is set. Projects can override the default profile; changing a project's
+model triggers re-embedding on the next run. **Settings → Index automatically after a model download** (default on) queues
+indexing runs for the projects that use a freshly downloaded model and still have chunks without vectors.
 
 ## Git
 

@@ -62,14 +62,16 @@ public sealed class RetrievalQualityTests
 /// Recall@10 / MRR@10 in semantic and hybrid mode, per query language and for code and documentation targets, and the
 /// passage throughput of the built-in ONNX provider on a fixed sample of 2,000 corpus chunks (CPU). Each model runs with its
 /// catalog preset (prefixes, pooling, input tokens). Only runs when <c>CONTEXTINDEX_TEST_COMPARE_MODELS</c> lists catalog model ids
-/// (comma-separated), <c>CONTEXTINDEX_TEST_MODELS_ROOT</c> contains them and <c>CONTEXTINDEX_TEST_EFCORE_DIR</c> is set; writes
-/// one JSON report per model to <c>CONTEXTINDEX_TEST_EVAL_REPORT_DIR</c> (default: the temporary directory). Measurement only, no
-/// thresholds: the numbers are documented in docs/EMBEDDINGS.md.
+/// (comma-separated, measured one after the other; a single id measures one model), <c>CONTEXTINDEX_TEST_MODELS_ROOT</c> contains
+/// them and <c>CONTEXTINDEX_TEST_EFCORE_DIR</c> is set; writes one JSON report per model (<c>eval-&lt;id&gt;.json</c>) and appends
+/// throughput lines to <c>throughput.txt</c> in <c>CONTEXTINDEX_TEST_EVAL_REPORT_DIR</c> (default: the temporary directory).
+/// Measurement only, no thresholds: the numbers are documented in docs/EMBEDDINGS.md. Run each test method on its own (and
+/// nothing else CPU-heavy at the same time) for meaningful throughput numbers.
 /// </summary>
 public sealed class EmbeddingModelComparisonTests
 {
     [Fact]
-    public async Task Measure_quality_and_throughput_of_catalog_models()
+    public async Task Measure_retrieval_quality_of_catalog_models()
     {
         var list = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_COMPARE_MODELS");
         var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
