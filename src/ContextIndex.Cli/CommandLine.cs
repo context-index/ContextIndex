@@ -13,7 +13,7 @@ public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Argume
 /// <summary>Minimal, dependency-free argument parsing (commands, positional arguments, --name value / --flag).</summary>
 public static class CommandLine
 {
-    private static readonly HashSet<string> Flags = new(StringComparer.Ordinal) { "full", "help" };
+    private static readonly HashSet<string> Flags = new(StringComparer.Ordinal) { "full", "help", "accept-license" };
 
     public const string Usage = """
         ContextIndex command-line tool
@@ -32,7 +32,9 @@ public static class CommandLine
                                                 or CONTEXTINDEX_ADMIN_PASSWORD).
           reset-password <user>                 Reset a user's password (also unlocks the account).
           unlock <user>                         Clear a sign-in lockout.
-          models list|download|verify [model]   Manage local embedding models (default: multilingual-e5-small).
+          models list|download|verify|delete [model] [--accept-license]
+                                                Manage local embedding models (default: multilingual-e5-small). Models with
+                                                license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
           migrate                               Apply database migrations.
           info                                  Show data directory, database and model status.
 

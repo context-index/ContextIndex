@@ -1,0 +1,165 @@
+# Choosing an embedding model
+
+Semantic and hybrid search compare *vectors* of the query and of every indexed chunk. Which model computes these vectors
+decides how well ContextIndex finds paraphrases, translations and source code — and how long indexing takes. All catalog models
+run **fully locally** with the built-in ONNX provider on the CPU (no Ollama, LM Studio or GPU needed). They are downloaded only
+when an administrator requests it, from pinned Hugging Face revisions, and every file is verified by SHA-256.
+
+## The catalog
+
+| Model (catalog id) | Recommendation | Variant | Download | Vector size | Max. tokens | License |
+|---|---|---|---|---|---|---|
+| multilingual-e5-small (`multilingual-e5-small`) | **Fastest** (factory default) | int8 (`onnx/model_quantized.onnx`) | 135 MB | 384 | 512 | MIT |
+| EmbeddingGemma 300M (`embeddinggemma-300m`) | **Best quality, also for code** | 4-bit weights (`onnx/model_q4.onnx` + `model_q4.onnx_data`) | 217 MB | 768 (512, 256, 128) | 2,048 | Gemma Terms of Use |
+| Qwen3-Embedding 0.6B (`qwen3-embedding-0.6b`) | High quality, large | fp32 (`onnx/model.onnx` + `model.onnx_data`) | 2.4 GB | 1,024 (768, 512, 256, 128) | 32,768 | Apache-2.0 |
+| BGE-M3 (`bge-m3`) | High quality, large | fp32 (`onnx/model.onnx` + `model.onnx_data` + `Constant_7_attr__value`) | 2.3 GB | 1,024 | 8,192 | MIT |
+| Snowflake Arctic Embed L v2.0 (`snowflake-arctic-embed-l-v2.0`) | High quality, large (Apache-2.0) | int8 (`onnx/model_int8.onnx`) | 587 MB | 1,024 (256) | 8,192 | Apache-2.0 |
+
+Sizes in parentheses are smaller Matryoshka sizes the model was trained for ("Use this model" → vector size); per the model cards they need less storage
+and search faster at slightly lower quality (not measured here). Profiles created from the catalog embed up to 1,024 tokens per chunk (the default
+chunks of at most 2,400 characters fit completely); multilingual-e5-small is limited to 512 tokens.
+
+### Which model?
+
+Based on the measurements below (Recall@10 / MRR@10 on 111 queries, passage throughput on the CPU):
+
+* **multilingual-e5-small – Fastest (factory default).** The smallest and by far the quickest model (68 chunks/s); hybrid search finds
+  the relevant document in the top 10 for 95.5 % of the queries (MRR@10 0.687). The right choice for large repositories, slow
+  machines and as a start.
+* **EmbeddingGemma 300M – best quality, also for code.** The highest MRR@10 of the catalog in semantic (0.795) and hybrid
+  (0.761) search, also for the source-code queries, with semantic Recall@10 99.1 % (default: 91.9 %). About 4× slower than the
+  default (17.5 chunks/s) but the fastest of the larger models and only 217 MB. Requires accepting the Gemma Terms of Use.
+* **Snowflake Arctic Embed L v2.0 – the Apache-2.0 alternative.** Practically the same quality as EmbeddingGemma (the only model
+  with semantic Recall@10 100 %; MRR@10 0.787 semantic / 0.750 hybrid) under a permissive license, at half of EmbeddingGemma's
+  speed (8.8 chunks/s, 587 MB).
+* **BGE-M3** (hybrid 98.2 % / 0.741) and **Qwen3-Embedding 0.6B** (hybrid 95.5 % / 0.720) are full-precision models of 2.3–2.4 GB
+  and 15–17× slower than the default on the CPU, without a quality advantage on this evaluation set. Consider them only with GPU
+  acceleration or for very long inputs (8k/32k tokens). Qwen3-Embedding is offered in full precision because its int8 and 4-bit
+  exports measurably damage the vectors (see below).
+
+Switching from the default to EmbeddingGemma or Arctic Embed is the most effective quality upgrade; the first embedding of a
+project takes correspondingly longer (the evaluation corpus of 14,944 chunks: about 4.5 minutes with the default, 20 minutes with
+EmbeddingGemma and 28 minutes with Arctic Embed on the reference machine).
+
+## Measured comparison
+
+Evaluation set: the retrieval-quality gate of the test suite (`RetrievalQualityTests`): 111 queries with known relevant
+documents over a corpus of 14,944 chunks (dotnet/efcore at `f1dcd5a7`: README, docs and 15 projects under `src/`, plus the
+repository's examples and small German/English/French/Italian documents). 71 English queries, 14 German, 14 French and 12 Italian
+(translations and cross-lingual queries); 94 queries target source code (`.cs`), 17 documentation. Every model used its catalog
+preset (prompts, pooling, 1,024 input tokens; e5: 512) with the built-in ONNX provider on the CPU, measured one model at a time.
+
+**Retrieval quality – Recall@10 / MRR@10**
+
+| Model (variant) | Semantic, all | Hybrid, all | Semantic, code | Hybrid, code | Semantic, docs | Hybrid, docs |
+|---|---|---|---|---|---|---|
+| multilingual-e5-small (int8) | 91.9 % / 0.680 | 95.5 % / 0.687 | 91.5 % / 0.672 | 95.7 % / 0.698 | 94.1 % / 0.726 | 94.1 % / 0.629 |
+| EmbeddingGemma 300M (4-bit) | 99.1 % / **0.795** | 98.2 % / **0.761** | 98.9 % / **0.796** | 97.9 % / **0.781** | 100 % / 0.789 | 100 % / 0.649 |
+| Snowflake Arctic Embed L v2.0 (int8) | **100 %** / 0.787 | 98.2 % / 0.750 | **100 %** / 0.785 | 97.9 % / 0.771 | 100 % / **0.799** | 100 % / 0.638 |
+| BGE-M3 (fp32) | 96.4 % / 0.725 | 98.2 % / 0.741 | 95.7 % / 0.714 | 97.9 % / 0.754 | 100 % / 0.784 | 100 % / **0.664** |
+| Qwen3-Embedding 0.6B (fp32) | 98.2 % / 0.746 | 95.5 % / 0.720 | 97.9 % / 0.739 | 94.7 % / 0.741 | 100 % / 0.784 | 100 % / 0.603 |
+| *Qwen3-Embedding 0.6B (int8, rejected)* | *91.9 % / 0.656* | *91.9 % / 0.665* | *90.4 % / 0.640* | *90.4 % / 0.677* | *100 % / 0.745* | *100 % / 0.602* |
+
+**Per query language – Recall@10 / MRR@10, semantic and hybrid**
+
+| Model | German (14) | English (71) | French (14) | Italian (12) |
+|---|---|---|---|---|
+| multilingual-e5-small | 85.7 % / 0.631 · 85.7 % / 0.476 | 93.0 % / 0.701 · 98.6 % / 0.756 | 100 % / 0.711 · 85.7 % / 0.610 | 83.3 % / 0.576 · 100 % / 0.618 |
+| EmbeddingGemma 300M | 100 % / 0.750 · 92.9 % / 0.726 | 98.6 % / 0.775 · 98.6 % / 0.780 | 100 % / 0.917 · 100 % / 0.735 | 100 % / 0.819 · 100 % / 0.722 |
+| Snowflake Arctic Embed L v2.0 | 100 % / 0.762 · 92.9 % / 0.657 | 100 % / 0.755 · 98.6 % / 0.770 | 100 % / 0.881 · 100 % / 0.735 | 100 % / 0.896 · 100 % / 0.764 |
+| BGE-M3 | 92.9 % / 0.810 · 92.9 % / 0.687 | 95.8 % / 0.708 · 98.6 % / 0.763 | 100 % / 0.696 · 100 % / 0.726 | 100 % / 0.757 · 100 % / 0.688 |
+| Qwen3-Embedding 0.6B (fp32) | 92.9 % / 0.821 · 92.9 % / 0.735 | 100 % / 0.737 · 98.6 % / 0.741 | 92.9 % / 0.701 · 78.6 % / 0.613 | 100 % / 0.764 · 100 % / 0.704 |
+
+**Speed (CPU, measured under contention – other workloads ran on the machine; not final numbers)**
+
+Reference machine: AMD Ryzen AI 9 HX 370 (12 cores / 24 threads), 32 GB, Windows 11, 12 inference workers. Throughput: passages
+per second for a fixed sample of 2,000 corpus chunks (1,138 characters on average), one model at a time. Indexing: indexing and
+embedding the whole evaluation corpus (14,944 chunks).
+
+| Model | Download | Passages/s | Relative | Indexing the corpus |
+|---|---|---|---|---|
+| multilingual-e5-small | 135 MB | 68.2 | 1× | 271 s |
+| EmbeddingGemma 300M | 217 MB | 17.5 | 3.9× slower | 1,199 s |
+| Snowflake Arctic Embed L v2.0 | 587 MB | 8.8 | 7.8× slower | 1,658 s |
+| BGE-M3 | 2.3 GB | 4.4 | 15.5× slower | 4,130 s |
+| Qwen3-Embedding 0.6B (fp32) | 2.4 GB | 4.0 | 17× slower | 4,690 s (partly concurrent with another measurement) |
+
+The UI scales the passages/s by the number of processor cores of the server to estimate re-embedding times.
+
+**Fidelity of the published ONNX exports.** Every pipeline was checked against a reference: identical token ids (Hugging Face
+`tokenizers`/`transformers`) and the vectors of 24 queries and passages compared by cosine similarity. ContextIndex reproduces the
+respective ONNX export (cosine ≥ 0.9995); the remaining differences come from the quantization of the published exports:
+
+| Export | Mean / minimum cosine to the full-precision model |
+|---|---|
+| Qwen3-Embedding int8 (`model_int8.onnx`) vs. official PyTorch model | 0.853 / 0.607 – rejected (lost the model's quality advantage, see table) |
+| Qwen3-Embedding 4-bit (`model_q4.onnx`) vs. official PyTorch model | 0.944 / 0.906 – not used |
+| Qwen3-Embedding fp32 (`model.onnx`) vs. official PyTorch model | 1.0000 / 1.0000 – used |
+| EmbeddingGemma 4-bit (`model_q4.onnx`) vs. its fp32 export (the official model is gated) | 0.961 / 0.946 – used (best measured quality) |
+| EmbeddingGemma int8 (`model_quantized.onnx`) vs. its fp32 export | 0.991 / 0.986 – not used: 0.8 GB per concurrent inference, a third of the speed |
+| Arctic Embed int8 (`model_int8.onnx`) vs. official PyTorch model | 0.976 / 0.967 – used |
+| BGE-M3 fp32 (`onnx/model.onnx`) vs. official PyTorch model | 1.0000 / 0.9995 – used |
+
+Reproduce (one model per run, nothing else CPU-heavy at the same time):
+
+```powershell
+$env:CONTEXTINDEX_TEST_MODELS_ROOT = "D:\models"           # one sub-folder per catalog id with the catalog files
+$env:CONTEXTINDEX_TEST_EFCORE_DIR = "D:\src\efcore"         # checkout of dotnet/efcore at f1dcd5a7
+$env:CONTEXTINDEX_TEST_EVAL_REPORT_DIR = "D:\reports"       # eval-<id>.json and throughput.txt
+$env:CONTEXTINDEX_TEST_COMPARE_MODELS = "embeddinggemma-300m" # one catalog id (or a comma-separated list, measured in turn)
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release -- --filter-method "*.Measure_retrieval_quality_of_catalog_models"
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release -- --filter-method "*.Measure_passage_throughput_of_catalog_models"
+```
+
+## Switching models
+
+* **Administration → Embedding models → Use this model** creates (or updates) a profile with the model's preset — task prompts
+  (`query: `, `task: search result | query: `, Qwen's instruction), pooling, input length and the optional smaller vector
+  size — and can make it the **system default**. Single projects choose a profile on their project page.
+* A different model is a **new vector space**: vectors are stored per model key (`provider:model@revision`) and are never mixed.
+  The affected projects must be re-embedded. The dialog shows the affected projects, the number of chunks without vectors of the
+  new model and the estimated time (measured throughput, scaled to the number of CPU cores of this machine). **Re-embed now**
+  queues an indexing run per project; saving a project with another profile queues one automatically (except in manual mode).
+  The profile table shows the progress (embedded / total chunks, pending with estimate) and has a re-embed action.
+* Until the new vectors exist, semantic search of these projects finds only the chunks that already have them; keyword search
+  keeps working, and hybrid search degrades gracefully.
+* **Old vectors are kept** until the daily maintenance removes vectors whose model no enabled profile uses (first run five minutes
+  after start, then every 24 hours). Switching back before that needs no re-embedding.
+* **After a download**, the server queues indexing runs for the projects whose profile uses the new model and still have chunks
+  without vectors (**Settings → Index automatically after a model download**, default on; projects in manual mode are skipped).
+* **Delete files** removes an installed model from the data directory; stored vectors stay until maintenance removes them.
+
+Command line: `contextindex models list`, `contextindex models download <id> [--accept-license]`,
+`contextindex models verify <id>`, `contextindex models delete <id>`. API: `GET /api/v1/admin/models`,
+`POST /api/v1/admin/models/{id}/download[?acceptLicense=true]`, `DELETE /api/v1/admin/models/{id}`.
+Air-gapped installations copy the files listed on the model card into `<data>/models/<id>/` (or use
+`ContextIndex:Models:DownloadBaseUrl` with an internal mirror) and press **Verify**.
+
+## Licenses
+
+ContextIndex does not ship model weights. multilingual-e5-small and BGE-M3 are MIT-licensed, Qwen3-Embedding-0.6B and Snowflake
+Arctic Embed L v2.0 are Apache-2.0. **EmbeddingGemma** is provided under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
+and the [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy): the models page shows the license and
+downloads the model only after an administrator ticks the acceptance box; the CLI and the API require `--accept-license` /
+`acceptLicense=true`. Every acceptance is recorded in the audit log (`model.license-accepted`).
+
+## Servers instead of the built-in provider
+
+For GPU servers or models outside the catalog, create a profile with the **Ollama** provider (e.g. `bge-m3`,
+`nomic-embed-text`) or an **OpenAI-compatible** server (LM Studio, llama.cpp `--embedding`, vLLM, text-embeddings-inference).
+Endpoints must be on loopback unless "allow remote endpoint" is set for the profile, so that source text never leaves the
+machine unintentionally. Set the query/passage prefixes the model expects (e.g. `query: ` / `passage: ` for E5 models).
+
+## How the built-in provider handles the models
+
+* **Tokenizers** are read from the model's `tokenizer.json`: the SentencePiece Unigram tokenizer of the XLM-RoBERTa family
+  (multilingual-e5, BGE-M3, Arctic Embed) and a BPE tokenizer for Gemma (SentencePiece BPE with byte fallback) and Qwen (byte-level
+  BPE). Both are verified against the reference implementation (Hugging Face `tokenizers`) with golden token ids.
+* **Pooling** comes from the catalog: mean pooling (E5), first token / CLS (BGE-M3, Arctic), last token (Qwen3, the appended
+  end-of-text token) or the model's own `sentence_embedding` output (EmbeddingGemma, whose dense projection is part of the ONNX
+  graph); vectors are L2-normalized after an optional Matryoshka truncation. Decoder exports with a key/value cache (Qwen3) get
+  position ids and empty past states; weights in external data files are loaded from the model folder.
+* Every catalog model reproduces the vectors of a reference pipeline (ONNX Runtime for Python with the model card's pooling)
+  with a cosine similarity above 0.998 (`CatalogModelInferenceTests`).
+* EmbeddingGemma uses the 4-bit export: the int8 export (`model_quantized.onnx`) dequantizes the complete 262k-token embedding
+  table in every inference — about 0.8 GB of memory per concurrent text and a third of the throughput on the CPU.

@@ -1880,6 +1880,76 @@
   <data name="BudgetUiConcurrency" xml:space="preserve"><value>Gleichzeitige UI-Vorgänge pro Benutzer</value></data>
   <data name="BudgetSignIn" xml:space="preserve"><value>Anmeldeversuche pro Zeitfenster</value></data>
   <data name="BudgetPluginAdmin" xml:space="preserve"><value>Anfragen der Plugin-Verwaltung</value></data>
+  <!-- Embedding model catalog (recommendations, license, switching) -->
+  <data name="ModelCatalogIntro" xml:space="preserve"><value>Alle Katalogmodelle laufen lokal mit der eingebauten ONNX-Runtime auf der CPU – Ollama oder LM Studio sind nicht nötig. Größere Modelle finden mehr, besonders im Quellcode, berechnen Vektoren aber langsamer. Empfehlungen und Zahlen stammen aus einem gemessenen Vergleich (docs/EMBEDDINGS.md).</value></data>
+  <data name="ModelBadgeFast" xml:space="preserve"><value>Schnellstes</value></data>
+  <data name="ModelBadgeBest" xml:space="preserve"><value>Beste Qualität, auch für Code</value></data>
+  <data name="ModelBadgeLarge" xml:space="preserve"><value>Hohe Qualität, groß</value></data>
+  <data name="LicenseAcceptanceRequired" xml:space="preserve"><value>Lizenzzustimmung erforderlich</value></data>
+  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Am kleinsten und schnellsten (68 Chunks/s auf der Referenz-CPU); Basisqualität (hybride Suche: Recall@10 95,5 %, MRR@10 0,687). Gut für große Repositories und langsamere Rechner.</value></data>
+  <data name="ModelAdvice_embeddinggemma_300m" xml:space="preserve"><value>Beste gemessene Qualität, auch für Quellcode (MRR@10 0,795 semantisch / 0,761 hybrid, semantischer Recall@10 99,1 %); etwa 4× langsamer als der Standard. Erfordert die Zustimmung zu den Gemma-Nutzungsbedingungen.</value></data>
+  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Modell in voller Genauigkeit (2,4 GB); gemessen schwächer als EmbeddingGemma und Arctic Embed (hybrid MRR@10 0,720) und auf der CPU das langsamste Modell (etwa 17× langsamer als der Standard). Nur mit GPU-Beschleunigung oder für sehr lange Eingaben sinnvoll.</value></data>
+  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>Hohe Qualität (hybride Suche: Recall@10 98,2 %, MRR@10 0,741), aber ein 2,3-GB-Modell in voller Genauigkeit, auf der CPU etwa 15× langsamer als der Standard. Vor allem für GPUs oder sehr lange Eingaben.</value></data>
+  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praktisch die Qualität von EmbeddingGemma (semantischer Recall@10 100 %, MRR@10 0,787) unter der freizügigen Apache-2.0-Lizenz; etwa 8× langsamer als der Standard.</value></data>
+  <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Nur für GPU-Beschleunigung (DirectML): Auf der CPU ist das int8-Standardmodell schneller. Nicht Teil des Qualitätsvergleichs.</value></data>
+  <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Das Standardmodell in halber Genauigkeit für GPU-Inferenz (DirectML unter Windows); seine Vektoren bilden einen eigenen Vektorraum. Etwa 252 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell (rund 100 Sprachen, u. a. Deutsch, Englisch, Französisch, Italienisch). Für CPU-Inferenz quantisiert; etwa 118 MB.</value></data>
+  <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Mehrsprachiges Embedding-Modell von Google (über 100 Sprachen) mit Aufgaben-Prompts; 4-Bit-Gewichte. Etwa 217 MB.</value></data>
+  <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Qwen3-Embedding-Modell von Alibaba (über 100 natürliche und Programmiersprachen) in voller Genauigkeit (fp32). Etwa 2,4 GB.</value></data>
+  <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell von BAAI (über 100 Sprachen, Eingaben bis 8.192 Tokens). Nur in voller Genauigkeit veröffentlicht: 2,3 GB Download.</value></data>
+  <data name="ModelDescription_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell von Snowflake (Eingaben bis 8.192 Tokens); int8. Etwa 590 MB.</value></data>
+  <data name="ModelFactsExtended" xml:space="preserve"><value>{0} Dimensionen · bis {1} Tokens · {2} · {3}</value></data>
+  <data name="ModelMatryoshka" xml:space="preserve"><value>kleinere Vektorgrößen: {0}</value></data>
+  <data name="ModelSizes" xml:space="preserve"><value>Download {0} · auf dem Datenträger {1}</value></data>
+  <data name="ModelLicense" xml:space="preserve"><value>Lizenz</value></data>
+  <data name="ModelMeasured" xml:space="preserve"><value>gemessen: Recall@10 {0} · MRR@10 {1} (hybride Suche, Evaluationsdatensatz)</value></data>
+  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} Chunks/s auf diesem Rechner – grobe Schätzung aus {1} Chunks/s, gemessen auf einer Referenz-CPU mit 24 Threads unter Last; zum relativen Vergleich der Modelle</value></data>
+  <data name="ModelInUseBy" xml:space="preserve"><value>Verwendet von den Profilen: {0}</value></data>
+  <data name="DeleteModel" xml:space="preserve"><value>Dateien löschen</value></data>
+  <data name="DeleteModelNamed" xml:space="preserve"><value>Dateien von {0} löschen</value></data>
+  <data name="DeleteModelConfirm" xml:space="preserve"><value>Die Dateien von {0} ({1}) löschen? Profile, die es verwenden ({2}), berechnen keine Vektoren mehr, bis es erneut heruntergeladen wird; gespeicherte Vektoren bleiben erhalten, bis die Wartung nicht mehr verwendete Vektoren entfernt.</value></data>
+  <data name="NoProfilesUseModel" xml:space="preserve"><value>keine</value></data>
+  <data name="ModelDeleted" xml:space="preserve"><value>Modell {0} gelöscht.</value></data>
+  <data name="UseThisModel" xml:space="preserve"><value>Dieses Modell verwenden</value></data>
+  <data name="ModelAlternatives" xml:space="preserve"><value>Alternativen: Embedding-Server wie Ollama, LM Studio, llama.cpp oder vLLM (OpenAI-kompatible API) lassen sich mit einem neuen Profil nutzen – sinnvoll für GPU-Server oder Modelle außerhalb des Katalogs.</value></data>
+  <data name="EmbeddingProgress" xml:space="preserve"><value>Embedding-Fortschritt</value></data>
+  <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Embedding-Fortschritt von {0}</value></data>
+  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1} Chunks mit Vektoren · {2} Projekt(e)</value></data>
+  <data name="ProfilePendingEstimate" xml:space="preserve"><value>{0} ausstehend · ≈ {1}</value></data>
+  <data name="ReembedProfile" xml:space="preserve"><value>Jetzt neu berechnen</value></data>
+  <data name="ReembedProfileNamed" xml:space="preserve"><value>Vektoren der Projekte von {0} jetzt berechnen</value></data>
+  <data name="ReembedQueued" xml:space="preserve"><value>{0} Indizierungslauf/-läufe eingereiht.</value></data>
+  <data name="UseModelTitle" xml:space="preserve"><value>{0} verwenden</value></data>
+  <data name="UseModelProfileNote" xml:space="preserve"><value>Legt das Embedding-Profil „{0}“ mit den Einstellungen des Modells an oder aktualisiert es (Aufgaben-Prompts, Pooling, Eingabelänge). Projekte verwenden es, wenn es der Standard ist oder auf der Projektseite ausgewählt wird.</value></data>
+  <data name="UseModelDimensions" xml:space="preserve"><value>Vektorgröße</value></data>
+  <data name="UseModelDimensionsHint" xml:space="preserve"><value>Kleinere Vektoren brauchen weniger Speicher und suchen schneller bei etwas geringerer Qualität; jede Größe ist ein eigener Vektorraum.</value></data>
+  <data name="UseModelSetDefault" xml:space="preserve"><value>Als Systemstandard festlegen (alle Projekte ohne eigenes Profil)</value></data>
+  <data name="UseModelNoProjects" xml:space="preserve"><value>Noch kein Projekt verwendet dieses Profil. Legen Sie es als Standard fest oder wählen Sie es auf einer Projektseite aus.</value></data>
+  <data name="UseModelAffected" xml:space="preserve"><value>{0} Projekt(e) verwenden dann dieses Modell: {1}</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} Chunks brauchen neue Vektoren – geschätzte Dauer ≈ {1} auf diesem Rechner (grobe Schätzung aus unter Last gemessenen Geschwindigkeiten).</value></data>
+  <data name="UseModelUpToDate" xml:space="preserve"><value>Alle Chunks haben bereits Vektoren dieses Modells.</value></data>
+  <data name="UseModelVectorsKept" xml:space="preserve"><value>Ein Modellwechsel erzeugt einen neuen Vektorraum; die betroffenen Projekte müssen neu eingebettet werden. Vektoren des bisherigen Modells bleiben erhalten, bis die tägliche Wartung Vektoren entfernt, die kein Profil mehr verwendet – ein Zurückwechseln davor erfordert keine Neuberechnung. Bis die neuen Vektoren vorliegen, findet die semantische Suche dieser Projekte nur bereits neu berechnete Chunks; die Stichwortsuche funktioniert weiter.</value></data>
+  <data name="ReembedNow" xml:space="preserve"><value>Jetzt neu berechnen (Indizierungsläufe für die betroffenen Projekte einreihen)</value></data>
+  <data name="UseModelNotInstalled" xml:space="preserve"><value>Das Modell ist noch nicht installiert. Laden Sie es im Katalog herunter; danach werden die betroffenen Projekte automatisch eingebettet (Einstellung „Nach einem Modell-Download automatisch indizieren“).</value></data>
+  <data name="UseModelApply" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="EstimateUnknown" xml:space="preserve"><value>unbekannt</value></data>
+  <data name="LicenseDialogTitle" xml:space="preserve"><value>Lizenz von {0}</value></data>
+  <data name="LicenseDialogText" xml:space="preserve"><value>{0} wird unter den {1} bereitgestellt. ContextIndex enthält das Modell nicht: Es wird auf Ihre Anforderung von {2} heruntergeladen, und seine Nutzung unterliegt diesen Bedingungen. Lesen Sie sie vor dem Download.</value></data>
+  <data name="LicenseOpen" xml:space="preserve"><value>{0} lesen</value></data>
+  <data name="LicenseAccept" xml:space="preserve"><value>Ich habe die {0} gelesen und akzeptiere sie.</value></data>
+  <data name="LicenseAcceptAndDownload" xml:space="preserve"><value>Akzeptieren und herunterladen</value></data>
+  <data name="AutoIndexAfterModelDownload" xml:space="preserve"><value>Nach einem Modell-Download automatisch indizieren</value></data>
+  <data name="AutoIndexAfterModelDownloadHint" xml:space="preserve"><value>Reiht Indizierungsläufe für Projekte ein, die das heruntergeladene Modell verwenden und noch Chunks ohne Vektoren haben (nicht für Projekte im manuellen Modus).</value></data>
+  <data name="ProjectProfileConsequence" xml:space="preserve"><value>Der Wechsel zu {0} erfordert neue Vektoren für {1} Chunks dieses Projekts (≈ {2} auf diesem Rechner). Alte Vektoren bleiben bis zur Wartung erhalten; bis dahin findet die semantische Suche dieses Projekts nur bereits neu berechnete Chunks.</value></data>
+  <data name="ProjectProfileNoReembed" xml:space="preserve"><value>Alle Chunks dieses Projekts haben bereits Vektoren von {0}; der Wechsel erfordert keine Neuberechnung.</value></data>
+  <data name="ProjectProfileAutoReembed" xml:space="preserve"><value>Beim Speichern wird ein Indizierungslauf eingereiht, der sie berechnet.</value></data>
+  <data name="ProjectProfileManualReembed" xml:space="preserve"><value>Das Projekt wird manuell indiziert: Starten Sie nach dem Speichern einen Indizierungslauf.</value></data>
+  <data name="ModelIsDefault" xml:space="preserve">
+    <value>Standardmodell</value>
+  </data>
+  <data name="ModelInUse" xml:space="preserve">
+    <value>In Verwendung</value>
+  </data>
   <data name="AllowProvisioningProbe" xml:space="preserve"><value>Bereitstellungstest erlauben</value></data>
   <data name="AllowProvisioningProbeHint" xml:space="preserve"><value>Der Test erstellt eine temporäre Datenbank (ci_probe_…), aktiviert pgvector, legt eine Tabelle an, verwendet sie und entfernt die Datenbank wieder. Ohne diese Option wird der Server nie verändert.</value></data>
   <data name="AlsoFoundIn" xml:space="preserve"><value>Identische Passage auch in:</value></data>

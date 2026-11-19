@@ -7,6 +7,7 @@
 @using ContextIndex.Core.Projects
 @using ContextIndex.Core.Settings
 @using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Indexing.Embedding
 @using ContextIndex.Modules.Knowledge
 @using ContextIndex.Modules.Knowledge.Projects
 @inject IIndexProgressTracker Progress
@@ -110,14 +111,24 @@ else
                          ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" />
             <Select TValue="string" Value="@(edit.EmbeddingProfileId ?? DefaultProfile)" ValueChanged="ProfileChanged" Label="@L["EmbeddingProfile"]" ReadOnly="@(!canManage)"
                     HelperText="@L["EmbeddingProfileHint"]">
-                <SelectOption Value="@DefaultProfile">@L["UseDefaultProfile"]</SelectOption>
+                <SelectOption Value="@DefaultProfile">@L["UseDefaultProfile"]@(profiles.FirstOrDefault(p => p.IsDefault) is { } defaultProfile ? $" ({defaultProfile.DisplayName})" : "")</SelectOption>
                 @foreach (var profile in profiles)
                 {
-                    <SelectOption Value="@profile.Id">@profile.DisplayName (@profile.Provider: @profile.Model)@(profile.Enabled ? "" : " – " + L["Disabled"])</SelectOption>
+                    <SelectOption Value="@profile.Id">@profile.DisplayName (@profile.Provider: @profile.Model)@Badge(profile)@(profile.Enabled ? "" : " – " + L["Disabled"])</SelectOption>
                 }
             </Select>
             <Checkbox Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
         </div>
+        @if (profileSwitch is { } change)
+        {
+            <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="profile-switch-consequence">
+                @(change.Pending > 0
+                    ? L["ProjectProfileConsequence", change.Profile.DisplayName, change.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(change.Profile, change.Pending)]
+                    : L["ProjectProfileNoReembed", change.Profile.DisplayName])
+                @(change.Pending > 0 ? " " + (edit.IndexingMode == IndexingMode.Manual ? L["ProjectProfileManualReembed"] : L["ProjectProfileAutoReembed"]) : "")
+                @(ModelAdvice.Catalog(change.Profile) is { } advised && Advice(advised) is { } adviceText ? " " + adviceText : "")
+            </Callout>
+        }
     </Section>
 
     <Section Description="@L["FoldersHint"]" data-testid="project-folders">
@@ -367,6 +378,7 @@ else
 
     private void SetProject(Project project)
     {
+        profileSwitch = null;
         original = project;
         edit = Clone(project);
         originalJson = JsonSerializer.Serialize(edit);
@@ -418,9 +430,34 @@ else
         _ => L["IndexingModeWatchHint"],
     };
 
-    private void ProfileChanged(string value)
+    private EmbeddingProfileUsage? profileSwitch;
+
+    private string Badge(EmbeddingProfile profile) =>
+        ModelAdvice.Catalog(profile) is { } model && ModelAdvice.BadgeKey(model.Recommendation) is { } key ? " · " + L[key] : "";
+
+    private string? Advice(ContextIndex.Infrastructure.Embeddings.CatalogModel model)
     {
-        if (edit is not null) edit.EmbeddingProfileId = value == DefaultProfile ? null : value;
+        var text = L[ModelAdvice.AdviceKey(model)];
+        return text.ResourceNotFound ? null : text.Value;
+    }
+
+    private string EstimateText(EmbeddingProfile profile, long chunks) =>
+        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? ModelAdvice.Duration(duration) : L["EstimateUnknown"].Value;
+
+    /// <summary>Selecting another profile shows what switching costs: chunks without vectors of the new model and the estimated time.</summary>
+    private async Task ProfileChanged(string value)
+    {
+        if (edit is null) return;
+        edit.EmbeddingProfileId = value == DefaultProfile ? null : value;
+        profileSwitch = null;
+        if (edit.EmbeddingProfileId == original?.EmbeddingProfileId) return;
+        var target = edit.EmbeddingProfileId is null ? profiles.FirstOrDefault(p => p.IsDefault) : profiles.FirstOrDefault(p => p.Id == edit.EmbeddingProfileId);
+        if (target is null || !target.Enabled) return;
+        await TryAsync(async () =>
+        {
+            await using var services = ScopeFactory.CreateAsyncScope();
+            profileSwitch = await services.ServiceProvider.Get<EmbeddingModelUsageService>().CountAsync(target, [Id], Aborted);
+        });
     }
 
     private void AddFolder()

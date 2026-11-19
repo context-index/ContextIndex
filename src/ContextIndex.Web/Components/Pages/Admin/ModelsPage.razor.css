@@ -26,3 +26,9 @@
     font-size: var(--ci-text-md);
     font-weight: 600;
 }
+
+/* The catalog model behind the default profile. */
+.ci-stack ::deep .ci-model-active {
+    border-color: var(--ci-accent);
+    box-shadow: inset 3px 0 0 var(--ci-accent);
+}
