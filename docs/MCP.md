@@ -78,7 +78,7 @@ or `"type": "http", "url": ".../mcp"` without `headers` in VS Code); the client 
 
 | Tool | Purpose | Key arguments |
 |---|---|---|
-| `search_knowledge` | hybrid/keyword/semantic search with excerpts and line citations | `query`, `projectIds`, `mode`, `page`, `pageSize` (≤50), `documentKinds`, `branch`, `pathPrefix`, `includeLinkedProjects`, `approvedOnly`, `committedOnly` |
+| `search_knowledge` | hybrid/keyword/semantic search with excerpts and line citations in one, several (`projectIds`) or all readable projects, also when they use different databases (SQLite, PostgreSQL); every result names `projectId`, `projectName`, `storage`, `source`, `path`, lines and `citation`; `failedProjects`/`partial` report projects whose database could not be searched | `query`, `projectIds`, `mode`, `page`, `pageSize` (≤50), `documentKinds`, `branch`, `pathPrefix`, `includeLinkedProjects`, `approvedOnly`, `committedOnly`, `collapseDuplicates` |
 | `get_document` | full text with line paging | `documentId` or `projectId`+`path`, `startLine`, `endLine`, `maxLines`, `includeOutline` |
 | `get_document_hierarchy` | numbered documentation tree with missing/ambiguous parents | `projectId`, `documentId`, `numberingPrefix`, `maxDepth`, `maxNodes` |
 | `get_table_details` | columns, keys, indexes, triggers, usages, documentation | `table`, `projectIds`, `includeInferred`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |

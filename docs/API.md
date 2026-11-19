@@ -28,7 +28,7 @@ problem responses (`400`, `401`, `403`, `404`, `429`, plus `409` where applicabl
 
 | Method & path | Purpose |
 |---|---|
-| `GET /api/v1/search?q=&mode=hybrid|keyword|semantic&project=&kind=&branch=&pathPrefix=&approvedOnly=&committedOnly=&includeLinked=&page=&pageSize=` | Search (default hybrid, 10/page, max 50). Repeat `project`/`kind` for several values. |
+| `GET /api/v1/search?q=&mode=hybrid|keyword|semantic&project=&kind=&branch=&pathPrefix=&approvedOnly=&committedOnly=&includeLinked=&collapseDuplicates=&page=&pageSize=` | Search (default hybrid, 10/page, max 50) in one, several or all readable projects — each in its own database. Repeat `project`/`kind` for several values. Results carry `projectName`, `storage` and `citation`; `failedProjects`/`partial` report databases that could not be searched. |
 | `GET /api/v1/documents/{id}?startLine=&endLine=&maxLines=&outline=` | Document text with line paging (default 400 lines). |
 | `GET /api/v1/projects/{projectId}/document?path=` | Document by path (`source/relative/path` or `relative/path`). |
 | `GET /api/v1/projects/{projectId}/documents?pathPrefix=&kind=&offset=&limit=` | List documents. |
@@ -77,6 +77,137 @@ Plugins (administrators, browser session, `X-Requested-With: ContextIndex` for c
 | `DELETE /api/v1/admin/plugins/approvals/{sha256}` | Revoke the database approval and deactivate (`deactivated`, or `restart-required` for connector/embedding plugins). Configuration approvals: 409. |
 | `POST /api/v1/admin/plugins/rescan` | Re-scan the directory; activate approved plugins that are not loaded, deactivate loaded plugins without approval. |
 | `POST /api/v1/admin/plugins/reindex` | Queue an indexing run for every project (`{"fullRebuild": false}`), 202. |
+
+## Database connectors, project databases and migrations
+
+Interactive administrator sessions only — API keys (also an administrator's), OAuth tokens and maintainers get `403`; the
+administrator role is re-checked in the database per request; state changes need `X-Requested-With: ContextIndex`. Responses never
+contain passwords or connection strings. Concepts, safety rules and the PostgreSQL preparation: [DATABASE.md](DATABASE.md).
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/admin/database-connectors` | Connector types (`postgresql`) with `supported` and the single `profile` (or null). |
+| `GET /api/v1/admin/database-connectors/root-certificates` | Certificate files in `<data>/certificates` that a profile may reference. |
+| `GET/POST/PUT/DELETE /api/v1/admin/database-connectors/{type}` | Read, create (`201`; `409` when a profile exists — one per type, also under concurrency), edit (blank `password` keeps the stored one; send `version`), remove (`409` while projects use the server). |
+| `POST /api/v1/admin/database-connectors/{type}/test` | Connection checks of the saved profile (`{}`) or of unsaved values (`{"draft": {…}}`); `allowProvisioningProbe: true` authorizes a temporary database. |
+| `GET/PUT /api/v1/admin/storage/defaults` | Database of new projects: `{"defaultProvider": "sqlite"}` (`postgresql`, or `shared` in compatibility mode). |
+| `GET /api/v1/admin/storage/databases?projectId=` | Project databases (active, retired, failed) with provider, location, slot and health. |
+| `DELETE /api/v1/admin/storage/databases/{id}?confirmProjectName=` | Remove a retired or failed database permanently. |
+| `GET /api/v1/admin/storage/jobs?projectId=`, **GET** `/api/v1/admin/storage/jobs/{id}` | Migration and reindexing jobs: progress, phase, message, error, validation report. |
+| `GET /api/v1/manage/projects/{projectId}/storage` | Provider, health, size, last connection check, indexing and migration status (project managers; `location` for administrators). |
+| `POST /api/v1/manage/projects/{projectId}/storage/check` | Check the connection to the project database now. |
+| `POST /api/v1/manage/projects/{projectId}/storage/plan` | `{"targetProvider": "postgresql", "method": "copy"}` → estimates, warnings, blockers. |
+| `POST /api/v1/manage/projects/{projectId}/storage/change` | `{"targetProvider": "sqlite", "method": "copy" \| "reindex", "confirmed": true, "confirmProjectName": "<project name>"}` → `202` with the job (`Location`: the job). |
+| `POST /api/v1/manage/projects/{projectId}/storage/revert` | `{"storageId": "<retired database>" \| null, "confirmProjectName": "…"}` — reactivate an earlier database (null: the shared tables). |
+| `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` | `{"confirmProjectName": "…"}` — remove the rows a project left in the shared tables. |
+
+`POST /api/v1/manage/projects` accepts `storage=sqlite|postgresql|shared`; when PostgreSQL cannot provision the project database
+nothing is created and the response is `409` with `code: "storage-unavailable"`, `reasons` and `fallbackProvider: "sqlite"`;
+`storage=sqlite&fallbackConfirmed=true&fallbackReason=…` then creates the project on SQLite (audited). Calls that need an unavailable
+project database return `503` with `code: "project-database-unavailable"`.
+
+The examples below are responses recorded by `StorageApiTests` (`CONTEXTINDEX_API_EXAMPLES=<file>`); ids and times differ per run.
+
+Create the PostgreSQL profile — **POST** `/api/v1/admin/database-connectors/postgresql`
+`{"host": "127.0.0.1", "port": 1, "username": "ci_owner", "password": "…", "sslMode": "prefer", "certificateValidation": "full", "connectTimeoutSeconds": 2}` → `201`:
+
+```json
+{
+  "id": "61202597-859b-4aba-b642-f67e9b6656fc", "connectorType": "postgresql", "name": "PostgreSQL", "host": "127.0.0.1", "port": 1,
+  "username": "ci_owner", "hasPassword": true, "hasRuntimePassword": false, "sslMode": "prefer", "certificateValidation": "full",
+  "connectTimeoutSeconds": 2, "commandTimeoutSeconds": 120, "maintenanceDatabase": "postgres", "createdBy": "admin",
+  "projectDatabaseCount": 0, "version": "1c264e55914242848bca2b531a359c77"
+}
+```
+
+A second `POST` → `409`: `{"title": "Conflict", "status": 409, "detail": "A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed."}`
+
+Test the saved profile (server unreachable) — **POST** `/api/v1/admin/database-connectors/postgresql/test` `{}` → `200` (abridged):
+
+```json
+{
+  "checks": [
+    { "id": "connectivity", "status": "Failed", "message": "127.0.0.1:1 did not respond within 2 seconds. Check host name, port and firewall." },
+    { "id": "authentication", "status": "Unknown", "message": "Not tested (the server could not be reached)." },
+    { "id": "create-database", "status": "Unknown", "message": "Not tested (no connection)." },
+    { "id": "runtime-role", "status": "Unknown", "message": "No separate runtime role is configured: the provisioning role also reads and writes project databases." },
+    { "id": "provisioning-probe", "status": "Unknown", "message": "Not run. Authorize the provisioning test to create and remove a temporary database." }
+  ],
+  "elapsedMs": 2031, "canProvision": false, "reachable": false
+}
+```
+
+Against a prepared server every check reports `Verified`, e.g. `{"id": "tls", "status": "Verified", "message": "TLSv1.3 (TLS_AES_256_GCM_SHA384); certificate and host name validated."}`
+and `{"id": "pgvector-installable", "status": "Verified", "message": "pgvector 0.8.1 is installed in template1: new project databases inherit it."}`.
+
+Plan a database change — **POST** `/api/v1/manage/projects/api-b/storage/plan` `{"targetProvider": "sqlite", "method": "copy"}` → `200` (abridged):
+
+```json
+{
+  "projectId": "api-b", "projectName": "api-b",
+  "current": { "projectId": "api-b", "provider": "Sqlite", "layout": "Dedicated", "state": "active", "label": "sqlite" },
+  "targetProvider": "sqlite", "method": "copy", "canStart": true, "blockers": [],
+  "warnings": [
+    "Copying keeps documents, chunks, facts, relationships, analyzer state and vectors with their identifiers inside the new database. Knowledge ids shown in links or bookmarks change because they include the database slot.",
+    "The current database is kept unchanged until the new one is validated, and is not deleted automatically afterwards."
+  ],
+  "source": { "documents": 1, "chunks": 1, "sections": 1, "entities": 2, "relations": 1, "resolvedRelations": 0, "embeddingsByModel": {}, "contentBytes": 46,
+              "documentFingerprint": "6d8f04c82f6638da248308919b9553228b6c7f43f30ec840a6c73fed1ed9b534" },
+  "estimatedBytes": 4196016, "freeBytes": 87030722560, "estimatedSeconds": 5, "embeddingModels": []
+}
+```
+
+Start it — **POST** `/api/v1/manage/projects/api-b/storage/change` `{"targetProvider": "sqlite", "method": "copy", "confirmed": true, "confirmProjectName": "api-b"}`
+→ `202`; a wrong name → `400`. The job when finished — **GET** `/api/v1/admin/storage/jobs/{id}` (abridged):
+
+```json
+{
+  "id": "08b6ae56-2191-433f-9ff4-6d61d4aa51dc", "projectId": "api-b", "method": "copy", "status": "succeeded", "targetProvider": "sqlite",
+  "progress": 100, "phase": "completed",
+  "message": "The project now uses the new database. The previous database was kept and can be reactivated or removed by an administrator.",
+  "validation": {
+    "checks": [
+      { "name": "documents", "passed": true, "detail": "1 of 1" }, { "name": "relations", "passed": true, "detail": "1 of 1" },
+      { "name": "content", "passed": true, "detail": "document paths and content hashes match" },
+      { "name": "search", "passed": true, "detail": "keyword search for \"warehouse\" finds src/b.md" }
+    ],
+    "passed": true
+  }
+}
+```
+
+Project database status — **GET** `/api/v1/manage/projects/api-fallback/storage`:
+
+```json
+{
+  "projectId": "api-fallback", "storage": "sqlite", "provider": "sqlite", "layout": "dedicated", "state": "active", "sizeBytes": 147456,
+  "location": "api-fallback-a37ff55f.db", "databaseId": "57d83bbc-48ee-48ce-8faa-eba8ae4c8b96", "fallbackReason": "no connector",
+  "schemaVersion": 1, "indexingRunning": false, "sharedCopyDocuments": 0
+}
+```
+
+Federated search over two project databases — **GET** `/api/v1/search?q=ledger%20warehouse&mode=keyword&project=api-a&project=api-b` (abridged):
+
+```json
+{
+  "query": "ledger warehouse", "modeRequested": "keyword", "modeUsed": "keyword", "totalResults": 2, "projectsSearched": ["api-a", "api-b"],
+  "results": [
+    { "documentId": 1099511627777, "projectId": "api-a", "projectName": "api-a", "storage": "sqlite", "source": "src", "path": "a.md",
+      "startLine": 1, "endLine": 3, "excerpt": "The ledger reconciles warehouse invoices.", "score": 1, "matchedBy": "keyword",
+      "citation": "api-a/src/a.md:1-3", "alsoFoundIn": [] },
+    { "documentId": 3298534883329, "projectId": "api-b", "projectName": "api-b", "storage": "sqlite", "source": "src", "path": "b.md",
+      "startLine": 1, "endLine": 3, "excerpt": "The ledger exports warehouse reports.", "score": 0.9839, "matchedBy": "keyword",
+      "citation": "api-b/src/b.md:1-3", "alsoFoundIn": [] }
+  ],
+  "projects": [ { "id": "api-a", "name": "api-a", "storage": "sqlite", "status": "searched" },
+                { "id": "api-b", "name": "api-b", "storage": "sqlite", "status": "searched" } ],
+  "failedProjects": [], "partial": false
+}
+```
+
+When a project database fails, the search still answers: that project is listed in `failedProjects`
+(`{"projectId": "beta", "reason": "The SQLite knowledge database of project 'beta' is unavailable. …"}`), `partial` is `true` and its
+entry in `projects` has `"status": "failed"`.
 
 ## Monitoring and observability
 

@@ -82,6 +82,17 @@ Windows, or with a certificate configured via `ContextIndex:DataProtection:Certi
 database bootstrap alike). On Linux/macOS without a certificate
 they are stored unencrypted: restrict the data directory to the service account (it also contains the database and mirrors).
 
+**Database connectors and project databases.** The PostgreSQL connection profile (one per connector type) and everything that
+changes where knowledge is stored — connection tests, provisioning defaults, database changes, rollbacks and removals — require an
+interactive administrator session (re-checked in the database); API keys (also an administrator's), OAuth access tokens, read-only
+MCP keys and maintainers are refused, and no MCP tool accepts connection strings or touches storage. Connector passwords (provisioning
+and runtime role) are encrypted with the Data Protection key ring, never returned, displayed again, logged, audited or exported in
+diagnostics; connection strings exist only in server memory. A restricted runtime role (no `CREATEDB`, no DDL, `CONNECT` revoked from
+`PUBLIC`) is used for all reads and writes of PostgreSQL project databases. Connection tests do not modify the server unless the
+administrator explicitly authorizes the provisioning test. Project databases are isolated: each project's knowledge is only read
+from its own database, every requested project of a federated search is authorized individually, and results of other projects are
+discarded before a response is built. See [DATABASE.md](DATABASE.md).
+
 Deleting a project cancels its indexing, and removes its index data, runs, diagnostics, permissions and API-key project scopes (keys
 that were scoped only to that project are revoked); the audit log is kept. Indexing of a project is serialized across processes
 (web host and CLI) with a lock file in `<data>/locks`.
@@ -90,7 +101,8 @@ that were scoped only to that project are revoked); the audit log is kept. Index
 
 Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
 creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
-rejected refreshes, project changes, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
+rejected refreshes, project changes, database connector changes and tests, project database provisioning, SQLite fallback confirmations, database
+changes, rollbacks and removals, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
 failures, model downloads, monitoring settings changes, reference query changes, diagnostics package downloads and manual
 monitoring retention runs, `contextindex unlock` and `reset-password`) are written to the audit log
 (UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries

@@ -16,10 +16,10 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
 
-    private async Task<TestEnvironment> CreateEnvironmentAsync(DatabaseConnectorRequest? profile = null)
+    private async Task<TestEnvironment> CreateEnvironmentAsync(DatabaseConnectorRequest? profile = null, Dictionary<string, string?>? settings = null)
     {
         PostgresConnectorServer.SkipUnlessConfigured();
-        var env = await TestEnvironment.CreateAsync();
+        var env = await TestEnvironment.CreateAsync(settingsOverrides: settings);
         server.InstallRootCertificate(env);
         await env.WithScopeAsync(sp => sp.GetRequiredService<DatabaseConnectorService>().CreateAsync(Admin, ConnectorTypes.PostgreSql,
             profile ?? server.Profile(), Ct));
@@ -209,6 +209,27 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
         // The PostgreSQL database is kept (not deleted automatically).
         var postgres = databases.Single(d => d.Provider == StorageProviderKind.PostgreSql);
         Assert.Equal(1L, await server.ScalarAsync<long>($"SELECT COUNT(*) FROM pg_database WHERE datname = '{postgres.Location}'"));
+    }
+
+    [Fact]
+    public async Task Postgresql_project_databases_stay_within_the_connection_budget()
+    {
+        await using var env = await CreateEnvironmentAsync(settings: new() { ["ContextIndex:Storage:PostgresMaxOpenDatabases"] = "2" });
+        var ids = new[] { "bud-a", "bud-b", "bud-c", "bud-d" };
+        foreach (var id in ids) await CreateAndIndexAsync(env, id, new ProjectStorageRequest { Provider = "postgresql" });
+        var pool = env.Services.GetRequiredService<KnowledgeStorePool>();
+        for (var i = 0; i < 3; i++)
+        {
+            var response = await env.WithScopeAsync(sp => sp.GetRequiredService<SearchService>().SearchAsync(Admin,
+                new SearchRequest { Query = "warehouse ledger courier", Projects = ids, PageSize = 20 }, Ct));
+            Assert.Empty(response.FailedProjects);
+            Assert.Equal(ids.Order(), response.Results.Select(r => r.ProjectId).Distinct().Order());
+            Assert.InRange(pool.Snapshot().Count(d => d.Provider == StorageProviderKind.PostgreSql && d.Connected), 0, 2);
+        }
+        var databases = (await Task.WhenAll(ids.Select(id => DatabasesAsync(env, id)))).SelectMany(d => d).Select(d => d.Location).ToList();
+        var connections = await server.ScalarAsync<long>(
+            $"SELECT COUNT(*) FROM pg_stat_activity WHERE datname IN ({string.Join(",", databases.Select(d => "'" + d + "'"))})");
+        Assert.InRange(connections, 0, 2 * (4 + 1));
     }
 
     private const Core.Indexing.IndexRunStatus IndexRunStatusSucceeded = Core.Indexing.IndexRunStatus.Succeeded;

@@ -41,8 +41,8 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
         var report = new StringBuilder();
         report.AppendLine(CultureInfo.InvariantCulture, $"### {layout.Label} (management: {database}, {DateTimeOffset.Now:yyyy-MM-dd HH:mm})");
         report.AppendLine();
-        report.AppendLine("| Projects | Index total s | Files/s | Chunks/s | Embed chunks/s | Search p50 ms | Search p95 ms | Cross p50 ms | Cross p95 ms | Impact p50 ms | Managed MB | Working set MB |");
-        report.AppendLine("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+        report.AppendLine("| Projects | Index total s | Files/s | Chunks/s | Embed chunks/s | Search p50 ms | Search p95 ms | Cross p50 ms | Cross p95 ms | Impact p50 ms | Impact (one project) p50 ms | Managed MB | Working set MB |");
+        report.AppendLine("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
         foreach (var n in counts!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse))
         {
             var row = await RunAsync(n, layout.Settings, database);
@@ -70,6 +70,39 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
     private static async Task<string> RunAsync(int projectCount, Dictionary<string, string?> settings, TestDatabase database)
     {
         await using var env = await TestEnvironment.CreateAsync(database: database, settingsOverrides: settings);
+        await ConfigureStorageAsync(env);
+        try
+        {
+            return await MeasureAsync(env, projectCount);
+        }
+        finally
+        {
+            await DropPostgresProjectDatabasesAsync(env);
+        }
+    }
+
+    /// <summary>Removes the PostgreSQL project databases the run provisioned.</summary>
+    private static async Task DropPostgresProjectDatabasesAsync(TestEnvironment env)
+    {
+        using var scope = env.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        var databases = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().ProjectDatabases
+                .Where(d => d.Provider == ContextIndex.Core.Storage.StorageProviderKind.PostgreSql));
+        if (databases.Count == 0) return;
+        var connectors = sp.GetRequiredService<ContextIndex.Infrastructure.Storage.DatabaseConnectorService>();
+        var settings = await connectors.GetSettingsAsync(ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql, CancellationToken.None);
+        if (settings is null) return;
+        var pool = env.Services.GetRequiredService<ContextIndex.Infrastructure.Storage.KnowledgeStorePool>();
+        foreach (var database in databases)
+        {
+            await pool.CloseAsync(database.Id);
+            await connectors.Driver(ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql).DropDatabaseAsync(settings, database.Location, CancellationToken.None);
+        }
+    }
+
+    private static async Task<string> MeasureAsync(TestEnvironment env, int projectCount)
+    {
         var ids = Enumerable.Range(0, projectCount).Select(i => $"bench-{i:D2}").ToList();
         for (var i = 0; i < ids.Count; i++)
         {
@@ -99,6 +132,7 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
         var single = new List<double>();
         var cross = new List<double>();
         var impact = new List<double>();
+        var localImpact = new List<double>();
         for (var q = 0; q < Queries; q++)
         {
             var query = $"{Words[q % Words.Length]} {Words[(q * 7 + 3) % Words.Length]} service";
@@ -109,6 +143,10 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
             if (q < 10)
                 impact.Add(await TimeAsync(env, sp => sp.GetRequiredService<GraphService>().AnalyzeImpactAsync(TestEnvironment.Admin,
                     new ImpactRequest { Key = "table:bench.orders", Depth = 3, MaxNodes = 300 }, CancellationToken.None)));
+            // A class that only its own project contains (the usual case): databases without the key are skipped.
+            if (q < 10)
+                localImpact.Add(await TimeAsync(env, sp => sp.GetRequiredService<GraphService>().AnalyzeImpactAsync(TestEnvironment.Admin,
+                    new ImpactRequest { Key = $"type:bench.p{q % projectCount}.service{q % projectCount}x3", Depth = 3, MaxNodes = 300 }, CancellationToken.None)));
         }
 
         var managed = GC.GetTotalMemory(forceFullCollection: true) / 1024.0 / 1024.0;
@@ -119,7 +157,30 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
         return string.Create(CultureInfo.InvariantCulture,
             $"| {projectCount} | {seconds:F1} | {files / seconds:F1} | {chunks / seconds:F0} | {(embedMs > 0 ? embedded * 1000.0 / embedMs : 0):F0} | " +
             $"{Percentile(single, 50):F1} | {Percentile(single, 95):F1} | {Percentile(cross, 50):F1} | {Percentile(cross, 95):F1} | " +
-            $"{Percentile(impact, 50):F1} | {managed:F0} | {workingSet:F0} |");
+            $"{Percentile(impact, 50):F1} | {Percentile(localImpact, 50):F1} | {managed:F0} | {workingSet:F0} |");
+    }
+
+    /// <summary>
+    /// CONTEXTINDEX_BENCHMARK_STORAGE: sqlite (default), shared (compatibility mode, needs AllowSharedStorage) or postgresql (with
+    /// CONTEXTINDEX_BENCHMARK_CONNECTOR, a PostgreSQL connection string used as the connector profile).
+    /// </summary>
+    private static async Task ConfigureStorageAsync(TestEnvironment env)
+    {
+        var storage = Environment.GetEnvironmentVariable("CONTEXTINDEX_BENCHMARK_STORAGE") ?? "sqlite";
+        using var scope = env.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        if (storage == "postgresql")
+        {
+            var builder = new Npgsql.NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("CONTEXTINDEX_BENCHMARK_CONNECTOR"));
+            await sp.GetRequiredService<ContextIndex.Infrastructure.Storage.DatabaseConnectorService>().CreateAsync(TestEnvironment.Admin, ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql,
+                new ContextIndex.Infrastructure.Storage.DatabaseConnectorRequest
+                {
+                    Host = builder.Host, Port = builder.Port, Username = builder.Username, Password = builder.Password ?? "trust",
+                    SslMode = ContextIndex.Infrastructure.Storage.ConnectorSslModes.Prefer,
+                }, CancellationToken.None);
+        }
+        await sp.GetRequiredService<ContextIndex.Infrastructure.Storage.ProjectStorageSettings>().SaveDefaultsAsync(
+            new ContextIndex.Infrastructure.Storage.ProjectStorageDefaults { DefaultProvider = storage }, "benchmark", CancellationToken.None);
     }
 
     private static async Task<double> TimeAsync<T>(TestEnvironment env, Func<IServiceProvider, Task<T>> action)

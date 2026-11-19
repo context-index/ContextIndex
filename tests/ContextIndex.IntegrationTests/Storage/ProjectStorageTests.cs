@@ -8,6 +8,7 @@ using ContextIndex.Modules.Knowledge.Search;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using static ContextIndex.IntegrationTests.Storage.StorageTestSupport;
 
 namespace ContextIndex.IntegrationTests.Storage;
@@ -246,6 +247,22 @@ public sealed class ProjectStorageTests
         // Scores are normalized to the best result and never increase from page to page.
         var scores = all.Select(r => r.Score).ToList();
         Assert.Equal(scores.OrderByDescending(s => s), scores);
+    }
+
+    [Fact]
+    public async Task Listing_projects_uses_split_queries_without_ef_core_warnings()
+    {
+        var logs = new LogCapture();
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddLogging(b => b.AddProvider(logs)));
+        await CreateAndIndexAsync(env, "alpha", null);
+        await env.WithScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<ContextIndex.Modules.Knowledge.Projects.ProjectInfoService>().ListAsync(Admin, Ct);
+            await sp.GetRequiredService<ContextIndex.Modules.Knowledge.Projects.ProjectInfoService>().GetAsync(Admin, "alpha", Ct);
+            await sp.GetRequiredService<ProjectService>().ListAsync(Admin, Ct);
+            return await sp.GetRequiredService<ProjectService>().GetAsync(Admin, "alpha", Ct);
+        });
+        Assert.DoesNotContain("QuerySplittingBehavior", logs.AllText);
     }
 
     [Fact]

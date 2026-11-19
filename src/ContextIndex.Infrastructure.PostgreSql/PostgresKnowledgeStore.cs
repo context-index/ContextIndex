@@ -76,7 +76,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
         var builder = new NpgsqlConnectionStringBuilder(connectionString);
         host = builder.Host ?? "";
         database = builder.Database ?? builder.Username ?? "";
-        schemaSource = string.IsNullOrEmpty(schemaConnectionString) ? dataSource : BuildDataSource(schemaConnectionString, 2);
+        schemaSource = string.IsNullOrEmpty(schemaConnectionString) ? dataSource : BuildDataSource(schemaConnectionString, 1);
     }
 
     private static NpgsqlDataSource BuildDataSource(string connectionString, int? maxPoolSize)
@@ -88,7 +88,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
             builder.ConnectionStringBuilder.MaxPoolSize = size;
             builder.ConnectionStringBuilder.MinPoolSize = 0;
             // Idle connections of inactive project databases are closed quickly.
-            builder.ConnectionStringBuilder.ConnectionIdleLifetime = 60;
+            builder.ConnectionStringBuilder.ConnectionIdleLifetime = 15;
+            builder.ConnectionStringBuilder.ConnectionPruningInterval = 5;
         }
         builder.UseVector();
         return builder.Build();
@@ -117,6 +118,13 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
             await using var runtime = await dataSource.OpenConnectionAsync(cancellationToken);
             await runtime.ReloadTypesAsync(cancellationToken);
         }
+    }
+
+    public ValueTask ReleaseIdleConnectionsAsync()
+    {
+        dataSource.Clear();
+        if (!ReferenceEquals(schemaSource, dataSource)) schemaSource.Clear();
+        return ValueTask.CompletedTask;
     }
 
     public void Dispose()

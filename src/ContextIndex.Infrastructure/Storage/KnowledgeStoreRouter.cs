@@ -19,6 +19,7 @@ public sealed class KnowledgeStoreRouter(
     KnowledgeStorePool pool,
     ContextIndexOptions options,
     ProjectDatabaseLocator locator,
+    KeyDigestCache digests,
     ILogger<KnowledgeStoreRouter> logger) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer
 {
     private const int RrfK = 60;
@@ -98,9 +99,10 @@ public sealed class KnowledgeStoreRouter(
     /// databases are reported (per project) and skipped; without one, the first failure is thrown.
     /// </summary>
     private async Task<List<(Group Group, T Result)>> FanOutAsync<T>(IEnumerable<string> projectIds, PartialFailureCollector? failures,
-        Func<IKnowledgeStore, Group, CancellationToken, Task<T>> query, CancellationToken cancellationToken)
+        Func<IKnowledgeStore, Group, CancellationToken, Task<T>> query, CancellationToken cancellationToken, Func<Group, bool>? skip = null)
     {
         var groups = await GroupAsync(projectIds, failures, cancellationToken);
+        if (skip is not null) groups = groups.Where(g => !skip(g)).ToList();
         if (groups.Count == 0) return [];
         if (groups.Count == 1 && failures is null)
         {
@@ -228,6 +230,7 @@ public sealed class KnowledgeStoreRouter(
         {
             long? existing = document.ExistingId is { } id && KnowledgeIds.SlotOf(id) == slot ? KnowledgeIds.LocalOf(id) : null;
             var write = existing == document.ExistingId ? document : CopyWithExistingId(document, existing);
+            digests.Invalidate(slot);
             return KnowledgeIds.Encode(slot, await handle.Store.UpsertDocumentAsync(write, cancellationToken));
         }
     }
@@ -257,7 +260,10 @@ public sealed class KnowledgeStoreRouter(
             var (handle, _) = await OpenSlotAsync(group.Key, cancellationToken);
             if (handle is null) continue;
             using (handle)
+            {
+                digests.Invalidate(group.Key);
                 await handle.Store.ReplaceAnalysisAsync(group.Select(r => r with { DocumentId = KnowledgeIds.LocalOf(r.DocumentId) }).ToList(), cancellationToken);
+            }
         }
     }
 
@@ -267,13 +273,15 @@ public sealed class KnowledgeStoreRouter(
         {
             var (handle, _) = await OpenSlotAsync(slot, cancellationToken);
             if (handle is null) continue;
+            digests.Invalidate(slot);
             using (handle) await handle.Store.DeleteDocumentsAsync(ids, cancellationToken);
         }
     }
 
     public async Task DeleteSourceAsync(string projectId, Guid sourceId, CancellationToken cancellationToken)
     {
-        var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
+        var (handle, slot) = await OpenProjectAsync(projectId, cancellationToken);
+        digests.Invalidate(slot);
         using (handle) await handle.Store.DeleteSourceAsync(projectId, sourceId, cancellationToken);
     }
 
@@ -288,6 +296,7 @@ public sealed class KnowledgeStoreRouter(
         var route = await catalog.RouteAsync(projectId, cancellationToken);
         if (route.UnavailableReason is not null) return;
         using var handle = await OpenAsync(route.Database, cancellationToken);
+        digests.Invalidate(route.Slot);
         await handle.Store.DeleteProjectAsync(projectId, cancellationToken);
     }
 
@@ -353,6 +362,7 @@ public sealed class KnowledgeStoreRouter(
         {
             var (handle, _) = await OpenSlotAsync(group.Key, cancellationToken);
             if (handle is null) continue;
+            digests.Invalidate(group.Key);
             using (handle)
                 await handle.Store.UpdateResolutionsAsync(group.Select(r => r with { RelationId = KnowledgeIds.LocalOf(r.RelationId) }).ToList(), cancellationToken);
         }
@@ -513,8 +523,13 @@ public sealed class KnowledgeStoreRouter(
             return (await handle.Store.FindEntitiesAsync(query with { ProjectIds = groups[0].Projects }, cancellationToken)).Select(e => Encode(groups[0].Slot, e)).ToList();
         }
         var window = query with { Offset = 0, Limit = query.Offset + query.Limit };
-        var results = await FanOutAsync(query.ProjectIds, null, (store, group, ct) => store.FindEntitiesAsync(window with { ProjectIds = group.Projects }, ct),
-            cancellationToken);
+        // Key and exact-name lookups skip project databases that cannot contain a match.
+        var selective = query.ProjectIds.Count > 1 && string.IsNullOrEmpty(query.NameContains)
+                        && (query.Keys is { Count: > 0 } || !string.IsNullOrEmpty(query.ExactName));
+        var results = await FanOutAsync(query.ProjectIds, null, async (store, group, ct) =>
+                selective && group.Database is not null && !await digests.MayContainAsync(group.Slot, store, query.Keys, query.ExactName, ct)
+                    ? [] : await store.FindEntitiesAsync(window with { ProjectIds = group.Projects }, ct),
+            cancellationToken, selective ? g => g.Database is not null && digests.CertainlyAbsent(g.Slot, query.Keys, query.ExactName) : null);
         return results.SelectMany(r => r.Result.Select(e => Encode(r.Group.Slot, e)))
             .OrderBy(e => e.Certainty).ThenBy(e => e.Key, StringComparer.Ordinal).ThenBy(e => e.Id)
             .Skip(query.Offset).Take(query.Limit).ToList();
@@ -525,8 +540,12 @@ public sealed class KnowledgeStoreRouter(
 
     public async Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken)
     {
-        var results = await FanOutAsync(query.ProjectIds, null, (store, group, ct) => store.GetRelationsAsync(query with { ProjectIds = group.Projects }, ct),
-            cancellationToken);
+        // Multi-project traversals skip project databases that contain none of the keys.
+        var selective = query.ProjectIds.Count > 1;
+        var results = await FanOutAsync(query.ProjectIds, null, async (store, group, ct) =>
+                selective && group.Database is not null && !await digests.MayContainAsync(group.Slot, store, query.Keys, null, ct)
+                    ? [] : await store.GetRelationsAsync(query with { ProjectIds = group.Projects }, ct),
+            cancellationToken, selective ? g => g.Database is not null && digests.CertainlyAbsent(g.Slot, query.Keys, null) : null);
         var rows = results.SelectMany(r => r.Result.Select(x => r.Group.Slot == 0 ? x
             : x with { Id = KnowledgeIds.Encode(r.Group.Slot, x.Id), DocumentId = KnowledgeIds.Encode(r.Group.Slot, x.DocumentId) }));
         return results.Count == 1 ? rows.ToList() : rows.OrderBy(r => r.Id).Take(query.Limit).ToList();

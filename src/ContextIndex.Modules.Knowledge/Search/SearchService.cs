@@ -267,9 +267,9 @@ public sealed class SearchService(
         {
             return await RelatedEntitiesAsync(scope, query, projects, cancellationToken);
         }
-        catch (ProjectStorageUnavailableException ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            logger.LogInformation("Related entities skipped: {Reason}", ex.Message);
+            logger.LogInformation(ex, "Related entities skipped: a project database could not be read");
             return [];
         }
     }

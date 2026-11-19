@@ -76,9 +76,15 @@ public sealed class ProjectStorageOptions
     /// <summary>Project databases unused for this long are closed (connections, caches and vector snapshots are released).</summary>
     public int IdleCloseMinutes { get; set; } = 10;
     /// <summary>Maximum pooled PostgreSQL connections per project database.</summary>
-    public int PostgresMaxPoolSizePerDatabase { get; set; } = 8;
+    public int PostgresMaxPoolSizePerDatabase { get; set; } = 2;
+    /// <summary>
+    /// PostgreSQL project databases connected (in use, or with idle pooled connections) at the same time; the idle connections of
+    /// further databases are closed. Together with the pool size this bounds the server connections ContextIndex uses: at most
+    /// this × (pool size + 1). Keep that below the server's max_connections.
+    /// </summary>
+    public int PostgresMaxOpenDatabases { get; set; } = 24;
     /// <summary>Project databases queried in parallel by one federated (cross-project) read.</summary>
-    public int FederatedQueryConcurrency { get; set; } = 8;
+    public int FederatedQueryConcurrency { get; set; } = 32;
     /// <summary>Time limit for one project database within a federated search; slower projects are reported as partial failures.</summary>
     public int ProjectQueryTimeoutSeconds { get; set; } = 30;
     /// <summary>How long assignments are cached before they are re-read (changes made by this process apply immediately).</summary>

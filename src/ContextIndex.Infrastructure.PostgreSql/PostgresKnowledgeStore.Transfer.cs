@@ -320,4 +320,24 @@ public sealed partial class PostgresKnowledgeStore
         while (await reader.ReadAsync(cancellationToken)) rows.Add(map(reader));
         return rows;
     }
+
+    public async Task<KnowledgeKeyDigest?> GetKeyDigestAsync(int maxKeys, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var tx = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+        var generationText = await connection.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT value FROM kn_meta WHERE key = 'generation'",
+            transaction: tx, cancellationToken: cancellationToken));
+        var generation = long.TryParse(generationText, System.Globalization.CultureInfo.InvariantCulture, out var g) ? g : 0;
+        var size = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+            "SELECT (SELECT COUNT(*) FROM kn_entities) + 3 * (SELECT COUNT(*) FROM kn_relations)", transaction: tx, cancellationToken: cancellationToken));
+        if (size > maxKeys) return null;
+        var keys = (await connection.QueryAsync<string>(new CommandDefinition("""
+            SELECT key FROM kn_entities UNION SELECT from_key FROM kn_relations UNION SELECT to_key FROM kn_relations
+            UNION SELECT resolved_key FROM kn_relations WHERE resolved_key IS NOT NULL
+            """, transaction: tx, cancellationToken: cancellationToken))).ToHashSet(StringComparer.Ordinal);
+        var names = (await connection.QueryAsync<string>(new CommandDefinition("SELECT DISTINCT name_lower FROM kn_entities", transaction: tx,
+            cancellationToken: cancellationToken))).ToHashSet(StringComparer.Ordinal);
+        await tx.CommitAsync(cancellationToken);
+        return new KnowledgeKeyDigest(generation, keys, names);
+    }
 }

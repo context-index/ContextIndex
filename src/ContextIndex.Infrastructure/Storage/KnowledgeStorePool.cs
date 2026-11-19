@@ -67,7 +67,8 @@ public sealed class StoreLease : IDisposable
     }
 }
 
-public sealed record OpenDatabaseInfo(Guid StorageId, string ProjectId, StorageProviderKind Provider, int Leases, DateTimeOffset LastUsed);
+/// <param name="Connected">False when the idle server connections were closed (PostgreSQL connection budget).</param>
+public sealed record OpenDatabaseInfo(Guid StorageId, string ProjectId, StorageProviderKind Provider, int Leases, DateTimeOffset LastUsed, bool Connected);
 
 /// <summary>
 /// Lazily opened project databases: a database is opened (and its schema checked once) on first use, shared by all callers,
@@ -84,6 +85,10 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     private readonly ILogger<KnowledgeStorePool> logger;
     private readonly TimeProvider time;
     private readonly ITimer sweeper;
+    /// <summary>PostgreSQL project databases in use at the same time (each holds a bounded connection pool).</summary>
+    private readonly SemaphoreSlim postgresSlots;
+    /// <summary>Databases whose schema was checked by this process (re-opening after eviction skips the check).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> initialized = new();
     private bool disposed;
 
     public KnowledgeStorePool(ProjectDatabaseLocator locator, ContextIndexOptions options, ILogger<KnowledgeStorePool> logger, TimeProvider? time = null)
@@ -93,7 +98,10 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         this.logger = logger;
         this.time = time ?? TimeProvider.System;
         sweeper = this.time.CreateTimer(_ => _ = SweepAsync(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+        postgresSlots = new SemaphoreSlim(PostgresLimit, PostgresLimit);
     }
+
+    private int PostgresLimit => Math.Clamp(options.PostgresMaxOpenDatabases, 1, 1000);
 
     public int OpenCount
     {
@@ -106,7 +114,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     public IReadOnlyList<OpenDatabaseInfo> Snapshot()
     {
         lock (gate)
-            return entries.Values.Select(e => new OpenDatabaseInfo(e.Database.Id, e.Database.ProjectId, e.Database.Provider, e.Leases, e.LastUsed)).ToList();
+            return entries.Values.Select(e => new OpenDatabaseInfo(e.Database.Id, e.Database.ProjectId, e.Database.Provider, e.Leases, e.LastUsed, !e.Parked)).ToList();
     }
 
     public async Task<StoreLease> AcquireAsync(ProjectDatabase database, CancellationToken cancellationToken)
@@ -124,7 +132,9 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         }
         try
         {
-            await entry.EnsureOpenAsync(locator, cancellationToken);
+            if (database.Provider == StorageProviderKind.PostgreSql) await entry.EnsureSlotAsync(postgresSlots, cancellationToken);
+            await entry.EnsureOpenAsync(locator, initialized, cancellationToken);
+            entry.Parked = false;
         }
         catch
         {
@@ -144,6 +154,8 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     public async Task CloseAsync(Guid storageId, TimeSpan? wait = null)
     {
         Entry? entry;
+        // An explicitly closed database (moved, deleted, replaced) is checked again when it is opened next time.
+        initialized.TryRemove(storageId, out _);
         lock (gate)
         {
             if (!entries.Remove(storageId, out entry)) return;
@@ -156,13 +168,23 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     private async Task TrimAsync()
     {
         List<Entry> victims;
+        List<Entry> parking;
         lock (gate)
         {
             var excess = entries.Count - Math.Max(1, options.MaxOpenDatabases);
-            if (excess <= 0) return;
-            victims = entries.Values.Where(e => e.Leases == 0).OrderBy(e => e.LastUsed).Take(excess).ToList();
+            victims = excess <= 0 ? [] : entries.Values.Where(e => e.Leases == 0).OrderBy(e => e.LastUsed).Take(excess).ToList();
             foreach (var victim in victims) entries.Remove(victim.Database.Id);
+            // PostgreSQL databases hold server connections: beyond the limit, the idle connections of idle databases are closed
+            // (connection budget); the data source stays, so using the database again needs no re-initialization.
+            var connected = entries.Values.Count(e => e.Database.Provider == StorageProviderKind.PostgreSql && !e.Parked);
+            // Most recently used first: federated reads walk all project databases in the same order, and parking the least recently
+            // used one would make every database of a large fan-out reconnect (cyclic access defeats LRU); this keeps a stable set connected.
+            parking = connected <= PostgresLimit ? []
+                : entries.Values.Where(e => e.Database.Provider == StorageProviderKind.PostgreSql && !e.Parked && e.Leases == 0)
+                    .OrderByDescending(e => e.LastUsed).Take(connected - PostgresLimit).ToList();
+            foreach (var entry in parking) entry.Parked = true;
         }
+        foreach (var entry in parking) await entry.ParkAsync(logger);
         foreach (var victim in victims) await victim.CloseAsync(logger);
     }
 
@@ -196,13 +218,29 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     internal sealed class Entry(ProjectDatabase database, KnowledgeStorePool pool)
     {
         private readonly SemaphoreSlim open = new(1, 1);
+        private readonly SemaphoreSlim slotLock = new(1, 1);
         private IKnowledgeStore? store;
         private int leases;
+        private bool holdsSlot;
 
         public ProjectDatabase Database { get; } = database;
         public DateTimeOffset LastUsed { get; private set; }
         public int Leases => Volatile.Read(ref leases);
         public bool Failed { get; private set; }
+        /// <summary>Idle connections closed because of the PostgreSQL connection budget.</summary>
+        public bool Parked { get; set; }
+
+        public async Task ParkAsync(ILogger logger)
+        {
+            try
+            {
+                if (store is { } current) await current.ReleaseIdleConnectionsAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogDebug(ex, "Releasing idle connections of {Project} failed", Database.ProjectId);
+            }
+        }
         public IKnowledgeStore Store => store ?? throw new InvalidOperationException("The project database is not open.");
 
         public void AddLease(DateTimeOffset now)
@@ -214,10 +252,43 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         public void Release()
         {
             LastUsed = pool.time.GetUtcNow();
-            Interlocked.Decrement(ref leases);
+            if (Interlocked.Decrement(ref leases) != 0 || Database.Provider != StorageProviderKind.PostgreSql) return;
+            slotLock.Wait();
+            try
+            {
+                if (holdsSlot && Volatile.Read(ref leases) == 0)
+                {
+                    holdsSlot = false;
+                    pool.postgresSlots.Release();
+                }
+            }
+            finally
+            {
+                slotLock.Release();
+            }
         }
 
-        public async Task EnsureOpenAsync(ProjectDatabaseLocator locator, CancellationToken cancellationToken)
+        /// <summary>Takes one of the PostgreSQL slots while the database has leases (waits up to a minute, then reports it as busy).</summary>
+        public async Task EnsureSlotAsync(SemaphoreSlim slots, CancellationToken cancellationToken)
+        {
+            await slotLock.WaitAsync(cancellationToken);
+            try
+            {
+                if (holdsSlot) return;
+                if (!await slots.WaitAsync(TimeSpan.FromMinutes(1), cancellationToken))
+                    throw new ProjectStorageUnavailableException(
+                        "Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).",
+                        Database.ProjectId);
+                holdsSlot = true;
+            }
+            finally
+            {
+                slotLock.Release();
+            }
+        }
+
+        public async Task EnsureOpenAsync(ProjectDatabaseLocator locator, System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> initialized,
+            CancellationToken cancellationToken)
         {
             if (store is not null) return;
             await open.WaitAsync(cancellationToken);
@@ -227,8 +298,12 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
                 var created = await locator.CreateStoreAsync(Database, cancellationToken);
                 try
                 {
-                    // Idempotent schema check (creates missing objects, applies knowledge schema upgrades).
-                    await created.InitializeAsync(cancellationToken);
+                    // Idempotent schema check (creates missing objects, applies knowledge schema upgrades), once per process.
+                    if (!initialized.ContainsKey(Database.Id))
+                    {
+                        await created.InitializeAsync(cancellationToken);
+                        initialized.TryAdd(Database.Id, 0);
+                    }
                 }
                 catch
                 {

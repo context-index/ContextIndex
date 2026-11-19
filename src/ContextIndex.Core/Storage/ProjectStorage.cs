@@ -58,7 +58,20 @@ public interface IProjectStorageDirectory
 }
 
 /// <summary>A physical knowledge database (the shared tables of the management database, or one project database).</summary>
-public interface IKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IKnowledgeTransfer, IAsyncDisposable;
+public interface IKnowledgeStore : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IKnowledgeTransfer, IAsyncDisposable
+{
+    /// <summary>
+    /// All entity keys, relation endpoint keys and lower-cased entity names of the database, or null when there are more than
+    /// <paramref name="maxKeys"/> (federated lookups skip databases that cannot contain a requested key or name).
+    /// </summary>
+    Task<KnowledgeKeyDigest?> GetKeyDigestAsync(int maxKeys, CancellationToken cancellationToken);
+
+    /// <summary>Closes idle pooled connections (server-side connection budget); the store stays usable.</summary>
+    ValueTask ReleaseIdleConnectionsAsync() => ValueTask.CompletedTask;
+}
+
+/// <param name="Generation">The database's change counter when the digest was read.</param>
+public sealed record KnowledgeKeyDigest(long Generation, IReadOnlySet<string> Keys, IReadOnlySet<string> Names);
 
 /// <summary>A project that could not be queried during a federated read, with a message that is safe to show to the caller.</summary>
 public sealed record ProjectFailure(string ProjectId, string Reason);

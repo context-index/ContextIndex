@@ -68,14 +68,21 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     /// </summary>
     internal const long MmapSizeBytes = 2L * 1024 * 1024 * 1024;
 
+    /// <summary>Native connections that already carry the session settings (pooled connections keep them).</summary>
+    private static readonly ConditionalWeakTable<SQLitePCL.sqlite3, object> Configured = new();
+    private static readonly object ConfiguredMarker = new();
+
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         var connection = new SqliteConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
+        // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
+        if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
         await using var pragma = connection.CreateCommand();
         pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
             $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)};";
         await pragma.ExecuteNonQueryAsync(cancellationToken);
+        if (connection.Handle is { } opened) Configured.AddOrUpdate(opened, ConfiguredMarker);
         return connection;
     }
 

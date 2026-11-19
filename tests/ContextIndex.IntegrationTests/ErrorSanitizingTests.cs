@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.Net;
 using ContextIndex.Core.Security;
 using Microsoft.AspNetCore.Components.Server;
@@ -75,13 +76,16 @@ public sealed class ErrorSanitizingTests : IClassFixture<ErrorSanitizingTests.Fi
         var client = fixture.CreateKeyClient(fixture.AdminKey);
         await using (await fixture.BreakKnowledgeStoreAsync())
         {
-            foreach (var path in new[] { "/api/v1/projects/alpha/documents", "/api/v1/search?mode=keyword&q=zanzibar" })
-            {
-                var response = await client.GetAsync(path);
-                Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-                Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-                AssertNoInternals(await response.Content.ReadAsStringAsync());
-            }
+            var response = await client.GetAsync("/api/v1/projects/alpha/documents");
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            AssertNoInternals(await response.Content.ReadAsStringAsync());
+
+            // A federated search reports the failing project database as a partial failure with a safe reason.
+            var search = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/v1/search?mode=keyword&q=zanzibar");
+            Assert.True(search.GetProperty("partial").GetBoolean());
+            foreach (var failure in search.GetProperty("failedProjects").EnumerateArray()) AssertNoInternals(failure.GetRawText());
+            foreach (var warning in search.GetProperty("warnings").EnumerateArray()) AssertNoInternals(warning.GetRawText());
         }
         // ... but the details are in the server log for the operator.
         Assert.Contains(fixture.Logs.Entries, e => e.Contains("no such table", StringComparison.OrdinalIgnoreCase));
@@ -94,11 +98,18 @@ public sealed class ErrorSanitizingTests : IClassFixture<ErrorSanitizingTests.Fi
         var client = fixture.CreateKeyClient(fixture.AdminKey);
         await using (await fixture.BreakKnowledgeStoreAsync())
         {
-            var response = await WebTestFactory.CallMcpToolAsync(client, "search_knowledge", new { query = "zanzibar", mode = "keyword" });
+            var response = await WebTestFactory.CallMcpToolAsync(client, "get_document", new { projectId = "alpha", path = "src/alpha.md" });
             var text = WebTestFactory.McpText(response, out var isError);
             Assert.True(isError);
             Assert.Contains(SafeErrors.GenericMessage, text, StringComparison.Ordinal);
             AssertNoInternals(response.GetRawText());
+
+            // search_knowledge answers with the failing project listed as a partial failure (safe reason, no internals).
+            var search = WebTestFactory.McpText(await WebTestFactory.CallMcpToolAsync(client, "search_knowledge", new { query = "zanzibar", mode = "keyword" }), out var searchError);
+            Assert.False(searchError);
+            using var json = System.Text.Json.JsonDocument.Parse(search);
+            Assert.True(json.RootElement.GetProperty("partial").GetBoolean());
+            foreach (var failure in json.RootElement.GetProperty("failedProjects").EnumerateArray()) AssertNoInternals(failure.GetRawText());
         }
     }
 

@@ -99,6 +99,7 @@ public static class DependencyInjection
         services.AddSingleton<IProjectStorageDirectory>(sp => sp.GetRequiredService<StorageCatalog>());
         services.AddSingleton<ProjectDatabaseLocator>();
         services.AddSingleton<KnowledgeStorePool>();
+        services.AddSingleton<KeyDigestCache>(_ => new KeyDigestCache());
         services.AddSingleton<KnowledgeStoreRouter>();
         services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());

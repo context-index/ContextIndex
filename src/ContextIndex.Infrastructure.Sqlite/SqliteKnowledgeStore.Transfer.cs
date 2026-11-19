@@ -220,4 +220,21 @@ public sealed partial class SqliteKnowledgeStore
         while (await reader.ReadAsync(cancellationToken)) rows.Add(map(reader));
         return rows;
     }
+
+    public async Task<KnowledgeKeyDigest?> GetKeyDigestAsync(int maxKeys, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var tx = connection.BeginTransaction(deferred: true);
+        var generation = await ReadGenerationAsync(connection, tx, cancellationToken);
+        var size = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+            "SELECT (SELECT COUNT(*) FROM kn_entities) + 3 * (SELECT COUNT(*) FROM kn_relations)", transaction: tx, cancellationToken: cancellationToken));
+        if (size > maxKeys) return null;
+        var keys = (await connection.QueryAsync<string>(new CommandDefinition("""
+            SELECT key FROM kn_entities UNION SELECT from_key FROM kn_relations UNION SELECT to_key FROM kn_relations
+            UNION SELECT resolved_key FROM kn_relations WHERE resolved_key IS NOT NULL
+            """, transaction: tx, cancellationToken: cancellationToken))).ToHashSet(StringComparer.Ordinal);
+        var names = (await connection.QueryAsync<string>(new CommandDefinition("SELECT DISTINCT name_lower FROM kn_entities", transaction: tx,
+            cancellationToken: cancellationToken))).ToHashSet(StringComparer.Ordinal);
+        return new KnowledgeKeyDigest(generation, keys, names);
+    }
 }
