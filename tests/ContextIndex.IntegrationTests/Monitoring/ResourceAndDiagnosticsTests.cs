@@ -40,7 +40,8 @@ public sealed class ResourceProbeTests
             Assert.True(sample.Memory.HostTotalBytes > 0);
             Assert.InRange(sample.Memory.HostAvailableBytes ?? -1, 0, sample.Memory.HostTotalBytes!.Value);
             Assert.InRange(sample.Memory.HostUsedPercent ?? -1, 0, 100);
-            Assert.InRange(sample.Cpu.PhysicalCores ?? 1, 1, Environment.ProcessorCount);
+            // Physical cores of the host; the process may see fewer logical processors (affinity, container limits).
+            Assert.InRange(sample.Cpu.PhysicalCores ?? 1, 1, 4096);
         }
         if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
         {
