@@ -1,0 +1,262 @@
+@page "/operations"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Monitoring
+@using ContextIndex.Modules.Monitoring.Analytics
+@using ContextIndex.Modules.Monitoring.SystemResources
+@using ContextIndex.Modules.Monitoring.Telemetry
+@inject PageVisibility Visibility
+
+<PageTitle>@L["NavOperationsDashboard"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavOperationsDashboard"]" Subtitle="@L["OperationsSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+        <Button Variant="ButtonVariant.Ghost" Href="/" IconEnd="@Icons.ArrowRight">@L["NavOverview"]</Button>
+    </PageHeader>
+
+    @if (dashboard is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <div class="ci-grid" style="--ci-min:180px" data-testid="loading"><Skeleton Lines="2" Height="40" /><Skeleton Lines="2" Height="40" /><Skeleton Lines="2" Height="40" /></div>
+        }
+    }
+    else
+    {
+        var d = dashboard;
+        <p class="ci-xs ci-muted" data-testid="dashboard-meta">@L["DashboardMeta", d.Version, d.DeploymentMode, Ui.Duration(d.UptimeSeconds), Ui.Time(d.GeneratedAt)]</p>
+        @if (!d.MonitoringEnabled)
+        {
+            <Callout Tone="Tone.Info" Title="@L["MonitoringDisabledTitle"]">@L["MonitoringCollectionOffText"]</Callout>
+        }
+
+        <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="operations-kpis">
+            <StatTile Label="@L["Projects"]" Value="@MonitoringUi.Number(d.Projects.Total)" Icon="@Icons.Folder" Href="/projects"
+                      Hint="@L["ProjectsHealthHint", d.Projects.Indexed, d.Projects.Stale, d.Projects.Failing]" />
+            <StatTile Label="@L["Documents"]" Value="@Ui.Compact(d.Knowledge.Documents)" Icon="@Icons.File"
+                      Hint="@L["KnowledgeHint", Ui.Compact(d.Knowledge.Entities), Ui.Compact(d.Knowledge.Relations)]" />
+            <StatTile Label="@L["IndexHealth"]" Value="@L["FailedRunsShort", d.Indexing.FailedRunsLast24h]" Icon="@Icons.Refresh" Href="/indexing"
+                      Hint="@L["IndexHealthHint", d.Indexing.RunsLast24h, d.Indexing.FileErrorsLast24h, MonitoringUi.Number(d.Indexing.PendingEmbeddings)]" data-testid="kpi-index-health" />
+            <StatTile Label="@L["McpActivity"]" Value="@MonitoringUi.Number(d.Activity.McpLastHour.Requests)" Icon="@Icons.Terminal" Href="@MonitoringUi.McpAnalyticsUrl"
+                      Hint="@L["McpActivityHint", MonitoringUi.Number(d.Activity.McpLast24h.Requests), d.Activity.McpActiveHttpClients, d.Activity.McpActiveStdioSessions]" data-testid="kpi-mcp" />
+            <StatTile Label="@L["ApiActivity"]" Value="@MonitoringUi.Number(d.Activity.ApiLastHour.Requests)" Icon="@Icons.Code" Href="@MonitoringUi.ApiAnalyticsUrl"
+                      Hint="@L["ApiActivityHint", MonitoringUi.Number(d.Activity.ApiLast24h.Requests), MonitoringUi.Percent(d.Activity.ApiLastHour.ErrorRatePercent)]" data-testid="kpi-api" />
+            <StatTile Label="@L["CpuRam"]" Value="@($"{MonitoringUi.Percent(d.Resources.CpuPercent)} · {MonitoringUi.Percent(d.Resources.MemoryUsedPercent)}")" Icon="@Icons.Gauge"
+                      Href="@MonitoringUi.SystemMonitorUrl" Hint="@L["CpuRamHint", MonitoringUi.Gigabytes(d.Resources.MemoryUsedBytes), MonitoringUi.Gigabytes(d.Resources.MemoryTotalBytes)]" />
+        </div>
+
+        <div class="ci-grid-2">
+            <Section Title="@L["ResourceUsage"]" Description="@L["LastHour"]" data-testid="panel-resources">
+                <Actions><Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="@MonitoringUi.SystemMonitorUrl" IconEnd="@Icons.ArrowRight">@L["NavSystemMonitor"]</Button></Actions>
+                <ChildContent>
+                    <LineChart Title="@L["CpuUsage"]" ShowLegend="true" MaxValue="100" ValueFormat="v => MonitoringUi.Percent(v)" Height="150"
+                               From="resources?.From" To="resources?.To" MaxGap="MonitoringUi.GapFor(resources?.ResolutionMinutes ?? 1)" EmptyText="@L["HistoryEmpty"]"
+                               Series="@([MonitoringUi.Series(resources, ResourceMetrics.HostCpuPercent, L["HostCpu"]), MonitoringUi.Series(resources, ResourceMetrics.ProcessCpuPercent, L["ProcessCpu"]), MonitoringUi.Series(resources, ResourceMetrics.HostMemoryUsedPercent, L["HostMemory"])])" />
+                </ChildContent>
+            </Section>
+            <Section Title="@L["IndexingActivity"]" Description="@L["IndexingThroughputHint", throughput.Count]" data-testid="panel-indexing">
+                <Actions><Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="/indexing" IconEnd="@Icons.ArrowRight">@L["NavIndexingJobs"]</Button></Actions>
+                <ChildContent>
+                    <BarChart Bars="throughput" Title="@L["IndexingActivity"]" CategoryLabel="@L["Run"]" ValueLabel="@L["FilesChangedShort"]" SecondaryLabel="@L["FilesFailed"]" Height="150" />
+                </ChildContent>
+            </Section>
+            <Section Title="@L["McpApiTrends"]" Description="@L["Last24Hours"]" data-testid="panel-trends">
+                <Actions>
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="@MonitoringUi.McpAnalyticsUrl">@L["NavMcpAnalytics"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="@MonitoringUi.ApiAnalyticsUrl">@L["NavApiAnalytics"]</Button>
+                </Actions>
+                <ChildContent>
+                    <LineChart Title="@L["RequestsPerBucket"]" ShowLegend="true" Height="150" From="apiTrend?.From" To="apiTrend?.To"
+                               MaxGap="MonitoringUi.GapFor(apiTrend?.ResolutionMinutes ?? 60)" EmptyText="@L["NoRequestsInPeriod"]" ValueFormat="v => MonitoringUi.Number((long)Math.Round(v))"
+                               Series="@([TrendSeries(apiTrend, L["ChannelApi"]), TrendSeries(mcpTrend, L["ChannelMcpTools"]), FailureSeries()])" />
+                </ChildContent>
+            </Section>
+            <Section Title="@L["ServiceHealth"]" data-testid="panel-health">
+                <ul class="ci-ops-health" role="list">
+                    @foreach (var item in Health(d))
+                    {
+                        <li class="ci-ops-health-item">
+                            <StatusChip Kind="item.Kind" Label="@item.State" />
+                            <div class="ci-ops-health-text">
+                                <span class="ci-text-2">@item.Label</span>
+                                <span class="ci-xs ci-muted">@item.Detail</span>
+                            </div>
+                            @if (item.Href is not null)
+                            {
+                                <a href="@item.Href" class="ci-push ci-small">@L["Open"]</a>
+                            }
+                        </li>
+                    }
+                </ul>
+            </Section>
+            <Section Title="@L["IndexingErrors"]" Flush="true" data-testid="panel-errors">
+                <Actions><Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="/indexing" IconEnd="@Icons.ArrowRight">@L["DiagnosticsTitle"]</Button></Actions>
+                <ChildContent>
+                    <DataTable Items="errors" Caption="@L["IndexingErrors"]" Paginate="false" Dense="true" MinWidth="520px" TestId="dashboard-errors">
+                        <HeaderContent>
+                            <th scope="col">@L["Time"]</th>
+                            <th scope="col">@L["Project"]</th>
+                            <th scope="col">@L["Message"]</th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td class="ci-nowrap ci-small">@Ui.Relative(L, context.CreatedAt)</td>
+                            <td><a href="@MonitoringUi.RunUrl(context.RunId)" class="ci-mono">@context.ProjectId</a></td>
+                            <td><span class="ci-mono ci-xs ci-break">@(context.Path ?? context.Stage)</span><div class="ci-small ci-break">@Ui.Truncate(context.Message, 160)</div></td>
+                        </RowTemplate>
+                        <EmptyContent><EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NoIndexingErrors"]" /></EmptyContent>
+                    </DataTable>
+                </ChildContent>
+            </Section>
+            <Section Title="@L["RecentEvents"]" data-testid="panel-events">
+                @if (d.Notifications.Items.Count > 0)
+                {
+                    <ul class="ci-ops-events" role="list">
+                        @foreach (var item in d.Notifications.Items.Take(5))
+                        {
+                            <li>
+                                <StatusChip Kind="MonitoringUi.SeverityKind(item.Severity)" Label="@MonitoringUi.SeverityName(L, item.Severity)" />
+                                <span class="ci-small">@MonitoringUi.NotificationTitle(L, item.Kind, item.ProjectId, item.Title)</span>
+                                <span class="ci-xs ci-muted ci-push">@Ui.Relative(L, item.UpdatedAt)</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                <ActivityList Items="events" EmptyText="@L["NoRecentEvents"]" />
+            </Section>
+        </div>
+
+        <Section Title="@L["Storage"]" data-testid="panel-storage">
+            <dl class="ci-facts">
+                <div><dt>@L["DatabaseProvider"]</dt><dd>@d.Storage.Provider</dd></div>
+                <div><dt>@L["DatabaseIndexSize"]</dt><dd>@MonitoringUi.Bytes(d.Storage.DatabaseSizeBytes)</dd></div>
+                <div><dt>@L["ModelsSize"]</dt><dd>@MonitoringUi.Bytes(d.Storage.ModelsBytes)</dd></div>
+                <div><dt>@L["DataVolumeFree"]</dt><dd>@MonitoringUi.Bytes(d.Storage.DataDirectoryFreeBytes)</dd></div>
+                <div><dt>@L["ContentSize"]</dt><dd>@Ui.Bytes(d.Knowledge.ContentBytes) · @L["ChunksEmbeddedOf", MonitoringUi.Number(d.Knowledge.EmbeddedChunks), MonitoringUi.Number(d.Knowledge.Chunks)]</dd></div>
+            </dl>
+        </Section>
+    }
+</div>
+
+@code {
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+    private OperationsDashboard? dashboard;
+    private ResourceHistory? resources;
+    private RequestAnalytics? apiTrend;
+    private RequestAnalytics? mcpTrend;
+    private IReadOnlyList<ChartBar> throughput = [];
+    private IReadOnlyList<DiagnosticSummary> errors = [];
+    private IReadOnlyList<ActivityEntry> events = [];
+    private Poller? poller;
+    private bool loading;
+    private string? loadError;
+
+    private sealed record HealthRow(string Label, string State, string Detail, StatusKind Kind, string? Href);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await LoadAsync();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender || !RendererInfo.IsInteractive) return;
+        poller = new Poller(() => InvokeAsync(async () =>
+        {
+            await LoadAsync(quiet: true);
+            StateHasChanged();
+        }), Visibility);
+        poller.Start(Interval);
+    }
+
+    private Task LoadAsync() => LoadAsync(quiet: false);
+
+    private async Task LoadAsync(bool quiet)
+    {
+        loading = true;
+        loadError = null;
+        async Task Load() => await ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            dashboard = await sp.Get<OperationsService>().GetDashboardAsync(scope, ct);
+            resources = await sp.Get<ResourceHistoryService>().GetAsync([ResourceMetrics.HostCpuPercent, ResourceMetrics.ProcessCpuPercent, ResourceMetrics.HostMemoryUsedPercent],
+                "1h", null, null, null, ct);
+            var requests = sp.Get<RequestAnalyticsService>();
+            apiTrend = await requests.GetAsync(new RequestQuery { Channels = [RequestChannels.Api], Range = "24h", MaxGroups = 1 }, ct);
+            mcpTrend = await requests.GetAsync(new RequestQuery { Channels = [RequestChannels.Mcp], Range = "24h", MaxGroups = 1 }, ct);
+            var status = sp.Get<IndexStatusService>();
+            var runs = await status.GetRunsAsync(scope, null, 24, ct);
+            errors = (await status.GetDiagnosticsAsync(scope, null, null, "error", 0, 8, ct)).Items;
+            Build(runs);
+        });
+        if (quiet)
+        {
+            try { await Load(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException && !Aborted.IsCancellationRequested) { /* keep the last dashboard; the next tick retries */ }
+        }
+        else if (!await TryAsync(Load) && dashboard is null)
+        {
+            loadError = L["OperationsLoadFailed"];
+        }
+        loading = false;
+    }
+
+    private void Build(IReadOnlyList<IndexRunSummary> runs)
+    {
+        throughput = runs.Where(r => r.Status != "Queued").OrderBy(r => r.QueuedAt).Select(r => new ChartBar(
+            $"{r.ProjectId} · {Ui.Date(r.StartedAt ?? r.QueuedAt)}", r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed, r.FilesFailed,
+            Highlight: r.Status == "Running")).ToList();
+        events = runs.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).Take(6).Select(r => new ActivityEntry(
+            Ui.Time(r.FinishedAt), L["ActivityRun", RunStatusText(r.Status), r.ProjectId],
+            L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Ui.Duration(r.DurationSeconds)],
+            r.Status switch { "Succeeded" => Tone.Success, "CompletedWithErrors" => Tone.Warning, "Failed" or "Interrupted" => Tone.Error, _ => Tone.Neutral },
+            MonitoringUi.RunUrl(r.Id), r.FinishedAt?.ToString("O"))).ToList();
+    }
+
+    private string RunStatusText(string status)
+    {
+        var text = L["RunStatus_" + status];
+        return text.ResourceNotFound ? status : text.Value;
+    }
+
+    private static ChartSeries TrendSeries(RequestAnalytics? analytics, string name) =>
+        new(name, analytics?.Series.Select(p => new ChartPoint(p.Start, p.Requests)).ToList() ?? []);
+
+    private ChartSeries FailureSeries()
+    {
+        var points = (apiTrend?.Series ?? []).Concat(mcpTrend?.Series ?? []).GroupBy(p => p.Start)
+            .Select(g => new ChartPoint(g.Key, g.Sum(p => p.Failures))).OrderBy(p => p.Time).ToList();
+        return new ChartSeries(L["Failures"], points);
+    }
+
+    private IEnumerable<HealthRow> Health(OperationsDashboard d)
+    {
+        yield return new(L["Database"], L["Reachable"], d.Storage.Provider, StatusKind.Success, "/admin/database");
+        yield return new(L["Monitoring"], d.MonitoringEnabled ? L["Enabled"] : L["Disabled"], L["ResourceStatusDetail", ResourceStatusText(d.Resources.Status)],
+            !d.MonitoringEnabled ? StatusKind.Neutral : d.Resources.Status == "warning" ? StatusKind.Warning : StatusKind.Success, MonitoringUi.SettingsUrl);
+        yield return new(L["IndexingRuns"], d.Projects.Failing > 0 ? L["FailingProjects", d.Projects.Failing] : L["Healthy"],
+            L["RunningQueued", d.Projects.Running, d.Projects.Queued], d.Projects.Failing > 0 ? StatusKind.Failed : StatusKind.Success, "/indexing");
+        yield return new(L["IndexFreshness"], d.Projects.Stale > 0 ? L["StaleProjects", d.Projects.Stale] : L["Fresh"],
+            L["LastSuccessfulIndexAt", Ui.Relative(L, d.Indexing.LastSuccessfulIndex)], d.Projects.Stale > 0 ? StatusKind.Stale : StatusKind.Success, "/projects");
+        yield return new(L["EmbeddingBacklog"], d.Indexing.PendingEmbeddings == 0 ? L["BacklogEmpty"] : L["ChunksCount", MonitoringUi.Number(d.Indexing.PendingEmbeddings)],
+            L["ChunksEmbeddedOf", MonitoringUi.Number(d.Knowledge.EmbeddedChunks), MonitoringUi.Number(d.Knowledge.Chunks)],
+            d.Indexing.PendingEmbeddings == 0 ? StatusKind.Success : StatusKind.Info, MonitoringUi.ModelPerformanceUrl);
+        yield return new(L["OpenAlerts"], d.Notifications.Open == 0 ? L["NoneOpen"] : L["OpenAlertsCount", d.Notifications.Open],
+            L["AlertsBySeverity", d.Notifications.Critical, d.Notifications.Warning],
+            d.Notifications.Critical > 0 ? StatusKind.Failed : d.Notifications.Open > 0 ? StatusKind.Warning : StatusKind.Success, null);
+    }
+
+    private string ResourceStatusText(string status) => status switch
+    {
+        "ok" => L["ResourceStatusOk"],
+        "warning" => L["ResourceStatusWarning"],
+        _ => L["ResourceStatusUnknown"],
+    };
+
+    protected override void OnDispose() => poller?.Dispose();
+}

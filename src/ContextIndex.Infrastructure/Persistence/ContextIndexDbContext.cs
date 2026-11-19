@@ -6,6 +6,7 @@ using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Modules.Reports;
 using Microsoft.AspNetCore.Identity;
@@ -23,7 +24,7 @@ namespace ContextIndex.Infrastructure.Persistence;
 /// through the provider knowledge stores.
 /// </summary>
 public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext> options)
-    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb
+    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb
 {
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<SourceFolder> SourceFolders => Set<SourceFolder>();
@@ -37,6 +38,12 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<SettingEntry> Settings => Set<SettingEntry>();
     public DbSet<EmbeddingProfile> EmbeddingProfiles => Set<EmbeddingProfile>();
     public DbSet<PluginApproval> PluginApprovals => Set<PluginApproval>();
+    public DbSet<MetricSample> MetricSamples => Set<MetricSample>();
+    public DbSet<RequestMetric> RequestMetrics => Set<RequestMetric>();
+    public DbSet<MonitoringNotification> Notifications => Set<MonitoringNotification>();
+    public DbSet<ReferenceQuery> ReferenceQueries => Set<ReferenceQuery>();
+
+    Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
     DbSet<ApplicationUser> IIdentityDb.Users => Users;
     DbSet<IdentityRole> IIdentityDb.Roles => Roles;
@@ -170,8 +177,61 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(u => u.ProjectId).HasMaxLength(63);
             e.Property(u => u.UserId).HasMaxLength(450);
             e.Property(u => u.Detail).HasMaxLength(500);
+            e.Property(u => u.Mode).HasMaxLength(16);
             e.HasIndex(u => u.Timestamp);
             e.HasIndex(u => new { u.Operation, u.Timestamp });
+        });
+        builder.Entity<MetricSample>(e =>
+        {
+            e.ToTable("ci_metric_samples");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Metric).HasMaxLength(64).IsRequired();
+            e.Property(m => m.Instance).HasMaxLength(128).IsRequired();
+            e.HasIndex(m => new { m.ResolutionMinutes, m.Instance, m.BucketStart, m.Metric }).IsUnique();
+            e.HasIndex(m => new { m.ResolutionMinutes, m.BucketStart });
+        });
+        builder.Entity<RequestMetric>(e =>
+        {
+            e.ToTable("ci_request_metrics");
+            e.HasKey(r => r.Id);
+            e.Property(r => r.Instance).HasMaxLength(128).IsRequired();
+            e.Property(r => r.Channel).HasMaxLength(16).IsRequired();
+            e.Property(r => r.Transport).HasMaxLength(16).IsRequired();
+            e.Property(r => r.Operation).HasMaxLength(128).IsRequired();
+            e.Property(r => r.ProjectId).HasMaxLength(63);
+            e.Property(r => r.UserId).HasMaxLength(450);
+            e.Property(r => r.ApiKeyId).HasMaxLength(64);
+            e.Property(r => r.ClientId).HasMaxLength(128);
+            e.Property(r => r.ClientLabel).HasMaxLength(64);
+            e.Property(r => r.AuthMethod).HasMaxLength(16);
+            e.Property(r => r.Histogram).HasMaxLength(400).IsRequired();
+            e.HasIndex(r => new { r.ResolutionMinutes, r.BucketStart, r.Channel });
+            e.HasIndex(r => new { r.ResolutionMinutes, r.Instance, r.BucketStart });
+            e.HasIndex(r => new { r.ProjectId, r.ResolutionMinutes, r.BucketStart });
+        });
+        builder.Entity<MonitoringNotification>(e =>
+        {
+            e.ToTable("ci_notifications");
+            e.HasKey(n => n.Id);
+            e.Property(n => n.Key).HasMaxLength(200).IsRequired();
+            e.Property(n => n.Kind).HasMaxLength(64).IsRequired();
+            e.Property(n => n.Severity).HasMaxLength(16).IsRequired();
+            e.Property(n => n.Title).HasMaxLength(200).IsRequired();
+            e.Property(n => n.Message).HasMaxLength(1000).IsRequired();
+            e.Property(n => n.ProjectId).HasMaxLength(63);
+            e.Property(n => n.AcknowledgedBy).HasMaxLength(256);
+            e.HasIndex(n => new { n.Key, n.ResolvedAt });
+            e.HasIndex(n => n.UpdatedAt);
+        });
+        builder.Entity<ReferenceQuery>(e =>
+        {
+            e.ToTable("ci_reference_queries");
+            e.HasKey(q => q.Id);
+            e.Property(q => q.Query).HasMaxLength(500).IsRequired();
+            e.Property(q => q.ProjectId).HasMaxLength(63);
+            e.Property(q => q.ExpectedPath).HasMaxLength(512).IsRequired();
+            e.Property(q => q.Mode).HasMaxLength(16).IsRequired();
+            e.Property(q => q.CreatedBy).HasMaxLength(256);
         });
         builder.Entity<SettingEntry>(e =>
         {

@@ -1,0 +1,3 @@
+.ci-tree { list-style: none; margin: 0; padding: 0; }
+.ci-issue { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-issue:last-child { border-bottom: 0; }

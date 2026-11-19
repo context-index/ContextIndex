@@ -31,6 +31,9 @@ public sealed class SearchService(
         var success = false;
         var resultCount = 0;
         IReadOnlyList<string> projects = [];
+        // Quality signals for monitoring (no query text unless the administrator enabled RecordQueryText).
+        string? usedMode = null, recordedQuery = null;
+        bool lowConfidence = false, degraded = false;
         try
         {
             var query = request.Query?.Trim() ?? "";
@@ -38,6 +41,7 @@ public sealed class SearchService(
             var mode = (request.Mode ?? SearchModes.Hybrid).Trim().ToLowerInvariant();
             if (!SearchModes.IsValid(mode)) throw new ArgumentException("Mode must be hybrid, keyword or semantic.");
             var settings = await settingsStore.GetAsync(cancellationToken);
+            if (settings.RecordQueryText) recordedQuery = query;
             var pageSize = Math.Clamp(request.PageSize ?? settings.SearchDefaultPageSize, 1, settings.SearchMaxPageSize);
             var page = Math.Max(1, request.Page);
             if ((page - 1) * pageSize > MaxOffset) throw new ArgumentException($"Pagination is limited to the first {MaxOffset} results; refine the query.");
@@ -84,6 +88,8 @@ public sealed class SearchService(
             };
             if (mode == SearchModes.Hybrid && !semanticAvailable)
                 warnings.Add("Semantic search is unavailable for the selected projects; results are keyword-only.");
+            usedMode = modeUsed;
+            degraded = mode != SearchModes.Keyword && !semanticAvailable;
 
             var fused = Fuse(keyword, semanticLists);
             if (related.Count > 0) BoostDefiningDocuments(fused, related);
@@ -104,6 +110,8 @@ public sealed class SearchService(
             else grouped = ordered;
 
             var total = grouped.Count;
+            // Hybrid results whose best hit was found by only one retriever are a weak (low-confidence) answer.
+            lowConfidence = modeUsed == SearchModes.Hybrid && grouped.Count > 0 && !(grouped[0].Keyword && grouped[0].Semantic);
             var pageItems = grouped.Skip((page - 1) * pageSize).Take(pageSize).ToList();
             var chunks = (await reader.GetChunksAsync(pageItems.Select(p => p.ChunkId).ToList(), cancellationToken)).ToDictionary(c => c.Id);
             var documents = (await reader.GetDocumentsAsync(pageItems.Select(p => p.DocumentId).Distinct().ToList(), cancellationToken)).ToDictionary(d => d.Id);
@@ -140,6 +148,7 @@ public sealed class SearchService(
             {
                 Channel = scope.Channel, Operation = "search", ProjectId = projects.Count == 1 ? projects[0] : null, UserId = scope.UserId,
                 DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = resultCount, Success = success,
+                Mode = usedMode, LowConfidence = lowConfidence, Degraded = degraded, Detail = recordedQuery,
             });
         }
     }

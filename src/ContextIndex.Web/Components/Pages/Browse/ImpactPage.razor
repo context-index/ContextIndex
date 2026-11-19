@@ -1,0 +1,246 @@
+@page "/impact"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Graph
+@inject ISettingsStore SettingsStore
+@inject IJSRuntime JS
+
+<PageTitle>@(report is null ? L["NavImpactAnalysis"] : $"{report.Target.Name} · {L["NavImpactAnalysis"]}") · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    @if (report is not null)
+    {
+        <PageHeader>
+            <TitleContent>@L["ImpactQuestionPrefix"] <span class="ci-impact-target">@report.Target.Name</span>@L["ImpactQuestionSuffix"]</TitleContent>
+            <Description><p class="ci-page-header-desc">@L["ImpactSubtitle", report.AffectedProjects.Count]</p></Description>
+            <ChildContent>
+                @if (!string.IsNullOrEmpty(report.Mermaid))
+                {
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="DownloadMermaidAsync">@L["DownloadMermaid"]</Button>
+                    <CopyButton Text="@report.Mermaid" Label="@L["CopyMermaid"]" Variant="ButtonVariant.Inverse" Size="ControlSize.Medium" />
+                }
+            </ChildContent>
+        </PageHeader>
+    }
+    else
+    {
+        <PageHeader Title="@L["NavImpactAnalysis"]" Subtitle="@L["ImpactPageSubtitle"]" />
+    }
+
+    <Card Class="ci-impact-params">
+        <form @onsubmit="AnalyzeAsync" class="ci-impact-form" aria-label="@L["ImpactParameters"]">
+            <TextField Label="@L["TargetEntity"]" @bind-Value="target" Immediate="true" Mono="true" MaxLength="512" Placeholder="@L["TargetEntityPlaceholder"]"
+                       Class="ci-impact-target-field" data-ci-search-target="true" />
+            <NumberField TValue="int" Label="@L["MaxDepth"]" @bind-Value="depth" Min="1" Max="@maxDepth.ToString()" Class="ci-impact-depth" />
+            <div class="ci-field">
+                <span class="ci-label" id="impact-certainty">@L["MinimumCertainty"]</span>
+                <SegmentedControl TValue="string" Label="@L["MinimumCertainty"]" Options="certainties" @bind-Value="certainty" aria-labelledby="impact-certainty" />
+            </div>
+            <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" Icon="@Icons.Impact" Loading="analyzing" Disabled="@string.IsNullOrWhiteSpace(target)">@L["Analyze"]</Button>
+        </form>
+    </Card>
+
+    @if (analyzing && report is null)
+    {
+        <Card><Skeleton Lines="8" /></Card>
+    }
+    else if (candidates is not null)
+    {
+        <AmbiguousCandidates Candidates="candidates" Href="@(c => ImpactUrl(c.Key))" />
+    }
+    else if (notFound is not null)
+    {
+        <EmptyState Icon="@Icons.Search" Title="@notFound" Description="@L["ImpactNotFoundHint"]">
+            <Actions><Button Href="@("/explore?q=" + Uri.EscapeDataString(Key ?? ""))" Variant="ButtonVariant.Secondary" Icon="@Icons.Explorer">@L["SearchSimilarEntities"]</Button></Actions>
+        </EmptyState>
+    }
+    else if (report is null)
+    {
+        <EmptyState Icon="@Icons.Impact" Title="@L["ImpactEmptyTitle"]" Description="@L["ImpactEmptyHint"]" />
+    }
+    else
+    {
+        @foreach (var warning in incompleteProjects)
+        {
+            <Callout Tone="Tone.Warning" Icon="@Icons.Warning">@L["ImpactProjectIncomplete", warning.Name, warning.Failed]</Callout>
+        }
+        <Callout Tone="Tone.Neutral" Icon="@Icons.Info" Dense="true">@report.Disclaimer</Callout>
+
+        @if (graph is not null)
+        {
+            <div class="ci-cluster">
+                <span class="ci-label" id="graph-direction">@L["GraphDirection"]</span>
+                <SegmentedControl TValue="TraversalDirection" Label="@L["GraphDirection"]" Options="directions" Value="direction" ValueChanged="DirectionChangedAsync"
+                                  Size="ControlSize.Small" aria-labelledby="graph-direction" />
+            </div>
+            <GraphWorkbench Graph="graph" Title="@L["DependencyGraph"]" Subtitle="@L["GraphDepthHint", graph.Depth]" Footnote="@GraphFootnote" />
+        }
+        <ImpactReportView Report="report" />
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "key")] private string? Key { get; set; }
+    [SupplyParameterFromQuery(Name = "depth")] private int? DepthParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "certainty")] private string? CertaintyParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "direction")] private string? DirectionParameter { get; set; }
+
+    private sealed record IncompleteProject(string Name, int Failed);
+
+    private IReadOnlyList<UiOption<string>> certainties = [];
+    private IReadOnlyList<UiOption<TraversalDirection>> directions = [];
+    private int maxDepth = 8;
+    private int defaultDepth = 3;
+    private string? target;
+    private int depth = 3;
+    private string certainty = "documented";
+    private TraversalDirection direction = TraversalDirection.Upstream;
+    private bool analyzing;
+    private ImpactReport? report;
+    private GraphResult? graph;
+    private IReadOnlyList<EntitySummary>? candidates;
+    private string? notFound;
+    private IReadOnlyList<IncompleteProject> incompleteProjects = [];
+    private string? lastRun;
+
+    private string? GraphFootnote => graph is null ? null
+        : string.Join(" · ", new[]
+        {
+            graph.Cycles.Count > 0 ? L["CyclesCollapsed", graph.Cycles.Count].Value : null,
+            L["NodesCount", graph.Nodes.Count].Value,
+            graph.Completeness.Truncated ? L["GraphTruncatedShort"].Value : null,
+        }.Where(s => s is not null));
+
+    protected override async Task OnInitializedAsync()
+    {
+        certainties =
+        [
+            new("verified", L["CertaintyVerified"], L["CertaintyVerifiedHint"]),
+            new("documented", L["CertaintyDocumented"], L["CertaintyDocumentedHint"]),
+            new("inferred", L["CertaintyInferred"], L["CertaintyInferredHint"]),
+        ];
+        directions =
+        [
+            new(TraversalDirection.Upstream, L["DirectionUpstream"]),
+            new(TraversalDirection.Downstream, L["DirectionDownstream"]),
+            new(TraversalDirection.Both, L["DirectionBoth"]),
+        ];
+        await TryAsync(async () =>
+        {
+            var settings = await SettingsStore.GetAsync(Aborted);
+            maxDepth = settings.GraphMaxDepth;
+            defaultDepth = Math.Min(settings.GraphDefaultDepth, maxDepth);
+        });
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        target = Key;
+        depth = Math.Clamp(DepthParameter ?? defaultDepth, 1, maxDepth);
+        certainty = CertaintyParameter is "verified" or "documented" or "inferred" ? CertaintyParameter : "documented";
+        direction = Enum.TryParse<TraversalDirection>(DirectionParameter, true, out var d) ? d : TraversalDirection.Upstream;
+        var current = Navigation.Uri;
+        if (string.IsNullOrWhiteSpace(Key))
+        {
+            report = null;
+            graph = null;
+            candidates = null;
+            notFound = null;
+            return;
+        }
+        if (current == lastRun) return;
+        lastRun = current;
+        await RunAsync();
+    }
+
+    private string ImpactUrl(string key) => Navigation.GetUriWithQueryParameters(Navigation.ToAbsoluteUri("/impact").ToString(), new Dictionary<string, object?>
+    {
+        ["key"] = key,
+        ["depth"] = depth == defaultDepth ? null : depth,
+        ["certainty"] = certainty == "documented" ? null : certainty,
+        ["direction"] = direction == TraversalDirection.Upstream ? null : direction.ToString().ToLowerInvariant(),
+    });
+
+    private Task AnalyzeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(target)) return Task.CompletedTask;
+        var url = ImpactUrl(target.Trim());
+        if (url == Navigation.Uri)
+        {
+            lastRun = url;
+            return RunAsync();
+        }
+        Navigation.NavigateTo(url);
+        return Task.CompletedTask;
+    }
+
+    private Task DirectionChangedAsync(TraversalDirection value)
+    {
+        direction = value;
+        Navigation.NavigateTo(ImpactUrl(report?.Target.Key ?? target ?? ""));
+        return Task.CompletedTask;
+    }
+
+    private async Task RunAsync()
+    {
+        analyzing = true;
+        candidates = null;
+        notFound = null;
+        report = null;
+        graph = null;
+        StateHasChanged();
+        await TryAsync(async () =>
+        {
+            try
+            {
+                report = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().AnalyzeImpactAsync(scope, new ImpactRequest
+                {
+                    Key = Key!.Trim(), Depth = depth, MinimumCertainty = certainty, IncludeDiagram = true,
+                }, ct));
+                graph = await QueryAsync((sp, scope, ct) => sp.Get<GraphService>().TraceAsync(scope, new TraceRequest
+                {
+                    Key = report.Target.Key, Direction = direction, Depth = depth, MinimumCertainty = certainty,
+                }, ct));
+                await LoadCompletenessAsync();
+                Shell.SetCrumbs(report.Target.Name);
+            }
+            catch (AmbiguousEntityException ex)
+            {
+                candidates = ex.Candidates;
+            }
+            catch (NotFoundException ex)
+            {
+                notFound = L.Localize(ex.Message);
+            }
+        });
+        analyzing = false;
+    }
+
+    /// <summary>Projects in the result whose last index run had failures: their part of the analysis may be incomplete.</summary>
+    private async Task LoadCompletenessAsync()
+    {
+        if (report is null) return;
+        var projects = report.AffectedProjects.Concat(report.Target.Projects).Distinct().ToHashSet(StringComparer.Ordinal);
+        var status = await QueryAsync((sp, scope, ct) => sp.Get<IndexStatusService>().GetAsync(scope, null, 0, ct));
+        incompleteProjects = status.Projects
+            .Where(p => projects.Contains(p.ProjectId) && p.LastRun is { } run && (run.FilesFailed > 0 || run.Status is "Failed" or "Interrupted"))
+            .Select(p => new IncompleteProject(p.ProjectId, p.LastRun!.FilesFailed)).ToList();
+    }
+
+    private async Task DownloadMermaidAsync()
+    {
+        if (report?.Mermaid is not { } mermaid) return;
+        try
+        {
+            var name = new string(report.Target.Name.Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray());
+            await JS.InvokeVoidAsync("ci.downloadText", $"impact-{name}.mmd", "text/plain", mermaid);
+        }
+        catch (JSException)
+        {
+            Toast.Warning(L["DownloadFailed"]);
+        }
+    }
+}

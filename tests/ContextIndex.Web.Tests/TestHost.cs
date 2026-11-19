@@ -1,17 +1,19 @@
+using ContextIndex.Web.Components.UI;
 using Microsoft.Extensions.DependencyInjection;
-using MudBlazor.Services;
 
 namespace ContextIndex.Web.Tests;
 
-/// <summary>bUnit context with MudBlazor and the real localization resources of the web project.</summary>
+/// <summary>bUnit context with the UI services (toasts, confirmations, shell state) and the real localization resources.</summary>
 internal static class TestHost
 {
     public static BunitContext Create()
     {
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.Services.AddMudServices();
         context.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        context.Services.AddScoped<ToastService>();
+        context.Services.AddScoped<ConfirmService>();
+        context.Services.AddScoped<ShellState>();
         return context;
     }
 

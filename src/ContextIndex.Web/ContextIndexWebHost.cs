@@ -23,7 +23,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration.Memory;
-using MudBlazor.Services;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
@@ -181,6 +180,7 @@ public static class ContextIndexWebHost
 
         // ---------------------------------------------------------------- rate limiting
         builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
+        builder.Services.AddSingleton<ContextIndex.Modules.Monitoring.IBudgetSource, RateLimitBudgetSource>();
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
@@ -190,14 +190,18 @@ public static class ContextIndexWebHost
                 o.ServerInstructions = McpRegistration.Instructions;
             })
             .WithHttpTransport(o => o.Stateless = true)
-            .WithTools<KnowledgeTools>(KnowledgeTools.Json);
+            .WithTools<KnowledgeTools>(KnowledgeTools.Json)
+            .WithContextIndexTelemetry("http");
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         // Snackbars at the bottom: at the top right they covered the page header actions (Save, Index now, ...), and
         // hovering a covered button kept the snackbar open indefinitely.
-        builder.Services.AddMudServices(o => o.SnackbarConfiguration.PositionClass = MudBlazor.Defaults.Classes.Position.BottomRight);
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.ToastService>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";
@@ -211,7 +215,8 @@ public static class ContextIndexWebHost
         {
             builder.Services.AddOpenTelemetry()
                 .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter())
-                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter());
+                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
+                    .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
         }
         if (options.DeploymentMode == DeploymentMode.Central)
         {
@@ -304,6 +309,9 @@ public static class ContextIndexWebHost
             o.SupportedUICultures = cultures;
         });
         app.UseStaticFiles();
+        // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
+        // rejected requests are counted.
+        app.UseMiddleware<HttpTelemetryMiddleware>();
         app.UseMiddleware<SetupRedirectMiddleware>();
         // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).

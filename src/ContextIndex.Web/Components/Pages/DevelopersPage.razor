@@ -1,118 +1,205 @@
 @page "/developers"
 @attribute [Authorize(Policy = Policies.Interactive)]
+@using System.ComponentModel
+@using System.Reflection
 @using System.Text.Encodings.Web
 @using System.Text.Json
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Mcp
+@using ModelContextProtocol.Server
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Navigation
 @inject ContextIndexOptions Options
 @inject DataPaths Paths
 
-<PageTitle>@L["Developers"] · ContextIndex</PageTitle>
+<PageTitle>@L["NavIntegrations"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Developers"]" Subtitle="@L["DevelopersSubtitle"]">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Key" Href="/account/api-keys">@L["CreateApiKey"]</MudButton>
-    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Api" Href="/api/docs" Target="_blank" Rel="noopener">@L["ApiReference"]</MudButton>
-</PageHeader>
+<div class="ci-page">
+    <PageHeader Title="@L["ConnectAgentsTitle"]" Subtitle="@L["ConnectAgentsSubtitle"]">
+        @if (Tools.All(t => t.ReadOnly))
+        {
+            <Badge Tone="Tone.Success" Icon="@Icons.ShieldCheck" Class="ci-readonly-badge" data-testid="tools-read-only">@L["AllToolsReadOnly"]</Badge>
+        }
+    </PageHeader>
 
-<MudGrid Spacing="3">
-    <MudItem xs="12" lg="6">
-        <MudPaper Outlined="true" Class="pa-4 ci-card">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-1">
-                <MudIcon Icon="@Icons.Material.Filled.Terminal" Color="Color.Primary" />
-                <MudText Typo="Typo.h6">@L["LocalMcpTitle"]</MudText>
-            </MudStack>
-            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["LocalMcpHint"]</MudText>
-            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["ClaudeCodeCommand"]</MudText>
-            <CopyableCode Code="@ClaudeLocalCommand" Title="bash / PowerShell" Class="mb-3" />
-            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["McpJsonInstalled"]</MudText>
-            <CopyableCode Code="@LocalConfig" Title=".mcp.json · claude_desktop_config.json" Class="mb-3" />
-            <MudText Typo="Typo.subtitle2" Class="mb-1">@L["McpJsonFromSource"]</MudText>
-            <CopyableCode Code="@LocalSourceConfig" Title=".mcp.json" />
-            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["LocalMcpDataDirectory", Paths.DataDirectory]</MudText>
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" lg="6">
-        <MudPaper Outlined="true" Class="pa-4 ci-card">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-1">
-                <MudIcon Icon="@Icons.Material.Filled.Cloud" Color="Color.Primary" />
-                <MudText Typo="Typo.h6">@L["RemoteMcpTitle"]</MudText>
-            </MudStack>
-            @if (!Options.RemoteMcp.Enabled)
-            {
-                <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@L["RemoteMcpDisabled"]</MudAlert>
-            }
-            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["RemoteMcpHint"]</MudText>
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="mb-3">
-                <MudText Typo="Typo.body2">@L["Endpoint"]:</MudText>
-                <code class="ci-mono">@McpUrl</code>
-                <CopyButton Text="@McpUrl" IconOnly="true" Label="@L["CopyUrl"]" />
-            </MudStack>
-            <MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-3" Border="true">
-                <MudTabPanel Text="Claude Code">
-                    <CopyableCode Code="@ClaudeRemoteCommand" Title="bash / PowerShell" Class="mb-3" />
-                    <CopyableCode Code="@ClaudeRemoteJson" Title=".mcp.json" />
-                </MudTabPanel>
-                <MudTabPanel Text="VS Code">
-                    <CopyableCode Code="@VsCodeConfig" Title=".vscode/mcp.json" />
-                </MudTabPanel>
-                <MudTabPanel Text="Cursor">
-                    <CopyableCode Code="@CursorConfig" Title=".cursor/mcp.json" />
-                </MudTabPanel>
-            </MudTabs>
-            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["RemoteMcpKeyHint"]</MudText>
-        </MudPaper>
-    </MudItem>
-
-    <MudItem xs="12">
-        <MudPaper Outlined="true" Class="pa-4">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["McpTools"]</MudText>
-            <MudText Typo="Typo.body2" Class="ci-muted mb-2">@L["McpToolsHint"]</MudText>
-            <MudSimpleTable Dense="true" Elevation="0" Hover="true">
-                <thead><tr><th>@L["Tool"]</th><th>@L["Description"]</th></tr></thead>
-                <tbody>
-                    @foreach (var tool in Tools)
+    <div class="ci-page-grid ci-page-grid-wide-aside">
+        <Card Flush="true" Class="ci-connect-card">
+            <Tabs Label="@L["McpTransport"]" Active="@transport" ActiveChanged="t => transport = t" Variant="line" Class="ci-connect-tabs">
+                <TabPanel Key="local" Title="@L["LocalStdioTab"]" Icon="@Icons.Terminal">
+                    <p class="ci-text-2 ci-small">@L["LocalMcpHint"]</p>
+                    <div class="ci-cluster">
+                        <span class="ci-label" id="local-client">@L["Client"]</span>
+                        <SegmentedControl TValue="string" Label="@L["Client"]" Options="localClients" @bind-Value="localClient" Size="ControlSize.Small" aria-labelledby="local-client" />
+                    </div>
+                    <ol class="ci-steps" role="list">
+                        <li>
+                            <span class="ci-step-no" aria-hidden="true">1</span>
+                            <div class="ci-step-body">
+                                <h3>@L["StepUseCli"]</h3>
+                                <p class="ci-small ci-text-2">@L["StepUseCliHint"]</p>
+                                <CodeBlock Code="@CliCommand" Language="shell" Title="@L["CliLocation"]" />
+                            </div>
+                        </li>
+                        <li>
+                            <span class="ci-step-no" aria-hidden="true">2</span>
+                            <div class="ci-step-body">
+                                <h3>@L["StepRegisterServer"]</h3>
+                                @if (localClient == "claude")
+                                {
+                                    <CodeBlock Code="@ClaudeLocalCommand" Language="shell" Title="@L["ClaudeCodeCommand"]" />
+                                }
+                                else if (localClient == "json")
+                                {
+                                    <CodeBlock Code="@LocalConfig" Language="json" Title=".mcp.json · claude_desktop_config.json" />
+                                }
+                                else
+                                {
+                                    <CodeBlock Code="@LocalSourceConfig" Language="json" Title=".mcp.json" />
+                                    <p class="ci-help">@L["McpJsonFromSource"]</p>
+                                }
+                            </div>
+                        </li>
+                        <li>
+                            <span class="ci-step-no" aria-hidden="true">3</span>
+                            <div class="ci-step-body">
+                                <h3>@L["StepVerify"]</h3>
+                                <p class="ci-small ci-text-2">@L["StepVerifyHint"]</p>
+                            </div>
+                        </li>
+                    </ol>
+                    <p class="ci-help">@L["LocalMcpDataDirectory", Paths.DataDirectory]</p>
+                </TabPanel>
+                <TabPanel Key="remote" Title="@L["RemoteHttpTab"]" Icon="@Icons.Globe">
+                    @if (!Options.RemoteMcp.Enabled)
                     {
-                        <tr>
-                            <td class="ci-mono ci-nowrap">@tool</td>
-                            <td>@L["Tool_" + tool]</td>
-                        </tr>
+                        <Callout Tone="Tone.Warning" Dense="true">@L["RemoteMcpDisabled"]</Callout>
                     }
-                </tbody>
-            </MudSimpleTable>
-            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@McpRegistration.Instructions</MudText>
-        </MudPaper>
-    </MudItem>
+                    <p class="ci-text-2 ci-small">@L["RemoteMcpHint"]</p>
+                    <div class="ci-endpoint">
+                        <span class="ci-label">@L["Endpoint"]</span>
+                        <code class="ci-mono ci-break" data-testid="mcp-endpoint">@McpUrl</code>
+                        <CopyButton Text="@McpUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["Endpoint"]" />
+                    </div>
+                    <div class="ci-cluster">
+                        <span class="ci-label" id="remote-client">@L["Client"]</span>
+                        <SegmentedControl TValue="string" Label="@L["Client"]" Options="remoteClients" @bind-Value="remoteClient" Size="ControlSize.Small" aria-labelledby="remote-client" />
+                    </div>
+                    <ol class="ci-steps" role="list">
+                        <li>
+                            <span class="ci-step-no" aria-hidden="true">1</span>
+                            <div class="ci-step-body">
+                                <h3>@L["StepCreateKey"]</h3>
+                                <p class="ci-small ci-text-2">@L["RemoteMcpKeyHint"]</p>
+                                <div class="ci-cluster">
+                                    <Button Href="/account/api-keys" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Key">@L["CreateApiKey"]</Button>
+                                    @if (Options.OAuth.Enabled)
+                                    {
+                                        <span class="ci-help">@L["OAuthAlternative"]</span>
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="ci-step-no" aria-hidden="true">2</span>
+                            <div class="ci-step-body">
+                                <h3>@L["StepRegisterServer"]</h3>
+                                @switch (remoteClient)
+                                {
+                                    case "vscode":
+                                        <CodeBlock Code="@VsCodeConfig" Language="json" Title=".vscode/mcp.json" />
+                                        break;
+                                    case "cursor":
+                                        <CodeBlock Code="@CursorConfig" Language="json" Title=".cursor/mcp.json" />
+                                        break;
+                                    default:
+                                        <CodeBlock Code="@ClaudeRemoteCommand" Language="shell" Title="bash / PowerShell" />
+                                        <CodeBlock Code="@ClaudeRemoteJson" Language="json" Title=".mcp.json" />
+                                        break;
+                                }
+                            </div>
+                        </li>
+                        <li>
+                            <span class="ci-step-no" aria-hidden="true">3</span>
+                            <div class="ci-step-body">
+                                <h3>@L["StepVerify"]</h3>
+                                <p class="ci-small ci-text-2">@L["StepVerifyHint"]</p>
+                            </div>
+                        </li>
+                    </ol>
+                </TabPanel>
+            </Tabs>
+        </Card>
+        <aside class="ci-stack">
+            <McpCredentialsPanel />
+            <Section Title="@L["HttpApiTitle"]" Description="@L["HttpApiHint"]">
+                <div class="ci-cluster">
+                    <Button Href="/api/docs" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">@L["ApiReference"]</Button>
+                    <Button Href="/openapi/v1.json" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">OpenAPI (JSON)</Button>
+                </div>
+            </Section>
+        </aside>
+    </div>
 
-    <MudItem xs="12">
-        <MudPaper Outlined="true" Class="pa-4">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mb-2">
-                <MudIcon Icon="@Icons.Material.Filled.Http" Color="Color.Primary" />
-                <MudText Typo="Typo.h6">@L["HttpApiTitle"]</MudText>
-                <MudSpacer />
-                <MudButton Variant="Variant.Text" Href="/api/docs" Target="_blank" Rel="noopener" EndIcon="@Icons.Material.Filled.OpenInNew">@L["ApiReference"]</MudButton>
-                <MudButton Variant="Variant.Text" Href="/openapi/v1.json" Target="_blank" Rel="noopener" EndIcon="@Icons.Material.Filled.OpenInNew">OpenAPI (JSON)</MudButton>
-            </MudStack>
-            <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["HttpApiHint"]</MudText>
-            <MudGrid Spacing="3">
-                <MudItem xs="12" lg="6">
-                    <CopyableCode Code="@CurlExample" Title="curl" />
-                </MudItem>
-                <MudItem xs="12" lg="6">
-                    <CopyableCode Code="@CSharpExample" Title="C# · HttpClient" />
-                </MudItem>
-            </MudGrid>
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+    <section class="ci-stack" aria-labelledby="tools-title">
+        <div class="ci-cluster ci-cluster-between">
+            <h2 id="tools-title">@L["McpTools"]</h2>
+            <span class="ci-help">@L["McpToolsHint"]</span>
+        </div>
+        <ul class="ci-tools" role="list" data-testid="tool-directory">
+            @foreach (var tool in Tools)
+            {
+                <li class="ci-tool">
+                    <div class="ci-tool-head">
+                        <span class="ci-tool-name">@tool.Name</span>
+                        @if (tool.ReadOnly)
+                        {
+                            <Badge Variant="BadgeVariant.Outline">@L["ReadOnly"]</Badge>
+                        }
+                    </div>
+                    <p class="ci-tool-desc">@ToolText(tool)</p>
+                </li>
+            }
+        </ul>
+        <p class="ci-help">@McpRegistration.Instructions</p>
+    </section>
+
+    <Section Title="@L["HttpApiExamples"]">
+        <div class="ci-grid-2">
+            <CodeBlock Code="@CurlExample" Language="shell" Title="curl" />
+            <CodeBlock Code="@CSharpExample" Language="csharp" Title="C# · HttpClient" />
+        </div>
+    </Section>
+</div>
 
 @code {
-    private static readonly string[] Tools =
-    [
-        "search_knowledge", "get_document", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
-        "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
-    ];
+    /// <summary>An MCP tool as registered by the server (name and read-only annotation from <see cref="McpServerToolAttribute"/>).</summary>
+    private sealed record ToolInfo(string Name, bool ReadOnly, string? Description);
+
+    /// <summary>The tools of the MCP server, read from the tool type so the directory always matches what agents see.</summary>
+    private static readonly IReadOnlyList<ToolInfo> Tools = typeof(KnowledgeTools)
+        .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+        .Select(m => (Method: m, Tool: m.GetCustomAttribute<McpServerToolAttribute>()))
+        .Where(t => t.Tool?.Name is not null)
+        .Select(t => new ToolInfo(t.Tool!.Name!, t.Tool.ReadOnly, t.Method.GetCustomAttribute<DescriptionAttribute>()?.Description))
+        .ToList();
+
+    private string transport = "local";
+    private string localClient = "claude";
+    private string remoteClient = "claude";
+    private IReadOnlyList<UiOption<string>> localClients = [];
+    private IReadOnlyList<UiOption<string>> remoteClients = [];
+
+    protected override void OnInitialized()
+    {
+        localClients = [new("claude", "Claude Code"), new("json", L["AnyMcpClientJson"]), new("source", L["FromSource"])];
+        remoteClients = [new("claude", "Claude Code"), new("vscode", "VS Code"), new("cursor", "Cursor")];
+    }
+
+    private string ToolText(ToolInfo tool)
+    {
+        var text = L["Tool_" + tool.Name];
+        return text.ResourceNotFound ? tool.Description ?? tool.Name : text.Value;
+    }
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 

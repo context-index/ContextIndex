@@ -11,77 +11,57 @@
 
 <PageTitle>@L["Database"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Database"]" Subtitle="@L["DatabaseSubtitle"]" />
+<div class="ci-page">
+    <PageHeader Title="@L["Database"]" Subtitle="@L["DatabaseSubtitle"]" />
 
-<MudGrid Spacing="3">
-    <MudItem xs="12" lg="5">
-        <MudPaper Outlined="true" Class="pa-4 ci-card">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["CurrentDatabase"]</MudText>
-            <MudSimpleTable Dense="true" Elevation="0">
-                <tbody>
-                    <tr><th scope="row">@L["Provider"]</th><td>@ProviderName(Database.Provider)</td></tr>
-                    <tr><th scope="row">@L["ConfigurationSource"]</th><td>@SourceLabel(Database.Source)</td></tr>
-                    <tr><th scope="row">@L["ConnectionString"]</th><td class="ci-mono ci-break">@DatabaseBootstrap.Redact(Database.ConnectionString)</td></tr>
-                    <tr><th scope="row">@L["DataDirectory"]</th><td class="ci-mono ci-break">@Paths.DataDirectory</td></tr>
-                </tbody>
-            </MudSimpleTable>
-            @if (pending is not null && (pending.Provider != Database.Provider || Database.Source != "database.json"))
-            {
-                <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">
-                    @L["PendingSelection", ProviderName(pending.Provider), Ui.Date(pending.SavedAt), pending.SavedBy ?? "–"]
-                </MudAlert>
-            }
+    <div class="ci-page-grid ci-page-grid-wide-aside">
+        <Section Title="@L["ChangeDatabase"]" data-testid="change-database">
+            <Callout Tone="Tone.Warning" Title="@L["DatabaseSwitchIsMigration"]">@L["DatabaseSwitchWarning"]</Callout>
             @if (Database.LockedByConfiguration)
             {
-                <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">@L["DatabaseLocked"]</MudAlert>
+                <Callout Tone="Tone.Info" Dense="true">@L["DatabaseLocked"]</Callout>
             }
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" lg="7">
-        <MudPaper Outlined="true" Class="pa-4 ci-card">
-            <MudText Typo="Typo.h6" Class="ci-section-title">@L["ChangeDatabase"]</MudText>
-            <MudAlert Severity="Severity.Warning" Class="mb-3">@L["DatabaseSwitchWarning"]</MudAlert>
-            <MudSelect T="DatabaseProvider" Value="provider" ValueChanged="ProviderChanged" Label="@L["Provider"]" Variant="Variant.Outlined"
-                       Disabled="Database.LockedByConfiguration" Class="mb-3">
-                @foreach (var module in Providers)
-                {
-                    <MudSelectItem T="DatabaseProvider" Value="module.Provider">@module.DisplayName</MudSelectItem>
-                }
-            </MudSelect>
+            <RadioCards TValue="DatabaseProvider" Label="@L["Provider"]" Options="ProviderOptions" Value="provider" ValueChanged="ProviderChanged" Columns="true"
+                        Disabled="Database.LockedByConfiguration" />
             @if (Providers.All(p => p.Provider != DatabaseProvider.PostgreSql))
             {
-                <MudText Typo="Typo.caption" Class="ci-muted d-block mb-3">@L["PostgresNotAvailable"]</MudText>
+                <p class="ci-help">@L["PostgresNotAvailable"]</p>
             }
-            <MudTextField T="string" @bind-Value="connectionString" Label="@L["ConnectionString"]" Variant="Variant.Outlined" Immediate="true"
-                          Disabled="Database.LockedByConfiguration" InputType="@(showConnectionString ? InputType.Text : InputType.Password)"
-                          Adornment="Adornment.End" AdornmentIcon="@(showConnectionString ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
-                          OnAdornmentClick="() => showConnectionString = !showConnectionString" AdornmentAriaLabel="@L["ToggleVisibility"]"
-                          HelperText="@ConnectionHint" Class="ci-mono mb-3" MaxLength="2000"
-                          UserAttributes="@(new Dictionary<string, object?> { ["autocomplete"] = "off" })" />
-            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NetworkCheck" OnClick="TestAsync" Disabled="@(testing || Database.LockedByConfiguration)">
-                    @L["TestConnection"]
-                </MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync"
-                           Disabled="@(saving || Database.LockedByConfiguration || (provider != DatabaseProvider.Sqlite && string.IsNullOrWhiteSpace(connectionString)))">
-                    @L["SaveSelection"]
-                </MudButton>
-                @if (testing)
-                {
-                    <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="align-self-center" />
-                }
-            </MudStack>
+            <TextField @bind-Value="connectionString" Label="@L["ConnectionString"]" Immediate="true" Disabled="Database.LockedByConfiguration"
+                       Type="@(showConnectionString ? "text" : "password")" HelperText="@ConnectionHint" Mono="true" MaxLength="2000" AutoComplete="off">
+                <Adornment>
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Eye" AriaLabel="@L["ToggleVisibility"]"
+                            Pressed="showConnectionString" OnClick="() => showConnectionString = !showConnectionString" />
+                </Adornment>
+            </TextField>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" OnClick="TestAsync" Loading="testing" Disabled="Database.LockedByConfiguration">@L["TestConnection"]</Button>
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving"
+                        Disabled="@(Database.LockedByConfiguration || (provider != DatabaseProvider.Sqlite && string.IsNullOrWhiteSpace(connectionString)))">@L["SaveSelection"]</Button>
+            </div>
             @if (testResult is { } result)
             {
-                <MudAlert Severity="@(result.Success ? Severity.Success : Severity.Error)" Dense="true" Class="mt-3">@result.Message</MudAlert>
+                <Callout Tone="@(result.Success ? Tone.Success : Tone.Error)" Dense="true" Live="true">@result.Message</Callout>
             }
             @if (saved)
             {
-                <MudAlert Severity="Severity.Info" Class="mt-3">@L["DatabaseSelectionSaved"]</MudAlert>
+                <Callout Tone="Tone.Info" Live="true">@L["DatabaseSelectionSaved"]</Callout>
             }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+        </Section>
+        <Section Title="@L["CurrentDatabase"]">
+            <dl class="ci-db-facts">
+                <div><dt>@L["Provider"]</dt><dd>@ProviderName(Database.Provider)</dd></div>
+                <div><dt>@L["ConfigurationSource"]</dt><dd>@SourceLabel(Database.Source)</dd></div>
+                <div><dt>@L["ConnectionString"]</dt><dd class="ci-mono ci-break ci-small">@DatabaseBootstrap.Redact(Database.ConnectionString)</dd></div>
+                <div><dt>@L["DataDirectory"]</dt><dd class="ci-mono ci-break ci-small">@Paths.DataDirectory</dd></div>
+            </dl>
+            @if (pending is not null && (pending.Provider != Database.Provider || Database.Source != "database.json"))
+            {
+                <Callout Tone="Tone.Warning" Dense="true">@L["PendingSelection", ProviderName(pending.Provider), Ui.Date(pending.SavedAt), pending.SavedBy ?? "–"]</Callout>
+            }
+        </Section>
+    </div>
+</div>
 
 @code {
     private DatabaseProvider provider;
@@ -104,7 +84,7 @@
         }
         catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
         {
-            Snackbar.Add(L.Localize(ex.Message), Severity.Warning);
+            Toast.Warning(L.Localize(ex.Message));
         }
     }
 
@@ -114,6 +94,10 @@
         testResult = null;
         saved = false;
     }
+
+    private IReadOnlyList<UiOption<DatabaseProvider>> ProviderOptions =>
+        Providers.Select(p => new UiOption<DatabaseProvider>(p.Provider, p.DisplayName,
+            p.Provider == DatabaseProvider.Sqlite ? L["SqliteProviderHint"] : L["PostgresProviderHint"], Icons.Database)).ToList();
 
     private IDatabaseProviderModule? Module => Providers.FirstOrDefault(p => p.Provider == provider);
 
@@ -154,6 +138,8 @@
     private async Task SaveAsync()
     {
         if (Database.LockedByConfiguration || Module is null) return;
+        // Switching the backend is a migration: the new database starts empty and every project is indexed again.
+        if (!await Confirm.AskAsync(L["SaveSelection"], L["DatabaseSwitchConfirm", ProviderName(provider)], L["SaveSelection"], L["Cancel"])) return;
         saving = true;
         saved = false;
         var cs = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
@@ -172,7 +158,7 @@
             saved = true;
             connectionString = null;
             pending = DatabaseBootstrap.ReadSelection(Paths);
-            Snackbar.Add(L["DatabaseSelectionSaved"], Severity.Info);
+            Toast.Info(L["DatabaseSelectionSaved"]);
         }
         saving = false;
     }

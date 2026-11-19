@@ -1,0 +1,35 @@
+.ci-toast-region {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+}
+.ci-toast-stack { display: flex; flex-direction: column; gap: 8px; }
+.ci-toast {
+    --t-fg: var(--ci-info-text);
+    --t-border: var(--ci-info-border);
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 10px 12px 14px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--t-border);
+    border-left: 3px solid var(--t-fg);
+    background: var(--ci-surface-2);
+    color: var(--ci-text);
+    box-shadow: var(--ci-shadow-overlay);
+    font-size: var(--ci-text-md);
+}
+.ci-toast-success { --t-fg: var(--ci-success-text); --t-border: var(--ci-success-border); }
+.ci-toast-warning { --t-fg: var(--ci-warning-text); --t-border: var(--ci-warning-border); }
+.ci-toast-error { --t-fg: var(--ci-error-text); --t-border: var(--ci-error-border); }
+.ci-toast ::deep .ci-toast-icon { color: var(--t-fg); margin-top: 1px; }
+.ci-toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ci-toast-close { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--ci-text-muted); }
+.ci-toast-close:hover { background: var(--ci-hover); color: var(--ci-text-strong); }

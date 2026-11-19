@@ -1,118 +1,144 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<CompletenessAlert Completeness="Report.Completeness" IncludedCertainty="@Report.IncludedCertainty" />
+@* Impact analysis result: completeness, affected components split into confirmed (verified path) and possible
+   (documented or inferred path), unresolved references, cycles, the Mermaid diagram and the disclaimer. *@
+<div class="ci-impact" data-testid="impact-report">
+    <CompletenessAlert Completeness="Report.Completeness" IncludedCertainty="@Report.IncludedCertainty" />
 
-<MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-3">
-    <MudText Typo="Typo.subtitle1">@L["AffectedTotal", Report.Groups.Sum(g => g.Count)]</MudText>
-    <MudText Typo="Typo.body2" Class="ci-muted">@L["AffectedProjects"]:</MudText>
-    @foreach (var project in Report.AffectedProjects)
+    <div class="ci-cluster ci-impact-summary">
+        <span class="ci-strong">@L["AffectedTotal", All.Count]</span>
+        <Badge Tone="Tone.Success" Variant="BadgeVariant.Outline">@L["ConfirmedCount", Confirmed.Count]</Badge>
+        <Badge Tone="Tone.Warning" Variant="BadgeVariant.Dashed">@L["PossibleCount", Possible.Count]</Badge>
+        @if (Report.AffectedProjects.Count > 0)
+        {
+            <span class="ci-muted ci-small">@L["AffectedProjects"]:</span>
+            @foreach (var project in Report.AffectedProjects)
+            {
+                <a href="@Ui.ProjectUrl(project)" class="ci-mono ci-small">@project</a>
+            }
+        }
+    </div>
+
+    @if (Report.IncludedParts.Count > 0)
     {
-        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Href="@Ui.ProjectUrl(project)" Class="ci-chip">@project</MudChip>
+        <p class="ci-small">
+            <span class="ci-muted">@L["IncludedParts", Report.IncludedParts.Count]:</span>
+            @foreach (var part in Report.IncludedParts.Take(30))
+            {
+                <a href="@Ui.EntityUrl(part.Key)" class="ci-mono ci-impact-part">@part.Name</a>
+            }
+            @if (Report.IncludedParts.Count > 30)
+            {
+                <span class="ci-muted">@L["MoreItems", Report.IncludedParts.Count - 30]</span>
+            }
+        </p>
     }
-</MudStack>
 
-@if (Report.IncludedParts.Count > 0)
-{
-    <MudText Typo="Typo.body2" Class="mb-2">
-        <span class="ci-muted">@L["IncludedParts", Report.IncludedParts.Count]:</span>
-        @foreach (var part in Report.IncludedParts.Take(30))
-        {
-            <MudLink Href="@Ui.EntityUrl(part.Key)" Typo="Typo.body2" Class="mr-2">@part.Name</MudLink>
-        }
-        @if (Report.IncludedParts.Count > 30)
-        {
-            <span class="ci-muted">@L["MoreItems", Report.IncludedParts.Count - 30]</span>
-        }
-    </MudText>
-}
-
-@if (Report.Groups.Count == 0)
-{
-    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["NoImpactFound"]</MudAlert>
-}
-else
-{
-    <MudExpansionPanels MultiExpansion="true" Elevation="0" Outlined="true">
-        @foreach (var group in Report.Groups)
-        {
-            <MudExpansionPanel Expanded="@(Report.Groups.Count <= 4)" @key="group.Kind">
-                <TitleContent>
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                        <MudText Typo="Typo.subtitle1">@group.Kind</MudText>
-                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" Class="ci-chip">@group.Count</MudChip>
-                    </MudStack>
-                </TitleContent>
-                <ChildContent>
-                    <MudTable Items="group.Items" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="ImpactItem">
-                        <HeaderContent>
-                            <MudTh>@L["Name"]</MudTh>
-                            <MudTh Style="text-align:right">@L["Distance"]</MudTh>
-                            <MudTh>@L["PathCertainty"]</MudTh>
-                            <MudTh>@L["Explanation"]</MudTh>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <MudTd DataLabel="@L["Name"]">
-                                <MudLink Href="@Ui.EntityUrl(context.Entity.Key)">@context.Entity.Name</MudLink>
-                                <MudText Typo="Typo.caption" Class="ci-muted">@string.Join(", ", context.Entity.Projects)</MudText>
-                                @if (context.Entity.Location is { } location)
-                                {
-                                    <div><LocationLink Location="location" /></div>
-                                }
-                            </MudTd>
-                            <MudTd DataLabel="@L["Distance"]" Style="text-align:right">@context.Distance</MudTd>
-                            <MudTd DataLabel="@L["PathCertainty"]"><CertaintyChip Certainty="@context.PathCertainty" /></MudTd>
-                            <MudTd DataLabel="@L["Explanation"]">
-                                <MudText Typo="Typo.body2" Class="ci-break">@context.Explanation</MudText>
-                                @if (context.Path.Count > 0)
-                                {
-                                    <div class="mt-1">
-                                        @foreach (var edge in context.Path)
-                                        {
-                                            <div class="ci-mono ci-break" style="font-size:.78rem">
-                                                <MudLink Href="@Ui.EntityUrl(edge.From)" Typo="Typo.caption">@edge.From</MudLink>
-                                                <span class="ci-muted"> —@edge.Kind→ </span>
-                                                <MudLink Href="@Ui.EntityUrl(edge.To)" Typo="Typo.caption">@edge.To</MudLink>
-                                                @if (edge.Evidence.DocumentId > 0)
-                                                {
-                                                    <MudLink Href="@Ui.DocumentUrl(edge.Evidence.DocumentId, edge.Evidence.StartLine)" Typo="Typo.caption" Class="ml-1">[@L["Evidence"]]</MudLink>
-                                                }
-                                            </div>
-                                        }
-                                    </div>
-                                }
-                            </MudTd>
-                        </RowTemplate>
-                    </MudTable>
-                </ChildContent>
-            </MudExpansionPanel>
-        }
-    </MudExpansionPanels>
-}
-
-@if (Report.UnresolvedEdges.Count > 0)
-{
-    <MudText Typo="Typo.subtitle1" Class="mt-4">@L["UnresolvedReferences"] (@Report.UnresolvedEdges.Count)</MudText>
-    <MudText Typo="Typo.caption" Class="ci-muted">@L["UnresolvedReferencesHint"]</MudText>
-    <EdgeTable Edges="Report.UnresolvedEdges" />
-}
-
-@if (Report.Cycles.Count > 0)
-{
-    <MudText Typo="Typo.subtitle1" Class="mt-4">@L["Cycles"]</MudText>
-    @foreach (var cycle in Report.Cycles)
+    @if (All.Count == 0)
     {
-        <MudText Typo="Typo.body2" Class="ci-mono ci-break">@string.Join(" → ", cycle)</MudText>
+        <EmptyState Compact="true" Icon="@Icons.Impact" Title="@L["NoImpactFound"]" Description="@L["NoImpactFoundHint"]" />
     }
-}
+    else
+    {
+        <Section Title="@L["ConfirmedImpact"]" Description="@L["ConfirmedImpactHint"]" Flush="true" data-testid="impact-confirmed">
+            @Table(Confirmed, L["ConfirmedImpact"])
+        </Section>
+        <Section Title="@L["PossibleImpact"]" Description="@L["PossibleImpactHint"]" Flush="true" data-testid="impact-possible">
+            @Table(Possible, L["PossibleImpact"])
+        </Section>
+    }
 
-@if (!string.IsNullOrEmpty(Report.Mermaid))
-{
-    <CopyableCode Code="@Report.Mermaid" Title="@L["ImpactDiagramMermaid"]" Class="mt-4" />
-}
+    @if (Report.UnresolvedEdges.Count > 0)
+    {
+        <Section Description="@L["UnresolvedReferencesHint"]" Flush="true">
+            <TitleContent>@L["UnresolvedReferences"] <Badge Tone="Tone.Warning">@Report.UnresolvedEdges.Count</Badge></TitleContent>
+            <ChildContent><EdgeTable Edges="Report.UnresolvedEdges" Caption="@L["UnresolvedReferences"]" /></ChildContent>
+        </Section>
+    }
 
-<MudText Typo="Typo.caption" Class="ci-muted d-block mt-3">@Report.Disclaimer</MudText>
+    @if (Report.Cycles.Count > 0)
+    {
+        <Section Title="@L["Cycles"]">
+            @foreach (var cycle in Report.Cycles)
+            {
+                <p class="ci-mono ci-break ci-small">@string.Join(" → ", cycle)</p>
+            }
+        </Section>
+    }
+
+    @if (!string.IsNullOrEmpty(Report.Mermaid))
+    {
+        <CodeBlock Code="@Report.Mermaid" Language="mermaid" Title="@L["ImpactDiagramMermaid"]" TestId="impact-mermaid" />
+    }
+
+    <p class="ci-help">@Report.Disclaimer</p>
+</div>
 
 @code {
     [Parameter, EditorRequired] public ImpactReport Report { get; set; } = default!;
+
+    private sealed record Row(ImpactItem Item, string Kind);
+
+    private IReadOnlyList<Row> All => Report.Groups.SelectMany(g => g.Items.Select(i => new Row(i, g.Kind))).ToList();
+    private IReadOnlyList<Row> Confirmed => All.Where(r => IsConfirmed(r.Item)).ToList();
+    private IReadOnlyList<Row> Possible => All.Where(r => !IsConfirmed(r.Item)).ToList();
+
+    /// <summary>Confirmed: every relation on the dependency path is verified in code or schema.</summary>
+    public static bool IsConfirmed(ImpactItem item) => string.Equals(item.PathCertainty, "verified", StringComparison.OrdinalIgnoreCase);
+
+    private RenderFragment Table(IReadOnlyList<Row> rows, string caption) => __builder =>
+    {
+        <DataTable Items="rows" Caption="@caption" MinWidth="900px" PageSize="20" PageSizeOptions="pageSizes">
+            <HeaderContent>
+                <SortHeader Title="@L["Component"]" SortBy="r => r.Item.Entity.Name" />
+                <SortHeader Title="@L["Kind"]" SortBy="r => r.Kind" />
+                <SortHeader Title="@L["Project"]" SortBy="r => string.Join(',', r.Item.Entity.Projects)" />
+                <SortHeader Title="@L["Distance"]" SortBy="r => r.Item.Distance" Numeric="true" />
+                <SortHeader Title="@L["PathCertainty"]" SortBy="r => EdgeTable.CertaintyOrder(r.Item.PathCertainty)" />
+                <th scope="col">@L["Why"]</th>
+            </HeaderContent>
+            <RowTemplate>
+                <td>
+                    <a href="@Ui.EntityUrl(context.Item.Entity.Key)" class="ci-mono ci-cell-title">@context.Item.Entity.Name</a>
+                    @if (context.Item.PathUncommitted)
+                    {
+                        <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit">@L["Uncommitted"]</Badge>
+                    }
+                    @if (context.Item.Entity.Location is { } location)
+                    {
+                        <div><LocationLink Location="location" /></div>
+                    }
+                </td>
+                <td><Badge Mono="true">@context.Kind</Badge></td>
+                <td>@string.Join(", ", context.Item.Entity.Projects)</td>
+                <td class="ci-num ci-mono">d@(context.Item.Distance)</td>
+                <td><CertaintyBadge Certainty="@context.Item.PathCertainty" /></td>
+                <td>
+                    <div class="ci-break">@context.Item.Explanation</div>
+                    @if (context.Item.Path.Count > 0)
+                    {
+                        <details class="ci-impact-path">
+                            <summary>@L["DependencyPath", context.Item.Path.Count]</summary>
+                            @foreach (var edge in context.Item.Path)
+                            {
+                                <div class="ci-mono ci-break ci-xs">
+                                    <a href="@Ui.EntityUrl(edge.From)">@edge.From</a>
+                                    <span class="ci-muted"> —@edge.Kind→ </span>
+                                    <a href="@Ui.EntityUrl(edge.To)">@edge.To</a>
+                                    @if (edge.Evidence.DocumentId > 0)
+                                    {
+                                        <a href="@Ui.DocumentUrl(edge.Evidence.DocumentId, edge.Evidence.StartLine)"> [@L["Evidence"]]</a>
+                                    }
+                                </div>
+                            }
+                        </details>
+                    }
+                </td>
+            </RowTemplate>
+            <EmptyContent><span class="ci-muted">@L["NoneInThisGroup"]</span></EmptyContent>
+        </DataTable>
+    };
+
+    private static readonly IReadOnlyList<int> pageSizes = [20, 50];
 }

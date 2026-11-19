@@ -1,0 +1,181 @@
+@page "/monitoring/api"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Monitoring
+@using ContextIndex.Modules.Monitoring.Analytics
+
+<PageTitle>@L["NavApiAnalytics"] · ContextIndex</PageTitle>
+
+<div class="ci-page">
+    <PageHeader Title="@L["NavApiAnalytics"]" Subtitle="@L["ApiAnalyticsSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl("csv")" Download="" data-testid="export-requests-csv">@L["ExportCsv"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl("json")" Download="">@L["ExportJson"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
+
+    <Card>
+        <form class="ci-analytics-filters" role="search" aria-label="@L["AnalyticsFilters"]" data-testid="analytics-filters" @onsubmit="LoadAsync" @onsubmit:preventDefault>
+            <div class="ci-analytics-range">
+                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.AnalyticsRanges(L)" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+            </div>
+            <Select TValue="string" Value="channel" ValueChanged="v => SetAsync(() => channel = v ?? RequestChannelApi)" Label="@L["Channel"]">
+                <SelectOption Value="@RequestChannelApi">@L["ChannelApi"]</SelectOption>
+                <SelectOption Value="@("mcp-http")">@L["ChannelMcpEndpoint"]</SelectOption>
+                <SelectOption Value="@("oauth")">@L["ChannelOAuth"]</SelectOption>
+            </Select>
+            <Select TValue="string" Value="groupBy" ValueChanged="v => SetAsync(() => groupBy = v ?? DefaultGroup)" Label="@L["GroupBy"]">
+                @foreach (var option in GroupOptions)
+                {
+                    <SelectOption Value="@option">@GroupName(option)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="userId" ValueChanged="v => SetAsync(() => userId = v)" Label="@L["User"]">
+                <SelectOption Value="@((string?)null)">@L["AllUsers"]</SelectOption>
+                @foreach (var user in directory.Users)
+                {
+                    <SelectOption Value="@user.Id">@directory.UserName(user.Id)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="projectId" ValueChanged="v => SetAsync(() => projectId = v)" Label="@L["Project"]">
+                <SelectOption Value="@((string?)null)">@L["AllProjects"]</SelectOption>
+                @foreach (var project in directory.Projects)
+                {
+                    <SelectOption Value="@project.Id">@project.Id</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="apiKeyId" ValueChanged="v => SetAsync(() => apiKeyId = v)" Label="@L["ApiKey"]">
+                <SelectOption Value="@((string?)null)">@L["AllApiKeys"]</SelectOption>
+                @foreach (var key in directory.Keys)
+                {
+                    <SelectOption Value="@key.Id.ToString("D")">@directory.KeyName(key.Id.ToString("D"))</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="authMethod" ValueChanged="v => SetAsync(() => authMethod = v)" Label="@L["AuthMethod"]">
+                <SelectOption Value="@((string?)null)">@L["AllAuthMethods"]</SelectOption>
+                @foreach (var method in AuthMethods)
+                {
+                    <SelectOption Value="@method">@AnalyticsDirectory.AuthMethodName(L, method)</SelectOption>
+                }
+            </Select>
+            <TextField Label="@L["OAuthClientFilter"]" Value="@clientId" ValueChanged="v => clientId = v" Mono="true" />
+            <TextField Label="@L["EndpointFilter"]" Value="@operation" ValueChanged="v => operation = v" Mono="true" Placeholder="@L["EndpointPlaceholder"]" />
+            <div class="ci-analytics-filter-actions">
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+                <Button Variant="ButtonVariant.Ghost" OnClick="ResetAsync">@L["ClearFilters"]</Button>
+            </div>
+        </form>
+    </Card>
+
+    @if (analytics is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        <p class="ci-xs ci-muted" data-testid="analytics-period">@L["AnalyticsPeriod", Ui.Date(analytics.From), Ui.Date(analytics.To), string.Join(", ", analytics.Channels.Select(c => MonitoringUi.ChannelName(L, c)))]</p>
+        <RequestAnalyticsView Analytics="analytics" GroupTitle="@GroupName(analytics.GroupBy)" KeyLabel="key => directory.Label(L, analytics.GroupBy, key)"
+                              SlowThresholdMs="settings.SlowRequestWarningMs" />
+    }
+</div>
+
+@code {
+    private const string RequestChannelApi = "api";
+    private const string DefaultRange = "24h";
+    private const string DefaultGroup = "operation";
+    private static readonly string[] GroupOptions = ["operation", "status", "statusClass", "user", "apiKey", "client", "caller", "project", "authMethod", "instance"];
+    private static readonly string[] AuthMethods = ["cookie", "api_key", "oauth", "other"];
+
+    private RequestAnalytics? analytics;
+    private AnalyticsDirectory directory = AnalyticsDirectory.Empty;
+    private MonitoringSettings settings = new();
+    private string range = "24h";
+    private string channel = RequestChannelApi;
+    private string groupBy = "operation";
+    private string? userId;
+    private string? projectId;
+    private string? apiKeyId;
+    private string? authMethod;
+    private string? clientId;
+    private string? operation;
+    private bool loading;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await TryAsync(async () =>
+        {
+            directory = await QueryAdminAsync((sp, scope, ct) => AnalyticsDirectory.LoadAsync(sp, scope, ct));
+            settings = await QueryAdminAsync((sp, _, ct) => sp.Get<IMonitoringSettingsStore>().GetAsync(ct));
+        });
+        await LoadAsync();
+    }
+
+    private RequestQuery Query() => new()
+    {
+        Channels = [channel], Range = range, GroupBy = groupBy, UserId = userId, ProjectId = projectId, ApiKeyId = apiKeyId, AuthMethod = authMethod,
+        ClientId = Blank(clientId), Operation = Blank(operation), MaxGroups = 200,
+    };
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        var query = Query();
+        var ok = await TryAsync(async () => analytics = await QueryAdminAsync(async (sp, _, ct) =>
+        {
+            var requests = sp.Get<RequestAnalyticsService>();
+            await requests.FlushPendingAsync(ct);
+            return await requests.GetAsync(query, ct);
+        }));
+        if (!ok && analytics is null) loadError = L["AnalyticsLoadFailed"];
+        loading = false;
+    }
+
+    private async Task SetAsync(Action apply)
+    {
+        apply();
+        await LoadAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        range = "24h";
+        channel = RequestChannelApi;
+        groupBy = "operation";
+        userId = projectId = apiKeyId = authMethod = clientId = operation = null;
+        await LoadAsync();
+    }
+
+    private string ExportUrl(string format)
+    {
+        var q = Query();
+        var parameters = new List<string> { "format=" + format, "channel=" + channel, "range=" + range, "groupBy=" + groupBy };
+        void Add(string name, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) parameters.Add(name + "=" + Uri.EscapeDataString(value));
+        }
+        Add("userId", q.UserId);
+        Add("projectId", q.ProjectId);
+        Add("apiKeyId", q.ApiKeyId);
+        Add("authMethod", q.AuthMethod);
+        Add("clientId", q.ClientId);
+        Add("operation", q.Operation);
+        return "/api/v1/admin/monitoring/requests/export?" + string.Join("&", parameters);
+    }
+
+    private string GroupName(string option)
+    {
+        var text = L["GroupBy_" + option];
+        return text.ResourceNotFound ? option : text.Value;
+    }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

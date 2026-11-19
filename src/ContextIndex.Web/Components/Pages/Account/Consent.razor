@@ -10,38 +10,36 @@
 
 <PageTitle>@L["OAuthConsentTitle"] · ContextIndex</PageTitle>
 
-<div class="ci-auth">
-    <h1 class="ci-auth-title">@L["OAuthConsentTitle"]</h1>
-    @if (clientName is null)
+<h1>@L["OAuthConsentTitle"]</h1>
+@if (clientName is null)
+{
+    <Callout Tone="Tone.Error" Live="true">@L["OAuthConsentInvalid"]</Callout>
+}
+else
+{
+    <p>@L["OAuthConsentIntro", clientName, HttpContext.User.Identity?.Name ?? ""]</p>
+    <p class="ci-text-2 ci-small ci-break">@L["OAuthConsentClient", ClientId ?? "", redirectHost ?? ""]</p>
+    @if (dynamicClient)
     {
-        <div class="ci-alert" role="alert">@L["OAuthConsentInvalid"]</div>
+        <Callout Tone="Tone.Warning" role="note">@L["OAuthConsentDynamicWarning"]</Callout>
     }
-    else
-    {
-        <p>@L["OAuthConsentIntro", clientName, HttpContext.User.Identity?.Name ?? ""]</p>
-        <p class="ci-muted">@L["OAuthConsentClient", ClientId ?? "", redirectHost ?? ""]</p>
-        @if (dynamicClient)
+    <ul class="ci-consent-scopes" role="list">
+        @foreach (var scope in scopes)
         {
-            <div class="ci-alert" role="note">@L["OAuthConsentDynamicWarning"]</div>
+            <li><Badge Mono="true" Tone="Tone.Accent">@scope</Badge> <span>@ScopeText(scope)</span></li>
         }
-        <ul class="ci-consent-scopes">
-            @foreach (var scope in scopes)
-            {
-                <li><strong class="ci-mono">@scope</strong> – @ScopeText(scope)</li>
-            }
-        </ul>
-        <p class="ci-muted">@L["OAuthConsentReadOnly"]</p>
-        <form method="post" action="/connect/authorize" class="ci-form">
-            <AntiforgeryToken />
-            @foreach (var (key, value) in parameters)
-            {
-                <input type="hidden" name="@key" value="@value" />
-            }
-            <button type="submit" name="@OAuthEndpoints.DecisionField" value="approve" class="ci-button">@L["OAuthConsentApprove"]</button>
-            <button type="submit" name="@OAuthEndpoints.DecisionField" value="deny" class="ci-button ci-button-secondary">@L["OAuthConsentDeny"]</button>
-        </form>
-    }
-</div>
+    </ul>
+    <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" Dense="true">@L["OAuthConsentReadOnly"]</Callout>
+    <form method="post" action="/connect/authorize" class="ci-consent-actions">
+        <AntiforgeryToken />
+        @foreach (var (key, value) in parameters)
+        {
+            <input type="hidden" name="@key" value="@value" />
+        }
+        <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" name="@OAuthEndpoints.DecisionField" value="deny">@L["OAuthConsentDeny"]</Button>
+        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" name="@OAuthEndpoints.DecisionField" value="approve">@L["OAuthConsentApprove"]</Button>
+    </form>
+}
 
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;

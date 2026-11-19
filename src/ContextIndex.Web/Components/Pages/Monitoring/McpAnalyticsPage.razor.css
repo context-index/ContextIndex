@@ -1,0 +1,4 @@
+.ci-analytics-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.ci-analytics-range { grid-column: 1 / -1; min-width: 0; overflow-x: auto; }
+.ci-analytics-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ci-untrusted { padding: 12px 20px 4px; }

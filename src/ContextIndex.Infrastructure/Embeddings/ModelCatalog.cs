@@ -10,9 +10,7 @@ public enum ModelRecommendation
     None = 0,
     /// <summary>Smallest and quickest; the default.</summary>
     Fast = 1,
-    /// <summary>Better quality at a moderate cost.</summary>
-    Balanced = 2,
-    /// <summary>Highest quality, also for source code; slow on the CPU.</summary>
+    /// <summary>Highest measured quality, also for source code.</summary>
     BestQuality = 3,
     /// <summary>High quality, large download and slow on the CPU.</summary>
     Large = 4,
@@ -78,7 +76,7 @@ public static class ModelCatalog
     public const string ArcticEmbedId = "snowflake-arctic-embed-l-v2.0";
 
     /// <summary>Logical processors of the machine on which <see cref="CatalogModel.ReferenceChunksPerSecond"/> was measured.</summary>
-    public const int ReferenceProcessorCount = 16;
+    public const int ReferenceProcessorCount = 24;
 
     public static readonly IReadOnlyList<CatalogModel> Models =
     [

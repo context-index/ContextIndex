@@ -1,5 +1,6 @@
 @page "/error"
 @page "/error/{StatusCode:int}"
+@layout AuthLayout
 @attribute [AllowAnonymous]
 @attribute [ExcludeFromInteractiveRouting]
 @using System.Diagnostics
@@ -8,12 +9,16 @@
 <PageTitle>@(StatusCode == 404 ? L["PageNotFound"] : L["UnexpectedError"])</PageTitle>
 @if (StatusCode == 404)
 {
-    <MudAlert Severity="Severity.Info" Class="mt-8">@L["PageNotFound"]</MudAlert>
-    <MudLink Href="/" Class="mt-4 d-inline-block">@L["BackToDashboard"]</MudLink>
+    <h1>@L["PageNotFoundTitle"]</h1>
+    <p class="ci-text-2">@L["PageNotFound"] @L["PageNotFoundHint"]</p>
+    <Button Href="/" Variant="ButtonVariant.Primary" Icon="@Icons.Overview">@L["BackToDashboard"]</Button>
 }
 else
 {
-    <MudAlert Severity="Severity.Error" Class="mt-8">@L["UnexpectedError"] @L["RequestId"]: <code>@requestId</code></MudAlert>
+    <h1>@L["SomethingWentWrong"]</h1>
+    <Callout Tone="Tone.Error">@L["UnexpectedError"]</Callout>
+    <p class="ci-small ci-text-2">@L["RequestId"]: <code>@requestId</code></p>
+    <Button Href="/" Variant="ButtonVariant.Secondary" Icon="@Icons.Overview">@L["BackToDashboard"]</Button>
 }
 
 @code {

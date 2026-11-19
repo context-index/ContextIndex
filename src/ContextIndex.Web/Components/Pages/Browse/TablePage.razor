@@ -6,22 +6,21 @@
 
 <PageTitle>@(table?.Table.Name ?? L["TableDetails"]) · ContextIndex</PageTitle>
 
+<div class="ci-page">
 @if (string.IsNullOrWhiteSpace(Name))
 {
     <PageHeader Title="@L["TableDetails"]" Subtitle="@L["TableDetailsHint"]" />
-    <MudPaper Outlined="true" Class="pa-4">
-        <form @onsubmit="Open">
-            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                <MudTextField T="string" @bind-Value="input" Label="@L["TableName"]" Variant="Variant.Outlined" Immediate="true" AutoFocus="true"
-                              Placeholder="dbo.Orders" MaxLength="512" />
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(input)">@L["Open"]</MudButton>
-            </MudStack>
+    <Card>
+        <form @onsubmit="Open" class="ci-form-row">
+            <TextField @bind-Value="input" Label="@L["TableName"]" Immediate="true" Placeholder="dbo.Orders" MaxLength="512" Mono="true" autofocus />
+            <Button Type="submit" Variant="ButtonVariant.Primary" Disabled="@string.IsNullOrWhiteSpace(input)">@L["Open"]</Button>
         </form>
-    </MudPaper>
+    </Card>
 }
 else if (loading && table is null)
 {
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <PageHeader Title="@Name" />
+    <Card><Skeleton Lines="8" /></Card>
 }
 else if (candidates is not null)
 {
@@ -31,121 +30,120 @@ else if (candidates is not null)
 else if (table is null)
 {
     <PageHeader Title="@Name" />
-    <MudAlert Severity="Severity.Warning">@(notFound ?? L["TableNotFound"])</MudAlert>
-    <MudButton Href="@("/explore?kind=table&kind=view&q=" + Uri.EscapeDataString(Name))" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Search" Class="mt-3">@L["SearchSimilarEntities"]</MudButton>
+    <EmptyState Icon="@Icons.Database" Title="@(notFound ?? L["TableNotFound"])" Description="@L["TableNotFoundHint"]">
+        <Actions><Button Href="@("/explore?kind=table&kind=view&q=" + Uri.EscapeDataString(Name))" Variant="ButtonVariant.Secondary" Icon="@Icons.Search">@L["SearchSimilarEntities"]</Button></Actions>
+    </EmptyState>
 }
 else
 {
     var summary = table.Table;
-    <PageHeader Title="@summary.Name" Subtitle="@(summary.QualifiedName ?? summary.Key)">
-        <MudSwitch T="bool" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" Color="Color.Warning" />
-        <MudSwitch T="bool" Value="approvedOnly" ValueChanged="@(v => SetFlagAsync("approved", v))" Label="@L["ApprovedOnly"]" Color="Color.Primary" data-testid="table-approved-only" />
-        <MudSwitch T="bool" Value="committedOnly" ValueChanged="@(v => SetFlagAsync("committed", v))" Label="@L["CommittedOnly"]" Color="Color.Primary" data-testid="table-committed-only" />
-        <MudButton Href="@Ui.EntityUrl(summary.Key)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Hub">@L["OpenEntityView"]</MudButton>
-        <MudButton Href="@(Ui.EntityUrl(summary.Key) + "&tab=impact")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CrisisAlert">@L["Impact"]</MudButton>
+    <PageHeader Title="@summary.Name">
+        <Description>
+            <div class="ci-cluster">
+                <Badge Tone="Tone.Accent" Mono="true">@summary.Kind</Badge>
+                <CertaintyBadge Certainty="@summary.Certainty" Long="true" />
+                <span class="ci-mono ci-small ci-muted">@(summary.QualifiedName ?? summary.Key)</span>
+                <span class="ci-small ci-muted">@L["ProjectsList", string.Join(", ", summary.Projects)]</span>
+            </div>
+        </Description>
+        <ChildContent>
+            <Button Href="@Ui.EntityUrl(summary.Key)" Variant="ButtonVariant.Secondary" Icon="@Icons.Explorer">@L["OpenEntityView"]</Button>
+            <Button Href="@($"/impact?key={Uri.EscapeDataString(summary.Key)}")" Variant="ButtonVariant.Primary" Icon="@Icons.Impact">@L["NavImpactAnalysis"]</Button>
+        </ChildContent>
     </PageHeader>
 
-    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-4">
-        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="ci-chip">@summary.Kind</MudChip>
-        <CertaintyChip Certainty="@summary.Certainty" />
-        <MudText Typo="Typo.body2" Class="ci-muted">@L["ProjectsList", string.Join(", ", summary.Projects)]</MudText>
-    </MudStack>
+    <div class="ci-cluster ci-cluster-lg" role="group" aria-label="@L["EvidenceFilters"]">
+        <Checkbox Switch="true" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" />
+        <Checkbox Switch="true" Value="approvedOnly" ValueChanged="@(v => SetFlagAsync("approved", v))" Label="@L["ApprovedOnly"]" data-testid="table-approved-only" />
+        <Checkbox Switch="true" Value="committedOnly" ValueChanged="@(v => SetFlagAsync("committed", v))" Label="@L["CommittedOnly"]" data-testid="table-committed-only" />
+    </div>
 
     @foreach (var note in table.Notes)
     {
-        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@note</MudAlert>
+        <Callout Tone="Tone.Info" Dense="true">@note</Callout>
     }
 
-    <MudPaper Outlined="true" Class="pa-4 mb-4">
-        <MudText Typo="Typo.h6" Class="ci-section-title">@L["Columns"] (@table.Columns.Count)</MudText>
-        <MudTable Items="table.Columns" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="TableColumnInfo">
-            <HeaderContent>
-                <MudTh>@L["Name"]</MudTh>
-                <MudTh>@L["DataType"]</MudTh>
-                <MudTh>@L["Nullable"]</MudTh>
-                <MudTh>@L["Keys"]</MudTh>
-                <MudTh>@L["Description"]</MudTh>
-                <MudTh>@L["Sources"]</MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Name"]"><span class="ci-mono" style="font-weight:600">@context.Name</span></MudTd>
-                <MudTd DataLabel="@L["DataType"]"><span class="ci-mono">@(context.DataType ?? "–")</span></MudTd>
-                <MudTd DataLabel="@L["Nullable"]">@(context.Nullable is null ? "–" : context.Nullable.Value ? L["Yes"] : L["No"])</MudTd>
-                <MudTd DataLabel="@L["Keys"]">
-                    @if (context.PrimaryKey)
-                    {
-                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Icon="@Icons.Material.Filled.Key" Variant="Variant.Text" Class="ci-chip">PK</MudChip>
-                    }
-                    @if (context.ForeignKey)
-                    {
-                        <MudChip T="string" Size="Size.Small" Color="Color.Info" Icon="@Icons.Material.Filled.Link" Variant="Variant.Text" Class="ci-chip">FK</MudChip>
-                    }
-                    @if (!string.IsNullOrEmpty(context.References))
-                    {
-                        <MudLink Href="@Ui.EntityUrl(context.References)" Typo="Typo.caption" Class="ci-mono ci-break">→ @context.References</MudLink>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Description"]"><span class="ci-break">@(context.Description ?? "")</span></MudTd>
-                <MudTd DataLabel="@L["Sources"]">
-                    @foreach (var source in context.Sources)
-                    {
-                        <div class="ci-mono ci-break" style="font-size:.78rem">@source</div>
-                    }
-                </MudTd>
-            </RowTemplate>
-            <NoRecordsContent>
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["NoColumns"]</MudText>
-            </NoRecordsContent>
-        </MudTable>
-    </MudPaper>
-
-    <MudGrid Spacing="3">
-        <MudItem xs="12" xl="6">
-            <TableSection Title="@L["ForeignKeys"]" Items="table.ForeignKeys" OtherHeader="@L["ReferencedTable"]" />
-        </MudItem>
-        <MudItem xs="12" xl="6">
-            <TableSection Title="@L["ReferencedBy"]" Items="table.ReferencedBy" OtherHeader="@L["ReferencingEntity"]" />
-        </MudItem>
-        <MudItem xs="12" xl="6">
-            <TableSection Title="@L["Indexes"]" Items="table.Indexes" OtherHeader="@L["Index"]" />
-        </MudItem>
-        <MudItem xs="12" xl="6">
-            <TableSection Title="@L["Triggers"]" Items="table.Triggers" OtherHeader="@L["Trigger"]" />
-        </MudItem>
-        <MudItem xs="12">
-            <TableSection Title="@L["UsedBy"]" Hint="@L["UsedByHint"]" Items="table.UsedBy" OtherHeader="@L["Consumer"]" />
-        </MudItem>
-        <MudItem xs="12">
-            <TableSection Title="@L["Documentation"]" Items="table.Documentation" OtherHeader="@L["Document"]" />
-        </MudItem>
-        <MudItem xs="12">
-            <MudPaper Outlined="true" Class="pa-4">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["Definitions"] (@table.Definitions.Count)</MudText>
-                @foreach (var definition in table.Definitions)
-                {
-                    <div class="mb-3">
-                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
-                            <CertaintyChip Certainty="@definition.Location.Certainty" />
-                            <LocationLink Location="@definition.Location" />
-                            @if (!string.IsNullOrEmpty(definition.Origin))
+    <Section Flush="true" data-testid="section-columns">
+        <TitleContent>@L["Columns"] <Badge>@table.Columns.Count</Badge></TitleContent>
+        <ChildContent>
+            <DataTable Items="table.Columns" Caption="@L["Columns"]" MinWidth="820px" Paginate="false" MaxHeight="70vh">
+                <HeaderContent>
+                    <SortHeader Title="@L["Name"]" SortBy="c => c.Name" />
+                    <SortHeader Title="@L["DataType"]" SortBy="c => c.DataType" />
+                    <th scope="col">@L["Nullable"]</th>
+                    <th scope="col">@L["Keys"]</th>
+                    <th scope="col">@L["Description"]</th>
+                    <th scope="col">@L["Sources"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td><span class="ci-mono ci-strong">@context.Name</span></td>
+                    <td><span class="ci-mono">@(context.DataType ?? "–")</span></td>
+                    <td>@(context.Nullable is null ? "–" : context.Nullable.Value ? L["Yes"] : L["No"])</td>
+                    <td>
+                        <div class="ci-cluster">
+                            @if (context.PrimaryKey)
                             {
-                                <MudText Typo="Typo.caption" Class="ci-muted">@definition.Origin</MudText>
+                                <Badge Tone="Tone.Warning" Icon="@Icons.Key" Title="@L["PrimaryKey"]">PK</Badge>
                             }
-                        </MudStack>
-                        @if (!string.IsNullOrEmpty(definition.Signature))
+                            @if (context.ForeignKey)
+                            {
+                                <Badge Tone="Tone.Info" Icon="@Icons.Link" Title="@L["ForeignKey"]">FK</Badge>
+                            }
+                            @if (!string.IsNullOrEmpty(context.References))
+                            {
+                                <a href="@Ui.EntityUrl(context.References)" class="ci-mono ci-xs ci-break">→ @context.References</a>
+                            }
+                        </div>
+                    </td>
+                    <td><span class="ci-break">@(context.Description ?? "")</span></td>
+                    <td>
+                        @foreach (var source in context.Sources)
                         {
-                            <div class="ci-excerpt">@definition.Signature</div>
+                            <div class="ci-mono ci-break ci-xs">@source</div>
                         }
-                        @if (!string.IsNullOrEmpty(definition.Description))
+                    </td>
+                </RowTemplate>
+                <EmptyContent><span class="ci-muted">@L["NoColumns"]</span></EmptyContent>
+            </DataTable>
+        </ChildContent>
+    </Section>
+
+    <div class="ci-grid" style="--ci-min:520px">
+        <TableSection Title="@L["ForeignKeys"]" Items="table.ForeignKeys" OtherHeader="@L["ReferencedTable"]" />
+        <TableSection Title="@L["ReferencedBy"]" Items="table.ReferencedBy" OtherHeader="@L["ReferencingEntity"]" />
+        <TableSection Title="@L["Indexes"]" Items="table.Indexes" OtherHeader="@L["Index"]" />
+        <TableSection Title="@L["Triggers"]" Items="table.Triggers" OtherHeader="@L["Trigger"]" />
+    </div>
+    <TableSection Title="@L["UsedBy"]" Hint="@L["UsedByHint"]" Items="table.UsedBy" OtherHeader="@L["Consumer"]" />
+    <TableSection Title="@L["Documentation"]" Items="table.Documentation" OtherHeader="@L["Document"]" />
+    <Section>
+        <TitleContent>@L["Definitions"] <Badge>@table.Definitions.Count</Badge></TitleContent>
+        <ChildContent>
+            @foreach (var definition in table.Definitions)
+            {
+                <div class="ci-stack ci-stack-xs">
+                    <div class="ci-cluster">
+                        <CertaintyBadge Certainty="@definition.Location.Certainty" />
+                        <LocationLink Location="@definition.Location" />
+                        @if (!string.IsNullOrEmpty(definition.Origin))
                         {
-                            <MudText Typo="Typo.body2" Class="mt-1">@definition.Description</MudText>
+                            <span class="ci-help">@definition.Origin</span>
                         }
                     </div>
-                }
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+                    @if (!string.IsNullOrEmpty(definition.Signature))
+                    {
+                        <CodeBlock Code="@definition.Signature" Copy="false" MaxHeight="220px" />
+                    }
+                    @if (!string.IsNullOrEmpty(definition.Description))
+                    {
+                        <p class="ci-text-2">@definition.Description</p>
+                    }
+                </div>
+            }
+        </ChildContent>
+    </Section>
 }
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "name")] private string? Name { get; set; }

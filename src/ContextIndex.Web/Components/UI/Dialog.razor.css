@@ -1,0 +1,26 @@
+.ci-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid var(--ci-border-strong);
+    border-radius: var(--ci-radius-xl);
+    background: var(--ci-surface);
+    color: var(--ci-text);
+    box-shadow: var(--ci-shadow-overlay);
+    overflow: hidden;
+}
+.ci-dialog[open] { display: flex; flex-direction: column; }
+.ci-dialog-small { width: min(440px, calc(100vw - 32px)); }
+.ci-dialog-large { width: min(860px, calc(100vw - 32px)); }
+.ci-dialog::backdrop { background: var(--ci-scrim); }
+.ci-dialog-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 4px; }
+.ci-dialog-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ci-dialog-title { font-family: var(--ci-font-display); font-size: var(--ci-text-xl); font-weight: 600; letter-spacing: -0.01em; color: var(--ci-text-strong); }
+.ci-dialog-desc { color: var(--ci-text-2); font-size: var(--ci-text-md); }
+.ci-dialog-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--ci-surface-2); color: var(--ci-text-2); }
+.ci-dialog-icon-error { background: var(--ci-error-soft); color: var(--ci-error-text); }
+.ci-dialog-icon-warning { background: var(--ci-warning-soft); color: var(--ci-warning-text); }
+.ci-dialog-icon-violet { background: var(--ci-accent-2-soft); color: var(--ci-accent-2-text); }
+.ci-dialog-icon-accent, .ci-dialog-icon-success { background: var(--ci-accent-soft); color: var(--ci-accent-text); }
+.ci-dialog-body { padding: 16px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.ci-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--ci-border); background: var(--ci-surface); }

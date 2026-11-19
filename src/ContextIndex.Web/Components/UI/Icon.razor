@@ -1,0 +1,18 @@
+@* Inline SVG icon (24×24 view box, round 1.8 px strokes). Decorative unless Label is set. *@
+<svg class="ci-icon @Class" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="@Stroke" stroke-linecap="round" stroke-linejoin="round" focusable="false"
+     aria-hidden="@(string.IsNullOrEmpty(Label) ? "true" : null)" role="@(string.IsNullOrEmpty(Label) ? null : "img")" aria-label="@Label"
+     style="@Style"><path d="@Path" /></svg>
+
+@code {
+    /// <summary>Path data from <see cref="Icons"/>.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 16;
+    [Parameter] public double StrokeWidth { get; set; } = 1.8;
+    /// <summary>Accessible name; when empty the icon is hidden from assistive technology.</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    private string Stroke => StrokeWidth.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

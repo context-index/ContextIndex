@@ -1,0 +1,12 @@
+.ci-doc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ci-outline { display: flex; flex-direction: column; gap: 1px; max-height: 50vh; overflow-y: auto; margin: 0 -8px; }
+.ci-outline a { display: flex; align-items: baseline; gap: 8px; padding: 5px 8px; border-radius: var(--ci-radius-sm); color: var(--ci-text-2); font-size: var(--ci-text-md); text-decoration: none; }
+.ci-outline a:hover { background: var(--ci-hover); color: var(--ci-text-strong); }
+.ci-outline a[aria-current] { background: var(--ci-selected); color: var(--ci-text-strong); }
+.ci-outline-number { font-family: var(--ci-font-mono); font-size: 11.5px; color: var(--ci-accent-text); }
+.ci-outline-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ci-outline-line { font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-dim); }
+.ci-doc-facts { margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--ci-text-md); }
+.ci-doc-facts > div { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+.ci-doc-facts dt { color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-doc-facts dd { margin: 0; min-width: 0; }

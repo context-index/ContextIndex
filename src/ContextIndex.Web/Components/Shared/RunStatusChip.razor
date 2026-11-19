@@ -1,10 +1,21 @@
 @inject IStringLocalizer<SharedResource> L
 
-<MudChip T="string" Size="Size.Small" Color="@Ui.RunStatusColor(Status)" Variant="Variant.Text" Class="ci-chip">@Label</MudChip>
+<StatusChip Kind="@Kind" Label="@Label" />
 
 @code {
     /// <summary>Run status name (Queued, Running, Succeeded, CompletedWithErrors, Failed, Cancelled, Interrupted).</summary>
     [Parameter, EditorRequired] public string? Status { get; set; }
+
+    private StatusKind Kind => Status switch
+    {
+        "Succeeded" => StatusKind.Success,
+        "CompletedWithErrors" => StatusKind.Partial,
+        "Failed" or "Interrupted" => StatusKind.Failed,
+        "Running" => StatusKind.Running,
+        "Queued" => StatusKind.Queued,
+        "Cancelled" => StatusKind.Cancelled,
+        _ => StatusKind.Neutral,
+    };
 
     private string Label
     {

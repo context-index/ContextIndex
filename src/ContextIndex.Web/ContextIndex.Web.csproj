@@ -13,7 +13,6 @@
     <ProjectReference Include="..\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MudBlazor" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />

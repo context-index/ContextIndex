@@ -1,0 +1,19 @@
+@inject IStringLocalizer<SharedResource> L
+@* Shown in place of content the caller may not see (no details about the hidden data). *@
+<EmptyState Icon="@Icons.Lock" Title="@(Title ?? L["AccessDeniedTitle"])" Description="@(Message ?? L["AccessDeniedText"])" Class="@Class" data-testid="access-denied">
+    <Actions>
+        @if (ShowHome)
+        {
+            <Button Href="/" Variant="ButtonVariant.Secondary" Icon="@Icons.Overview">@L["BackToOverview"]</Button>
+        }
+        @Actions
+    </Actions>
+</EmptyState>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool ShowHome { get; set; } = true;
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

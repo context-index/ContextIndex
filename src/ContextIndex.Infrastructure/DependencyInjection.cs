@@ -17,6 +17,8 @@ using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Analysis;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Knowledge;
+using ContextIndex.Modules.Monitoring;
+using ContextIndex.Infrastructure.Monitoring;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Modules.Reports;
 using Microsoft.EntityFrameworkCore;
@@ -132,7 +134,9 @@ public static class DependencyInjection
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {
-            o.MaxConcurrentRuns = database.Provider == DatabaseProvider.PostgreSql ? 2 : 1;
+            o.MaxConcurrentRuns = options.Monitoring.Budgets.MaxConcurrentIndexingRuns is > 0 and var configured
+                ? Math.Min(configured, 16)
+                : database.Provider == DatabaseProvider.PostgreSql ? 2 : 1;
         }, enableBackgroundService: host == ContextIndexHostKind.Web);
         services.AddKnowledgeModule();
         services.AddIdentityModule();
@@ -140,6 +144,12 @@ public static class DependencyInjection
         services.AddSingleton<UsageRecorder>();
         services.AddSingleton<IUsageRecorder>(sp => sp.GetRequiredService<UsageRecorder>());
         services.AddHostedService<UsageFlushService>();
+        // Monitoring: request analytics in every host (stdio MCP tool calls included), resource sampling and alerts in the web host.
+        var instance = string.IsNullOrWhiteSpace(options.Monitoring.InstanceName) ? Environment.MachineName : options.Monitoring.InstanceName.Trim();
+        if (host == ContextIndexHostKind.McpStdio) instance += "/stdio-" + Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
+        services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
+        services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         services.TryAddScoped<IAuditLog, AuditLog>();
         return new ContextIndexComposition(options, paths, database, plugins, providers);

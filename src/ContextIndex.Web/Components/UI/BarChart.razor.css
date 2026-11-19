@@ -1,0 +1,11 @@
+.ci-barchart { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-barchart-plot { display: flex; gap: 10px; min-width: 0; }
+.ci-barchart-axis { display: flex; flex-direction: column; justify-content: space-between; font-family: var(--ci-font-mono); font-size: 10.5px; color: var(--ci-text-dim); text-align: right; min-width: 28px; }
+.ci-barchart-svg { flex: 1; width: 100%; min-width: 0; border-bottom: 1px solid var(--ci-chart-axis); overflow: visible; }
+.ci-barchart-grid { stroke: var(--ci-chart-grid); stroke-width: 1; }
+.ci-barchart-bar { fill: var(--ci-chart-1); }
+.ci-barchart-bar-hl { fill: var(--ci-chart-2); }
+.ci-barchart-bar-secondary { fill: var(--ci-chart-error); }
+.ci-barchart-svg g:hover rect { opacity: .85; }
+.ci-barchart-xaxis { display: flex; justify-content: space-between; padding-left: 38px; font-family: var(--ci-font-mono); font-size: 10.5px; color: var(--ci-text-dim); gap: 8px; }
+.ci-barchart-xaxis span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

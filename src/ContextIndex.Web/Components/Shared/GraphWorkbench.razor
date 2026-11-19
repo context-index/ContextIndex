@@ -1,0 +1,173 @@
+@inherits AppComponentBase
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Documents
+
+@* Dependency graph with a graph/list switch and an evidence panel for the selected node (relations, certainty, source
+   location and a short excerpt of the evidence lines). *@
+<div class="ci-workbench">
+    <Section Flush="true" Class="ci-workbench-graph" data-testid="graph-workbench">
+        <TitleContent>@Title <span class="ci-help">@Subtitle</span></TitleContent>
+        <Actions>
+            <TabBar Label="@L["GraphView"]" Items="viewTabs" Active="@view" ActiveChanged="v => view = v" PanelId="@panelId" IdPrefix="@tabPrefix" />
+        </Actions>
+        <ChildContent>
+            <div id="@panelId" role="tabpanel" aria-labelledby="@($"{tabPrefix}-{view}")">
+                @if (view == "graph")
+                {
+                    <DependencyGraph Nodes="Graph.Nodes" Edges="Graph.Edges" RootKey="@Graph.Root.Key" Direction="@Graph.Direction" @bind-SelectedKey="selected"
+                                     @bind-SelectedKey:after="LoadEvidenceAsync" AriaLabel="@L["DependencyGraphOf", Graph.Root.Name]" Footnote="@Footnote">
+                        <ListFallback>@List</ListFallback>
+                    </DependencyGraph>
+                }
+                else
+                {
+                    <div class="ci-workbench-list">@List</div>
+                }
+            </div>
+        </ChildContent>
+    </Section>
+    <EvidencePanel Certainty="@SelectedEdge?.Certainty" Class="ci-workbench-evidence">
+        <Subject>
+            @if (SelectedNode is { } node)
+            {
+                <span>@node.Name</span>
+                <span class="ci-small ci-muted">@node.Kind · @string.Join(", ", node.Projects)@(node.Resolved ? "" : " · " + L["Unresolved"])</span>
+            }
+        </Subject>
+        <ChildContent>
+            @if (SelectedNode is not null)
+            {
+                @if (SelectedEdges.Count == 0)
+                {
+                    <p class="ci-help">@L["NoRelationsInView"]</p>
+                }
+                <ul class="ci-evidence-edges" role="list">
+                    @foreach (var edge in SelectedEdges.Take(8))
+                    {
+                        <li>
+                            <span class="ci-mono ci-small ci-break">@Name(edge.From) <span class="ci-muted">—@edge.Kind→</span> @Name(edge.To)</span>
+                            <span class="ci-cluster"><CertaintyBadge Certainty="@edge.Certainty" /><ResolutionBadge Resolution="@edge.Resolution" /></span>
+                            <LocationLink Location="@edge.Evidence" />
+                        </li>
+                    }
+                </ul>
+                @if (excerpt is not null)
+                {
+                    <CodeBlock Code="@excerpt.Content" LineNumbers="true" StartLine="@excerpt.StartLine" HighlightFrom="@SelectedEdge?.Evidence.StartLine"
+                               HighlightTo="@SelectedEdge?.Evidence.EndLine" Title="@($"{excerpt.Document.Path}:{Ui.Lines(SelectedEdge!.Evidence.StartLine, SelectedEdge.Evidence.EndLine)}")"
+                               MaxHeight="260px" TestId="evidence-excerpt" />
+                }
+                else if (loadingExcerpt)
+                {
+                    <Skeleton Lines="4" />
+                }
+            }
+        </ChildContent>
+        <Actions>
+            @if (SelectedNode is { } current)
+            {
+                @if (SelectedEdge is { Evidence.DocumentId: > 0 } edge)
+                {
+                    <Button Href="@Ui.DocumentUrl(edge.Evidence.DocumentId, edge.Evidence.StartLine)" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets">@L["OpenSource"]</Button>
+                }
+                <Button Href="@Ui.EntityUrl(current.Key)" Variant="ButtonVariant.Secondary" Icon="@Icons.Explorer">@L["OpenEntity"]</Button>
+                <Button Href="@("/search?q=" + Uri.EscapeDataString(current.Name))" Variant="ButtonVariant.Secondary" Icon="@Icons.Search">@L["SearchRelated"]</Button>
+            }
+        </Actions>
+    </EvidencePanel>
+</div>
+
+@code {
+    private readonly string panelId = UiIds.Next("gw");
+    private readonly string tabPrefix = UiIds.Next("gwt");
+    private IReadOnlyList<TabItem> viewTabs = [];
+    private string view = "graph";
+    private string? selected;
+    private string? loadedFor;
+    private DocumentContent? excerpt;
+    private bool loadingExcerpt;
+
+    [Parameter, EditorRequired] public GraphResult Graph { get; set; } = default!;
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Footnote { get; set; }
+
+    private GraphNode? SelectedNode => selected is null ? null : Graph.Nodes.FirstOrDefault(n => n.Key == selected);
+
+    private IReadOnlyList<GraphEdge> SelectedEdges => selected is null ? []
+        : Graph.Edges.Where(e => e.From == selected || e.To == selected)
+            .OrderBy(e => e.From == Graph.Root.Key || e.To == Graph.Root.Key ? 0 : 1).ThenBy(e => EdgeTable.CertaintyOrder(e.Certainty)).ToList();
+
+    private GraphEdge? SelectedEdge => SelectedEdges.FirstOrDefault();
+
+    private IReadOnlyDictionary<string, string> Names => Graph.Nodes.GroupBy(n => n.Key).ToDictionary(g => g.Key, g => g.First().Name);
+
+    private string Name(string key) => Names.TryGetValue(key, out var name) ? name : key;
+
+    protected override void OnParametersSet()
+    {
+        viewTabs = [new("graph", L["GraphTab"], Icon: Icons.Graph), new("list", L["ListTab"], Icon: Icons.ListIcon)];
+        if (selected is not null && Graph.Nodes.All(n => n.Key != selected)) selected = null;
+        selected ??= Graph.Nodes.FirstOrDefault(n => n.Key != Graph.Root.Key && n.Resolved)?.Key;
+    }
+
+    protected override async Task OnParametersSetAsync() => await LoadEvidenceAsync();
+
+    private async Task LoadEvidenceAsync()
+    {
+        var edge = SelectedEdge;
+        var key = edge is null ? null : $"{edge.Evidence.DocumentId}:{edge.Evidence.StartLine}";
+        if (key == loadedFor) return;
+        loadedFor = key;
+        excerpt = null;
+        if (edge is not { Evidence.DocumentId: > 0 }) return;
+        loadingExcerpt = true;
+        var start = Math.Max(1, edge.Evidence.StartLine - 2);
+        var end = Math.Max(edge.Evidence.EndLine, edge.Evidence.StartLine) + 6;
+        try
+        {
+            var content = await QueryAsync((sp, scope, ct) => sp.Get<DocumentService>().GetAsync(scope, edge.Evidence.DocumentId, null, null, start, end, end - start + 1, false, ct));
+            if (loadedFor == key) excerpt = content;
+        }
+        catch (Exception ex) when (ex is NotFoundException or AccessDeniedException or OperationCanceledException)
+        {
+            excerpt = null;
+        }
+        loadingExcerpt = false;
+    }
+
+    private RenderFragment List => __builder =>
+    {
+        <div class="ci-stack ci-stack-sm" data-testid="graph-list">
+            <DataTable Items="Graph.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="680px" Key="n => n.Key">
+                <HeaderContent>
+                    <SortHeader Title="@L["Distance"]" SortBy="n => n.Distance" Numeric="true" />
+                    <SortHeader Title="@L["Name"]" SortBy="n => n.Name" />
+                    <SortHeader Title="@L["Kind"]" SortBy="n => n.Kind" />
+                    <th scope="col">@L["Projects"]</th>
+                    <th scope="col">@L["Location"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td class="ci-num ci-mono">@context.Distance</td>
+                    <td>
+                        <button type="button" class="ci-linkish" @onclick="() => SelectAsync(context.Key)" aria-pressed="@(context.Key == selected ? "true" : "false")">@context.Name</button>
+                        @if (!context.Resolved)
+                        {
+                            <Badge Tone="Tone.Error" Variant="BadgeVariant.Dashed">@L["Unresolved"]</Badge>
+                        }
+                    </td>
+                    <td>@context.Kind</td>
+                    <td>@string.Join(", ", context.Projects)</td>
+                    <td><LocationLink Location="@context.Location" /></td>
+                </RowTemplate>
+            </DataTable>
+            <EdgeTable Edges="Graph.Edges" Names="Names" Caption="@L["Edges"]" />
+        </div>
+    };
+
+    private async Task SelectAsync(string key)
+    {
+        selected = key;
+        await LoadEvidenceAsync();
+    }
+}

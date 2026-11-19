@@ -6,63 +6,53 @@
 
 <PageTitle>@L["Audit"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Audit"]" Subtitle="@L["AuditSubtitle"]">
-    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="loading">@L["Refresh"]</MudButton>
-</PageHeader>
+<div class="ci-page">
+    <PageHeader Title="@L["Audit"]" Subtitle="@L["AuditSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
 
-<MudPaper Outlined="true" Class="pa-4">
-    <form @onsubmit="ApplyFiltersAsync">
-        <MudGrid Spacing="2" Class="mb-2">
-            <MudItem xs="12" sm="4" md="3">
-                <MudTextField T="string" Immediate="true" @bind-Value="actionFilter" Label="@L["Action"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                              Placeholder="login, project., apikey." MaxLength="100" />
-            </MudItem>
-            <MudItem xs="12" sm="4" md="3">
-                <MudTextField T="string" Immediate="true" @bind-Value="actorFilter" Label="@L["Actor"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" MaxLength="100" />
-            </MudItem>
-            <MudItem xs="12" sm="4" md="3" Class="d-flex align-center">
-                <MudSwitch T="bool" @bind-Value="failuresOnly" Label="@L["FailuresOnly"]" Color="Color.Error" />
-            </MudItem>
-            <MudItem xs="12" md="3" Class="d-flex align-center justify-end">
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FilterList">@L["ApplyFilters"]</MudButton>
-            </MudItem>
-        </MudGrid>
-    </form>
-    <MudTable Items="events" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="AuditEvent" Loading="loading">
-        <HeaderContent>
-            <MudTh>@L["Time"]</MudTh>
-            <MudTh>@L["Actor"]</MudTh>
-            <MudTh>@L["Action"]</MudTh>
-            <MudTh>@L["Target"]</MudTh>
-            <MudTh>@L["Result"]</MudTh>
-            <MudTh>@L["IpAddress"]</MudTh>
-            <MudTh>@L["Details"]</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@L["Time"]" Class="ci-nowrap">@Ui.Date(context.Timestamp)</MudTd>
-            <MudTd DataLabel="@L["Actor"]">@context.Actor</MudTd>
-            <MudTd DataLabel="@L["Action"]"><span class="ci-mono">@context.Action</span></MudTd>
-            <MudTd DataLabel="@L["Target"]"><span class="ci-break">@(context.Target ?? "–")</span></MudTd>
-            <MudTd DataLabel="@L["Result"]">
-                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(context.Success ? Color.Success : Color.Error)" Class="ci-chip">
-                    @(context.Success ? L["Success"] : L["Failure"])
-                </MudChip>
-            </MudTd>
-            <MudTd DataLabel="@L["IpAddress"]"><span class="ci-mono">@(context.IpAddress ?? "–")</span></MudTd>
-            <MudTd DataLabel="@L["Details"]"><span class="ci-break">@(context.Details ?? "")</span></MudTd>
-        </RowTemplate>
-        <NoRecordsContent>
-            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoAuditEvents"]</MudText>
-        </NoRecordsContent>
-    </MudTable>
-    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2" Wrap="Wrap.Wrap">
-        <MudText Typo="Typo.caption" Class="ci-muted">@L["AuditTotal", total]</MudText>
-        @if (Pages > 1)
-        {
-            <MudPagination Count="Pages" Selected="page" SelectedChanged="PageChangedAsync" Size="Size.Small" Color="Color.Primary" ShowFirstButton="true" ShowLastButton="true" />
-        }
-    </MudStack>
-</MudPaper>
+    <Card>
+        <form @onsubmit="ApplyFiltersAsync" class="ci-form-row">
+            <TextField Immediate="true" @bind-Value="actionFilter" Label="@L["Action"]" Placeholder="login, project., apikey." MaxLength="100" Mono="true" />
+            <TextField Immediate="true" @bind-Value="actorFilter" Label="@L["Actor"]" MaxLength="100" />
+            <Checkbox Switch="true" @bind-Value="failuresOnly" Label="@L["FailuresOnly"]" />
+            <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+        </form>
+    </Card>
+
+    <Section Flush="true" Title="@L["AuditEvents"]">
+        <ChildContent>
+            <DataTable Items="events" Caption="@L["AuditEvents"]" MinWidth="980px" Loading="loading" Paginate="false" TestId="audit-table">
+                <HeaderContent>
+                    <th scope="col">@L["Time"]</th>
+                    <th scope="col">@L["Actor"]</th>
+                    <th scope="col">@L["Action"]</th>
+                    <th scope="col">@L["Target"]</th>
+                    <th scope="col">@L["Result"]</th>
+                    <th scope="col">@L["IpAddress"]</th>
+                    <th scope="col">@L["Details"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td class="ci-nowrap">@Ui.Date(context.Timestamp)</td>
+                    <td>@context.Actor</td>
+                    <td><span class="ci-mono ci-small">@context.Action</span></td>
+                    <td><span class="ci-break ci-small">@(context.Target ?? "–")</span></td>
+                    <td><StatusChip Kind="@(context.Success ? StatusKind.Success : StatusKind.Failed)" Label="@(context.Success ? L["Success"] : L["Failure"])" /></td>
+                    <td><span class="ci-mono ci-small">@(context.IpAddress ?? "–")</span></td>
+                    <td><span class="ci-break ci-small">@(context.Details ?? "")</span></td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Shield" Title="@L["NoAuditEvents"]" /></EmptyContent>
+            </DataTable>
+        </ChildContent>
+        <Footer>
+            <span class="ci-help">@L["AuditTotal", total]</span>
+            @if (Pages > 1)
+            {
+                <Pagination Page="page" PageCount="Pages" TotalItems="total" PageSize="PageSize" PageChanged="PageChangedAsync" Class="ci-push" />
+            }
+        </Footer>
+    </Section>
+</div>
 
 @code {
     private const int PageSize = 50;

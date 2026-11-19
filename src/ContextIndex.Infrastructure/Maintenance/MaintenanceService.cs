@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.Maintenance;
 
-/// <summary>Daily retention cleanup (usage, audit, diagnostics) and removal of vectors of unused embedding models.</summary>
+/// <summary>Daily retention cleanup (usage, audit, diagnostics, monitoring data) and removal of vectors of unused embedding models.</summary>
 public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogger<MaintenanceService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -41,5 +41,13 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
         var vectors = await scope.ServiceProvider.GetRequiredService<IKnowledgeIndexWriter>().PruneEmbeddingsAsync(activeModels, cancellationToken);
         logger.LogInformation("Maintenance removed {Usage} usage events, {Audit} audit events, {Diagnostics} diagnostics and {Vectors} unused vectors",
             usage, audit, diagnostics, vectors);
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.Monitoring.MonitoringMaintenance>() is { } monitoring)
+        {
+            var cleaned = await monitoring.RunAsync(cancellationToken);
+            logger.LogInformation("Monitoring retention removed {Minute} minute and {Hourly} hourly resource buckets, {RequestMinute} minute and " +
+                                  "{RequestHourly} hourly request buckets, {Notifications} notifications and {Runs} indexing runs; cleared {Queries} query texts",
+                cleaned.MinuteBuckets, cleaned.HourlyBuckets, cleaned.RequestMinuteBuckets, cleaned.RequestHourlyBuckets, cleaned.Notifications, cleaned.IndexRuns,
+                cleaned.QueryTexts);
+        }
     }
 }

@@ -8,15 +8,18 @@
 
 <PageTitle>@(details?.Entity.Name ?? L["Entity"]) · ContextIndex</PageTitle>
 
+<div class="ci-page">
 @if (string.IsNullOrWhiteSpace(Key))
 {
     <PageHeader Title="@L["Entity"]" />
-    <MudAlert Severity="Severity.Info">@L["EntityKeyMissing"]</MudAlert>
-    <MudButton Href="/explore" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Class="mt-3">@L["Explore"]</MudButton>
+    <EmptyState Icon="@Icons.Explorer" Title="@L["EntityKeyMissing"]">
+        <Actions><Button Href="/explore" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft">@L["Explore"]</Button></Actions>
+    </EmptyState>
 }
 else if (loading && details is null)
 {
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <PageHeader Title="@Key" />
+    <Card><Skeleton Lines="8" /></Card>
 }
 else if (candidates is not null)
 {
@@ -26,203 +29,215 @@ else if (candidates is not null)
 else if (details is null)
 {
     <PageHeader Title="@Key" />
-    <MudAlert Severity="Severity.Warning">@(notFound ?? L["EntityNotFound"])</MudAlert>
-    <MudButton Href="@("/explore?q=" + Uri.EscapeDataString(Key))" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Search" Class="mt-3">@L["SearchSimilarEntities"]</MudButton>
+    <Callout Tone="Tone.Warning" Live="true">@(notFound ?? L["EntityNotFound"])</Callout>
+    <div><Button Href="@("/explore?q=" + Uri.EscapeDataString(Key))" Variant="ButtonVariant.Secondary" Icon="@Icons.Search">@L["SearchSimilarEntities"]</Button></div>
 }
 else
 {
     var entity = details.Entity;
-    <PageHeader Title="@entity.Name" Subtitle="@(entity.QualifiedName ?? entity.Key)">
-        <MudSwitch T="bool" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" Color="Color.Warning" />
-        <MudSwitch T="bool" Value="approvedOnly" ValueChanged="@(v => SetFlagAsync("approved", v))" Label="@L["ApprovedOnly"]" Color="Color.Primary" data-testid="entity-approved-only" />
-        <MudSwitch T="bool" Value="committedOnly" ValueChanged="@(v => SetFlagAsync("committed", v))" Label="@L["CommittedOnly"]" Color="Color.Primary" data-testid="entity-committed-only" />
-        @if (Ui.IsTableKind(entity.Kind))
-        {
-            <MudButton Href="@Ui.TableUrl(entity.Key)" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.TableChart">@L["OpenTableView"]</MudButton>
-        }
-        <CopyButton Text="@entity.Key" Label="@L["CopyKey"]" />
+    <PageHeader Title="@entity.Name">
+        <Description>
+            <div class="ci-cluster">
+                <Badge Tone="Tone.Accent" Mono="true">@entity.Kind</Badge>
+                <CertaintyBadge Certainty="@entity.Certainty" Long="true" />
+                <span class="ci-mono ci-small ci-muted ci-break">@(entity.QualifiedName ?? entity.Key)</span>
+                <span class="ci-small ci-muted">@L["ProjectsList", string.Join(", ", entity.Projects)]</span>
+            </div>
+        </Description>
+        <ChildContent>
+            <CopyButton Text="@entity.Key" Label="@L["CopyKey"]" Size="ControlSize.Medium" />
+            @if (Ui.IsTableKind(entity.Kind))
+            {
+                <Button Href="@Ui.TableUrl(entity.Key)" Variant="ButtonVariant.Secondary" Icon="@Icons.Table">@L["OpenTableView"]</Button>
+            }
+            <Button Href="@($"/impact?key={Uri.EscapeDataString(entity.Key)}")" Variant="ButtonVariant.Primary" Icon="@Icons.Impact">@L["NavImpactAnalysis"]</Button>
+        </ChildContent>
     </PageHeader>
 
-    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-4">
-        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="ci-chip">@entity.Kind</MudChip>
-        <CertaintyChip Certainty="@entity.Certainty" />
-        <MudText Typo="Typo.body2" Class="ci-muted">@L["ProjectsList", string.Join(", ", entity.Projects)]</MudText>
-        <MudText Typo="Typo.body2" Class="ci-muted ci-mono">@entity.Key</MudText>
-    </MudStack>
+    <div class="ci-cluster ci-cluster-lg" role="group" aria-label="@L["EvidenceFilters"]">
+        <Checkbox Switch="true" Value="includeInferred" ValueChanged="SetIncludeInferredAsync" Label="@L["IncludeInferred"]" />
+        <Checkbox Switch="true" Value="approvedOnly" ValueChanged="@(v => SetFlagAsync("approved", v))" Label="@L["ApprovedOnly"]" data-testid="entity-approved-only" />
+        <Checkbox Switch="true" Value="committedOnly" ValueChanged="@(v => SetFlagAsync("committed", v))" Label="@L["CommittedOnly"]" data-testid="entity-committed-only" />
+    </div>
 
     @foreach (var note in details.Notes)
     {
-        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@note</MudAlert>
+        <Callout Tone="Tone.Info" Dense="true">@note</Callout>
     }
 
-    <MudGrid Spacing="3">
-        <MudItem xs="12" lg="4">
-            <MudPaper Outlined="true" Class="pa-4 mb-3">
-                <MudText Typo="Typo.h6" Class="ci-section-title">@L["Definitions"] (@details.Definitions.Count)</MudText>
-                @foreach (var definition in details.Definitions)
-                {
-                    <div class="mb-3">
-                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
-                            <CertaintyChip Certainty="@definition.Location.Certainty" />
-                            @if (!string.IsNullOrEmpty(definition.Origin))
-                            {
-                                <MudText Typo="Typo.caption" Class="ci-muted">@definition.Origin</MudText>
-                            }
-                        </MudStack>
-                        <LocationLink Location="@definition.Location" />
-                        @if (!string.IsNullOrEmpty(definition.Signature))
-                        {
-                            <div class="ci-excerpt">@definition.Signature</div>
-                        }
-                        @if (!string.IsNullOrEmpty(definition.Description))
-                        {
-                            <MudText Typo="Typo.body2" Class="mt-1">@definition.Description</MudText>
-                        }
-                        @if (definition.Properties is { Count: > 0 })
-                        {
-                            <MudSimpleTable Dense="true" Elevation="0" Class="mt-1">
-                                <tbody>
-                                    @foreach (var (propertyName, propertyValue) in definition.Properties.OrderBy(p => p.Key, StringComparer.Ordinal))
-                                    {
-                                        <tr><th scope="row" class="ci-mono">@propertyName</th><td class="ci-break">@propertyValue</td></tr>
-                                    }
-                                </tbody>
-                            </MudSimpleTable>
-                        }
-                    </div>
-                }
-            </MudPaper>
-            @if (details.Children.Count > 0)
+    <Tabs Label="@L["EntityViews"]" Active="@activeTab" ActiveChanged="TabChangedAsync">
+        <TabPanel Key="relationships" Title="@L["Relationships"]" Icon="@Icons.Relation" Count="@(details.Outgoing.Count + details.Incoming.Count)">
+            @if (details.Truncated)
             {
-                <MudPaper Outlined="true" Class="pa-4">
-                    <MudText Typo="Typo.h6" Class="ci-section-title">@L["Children"] (@details.Children.Count)</MudText>
-                    <MudList T="string" Dense="true">
-                        @foreach (var child in details.Children)
-                        {
-                            <MudListItem T="string" @key="child.Key">
-                                <MudLink Href="@Ui.EntityUrl(child.Key)" Typo="Typo.body2">@child.Name</MudLink>
-                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip ml-1">@child.Kind</MudChip>
-                                <MudText Typo="Typo.caption" Class="ci-muted">@L["LineNumber", child.PrimaryLocation.StartLine]</MudText>
-                            </MudListItem>
-                        }
-                    </MudList>
-                </MudPaper>
+                <Callout Tone="Tone.Info" Dense="true">@L["RelationshipsTruncated"]</Callout>
             }
-        </MudItem>
-        <MudItem xs="12" lg="8">
-            <MudPaper Outlined="true">
-                <MudTabs Elevation="0" ApplyEffectsToContainer="true" TabPanelsClass="pa-4" ActivePanelIndex="activeTab" ActivePanelIndexChanged="TabChangedAsync">
-                    <MudTabPanel Text="@L["Relationships"]" Icon="@Icons.Material.Filled.Share">
-                        @if (details.Truncated)
-                        {
-                            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["RelationshipsTruncated"]</MudAlert>
-                        }
-                        <MudText Typo="Typo.subtitle1" Class="mb-1">@L["OutgoingRelationships"] (@details.Outgoing.Count)</MudText>
-                        <MudText Typo="Typo.caption" Class="ci-muted">@L["OutgoingHint"]</MudText>
-                        <RelationshipTable Items="details.Outgoing" OtherHeader="@L["Target"]" />
-                        <MudDivider Class="my-4" />
-                        <MudText Typo="Typo.subtitle1" Class="mb-1">@L["IncomingRelationships"] (@details.Incoming.Count)</MudText>
-                        <MudText Typo="Typo.caption" Class="ci-muted">@L["IncomingHint"]</MudText>
-                        <RelationshipTable Items="details.Incoming" OtherHeader="@L["SourceEntity"]" />
-                    </MudTabPanel>
-                    <MudTabPanel Text="@L["Trace"]" Icon="@Icons.Material.Filled.Route">
-                        <TraceOptions @bind-Direction="traceDirection" @bind-Depth="traceDepth" MaxDepth="maxDepth" @bind-Kinds="traceKinds"
-                                      @bind-IncludeUnresolved="traceIncludeUnresolved" ShowKinds="true" Busy="tracing" OnRun="RunTraceAsync" />
-                        @if (tracing)
-                        {
-                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
-                        }
-                        @if (trace is not null)
-                        {
-                            <CompletenessAlert Completeness="trace.Completeness" IncludedCertainty="@trace.IncludedCertainty" />
-                            <MudText Typo="Typo.subtitle1" Class="mt-3">@L["NodesCount", trace.Nodes.Count] · @L["EdgesCount", trace.Edges.Count]</MudText>
-                            <MudTable Items="trace.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" T="GraphNode">
-                                <HeaderContent>
-                                    <MudTh Style="text-align:right">@L["Distance"]</MudTh>
-                                    <MudTh>@L["Name"]</MudTh>
-                                    <MudTh>@L["Kind"]</MudTh>
-                                    <MudTh>@L["Projects"]</MudTh>
-                                    <MudTh>@L["Location"]</MudTh>
-                                </HeaderContent>
-                                <RowTemplate>
-                                    <MudTd DataLabel="@L["Distance"]" Style="text-align:right">@context.Distance</MudTd>
-                                    <MudTd DataLabel="@L["Name"]">
-                                        <MudLink Href="@Ui.EntityUrl(context.Key)">@context.Name</MudLink>
-                                        @if (!context.Resolved)
+            <div class="ci-page-grid">
+                <div class="ci-stack">
+                    <Section Flush="true" Description="@L["OutgoingHint"]">
+                        <TitleContent>@L["OutgoingRelationships"] (@details.Outgoing.Count)</TitleContent>
+                        <ChildContent><RelationshipTable Items="details.Outgoing" OtherHeader="@L["Target"]" Caption="@L["OutgoingRelationships"]" /></ChildContent>
+                    </Section>
+                    <Section Flush="true" Description="@L["IncomingHint"]">
+                        <TitleContent>@L["IncomingRelationships"] (@details.Incoming.Count)</TitleContent>
+                        <ChildContent><RelationshipTable Items="details.Incoming" OtherHeader="@L["SourceEntity"]" Caption="@L["IncomingRelationships"]" /></ChildContent>
+                    </Section>
+                </div>
+                <div class="ci-stack">
+                    <Section>
+                        <TitleContent>@L["Definitions"] <Badge>@details.Definitions.Count</Badge></TitleContent>
+                        <ChildContent>
+                            @foreach (var definition in details.Definitions)
+                            {
+                                <div class="ci-definition">
+                                    <div class="ci-cluster">
+                                        <CertaintyBadge Certainty="@definition.Location.Certainty" />
+                                        @if (!string.IsNullOrEmpty(definition.Origin))
                                         {
-                                            <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Text" Class="ci-chip">@L["Unresolved"]</MudChip>
+                                            <span class="ci-help">@definition.Origin</span>
                                         }
-                                    </MudTd>
-                                    <MudTd DataLabel="@L["Kind"]">@context.Kind</MudTd>
-                                    <MudTd DataLabel="@L["Projects"]">@string.Join(", ", context.Projects)</MudTd>
-                                    <MudTd DataLabel="@L["Location"]"><LocationLink Location="@context.Location" /></MudTd>
-                                </RowTemplate>
-                            </MudTable>
-                            <MudText Typo="Typo.subtitle1" Class="mt-4">@L["Edges"]</MudText>
-                            <EdgeTable Edges="trace.Edges" Names="NameMap(trace.Nodes)" />
-                            @if (trace.Cycles.Count > 0)
-                            {
-                                <MudText Typo="Typo.subtitle1" Class="mt-4">@L["Cycles"]</MudText>
-                                @foreach (var cycle in trace.Cycles)
+                                    </div>
+                                    <LocationLink Location="@definition.Location" />
+                                    @if (!string.IsNullOrEmpty(definition.Signature))
+                                    {
+                                        <CodeBlock Code="@definition.Signature" Copy="false" MaxHeight="200px" />
+                                    }
+                                    @if (!string.IsNullOrEmpty(definition.Description))
+                                    {
+                                        <p class="ci-small ci-text-2">@definition.Description</p>
+                                    }
+                                    @if (definition.Properties is { Count: > 0 })
+                                    {
+                                        <dl class="ci-props">
+                                            @foreach (var (propertyName, propertyValue) in definition.Properties.OrderBy(p => p.Key, StringComparer.Ordinal))
+                                            {
+                                                <div><dt class="ci-mono">@propertyName</dt><dd class="ci-break">@propertyValue</dd></div>
+                                            }
+                                        </dl>
+                                    }
+                                </div>
+                            }
+                        </ChildContent>
+                    </Section>
+                    @if (details.Children.Count > 0)
+                    {
+                        <Section>
+                            <TitleContent>@L["Children"] <Badge>@details.Children.Count</Badge></TitleContent>
+                            <ChildContent>
+                                <ul class="ci-children" role="list">
+                                    @foreach (var child in details.Children)
+                                    {
+                                        <li @key="child.Key">
+                                            <a href="@Ui.EntityUrl(child.Key)" class="ci-mono">@child.Name</a>
+                                            <Badge>@child.Kind</Badge>
+                                            <span class="ci-help">@L["LineNumber", child.PrimaryLocation.StartLine]</span>
+                                        </li>
+                                    }
+                                </ul>
+                            </ChildContent>
+                        </Section>
+                    }
+                </div>
+            </div>
+        </TabPanel>
+        <TabPanel Key="trace" Title="@L["Trace"]" Icon="@Icons.Branch">
+            <Card>
+                <TraceOptions @bind-Direction="traceDirection" @bind-Depth="traceDepth" MaxDepth="maxDepth" @bind-Kinds="traceKinds"
+                              @bind-IncludeUnresolved="traceIncludeUnresolved" ShowKinds="true" Busy="tracing" OnRun="RunTraceAsync" />
+            </Card>
+            @if (tracing && trace is null)
+            {
+                <Card><Skeleton Lines="5" /></Card>
+            }
+            @if (trace is not null)
+            {
+                <CompletenessAlert Completeness="trace.Completeness" IncludedCertainty="@trace.IncludedCertainty" />
+                <p class="ci-strong" aria-live="polite">@L["NodesCount", trace.Nodes.Count] · @L["EdgesCount", trace.Edges.Count]</p>
+                <Section Flush="true" Title="@L["Entities"]">
+                    <DataTable Items="trace.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="720px" Key="n => n.Key">
+                        <HeaderContent>
+                            <SortHeader Title="@L["Distance"]" SortBy="n => n.Distance" Numeric="true" />
+                            <SortHeader Title="@L["Name"]" SortBy="n => n.Name" />
+                            <SortHeader Title="@L["Kind"]" SortBy="n => n.Kind" />
+                            <th scope="col">@L["Projects"]</th>
+                            <th scope="col">@L["Location"]</th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td class="ci-num ci-mono">@context.Distance</td>
+                            <td>
+                                <a href="@Ui.EntityUrl(context.Key)" class="ci-mono">@context.Name</a>
+                                @if (!context.Resolved)
                                 {
-                                    <MudText Typo="Typo.body2" Class="ci-mono ci-break">@string.Join(" → ", cycle)</MudText>
+                                    <Badge Tone="Tone.Error" Variant="BadgeVariant.Dashed">@L["Unresolved"]</Badge>
                                 }
-                            }
-                            @if (trace.UnresolvedEdges.Count > 0)
-                            {
-                                <MudText Typo="Typo.subtitle1" Class="mt-4">@L["UnresolvedReferences"] (@trace.UnresolvedEdges.Count)</MudText>
-                                <EdgeTable Edges="trace.UnresolvedEdges" Names="NameMap(trace.Nodes)" />
-                            }
-                        }
-                    </MudTabPanel>
-                    <MudTabPanel Text="@L["Impact"]" Icon="@Icons.Material.Filled.CrisisAlert">
-                        <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mb-3">
-                            <MudNumericField T="int" @bind-Value="impactDepth" Label="@L["Depth"]" Min="1" Max="maxDepth" Variant="Variant.Outlined"
-                                             Margin="Margin.Dense" Style="max-width:120px" />
-                            <MudSwitch T="bool" @bind-Value="impactIncludeInferred" Label="@L["IncludeInferred"]" Color="Color.Warning" />
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="RunImpactAsync"
-                                       Disabled="analyzing">@L["AnalyzeImpact"]</MudButton>
-                        </MudStack>
-                        @if (analyzing)
+                            </td>
+                            <td>@context.Kind</td>
+                            <td>@string.Join(", ", context.Projects)</td>
+                            <td><LocationLink Location="@context.Location" /></td>
+                        </RowTemplate>
+                    </DataTable>
+                </Section>
+                <Section Flush="true" Title="@L["Edges"]">
+                    <EdgeTable Edges="trace.Edges" Names="NameMap(trace.Nodes)" Caption="@L["Edges"]" />
+                </Section>
+                @if (trace.Cycles.Count > 0)
+                {
+                    <Section Title="@L["Cycles"]">
+                        @foreach (var cycle in trace.Cycles)
                         {
-                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                            <p class="ci-mono ci-break ci-small">@string.Join(" → ", cycle)</p>
                         }
-                        @if (impact is not null)
-                        {
-                            <ImpactReportView Report="impact" />
-                        }
-                    </MudTabPanel>
-                    <MudTabPanel Text="@L["Diagram"]" Icon="@Icons.Material.Filled.Schema">
-                        <TraceOptions @bind-Direction="diagramDirection" @bind-Depth="diagramDepth" MaxDepth="maxDepth" Busy="drawing" OnRun="RunDiagramAsync"
-                                      RunLabel="@L["RenderDiagram"]" />
-                        @if (drawing)
-                        {
-                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
-                        }
-                        @if (diagram is not null)
-                        {
-                            <CompletenessAlert Completeness="diagram.Completeness" IncludedCertainty="@diagram.IncludedCertainty" />
-                            @if (diagram.Nodes.Count > MermaidRenderer.MaxNodes)
-                            {
-                                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["DiagramNodeLimit", MermaidRenderer.MaxNodes]</MudAlert>
-                            }
-                            <GraphSvg Nodes="diagram.Nodes" Edges="diagram.Edges" RootKey="@diagram.Root.Key" Direction="@diagram.Direction"
-                                      AriaLabel="@L["DependencyGraphOf", entity.Name]" UnresolvedLabel="@L["Unresolved"]" OnNodeClick="OpenEntity" />
-                            <div class="ci-legend" aria-hidden="true">
-                                <span class="verified">@L["CertaintyVerified"]</span>
-                                <span class="documented">@L["CertaintyDocumented"]</span>
-                                <span class="inferred">@L["CertaintyInferred"]</span>
-                                <span class="unknown">@L["CertaintyUnknown"]</span>
-                            </div>
-                            <MudText Typo="Typo.caption" Class="ci-muted d-block mt-1">@L["DiagramHint"]</MudText>
-                            <CopyableCode Code="@mermaid" Title="@L["MermaidSource"]" Class="mt-4" />
-                        }
-                    </MudTabPanel>
-                </MudTabs>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+                    </Section>
+                }
+                @if (trace.UnresolvedEdges.Count > 0)
+                {
+                    <Section Flush="true">
+                        <TitleContent>@L["UnresolvedReferences"] <Badge Tone="Tone.Warning">@trace.UnresolvedEdges.Count</Badge></TitleContent>
+                        <ChildContent><EdgeTable Edges="trace.UnresolvedEdges" Names="NameMap(trace.Nodes)" Caption="@L["UnresolvedReferences"]" /></ChildContent>
+                    </Section>
+                }
+            }
+        </TabPanel>
+        <TabPanel Key="impact" Title="@L["Impact"]" Icon="@Icons.Impact">
+            <Card>
+                <div class="ci-form-row">
+                    <NumberField TValue="int" @bind-Value="impactDepth" Label="@L["Depth"]" Min="1" Max="@maxDepth.ToString()" Class="ci-depth-field" />
+                    <Checkbox Switch="true" @bind-Value="impactIncludeInferred" Label="@L["IncludeInferred"]" />
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="RunImpactAsync" Loading="analyzing">@L["AnalyzeImpact"]</Button>
+                    <Button Href="@($"/impact?key={Uri.EscapeDataString(entity.Key)}")" Variant="ButtonVariant.Ghost" IconEnd="@Icons.ArrowRight">@L["OpenImpactAnalysis"]</Button>
+                </div>
+            </Card>
+            @if (analyzing && impact is null)
+            {
+                <Card><Skeleton Lines="5" /></Card>
+            }
+            @if (impact is not null)
+            {
+                <ImpactReportView Report="impact" />
+            }
+        </TabPanel>
+        <TabPanel Key="diagram" Title="@L["Diagram"]" Icon="@Icons.Graph">
+            <Card>
+                <TraceOptions @bind-Direction="diagramDirection" @bind-Depth="diagramDepth" MaxDepth="maxDepth" Busy="drawing" OnRun="RunDiagramAsync"
+                              RunLabel="@L["RenderDiagram"]" />
+            </Card>
+            @if (drawing && diagram is null)
+            {
+                <Card><Skeleton Lines="8" /></Card>
+            }
+            @if (diagram is not null)
+            {
+                <CompletenessAlert Completeness="diagram.Completeness" IncludedCertainty="@diagram.IncludedCertainty" />
+                @if (diagram.Nodes.Count > MermaidRenderer.MaxNodes)
+                {
+                    <Callout Tone="Tone.Info" Dense="true">@L["DiagramNodeLimit", MermaidRenderer.MaxNodes]</Callout>
+                }
+                <GraphWorkbench Graph="diagram" Title="@L["DependencyGraph"]" Subtitle="@L["DiagramHint"]" />
+                <CodeBlock Code="@mermaid" Language="mermaid" Title="@L["MermaidSource"]" TestId="mermaid-source" />
+            }
+        </TabPanel>
+    </Tabs>
 }
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "key")] private string? Key { get; set; }
@@ -239,7 +254,7 @@ else
     private bool approvedOnly;
     private bool committedOnly;
     private string? loadedKey;
-    private int activeTab;
+    private string activeTab = "relationships";
     private int maxDepth = 8;
 
     private TraversalDirection traceDirection = TraversalDirection.Downstream;
@@ -289,15 +304,10 @@ else
             trace = null;
             impact = null;
             diagram = null;
-            activeTab = TabParameter?.ToLowerInvariant() switch
-            {
-                "trace" => 1,
-                "impact" => 2,
-                "diagram" => 3,
-                _ => 0,
-            };
+            activeTab = TabParameter?.ToLowerInvariant() is "trace" or "impact" or "diagram" ? TabParameter.ToLowerInvariant() : "relationships";
         }
         await LoadAsync();
+        if (details is not null) Shell.SetCrumbs(details.Entity.Name);
     }
 
     private async Task LoadAsync()
@@ -343,9 +353,9 @@ else
         return Task.CompletedTask;
     }
 
-    private async Task TabChangedAsync(int index)
+    private async Task TabChangedAsync(string key)
     {
-        activeTab = index;
+        activeTab = key;
         await LoadActiveTabAsync();
     }
 
@@ -354,9 +364,9 @@ else
         if (details is null) return;
         switch (activeTab)
         {
-            case 1 when trace is null: await RunTraceAsync(); break;
-            case 2 when impact is null: await RunImpactAsync(); break;
-            case 3 when diagram is null: await RunDiagramAsync(); break;
+            case "trace" when trace is null: await RunTraceAsync(); break;
+            case "impact" when impact is null: await RunImpactAsync(); break;
+            case "diagram" when diagram is null: await RunDiagramAsync(); break;
         }
     }
 
@@ -402,8 +412,6 @@ else
         });
         drawing = false;
     }
-
-    private void OpenEntity(string key) => Navigation.NavigateTo(Ui.EntityUrl(key));
 
     private static IReadOnlyDictionary<string, string> NameMap(IReadOnlyList<GraphNode> nodes) =>
         nodes.GroupBy(n => n.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);

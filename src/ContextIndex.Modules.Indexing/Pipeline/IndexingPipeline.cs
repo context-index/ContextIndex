@@ -38,6 +38,8 @@ public sealed class IndexingPipeline(
     SourcePathPolicy? pathPolicy = null)
 {
     private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
+    // Optional resource budget for background indexing (registered by the monitoring module); null = no throttling.
+    private readonly IIndexingThrottle? throttle = services.GetService(typeof(IIndexingThrottle)) as IIndexingThrottle;
     private const int MaxDiagnosticsPerRun = 5000;
     private readonly List<ISourceConnector> connectorList = connectors.ToList();
 
@@ -121,6 +123,7 @@ public sealed class IndexingPipeline(
         }
         finally
         {
+            state.CompleteMetrics();
             try { await FlushDiagnosticsAsync(state, CancellationToken.None); }
             catch (Exception ex) { logger.LogWarning(ex, "Could not persist indexing diagnostics"); }
             progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? "failed" : "completed"));
@@ -149,6 +152,7 @@ public sealed class IndexingPipeline(
         }
         var filter = FileFilter.Create(folder, settings);
         state.Report("scanning", folder.Name, null);
+        var scanStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         var (snapshot, scanError, attempts) = await RetryPolicy.ExecuteAsync(ct => connector.ScanAsync(folder, new SourceScanOptions
         {
             IsIncluded = filter.IsIncluded,
@@ -156,6 +160,7 @@ public sealed class IndexingPipeline(
             MaxFileSizeBytes = folder.MaxFileSizeKb * 1024L,
             WorkDirectory = paths.GitMirrorsDirectory,
         }, ct), settings.MaxRetryAttempts, cancellationToken);
+        state.Scan += System.Diagnostics.Stopwatch.GetElapsedTime(scanStarted);
         if (snapshot is null)
         {
             // Keep the existing index for this folder; never delete on a failed scan.
@@ -202,7 +207,11 @@ public sealed class IndexingPipeline(
                     continue;
                 }
 
+                if (throttle is not null) await throttle.WaitAsync(cancellationToken);
+                var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
                 var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => connector.ReadAsync(folder, entry, ct), settings.MaxRetryAttempts, cancellationToken);
+                state.Read += System.Diagnostics.Stopwatch.GetElapsedTime(readStarted);
+                state.BytesRead += bytes?.Length ?? 0;
                 if (bytes is null)
                 {
                     run.FilesFailed++;
@@ -261,13 +270,17 @@ public sealed class IndexingPipeline(
                     ChunkMaxCharacters = settings.ChunkMaxCharacters,
                 };
                 var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
+                var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
                 var analysis = await analyzers.AnalyzeAsync(context, file, cancellationToken);
                 foreach (var diagnostic in analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(20))
                     state.Diagnostic(folder.Id, entry.RelativePath, "analyze", diagnostic.AnalyzerId, diagnostic.Severity, diagnostic.Message, diagnostic.Line);
 
                 var write = DocumentBuilder.Build(project.Id, folder, entry, snapshot.Revision, decoded.Content, contentHash, analysis,
                     fingerprint, existingId, settings.ChunkTargetCharacters, settings.ChunkMaxCharacters);
+                var storeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+                state.Parse += System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted, storeStarted);
                 var id = await writer.UpsertDocumentAsync(write, cancellationToken);
+                state.Store += System.Diagnostics.Stopwatch.GetElapsedTime(storeStarted);
                 changedDocuments.Add(id);
                 if (renamed) run.FilesRenamed++;
                 else if (existing is null) run.FilesAdded++;
@@ -532,10 +545,36 @@ public sealed class IndexingPipeline(
         public TimeSpan CorpusAnalysis { get; set; }
         public TimeSpan Linking { get; set; }
         public TimeSpan Embedding { get; set; }
+        public TimeSpan Scan { get; set; }
+        public TimeSpan Read { get; set; }
+        public TimeSpan Parse { get; set; }
+        public TimeSpan Store { get; set; }
+        public long BytesRead { get; set; }
+        private readonly TimeSpan cpuAtStart = Environment.CpuUsage.TotalTime;
+        private long peakWorkingSet = Environment.WorkingSet;
 
         public void AddToTotal(int count) => filesTotal += count;
 
-        public void FileDone() => filesProcessed++;
+        public void FileDone()
+        {
+            // Sampling the working set costs microseconds; every 32 files is enough for the peak of a run.
+            if (++filesProcessed % 32 == 0) peakWorkingSet = Math.Max(peakWorkingSet, Environment.WorkingSet);
+        }
+
+        /// <summary>Copies phase timings and resource use to the run (persisted with it).</summary>
+        public void CompleteMetrics()
+        {
+            Run.ScanMs = (long)Scan.TotalMilliseconds;
+            Run.ReadMs = (long)Read.TotalMilliseconds;
+            Run.ParseMs = (long)Parse.TotalMilliseconds;
+            Run.StoreMs = (long)Store.TotalMilliseconds;
+            Run.CorpusMs = (long)CorpusAnalysis.TotalMilliseconds;
+            Run.LinkMs = (long)Linking.TotalMilliseconds;
+            Run.EmbedMs = (long)Embedding.TotalMilliseconds;
+            Run.BytesRead = BytesRead;
+            Run.CpuTimeMs = (long)Math.Max(0, (Environment.CpuUsage.TotalTime - cpuAtStart).TotalMilliseconds);
+            Run.PeakWorkingSetBytes = Math.Max(peakWorkingSet, Environment.WorkingSet);
+        }
 
         public void Report(string newPhase, string? currentSource, string? currentFile)
         {

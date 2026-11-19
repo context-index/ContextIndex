@@ -1,0 +1,3 @@
+.ci-reference-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.ci-reference-actions { display: flex; align-items: center; }
+.ci-subheading { margin: 16px 20px 0; font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-2); }

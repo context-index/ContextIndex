@@ -1,0 +1,17 @@
+.ci-certainty {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 20px;
+    padding: 1px 8px;
+    border-radius: var(--ci-radius-pill);
+    font-size: var(--ci-text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.ci-certainty-verified { background: var(--ci-success-soft); border: 1px solid var(--ci-success); color: var(--ci-success-text); }
+.ci-certainty-documented { background: var(--ci-info-soft); border: 1px solid var(--ci-info-border); color: var(--ci-info-text); }
+.ci-certainty-inferred { background: transparent; border: 1px dashed var(--ci-warning-strong-border); color: var(--ci-warning-text); }
+.ci-certainty-unknown { background: var(--ci-neutral-soft); border: 1px solid var(--ci-neutral-border); color: var(--ci-neutral-text); }

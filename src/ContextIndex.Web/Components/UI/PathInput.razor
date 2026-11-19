@@ -1,0 +1,115 @@
+@inject IStringLocalizer<SharedResource> L
+@* Server folder path with inline validation (ok / nested / duplicate / outside AllowedSourceRoots / unreadable …),
+   the reason and fix actions. The page computes the state (server-side policy check plus duplicate/nesting checks). *@
+<div class="ci-path ci-path-@Tone @(Compact ? "ci-path-compact" : "") @Class" data-testid="path-input" data-state="@State.ToString().ToLowerInvariant()">
+    <div class="ci-path-row">
+        @if (!string.IsNullOrEmpty(Label))
+        {
+            <label for="@InputId" class="@(HideLabel ? "visually-hidden" : "ci-label")">@Label</label>
+        }
+        <div class="ci-path-control">
+            <Icon Path="@Icons.Folder" Size="15" Class="ci-path-folder" />
+            <input id="@InputId" type="text" class="ci-path-input" value="@Value" placeholder="@Placeholder" spellcheck="false" autocomplete="off"
+                   readonly="@ReadOnly" disabled="@Disabled" maxlength="1024" aria-invalid="@(IsError ? "true" : null)" aria-describedby="@DescribedBy"
+                   @oninput="OnInput" @onblur="() => OnBlur.InvokeAsync()" @attributes="AdditionalAttributes" />
+        </div>
+        <span class="ci-path-state" id="@(InputId + "-state")">
+            @if (State == PathState.Checking)
+            {
+                <span class="ci-path-spinner" aria-hidden="true"></span>
+            }
+            else if (State != PathState.Unknown)
+            {
+                <Icon Path="@StateIcon" Size="14" StrokeWidth="2.4" />
+            }
+            <span>@StateText</span>
+        </span>
+        @if (!string.IsNullOrEmpty(Detail))
+        {
+            <span class="ci-path-detail">@Detail</span>
+        }
+        @Trailing
+    </div>
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <div class="ci-path-message" id="@(InputId + "-msg")">
+            <span>@Message</span>
+            @Actions
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(HelperText) || Actions is not null)
+    {
+        <div class="ci-path-message ci-path-help" id="@(InputId + "-msg")">
+            @if (!string.IsNullOrEmpty(HelperText))
+            {
+                <span class="ci-help">@HelperText</span>
+            }
+            @Actions
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string generatedId = UiIds.Next("path");
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public EventCallback OnBlur { get; set; }
+    [Parameter] public PathState State { get; set; }
+    /// <summary>Reason of the state (e.g. which roots are allowed) shown under the field.</summary>
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    /// <summary>Short fact next to the state (e.g. "Git: main").</summary>
+    [Parameter] public string? Detail { get; set; }
+    /// <summary>Fix actions shown with the message (copy settings snippet, remove duplicate …).</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+    /// <summary>Controls at the end of the row (e.g. remove folder).</summary>
+    [Parameter] public RenderFragment? Trailing { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string InputId => Id ?? generatedId;
+    private bool IsError => State is PathState.OutsideRoots or PathState.Unreadable or PathState.Missing or PathState.Invalid or PathState.Duplicate;
+    private string DescribedBy => InputId + "-state" + (string.IsNullOrEmpty(Message) && Actions is null && string.IsNullOrEmpty(HelperText) ? "" : " " + InputId + "-msg");
+
+    private string Tone => State switch
+    {
+        PathState.Ok => "ok",
+        PathState.Nested => "warning",
+        PathState.Checking or PathState.Unknown => "neutral",
+        _ => "error",
+    };
+
+    private string StateIcon => State switch
+    {
+        PathState.Ok => Icons.Check,
+        PathState.Nested => Icons.Exclamation,
+        _ => Icons.Close,
+    };
+
+    private string StateText => State switch
+    {
+        PathState.Checking => L["PathChecking"],
+        PathState.Ok => L["PathOk"],
+        PathState.Nested => L["PathNested"],
+        PathState.Duplicate => L["PathDuplicate"],
+        PathState.OutsideRoots => L["PathNotAllowed"],
+        PathState.Unreadable => L["PathUnreadable"],
+        PathState.Missing => L["PathMissing"],
+        PathState.Invalid => L["PathInvalid"],
+        _ => L["PathNotChecked"],
+    };
+
+    private async Task OnInput(ChangeEventArgs args)
+    {
+        Value = args.Value?.ToString();
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

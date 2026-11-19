@@ -1,0 +1,22 @@
+@* Initials avatar (decorative unless Label is set). *@
+<span class="ci-avatar @(Square ? "ci-avatar-square" : "") @Class" role="@(string.IsNullOrEmpty(Label) ? null : "img")" aria-label="@Label"
+      aria-hidden="@(string.IsNullOrEmpty(Label) ? "true" : null)" style="@($"--ci-avatar-size:{Size}px")">@Initials</span>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public int Size { get; set; } = 32;
+    [Parameter] public bool Square { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string Initials
+    {
+        get
+        {
+            var parts = (Name ?? "").Split([' ', '.', '-', '_', '@'], StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return "?";
+            var text = parts.Length == 1 ? parts[0][..Math.Min(2, parts[0].Length)] : $"{parts[0][0]}{parts[1][0]}";
+            return text.ToUpperInvariant();
+        }
+    }
+}

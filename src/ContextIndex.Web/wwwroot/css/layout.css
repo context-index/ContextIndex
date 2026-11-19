@@ -1,0 +1,144 @@
+/* App shell: sidebar + top bar + content. Desktop-first; below 1024 px the sidebar becomes a drawer. */
+
+.ci-skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 1000;
+    padding: 10px 14px;
+    border-radius: var(--ci-radius-md);
+    background: var(--ci-accent);
+    color: var(--ci-on-accent);
+    font-weight: 600;
+}
+.ci-skip-link:focus { top: 12px; color: var(--ci-on-accent); text-decoration: none; }
+
+.ci-shell {
+    display: grid;
+    grid-template-columns: var(--ci-sidebar-w) minmax(0, 1fr);
+    min-height: 100vh;
+}
+.ci-shell[data-nav="collapsed"] { grid-template-columns: var(--ci-sidebar-w-collapsed) minmax(0, 1fr); }
+
+.ci-shell-sidebar {
+    background: var(--ci-sidebar);
+    border-right: 1px solid var(--ci-border);
+    z-index: 30;
+    min-width: 0;
+}
+.ci-shell-sidebar-inner {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.ci-shell-main { min-width: 0; display: flex; flex-direction: column; }
+
+.ci-shell-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--ci-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-shell-content {
+    flex: 1;
+    width: 100%;
+    max-width: calc(var(--ci-content-max) + 64px);
+    padding: var(--ci-space-7) var(--ci-space-8) 56px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ci-space-6);
+}
+.ci-shell-content:focus { outline: none; }
+
+.ci-shell-scrim { display: none; }
+
+@media (max-width: 1023.98px) {
+    .ci-shell, .ci-shell[data-nav="collapsed"] { grid-template-columns: minmax(0, 1fr); }
+    .ci-shell-sidebar-inner { position: static; max-height: none; }
+    .ci-shell-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        overflow-y: auto;
+        width: min(300px, 86vw);
+        transform: translateX(-102%);
+        transition: transform 180ms var(--ci-ease);
+        box-shadow: var(--ci-shadow-overlay);
+        visibility: hidden;
+    }
+    .ci-shell[data-drawer="open"] .ci-shell-sidebar { transform: none; visibility: visible; }
+    .ci-shell[data-drawer="open"] .ci-shell-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        border: 0;
+        background: var(--ci-scrim);
+    }
+    .ci-shell-content { padding: var(--ci-space-6) var(--ci-space-5) 48px; }
+}
+
+@media (max-width: 599.98px) {
+    .ci-shell-content { padding: var(--ci-space-5) var(--ci-space-4) 40px; gap: var(--ci-space-5); }
+    h1 { font-size: var(--ci-text-3xl); }
+}
+
+/* Page root wrapper (lets page styles reach into components with ::deep) */
+.ci-page { display: flex; flex-direction: column; gap: var(--ci-space-6); min-width: 0; }
+
+/* Unauthenticated / static pages (sign-in, setup, consent, errors) */
+.ci-auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--ci-space-8) var(--ci-space-4);
+    position: relative;
+    overflow: hidden;
+}
+.ci-auth-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--ci-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--ci-grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
+    pointer-events: none;
+}
+.ci-auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: var(--ci-space-8);
+    border-radius: var(--ci-radius-xl);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ci-space-4);
+}
+.ci-auth-card.ci-auth-wide { max-width: 560px; }
+.ci-auth-brand { display: flex; align-items: center; gap: 10px; font-family: var(--ci-font-display); font-weight: 600; font-size: 16px; }
+.ci-auth-card h1 { font-size: var(--ci-text-3xl); }
+.ci-auth-tools { position: absolute; top: 16px; right: 16px; z-index: 2; display: flex; gap: 8px; }
+
+/* Page grids: main column + side panel (stacks under 1100 px) */
+.ci-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--ci-space-4); align-items: start; }
+.ci-page-grid > * { min-width: 0; }
+.ci-page-grid.ci-page-grid-wide-aside { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); }
+@media (max-width: 1099.98px) { .ci-page-grid, .ci-page-grid.ci-page-grid-wide-aside { grid-template-columns: minmax(0, 1fr); } }
+
+.ci-sticky-aside { position: sticky; top: calc(var(--ci-topbar-h) + 16px); display: flex; flex-direction: column; gap: var(--ci-space-4); }
+@media (max-width: 1099.98px) { .ci-sticky-aside { position: static; } }
+
+/* Print: content only */
+@media print {
+    .ci-shell { display: block; }
+    .ci-shell-sidebar, .ci-shell-topbar, .ci-toast-region, .ci-skip-link { display: none !important; }
+    body { background: #fff; color: #000; }
+}

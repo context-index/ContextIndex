@@ -1,0 +1,44 @@
+@* Tab list (role=tablist); arrow keys, Home and End move and activate (js/ci.js). The panel is rendered by the page
+   (or by <Tabs>) with role="tabpanel", id = PanelId and aria-labelledby = the active tab's id. *@
+<div class="ci-tabs ci-tabs-@Variant @Class" role="tablist" aria-label="@Label" data-ci-roving="horizontal" @attributes="AdditionalAttributes">
+    @foreach (var item in Items)
+    {
+        var selected = item.Key == Active;
+        <button type="button" role="tab" id="@TabId(item.Key)" class="ci-tab @(selected ? "ci-tab-selected" : "")" aria-selected="@(selected ? "true" : "false")"
+                aria-controls="@PanelId" tabindex="@(selected ? "0" : "-1")" data-ci-roving-item @onclick="() => Activate(item.Key)">
+            @if (!string.IsNullOrEmpty(item.Icon))
+            {
+                <Icon Path="@item.Icon" Size="14" />
+            }
+            <span>@item.Label</span>
+            @if (item.Count is { } count)
+            {
+                <span class="ci-tab-count">@count.ToString("N0")</span>
+            }
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<TabItem> Items { get; set; } = [];
+    [Parameter] public string? Active { get; set; }
+    [Parameter] public EventCallback<string> ActiveChanged { get; set; }
+    /// <summary>Id of the tab panel the tabs control.</summary>
+    [Parameter] public string? PanelId { get; set; }
+    /// <summary>Prefix of the tab element ids (tab id = prefix + "-" + key).</summary>
+    [Parameter] public string IdPrefix { get; set; } = UiIds.Next("tab");
+    /// <summary>"pills" (mockup search tabs) or "line" (underlined).</summary>
+    [Parameter] public string Variant { get; set; } = "pills";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public string TabId(string key) => IdPrefix + "-" + key;
+
+    private async Task Activate(string key)
+    {
+        if (key == Active) return;
+        Active = key;
+        await ActiveChanged.InvokeAsync(key);
+    }
+}

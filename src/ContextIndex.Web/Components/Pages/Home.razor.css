@@ -1,0 +1,41 @@
+.ci-hero-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--ci-font-mono); font-size: 12px; color: var(--ci-accent-text); }
+.ci-hero-title { font-family: var(--ci-font-display); font-size: var(--ci-text-3xl); font-weight: 600; letter-spacing: -0.015em; max-width: 640px; }
+.ci-hero-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.ci-hero-form ::deep .ci-hero-submit { min-height: 52px; padding: 0 22px; border-radius: 12px; }
+.ci-hero-chip {
+    font-size: 12.5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--ci-border-strong);
+    background: color-mix(in srgb, var(--ci-surface) 80%, transparent);
+    color: var(--ci-text-2);
+}
+.ci-hero-chip:hover { border-color: var(--ci-control-border); color: var(--ci-text-strong); text-decoration: none; }
+
+.ci-overview-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.ci-overview-row-top { align-items: flex-start; }
+.ci-overview-row ::deep .ci-overview-main { flex: 2 1 560px; min-width: 0; }
+.ci-overview-row ::deep .ci-overview-side, .ci-overview-side { flex: 1 1 320px; min-width: 0; }
+
+.ci-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ci-text-2); }
+.ci-legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+.ci-legend-ok { background: var(--ci-chart-1); }
+.ci-legend-fail { background: var(--ci-chart-error); }
+
+.ci-health { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ci-health-item { display: flex; gap: 12px; align-items: flex-start; padding-bottom: 12px; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-health-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.ci-health-dot { margin-top: 6px; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ci-text-dim); }
+.ci-health-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ci-health-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.ci-health-state { font-weight: 500; color: var(--ci-text); text-align: right; }
+.ci-health-detail { font-family: var(--ci-font-mono); font-size: 11.5px; color: var(--ci-text-muted); overflow-wrap: anywhere; }
+.ci-health-dot.ci-health-ok { background: var(--ci-success); }
+.ci-health-dot.ci-health-warn { background: var(--ci-warning); }
+.ci-health-dot.ci-health-err { background: var(--ci-error); }
+.ci-health-dot.ci-health-info { background: var(--ci-info); }
+.ci-health-state.ci-health-ok { color: var(--ci-success-text); }
+.ci-health-state.ci-health-warn { color: var(--ci-warning-text); }
+.ci-health-state.ci-health-err { color: var(--ci-error-text); }
+.ci-health-state.ci-health-info { color: var(--ci-info-text); }
+.ci-overview-status { min-width: 170px; }

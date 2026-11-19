@@ -1,0 +1,47 @@
+@* Tabs with panels: <Tabs Label="…"><TabPanel Key="a" Title="…">…</TabPanel></Tabs>. Only the active panel is rendered. *@
+<div class="ci-tabset @Class">
+    <TabBar Label="@Label" Items="items" Active="@CurrentKey" ActiveChanged="Activate" PanelId="@PanelId" IdPrefix="@idPrefix" Variant="@Variant" />
+    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+</div>
+
+@code {
+    private readonly string idPrefix = UiIds.Next("tabs");
+    private readonly List<TabItem> items = [];
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Active { get; set; }
+    [Parameter] public EventCallback<string> ActiveChanged { get; set; }
+    [Parameter] public string Variant { get; set; } = "line";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    internal string PanelId => idPrefix + "-panel";
+    internal string CurrentKey => Active ?? items.FirstOrDefault()?.Key ?? "";
+    internal string TabId(string key) => idPrefix + "-" + key;
+
+    internal void Register(TabItem item)
+    {
+        var index = items.FindIndex(i => i.Key == item.Key);
+        if (index >= 0)
+        {
+            if (items[index] == item) return;
+            items[index] = item;
+        }
+        else
+        {
+            items.Add(item);
+        }
+        StateHasChanged();
+    }
+
+    internal void Unregister(string key)
+    {
+        if (items.RemoveAll(i => i.Key == key) > 0) StateHasChanged();
+    }
+
+    private async Task Activate(string key)
+    {
+        Active = key;
+        await ActiveChanged.InvokeAsync(key);
+    }
+}

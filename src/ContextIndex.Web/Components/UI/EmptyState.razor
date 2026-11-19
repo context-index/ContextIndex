@@ -1,0 +1,33 @@
+@* Empty state with an explanation and (usually) a primary action. *@
+<div class="ci-empty @(Compact ? "ci-empty-compact" : "") @Class" @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Icon))
+    {
+        <span class="ci-empty-icon" aria-hidden="true"><Icon Path="@Icon" Size="@(Compact ? 18 : 22)" /></span>
+    }
+    <div class="ci-empty-text">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <p class="ci-empty-title">@Title</p>
+        }
+        @if (!string.IsNullOrEmpty(Description))
+        {
+            <p class="ci-empty-desc">@Description</p>
+        }
+        @ChildContent
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="ci-empty-actions">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

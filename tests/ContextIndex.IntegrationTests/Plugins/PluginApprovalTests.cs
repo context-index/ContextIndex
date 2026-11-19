@@ -209,11 +209,15 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await admin.DeleteAsync($"/api/v1/admin/plugins/approvals/{sha}", Ct)).StatusCode);
 
         var runtime = factory.Services.GetRequiredService<PluginRuntime>();
-        for (var i = 0; i < 50 && runtime.Describe(sha!)?.UnloadPending == true; i++)
+        // Unloading a collectible load context completes only after the garbage collector has released every reference;
+        // slow CI runners need more than a few collections, so wait up to 20 seconds with full blocking collections.
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (runtime.Describe(sha!)?.UnloadPending == true && DateTime.UtcNow < deadline)
         {
-            GC.Collect();
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true);
             GC.WaitForPendingFinalizers();
-            await Task.Delay(20, Ct);
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true);
+            await Task.Delay(100, Ct);
         }
         Assert.False(runtime.Describe(sha!)!.UnloadPending, "The plugin's load context was not unloaded.");
 

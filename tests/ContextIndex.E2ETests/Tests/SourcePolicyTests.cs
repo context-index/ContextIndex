@@ -73,7 +73,7 @@ public sealed class SourceRootsServerFixture : ServerFixture
 public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<SourceRootsServerFixture>(fixture, playwright), IClassFixture<SourceRootsServerFixture>
 {
-    private ILocator PathField(ILocator editor) => editor.Locator(".mud-input-control").Filter(new() { Has = Page.GetByLabel("Absolute path") });
+    private ILocator PathField(ILocator editor) => editor.GetByTestId("path-input");
 
     [Fact]
     public async Task Folder_editor_validates_the_path_against_the_source_policy_while_typing()
@@ -83,12 +83,12 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
         await Expect(effective).ToContainTextAsync("Allowed source roots: " + Fixture.AllowedRoot);
         await Expect(effective).ToContainTextAsync(Server.DataDirectory);
         // The registered folder is inside the root.
-        var registered = Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".mud-typography-subtitle1", new() { HasText = "docs" }) });
+        var registered = Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".ci-folder-name", new() { HasText = "docs" }) });
         await Expect(PathField(registered)).ToContainTextAsync("Accepted by the source policy of this server.");
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Add folder" }).ClickAsync();
         // The new folder's editor (by its heading); it renders after the click's round trip.
-        var editor = Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".mud-typography-subtitle1", new() { HasText = "folder2" }) });
+        var editor = Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".ci-folder-name", new() { HasText = "folder2" }) });
         await Expect(editor).ToHaveCountAsync(1);
         var path = editor.GetByLabel("Absolute path");
         var field = PathField(editor);
@@ -107,7 +107,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
         await Expect(field).ToContainTextAsync("The folder does not exist or is not accessible to the server.");
         await path.FillAsync(Fixture.SecondFolder);
         await Expect(field).ToContainTextAsync("Accepted by the source policy of this server.");
-        await Expect(field.Locator(".mud-input-error")).ToHaveCountAsync(0);
+        await Expect(field).ToHaveAttributeAsync("data-state", "ok");
 
         // Saving an outside path is refused by the server with the same message (nothing was saved while typing).
         await path.FillAsync(Fixture.Outside);
@@ -182,7 +182,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
         await ExpectSnackbarAsync("Project saved.");
 
         await GotoAsync("/");
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard", Level = 1 })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Overview", Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("dashboard-source-policy")).ToHaveCountAsync(0);
         var api = await Page.APIRequest.GetAsync("/api/v1/admin/source-policy");
         Assert.Equal(403, api.Status);

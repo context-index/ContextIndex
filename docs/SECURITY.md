@@ -91,11 +91,35 @@ that were scoped only to that project are revoked); the audit log is kept. Index
 Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
 creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
 rejected refreshes, project changes, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
-failures, model downloads, `contextindex unlock` and `reset-password`) are written to the audit log
+failures, model downloads, monitoring settings changes, reference query changes, diagnostics package downloads and manual
+monitoring retention runs, `contextindex unlock` and `reset-password`) are written to the audit log
 (UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries
 (`settings.updated`, `embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`,
 list items as `+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted;
 unchanged saves are not logged.
+
+## Monitoring data
+
+Monitoring ([OBSERVABILITY.md](OBSERVABILITY.md)) is local by default: metrics are stored in the application database and only
+exported when an OTLP endpoint is configured.
+
+- **Access.** Every monitoring endpoint requires a signed-in browser session; API keys and OAuth tokens never receive monitoring
+  data. System-wide and per-user analytics (resources, request and MCP analytics, search quality, models, budgets, dashboard,
+  diagnostics package, settings) are for administrators only, re-checked in the database on every request. Project-level data
+  (indexing statistics, run logs and exports, knowledge quality, project usage without per-user or per-key breakdown, project
+  notifications) follows project read permission; retrying failed files and acknowledging project notifications need *Manage*.
+  Absolute server paths in run logs are redacted for callers who cannot manage the project and always in exports and the
+  diagnostics package (relative document paths stay visible, as in search results).
+- **What is never stored.** Raw URLs and query strings (only route templates such as `GET /api/v1/projects/{projectId}`;
+  unmatched routes as `(unmatched)`), request and response bodies, MCP tool arguments and results, API key secrets, tokens,
+  cookies, IP addresses and user agents. Callers are recorded by internal user id, API key **id** and OAuth client id only, taken
+  from the authenticated principal, never from request headers; the MCP `clientInfo` name is stored only as an untrusted label
+  (can be disabled) and never used for decisions. Query texts are not recorded unless *Record query text* is enabled; then they
+  are cleared after `queryTextRetentionDays`.
+- **Bounded data.** At most `MaxSeriesPerMinute` dimension combinations per minute (further ones are merged), project ids only
+  when well-formed, and retention for every monitoring table (applied daily).
+- **Diagnostics package.** Contains no secrets, tokens, connection strings, embedding endpoints, document contents, query texts
+  or server paths; downloads are audited (`diagnostics.exported`).
 
 ## Plugins
 

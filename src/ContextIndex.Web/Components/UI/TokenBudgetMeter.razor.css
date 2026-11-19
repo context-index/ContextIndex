@@ -1,0 +1,7 @@
+.ci-budget { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border); background: var(--ci-inset); }
+.ci-budget-head { display: flex; justify-content: space-between; gap: 10px; font-size: var(--ci-text-sm); color: var(--ci-text-2); }
+.ci-budget-track { display: flex; height: 6px; border-radius: 99px; background: var(--ci-track); overflow: hidden; gap: 2px; }
+.ci-budget-seg { height: 100%; }
+.ci-budget-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ci-text-muted); }
+.ci-budget-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ci-budget-swatch { width: 8px; height: 8px; border-radius: 2px; }

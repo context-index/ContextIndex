@@ -49,8 +49,8 @@ public sealed class ModelServerFixture : ServerFixture
 public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<ModelServerFixture>(fixture, playwright), IClassFixture<ModelServerFixture>
 {
-    private ILocator CatalogEntry => Page.Locator(".mud-paper").Filter(new() { HasText = "multilingual-e5-small (int8, 384 dimensions)" }).Last;
-    private ILocator ProfileRow(string name) => Page.Locator(".mud-table tbody tr").Filter(new() { HasText = name });
+    private ILocator CatalogEntry => Page.GetByTestId("model-entry").Filter(new() { HasText = "multilingual-e5-small (int8, 384 dimensions)" }).Last;
+    private ILocator ProfileRow(string name) => Page.GetByTestId("profile-table").Locator("tbody tr").Filter(new() { HasText = name });
 
     [Fact]
     public async Task Embedding_profiles_can_be_created_tested_edited_and_deleted()
@@ -82,8 +82,7 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
 
         // Test: the endpoint is not reachable, which is reported on the row.
         await row.GetByRole(AriaRole.Button, new() { Name = "Test Local Ollama" }).ClickAsync();
-        // The error caption (the red Delete icon button carries the same colour class, so match the message element).
-        await Expect(row.Locator(".mud-typography.mud-error-text").Filter(new() { HasText = "is not reachable" })).ToBeVisibleAsync(new() { Timeout = 60_000 });
+        await Expect(row.Locator("[data-testid=profile-test-result][data-ok=false]").Filter(new() { HasText = "is not reachable" })).ToBeVisibleAsync(new() { Timeout = 60_000 });
 
         // Edit.
         await row.GetByRole(AriaRole.Button, new() { Name = "Edit Local Ollama" }).ClickAsync();
@@ -118,7 +117,7 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         await ExpectSnackbarAsync("Download of multilingual-e5-small (int8, 384 dimensions) started.");
         // Live progress (polled every second while the download runs).
         await Expect(entry.GetByRole(AriaRole.Progressbar, new() { Name = "Download progress" })).ToBeVisibleAsync();
-        await Expect(entry.Locator(".mud-chip").Filter(new() { HasTextRegex = new Regex("^Downloading \\d+ %$") })).ToBeVisibleAsync();
+        await Expect(entry.Locator(".ci-status").Filter(new() { HasTextRegex = new Regex("^\\s*Downloading \\d+ %\\s*$") })).ToBeVisibleAsync();
         await Expect(entry).ToContainTextAsync("Installed", new() { Timeout = 120_000 });
         await ExpectSnackbarAsync("Model download finished.");
         Assert.True(Fixture.Mirror!.Requests >= 2);
@@ -135,6 +134,63 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         // Re-download asks first.
         await entry.GetByRole(AriaRole.Button, new() { Name = "Download again" }).ClickAsync();
         await ConfirmDialogAsync("Cancel");
+        await AssertHealthyAsync();
+    }
+
+    private ILocator Entry(string displayName) => Page.GetByTestId("model-entry").Filter(new() { HasText = displayName }).Last;
+
+    [Fact]
+    public async Task Catalog_shows_recommendations_and_requires_accepting_the_Gemma_license()
+    {
+        await GotoAsync("/admin/models");
+        var e5 = CatalogEntry;
+        await Expect(e5).ToContainTextAsync("Fast (default)");
+        await Expect(e5.GetByTestId("model-measured")).ToContainTextAsync("Recall@10");
+        var gemma = Entry("EmbeddingGemma 300M");
+        await Expect(gemma).ToContainTextAsync("Best quality, also for code");
+        await Expect(gemma).ToContainTextAsync("License acceptance required");
+        await Expect(gemma.GetByTestId("model-advice")).ToContainTextAsync("Gemma Terms of Use");
+        // The GPU variant has its own advice text, never a raw resource key.
+        await Expect(Entry("multilingual-e5-small (fp16")).Not.ToContainTextAsync("ModelAdvice_");
+
+        // Downloading Gemma opens the license dialog first; the download button stays disabled until the terms are accepted.
+        await gemma.GetByRole(AriaRole.Button, new() { Name = "Download" }).ClickAsync();
+        var license = Page.GetByTestId("license-dialog");
+        await Expect(license).ToBeVisibleAsync();
+        await Expect(license.GetByRole(AriaRole.Link, new() { Name = "Read the Gemma Terms of Use" })).ToHaveAttributeAsync("href", "https://ai.google.dev/gemma/terms");
+        var accept = license.GetByRole(AriaRole.Button, new() { Name = "Accept and download" });
+        await Expect(accept).ToBeDisabledAsync();
+        await license.GetByLabel("I have read and accept the Gemma Terms of Use.").CheckAsync();
+        await Expect(accept).ToBeEnabledAsync();
+        await license.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(license).ToBeHiddenAsync();
+        await Expect(gemma).ToContainTextAsync("Not installed");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Use_this_model_creates_a_profile_from_the_catalog_preset()
+    {
+        await GotoAsync("/admin/models");
+        var arctic = Entry("Snowflake Arctic Embed L v2.0");
+        await arctic.GetByRole(AriaRole.Button, new() { Name = "Use this model" }).ClickAsync();
+        var dialog = Page.GetByTestId("use-model-dialog");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Expect(dialog).ToContainTextAsync("snowflake-arctic-embed-l-v2.0");
+        await Expect(dialog).ToContainTextAsync("The model is not installed yet.");
+        // As the system default, every project without an own profile would switch (none exist in this test server).
+        await dialog.GetByLabel("Make it the system default (all projects without an own profile)").CheckAsync();
+        await dialog.GetByLabel("Make it the system default (all projects without an own profile)").UncheckAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Apply" }).ClickAsync();
+        await ExpectSnackbarAsync("Embedding profile saved.");
+        var row = ProfileRow("Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)");
+        await Expect(row).ToContainTextAsync("snowflake-arctic-embed-l-v2.0");
+        await Expect(row).ToContainTextAsync("1024 dimensions");
+        await Expect(row).Not.ToContainTextAsync("Default");
+
+        await row.GetByRole(AriaRole.Button, new() { Name = "Delete Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)" }).ClickAsync();
+        await ConfirmDialogAsync("Delete");
+        await Expect(row).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }
 }

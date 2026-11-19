@@ -1,32 +1,33 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mb-3">
-    <MudSelect T="TraversalDirection" Value="Direction" ValueChanged="DirectionChanged" Label="@L["Direction"]" Variant="Variant.Outlined"
-               Margin="Margin.Dense" Style="min-width:170px">
-        <MudSelectItem T="TraversalDirection" Value="TraversalDirection.Downstream">@L["DirectionDownstream"]</MudSelectItem>
-        <MudSelectItem T="TraversalDirection" Value="TraversalDirection.Upstream">@L["DirectionUpstream"]</MudSelectItem>
-        <MudSelectItem T="TraversalDirection" Value="TraversalDirection.Both">@L["DirectionBoth"]</MudSelectItem>
-    </MudSelect>
-    <MudNumericField T="int" Value="Depth" ValueChanged="DepthChanged" Label="@L["Depth"]" Min="1" Max="MaxDepth" Variant="Variant.Outlined"
-                     Margin="Margin.Dense" Style="max-width:110px" />
+<div class="ci-trace-options" data-testid="trace-options">
+    <div class="ci-field">
+        <span class="ci-label" id="@directionId">@L["Direction"]</span>
+        <SegmentedControl TValue="TraversalDirection" Label="@L["Direction"]" Value="Direction" ValueChanged="DirectionChanged" Options="directions" aria-labelledby="@directionId" />
+    </div>
+    <NumberField TValue="int" Label="@L["Depth"]" Value="Depth" ValueChanged="DepthChanged" Min="1" Max="@MaxDepth.ToString()" Class="ci-trace-depth" />
     @if (ShowKinds)
     {
-        <MudSelect T="string" MultiSelection="true" SelectedValues="Kinds" SelectedValuesChanged="KindsChanged" Label="@L["RelationKinds"]"
-                   Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:220px" HelperText="@L["AllKindsWhenEmpty"]">
-            @foreach (var kind in Ui.RelationKinds)
-            {
-                <MudSelectItem T="string" Value="@kind">@kind</MudSelectItem>
-            }
-        </MudSelect>
-        <MudSwitch T="bool" Value="IncludeUnresolved" ValueChanged="IncludeUnresolvedChanged" Label="@L["IncludeUnresolved"]" Color="Color.Primary" />
+        <fieldset class="ci-fieldset ci-trace-kinds">
+            <legend>@L["RelationKinds"] <span class="ci-muted">· @L["AllKindsWhenEmpty"]</span></legend>
+            <div class="ci-cluster">
+                @foreach (var kind in Ui.RelationKinds)
+                {
+                    var selected = Kinds?.Contains(kind) == true;
+                    <FilterChip Label="@kind" Pressed="selected" OnClick="() => ToggleKind(kind)" Class="ci-mono" />
+                }
+            </div>
+        </fieldset>
+        <Checkbox Switch="true" Label="@L["IncludeUnresolved"]" Value="IncludeUnresolved" ValueChanged="IncludeUnresolvedChanged" />
     }
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="OnRun" Disabled="Busy">
-        @(RunLabel ?? L["RunTrace"])
-    </MudButton>
-</MudStack>
+    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="OnRun" Loading="Busy">@(RunLabel ?? L["RunTrace"])</Button>
+</div>
 
 @code {
+    private readonly string directionId = UiIds.Next("dir");
+    private IReadOnlyList<UiOption<TraversalDirection>> directions = [];
+
     [Parameter] public TraversalDirection Direction { get; set; }
     [Parameter] public EventCallback<TraversalDirection> DirectionChanged { get; set; }
     [Parameter] public int Depth { get; set; } = 3;
@@ -40,4 +41,18 @@
     [Parameter] public bool Busy { get; set; }
     [Parameter] public EventCallback OnRun { get; set; }
     [Parameter] public string? RunLabel { get; set; }
+
+    protected override void OnInitialized() => directions =
+    [
+        new(TraversalDirection.Downstream, L["DirectionDownstream"]),
+        new(TraversalDirection.Upstream, L["DirectionUpstream"]),
+        new(TraversalDirection.Both, L["DirectionBoth"]),
+    ];
+
+    private async Task ToggleKind(string kind)
+    {
+        var set = new HashSet<string>(Kinds ?? [], StringComparer.Ordinal);
+        if (!set.Add(kind)) set.Remove(kind);
+        await KindsChanged.InvokeAsync(set.Count == 0 ? null : Ui.RelationKinds.Where(set.Contains).ToList());
+    }
 }

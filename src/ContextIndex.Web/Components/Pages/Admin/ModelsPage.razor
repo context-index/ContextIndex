@@ -11,356 +11,343 @@
 @inject ModelDownloadService Downloads
 @inject EmbeddingService Embeddings
 @inject DataPaths Paths
-@inject IDialogService Dialogs
 
 <PageTitle>@L["EmbeddingModels"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["EmbeddingModels"]" Subtitle="@L["EmbeddingModelsSubtitle"]">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreate">@L["NewProfile"]</MudButton>
-</PageHeader>
+<div class="ci-page ci-stack-lg">
+    <PageHeader Title="@L["EmbeddingModels"]" Subtitle="@L["EmbeddingModelsSubtitle"]">
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="OpenCreate">@L["NewProfile"]</Button>
+    </PageHeader>
 
-<MudAlert Severity="Severity.Info" Class="mb-4">@L["ModelChangeHint"]</MudAlert>
+    <Callout Tone="Tone.Info">@L["ModelChangeHint"]</Callout>
 
-<MudPaper Outlined="true" Class="pa-4 mb-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["ModelCatalog"]</MudText>
-    <MudText Typo="Typo.body2" Class="mb-1">@L["ModelCatalogIntro"]</MudText>
-    <MudText Typo="Typo.body2" Class="ci-muted mb-3">@L["ModelCatalogHint", Paths.ModelsDirectory]</MudText>
-    @foreach (var model in ModelCatalog.Models)
-    {
-        var state = states.GetValueOrDefault(model.Id) ?? Downloads.GetState(model.Id);
-        var badge = ModelAdvice.BadgeKey(model.Recommendation);
-        var users = UsersOf(model);
-        <MudPaper Outlined="true" Class="pa-3 mb-2" @key="model.Id">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
-                <MudIcon Icon="@Icons.Material.Filled.Psychology" Color="Color.Primary" />
-                <div style="flex:1 1 320px;min-width:0">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
-                        <MudText Typo="Typo.subtitle1">@model.DisplayName</MudText>
-                        @if (badge is not null)
-                        {
-                            <MudChip T="string" Size="Size.Small" Color="@ModelAdvice.BadgeColor(model.Recommendation)" Variant="Variant.Outlined" Class="ci-chip">@L[badge]</MudChip>
-                        }
-                        @if (model.RequiresLicenseAcceptance)
-                        {
-                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Icon="@Icons.Material.Filled.Gavel" Class="ci-chip">@L["LicenseAcceptanceRequired"]</MudChip>
-                        }
-                    </MudStack>
-                    <MudText Typo="Typo.body2">@L[ModelAdvice.AdviceKey(model)]</MudText>
-                    <MudText Typo="Typo.body2" Class="ci-muted">@Description(model)</MudText>
-                    <MudText Typo="Typo.caption" Class="ci-muted d-block">
-                        @L["ModelFactsExtended", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), model.Languages, model.Variant]
-                        @if (model.MatryoshkaDimensions.Count > 0)
-                        {
-                            <span> · @L["ModelMatryoshka", string.Join(", ", model.MatryoshkaDimensions)]</span>
-                        }
-                    </MudText>
-                    <MudText Typo="Typo.caption" Class="ci-muted d-block">
-                        @L["ModelSizes", Ui.Bytes(model.TotalBytes), state.Installed ? Ui.Bytes(state.InstalledBytes) : "–"] ·
-                        @L["ModelLicense"] <MudLink Href="@model.LicenseUrl" Target="_blank" rel="noopener" Typo="Typo.caption">@model.License</MudLink> ·
-                        <MudLink Href="@model.Repository" Target="_blank" rel="noopener" Typo="Typo.caption">@model.Repository</MudLink>
-                    </MudText>
-                    @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
-                    {
-                        <MudText Typo="Typo.caption" Class="ci-muted d-block">
-                            @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)] ·
-                            @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
-                        </MudText>
-                    }
-                    @if (users.Count > 0)
-                    {
-                        <MudText Typo="Typo.caption" Class="d-block">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</MudText>
-                    }
-                </div>
-                @if (state.Downloading)
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Class="ci-chip">@L["Downloading"] @((state.Progress * 100).ToString("0")) %</MudChip>
-                }
-                else if (state.Installed)
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Text" Icon="@Icons.Material.Filled.CheckCircle" Class="ci-chip">@L["Installed"]</MudChip>
-                    <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.VerifiedUser" OnClick="() => VerifyAsync(model.Id)"
-                               Disabled="@verifying.Contains(model.Id)">@L["Verify"]</MudButton>
-                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline" OnClick="() => DeleteModelAsync(model)"
-                               aria-label="@L["DeleteModelNamed", model.DisplayName]">@L["DeleteModel"]</MudButton>
-                }
-                else
-                {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ci-chip">@L["NotInstalled"]</MudChip>
-                }
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download" OnClick="() => DownloadAsync(model)"
-                           Disabled="state.Downloading">@(state.Installed ? L["Redownload"] : L["Download"])</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="() => OpenUse(model)">@L["UseThisModel"]</MudButton>
-            </MudStack>
-            @if (state.Downloading)
+    <Section Title="@L["ModelCatalog"]" Description="@L["ModelCatalogHint", Paths.ModelsDirectory]">
+        <div class="ci-stack">
+            <p class="ci-m0 ci-text-2 ci-small">@L["ModelCatalogIntro"]</p>
+            @foreach (var model in ModelCatalog.Models)
             {
-                <MudProgressLinear Value="@(state.Progress * 100)" Color="Color.Info" Rounded="true" Class="mt-2" aria-label="@L["DownloadProgress"]" />
-                <MudText Typo="Typo.caption" Class="ci-muted">@Ui.Bytes(state.InstalledBytes) / @Ui.Bytes(model.TotalBytes)</MudText>
-            }
-            @if (!string.IsNullOrEmpty(state.Error))
-            {
-                <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@state.Error</MudAlert>
-            }
-            @if (verification.TryGetValue(model.Id, out var verified))
-            {
-                <MudAlert Severity="@(verified.Valid ? Severity.Success : Severity.Warning)" Dense="true" Class="mt-2">@verified.Message</MudAlert>
-            }
-            <MudText Typo="Typo.caption" Class="ci-muted ci-mono ci-break d-block mt-1">
-                @L["ManualInstall", System.IO.Path.Combine(Paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id)), string.Join(", ", model.Files.Select(f => f.LocalName))]
-            </MudText>
-        </MudPaper>
-    }
-    <MudText Typo="Typo.caption" Class="ci-muted d-block mt-2">@L["ModelAlternatives"]</MudText>
-</MudPaper>
-
-<MudPaper Outlined="true" Class="pa-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["EmbeddingProfiles"]</MudText>
-    <MudTable Items="profiles" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="EmbeddingProfile" Loading="loading">
-        <HeaderContent>
-            <MudTh>@L["Name"]</MudTh>
-            <MudTh>@L["Provider"]</MudTh>
-            <MudTh>@L["Model"]</MudTh>
-            <MudTh>@L["Endpoint"]</MudTh>
-            <MudTh>@L["Status"]</MudTh>
-            <MudTh>@L["EmbeddingProgress"]</MudTh>
-            <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@L["Name"]">
-                <MudText Typo="Typo.body2">@context.DisplayName</MudText>
-                <MudText Typo="Typo.caption" Class="ci-muted ci-mono">@context.Id · @context.ModelKey</MudText>
-            </MudTd>
-            <MudTd DataLabel="@L["Provider"]">@context.Provider</MudTd>
-            <MudTd DataLabel="@L["Model"]">
-                <span class="ci-mono">@context.Model</span>
-                <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["ProfileFacts", context.Dimensions == 0 ? L["AutoDetect"] : context.Dimensions.ToString(), context.MaxInputTokens, context.BatchSize]</MudText>
-            </MudTd>
-            <MudTd DataLabel="@L["Endpoint"]">
-                <span class="ci-mono ci-break">@(context.Endpoint ?? "–")</span>
-                @if (context.AllowRemoteEndpoint)
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text" Class="ci-chip">@L["RemoteAllowed"]</MudChip>
-                }
-            </MudTd>
-            <MudTd DataLabel="@L["Status"]">
-                @if (context.IsDefault)
-                {
-                    <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" Class="ci-chip">@L["Default"]</MudChip>
-                }
-                <MudChip T="string" Size="Size.Small" Color="@(context.Enabled ? Color.Success : Color.Default)" Variant="Variant.Text" Class="ci-chip">
-                    @(context.Enabled ? L["Enabled"] : L["Disabled"])
-                </MudChip>
-                @if (tests.TryGetValue(context.Id, out var test))
-                {
-                    <MudText Typo="Typo.caption" Color="@(test.Ok ? Color.Success : Color.Error)" Class="d-block">@test.Message</MudText>
-                }
-            </MudTd>
-            <MudTd DataLabel="@L["EmbeddingProgress"]">
-                @if (UsageOf(context) is { } u)
-                {
-                    @if (u.ProjectIds.Count == 0)
-                    {
-                        <MudText Typo="Typo.caption" Class="ci-muted">@L["NoProjectsUseProfile"]</MudText>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.caption" Class="d-block">@L["ProfileEmbedded", u.Embedded.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.Chunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.ProjectIds.Count]</MudText>
-                        <MudProgressLinear Value="@(u.Chunks == 0 ? 100 : 100.0 * u.Embedded / u.Chunks)" Color="@(u.Pending == 0 ? Color.Success : Color.Info)" Rounded="true"
-                                           aria-label="@L["EmbeddingProgressNamed", context.DisplayName]" />
-                        @if (u.Pending > 0)
+                var state = states.GetValueOrDefault(model.Id) ?? Downloads.GetState(model.Id);
+                var badge = ModelAdvice.BadgeKey(model.Recommendation);
+                var advice = Advice(model);
+                var users = UsersOf(model);
+                <Card Inset="true" @key="model.Id" data-testid="model-entry" data-model="@model.Id">
+                    <div class="ci-stack-sm">
+                        <div class="ci-model-entry">
+                            <span class="ci-model-icon" aria-hidden="true"><Icon Path="@Icons.Cube" /></span>
+                            <div class="ci-model-body ci-stack-xs">
+                                <div class="ci-cluster">
+                                    <h3 class="ci-model-name">@model.DisplayName</h3>
+                                    @if (badge is not null)
+                                    {
+                                        <Badge Tone="@ModelAdvice.BadgeTone(model.Recommendation)" Icon="@Icons.Sparkle">@L[badge]</Badge>
+                                    }
+                                    @if (model.RequiresLicenseAcceptance)
+                                    {
+                                        <Badge Tone="Tone.Warning" Icon="@Icons.Book">@L["LicenseAcceptanceRequired"]</Badge>
+                                    }
+                                </div>
+                                @if (advice is not null)
+                                {
+                                    <p class="ci-m0 ci-small" data-testid="model-advice">@advice</p>
+                                }
+                                <p class="ci-m0 ci-text-2 ci-small">@Description(model)</p>
+                                <p class="ci-m0 ci-muted ci-xs">
+                                    @L["ModelFactsExtended", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), model.Languages, model.Variant]
+                                    @if (model.MatryoshkaDimensions.Count > 0)
+                                    {
+                                        <span> · @L["ModelMatryoshka", string.Join(", ", model.MatryoshkaDimensions)]</span>
+                                    }
+                                </p>
+                                <p class="ci-m0 ci-muted ci-xs">
+                                    @L["ModelSizes", Ui.Bytes(model.TotalBytes), state.Installed ? Ui.Bytes(state.InstalledBytes) : "–"] ·
+                                    @L["ModelLicense"] <a href="@model.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@model.License</a> ·
+                                    <a href="@model.Repository" target="_blank" rel="noopener noreferrer" class="ci-link ci-break">@model.Repository</a>
+                                </p>
+                                @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
+                                {
+                                    <p class="ci-m0 ci-muted ci-xs" data-testid="model-measured">
+                                        @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)] ·
+                                        @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]
+                                    </p>
+                                }
+                                @if (users.Count > 0)
+                                {
+                                    <p class="ci-m0 ci-xs">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</p>
+                                }
+                            </div>
+                            <div class="ci-cluster ci-cluster-end">
+                                @if (state.Downloading)
+                                {
+                                    <StatusChip Kind="StatusKind.Running" Label="@DownloadingLabel(state)" />
+                                }
+                                else if (state.Installed)
+                                {
+                                    <StatusChip Kind="StatusKind.Success" Label="@L["Installed"]" />
+                                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ShieldCheck" OnClick="() => VerifyAsync(model.Id)"
+                                            Loading="@verifying.Contains(model.Id)">@L["Verify"]</Button>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="() => DeleteModelAsync(model)"
+                                            AriaLabel="@L["DeleteModelNamed", model.DisplayName]">@L["DeleteModel"]</Button>
+                                }
+                                else
+                                {
+                                    <StatusChip Kind="StatusKind.Neutral" Label="@L["NotInstalled"]" />
+                                }
+                                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => DownloadAsync(model)"
+                                        Disabled="state.Downloading">@(state.Installed ? L["Redownload"] : L["Download"])</Button>
+                                <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => OpenUse(model)">@L["UseThisModel"]</Button>
+                            </div>
+                        </div>
+                        @if (state.Downloading)
                         {
-                            <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["ProfilePendingEstimate", u.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(context, u.Pending)]</MudText>
+                            <ProgressBar Value="@(state.Progress * 100)" Label="@L["DownloadProgress"]" />
+                            <p class="ci-m0 ci-muted ci-xs ci-mono">@Ui.Bytes(state.InstalledBytes) / @Ui.Bytes(model.TotalBytes)</p>
+                        }
+                        @if (!string.IsNullOrEmpty(state.Error))
+                        {
+                            <Callout Tone="Tone.Error" Dense="true">@state.Error</Callout>
+                        }
+                        @if (verification.TryGetValue(model.Id, out var verified))
+                        {
+                            <Callout Tone="@(verified.Valid ? Tone.Success : Tone.Warning)" Dense="true" Live="true">@verified.Message</Callout>
+                        }
+                        <p class="ci-m0 ci-muted ci-xs ci-mono ci-break">
+                            @L["ManualInstall", System.IO.Path.Combine(Paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id)), string.Join(", ", model.Files.Select(f => f.LocalName))]
+                        </p>
+                    </div>
+                </Card>
+            }
+            <p class="ci-m0 ci-muted ci-xs">@L["ModelAlternatives"]</p>
+        </div>
+    </Section>
+
+    <Section Title="@L["EmbeddingProfiles"]" Flush="true">
+        <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="1040px" Key="p => p.Id" TestId="profile-table">
+            <HeaderContent>
+                <SortHeader Title="@L["Name"]" SortBy="p => p.DisplayName" />
+                <SortHeader Title="@L["Provider"]" SortBy="p => p.Provider" />
+                <th scope="col">@L["Model"]</th>
+                <th scope="col">@L["Endpoint"]</th>
+                <th scope="col">@L["Status"]</th>
+                <th scope="col">@L["EmbeddingProgress"]</th>
+                <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+            </HeaderContent>
+            <RowTemplate>
+                <td>
+                    <div class="ci-cell-title">@context.DisplayName</div>
+                    <div class="ci-muted ci-xs ci-mono">@context.Id · @context.ModelKey</div>
+                </td>
+                <td><Badge Mono="true">@context.Provider</Badge></td>
+                <td>
+                    <div class="ci-mono ci-small ci-break">@context.Model</div>
+                    <div class="ci-muted ci-xs">@L["ProfileFacts", context.Dimensions == 0 ? L["AutoDetect"] : context.Dimensions.ToString(System.Globalization.CultureInfo.CurrentCulture), context.MaxInputTokens, context.BatchSize]</div>
+                </td>
+                <td>
+                    <div class="ci-mono ci-small ci-break">@(context.Endpoint ?? "–")</div>
+                    @if (context.AllowRemoteEndpoint)
+                    {
+                        <Badge Tone="Tone.Warning" Icon="@Icons.Globe">@L["RemoteAllowed"]</Badge>
+                    }
+                </td>
+                <td>
+                    <div class="ci-cluster">
+                        @if (context.IsDefault)
+                        {
+                            <Badge Tone="Tone.Accent">@L["Default"]</Badge>
+                        }
+                        <StatusChip Kind="@(context.Enabled ? StatusKind.Success : StatusKind.Disabled)" Label="@(context.Enabled ? L["Enabled"] : L["Disabled"])" />
+                    </div>
+                    <div role="status">
+                        @if (testing.Contains(context.Id))
+                        {
+                            <span class="ci-muted ci-xs">@L["InProgress"]</span>
+                        }
+                        else if (tests.TryGetValue(context.Id, out var test))
+                        {
+                            <span class="ci-xs ci-break @(test.Ok ? "ci-success-text" : "ci-error-text")" data-testid="profile-test-result"
+                                  data-ok="@(test.Ok ? "true" : "false")">@test.Message</span>
+                        }
+                    </div>
+                </td>
+                <td data-testid="profile-progress">
+                    @if (UsageOf(context) is { } u)
+                    {
+                        @if (u.ProjectIds.Count == 0)
+                        {
+                            <span class="ci-muted ci-xs">@L["NoProjectsUseProfile"]</span>
+                        }
+                        else
+                        {
+                            <div class="ci-stack-xs">
+                                <span class="ci-xs">@L["ProfileEmbedded", u.Embedded.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.Chunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), u.ProjectIds.Count]</span>
+                                <ProgressBar Value="@(u.Chunks == 0 ? 100 : 100.0 * u.Embedded / u.Chunks)" Size="ControlSize.Small" Animated="false"
+                                             Tone="@(u.Pending == 0 ? Tone.Success : Tone.Info)" Label="@L["EmbeddingProgressNamed", context.DisplayName]" />
+                                @if (u.Pending > 0)
+                                {
+                                    <span class="ci-muted ci-xs">@L["ProfilePendingEstimate", u.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(context, u.Pending)]</span>
+                                }
+                            </div>
                         }
                     }
-                }
-            </MudTd>
-            <MudTd>
-                <MudStack Row="true" Spacing="0" Justify="Justify.FlexEnd">
-                    @if (UsageOf(context) is { ProjectIds.Count: > 0 } reembedUsage)
-                    {
-                        <MudTooltip Text="@L["ReembedProfile"]">
-                            <MudIconButton Icon="@Icons.Material.Filled.Autorenew" OnClick="() => ReembedProfileAsync(reembedUsage)" Disabled="@reembedding.Contains(context.Id)"
-                                           aria-label="@L["ReembedProfileNamed", context.DisplayName]" />
-                        </MudTooltip>
-                    }
-                    <MudTooltip Text="@L["TestProfile"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Science" OnClick="() => TestAsync(context)" Disabled="@testing.Contains(context.Id)"
-                                       aria-label="@L["TestProfileNamed", context.DisplayName]" />
-                    </MudTooltip>
-                    <MudTooltip Text="@L["Edit"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => OpenEdit(context)" aria-label="@L["EditNamed", context.DisplayName]" />
-                    </MudTooltip>
-                    <MudTooltip Text="@L["Delete"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="() => DeleteAsync(context)" Disabled="context.IsDefault"
-                                       aria-label="@L["DeleteNamed", context.DisplayName]" />
-                    </MudTooltip>
-                </MudStack>
-            </MudTd>
-        </RowTemplate>
-        <NoRecordsContent>
-            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoProfiles"]</MudText>
-        </NoRecordsContent>
-    </MudTable>
-</MudPaper>
+                </td>
+                <td class="ci-actions">
+                    <div class="ci-cluster ci-cluster-end ci-nowrap">
+                        @if (UsageOf(context) is { ProjectIds.Count: > 0 } reembedUsage)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Refresh" OnClick="() => ReembedProfileAsync(reembedUsage)"
+                                    Disabled="@reembedding.Contains(context.Id)" AriaLabel="@L["ReembedProfileNamed", context.DisplayName]" Title="@L["ReembedProfile"]" />
+                        }
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Play" OnClick="() => TestAsync(context)"
+                                Disabled="@testing.Contains(context.Id)" AriaLabel="@L["TestProfileNamed", context.DisplayName]" Title="@L["TestProfile"]" />
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)"
+                                AriaLabel="@L["EditNamed", context.DisplayName]" Title="@L["Edit"]" />
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
+                                Disabled="context.IsDefault" AriaLabel="@L["DeleteNamed", context.DisplayName]" Title="@L["Delete"]" />
+                    </div>
+                </td>
+            </RowTemplate>
+            <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>
+        </DataTable>
+    </Section>
+</div>
 
-<MudDialog @bind-Visible="editorOpen" Options="dialogOptions" AriaLabel="@L["EmbeddingProfile"]">
-    <TitleContent>
-        <MudText Typo="Typo.h6">@(isNew ? L["NewProfile"] : L["EditProfile"])</MudText>
-    </TitleContent>
-    <DialogContent>
+<Dialog @bind-Open="editorOpen" Title="@(isNew ? L["NewProfile"] : L["EditProfile"])" Size="DialogSize.Medium" TestId="profile-dialog">
+    <ChildContent>
         @if (editing is not null)
         {
-            <MudGrid Spacing="2">
-                <MudItem xs="12" sm="6">
-                    <MudTextField T="string" Immediate="true" @bind-Value="editing.Id" Label="@L["ProfileId"]" Variant="Variant.Outlined" ReadOnly="@(!isNew)" MaxLength="64"
-                                  Required="true" Class="ci-mono" HelperText="@(isNew ? L["ProfileIdHint"].Value : null)" />
-                </MudItem>
-                <MudItem xs="12" sm="6">
-                    <MudTextField T="string" Immediate="true" @bind-Value="editing.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="120" Required="true" />
-                </MudItem>
-                <MudItem xs="12" sm="6">
-                    <MudSelect T="string" Value="editing.Provider" ValueChanged="ProviderChanged" Label="@L["Provider"]" Variant="Variant.Outlined">
+            <div class="ci-stack">
+                <div class="ci-form-grid">
+                    <TextField @bind-Value="editing.Id" Label="@L["ProfileId"]" ReadOnly="@(!isNew)" MaxLength="64" Required="true" Mono="true" Immediate="true"
+                               HelperText="@(isNew ? L["ProfileIdHint"].Value : null)" />
+                    <TextField @bind-Value="editing.DisplayName" Label="@L["DisplayName"]" MaxLength="120" Required="true" Immediate="true" />
+                    <Select TValue="string" Value="editing.Provider" ValueChanged="ProviderChanged" Label="@L["Provider"]">
                         @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
                         {
-                            <MudSelectItem T="string" Value="@factory.ProviderId">@factory.DisplayName</MudSelectItem>
+                            <SelectOption Value="@factory.ProviderId">@factory.DisplayName</SelectOption>
                         }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6">
+                    </Select>
                     @if (editing.Provider == "onnx")
                     {
-                        <MudSelect T="string" Value="editing.Model" ValueChanged="CatalogModelChanged" Label="@L["Model"]" Variant="Variant.Outlined" HelperText="@L["OnnxModelHint"]">
+                        <Select TValue="string" Value="editing.Model" ValueChanged="CatalogModelChanged" Label="@L["Model"]" HelperText="@L["OnnxModelHint"]">
                             @foreach (var model in ModelCatalog.Models)
                             {
-                                <MudSelectItem T="string" Value="@model.Id">@model.DisplayName</MudSelectItem>
+                                <SelectOption Value="@model.Id">@model.DisplayName</SelectOption>
                             }
-                        </MudSelect>
+                        </Select>
                     }
                     else
                     {
-                        <MudTextField T="string" Immediate="true" @bind-Value="editing.Model" Label="@L["Model"]" Variant="Variant.Outlined" MaxLength="200" Required="true"
-                                      Placeholder="@(editing.Provider == "ollama" ? "bge-m3" : "text-embedding-nomic-embed-text-v1.5")" Class="ci-mono" />
+                        <TextField @bind-Value="editing.Model" Label="@L["Model"]" MaxLength="200" Required="true" Mono="true" Immediate="true"
+                                   Placeholder="@(editing.Provider == "ollama" ? OllamaModelExample : OpenAiModelExample)" />
                     }
-                </MudItem>
-                @if (editing.Provider != "onnx")
-                {
-                    <MudItem xs="12" sm="8">
-                        <MudTextField T="string" Immediate="true" @bind-Value="editing.Endpoint" Label="@L["Endpoint"]" Variant="Variant.Outlined" MaxLength="500" Class="ci-mono"
-                                      Placeholder="@(editing.Provider == "ollama" ? "http://localhost:11434" : "http://localhost:1234/v1")" HelperText="@L["EndpointHint"]" />
-                    </MudItem>
-                    <MudItem xs="12" sm="4" Class="d-flex align-center">
-                        <MudSwitch T="bool" @bind-Value="editing.AllowRemoteEndpoint" Label="@L["AllowRemoteEndpoint"]" Color="Color.Warning" />
-                    </MudItem>
-                    @if (editing.AllowRemoteEndpoint)
+                    @if (editing.Provider != "onnx")
                     {
-                        <MudItem xs="12"><MudAlert Severity="Severity.Warning" Dense="true">@L["AllowRemoteEndpointWarning"]</MudAlert></MudItem>
+                        <TextField @bind-Value="editing.Endpoint" Label="@L["Endpoint"]" MaxLength="500" Mono="true" Immediate="true"
+                                   Placeholder="@(editing.Provider == "ollama" ? OllamaEndpoint : OpenAiEndpoint)" HelperText="@L["EndpointHint"]" />
+                        <Checkbox Switch="true" @bind-Value="editing.AllowRemoteEndpoint" Label="@L["AllowRemoteEndpoint"]" />
                     }
+                </div>
+                @if (editing.Provider != "onnx" && editing.AllowRemoteEndpoint)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true">@L["AllowRemoteEndpointWarning"]</Callout>
                 }
-                <MudItem xs="6" sm="3">
-                    <MudNumericField T="int" Immediate="true" @bind-Value="editing.Dimensions" Label="@L["Dimensions"]" Min="0" Max="16384" Variant="Variant.Outlined" HelperText="@L["DimensionsHint"]" />
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudNumericField T="int" Immediate="true" @bind-Value="editing.MaxInputTokens" Label="@L["MaxInputTokens"]" Min="16" Max="8192" Variant="Variant.Outlined" />
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudNumericField T="int" Immediate="true" @bind-Value="editing.BatchSize" Label="@L["BatchSize"]" Min="1" Max="256" Variant="Variant.Outlined" />
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudTextField T="string" Immediate="true" @bind-Value="editing.Revision" Label="@L["Revision"]" Variant="Variant.Outlined" MaxLength="64" Class="ci-mono" HelperText="@L["RevisionHint"]" />
-                </MudItem>
-                <MudItem xs="12" sm="6">
-                    <MudTextField T="string" Immediate="true" @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="query: " />
-                </MudItem>
-                <MudItem xs="12" sm="6">
-                    <MudTextField T="string" Immediate="true" @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" Variant="Variant.Outlined" MaxLength="100" Class="ci-mono" Placeholder="passage: " />
-                </MudItem>
-                <MudItem xs="12" Class="d-flex flex-wrap gap-4">
-                    <MudSwitch T="bool" @bind-Value="editing.Enabled" Label="@L["Enabled"]" Color="Color.Primary" />
-                    <MudSwitch T="bool" @bind-Value="editing.IsDefault" Label="@L["DefaultProfile"]" Color="Color.Primary" />
-                </MudItem>
+                <div class="ci-form-grid">
+                    <NumberField TValue="int" @bind-Value="editing.Dimensions" Label="@L["Dimensions"]" Min="0" Max="16384" HelperText="@L["DimensionsHint"]" />
+                    <NumberField TValue="int" @bind-Value="editing.MaxInputTokens" Label="@L["MaxInputTokens"]" Min="16" Max="8192" />
+                    <NumberField TValue="int" @bind-Value="editing.BatchSize" Label="@L["BatchSize"]" Min="1" Max="256" />
+                    <TextField @bind-Value="editing.Revision" Label="@L["Revision"]" MaxLength="64" Mono="true" Immediate="true" HelperText="@L["RevisionHint"]" />
+                    <TextField @bind-Value="editing.QueryPrefix" Label="@L["QueryPrefix"]" MaxLength="100" Mono="true" Immediate="true" Placeholder="@QueryPrefixExample" />
+                    <TextField @bind-Value="editing.PassagePrefix" Label="@L["PassagePrefix"]" MaxLength="100" Mono="true" Immediate="true" Placeholder="@PassagePrefixExample" />
+                </div>
+                <div class="ci-cluster-lg">
+                    <Checkbox Switch="true" @bind-Value="editing.Enabled" Label="@L["Enabled"]" />
+                    <Checkbox Switch="true" @bind-Value="editing.IsDefault" Label="@L["DefaultProfile"]" />
+                </div>
                 @if (!isNew && originalModelKey is not null && originalModelKey != editing.ModelKey)
                 {
-                    <MudItem xs="12"><MudAlert Severity="Severity.Info" Dense="true">@L["ModelKeyChanged", originalModelKey, editing.ModelKey]</MudAlert></MudItem>
+                    <Callout Tone="Tone.Info" Dense="true" Live="true">@L["ModelKeyChanged", originalModelKey, editing.ModelKey]</Callout>
                 }
-            </MudGrid>
+            </div>
         }
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="() => editorOpen = false">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="saving">@L["Save"]</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => editorOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving">@L["Save"]</Button>
+    </Footer>
+</Dialog>
 
 
-<MudDialog @bind-Visible="useOpen" Options="dialogOptions" AriaLabel="@L["UseThisModel"]">
-    <TitleContent>
-        <MudText Typo="Typo.h6">@(useModel is null ? "" : L["UseModelTitle", useModel.DisplayName])</MudText>
-    </TitleContent>
-    <DialogContent>
+<Dialog @bind-Open="useOpen" Title="@(useModel is null ? L["UseThisModel"] : L["UseModelTitle", useModel.DisplayName])" Size="DialogSize.Medium" TestId="use-model-dialog">
+    <ChildContent>
         @if (useModel is not null)
         {
-            <MudText Typo="Typo.body2" Class="mb-3">@L["UseModelProfileNote", UseProfileId]</MudText>
-            @if (useModel.MatryoshkaDimensions.Count > 0)
-            {
-                <MudSelect T="int" Value="useDimensions" ValueChanged="UseDimensionsChanged" Label="@L["UseModelDimensions"]" Variant="Variant.Outlined"
-                           HelperText="@L["UseModelDimensionsHint"]" Class="mb-3">
-                    <MudSelectItem T="int" Value="0">@useModel.Dimensions</MudSelectItem>
-                    @foreach (var size in useModel.MatryoshkaDimensions)
+            <div class="ci-stack">
+                <p class="ci-m0 ci-small">@L["UseModelProfileNote", UseProfileId]</p>
+                @if (useModel.MatryoshkaDimensions.Count > 0)
+                {
+                    <Select TValue="int" Value="useDimensions" ValueChanged="UseDimensionsChanged" Label="@L["UseModelDimensions"]" HelperText="@L["UseModelDimensionsHint"]">
+                        <SelectOption Value="0">@useModel.Dimensions</SelectOption>
+                        @foreach (var size in useModel.MatryoshkaDimensions)
+                        {
+                            <SelectOption Value="size">@size</SelectOption>
+                        }
+                    </Select>
+                }
+                <Checkbox Switch="true" Value="useAsDefault" ValueChanged="UseAsDefaultChanged" Label="@L["UseModelSetDefault"]" />
+                @if (usePreview is { } preview)
+                {
+                    @if (preview.ProjectIds.Count == 0)
                     {
-                        <MudSelectItem T="int" Value="size">@size</MudSelectItem>
+                        <Callout Tone="Tone.Info" Dense="true" Live="true">@L["UseModelNoProjects"]</Callout>
                     }
-                </MudSelect>
-            }
-            <MudSwitch T="bool" Value="useAsDefault" ValueChanged="UseAsDefaultChanged" Label="@L["UseModelSetDefault"]" Color="Color.Primary" />
-            @if (usePreview is { } preview)
-            {
-                @if (preview.ProjectIds.Count == 0)
-                {
-                    <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">@L["UseModelNoProjects"]</MudAlert>
+                    else
+                    {
+                        <p class="ci-m0 ci-small" data-testid="use-model-affected">@L["UseModelAffected", preview.ProjectIds.Count, string.Join(", ", preview.ProjectIds)]</p>
+                        <Callout Tone="@(preview.Pending > 0 ? Tone.Warning : Tone.Success)" Dense="true" Live="true">
+                            @(preview.Pending > 0
+                                ? L["UseModelReembedEstimate", preview.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(preview.Profile, preview.Pending)]
+                                : L["UseModelUpToDate"])
+                        </Callout>
+                        <p class="ci-m0 ci-muted ci-xs">@L["UseModelVectorsKept"]</p>
+                        <Checkbox @bind-Value="useReembed" Label="@L["ReembedNow"]" Disabled="@(preview.Pending == 0)" />
+                    }
                 }
-                else
+                @if (!Downloads.GetState(useModel.Id).Installed)
                 {
-                    <MudText Typo="Typo.body2" Class="mt-2">@L["UseModelAffected", preview.ProjectIds.Count, string.Join(", ", preview.ProjectIds)]</MudText>
-                    <MudAlert Severity="@(preview.Pending > 0 ? Severity.Warning : Severity.Success)" Dense="true" Class="mt-2">
-                        @(preview.Pending > 0
-                            ? L["UseModelReembedEstimate", preview.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(usePreview.Profile, preview.Pending)]
-                            : L["UseModelUpToDate"])
-                    </MudAlert>
-                    <MudText Typo="Typo.body2" Class="ci-muted mt-2">@L["UseModelVectorsKept"]</MudText>
-                    <MudCheckBox T="bool" @bind-Value="useReembed" Label="@L["ReembedNow"]" Color="Color.Primary" Disabled="@(preview.Pending == 0)" />
+                    <Callout Tone="Tone.Info" Dense="true">@L["UseModelNotInstalled"]</Callout>
                 }
-            }
-            @if (!Downloads.GetState(useModel.Id).Installed)
-            {
-                <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">@L["UseModelNotInstalled"]</MudAlert>
-            }
+            </div>
         }
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="() => useOpen = false">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ApplyUseAsync" Disabled="saving">@L["UseModelApply"]</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => useOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="ApplyUseAsync" Loading="saving">@L["UseModelApply"]</Button>
+    </Footer>
+</Dialog>
 
-<MudDialog @bind-Visible="licenseOpen" Options="dialogOptions" AriaLabel="@L["LicenseDialogTitle", licenseModel?.DisplayName ?? ""]">
-    <TitleContent>
-        <MudText Typo="Typo.h6">@L["LicenseDialogTitle", licenseModel?.DisplayName ?? ""]</MudText>
-    </TitleContent>
-    <DialogContent>
+<Dialog @bind-Open="licenseOpen" Title="@L["LicenseDialogTitle", licenseModel?.DisplayName ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Book" TestId="license-dialog">
+    <ChildContent>
         @if (licenseModel is not null)
         {
-            <MudText Typo="Typo.body2" Class="mb-2">@L["LicenseDialogText", licenseModel.DisplayName, licenseModel.License, licenseModel.Repository]</MudText>
-            <MudLink Href="@licenseModel.LicenseUrl" Target="_blank" rel="noopener">@L["LicenseOpen", licenseModel.License]</MudLink>
-            <MudCheckBox T="bool" @bind-Value="licenseAccepted" Label="@L["LicenseAccept", licenseModel.License]" Color="Color.Primary" Class="mt-3" />
+            <div class="ci-stack">
+                <p class="ci-m0 ci-small">@L["LicenseDialogText", licenseModel.DisplayName, licenseModel.License, licenseModel.Repository]</p>
+                <a href="@licenseModel.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@L["LicenseOpen", licenseModel.License]</a>
+                <Checkbox @bind-Value="licenseAccepted" Label="@L["LicenseAccept", licenseModel.License]" />
+            </div>
         }
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="() => licenseOpen = false">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!licenseAccepted)" OnClick="AcceptLicenseAndDownloadAsync">@L["LicenseAcceptAndDownload"]</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => licenseOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Disabled="@(!licenseAccepted)" OnClick="AcceptLicenseAndDownloadAsync">@L["LicenseAcceptAndDownload"]</Button>
+    </Footer>
+</Dialog>
 
 @code {
-    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true };
+    private const string OllamaModelExample = "bge-m3";
+    private const string OpenAiModelExample = "text-embedding-nomic-embed-text-v1.5";
+    private const string OllamaEndpoint = "http://localhost:11434";
+    private const string OpenAiEndpoint = "http://localhost:1234/v1";
+    private const string QueryPrefixExample = "query: ";
+    private const string PassagePrefixExample = "passage: ";
     private readonly Dictionary<string, ModelInstallState> states = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (bool Valid, string Message)> verification = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (bool Ok, string Message)> tests = new(StringComparer.Ordinal);
@@ -383,6 +370,9 @@
         if (states.Values.Any(s => s.Downloading)) StartPolling();
     }
 
+    private string DownloadingLabel(ModelInstallState state) =>
+        $"{L["Downloading"]} {(state.Progress * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)} %";
+
     private void RefreshStates()
     {
         foreach (var model in ModelCatalog.Models) states[model.Id] = Downloads.GetState(model.Id);
@@ -399,8 +389,7 @@
     {
         if (states.GetValueOrDefault(model.Id)?.Installed == true)
         {
-            var confirmed = await Dialogs.ShowMessageBoxAsync(L["Redownload"], L["RedownloadConfirm", model.DisplayName], yesText: L["Download"], cancelText: L["Cancel"]);
-            if (confirmed != true) return;
+            if (!await Confirm.AskAsync(L["Redownload"], L["RedownloadConfirm", model.DisplayName], L["Download"], L["Cancel"], destructive: false)) return;
         }
         if (model.RequiresLicenseAcceptance)
         {
@@ -454,7 +443,7 @@
                 var stillRunning = states.Values.Any(s => s.Downloading);
                 if (!stillRunning && states.Values.Count(s => s.Installed) > before)
                 {
-                    Snackbar.Add(L["DownloadFinished"], Severity.Success);
+                    Toast.Success(L["DownloadFinished"]);
                     await LoadUsageAsync();
                 }
                 await InvokeAsync(StateHasChanged);
@@ -524,7 +513,7 @@
         else
         {
             if (ModelCatalog.Find(editing.Model) is not null) editing.Model = "";
-            editing.Endpoint ??= provider == "ollama" ? "http://localhost:11434" : "http://localhost:1234/v1";
+            editing.Endpoint ??= provider == "ollama" ? OllamaEndpoint : OpenAiEndpoint;
             editing.Dimensions = 0;
             editing.Revision = null;
             editing.QueryPrefix = editing.PassagePrefix = null;
@@ -578,8 +567,7 @@
 
     private async Task DeleteAsync(EmbeddingProfile profile)
     {
-        var confirmed = await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DeleteProfileConfirm", profile.DisplayName], yesText: L["Delete"], cancelText: L["Cancel"]);
-        if (confirmed != true) return;
+        if (!await Confirm.AskAsync(L["Delete"], L["DeleteProfileConfirm", profile.DisplayName], L["Delete"], L["Cancel"])) return;
         var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             await sp.Get<IEmbeddingProfileStore>().DeleteAsync(profile.Id, ct);
@@ -651,6 +639,13 @@
         return text.ResourceNotFound ? model.Description : text.Value;
     }
 
+    /// <summary>The localized recommendation of a model, or null (line hidden) when there is none.</summary>
+    private string? Advice(CatalogModel model)
+    {
+        var text = L[ModelAdvice.AdviceKey(model)];
+        return text.ResourceNotFound ? null : text.Value;
+    }
+
     private IReadOnlyList<EmbeddingProfileUsage> UsersOf(CatalogModel model) =>
         usage.Where(u => ModelAdvice.Catalog(u.Profile)?.Id == model.Id).ToList();
 
@@ -708,7 +703,7 @@
             }, ct);
         }));
         reembedding.Remove(profileUsage.Profile.Id);
-        if (ok) Snackbar.Add(L["ReembedQueued", queued], Severity.Success);
+        if (ok) Toast.Success(L["ReembedQueued", queued]);
         await LoadUsageAsync();
     }
 
@@ -785,7 +780,7 @@
         }, L["ProfileSaved"]);
         saving = false;
         if (!ok) return;
-        if (queued > 0) Snackbar.Add(L["ReembedQueued", queued], Severity.Success);
+        if (queued > 0) Toast.Success(L["ReembedQueued", queued]);
         useOpen = false;
         await LoadProfilesAsync();
         await LoadUsageAsync();
@@ -801,11 +796,10 @@
     private async Task DeleteModelAsync(CatalogModel model)
     {
         var users = UsersOf(model);
-        var confirmed = await Dialogs.ShowMessageBoxAsync(L["DeleteModel"],
-            L["DeleteModelConfirm", model.DisplayName, Ui.Bytes(Downloads.GetState(model.Id).InstalledBytes),
-                users.Count == 0 ? L["NoProfilesUseModel"].Value : string.Join(", ", users.Select(u => u.Profile.DisplayName))],
-            yesText: L["DeleteModel"], cancelText: L["Cancel"]);
-        if (confirmed != true) return;
+        if (!await Confirm.AskAsync(L["DeleteModel"],
+                L["DeleteModelConfirm", model.DisplayName, Ui.Bytes(Downloads.GetState(model.Id).InstalledBytes),
+                    users.Count == 0 ? L["NoProfilesUseModel"].Value : string.Join(", ", users.Select(u => u.Profile.DisplayName))],
+                L["DeleteModel"], L["Cancel"])) return;
         var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             Downloads.Delete(model.Id);

@@ -1,0 +1,49 @@
+@inject IStringLocalizer<SharedResource> L
+@* Filter chip: "Label Value" toggle (aria-pressed) or an applied filter with a remove button. *@
+@if (OnRemove.HasDelegate)
+{
+    <span class="ci-chip ci-chip-applied @Class" @attributes="AdditionalAttributes">
+        <span class="ci-chip-label">@Label</span>
+        @if (!string.IsNullOrEmpty(Value))
+        {
+            <span class="ci-chip-value @(Mono ? "ci-mono" : "")">@Value</span>
+        }
+        @Extra
+        <button type="button" class="ci-chip-remove" aria-label="@L["RemoveFilter", Label + (string.IsNullOrEmpty(Value) ? "" : " " + Value)]" @onclick="() => OnRemove.InvokeAsync()">
+            <Icon Path="@Icons.Close" Size="12" StrokeWidth="2.2" />
+        </button>
+    </span>
+}
+else
+{
+    <button type="button" class="ci-chip @(Dashed ? "ci-chip-dashed" : "") @(Pressed == true ? "ci-chip-pressed" : "") @Class"
+            aria-pressed="@(Pressed is null ? null : Pressed.Value ? "true" : "false")" disabled="@Disabled" @onclick="() => OnClick.InvokeAsync()" @attributes="AdditionalAttributes">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <Icon Path="@Icon" Size="13" StrokeWidth="2" />
+        }
+        <span class="ci-chip-label">@Label</span>
+        @if (!string.IsNullOrEmpty(Value))
+        {
+            <span class="ci-chip-value @(Mono ? "ci-mono" : "")">@Value</span>
+        }
+        @Extra
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public bool Mono { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    /// <summary>Toggle state (aria-pressed); null for an action chip.</summary>
+    [Parameter] public bool? Pressed { get; set; }
+    [Parameter] public bool Dashed { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public RenderFragment? Extra { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+    /// <summary>Renders a remove button (applied filter).</summary>
+    [Parameter] public EventCallback OnRemove { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

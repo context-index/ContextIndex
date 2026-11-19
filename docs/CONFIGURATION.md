@@ -39,6 +39,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `OAuth:RefreshTokenLifetimeDays` | `14` | Refresh token lifetime (1–365); refresh tokens rotate on use. |
 | `OAuth:SigningCertificatePath`, `OAuth:SigningCertificatePassword` | – | Optional PKCS#12 certificate for token signatures. Default: RSA key generated once in `<data>/keys`, encrypted with Data Protection. |
 | `OAuth:EncryptionCertificatePath`, `OAuth:EncryptionCertificatePassword` | – | Optional PKCS#12 certificate for access token encryption (same default). |
+| `Monitoring:*` | enabled, local only | Resource monitor, request analytics, alerts and indexing budgets, see [Monitoring](#monitoring). |
 
 Root-level `AllowedHosts` (ASP.NET Core host filtering): in **local mode** the default `*` is narrowed to
 `localhost;127.0.0.1;[::1]` (DNS-rebinding protection; other `Host` headers get 400). To reach a local-mode instance under another
@@ -90,7 +91,8 @@ production).
 
 Indexing defaults (mode, interval, startup indexing, watch debounce, retries), documentation and code file extensions, global
 exclusion patterns (gitignore syntax), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
-retention (usage metrics, audit, diagnostics). Query text is **not** recorded in usage metrics unless enabled.
+retention (usage metrics, audit, diagnostics). Query text is **not** recorded in usage metrics unless enabled (then it is cleared
+after the monitoring setting `queryTextRetentionDays`). Monitoring has its own runtime settings, see [Monitoring](#monitoring).
 
 ## Source folders (per project)
 
@@ -171,6 +173,44 @@ Fixes: one project per worktree/branch, index the other branch as a committed sn
 folders never count as mixing), or disable one of the folders. Several folders inside the same worktree and branch (e.g. `docs/`
 and `src/`) and `Ref`/`RemoteMirror` folders (committed snapshots) never trigger the warning or the block. Graph and search results
 can additionally be restricted with `branch`, `approvedOnly` and `committedOnly` (see [MCP.md](MCP.md#tools)).
+
+## Monitoring
+
+Resource monitor, request analytics, alerts and budgets; details in [OBSERVABILITY.md](OBSERVABILITY.md). Collection is local:
+data stays in the application database; only a configured OTLP endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`) receives telemetry
+(including the `ContextIndex` meter).
+
+Host settings (`ContextIndex:Monitoring`):
+
+| Key | Default | Description |
+|---|---|---|
+| `Monitoring:Enabled` | `true` | Master switch. `false`: no resource sampling, request analytics or alert evaluation (the APIs return empty data). |
+| `Monitoring:InstanceName` | machine name | Name of this instance in stored metrics (several central instances on one database). Stdio MCP processes append `/stdio-<pid>`. |
+| `Monitoring:MaxSeriesPerMinute` | `5000` | Distinct dimension combinations per minute in request analytics; more are merged into `(other)`. |
+| `Monitoring:Budgets:MaxConcurrentIndexingRuns` | 1 (SQLite) / 2 (PostgreSQL) | Parallel indexing runs (1–16). |
+| `Monitoring:Budgets:IndexingCpuLimitPercent` | `0` (off) | Background indexing pauses between files while the ContextIndex process uses more CPU (percent of all logical processors). |
+| `Monitoring:Budgets:IndexingMemoryLimitMb` | `0` (off) | Background indexing pauses between files while the process working set is larger. |
+| `Monitoring:Budgets:MaxThrottleDelayMs` | `2000` | Longest pause per file when a budget is exceeded. |
+
+Runtime settings (administrators, `GET/PUT /api/v1/admin/monitoring/settings`, stored in the database, audited):
+
+| Setting | Default | Description |
+|---|---|---|
+| `collectionEnabled` | `true` | Record request analytics and resource history. |
+| `resourceSampleIntervalSeconds` | `10` | Resource sampling interval (2–300). |
+| `rawMetricsRetentionDays` | `7` | Minute buckets of resource and request metrics (1–90). |
+| `rollupRetentionDays` | `90` | Hourly rollups (at least the raw retention, at most 3650). |
+| `indexRunRetentionDays` | `365` | Finished indexing runs; the latest run and latest successful run of each project are always kept. |
+| `notificationRetentionDays` | `90` | Resolved notifications. |
+| `queryTextRetentionDays` | `7` | Query text recorded with *Record query text* (system settings, off by default) is cleared after this many days. |
+| `storeMcpClientLabels` | `true` | Keep the MCP `clientInfo` name as an untrusted label. |
+| `alertsEnabled` | `true` | Evaluate alerts every minute. |
+| `cpuWarningPercent` / `memoryWarningPercent` | `90` / `90` | Host CPU (5-minute average) and memory thresholds. |
+| `diskFreeWarningPercent` | `10` | Free space threshold of the data directory's volume (critical below half of it). |
+| `apiErrorRateWarningPercent` / `apiErrorMinimumRequests` | `10` / `20` | HTTP API error spike over 15 minutes. |
+| `mcpAuthFailureWarningCount` | `20` | Rejected (401/403) MCP requests in 15 minutes. |
+| `slowRequestWarningMs` | `3000` | P95 latency warning in the analytics responses. |
+| `staleIndexHours` | `72` | Scheduled/watched projects without a successful run for this long are reported as stale. |
 
 ## Embeddings
 

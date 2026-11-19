@@ -1,0 +1,33 @@
+@inject IStringLocalizer<SharedResource> L
+@* Breadcrumbs, command search (Ctrl/⌘ K), status (resource indicator, notifications), EN/DE, theme and the user menu. *@
+<header class="ci-topbar">
+    <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Menu" AriaLabel="@L["OpenNavigation"]" Class="ci-topbar-drawer"
+            OnClick="() => OnOpenDrawer.InvokeAsync()" aria-expanded="@(DrawerOpen ? "true" : "false")" aria-controls="ci-sidebar" />
+    <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@(NavCollapsed ? Icons.Expand : Icons.Collapse)" Class="ci-topbar-collapse"
+            AriaLabel="@(NavCollapsed ? L["ExpandNavigation"] : L["CollapseNavigation"])" Title="@(NavCollapsed ? L["ExpandNavigation"] : L["CollapseNavigation"])"
+            OnClick="() => OnToggleCollapse.InvokeAsync()" aria-expanded="@(NavCollapsed ? "false" : "true")" aria-controls="ci-sidebar" />
+    <Breadcrumbs Items="Crumbs" Class="ci-topbar-crumbs" />
+    <a href="/search" class="ci-command" data-ci-command-search data-testid="command-search">
+        <Icon Path="@Icons.Search" Size="16" StrokeWidth="2" />
+        <span class="ci-command-text">@L["CommandSearchPlaceholder"]</span>
+        <Kbd Class="ci-command-kbd">@L["CommandShortcut"]</Kbd>
+    </a>
+    <div class="ci-topbar-tools">
+        @Status
+        <LanguageSwitch />
+        <ThemeToggle />
+        <UserMenu UserName="@UserName" Role="@Role" />
+    </div>
+</header>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Crumb> Crumbs { get; set; } = [];
+    [Parameter] public string UserName { get; set; } = "";
+    [Parameter] public string? Role { get; set; }
+    [Parameter] public bool NavCollapsed { get; set; }
+    [Parameter] public bool DrawerOpen { get; set; }
+    [Parameter] public EventCallback OnToggleCollapse { get; set; }
+    [Parameter] public EventCallback OnOpenDrawer { get; set; }
+    /// <summary>Live status controls before the language switch (resource indicator, notifications).</summary>
+    [Parameter] public RenderFragment? Status { get; set; }
+}

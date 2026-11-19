@@ -1,4 +1,22 @@
 @inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
 
-@* Minimal layout for static account pages that are shown to signed-in users (OAuth consent). *@
-<main>@Body</main>
+@* Layout of the static server-rendered account pages (sign-in, setup, OAuth consent, errors): a centered card. *@
+<a class="ci-skip-link" href="#ci-main">@L["SkipToContent"]</a>
+<div class="ci-auth-shell">
+    <div class="ci-auth-tools">
+        <LanguageSwitch />
+        <StaticThemeToggle />
+    </div>
+    <main id="ci-main" class="ci-auth-card" tabindex="-1">
+        <div class="ci-auth-brand" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" focusable="false">
+                <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--ci-accent-soft)" stroke="var(--ci-accent)" stroke-opacity=".45"></rect>
+                <path d="M9.5 11h8M9.5 16h13M9.5 21h6" stroke="var(--ci-accent)" stroke-width="2" stroke-linecap="round"></path>
+                <circle cx="21.5" cy="21" r="2.4" fill="var(--ci-accent-2)"></circle>
+            </svg>
+            <span>ContextIndex</span>
+        </div>
+        @Body
+    </main>
+</div>

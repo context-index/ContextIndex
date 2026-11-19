@@ -1,0 +1,15 @@
+.ci-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    padding: 2px 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+}
+.ci-sort-btn:hover { color: var(--ci-text-strong); }
+.ci-sort-th[aria-sort="ascending"], .ci-sort-th[aria-sort="descending"] { color: var(--ci-text-strong); }
+.ci-num .ci-sort-btn { flex-direction: row-reverse; }

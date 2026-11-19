@@ -3,174 +3,209 @@
 @inherits AppComponentBase
 @using ContextIndex.Core.Indexing
 @using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Monitoring.Diagnostics
 @inject IIndexProgressTracker Progress
 @inject IIndexingCoordinator Coordinator
 
-<PageTitle>@L["Indexing"] · ContextIndex</PageTitle>
+<PageTitle>@L["NavIndexingJobs"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["Indexing"]" Subtitle="@L["IndexingSubtitle"]">
-    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="RefreshAsync" Disabled="loading">@L["Refresh"]</MudButton>
-</PageHeader>
+<div class="ci-page">
+    <PageHeader Title="@L["Indexing"]" Subtitle="@L["IndexingSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
 
-<MudPaper Outlined="true" Class="pa-4 mb-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["IndexingNow"]</MudText>
-    @if (Progress.Current.Count == 0)
-    {
-        <MudText Typo="Typo.body2" Class="ci-muted">@L["NothingIndexing"]</MudText>
-    }
-    @foreach (var progress in Progress.Current.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
-    {
-        if (CurrentScope?.CanManage(progress.ProjectId) == true)
-        {
-            <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" />
-        }
-        else
-        {
-            <IndexProgressView @key="progress.ProjectId" Progress="progress" />
-        }
-    }
-</MudPaper>
-
-@if (status is not null)
-{
-    <MudPaper Outlined="true" Class="pa-4 mb-4">
-        <MudText Typo="Typo.h6" Class="ci-section-title">@L["ProjectStatus"]</MudText>
-        <MudTable Items="status.Projects" data-testid="project-status-table" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="ProjectIndexingStatus">
-            <HeaderContent>
-                <MudTh>@L["Project"]</MudTh>
-                <MudTh>@L["Status"]</MudTh>
-                <MudTh>@L["LastSuccessfulIndex"]</MudTh>
-                <MudTh Style="text-align:right">@L["Documents"]</MudTh>
-                <MudTh Style="text-align:right">@L["Embeddings"]</MudTh>
-                <MudTh Style="text-align:right">@L["Unresolved"]</MudTh>
-                <MudTh Style="text-align:right">@L["RecentProblems"]</MudTh>
-                <MudTh><span class="mud-sr-only">@L["Actions"]</span></MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Project"]"><MudLink Href="@Ui.ProjectUrl(context.ProjectId)">@context.ProjectId</MudLink></MudTd>
-                <MudTd DataLabel="@L["Status"]">
-                    @if (context.Running || Progress.Get(context.ProjectId) is not null)
-                    {
-                        <RunStatusChip Status="Running" />
-                    }
-                    else
-                    {
-                        <RunStatusChip Status="@context.LastRun?.Status" />
-                    }
-                    @if (context.QueuedRuns > 0)
-                    {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Class="ci-chip">@L["QueuedCount", context.QueuedRuns]</MudChip>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["LastSuccessfulIndex"]" Class="ci-nowrap">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</MudTd>
-                <MudTd DataLabel="@L["Documents"]" Style="text-align:right">@context.Documents.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["Embeddings"]" Style="text-align:right">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</MudTd>
-                <MudTd DataLabel="@L["Unresolved"]" Style="text-align:right">@context.UnresolvedRelations.ToString("N0")</MudTd>
-                <MudTd DataLabel="@L["RecentProblems"]" Style="text-align:right">
-                    @if (context.RecentProblems.Count > 0)
-                    {
-                        <MudLink OnClick="() => FilterProjectAsync(context.ProjectId)" Color="Color.Warning">@context.RecentProblems.Count</MudLink>
-                    }
-                    else
-                    {
-                        <span>0</span>
-                    }
-                </MudTd>
-                <MudTd>
-                    @if (CurrentScope?.CanManage(context.ProjectId) == true)
-                    {
-                        <MudTooltip Text="@L["IndexNow"]">
-                            <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Color="Color.Primary" Size="Size.Small" OnClick="() => IndexAsync(context.ProjectId)"
-                                           aria-label="@L["IndexNowFor", context.ProjectId]" />
-                        </MudTooltip>
-                    }
-                </MudTd>
-            </RowTemplate>
-            <NoRecordsContent>
-                <MudText Typo="Typo.body2" Class="ci-muted">@L["NoProjectsYet"]</MudText>
-            </NoRecordsContent>
-        </MudTable>
-    </MudPaper>
-
-    <MudPaper Outlined="true" Class="pa-4 mb-4">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="mb-2">
-            <MudText Typo="Typo.h6">@L["RunHistory"]</MudText>
-            <MudText Typo="Typo.caption" Class="ci-muted">@L["RunHistoryHint"]</MudText>
-        </MudStack>
-        <RunsTable Items="runs" ShowProject="true" OnCancel="run => CancelAsync(run.Id)" CanCancel="run => CurrentScope?.CanManage(run.ProjectId) == true"
-                   OnSelect="SelectRunAsync" SelectedRunId="runFilter" />
-    </MudPaper>
-}
-else if (loading)
-{
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
-}
-
-<MudPaper Outlined="true" Class="pa-4">
-    <MudText Typo="Typo.h6" Class="ci-section-title">@L["DiagnosticsTitle"]</MudText>
-    <MudGrid Spacing="2" Class="mb-2">
-        <MudItem xs="12" sm="4" md="3">
-            <MudSelect T="string" Value="projectFilter" ValueChanged="FilterProjectAsync" Label="@L["Project"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                       Clearable="true">
-                @foreach (var project in status?.Projects ?? [])
-                {
-                    <MudSelectItem T="string" Value="@project.ProjectId">@project.ProjectId</MudSelectItem>
-                }
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="12" sm="4" md="3">
-            <MudSelect T="string" Value="severityFilter" ValueChanged="FilterSeverityAsync" Label="@L["MinimumSeverity"]" Variant="Variant.Outlined" Margin="Margin.Dense">
-                <MudSelectItem T="string" Value="@("info")">@L["SeverityInfo"]</MudSelectItem>
-                <MudSelectItem T="string" Value="@("warning")">@L["SeverityWarning"]</MudSelectItem>
-                <MudSelectItem T="string" Value="@("error")">@L["SeverityError"]</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-        <MudItem xs="12" sm="4" md="6" Class="d-flex align-center">
-            @if (runFilter is { } run)
+    <Section Title="@L["IndexingNow"]" data-testid="indexing-now">
+        <div role="status" aria-live="polite" aria-relevant="additions text">
+            @if (Progress.Current.Count == 0)
             {
-                <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" OnClose="ClearRunFilterAsync" Class="ci-chip">@L["RunFilter", run.ToString()[..8]]</MudChip>
+                <EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NothingIndexing"]" />
             }
-            else
+            @foreach (var progress in Progress.Current.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
             {
-                <MudText Typo="Typo.caption" Class="ci-muted">@L["SelectRunHint"]</MudText>
-            }
-        </MudItem>
-    </MudGrid>
-    <MudTable Items="diagnostics" data-testid="diagnostics-table" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Md" T="DiagnosticSummary" Loading="loadingDiagnostics">
-        <HeaderContent>
-            <MudTh>@L["Time"]</MudTh>
-            <MudTh>@L["Severity"]</MudTh>
-            <MudTh>@L["Project"]</MudTh>
-            <MudTh>@L["Stage"]</MudTh>
-            <MudTh>@L["Path"]</MudTh>
-            <MudTh>@L["Message"]</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@L["Time"]" Class="ci-nowrap">@Ui.Date(context.CreatedAt)</MudTd>
-            <MudTd DataLabel="@L["Severity"]"><MudChip T="string" Size="Size.Small" Color="@Ui.SeverityColor(context.Severity)" Variant="Variant.Text" Class="ci-chip">@SeverityLabel(context.Severity)</MudChip></MudTd>
-            <MudTd DataLabel="@L["Project"]">@context.ProjectId</MudTd>
-            <MudTd DataLabel="@L["Stage"]"><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</MudTd>
-            <MudTd DataLabel="@L["Path"]"><span class="ci-mono ci-break">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></MudTd>
-            <MudTd DataLabel="@L["Message"]">
-                <span class="ci-break">@context.Message</span>
-                @if (context.Attempts > 1)
+                if (CurrentScope?.CanManage(progress.ProjectId) == true)
                 {
-                    <MudText Typo="Typo.caption" Class="ci-muted d-block">@L["AttemptsCount", context.Attempts]</MudText>
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" />
                 }
-            </MudTd>
-        </RowTemplate>
-        <NoRecordsContent>
-            <MudText Typo="Typo.body2" Class="ci-muted">@L["NoDiagnostics"]</MudText>
-        </NoRecordsContent>
-    </MudTable>
-    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2" Wrap="Wrap.Wrap">
-        <MudText Typo="Typo.caption" Class="ci-muted">@L["DiagnosticsTotal", diagnosticsTotal]</MudText>
-        @if (DiagnosticPages > 1)
-        {
-            <MudPagination Count="DiagnosticPages" Selected="diagnosticsPage" SelectedChanged="DiagnosticsPageChangedAsync" Size="Size.Small" Color="Color.Primary" />
-        }
-    </MudStack>
-</MudPaper>
+                else
+                {
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" />
+                }
+            }
+        </div>
+    </Section>
+
+    @if (status is not null)
+    {
+        <Section Title="@L["ProjectStatus"]" Flush="true">
+            <DataTable Items="status.Projects" Caption="@L["ProjectStatus"]" MinWidth="960px" TestId="project-status-table" Key="p => p.ProjectId">
+                <HeaderContent>
+                    <SortHeader Title="@L["Project"]" SortBy="p => p.ProjectId" />
+                    <th scope="col">@L["Status"]</th>
+                    <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="p => p.LastSuccessfulRun?.FinishedAt" />
+                    <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" />
+                    <SortHeader Title="@L["Embeddings"]" SortBy="p => p.EmbeddedChunks" Numeric="true" />
+                    <SortHeader Title="@L["Unresolved"]" SortBy="p => p.UnresolvedRelations" Numeric="true" />
+                    <SortHeader Title="@L["RecentProblems"]" SortBy="p => p.RecentProblems.Count" Numeric="true" />
+                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono ci-cell-title">@context.ProjectId</a></td>
+                    <td>
+                        <div class="ci-cluster">
+                            @if (context.Running || Progress.Get(context.ProjectId) is not null)
+                            {
+                                <RunStatusChip Status="Running" />
+                            }
+                            else if (context.LastRun is null)
+                            {
+                                <StatusChip Kind="StatusKind.Neutral" Label="@L["NeverIndexed"]" />
+                            }
+                            else
+                            {
+                                <RunStatusChip Status="@context.LastRun?.Status" />
+                            }
+                            @if (context.QueuedRuns > 0)
+                            {
+                                <Badge Tone="Tone.Info">@L["QueuedCount", context.QueuedRuns]</Badge>
+                            }
+                        </div>
+                    </td>
+                    <td class="ci-nowrap">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</td>
+                    <td class="ci-num">@context.Documents.ToString("N0")</td>
+                    <td class="ci-num">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</td>
+                    <td class="ci-num">@context.UnresolvedRelations.ToString("N0")</td>
+                    <td class="ci-num">
+                        @if (context.RecentProblems.Count > 0)
+                        {
+                            <Button Variant="ButtonVariant.Link" OnClick="() => FilterProjectAsync(context.ProjectId)" Class="ci-warning-text">@context.RecentProblems.Count</Button>
+                        }
+                        else
+                        {
+                            <span>0</span>
+                        }
+                    </td>
+                    <td class="ci-actions">
+                        @if (CurrentScope?.CanManage(context.ProjectId) == true)
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => IndexAsync(context.ProjectId)"
+                                    AriaLabel="@L["IndexNowFor", context.ProjectId]">@L["IndexNow"]</Button>
+                        }
+                    </td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Folder" Title="@L["NoProjectsYet"]" /></EmptyContent>
+            </DataTable>
+        </Section>
+
+        <Section Title="@L["RunHistory"]" Description="@L["RunHistoryHint"]" Flush="true" data-testid="run-history">
+            <ChildContent>
+                <form class="ci-run-filters" role="search" aria-label="@L["RunFilters"]" data-testid="run-filters" @onsubmit="ApplyRunFiltersAsync" @onsubmit:preventDefault>
+                    <Select TValue="string" Value="statusFilter" ValueChanged="v => SetRunFilterAsync(() => statusFilter = v)" Label="@L["Status"]">
+                        <SelectOption Value="@((string?)null)">@L["AllStatuses"]</SelectOption>
+                        @foreach (var value in RunStatuses)
+                        {
+                            <SelectOption Value="@value">@RunStatusText(value)</SelectOption>
+                        }
+                    </Select>
+                    <Select TValue="string" Value="triggerFilter" ValueChanged="v => SetRunFilterAsync(() => triggerFilter = v)" Label="@L["Trigger"]">
+                        <SelectOption Value="@((string?)null)">@L["AllTriggers"]</SelectOption>
+                        @foreach (var value in Enum.GetNames<IndexTrigger>())
+                        {
+                            <SelectOption Value="@value">@MonitoringUi.TriggerName(L, value)</SelectOption>
+                        }
+                    </Select>
+                    <Select TValue="string" Value="rebuildFilter" ValueChanged="v => SetRunFilterAsync(() => rebuildFilter = v)" Label="@L["RunKind"]">
+                        <SelectOption Value="@((string?)null)">@L["AllRunKinds"]</SelectOption>
+                        <SelectOption Value="@("full")">@L["FullRebuild"]</SelectOption>
+                        <SelectOption Value="@("incremental")">@L["Incremental"]</SelectOption>
+                    </Select>
+                    <TextField Type="date" Label="@L["FromDate"]" Value="@fromFilter" ValueChanged="v => SetRunFilterAsync(() => fromFilter = v)" />
+                    <TextField Type="date" Label="@L["ToDate"]" Value="@toFilter" ValueChanged="v => SetRunFilterAsync(() => toFilter = v)" />
+                    <TextField Label="@L["FileContains"]" Value="@fileFilter" ValueChanged="v => fileFilter = v" Placeholder="@L["FileContainsPlaceholder"]" />
+                    <div class="ci-run-filter-actions">
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+                        @if (HasRunFilters)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" OnClick="ClearRunFiltersAsync">@L["ClearFilters"]</Button>
+                        }
+                    </div>
+                </form>
+                <RunsTable Items="runs" ShowProject="true" OnCancel="run => CancelAsync(run.Id)" CanCancel="run => CurrentScope?.CanManage(run.ProjectId) == true"
+                           OnSelect="SelectRunAsync" SelectedRunId="runFilter" />
+            </ChildContent>
+            <Footer>
+                <span class="ci-help" data-testid="run-history-total">@L["RunsShownOfTotal", runs.Count, runsTotal]</span>
+            </Footer>
+        </Section>
+    }
+    else if (loading)
+    {
+        <Card><Skeleton Lines="6" /></Card>
+    }
+
+    <Section Title="@L["DiagnosticsTitle"]" Flush="true" data-testid="diagnostics-section">
+        <Actions>
+            <div class="ci-form-row ci-diag-filters">
+                <Select TValue="string" Value="projectFilter" ValueChanged="FilterProjectAsync" Label="@L["Project"]">
+                    <SelectOption Value="@((string?)null)">@L["AllProjects"]</SelectOption>
+                    @foreach (var project in status?.Projects ?? [])
+                    {
+                        <SelectOption Value="@project.ProjectId">@project.ProjectId</SelectOption>
+                    }
+                </Select>
+                <Select TValue="string" Value="severityFilter" ValueChanged="FilterSeverityAsync" Label="@L["MinimumSeverity"]">
+                    <SelectOption Value="@("info")">@L["SeverityInfo"]</SelectOption>
+                    <SelectOption Value="@("warning")">@L["SeverityWarning"]</SelectOption>
+                    <SelectOption Value="@("error")">@L["SeverityError"]</SelectOption>
+                </Select>
+            </div>
+        </Actions>
+        <ChildContent>
+            <div class="ci-diag-run">
+                @if (runFilter is { } run)
+                {
+                    <FilterChip Label="@L["RunFilter", run.ToString()[..8]]" OnRemove="ClearRunFilterAsync" />
+                }
+                else
+                {
+                    <span class="ci-help">@L["SelectRunHint"]</span>
+                }
+            </div>
+            <DataTable Items="diagnostics" Caption="@L["DiagnosticsTitle"]" MinWidth="960px" TestId="diagnostics-table" Loading="loadingDiagnostics" Paginate="false">
+                <HeaderContent>
+                    <th scope="col">@L["Time"]</th>
+                    <th scope="col">@L["Severity"]</th>
+                    <th scope="col">@L["Project"]</th>
+                    <th scope="col">@L["Stage"]</th>
+                    <th scope="col">@L["Path"]</th>
+                    <th scope="col">@L["Message"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
+                    <td><StatusChip Kind="@SeverityKind(context.Severity)" Label="@SeverityLabel(context.Severity)" /></td>
+                    <td class="ci-mono">@context.ProjectId</td>
+                    <td><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</td>
+                    <td><span class="ci-mono ci-break ci-small">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></td>
+                    <td>
+                        <span class="ci-break">@context.Message</span>
+                        @if (context.Attempts > 1)
+                        {
+                            <div class="ci-help">@L["AttemptsCount", context.Attempts]</div>
+                        }
+                    </td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NoDiagnostics"]" /></EmptyContent>
+            </DataTable>
+        </ChildContent>
+        <Footer>
+            <span class="ci-help">@L["DiagnosticsTotal", diagnosticsTotal]</span>
+            @if (DiagnosticPages > 1)
+            {
+                <Pagination Page="diagnosticsPage" PageCount="DiagnosticPages" TotalItems="diagnosticsTotal" PageSize="DiagnosticsPageSize" PageChanged="DiagnosticsPageChangedAsync"
+                            Class="ci-push" Label="@L["DiagnosticsPages"]" />
+            }
+        </Footer>
+    </Section>
+</div>
 
 @code {
     private const int DiagnosticsPageSize = 25;
@@ -178,7 +213,16 @@ else if (loading)
     [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
 
     private IndexingStatus? status;
+    private const int RunHistoryLimit = 100;
+    private static readonly IReadOnlyList<string> RunStatuses = Enum.GetNames<IndexRunStatus>();
     private IReadOnlyList<IndexRunSummary> runs = [];
+    private int runsTotal;
+    private string? statusFilter;
+    private string? triggerFilter;
+    private string? rebuildFilter;
+    private string? fromFilter;
+    private string? toFilter;
+    private string? fileFilter;
     private IReadOnlyList<DiagnosticSummary> diagnostics = [];
     private int diagnosticsTotal;
     private int diagnosticsPage = 1;
@@ -196,6 +240,7 @@ else if (loading)
         Progress.Changed += OnProgress;
         Progress.Completed += OnCompleted;
         projectFilter = string.IsNullOrWhiteSpace(ProjectParameter) ? null : ProjectParameter;
+        Shell.SetCrumbs(null);
         await RefreshAsync();
     }
 
@@ -208,11 +253,49 @@ else if (loading)
             await using var services = ScopeFactory.CreateAsyncScope();
             var statusService = services.ServiceProvider.Get<IndexStatusService>();
             status = await statusService.GetAsync(scope, null, 0, Aborted);
-            runs = await statusService.GetRunsAsync(scope, projectFilter, 50, Aborted);
+            var page = await services.ServiceProvider.Get<IndexingLogService>().ListRunsAsync(scope, RunQuery(), Aborted);
+            runs = page.Items;
+            runsTotal = page.Total;
         });
         loading = false;
         lastRefresh = DateTime.UtcNow;
         await LoadDiagnosticsAsync();
+    }
+
+    private bool HasRunFilters => statusFilter is not null || triggerFilter is not null || rebuildFilter is not null || !string.IsNullOrEmpty(fromFilter)
+                                  || !string.IsNullOrEmpty(toFilter) || !string.IsNullOrWhiteSpace(fileFilter);
+
+    /// <summary>Run history filters (project from the project selector; dates are local days, the "to" day included).</summary>
+    private IndexRunQuery RunQuery() => new()
+    {
+        ProjectId = projectFilter, Status = statusFilter, Trigger = triggerFilter, File = string.IsNullOrWhiteSpace(fileFilter) ? null : fileFilter.Trim(),
+        FullRebuild = rebuildFilter switch { "full" => true, "incremental" => false, _ => null },
+        From = LocalDay(fromFilter), To = LocalDay(toFilter)?.AddDays(1), Limit = RunHistoryLimit,
+    };
+
+    private static DateTimeOffset? LocalDay(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)
+            ? new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local))
+            : null;
+
+    private async Task SetRunFilterAsync(Action apply)
+    {
+        apply();
+        await RefreshAsync();
+    }
+
+    private Task ApplyRunFiltersAsync() => RefreshAsync();
+
+    private async Task ClearRunFiltersAsync()
+    {
+        statusFilter = triggerFilter = rebuildFilter = fromFilter = toFilter = fileFilter = null;
+        await RefreshAsync();
+    }
+
+    private string RunStatusText(string value)
+    {
+        var text = L["RunStatus_" + value];
+        return text.ResourceNotFound ? value : text.Value;
     }
 
     private async Task LoadDiagnosticsAsync()
@@ -237,9 +320,9 @@ else if (loading)
         await RefreshAsync();
     }
 
-    private async Task FilterSeverityAsync(string severity)
+    private async Task FilterSeverityAsync(string? severity)
     {
-        severityFilter = severity;
+        severityFilter = severity ?? "warning";
         diagnosticsPage = 1;
         await LoadDiagnosticsAsync();
     }
@@ -287,6 +370,13 @@ else if (loading)
         }, L["RunCancelRequested"]);
         if (ok) await RefreshAsync();
     }
+
+    private static StatusKind SeverityKind(string severity) => severity switch
+    {
+        "error" => StatusKind.Failed,
+        "warning" => StatusKind.Warning,
+        _ => StatusKind.Info,
+    };
 
     private string SeverityLabel(string severity) => severity switch
     {

@@ -1,0 +1,28 @@
+.ci-model-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ci-space-3);
+}
+
+.ci-model-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--ci-radius-md);
+    background: var(--ci-accent-soft);
+    color: var(--ci-accent-text);
+    flex: none;
+}
+
+.ci-model-body {
+    flex: 1 1 320px;
+    min-inline-size: 0;
+}
+
+.ci-model-name {
+    margin: 0;
+    font-size: var(--ci-text-md);
+    font-weight: 600;
+}

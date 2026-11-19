@@ -1,0 +1,239 @@
+// ContextIndex UI helpers (ES module, no dependencies, works offline):
+// clipboard copy, <dialog> showModal/close, theme persistence and keyboard shortcuts (Ctrl/Cmd+K and "/").
+// Exposed as window.ci for Blazor JS interop (e.g. JS.InvokeAsync<bool>("ci.copyText", text)).
+
+const THEME_KEY = "ci-theme";
+
+function systemTheme() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function storedTheme() {
+    try {
+        const value = localStorage.getItem(THEME_KEY);
+        return value === "light" || value === "dark" ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+}
+
+const theme = {
+    /** The theme in effect ("light" or "dark"). */
+    get() {
+        return document.documentElement.getAttribute("data-theme") || storedTheme() || systemTheme();
+    },
+    /** Applies and stores an explicit choice. */
+    set(value) {
+        if (value !== "light" && value !== "dark") return theme.get();
+        applyTheme(value);
+        try { localStorage.setItem(THEME_KEY, value); } catch { /* storage unavailable */ }
+        return value;
+    },
+    toggle() {
+        return theme.set(theme.get() === "dark" ? "light" : "dark");
+    },
+};
+
+async function copyText(text) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch { /* fall back below */ }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+}
+
+const dialog = {
+    /** Opens a native dialog modally (focus moves inside; the rest of the page becomes inert). */
+    open(element) {
+        if (!element || element.open) return;
+        element.__ciReturnFocus = document.activeElement;
+        if (!element.__ciCancelGuard) {
+            // Escape closes the dialog unless it is not dismissible (e.g. a secret that must be acknowledged).
+            element.addEventListener("cancel", event => {
+                if (element.dataset.dismissible === "false") event.preventDefault();
+            });
+            element.__ciCancelGuard = true;
+        }
+        if (typeof element.showModal === "function") element.showModal();
+        else element.setAttribute("open", "");
+        const autofocus = element.querySelector("[autofocus]") || element.querySelector("[data-dialog-initial]");
+        if (autofocus && typeof autofocus.focus === "function") autofocus.focus();
+    },
+    close(element) {
+        if (!element) return;
+        if (element.open && typeof element.close === "function") element.close();
+        else element.removeAttribute("open");
+        const target = element.__ciReturnFocus;
+        element.__ciReturnFocus = null;
+        if (target && document.contains(target) && typeof target.focus === "function") target.focus();
+    },
+};
+
+function focusElement(element, select) {
+    if (!element || typeof element.focus !== "function") return false;
+    element.focus();
+    if (select && typeof element.select === "function") element.select();
+    return true;
+}
+
+function scrollToId(id) {
+    const element = document.getElementById(id);
+    if (!element) return false;
+    element.scrollIntoView({ block: "center" });
+    return true;
+}
+
+/** Downloads text content as a file (used for exports that are generated in the circuit). */
+function downloadText(fileName, mime, content) {
+    const blob = new Blob([content], { type: mime || "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function isTyping(target) {
+    if (!target) return false;
+    const tag = target.tagName;
+    return target.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
+/** Ctrl/Cmd+K anywhere and "/" outside text fields focus the page's search field, or open the search page. */
+function onKeyDown(event) {
+    const commandK = (event.ctrlKey || event.metaKey) && !event.altKey && (event.key === "k" || event.key === "K");
+    const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isTyping(event.target);
+    if (!commandK && !slash) return;
+    if (document.querySelector("dialog[open]")) return;
+    const field = document.querySelector("[data-ci-search-target]");
+    if (field) {
+        event.preventDefault();
+        focusElement(field, true);
+        return;
+    }
+    const trigger = document.querySelector("[data-ci-command-search]");
+    if (trigger) {
+        event.preventDefault();
+        trigger.click();
+    }
+}
+
+document.addEventListener("keydown", onKeyDown);
+
+// Roving focus inside [data-ci-roving] groups (segmented controls, tab lists, menus): arrow keys, Home and End move the
+// focus between [data-ci-roving-item] elements; unless data-ci-roving-select="false" the focused item is also activated
+// (selection follows focus, as with native radio buttons).
+document.addEventListener("keydown", (event) => {
+    const group = event.target && event.target.closest ? event.target.closest("[data-ci-roving]") : null;
+    if (!group || event.altKey || event.ctrlKey || event.metaKey) return;
+    const orientation = group.getAttribute("data-ci-roving");
+    const horizontal = { ArrowRight: 1, ArrowLeft: -1 };
+    const vertical = { ArrowDown: 1, ArrowUp: -1 };
+    let step = null;
+    if (event.key in horizontal && orientation !== "vertical") step = horizontal[event.key];
+    else if (event.key in vertical && orientation !== "horizontal") step = vertical[event.key];
+    else if (event.key === "Home" || event.key === "End") step = event.key;
+    if (step === null) return;
+    const items = Array.from(group.querySelectorAll("[data-ci-roving-item]")).filter((el) => !el.disabled && el.closest("[data-ci-roving]") === group);
+    if (items.length === 0) return;
+    const index = items.indexOf(document.activeElement);
+    let next;
+    if (step === "Home") next = items[0];
+    else if (step === "End") next = items[items.length - 1];
+    else next = items[(index + step + items.length) % items.length];
+    event.preventDefault();
+    next.focus();
+    if (group.getAttribute("data-ci-roving-select") !== "false" && typeof next.click === "function") next.click();
+});
+
+// Drag-to-pan inside [data-ci-pan] scroll containers (graph canvas); clicks on buttons and links are not affected.
+document.addEventListener("pointerdown", (event) => {
+    const pane = event.target && event.target.closest ? event.target.closest("[data-ci-pan]") : null;
+    if (!pane || event.button !== 0 || event.target.closest("button, a, input, select, textarea")) return;
+    const startX = event.clientX, startY = event.clientY, left = pane.scrollLeft, top = pane.scrollTop;
+    pane.setPointerCapture(event.pointerId);
+    pane.classList.add("ci-panning");
+    const move = (e) => { pane.scrollLeft = left - (e.clientX - startX); pane.scrollTop = top - (e.clientY - startY); };
+    const up = () => {
+        pane.classList.remove("ci-panning");
+        pane.removeEventListener("pointermove", move);
+        pane.removeEventListener("pointerup", up);
+        pane.removeEventListener("pointercancel", up);
+    };
+    pane.addEventListener("pointermove", move);
+    pane.addEventListener("pointerup", up);
+    pane.addEventListener("pointercancel", up);
+});
+
+/** Size of an element (for "fit to view"). */
+function measure(element) {
+    if (!element) return { width: 0, height: 0 };
+    return { width: element.clientWidth, height: element.clientHeight };
+}
+
+// Theme switch of static pages (no circuit).
+document.addEventListener("click", (event) => {
+    const toggle = event.target && event.target.closest ? event.target.closest("[data-ci-theme-toggle]") : null;
+    if (toggle) theme.toggle();
+});
+
+// Follow operating-system changes until the user picks a theme explicitly.
+if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+        if (!storedTheme()) applyTheme(systemTheme());
+    });
+}
+
+// Enhanced navigation of static pages may replace the <html> attributes: re-apply the theme.
+function reapplyTheme() { applyTheme(storedTheme() || systemTheme()); }
+if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
+    window.Blazor.addEventListener("enhancedload", reapplyTheme);
+} else {
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.Blazor && typeof window.Blazor.addEventListener === "function") window.Blazor.addEventListener("enhancedload", reapplyTheme);
+    });
+}
+
+// Page visibility for polling views (resource indicator, monitors): the circuit pauses its timers while the tab is hidden.
+const visibility = {
+    target: null,
+    bound: false,
+    /** Reports changes of document.hidden to a .NET object (method SetHidden); returns the current state. */
+    watch(reference) {
+        visibility.target = reference;
+        if (!visibility.bound) {
+            document.addEventListener("visibilitychange", () => {
+                const target = visibility.target;
+                if (target) target.invokeMethodAsync("SetHidden", document.hidden).catch(() => { /* circuit gone */ });
+            });
+            visibility.bound = true;
+        }
+        return document.hidden;
+    },
+    unwatch() {
+        visibility.target = null;
+    },
+};
+
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility };
+
+export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility };

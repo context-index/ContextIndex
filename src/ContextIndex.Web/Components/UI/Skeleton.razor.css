@@ -1,0 +1,7 @@
+.ci-skeleton { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.ci-skeleton-line {
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--ci-surface-2) 0%, var(--ci-surface-3) 50%, var(--ci-surface-2) 100%);
+    background-size: 640px 100%;
+    animation: ci-shimmer 1.4s linear infinite;
+}

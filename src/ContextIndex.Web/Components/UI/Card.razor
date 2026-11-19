@@ -1,0 +1,26 @@
+@* Bordered surface. Evidence draws the 2 px mint→violet top line (AI/evidence panels only); Hero adds the grid texture. *@
+<div class="ci-card @(Evidence ? "ci-card-evidence" : "") @(Hero ? "ci-card-hero" : "") @(Flush ? "ci-card-flush" : "") @(Inset ? "ci-card-inset" : "") @Class"
+     id="@Id" @attributes="AdditionalAttributes">
+    @if (Hero)
+    {
+        <div class="ci-card-grid" aria-hidden="true"></div>
+        <div class="ci-card-glow" aria-hidden="true"></div>
+        <div class="ci-card-hero-content">@ChildContent</div>
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    [Parameter] public bool Evidence { get; set; }
+    [Parameter] public bool Hero { get; set; }
+    /// <summary>No padding (e.g. a table that touches the card edges).</summary>
+    [Parameter] public bool Flush { get; set; }
+    [Parameter] public bool Inset { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

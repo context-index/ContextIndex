@@ -1,0 +1,4 @@
+.ci-profile-facts { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.ci-profile-facts > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; }
+.ci-profile-facts dt { color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-profile-facts dd { margin: 0; min-width: 0; }

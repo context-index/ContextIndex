@@ -51,6 +51,7 @@ public static class ApiEndpoints
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithProblemResponses();
         MapManagement(manage);
         app.MapPluginAdministration();
+        app.MapMonitoringApi();
         return app;
     }
 

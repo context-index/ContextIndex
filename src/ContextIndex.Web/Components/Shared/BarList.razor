@@ -1,21 +1,21 @@
 @inject IStringLocalizer<SharedResource> L
-
+@* Horizontal bars with labels and values (a list, readable by screen readers as "label: value"). *@
 <div class="ci-bars" role="list" aria-label="@Title">
     @if (Items.Count == 0)
     {
-        <MudText Typo="Typo.body2" Class="ci-muted">@L["NoData"]</MudText>
+        <p class="ci-muted ci-small">@L["NoData"]</p>
     }
     @foreach (var item in Items.Take(MaxItems))
     {
-        <div class="ci-bar-row" role="listitem" title="@($"{item.Label}: {item.Value:N0}")">
-            <span class="ci-bar-label">@item.Label</span>
+        <div class="ci-bar-row" role="listitem">
+            <span class="ci-bar-label" title="@item.Label">@item.Label</span>
             <div class="ci-bar-track" aria-hidden="true"><div class="ci-bar-fill" style="@($"width:{Percent(item.Value).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;{(Color is null ? "" : "background:" + Color)}")"></div></div>
             <span class="ci-bar-value">@item.Value.ToString("N0")</span>
         </div>
     }
     @if (Items.Count > MaxItems)
     {
-        <MudText Typo="Typo.caption" Class="ci-muted">@L["MoreItems", Items.Count - MaxItems]</MudText>
+        <p class="ci-muted ci-xs">@L["MoreItems", Items.Count - MaxItems]</p>
     }
 </div>
 
@@ -25,7 +25,7 @@
     [Parameter, EditorRequired] public IReadOnlyList<Bar> Items { get; set; } = [];
     [Parameter] public string? Title { get; set; }
     [Parameter] public int MaxItems { get; set; } = 12;
-    /// <summary>Optional CSS color of the bars (default: primary).</summary>
+    /// <summary>Optional CSS color of the bars (default: chart color 1).</summary>
     [Parameter] public string? Color { get; set; }
 
     private double Percent(long value)

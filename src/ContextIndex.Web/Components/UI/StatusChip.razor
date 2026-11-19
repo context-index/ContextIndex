@@ -1,0 +1,68 @@
+@inject IStringLocalizer<SharedResource> L
+@* Status with icon + text (never color only). Running shows a pulse and, when measurable, a progress bar. *@
+<span class="ci-status ci-status-@Tone @Class" data-status="@Kind.ToString().ToLowerInvariant()" title="@Title" @attributes="AdditionalAttributes">
+    <span class="ci-status-line">
+        @if (Kind == StatusKind.Running)
+        {
+            <span class="ci-status-pulse" aria-hidden="true"></span>
+        }
+        else
+        {
+            <Icon Path="@IconPath" Size="14" StrokeWidth="2.2" />
+        }
+        <span>@Text</span>
+    </span>
+    @if (Kind == StatusKind.Running && ShowBar)
+    {
+        <ProgressBar Value="Progress" Size="ControlSize.Small" Label="@Text" Class="ci-status-bar" />
+    }
+</span>
+
+@code {
+    [Parameter] public StatusKind Kind { get; set; } = StatusKind.Neutral;
+    /// <summary>Overrides the default (localized) text of the status.</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Extra text after the status, e.g. "64%" or "3 failed".</summary>
+    [Parameter] public string? Detail { get; set; }
+    /// <summary>Progress in percent for running work (null: not measurable).</summary>
+    [Parameter] public double? Progress { get; set; }
+    [Parameter] public bool ShowBar { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string Text => (Label ?? Kind switch
+    {
+        StatusKind.Indexed => L["StatusIndexed"].Value,
+        StatusKind.Success => L["StatusSucceeded"].Value,
+        StatusKind.Running => L["StatusRunning"].Value,
+        StatusKind.Queued => L["StatusQueued"].Value,
+        StatusKind.Stale => L["StatusStale"].Value,
+        StatusKind.Partial => L["StatusPartial"].Value,
+        StatusKind.Failed => L["StatusFailed"].Value,
+        StatusKind.Unsupported => L["StatusUnsupported"].Value,
+        StatusKind.Cancelled => L["StatusCancelled"].Value,
+        StatusKind.Disabled => L["StatusDisabled"].Value,
+        _ => "–",
+    }) + (string.IsNullOrEmpty(Detail) ? "" : " · " + Detail);
+
+    private string Tone => Kind switch
+    {
+        StatusKind.Indexed or StatusKind.Success => "success",
+        StatusKind.Running or StatusKind.Info => "info",
+        StatusKind.Stale or StatusKind.Warning => "warning",
+        StatusKind.Partial or StatusKind.Failed => "error",
+        _ => "neutral",
+    };
+
+    private string IconPath => Kind switch
+    {
+        StatusKind.Indexed or StatusKind.Success => Icons.Check,
+        StatusKind.Queued or StatusKind.Stale => Icons.Clock,
+        StatusKind.Partial or StatusKind.Warning => Icons.Warning,
+        StatusKind.Failed => Icons.ErrorCircle,
+        StatusKind.Unsupported or StatusKind.Disabled or StatusKind.Cancelled => Icons.Ban,
+        StatusKind.Info => Icons.Info,
+        _ => Icons.Dot,
+    };
+}

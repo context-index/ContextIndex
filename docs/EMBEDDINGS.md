@@ -10,7 +10,7 @@ when an administrator requests it, from pinned Hugging Face revisions, and every
 | Model (catalog id) | Recommendation | Variant | Download | Vector size | Max. tokens | License |
 |---|---|---|---|---|---|---|
 | multilingual-e5-small (`multilingual-e5-small`) | **Fast (default)** | int8 (`onnx/model_quantized.onnx`) | 135 MB | 384 | 512 | MIT |
-| EmbeddingGemma 300M (`embeddinggemma-300m`) | **Best quality / for code** | 4-bit weights (`onnx/model_q4.onnx` + `model_q4.onnx_data`) | 217 MB | 768 (512, 256, 128) | 2,048 | Gemma Terms of Use |
+| EmbeddingGemma 300M (`embeddinggemma-300m`) | **Best quality, also for code** | 4-bit weights (`onnx/model_q4.onnx` + `model_q4.onnx_data`) | 217 MB | 768 (512, 256, 128) | 2,048 | Gemma Terms of Use |
 | Qwen3-Embedding 0.6B (`qwen3-embedding-0.6b`) | High quality, large | fp32 (`onnx/model.onnx` + `model.onnx_data`) | 2.4 GB | 1,024 (768, 512, 256, 128) | 32,768 | Apache-2.0 |
 | BGE-M3 (`bge-m3`) | High quality, large | fp32 (`onnx/model.onnx` + `model.onnx_data` + `Constant_7_attr__value`) | 2.3 GB | 1,024 | 8,192 | MIT |
 | Snowflake Arctic Embed L v2.0 (`snowflake-arctic-embed-l-v2.0`) | High quality, large (Apache-2.0) | int8 (`onnx/model_int8.onnx`) | 587 MB | 1,024 (256) | 8,192 | Apache-2.0 |

@@ -1,0 +1,7 @@
+@* Keyboard key hint. *@
+<kbd class="ci-kbd @Class">@ChildContent</kbd>
+
+@code {
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

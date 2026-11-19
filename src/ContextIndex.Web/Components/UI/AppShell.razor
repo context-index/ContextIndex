@@ -1,0 +1,26 @@
+@inject IStringLocalizer<SharedResource> L
+@* Application shell: skip link, sidebar (drawer below 1024 px), sticky top bar and the main landmark. *@
+<a class="ci-skip-link" href="#ci-main">@L["SkipToContent"]</a>
+<div class="ci-shell" data-nav="@(NavCollapsed ? "collapsed" : "expanded")" data-drawer="@(DrawerOpen ? "open" : "closed")" @onkeydown="OnKeyDown">
+    <aside id="ci-sidebar" class="ci-shell-sidebar" aria-label="@L["Sidebar"]"><div class="ci-shell-sidebar-inner">@Sidebar</div></aside>
+    @if (DrawerOpen)
+    {
+        <button type="button" class="ci-shell-scrim" aria-label="@L["CloseNavigation"]" @onclick="() => DrawerOpenChanged.InvokeAsync(false)"></button>
+    }
+    <div class="ci-shell-main">
+        <div class="ci-shell-topbar">@TopBar</div>
+        <main id="ci-main" class="ci-shell-content" tabindex="-1">@ChildContent</main>
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? Sidebar { get; set; }
+    [Parameter] public RenderFragment? TopBar { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool NavCollapsed { get; set; }
+    [Parameter] public bool DrawerOpen { get; set; }
+    [Parameter] public EventCallback<bool> DrawerOpenChanged { get; set; }
+
+    private Task OnKeyDown(KeyboardEventArgs args) =>
+        args.Key == "Escape" && DrawerOpen ? DrawerOpenChanged.InvokeAsync(false) : Task.CompletedTask;
+}

@@ -1,0 +1,28 @@
+@typeparam TItem
+@inject IStringLocalizer<SharedResource> L
+@* Sortable column header inside DataTable.HeaderContent (aria-sort on the header cell). *@
+<th scope="col" class="ci-sort-th @(Numeric ? "ci-num" : "") @Class" aria-sort="@(Table?.AriaSort(SortId) ?? "none")">
+    <button type="button" class="ci-sort-btn" @onclick="() => Table?.Sort(SortId, SortBy)" title="@L["SortBy", Title]">
+        <span>@Title</span>
+        <Icon Path="@SortIcon" Size="12" StrokeWidth="2.2" Class="ci-sort-icon" />
+    </button>
+</th>
+
+@code {
+    [CascadingParameter] private DataTable<TItem>? Table { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public Func<TItem, object?> SortBy { get; set; } = default!;
+    /// <summary>Stable id of the column (defaults to the title).</summary>
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public bool Numeric { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string SortId => Id ?? Title;
+
+    private string SortIcon => Table?.AriaSort(SortId) switch
+    {
+        "ascending" => Icons.ArrowUp,
+        "descending" => Icons.ArrowDown,
+        _ => Icons.ChevronsUpDown,
+    };
+}

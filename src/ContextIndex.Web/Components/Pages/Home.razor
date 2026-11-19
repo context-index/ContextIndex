@@ -1,106 +1,232 @@
 @page "/"
 @attribute [Authorize(Policy = ContextIndex.Modules.Identity.Policies.Interactive)]
-@implements IDisposable
-@using ContextIndex.Modules.Reports
-@using ContextIndex.Modules.Indexing.Coordination
+@inherits AppComponentBase
 @using ContextIndex.Core.Indexing
-@inject IStringLocalizer<SharedResource> L
-@inject UiSession Session
-@inject StatisticsService Statistics
+@using ContextIndex.Core.Projects
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Reports
 @inject IIndexProgressTracker Progress
-@inject IServiceScopeFactory ScopeFactory
+@inject IGitInspector Git
 
-<PageTitle>@L["Dashboard"] · ContextIndex</PageTitle>
+<PageTitle>@L["NavOverview"] · ContextIndex</PageTitle>
 
-<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
-    <MudText Typo="Typo.h4" HtmlTag="h1" id="dashboard-title">@L["Dashboard"]</MudText>
-    <MudSpacer />
-    <MudButton Href="/reports" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Assessment">@L["Reports"]</MudButton>
-</MudStack>
+<PageHeader Title="@L["NavOverview"]" Id="dashboard-title">
+    <Description>
+        @if (stats is not null)
+        {
+            <p class="ci-page-header-desc" data-testid="overview-summary">
+                @L["OverviewSummaryProjects", stats.Projects]
+                · @L["OverviewSummaryLastIndex"] <span class="ci-mono">@(stats.LastSuccessfulIndex is { } last ? Ui.Relative(L, last) : "–")</span>
+                · @L["OverviewSummaryRunning", Progress.Current.Count]
+                · @L["OverviewSummaryAttention", attention.Count]
+            </p>
+        }
+        else
+        {
+            <p class="ci-page-header-desc">@L["OverviewSubtitle"]</p>
+        }
+    </Description>
+    <ChildContent>
+        <Button Href="/reports" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Chart">@L["Reports"]</Button>
+        @if (CurrentScope?.IsAdministrator == true)
+        {
+            <Button Href="@MonitoringUi.OperationsUrl" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Activity" data-testid="overview-operations-link">@L["NavOperationsDashboard"]</Button>
+            <Button Href="/projects/new" Variant="ButtonVariant.Primary" Size="ControlSize.Large" Icon="@Icons.Plus">@L["AddProject"]</Button>
+        }
+    </ChildContent>
+</PageHeader>
+
+<Card Hero="true" data-testid="hero-search">
+    <div class="ci-hero-eyebrow"><Icon Path="@Icons.Sparkle" Size="14" StrokeWidth="2" /> @L["HeroEyebrow"]</div>
+    <h2 class="ci-hero-title" id="ask-h">@L["HeroTitle"]</h2>
+    <form class="ci-hero-form" role="search" aria-labelledby="ask-h" @onsubmit="SearchAsync">
+        <SearchField Label="@L["Query"]" @bind-Value="query" Placeholder="@L["HeroPlaceholder"]" OnSubmit="SearchAsync">
+            <Adornment><Badge Tone="Tone.Accent" Mono="true">@L["ModeHybrid"]</Badge></Adornment>
+        </SearchField>
+        <Button Type="submit" Variant="ButtonVariant.Inverse" Size="ControlSize.Large" IconEnd="@Icons.ArrowRight" Class="ci-hero-submit">@L["Search"]</Button>
+    </form>
+    <div class="ci-cluster">
+        <a class="ci-hero-chip" href="/explore">@L["HeroExploreEntities"]</a>
+        <a class="ci-hero-chip" href="/impact">@L["HeroImpact"]</a>
+        <a class="ci-hero-chip" href="/developers">@L["HeroConnectAgent"]</a>
+    </div>
+</Card>
 
 @if (stats is null)
 {
-    <MudProgressLinear Indeterminate="true" />
+    @if (loadError is not null)
+    {
+        <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+    }
+    else
+    {
+        <div class="ci-grid" style="--ci-min:176px"><Skeleton Lines="2" Height="40" /><Skeleton Lines="2" Height="40" /><Skeleton Lines="2" Height="40" /></div>
+    }
+}
+else if (stats.Projects == 0)
+{
+    <EmptyState Icon="@Icons.Folder" Title="@L["FirstRunTitle"]" Description="@(CurrentScope?.IsAdministrator == true ? L["FirstRunText"] : L["FirstRunReaderText"])" data-testid="first-run">
+        <Actions>
+            @if (CurrentScope?.IsAdministrator == true)
+            {
+                <Button Href="/projects/new" Variant="ButtonVariant.Primary" Size="ControlSize.Large" Icon="@Icons.Plus">@L["AddProject"]</Button>
+                <Button Href="/developers" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Link">@L["NavIntegrations"]</Button>
+            }
+        </Actions>
+    </EmptyState>
 }
 else
 {
     @if (sourcePolicy is { } policy && (policy.Violations.Count > 0 || policy.RootsMissing))
     {
-        <MudPaper Outlined="true" Class="pa-4 mb-6" data-testid="dashboard-source-policy">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
-                <MudIcon Icon="@Icons.Material.Filled.FolderOff" Color="Color.Warning" />
-                <MudText Typo="Typo.h6">@L["SourcePolicyTitle"]</MudText>
-                <MudSpacer />
-                <MudButton Href="/admin/diagnostics#source-policy" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward">@L["Diagnostics"]</MudButton>
-            </MudStack>
-            @if (policy.RootsMissing)
-            {
-                <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@L["SourcePolicyRootsMissing"]</MudAlert>
-            }
-            <SourcePolicyPanel Report="policy" ShowPolicy="false" />
-        </MudPaper>
+        <Section Title="@L["SourcePolicyTitle"]" data-testid="dashboard-source-policy">
+            <Actions><Button Href="/admin/diagnostics#source-policy" Variant="ButtonVariant.Ghost" IconEnd="@Icons.ArrowRight">@L["Diagnostics"]</Button></Actions>
+            <ChildContent>
+                @if (policy.RootsMissing)
+                {
+                    <Callout Tone="Tone.Error" Dense="true">@L["SourcePolicyRootsMissing"]</Callout>
+                }
+                <SourcePolicyPanel Report="policy" ShowPolicy="false" />
+            </ChildContent>
+        </Section>
     }
 
-    <MudGrid Spacing="3">
-        <StatCard Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Icon="@Icons.Material.Filled.Folder" />
-        <StatCard Label="@L["FilesIndexed"]" Value="@stats.Documents.ToString("N0")" Icon="@Icons.Material.Filled.Description" />
-        <StatCard Label="@L["MarkdownDocuments"]" Value="@stats.MarkdownDocuments.ToString("N0")" Icon="@Icons.Material.Filled.Article" />
-        <StatCard Label="@L["SourceFiles"]" Value="@stats.SourceCodeFiles.ToString("N0")" Icon="@Icons.Material.Filled.Code" />
-        <StatCard Label="@L["Entities"]" Value="@stats.Entities.ToString("N0")" Icon="@Icons.Material.Filled.Category" />
-        <StatCard Label="@L["Relationships"]" Value="@stats.Relations.ToString("N0")" Icon="@Icons.Material.Filled.Share" />
-        <StatCard Label="@L["Embeddings"]" Value="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Material.Filled.Psychology" />
-        <StatCard Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@($"p95 {stats.SearchP95Ms:0} ms")" Icon="@Icons.Material.Filled.Search" />
-        <StatCard Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Material.Filled.SmartToy" />
-        <StatCard Label="@L["IndexingFailures"]" Value="@stats.FailedRunsInPeriod.ToString("N0")" Hint="@L["FileErrorsCount", stats.FileErrorsInPeriod.ToString("N0")]" Icon="@Icons.Material.Filled.ErrorOutline" />
-        <StatCard Label="@L["LastSuccessfulIndex"]" Value="@(stats.LastSuccessfulIndex?.LocalDateTime.ToString("g") ?? "–")" Icon="@Icons.Material.Filled.Schedule" />
-        <StatCard Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } b ? $"{b / 1024d / 1024d:0.0} MB" : stats.StorageProvider)" Hint="@stats.StorageProvider" Icon="@Icons.Material.Filled.Storage" />
-    </MudGrid>
+    <div class="ci-grid ci-kpis" style="--ci-min:168px;--ci-gap:12px" data-testid="kpis">
+        <StatTile Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Hint="@L["FoldersCount", folderCount]" Icon="@Icons.Folder" Href="/projects" />
+        <StatTile Label="@L["FilesIndexed"]" Value="@Ui.Compact(stats.Documents)" Hint="@L["FilesSplit", stats.MarkdownDocuments.ToString("N0"), stats.SourceCodeFiles.ToString("N0")]" Icon="@Icons.File" />
+        <StatTile Label="@L["ChunksEmbeddings"]" Value="@Ui.Compact(stats.EmbeddedChunks)" Hint="@L["EmbeddingCoverage", Coverage(stats.EmbeddedChunks, stats.Chunks), stats.Chunks.ToString("N0")]" Icon="@Icons.Lines" />
+        <StatTile Label="@L["Entities"]" Value="@Ui.Compact(stats.Entities)" Hint="@L["SectionsCount", stats.Sections.ToString("N0")]" Icon="@Icons.Cube" Href="/explore" />
+        <StatTile Label="@L["Relationships"]" Value="@Ui.Compact(stats.Relations)" Hint="@CertaintyShare" Icon="@Icons.Relation" />
+        <StatTile Label="@L["SearchLatencyP95"]" Value="@(stats.SearchRequests > 0 ? $"{stats.SearchP95Ms:0} ms" : "–")" Hint="@L["SearchRequestsPeriod", stats.SearchRequests.ToString("N0"), stats.PeriodDays]" Icon="@Icons.Impact" />
+    </div>
 
-    @if (Progress.Current.Count > 0)
-    {
-        <MudPaper Class="pa-4 mt-6" Outlined="true">
-            <MudText Typo="Typo.h6" Class="mb-2">@L["IndexingNow"]</MudText>
-            @foreach (var p in Progress.Current)
-            {
-                <MudText Typo="Typo.body2">@p.ProjectId · @p.Phase · @p.FilesProcessed / @p.FilesTotal @L["Files"] @(p.EmbeddingsTotal > 0 ? "· " + L["EmbeddingsProgress", p.EmbeddingsDone, p.EmbeddingsTotal].Value : "")</MudText>
-                <MudProgressLinear Value="@p.Percent" Color="Color.Primary" Class="mb-3" />
-            }
-        </MudPaper>
-    }
+    <div class="ci-overview-row">
+        <Section Title="@L["IndexingThroughput"]" Description="@L["IndexingThroughputHint", throughput.Count]" Class="ci-overview-main" data-testid="throughput">
+            <Actions>
+                <span class="ci-legend"><span class="ci-legend-swatch ci-legend-ok"></span>@L["FilesChangedShort"]</span>
+                <span class="ci-legend"><span class="ci-legend-swatch ci-legend-fail"></span>@L["FilesFailed"]</span>
+            </Actions>
+            <ChildContent>
+                <BarChart Bars="throughput" Title="@L["IndexingThroughput"]" CategoryLabel="@L["Run"]" ValueLabel="@L["FilesChangedShort"]" SecondaryLabel="@L["FilesFailed"]" />
+            </ChildContent>
+        </Section>
+        <Section Title="@L["SystemHealth"]" Class="ci-overview-side" data-testid="system-health">
+            <ChildContent>
+                <ul class="ci-health" role="list">
+                    @foreach (var item in health)
+                    {
+                        <li class="ci-health-item">
+                            <span class="ci-health-dot ci-health-@ToneClassOf(item.Tone)" aria-hidden="true"></span>
+                            <div class="ci-health-text">
+                                <div class="ci-health-line"><span class="ci-text-2">@item.Label</span><span class="ci-health-state ci-health-@ToneClassOf(item.Tone)">@item.State</span></div>
+                                <div class="ci-health-detail">@item.Detail</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </ChildContent>
+            <Footer>
+                @if (CurrentScope?.IsAdministrator == true)
+                {
+                    <a href="@MonitoringUi.OperationsUrl" class="ci-cluster">@L["OpenOperationsDashboard"] <Icon Path="@Icons.ArrowRight" Size="14" StrokeWidth="2" /></a>
+                    <a href="/admin/diagnostics" class="ci-cluster">@L["OpenDiagnostics"] <Icon Path="@Icons.ArrowRight" Size="14" StrokeWidth="2" /></a>
+                }
+                else
+                {
+                    <a href="/indexing" class="ci-cluster">@L["NavIndexingJobs"] <Icon Path="@Icons.ArrowRight" Size="14" StrokeWidth="2" /></a>
+                }
+            </Footer>
+        </Section>
+    </div>
 
-    <MudPaper Class="pa-4 mt-6" Outlined="true">
-        <MudText Typo="Typo.h6" Class="mb-2">@L["Projects"]</MudText>
-        <MudTable Items="stats.PerProject" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm">
-            <HeaderContent>
-                <MudTh>@L["Project"]</MudTh>
-                <MudTh Style="text-align:right">@L["FilesIndexed"]</MudTh>
-                <MudTh Style="text-align:right">@L["Entities"]</MudTh>
-                <MudTh Style="text-align:right">@L["Relationships"]</MudTh>
-                <MudTh Style="text-align:right">@L["Unresolved"]</MudTh>
-                <MudTh Style="text-align:right">@L["Embeddings"]</MudTh>
-                <MudTh>@L["LastSuccessfulIndex"]</MudTh>
-                <MudTh>@L["LastRun"]</MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd><MudLink Href="@($"/projects/{context.ProjectId}")">@context.Name</MudLink></MudTd>
-                <MudTd Style="text-align:right">@context.Documents.ToString("N0")</MudTd>
-                <MudTd Style="text-align:right">@context.Entities.ToString("N0")</MudTd>
-                <MudTd Style="text-align:right">@context.Relations.ToString("N0")</MudTd>
-                <MudTd Style="text-align:right">@context.UnresolvedRelations.ToString("N0")</MudTd>
-                <MudTd Style="text-align:right">@context.EmbeddingCoverage.ToString("0.0") %</MudTd>
-                <MudTd>@(context.LastSuccessfulIndex?.LocalDateTime.ToString("g") ?? "–")</MudTd>
-                <MudTd>@(context.LastRunStatus ?? "–")</MudTd>
-            </RowTemplate>
-            <NoRecordsContent>
-                <MudText>@L["NoProjectsYet"] <MudLink Href="/projects">@L["CreateProject"]</MudLink></MudText>
-            </NoRecordsContent>
-        </MudTable>
-    </MudPaper>
+    <div class="ci-overview-row ci-overview-row-top">
+        <Section Title="@L["Projects"]" Flush="true" Class="ci-overview-main" data-testid="overview-projects">
+            <Actions><a href="/projects">@L["Manage"]</a></Actions>
+            <ChildContent>
+                <DataTable Items="rows" Caption="@L["Projects"]" MinWidth="680px" Key="r => r.Stats.ProjectId">
+                    <HeaderContent>
+                        <SortHeader Title="@L["Project"]" SortBy="r => r.Stats.Name" />
+                        <th scope="col">@L["Sources"]</th>
+                        <th scope="col">@L["BranchWorktree"]</th>
+                        <SortHeader Title="@L["Status"]" SortBy="r => r.Stats.LastRunStatus" />
+                        <SortHeader Title="@L["Updated"]" SortBy="r => r.Stats.LastSuccessfulIndex" Numeric="true" />
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td>
+                            <a href="@Ui.ProjectUrl(context.Stats.ProjectId)" class="ci-cell-title">@context.Stats.Name</a>
+                            <div class="ci-cell-sub">@(context.Project?.Description is { Length: > 0 } d ? Ui.Truncate(d, 60) : context.Stats.ProjectId)</div>
+                        </td>
+                        <td class="ci-text-2 ci-nowrap">@Sources(context.Project)</td>
+                        <td>
+                            @if (Branch(context.Project) is { } branch)
+                            {
+                                <span class="ci-mono ci-small">@branch</span>
+                            }
+                            else
+                            {
+                                <span class="ci-muted">–</span>
+                            }
+                        </td>
+                        <td class="ci-overview-status">
+                            @{ var running = Progress.Get(context.Stats.ProjectId); }
+                            @if (running is not null)
+                            {
+                                <StatusChip Kind="StatusKind.Running" Label="@L["StatusIndexing"]" Detail="@(Measurable(running) ? $"{running.Percent:0}%" : null)"
+                                            Progress="@(Measurable(running) ? running.Percent : null)" ShowBar="true" />
+                            }
+                            else
+                            {
+                                <StatusChip Kind="@StatusOf(context.Stats)" Detail="@StatusDetail(context.Stats)" />
+                            }
+                        </td>
+                        <td class="ci-num ci-muted ci-nowrap">@Ui.Relative(L, context.Stats.LastSuccessfulIndex)</td>
+                    </RowTemplate>
+                </DataTable>
+            </ChildContent>
+        </Section>
+        <div class="ci-overview-side ci-stack">
+            <Section Title="@L["NeedsAttention"]" data-testid="needs-attention">
+                @if (attention.Count == 0)
+                {
+                    <p class="ci-muted ci-small">@L["NothingNeedsAttention"]</p>
+                }
+                @foreach (var item in attention.Take(6))
+                {
+                    <Callout Tone="item.Tone" Title="@item.Title" Icon="@item.Icon">
+                        <ChildContent>
+                            @if (!string.IsNullOrEmpty(item.Detail))
+                            {
+                                <span class="@(item.MonoDetail ? "ci-mono ci-xs ci-break" : null)">@item.Detail</span>
+                            }
+                        </ChildContent>
+                        <Actions><a href="@item.Href">@item.Action</a></Actions>
+                    </Callout>
+                }
+            </Section>
+            <Section Title="@L["RecentActivity"]" data-testid="recent-activity">
+                <ActivityList Items="activity" />
+            </Section>
+        </div>
+    </div>
 }
 
 @code {
+    private sealed record ProjectRow(ProjectStatisticsRow Stats, Project? Project);
+    private sealed record HealthItem(string Label, string State, string Detail, Tone Tone);
+    private sealed record AttentionItem(string Title, string? Detail, string Href, string Action, Tone Tone, string Icon, bool MonoDetail = false);
+
     private DashboardStatistics? stats;
     private SourcePolicyReport? sourcePolicy;
+    private IReadOnlyList<ProjectRow> rows = [];
+    private IReadOnlyList<ChartBar> throughput = [];
+    private IReadOnlyList<HealthItem> health = [];
+    private IReadOnlyList<AttentionItem> attention = [];
+    private IReadOnlyList<ActivityEntry> activity = [];
+    private int folderCount;
+    private string? query;
+    private string? loadError;
+    private DateTime lastLoad;
 
     protected override async Task OnInitializedAsync()
     {
@@ -111,22 +237,168 @@ else
 
     private async Task LoadAsync()
     {
-        var scope = await Session.GetScopeAsync();
-        stats = await Statistics.GetAsync(scope, null, 30, CancellationToken.None);
-        if (scope.IsAdministrator)
+        loadError = null;
+        var ok = await TryAsync(async () =>
         {
-            // Folders that the current source policy rejects (e.g. after upgrading a central deployment) are never indexed.
+            var scope = await GetScopeAsync();
             await using var services = ScopeFactory.CreateAsyncScope();
-            sourcePolicy = await services.ServiceProvider.GetRequiredService<ContextIndex.Modules.Indexing.Coordination.SourcePolicyService>()
-                .GetReportAsync(scope, CancellationToken.None);
+            var sp = services.ServiceProvider;
+            stats = await sp.Get<StatisticsService>().GetAsync(scope, null, 30, Aborted);
+            var projects = await sp.Get<ProjectService>().ListAsync(scope, Aborted);
+            var status = await sp.Get<IndexStatusService>().GetAsync(scope, null, 0, Aborted);
+            var runs = await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 24, Aborted);
+            if (scope.IsAdministrator) sourcePolicy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
+            Build(projects, status, runs);
+        });
+        if (!ok && stats is null) loadError = L["OverviewLoadFailed"];
+        lastLoad = DateTime.UtcNow;
+    }
+
+    private void Build(IReadOnlyList<Project> projects, IndexingStatus status, IReadOnlyList<IndexRunSummary> runs)
+    {
+        var byId = projects.ToDictionary(p => p.Id);
+        folderCount = projects.Sum(p => p.Folders.Count);
+        rows = stats!.PerProject.Select(s => new ProjectRow(s, byId.GetValueOrDefault(s.ProjectId))).ToList();
+
+        throughput = runs.Where(r => r.Status != "Queued").OrderBy(r => r.QueuedAt).Select(r => new ChartBar(
+            $"{r.ProjectId} · {Ui.Date(r.StartedAt ?? r.QueuedAt)}",
+            r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed, r.FilesFailed,
+            Highlight: r.Status == "Running")).ToList();
+
+        var items = new List<HealthItem>();
+        var backlog = Math.Max(0, stats.Chunks - stats.EmbeddedChunks);
+        // The storage description contains server paths: only the provider and size are shown here (details: Diagnostics).
+        items.Add(new HealthItem(L["VectorStore"], stats.StorageProvider,
+            stats.DatabaseSizeBytes is { } size ? L["DatabaseSize", Ui.Bytes(size)] : L["SizeUnknown"], Tone.Success));
+        items.Add(new HealthItem(L["EmbeddingCoverageLabel"], $"{Coverage(stats.EmbeddedChunks, stats.Chunks)} %",
+            string.Join(" · ", stats.EmbeddingsByModel.Select(m => $"{m.Name} ({m.Count:N0})").DefaultIfEmpty(L["NoEmbeddingsYet"])),
+            backlog == 0 ? Tone.Success : Tone.Info));
+        items.Add(new HealthItem(L["EmbeddingBacklog"], backlog == 0 ? L["BacklogEmpty"] : L["ChunksCount", backlog.ToString("N0")],
+            backlog == 0 ? L["BacklogEmptyHint"] : L["BacklogPendingHint"], backlog == 0 ? Tone.Success : Tone.Info));
+        items.Add(new HealthItem(L["IndexingRuns"], L["RunsInPeriod", stats.RunsInPeriod, stats.PeriodDays],
+            L["FailedRunsAndFileErrors", stats.FailedRunsInPeriod, stats.FileErrorsInPeriod], stats.FailedRunsInPeriod > 0 ? Tone.Warning : Tone.Success));
+        items.Add(new HealthItem("Git", Git.IsGitAvailable ? L["Available"] : L["NotAvailable"],
+            Git.IsGitAvailable ? L["GitAvailableHint"] : L["GitNotAvailableHint"], Git.IsGitAvailable ? Tone.Success : Tone.Warning));
+        items.Add(new HealthItem(L["McpRequests"], stats.McpRequests.ToString("N0"), L["LastDays", stats.PeriodDays], Tone.Neutral));
+        health = items;
+
+        var needs = new List<AttentionItem>();
+        foreach (var project in status.Projects)
+        {
+            var name = byId.GetValueOrDefault(project.ProjectId)?.Name ?? project.ProjectId;
+            if (project.LastRun is { Status: "Failed" or "Interrupted" or "CompletedWithErrors" } last && !project.Running)
+            {
+                var problem = project.RecentProblems.FirstOrDefault();
+                needs.Add(new AttentionItem(
+                    last.Status == "CompletedWithErrors" ? L["AttentionFilesFailed", last.FilesFailed, name] : L["AttentionRunFailed", name],
+                    problem is null ? last.Error : $"{problem.Path ?? problem.Stage}: {problem.Message}",
+                    "/indexing?project=" + Uri.EscapeDataString(project.ProjectId), L["OpenJobAndRetry"], Tone.Error, Icons.ErrorCircle, problem is not null));
+            }
+            else if (project.LastRun is null && !project.Running && project.QueuedRuns == 0)
+            {
+                needs.Add(new AttentionItem(L["AttentionNeverIndexed", name], L["AttentionNeverIndexedHint"], Ui.ProjectUrl(project.ProjectId),
+                    L["OpenProjectAction"], Tone.Warning, Icons.Clock));
+            }
         }
+        if (sourcePolicy is { Violations.Count: > 0 } policy)
+            needs.Add(new AttentionItem(L["SourcePolicyViolationsTitle", policy.Violations.Count], L["SourcePolicyViolationsHint"],
+                "/admin/diagnostics#source-policy", L["Diagnostics"], Tone.Warning, Icons.Shield));
+        if (backlog > 0 && !Progress.Current.Any())
+            needs.Add(new AttentionItem(L["AttentionBacklog", backlog.ToString("N0")], L["AttentionBacklogHint"],
+                CurrentScope?.IsAdministrator == true ? "/admin/models" : "/indexing", L["Check"], Tone.Info, Icons.Chip));
+        attention = needs;
+
+        activity = runs.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).Take(6).Select(r => new ActivityEntry(
+            Ui.Time(r.FinishedAt),
+            L["ActivityRun", RunStatusText(r.Status), byId.GetValueOrDefault(r.ProjectId)?.Name ?? r.ProjectId],
+            L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Ui.Duration(r.DurationSeconds)],
+            r.Status switch { "Succeeded" => Tone.Success, "CompletedWithErrors" => Tone.Warning, "Failed" or "Interrupted" => Tone.Error, _ => Tone.Neutral },
+            "/indexing?project=" + Uri.EscapeDataString(r.ProjectId), r.FinishedAt?.ToString("O"))).ToList();
+    }
+
+    private string RunStatusText(string status)
+    {
+        var text = L["RunStatus_" + status];
+        return text.ResourceNotFound ? status : text.Value;
+    }
+
+    private string CertaintyShare
+    {
+        get
+        {
+            var total = stats!.RelationsByCertainty.Sum(c => c.Count);
+            if (total == 0) return L["NoRelationshipsYet"];
+            long Of(string name) => stats.RelationsByCertainty.Where(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).Sum(c => c.Count);
+            return L["CertaintyShare", Percent(Of("verified"), total), Percent(Of("inferred"), total)];
+        }
+    }
+
+    private static string Percent(long part, long total) => total == 0 ? "0" : (100.0 * part / total).ToString("0");
+
+    private static string Coverage(long part, long total) => total == 0 ? "0" : (100.0 * part / total).ToString("0.#");
+
+    private static bool Measurable(IndexProgress progress) => progress.FilesTotal + progress.EmbeddingsTotal > 0;
+
+    private string Sources(Project? project)
+    {
+        if (project is null) return "–";
+        var code = project.Folders.Count(f => f.Kind == SourceKind.Code);
+        var docs = project.Folders.Count(f => f.Kind == SourceKind.Documentation);
+        var mixed = project.Folders.Count(f => f.Kind == SourceKind.Mixed);
+        return L["SourcesSplit", code, docs, mixed];
+    }
+
+    private static string? Branch(Project? project)
+    {
+        var folder = project?.Folders.FirstOrDefault(f => f.LastIndexedBranch is not null || f.LastIndexedCommit is not null);
+        if (folder is null) return null;
+        return folder.LastIndexedCommit is null ? folder.LastIndexedBranch : $"{folder.LastIndexedBranch ?? "–"} @ {Ui.ShortCommit(folder.LastIndexedCommit)[..Math.Min(7, Ui.ShortCommit(folder.LastIndexedCommit).Length)]}";
+    }
+
+    private static StatusKind StatusOf(ProjectStatisticsRow row) => row.LastRunStatus switch
+    {
+        "Succeeded" => StatusKind.Indexed,
+        "CompletedWithErrors" => StatusKind.Partial,
+        "Failed" or "Interrupted" => StatusKind.Failed,
+        "Running" => StatusKind.Running,
+        "Queued" => StatusKind.Queued,
+        "Cancelled" => StatusKind.Cancelled,
+        null when !row.Enabled => StatusKind.Disabled,
+        _ => StatusKind.Neutral,
+    };
+
+    private string? StatusDetail(ProjectStatisticsRow row) => row.LastRunStatus switch
+    {
+        null => L["NeverIndexed"].Value,
+        "CompletedWithErrors" => L["FailedFilesCount", row.FileErrors].Value,
+        _ => null,
+    };
+
+    private static string ToneClassOf(Tone tone) => tone switch
+    {
+        Tone.Success => "ok",
+        Tone.Warning => "warn",
+        Tone.Error => "err",
+        Tone.Info => "info",
+        _ => "neutral",
+    };
+
+    private Task SearchAsync()
+    {
+        if (string.IsNullOrWhiteSpace(query)) Navigation.NavigateTo("/search");
+        else Navigation.NavigateTo("/search?q=" + Uri.EscapeDataString(query.Trim()));
+        return Task.CompletedTask;
     }
 
     private void OnProgress(IndexProgress _) => InvokeAsync(StateHasChanged);
 
-    private void OnCompleted(string _) => InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+    private void OnCompleted(string _) => InvokeAsync(async () =>
+    {
+        if (DateTime.UtcNow - lastLoad > TimeSpan.FromSeconds(2)) await LoadAsync();
+        StateHasChanged();
+    });
 
-    public void Dispose()
+    protected override void OnDispose()
     {
         Progress.Changed -= OnProgress;
         Progress.Completed -= OnCompleted;

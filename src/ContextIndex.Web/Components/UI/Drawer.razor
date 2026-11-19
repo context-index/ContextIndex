@@ -1,0 +1,85 @@
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@implements IAsyncDisposable
+@* Side sheet on the native <dialog> element (modal, Escape closes, focus returns to the opener). *@
+<dialog @ref="element" class="ci-drawer ci-drawer-@Side @Class" aria-labelledby="@(Open ? titleId : null)" aria-label="@(Open ? null : Title)" data-testid="@TestId"
+        @onclose="HandleClosed">
+    @if (Open)
+    {
+        <div class="ci-drawer-head">
+            <h2 id="@titleId" class="ci-drawer-title">@Title</h2>
+            <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@L["Close"]" Size="ControlSize.Small" OnClick="CloseAsync" />
+        </div>
+        <div class="ci-drawer-body">@ChildContent</div>
+        @if (Footer is not null)
+        {
+            <div class="ci-drawer-foot">@Footer</div>
+        }
+    }
+</dialog>
+
+@code {
+    private readonly string titleId = UiIds.Next("drw");
+    private ElementReference element;
+    private bool shown;
+    private bool disposed;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>end (right) or start (left).</summary>
+    [Parameter] public string Side { get; set; } = "end";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (disposed || Open == shown) return;
+        shown = Open;
+        try
+        {
+            await JS.InvokeVoidAsync(Open ? "ci.dialog.open" : "ci.dialog.close", element);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+            shown = false;
+        }
+    }
+
+    public async Task CloseAsync()
+    {
+        if (!Open) return;
+        Open = false;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleClosed()
+    {
+        shown = false;
+        if (Open) await CloseAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (!shown) return;
+        try
+        {
+            await JS.InvokeVoidAsync("ci.dialog.close", element);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+    }
+}

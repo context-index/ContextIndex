@@ -14,26 +14,25 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
 {
     private ILocator ConnectionString => Page.GetByLabel("Connection string");
     private ILocator TestButton => Page.GetByRole(AriaRole.Button, new() { Name = "Test connection" });
-    private ILocator ResultAlert => Page.Locator(".mud-alert").Filter(new() { HasNot = Page.GetByText("Switching the database", new() { Exact = false }) });
 
     [Fact]
     public async Task Sqlite_connection_can_be_tested_and_invalid_strings_are_reported()
     {
         await GotoAsync("/admin/database");
-        await Expect(Page.Locator("table").First).ToContainTextAsync("SQLite (local file)");
-        await Expect(Page.Locator("table").First).ToContainTextAsync(Server.DataDirectory);
+        await Expect(Page.Locator(".ci-db-facts")).ToContainTextAsync("SQLite (local file)");
+        await Expect(Page.Locator(".ci-db-facts")).ToContainTextAsync(Server.DataDirectory);
 
         // Default SQLite file of the data directory.
         await TestButton.ClickAsync();
-        await Expect(Page.Locator(".mud-alert-filled-success, .mud-alert-text-success").Filter(new() { HasTextRegex = new Regex("SQLite [0-9.]+ with FTS5\\.") })).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-callout-success").Filter(new() { HasTextRegex = new Regex("SQLite [0-9.]+ with FTS5\\.") })).ToBeVisibleAsync();
 
         // Malformed and unusable connection strings.
         await ConnectionString.FillAsync("Data Source=x.db;Bogus Keyword=1");
         await TestButton.ClickAsync();
-        await Expect(Page.Locator(".mud-alert").Filter(new() { HasText = "Bogus Keyword" })).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-callout").Filter(new() { HasText = "Bogus Keyword" })).ToBeVisibleAsync();
         await ConnectionString.FillAsync($"Data Source={Path.Combine(Server.Root, "missing", "dir", "x.db")};Mode=ReadOnly");
         await TestButton.ClickAsync();
-        await Expect(Page.Locator(".mud-alert-text-error").Or(Page.Locator(".mud-alert-filled-error")).Filter(new() { HasText = "SQLite Error" })).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-callout-error").Filter(new() { HasText = "SQLite Error" })).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 
@@ -42,12 +41,13 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
     {
         await GotoAsync("/admin/database");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" }).ClickAsync();
+        await ConfirmDialogAsync("Save selection");
         await Expect(Page.GetByText("Selection saved. Restart ContextIndex, then re-index all projects – existing data is not migrated.").First).ToBeVisibleAsync();
         await Expect(Page.GetByText(new Regex("SQLite \\(local file\\) was selected on .* by Administrator; it takes effect after a restart\\."))).ToBeVisibleAsync();
         Assert.True(File.Exists(Path.Combine(Server.DataDirectory, "database.json")));
 
         await GotoAsync("/admin/audit");
-        await Expect(Page.Locator(".mud-table tbody tr").Filter(new() { HasText = "database.selection-saved" }).First).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-table tbody tr").Filter(new() { HasText = "database.selection-saved" }).First).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 
@@ -59,20 +59,22 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
         var builder = new NpgsqlConnectionStringBuilder(connection) { Database = "contextindex_e2e_" + Guid.NewGuid().ToString("N")[..8] };
 
         await GotoAsync("/admin/database");
-        await SelectAsync("Provider", "PostgreSQL + pgvector");
+        await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Radio, new() { Name = "PostgreSQL + pgvector" })).ToBeCheckedAsync();
 
         // Unreachable server.
         await ConnectionString.FillAsync("Host=127.0.0.1;Port=1;Database=x;Username=postgres;Timeout=3");
         await TestButton.ClickAsync();
-        await Expect(Page.Locator(".mud-alert-text-error, .mud-alert-filled-error").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Expect(Page.Locator(".ci-callout-error").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
 
         // Reachable server, database not created yet.
         await ConnectionString.FillAsync(builder.ConnectionString);
         await TestButton.ClickAsync();
-        var success = Page.Locator(".mud-alert-text-success, .mud-alert-filled-success").Filter(new() { HasTextRegex = new Regex("PostgreSQL [0-9.]+") });
+        var success = Page.Locator(".ci-callout-success").Filter(new() { HasTextRegex = new Regex("PostgreSQL [0-9.]+") });
         await Expect(success).ToContainTextAsync("does not exist yet and will be created", new() { Timeout = 30_000 });
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" }).ClickAsync();
+        await ConfirmDialogAsync("Save selection");
         await Expect(Page.GetByText(new Regex("PostgreSQL \\+ pgvector was selected on .* it takes effect after a restart\\."))).ToBeVisibleAsync();
         await AssertHealthyAsync();
 
@@ -85,7 +87,7 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
             Assert.Equal(DatabaseProvider.PostgreSql, database.Provider);
             await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
             await GotoAsync("/admin/database");
-            await Expect(Page.Locator("table").First).ToContainTextAsync("PostgreSQL + pgvector");
+            await Expect(Page.Locator(".ci-db-facts")).ToContainTextAsync("PostgreSQL + pgvector");
             await AssertHealthyAsync();
         }
         finally

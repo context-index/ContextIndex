@@ -13,6 +13,7 @@ src/
   ContextIndex.Modules.Knowledge    Search, documents, hierarchy, graph traversal, impact analysis, tables
   ContextIndex.Modules.Identity     Users, roles, project permissions, API keys, access scopes, audit, setup
   ContextIndex.Modules.Reports      Usage metrics, statistics, HTML/PDF reports
+  ContextIndex.Modules.Monitoring   Resource monitor, request/MCP analytics, indexing logs, quality, alerts (OBSERVABILITY.md)
   ContextIndex.Infrastructure       EF Core context, settings, events, Git, connectors, embedding providers, plugins
   ContextIndex.Infrastructure.Sqlite      SQLite knowledge store (FTS5, SIMD vectors) + migrations
   ContextIndex.Infrastructure.PostgreSql  PostgreSQL knowledge store (tsvector, pgvector HNSW) + migrations

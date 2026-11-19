@@ -1,0 +1,32 @@
+@* Page title (the page's only H1), description and primary actions. *@
+<div class="ci-page-header @Class">
+    <div class="ci-page-header-text">
+        @if (Eyebrow is not null)
+        {
+            <div class="ci-page-header-eyebrow">@Eyebrow</div>
+        }
+        <h1 id="@Id" tabindex="-1">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))</h1>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <p class="ci-page-header-desc">@Subtitle</p>
+        }
+        @Description
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="ci-page-header-actions">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    /// <summary>Rich title (e.g. with an identifier in mono).</summary>
+    [Parameter] public RenderFragment? TitleContent { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? Description { get; set; }
+    [Parameter] public RenderFragment? Eyebrow { get; set; }
+    /// <summary>Actions shown on the right.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

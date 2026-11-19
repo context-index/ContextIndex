@@ -1,0 +1,13 @@
+.ci-kbd {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--ci-font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 1px 6px;
+    border: 1px solid var(--ci-border-strong);
+    border-radius: 6px;
+    color: var(--ci-text-2);
+    background: var(--ci-surface);
+    white-space: nowrap;
+}

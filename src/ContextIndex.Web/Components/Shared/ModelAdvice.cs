@@ -1,6 +1,6 @@
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Embeddings;
-using MudBlazor;
+using ContextIndex.Web.Components.UI;
 
 namespace ContextIndex.Web.Components.Shared;
 
@@ -18,18 +18,16 @@ public static class ModelAdvice
     public static string? BadgeKey(ModelRecommendation recommendation) => recommendation switch
     {
         ModelRecommendation.Fast => "ModelBadgeFast",
-        ModelRecommendation.Balanced => "ModelBadgeBalanced",
         ModelRecommendation.BestQuality => "ModelBadgeBest",
         ModelRecommendation.Large => "ModelBadgeLarge",
         _ => null,
     };
 
-    public static Color BadgeColor(ModelRecommendation recommendation) => recommendation switch
+    public static Tone BadgeTone(ModelRecommendation recommendation) => recommendation switch
     {
-        ModelRecommendation.Fast => Color.Success,
-        ModelRecommendation.Balanced => Color.Info,
-        ModelRecommendation.BestQuality => Color.Primary,
-        _ => Color.Default,
+        ModelRecommendation.Fast => Tone.Success,
+        ModelRecommendation.BestQuality => Tone.Accent,
+        _ => Tone.Neutral,
     };
 
     /// <summary>Resource key suffix of a model id ("snowflake-arctic-embed-l-v2.0" → "snowflake_arctic_embed_l_v2_0").</summary>

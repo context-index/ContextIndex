@@ -1,0 +1,28 @@
+@inject IStringLocalizer<SharedResource> L
+@* Signed-in user: profile, API keys and sign-out (POST with an antiforgery token). *@
+<Menu AriaLabel="@L["UserMenuFor", UserName]" Title="@UserName" TestId="user-menu" TriggerClass="ci-user-trigger">
+    <Trigger><Avatar Name="@UserName" Size="40" /></Trigger>
+    <Header>
+        <div class="ci-user-head">
+            <span class="ci-user-name">@UserName</span>
+            @if (!string.IsNullOrEmpty(Role))
+            {
+                <span class="ci-user-role">@Role</span>
+            }
+        </div>
+    </Header>
+    <ChildContent>
+        <MenuItem Href="/account/profile" Icon="@Icons.User">@L["Profile"]</MenuItem>
+        <MenuItem Href="/account/api-keys" Icon="@Icons.Key">@L["ApiKeys"]</MenuItem>
+        <MenuItem Type="submit" Icon="@Icons.Logout" form="ci-logout-form">@L["SignOut"]</MenuItem>
+    </ChildContent>
+</Menu>
+@* The sign-out form stays in the page (also in the prerendered HTML) so its antiforgery token exists while the menu is closed. *@
+<form id="ci-logout-form" method="post" action="/account/logout" hidden>
+    <AntiforgeryToken />
+</form>
+
+@code {
+    [Parameter, EditorRequired] public string UserName { get; set; } = "";
+    [Parameter] public string? Role { get; set; }
+}

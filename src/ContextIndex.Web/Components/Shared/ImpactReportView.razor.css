@@ -1,0 +1,6 @@
+.ci-impact { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ci-impact-summary { gap: 8px 12px; }
+.ci-impact-part { margin-right: 10px; white-space: normal; overflow-wrap: anywhere; }
+.ci-impact-path { margin-top: 6px; }
+.ci-impact-path summary { cursor: pointer; font-size: 12px; color: var(--ci-text-muted); }
+.ci-impact-path summary:hover { color: var(--ci-text-strong); }

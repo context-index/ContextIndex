@@ -1,0 +1,70 @@
+using Microsoft.AspNetCore.Components.Routing;
+
+namespace ContextIndex.Web.Components.UI;
+
+/// <summary>An entry of the side navigation. LabelKey is a SharedResource key.</summary>
+public sealed record NavEntry(string LabelKey, string Href, string Icon, NavLinkMatch Match = NavLinkMatch.Prefix, bool AdminOnly = false,
+    IReadOnlyList<string>? Also = null)
+{
+    /// <summary>True when the (base-relative, query-less) path belongs to this entry.</summary>
+    public bool Owns(string path)
+    {
+        var href = Href.TrimStart('/');
+        if (Match == NavLinkMatch.All) return string.Equals(path, href, StringComparison.OrdinalIgnoreCase);
+        if (path.Equals(href, StringComparison.OrdinalIgnoreCase) || path.StartsWith(href + "/", StringComparison.OrdinalIgnoreCase)) return true;
+        return Also?.Any(a => path.Equals(a, StringComparison.OrdinalIgnoreCase) || path.StartsWith(a + "/", StringComparison.OrdinalIgnoreCase)) == true;
+    }
+}
+
+public sealed record NavSection(string LabelKey, IReadOnlyList<NavEntry> Entries);
+
+/// <summary>The application's navigation (maps every route to a section for breadcrumbs).</summary>
+public static class NavCatalog
+{
+    public static readonly IReadOnlyList<NavSection> Sections =
+    [
+        new("NavWorkspace",
+        [
+            new("NavOverview", "/", Icons.Overview, NavLinkMatch.All),
+            new("Projects", "/projects", Icons.Folder),
+            new("Search", "/search", Icons.Search, Also: ["documents"]),
+            new("NavKnowledgeExplorer", "/explore", Icons.Explorer),
+            new("NavImpactAnalysis", "/impact", Icons.Impact),
+        ]),
+        new("NavOperations",
+        [
+            new("NavIndexingJobs", "/indexing", Icons.Refresh),
+            new("NavOperationsDashboard", "/operations", Icons.Activity, AdminOnly: true),
+            new("NavSystemMonitor", "/monitoring/system", Icons.Gauge, AdminOnly: true),
+            new("NavMcpAnalytics", "/monitoring/mcp", Icons.Terminal, AdminOnly: true),
+            new("NavApiAnalytics", "/monitoring/api", Icons.Code, AdminOnly: true),
+            new("NavSearchQuality", "/monitoring/search", Icons.Search, AdminOnly: true),
+            new("NavModels", "/admin/models", Icons.Chip, AdminOnly: true),
+            new("NavModelPerformance", "/monitoring/models", Icons.Timer, AdminOnly: true),
+            new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
+            new("NavIntegrations", "/developers", Icons.Link),
+            new("NavApiAccess", "/account/api-keys", Icons.Code),
+            new("OAuthClients", "/admin/oauth-clients", Icons.Key, AdminOnly: true),
+            new("Reports", "/reports", Icons.Chart),
+        ]),
+        new("Administration",
+        [
+            new("NavUsersAccess", "/admin/users", Icons.Users, AdminOnly: true),
+            new("NavSecurityAudit", "/admin/audit", Icons.Shield, AdminOnly: true),
+            new("Diagnostics", "/admin/diagnostics", Icons.Pulse, AdminOnly: true),
+            new("NavMonitoringSettings", "/admin/monitoring", Icons.Bell, AdminOnly: true),
+            new("Database", "/admin/database", Icons.Database, AdminOnly: true),
+            new("Settings", "/admin/settings", Icons.Sliders, AdminOnly: true),
+        ]),
+    ];
+
+    /// <summary>Section and entry of a base-relative path ("explore/entity?key=…").</summary>
+    public static (NavSection Section, NavEntry Entry)? Find(string relativePath)
+    {
+        var path = relativePath.Split('?', '#')[0].Trim('/');
+        foreach (var section in Sections)
+            foreach (var entry in section.Entries)
+                if (entry.Owns(path)) return (section, entry);
+        return null;
+    }
+}

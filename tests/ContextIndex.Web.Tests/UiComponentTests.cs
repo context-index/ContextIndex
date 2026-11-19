@@ -1,0 +1,307 @@
+using static ContextIndex.Web.Tests.Dom;
+using System.Globalization;
+using ContextIndex.Web.Components.UI;
+using AngleSharp.Dom;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>Behaviour and accessibility semantics of the UI component library (Components/UI).</summary>
+public sealed class UiComponentTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+
+    public UiComponentTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en");
+    }
+
+    private static readonly IReadOnlyList<UiOption<string>> Modes =
+        [new("hybrid", "Hybrid"), new("keyword", "Keyword"), new("semantic", "Semantic", Disabled: true)];
+
+    [Fact]
+    public void SegmentedControl_is_a_radiogroup_with_a_single_tab_stop()
+    {
+        string? value = "hybrid";
+        var cut = context.Render<SegmentedControl<string>>(p => p
+            .Add(c => c.Label, "Mode")
+            .Add(c => c.Options, Modes)
+            .Add(c => c.Value, value)
+            .Add(c => c.ValueChanged, v => value = v));
+
+        var group = One(cut, "[role=radiogroup]");
+        Assert.Equal("Mode", group.GetAttribute("aria-label"));
+        Assert.Equal("horizontal", group.GetAttribute("data-ci-roving"));
+        var radios = All(cut, "[role=radio]");
+        Assert.Equal(3, radios.Count);
+        Assert.Equal(["true", "false", "false"], radios.Select(r => r.GetAttribute("aria-checked")));
+        // Roving tab index: only the selected option is in the tab order.
+        Assert.Equal(["0", "-1", "-1"], radios.Select(r => r.GetAttribute("tabindex")));
+        Assert.True(radios[2].HasAttribute("disabled"));
+
+        radios[1].Click();
+        Assert.Equal("keyword", value);
+        radios = All(cut, "[role=radio]");
+        Assert.Equal(["false", "true", "false"], radios.Select(r => r.GetAttribute("aria-checked")));
+        Assert.Equal("0", radios[1].GetAttribute("tabindex"));
+    }
+
+    [Fact]
+    public void Tabs_render_a_tablist_and_only_the_active_panel()
+    {
+        var cut = context.Render<Tabs>(p => p
+            .Add(c => c.Label, "Views")
+            .AddChildContent<TabPanel>(t => t.Add(x => x.Key, "a").Add(x => x.Title, "Alpha").Add(x => x.Count, 3)
+                .AddChildContent("<p class='panel-a'>A</p>"))
+            .AddChildContent<TabPanel>(t => t.Add(x => x.Key, "b").Add(x => x.Title, "Beta")
+                .AddChildContent("<p class='panel-b'>B</p>")));
+
+        var tabs = All(cut, "[role=tablist] [role=tab]");
+        Assert.Equal(2, tabs.Count);
+        Assert.Equal("true", tabs[0].GetAttribute("aria-selected"));
+        Assert.Contains("3", tabs[0].TextContent, StringComparison.Ordinal);
+        var panel = One(cut, "[role=tabpanel]");
+        Assert.Equal(tabs[0].Id, panel.GetAttribute("aria-labelledby"));
+        Assert.Equal(panel.Id, tabs[0].GetAttribute("aria-controls"));
+        Assert.Single(All(cut, ".panel-a"));
+        Assert.Empty(All(cut, ".panel-b"));
+
+        tabs[1].Click();
+        tabs = All(cut, "[role=tab]");
+        Assert.Equal("true", tabs[1].GetAttribute("aria-selected"));
+        Assert.Equal("-1", tabs[0].GetAttribute("tabindex"));
+        Assert.Single(All(cut, ".panel-b"));
+        Assert.Empty(All(cut, ".panel-a"));
+    }
+
+    private sealed record Row(string Name, int Size);
+
+    private static readonly IReadOnlyList<Row> Rows = Enumerable.Range(1, 23).Select(i => new Row($"row-{i:00}", (i * 7) % 23)).ToList();
+
+    private IRenderedComponent<DataTable<Row>> RenderTable() => context.Render<DataTable<Row>>(p => p
+        .Add(c => c.Items, Rows)
+        .Add(c => c.Caption, "Rows")
+        .Add(c => c.HeaderContent, b =>
+        {
+            b.OpenComponent<SortHeader<Row>>(0);
+            b.AddComponentParameter(1, nameof(SortHeader<Row>.Title), "Name");
+            b.AddComponentParameter(2, nameof(SortHeader<Row>.SortBy), (Func<Row, object?>)(r => r.Name));
+            b.CloseComponent();
+            b.OpenComponent<SortHeader<Row>>(3);
+            b.AddComponentParameter(4, nameof(SortHeader<Row>.Title), "Size");
+            b.AddComponentParameter(5, nameof(SortHeader<Row>.SortBy), (Func<Row, object?>)(r => r.Size));
+            b.AddComponentParameter(6, nameof(SortHeader<Row>.Numeric), true);
+            b.CloseComponent();
+        })
+        .Add(c => c.RowTemplate, row => b =>
+        {
+            b.OpenElement(0, "td");
+            b.AddContent(1, row.Name);
+            b.CloseElement();
+            b.OpenElement(2, "td");
+            b.AddContent(3, row.Size);
+            b.CloseElement();
+        }));
+
+    private static List<string> Names(IRenderedComponent<DataTable<Row>> cut) =>
+        All(cut, "tbody tr td:first-child").Select(td => td.TextContent).ToList();
+
+    [Fact]
+    public void DataTable_pages_ten_rows_by_default_and_allows_at_most_fifty()
+    {
+        var cut = RenderTable();
+
+        Assert.Equal("Rows", One(cut, "caption").TextContent);
+        Assert.Equal(10, Names(cut).Count);
+        Assert.Contains("1–10 of 23", One(cut, "[data-testid=pagination]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(["10", "25", "50"], All(cut, ".ci-pagination-size option").Select(o => o.TextContent));
+        Assert.Equal("page", One(cut, ".ci-page-btn[aria-current]").GetAttribute("aria-current"));
+
+        All(cut, ".ci-page-btn").Single(b => b.TextContent == "3").Click();
+        Assert.Equal(["row-21", "row-22", "row-23"], Names(cut));
+
+        One(cut, ".ci-pagination-size select").Change("25");
+        Assert.Equal(23, Names(cut).Count);
+    }
+
+    [Fact]
+    public void DataTable_sorts_by_header_and_reports_aria_sort()
+    {
+        var cut = RenderTable();
+        var headers = All(cut, "th");
+        Assert.All(headers, h => Assert.Equal("none", h.GetAttribute("aria-sort")));
+
+        One(cut, "th:nth-child(2) button").Click();
+        Assert.Equal("ascending", All(cut, "th")[1].GetAttribute("aria-sort"));
+        var sizes = All(cut, "tbody tr td:nth-child(2)").Select(td => int.Parse(td.TextContent, CultureInfo.InvariantCulture)).ToList();
+        Assert.Equal(sizes.Order().ToList(), sizes);
+
+        One(cut, "th:nth-child(2) button").Click();
+        Assert.Equal("descending", All(cut, "th")[1].GetAttribute("aria-sort"));
+        sizes = All(cut, "tbody tr td:nth-child(2)").Select(td => int.Parse(td.TextContent, CultureInfo.InvariantCulture)).ToList();
+        Assert.Equal(sizes.OrderDescending().ToList(), sizes);
+        Assert.Equal("none", All(cut, "th")[0].GetAttribute("aria-sort"));
+    }
+
+    [Theory]
+    [InlineData(PathState.Ok, "Accepted", false)]
+    [InlineData(PathState.Nested, "Nested", false)]
+    [InlineData(PathState.Duplicate, "Duplicate", true)]
+    [InlineData(PathState.OutsideRoots, "Not allowed", true)]
+    [InlineData(PathState.Unreadable, "Not readable", true)]
+    [InlineData(PathState.Missing, "Not found", true)]
+    public void PathInput_shows_state_reason_and_marks_errors_invalid(PathState state, string text, bool invalid)
+    {
+        var cut = context.Render<PathInput>(p => p
+            .Add(c => c.Label, "Path")
+            .Add(c => c.Value, "/srv/repos/x")
+            .Add(c => c.State, state)
+            .Add(c => c.Message, "Why and how to fix")
+            .Add(c => c.Actions, b => b.AddMarkupContent(0, "<button class='fix'>Fix</button>")));
+
+        Assert.Equal(state.ToString().ToLowerInvariant(), One(cut, "[data-testid=path-input]").GetAttribute("data-state"));
+        Assert.Contains(text, One(cut, ".ci-path-state").TextContent, StringComparison.Ordinal);
+        var input = One(cut, "input");
+        Assert.Equal(invalid ? "true" : null, input.GetAttribute("aria-invalid"));
+        // The state and the reason (with its fix action) are linked to the input.
+        var describedBy = input.GetAttribute("aria-describedby")!.Split(' ');
+        Assert.Contains(One(cut, ".ci-path-state").Id, describedBy);
+        var message = One(cut, ".ci-path-message");
+        Assert.Contains(message.Id, describedBy);
+        Assert.Contains("Why and how to fix", message.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(message.QuerySelector("button.fix"));
+    }
+
+    [Fact]
+    public void PathInput_reports_typed_values()
+    {
+        string? value = null;
+        var cut = context.Render<PathInput>(p => p.Add(c => c.Label, "Path").Add(c => c.ValueChanged, v => value = v));
+        One(cut, "input").Input("/srv/docs");
+        Assert.Equal("/srv/docs", value);
+    }
+
+    [Fact]
+    public void Dialog_opens_modally_is_labelled_and_closes_on_escape()
+    {
+        var open = context.JSInterop.SetupVoid("ci.dialog.open", _ => true);
+        var closed = false;
+        var cut = context.Render<Dialog>(p => p
+            .Add(c => c.Title, "Delete project")
+            .Add(c => c.Description, "This removes the index.")
+            .Add(c => c.Open, true)
+            .Add(c => c.OpenChanged, v => closed = !v)
+            .AddChildContent("<input id='first' />"));
+
+        var dialog = One(cut, "dialog");
+        Assert.Equal(One(cut, ".ci-dialog-title").Id, dialog.GetAttribute("aria-labelledby"));
+        Assert.Equal(One(cut, ".ci-dialog-desc").Id, dialog.GetAttribute("aria-describedby"));
+        // showModal() makes the rest of the page inert, which keeps the focus inside the dialog.
+        Assert.Single(open.Invocations);
+        Assert.NotNull(cut.Nodes.QuerySelector("#first"));
+
+        // Escape: the browser cancels and closes the dialog; the component syncs its state.
+        dialog.TriggerEvent("onclose", EventArgs.Empty);
+        Assert.True(closed);
+    }
+
+    [Fact]
+    public async Task Confirmation_dialog_resolves_with_the_choice()
+    {
+        var confirm = context.Services.GetRequiredService<ConfirmService>();
+        var cut = context.Render<ConfirmHost>();
+        var task = confirm.AskAsync("Delete", "Really delete?", "Delete", "Cancel");
+        cut.WaitForAssertion(() => Assert.Equal("alertdialog", One(cut, "dialog").GetAttribute("role")));
+        Assert.Contains("Really delete?", One(cut, "dialog").TextContent, StringComparison.Ordinal);
+
+        All(cut, "dialog button").Single(b => b.TextContent.Trim() == "Delete").Click();
+        Assert.True(await task.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Toasts_use_a_polite_region_and_errors_an_assertive_one()
+    {
+        var toasts = context.Services.GetRequiredService<ToastService>();
+        var cut = context.Render<ToastHost>();
+
+        toasts.Success("Saved.");
+        toasts.Error("Failed.");
+        cut.WaitForAssertion(() => Assert.Equal(2, All(cut, ".ci-toast").Count));
+        Assert.Contains("Saved.", One(cut, "[role=status][aria-live=polite]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Failed.", One(cut, "[role=alert][aria-live=assertive]").TextContent, StringComparison.Ordinal);
+
+        One(cut, "[role=alert] .ci-toast-close").Click();
+        cut.WaitForAssertion(() => Assert.Single(All(cut, ".ci-toast")));
+    }
+
+    [Fact]
+    public void Theme_toggle_switches_and_labels_the_next_theme()
+    {
+        context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        context.JSInterop.Setup<string>("ci.theme.get").SetResult("dark");
+        var toggle = context.JSInterop.Setup<string>("ci.theme.toggle").SetResult("light");
+        var cut = context.Render<ThemeToggle>();
+
+        var button = One(cut, "button");
+        Assert.Equal("Switch to light theme", button.GetAttribute("aria-label"));
+        button.Click();
+        cut.WaitForAssertion(() => Assert.Equal("Switch to dark theme", One(cut, "button").GetAttribute("aria-label")));
+        Assert.Single(toggle.Invocations);
+        Assert.Equal("light", One(cut, "button").GetAttribute("data-theme-current"));
+    }
+
+    [Fact]
+    public void Icon_only_buttons_require_an_accessible_name()
+    {
+        Assert.ThrowsAny<InvalidOperationException>(() => context.Render<Button>(p => p.Add(c => c.IconOnly, true).Add(c => c.Icon, Icons.Copy)));
+        var cut = context.Render<Button>(p => p.Add(c => c.IconOnly, true).Add(c => c.Icon, Icons.Copy).Add(c => c.AriaLabel, "Copy"));
+        Assert.Equal("Copy", One(cut, "button").GetAttribute("aria-label"));
+        Assert.Equal("true", One(cut, "svg").GetAttribute("aria-hidden"));
+    }
+
+    [Fact]
+    public void Status_chip_never_relies_on_color_alone()
+    {
+        foreach (var kind in Enum.GetValues<StatusKind>())
+        {
+            var cut = context.Render<StatusChip>(p => p.Add(c => c.Kind, kind));
+            var chip = One(cut, ".ci-status");
+            Assert.False(string.IsNullOrWhiteSpace(chip.TextContent));
+            Assert.True(chip.QuerySelector("svg") is not null || chip.QuerySelector(".ci-status-pulse") is not null);
+        }
+    }
+
+    [Fact]
+    public void Progress_bar_is_indeterminate_when_progress_cannot_be_measured()
+    {
+        var determinate = context.Render<ProgressBar>(p => p.Add(c => c.Value, 42.4).Add(c => c.Label, "Indexing"));
+        var bar = One(determinate, "[role=progressbar]");
+        Assert.Equal("42", bar.GetAttribute("aria-valuenow"));
+        Assert.Equal("Indexing", bar.GetAttribute("aria-label"));
+
+        var indeterminate = context.Render<ProgressBar>(p => p.Add(c => c.Label, "Indexing"));
+        bar = One(indeterminate, "[role=progressbar]");
+        Assert.Null(bar.GetAttribute("aria-valuenow"));
+        Assert.Equal("In progress", bar.GetAttribute("aria-valuetext"));
+    }
+
+    [Fact]
+    public void Select_binds_typed_values_through_native_options()
+    {
+        var value = DayOfWeek.Monday;
+        var cut = context.Render<Select<DayOfWeek>>(p => p
+            .Add(c => c.Label, "Day")
+            .Add(c => c.Value, value)
+            .Add(c => c.ValueChanged, v => value = v)
+            .AddChildContent<SelectOption<DayOfWeek>>(o => o.Add(x => x.Value, DayOfWeek.Monday).AddChildContent("Monday"))
+            .AddChildContent<SelectOption<DayOfWeek>>(o => o.Add(x => x.Value, DayOfWeek.Friday).AddChildContent("Friday")));
+
+        Assert.Equal(One(cut, "select").Id, One(cut, "label").GetAttribute("for"));
+        One(cut, "select").Change("Friday");
+        Assert.Equal(DayOfWeek.Friday, value);
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
