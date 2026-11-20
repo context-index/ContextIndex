@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using static Microsoft.Playwright.Assertions;
@@ -12,7 +13,7 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<ServerFixture>(fixture, playwright), IClassFixture<ServerFixture>
 {
-    private ILocator ConnectionString => Page.GetByLabel("Connection string");
+    private ILocator ConnectionString => Page.GetByLabel("Connection string", new() { Exact = true });
     private ILocator TestButton => Page.GetByRole(AriaRole.Button, new() { Name = "Test connection" });
 
     [Fact]
@@ -49,6 +50,82 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
         await GotoAsync("/admin/audit");
         await Expect(Page.Locator(".ci-table tbody tr").Filter(new() { HasText = "database.selection-saved" }).First).ToBeVisibleAsync();
         await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_saved_postgresql_connection_can_be_used_without_revealing_its_password()
+    {
+        const string secret = "E2e-Saved-Connection-Secret-41!";
+        // A real server when configured (the test then succeeds), otherwise an unreachable one (the test reports the failure).
+        var configured = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_POSTGRES");
+        var real = string.IsNullOrWhiteSpace(configured) ? null : new NpgsqlConnectionStringBuilder(configured);
+        var source = Page.GetByTestId("connection-source");
+        var databaseName = Page.GetByLabel("Management database name");
+
+        // Without a saved connection the page points to Database connections and keeps the manual connection string.
+        await GotoAsync("/admin/database");
+        await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
+        var none = Page.GetByTestId("no-saved-connection");
+        await Expect(none).ToContainTextAsync("No saved PostgreSQL connection");
+        await Expect(none.GetByRole(AriaRole.Link, new() { Name = "Create a saved connection" })).ToHaveAttributeAsync("href", "/admin/database-connections");
+        await Expect(ConnectionString).ToBeVisibleAsync();
+
+        await Server.WithScopeAsync(sp => sp.GetRequiredService<DatabaseConnectorService>().CreateAsync(AppServer.AdminScope, ConnectorTypes.PostgreSql,
+            new DatabaseConnectorRequest
+            {
+                Host = real?.Host ?? "127.0.0.1", Port = real?.Port ?? 1, Username = real?.Username ?? "ci_owner",
+                Password = string.IsNullOrEmpty(real?.Password) ? secret : real.Password, SslMode = ConnectorSslModes.Disable,
+                CertificateValidation = ConnectorCertificateValidation.None, ConnectTimeoutSeconds = 3,
+            }, CancellationToken.None));
+        var name = "contextindex_e2e_" + Guid.NewGuid().ToString("N")[..8];
+        try
+        {
+            await GotoAsync("/admin/database");
+            await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
+            // The saved connection is the default source: host and port are shown, the password is not.
+            var saved = source.GetByRole(AriaRole.Radio, new() { NameRegex = new Regex("^Use saved connection: ") });
+            await Expect(saved).ToBeCheckedAsync();
+            await Expect(source).ToContainTextAsync($"Use saved connection: {real?.Host ?? "127.0.0.1"}:{real?.Port ?? 1}");
+            await Expect(databaseName).ToHaveValueAsync("contextindex");
+            await Expect(ConnectionString).ToHaveCountAsync(0);
+            await Expect(Page.GetByTestId("change-database")).ToContainTextAsync("A switch is a migration, not a hot swap");
+
+            await databaseName.FillAsync(name);
+            await TestButton.ClickAsync();
+            if (real is null)
+            {
+                await Expect(Page.Locator(".ci-callout-error").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
+            }
+            else
+            {
+                var success = Page.Locator(".ci-callout-success").Filter(new() { HasTextRegex = new Regex("PostgreSQL [0-9.]+") });
+                await Expect(success).ToContainTextAsync("does not exist yet and will be created", new() { Timeout = 30_000 });
+            }
+            Assert.DoesNotContain(secret, await Page.ContentAsync(), StringComparison.Ordinal);
+
+            // The manual connection string stays available.
+            await source.GetByText("Enter connection string manually", new() { Exact = true }).ClickAsync();
+            await Expect(ConnectionString).ToBeVisibleAsync();
+            await Expect(databaseName).ToHaveCountAsync(0);
+            await source.GetByText(new Regex("^Use saved connection: ")).ClickAsync();
+            await Expect(databaseName).ToHaveValueAsync(name);
+
+            // Saving stores the connection built on the server, encrypted (the restart and migration warnings stay).
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" }).ClickAsync();
+            await ConfirmDialogAsync("Save selection");
+            await Expect(Page.GetByText(new Regex("PostgreSQL \\+ pgvector was selected on .* it takes effect after a restart\\."))).ToBeVisibleAsync();
+            var json = await File.ReadAllTextAsync(Path.Combine(Server.DataDirectory, "database.json"));
+            Assert.DoesNotContain(secret, json, StringComparison.Ordinal);
+            Assert.DoesNotContain(name, json, StringComparison.Ordinal);
+            Assert.DoesNotContain(secret, await Page.ContentAsync(), StringComparison.Ordinal);
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            File.Delete(Path.Combine(Server.DataDirectory, "database.json"));
+            await Server.WithScopeAsync(sp => sp.GetRequiredService<DatabaseConnectorService>().DeleteAsync(AppServer.AdminScope, ConnectorTypes.PostgreSql,
+                CancellationToken.None));
+        }
     }
 
     [Fact]
@@ -103,6 +180,40 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
                 await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{builder.Database}\" WITH (FORCE)", admin);
                 await drop.ExecuteNonQueryAsync();
             });
+        }
+    }
+
+    [Fact]
+    public async Task Screenshots_in_light_and_dark_mode()
+    {
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
+        Directory.CreateDirectory(directory!);
+        await Page.SetViewportSizeAsync(1440, 1000);
+        async Task CaptureAsync(string name)
+        {
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                await GotoAsync("/admin/database");
+                await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
+                await Page.WaitForTimeoutAsync(400);
+                await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"database-{name}-{theme}.png"), FullPage = true });
+            }
+        }
+
+        await CaptureAsync("no-saved-connection");
+        await Server.WithScopeAsync(sp => sp.GetRequiredService<DatabaseConnectorService>().CreateAsync(AppServer.AdminScope, ConnectorTypes.PostgreSql,
+            new DatabaseConnectorRequest { Host = "db.example.internal", Port = 5432, Username = "ci_owner", Password = "x", ConnectTimeoutSeconds = 2 },
+            CancellationToken.None));
+        try
+        {
+            await CaptureAsync("saved-connection");
+        }
+        finally
+        {
+            await Server.WithScopeAsync(sp => sp.GetRequiredService<DatabaseConnectorService>().DeleteAsync(AppServer.AdminScope, ConnectorTypes.PostgreSql,
+                CancellationToken.None));
         }
     }
 }

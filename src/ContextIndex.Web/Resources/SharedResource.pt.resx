@@ -3092,4 +3092,23 @@
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Não existe nenhuma resposta para regenerar nesta conversa.</value></data>
   <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Limite de CPU da indexação</value></data>
   <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Fração de todos os threads do processador que a indexação pode usar em conjunto (todos os projetos). A pesquisa, o chat e a interface não são limitados. Predefinição: 50 %.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Seguir a predefinição do sistema</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Atualmente: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Muda automaticamente quando um administrador altera a predefinição do sistema.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>Fixar {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Fixado – não acompanha futuras alterações da predefinição.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Apenas GPU</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Recomendados</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Não instalados – transfira-os primeiro</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Abre Administração → Modelos de embedding num novo separador</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Ligação</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Usar a ligação guardada: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} de Ligações de base de dados, função {1}. A palavra-passe guardada permanece no servidor.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Introduzir a cadeia de ligação manualmente</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>Qualquer servidor PostgreSQL com pgvector, também com outras credenciais.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Nome da base de dados de gestão</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Base de dados para os dados de gestão no servidor guardado (criada pelas migrações se não existir). A ligação usa o utilizador de aprovisionamento guardado; é guardada uma cópia cifrada para o reinício, por isso guarde novamente depois de alterar a palavra-passe da ligação.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Nenhuma ligação PostgreSQL guardada</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Guarde o servidor uma vez em Ligações de base de dados para o selecionar aqui sem voltar a introduzir a palavra-passe – ou introduza uma cadeia de ligação abaixo.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Criar uma ligação guardada</value></data>
 </root>

@@ -1,28 +1,52 @@
 .ci-emb-picker { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ci-emb-picker-help { margin: 0; }
+.ci-emb-default { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-emb-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-block-start: 6px; }
+.ci-emb-group-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--ci-text-2); }
+.ci-emb-group-title-warning { color: var(--ci-warning-text); }
 .ci-emb-choice {
     display: flex;
-    gap: 12px;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
     padding: 10px 14px;
     border-radius: var(--ci-radius-md);
     border: 1px solid var(--ci-border-strong);
     background: var(--ci-inset);
-    cursor: pointer;
     min-width: 0;
     transition: border-color var(--ci-duration) var(--ci-ease), background-color var(--ci-duration) var(--ci-ease);
 }
 .ci-emb-choice:hover { border-color: var(--ci-control-border); }
 .ci-emb-choice:focus-within { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
 .ci-emb-choice-selected { border-color: var(--ci-accent); background: var(--ci-accent-soft); }
-.ci-emb-choice-disabled { cursor: not-allowed; }
+/* The pin option is a secondary choice of the default: indented and lighter. */
+.ci-emb-choice-pin { margin-inline-start: 28px; padding-block: 8px; background: transparent; border-style: dashed; }
+.ci-emb-choice-pin.ci-emb-choice-selected { border-style: solid; background: var(--ci-accent-soft); }
+.ci-emb-choice-pin .ci-emb-choice-name { font-size: var(--ci-text-sm); }
+.ci-emb-choice-missing { border-color: var(--ci-warning-border); }
+.ci-emb-choice-main { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; min-width: 0; }
+.ci-emb-choice-disabled .ci-emb-choice-main { cursor: not-allowed; }
 .ci-emb-choice-disabled .ci-emb-choice-name,
 .ci-emb-choice-disabled .ci-emb-choice-facts { color: var(--ci-text-muted); }
-.ci-emb-choice input { margin-top: 3px; flex: none; }
+.ci-emb-choice input { margin-block-start: 3px; flex: none; }
 .ci-emb-choice input:focus-visible { outline: none; }
 .ci-emb-choice-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .ci-emb-choice-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ci-emb-choice-name { font-weight: 500; font-size: var(--ci-text-md); color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-emb-choice-desc { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--ci-text-muted); overflow-wrap: anywhere; }
-.ci-emb-choice-facts { font-family: var(--ci-font-mono); }
+.ci-emb-choice-current { color: var(--ci-text-2); font-weight: 500; }
+.ci-emb-choice-facts { font-family: var(--ci-font-mono); direction: ltr; unicode-bidi: isolate; text-align: start; }
 .ci-emb-choice-estimate { color: var(--ci-text-2); }
+/* Not installed: a warning-toned strip with the download action (outside the label: not part of the radio's name). */
+.ci-emb-choice-download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-inline-start: 28px;
+    padding: 6px 10px;
+    border-radius: var(--ci-radius-sm);
+    border: 1px solid var(--ci-warning-border);
+    background: var(--ci-warning-soft);
+}
+.ci-emb-choice-download-text { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ci-warning-text); }

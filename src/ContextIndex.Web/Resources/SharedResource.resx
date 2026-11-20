@@ -3104,4 +3104,23 @@
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>There is no answer to regenerate in this conversation.</value></data>
   <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Indexing CPU limit</value></data>
   <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Share of all processor threads that indexing may use together (all projects). Search, chat and the UI are not limited. Default 50 %.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Follow the system default</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Currently: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Changes automatically when an administrator changes the system default.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>Pin {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Pinned – does not follow future default changes.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>GPU only</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Not installed – download first</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Opens Administration → Embedding models in a new tab</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Connection</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Use saved connection: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} from Database connections, role {1}. The stored password stays on the server.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Enter connection string manually</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>Any PostgreSQL server with pgvector, also with other credentials.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Management database name</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Database for the management data on the saved server (the migrations create it if it does not exist). The connection uses the saved provisioning user; an encrypted copy is stored for the restart, so save again after changing the connection's password.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>No saved PostgreSQL connection</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Save the server once under Database connections to select it here without entering the password again – or enter a connection string below.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Create a saved connection</value></data>
 </root>
