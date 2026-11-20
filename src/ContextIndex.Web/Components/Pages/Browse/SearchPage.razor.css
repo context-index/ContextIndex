@@ -13,7 +13,6 @@
     font-size: var(--ci-text-sm);
 }
 .ci-filter-toggle:hover { border-color: var(--ci-control-border); color: var(--ci-text-strong); }
-.ci-page ::deep .ci-chip-extra { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--ci-accent-2-soft); color: var(--ci-accent-2-text); border: 1px solid var(--ci-accent-2-border); }
 .ci-filters { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border); background: var(--ci-surface); }
 .ci-filter-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; }
 .ci-results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }

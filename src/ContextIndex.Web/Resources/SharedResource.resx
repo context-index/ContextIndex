@@ -2957,4 +2957,149 @@
   <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Change all projects</value></data>
   <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Embedding model changed for {0} project(s).</value></data>
   <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} chunks to embed</value></data>
+  <!-- AI chat v2: answer modes, attribution, web search, activated models, memory -->
+  <data name="AiSetAsDefault" xml:space="preserve"><value>Set as default</value></data>
+  <data name="AiActivate" xml:space="preserve"><value>Activate for chat</value></data>
+  <data name="AiDeactivate" xml:space="preserve"><value>Remove from chat</value></data>
+  <data name="AiActivated" xml:space="preserve"><value>{0} is available in the chat.</value></data>
+  <data name="AiDeactivated" xml:space="preserve"><value>{0} is no longer offered in the chat.</value></data>
+  <data name="AiActiveInChat" xml:space="preserve"><value>In chat</value></data>
+  <data name="AiActiveModels" xml:space="preserve"><value>Models in the chat</value></data>
+  <data name="AiActiveModelsHint" xml:space="preserve"><value>Users can choose the default model and the models activated here. Deactivated models are never offered; conversations that used one continue with the default model and show a notice.</value></data>
+  <data name="AiChatDefaults" xml:space="preserve"><value>Answer modes and limits for users</value></data>
+  <data name="AiChatDefaultsHint" xml:space="preserve"><value>Defaults for new conversations and the upper limits users can choose per conversation (the defaults above must lie within them).</value></data>
+  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Search projects by default</value></data>
+  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>New conversations retrieve passages from the projects of their scope. Users can switch it off for general questions.</value></data>
+  <data name="AiDefaultWebSearch" xml:space="preserve"><value>Web search on by default</value></data>
+  <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>New conversations start with web search switched on (users can switch it off).</value></data>
+  <data name="AiLimitOutput" xml:space="preserve"><value>Maximum answer length users may choose</value></data>
+  <data name="AiLimitBudget" xml:space="preserve"><value>Maximum evidence budget users may choose</value></data>
+  <data name="AiLimitEvidence" xml:space="preserve"><value>Maximum passages users may choose</value></data>
+  <data name="AiLimitHistory" xml:space="preserve"><value>Maximum earlier turns users may choose</value></data>
+  <data name="AiMemorySettings" xml:space="preserve"><value>Memory</value></data>
+  <data name="AiConversationMemory" xml:space="preserve"><value>Allow memory notes per conversation</value></data>
+  <data name="AiConversationMemoryHint" xml:space="preserve"><value>Users can keep Markdown notes for a conversation that are given to the model (written or accepted by the user, secret-like values replaced).</value></data>
+  <data name="AiUserMemory" xml:space="preserve"><value>Allow memory for all conversations of a user</value></data>
+  <data name="AiUserMemoryHint" xml:space="preserve"><value>Off by default. Each user can then keep personal notes that are given to the model in all of their conversations.</value></data>
+  <data name="AiMemoryBudget" xml:space="preserve"><value>Memory budget (tokens per question)</value></data>
+  <data name="AiWebSearch" xml:space="preserve"><value>Web search</value></data>
+  <data name="AiWebSearchHint" xml:space="preserve"><value>Optional and off by default. When enabled, users see a "Web search" switch in the chat. Only the user's question is sent to the search provider - never project content; result pages are read from the public internet only.</value></data>
+  <data name="AiWebSearchDisabledByConfig" xml:space="preserve"><value>Web search is disabled by the server configuration (ContextIndex:Chat:WebSearchAllowed=false).</value></data>
+  <data name="AiWebSearchEnable" xml:space="preserve"><value>Enable web search</value></data>
+  <data name="AiWebSearchEnableHint" xml:space="preserve"><value>Requires a confirmation that questions leave this server. Audited.</value></data>
+  <data name="AiWebProvider" xml:space="preserve"><value>Search provider</value></data>
+  <data name="AiWebEndpoint" xml:space="preserve"><value>SearXNG URL</value></data>
+  <data name="AiWebEndpointHint" xml:space="preserve"><value>Your SearXNG instance with the JSON format enabled (settings.yml: search.formats: [html, json]).</value></data>
+  <data name="AiWebMaxResults" xml:space="preserve"><value>Results per question</value></data>
+  <data name="AiWebFetchPages" xml:space="preserve"><value>Pages read per question</value></data>
+  <data name="AiWebFetchPagesHint" xml:space="preserve"><value>The top results are fetched and read; the others contribute their snippet. 0 = snippets only.</value></data>
+  <data name="AiWebTimeout" xml:space="preserve"><value>Time limit per page</value></data>
+  <data name="AiWebPageSize" xml:space="preserve"><value>Size limit per page</value></data>
+  <data name="AiWebBudget" xml:space="preserve"><value>Web text budget (tokens per question)</value></data>
+  <data name="AiWebSafeSearch" xml:space="preserve"><value>Safe search</value></data>
+  <data name="AiWebAllowHttp" xml:space="preserve"><value>Also read plain HTTP pages</value></data>
+  <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Off: only HTTPS pages are read; HTTP results contribute their snippet.</value></data>
+  <data name="AiWebConsentBy" xml:space="preserve"><value>Enabled by {0} on {1}.</value></data>
+  <data name="AiWebConsentTitle" xml:space="preserve"><value>Send questions to a web search provider?</value></data>
+  <data name="AiWebConsentText" xml:space="preserve"><value>With web search, the questions of users who switch it on are sent to the configured search provider, and result pages are downloaded from the internet. Project content is never sent. Users see a notice whenever web search is on.</value></data>
+  <data name="AiWebConsentCheck" xml:space="preserve"><value>I understand that questions leave this server when users switch on web search.</value></data>
+  <data name="AiWebConsentConfirm" xml:space="preserve"><value>Enable web search</value></data>
+  <data name="ChatAnswerSources" xml:space="preserve"><value>Answer sources</value></data>
+  <data name="ChatDisclaimer" xml:space="preserve"><value>Answers can be wrong. Paragraphs marked as model knowledge are not verified - check the sources.</value></data>
+  <data name="ChatFrom" xml:space="preserve"><value>From:</value></data>
+  <data name="ChatHideSidebar" xml:space="preserve"><value>Hide conversations</value></data>
+  <data name="ChatShowSidebar" xml:space="preserve"><value>Show conversations</value></data>
+  <data name="ChatHistory" xml:space="preserve"><value>History</value></data>
+  <data name="ChatHistoryTurns" xml:space="preserve"><value>Earlier turns in the prompt</value></data>
+  <data name="ChatHistoryTurnsHint" xml:space="preserve"><value>As far as they fit into the context window.</value></data>
+  <data name="ChatLimitHint" xml:space="preserve"><value>At most {0} (set by an administrator).</value></data>
+  <data name="ChatOptionsHint" xml:space="preserve"><value>Settings for this conversation; empty fields use the administrator's defaults.</value></data>
+  <data name="ChatDone" xml:space="preserve"><value>Done</value></data>
+  <data name="ChatMemory" xml:space="preserve"><value>Memory</value></data>
+  <data name="ChatMemoryOn" xml:space="preserve"><value>Memory on</value></data>
+  <data name="ChatMemoryTitle" xml:space="preserve"><value>Memory</value></data>
+  <data name="ChatMemoryUse" xml:space="preserve"><value>Use these notes in answers</value></data>
+  <data name="ChatMemoryUseHint" xml:space="preserve"><value>The notes are given to the model with every question (within the memory budget) and shown as "Memory" where an answer uses them.</value></data>
+  <data name="ChatMemoryText" xml:space="preserve"><value>Notes (Markdown)</value></data>
+  <data name="ChatMemoryPlaceholder" xml:space="preserve"><value>- I prefer short answers with code examples in C#.</value></data>
+  <data name="ChatMemoryHint" xml:space="preserve"><value>{0} of {1} characters. Secret-like values (passwords, tokens, keys) are replaced when saving.</value></data>
+  <data name="ChatMemoryUpdated" xml:space="preserve"><value>Last changed {0}.</value></data>
+  <data name="ChatMemoryClear" xml:space="preserve"><value>Clear memory</value></data>
+  <data name="ChatMemoryClearTitle" xml:space="preserve"><value>Clear the memory?</value></data>
+  <data name="ChatMemoryClearMessage" xml:space="preserve"><value>All notes of this memory are deleted. This cannot be undone.</value></data>
+  <data name="ChatMemoryCleared" xml:space="preserve"><value>Memory cleared.</value></data>
+  <data name="ChatMemorySaved" xml:space="preserve"><value>Memory saved.</value></data>
+  <data name="ChatMemoryAdded" xml:space="preserve"><value>Added to the memory.</value></data>
+  <data name="ChatMemoryExport" xml:space="preserve"><value>Export as .md</value></data>
+  <data name="ChatMemoryConversationScope" xml:space="preserve"><value>This conversation</value></data>
+  <data name="ChatMemoryConversationHint" xml:space="preserve"><value>Notes for this conversation only. Nothing is added without you: when you ask to remember something, the answer proposes a note that you accept or dismiss.</value></data>
+  <data name="ChatMemoryUserScope" xml:space="preserve"><value>All my conversations</value></data>
+  <data name="ChatMemoryUserHint" xml:space="preserve"><value>Personal notes given to the model in all of your conversations while switched on.</value></data>
+  <data name="ChatMemoryProposalTitle" xml:space="preserve"><value>Remember this?</value></data>
+  <data name="ChatMemoryAccept" xml:space="preserve"><value>Add to memory</value></data>
+  <data name="ChatMemoryDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="ChatModelNoLongerAvailable" xml:space="preserve"><value>The model {0} of this conversation is no longer available. Answers now use the default model ({1}).</value></data>
+  <data name="ChatNoProjectEvidenceNote" xml:space="preserve"><value>Nothing relevant was found in the selected projects - this answer comes from the model's general knowledge.</value></data>
+  <data name="ChatOpensInNewTab" xml:space="preserve"><value>(opens in a new tab)</value></data>
+  <data name="ChatOriginPrefix" xml:space="preserve"><value>Source:</value></data>
+  <data name="ChatOriginModel" xml:space="preserve"><value>Model</value></data>
+  <data name="ChatOriginModelLong" xml:space="preserve"><value>Model knowledge (not verified)</value></data>
+  <data name="ChatOriginModelHint" xml:space="preserve"><value>Model knowledge, not verified against a source</value></data>
+  <data name="ChatOriginMemory" xml:space="preserve"><value>Memory</value></data>
+  <data name="ChatOriginMemoryHint" xml:space="preserve"><value>From your memory notes</value></data>
+  <data name="ChatOriginProjectHint" xml:space="preserve"><value>From the indexed project</value></data>
+  <data name="ChatOriginWebHint" xml:space="preserve"><value>From web search results</value></data>
+  <data name="ChatOriginMixedHint" xml:space="preserve"><value>From several kinds of sources</value></data>
+  <data name="ChatPhaseWeb" xml:space="preserve"><value>Searching the web</value></data>
+  <data name="ChatPlaceholderProjects" xml:space="preserve"><value>Ask about your projects or anything else</value></data>
+  <data name="ChatPlaceholderAll" xml:space="preserve"><value>Ask about your projects, the web or anything else</value></data>
+  <data name="ChatPlaceholderWeb" xml:space="preserve"><value>Ask anything - the web is searched as well</value></data>
+  <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Ask anything</value></data>
+  <data name="ChatRegenerate" xml:space="preserve"><value>Regenerate</value></data>
+  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} projects</value></data>
+  <data name="ChatSearchProjects" xml:space="preserve"><value>Search projects</value></data>
+  <data name="ChatWebSearch" xml:space="preserve"><value>Web search</value></data>
+  <data name="ChatWebPrivacy" xml:space="preserve"><value>Web search is on: your question is sent to {0} ({1}). Project content is never sent.</value></data>
+  <data name="ChatSourcesButton" xml:space="preserve"><value>Sources ({0})</value></data>
+  <data name="ChatSourcesTitle" xml:space="preserve"><value>Sources</value></data>
+  <data name="ChatSourcesProjects" xml:space="preserve"><value>Projects ({0})</value></data>
+  <data name="ChatSourcesWeb" xml:space="preserve"><value>Web ({0})</value></data>
+  <data name="ChatSourcesMemory" xml:space="preserve"><value>Memory</value></data>
+  <data name="ChatWebPageRead" xml:space="preserve"><value>Page read</value></data>
+  <data name="ChatWebSnippetOnly" xml:space="preserve"><value>Snippet only</value></data>
+  <data name="ChatSuggestions" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="ChatSuggestOverview" xml:space="preserve"><value>Give me an overview of {0}</value></data>
+  <data name="ChatSuggestErrors" xml:space="preserve"><value>Where is error handling implemented?</value></data>
+  <data name="ChatSuggestAsync" xml:space="preserve"><value>Explain async and await in C#</value></data>
+  <data name="ChatSuggestTest" xml:space="preserve"><value>Write a unit test for a date parser</value></data>
+  <data name="ChatSuggestNews" xml:space="preserve"><value>What is new in .NET 10?</value></data>
+  <data name="ChatSuggestFromProjects" xml:space="preserve"><value>Answer from your projects</value></data>
+  <data name="ChatSuggestFromModel" xml:space="preserve"><value>General knowledge</value></data>
+  <data name="ChatSuggestFromWeb" xml:space="preserve"><value>With web search</value></data>
+  <data name="ChatWelcomeTitle" xml:space="preserve"><value>What can I help with?</value></data>
+  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Ask about your code and documentation - or anything else. Every paragraph shows where it comes from.</value></data>
+  <data name="ChatWelcomeAll" xml:space="preserve"><value>Answers use your projects, the web and the model's knowledge. Every paragraph shows where it comes from.</value></data>
+  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Answers use web search and the model's knowledge. Every paragraph shows where it comes from.</value></data>
+  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>General chat with the local model. Switch on "Search projects" to ask about your code.</value></data>
+  <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>The limits for conversations must not be lower than the defaults.</value></data>
+  <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Unknown web search provider.</value></data>
+  <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>The web search URL must be an absolute http(s) URL without credentials, query or fragment.</value></data>
+  <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Enabling web search requires confirming that the questions of users who switch it on are sent to the search provider.</value></data>
+  <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Web search is not enabled by an administrator.</value></data>
+  <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Web search is on for this conversation but an administrator disabled it; the answer does not use the web.</value></data>
+  <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>The web search failed: {0}</value></data>
+  <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>The web search returned no usable results.</value></data>
+  <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>The model '{0}' is not activated for the chat.</value></data>
+  <data name="Svc_ChatModelFallback" xml:space="preserve"><value>The model '{0}' of this conversation is no longer available; this answer was generated by '{1}'.</value></data>
+  <data name="Svc_ChatNoProjectEvidence" xml:space="preserve"><value>Nothing relevant was found in the selected projects; the answer is based on the model's general knowledge.</value></data>
+  <data name="Svc_ChatRetrievalFailed" xml:space="preserve"><value>The project search failed: {0}</value></data>
+  <data name="Svc_ChatInvalidCitationsWarning" xml:space="preserve"><value>The answer cites sources that were not retrieved: {0}. They are marked as unverified.</value></data>
+  <data name="Svc_ChatNoCitationsWarning" xml:space="preserve"><value>The answer cites none of the retrieved sources; verify it against the evidence before relying on it.</value></data>
+  <data name="Svc_ChatUnknownFilesWarning" xml:space="preserve"><value>The answer mentions files that are not part of the retrieved evidence: {0}.</value></data>
+  <data name="Svc_ChatContextTooSmall" xml:space="preserve"><value>The context window of the model is too small for all retrieved passages; the lowest-ranked ones were left out.</value></data>
+  <data name="Svc_ChatMemoryTooLong" xml:space="preserve"><value>The memory may contain at most {0} characters.</value></data>
+  <data name="Svc_ChatMemoryNotAllowed" xml:space="preserve"><value>Memory notes are not enabled by an administrator.</value></data>
+  <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Secret-like values were replaced in the memory before it was saved.</value></data>
+  <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>The memory notes did not fit into the memory budget and were shortened for this answer.</value></data>
+  <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>There is no answer to regenerate in this conversation.</value></data>
 </root>

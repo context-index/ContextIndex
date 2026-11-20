@@ -35,7 +35,7 @@ public sealed class ChatEndpointProviderTests(ChatFixture fixture) : IClassFixtu
             var body = await new StreamReader(http.Request.Body).ReadToEndAsync();
             requests.Enqueue(("/api/chat", body, http.Request.Headers.Authorization.ToString()));
             http.Response.ContentType = "application/x-ndjson";
-            foreach (var part in new[] { "Orders are cancelled ", "within 14 days [S1]." })
+            foreach (var part in new[] { "Orders are cancelled ", "within 14 days [P1]." })
                 await http.Response.WriteAsync(JsonSerializer.Serialize(new { message = new { role = "assistant", content = part }, done = false }) + "\n");
             await http.Response.WriteAsync("""{"done":true,"prompt_eval_count":321,"eval_count":12}""" + "\n");
         });
@@ -45,7 +45,7 @@ public sealed class ChatEndpointProviderTests(ChatFixture fixture) : IClassFixtu
             var body = await new StreamReader(http.Request.Body).ReadToEndAsync();
             requests.Enqueue(("/v1/chat/completions", body, http.Request.Headers.Authorization.ToString()));
             http.Response.ContentType = "text/event-stream";
-            foreach (var part in new[] { "Refunds go to ", "the original payment method [S1]." })
+            foreach (var part in new[] { "Refunds go to ", "the original payment method [P1]." })
                 await http.Response.WriteAsync("data: " + JsonSerializer.Serialize(new { choices = new[] { new { delta = new { content = part } } } }) + "\n\n");
             await http.Response.WriteAsync("data: " + """{"choices":[],"usage":{"prompt_tokens":400,"completion_tokens":9}}""" + "\n\n");
             await http.Response.WriteAsync("data: [DONE]\n\n");
@@ -74,16 +74,16 @@ public sealed class ChatEndpointProviderTests(ChatFixture fixture) : IClassFixtu
         var events = await fixture.AskAsync(alice, conversation.Conversation.Id, "How are orders cancelled?");
         var done = Assert.Single(events, e => e.IsTerminal);
         Assert.Equal(ChatStreamEventTypes.Done, done.Type);
-        Assert.Equal("Orders are cancelled within 14 days [S1].", done.Message!.Content);
+        Assert.Equal("Orders are cancelled within 14 days [P1].", done.Message!.Content);
         Assert.Equal(321, done.Message.PromptTokens);
         Assert.Equal(12, done.Message.CompletionTokens);
-        Assert.Equal(["S1"], done.Message.Citations.Select(c => c.Id));
+        Assert.Equal(["P1"], done.Message.Citations.Select(c => c.Id));
 
         var request = JsonDocument.Parse(requests.Last(r => r.Path == "/api/chat").Body).RootElement;
         Assert.Equal("qwen3:4b", request.GetProperty("model").GetString());
         Assert.True(request.GetProperty("stream").GetBoolean());
         Assert.Equal("system", request.GetProperty("messages")[0].GetProperty("role").GetString());
-        Assert.Contains("<source id=\"S1\"", request.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString(), StringComparison.Ordinal);
+        Assert.Contains("<source id=\"P1\"", request.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString(), StringComparison.Ordinal);
         Assert.Equal(new ChatSettings().ContextLength, request.GetProperty("options").GetProperty("num_ctx").GetInt32());
     }
 
@@ -101,7 +101,7 @@ public sealed class ChatEndpointProviderTests(ChatFixture fixture) : IClassFixtu
             var alice = await fixture.ScopeAsync(fixture.AliceId);
             var conversation = await fixture.CreateAsync(alice, ChatScopeModes.Project, "orders");
             var done = Assert.Single(await fixture.AskAsync(alice, conversation.Conversation.Id, "Where do refunds go?"), e => e.IsTerminal);
-            Assert.Equal("Refunds go to the original payment method [S1].", done.Message!.Content);
+            Assert.Equal("Refunds go to the original payment method [P1].", done.Message!.Content);
             Assert.Equal(9, done.Message.CompletionTokens);
             var request = requests.Last(r => r.Path == "/v1/chat/completions");
             Assert.Equal("Bearer sk-local-test-key-1234567890", request.Authorization);

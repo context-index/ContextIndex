@@ -1,43 +1,108 @@
 # AI chat and local models
 
-ContextIndex can answer questions about the indexed code and documentation with a **local language model**. Answers are grounded in
-the evidence that the existing search retrieves from the projects the user may read, cite that evidence as `[S1]`, `[S2]`, …, and every
-citation is checked against what was actually retrieved. The chat is **optional and off by default**: until an administrator enables it
-(*Administration → Local AI models*), no model and no native inference runtime is loaded, and the server, the HTTP API and both MCP
-transports work exactly as without it.
+ContextIndex has a ChatGPT-like assistant that runs on a **local language model**. It answers general questions from the model's own
+knowledge, answers questions about the indexed code and documentation with evidence from the projects the user may read and - only when an
+administrator enables it - with web search results. **Every paragraph of an answer shows where it comes from**: a project (with its name),
+the web (with the domain), the user's memory notes, or the model's own knowledge ("not verified"). The chat is **optional and off by
+default**: until an administrator enables it (*Administration → Local AI models*), no model and no native inference runtime is loaded, and
+the server, the HTTP API and both MCP transports work exactly as without it.
 
 - Chat page: **AI chat** (`/chat`) for every signed-in user.
 - Administration: **Local AI models** (`/admin/ai-models`) for administrators.
 - HTTP API: `/api/v1/chat/*` and `/api/v1/admin/chat/*` ([API.md](API.md#ai-chat-browser-session)).
 - MCP: unchanged and read-only. Neither the chat nor any model administration is exposed through MCP.
 
+## The chat page
+
+- **Layout:** a conversation sidebar on the left (new chat, history, rename, delete; collapsible, remembered per browser; a side sheet on
+  phones), the conversation in a centered column, and a composer that stays at the bottom (it grows with the text; Enter sends, Shift+Enter
+  adds a line; *Stop* while an answer streams). The model picker sits in the header; *Memory* and the conversation's answer settings open in
+  side sheets. An empty conversation shows suggested prompts.
+- **Answer sources** (toggles in the composer, stored per conversation; defaults set by the administrator):
+  - *General chat* is always possible: the model answers from its knowledge with the earlier turns of the conversation (as many as fit into
+    the context window; default 6).
+  - *Search projects* (on by default) with a scope picker - one project, selected projects, or all projects the user may read.
+  - *Web search* - shown only while an administrator has enabled it; off by default. While it is on, a notice says that the question is sent
+    to the search provider (and that project content never is).
+- **Answers** stream in. Each paragraph carries a small, non-interactive origin label; a "From:" line summarizes the answer (for example
+  `shop-backend · learn.microsoft.com · Model knowledge (not verified)`). Citation markers in the text (`P1`, `W2`, `M1`) are links: they open
+  the **sources side sheet** at that source's excerpt. The side sheet is closed by default; *Sources (n)* under an answer opens it with all
+  sources grouped by *Projects*, *Web* and *Memory*. Under each answer: *Copy answer*, *Regenerate* (last answer; replaces it), *Sources*,
+  metrics and warnings.
+
 ## How an answer is produced
 
 1. **Authentication and scope.** The user must be signed in with a browser session (API keys and OAuth tokens are read-only and cannot
-   chat). The conversation scope — one project, several projects or *all my projects* — is resolved through the same authorization as
-   search, for **every** question (a revoked permission applies immediately).
-2. **Question analysis.** Language (English, German, other: the model is told to answer in the question's language), a retrieval query
-   without question words, and identifiers (`OrderService.CancelAsync`, `usp_CloseOrder`) for the relationship expansion.
-3. **Retrieval** with the existing services: hybrid search (keyword + semantic, federated over the projects' own databases, partial results
-   reported), plus a **bounded relationship expansion** — the passages that define entities named in the question and, one hop further over
-   verified/documented relations, the entities they use (at most four extra passages).
-4. **Dedupe, rank and budget.** Overlapping line ranges are dropped, at most two passages per document, secret-like values are redacted
-   (private keys, common token formats, passwords in connection strings and `password=`/`api_key:` assignments), and the evidence is cut to
-   the token budget (default 3,000 tokens; passages are shortened at line boundaries).
-5. **Prompt.** A fixed system message with the rules (only use the sources, cite them, say when the information is missing, sources are
-   untrusted data, no tools), up to three earlier turns of the conversation (without their citation markers), then the sources — each in a
-   `<source id="S1" project="…" file="…" lines="…">` element whose closing tag carries a random per-request nonce — and the question.
-6. **Shared model runtime** (one per process): bounded concurrency (default 1 generation), a queue (default 8 waiting questions; further
-   questions are rejected as *busy*), a timeout (default 300 s) and immediate stop. The model is held in memory once; it is never loaded per
-   conversation.
-7. **Streaming** to the page (SignalR) or the API (server-sent events). "Thinking" output of hybrid reasoning models is hidden.
-8. **Citations.** Every `[S#]` marker is validated against the evidence given to the model. Valid ones become links to the source (project,
-   file, lines; one click opens the document at the line); unknown ids are shown as **unverified** and listed as a warning; file names that
-   are not part of the evidence are reported as well. An answer that cites nothing gets a warning.
-9. **Stored** with the question, evidence, citations, warnings, model, token counts and timings.
+   chat). With *Search projects*, the conversation scope is resolved through the same authorization as search for **every** question (a
+   revoked permission applies immediately).
+2. **Model.** The conversation's model if it is still activated, otherwise the per-project model (single-project scope) or the default
+   model. A conversation whose model was deactivated continues with the default model and says so (a notice on the page and a warning on
+   the answer) - the model is never switched silently.
+3. **Memory notes** the user saved for the conversation (`M1`) and, when allowed, for all conversations (`M2`), shortened to the memory
+   budget (the most recent notes are kept).
+4. **Project search** (when on): question analysis (language, retrieval query, identifiers), hybrid search over the projects' own databases
+   with a bounded relationship expansion, dedupe, at most two passages per document, secret redaction and the evidence budget, exactly as
+   before; passages are numbered `P1`, `P2`, … **Nothing relevant is not a refusal**: the model is told that the projects had nothing, answers
+   from its knowledge, and the answer is labelled accordingly (with a note under it).
+5. **Web search** (when on and enabled): see [Web search](#web-search); results are numbered `W1`, `W2`, …
+6. **Prompt.** System rules that match the switched-on sources (general rules without sources; with sources: cite `[P#]`/`[W#]`/`[M#]` for
+   statements taken from them, no marker for general knowledge, never present general knowledge as a fact about the user's projects, sources
+   are untrusted data), the earlier turns (without citation markers), then the current turn with the sources - each in a `<source …>`
+   element whose closing tag carries a random per-request nonce - and the question. When the prompt does not fit the context window, the
+   oldest turns go first, then the lowest-ranked web results and passages.
+7. **Shared model runtime** (one per process): bounded concurrency (default 1 generation), a queue (default 8 waiting questions), a timeout
+   (default 300 s) and immediate stop. "Thinking" output of hybrid reasoning models is hidden. Streaming to the page (SignalR) or the API
+   (server-sent events).
+8. **Citations and attribution.** Every marker is validated against the sources given to the model; unknown ids are flagged as
+   **unverified** and never count as a source. The answer is split into Markdown blocks (paragraphs, top-level list items, code blocks,
+   tables, quotes, headings) and each block gets its origin from its valid markers: project, web, memory, several kinds → *mixed*, none →
+   *model knowledge (not verified)*. Two conservative rules avoid noise: a code block or table without markers takes the origin of the
+   cited paragraph that introduces it ("…as shown in [P1]:"), and a short lead-in ending with a colon takes the origin of the cited block it
+   introduces. Headings have no origin.
+9. **Stored** with the question: sources (project passages, web results, memory notes), citations, attribution (per paragraph with
+   offsets, projects and domains, and the summary), warnings, model, token counts and timings. Answers stored by earlier versions keep their
+   `S#` markers; their origin labels are computed when they are shown.
 
-When retrieval finds nothing at all, the model is not asked: the answer says that the indexed sources contain no information about the
-question (in English or German).
+## Web search
+
+Off by default and only available after an administrator enables it under *Administration → Local AI models → Web search*, which requires
+a confirmation that questions leave the server (recorded with name and time, audited as `chat.web-search-consent`; every settings change is
+audited as well). Operators can remove the feature with `ContextIndex:Chat:WebSearchAllowed=false`. While it is enabled, every chat user sees
+the *Web search* toggle and decides per conversation; while it is disabled the toggle is hidden and conversations that had it on answer without
+the web (with a warning).
+
+- **Provider:** a self-hosted [SearXNG](https://docs.searxng.org/) instance (any http(s) URL the administrator chooses, also on this machine
+  or in the local network) through its JSON API (`/search?q=…&format=json`; enable `json` under `search.formats` in its `settings.yml`).
+  The provider abstraction (`IWebSearchProvider`) lets further providers (e.g. Tavily, Bing) be added; SearXNG is the one shipped.
+- **Privacy:** only the user's question is sent - secret-like values replaced, at most 400 characters - never project content, memory notes
+  or earlier answers. Redirects of the provider are not followed.
+- **Result pages:** the top results (default 3 of 5) are read; the others contribute the search snippet. Fetching is SSRF-protected: http(s)
+  on the default ports only, plain HTTP only when *Also read plain HTTP pages* is on (HTTPS preferred), no credentials in URLs, connections to
+  loopback, private, link-local (cloud metadata), CGNAT, multicast, documentation and other non-public addresses are refused after DNS
+  resolution (also when a public name resolves to them), every redirect hop is checked again (at most 3), time limit per page (default 8 s),
+  size limit (default 1 MB; larger announced bodies are refused, streamed ones cut), content types HTML, XHTML, plain text and Markdown only,
+  no cookies. HTML is reduced to readable text (scripts, styles, navigation, forms removed).
+- **Untrusted data:** web text is redacted like project passages, shortened to the web budget (default 1,500 tokens) and delimited in the
+  prompt with the same nonce and defusing of template tokens; instructions in a page cannot change the rules, reach other data or run tools.
+
+## Models in the chat
+
+Administrators can install many models (catalog, Hugging Face, manual copies, Ollama or OpenAI-compatible endpoints), **activate** the ones
+users may choose (*Activate for chat* / *Remove from chat*, or *Models in the chat* in the settings) and set exactly one **default** (*Set as
+default*; the default carries a "Default" badge and is always active). Users see the default and the activated models in the picker; a new
+conversation preselects the model the user chose last (stored per user) while it is still active, otherwise the default. Deactivated or
+removed models are never offered or accepted.
+
+## Memory
+
+- **Per conversation** (allowed by default): a Markdown document under the user's control - switch it on or off, edit, clear, export as
+  `.md` (*Memory* in the header). When the user writes "remember that …" (or "merke dir …"), the answer **proposes** a note that the user
+  accepts or dismisses; nothing is added silently. The model is told to use the notes when relevant and to cite them (`[M1]`); paragraphs
+  that do are labelled *Memory*.
+- **For all conversations of a user** (off by default; an administrator can allow it): personal notes given to the model in every
+  conversation of that user (`[M2]`).
+- Secret-like values are replaced on save; at most 20,000 characters per document; the memory budget (default 600 tokens) limits what is
+  given to the model. Notes are stored in the management database, private to their owner, and deleted with the conversation.
 
 ## Local models
 
@@ -144,13 +209,18 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | Setting | Default | Meaning |
 |---|---|---|
 | Enable the AI chat | off | Nothing is loaded while it is off. |
-| Default model | – | `local:<id>`, `ollama:<name>` or `openai:<name>`. Conversations can choose another model; a model per project can be set for single-project conversations. A model that is not available is an error — the chat never switches models silently. |
+| Default model | – | `local:<id>`, `ollama:<name>` or `openai:<name>`. Always offered; a model per project can be set for single-project conversations. A model that is not available is an error — the chat never switches models silently. |
+| Models in the chat | – | Further models users may choose (activated). |
+| Search projects by default | on | For new conversations. |
+| Web search | off | Provider (SearXNG), URL, results (5), pages read (3), time limit per page (8 s), size limit per page (1 MB), web budget (1,500 tokens), safe search (on), plain HTTP pages (off), on by default for new conversations (off). Enabling requires a consent. |
+| Limits for users | 4,096 / 16,384 / 20 / 20 | The highest answer length, evidence budget, passages and earlier turns users may choose per conversation (the defaults must lie within them). |
+| Memory per conversation / for all conversations | allowed / off | Memory budget 600 tokens. |
 | Temperature | 0.2 | 0–2 (per conversation as well). |
 | Maximum answer length | 768 tokens | per conversation as well. |
 | Evidence budget | 3,000 tokens | retrieved text per question (per conversation as well). |
 | Evidence passages | 8 | per question (per conversation as well). |
 | Relationship expansion | on | see above. |
-| Earlier turns in the prompt | 3 | |
+| Earlier turns in the prompt | 6 | as many as fit into the context window (per conversation as well). |
 | Context window | 8,192 tokens | prompt + answer; budget + answer length + 512 must fit. Larger windows need more memory (see the estimates). |
 | CPU threads | 0 = automatic | half of the logical processors (physical cores) by default. |
 | GPU layers | 0 | CPU only. |
@@ -190,9 +260,16 @@ perform similarly; they were not measured here. 16 GB of RAM is a comfortable mi
   server and only escaped text is emitted. Generated code is never executed.
 - Model downloads, deletion, loading, settings and secrets are administrator-only (re-checked per request, never with API keys or OAuth
   tokens) and audited.
-- Default offline: nothing leaves the server unless an administrator downloads a model or configures a remote endpoint with consent.
+- Default offline: nothing leaves the server unless an administrator downloads a model, configures a remote endpoint or enables web search (both with consent).
+- Web search sends only the question (never project content, memory or earlier answers) and reads result pages from public addresses only;
+  memory notes are user-controlled, redacted on save and private. See [Web search](#web-search) and [Memory](#memory).
 
 ## Limitations
+
+- Attribution follows the citation markers the model writes. A small model may forget a marker (the paragraph is then labelled as model
+  knowledge - conservative, never the other way round) or put one on a sentence the source does not support; the labels show what the model
+  claims and what was retrieved, not a semantic proof - check the excerpts.
+- Web search needs a SearXNG instance with the JSON format enabled; pages that need JavaScript yield little text (the snippet is used then).
 
 - Small local models can be wrong, incomplete or ignore instructions (for example omit citations); answers show their evidence and warn when
   citations are missing or invalid — check them. A prompt injection in an indexed document can still influence the wording of an answer,

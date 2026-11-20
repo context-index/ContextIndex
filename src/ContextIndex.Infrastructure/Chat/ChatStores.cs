@@ -53,6 +53,14 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
             settings = settings with { RemoteEndpointsConsentBy = actor, RemoteEndpointsConsentAt = DateTimeOffset.UtcNow };
         else if (!settings.AllowRemoteEndpoints) settings = settings with { RemoteEndpointsConsentBy = null, RemoteEndpointsConsentAt = null };
         else settings = settings with { RemoteEndpointsConsentBy = previous.RemoteEndpointsConsentBy, RemoteEndpointsConsentAt = previous.RemoteEndpointsConsentAt };
+        // Likewise the consent that questions are sent to the web search provider.
+        var webConsented = settings.WebSearch.Enabled && !previous.WebSearch.Enabled;
+        settings = settings with
+        {
+            WebSearch = webConsented ? settings.WebSearch with { ConsentBy = actor, ConsentAt = DateTimeOffset.UtcNow }
+                : !settings.WebSearch.Enabled ? settings.WebSearch with { ConsentBy = null, ConsentAt = null }
+                : settings.WebSearch with { ConsentBy = previous.WebSearch.ConsentBy, ConsentAt = previous.WebSearch.ConsentAt },
+        };
         var json = JsonSerializer.Serialize(settings, Json);
         if (row is null) db.Settings.Add(new SettingEntry { Key = Key, Value = json, UpdatedBy = actor });
         else
@@ -75,6 +83,12 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
                 {
                     Actor = actor, ActorId = actorId, Action = "chat.remote-endpoints-consent", Target = "chat",
                     Details = "Consented that questions and retrieved source excerpts may be sent to model endpoints on other machines.",
+                }, cancellationToken);
+            if (webConsented)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = actor, ActorId = actorId, Action = "chat.web-search-consent", Target = "chat",
+                    Details = $"Consented that the questions of users who switch on web search are sent to {settings.WebSearch.Provider} ({settings.WebSearch.Endpoint}).",
                 }, cancellationToken);
         }
         Changed?.Invoke(settings);
@@ -99,6 +113,18 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
         foreach (var property in b.EnumerateObject())
         {
             if (property.Name.StartsWith("remoteEndpointsConsent", StringComparison.Ordinal) || property.Name == "defaults") continue;
+            if (property.Name == "webSearch")
+            {
+                // Nested: every changed value except the consent fields.
+                var oldWeb = a.TryGetProperty("webSearch", out var w) ? w : default;
+                foreach (var item in property.Value.EnumerateObject())
+                {
+                    if (item.Name.StartsWith("consent", StringComparison.Ordinal)) continue;
+                    var was = oldWeb.ValueKind == JsonValueKind.Object && oldWeb.TryGetProperty(item.Name, out var v) ? v.GetRawText() : "null";
+                    if (was != item.Value.GetRawText()) changes.Add($"webSearch.{item.Name}: {was} -> {item.Value.GetRawText()}");
+                }
+                continue;
+            }
             var old = a.TryGetProperty(property.Name, out var value) ? value.GetRawText() : "null";
             var current = property.Value.GetRawText();
             if (old != current) changes.Add($"{property.Name}: {old} -> {current}");

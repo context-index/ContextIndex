@@ -1,0 +1,180 @@
+using ContextIndex.Core.Text;
+using ContextIndex.Modules.Chat.Rag;
+using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Modules.Chat.Web;
+
+/// <summary>A search result as returned by a provider.</summary>
+public sealed record WebSearchHit(string Url, string? Title, string? Snippet);
+
+/// <summary>
+/// A web search provider (SearXNG; further providers such as Tavily or Bing implement this interface and are listed in
+/// <see cref="WebSearchProviders"/>). It receives only the query text - never project content - and must not follow redirects to other hosts.
+/// </summary>
+public interface IWebSearchProvider
+{
+    /// <summary><see cref="WebSearchProviders"/> id.</summary>
+    string Id { get; }
+
+    Task<IReadOnlyList<WebSearchHit>> SearchAsync(string query, WebSearchSettings settings, CancellationToken cancellationToken);
+}
+
+/// <summary>Limits of fetching one result page.</summary>
+public sealed record WebFetchLimits(int MaxBytes, TimeSpan Timeout, bool AllowHttp, int MaxRedirects = 3);
+
+/// <summary>Readable text of a fetched page.</summary>
+public sealed record WebPage(Uri FinalUrl, string? Title, string Text);
+
+/// <summary>A page was not fetched (blocked address or scheme, content type, size, status, timeout); the message is safe to show.</summary>
+public sealed class WebFetchException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>
+/// Fetches result pages from the public internet only: http(s) on the default ports, no credentials in URLs, connections to loopback,
+/// private, link-local and other non-public addresses refused after DNS resolution, redirects followed manually and checked hop by hop,
+/// size, time and content-type limits.
+/// </summary>
+public interface IWebPageFetcher
+{
+    Task<WebPage> FetchAsync(Uri url, WebFetchLimits limits, CancellationToken cancellationToken);
+}
+
+/// <summary>Web results of one question and what to report about them.</summary>
+public sealed record WebSearchOutcome(IReadOnlyList<ChatWebSource> Sources, IReadOnlyList<string> Warnings, string Query);
+
+/// <summary>
+/// Web search for the chat: only the user's question (secret-like values redacted, shortened) is sent to the provider; the top results' pages
+/// are fetched through <see cref="IWebPageFetcher"/> (public internet only), reduced to text, redacted, shortened to the web budget and
+/// numbered <c>W1</c>, <c>W2</c>, ... Results whose page cannot be fetched contribute their snippet.
+/// </summary>
+public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, IWebPageFetcher fetcher, ILogger<WebSearchService> logger)
+{
+    public const int MaxQueryLength = 400;
+
+    /// <summary>The text sent to the search provider: the question only, secret-like values replaced, control characters removed.</summary>
+    public static string BuildQuery(string question)
+    {
+        string text;
+        try { text = SecretRedactor.Redact(question, out _); }
+        catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { text = ""; }
+        text = new string(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+        text = string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return text.Length <= MaxQueryLength ? text : text[..MaxQueryLength];
+    }
+
+    public async Task<WebSearchOutcome> SearchAsync(string question, WebSearchSettings settings, Func<string, int>? countTokens, CancellationToken cancellationToken)
+    {
+        var count = countTokens ?? TokenEstimator.Estimate;
+        var query = BuildQuery(question);
+        var warnings = new List<string>();
+        var provider = providers.FirstOrDefault(p => string.Equals(p.Id, settings.Provider, StringComparison.Ordinal));
+        if (provider is null || query.Length == 0)
+        {
+            warnings.Add(provider is null ? ServiceMessages.ChatWebProviderUnknown : ServiceMessages.ChatNoWebResults);
+            return new WebSearchOutcome([], warnings, query);
+        }
+        IReadOnlyList<WebSearchHit> hits;
+        try
+        {
+            hits = await provider.SearchAsync(query, settings, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Web search with {Provider} failed", provider.Id);
+            warnings.Add(ServiceMessages.Format(ServiceMessages.ChatWebSearchFailed, ex is HttpRequestException or TaskCanceledException or WebFetchException
+                ? ex.Message : ex.GetType().Name));
+            return new WebSearchOutcome([], warnings, query);
+        }
+
+        var results = hits.Select(h => (Hit: h, Uri: ParseResultUrl(h.Url))).Where(r => r.Uri is not null)
+            .DistinctBy(r => r.Uri!.GetLeftPart(UriPartial.Query).TrimEnd('/'), StringComparer.OrdinalIgnoreCase)
+            .Take(settings.MaxResults).ToList();
+        if (results.Count == 0)
+        {
+            warnings.Add(ServiceMessages.ChatNoWebResults);
+            return new WebSearchOutcome([], warnings, query);
+        }
+
+        var limits = new WebFetchLimits(settings.MaxPageKilobytes * 1024, TimeSpan.FromSeconds(settings.PageTimeoutSeconds), settings.AllowHttpPages);
+        var pages = await Task.WhenAll(results.Select((r, i) => i < settings.FetchPages ? FetchAsync(r.Uri!, limits, cancellationToken) : Task.FromResult<(WebPage?, string?)>((null, null))));
+
+        // The budget is shared: fetched pages get equal parts, snippets are short anyway.
+        var perResult = Math.Max(64, settings.BudgetTokens / results.Count);
+        var used = 0;
+        var sources = new List<ChatWebSource>();
+        for (var i = 0; i < results.Count; i++)
+        {
+            var (hit, uri) = results[i];
+            var (page, error) = pages[i];
+            var raw = page is { Text.Length: > 0 } ? page.Text : Clean(hit.Snippet);
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+            string text;
+            bool redacted;
+            try { text = SecretRedactor.Redact(raw, out redacted); }
+            catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { continue; }
+            var allowance = Math.Min(perResult, settings.BudgetTokens - used);
+            if (allowance < 32) break;
+            var truncated = false;
+            if (count(text) > allowance)
+            {
+                text = Shorten(text, allowance, count);
+                truncated = true;
+            }
+            var tokens = count(text);
+            used += tokens;
+            sources.Add(new ChatWebSource
+            {
+                Id = "W" + (sources.Count + 1), Url = (page?.FinalUrl ?? uri!).ToString(), Domain = DomainOf(page?.FinalUrl ?? uri!),
+                Title = Clean(page?.Title) is { Length: > 0 } title ? Limit(title, 200) : Limit(Clean(hit.Title), 200),
+                Snippet = Limit(Clean(hit.Snippet), 500), Text = text, Fetched = page is { Text.Length: > 0 }, FetchError = error, Provider = provider.Id,
+                EstimatedTokens = tokens, Truncated = truncated, Redacted = redacted, RetrievedAt = DateTimeOffset.UtcNow,
+            });
+        }
+        if (sources.Count == 0) warnings.Add(ServiceMessages.ChatNoWebResults);
+        return new WebSearchOutcome(sources, warnings, query);
+    }
+
+    private async Task<(WebPage? Page, string? Error)> FetchAsync(Uri uri, WebFetchLimits limits, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return (await fetcher.FetchAsync(uri, limits, cancellationToken), null);
+        }
+        catch (WebFetchException ex)
+        {
+            return (null, ex.Message);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or InvalidDataException
+                                   && !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogInformation(ex, "Fetching {Host} failed", uri.Host);
+            return (null, ex is TaskCanceledException ? "Timed out." : "The page could not be fetched.");
+        }
+    }
+
+    /// <summary>Only absolute http(s) URLs without credentials are results.</summary>
+    internal static Uri? ParseResultUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) && string.IsNullOrEmpty(uri.UserInfo)
+            ? uri : null;
+
+    public static string DomainOf(Uri uri)
+    {
+        var host = uri.IdnHost;
+        return host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host[4..] : host;
+    }
+
+    private static string Clean(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? "" : string.Join(' ', new string(text.Select(c => char.IsControl(c) && c != '\n' ? ' ' : c).ToArray())
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)).Trim();
+
+    private static string? Limit(string text, int max) => text.Length == 0 ? null : text.Length <= max ? text : text[..max] + "…";
+
+    private static string Shorten(string text, int budget, Func<string, int> count)
+    {
+        var length = Math.Min(text.Length, budget * 4);
+        while (length > 0 && count(text[..length]) > budget) length = length * 3 / 4;
+        var cut = text[..length];
+        var sentence = cut.LastIndexOfAny(['.', '\n']);
+        return (sentence > length / 2 ? cut[..(sentence + 1)] : cut).TrimEnd() + " …";
+    }
+}

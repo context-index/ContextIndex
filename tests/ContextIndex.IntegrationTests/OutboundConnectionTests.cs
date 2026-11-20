@@ -15,7 +15,9 @@ namespace ContextIndex.IntegrationTests;
 /// The only outbound connections besides Git remotes and the OIDC provider: model downloads (size cap before the checksum,
 /// SHA-256 verification, nothing installed on failure), HTTP embedding servers (loopback only unless allowed per
 /// profile, redirects never followed) and the optional update check (off until an administrator enables it or presses
-/// "Check now"; HTTPS to public addresses only; see Updates/UpdateCheckTests and Updates/UpdateDownloadTests).
+/// "Check now"; HTTPS to public addresses only; see Updates/UpdateCheckTests and Updates/UpdateDownloadTests) and the optional chat web
+/// search (off until an administrator enables it with consent; only the question goes to the configured SearXNG instance; result pages from
+/// public addresses only; see Chat/ChatWebSearchTests and Chat/ChatModesTests).
 /// </summary>
 public sealed class OutboundConnectionTests
 {
@@ -188,5 +190,35 @@ public sealed class OutboundConnectionTests
         await Assert.ThrowsAsync<HttpRequestException>(() => embedder.EmbedAsync(["confidential source text"], EmbeddingPurpose.Passage, CancellationToken.None));
         Assert.Equal(1, redirecting.Requests);
         Assert.Equal(0, target.Requests);
+    }
+
+    [Fact]
+    public async Task Web_search_result_pages_are_fetched_from_public_addresses_only()
+    {
+        // The production policy: loopback (literal or via DNS), private and link-local targets are refused before any byte is sent.
+        await using var page = await Chat.LocalHttpServer.StartAsync(async context => await context.Response.WriteAsync("internal page"));
+        var fetcher = new Infrastructure.Chat.Web.WebPageFetcher(new HttpClient(Infrastructure.Updates.OutboundHttp.CreateHandler()),
+            Infrastructure.Updates.OutboundHttp.IsPublic, defaultPortsOnly: false);
+        var limits = new ContextIndex.Modules.Chat.Web.WebFetchLimits(64 * 1024, TimeSpan.FromSeconds(5), AllowHttp: true);
+        foreach (var url in new[] { $"http://127.0.0.1:{page.Port}/", $"http://localhost:{page.Port}/", $"http://[::1]:{page.Port}/", "http://169.254.169.254/latest/meta-data/",
+                     "http://10.0.0.1/", "http://192.168.1.1/" })
+        {
+            var error = await Assert.ThrowsAsync<ContextIndex.Modules.Chat.Web.WebFetchException>(() => fetcher.FetchAsync(new Uri(url), limits, CancellationToken.None));
+            Assert.Contains("not a public internet address", error.Message, StringComparison.Ordinal);
+        }
+        Assert.Empty(page.Requests);
+    }
+
+    [Fact]
+    public async Task Web_search_makes_no_request_until_an_administrator_enables_it()
+    {
+        await using var searxng = await Chat.LocalHttpServer.StartAsync(async context => await context.Response.WriteAsync("{\"results\":[]}"));
+        await using var factory = new Chat.ChatTestFactory();
+        await factory.EnsureAdminAsync();
+        await factory.ConfigureChatAsync(s => s with { WebSearch = new ContextIndex.Modules.Chat.WebSearchSettings { Enabled = false, Endpoint = searxng.BaseUrl } });
+        using var scope = factory.Services.CreateScope();
+        var status = await scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.ChatService>().GetStatusAsync(WebTestFactory.Admin, CancellationToken.None);
+        Assert.False(status.WebSearchAvailable);
+        Assert.Empty(searxng.Requests);
     }
 }

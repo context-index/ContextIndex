@@ -226,6 +226,15 @@ public static class DependencyInjection
         services.AddSingleton<ChatAdministrationService>();
         services.AddSingleton<IChatBackend, OllamaChatBackend>();
         services.AddSingleton<IChatBackend, OpenAiCompatibleChatBackend>();
+        // Web search (off until an administrator enables it with consent): the SearXNG instance is chosen by the administrator (never follows
+        // redirects); result pages are fetched from the public internet only (OutboundHttp: no loopback/private/link-local after DNS resolution).
+        services.AddHttpClient(Chat.Web.SearxngSearchProvider.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
+        services.AddHttpClient(Chat.Web.WebPageFetcher.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(60))
+            .ConfigurePrimaryHttpMessageHandler(Updates.OutboundHttp.CreateHandler);
+        services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebPageFetcher>(sp => new Chat.Web.WebPageFetcher(sp.GetRequiredService<IHttpClientFactory>()));
+        services.AddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchProvider, Chat.Web.SearxngSearchProvider>();
+        services.TryAddSingleton<ContextIndex.Modules.Chat.Web.WebSearchService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         services.TryAddScoped<IAuditLog, AuditLog>();
         return new ContextIndexComposition(options, paths, database, plugins, providers);

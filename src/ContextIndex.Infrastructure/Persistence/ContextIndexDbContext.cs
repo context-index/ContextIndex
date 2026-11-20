@@ -52,6 +52,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<StorageJob> StorageJobs => Set<StorageJob>();
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<ChatUserSettings> ChatUserSettings => Set<ChatUserSettings>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -329,6 +330,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(c => c.Model).HasMaxLength(300);
             e.Property(c => c.ScopeMode).HasMaxLength(16).IsRequired();
             e.Property(c => c.ProjectIdsJson).IsRequired();
+            e.Property(c => c.ProjectSearch).IsRequired();
+            e.Property(c => c.WebSearch).IsRequired();
+            e.Property(c => c.MemoryEnabled).IsRequired();
             e.HasMany(c => c.Messages).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(c => new { c.UserId, c.UpdatedAt });
             e.HasIndex(c => c.UpdatedAt);
@@ -342,7 +346,15 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(m => m.Status).HasMaxLength(16).IsRequired();
             e.Property(m => m.Error).HasMaxLength(2000);
             e.Property(m => m.Model).HasMaxLength(300);
+            e.Property(m => m.MemoryProposal).HasMaxLength(4000);
             e.HasIndex(m => new { m.ConversationId, m.Id });
+        });
+        builder.Entity<ChatUserSettings>(e =>
+        {
+            e.ToTable("ci_chat_user_settings");
+            e.HasKey(u => u.UserId);
+            e.Property(u => u.UserId).HasMaxLength(450);
+            e.Property(u => u.LastModel).HasMaxLength(300);
         });
         builder.Entity<PluginApproval>(e =>
         {

@@ -289,10 +289,12 @@ const visibility = {
     },
 };
 
-// AI chat: Enter sends (Shift+Enter: new line), the log follows new output, code blocks of answers have copy buttons. All handlers are
-// delegated on the document, so they also work for markup that the circuit renders later (answers are rendered server-side).
+// AI chat: Enter sends (Shift+Enter: new line), the composer grows with its text, the log follows new output while the reader is at its end,
+// code blocks of answers have copy buttons and citation links open the sources side sheet (through the registered component). All handlers
+// are delegated on the document, so they also work for markup that the circuit renders later (answers are rendered server-side).
 const chat = {
     bound: false,
+    target: null,
     bindComposer() {
         if (chat.bound) return;
         chat.bound = true;
@@ -303,8 +305,24 @@ const chat = {
             event.preventDefault();
             if (target.form && target.value.trim().length > 0) target.form.requestSubmit();
         });
+        document.addEventListener("input", (event) => {
+            const target = event.target;
+            if (target instanceof HTMLTextAreaElement && target.hasAttribute("data-ci-autosize")) chat.autosize(target);
+        });
+        // Capture phase: a citation opens the sources side sheet instead of the fragment link (before Blazor's link navigation sees the click).
+        document.addEventListener("click", (event) => {
+            const element = event.target instanceof Element ? event.target : null;
+            const citation = element?.closest("a.ci-cite[data-source]");
+            const answer = citation?.closest("[data-message-id]");
+            if (!citation || !answer || !chat.target || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            event.stopPropagation();
+            chat.target.invokeMethodAsync("OpenSourceFromCitation", Number(answer.getAttribute("data-message-id")), citation.getAttribute("data-source"))
+                .catch(() => { /* circuit gone */ });
+        }, true);
         document.addEventListener("click", async (event) => {
-            const button = event.target instanceof Element ? event.target.closest("[data-ci-copy-code]") : null;
+            const element = event.target instanceof Element ? event.target : null;
+            const button = element?.closest("[data-ci-copy-code]");
             if (!button) return;
             const code = button.closest(".ci-md-code")?.querySelector("pre code");
             if (!code) return;
@@ -315,14 +333,32 @@ const chat = {
             setTimeout(() => { button.textContent = label; }, 1600);
         });
     },
-    /** Keeps the end of the chat log (and the composer) in view. */
-    scrollToEnd(id) {
-        const log = document.getElementById(id);
-        const last = log?.lastElementChild;
-        if (!last) return;
-        const rect = last.getBoundingClientRect();
-        if (rect.bottom > window.innerHeight - 160 || rect.top < 0) last.scrollIntoView({ block: "end", behavior: "auto" });
+    /** The component that opens sources for citation links (a DotNetObjectReference). */
+    register(target) { chat.target = target; },
+    unregister() { chat.target = null; },
+    /** Grows a textarea with its content up to its CSS max-height. */
+    autosize(textarea) {
+        if (typeof textarea === "string") textarea = document.getElementById(textarea);
+        if (!textarea) return;
+        textarea.style.height = "auto";
+        textarea.style.height = Math.min(textarea.scrollHeight + 2, 320) + "px";
     },
+    /** Keeps the end of the log in view: always when forced, otherwise only while the reader is (nearly) at the end. */
+    scrollToEnd(id, force) {
+        const scroller = document.getElementById(id);
+        if (!scroller) return;
+        const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        if (force || distance < 160) scroller.scrollTop = scroller.scrollHeight;
+    },
+    isNarrow() { return window.matchMedia("(max-width: 859.98px)").matches; },
+    /** Per-browser view preference (sidebar collapsed); storage may be unavailable. */
+    getPref(name) {
+        try { return localStorage.getItem("ci-chat-" + name); } catch { return null; }
+    },
+    setPref(name, value) {
+        try { localStorage.setItem("ci-chat-" + name, value); } catch { /* ignored */ }
+    },
+    focus(id) { document.getElementById(id)?.focus(); },
 };
 
 window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility, chat };
