@@ -2873,4 +2873,77 @@
   <data name="PluginLicenseTooLarge" xml:space="preserve"><value>الحد الأقصى لحجم ملف الترخيص 64 KB.</value></data>
   <data name="PluginLicenseUploaded" xml:space="preserve"><value>ثُبِّت ملف الترخيص.</value></data>
   <data name="PluginLicenseRemoved" xml:space="preserve"><value>أُزيل الترخيص.</value></data>
+  <data name="Svc_ProjectEmbeddingProfileUnknown" xml:space="preserve"><value>ملف التضمين التعريفي '{0}' غير موجود.</value></data>
+  <data name="Svc_EmbeddingTargetAmbiguous" xml:space="preserve"><value>اختر هدفًا واحدًا فقط: ملف تضمين تعريفي، أو نموذج من الكتالوج، أو الملف التعريفي الافتراضي.</value></data>
+  <data name="Svc_EmbeddingModelUnknown" xml:space="preserve"><value>نموذج التضمين '{0}' غير معروف.</value></data>
+  <data name="Svc_EmbeddingModelNotInstalled" xml:space="preserve"><value>نموذج التضمين '{0}' غير مثبَّت. نزّله أولًا (الإدارة &gt; نماذج التضمين).</value></data>
+  <data name="Svc_EmbeddingModelAdminOnly" xml:space="preserve"><value>يمكن للمسؤولين فقط إضافة نموذج من الكتالوج كملف تضمين تعريفي.</value></data>
+  <data name="Svc_EmbeddingChangeAdminOnly" xml:space="preserve"><value>يمكن للمسؤولين فقط تغيير نماذج التضمين للمشاريع هنا.</value></data>
+  <data name="Svc_EmbeddingChangeNoProjects" xml:space="preserve"><value>اختر مشروعًا واحدًا على الأقل.</value></data>
+  <data name="Svc_EmbeddingChangeSelectionConflict" xml:space="preserve"><value>إما أن تختار مشاريع أو أن تغيّر جميع المشاريع، وليس كليهما.</value></data>
+  <data name="Svc_EmbeddingChangeConfirmationRequired" xml:space="preserve"><value>يتطلب تغيير جميع المشاريع عبارة التأكيد '{0}'.</value></data>
+  <data name="EmbeddingTabModels" xml:space="preserve"><value>النماذج</value></data>
+  <data name="EmbeddingTabProjects" xml:space="preserve"><value>المشاريع</value></data>
+  <data name="EmbeddingChoiceDefault" xml:space="preserve"><value>الافتراضي (حاليًا: {0})</value></data>
+  <data name="EmbeddingChoiceDefaultNone" xml:space="preserve"><value>الافتراضي (لا يوجد ملف تعريفي افتراضي مفعَّل)</value></data>
+  <data name="EmbeddingChoiceDefaultProfile" xml:space="preserve"><value>الإعداد الافتراضي للنظام</value></data>
+  <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>الحالي</value></data>
+  <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>يُنشئ ملفًا تعريفيًا</value></data>
+  <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} بُعد</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0} مقطع بانتظار التضمين · ≈ {1} على هذا الجهاز</value></data>
+  <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>جميع المقاطع لديها بالفعل متجهات من هذا النموذج.</value></data>
+  <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>≈ {0} مقطع في الثانية على هذا الجهاز (التضمين الأولي)</value></data>
+  <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>نزّل النموذج أولًا:</value></data>
+  <data name="EmbeddingChoiceDownloadLink" xml:space="preserve"><value>نماذج التضمين</value></data>
+  <data name="EmbeddingChoiceProfileNotInstalled" xml:space="preserve"><value>النموذج غير مثبَّت بعد؛ تُحسب المتجهات بعد تنزيله.</value></data>
+  <data name="ProjectEmbeddingCreateHint" xml:space="preserve"><value>يتبع الخيار الافتراضي الملف التعريفي الافتراضي للنظام. أما أي نموذج آخر فينطبق على هذا المشروع فقط ويمكن تغييره لاحقًا.</value></data>
+  <data name="ProjectEmbeddingsTitle" xml:space="preserve"><value>نماذج التضمين للمشاريع</value></data>
+  <data name="ProjectEmbeddingsHint" xml:space="preserve"><value>النموذج الذي يستخدمه كل مشروع، ومدى تقدّم تضمينه، وإجراء تغييرات لمشروع واحد أو لعدة مشاريع أو لجميعها.</value></data>
+  <data name="ProjectEmbeddingsSearch" xml:space="preserve"><value>البحث في المشاريع</value></data>
+  <data name="ProjectEmbeddingsSearchPlaceholder" xml:space="preserve"><value>الاسم أو المعرّف أو النموذج</value></data>
+  <data name="ProjectEmbeddingsFilter" xml:space="preserve"><value>النموذج</value></data>
+  <data name="ProjectEmbeddingsAllModels" xml:space="preserve"><value>جميع النماذج</value></data>
+  <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>تتبع الافتراضي</value></data>
+  <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>تغيير المحدد ({0})</value></data>
+  <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>تغيير جميع المشاريع</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} من {1} مشروع</value></data>
+  <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} محدد</value></data>
+  <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>مسح التحديد</value></data>
+  <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>نماذج التضمين للمشاريع</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>تحديد جميع المشاريع المعروضة ({0})</value></data>
+  <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>تحديد {0}</value></data>
+  <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>نموذج التضمين</value></data>
+  <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>آخر فهرسة</value></data>
+  <data name="ProjectEmbeddingsNoModel" xml:space="preserve"><value>لا يوجد نموذج (البحث الدلالي معطَّل)</value></data>
+  <data name="ProjectEmbeddingsNoChunks" xml:space="preserve"><value>لم تتم الفهرسة بعد</value></data>
+  <data name="ProjectEmbeddingsEmbedded" xml:space="preserve"><value>{0} / {1} مقطع لها متجهات</value></data>
+  <data name="ProjectEmbeddingsPending" xml:space="preserve"><value>{0} معلّق · ≈ {1}</value></data>
+  <data name="ProjectEmbeddingsIndexingQueued" xml:space="preserve"><value>الفهرسة في قائمة الانتظار</value></data>
+  <data name="ProjectEmbeddingsChange" xml:space="preserve"><value>تغيير النموذج</value></data>
+  <data name="ProjectEmbeddingsChangeNamed" xml:space="preserve"><value>تغيير نموذج التضمين للمشروع {0}</value></data>
+  <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>لا توجد مشاريع بعد.</value></data>
+  <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>لا يوجد مشروع يطابق البحث أو عامل التصفية.</value></data>
+  <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>تغيير نموذج التضمين للمشروع {0}</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>تغيير نموذج التضمين لـ {0} مشروع</value></data>
+  <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>تغيير نموذج التضمين لجميع المشاريع</value></data>
+  <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>المشاريع المراد تغييرها</value></data>
+  <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>جميع المشاريع</value></data>
+  <data name="ProjectEmbeddingsScopeAllHint" xml:space="preserve"><value>تتحوّل أيضًا المشاريع التي لها ملف تعريفي خاص.</value></data>
+  <data name="ProjectEmbeddingsScopeKeep" xml:space="preserve"><value>الإبقاء على الملفات التعريفية الخاصة</value></data>
+  <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>لا تتحوّل إلا المشاريع التي تتبع الافتراضي؛ أما المشاريع التي لها ملف تعريفي خاص فتحتفظ به.</value></data>
+  <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>نموذج التضمين الجديد</value></data>
+  <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>اختر نموذجًا لمعرفة المشاريع التي ستتغير ومقدار ما يجب إعادة تضمينه.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} مشروع سيتغير · {1} يستخدم هذا النموذج بالفعل · {2} يحتفظ بملفه التعريفي الخاص.</value></data>
+  <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>لن يتغير شيء: المشاريع تستخدم هذا النموذج بالفعل.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>يحتاج {0} مقطع إلى متجهات جديدة – الوقت المقدّر ≈ {1} على هذا الجهاز، ونحو {2} من مساحة تخزين المتجهات الإضافية.</value></data>
+  <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>جميع مقاطع هذه المشاريع لديها بالفعل متجهات من هذا النموذج؛ لا يلزم إعادة تضمين أي شيء.</value></data>
+  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>يُنشأ الملف التعريفي "{0}" من الإعداد المسبق للنموذج.</value></data>
+  <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>تغيير النموذج</value></data>
+  <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>تأكيد: تغيير جميع المشاريع</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>سيتحوّل {0} مشروع إلى {1}. سيُعاد تضمين {2} مقطع (≈ {3}). ويبقى البحث الدلالي في هذه المشاريع غير مكتمل حتى ذلك الحين.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0} مشروع له ملف تعريفي خاص سيحتفظ به.</value></data>
+  <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>اكتب {0} للتأكيد</value></data>
+  <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>تغيير جميع المشاريع</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>تم تغيير نموذج التضمين لـ {0} مشروع.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} مقطع بانتظار التضمين</value></data>
 </root>

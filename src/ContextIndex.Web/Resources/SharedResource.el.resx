@@ -2873,4 +2873,77 @@
   <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Ένα αρχείο άδειας χρήσης έχει μέγεθος έως 64 KB.</value></data>
   <data name="PluginLicenseUploaded" xml:space="preserve"><value>Το αρχείο άδειας χρήσης εγκαταστάθηκε.</value></data>
   <data name="PluginLicenseRemoved" xml:space="preserve"><value>Η άδεια χρήσης αφαιρέθηκε.</value></data>
+  <data name="Svc_ProjectEmbeddingProfileUnknown" xml:space="preserve"><value>Το προφίλ ενσωματώσεων '{0}' δεν υπάρχει.</value></data>
+  <data name="Svc_EmbeddingTargetAmbiguous" xml:space="preserve"><value>Επιλέξτε ακριβώς έναν προορισμό: ένα προφίλ ενσωματώσεων, ένα μοντέλο του καταλόγου ή το προεπιλεγμένο προφίλ.</value></data>
+  <data name="Svc_EmbeddingModelUnknown" xml:space="preserve"><value>Άγνωστο μοντέλο ενσωματώσεων '{0}'.</value></data>
+  <data name="Svc_EmbeddingModelNotInstalled" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων '{0}' δεν είναι εγκατεστημένο. Κάντε πρώτα λήψη του (Διαχείριση &gt; Μοντέλα ενσωματώσεων).</value></data>
+  <data name="Svc_EmbeddingModelAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να προσθέσουν ένα μοντέλο του καταλόγου ως προφίλ ενσωματώσεων.</value></data>
+  <data name="Svc_EmbeddingChangeAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να αλλάζουν εδώ τα μοντέλα ενσωματώσεων των έργων.</value></data>
+  <data name="Svc_EmbeddingChangeNoProjects" xml:space="preserve"><value>Επιλέξτε τουλάχιστον ένα έργο.</value></data>
+  <data name="Svc_EmbeddingChangeSelectionConflict" xml:space="preserve"><value>Είτε επιλέξτε έργα είτε αλλάξτε όλα τα έργα, όχι και τα δύο.</value></data>
+  <data name="Svc_EmbeddingChangeConfirmationRequired" xml:space="preserve"><value>Η αλλαγή όλων των έργων απαιτεί τη φράση επιβεβαίωσης '{0}'.</value></data>
+  <data name="EmbeddingTabModels" xml:space="preserve"><value>Μοντέλα</value></data>
+  <data name="EmbeddingTabProjects" xml:space="preserve"><value>Έργα</value></data>
+  <data name="EmbeddingChoiceDefault" xml:space="preserve"><value>Προεπιλογή (προς το παρόν: {0})</value></data>
+  <data name="EmbeddingChoiceDefaultNone" xml:space="preserve"><value>Προεπιλογή (δεν υπάρχει ενεργοποιημένο προεπιλεγμένο προφίλ)</value></data>
+  <data name="EmbeddingChoiceDefaultProfile" xml:space="preserve"><value>Προεπιλογή συστήματος</value></data>
+  <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>Τρέχον</value></data>
+  <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>Δημιουργεί προφίλ</value></data>
+  <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} διαστάσεις</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0} τμήματα αναμένουν ενσωμάτωση · ≈ {1} σε αυτόν τον υπολογιστή</value></data>
+  <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>Όλα τα τμήματα έχουν ήδη διανύσματα αυτού του μοντέλου.</value></data>
+  <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>≈ {0} τμήματα ανά δευτερόλεπτο σε αυτόν τον υπολογιστή (αρχική δημιουργία ενσωματώσεων)</value></data>
+  <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>Κάντε πρώτα λήψη του μοντέλου:</value></data>
+  <data name="EmbeddingChoiceDownloadLink" xml:space="preserve"><value>Μοντέλα ενσωματώσεων</value></data>
+  <data name="EmbeddingChoiceProfileNotInstalled" xml:space="preserve"><value>Το μοντέλο δεν έχει εγκατασταθεί ακόμη· τα διανύσματα υπολογίζονται μετά τη λήψη του.</value></data>
+  <data name="ProjectEmbeddingCreateHint" xml:space="preserve"><value>Η επιλογή «Προεπιλογή» ακολουθεί το προεπιλεγμένο προφίλ του συστήματος. Ένα άλλο μοντέλο ισχύει μόνο για αυτό το έργο και μπορεί να αλλάξει αργότερα.</value></data>
+  <data name="ProjectEmbeddingsTitle" xml:space="preserve"><value>Μοντέλα ενσωματώσεων των έργων</value></data>
+  <data name="ProjectEmbeddingsHint" xml:space="preserve"><value>Ποιο μοντέλο χρησιμοποιεί κάθε έργο, πόσο έχει προχωρήσει η δημιουργία των ενσωματώσεών του και αλλαγές για ένα, πολλά ή όλα τα έργα.</value></data>
+  <data name="ProjectEmbeddingsSearch" xml:space="preserve"><value>Αναζήτηση έργων</value></data>
+  <data name="ProjectEmbeddingsSearchPlaceholder" xml:space="preserve"><value>Όνομα, id ή μοντέλο</value></data>
+  <data name="ProjectEmbeddingsFilter" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="ProjectEmbeddingsAllModels" xml:space="preserve"><value>Όλα τα μοντέλα</value></data>
+  <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>Ακολουθούν την προεπιλογή</value></data>
+  <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>Αλλαγή επιλεγμένων ({0})</value></data>
+  <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>Αλλαγή όλων των έργων</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} από {1} έργα</value></data>
+  <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} επιλεγμένα</value></data>
+  <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>Απαλοιφή επιλογής</value></data>
+  <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>Μοντέλα ενσωματώσεων των έργων</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>Επιλογή και των {0} εμφανιζόμενων έργων</value></data>
+  <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>Επιλογή του {0}</value></data>
+  <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>Μοντέλο ενσωματώσεων</value></data>
+  <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>Τελευταία ευρετηρίαση</value></data>
+  <data name="ProjectEmbeddingsNoModel" xml:space="preserve"><value>Χωρίς μοντέλο (η σημασιολογική αναζήτηση είναι απενεργοποιημένη)</value></data>
+  <data name="ProjectEmbeddingsNoChunks" xml:space="preserve"><value>Δεν έχει ευρετηριαστεί ακόμη</value></data>
+  <data name="ProjectEmbeddingsEmbedded" xml:space="preserve"><value>{0} / {1} τμήματα με διανύσματα</value></data>
+  <data name="ProjectEmbeddingsPending" xml:space="preserve"><value>{0} σε εκκρεμότητα · ≈ {1}</value></data>
+  <data name="ProjectEmbeddingsIndexingQueued" xml:space="preserve"><value>Ευρετηρίαση σε αναμονή</value></data>
+  <data name="ProjectEmbeddingsChange" xml:space="preserve"><value>Αλλαγή μοντέλου</value></data>
+  <data name="ProjectEmbeddingsChangeNamed" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων του {0}</value></data>
+  <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη έργα.</value></data>
+  <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>Κανένα έργο δεν ταιριάζει με την αναζήτηση ή το φίλτρο.</value></data>
+  <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων του {0}</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων {0} έργων</value></data>
+  <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων όλων των έργων</value></data>
+  <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>Έργα προς αλλαγή</value></data>
+  <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>Όλα τα έργα</value></data>
+  <data name="ProjectEmbeddingsScopeAllHint" xml:space="preserve"><value>Αλλάζουν και τα έργα με δικό τους προφίλ.</value></data>
+  <data name="ProjectEmbeddingsScopeKeep" xml:space="preserve"><value>Διατήρηση δικών τους προφίλ</value></data>
+  <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>Αλλάζουν μόνο τα έργα που ακολουθούν την προεπιλογή· τα έργα με δικό τους προφίλ το διατηρούν.</value></data>
+  <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>Νέο μοντέλο ενσωματώσεων</value></data>
+  <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>Επιλέξτε ένα μοντέλο για να δείτε ποια έργα αλλάζουν και πόσες ενσωματώσεις πρέπει να δημιουργηθούν ξανά.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} έργα αλλάζουν · {1} χρησιμοποιούν ήδη αυτό το μοντέλο · {2} διατηρούν το δικό τους προφίλ.</value></data>
+  <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Δεν αλλάζει τίποτα: τα έργα χρησιμοποιούν ήδη αυτό το μοντέλο.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0} τμήματα χρειάζονται νέα διανύσματα – εκτίμηση ≈ {1} σε αυτόν τον υπολογιστή, περίπου {2} επιπλέον αποθηκευτικού χώρου διανυσμάτων.</value></data>
+  <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Όλα τα τμήματα αυτών των έργων έχουν ήδη διανύσματα αυτού του μοντέλου· δεν χρειάζονται νέες ενσωματώσεις.</value></data>
+  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>Το προφίλ "{0}" δημιουργείται από τις προκαθορισμένες ρυθμίσεις του μοντέλου.</value></data>
+  <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Αλλαγή μοντέλου</value></data>
+  <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Επιβεβαίωση: αλλαγή όλων των έργων</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0} έργα μεταβαίνουν στο {1}. Δημιουργούνται νέες ενσωματώσεις για {2} τμήματα (≈ {3}). Μέχρι τότε, η σημασιολογική αναζήτηση σε αυτά τα έργα είναι ελλιπής.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0} έργα με δικό τους προφίλ το διατηρούν.</value></data>
+  <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>Πληκτρολογήστε {0} για επιβεβαίωση</value></data>
+  <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Αλλαγή όλων των έργων</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων άλλαξε για {0} έργα.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} τμήματα αναμένουν ενσωμάτωση</value></data>
 </root>

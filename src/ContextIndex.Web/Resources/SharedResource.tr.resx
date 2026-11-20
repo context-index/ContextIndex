@@ -2873,4 +2873,77 @@
   <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Bir lisans dosyası en fazla 64 KB olabilir.</value></data>
   <data name="PluginLicenseUploaded" xml:space="preserve"><value>Lisans dosyası kuruldu.</value></data>
   <data name="PluginLicenseRemoved" xml:space="preserve"><value>Lisans kaldırıldı.</value></data>
+  <data name="Svc_ProjectEmbeddingProfileUnknown" xml:space="preserve"><value>'{0}' embedding profili mevcut değil.</value></data>
+  <data name="Svc_EmbeddingTargetAmbiguous" xml:space="preserve"><value>Tam olarak bir hedef seçin: bir embedding profili, bir katalog modeli veya varsayılan profil.</value></data>
+  <data name="Svc_EmbeddingModelUnknown" xml:space="preserve"><value>Bilinmeyen embedding modeli: '{0}'.</value></data>
+  <data name="Svc_EmbeddingModelNotInstalled" xml:space="preserve"><value>'{0}' embedding modeli kurulu değil. Önce modeli indirin (Yönetim &gt; Embedding modelleri).</value></data>
+  <data name="Svc_EmbeddingModelAdminOnly" xml:space="preserve"><value>Bir katalog modelini embedding profili olarak yalnızca yöneticiler ekleyebilir.</value></data>
+  <data name="Svc_EmbeddingChangeAdminOnly" xml:space="preserve"><value>Projelerin embedding modellerini burada yalnızca yöneticiler değiştirebilir.</value></data>
+  <data name="Svc_EmbeddingChangeNoProjects" xml:space="preserve"><value>En az bir proje seçin.</value></data>
+  <data name="Svc_EmbeddingChangeSelectionConflict" xml:space="preserve"><value>Ya projeleri seçin ya da tüm projeleri değiştirin; ikisini birden değil.</value></data>
+  <data name="Svc_EmbeddingChangeConfirmationRequired" xml:space="preserve"><value>Tüm projeleri değiştirmek için '{0}' onay ifadesi gereklidir.</value></data>
+  <data name="EmbeddingTabModels" xml:space="preserve"><value>Modeller</value></data>
+  <data name="EmbeddingTabProjects" xml:space="preserve"><value>Projeler</value></data>
+  <data name="EmbeddingChoiceDefault" xml:space="preserve"><value>Varsayılan (şu anda: {0})</value></data>
+  <data name="EmbeddingChoiceDefaultNone" xml:space="preserve"><value>Varsayılan (etkin varsayılan profil yok)</value></data>
+  <data name="EmbeddingChoiceDefaultProfile" xml:space="preserve"><value>Sistem varsayılanı</value></data>
+  <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>Geçerli</value></data>
+  <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>Profil oluşturur</value></data>
+  <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} boyut</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>Embedding bekleyen parça: {0} · bu makinede ≈ {1}</value></data>
+  <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>Tüm parçalar zaten bu modelin vektörlerine sahip.</value></data>
+  <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>Bu makinede saniyede ≈ {0} parça (ilk embedding oluşturma)</value></data>
+  <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>Önce modeli indirin:</value></data>
+  <data name="EmbeddingChoiceDownloadLink" xml:space="preserve"><value>Embedding modelleri</value></data>
+  <data name="EmbeddingChoiceProfileNotInstalled" xml:space="preserve"><value>Model henüz kurulu değil; vektörler model indirildikten sonra hesaplanır.</value></data>
+  <data name="ProjectEmbeddingCreateHint" xml:space="preserve"><value>Varsayılan seçeneği, sistemin varsayılan profilini izler. Başka bir model yalnızca bu proje için geçerlidir ve daha sonra değiştirilebilir.</value></data>
+  <data name="ProjectEmbeddingsTitle" xml:space="preserve"><value>Projelerin embedding modelleri</value></data>
+  <data name="ProjectEmbeddingsHint" xml:space="preserve"><value>Her projenin hangi modeli kullandığı, embedding oluşturmanın ne kadar ilerlediği ve bir, birkaç veya tüm projeler için değişiklikler.</value></data>
+  <data name="ProjectEmbeddingsSearch" xml:space="preserve"><value>Projelerde ara</value></data>
+  <data name="ProjectEmbeddingsSearchPlaceholder" xml:space="preserve"><value>Ad, kimlik veya model</value></data>
+  <data name="ProjectEmbeddingsFilter" xml:space="preserve"><value>Model</value></data>
+  <data name="ProjectEmbeddingsAllModels" xml:space="preserve"><value>Tüm modeller</value></data>
+  <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>Varsayılanı izleyenler</value></data>
+  <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>Seçilenleri değiştir ({0})</value></data>
+  <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>Tüm projeleri değiştir</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} / {1} proje</value></data>
+  <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} seçili</value></data>
+  <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>Seçimi temizle</value></data>
+  <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>Projelerin embedding modelleri</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>Gösterilen {0} projenin tümünü seç</value></data>
+  <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>Seç: {0}</value></data>
+  <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>Embedding modeli</value></data>
+  <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>Son dizinleme</value></data>
+  <data name="ProjectEmbeddingsNoModel" xml:space="preserve"><value>Model yok (anlamsal arama devre dışı)</value></data>
+  <data name="ProjectEmbeddingsNoChunks" xml:space="preserve"><value>Henüz dizinlenmedi</value></data>
+  <data name="ProjectEmbeddingsEmbedded" xml:space="preserve"><value>{0} / {1} parça vektörlere sahip</value></data>
+  <data name="ProjectEmbeddingsPending" xml:space="preserve"><value>{0} bekliyor · ≈ {1}</value></data>
+  <data name="ProjectEmbeddingsIndexingQueued" xml:space="preserve"><value>Dizinleme kuyrukta</value></data>
+  <data name="ProjectEmbeddingsChange" xml:space="preserve"><value>Modeli değiştir</value></data>
+  <data name="ProjectEmbeddingsChangeNamed" xml:space="preserve"><value>Embedding modelini değiştir: {0}</value></data>
+  <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>Henüz proje yok.</value></data>
+  <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>Aramayla veya filtreyle eşleşen proje yok.</value></data>
+  <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>Embedding modelini değiştir: {0}</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>{0} projenin embedding modelini değiştir</value></data>
+  <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>Tüm projelerin embedding modelini değiştir</value></data>
+  <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>Değiştirilecek projeler</value></data>
+  <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>Tüm projeler</value></data>
+  <data name="ProjectEmbeddingsScopeAllHint" xml:space="preserve"><value>Kendi profili olan projeler de geçiş yapar.</value></data>
+  <data name="ProjectEmbeddingsScopeKeep" xml:space="preserve"><value>Kendi profillerini koru</value></data>
+  <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>Yalnızca varsayılanı izleyen projeler geçiş yapar; kendi profili olan projeler profillerini korur.</value></data>
+  <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>Yeni embedding modeli</value></data>
+  <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>Hangi projelerin değişeceğini ve ne kadar embedding'in yeniden oluşturulması gerektiğini görmek için bir model seçin.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} proje değişir · {1} proje bu modeli zaten kullanıyor · {2} proje kendi profilini korur.</value></data>
+  <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Hiçbir şey değişmez: projeler bu modeli zaten kullanıyor.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0} parçanın yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ {1}, yaklaşık {2} ek vektör depolama alanı.</value></data>
+  <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Bu projelerin tüm parçaları zaten bu modelin vektörlerine sahip; hiçbir embedding'in yeniden oluşturulması gerekmiyor.</value></data>
+  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>"{0}" profili, modelin ön ayarından oluşturulur.</value></data>
+  <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Modeli değiştir</value></data>
+  <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Onay: tüm projeleri değiştir</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0} proje şu modele geçer: {1}. {2} parçanın embedding'i yeniden oluşturulur (≈ {3}). O zamana kadar bu projelerin anlamsal araması eksik kalır.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>Kendi profili olan {0} proje profilini korur.</value></data>
+  <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>Onaylamak için {0} yazın</value></data>
+  <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Tüm projeleri değiştir</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>{0} proje için embedding modeli değiştirildi.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>Embedding bekleyen parça: {0}</value></data>
 </root>
