@@ -415,13 +415,14 @@
     </Footer>
 </Dialog>
 
-<Dialog @bind-Open="remoteConsentOpen" Title="@L["AiRemoteConsentTitle"]" Icon="@Icons.Globe" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-remote-dialog">
+<Dialog @bind-Open="remoteConsentOpen" Title="@L["AiRemoteConsentTitle"]" Icon="@Icons.Globe" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-remote-dialog"
+        OnClose="RemoteDialogClosed">
     <ChildContent>
         <p class="ci-m0">@L["AiRemoteConsentText"]</p>
         <Checkbox Label="@L["AiRemoteConsentCheck"]" @bind-Value="remoteConsent" />
     </ChildContent>
     <Footer>
-        <Button Variant="ButtonVariant.Ghost" OnClick="() => remoteConsentOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Ghost" OnClick="RemoteDialogClosed">@L["Cancel"]</Button>
         <Button Variant="ButtonVariant.Primary" OnClick="ConfirmRemote" Disabled="@(!remoteConsent)">@L["AiAllowRemoteConfirm"]</Button>
     </Footer>
 </Dialog>
@@ -553,13 +554,13 @@
 
     private void SetAllowRemote(bool allow)
     {
-        if (allow && !settings.AllowRemoteEndpoints)
+        // The switch shows the pending choice; it is reverted unless the consent is confirmed.
+        draft = draft with { AllowRemoteEndpoints = allow };
+        if (allow && !settings.AllowRemoteEndpoints && !remoteConsentGiven)
         {
             remoteConsent = false;
             remoteConsentOpen = true;
-            return;
         }
-        draft = draft with { AllowRemoteEndpoints = allow };
     }
 
     private void ConfirmRemote()
@@ -567,6 +568,12 @@
         remoteConsentGiven = true;
         remoteConsentOpen = false;
         draft = draft with { AllowRemoteEndpoints = true };
+    }
+
+    private void RemoteDialogClosed()
+    {
+        remoteConsentOpen = false;
+        if (!remoteConsentGiven) draft = draft with { AllowRemoteEndpoints = settings.AllowRemoteEndpoints };
     }
 
     private void AddProjectModel()

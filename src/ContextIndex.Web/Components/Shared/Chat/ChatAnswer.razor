@@ -126,6 +126,8 @@
     [Parameter] public string? StreamingPhase { get; set; }
     [Parameter] public string? Selected { get; set; }
     [Parameter] public EventCallback<string> OnSelect { get; set; }
+    /// <summary>Path of the page (citation links point to the sources below the answer on this page).</summary>
+    [Parameter] public string BasePath { get; set; } = "/chat";
 
     private string Text => Streaming ? StreamingText ?? "" : Message.Content;
 
@@ -137,7 +139,7 @@
         {
             var sources = Message.Evidence.ToDictionary(e => e.Id, e => $"{e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}", StringComparer.OrdinalIgnoreCase);
             // While streaming, every marker of a retrieved source links already; the final message carries the validated list.
-            return ChatMarkdown.ToHtml(Text, $"src-{Message.Id}-", sources,
+            return ChatMarkdown.ToHtml(Text, $"{BasePath}#src-{Message.Id}-", sources,
                 new ChatMarkdownLabels(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]));
         }
     }

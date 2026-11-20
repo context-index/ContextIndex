@@ -31,6 +31,8 @@ public sealed class AppServerOptions
     public IDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
     /// <summary>Use an existing data directory (e.g. to restart a server on the same data).</summary>
     public string? DataDirectory { get; init; }
+    /// <summary>Additional services registered after the application's (e.g. a deterministic chat provider).</summary>
+    public Action<IServiceCollection>? ConfigureServices { get; init; }
 }
 
 /// <summary>
@@ -211,6 +213,7 @@ public sealed class AppServer : IAsyncDisposable
                 // before any other hosted service (indexing coordinator, maintenance) starts.
                 services.Insert(0, ServiceDescriptor.Singleton<IHostedService, DatabaseInitializerHostedService>());
                 if (options.HashEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
+                options.ConfigureServices?.Invoke(services);
             });
         }
     }

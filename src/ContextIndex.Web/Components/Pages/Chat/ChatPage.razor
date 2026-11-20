@@ -172,13 +172,13 @@
                         }
                         else
                         {
-                            <ChatAnswer @key="message.Id" Message="message" Selected="@(selectedMessage == message.Id ? selectedSource : null)"
+                            <ChatAnswer @key="message.Id" Message="message" Selected="@(selectedMessage == message.Id ? selectedSource : null)" BasePath="@AnswerPath"
                                         OnSelect="id => SelectSource(message.Id, id)" />
                         }
                     }
                     @if (generating && pending is not null)
                     {
-                        <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" />
+                        <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" BasePath="@AnswerPath" />
                     }
                 </div>
 
@@ -291,6 +291,8 @@
     private string? selectedSource;
     private Guid? loadedConversation;
     private DateTime lastRender;
+
+    private string AnswerPath => details is null ? "/chat" : $"/chat/{details.Conversation.Id}";
 
     private bool CanSend => status?.Enabled == true && !generating && !string.IsNullOrWhiteSpace(question)
                             && (scopeMode == ChatScopeModes.All || selectedProjects.Count > 0);
@@ -451,6 +453,9 @@
         stop?.Dispose();
         stop = null;
         await RefreshListAsync();
+        // The first question names the conversation.
+        if (details is not null && conversations.FirstOrDefault(c => c.Id == details.Conversation.Id) is { } summary)
+            details = details with { Conversation = summary };
         StateHasChanged();
         await ScrollToEndAsync();
     }

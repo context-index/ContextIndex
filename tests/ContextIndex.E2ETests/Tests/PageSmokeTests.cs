@@ -41,6 +41,8 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/admin/diagnostics", "Diagnostics" },
         { "/admin/oauth-clients", "OAuth clients" },
         { "/admin/updates", "Updates" },
+        { "/admin/ai-models", "Local AI models" },
+        { "/chat", "AI chat" },
         { "/operations", "Operations dashboard" },
         { "/monitoring/system", "System monitor" },
         { "/monitoring/api", "API analytics" },
@@ -99,7 +101,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         await Expect(navigation.GetByText("Administration")).ToHaveCountAsync(0);
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Settings" })).ToHaveCountAsync(0);
 
-        foreach (var path in new[] { "/admin/settings", "/admin/users", "/admin/audit", "/admin/oauth-clients" })
+        foreach (var path in new[] { "/admin/settings", "/admin/users", "/admin/audit", "/admin/oauth-clients", "/admin/ai-models" })
         {
             await GotoAsync(path);
             await Expect(Page).ToHaveURLAsync(new Regex("/account/denied"));

@@ -1,0 +1,171 @@
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.DependencyInjection;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>
+/// A server whose chat model downloads come from a local, throttled mirror (no internet): the built-in catalog plus one operator catalog entry
+/// (<c>e2e-tiny</c>) that the mirror serves as a small file with a GGUF header and its real SHA-256.
+/// </summary>
+public sealed class AiModelsServerFixture : ServerFixture
+{
+    public const string TinyId = "e2e-tiny";
+    public const string Revision = "fedcba9876543210fedcba9876543210fedcba98";
+    public const string FileName = "e2e-tiny-Q4_K_M.gguf";
+    private string? folder;
+
+    public ChatModelMirror? Mirror { get; private set; }
+    public static string TinySha { get; private set; } = "";
+    public static long TinySize { get; private set; }
+
+    protected override AppServerOptions Options => new()
+    {
+        ConfigureServices = services => services.AddSingleton<IChatBackend, FakeChatBackend>(),
+        Settings = new Dictionary<string, string?>
+        {
+            ["ContextIndex:Chat:DownloadBaseUrl"] = Mirror!.BaseUrl,
+            ["ContextIndex:Chat:AdditionalCatalog:0:Id"] = TinyId,
+            ["ContextIndex:Chat:AdditionalCatalog:0:DisplayName"] = "E2E Tiny (Q4_K_M)",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Provider"] = "ContextIndex tests",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Parameters"] = "0.01B",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Quantization"] = "Q4_K_M",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Description"] = "A small file with a GGUF header served by the test mirror.",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Repository"] = "https://huggingface.co/e2e/tiny-GGUF",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Revision"] = Revision,
+            ["ContextIndex:Chat:AdditionalCatalog:0:FileName"] = FileName,
+            ["ContextIndex:Chat:AdditionalCatalog:0:Sha256"] = TinySha,
+            ["ContextIndex:Chat:AdditionalCatalog:0:SizeBytes"] = TinySize.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["ContextIndex:Chat:AdditionalCatalog:0:ContextLength"] = "4096",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Languages"] = "English",
+            ["ContextIndex:Chat:AdditionalCatalog:0:License"] = "Apache-2.0",
+            ["ContextIndex:Chat:AdditionalCatalog:0:LicenseUrl"] = "https://www.apache.org/licenses/LICENSE-2.0",
+            ["ContextIndex:Chat:AdditionalCatalog:0:Layers"] = "4",
+            ["ContextIndex:Chat:AdditionalCatalog:0:KeyValueHeads"] = "2",
+            ["ContextIndex:Chat:AdditionalCatalog:0:HeadDimension"] = "64",
+        },
+    };
+
+    public override async ValueTask InitializeAsync()
+    {
+        folder = Path.Combine(Path.GetTempPath(), "ci-e2e-mirror-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(folder);
+        var bytes = new byte[6 * 1024 * 1024];
+        new Random(7).NextBytes(bytes);
+        "GGUF"u8.CopyTo(bytes);
+        var file = Path.Combine(folder, FileName);
+        await File.WriteAllBytesAsync(file, bytes);
+        TinySha = Convert.ToHexStringLower(SHA256.HashData(bytes));
+        TinySize = bytes.Length;
+        Mirror = await ChatModelMirror.StartAsync(new Dictionary<string, string> { [$"/e2e/tiny-GGUF/resolve/{Revision}/{FileName}"] = file }, bytesPerSecond: 2L * 1024 * 1024);
+        await base.InitializeAsync();
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (Mirror is not null) await Mirror.DisposeAsync();
+        if (folder is not null) try { Directory.Delete(folder, true); } catch (IOException) { }
+    }
+}
+
+/// <summary>Administration → Local AI models: catalog, license dialog, download with progress, default model, verify, delete, enabling the chat.</summary>
+public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<AiModelsServerFixture>(fixture, playwright), IClassFixture<AiModelsServerFixture>
+{
+    private ILocator Entry(string id) => Page.GetByTestId("ai-catalog-entry").And(Page.Locator($"[data-model='{id}']"));
+
+    [Fact]
+    public async Task The_catalog_shows_pinned_models_with_licenses_sizes_and_compatibility()
+    {
+        await GotoAsync("/admin/ai-models");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Local AI models");
+        foreach (var name in new[] { "Qwen3 4B (Q4_K_M)", "Gemma 3 4B IT (Q4_K_M)", "Phi-4-mini-instruct (Q4_K_M)", "IBM Granite 4.0 Micro 3B (Q4_K_M)", "IBM Granite 3.3 2B Instruct (Q4_K_M)" })
+            await Expect(Page.GetByTestId("ai-catalog-entry").Filter(new() { HasText = name })).ToHaveCountAsync(1);
+        var qwen = Entry("qwen3-4b-q4km");
+        await Expect(qwen).ToContainTextAsync("Apache-2.0");
+        await Expect(qwen).ToContainTextAsync("Qwen/Qwen3-4B-GGUF@bc640142c6");
+        await Expect(qwen).ToContainTextAsync("2.3 GB");
+        await Expect(qwen.GetByTestId("ai-compatibility")).ToBeVisibleAsync();
+        await Expect(Entry("gemma-3-4b-it-q4km")).ToContainTextAsync("Gemma Terms of Use");
+        await Expect(Page.GetByTestId("ai-status")).ToContainTextAsync("not loaded");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task A_model_is_downloaded_after_accepting_its_license_then_used_verified_and_deleted()
+    {
+        await GotoAsync("/admin/ai-models");
+        var entry = Entry(AiModelsServerFixture.TinyId);
+        await entry.GetByTestId("ai-download").ClickAsync();
+        var dialog = Page.GetByTestId("ai-license-dialog");
+        await Expect(dialog.GetByTestId("ai-license-sha")).ToHaveTextAsync(AiModelsServerFixture.TinySha);
+        await Expect(dialog.GetByTestId("ai-license-link")).ToHaveTextAsync("Apache-2.0");
+        var download = dialog.GetByTestId("ai-license-download");
+        await Expect(download).ToBeDisabledAsync();
+        await dialog.GetByTestId("ai-license-accept").CheckAsync();
+        await download.ClickAsync();
+
+        await Expect(entry.GetByTestId("ai-progress")).ToBeVisibleAsync(new() { Timeout = 10_000 });
+        await Expect(entry.GetByTestId("ai-installed-badge")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Expect(entry.GetByTestId("ai-installed-version")).ToContainTextAsync("fedcba9876");
+        await Expect(entry.GetByTestId("ai-installed-version")).ToContainTextAsync("SHA-256 verified");
+
+        await entry.GetByTestId("ai-set-default").ClickAsync();
+        await Expect(Page.GetByTestId("ai-default-model")).ToHaveTextAsync("local:" + AiModelsServerFixture.TinyId);
+        await entry.GetByTestId("ai-verify").ClickAsync();
+        await Expect(Page.GetByText(new Regex("SHA-256 verified: [0-9a-f]{64}"))).ToBeVisibleAsync();
+
+        await entry.GetByTestId("ai-delete").ClickAsync();
+        await ConfirmDialogAsync("Delete");
+        await Expect(entry.GetByTestId("ai-installed-badge")).ToHaveCountAsync(0);
+        await Expect(entry.GetByTestId("ai-download")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Enabling_the_chat_is_an_explicit_administrator_choice()
+    {
+        await GotoAsync("/admin/ai-models");
+        var toggle = Page.GetByTestId("ai-enable");
+        await Expect(toggle).Not.ToBeCheckedAsync();
+        await toggle.CheckAsync();
+        await Expect(Page.GetByText("The AI chat is enabled.")).ToBeVisibleAsync();
+        await GotoAsync("/admin/ai-models");
+        await Expect(Page.GetByTestId("ai-enable")).ToBeCheckedAsync();
+        await Page.GetByTestId("ai-enable").UncheckAsync();
+        await Expect(Page.GetByText("The AI chat is disabled.")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Allowing_remote_endpoints_asks_for_consent()
+    {
+        await GotoAsync("/admin/ai-models");
+        await Page.GetByTestId("ai-allow-remote").CheckAsync();
+        var dialog = Page.GetByTestId("ai-remote-dialog");
+        await Expect(dialog).ToContainTextAsync("source excerpts");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(Page.GetByTestId("ai-allow-remote")).Not.ToBeCheckedAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Screenshots_of_the_models_page_in_light_and_dark_mode()
+    {
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
+        await Page.SetViewportSizeAsync(1600, 1800);
+        await GotoAsync("/admin/ai-models");
+        Directory.CreateDirectory(directory!);
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(400);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"models-{theme}.png") });
+        }
+    }
+}

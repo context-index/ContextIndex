@@ -30,7 +30,10 @@ public static partial class ChatMarkdown
         .Build();
 
     /// <param name="markdown">The answer.</param>
-    /// <param name="anchorPrefix">Prefix of the source anchors (<c>src-{message}-</c>).</param>
+    /// <param name="anchorPrefix">
+    /// Target of the source links without the id: the page path plus the fragment prefix (<c>/chat/{conversation}#src-{message}-</c>). The path is
+    /// needed because the document's base URL is the application root (a bare fragment would navigate there).
+    /// </param>
     /// <param name="sources">Valid source ids with their location (for accessible names).</param>
     public static string ToHtml(string? markdown, string anchorPrefix, IReadOnlyDictionary<string, string> sources, ChatMarkdownLabels labels)
     {
@@ -90,7 +93,7 @@ public static partial class ChatMarkdown
             {
                 var key = id.Value.ToUpperInvariant();
                 if (sources.TryGetValue(key, out var location))
-                    chips.Append("<a class=\"ci-cite\" href=\"#").Append(WebUtility.HtmlEncode(anchorPrefix + key)).Append("\" aria-label=\"")
+                    chips.Append("<a class=\"ci-cite\" href=\"").Append(WebUtility.HtmlEncode(anchorPrefix + key)).Append("\" aria-label=\"")
                         .Append(WebUtility.HtmlEncode($"{labels.Source} {key}: {location}")).Append("\" title=\"").Append(WebUtility.HtmlEncode(location))
                         .Append("\">").Append(key).Append("</a>");
                 else
