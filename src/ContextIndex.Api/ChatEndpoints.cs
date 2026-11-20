@@ -17,6 +17,7 @@ public sealed record SecretRequest(string? Value);
 public sealed record SecretsStatus(bool HuggingFaceToken, bool OpenAiApiKey);
 public sealed record VerifyResult(bool Valid, string Message);
 public sealed record LoadModelRequest(string Model);
+public sealed record DeletedCount(int Deleted);
 
 /// <summary>
 /// AI chat under <c>/api/v1/chat</c> (signed-in browser sessions of the conversation's owner; API keys and OAuth tokens are read-only and cannot
@@ -65,8 +66,8 @@ public static class ChatEndpoints
             .WithSummary("Delete a conversation with all its messages.").Produces(StatusCodes.Status204NoContent);
 
         chat.MapDelete("/conversations", async (HttpContext http, ChatService service) =>
-                Results.Ok(new { deleted = await service.DeleteAllAsync(await http.GetAccessScopeAsync(), http.RequestAborted) }))
-            .WithSummary("Delete all conversations of the caller.");
+                Results.Ok(new DeletedCount(await service.DeleteAllAsync(await http.GetAccessScopeAsync(), http.RequestAborted))))
+            .WithSummary("Delete all conversations of the caller.").Produces<DeletedCount>();
 
         chat.MapPost("/conversations/{id:guid}/messages", async (HttpContext http, ChatService service, Guid id, AskRequest request,
                 IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json) =>
