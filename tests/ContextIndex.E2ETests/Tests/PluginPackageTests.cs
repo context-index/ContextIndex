@@ -146,7 +146,8 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         AllowConsoleError("Validation failed");
         await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "1.0.0"));
         await Expect(Page.GetByTestId("plugin-upload-error")).ToContainTextAsync("not signed");
-        await Expect(Page.Locator("[data-testid=plugin-card]")).ToHaveCountAsync(0);
+        // Only this test's plugin: the other test of the class (shared server) may already have installed its own plugin.
+        await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
 
         // Allowing unverified packages asks for confirmation and shows a warning.
         await policy.CheckAsync(new() { Force = true });
@@ -189,7 +190,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await card.GetByTestId("plugin-uninstall").ClickAsync();
         await ConfirmDialogAsync("Remove");
         await ExpectSnackbarAsync("acme.lines was removed without a restart.");
-        await Expect(Page.Locator("[data-testid=plugin-card]")).ToHaveCountAsync(0);
+        await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToHaveCountAsync(0);
         Assert.False(Directory.Exists(Path.Combine(Server.DataDirectory, "plugins", "acme.lines")));
 
