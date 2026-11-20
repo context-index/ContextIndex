@@ -22,7 +22,7 @@ Other workflows:
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | `ci.yml` | push to `main`/`feature/**`, pull requests, manual, `workflow_call` | build and all test suites on Windows, Linux x64/arm64, macOS arm64; Docker image + Compose (development and production files); workflow policy; vulnerable packages; release-script self-test; SDK pack |
-| `codeql.yml` | push/PR to `main`, weekly | CodeQL C# (`build-mode: none`, security-and-quality) |
+| `codeql.yml` | push/PR to `main`, weekly | CodeQL C# (`build-mode: none`, security-and-quality); results go to Code scanning only when the repository variable `CODE_SCANNING_ENABLED` is `true` (requires code scanning to be enabled; GitHub Code Security for private repositories), otherwise they are kept as the `codeql-csharp-sarif` artifact |
 | `release.yml` | tag `v*`, manual (`tag`, `publish`) | above; a manual run without `publish` is a full dry run |
 | Dependabot | weekly | NuGet, GitHub Actions, Dockerfile and Compose digests (pull requests only) |
 
