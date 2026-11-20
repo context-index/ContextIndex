@@ -38,6 +38,8 @@ public sealed record ChatCatalogModel
     public double SlidingWindowLayerShare { get; init; }
     /// <summary>Appended to the user turn to switch off a "thinking" phase (Qwen3: <c>/no_think</c>).</summary>
     public string? PromptSuffix { get; init; }
+    /// <summary>Repeat the citation rule after the question (<see cref="Rag.PromptBuilder.CitationReminder"/>).</summary>
+    public bool CitationReminder { get; init; } = true;
     /// <summary>Recommended first choice.</summary>
     public bool Recommended { get; init; }
     /// <summary>Additional honest remarks (third-party quantization, gated official repository, quality limits).</summary>
@@ -159,6 +161,8 @@ public static class ChatModelCatalog
             ContextLength = 32768, Languages = "over 29 languages (incl. English and German)",
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/LICENSE",
             Layers = 24, KeyValueHeads = 2, HeadDimension = 64,
+            // With the reminder the 0.5B model answers with bare citation markers only (measured); without it, it writes sentences.
+            CitationReminder = false,
         },
     ];
 

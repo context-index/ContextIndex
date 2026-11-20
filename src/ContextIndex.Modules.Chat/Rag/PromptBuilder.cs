@@ -17,6 +17,13 @@ public sealed record HistoryTurn(string Question, string Answer);
 /// </summary>
 public static partial class PromptBuilder
 {
+    /// <summary>
+    /// Repeats the citation rule after the question (models follow the last instruction best). Only for catalog models where it was verified to
+    /// help: the 0.5B model answers with bare citation markers when it is present. No sample sentence: small models copy examples verbatim.
+    /// </summary>
+    public const string CitationReminder = "\n\nAnswer the question in full sentences, using only the sources above. Mark each statement with the id of " +
+                                           "its source in square brackets, like [S1]. If the sources do not contain the answer, say so.";
+
     public static string LanguageName(string language) => language switch
     {
         "de" => "German",
@@ -64,9 +71,6 @@ public static partial class PromptBuilder
             builder.Append("</source-").Append(nonce).Append(">\n\n");
         }
         builder.Append("Question: ").Append(Neutralize(question.Trim()));
-        // Small models follow the last instruction best: repeat the citation rule after the question.
-        builder.Append("\n\n(Answer only from the sources above and cite every statement with the id of its source, e.g. [S1]. ")
-            .Append("If the sources do not answer the question, say so.)");
         return builder.ToString();
     }
 

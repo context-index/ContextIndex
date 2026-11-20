@@ -244,7 +244,8 @@ public sealed class ChatService(
             }
 
             var evidence = retrieval.Evidence.ToList();
-            var messages = FitPrompt(question, analysis.Language, evidence, history, catalogEntry?.PromptSuffix, settings, effective, backend, model, warnings);
+            var suffix = (catalogEntry?.CitationReminder == true ? PromptBuilder.CitationReminder : "") + (catalogEntry?.PromptSuffix ?? "");
+            var messages = FitPrompt(question, analysis.Language, evidence, history, suffix, settings, effective, backend, model, warnings);
             var stats = new GenerationStats();
             var channel = Channel.CreateUnbounded<ChatStreamEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
             var answer = new StringBuilder();
