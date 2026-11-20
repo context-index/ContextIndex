@@ -98,39 +98,45 @@
         }
     }
 
-    private object Elements() => new
+    private object Elements()
     {
-        nodes = Display.Nodes.Select(n => new
+        // Groups with displayed members are containers (even when only some of their members are loaded).
+        var parents = Display.Nodes.Where(n => n.Parent is not null).Select(n => n.Parent!).ToHashSet(StringComparer.Ordinal);
+        return new
         {
-            id = n.Id,
-            label = Label(n),
-            w = Width(n),
-            tw = Width(n) - 14,
-            parent = n.Parent,
-            kind = n.Node.Kind,
-            category = n.Node.Category,
-            distance = n.Node.Distance,
-            classes = Classes(n),
-        }).ToList(),
-        edges = Display.Edges.Select(e => new
-        {
-            id = e.Id, source = e.Source, target = e.Target,
-            label = e.Kind.Replace('_', ' ') + (e.Count > 1 ? " ×" + e.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""),
-            width = Math.Round(Math.Min(6, 1.2 + Math.Log2(Math.Max(1, e.Count))), 1),
-            classes = string.Join(' ', new[] { Normalize(e.Certainty), e.Declared ? "declared" : null, e.InCycle ? "cycle" : null, e.CrossProject ? "cross" : null }.Where(c => c is not null)),
-        }).ToList(),
-    };
+            nodes = Display.Nodes.Select(n => new
+            {
+                id = n.Id,
+                label = parents.Contains(n.Id) ? LabelOf?.Invoke(n.Node) ?? n.Node.Label : Label(n),
+                w = Width(n),
+                tw = Width(n) - 14,
+                parent = n.Parent,
+                kind = n.Node.Kind,
+                category = n.Node.Category,
+                distance = n.Node.Distance,
+                classes = Classes(n, parents.Contains(n.Id)),
+            }).ToList(),
+            edges = Display.Edges.Select(e => new
+            {
+                id = e.Id, source = e.Source, target = e.Target,
+                label = e.Kind.Replace('_', ' ') + (e.Count > 1 ? " ×" + e.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""),
+                width = Math.Round(Math.Min(6, 1.2 + Math.Log2(Math.Max(1, e.Count))), 1),
+                classes = string.Join(' ', new[] { Normalize(e.Certainty), e.Declared ? "declared" : null, e.InCycle ? "cycle" : null, e.CrossProject ? "cross" : null }.Where(c => c is not null)),
+            }).ToList(),
+        };
+    }
 
     private double Width(DisplayNode n) => Math.Round(Math.Clamp(Label(n).Length * (n.Node.Category == ExplorerCategories.File ? 6.9 : 6.4) + 24, 48, 260));
 
     private string Label(DisplayNode n) =>
         (LabelOf?.Invoke(n.Node) ?? n.Node.Label) + (n.Collapsed && (n.Node.MemberCount > 0 || n.HiddenMembers > 0) ? $" ({Math.Max(n.Node.MemberCount, n.HiddenMembers)})" : "");
 
-    private static string Classes(DisplayNode node)
+    private static string Classes(DisplayNode node, bool hasMembers)
     {
         var classes = new List<string>(6);
-        if (node.IsGroup && !node.Collapsed) classes.Add("group");
-        if (node.IsGroup && node.Collapsed) classes.Add("collapsed leafgroup");
+        if (node.IsGroup && (!node.Collapsed || hasMembers)) classes.Add("group");
+        if (node.IsGroup && node.Collapsed && hasMembers) classes.Add("partial");
+        if (node.IsGroup && node.Collapsed && !hasMembers) classes.Add("collapsed leafgroup");
         if (!node.IsGroup)
         {
             classes.Add(ExplorerDisplay.KindClass(node.Node));

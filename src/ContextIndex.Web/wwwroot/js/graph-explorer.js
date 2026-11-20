@@ -70,6 +70,7 @@ function style() {
                 "text-valign": "center", "color": p.text, "shape": "round-rectangle", "padding": 12,
             },
         },
+        { selector: "node.partial", style: { "border-style": "dotted", "border-color": p.accentSoftBorder } },
         { selector: "node.unresolved", style: { "border-style": "dashed", "color": p.muted } },
         { selector: "node.uncommitted", style: { "border-style": "dotted" } },
         { selector: "node.failed", style: { "border-color": p.error, "border-style": "dashed" } },
@@ -211,6 +212,8 @@ function runLayout(state, { force = false } = {}) {
 }
 
 function fitView(cy) {
+    // The canvas may have been disposed in the meantime (navigation, switch to the table view).
+    if (cy.destroyed()) return;
     cy.resize();
     cy.fit(undefined, 24);
     if (cy.zoom() > 1.4) cy.zoom({ level: 1.4, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });

@@ -50,6 +50,28 @@ documents a fact was found in — a fact counts when at least one evidence docum
 or only by local evidence are labelled `uncommittedOnly` / `localOnly`, impact items reached only through uncommitted relationships
 `pathUncommitted`. See [MCP.md](MCP.md#tools) for the certainty values (`verified`, `documented`, `inferred`, `unknown`).
 
+## Architecture & graph explorer (cookie or API key)
+
+Bounded, read-only graphs for the explorer (see [GRAPH.md](GRAPH.md)). Same authorization as the knowledge endpoints: every
+project is authorized individually (unknown or unreadable projects are a `404`) and read from its own database.
+
+| Method & path | Purpose |
+|---|---|
+| `GET /api/v1/graph/explorer/files?project=&path=&focus=&expand=&direction=both|outgoing|incoming&kind=&relationKind=&maxNodes=&maxEdges=` + graph filters¹ | File graph of one project: source folders and directories (groups, opened lazily with `expand=d:…`), files and the file-level dependencies derived from the relations of the entities they define, plus the database objects they use. `focus` (path, `source/path` or document key) adds a file's outgoing and incoming dependencies. |
+| `GET /api/v1/graph/explorer/architecture?project=&expand=&kind=&relationKind=&maxNodes=&maxEdges=` + graph filters¹ | Architecture map: components (applications, modules, services, workers, API controllers with their endpoints, entry points, data access, database objects, features) grouped by project and module, roles with `roleCertainty`, communication aggregated from member relations (`crossBoundary`). |
+| `GET /api/v1/graph/explorer/knowledge?focus=&project=&depth=&direction=&expand=&kind=&relationKind=&includeStructure=&maxNodes=&maxEdges=` + graph filters¹ | Neighbourhood of an entity (`409` with candidates when the name is ambiguous). `expand=out:{nodeId}` / `in:{nodeId}` / `{nodeId}` adds one level around a node. |
+| `GET /api/v1/graph/explorer/cross-project?project=&focus=&expand=&relationKind=&maxNodes=&maxEdges=` + graph filters¹ | Projects with their database, configured project links (`declared`) and relations resolved across projects, aggregated per project pair; `focus={projectId}` or `expand=p:{projectId}` lists them entity by entity. |
+| `GET /api/v1/graph/explorer/{view}/mermaid?…` | Mermaid flowchart (text/plain) of a view with the same parameters; groups become subgraphs. |
+
+Responses (`ExplorerGraph`) carry `nodes` (stable, project-qualified ids such as `e:shop-db|table:sales.orders`, `f:…` files,
+`d:…` directories, `m:…` modules, `p:…` projects; `parent` for grouping, `collapsed`, `memberCount`, `counts`, `role`,
+`roleCertainty`, `certainty`, `location` with provenance), `edges` (`kind`, strongest `certainty`, `verified`, `inferredOnly`,
+`count` of aggregated relations, `aggregated`, `crossProject`, `crossBoundary`, `inCycle`, `declared` and up to six `evidence`
+rows with document, lines, certainty, resolution and origin), `cycles`, `completeness` (`truncated`, `omittedNodes`,
+`omittedEdges`, `filteredNodes`, `depthLimitReached`, `scanLimitReached`, `unresolvedReferences`, `excludedInferred`, `notes`),
+`projects` and `failedProjects` (partial result when a project's database cannot be read). `maxNodes`, `maxEdges` and `depth`
+are capped by the graph limits of the system settings; at most 40 `expand` values are accepted.
+
 ## Management (browser session; role checks per project)
 
 `GET/POST /api/v1/manage/projects`, `PUT/DELETE /api/v1/manage/projects/{id}`, `POST /api/v1/manage/projects/{id}/index`

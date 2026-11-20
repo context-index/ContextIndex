@@ -138,8 +138,10 @@ internal sealed class ExplorerGraphBuilder(string view, int nodeLimit, int edgeL
         resultNodes = resultNodes.Select(n => n.Parent is not null && !nodes.ContainsKey(n.Parent) ? n with { Parent = null } : n).ToList();
         var candidates = edges.Where(e => nodes.ContainsKey(e.Key.Source) && nodes.ContainsKey(e.Key.Target)).ToList();
         var omittedEdges = edges.Count - candidates.Count;
+        // Under the edge limit, the focus's own relationships come first, then declared links, stronger and more frequent ones.
         var ordered = candidates
-            .OrderBy(e => e.Value.Declared ? 0 : 1)
+            .OrderBy(e => FocusId is not null && (e.Key.Source == FocusId || e.Key.Target == FocusId) ? 0 : 1)
+            .ThenBy(e => e.Value.Declared ? 0 : 1)
             .ThenBy(e => (int)e.Value.Best)
             .ThenByDescending(e => e.Value.Count)
             .ThenBy(e => e.Key.Source, StringComparer.Ordinal).ThenBy(e => e.Key.Target, StringComparer.Ordinal).ThenBy(e => e.Key.Kind, StringComparer.Ordinal)

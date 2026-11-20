@@ -253,7 +253,7 @@ public static class ExplorerLimits
     /// <summary>Documents listed per project for the file tree.</summary>
     public const int MaxFilesScanned = 20000;
     /// <summary>Files whose dependencies are computed in one request (the rest of the tree stays collapsed).</summary>
-    public const int MaxFilesAnalyzed = 600;
+    public const int MaxFilesAnalyzed = 5000;
     /// <summary>Entity keys whose relations are read in one request.</summary>
     public const int MaxKeysScanned = 30000;
     /// <summary>Relation rows read in one request.</summary>

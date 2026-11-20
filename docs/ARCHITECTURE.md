@@ -10,7 +10,7 @@ src/
   ContextIndex.Analyzers            Built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart
   ContextIndex.Modules.Projects     Projects, source folders, links (validation, audit, events)
   ContextIndex.Modules.Indexing     Pipeline, change detection, analyzer host, linker, embeddings, scheduler/queue
-  ContextIndex.Modules.Knowledge    Search, documents, hierarchy, graph traversal, impact analysis, tables
+  ContextIndex.Modules.Knowledge    Search, documents, hierarchy, graph traversal, impact analysis, tables, graph explorer (GRAPH.md)
   ContextIndex.Modules.Identity     Users, roles, project permissions, API keys, access scopes, audit, setup
   ContextIndex.Modules.Reports      Usage metrics, statistics, HTML/PDF reports
   ContextIndex.Modules.Monitoring   Resource monitor, request/MCP analytics, indexing logs, quality, alerts (OBSERVABILITY.md)
