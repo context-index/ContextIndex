@@ -90,7 +90,8 @@ Actions and information must never look alike:
   (rendered as `aria-pressed`, with a check mark or a changed icon in the on state - never color alone).
 - **Information is a badge.** `Badge` and `StatusChip` are never interactive: no click handler, no link, no tab stop. They label state
   ("Default", "In chat", "Installed", "Redacted") next to the actions that change it (for example the default model shows a "Default" badge,
-  every other installed model a "Set as default" button).
+  every other installed model a "Set as default" button). Next to buttons, badges use the soft or outline variants so that they never look
+  like a filled (primary) button.
 - **Filter chips are filters only.** `FilterChip` is either a filter toggle (`Pressed`, check mark when on) or an applied filter with a
   remove button (`OnRemove`). A chip without either throws - use a `Button` for actions. Do not style links or buttons as pills or tags.
 - The AI chat's paragraph origin labels (`.ci-origin`) are information: small, square-cornered labels with an icon, never focusable; the

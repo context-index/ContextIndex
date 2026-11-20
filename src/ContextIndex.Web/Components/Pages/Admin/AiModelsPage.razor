@@ -89,7 +89,7 @@
                                 }
                                 @if (settings.DefaultModel == model.Ref || (installed is not null && settings.DefaultModel == installed.Ref))
                                 {
-                                    <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid" data-testid="ai-default-badge">@L["AiIsDefault"]</Badge>
+                                    <Badge Tone="Tone.Accent" data-testid="ai-default-badge">@L["AiIsDefault"]</Badge>
                                 }
                                 else if (installed is not null && settings.IsActive(installed.Ref))
                                 {
@@ -168,7 +168,7 @@
                         <th scope="col">@L["AiLicense"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </HeaderContent>
                     <RowTemplate Context="model">
-                        <td>@model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid">@L["AiIsDefault"]</Badge> } else if (settings.IsActive(model.Ref)) { <Badge Tone="Tone.Info">@L["AiActiveInChat"]</Badge> }</td>
+                        <td>@model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent">@L["AiIsDefault"]</Badge> } else if (settings.IsActive(model.Ref)) { <Badge Tone="Tone.Info">@L["AiActiveInChat"]</Badge> }</td>
                         <td class="ci-mono">@model.FileName</td>
                         <td>@Ui.Bytes(model.SizeBytes)</td>
                         <td>@SourceLabel(model) @if (!model.Verified) { <Badge Tone="Tone.Warning">@L["AiUnverified"]</Badge> }</td>
