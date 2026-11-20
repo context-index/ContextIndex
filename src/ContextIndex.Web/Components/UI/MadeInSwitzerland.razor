@@ -1,0 +1,32 @@
+@inject IStringLocalizer<SharedResource> L
+@* "Made with ♥ in Switzerland" and the Swiss flag (sidebar footer, sign-in and setup pages). The visible line is decorative
+   (heart icon and flag hidden from assistive technology); the full sentence ("… with love …") is the accessible text.
+   Compact (collapsed sidebar): heart and flag only, the sentence as tooltip and screen-reader text. *@
+<p class="ci-madein @(Compact ? "ci-madein-compact" : "") @Class" data-testid="made-in-switzerland" title="@(Compact ? Sentence : null)">
+    <span class="ci-sr-only">@Sentence</span>
+    <span class="ci-madein-visual" aria-hidden="true">
+        @if (!Compact && Before.Length > 0)
+        {
+            <span>@Before</span>
+        }
+        <Icon Path="@Icons.Heart" Size="12" StrokeWidth="2.2" Class="ci-madein-heart" />
+        @if (!Compact && After.Length > 0)
+        {
+            <span>@After</span>
+        }
+        <img class="ci-madein-flag" src="lib/flag-icons/flags/4x3/ch.svg" alt="" width="16" height="12" decoding="async" />
+    </span>
+</p>
+
+@code {
+    /// <summary>Heart and flag only (collapsed sidebar).</summary>
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string Sentence => L["MadeInSwitzerland"];
+
+    // "Made with {0} in Switzerland": the heart icon takes the place of {0}.
+    private string Template => L["MadeInSwitzerlandVisual"];
+    private string Before => Template.Split("{0}")[0].Trim();
+    private string After => Template.Contains("{0}", StringComparison.Ordinal) ? Template.Split("{0}")[1].Trim() : "";
+}
