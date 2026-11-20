@@ -43,6 +43,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `OAuth:RefreshTokenLifetimeDays` | `14` | Refresh token lifetime (1–365); refresh tokens rotate on use. |
 | `OAuth:SigningCertificatePath`, `OAuth:SigningCertificatePassword` | – | Optional PKCS#12 certificate for token signatures. Default: RSA key generated once in `<data>/keys`, encrypted with Data Protection. |
 | `OAuth:EncryptionCertificatePath`, `OAuth:EncryptionCertificatePassword` | – | Optional PKCS#12 certificate for access token encryption (same default). |
+| `Support:*` | page shown, no links | *Support ContextIndex* page for all users: `Enabled` (`true`; `false` hides the page and its navigation entry), `GitHubSponsors` (account name or `https://github.com/sponsors/...`), `PayPal` (PayPal.Me name or `https://paypal.me/...` / `https://www.paypal.com/...`), `BuyMeACoffee` (page name or URL), `Stripe` (Payment Link `https://buy.stripe.com/...` or `https://donate.stripe.com/...`), `Sponsors` (list of `Name`, optional https `Url`, `Tier` = `gold`/`silver`/`bronze`/`backer`). Only https links on the provider's own hosts are shown; nothing is fetched from the internet. |
 | `Monitoring:*` | enabled, local only | Resource monitor, request analytics, alerts and indexing budgets, see [Monitoring](#monitoring). |
 
 Root-level `AllowedHosts` (ASP.NET Core host filtering): in **local mode** the default `*` is narrowed to

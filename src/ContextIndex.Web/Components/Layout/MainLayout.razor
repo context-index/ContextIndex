@@ -16,6 +16,7 @@
         <AppShell NavCollapsed="navCollapsed" DrawerOpen="drawerOpen" DrawerOpenChanged="v => drawerOpen = v">
             <Sidebar>
                 <SideNav Collapsed="navCollapsed" IsAdministrator="@context.User.IsInRole(Roles.Administrator)" InstanceLabel="@InstanceLabel" Badges="badges"
+                         Hidden="@(Options.Support.Enabled ? null : SupportHidden)"
                          OnNavigate="() => drawerOpen = false">
                     <Switcher><ProjectSwitcher /></Switcher>
                     <Footer>
@@ -69,6 +70,8 @@
 </div>
 
 @code {
+    private static readonly IReadOnlySet<string> SupportHidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "/support" };
+
     private bool navCollapsed;
     private bool drawerOpen;
     private Dictionary<string, string> badges = [];

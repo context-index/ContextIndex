@@ -21,7 +21,7 @@
     <nav aria-label="@L["PrimaryNavigation"]" class="ci-sidenav-nav" data-testid="side-nav">
         @foreach (var section in NavCatalog.Sections)
         {
-            var entries = section.Entries.Where(e => IsAdministrator || !e.AdminOnly).ToList();
+            var entries = section.Entries.Where(e => (IsAdministrator || !e.AdminOnly) && Hidden?.Contains(e.Href) != true).ToList();
             if (entries.Count == 0) continue;
             <div class="ci-sidenav-section">
                 <div class="ci-sidenav-heading" id="@($"nav-{section.LabelKey}")">@L[section.LabelKey]</div>
@@ -54,6 +54,8 @@
 @code {
     [Parameter] public bool Collapsed { get; set; }
     [Parameter] public bool IsAdministrator { get; set; }
+    /// <summary>Entries (by href) that are switched off in this deployment.</summary>
+    [Parameter] public IReadOnlySet<string>? Hidden { get; set; }
     [Parameter] public string InstanceLabel { get; set; } = "";
     /// <summary>Badge text per entry href (e.g. "/indexing" → "1 running").</summary>
     [Parameter] public IReadOnlyDictionary<string, string>? Badges { get; set; }

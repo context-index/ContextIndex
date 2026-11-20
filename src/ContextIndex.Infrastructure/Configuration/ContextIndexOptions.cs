@@ -34,6 +34,9 @@ public sealed class ContextIndexOptions
     public ContextIndex.Modules.Monitoring.MonitoringOptions Monitoring { get; set; } = new();
     /// <summary>Optional update check against GitHub Releases (<c>ContextIndex:Updates</c>, docs/UPDATES.md).</summary>
     public Updates.UpdateOptions Updates { get; set; } = new();
+
+    /// <summary>Support links (donations) and sponsors shown on the support page (<c>ContextIndex:Support</c>).</summary>
+    public SupportOptions Support { get; set; } = new();
     /// <summary>AI chat and local models (<c>ContextIndex:Chat</c>, docs/CHAT.md). The chat itself is enabled by an administrator in the UI.</summary>
     public ContextIndex.Modules.Chat.Models.ChatOptions Chat { get; set; } = new();
 }
