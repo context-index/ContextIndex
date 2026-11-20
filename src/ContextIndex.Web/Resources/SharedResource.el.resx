@@ -3090,4 +3090,23 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Τιμές που μοιάζουν με μυστικά αντικαταστάθηκαν στη μνήμη πριν από την αποθήκευσή της.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Οι σημειώσεις μνήμης δεν χωρούσαν στον προϋπολογισμό μνήμης και συντομεύτηκαν για αυτήν την απάντηση.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Δεν υπάρχει απάντηση προς αναδημιουργία σε αυτήν τη συνομιλία.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Ακολούθηση της προεπιλογής συστήματος</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Τρέχον: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Αλλάζει αυτόματα όταν ένας διαχειριστής αλλάζει την προεπιλογή συστήματος.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>Καρφίτσωμα: {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Καρφιτσωμένο – δεν ακολουθεί μελλοντικές αλλαγές της προεπιλογής.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Μόνο GPU</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Προτεινόμενα</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Δεν έχουν εγκατασταθεί – κάντε πρώτα λήψη</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Ανοίγει Διαχείριση → Μοντέλα ενσωματώσεων σε νέα καρτέλα</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Χρήση αποθηκευμένης σύνδεσης: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} από Συνδέσεις βάσεων δεδομένων, ρόλος {1}. Ο αποθηκευμένος κωδικός πρόσβασης παραμένει στον διακομιστή.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Χειροκίνητη εισαγωγή συμβολοσειράς σύνδεσης</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>Οποιοσδήποτε διακομιστής PostgreSQL με pgvector, και με άλλα διαπιστευτήρια.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Όνομα βάσης δεδομένων διαχείρισης</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Βάση δεδομένων για τα δεδομένα διαχείρισης στον αποθηκευμένο διακομιστή (δημιουργείται από τις μεταναστεύσεις αν δεν υπάρχει). Η σύνδεση χρησιμοποιεί τον αποθηκευμένο χρήστη παροχής· για την επανεκκίνηση αποθηκεύεται κρυπτογραφημένο αντίγραφο, οπότε αποθηκεύστε ξανά αφού αλλάξετε τον κωδικό πρόσβασης της σύνδεσης.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Δεν υπάρχει αποθηκευμένη σύνδεση PostgreSQL</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Αποθηκεύστε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγετε εδώ χωρίς να εισάγετε ξανά τον κωδικό πρόσβασης – ή εισαγάγετε παρακάτω μια συμβολοσειρά σύνδεσης.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Δημιουργία αποθηκευμένης σύνδεσης</value></data>
 </root>

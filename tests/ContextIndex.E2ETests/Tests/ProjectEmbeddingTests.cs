@@ -105,13 +105,23 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
         await SkipFoldersAsync(next);
 
-        // The default is preselected and named; not installed catalog models are disabled with a download link.
+        // "Follow the system default" is preselected and names the current default; the default model is offered once more only as
+        // "Pin …" (never as a second identical card). Not installed catalog models are disabled, grouped and highlighted with a
+        // download link that opens the models page in a new tab.
         var picker = Page.GetByTestId("project-embedding");
         await Expect(Choice(picker, "default")).ToHaveAttributeAsync("data-selected", "true");
-        await Expect(Choice(picker, "default")).ToContainTextAsync("Default (currently: Local multilingual (default))");
+        await Expect(Choice(picker, "default")).ToContainTextAsync("Follow the system default");
+        await Expect(Choice(picker, "default")).ToContainTextAsync("Currently: Local multilingual (default)");
         await Expect(Choice(picker, "default").GetByTestId("embedding-choice-default")).ToHaveTextAsync("Default");
-        await Expect(Choice(picker, "model:embeddinggemma-300m").Locator("input")).ToBeDisabledAsync();
-        await Expect(Choice(picker, "model:embeddinggemma-300m").GetByRole(AriaRole.Link, new() { Name = "Embedding models" })).ToHaveAttributeAsync("href", "/admin/models");
+        await Expect(Choice(picker, "profile:default")).ToContainTextAsync("Pin Local multilingual (default)");
+        await Expect(picker.GetByTestId("embedding-group").Locator("[data-key='profile:default']")).ToHaveCountAsync(0);
+        var gemma = Choice(picker, "model:embeddinggemma-300m");
+        await Expect(gemma.Locator("input")).ToBeDisabledAsync();
+        await Expect(gemma.GetByTestId("embedding-choice-not-installed")).ToHaveAttributeAsync("data-status", "warning");
+        var download = gemma.GetByTestId("embedding-choice-download").GetByRole(AriaRole.Link, new() { Name = "Download" });
+        await Expect(download).ToHaveAttributeAsync("href", "/admin/models");
+        await Expect(download).ToHaveAttributeAsync("target", "_blank");
+        await Expect(picker.Locator("[data-testid=embedding-group][data-group=missing]").Locator("[data-key='model:embeddinggemma-300m']")).ToHaveCountAsync(1);
         var arctic = Choice(picker, "model:snowflake-arctic-embed-l-v2.0");
         await Expect(arctic).ToContainTextAsync("Creates a profile");
         await Expect(arctic.GetByTestId("embedding-choice-estimate")).ToContainTextAsync("chunks per second on this machine");
