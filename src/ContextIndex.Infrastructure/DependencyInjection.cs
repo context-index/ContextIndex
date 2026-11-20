@@ -132,6 +132,15 @@ public static class DependencyInjection
         services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddHttpClient("models", c => c.Timeout = TimeSpan.FromMinutes(60));
+        // Update check and release downloads: HTTPS, manual redirects, no connections to non-public addresses (OutboundHttp).
+        services.AddSingleton(options.Updates);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddHttpClient(Updates.GitHubReleaseClient.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(60))
+            .ConfigurePrimaryHttpMessageHandler(Updates.OutboundHttp.CreateHandler);
+        services.AddSingleton<Updates.GitHubReleaseClient>();
+        services.AddSingleton<Updates.UpdateService>();
+        services.AddSingleton<Updates.UpdateDownloadService>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<Updates.UpdateCheckBackgroundService>();
 
         // Git and source connectors (built-in + approved plugins)
         services.AddSingleton<GitClient>();

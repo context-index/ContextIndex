@@ -32,6 +32,8 @@ public sealed class ContextIndexOptions
     public DataProtectionOptions DataProtection { get; set; } = new();
     /// <summary>Resource monitor, request analytics, alerts and resource budgets (local only unless an OTLP exporter is configured).</summary>
     public ContextIndex.Modules.Monitoring.MonitoringOptions Monitoring { get; set; } = new();
+    /// <summary>Optional update check against GitHub Releases (<c>ContextIndex:Updates</c>, docs/UPDATES.md).</summary>
+    public Updates.UpdateOptions Updates { get; set; } = new();
 }
 
 public sealed class GitOptions

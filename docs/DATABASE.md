@@ -263,9 +263,11 @@ all authorized projects through the same router, so they work across SQLite and 
 The management database is selected as before: *Administration → Database* (provider and connection string, encrypted at rest,
 restart required) or `ContextIndex__Database__Provider=PostgreSql` and `ContextIndex__Database__ConnectionString=…` (takes
 precedence). Switching the management database does **not** migrate data; the new database starts empty. Schema versioning uses EF
-Core migrations per provider (`src/ContextIndex.Infrastructure.*/Migrations`), applied automatically at startup (or with
-`contextindex migrate`); project databases carry their own knowledge schema version (`kn_meta.schema_version`) and are checked and
-completed when they are opened.
+Core migrations per provider (`src/ContextIndex.Infrastructure.*/Migrations`). Who applies them, with which lock and backup, is the
+migration policy in [UPGRADING.md](UPGRADING.md#migration-policy): the web host creates new databases and upgrades SQLite after a
+verified backup; PostgreSQL upgrades need `contextindex migrate --confirm-backup`; other CLI commands and the stdio MCP server never
+upgrade; databases from a newer version are refused. Project databases carry their own knowledge schema version
+(`kn_meta.schema_version`), checked when they are opened (newer or invalid versions make only that project unavailable).
 
 PostgreSQL as management database:
 
@@ -282,8 +284,8 @@ The Docker overlay `compose.postgres.yaml` uses the `pgvector/pgvector:pg17` ima
 
 ## Backup and cleanup
 
-- **SQLite project databases** are files in `<data>/projects`: back them up together with the management database (stop the service,
-  or use `sqlite3 <file> ".backup <target>"` for a consistent online copy of a WAL database).
+- **SQLite project databases** are files in `<data>/projects`: back them up together with the management database and the key ring with
+  `contextindex backup` (consistent online copies via `VACUUM INTO`, verified, with a manifest; see [UPGRADING.md](UPGRADING.md#backup-and-recovery)).
 - **PostgreSQL project databases** are regular databases: `pg_dump -Fc ci_<project>_<hash>` per project; the names are shown to
   administrators on the project page and under *Database connections → Project databases*.
 - Retired and failed databases stay until an administrator removes them; rows a project left in the shared tables after moving are

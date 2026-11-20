@@ -27,7 +27,7 @@ public static class ReleaseChannels
 /// <param name="Repository">GitHub repository (<c>owner/name</c>) the release was built from; null for development builds.</param>
 public sealed record ProductBuild(
     string Version,
-    SemanticVersion Semantic,
+    [property: System.Text.Json.Serialization.JsonIgnore] SemanticVersion Semantic,
     string? Commit,
     DateTimeOffset? BuildTimestamp,
     bool BuildTimestampApproximate,

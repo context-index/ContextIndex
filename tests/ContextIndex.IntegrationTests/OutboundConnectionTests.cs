@@ -13,11 +13,22 @@ namespace ContextIndex.IntegrationTests;
 
 /// <summary>
 /// The only outbound connections besides Git remotes and the OIDC provider: model downloads (size cap before the checksum,
-/// SHA-256 verification, nothing installed on failure) and HTTP embedding servers (loopback only unless allowed per
-/// profile, redirects never followed).
+/// SHA-256 verification, nothing installed on failure), HTTP embedding servers (loopback only unless allowed per
+/// profile, redirects never followed) and the optional update check (off until an administrator enables it or presses
+/// "Check now"; HTTPS to public addresses only; see Updates/UpdateCheckTests and Updates/UpdateDownloadTests).
 /// </summary>
 public sealed class OutboundConnectionTests
 {
+    [Fact]
+    public async Task The_update_check_makes_no_request_unless_an_administrator_asks_for_it()
+    {
+        var (env, github, updates) = await Updates.UpdateCheckTests.CreateAsync();
+        await using var _ = env;
+        var status = await updates.GetStatusAsync(CancellationToken.None);
+        Assert.Null(Infrastructure.Updates.UpdateService.NextCheck(status.Settings, status.LastCheck, allowed: true));
+        Assert.Empty(github.Requests);
+    }
+
     /// <summary>A real HTTP server on a loopback port (Kestrel) with one request handler.</summary>
     private sealed class LocalServer : IAsyncDisposable
     {

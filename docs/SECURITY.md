@@ -17,8 +17,10 @@
   helpers, without HTTP redirects, with only the https/ssh transports and with `GIT_SSH_COMMAND` defaulting to
   `ssh -o BatchMode=yes -o IdentityAgent=none` (no SSH agent of the service account).
 - **Offline by default:** no telemetry, no external AI APIs. The only outbound connections are an administrator-initiated model
-  download (pinned revision, SHA-256 verified), configured Git remotes and the configured OIDC provider. Embedding endpoints are
-  loopback-only unless explicitly allowed per profile.
+  download (pinned revision, SHA-256 verified), configured Git remotes, the configured OIDC provider and - only after an administrator
+  enabled it or pressed *Check now* - the update check against GitHub Releases and the verified download of a release archive
+  (HTTPS, allow-listed hosts, no connections to non-public addresses, no installation data sent; [UPDATES.md](UPDATES.md);
+  `ContextIndex:Updates:Allowed=false` disables it). Embedding endpoints are loopback-only unless explicitly allowed per profile.
 - **Least privilege:** API keys and OAuth access tokens are read-only; administration requires an interactive (cookie) session with the
   Administrator role, re-checked against the database on every administrative request; project access is deny-by-default and
   enforced in every query (unknown and unauthorized projects are indistinguishable). Relationships that were resolved into a

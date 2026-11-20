@@ -56,6 +56,7 @@ public static class NavCatalog
             new("DatabaseConnections", "/admin/database-connections", Icons.Server, AdminOnly: true),
             new("Database", "/admin/database", Icons.Database, AdminOnly: true),
             new("Settings", "/admin/settings", Icons.Sliders, AdminOnly: true),
+            new("NavUpdates", "/admin/updates", Icons.Download, AdminOnly: true),
         ]),
     ];
 

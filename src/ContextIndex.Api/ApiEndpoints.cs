@@ -52,6 +52,7 @@ public static class ApiEndpoints
         MapManagement(manage);
         app.MapPluginAdministration();
         app.MapStorageAdministration();
+        app.MapUpdateAdministration();
         app.MapMonitoringApi();
         return app;
     }
