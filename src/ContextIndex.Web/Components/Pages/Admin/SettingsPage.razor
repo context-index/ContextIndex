@@ -42,6 +42,8 @@
                     <NumberField TValue="int" @bind-Value="settings.WatchDebounceSeconds" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
                     <NumberField TValue="int" @bind-Value="settings.MaxRetryAttempts" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
                     <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
+                    <NumberField TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
+                                 Suffix="%" HelperText="@L["IndexingMaxCpuPercentHint"]" Id="indexing-max-cpu" />
                     <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" />
                 </div>
                 <Checkbox Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"

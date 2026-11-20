@@ -54,7 +54,7 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         }
         // Detecting uncommitted changes hashes every tracked file: parallel I/O and hashing, results in candidate order.
         var found = new SourceEntry?[candidates.Count];
-        var parallel = new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 8) };
+        var parallel = new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Math.Clamp(ContextIndex.Core.Indexing.IndexingCpuBudget.MaxThreads, 1, 8) };
         Parallel.For(0, candidates.Count, parallel, i =>
         {
             var (relative, full) = candidates[i];

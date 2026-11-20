@@ -3090,4 +3090,6 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>I valori simili a segreti sono stati sostituiti nella memoria prima del salvataggio.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Le note di memoria non rientravano nel budget per la memoria e sono state abbreviate per questa risposta.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>In questa conversazione non c'è alcuna risposta da rigenerare.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Limite CPU per l’indicizzazione</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Quota di tutti i thread del processore che l’indicizzazione può usare complessivamente (tutti i progetti). Ricerca, chat e interfaccia non sono limitate. Predefinito: 50 %.</value></data>
 </root>

@@ -1,3 +1,4 @@
+using ContextIndex.Core.Indexing;
 using System.Diagnostics;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Configuration;
@@ -140,19 +141,29 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
             for (var i = 0; i < inputs.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                results[i] = Embed(session!, [tokenizer!.Encode(prefix + inputs[i], maxTokens)])[0];
+                if (purpose == EmbeddingPurpose.Passage)
+                {
+                    using (IndexingCpuBudget.Acquire(cancellationToken)) results[i] = Embed(session!, [tokenizer!.Encode(prefix + inputs[i], maxTokens)])[0];
+                }
+                else
+                {
+                    results[i] = Embed(session!, [tokenizer!.Encode(prefix + inputs[i], maxTokens)])[0];
+                }
             }
             return Task.FromResult<IReadOnlyList<float[]>>(results);
         }
 
         var encoded = new int[inputs.Count][];
-        var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = parallelism };
+        // Passages (indexing) share the process-wide indexing CPU budget; queries (search, chat) are interactive and unlimited.
+        var passage = purpose == EmbeddingPurpose.Passage;
+        var workers = passage ? Math.Min(parallelism, IndexingCpuBudget.MaxThreads) : parallelism;
+        var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = workers };
         RunParallel(() => Parallel.For(0, inputs.Count, parallelOptions, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         // Longest texts first, so that the last texts of a call are short and all workers finish at about the same time.
         var order = Enumerable.Range(0, inputs.Count).OrderByDescending(i => encoded[i].Length).ToArray();
         var next = -1;
         var failed = 0;
-        RunWorkers(Math.Min(parallelism, inputs.Count), lowPriority: purpose == EmbeddingPurpose.Passage, () =>
+        RunWorkers(Math.Min(workers, inputs.Count), lowPriority: passage, () =>
         {
             int position;
             try
@@ -160,7 +171,15 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
                 while (!cancellationToken.IsCancellationRequested && Volatile.Read(ref failed) == 0 && (position = Interlocked.Increment(ref next)) < order.Length)
                 {
                     var index = order[position];
-                    results[index] = Embed(session!, [encoded[index]])[0];
+                    if (passage)
+                    {
+                        // One permit per text: concurrent indexing runs together never exceed the budget.
+                        using (IndexingCpuBudget.Acquire(cancellationToken)) results[index] = Embed(session!, [encoded[index]])[0];
+                    }
+                    else
+                    {
+                        results[index] = Embed(session!, [encoded[index]])[0];
+                    }
                 }
             }
             catch

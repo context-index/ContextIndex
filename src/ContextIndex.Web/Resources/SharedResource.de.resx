@@ -3090,4 +3090,6 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Geheimnisartige Werte wurden vor dem Speichern im Gedächtnis ersetzt.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Die Gedächtnisnotizen passten nicht in das Gedächtnisbudget und wurden für diese Antwort gekürzt.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>In dieser Unterhaltung gibt es keine Antwort, die neu erzeugt werden kann.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>CPU-Limit für die Indexierung</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Anteil aller Prozessor-Threads, den die Indexierung insgesamt nutzen darf (alle Projekte). Suche, Chat und Oberfläche sind nicht begrenzt. Standard: 50 %.</value></data>
 </root>

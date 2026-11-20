@@ -3102,4 +3102,6 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Secret-like values were replaced in the memory before it was saved.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>The memory notes did not fit into the memory budget and were shortened for this answer.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>There is no answer to regenerate in this conversation.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Indexing CPU limit</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Share of all processor threads that indexing may use together (all projects). Search, chat and the UI are not limited. Default 50 %.</value></data>
 </root>
