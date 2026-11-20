@@ -145,12 +145,13 @@ public sealed class LicenseVerifier
         }
         if (payload is null) return Invalid("The license content is empty.");
         if (ValidatePayload(payload) is { } problem) return Invalid("The license content is invalid: " + problem);
-        if (!string.Equals(payload.PluginId, pluginId, StringComparison.Ordinal))
-            return new(PluginLicenseStates.Invalid, $"The license is for the plugin '{payload.PluginId}', not for '{pluginId}'.", payload, null, null);
-        if (payload.InstanceId is { } bound && !string.Equals(bound, instanceId, StringComparison.OrdinalIgnoreCase))
-            return new(PluginLicenseStates.WrongInstance, $"The license is bound to the ContextIndex installation {bound}; this installation is {instanceId ?? "unknown"}.", payload, null, null);
-        var start = payload.NotBefore ?? payload.IssuedAt;
         var graceUntil = payload.ExpiresAt?.AddDays(payload.GraceDays);
+        if (!string.Equals(payload.PluginId, pluginId, StringComparison.Ordinal))
+            return new(PluginLicenseStates.Invalid, $"The license is for the plugin '{payload.PluginId}', not for '{pluginId}'.", payload, payload.ExpiresAt, graceUntil);
+        if (payload.InstanceId is { } bound && !string.Equals(bound, instanceId, StringComparison.OrdinalIgnoreCase))
+            return new(PluginLicenseStates.WrongInstance, $"The license is bound to the ContextIndex installation {bound}; this installation is {instanceId ?? "unknown"}.",
+                payload, payload.ExpiresAt, graceUntil);
+        var start = payload.NotBefore ?? payload.IssuedAt;
         if (effectiveNow + IssueSkew < start)
             return new(PluginLicenseStates.NotYetValid, $"The license is valid from {start:u}.", payload, payload.ExpiresAt, graceUntil);
         if (payload.ExpiresAt is { } expires && effectiveNow > expires)
