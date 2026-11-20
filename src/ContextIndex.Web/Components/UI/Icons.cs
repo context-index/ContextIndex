@@ -77,6 +77,9 @@ public static class Icons
     public const string Copy = "M9 9h10v10H9zM5 15V5h10";
     public const string Download = "M12 4v11M7 10l5 5 5-5M5 20h14";
     public const string Upload = "M12 20V9M7 14l5-5 5 5M5 4h14";
+    public const string Heart = "M12 20s-7-4.4-9.2-8.6C1.3 8.5 3 5 6.4 5c2 0 3.3 1.1 4 2.3h3.2C14.3 6.1 15.6 5 17.6 5 21 5 22.7 8.5 21.2 11.4 19 15.6 12 20 12 20z";
+    public const string Coffee = "M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3";
+    public const string Card = "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM3 10h18M7 15h4";
     public const string External = "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5";
     public const string Trash = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
     public const string Edit = "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";

@@ -43,6 +43,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/admin/updates", "Updates" },
         { "/admin/ai-models", "Local AI models" },
         { "/chat", "AI chat" },
+        { "/support", "Support ContextIndex" },
         { "/operations", "Operations dashboard" },
         { "/monitoring/system", "System monitor" },
         { "/monitoring/api", "API analytics" },
@@ -100,6 +101,10 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Search" })).ToBeVisibleAsync();
         await Expect(navigation.GetByText("Administration")).ToHaveCountAsync(0);
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Settings" })).ToHaveCountAsync(0);
+        // The support page is for every user.
+        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Support ContextIndex" })).ToBeVisibleAsync();
+        await GotoAsync("/support");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Support ContextIndex", Level = 1 })).ToBeVisibleAsync();
 
         foreach (var path in new[] { "/admin/settings", "/admin/users", "/admin/audit", "/admin/oauth-clients", "/admin/ai-models" })
         {

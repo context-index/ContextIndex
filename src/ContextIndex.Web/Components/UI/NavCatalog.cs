@@ -32,6 +32,7 @@ public static class NavCatalog
             new("NavImpactAnalysis", "/impact", Icons.Impact),
             new("NavGraphExplorer", "/graph", Icons.Graph),
             new("NavChat", "/chat", Icons.Chat),
+            new("NavSupport", "/support", Icons.Heart),
         ]),
         new("NavOperations",
         [
