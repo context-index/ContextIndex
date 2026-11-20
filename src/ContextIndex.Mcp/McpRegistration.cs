@@ -18,7 +18,7 @@ public static class McpRegistration
         services.AddSingleton<IMcpAccessContext, LocalMcpAccessContext>();
         services.AddMcpServer(o =>
             {
-                o.ServerInfo = new() { Name = ServerName, Version = typeof(KnowledgeTools).Assembly.GetName().Version?.ToString(3) ?? "1.0.0" };
+                o.ServerInfo = new() { Name = ServerName, Version = ContextIndex.Core.Versioning.ProductInfo.Current.Version };
                 o.ServerInstructions = Instructions;
             })
             .WithStdioServerTransport()

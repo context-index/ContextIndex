@@ -16,7 +16,7 @@ public sealed class MonitoringHostInfo(ContextIndexOptions options, DataPaths pa
     public string DatabaseProvider => database.Provider.ToString();
     public string DeploymentMode => options.DeploymentMode.ToString();
     public string HostKind => host.ToString();
-    public string Version => typeof(MonitoringHostInfo).Assembly.GetName().Version?.ToString(3) ?? "";
+    public string Version => Core.Versioning.ProductInfo.Current.Version;
     public int EmbeddingParallelism => OnnxEmbeddingProvider.DefaultParallelism;
     public string EmbeddingAcceleration => options.Embeddings.Acceleration.ToString();
     public bool OAuthEnabled => options.OAuth.Enabled;

@@ -11,8 +11,36 @@
     <Company>ContextIndex contributors</Company>
     <Product>ContextIndex</Product>
     <Copyright>Copyright (c) ContextIndex contributors</Copyright>
-    <Version>1.0.0</Version>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!--
+    Product version: the single source of truth for every assembly, the CLI, the web host, both MCP transports, the plugin SDK
+    package and the container image (docs/VERSIONING.md).
+    * Release builds: the release workflow validates the approved tag vX.Y.Z[-pre] and passes -p:ContextIndexReleaseVersion=X.Y.Z[-pre]
+      (plus ContextIndexBuildTimestamp and ContextIndexRepository). Nothing else produces a release version - a local build of a
+      tagged commit is still a development build.
+    * Every other build is a development build "<ContextIndexVersionPrefix>-dev" with the commit as build metadata
+      ("1.0.0-dev+<sha>"; the SDK's Source Link support adds +<SourceRevisionId> from .git, or pass -p:SourceRevisionId=<sha>).
+    ContextIndexVersionPrefix is the version the next release is planned as; bump it after a release (RELEASING.md).
+  -->
+  <PropertyGroup>
+    <ContextIndexVersionPrefix>1.0.0</ContextIndexVersionPrefix>
+    <!-- Major version of the plugin API; also the binding identity (AssemblyVersion) of the contract assemblies. -->
+    <ContextIndexPluginApiVersion>1</ContextIndexPluginApiVersion>
+    <ContextIndexChannel Condition="'$(ContextIndexReleaseVersion)' == ''">dev</ContextIndexChannel>
+    <ContextIndexChannel Condition="'$(ContextIndexReleaseVersion)' != '' and $(ContextIndexReleaseVersion.Contains('-'))">prerelease</ContextIndexChannel>
+    <ContextIndexChannel Condition="'$(ContextIndexReleaseVersion)' != '' and !$(ContextIndexReleaseVersion.Contains('-'))">stable</ContextIndexChannel>
+    <VersionPrefix Condition="'$(ContextIndexReleaseVersion)' == ''">$(ContextIndexVersionPrefix)</VersionPrefix>
+    <VersionSuffix Condition="'$(ContextIndexReleaseVersion)' == ''">dev</VersionSuffix>
+    <Version Condition="'$(ContextIndexReleaseVersion)' != ''">$(ContextIndexReleaseVersion)</Version>
+    <_ContextIndexNumericVersion Condition="'$(ContextIndexReleaseVersion)' == ''">$(ContextIndexVersionPrefix)</_ContextIndexNumericVersion>
+    <_ContextIndexNumericVersion Condition="'$(ContextIndexReleaseVersion)' != ''">$([System.Text.RegularExpressions.Regex]::Match('$(ContextIndexReleaseVersion)', '^[0-9]+\.[0-9]+\.[0-9]+').Value)</_ContextIndexNumericVersion>
+    <!-- An invalid release version is reported by ContextIndexValidateReleaseVersion (Directory.Build.targets). -->
+    <_ContextIndexNumericVersion Condition="'$(_ContextIndexNumericVersion)' == ''">0.0.0</_ContextIndexNumericVersion>
+    <!-- Binding identity changes only with the major version; the file version carries the full numeric version. -->
+    <AssemblyVersion>$([System.Version]::Parse('$(_ContextIndexNumericVersion).0').Major).0.0.0</AssemblyVersion>
+    <FileVersion>$(_ContextIndexNumericVersion).0</FileVersion>
   </PropertyGroup>
 </Project>

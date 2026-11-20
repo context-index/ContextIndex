@@ -61,6 +61,7 @@ public sealed class McpStdioProtocolTests(McpStdioFixture fixture) : IClassFixtu
     {
         await using var client = await fixture.ConnectAsync();
         Assert.Equal("contextindex", client.ServerInfo?.Name);
+        Assert.Equal(ContextIndex.Core.Versioning.ProductInfo.Current.Version, client.ServerInfo?.Version);
         await McpTestSupport.AssertToolListAsync(client);
         // The CLI process has no hash-test embedding provider: hybrid search degrades to keyword with a warning.
         await McpTestSupport.AssertEveryToolWorksAsync(client, expectSemantic: false);

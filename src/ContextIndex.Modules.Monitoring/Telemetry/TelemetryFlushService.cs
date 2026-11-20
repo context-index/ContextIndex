@@ -13,7 +13,7 @@ namespace ContextIndex.Modules.Monitoring.Telemetry;
 public static class ContextIndexMetrics
 {
     public const string MeterName = "ContextIndex";
-    public static readonly Meter Meter = new(MeterName, typeof(ContextIndexMetrics).Assembly.GetName().Version?.ToString(3));
+    public static readonly Meter Meter = new(MeterName, ContextIndex.Core.Versioning.ProductInfo.Current.Version);
 }
 
 /// <summary>Name of this process in stored metrics.</summary>
