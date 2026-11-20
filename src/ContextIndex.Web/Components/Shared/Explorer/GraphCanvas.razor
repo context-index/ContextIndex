@@ -1,0 +1,221 @@
+@using ContextIndex.Modules.Knowledge.Explorer
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@* Interactive graph canvas (Cytoscape.js, self-hosted, offline). Pan by dragging, zoom with the wheel or the toolbar,
+   double-click (or Enter) expands a node. Keyboard: arrow keys move the selection, + / - zoom, 0 fits, Escape clears.
+   The accessible alternative is the table view of the explorer. *@
+<div class="gx-canvas @Class" data-testid="graph-canvas">
+    <div class="gx-canvas-toolbar" role="toolbar" aria-label="@L["GraphControls"]">
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.ZoomOut" AriaLabel="@L["ZoomOut"]" Title="@L["ZoomOut"]" OnClick="() => ZoomAsync(1 / 1.2)" />
+        <span class="gx-canvas-zoom" aria-live="polite" data-testid="graph-zoom">@zoom%</span>
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.ZoomIn" AriaLabel="@L["ZoomIn"]" Title="@L["ZoomIn"]" OnClick="() => ZoomAsync(1.2)" />
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Fit" AriaLabel="@L["FitToView"]" Title="@L["FitToView"]" OnClick="FitAsync" data-testid="graph-fit" />
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="RelayoutAsync" data-testid="graph-relayout">@L["GxRelayout"]</Button>
+        <Checkbox Switch="true" Value="edgeLabels" ValueChanged="EdgeLabelsChangedAsync" Label="@L["GxEdgeLabels"]" Class="gx-canvas-switch" />
+        <span class="gx-canvas-hint" id="@hintId">@L["GxKeyboardHint"]</span>
+    </div>
+    <div class="gx-canvas-host" @ref="host" tabindex="0" role="application" aria-roledescription="@L["GxGraphRole"]" aria-label="@AriaLabel"
+         aria-describedby="@hintId" data-testid="graph-canvas-host" data-handle="@handle"></div>
+    @if (failed)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-error="@failure">@L["GxCanvasUnavailable"]</Callout>
+    }
+</div>
+
+@code {
+    private readonly string hintId = UiIds.Next("gxh");
+    private ElementReference host;
+    private IJSObjectReference? module;
+    private DotNetObjectReference<GraphCanvas>? self;
+    private int handle;
+    private int zoom = 100;
+    private bool edgeLabels;
+    private bool failed;
+    private string? failure;
+    private DisplayGraph? rendered;
+    private string? renderedSelection;
+    private IReadOnlyList<string>? renderedHighlight;
+    private bool disposed;
+
+    [Parameter, EditorRequired] public DisplayGraph Display { get; set; } = DisplayGraph.Empty;
+    /// <summary>cose (compound graphs) or breadthfirst (around a focus).</summary>
+    [Parameter] public string Layout { get; set; } = "cose";
+    /// <summary>Positions are cached per key (view + project), so returning to a view restores its layout.</summary>
+    [Parameter] public string LayoutKey { get; set; } = "default";
+    [Parameter] public string? SelectedId { get; set; }
+    [Parameter] public IReadOnlyList<string>? HighlightIds { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public Func<ExplorerNode, string>? LabelOf { get; set; }
+    [Parameter] public EventCallback<string> OnNodeSelected { get; set; }
+    [Parameter] public EventCallback<string> OnEdgeSelected { get; set; }
+    [Parameter] public EventCallback<string> OnNodeExpand { get; set; }
+    [Parameter] public EventCallback OnCleared { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (disposed || failed) return;
+        try
+        {
+            if (firstRender)
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/graph-explorer.js");
+                self = DotNetObjectReference.Create(this);
+                handle = await module.InvokeAsync<int>("create", host, self, new { layout = Layout, layoutKey = LayoutKey });
+                StateHasChanged();
+            }
+            if (module is null || handle == 0) return;
+            if (!ReferenceEquals(rendered, Display))
+            {
+                rendered = Display;
+                renderedSelection = SelectedId;
+                await module.InvokeVoidAsync("render", handle, Elements(), new { layout = Layout, layoutKey = LayoutKey, edgeLabels, selected = SelectedId });
+                renderedHighlight = null;
+            }
+            else if (renderedSelection != SelectedId)
+            {
+                renderedSelection = SelectedId;
+                await module.InvokeVoidAsync("select", handle, SelectedId);
+            }
+            if (!ReferenceEquals(renderedHighlight, HighlightIds) && HighlightIds is not null)
+            {
+                renderedHighlight = HighlightIds;
+                await module.InvokeAsync<int>("highlight", handle, HighlightIds);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException ex)
+        {
+            failed = true;
+            failure = ex.Message.Length > 300 ? ex.Message[..300] : ex.Message;
+            StateHasChanged();
+        }
+        catch (InvalidOperationException) when (disposed)
+        {
+        }
+    }
+
+    private object Elements()
+    {
+        // Groups with displayed members are containers (even when only some of their members are loaded).
+        var parents = Display.Nodes.Where(n => n.Parent is not null).Select(n => n.Parent!).ToHashSet(StringComparer.Ordinal);
+        return new
+        {
+            nodes = Display.Nodes.Select(n => new
+            {
+                id = n.Id,
+                label = parents.Contains(n.Id) ? LabelOf?.Invoke(n.Node) ?? n.Node.Label : Label(n),
+                w = Width(n),
+                tw = Width(n) - 14,
+                parent = n.Parent,
+                kind = n.Node.Kind,
+                category = n.Node.Category,
+                distance = n.Node.Distance,
+                classes = Classes(n, parents.Contains(n.Id)),
+            }).ToList(),
+            edges = Display.Edges.Select(e => new
+            {
+                id = e.Id, source = e.Source, target = e.Target,
+                label = e.Kind.Replace('_', ' ') + (e.Count > 1 ? " ×" + e.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""),
+                width = Math.Round(Math.Min(6, 1.2 + Math.Log2(Math.Max(1, e.Count))), 1),
+                classes = string.Join(' ', new[] { Normalize(e.Certainty), e.Declared ? "declared" : null, e.InCycle ? "cycle" : null, e.CrossProject ? "cross" : null }.Where(c => c is not null)),
+            }).ToList(),
+        };
+    }
+
+    private double Width(DisplayNode n) => Math.Round(Math.Clamp(Label(n).Length * (n.Node.Category == ExplorerCategories.File ? 6.9 : 6.4) + 24, 48, 260));
+
+    private string Label(DisplayNode n) =>
+        (LabelOf?.Invoke(n.Node) ?? n.Node.Label) + (n.Collapsed && (n.Node.MemberCount > 0 || n.HiddenMembers > 0) ? $" ({Math.Max(n.Node.MemberCount, n.HiddenMembers)})" : "");
+
+    private static string Classes(DisplayNode node, bool hasMembers)
+    {
+        var classes = new List<string>(6);
+        if (node.IsGroup && (!node.Collapsed || hasMembers)) classes.Add("group");
+        if (node.IsGroup && node.Collapsed && hasMembers) classes.Add("partial");
+        if (node.IsGroup && node.Collapsed && !hasMembers) classes.Add("collapsed leafgroup");
+        if (!node.IsGroup)
+        {
+            classes.Add(ExplorerDisplay.KindClass(node.Node));
+            if (node.Node.Category == ExplorerCategories.File) classes.Add("file");
+        }
+        if (node.Node.Focus) classes.Add("focus");
+        if (!node.Node.Resolved) classes.Add("unresolved");
+        if (node.Node.UncommittedOnly) classes.Add("uncommitted");
+        if (node.Node.Status == "failed") classes.Add("failed");
+        return string.Join(' ', classes);
+    }
+
+    private static string Normalize(string? certainty) => certainty?.ToLowerInvariant() switch
+    {
+        "verified" => "verified",
+        "documented" => "documented",
+        "inferred" or "potential" => "inferred",
+        _ => "unknown",
+    };
+
+    private async Task ZoomAsync(double factor)
+    {
+        if (module is null) return;
+        try { zoom = await module.InvokeAsync<int>("zoom", handle, factor); } catch (JSException) { }
+    }
+
+    private async Task FitAsync()
+    {
+        if (module is null) return;
+        try { zoom = await module.InvokeAsync<int>("fit", handle); } catch (JSException) { }
+    }
+
+    private async Task RelayoutAsync()
+    {
+        if (module is null) return;
+        try { await module.InvokeVoidAsync("relayout", handle); } catch (JSException) { }
+    }
+
+    private Task EdgeLabelsChangedAsync(bool value)
+    {
+        edgeLabels = value;
+        rendered = null;
+        return Task.CompletedTask;
+    }
+
+
+    [JSInvokable("OnNodeSelected")] public Task NodeSelected(string id) => OnNodeSelected.InvokeAsync(id);
+
+    [JSInvokable("OnEdgeSelected")] public Task EdgeSelected(string id) => OnEdgeSelected.InvokeAsync(id);
+
+    [JSInvokable("OnNodeExpand")] public Task NodeExpand(string id) => OnNodeExpand.InvokeAsync(id);
+
+    [JSInvokable("OnCleared")] public Task Cleared() => OnCleared.InvokeAsync();
+
+    [JSInvokable("OnZoom")]
+    public void Zoomed(int percent)
+    {
+        if (zoom == percent) return;
+        zoom = percent;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        try
+        {
+            if (module is not null)
+            {
+                if (handle != 0) await module.InvokeVoidAsync("dispose", handle);
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        self?.Dispose();
+    }
+}

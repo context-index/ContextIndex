@@ -1,0 +1,457 @@
+@page "/graph"
+@page "/graph/{View}"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Documents
+@using ContextIndex.Modules.Knowledge.Explorer
+@using ContextIndex.Modules.Knowledge.Graph
+@using ContextIndex.Modules.Knowledge.Projects
+@using ContextIndex.Web.Components.Shared.Explorer
+@inject ISettingsStore SettingsStore
+
+
+<PageTitle>@(IsLanding ? L["NavGraphExplorer"] : $"{ViewTitle} · {L["NavGraphExplorer"]}") · ContextIndex</PageTitle>
+
+<div class="ci-page gx-page">
+    @if (IsLanding)
+    {
+        <PageHeader Title="@L["NavGraphExplorer"]" Subtitle="@L["GxLandingSubtitle"]" />
+        <div class="gx-cards" data-testid="graph-landing">
+            @foreach (var item in Views)
+            {
+                <Card Class="gx-card">
+                    <div class="gx-card-head">
+                        <Icon Path="@item.Icon" Size="20" />
+                        <h2 class="gx-card-title">@item.Title</h2>
+                    </div>
+                    <p class="ci-muted ci-small">@item.Description</p>
+                    <Button Href="@($"/graph/{item.View}")" Variant="ButtonVariant.Secondary" IconEnd="@Icons.ArrowRight">@L["GxOpenView"]</Button>
+                </Card>
+            }
+        </div>
+        <Callout Tone="Tone.Neutral" Icon="@Icons.Info" Dense="true">@L["GxEvidenceNote"]</Callout>
+    }
+    else if (!ExplorerViews.IsValid(View))
+    {
+        <EmptyState Icon="@Icons.Graph" Title="@L["GxUnknownView"]">
+            <Actions><Button Href="/graph" Variant="ButtonVariant.Secondary">@L["NavGraphExplorer"]</Button></Actions>
+        </EmptyState>
+    }
+    else
+    {
+        <PageHeader Title="@ViewTitle" Subtitle="@ViewDescription" />
+        <nav class="gx-view-nav" aria-label="@L["GxViews"]" data-testid="graph-view-tabs">
+            @foreach (var item in Views)
+            {
+                <a href="@ViewUrl(item.View)" class="@(item.View == View ? "gx-view-link gx-view-link-active" : "gx-view-link")" aria-current="@(item.View == View ? "page" : null)">
+                    <Icon Path="@item.Icon" Size="16" />
+                    <span>@item.Title</span>
+                </a>
+            }
+        </nav>
+
+        <Card Class="gx-params">
+            <form class="gx-param-form" @onsubmit="ApplyAsync" @onsubmit:preventDefault="true" aria-label="@L["GxParameters"]" data-testid="graph-parameters">
+                <Select TValue="string" Label="@L["Project"]" Value="@project" ValueChanged="ProjectChanged" Class="gx-param-project" data-testid="graph-project">
+                    @if (View != ExplorerViews.Files)
+                    {
+                        <SelectOption Value="@string.Empty">@L["GxAllProjects"]</SelectOption>
+                    }
+                    @foreach (var item in projects)
+                    {
+                        <SelectOption Value="@item.Id">@item.Name</SelectOption>
+                    }
+                </Select>
+                @if (View == ExplorerViews.Knowledge)
+                {
+                    <TextField Label="@L["TargetEntity"]" @bind-Value="focus" Immediate="true" Mono="true" MaxLength="512" Placeholder="@L["TargetEntityPlaceholder"]"
+                               Class="gx-param-focus" data-testid="graph-focus" />
+                }
+                else if (View == ExplorerViews.Files)
+                {
+                    <TextField Label="@L["GxFolder"]" @bind-Value="path" Immediate="true" Mono="true" MaxLength="512" Placeholder="@L["GxFolderPlaceholder"]" Class="gx-param-path" data-testid="graph-path" />
+                    <TextField Label="@L["GxFile"]" @bind-Value="focus" Immediate="true" Mono="true" MaxLength="512" Placeholder="@L["GxFilePlaceholder"]" Class="gx-param-focus" data-testid="graph-focus" />
+                }
+                else if (View == ExplorerViews.CrossProject)
+                {
+                    <Select TValue="string" Label="@L["GxDetailsFor"]" @bind-Value="focus" Class="gx-param-project" data-testid="graph-focus-project">
+                        <SelectOption Value="@string.Empty">@L["GxNoDetails"]</SelectOption>
+                        @foreach (var item in projects)
+                        {
+                            <SelectOption Value="@item.Id">@item.Name</SelectOption>
+                        }
+                    </Select>
+                }
+                @if (View == ExplorerViews.Knowledge)
+                {
+                    <NumberField TValue="int" Label="@L["MaxDepth"]" @bind-Value="depth" Min="1" Max="@maxDepth.ToString(System.Globalization.CultureInfo.InvariantCulture)" Class="gx-param-number" data-testid="graph-depth" />
+                }
+                @if (View is ExplorerViews.Knowledge or ExplorerViews.Files)
+                {
+                    <div class="ci-field">
+                        <span class="ci-label" id="gx-direction">@L["GraphDirection"]</span>
+                        <SegmentedControl TValue="string" Label="@L["GraphDirection"]" Options="directions" @bind-Value="direction" aria-labelledby="gx-direction" data-testid="graph-direction" />
+                    </div>
+                }
+                <div class="ci-field">
+                    <span class="ci-label" id="gx-certainty">@L["MinimumCertainty"]</span>
+                    <SegmentedControl TValue="string" Label="@L["MinimumCertainty"]" Options="certainties" @bind-Value="certainty" aria-labelledby="gx-certainty" data-testid="graph-min-certainty" />
+                </div>
+                <Select TValue="string" Label="@L["Branch"]" @bind-Value="branch" Class="gx-param-branch" data-testid="graph-branch">
+                    <SelectOption Value="@string.Empty">@L["GxAnyBranch"]</SelectOption>
+                    @foreach (var item in KnownBranches)
+                    {
+                        <SelectOption Value="@item">@item</SelectOption>
+                    }
+                </Select>
+                <NumberField TValue="int" Label="@L["GxMaxNodes"]" @bind-Value="maxNodes" Min="10" Max="@maxNodeLimit.ToString(System.Globalization.CultureInfo.InvariantCulture)" Step="10" Class="gx-param-number" data-testid="graph-max-nodes" />
+                @if (View == ExplorerViews.Knowledge)
+                {
+                    <Checkbox Switch="true" @bind-Value="includeStructure" Label="@L["GxIncludeStructure"]" Description="@L["GxIncludeStructureHint"]" />
+                }
+                <div class="gx-param-actions">
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Graph" Loading="loading" Disabled="@(View == ExplorerViews.Knowledge && string.IsNullOrWhiteSpace(focus))" data-testid="graph-apply">@L["GxShowGraph"]</Button>
+                    @if (loading)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="CancelLoad" data-testid="graph-cancel">@L["Cancel"]</Button>
+                    }
+                    @if ((Expand?.Length ?? 0) > 0)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="ResetExpansions" data-testid="graph-reset">@L["GxResetExpansions", Expand!.Length]</Button>
+                    }
+                </div>
+            </form>
+        </Card>
+
+        @if (candidates is not null)
+        {
+            <AmbiguousCandidates Candidates="candidates" Href="@(c => KnowledgeUrl(c.Key))" />
+        }
+        else if (error is not null)
+        {
+            <EmptyState Icon="@Icons.Search" Title="@error" Description="@L["GxErrorHint"]" data-testid="graph-error" />
+        }
+        else
+        {
+            @if (graph is not null)
+            {
+                @foreach (var failure in graph.FailedProjects)
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="graph-partial">@L["GxProjectUnavailable", failure.ProjectId, L.Localize(failure.Reason)]</Callout>
+                }
+                @if (CompletenessMessages.Count > 0)
+                {
+                    <Callout Tone="@(graph.Completeness.Truncated || graph.Completeness.ScanLimitReached ? Tone.Warning : Tone.Info)" Icon="@Icons.Info" Dense="true" data-testid="graph-completeness">
+                        <ul class="gx-messages" role="list">
+                            @foreach (var message in CompletenessMessages)
+                            {
+                                <li>@message</li>
+                            }
+                        </ul>
+                    </Callout>
+                }
+            }
+            <GraphExplorerView View="@View" Graph="graph" Loading="loading" Title="@ViewTitle" EmptyHint="@EmptyHint" LayoutKey="@LayoutKey"
+                               LoadExcerpt="LoadExcerptAsync" OnExpand="ExpandAsync" OnFocus="FocusAsync" />
+            @if (graph is not null)
+            {
+                <p class="ci-help gx-footnote" data-testid="graph-footnote">@L["GxFootnote", graph.ElapsedMs, graph.IncludedCertainty]</p>
+            }
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string? View { get; set; }
+    [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "focus")] private string? FocusParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "path")] private string? PathParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "expand")] private string[]? Expand { get; set; }
+    [SupplyParameterFromQuery(Name = "depth")] private int? DepthParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "certainty")] private string? CertaintyParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "direction")] private string? DirectionParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "branch")] private string? BranchParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "maxNodes")] private int? MaxNodesParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "structure")] private bool? StructureParameter { get; set; }
+
+    private sealed record ViewInfo(string View, string Title, string Description, string Icon);
+
+    private IReadOnlyList<ViewInfo> Views = [];
+    private IReadOnlyList<UiOption<string>> certainties = [];
+    private IReadOnlyList<UiOption<string>> directions = [];
+    private IReadOnlyList<ProjectInformation> projects = [];
+    private int maxDepth = 8;
+    private int defaultDepth = 2;
+    private int maxNodeLimit = 1000;
+    private int defaultNodes = 150;
+    private string? project;
+    private string? focus;
+    private string? path;
+    private int depth = 2;
+    private string certainty = "documented";
+    private string direction = "both";
+    private string? branch;
+    private int maxNodes = 150;
+    private bool includeStructure;
+    private bool loading;
+    private ExplorerGraph? graph;
+    private IReadOnlyList<EntitySummary>? candidates;
+    private string? error;
+    private string? lastRun;
+    private CancellationTokenSource? loadCancellation;
+
+    private bool IsLanding => string.IsNullOrEmpty(View);
+
+    private string ViewTitle => Views.FirstOrDefault(v => v.View == View)?.Title ?? L["NavGraphExplorer"];
+
+    private string? ViewDescription => Views.FirstOrDefault(v => v.View == View)?.Description;
+
+    private string DefaultCertainty => View is ExplorerViews.Architecture or ExplorerViews.CrossProject ? "inferred" : "documented";
+
+    private string EmptyHint => View == ExplorerViews.Knowledge ? L["GxEmptyKnowledgeHint"] : L["GxEmptyHint"];
+
+    private string LayoutKey => $"{View}|{project}|{path}|{(View == ExplorerViews.Knowledge ? focus : "")}";
+
+    private IReadOnlyList<string> KnownBranches => (graph?.Branches ?? []).Concat(string.IsNullOrEmpty(branch) ? [] : [branch]).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Views =
+        [
+            new(ExplorerViews.Architecture, L["GxArchitectureTitle"], L["GxArchitectureDescription"], Icons.Layers),
+            new(ExplorerViews.Files, L["GxFilesTitle"], L["GxFilesDescription"], Icons.FileText),
+            new(ExplorerViews.Knowledge, L["GxKnowledgeTitle"], L["GxKnowledgeDescription"], Icons.Relation),
+            new(ExplorerViews.CrossProject, L["GxCrossProjectTitle"], L["GxCrossProjectDescription"], Icons.Link),
+        ];
+        certainties =
+        [
+            new("verified", L["CertaintyVerified"], L["CertaintyVerifiedHint"]),
+            new("documented", L["CertaintyDocumented"], L["CertaintyDocumentedHint"]),
+            new("inferred", L["CertaintyInferred"], L["CertaintyInferredHint"]),
+        ];
+        directions = [new("both", L["DirectionBoth"]), new("outgoing", L["GxOutgoing"]), new("incoming", L["GxIncoming"])];
+        await TryAsync(async () =>
+        {
+            var settings = await SettingsStore.GetAsync(Aborted);
+            maxDepth = settings.GraphMaxDepth;
+            defaultDepth = Math.Clamp(Math.Min(2, settings.GraphDefaultDepth), 1, maxDepth);
+            maxNodeLimit = settings.GraphMaxNodeLimit;
+            defaultNodes = Math.Clamp(Math.Max(settings.GraphDefaultNodeLimit, 150), 10, maxNodeLimit);
+            projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectInfoService>().ListAsync(scope, ct));
+        });
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsLanding || !ExplorerViews.IsValid(View))
+        {
+            graph = null;
+            return;
+        }
+        Shell.SetCrumbs(ViewTitle);
+        project = ProjectParameter ?? (View == ExplorerViews.Files ? Shell.CurrentProjectId ?? projects.FirstOrDefault()?.Id : null);
+        focus = FocusParameter;
+        path = PathParameter;
+        depth = Math.Clamp(DepthParameter ?? defaultDepth, 1, maxDepth);
+        certainty = CertaintyParameter is "verified" or "documented" or "inferred" ? CertaintyParameter : DefaultCertainty;
+        direction = DirectionParameter is "outgoing" or "incoming" ? DirectionParameter : "both";
+        branch = BranchParameter;
+        maxNodes = Math.Clamp(MaxNodesParameter ?? defaultNodes, 10, maxNodeLimit);
+        includeStructure = StructureParameter ?? false;
+        var current = Navigation.Uri;
+        if (current == lastRun) return;
+        lastRun = current;
+        if (View == ExplorerViews.Knowledge && string.IsNullOrWhiteSpace(focus))
+        {
+            graph = null;
+            candidates = null;
+            error = null;
+            return;
+        }
+        if (View == ExplorerViews.Files && string.IsNullOrEmpty(project))
+        {
+            graph = null;
+            error = L["GxNoProjects"];
+            return;
+        }
+        await LoadAsync();
+    }
+
+    private string Url(string view, string? projectValue, string? focusValue, string? pathValue, IEnumerable<string>? expand) =>
+        Navigation.GetUriWithQueryParameters(Navigation.ToAbsoluteUri($"/graph/{view}").ToString(), new Dictionary<string, object?>
+        {
+            ["project"] = string.IsNullOrEmpty(projectValue) ? null : projectValue,
+            ["focus"] = string.IsNullOrWhiteSpace(focusValue) ? null : focusValue.Trim(),
+            ["path"] = string.IsNullOrWhiteSpace(pathValue) || view != ExplorerViews.Files ? null : pathValue.Trim(),
+            ["expand"] = expand?.ToArray() is { Length: > 0 } items ? items : null,
+            ["depth"] = view != ExplorerViews.Knowledge || depth == defaultDepth ? null : depth,
+            ["certainty"] = certainty == (view is ExplorerViews.Architecture or ExplorerViews.CrossProject ? "inferred" : "documented") ? null : certainty,
+            ["direction"] = direction == "both" || view is not (ExplorerViews.Knowledge or ExplorerViews.Files) ? null : direction,
+            ["branch"] = string.IsNullOrEmpty(branch) ? null : branch,
+            ["maxNodes"] = maxNodes == defaultNodes ? null : maxNodes,
+            ["structure"] = includeStructure && view == ExplorerViews.Knowledge ? true : null,
+        });
+
+    private string KnowledgeUrl(string key) => Url(ExplorerViews.Knowledge, project, key, null, null);
+
+    private void Go(string url)
+    {
+        if (url == Navigation.Uri)
+        {
+            lastRun = null;
+            _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+            return;
+        }
+        Navigation.NavigateTo(url);
+    }
+
+    private Task ApplyAsync()
+    {
+        Go(Url(View!, project, focus, path, View == ExplorerViews.Files ? Expand?.Where(e => !e.StartsWith("f:", StringComparison.Ordinal)) : null));
+        return Task.CompletedTask;
+    }
+
+    private string ViewUrl(string view) => Url(view, view == ExplorerViews.Files ? project ?? projects.FirstOrDefault()?.Id : project, null, null, null);
+
+    private void ProjectChanged(string? value) => project = string.IsNullOrEmpty(value) ? null : value;
+
+    private void ResetExpansions() => Go(Url(View!, project, focus, path, null));
+
+    private void CancelLoad() => loadCancellation?.Cancel();
+
+    private async Task LoadAsync()
+    {
+        loadCancellation?.Cancel();
+        loadCancellation = new CancellationTokenSource();
+        var token = loadCancellation.Token;
+        loading = true;
+        candidates = null;
+        error = null;
+        StateHasChanged();
+        var request = new ExplorerRequest
+        {
+            Projects = string.IsNullOrEmpty(project) ? null : [project], Focus = string.IsNullOrWhiteSpace(focus) ? null : focus.Trim(),
+            Path = string.IsNullOrWhiteSpace(path) ? null : path.Trim(), Expand = Expand, Depth = depth, Direction = direction, MinimumCertainty = certainty,
+            Branch = string.IsNullOrEmpty(branch) ? null : branch, MaxNodes = maxNodes, IncludeStructure = includeStructure,
+        };
+        var view = View!;
+        try
+        {
+            var result = await QueryAsync(async (sp, scope, ct) =>
+            {
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, token);
+                return await sp.Get<GraphExplorerService>().GetAsync(scope, view, request, linked.Token);
+            });
+            if (!token.IsCancellationRequested) graph = result;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested && !Aborted.IsCancellationRequested)
+        {
+            Toast.Info(L["GxLoadCancelled"]);
+        }
+        catch (AmbiguousEntityException ex)
+        {
+            graph = null;
+            candidates = ex.Candidates;
+        }
+        catch (NotFoundException ex)
+        {
+            graph = null;
+            error = L.Localize(ex.Message);
+        }
+        catch (Exception ex) when (ex is ArgumentException && SafeErrors.IsUserFacing(ex))
+        {
+            graph = null;
+            error = L.Localize(ex.Message);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await TryAsync(() => Task.FromException(ex));
+        }
+        finally
+        {
+            if (loadCancellation?.Token == token) loading = false;
+        }
+    }
+
+    private Task ExpandAsync(ExplorerExpansion expansion)
+    {
+        var node = expansion.Node;
+        var items = (Expand ?? []).ToList();
+        string? item = null;
+        switch (View)
+        {
+            case ExplorerViews.Files:
+                item = node.Id;
+                break;
+            case ExplorerViews.Knowledge:
+                item = expansion.Direction switch { "outgoing" => "out:", "incoming" => "in:", _ => "" } + node.Id;
+                break;
+            case ExplorerViews.Architecture when node.IsGroup:
+                item = node.Id;
+                break;
+            case ExplorerViews.CrossProject when node.Category == ExplorerCategories.Project && node.ProjectId is not null:
+                item = "p:" + node.ProjectId;
+                break;
+        }
+        if (item is null)
+        {
+            // Components and entities of the overview maps are explored in the knowledge graph.
+            if (node.Category == ExplorerCategories.Entity && node.Key is not null)
+                Navigation.NavigateTo(Url(ExplorerViews.Knowledge, node.ProjectId, node.Id, null,
+                    expansion.Direction is "outgoing" or "incoming" ? [(expansion.Direction == "outgoing" ? "out:" : "in:") + node.Id] : null));
+            return Task.CompletedTask;
+        }
+        if (items.Contains(item, StringComparer.Ordinal)) return Task.CompletedTask;
+        if (items.Count >= ExplorerLimits.MaxExpansions)
+        {
+            Toast.Warning(L["GxTooManyExpansions", ExplorerLimits.MaxExpansions]);
+            return Task.CompletedTask;
+        }
+        items.Add(item);
+        Go(Url(View!, project, focus, path, items));
+        return Task.CompletedTask;
+    }
+
+    private Task FocusAsync(ExplorerNode node)
+    {
+        if (View == ExplorerViews.Files)
+            Go(Url(ExplorerViews.Files, project, node.Id, path, Expand?.Where(e => !e.StartsWith("f:", StringComparison.Ordinal))));
+        else
+            Go(Url(ExplorerViews.Knowledge, string.IsNullOrEmpty(project) ? null : project, node.Id, null, null));
+        return Task.CompletedTask;
+    }
+
+    private async Task<DocumentContent?> LoadExcerptAsync(EntityLocation location)
+    {
+        var start = Math.Max(1, location.StartLine - 2);
+        var end = Math.Max(location.EndLine, location.StartLine) + 6;
+        return await QueryAsync((sp, scope, ct) => sp.Get<DocumentService>().GetAsync(scope, location.DocumentId, null, null, start, end, end - start + 1, false, ct));
+    }
+
+    private IReadOnlyList<string> CompletenessMessages
+    {
+        get
+        {
+            if (graph is null) return [];
+            var c = graph.Completeness;
+            var messages = new List<string>();
+            if (c.OmittedNodes > 0) messages.Add(L["GxTruncatedNodes", c.OmittedNodes, c.NodeLimit]);
+            if (c.OmittedEdges > 0) messages.Add(L["GxTruncatedEdges", c.OmittedEdges, c.EdgeLimit]);
+            if (c.ScanLimitReached) messages.Add(L["GxScanLimit"]);
+            if (c.DepthLimitReached) messages.Add(L["GxDepthLimit"]);
+            if (c.UnresolvedReferences > 0) messages.Add(L["GxUnresolved", c.UnresolvedReferences]);
+            if (c.ExcludedInferred > 0) messages.Add(L["GxExcludedInferred", c.ExcludedInferred]);
+            if (c.FilteredNodes > 0) messages.Add(L["GxFiltered", c.FilteredNodes]);
+            if (graph.Cycles.Count > 0) messages.Add(L["GxCycles", graph.Cycles.Count]);
+            return messages;
+        }
+    }
+
+    protected override void OnDispose()
+    {
+        loadCancellation?.Cancel();
+        loadCancellation?.Dispose();
+    }
+}

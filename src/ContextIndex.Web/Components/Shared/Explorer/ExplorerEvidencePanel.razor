@@ -1,0 +1,309 @@
+@using System.Globalization
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Explorer
+@inject IStringLocalizer<SharedResource> L
+@* Evidence side panel of the explorer: the selected node (kind, project, definition, role, provenance, group contents) or
+   relationship (kind, certainty, resolution, count, every kept evidence row with source location, and an excerpt of the
+   first one). Source links open the read-only document view. *@
+<EvidencePanel Certainty="@Certainty" Class="gx-evidence" EmptyText="@L["GxEvidenceEmpty"]">
+    <Subject>
+        @if (Node is { } node)
+        {
+            <span class="gx-ev-title" data-testid="evidence-subject">@LabelOfNode(node)</span>
+            <span class="ci-cluster">
+                <Badge Mono="true">@node.Kind</Badge>
+                @if (node.ProjectId is not null)
+                {
+                    <Badge Tone="Tone.Neutral" Icon="@Icons.Folder">@node.ProjectId</Badge>
+                }
+                @if (node.Role is not null)
+                {
+                    <Badge Tone="Tone.Accent" data-testid="evidence-role">@RoleText(node.Role)</Badge>
+                    @if (node.RoleCertainty is not null)
+                    {
+                        <CertaintyBadge Certainty="@node.RoleCertainty" Label="@L["GxRoleCertainty", CertaintyText(node.RoleCertainty)]" />
+                    }
+                }
+                @if (!node.Resolved)
+                {
+                    <Badge Tone="Tone.Error" Variant="BadgeVariant.Dashed">@L["Unresolved"]</Badge>
+                }
+                @if (node.Status == "failed")
+                {
+                    <Badge Tone="Tone.Error" Icon="@Icons.Warning">@L["GxProjectFailed"]</Badge>
+                }
+            </span>
+        }
+        else if (Edge is { } edge)
+        {
+            <span class="gx-ev-title ci-break" data-testid="evidence-subject">@NodeLabel(edge.Source) <span class="ci-muted">—@edge.Kind.Replace('_', ' ')→</span> @NodeLabel(edge.Target)</span>
+            <span class="ci-cluster">
+                <Badge Mono="true">@edge.Kind</Badge>
+                <span class="ci-small ci-muted" data-testid="evidence-count">@L["GxRelationCount", edge.Count]</span>
+                @if (edge.Declared)
+                {
+                    <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline">@L["GxDeclaredLink"]</Badge>
+                }
+                @if (edge.CrossProject)
+                {
+                    <Badge Tone="Tone.Violet" Icon="@Icons.Link">@L["CrossProject"]</Badge>
+                }
+                @if (edge.InCycle)
+                {
+                    <Badge Tone="Tone.Error" Icon="@Icons.Refresh">@L["GxInCycle"]</Badge>
+                }
+                @if (edge.Aggregated)
+                {
+                    <Badge Tone="Tone.Neutral" Icon="@Icons.Layers">@L["GxAggregated"]</Badge>
+                }
+                @if (edge.CrossBoundary)
+                {
+                    <Badge Tone="Tone.Info">@L["GxCrossBoundary"]</Badge>
+                }
+            </span>
+        }
+    </Subject>
+    <ChildContent>
+        @if (Node is { } node)
+        {
+            <dl class="gx-ev-facts">
+                @if (node.Location is { } location)
+                {
+                    <dt>@L["GxDefinedIn"]</dt>
+                    <dd><LocationLink Location="@location" /></dd>
+                }
+                @if (node.Key is not null)
+                {
+                    <dt>@L["GxKey"]</dt>
+                    <dd class="ci-mono ci-break ci-small">@node.Key</dd>
+                }
+                @if (node.Storage is not null)
+                {
+                    <dt>@L["Database"]</dt>
+                    <dd><StorageBadge Storage="@node.Storage" /></dd>
+                }
+                @if (node.IsGroup)
+                {
+                    <dt>@L["GxMembers"]</dt>
+                    <dd data-testid="evidence-members">@node.MemberCount.ToString(CultureInfo.CurrentCulture)</dd>
+                }
+                @foreach (var (key, value) in Facts(node))
+                {
+                    <dt>@key</dt>
+                    <dd class="ci-break">@value</dd>
+                }
+            </dl>
+            @if (node.Counts is { Count: > 0 } counts)
+            {
+                <ul class="gx-ev-counts" role="list" aria-label="@L["GxGroupContents"]">
+                    @foreach (var (kind, count) in counts)
+                    {
+                        <li><span class="ci-mono">@CountText(kind)</span> <span class="ci-muted">@count.ToString(CultureInfo.CurrentCulture)</span></li>
+                    }
+                </ul>
+            }
+            @if (EdgesOf(node.Id) is { Count: > 0 } edges)
+            {
+                <h3 class="gx-ev-heading">@L["GxRelationsInView", edges.Count]</h3>
+                <ul class="gx-ev-edges" role="list" data-testid="evidence-edges">
+                    @foreach (var e in edges.Take(12))
+                    {
+                        var outgoing = e.Source == node.Id;
+                        <li>
+                            <span class="ci-small ci-break">
+                                @(outgoing ? "→" : "←") <span class="ci-mono">@e.Kind.Replace('_', ' ')</span>
+                                <button type="button" class="gx-link" @onclick="() => OnSelectNode.InvokeAsync(outgoing ? e.Target : e.Source)">@NodeLabel(outgoing ? e.Target : e.Source)</button>
+                                @if (e.Count > 1)
+                                {
+                                    <span class="ci-muted">×@e.Count.ToString(CultureInfo.CurrentCulture)</span>
+                                }
+                            </span>
+                            <CertaintyBadge Certainty="@e.Certainty" />
+                        </li>
+                    }
+                </ul>
+            }
+        }
+        else if (Edge is { } edge)
+        {
+            <p class="ci-small ci-muted">@L["GxCertaintyExplained", CertaintyText(edge.Certainty)]</p>
+            <ul class="gx-ev-rows" role="list" data-testid="evidence-rows">
+                @foreach (var row in Evidence)
+                {
+                    <li>
+                        <div class="ci-cluster">
+                            <CertaintyBadge Certainty="@row.Certainty" />
+                            <ResolutionBadge Resolution="@row.Resolution" />
+                            <span class="ci-mono ci-small">@row.Kind</span>
+                        </div>
+                        <span class="ci-mono ci-small ci-break">@(row.FromName ?? row.FromKey) → @(row.ToName ?? row.ToKey)</span>
+                        <LocationLink Location="@row.Location" />
+                        @if (!string.IsNullOrEmpty(row.Description))
+                        {
+                            <span class="ci-small ci-muted">@row.Description</span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (Evidence.Count == 0)
+            {
+                <p class="ci-help">@(edge.Declared ? L["GxDeclaredHint"] : L["GxNoEvidenceRows"])</p>
+            }
+            else if (EvidenceTotal > Evidence.Count)
+            {
+                <p class="ci-help">@L["GxMoreEvidence", EvidenceTotal - Evidence.Count]</p>
+            }
+            @if (excerpt is not null && Evidence.FirstOrDefault() is { } first)
+            {
+                <CodeBlock Code="@excerpt.Content" LineNumbers="true" StartLine="@excerpt.StartLine" HighlightFrom="@first.Location.StartLine" HighlightTo="@first.Location.EndLine"
+                           Title="@($"{excerpt.Document.Path}:{Ui.Lines(first.Location.StartLine, first.Location.EndLine)}")" MaxHeight="240px" TestId="evidence-excerpt" />
+            }
+            else if (loadingExcerpt)
+            {
+                <Skeleton Lines="4" />
+            }
+        }
+    </ChildContent>
+    <Actions>
+        @if (Node is { } node)
+        {
+            @if (node.IsGroup && !node.Collapsed && DisplayNodeOf(node.Id) is { Collapsed: false })
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Collapse" OnClick="() => OnToggleGroup.InvokeAsync(node.Id)" data-testid="evidence-collapse">@L["GxCollapseGroup"]</Button>
+            }
+            @if (Collapsed.Contains(node.Id))
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Expand" OnClick="() => OnToggleGroup.InvokeAsync(node.Id)" data-testid="evidence-uncollapse">@L["GxExpandGroup"]</Button>
+            }
+            else if (node.IsGroup && node.Collapsed && node.Expandable)
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Expand" OnClick="() => ExpandAsync(node, ExpansionMembers)" data-testid="evidence-load-members">@L["GxLoadMembers"]</Button>
+            }
+            @if (!node.IsGroup && node.Resolved && View is not ExplorerViews.CrossProject && node.Category != ExplorerCategories.External)
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowRight" OnClick="() => ExpandAsync(node, ExpansionOutgoing)" data-testid="evidence-expand-out">@L["GxExpandOutgoing"]</Button>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft" OnClick="() => ExpandAsync(node, ExpansionIncoming)" data-testid="evidence-expand-in">@L["GxExpandIncoming"]</Button>
+            }
+            @if (!node.IsGroup && node.Resolved && !node.Focus && View is ExplorerViews.Knowledge or ExplorerViews.Files)
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Graph" OnClick="() => OnFocus.InvokeAsync(node)" data-testid="evidence-focus">@L["GxFocusHere"]</Button>
+            }
+            @if (node.Location is { DocumentId: > 0 } location)
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets" Href="@Ui.DocumentUrl(location.DocumentId, location.StartLine)" data-testid="evidence-open-source">@L["OpenSource"]</Button>
+            }
+            @if (node.Category == ExplorerCategories.Entity && node.Key is not null && node.Resolved)
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Explorer" Href="@Ui.EntityUrl(node.Key)">@L["OpenEntity"]</Button>
+                @if (View != ExplorerViews.Knowledge)
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Relation" Href="@KnowledgeUrl(node)" data-testid="evidence-open-knowledge">@L["GxOpenInKnowledgeGraph"]</Button>
+                }
+            }
+        }
+        else if (Evidence.FirstOrDefault() is { Location.DocumentId: > 0 } first)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets" Href="@Ui.DocumentUrl(first.Location.DocumentId, first.Location.StartLine)" data-testid="evidence-open-source">@L["OpenSource"]</Button>
+        }
+    </Actions>
+</EvidencePanel>
+
+@code {
+    private const string ExpansionMembers = "members";
+    private const string ExpansionOutgoing = "outgoing";
+    private const string ExpansionIncoming = "incoming";
+    private DocumentContent? excerpt;
+    private bool loadingExcerpt;
+    private string? loadedFor;
+
+    [Parameter] public ExplorerGraph? Graph { get; set; }
+    [Parameter] public DisplayGraph Display { get; set; } = DisplayGraph.Empty;
+    [Parameter] public string View { get; set; } = "";
+    [Parameter] public string? NodeId { get; set; }
+    [Parameter] public string? EdgeId { get; set; }
+    [Parameter] public IReadOnlySet<string> Collapsed { get; set; } = new HashSet<string>();
+    [Parameter] public Func<ExplorerNode, string>? LabelOf { get; set; }
+    [Parameter] public Func<EntityLocation, Task<DocumentContent?>>? LoadExcerpt { get; set; }
+    [Parameter] public EventCallback<ExplorerExpansion> OnExpand { get; set; }
+    [Parameter] public EventCallback<ExplorerNode> OnFocus { get; set; }
+    [Parameter] public EventCallback<string> OnToggleGroup { get; set; }
+    [Parameter] public EventCallback<string> OnSelectNode { get; set; }
+
+    private ExplorerNode? Node => NodeId is null ? null : DisplayNodeOf(NodeId)?.Node ?? Graph?.Nodes.FirstOrDefault(n => n.Id == NodeId);
+
+    private DisplayEdge? Edge => EdgeId is null ? null : Display.Edges.FirstOrDefault(e => e.Id == EdgeId);
+
+    private DisplayNode? DisplayNodeOf(string id) => Display.Nodes.FirstOrDefault(n => n.Id == id);
+
+    private string? Certainty => Edge?.Certainty ?? (Node is { IsGroup: false } n ? n.Certainty : null);
+
+    private IReadOnlyList<ExplorerEvidence> Evidence => Edge is null ? []
+        : Edge.Members.SelectMany(m => m.Evidence).OrderBy(e => ExplorerDisplay.CertaintyRank(e.Certainty)).ThenBy(e => e.Location.Path, StringComparer.Ordinal)
+            .ThenBy(e => e.Location.StartLine).Take(12).ToList();
+
+    private int EvidenceTotal => Edge?.Count ?? 0;
+
+    private string LabelOfNode(ExplorerNode node) => LabelOf?.Invoke(node) ?? node.Label;
+
+    private string NodeLabel(string id) => DisplayNodeOf(id)?.Node is { } n ? LabelOfNode(n) : Graph?.Nodes.FirstOrDefault(x => x.Id == id) is { } m ? LabelOfNode(m) : id;
+
+    private IReadOnlyList<DisplayEdge> EdgesOf(string id) => Display.Edges.Where(e => e.Source == id || e.Target == id)
+        .OrderBy(e => ExplorerDisplay.CertaintyRank(e.Certainty)).ThenByDescending(e => e.Count).ToList();
+
+    private string CertaintyText(string certainty) => certainty switch
+    {
+        "verified" => L["CertaintyVerified"],
+        "documented" => L["CertaintyDocumented"],
+        "inferred" => L["CertaintyInferred"],
+        _ => L["CertaintyUnknown"],
+    };
+
+    private string RoleText(string role)
+    {
+        var text = L["GxRole_" + role];
+        return text.ResourceNotFound ? role : text.Value;
+    }
+
+    private string CountText(string key)
+    {
+        var text = L["GxCount_" + key];
+        return text.ResourceNotFound ? RoleText(key) : text.Value;
+    }
+
+    private IEnumerable<(string Key, string Value)> Facts(ExplorerNode node)
+    {
+        if (node.Properties is not { } properties) yield break;
+        foreach (var (key, value) in properties.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            if (key is "title" && value == node.Label) continue;
+            var label = L["GxFact_" + key];
+            yield return (label.ResourceNotFound ? key : label.Value, key == "commit" && value.Length > 12 ? value[..12] : value);
+        }
+    }
+
+    private Task ExpandAsync(ExplorerNode node, string direction) => OnExpand.InvokeAsync(new ExplorerExpansion(node, direction));
+
+    private static string KnowledgeUrl(ExplorerNode node) =>
+        "/graph/knowledge?focus=" + Uri.EscapeDataString(node.Id) + (node.ProjectId is null ? "" : "&project=" + Uri.EscapeDataString(node.ProjectId));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var first = Evidence.FirstOrDefault();
+        var key = first is null ? null : $"{first.Location.DocumentId}:{first.Location.StartLine}";
+        if (key == loadedFor) return;
+        loadedFor = key;
+        excerpt = null;
+        if (first is not { Location.DocumentId: > 0 } || LoadExcerpt is null) return;
+        loadingExcerpt = true;
+        try
+        {
+            var content = await LoadExcerpt(first.Location);
+            if (loadedFor == key) excerpt = content;
+        }
+        catch (Exception ex) when (ex is NotFoundException or AccessDeniedException or OperationCanceledException)
+        {
+            excerpt = null;
+        }
+        loadingExcerpt = false;
+    }
+}

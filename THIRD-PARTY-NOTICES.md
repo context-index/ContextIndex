@@ -21,6 +21,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | OpenTelemetry .NET | Apache-2.0 | telemetry (optional) |
 | Noto Sans fonts (embedded in reports) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF rendering |
 | Inter, JetBrains Mono, Space Grotesk (variable web-font subsets, latin and latin-ext, as distributed by Google Fonts) | SIL Open Font License 1.1 (`src/ContextIndex.Web/wwwroot/fonts/OFL-*.txt`) | self-hosted web UI fonts (`src/ContextIndex.Web/wwwroot/fonts`) |
+| Cytoscape.js 3.34.4 (`dist/cytoscape.esm.min.mjs` of the npm package, unmodified, as `cytoscape.esm.min.js`; SHA-256 `0d7e373a706f0f01d6fb7a6ccf04988c01307cee1c2f9bcc7b068e9f6b431e3f`) | MIT (`src/ContextIndex.Web/wwwroot/lib/cytoscape/LICENSE.txt`) | graph canvas of the architecture and graph explorer, self-hosted under `src/ContextIndex.Web/wwwroot/lib/cytoscape` (no CDN) |
 
 **Embedding models (not distributed, downloaded on demand by an administrator, pinned revisions, verified by SHA-256):**
 

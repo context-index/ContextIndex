@@ -1,4 +1,5 @@
 using ContextIndex.Modules.Knowledge.Documents;
+using ContextIndex.Modules.Knowledge.Explorer;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Knowledge.Hierarchy;
 using ContextIndex.Modules.Knowledge.Projects;
@@ -19,6 +20,8 @@ public static class KnowledgeModule
         services.TryAddScoped<GraphService>();
         services.TryAddScoped<TableDetailsService>();
         services.TryAddScoped<ProjectInfoService>();
+        services.AddMemoryCache();
+        services.TryAddScoped<GraphExplorerService>();
         return services;
     }
 }

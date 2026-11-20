@@ -46,6 +46,7 @@ public static class ApiEndpoints
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<QueryArrayLimitFilter>().RequireRateLimiting("api").WithTags("Knowledge").WithProblemResponses();
         MapKnowledge(read);
+        app.MapGraphExplorerApi();
 
         var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithProblemResponses();

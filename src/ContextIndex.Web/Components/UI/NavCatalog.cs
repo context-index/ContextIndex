@@ -30,6 +30,7 @@ public static class NavCatalog
             new("Search", "/search", Icons.Search, Also: ["documents"]),
             new("NavKnowledgeExplorer", "/explore", Icons.Explorer),
             new("NavImpactAnalysis", "/impact", Icons.Impact),
+            new("NavGraphExplorer", "/graph", Icons.Graph),
         ]),
         new("NavOperations",
         [
