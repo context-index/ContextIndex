@@ -15,7 +15,7 @@ public static partial class SecretRedactor
     public static string Redact(string text, out bool redacted)
     {
         var original = text;
-        text = PrivateKey().Replace(text, "-----BEGIN PRIVATE KEY-----\n" + Placeholder + "\n-----END PRIVATE KEY-----");
+        text = PrivateKey().Replace(text, "[REDACTED PRIVATE KEY]");
         text = Tokens().Replace(text, Placeholder);
         text = ConnectionStringSecret().Replace(text, m => m.Groups["key"].Value + "=" + Placeholder);
         text = Assignment().Replace(text, m => m.Groups["prefix"].Value + Placeholder);

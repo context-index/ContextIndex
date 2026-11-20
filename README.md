@@ -38,6 +38,10 @@ change the Orders table?"* and get a grouped answer with dependency paths, certa
 - **Security:** local accounts (ASP.NET Core Identity), first-run setup, optional company SSO (OpenID Connect), roles and
   project permissions, read-only revocable API keys, audit log, rate limiting, hardened headers.
 - **Plugins** for analyzers, diagram parsers, source connectors and embedding providers (disabled by default; approved per SHA-256 of the whole package in *Administration → Plugins* or in the configuration; analyzer plugins activate and deactivate without a restart; loaded from verified bytes into their own load context with timeouts and circuit breakers; plugins run with ContextIndex's permissions, so approve only trusted code).
+- **Optional AI chat with local models** (off by default): answers grounded in the authorized projects' evidence with validated citations,
+  streamed, per-user conversations; curated GGUF catalog (Qwen3, Gemma 3, Phi-4-mini, IBM Granite) with pinned revisions, SHA-256
+  verification and license acceptance; runs on the CPU through llama.cpp; optional local Ollama/OpenAI-compatible endpoints. See
+  [AI chat](docs/CHAT.md).
 - **Blazor UI** (EN/DE, dark mode), HTML/PDF reports, statistics dashboard, OpenAPI + interactive API docs.
 
 ## Quick start (Visual Studio, F5)
@@ -111,7 +115,7 @@ Tools: `search_knowledge`, `get_document`, `get_document_hierarchy`, `get_table_
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) · [Databases, project storage & migrations](docs/DATABASE.md)
-- [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md)
+- [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md) · [AI chat & local models](docs/CHAT.md)
 - [Plugins](docs/PLUGINS.md) · [Plugin SDK & manifest](docs/PLUGIN-SDK.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md)
 - [Versioning](docs/VERSIONING.md) · [Upgrading, rollback & backups](docs/UPGRADING.md) · [Updates](docs/UPDATES.md) · [Releasing](docs/RELEASING.md) · [Changelog](CHANGELOG.md)
 

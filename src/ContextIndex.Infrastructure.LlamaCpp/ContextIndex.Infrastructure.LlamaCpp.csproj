@@ -2,6 +2,8 @@
   <PropertyGroup>
     <RootNamespace>ContextIndex.Infrastructure.LlamaCpp</RootNamespace>
     <Description>Local GGUF chat models through llama.cpp (LLamaSharp). Loaded lazily: nothing here touches the native runtime until the first generation.</Description>
+    <!-- Receive the RuntimeIdentifier of the publishing host (dotnet publish -r linux-x64), so that its native libraries are selected below. -->
+    <IsRidAgnostic>false</IsRidAgnostic>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Modules.Chat\ContextIndex.Modules.Chat.csproj" />

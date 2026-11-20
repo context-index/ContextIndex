@@ -183,6 +183,22 @@ Before or right after upgrading:
 4. Folders that configuration cannot allow (inside the data directory, device paths) must get a new path or be removed from their
    project. The project folder editor validates paths as you type and shows the reason and the configuration entry to add.
 
+## AI chat (optional)
+
+The chat is off until an administrator enables it under *Administration → Local AI models* ([CHAT.md](CHAT.md)). Deployment notes:
+
+- **Hardware:** CPU-only works everywhere ContextIndex runs. Plan about 1 GB RAM for the 0.5B model and 2.5–4 GB for the 2–4B models (8k
+  context) on top of ContextIndex; container memory limits are respected by the memory check. One model is loaded per instance.
+- **Native runtime:** release archives and images contain only their platform's llama.cpp libraries (linux-x64 30 MB, linux-arm64 7 MB,
+  win-x64 19 MB, osx-arm64 6 MB). On Linux they need `libgomp1` (part of the container image; install it on direct Linux installations,
+  e.g. `apt-get install libgomp1`).
+- **Models** are stored in `<data>/chat-models` (`ContextIndex:Chat:ModelsDirectory`); in Docker they are part of the `/data` volume. They are
+  re-downloadable and not part of `contextindex backup`.
+- **Offline / corporate networks:** copy GGUF files into the models folder (see [CHAT.md](CHAT.md#offline-installation)) or configure
+  a mirror (`ContextIndex__Chat__DownloadBaseUrl`). Downloads otherwise need HTTPS access to `huggingface.co` and its CDN (`*.hf.co`).
+- **Central servers:** the shared runtime queues the questions of all users (defaults: 1 concurrent generation, 8 waiting); raise the limits
+  only with enough cores and memory. `ContextIndex__Chat__Allowed=false` removes the feature entirely.
+
 ## Load testing
 
 `scripts/perf/search-load.js` (k6) simulates concurrent users mixing hybrid/keyword search, impact analysis and MCP calls:
