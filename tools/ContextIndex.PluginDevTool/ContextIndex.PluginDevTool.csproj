@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ContextIndex.PluginDevTool</RootNamespace>
+    <!-- The command name publishers type: contextindex-plugin-dev keygen | pack | sign | verify | issue-license | inspect-license -->
+    <AssemblyName>contextindex-plugin-dev</AssemblyName>
+    <Description>Developer tool for ContextIndex plugin publishers: publisher key pairs, .cipkg packages and signatures, and license files. Runs on the publisher's machine; private keys never leave it.</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>contextindex-plugin-dev</ToolCommandName>
+    <PackageId>ContextIndex.PluginDevTool</PackageId>
+    <Authors>ContextIndex contributors</Authors>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+  </ItemGroup>
+</Project>

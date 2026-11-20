@@ -1,0 +1,260 @@
+using System.Globalization;
+using System.Text;
+using ContextIndex.Plugins.Licensing;
+using ContextIndex.Plugins.Signing;
+
+namespace ContextIndex.PluginDevTool;
+
+/// <summary>
+/// <c>contextindex-plugin-dev</c>: publisher tooling. Everything runs locally; private keys are read from files on the publisher's
+/// machine and never written anywhere else (keygen refuses to write into a Git work tree).
+/// </summary>
+public static class Program
+{
+    public const string Usage = """
+        contextindex-plugin-dev - tooling for ContextIndex plugin publishers
+
+          keygen --out <dir> [--algorithm ECDSA-P256-SHA256|ECDSA-P384-SHA384] [--password-env VAR] [--allow-inside-repository]
+              Creates publisher.private.pem (keep it secret, back it up offline) and publisher.public.txt (Base64 key for
+              administrators and for the plugin) and prints the fingerprint to communicate out of band.
+          fingerprint <public-key-file>
+          pack <plugin-build-folder> --out <plugin.cipkg> [--key <private.pem> --publisher <name> [--password-env VAR]]
+              Builds a package from a folder containing contextindex-plugin.json; signs it when a key is given.
+          sign <plugin.cipkg> --out <signed.cipkg> --key <private.pem> --publisher <name> [--password-env VAR]
+          verify <plugin.cipkg> [--trust <public-key-file> ...]
+              Validates a package like ContextIndex does and reports its signature state.
+          issue-license --key <private.pem> --plugin <id> --licensee <name> (--instance <installation-id> | --any-instance)
+                        --out <license.cilic> [--expires yyyy-MM-dd] [--not-before yyyy-MM-dd] [--grace-days n] [--features a,b]
+                        [--license-id id] [--refresh-url https://... --max-offline-days n] [--password-env VAR]
+          inspect-license <license.cilic> [--public-key <public-key-file>] [--plugin <id>] [--instance <id>]
+
+        Passwords of encrypted private keys are read from the environment variable named by --password-env.
+        """;
+
+    public static int Main(string[] args)
+    {
+        try
+        {
+            var parsed = Arguments.Parse(args);
+            return parsed.Command switch
+            {
+                "keygen" => KeyGen(parsed),
+                "fingerprint" => Fingerprint(parsed),
+                "pack" => Pack(parsed),
+                "sign" => Sign(parsed),
+                "verify" => Verify(parsed),
+                "issue-license" => IssueLicense(parsed),
+                "inspect-license" => InspectLicense(parsed),
+                null or "help" or "--help" or "-h" => Help(parsed.Command is null ? 1 : 0),
+                _ => Fail($"Unknown command '{parsed.Command}'.\n\n{Usage}"),
+            };
+        }
+        catch (Exception ex) when (ex is ArgumentException or FormatException or IOException or UnauthorizedAccessException or PluginPackageException or InvalidOperationException)
+        {
+            return Fail(ex.Message);
+        }
+    }
+
+    private static int Help(int code)
+    {
+        Console.WriteLine(Usage);
+        return code;
+    }
+
+    private static int KeyGen(Arguments a)
+    {
+        var output = Path.GetFullPath(a.Required("out"));
+        if (!a.Has("allow-inside-repository") && InsideGitWorkTree(output) is { } repository)
+            return Fail($"'{output}' is inside the Git work tree {repository}. Private keys must never be stored in a repository; choose another directory.");
+        Directory.CreateDirectory(output);
+        var privatePath = Path.Combine(output, "publisher.private.pem");
+        var publicPath = Path.Combine(output, "publisher.public.txt");
+        if (File.Exists(privatePath)) return Fail($"'{privatePath}' exists already; refusing to overwrite a private key.");
+        var pair = PublisherKeys.Generate(a.Value("algorithm") ?? PublisherKeys.EcdsaP256, Password(a));
+        using (var stream = new FileStream(privatePath, FileMode.CreateNew, FileAccess.Write))
+        {
+            stream.Write(Encoding.ASCII.GetBytes(pair.PrivateKeyPem));
+        }
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(privatePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        File.WriteAllText(publicPath, pair.PublicKey + "\n");
+        Console.WriteLine($"Private key: {privatePath}{(a.Value("password-env") is null ? " (not encrypted - consider --password-env)" : " (encrypted)")}");
+        Console.WriteLine($"Public key:  {publicPath}");
+        Console.WriteLine($"Algorithm:   {pair.Algorithm}");
+        Console.WriteLine($"Fingerprint: {PublisherKeys.FormatFingerprint(pair.Fingerprint)}");
+        Console.WriteLine("Give administrators the public key and confirm the fingerprint through a second channel. Never share or commit the private key.");
+        return 0;
+    }
+
+    private static int Fingerprint(Arguments a)
+    {
+        var fingerprint = PublisherKeys.Fingerprint(File.ReadAllText(a.Positional(0, "public-key-file")));
+        Console.WriteLine(PublisherKeys.FormatFingerprint(fingerprint));
+        return 0;
+    }
+
+    private static int Pack(Arguments a)
+    {
+        var source = Path.GetFullPath(a.Positional(0, "plugin-build-folder"));
+        var output = Path.GetFullPath(a.Required("out"));
+        if (IsInside(source, output)) return Fail("The package must not be written into the folder it is built from.");
+        var key = SigningKey(a, optional: true);
+        using var stream = new FileStream(output, FileMode.Create, FileAccess.Write);
+        var manifest = PluginPackageBuilder.Create(source, stream, key);
+        Console.WriteLine($"{output}: {manifest.Id} {manifest.Version}" + (key is null ? " (unsigned)" : $" signed by '{key.Publisher}'"));
+        return 0;
+    }
+
+    private static int Sign(Arguments a)
+    {
+        var input = Path.GetFullPath(a.Positional(0, "plugin.cipkg"));
+        var output = Path.GetFullPath(a.Required("out"));
+        if (string.Equals(input, output, StringComparison.OrdinalIgnoreCase)) return Fail("--out must be a different file.");
+        var key = SigningKey(a, optional: false)!;
+        using var source = File.OpenRead(input);
+        using var target = new FileStream(output, FileMode.Create, FileAccess.Write);
+        var manifest = PluginPackageBuilder.Sign(source, target, key);
+        Console.WriteLine($"{output}: {manifest.Id} {manifest.Version} signed by '{key.Publisher}'");
+        return 0;
+    }
+
+    private static int Verify(Arguments a)
+    {
+        var input = Path.GetFullPath(a.Positional(0, "plugin.cipkg"));
+        var trusted = a.Values("trust").Select(f => PublisherKeys.ParsePublicKey(File.ReadAllText(f)))
+            .ToDictionary(spki => PublisherKeys.Fingerprint(spki), spki => new TrustedPublisherKey("trusted key", spki), StringComparer.Ordinal);
+        using var stream = File.OpenRead(input);
+        var contents = PluginPackageArchive.Read(stream);
+        var manifest = PluginPackageBuilder.ParseManifest(contents.Manifest);
+        var result = PackageSigner.Verify(contents.Signature, contents.Hashes, manifest.Id, manifest.Version, f => trusted.GetValueOrDefault(f));
+        Console.WriteLine($"Package:   {manifest.Id} {manifest.Version} ({contents.Files.Count} files) - structure valid");
+        Console.WriteLine($"Signature: {result.State}" + (result.Publisher is null ? "" : $" - publisher '{result.Publisher}'") +
+                          (result.Fingerprint is null ? "" : $", key {PublisherKeys.FormatFingerprint(result.Fingerprint)}"));
+        Console.WriteLine(result.Detail);
+        return result.State is PackageSignatureState.Invalid ? 3 : 0;
+    }
+
+    private static int IssueLicense(Arguments a)
+    {
+        var anyInstance = a.Has("any-instance");
+        var instance = a.Value("instance");
+        if (anyInstance == (instance is not null)) return Fail("Give exactly one of --instance <installation-id> and --any-instance.");
+        var refreshUrl = a.Value("refresh-url");
+        var payload = new LicensePayload
+        {
+            LicenseId = a.Value("license-id") ?? "LIC-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+            PluginId = a.Required("plugin"),
+            Licensee = a.Required("licensee"),
+            InstanceId = instance,
+            IssuedAt = DateTimeOffset.UtcNow,
+            NotBefore = Date(a.Value("not-before")),
+            ExpiresAt = Date(a.Value("expires")),
+            GraceDays = a.Value("grace-days") is { } grace ? int.Parse(grace, CultureInfo.InvariantCulture) : 0,
+            Features = (a.Value("features") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            Refresh = refreshUrl is null ? null : new LicenseRefreshTerms(refreshUrl, int.Parse(a.Required("max-offline-days"), CultureInfo.InvariantCulture)),
+        };
+        var output = Path.GetFullPath(a.Required("out"));
+        File.WriteAllBytes(output, LicenseIssuer.Issue(payload, File.ReadAllText(a.Required("key")), Password(a)));
+        Console.WriteLine($"{output}: license {payload.LicenseId} for '{payload.Licensee}', plugin {payload.PluginId}, " +
+                          (payload.InstanceId is null ? "any installation" : "installation " + payload.InstanceId) +
+                          (payload.ExpiresAt is { } until ? $", expires {until:yyyy-MM-dd}" : ", perpetual") +
+                          (payload.GraceDays > 0 ? $" (+{payload.GraceDays} grace days)" : ""));
+        return 0;
+    }
+
+    private static int InspectLicense(Arguments a)
+    {
+        var bytes = File.ReadAllBytes(a.Positional(0, "license.cilic"));
+        var (document, payload) = LicenseVerifier.Peek(bytes);
+        if (document is null || payload is null) return Fail("This is not a ContextIndex license file.");
+        Console.WriteLine($"License:   {payload.LicenseId}");
+        Console.WriteLine($"Plugin:    {payload.PluginId}");
+        Console.WriteLine($"Licensee:  {payload.Licensee}");
+        Console.WriteLine($"Bound to:  {payload.InstanceId ?? "any installation"}");
+        Console.WriteLine($"Issued:    {payload.IssuedAt:u}; valid from {(payload.NotBefore ?? payload.IssuedAt):u}; " +
+                          (payload.ExpiresAt is { } until ? $"expires {until:u} (+{payload.GraceDays} grace days)" : "perpetual"));
+        if (payload.Features.Count > 0) Console.WriteLine($"Features:  {string.Join(", ", payload.Features)}");
+        Console.WriteLine($"Key:       {PublisherKeys.FormatFingerprint(document.KeyFingerprint)}");
+        if (a.Value("public-key") is not { } keyFile)
+        {
+            Console.WriteLine("Signature: not checked (pass --public-key)");
+            return 0;
+        }
+        var check = new LicenseVerifier(File.ReadAllText(keyFile)).Verify(bytes, a.Value("plugin") ?? payload.PluginId, a.Value("instance") ?? payload.InstanceId, DateTimeOffset.UtcNow);
+        Console.WriteLine($"Status:    {check.State} - {check.Message}");
+        return check.IsUsable ? 0 : 3;
+    }
+
+    private static PackageSigningKey? SigningKey(Arguments a, bool optional)
+    {
+        var keyFile = a.Value("key");
+        if (keyFile is null)
+        {
+            if (optional) return null;
+            throw new ArgumentException("--key <private.pem> is required.");
+        }
+        return new PackageSigningKey(File.ReadAllText(keyFile), a.Required("publisher"), Password(a));
+    }
+
+    private static string? Password(Arguments a) => a.Value("password-env") is { } variable
+        ? Environment.GetEnvironmentVariable(variable) ?? throw new ArgumentException($"The environment variable {variable} is not set.")
+        : null;
+
+    private static DateTimeOffset? Date(string? text) => text is null
+        ? null
+        : DateTimeOffset.ParseExact(text, ["yyyy-MM-dd", "yyyy-MM-ddTHH:mm:ssZ"], CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+    private static string? InsideGitWorkTree(string directory)
+    {
+        for (var current = new DirectoryInfo(directory); current is not null; current = current.Parent)
+            if (Directory.Exists(Path.Combine(current.FullName, ".git")) || File.Exists(Path.Combine(current.FullName, ".git"))) return current.FullName;
+        return null;
+    }
+
+    private static bool IsInside(string directory, string path) =>
+        Path.GetFullPath(path).StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    private static int Fail(string message)
+    {
+        Console.Error.WriteLine("error: " + message);
+        return 2;
+    }
+}
+
+/// <summary>Minimal argument parsing: a command, positional arguments and <c>--name value</c> / <c>--flag</c> options.</summary>
+internal sealed class Arguments
+{
+    private static readonly HashSet<string> Flags = ["any-instance", "allow-inside-repository", "help"];
+    private readonly List<string> positional = [];
+    private readonly List<(string Name, string? Value)> options = [];
+
+    public string? Command { get; private set; }
+
+    public static Arguments Parse(string[] args)
+    {
+        var result = new Arguments();
+        for (var i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            if (arg.StartsWith("--", StringComparison.Ordinal) && arg.Length > 2)
+            {
+                var name = arg[2..];
+                string? value = null;
+                if (!Flags.Contains(name))
+                {
+                    if (i + 1 >= args.Length) throw new ArgumentException($"--{name} needs a value.");
+                    value = args[++i];
+                }
+                result.options.Add((name, value));
+            }
+            else if (result.Command is null) result.Command = arg;
+            else result.positional.Add(arg);
+        }
+        return result;
+    }
+
+    public bool Has(string name) => options.Any(o => o.Name == name);
+    public string? Value(string name) => options.LastOrDefault(o => o.Name == name).Value;
+    public IEnumerable<string> Values(string name) => options.Where(o => o.Name == name && o.Value is not null).Select(o => o.Value!);
+    public string Required(string name) => Value(name) ?? throw new ArgumentException($"--{name} is required.");
+    public string Positional(int index, string name) => index < positional.Count ? positional[index] : throw new ArgumentException($"<{name}> is required.");
+}

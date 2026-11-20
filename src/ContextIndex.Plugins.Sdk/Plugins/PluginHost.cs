@@ -1,0 +1,124 @@
+namespace ContextIndex.Core.Plugins;
+
+/// <summary>
+/// Services the host offers a loaded plugin (<see cref="IPluginRegistration.Host"/>): the stable id of this ContextIndex
+/// installation, encrypted per-plugin storage, the license file an administrator uploaded for the plugin, evidence of the
+/// newest time the host has recorded, and a channel to report the plugin's license status to the administration page.
+/// Everything is scoped to the calling plugin: a plugin cannot read another plugin's storage or license.
+/// <para>
+/// The services are backed by the host's database and become usable once the host has started; call them from analyzer or
+/// connector code (or lazily), not from <see cref="IContextIndexPlugin.Register"/>. Calls before that throw
+/// <see cref="PluginHostUnavailableException"/>.
+/// </para>
+/// </summary>
+public interface IPluginHost
+{
+    /// <summary>The plugin id (manifest id) these services are scoped to.</summary>
+    string PluginId { get; }
+
+    /// <summary>
+    /// Stable, random id of this ContextIndex installation (a GUID stored in the management database, shared by all servers of
+    /// one installation). Publishers bind licenses to it. It is not a secret and not a hardware fingerprint.
+    /// </summary>
+    ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Per-plugin storage encrypted by the host, kept in more than one place (see <see cref="IPluginProtectedStore"/>).</summary>
+    IPluginProtectedStore ProtectedStore { get; }
+
+    /// <summary>The license file an administrator uploaded for this plugin (Administration → Plugins), or null.</summary>
+    ValueTask<byte[]?> ReadLicenseFileAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The newest timestamp the host has recorded in its database (audit log, indexing runs), or null when there is none. It cannot
+    /// go backwards when the system clock is turned back, so it serves as evidence against clock rollback.
+    /// </summary>
+    ValueTask<DateTimeOffset?> GetLatestRecordedTimeAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The host's clock (tests replace it); plugins should use it instead of <see cref="DateTimeOffset.UtcNow"/>.</summary>
+    TimeProvider Time { get; }
+
+    /// <summary>Publishes the plugin's current license status; the administration page shows the latest one.</summary>
+    void ReportLicenseStatus(PluginLicenseStatus status);
+
+    /// <summary>
+    /// Registers a function the host calls to re-evaluate the license on demand (after an administrator uploaded or removed a
+    /// license file, or when the administration page is opened). The host calls it with a timeout and never more often than
+    /// every few seconds. Replaces an earlier registration.
+    /// </summary>
+    void SetLicenseCheck(Func<CancellationToken, Task<PluginLicenseStatus>> check);
+}
+
+/// <summary>
+/// Small key/value storage for one plugin, encrypted and integrity-protected by the host (ASP.NET Core Data Protection with a
+/// purpose per plugin and key). Every value is written to all <see cref="Locations"/> (a file in the plugin's data directory and
+/// a row in the management database); reading returns what each location holds, so a plugin can detect a location that was
+/// deleted, rolled back or tampered with. Keys: 1-64 characters <c>[a-z0-9._-]</c>; values up to 16 KB; at most 100 keys.
+/// </summary>
+public interface IPluginProtectedStore
+{
+    /// <summary>Names of the storage locations (for example <c>file</c> and <c>database</c>).</summary>
+    IReadOnlyList<string> Locations { get; }
+
+    /// <summary>One entry per location (value null when the location holds nothing for the key).</summary>
+    Task<IReadOnlyList<PluginProtectedValue>> ReadAsync(string key, CancellationToken cancellationToken = default);
+
+    /// <summary>Writes the value to every location. Locations that fail are reported in the result (never throws for one location).</summary>
+    Task<IReadOnlyList<string>> WriteAsync(string key, byte[] value, CancellationToken cancellationToken = default);
+}
+
+/// <param name="Location">Storage location name.</param>
+/// <param name="Value">Decrypted value; null when absent or unreadable.</param>
+/// <param name="Unreadable">True when the location holds data that cannot be decrypted (modified, or protected with another key ring).</param>
+/// <param name="WrittenAt">When the host wrote the value (host clock), when known.</param>
+public sealed record PluginProtectedValue(string Location, byte[]? Value, bool Unreadable, DateTimeOffset? WrittenAt);
+
+/// <summary>License states reported by plugins (<see cref="PluginLicenseStatus.State"/>).</summary>
+public static class PluginLicenseStates
+{
+    /// <summary>A valid license.</summary>
+    public const string Valid = "valid";
+    /// <summary>Expired, but within the grace period the license grants: the plugin still works and warns.</summary>
+    public const string Grace = "grace";
+    public const string Expired = "expired";
+    public const string NotYetValid = "not-yet-valid";
+    /// <summary>No license file uploaded.</summary>
+    public const string Missing = "missing";
+    /// <summary>Unreadable, wrongly signed, or for another plugin.</summary>
+    public const string Invalid = "invalid";
+    /// <summary>Bound to another ContextIndex installation.</summary>
+    public const string WrongInstance = "wrong-instance";
+    /// <summary>The clock was turned back or the plugin's protected state was modified.</summary>
+    public const string TamperingSuspected = "tampering-suspected";
+    /// <summary>The license must be refreshed online (its offline period has ended).</summary>
+    public const string RefreshRequired = "refresh-required";
+
+    /// <summary>States in which a licensed plugin does its work.</summary>
+    public static bool IsUsable(string state) => state is Valid or Grace;
+}
+
+/// <summary>A plugin's license status as shown on the administration page.</summary>
+/// <param name="State">One of <see cref="PluginLicenseStates"/>.</param>
+/// <param name="Message">Human-readable explanation (no secrets).</param>
+public sealed record PluginLicenseStatus(
+    string State,
+    string? Message,
+    DateTimeOffset CheckedAt,
+    string? LicenseId = null,
+    string? Licensee = null,
+    DateTimeOffset? ValidUntil = null,
+    DateTimeOffset? GraceUntil = null,
+    string? BoundInstanceId = null,
+    IReadOnlyList<string>? Features = null)
+{
+    public bool IsUsable => PluginLicenseStates.IsUsable(State);
+}
+
+/// <summary>Thrown when host services are used before the host is ready (for example from <c>Register</c> at startup).</summary>
+public sealed class PluginHostUnavailableException(string message) : InvalidOperationException(message);
+
+/// <summary>
+/// Thrown by plugin code that deliberately refuses work - typically because its license is not valid. The host records a
+/// warning for the file instead of an analyzer failure and does not count it toward the circuit breaker; the plugin's
+/// earlier results for unchanged files stay in the index.
+/// </summary>
+public sealed class PluginWorkRefusedException(string message) : Exception(message);

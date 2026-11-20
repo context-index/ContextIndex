@@ -23,4 +23,10 @@ public interface IPluginRegistration
     void AddFragmentAnalyzer(IFragmentLanguageAnalyzer analyzer);
     void AddSourceConnector(ISourceConnector connector);
     void AddEmbeddingProviderFactory(IEmbeddingProviderFactory factory);
+
+    /// <summary>
+    /// Host services for this plugin (instance id, protected storage, license file, clock evidence, license status), or null on
+    /// hosts that do not offer them. Keep the reference; use the services from analyzer code, not from <c>Register</c>.
+    /// </summary>
+    IPluginHost? Host => null;
 }
