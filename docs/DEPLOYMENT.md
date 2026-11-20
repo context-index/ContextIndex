@@ -6,17 +6,53 @@
 application-data folder. Indexing runs in the background while the app is running.
 
 **Platforms.** Built for Windows, Linux and macOS on x64 and arm64 (the ONNX runtime ships native libraries for these
-platforms). Verified — full build and test suites — on **Windows x64** and **Linux x64 (Ubuntu 26.04)**. macOS and arm64 are
-expected to work but are **not yet verified**; please report problems.
+platforms). Verified locally — full build and test suites — on **Windows x64** and **Linux x64 (Ubuntu 26.04)**; the CI matrix
+additionally builds and tests on macOS arm64 and Linux arm64 runners. Please report problems on other platforms.
 
-Publish a self-contained build:
+Publish a build from source (framework-dependent, needs the ASP.NET Core 10 runtime):
 
 ```bash
 dotnet publish src/ContextIndex.Web -c Release -o out/web
 dotnet publish src/ContextIndex.Cli -c Release -o out/cli
 ```
 
-## Docker
+### Release archives (direct installation)
+
+Releases (see [RELEASING.md](RELEASING.md)) provide **self-contained** archives for `win-x64`, `linux-x64`, `linux-arm64` and
+`osx-arm64` (no .NET installation needed): `web/` is the web host (`web/ContextIndex.Web[.exe]`), `cli/` the CLI and stdio MCP server
+(`cli/contextindex[.exe]`). Verify the download (`sha256sum -c SHA256SUMS`, optionally `gh attestation verify`), extract it into a
+**new** folder per version (never over the running installation) and point your service (systemd unit, Windows service, launchd) at
+it. The data directory stays where it is (`ContextIndex__DataDirectory` or the platform default), so switching versions is switching
+folders; see [UPGRADING.md](UPGRADING.md) for the schema upgrade and rollback rules. *Administration → Updates* shows new releases
+(opt-in) and can download and verify the archive for this platform; installing it remains a manual step.
+
+## Docker with published images
+
+`compose.release.yaml` (SQLite) and `compose.release.postgres.yaml` (PostgreSQL + pgvector overlay) run a **published** image with an
+explicit version - there is deliberately no `latest` default:
+
+```bash
+cat > .env <<'EOF'
+CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_VERSION=1.2.3
+# CONTEXTINDEX_DB_PASSWORD=<random>            # PostgreSQL overlay only
+EOF
+docker compose -f compose.release.yaml up -d
+docker compose -f compose.release.yaml -f compose.release.postgres.yaml up -d   # PostgreSQL + pgvector
+```
+
+The image (`linux/amd64`, `linux/arm64`) runs as a non-root user with a health check; the production Compose files add a read-only root
+file system (writes go to the `/data` volume and a `/tmp` tmpfs), `no-new-privileges`, no Linux capabilities, restart policies, a separate
+`contextindex-models` volume for embedding models and loopback-only port publishing. Mount sources read-only. Verify an image before use:
+`cosign verify` / `gh attestation verify oci://…` ([RELEASING.md](RELEASING.md#artifacts-and-verification)).
+
+**Update** = set `CONTEXTINDEX_VERSION` to the new version, `docker compose … pull`, `docker compose … up -d` (the container is recreated,
+the volumes are kept; SQLite is backed up and upgraded on start, PostgreSQL needs the documented `migrate --confirm-backup` step).
+**Rollback** = restore the pre-upgrade backup, then set the old version (rolling back the image alone does not roll back the database; the
+old version refuses an upgraded database). Details: [UPGRADING.md](UPGRADING.md). ContextIndex never controls Docker itself: the web
+process has no access to the Docker socket and updates are always performed by an administrator.
+
+## Docker from source
 
 ```bash
 docker compose up --build -d                                         # SQLite

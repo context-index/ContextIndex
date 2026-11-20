@@ -1,0 +1,44 @@
+# ContextIndex from a PUBLISHED image (SQLite). For development builds from source use compose.yaml.
+#
+#   1. Create a .env file next to this file (never commit it):
+#        CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex     # the registry/owner the release was published to
+#        CONTEXTINDEX_VERSION=1.2.3                          # an explicit release version - never "latest"
+#   2. docker compose -f compose.release.yaml up -d
+#   3. docker compose -f compose.release.yaml logs contextindex   (one-time setup token), or
+#      docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
+#
+# Update / rollback: docs/UPGRADING.md (change CONTEXTINDEX_VERSION, pull, up -d; the data and model volumes are kept).
+services:
+  contextindex:
+    image: ${CONTEXTINDEX_IMAGE:?Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)}:${CONTEXTINDEX_VERSION:?Set CONTEXTINDEX_VERSION in .env to an explicit release version}
+    ports:
+      # Loopback only. Put a TLS reverse proxy in front for team use (docs/DEPLOYMENT.md).
+      - "127.0.0.1:${CONTEXTINDEX_PORT:-5184}:8080"
+    volumes:
+      - contextindex-data:/data
+      # Models in their own volume: kept when the data volume is reset, shared across upgrades.
+      - contextindex-models:/data/models
+      # Mount documentation and source folders READ-ONLY and register the container paths (/sources/...) in the UI:
+      # - /path/on/host/docs:/sources/docs:ro
+    environment:
+      ContextIndex__DeploymentMode: Local
+    # Hardening: no privilege escalation, no Linux capabilities, read-only root file system (writes go to /data and /tmp).
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  contextindex-data:
+  contextindex-models:
