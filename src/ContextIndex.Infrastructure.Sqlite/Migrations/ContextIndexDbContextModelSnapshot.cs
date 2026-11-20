@@ -1109,6 +1109,10 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<string>("EvidenceJson")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("FirstTokenMs")
                         .HasColumnType("INTEGER");
 

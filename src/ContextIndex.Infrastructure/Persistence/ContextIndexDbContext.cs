@@ -347,6 +347,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(m => m.Error).HasMaxLength(2000);
             e.Property(m => m.Model).HasMaxLength(300);
             e.Property(m => m.MemoryProposal).HasMaxLength(4000);
+            e.Property(m => m.Feedback).HasMaxLength(16);
             e.HasIndex(m => new { m.ConversationId, m.Id });
         });
         builder.Entity<ChatUserSettings>(e =>

@@ -131,11 +131,59 @@ public sealed class RealModelChatTests : IAsyncLifetime
         return (events, first, watch.ElapsedMilliseconds);
     }
 
-    private async Task<Guid> NewConversationAsync(AccessScope scope)
+    private async Task<Guid> NewConversationAsync(AccessScope scope, bool projectSearch = true)
     {
         using var services = factory!.Services.CreateScope();
-        return (await services.ServiceProvider.GetRequiredService<ChatService>().CreateAsync(scope, new CreateConversationRequest { ScopeMode = ChatScopeModes.All },
-            CancellationToken.None)).Conversation.Id;
+        return (await services.ServiceProvider.GetRequiredService<ChatService>().CreateAsync(scope,
+            new CreateConversationRequest { ScopeMode = ChatScopeModes.All, ProjectSearch = projectSearch }, CancellationToken.None)).Conversation.Id;
+    }
+
+    /// <summary>Refusal phrases of the old "only indexed sources" behavior; a general chat must never answer like this.</summary>
+    private static readonly string[] Refusals =
+    [
+        "i can only answer", "only answer questions about", "i cannot answer", "i can't answer", "i don't have access", "i do not have access",
+        "no access to", "search projects", "indexed source", "kann nur fragen", "keinen zugriff",
+    ];
+
+    [Fact]
+    public async Task A_real_model_chats_naturally_in_general_mode_and_still_helps_when_the_projects_have_nothing()
+    {
+        Assert.SkipWhen(ModelFile is null, "Set CONTEXTINDEX_TEST_CHAT_MODEL to a GGUF file to run real local generation.");
+        var admin = await AdminScopeAsync();
+        var transcript = new System.Text.StringBuilder();
+        async Task<ChatMessageView> Ask(string mode, string question)
+        {
+            var id = await NewConversationAsync(admin, projectSearch: mode == "projects");
+            var (events, first, total) = await AskAsync(admin, id, question);
+            var done = Assert.Single(events, e => e.IsTerminal);
+            Assert.Equal(ChatStreamEventTypes.Done, done.Type);
+            var answer = done.Message!;
+            transcript.Append("### [").Append(mode).Append("] ").Append(question).Append($"  ({first} ms first token, {total} ms total)\n\n").Append(answer.Content).Append("\n\n");
+            Assert.False(string.IsNullOrWhiteSpace(answer.Content));
+            return answer;
+        }
+
+        var answers = new List<ChatMessageView>();
+        foreach (var greeting in new[] { "hi", "hallo", "مرحبا" })
+        {
+            var answer = await Ask("general", greeting);
+            answers.Add(answer);
+            Assert.Empty(answer.Evidence);
+        }
+        var csharp = await Ask("general", "How do I read a text file line by line in C#?");
+        var project = await Ask("projects", "How is an order closed in the shop system?");
+        var outside = await Ask("projects", "What is the difference between a struct and a class in C#?");
+        TestContext.Current.SendDiagnosticMessage(transcript.ToString());
+        Console.WriteLine("[real-model] transcript\n" + transcript);
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_CHAT_TRANSCRIPT") is { Length: > 0 } file)
+            await File.WriteAllTextAsync(file, transcript.ToString());
+
+        // Natural answers: no refusal in the general chat or when the projects have nothing; the user's language; code for a code question.
+        foreach (var answer in answers.Append(csharp).Append(outside))
+            Assert.DoesNotContain(Refusals, r => answer.Content.Contains(r, StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(answers[2].Content, c => c is >= '؀' and <= 'ۿ');
+        Assert.Contains("File", csharp.Content, StringComparison.Ordinal);
+        Assert.NotEmpty(project.Evidence);
     }
 
     private async Task<AccessScope> AdminScopeAsync()

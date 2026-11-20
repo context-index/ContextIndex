@@ -152,8 +152,8 @@ public sealed class ChatAttributionTests
         Assert.Equal(2, turn.Split("</source-00ff>").Length - 1);
 
         var nothing = PromptBuilder.CurrentTurn("q", new PromptSources([], [], true, true), "1");
-        Assert.Contains("Project search found no relevant passages", nothing, StringComparison.Ordinal);
-        Assert.Contains("Web search returned no usable results", nothing, StringComparison.Ordinal);
+        Assert.Contains("The search in the user's projects found nothing", nothing, StringComparison.Ordinal);
+        Assert.Contains("The web search returned no usable results", nothing, StringComparison.Ordinal);
 
         var memory = PromptBuilder.Build("q", "en", new PromptSources([], [], false, false)
             { Memory = [new ChatMemorySource { Id = "M1", Scope = ChatMemoryScopes.Conversation, Text = "- likes tables" }] }, []);

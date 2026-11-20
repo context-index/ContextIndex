@@ -102,8 +102,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IDisposable
             var threadCount = request.Settings.Threads > 0 ? request.Settings.Threads : DefaultThreads();
             threads = threadCount;
             contextLength = request.Settings.ContextLength;
-            await foreach (var piece in current.GenerateAsync(prompt, request.Settings.ContextLength, threadCount, request.Temperature, request.MaxOutputTokens,
-                               stats, cancellationToken))
+            await foreach (var piece in current.GenerateAsync(prompt, request.Settings.ContextLength, threadCount, request, stats, cancellationToken))
             {
                 if (firstToken == 0) firstToken = stopwatch.ElapsedMilliseconds;
                 yield return piece;

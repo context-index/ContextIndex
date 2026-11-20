@@ -40,6 +40,15 @@ public sealed record ChatCatalogModel
     public string? PromptSuffix { get; init; }
     /// <summary>Repeat the citation rule after the question (<see cref="Rag.PromptBuilder.CitationReminder"/>).</summary>
     public bool CitationReminder { get; init; } = true;
+    /// <summary>
+    /// Sampling recommended by the model's authors (model card / generation config). <see cref="ChatTemperature"/> is used for general chat
+    /// (answers without sources) unless the conversation sets its own temperature; answers with sources keep the configured, lower temperature.
+    /// </summary>
+    public double? ChatTemperature { get; init; }
+    public double? TopP { get; init; }
+    public int? TopK { get; init; }
+    public double? MinP { get; init; }
+    public double? RepeatPenalty { get; init; }
     /// <summary>Recommended first choice.</summary>
     public bool Recommended { get; init; }
     /// <summary>Additional honest remarks (third-party quantization, gated official repository, quality limits).</summary>
@@ -102,6 +111,8 @@ public static class ChatModelCatalog
             ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE",
             Layers = 36, KeyValueHeads = 8, HeadDimension = 128, PromptSuffix = " /no_think", Recommended = true,
+            // Qwen3 model card, non-thinking mode: temperature 0.7, top-p 0.8, top-k 20, min-p 0.
+            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05,
             Notes = "Hybrid thinking model: ContextIndex switches the thinking phase off (/no_think) and hides any thinking output.",
         },
         new()
@@ -114,6 +125,8 @@ public static class ChatModelCatalog
             ContextLength = 131072, Languages = "over 140 languages",
             License = "Gemma Terms of Use", LicenseUrl = "https://ai.google.dev/gemma/terms", SpecialLicenseTerms = true,
             Layers = 34, KeyValueHeads = 4, HeadDimension = 256, SlidingWindow = 1024, SlidingWindowLayerShare = 5.0 / 6,
+            // Gemma 3 generation config: temperature 1.0, top-k 64, top-p 0.95 (slightly cooler for the 4-bit quantization).
+            ChatTemperature = 0.8, TopP = 0.95, TopK = 64, MinP = 0.0, RepeatPenalty = 1.0,
             Notes = "Google's own GGUF repository (google/gemma-3-4b-it-qat-q4_0-gguf) is gated: it needs a Hugging Face login, accepting the terms " +
                     "and an access token. This pinned file is the llama.cpp project's conversion of the same weights; the Gemma Terms of Use and the " +
                     "Prohibited Use Policy apply either way.",
@@ -129,7 +142,7 @@ public static class ChatModelCatalog
             Languages = "23 languages (Arabic, Chinese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, " +
                         "Norwegian, Polish, Portuguese, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian)",
             License = "MIT", LicenseUrl = "https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/main/LICENSE",
-            Layers = 32, KeyValueHeads = 8, HeadDimension = 128,
+            Layers = 32, KeyValueHeads = 8, HeadDimension = 128, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
             Notes = "Microsoft publishes no GGUF files of this model; this is Unsloth's quantization (with the corrected chat template).",
         },
         new()
@@ -140,7 +153,7 @@ public static class ChatModelCatalog
             FileName = "granite-4.0-micro-Q4_K_M.gguf", Sha256 = "97c417dcc0534b0737c74016fb2af083cb17c3b51eaac621192d23961b7024eb", SizeBytes = 2_099_502_528,
             ContextLength = 131072, Languages = GraniteLanguages,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-4.0-micro/blob/main/LICENSE",
-            Layers = 40, KeyValueHeads = 8, HeadDimension = 64,
+            Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
         },
         new()
         {
@@ -150,7 +163,7 @@ public static class ChatModelCatalog
             FileName = "granite-3.3-2b-instruct-Q4_K_M.gguf", Sha256 = "ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852", SizeBytes = 1_545_303_328,
             ContextLength = 131072, Languages = GraniteLanguages,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct/blob/main/LICENSE",
-            Layers = 40, KeyValueHeads = 8, HeadDimension = 64,
+            Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
         },
         new()
         {
@@ -161,6 +174,8 @@ public static class ChatModelCatalog
             ContextLength = 32768, Languages = "over 29 languages (incl. English and German)",
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/LICENSE",
             Layers = 24, KeyValueHeads = 2, HeadDimension = 64,
+            // Qwen2.5 generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.05 (cooler: the tiny model drifts easily).
+            ChatTemperature = 0.5, TopP = 0.8, TopK = 20, MinP = 0.05, RepeatPenalty = 1.05,
             // With the reminder the 0.5B model answers with bare citation markers only (measured); without it, it writes sentences.
             CitationReminder = false,
         },

@@ -75,6 +75,8 @@ public sealed record ChatMessageView
     public ChatAttribution? Attribution { get; init; }
     /// <summary>A note the user asked to remember, waiting to be accepted into the conversation's memory or dismissed.</summary>
     public string? MemoryProposal { get; init; }
+    /// <summary>The owner's rating of the answer: <c>up</c>, <c>down</c> or null.</summary>
+    public string? Feedback { get; init; }
     public int PromptTokens { get; init; }
     public int CompletionTokens { get; init; }
     public int DurationMs { get; init; }
@@ -114,10 +116,19 @@ public sealed record CreateConversationRequest
     public string ScopeMode { get; init; } = Conversations.ChatScopeModes.All;
     public IReadOnlyList<string>? ProjectIds { get; init; }
     public ChatGenerationOptions? Options { get; init; }
-    /// <summary>Search the projects of the scope (null = the administrator's default).</summary>
+    /// <summary>
+    /// Search the projects of the scope ("My projects" mode). Null = on when the request names projects (scope <c>project</c> or
+    /// <c>projects</c>), otherwise the administrator's default (off by default: a general chat).
+    /// </summary>
     public bool? ProjectSearch { get; init; }
     /// <summary>Use web search (null = the administrator's default; refused while web search is not enabled).</summary>
     public bool? WebSearch { get; init; }
+}
+
+/// <summary>Rates an answer: <c>up</c> (helpful), <c>down</c> (not helpful) or null/empty to remove the rating.</summary>
+public sealed record ChatFeedbackRequest
+{
+    public string? Feedback { get; init; }
 }
 
 /// <summary>Changes of a conversation (null = unchanged).</summary>
@@ -170,8 +181,8 @@ public sealed record ChatStatus
     public int ContextLength { get; init; }
     public int RetentionDays { get; init; }
     public IReadOnlyList<string> Warnings { get; init; } = [];
-    /// <summary>Default of "Search projects" for new conversations.</summary>
-    public bool DefaultProjectSearch { get; init; } = true;
+    /// <summary>Default of the "My projects" mode for new conversations (off: general chat).</summary>
+    public bool DefaultProjectSearch { get; init; }
     /// <summary>Default of "Web search" for new conversations (only meaningful when <see cref="WebSearchAvailable"/>).</summary>
     public bool DefaultWebSearch { get; init; }
     /// <summary>An administrator enabled web search: conversations may switch it on.</summary>

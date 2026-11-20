@@ -74,7 +74,7 @@ public sealed class ChatFixture : IAsyncLifetime
     public async Task<ChatConversationDetails> CreateAsync(AccessScope user, string mode = ChatScopeModes.All, params string[] projects)
     {
         using var scope = Factory.Services.CreateScope();
-        return await scope.ServiceProvider.GetRequiredService<ChatService>().CreateAsync(user, new CreateConversationRequest { ScopeMode = mode, ProjectIds = projects },
+        return await scope.ServiceProvider.GetRequiredService<ChatService>().CreateAsync(user, new CreateConversationRequest { ScopeMode = mode, ProjectIds = projects, ProjectSearch = true },
             CancellationToken.None);
     }
 
@@ -257,7 +257,7 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
         Assert.Equal(ChatMessageStatus.Complete, answer.Status);
         Assert.Equal(before + 1, Factory.Fake.Calls);
         Assert.StartsWith("Model answer:", answer.Content, StringComparison.Ordinal);
-        Assert.Contains("Project search found no relevant passages", Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
+        Assert.Contains("The search in the user's projects found nothing", Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
         Assert.Empty(answer.Evidence);
         Assert.Contains(ContextIndex.Core.Text.ServiceMessages.ChatNoProjectEvidence, answer.Warnings);
         var attribution = answer.Attribution!;

@@ -15,6 +15,15 @@ public static class ChatScopeModes
     public static bool IsValid(string? mode) => mode is Project or Projects or All;
 }
 
+/// <summary>The owner's rating of an answer ("helpful" / "not helpful").</summary>
+public static class ChatFeedback
+{
+    public const string Up = "up";
+    public const string Down = "down";
+
+    public static bool IsValid(string? value) => value is null or Up or Down;
+}
+
 public static class ChatRoles
 {
     public const string User = "user";
@@ -91,6 +100,8 @@ public sealed class ChatMessage
     public string? AttributionJson { get; set; }
     /// <summary>A note the user asked to remember ("remember that ..."): offered for the memory until the user accepts or dismisses it.</summary>
     public string? MemoryProposal { get; set; }
+    /// <summary>The owner's rating of an answer (<see cref="ChatFeedback"/>); null = not rated.</summary>
+    public string? Feedback { get; set; }
     public int PromptTokens { get; set; }
     public int CompletionTokens { get; set; }
     public int DurationMs { get; set; }

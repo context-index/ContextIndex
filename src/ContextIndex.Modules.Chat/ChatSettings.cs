@@ -20,8 +20,8 @@ public sealed record ChatSettings
     /// </summary>
     public IReadOnlyList<string> ActiveModels { get; init; } = [];
 
-    /// <summary>"Search projects" for new conversations.</summary>
-    public bool DefaultProjectSearch { get; init; } = true;
+    /// <summary>"My projects" mode for new conversations (off: new conversations start as a general chat).</summary>
+    public bool DefaultProjectSearch { get; init; }
     /// <summary>"Web search" for new conversations (only while web search is enabled).</summary>
     public bool DefaultWebSearch { get; init; }
     /// <summary>Optional web search (off by default; enabling it requires a consent, see <see cref="WebSearchSettings"/>).</summary>
@@ -36,7 +36,7 @@ public sealed record ChatSettings
     public int MemoryBudgetTokens { get; init; } = 600;
 
     public double Temperature { get; init; } = 0.2;
-    public int MaxOutputTokens { get; init; } = 768;
+    public int MaxOutputTokens { get; init; } = 1024;
     /// <summary>Tokens of retrieved evidence per question.</summary>
     public int ContextBudgetTokens { get; init; } = 3000;
     /// <summary>Evidence passages retrieved per question.</summary>

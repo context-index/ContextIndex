@@ -150,6 +150,12 @@ public static class ChatEndpoints
             })
             .WithSummary("Dismiss a proposed memory note (nothing is stored).").Produces(StatusCodes.Status204NoContent);
 
+        chat.MapPut("/conversations/{id:guid}/messages/{messageId:long}/feedback", async (HttpContext http, ChatService service, Guid id, long messageId,
+                ChatFeedbackRequest request) =>
+                Results.Ok(await service.SetFeedbackAsync(await http.GetAccessScopeAsync(), id, messageId, request, http.RequestAborted)))
+            .WithSummary("Rate an answer as helpful ('up') or not helpful ('down'); an empty value removes the rating.")
+            .Produces<ChatMessageView>().ProducesProblem(StatusCodes.Status400BadRequest);
+
         chat.MapGet("/memory", async (HttpContext http, ChatService service) =>
                 Results.Ok(await service.GetUserMemoryAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("The caller's memory for all conversations (only used while an administrator allows user memory).").Produces<ChatMemoryView>();
