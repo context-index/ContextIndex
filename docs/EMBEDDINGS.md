@@ -142,11 +142,16 @@ Air-gapped installations copy the files listed on the model card into `<data>/mo
 Every project either **follows the default** (no own profile: it uses the system default profile, also after the default
 changes) or uses an **own profile**. The choice offers:
 
-* **Default (currently: …)** — preselected when a project is created;
-* every **embedding profile**;
-* every **installed catalog model** that no profile uses yet (administrators). Choosing it creates the model's preset profile
-  on save, exactly like **Use this model** (without making it the default). Catalog models that are not installed are shown
-  disabled with a link to the catalog; download them first.
+* **Follow the system default** (shows "Currently: …") — preselected when a project is created; the project changes model when
+  an administrator changes the system default;
+* **Pin …** directly below it — the system default profile itself, assigned as the project's own profile: it stays on that model
+  when the default changes later ("Pinned – does not follow future default changes"). The default model is not listed a second
+  time;
+* every other **embedding profile** and every **catalog model** that no profile uses yet (administrators), grouped into
+  **Recommended** (installed, fastest or best quality), **Installed** and **Not installed – download first**. Choosing a catalog
+  model creates its preset profile on save, exactly like **Use this model** (without making it the default). Models that are not
+  installed are disabled and highlighted in the warning tone with **Download**, which opens *Administration → Embedding models*
+  in a new tab (the project wizard keeps its state). The fp16 model carries a **GPU only** badge.
 
 Each choice shows the recommendation (fastest, best quality, large), the model facts and — on the project page — how many chunks
 of the project would have to be embedded and the estimated time on this machine (for a new project: the expected chunks per

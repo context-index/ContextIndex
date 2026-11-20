@@ -269,6 +269,20 @@ verified backup; PostgreSQL upgrades need `contextindex migrate --confirm-backup
 upgrade; databases from a newer version are refused. Project databases carry their own knowledge schema version
 (`kn_meta.schema_version`), checked when they are opened (newer or invalid versions make only that project unavailable).
 
+**Connection source.** With PostgreSQL selected, *Administration → Database* offers two sources:
+
+* **Use saved connection: host:port** — the PostgreSQL connection saved under *Administration → Database connections* (one per
+  connector type). Enter only the **management database name** (default `contextindex`; created by the migrations if it does not
+  exist). The server builds the connection string from the saved profile (provisioning role, TLS settings, stored password) for
+  **Test connection** and **Save selection**; the password is never sent to the browser. `database.json` stores an encrypted copy
+  of that connection string, because the management database must be reachable before the connection profiles (which live in the
+  management database) can be read — after changing the saved connection's password, save the selection again.
+* **Enter connection string manually** — any PostgreSQL server with pgvector and other credentials, as before.
+
+Without a saved connection the page shows a short note with **Create a saved connection** (a link to *Database connections*) and
+the manual connection string. Switching remains a migration (restart, the new database starts empty, re-index all projects); the
+audit entry `database.selection-saved` names the saved server and database without secrets.
+
 PostgreSQL as management database:
 
 ```sql
