@@ -5,7 +5,7 @@ dependencies besides .NET 10:
 
 | Namespace | Contents |
 |---|---|
-| `ContextIndex.Core.Plugins` | `IContextIndexPlugin`, `IPluginRegistration`, `IContentAnalyzer`, `ICorpusAnalyzer`/`IIncrementalCorpusAnalyzer`, `IDiagramParser`, `IFragmentLanguageAnalyzer`, `ISourceConnector`, `IEmbeddingProviderFactory`/`IEmbeddingProvider` and their argument types; `PluginSdk` (versions); `PluginManifest`, `PluginManifestReader`, `PluginCapabilities` |
+| `ContextIndex.Core.Plugins` | `IContextIndexPlugin`, `IPluginRegistration` (with `Host`: `IPluginHost`, `IPluginProtectedStore`, `PluginLicenseStatus`/`PluginLicenseStates`), `PluginWorkRefusedException`, `IContentAnalyzer`, `ICorpusAnalyzer`/`IIncrementalCorpusAnalyzer`, `IDiagramParser`, `IFragmentLanguageAnalyzer`, `ISourceConnector`, `IEmbeddingProviderFactory`/`IEmbeddingProvider` and their argument types; `PluginSdk` (versions); `PluginManifest`, `PluginManifestReader`, `PluginCapabilities` |
 | `ContextIndex.Core.Knowledge` | the analysis model (`DocumentAnalysis`, `ExtractedEntity`, `ExtractedRelation`, ...), `EntityKey`, `EntityKinds`, `RelationKinds`, `Certainty` |
 | `ContextIndex.Core.Text` | `ChunkBuilder`, `LineIndex`, `TextUtilities` |
 | `ContextIndex.Core.Projects` | `SourceFolder`, `SourceKind`, `GitMode`, `KnowledgeScope` (what source connectors receive) |
@@ -92,20 +92,47 @@ trailing commas allowed, at most 64 KB; **unknown properties are rejected**.
 | `activation.requiresRestart` | conditional | must be `true` when declaring `source-connector` or `embedding-provider` (they become services at startup) |
 | `dependencies` | no | other plugin ids with an optional SemVer minimum (informational) |
 | `files` | no | publisher-declared SHA-256 of every package file (except the manifest); when present it must match the folder exactly |
-| `extensions` | no | free-form object reserved for future metadata (for example catalog or distribution information); ignored by the host; must never contain secrets - ContextIndex has no licensing, entitlement or activation mechanism |
+| `extensions` | no | free-form object reserved for future metadata (for example catalog or distribution information); ignored by the host; must never contain secrets (licenses are separate files, see [LICENSING.md](LICENSING.md)) |
 
 Enforcement (host): an invalid or incompatible manifest stops the activation before any plugin code runs and the plugin shows as
 **Failed** with the reason; a manifest id that differs from the plugin id, an entry point without the manifest id, or an undeclared
 capability fails it after registration (the plugin is unloaded). Packages without a manifest still load (legacy); the manifest is part of the
 approved files, so editing it requires a new approval.
 
+## Host services for plugins (`IPluginRegistration.Host`)
+
+`registration.Host` (an `IPluginHost`, null on hosts that do not offer it) gives a plugin, scoped to its own id:
+
+- `GetInstanceIdAsync()` - the stable id of the ContextIndex installation (licenses are bound to it);
+- `ProtectedStore` - small key/value storage (keys `[a-z0-9._-]{1,64}`, values up to 16 KB, 100 keys) encrypted with the host's Data
+  Protection key ring and kept in two places (plugin data directory and management database); reads return each location's value so
+  that deleted or modified copies are detectable;
+- `ReadLicenseFileAsync()` - the license file an administrator uploaded for the plugin;
+- `GetLatestRecordedTimeAsync()` - the newest audit/indexing timestamp (clock-rollback evidence);
+- `Time` - the host clock; `ReportLicenseStatus(...)` and `SetLicenseCheck(...)` - the license status shown on the administration page.
+
+The services work once the host has started: keep the reference from `Register` and use it from analyzer code. Adding `Host` (a default
+interface member) is additive - plugin API 1 is unchanged. A plugin that deliberately refuses work (for example without a valid license)
+throws `PluginWorkRefusedException`: the indexer records a warning (no circuit breaker) and keeps what was indexed before.
+
+`ContextIndex.Plugins.Licensing` (separate package, ship it with the plugin) builds on these services: see [LICENSING.md](LICENSING.md).
+
+## Packaging and signing
+
+Distribute plugins as `.cipkg` packages ([PLUGINS.md](PLUGINS.md#plugin-packages-install-update-and-remove-without-a-restart)):
+`contextindex-plugin-dev pack bin/Release/net10.0 --out my-plugin.cipkg --key publisher.private.pem --publisher "Acme Ltd"`. Keep only the
+files the plugin needs in the build output (allowed: `.dll`, `.so`, `.dylib`, `.pdb`, `.json`, `.xml`, `.txt`, `.md`, `LICENSE`, `NOTICE`);
+the plugin assembly must be at the package root and its `Id` getter must return a constant equal to the manifest id. Give administrators
+your public key and its fingerprint through a second channel so that they can add you as a trusted publisher.
+
 ## Integrity, trust and limits
 
 - **Approval covers files, not people.** An administrator approves the exact bytes of every package file: assemblies, native libraries,
   symbols, `*.deps.json` (it decides which assembly is resolved), `*.runtimeconfig.json`, the manifest and marker files. Any change makes the
   plugin *changed since approval* and it is not loaded; updated code never runs under an old approval. The files are hashed again right
-  before activation. An approval is **not** a statement about the publisher's trustworthiness; the manifest's `publisher` is self-declared
-  and unverified.
+  before activation. An approval is **not** a statement about the publisher's trustworthiness; the manifest's `publisher` is self-declared.
+  A publisher **signature** verified against the administrator's trust store tells who built the package; it is shown next to the
+  approval, but the approval is still required.
 - **Same process, same permissions.** Plugins run in-process with every permission of ContextIndex (files, secrets, network, database).
   The plugin contract asks plugins to be read-only and offline, but nothing technical enforces it. Only install plugins you would run as
   part of ContextIndex itself.
