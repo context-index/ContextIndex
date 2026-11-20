@@ -1,0 +1,123 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Plugins
+
+@* License of one plugin: the status the plugin reported, the installed license file, upload and removal. *@
+<div class="ci-pkg-license" data-testid="plugin-license">
+    <div class="ci-cluster">
+        <span class="ci-label">@L["PluginLicenseTitle"]</span>
+        <StatusChip Kind="@KindOf(State)" Label="@StateLabel(State)" data-testid="plugin-license-state" />
+        @if (License?.HostSignature is { } signature)
+        {
+            <Badge Variant="BadgeVariant.Outline" Tone="@(signature == "trusted" ? Tone.Success : signature == "invalid" ? Tone.Error : Tone.Neutral)">@L["PluginLicenseHostSignature_" + signature]</Badge>
+        }
+    </div>
+    @if (License?.Status is { } status)
+    {
+        @if (!status.IsUsable)
+        {
+            <p class="ci-small ci-error-text ci-break" data-testid="plugin-license-message">@status.Message <span class="ci-text-2">@L["PluginLicenseDegraded"]</span></p>
+        }
+        <dl class="ci-facts ci-facts-compact">
+            @if (status.Licensee is { } licensee)
+            {
+                <div><dt>@L["PluginLicenseLicensee"]</dt><dd data-testid="plugin-license-licensee">@licensee</dd></div>
+            }
+            @if (status.LicenseId is not null)
+            {
+                <div><dt>@L["PluginLicenseValidUntil"]</dt><dd data-testid="plugin-license-valid-until">@(status.ValidUntil is { } until ? Ui.Date(until) : L["PluginLicensePerpetual"])</dd></div>
+            }
+            @if (status.GraceUntil is { } grace)
+            {
+                <div><dt>@L["PluginLicenseGraceUntil"]</dt><dd>@Ui.Date(grace)</dd></div>
+            }
+            @if (status.LicenseId is not null)
+            {
+                <div><dt>@L["PluginLicenseBound"]</dt><dd class="ci-mono ci-xs ci-break">@(status.BoundInstanceId ?? L["PluginLicenseAnyInstallation"])</dd></div>
+            }
+            @if (status.Features is { Count: > 0 } features)
+            {
+                <div><dt>@L["PluginLicenseFeatures"]</dt><dd><span class="ci-cluster">@foreach (var feature in features) { <Badge Mono="true">@feature</Badge> }</span></dd></div>
+            }
+            <div><dt>@L["PluginLicenseChecked"]</dt><dd>@Ui.Date(status.CheckedAt)</dd></div>
+        </dl>
+    }
+    else if (License?.Installed == true || License?.Licensed == true)
+    {
+        <p class="ci-small ci-text-2">@L["PluginLicenseNotChecked"]</p>
+    }
+    @if (License?.Installed == true)
+    {
+        <p class="ci-xs ci-muted ci-break">@L["PluginLicenseUploadedBy", License.FileName ?? License.LicenseId ?? "", License.UploadedBy ?? "", Ui.Date(License.UploadedAt)]</p>
+    }
+    <div class="ci-cluster">
+        <label class="ci-pkg-license-upload" data-testid="plugin-license-upload">
+            <Icon Path="@Icons.Upload" Size="14" />
+            <span>@(License?.Installed == true ? L["PluginLicenseReplace"] : L["PluginLicenseUpload"])</span>
+            <InputFile class="visually-hidden" accept=".cilic,.json,.lic" OnChange="UploadAsync" disabled="@busy" aria-label="@L["PluginLicenseUploadNamed", PluginId]" />
+        </label>
+        @if (License?.Installed == true)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="RemoveAsync" Disabled="busy"
+                    AriaLabel="@L["PluginLicenseRemoveNamed", PluginId]" data-testid="plugin-license-remove">@L["PluginLicenseRemove"]</Button>
+        }
+    </div>
+    @if (ErrorFor("license") is { } error)
+    {
+        <Callout Tone="Tone.Error" Dense="true">@error</Callout>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+    [Parameter] public PluginLicenseInfo? License { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool busy;
+
+    private string State => License?.Status?.State ?? (License?.Installed == true ? "unchecked" : PluginLicenseStates.Missing);
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        FieldErrors.Clear();
+        if (e.File.Size > 64 * 1024)
+        {
+            FieldErrors["license"] = [L["PluginLicenseTooLarge"]];
+            return;
+        }
+        busy = true;
+        byte[] content;
+        await using (var stream = e.File.OpenReadStream(64 * 1024, Aborted))
+        using (var buffer = new MemoryStream())
+        {
+            await stream.CopyToAsync(buffer, Aborted);
+            content = buffer.ToArray();
+        }
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().UploadAsync(scope, PluginId, content, e.File.Name, ct)), L["PluginLicenseUploaded"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (!await Confirm.AskAsync(L["PluginLicenseRemove"], L["PluginLicenseRemoveConfirm", PluginId], L["PluginLicenseRemove"], L["Cancel"])) return;
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().RemoveAsync(scope, PluginId, ct)), L["PluginLicenseRemoved"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private static StatusKind KindOf(string state) => state switch
+    {
+        PluginLicenseStates.Valid => StatusKind.Success,
+        PluginLicenseStates.Grace or PluginLicenseStates.RefreshRequired or PluginLicenseStates.NotYetValid => StatusKind.Warning,
+        PluginLicenseStates.Missing or "unchecked" => StatusKind.Neutral,
+        _ => StatusKind.Failed,
+    };
+
+    private string StateLabel(string state)
+    {
+        var text = L["PluginLicenseState_" + state];
+        return text.ResourceNotFound ? state : text.Value;
+    }
+}

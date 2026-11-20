@@ -65,20 +65,26 @@ public static class PluginPackageScanner
     public const int MaxFiles = 5000;
     public const int MaxPackages = 200;
 
-    /// <summary>Files that belong to a plugin package and are covered by its manifest.</summary>
-    private static readonly HashSet<string> PackageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".dll", ".so", ".dylib", ".pdb" };
-
     /// <summary>
-    /// Package files covered by the approval: assemblies, native libraries, symbols, and the files that decide what is loaded or how it is
-    /// described - <c>*.deps.json</c> (dependency resolution), <c>*.runtimeconfig.json</c>, the manifest and the legacy marker file.
+    /// Package files covered by the approval: assemblies, native libraries, symbols, the files that decide what is loaded or how it is
+    /// described (<c>*.deps.json</c>, <c>*.runtimeconfig.json</c>, the manifest, the legacy marker file), the publisher signature and the
+    /// resource types a plugin package may contain (<c>.json</c>, <c>.xml</c>, <c>.txt</c>, <c>.md</c>, <c>LICENSE</c>, <c>NOTICE</c> - the
+    /// same allow-list as <c>.cipkg</c> packages), because plugin code may read them.
     /// </summary>
     internal static bool IsPackageFile(string path)
     {
         var name = Path.GetFileName(path);
-        return PackageExtensions.Contains(Path.GetExtension(name))
-               || name.EndsWith(".deps.json", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".runtimeconfig.json", StringComparison.OrdinalIgnoreCase)
-               || name.Equals(Core.Plugins.PluginSdk.ManifestFileName, StringComparison.OrdinalIgnoreCase) || name.EndsWith(".contextindex-plugin", StringComparison.OrdinalIgnoreCase);
+        return ContextIndex.Plugins.Signing.PluginPackageArchive.AllowedExtensions.Contains(Path.GetExtension(name))
+               || ContextIndex.Plugins.Signing.PluginPackageArchive.AllowedNames.Contains(name)
+               || name.EndsWith(".contextindex-plugin", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// Directories whose name starts with a dot are never part of a package: the installer keeps its staging and removal areas there
+    /// (<c>.staging</c>, <c>.trash</c>), and packages cannot contain hidden entries.
+    /// </summary>
+    internal static bool IsInHiddenDirectory(string root, string fullPath) =>
+        Path.GetRelativePath(root, fullPath).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).SkipLast(1).Any(s => s.StartsWith('.'));
 
     public static PluginScan Scan(string directory, ILogger logger)
     {
@@ -96,7 +102,7 @@ public static class PluginPackageScanner
         var count = 0;
         foreach (var file in Directory.EnumerateFiles(root, "*", options))
         {
-            if (!IsPackageFile(file)) continue;
+            if (!IsPackageFile(file) || IsInHiddenDirectory(root, file)) continue;
             if (++count > MaxFiles)
             {
                 warnings.Add($"More than {MaxFiles} files in the plugins directory; the remaining files were ignored.");
@@ -128,7 +134,11 @@ public static class PluginPackageScanner
         {
             var metadata = PluginMetadataReader.TryRead(file.Bytes);
             if (metadata is null) continue; // native or invalid image: only relevant as a dependency
-            if (metadata.EntryPoints.Count > 0 || LooksLikePlugin(file.Full, metadata.AssemblyName))
+            // In a package folder with a manifest only assemblies with entry points are plugins (libraries such as
+            // ContextIndex.Plugins.Licensing are dependencies); legacy folders also list assemblies that look like plugins.
+            var inManifestFolder = !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(file.Full)!), root, StringComparison.OrdinalIgnoreCase)
+                                   && File.Exists(Path.Combine(Path.GetDirectoryName(file.Full)!, Core.Plugins.PluginSdk.ManifestFileName));
+            if (metadata.EntryPoints.Count > 0 || (!inManifestFolder && LooksLikePlugin(file.Full, metadata.AssemblyName)))
                 candidates.Add((file.Full, file.Relative, file.Bytes, file.Hash, metadata));
         }
         if (candidates.Count > MaxPackages)
@@ -183,7 +193,8 @@ public static class PluginPackageScanner
         if (manifest.Files.Count > 0)
         {
             var actual = packageFiles
-                .Where(f => !Path.GetFileName(f.Full).Equals(Core.Plugins.PluginSdk.ManifestFileName, StringComparison.OrdinalIgnoreCase))
+                .Where(f => !Path.GetFileName(f.Full).Equals(Core.Plugins.PluginSdk.ManifestFileName, StringComparison.OrdinalIgnoreCase)
+                            && !Path.GetFileName(f.Full).Equals(ContextIndex.Plugins.Signing.PluginPackageArchive.SignatureFileName, StringComparison.Ordinal))
                 .ToDictionary(f => Path.GetRelativePath(packageDirectory, f.Full).Replace('\\', '/'), f => f.Hash, StringComparer.Ordinal);
             foreach (var declared in manifest.Files.Where(f => f.Path is not null))
             {

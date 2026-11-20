@@ -1,0 +1,6 @@
+.ci-pkg-license { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border-subtle);
+    background: var(--ci-surface-2); }
+.ci-pkg-license-upload { position: relative; display: inline-flex; align-items: center; gap: 6px; height: var(--ci-control-h-sm); padding: 0 10px;
+    border-radius: var(--ci-radius-md); border: 1px solid var(--ci-control-border); background: var(--ci-surface); color: var(--ci-text); font-size: var(--ci-text-sm);
+    font-weight: 500; cursor: pointer; }
+.ci-pkg-license-upload:focus-within { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }

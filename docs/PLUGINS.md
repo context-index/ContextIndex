@@ -29,7 +29,9 @@ reach the network and the database. Therefore nothing is loaded unless **both** 
      **Approved by configuration** and are read-only in the UI; change the configuration and restart to revoke them.
 
 Approvals are bound to hashes, not to file names. A database approval covers the main assembly and every file of the package
-(`.dll`, `.so`, `.dylib`, `.pdb`, `*.deps.json`, `*.runtimeconfig.json`, the manifest `contextindex-plugin.json` and marker files in the plugin's folder): if any of them changes, a file is added or removed, the plugin is shown as
+(`.dll`, `.so`, `.dylib`, `.pdb`, every `.json` - including `*.deps.json`, `*.runtimeconfig.json` and the manifest
+`contextindex-plugin.json` -, `.xml`, `.txt`, `.md`, `LICENSE`, `NOTICE`, the publisher `signature` and marker files in the plugin's
+folder; folders whose name starts with a dot are never part of a package): if any of them changes, a file is added or removed, the plugin is shown as
 **Changed since approval – re-approve** and is not loaded (a version that was already loaded from the verified bytes stays active until
 it is revoked or ContextIndex restarts). Re-approving replaces the earlier approval of that file.
 
@@ -56,6 +58,87 @@ default match timeout. Plugins must be read-only, deterministic and must not acc
 
 Every approval, revocation, load (also at startup, actor `system`), load failure, unload, re-scan and re-index request is written
 to the audit log (`plugin.*` actions).
+
+## Plugin packages: install, update and remove without a restart
+
+A plugin package (`.cipkg`) is a ZIP archive with the manifest `contextindex-plugin.json` at its root, the plugin assembly next to it,
+its private dependencies (`.dll`, `.deps.json`, `.pdb`, native libraries such as `runtimes/linux-x64/native/libx.so`, satellite
+assemblies `de/X.resources.dll`), optional resources (`.json`, `.xml`, `.txt`, `.md`, `LICENSE`, `NOTICE`) and an optional publisher
+`signature`. Build one with `contextindex-plugin-dev pack <build-output> --out my.cipkg [--key …]` ([LICENSING.md](LICENSING.md#developer-tooling-contextindex-plugin-dev)).
+
+Install it in one of three ways (all use the same validation, policy and audit):
+
+- *Administration → Plugins → Install or update a plugin*: drop the file on the upload zone or choose it (progress is shown); the
+  approval dialog opens right after a successful upload.
+- `POST /api/v1/admin/plugins/packages?fileName=my.cipkg` with the file as body (`application/vnd.contextindex.plugin-package`,
+  `application/zip` or `application/octet-stream`).
+- `contextindex plugins install my.cipkg [--allow-unverified]` on the server (`contextindex plugins list`, `contextindex plugins uninstall <id>`).
+
+**Validation before anything changes.** The upload is streamed to `<plugins>/.staging/` (size limit
+`Plugins:MaxPackageSizeMegabytes`, default 64 MB; larger requests are refused with 413) and checked completely: the archive must be
+a valid ZIP; entries are rejected for absolute paths, drive letters, `..`/`.` or empty segments, backslashes, colons (alternate data
+streams), control and reserved characters, Windows device names (`CON`, `NUL`, `COM1`, … also with extensions), hidden names,
+symbolic links, devices and reparse points, duplicates (case-insensitive), file types outside the allow-list, more than 1000
+entries, files above 128 MB, more than 512 MB in total, compression ratios above 200:1 and data beyond the declared sizes. The manifest
+must be valid and compatible with this host (plugin API version, `host.minVersion`/`maxVersion`), a `files` list in the manifest must
+match exactly, and the package must contain exactly one plugin assembly - at its root - whose constant `Id` equals the manifest id.
+Then the publisher signature and the package policy are checked (next section). Only a package that passes every check is moved into
+`<plugins>/<plugin id>/` with directory renames (an existing version is moved aside first and put back if the move fails), so the
+plugins directory never contains a half-written package. Every outcome is audited (`plugin.package.installed`, `…updated`,
+`…unchanged`, `…rejected` with the reason, `…uninstalled`).
+
+**Plug and play.** Installing never runs code: the package shows as *Not approved* until an administrator approves its exact hashes.
+Approving activates analyzer plugins immediately (no restart). Uploading a **new version** of an active plugin installs the files but
+keeps the running version active (status *Update installed – approve to switch*, the running version is shown): updated code never runs
+under the old approval. Approving the update swaps the analyzers **atomically**: indexing runs that start afterwards use the new
+version, runs in progress finish with the old one, and the old collectible load context is unloaded. If the new version fails to load,
+the old version stays active and keeps its approval (`plugin.update-rolled-back`). **Remove** revokes the plugin's approvals,
+deactivates it at runtime and deletes its folder; its license and protected data are kept. Plugins contributing source connectors or
+embedding providers still take effect (and are removed) with the next restart, as before.
+
+**Unloading.** A load context is released when nothing references the plugin any more. If it stays alive - typically because the
+plugin started a thread, a timer or a static event subscription - the page says **Unload pending – restart required to free memory**
+and lists the versions; the new version is active regardless. The overview runs a few garbage collections before reporting this.
+
+## Signed packages and trusted publishers
+
+Publishers sign the **content** of a package: the `signature` file (JSON) carries an ECDSA P-256/P-384 signature (IEEE P1363) over a
+canonical text with the format, algorithm, key fingerprint, publisher name, plugin id and version, signing time and one
+`sha256 path` line per package file (every file except the signature, ordered by path). Adding, removing or changing any file -
+including the manifest - invalidates it. Built-in .NET cryptography only (Windows CNG, OpenSSL, Apple Security): no native or
+third-party dependency. ECDSA over NIST curves was chosen because it is part of .NET on every supported platform; Ed25519 would need a
+third-party library (a new dependency to review, license and update).
+
+Verification states, shown with the publisher and the key fingerprint on every plugin card and in the approval dialog:
+
+| State | Meaning | Install | Approve |
+|---|---|---|---|
+| **Verified publisher** | signed by a key in the trust store; the name comes from the trust store | allowed | allowed |
+| **Unverified publisher** | intact signature of a key that is not trusted (publisher name is self-declared) | only if the policy allows unverified packages | allowed, with a warning |
+| **Unsigned – unverified publisher** | no signature file | only if the policy allows unverified packages | allowed, with a warning |
+| **Invalid signature** | files or signature modified after signing | always refused | refused |
+
+The **trust store** (*Administration → Plugins → Trusted publishers*, `…/publishers` API) holds publisher public keys: administrators
+add a key by pasting it (PEM or Base64 SubjectPublicKeyInfo) **and** the fingerprint the publisher communicated through another channel -
+the server computes the fingerprint and refuses the key unless both match (`plugin.publisher-key.added`); removing a key is audited
+(`plugin.publisher-key.removed`). Keys can also be trusted by configuration (`Plugins:Signing:TrustedPublisherKeys`, read-only). The
+**official key slot** for ContextIndex's own plugins is empty in this repository; an official release build sets it with
+`-p:ContextIndexOfficialPluginPublisherKey=<Base64 SubjectPublicKeyInfo>` (public key only; it appears as *Built in*).
+
+The **package policy** decides whether unsigned packages and packages of untrusted publishers may be installed: off by default, switched
+by administrators (confirmation, audited as `plugin.package-policy.changed`), and locked off by `Plugins:Signing:RequireTrustedSignature`.
+It never replaces the approval: every package still needs one.
+
+## Plugin licenses
+
+Closed-source plugins can enforce licenses with `ContextIndex.Plugins.Licensing` ([LICENSING.md](LICENSING.md)). The host only stores
+and hands over what the plugin needs: the license file an administrator uploads on the plugin card (`PUT/DELETE
+/api/v1/admin/plugins/licenses/{pluginId}`, audited as `plugin.license.uploaded`/`removed`; the host checks that it is a license for
+this plugin), the installation id (shown on the page), an encrypted per-plugin store and the newest recorded timestamps. The plugin
+verifies the license and reports its status, which the card shows: state (*Valid*, *Grace period*, *Expired*, *Not yet valid*,
+*No license*, *Invalid license*, *Other installation*, *Tampering suspected*, *Refresh required*), licensee, valid until, grace period,
+bound installation, features and whether a trusted publisher key signed the file. A plugin without a valid license refuses new work and
+keeps its data.
 
 ## Approving a plugin
 
@@ -96,9 +179,14 @@ plugins page (also offered right after the change; `POST /api/v1/admin/plugins/r
 ## HTTP API
 
 `GET /api/v1/admin/plugins`, `POST /api/v1/admin/plugins/approvals`, `DELETE /api/v1/admin/plugins/approvals/{sha256}`,
-`POST /api/v1/admin/plugins/rescan`, `POST /api/v1/admin/plugins/reindex` – administrators with a browser session only (API keys
+`POST /api/v1/admin/plugins/rescan`, `POST /api/v1/admin/plugins/reindex`, `POST /api/v1/admin/plugins/packages`,
+`DELETE /api/v1/admin/plugins/packages/{pluginId}`, `GET|POST /api/v1/admin/plugins/publishers`, `POST /api/v1/admin/plugins/publishers/preview`,
+`DELETE /api/v1/admin/plugins/publishers/{fingerprint}`, `PUT /api/v1/admin/plugins/package-policy`,
+`GET|PUT|DELETE /api/v1/admin/plugins/licenses/{pluginId}` – administrators with a browser session only (API keys
 and OAuth tokens: 403), administrator permission re-checked from the database per request, `X-Requested-With: ContextIndex` header
-for changes, rate limited per user (`RateLimiting:PluginAdminRequestsPerMinute`, default 30), request bodies up to 16 KB. Details in
+for changes, rate limited per user (`RateLimiting:PluginAdminRequestsPerMinute`, default 30), request bodies up to 16 KB (packages:
+`Plugins:MaxPackageSizeMegabytes`; license files: 64 KB). API keys - including those of MCP clients and administrators - never get
+plugin, publisher or license administration rights. Details in
 [API.md](API.md) and the OpenAPI document.
 
 ## Writing a plugin
@@ -136,6 +224,11 @@ with `ContextIndex.Samples.` or that are accompanied by a `<AssemblyName>.contex
 Put each plugin in its own folder.
 
 ## Sample
+
+`samples/ContextIndex.Samples.LicensedAnalyzer` is a licensed plugin (Gherkin `.feature` files) built with the licensing helpers; see
+[LICENSING.md](LICENSING.md). `tests/ContextIndex.IntegrationTests/Plugins/PluginPackageTests.cs` installs, approves, updates (v1 → v2 with
+load-context unloading) and removes packages in one running host, and covers signatures, the trust store, validation, licenses and access
+control; `PluginToolingTests` runs the CLI and `contextindex-plugin-dev`; the end-to-end `PluginPackageUiTests` do the same in the browser.
 
 `samples/ContextIndex.Samples.ProtoAnalyzer` analyzes Protocol Buffers (`.proto`): messages, enums, services and RPCs with `uses`
 relations. Add `.proto` to the folder's included extensions to index such files. `tests/ContextIndex.IntegrationTests` (folder

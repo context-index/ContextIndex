@@ -44,7 +44,8 @@ public sealed class PluginSdkTests : IDisposable
         var sources = new[] { "Plugins/Analyzers.cs", "Plugins/Embeddings.cs", "Plugins/Fragments.cs", "Plugins/PluginEntryPoint.cs", "Plugins/SourceConnectors.cs",
                               "Knowledge/Certainty.cs", "Knowledge/EntityKey.cs", "Knowledge/Extraction.cs", "Knowledge/Kinds.cs", "Text/ChunkBuilder.cs", "Text/LineIndex.cs",
                               "Projects/SourceFolder.cs" }
-            .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(sdk, f)), path: f))
+            // IPluginRegistration.Host was added later (with the plugin host services); the former contract did not have it.
+            .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(sdk, f)).Replace("IPluginHost? Host => null;", "", StringComparison.Ordinal), path: f))
             .Append(CSharpSyntaxTree.ParseText("""
                 global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq;
                 global using System.Threading; global using System.Threading.Tasks;
@@ -144,7 +145,10 @@ public sealed class PluginSdkTests : IDisposable
     {
         var forwarded = typeof(Core.Versioning.ProductInfo).Assembly.GetForwardedTypes().Select(t => t.FullName).ToHashSet(StringComparer.Ordinal);
         string[] added = ["PluginSdk", "PluginManifest", "PluginManifestReader", "PluginCapabilities", "PluginPublisher", "PluginHostRange", "PluginDependency",
-                          "PluginManifestFile", "PluginActivation", "SemanticVersion"];
+                          "PluginManifestFile", "PluginActivation", "SemanticVersion",
+                          // Plugin host services (instance id, protected store, licenses) were added to the SDK only.
+                          "IPluginHost", "IPluginProtectedStore", "PluginProtectedValue", "PluginLicenseStates", "PluginLicenseStatus",
+                          "PluginHostUnavailableException", "PluginWorkRefusedException"];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
         Assert.True(contracts.Count >= 40);
         foreach (var type in contracts) Assert.True(forwarded.Contains(type.FullName), $"{type.FullName} is not forwarded from ContextIndex.Core");

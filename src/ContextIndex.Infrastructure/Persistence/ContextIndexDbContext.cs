@@ -40,6 +40,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<SettingEntry> Settings => Set<SettingEntry>();
     public DbSet<EmbeddingProfile> EmbeddingProfiles => Set<EmbeddingProfile>();
     public DbSet<PluginApproval> PluginApprovals => Set<PluginApproval>();
+    public DbSet<PluginPublisherKey> PluginPublisherKeys => Set<PluginPublisherKey>();
+    public DbSet<PluginLicenseFile> PluginLicenses => Set<PluginLicenseFile>();
+    public DbSet<PluginProtectedEntry> PluginProtectedValues => Set<PluginProtectedEntry>();
     public DbSet<MetricSample> MetricSamples => Set<MetricSample>();
     public DbSet<RequestMetric> RequestMetrics => Set<RequestMetric>();
     public DbSet<MonitoringNotification> Notifications => Set<MonitoringNotification>();
@@ -361,6 +364,43 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Ignore(a => a.IsActive);
             e.HasIndex(a => a.Sha256);
             e.HasIndex(a => a.RevokedAt);
+        });
+        builder.Entity<PluginPublisherKey>(e =>
+        {
+            e.ToTable("ci_plugin_publisher_keys");
+            e.HasKey(k => k.Id);
+            e.Property(k => k.Name).HasMaxLength(200).IsRequired();
+            e.Property(k => k.Fingerprint).HasMaxLength(64).IsRequired();
+            e.Property(k => k.PublicKey).HasMaxLength(1024).IsRequired();
+            e.Property(k => k.Algorithm).HasMaxLength(32).IsRequired();
+            e.Property(k => k.AddedBy).HasMaxLength(256).IsRequired();
+            e.Property(k => k.AddedById).HasMaxLength(450);
+            e.Property(k => k.Note).HasMaxLength(1000);
+            e.Property(k => k.RemovedBy).HasMaxLength(256);
+            e.HasIndex(k => k.Fingerprint);
+        });
+        builder.Entity<PluginLicenseFile>(e =>
+        {
+            e.ToTable("ci_plugin_licenses");
+            e.HasKey(l => l.Id);
+            e.Property(l => l.PluginId).HasMaxLength(100).IsRequired();
+            e.Property(l => l.Content).IsRequired();
+            e.Property(l => l.Sha256).HasMaxLength(64).IsRequired();
+            e.Property(l => l.FileName).HasMaxLength(256);
+            e.Property(l => l.LicenseId).HasMaxLength(100);
+            e.Property(l => l.Licensee).HasMaxLength(200);
+            e.Property(l => l.UploadedBy).HasMaxLength(256).IsRequired();
+            e.Property(l => l.UploadedById).HasMaxLength(450);
+            e.Property(l => l.RemovedBy).HasMaxLength(256);
+            e.HasIndex(l => new { l.PluginId, l.RemovedAt });
+        });
+        builder.Entity<PluginProtectedEntry>(e =>
+        {
+            e.ToTable("ci_plugin_protected_values");
+            e.HasKey(v => new { v.PluginId, v.Key });
+            e.Property(v => v.PluginId).HasMaxLength(100);
+            e.Property(v => v.Key).HasMaxLength(64);
+            e.Property(v => v.Value).IsRequired();
         });
     }
 }

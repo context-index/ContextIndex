@@ -48,6 +48,7 @@ try
         "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
         "unlock" => await WithServicesAsync(configuration, sp => UnlockAsync(sp, parsed)),
         "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
+        "plugins" => await WithServicesAsync(configuration, sp => PluginCommands.RunAsync(sp, parsed)),
         "version" => AdminCommands.PrintVersion(verbose: true),
         // Schema administration runs without the startup check: it has to work on old, new and not yet initialized databases.
         "migrate" => await WithServicesAsync(configuration, sp => AdminCommands.MigrateAsync(sp, parsed), owner: null),

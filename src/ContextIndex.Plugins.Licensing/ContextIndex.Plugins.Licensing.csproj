@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Plugins</RootNamespace>
+    <AssemblyName>ContextIndex.Plugins.Licensing</AssemblyName>
+    <Description>ContextIndex plugin package signing and license helpers: publisher keys (ECDSA P-256/P-384), signed plugin packages (.cipkg), signed license files bound to a ContextIndex installation, and clock-rollback detection. Built-in .NET cryptography only, no other dependencies.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>ContextIndex.Plugins.Licensing</PackageId>
+    <Authors>ContextIndex contributors</Authors>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>contextindex;plugin;licensing;signing</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1587</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Plugins ship this assembly privately (it is loaded into the plugin's own load context); the SDK always comes from the host. -->
+    <ProjectReference Include="..\ContextIndex.Plugins.Sdk\ContextIndex.Plugins.Sdk.csproj" />
+  </ItemGroup>
+</Project>

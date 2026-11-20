@@ -11,7 +11,8 @@ using Microsoft.Extensions.Options;
 namespace ContextIndex.Api;
 
 /// <summary>
-/// Plugin administration under <c>/api/v1/admin/plugins</c>: list, approve, revoke, re-scan and re-index. Interactive
+/// Plugin administration under <c>/api/v1/admin/plugins</c>: list, approve, revoke, re-scan, re-index, install/update/remove
+/// packages, trusted publisher keys, the package policy and plugin licenses. Interactive
 /// administrator sessions only (API keys and OAuth tokens are rejected), administrator permission re-checked from the
 /// database per request, CSRF header required for state changes, dedicated rate limit and small request bodies.
 /// </summary>
@@ -20,6 +21,7 @@ public static class PluginEndpoints
     /// <summary>Rate-limit policy of the plugin administration endpoints (defined by the web host).</summary>
     public const string RateLimitPolicy = "plugin-admin";
     public const int MaxRequestBodyBytes = 16 * 1024;
+    public const int MaxLicenseBytes = 64 * 1024;
 
     public static IEndpointRouteBuilder MapPluginAdministration(this IEndpointRouteBuilder app)
     {
@@ -71,7 +73,117 @@ public static class PluginEndpoints
             .Accepts<PluginReindexRequest>("application/json")
             .WithSummary("Queue an indexing run for every project so files of new or removed plugin analyzers are re-analyzed.")
             .Produces<PluginReindexResult>(StatusCodes.Status202Accepted);
+
+        var maxPackageBytes = Math.Clamp(app.ServiceProvider.GetRequiredService<Infrastructure.Configuration.PluginOptions>().MaxPackageSizeMegabytes, 1, 512) * 1024L * 1024;
+        plugins.MapPost("/packages", async (HttpContext http, PluginPackageInstaller installer, string? fileName) =>
+            {
+                if (http.Request.ContentLength > maxPackageBytes)
+                    return Results.Problem($"The package must not exceed {maxPackageBytes / (1024 * 1024)} MB.", statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
+                return Results.Ok(await installer.InstallAsync(await http.GetAccessScopeAsync(), http.Request.Body, fileName, allowUnverifiedOverride: false, http.RequestAborted));
+            })
+            .WithMetadata(new RequestSizeLimitAttribute(maxPackageBytes))
+            .Accepts<Stream>("application/vnd.contextindex.plugin-package", "application/zip", "application/octet-stream")
+            .WithSummary("Install or update a plugin package (.cipkg) without a restart; the package must then be approved to run.")
+            .WithDescription("The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, " +
+                             "publisher signature, package policy) before it is moved into <plugins>/<plugin id>/. An update keeps the running version active until the " +
+                             "new version is approved; approving swaps it without a restart. Rejections return 400 and are audited.")
+            .Produces<PluginInstallResult>();
+
+        plugins.MapDelete("/packages/{pluginId}", async (HttpContext http, PluginPackageInstaller installer, string pluginId) =>
+                Results.Ok(await installer.UninstallAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
+            .WithSummary("Remove an installed plugin: revoke its approvals, deactivate it without a restart and delete its package folder.")
+            .WithDescription("Plugins contributing source connectors or embedding providers stay active until a restart. The plugin's license and protected data are kept.")
+            .Produces<PluginActionResult>();
+
+        plugins.MapGet("/publishers", async (PluginTrustStore trust, CancellationToken cancellationToken) => Results.Ok(await trust.ListAsync(cancellationToken)))
+            .WithSummary("Trusted publisher keys for package signatures (built-in, configuration and administrator-added).")
+            .Produces<IReadOnlyList<TrustedPublisherInfo>>();
+
+        plugins.MapPost("/publishers/preview", async (HttpContext http) =>
+                await ReadBoundedJsonAsync<PublisherKeyPreviewRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(PluginTrustStore.Preview(request.PublicKey ?? "")),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Accepts<PublisherKeyPreviewRequest>("application/json")
+            .WithSummary("Compute the fingerprint and algorithm of a publisher public key before trusting it.")
+            .Produces<PublisherKeyPreview>();
+
+        plugins.MapPost("/publishers", async (HttpContext http, PluginTrustStore trust) =>
+                await ReadBoundedJsonAsync<AddPublisherKeyRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await trust.AddAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Accepts<AddPublisherKeyRequest>("application/json")
+            .WithSummary("Trust a publisher key. expectedFingerprint must equal the key's SHA-256 fingerprint as communicated by the publisher.")
+            .Produces<TrustedPublisherInfo>();
+
+        plugins.MapDelete("/publishers/{fingerprint}", async (HttpContext http, PluginTrustStore trust, string fingerprint) =>
+            {
+                await trust.RemoveAsync(await http.GetAccessScopeAsync(), fingerprint, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Stop trusting a publisher key added by an administrator (configured and built-in keys are read-only: 409).")
+            .Produces(StatusCodes.Status204NoContent);
+
+        plugins.MapPut("/package-policy", async (HttpContext http, PluginTrustStore trust) =>
+                await ReadBoundedJsonAsync<PluginPackagePolicyRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await trust.SetPolicyAsync(await http.GetAccessScopeAsync(), request.AllowUnverified, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Accepts<PluginPackagePolicyRequest>("application/json")
+            .WithSummary("Allow or refuse the installation of unsigned packages and packages of untrusted publishers.")
+            .WithDescription("Refused (409) when the deployment requires trusted signatures (ContextIndex:Plugins:Signing:RequireTrustedSignature).")
+            .Produces<PluginPackagePolicy>();
+
+        plugins.MapGet("/licenses/{pluginId}", async (PluginLicenseService licenses, string pluginId, CancellationToken cancellationToken) =>
+                Results.Ok(await licenses.GetAsync(pluginId, cancellationToken)))
+            .WithSummary("The license file installed for a plugin and the license status the plugin reported.")
+            .Produces<PluginLicenseInfo>();
+
+        plugins.MapPut("/licenses/{pluginId}", async (HttpContext http, PluginLicenseService licenses, string pluginId, string? fileName) =>
+            {
+                var (content, problem) = await ReadBoundedBytesAsync(http, MaxLicenseBytes);
+                if (problem is not null) return problem;
+                return Results.Ok(await licenses.UploadAsync(await http.GetAccessScopeAsync(), pluginId, content!, fileName, http.RequestAborted));
+            })
+            .WithMetadata(new RequestSizeLimitAttribute(MaxLicenseBytes))
+            .Accepts<Stream>("application/json", "application/octet-stream")
+            .WithSummary("Install (or replace) the license file of a plugin; the plugin re-checks its license immediately.")
+            .WithDescription("The body is the license file issued by the plugin's publisher (at most 64 KB). The host checks that it is a license for this plugin; " +
+                             "the plugin verifies its signature, installation binding and validity.")
+            .Produces<PluginLicenseInfo>();
+
+        plugins.MapDelete("/licenses/{pluginId}", async (HttpContext http, PluginLicenseService licenses, string pluginId) =>
+                Results.Ok(await licenses.RemoveAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
+            .WithSummary("Remove the license file of a plugin (the plugin's data is kept).")
+            .Produces<PluginLicenseInfo>();
         return app;
+    }
+
+    /// <summary>Reads a raw request body of at most <paramref name="max"/> bytes; larger bodies are rejected with 413.</summary>
+    private static async Task<(byte[]? Value, IResult? Problem)> ReadBoundedBytesAsync(HttpContext http, int max)
+    {
+        if (http.Request.ContentLength > max) return (null, TooLarge(max));
+        using var buffer = new MemoryStream();
+        var chunk = new byte[8192];
+        int read;
+        while ((read = await http.Request.Body.ReadAsync(chunk, http.RequestAborted)) > 0)
+        {
+            if (buffer.Length + read > max) return (null, TooLarge(max));
+            buffer.Write(chunk, 0, read);
+        }
+        return buffer.Length == 0
+            ? (null, Results.Problem("A request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"))
+            : (buffer.ToArray(), null);
+
+        static IResult TooLarge(int max) => Results.Problem($"The request body must not exceed {max / 1024} KB.",
+            statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
     }
 
     /// <summary>Reads at most <see cref="MaxRequestBodyBytes"/> of JSON; larger bodies are rejected with 413 without being buffered.</summary>
@@ -101,3 +213,7 @@ public static class PluginEndpoints
             statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
     }
 }
+
+public sealed record PublisherKeyPreviewRequest(string? PublicKey);
+
+public sealed record PluginPackagePolicyRequest(bool AllowUnverified);
