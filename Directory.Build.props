@@ -42,5 +42,9 @@
     <!-- Binding identity changes only with the major version; the file version carries the full numeric version. -->
     <AssemblyVersion>$([System.Version]::Parse('$(_ContextIndexNumericVersion).0').Major).0.0.0</AssemblyVersion>
     <FileVersion>$(_ContextIndexNumericVersion).0</FileVersion>
+    <!-- Only this repository's own Git metadata (a .git directory, or the .git file of a worktree, next to this file) identifies
+         the commit. A source archive extracted inside another repository - e.g. a home directory under version control - must not
+         report that repository's commit; it builds as "<prefix>-dev" without a commit unless -p:SourceRevisionId is passed. -->
+    <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == '' and !Exists('$(MSBuildThisFileDirectory).git')">false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 </Project>

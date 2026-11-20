@@ -16,7 +16,9 @@ web UI, the HTTP API, both MCP transports, the CLI, the plugin SDK package and t
   development build. Development versions are SemVer prereleases (`1.0.0-dev+f75f9a4244c8` sorts before `1.0.0`), so they can never
   be mistaken for, or compared as, a release.
 - The commit comes from the .NET SDK's built-in Source Link support (`SourceRevisionId`, read from `.git`; no extra package). Builds
-  without `.git` (the container build context excludes it) pass `-p:SourceRevisionId=<sha>`.
+  without `.git` (the container build context excludes it) pass `-p:SourceRevisionId=<sha>`. Only the repository's own `.git`
+  (next to `Directory.Build.props`) counts: a source ZIP extracted inside another Git repository (for example a home directory
+  under version control) builds as `X.Y.Z-dev` without a commit instead of reporting the other repository's commit.
 - The release workflow also passes `ContextIndexBuildTimestamp` (UTC, the commit time of the tag, so rebuilds are reproducible) and
   `ContextIndexRepository` (`owner/name` from the GitHub context, used by the optional update check). Development builds show the
   assembly file time as build date, marked "(file time)".
