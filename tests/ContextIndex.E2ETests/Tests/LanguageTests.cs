@@ -270,7 +270,7 @@ public sealed class LanguageE2ETests(SeededServerFixture fixture, PlaywrightFixt
                      ("/", "overview"), ("/projects/shop", "project"), ("/search?q=order", "search"), ("/graph", "graph"),
                      ("/graph/knowledge?focus=" + Uri.EscapeDataString("table:sales.orders"), "graph-knowledge"),
                      ($"/documents/{hit.DocumentId}?line={hit.StartLine}", "document"), ("/admin/settings", "settings"), ("/indexing", "indexing"),
-                     ("/admin/users", "users"), ("/operations", "operations"),
+                     ("/admin/users", "users"), ("/operations", "operations"), ("/chat", "chat"), ("/admin/plugins", "plugins"), ("/admin/ai-models", "ai-models"),
                  })
         {
             await GotoAsync(path);
