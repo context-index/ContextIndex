@@ -6,7 +6,7 @@ the UI shows the same service messages translated (see [API](API.md)).
 | Code | Language | Flag in the picker | Direction |
 |---|---|---|---|
 | `en` | English (default and fallback) | United States | left-to-right |
-| `de` | Deutsch | Switzerland | left-to-right |
+| `de` | Deutsch (informal "du", Swiss Standard German spelling) | Switzerland | left-to-right |
 | `ar` | العربية (Modern Standard Arabic) | Syria (current flag, adopted 2025) | **right-to-left** |
 | `tr` | Türkçe | Turkey | left-to-right |
 | `fr` | Français | France | left-to-right |
@@ -72,8 +72,9 @@ the UI shows the same service messages translated (see [API](API.md)).
    `SharedResource.<code>.resx`; the tests fail otherwise).
 2. Translation rules: keep placeholders `{0}`, `{1}` … (reorder them for natural word order), product and protocol
    names, code identifiers, configuration keys, file names, URLs, `<tokens>` and keyboard keys (`Ctrl+K`, `Enter`)
-   exactly; formal register (Sie, vous, usted, Lei/impersonal, siz, εσείς; Modern Standard Arabic); European Portuguese
-   vocabulary for `pt`; Turkish: never attach case suffixes to a placeholder (rephrase instead). Keep the terminology
+   exactly; German uses the informal address ("du", "dein", "dir"; imperatives such as "Wähle", "Speichere"; "du"
+   lowercase) and Swiss spelling (never "ß": "Grösse", "schliessen"); the other languages use the formal register (vous,
+   usted, Lei/impersonal, siz, εσείς; Modern Standard Arabic); European Portuguese vocabulary for `pt`; Turkish: never attach case suffixes to a placeholder (rephrase instead). Keep the terminology
    of the existing translations (project, source folder, index run, entity, evidence, chunk, embedding …).
 3. Run the resource checks:
 
@@ -83,7 +84,8 @@ the UI shows the same service messages translated (see [API](API.md)).
 
    They verify for every language: the same key set as English, the same placeholders, no empty values, every format
    string renders with sample arguments (no `FormatException`), every service message is translated, flags and fonts
-   exist, the picker lists all languages. `PageAndResourceTests` checks that every key used in a component exists in
+   exist, the picker lists all languages, and German contains no "ß" and no formal address (capitalised Sie/Ihr/Ihnen —
+   a sentence that starts with "Sie" meaning "they" names its subject instead, so it cannot read as formal). `PageAndResourceTests` checks that every key used in a component exists in
    every language, `LocalizationTests` that markup contains no hard-coded English.
 
 ## Adding a language

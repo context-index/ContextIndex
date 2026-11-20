@@ -122,6 +122,27 @@ public sealed partial class LanguageTests : IAsyncDisposable
     }
 
     [Fact]
+    public void German_uses_the_informal_address_and_swiss_spelling()
+    {
+        // The German UI says "du" (informal) and follows Swiss Standard German (no "ß"). Capitalised Sie/Ihr/Ihnen are not
+        // allowed anywhere: mid-sentence they are the formal address, and at the start of a sentence ("Sie werden …" = they)
+        // they read as formal in a du-UI, so such sentences name the subject instead ("Diese Ordner werden …").
+        var german = Resources("de");
+        var findings = new List<string>();
+        foreach (var (key, value) in german)
+        {
+            if (value.Contains('ß', StringComparison.Ordinal)) findings.Add($"{key}: ß in '{value}'");
+            foreach (Match formal in FormalAddress().Matches(value)) findings.Add($"{key}: formal '{formal.Value}' in '{value}'");
+            // du, dein, dir, dich are lowercase unless they start a sentence.
+            foreach (Match informal in CapitalisedInformal().Matches(value))
+                if (!SentenceStart().IsMatch(value[..informal.Index])) findings.Add($"{key}: capitalised '{informal.Value}' in '{value}'");
+        }
+        Assert.True(findings.Count == 0, "German style:\n" + string.Join("\n", findings));
+        Assert.True(german.Values.Count(v => InformalAddress().IsMatch(v)) >= 50, "The German texts address the user with du.");
+        Assert.Equal("Mit Liebe in der Schweiz gemacht", german["MadeInSwitzerland"]);
+    }
+
+    [Fact]
     public void Missing_keys_fall_back_to_english()
     {
         // The neutral (English) resources are the fallback of every culture: a key that only exists in English, e.g. one
@@ -303,6 +324,19 @@ public sealed partial class LanguageTests : IAsyncDisposable
 
     [GeneratedRegex(@"\b[a-z]{3,}\b")]
     private static partial Regex ProseWords();
+
+    [GeneratedRegex(@"\b(?:Sie|Ihr|Ihre|Ihren|Ihrem|Ihres|Ihrer|Ihnen)\b")]
+    private static partial Regex FormalAddress();
+
+    [GeneratedRegex(@"\b(?:Du|Dein|Deine|Deinen|Deinem|Deines|Deiner|Dir|Dich)\b")]
+    private static partial Regex CapitalisedInformal();
+
+    [GeneratedRegex(@"\b(?:du|dein|deine|deinen|deinem|deines|deiner|dir|dich|Du|Dein|Deine)\b")]
+    private static partial Regex InformalAddress();
+
+    /// <summary>Text before a word that starts a sentence: nothing, or a sentence end, colon, quote or bracket.</summary>
+    [GeneratedRegex(@"(?:^|[.!?:;]\s+|[„“""'(«–—]\s*)$")]
+    private static partial Regex SentenceStart();
 
     public async ValueTask DisposeAsync()
     {

@@ -58,12 +58,12 @@ public sealed partial class LocalizationTests : IAsyncDisposable
             Assert.Equal("Ein Projekt mit der ID 'shop' existiert bereits.",
                 localizer.Localize(ServiceMessages.Format(ServiceMessages.ProjectIdExists, "shop")));
             Assert.Equal("Ein Name mit 1–120 Zeichen ist erforderlich.", localizer.Localize(ServiceMessages.ProjectNameRequired));
-            Assert.Equal("'Orders' passt auf 3 Entitäten. Verwenden Sie einen der Schlüssel.",
+            Assert.Equal("'Orders' passt auf 3 Entitäten. Verwende einen der Schlüssel.",
                 localizer.Localize(ServiceMessages.Format(ServiceMessages.EntityAmbiguous, "Orders", 3)));
             Assert.Contains("'main', 'feat'", localizer.Localize(ServiceMessages.Format(ServiceMessages.WorktreeMixingBlocked, "'main', 'feat'", "main, feature")));
             // Database messages, including one nested in another (a connector problem inside a migration blocker).
             Assert.Equal("Die Prüfung ist fehlgeschlagen: x", localizer.Localize(ServiceMessages.Format(ServiceMessages.JobValidationFailed, "x")));
-            Assert.Equal("PostgreSQL-Server: 'ci' kann keine Datenbanken anlegen. Erteilen Sie das Recht mit: ALTER ROLE ci CREATEDB;",
+            Assert.Equal("PostgreSQL-Server: 'ci' kann keine Datenbanken anlegen. Erteile das Recht mit: ALTER ROLE ci CREATEDB;",
                 localizer.Localize(ServiceMessages.Format(ServiceMessages.StoragePostgresProblem,
                     ServiceMessages.Format(ServiceMessages.PgNoCreateDb, "ci", "ci"))));
             // Messages without a template stay as they are.
