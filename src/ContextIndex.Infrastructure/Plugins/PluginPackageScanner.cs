@@ -134,7 +134,11 @@ public static class PluginPackageScanner
         {
             var metadata = PluginMetadataReader.TryRead(file.Bytes);
             if (metadata is null) continue; // native or invalid image: only relevant as a dependency
-            if (metadata.EntryPoints.Count > 0 || LooksLikePlugin(file.Full, metadata.AssemblyName))
+            // In a package folder with a manifest only assemblies with entry points are plugins (libraries such as
+            // ContextIndex.Plugins.Licensing are dependencies); legacy folders also list assemblies that look like plugins.
+            var inManifestFolder = !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(file.Full)!), root, StringComparison.OrdinalIgnoreCase)
+                                   && File.Exists(Path.Combine(Path.GetDirectoryName(file.Full)!, Core.Plugins.PluginSdk.ManifestFileName));
+            if (metadata.EntryPoints.Count > 0 || (!inManifestFolder && LooksLikePlugin(file.Full, metadata.AssemblyName)))
                 candidates.Add((file.Full, file.Relative, file.Bytes, file.Hash, metadata));
         }
         if (candidates.Count > MaxPackages)

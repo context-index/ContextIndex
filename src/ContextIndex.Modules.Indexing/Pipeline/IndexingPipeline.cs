@@ -274,6 +274,17 @@ public sealed class IndexingPipeline(
                 var analysis = await analyzers.AnalyzeAsync(context, file, cancellationToken);
                 foreach (var diagnostic in analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(20))
                     state.Diagnostic(folder.Id, entry.RelativePath, "analyze", diagnostic.AnalyzerId, diagnostic.Severity, diagnostic.Message, diagnostic.Line);
+                if (analyzers.WasRefused(analysis))
+                {
+                    // A plugin refused the work (license): never replace what is indexed with a partial result. Existing documents stay
+                    // as they are; new ones are stored with a fingerprint that makes the next run analyze them again.
+                    if (existing is not null)
+                    {
+                        run.FilesUnchanged++;
+                        continue;
+                    }
+                    fingerprint = AnalyzerRegistry.RefusedFingerprint(fingerprint);
+                }
 
                 var write = DocumentBuilder.Build(project.Id, folder, entry, snapshot.Revision, decoded.Content, contentHash, analysis,
                     fingerprint, existingId, settings.ChunkTargetCharacters, settings.ChunkMaxCharacters);

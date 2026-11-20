@@ -44,10 +44,11 @@ public sealed class LicensedGherkinPlugin : IContextIndexPlugin
 }
 
 /// <summary>Features and scenarios of Gherkin <c>.feature</c> files - deliberately small, the point of the sample is the license check.</summary>
-public sealed partial class GherkinAnalyzer(LicenseGuard guard) : IContentAnalyzer
+public sealed class GherkinAnalyzer(LicenseGuard guard) : IContentAnalyzer
 {
-    [GeneratedRegex(@"^\s*Feature:\s*(.+?)\s*$")] private static partial Regex FeatureRegex();
-    [GeneratedRegex(@"^\s*Scenario(?: Outline)?:\s*(.+?)\s*$")] private static partial Regex ScenarioRegex();
+    // Plain (not source-generated) expressions keep the sample compilable without generators (the tests compile it with Roslyn).
+    private static readonly Regex Feature = new(@"^\s*Feature:\s*(.+?)\s*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    private static readonly Regex Scenario = new(@"^\s*Scenario(?: Outline)?:\s*(.+?)\s*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     public string Id => "gherkin";
     public string DisplayName => "Gherkin features";
@@ -66,7 +67,7 @@ public sealed partial class GherkinAnalyzer(LicenseGuard guard) : IContentAnalyz
         string? featureKey = null;
         for (var i = 0; i < lines.Length; i++)
         {
-            if (FeatureRegex().Match(lines[i]) is { Success: true } feature)
+            if (Feature.Match(lines[i]) is { Success: true } feature)
             {
                 featureKey = "feature:" + EntityKey.Normalize(feature.Groups[1].Value);
                 analysis.Entities.Add(new ExtractedEntity
@@ -74,7 +75,7 @@ public sealed partial class GherkinAnalyzer(LicenseGuard guard) : IContentAnalyz
                     Key = featureKey, Kind = "feature", Name = feature.Groups[1].Value, StartLine = i + 1, EndLine = i + 1, Certainty = context.FactCertainty,
                 });
             }
-            else if (ScenarioRegex().Match(lines[i]) is { Success: true } scenario)
+            else if (Scenario.Match(lines[i]) is { Success: true } scenario)
             {
                 analysis.Entities.Add(new ExtractedEntity
                 {

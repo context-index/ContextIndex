@@ -81,6 +81,7 @@ public sealed class PluginPackageInstaller(
         var stagingRoot = Path.Combine(runtime.PluginsDirectory, StagingFolder);
         Directory.CreateDirectory(stagingRoot);
         HideOnWindows(stagingRoot);
+        CleanUpOldEntries();
         var id = Guid.NewGuid().ToString("N");
         var archivePath = Path.Combine(stagingRoot, id + PluginPackageArchive.FileExtension);
         var extractTo = Path.Combine(stagingRoot, id);
@@ -388,15 +389,40 @@ public sealed class PluginPackageInstaller(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private static void TryDelete(string path)
+    private static void TryDelete(string path) => Retry(() => { if (File.Exists(path)) File.Delete(path); });
+
+    /// <summary>Deletes a directory; retries briefly because virus scanners may hold freshly written files open for a moment.</summary>
+    internal static void TryDeleteDirectory(string path) => Retry(() => { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); });
+
+    private static void Retry(Action action)
     {
-        try { if (File.Exists(path)) File.Delete(path); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                action();
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt >= 5) return; // left for the clean-up of the next installation
+                Thread.Sleep(100 * attempt);
+            }
+        }
     }
 
-    internal static void TryDeleteDirectory(string path)
+    /// <summary>Removes leftovers of earlier installations (staging and removed package folders older than an hour).</summary>
+    private void CleanUpOldEntries()
     {
-        try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        foreach (var folder in new[] { StagingFolder, TrashFolder })
+        {
+            var root = Path.Combine(runtime.PluginsDirectory, folder);
+            if (!Directory.Exists(root)) continue;
+            foreach (var entry in new DirectoryInfo(root).EnumerateFileSystemInfos().Where(e => e.LastWriteTimeUtc < DateTime.UtcNow.AddHours(-1)))
+            {
+                if (entry is DirectoryInfo) TryDeleteDirectory(entry.FullName);
+                else TryDelete(entry.FullName);
+            }
+        }
     }
 }

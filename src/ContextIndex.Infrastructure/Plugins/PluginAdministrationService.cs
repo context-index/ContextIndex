@@ -477,18 +477,18 @@ public sealed partial class PluginAdministrationService(
             status = PluginStatuses.BlockedByConfiguration;
             detail = "Plugin loading is disabled by the deployment configuration (ContextIndex:Plugins:Enabled = false).";
         }
+        else if (!evaluation.IsApproved && RunningOtherVersion(package) is { } running)
+        {
+            status = PluginStatuses.UpdateAvailable;
+            detail = $"Version {package.Manifest?.Version ?? package.Version} is installed but not approved yet. Version {running.Version} stays active until you approve the update; " +
+                     (running.HasServiceContributions ? "the update takes effect after a restart." : "approving switches to the new version without a restart.");
+        }
         else if (evaluation.ChangedSinceApproval)
         {
             status = PluginStatuses.Changed;
             detail = evaluation.ChangeDetail + (state is { State: PluginRuntimeState.Active }
                 ? " The version loaded before the change (verified bytes) stays active until it is revoked or ContextIndex restarts; review the plugin and approve it again."
                 : " The plugin is not loaded; review it and approve it again.");
-        }
-        else if (!evaluation.IsApproved && RunningOtherVersion(package) is { } running)
-        {
-            status = PluginStatuses.UpdateAvailable;
-            detail = $"Version {package.Manifest?.Version ?? package.Version} is installed but not approved yet. Version {running.Version} stays active until you approve the update; " +
-                     (running.HasServiceContributions ? "the update takes effect after a restart." : "approving switches to the new version without a restart.");
         }
         else if (!evaluation.IsApproved)
         {
