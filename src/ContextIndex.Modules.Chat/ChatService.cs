@@ -307,6 +307,8 @@ public sealed class ChatService(
             var content = answer.ToString().Trim();
             var check = CitationValidator.Validate(content, evidence);
             if (check.Invalid.Count > 0) warnings.Add($"The answer cites sources that were not retrieved: {string.Join(", ", check.Invalid)}. They are marked as unverified.");
+            if (failure is null && content.Length > 0 && check.Valid.Count == 0)
+                warnings.Add("The answer cites none of the retrieved sources; verify it against the evidence before relying on it.");
             if (check.UnknownFiles.Count > 0) warnings.Add($"The answer mentions files that are not part of the retrieved evidence: {string.Join(", ", check.UnknownFiles)}.");
             string status;
             string? error = null;

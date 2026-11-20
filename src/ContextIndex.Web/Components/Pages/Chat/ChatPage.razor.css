@@ -36,8 +36,9 @@
 
 .ci-chat-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ci-chat-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.ci-chat-title { font-size: var(--ci-text-lg); margin: 0 auto 4px 0; overflow-wrap: anywhere; }
-.ci-chat-rename { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-right: auto; }
+.ci-chat-heading { flex: 1 1 260px; min-width: 0; display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.ci-chat-title { font-size: var(--ci-text-lg); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-chat-rename { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ci-chat-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-left: auto; }
 .ci-chat-controls ::deep .ci-field { min-width: 220px; }
 .ci-chat-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

@@ -64,6 +64,9 @@ public static partial class PromptBuilder
             builder.Append("</source-").Append(nonce).Append(">\n\n");
         }
         builder.Append("Question: ").Append(Neutralize(question.Trim()));
+        // Small models follow the last instruction best: repeat the citation rule after the question.
+        builder.Append("\n\n(Answer only from the sources above and cite every statement with the id of its source, e.g. [S1]. ")
+            .Append("If the sources do not answer the question, say so.)");
         return builder.ToString();
     }
 

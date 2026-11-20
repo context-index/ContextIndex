@@ -58,11 +58,13 @@
                 }
                 else
                 {
-                    <h2 class="ci-chat-title" data-testid="chat-title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
-                    @if (details is not null)
-                    {
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@L["ChatRename"]" OnClick="StartRename" />
-                    }
+                    <div class="ci-chat-heading">
+                        <h2 class="ci-chat-title" data-testid="chat-title" title="@details?.Conversation.Title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
+                        @if (details is not null)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@L["ChatRename"]" OnClick="StartRename" />
+                        }
+                    </div>
                 }
                 <div class="ci-chat-controls">
                     <Select TValue="string" Label="@L["ChatModel"]" Value="@model" ValueChanged="ModelChangedAsync" Disabled="@(status?.Enabled != true || generating)" data-testid="chat-model">
