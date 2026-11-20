@@ -13,9 +13,11 @@ public sealed record ChatGenerationOptions
     public int? ContextBudgetTokens { get; init; }
     /// <summary>Evidence passages retrieved per question.</summary>
     public int? MaxEvidence { get; init; }
+    /// <summary>Earlier turns of the conversation given to the model.</summary>
+    public int? HistoryTurns { get; init; }
 }
 
-/// <summary>A retrieved passage that was given to the model, identified as <c>S1</c>, <c>S2</c>, ... in the prompt and the answer.</summary>
+/// <summary>A retrieved passage that was given to the model, identified as <c>P1</c>, <c>P2</c>, ... in the prompt and the answer (<c>S1</c>, ... in answers stored before web sources existed).</summary>
 public sealed record ChatEvidence
 {
     public required string Id { get; init; }
@@ -65,6 +67,14 @@ public sealed record ChatMessageView
     public IReadOnlyList<string> InvalidCitations { get; init; } = [];
     public IReadOnlyList<string> Warnings { get; init; } = [];
     public IReadOnlyList<string> ProjectIds { get; init; } = [];
+    /// <summary>Web search results given to the model (<c>W1</c>, <c>W2</c>, ...).</summary>
+    public IReadOnlyList<ChatWebSource> WebSources { get; init; } = [];
+    /// <summary>Memory notes given to the model (<c>M1</c> conversation, <c>M2</c> all conversations).</summary>
+    public IReadOnlyList<ChatMemorySource> Memory { get; init; } = [];
+    /// <summary>Where each paragraph of the answer comes from (projects, web, memory, model knowledge); null for questions and older answers.</summary>
+    public ChatAttribution? Attribution { get; init; }
+    /// <summary>A note the user asked to remember, waiting to be accepted into the conversation's memory or dismissed.</summary>
+    public string? MemoryProposal { get; init; }
     public int PromptTokens { get; init; }
     public int CompletionTokens { get; init; }
     public int DurationMs { get; init; }
@@ -78,13 +88,23 @@ public sealed record ChatMessageView
 }
 
 public sealed record ChatConversationSummary(Guid Id, string Title, string? Model, string ScopeMode, IReadOnlyList<string> ProjectIds,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int MessageCount);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int MessageCount)
+{
+    /// <summary>Answers retrieve evidence from the projects of the scope ("Search projects").</summary>
+    public bool ProjectSearch { get; init; } = true;
+    /// <summary>Answers also use web search results (only when an administrator enabled web search).</summary>
+    public bool WebSearch { get; init; }
+    /// <summary>The conversation's memory notes are given to the model.</summary>
+    public bool MemoryEnabled { get; init; }
+}
 
 public sealed record ChatConversationDetails
 {
     public required ChatConversationSummary Conversation { get; init; }
     public ChatGenerationOptions Options { get; init; } = new();
     public IReadOnlyList<ChatMessageView> Messages { get; init; } = [];
+    /// <summary>The conversation's model is no longer activated: answers use <see cref="ChatStatus.DefaultModel"/> (shown as a notice).</summary>
+    public bool ModelUnavailable { get; init; }
 }
 
 public sealed record CreateConversationRequest
@@ -94,6 +114,10 @@ public sealed record CreateConversationRequest
     public string ScopeMode { get; init; } = Conversations.ChatScopeModes.All;
     public IReadOnlyList<string>? ProjectIds { get; init; }
     public ChatGenerationOptions? Options { get; init; }
+    /// <summary>Search the projects of the scope (null = the administrator's default).</summary>
+    public bool? ProjectSearch { get; init; }
+    /// <summary>Use web search (null = the administrator's default; refused while web search is not enabled).</summary>
+    public bool? WebSearch { get; init; }
 }
 
 /// <summary>Changes of a conversation (null = unchanged).</summary>
@@ -105,11 +129,16 @@ public sealed record UpdateConversationRequest
     public string? ScopeMode { get; init; }
     public IReadOnlyList<string>? ProjectIds { get; init; }
     public ChatGenerationOptions? Options { get; init; }
+    public bool? ProjectSearch { get; init; }
+    public bool? WebSearch { get; init; }
 }
 
 public sealed record AskRequest
 {
-    public required string Question { get; init; }
+    /// <summary>The question (ignored when <see cref="Regenerate"/> is set).</summary>
+    public string Question { get; init; } = "";
+    /// <summary>Replace the last answer of the conversation with a new answer to the same question.</summary>
+    public bool Regenerate { get; init; }
 }
 
 /// <summary>A model that can be selected for a conversation.</summary>
@@ -141,6 +170,22 @@ public sealed record ChatStatus
     public int ContextLength { get; init; }
     public int RetentionDays { get; init; }
     public IReadOnlyList<string> Warnings { get; init; } = [];
+    /// <summary>Default of "Search projects" for new conversations.</summary>
+    public bool DefaultProjectSearch { get; init; } = true;
+    /// <summary>Default of "Web search" for new conversations (only meaningful when <see cref="WebSearchAvailable"/>).</summary>
+    public bool DefaultWebSearch { get; init; }
+    /// <summary>An administrator enabled web search: conversations may switch it on.</summary>
+    public bool WebSearchAvailable { get; init; }
+    /// <summary>Name of the web search provider (shown in the privacy notice).</summary>
+    public string? WebSearchProvider { get; init; }
+    /// <summary>Host that receives the questions of web searches (shown in the privacy notice).</summary>
+    public string? WebSearchHost { get; init; }
+    /// <summary>The model to preselect for a new conversation: the user's last choice while it is active, else null (the default model).</summary>
+    public string? PreferredModel { get; init; }
+    /// <summary>Upper limits of the per-conversation options.</summary>
+    public ChatUserLimits Limits { get; init; } = new();
+    public bool ConversationMemoryAllowed { get; init; }
+    public bool UserMemoryAllowed { get; init; }
 }
 
 /// <summary>Event types of the answer stream (also the SSE <c>event:</c> names).</summary>
@@ -148,6 +193,8 @@ public static class ChatStreamEventTypes
 {
     public const string Started = "started";
     public const string Evidence = "evidence";
+    /// <summary>Web search results (only when web search is on for the conversation).</summary>
+    public const string Web = "web";
     public const string Queued = "queued";
     public const string Generating = "generating";
     public const string Token = "token";
@@ -155,7 +202,7 @@ public static class ChatStreamEventTypes
     public const string Error = "error";
 }
 
-/// <summary>One event of an answer stream: started → evidence → (queued) → generating → token* → done | error.</summary>
+/// <summary>One event of an answer stream: started → evidence → (web) → (queued) → generating → token* → done | error.</summary>
 public sealed record ChatStreamEvent
 {
     public required string Type { get; init; }
@@ -163,6 +210,8 @@ public sealed record ChatStreamEvent
     /// <summary>Token text (<see cref="ChatStreamEventTypes.Token"/>).</summary>
     public string? Text { get; init; }
     public IReadOnlyList<ChatEvidence>? Evidence { get; init; }
+    /// <summary>Web search results (<see cref="ChatStreamEventTypes.Web"/>).</summary>
+    public IReadOnlyList<ChatWebSource>? WebSources { get; init; }
     /// <summary>Requests ahead in the queue (<see cref="ChatStreamEventTypes.Queued"/>).</summary>
     public int? QueuePosition { get; init; }
     public string? Model { get; init; }

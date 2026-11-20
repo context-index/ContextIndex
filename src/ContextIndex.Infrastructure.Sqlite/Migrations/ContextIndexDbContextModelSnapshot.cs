@@ -1021,6 +1021,15 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Memory")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("MemoryEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MemoryUpdatedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Model")
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
@@ -1031,6 +1040,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<string>("ProjectIdsJson")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("ProjectSearch")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ScopeMode")
                         .IsRequired()
@@ -1050,6 +1062,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("WebSearch")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UpdatedAt");
@@ -1064,6 +1079,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("AttributionJson")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("CitationsJson")
                         .HasColumnType("TEXT");
@@ -1097,6 +1115,13 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<string>("InvalidCitationsJson")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("MemoryJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MemoryProposal")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Model")
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
@@ -1120,11 +1145,41 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<string>("WarningsJson")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("WebSourcesJson")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ConversationId", "Id");
 
                     b.ToTable("ci_chat_messages", (string)null);
+                });
+
+            modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatUserSettings", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastModel")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Memory")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("MemoryEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MemoryUpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("ci_chat_user_settings", (string)null);
                 });
 
             modelBuilder.Entity("ContextIndex.Modules.Identity.ApiKey", b =>

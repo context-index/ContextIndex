@@ -153,10 +153,14 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
         var conversation = await fixture.CreateAsync(alice);
         var done = Final(await fixture.AskAsync(alice, conversation.Conversation.Id, "Please fabricate details about order cancellation"));
         var answer = done.Message!;
-        Assert.Contains("[S99]", answer.Content, StringComparison.Ordinal);
-        Assert.Equal(["S99"], answer.InvalidCitations);
-        Assert.DoesNotContain(answer.Citations, c => c.Id == "S99");
-        Assert.Contains(answer.Warnings, w => w.Contains("S99", StringComparison.Ordinal));
+        Assert.Contains("[P99]", answer.Content, StringComparison.Ordinal);
+        Assert.Equal(["P99"], answer.InvalidCitations);
+        Assert.DoesNotContain(answer.Citations, c => c.Id == "P99");
+        Assert.Contains(answer.Warnings, w => w.Contains("P99", StringComparison.Ordinal));
+        // The paragraph with the invented citation is flagged and counts as model knowledge, not as a project source.
+        var flagged = Assert.Single(answer.Attribution!.Paragraphs, p => p.InvalidCitations.Count > 0);
+        Assert.Equal(["P99"], flagged.InvalidCitations);
+        Assert.Equal(ChatOrigins.Model, flagged.Origin);
         Assert.Contains(answer.Warnings, w => w.Contains("docs/invented.md", StringComparison.Ordinal));
     }
 
@@ -242,18 +246,27 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
     }
 
     [Fact]
-    public async Task Without_evidence_the_model_is_not_asked_and_the_answer_says_so()
+    public async Task Without_evidence_the_model_answers_from_its_knowledge_and_the_answer_is_labelled_model()
     {
         var alice = await fixture.ScopeAsync(fixture.AliceId);
         var conversation = await fixture.CreateAsync(alice, ChatScopeModes.Project, "empty");
         var before = Factory.Fake.Calls;
         var done = Final(await fixture.AskAsync(alice, conversation.Conversation.Id, "zyxwvut quasarflux"));
-        Assert.Equal(ChatMessageStatus.NoEvidence, done.Message!.Status);
-        Assert.Contains("contain no information", done.Message.Content, StringComparison.Ordinal);
-        Assert.Equal(before, Factory.Fake.Calls);
-
-        var german = Final(await fixture.AskAsync(alice, conversation.Conversation.Id, "Was ist der quasarflux für zyxwvut?"));
-        Assert.Contains("keine Informationen", german.Message!.Content, StringComparison.Ordinal);
+        var answer = done.Message!;
+        // Not a refusal: the model is asked, told that the projects had nothing, and the answer is labelled as model knowledge.
+        Assert.Equal(ChatMessageStatus.Complete, answer.Status);
+        Assert.Equal(before + 1, Factory.Fake.Calls);
+        Assert.StartsWith("Model answer:", answer.Content, StringComparison.Ordinal);
+        Assert.Contains("Project search found no relevant passages", Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
+        Assert.Empty(answer.Evidence);
+        Assert.Contains(ContextIndex.Core.Text.ServiceMessages.ChatNoProjectEvidence, answer.Warnings);
+        var attribution = answer.Attribution!;
+        Assert.Equal(ChatOrigins.Model, attribution.Origin);
+        Assert.True(attribution.NoProjectEvidence);
+        Assert.True(attribution.ModelKnowledge);
+        Assert.All(attribution.Paragraphs, p => Assert.Equal(ChatOrigins.Model, p.Origin));
+        // No "cites none of the sources" warning: there were none.
+        Assert.DoesNotContain(ContextIndex.Core.Text.ServiceMessages.ChatNoCitationsWarning, answer.Warnings);
     }
 
     [Fact]
@@ -276,6 +289,7 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
         var prompt = Factory.Fake.Requests.Last().Messages;
         Assert.Equal([ChatPromptMessage.System, ChatPromptMessage.User, ChatPromptMessage.Assistant, ChatPromptMessage.User], prompt.Select(m => m.Role));
         Assert.Equal("How are orders cancelled?", prompt[1].Content);
+        Assert.DoesNotContain("[P", prompt[2].Content, StringComparison.Ordinal);
         Assert.DoesNotContain("[S", prompt[2].Content, StringComparison.Ordinal);
     }
 

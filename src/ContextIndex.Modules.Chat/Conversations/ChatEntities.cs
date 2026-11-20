@@ -48,6 +48,15 @@ public sealed class ChatConversation
     public string ProjectIdsJson { get; set; } = "[]";
     /// <summary>JSON of <see cref="ChatGenerationOptions"/> overrides (null values = server defaults).</summary>
     public string? OptionsJson { get; set; }
+    /// <summary>Answers retrieve evidence from the projects of the scope.</summary>
+    public bool ProjectSearch { get; set; } = true;
+    /// <summary>Answers also use web search results (only while an administrator allows web search).</summary>
+    public bool WebSearch { get; set; }
+    /// <summary>The conversation's memory notes are given to the model.</summary>
+    public bool MemoryEnabled { get; set; }
+    /// <summary>Markdown memory of the conversation (written or accepted by the user; secrets are redacted on save).</summary>
+    public string? Memory { get; set; }
+    public DateTimeOffset? MemoryUpdatedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<ChatMessage> Messages { get; set; } = [];
@@ -74,6 +83,14 @@ public sealed class ChatMessage
     public string? WarningsJson { get; set; }
     /// <summary>JSON array of the project ids the evidence was retrieved from.</summary>
     public string? ProjectIdsJson { get; set; }
+    /// <summary>JSON array of the web search results given to the model (<see cref="ChatWebSource"/>).</summary>
+    public string? WebSourcesJson { get; set; }
+    /// <summary>JSON array of the memory notes given to the model (<see cref="ChatMemorySource"/>).</summary>
+    public string? MemoryJson { get; set; }
+    /// <summary>JSON of the source attribution of the answer (<see cref="ChatAttribution"/>).</summary>
+    public string? AttributionJson { get; set; }
+    /// <summary>A note the user asked to remember ("remember that ..."): offered for the memory until the user accepts or dismisses it.</summary>
+    public string? MemoryProposal { get; set; }
     public int PromptTokens { get; set; }
     public int CompletionTokens { get; set; }
     public int DurationMs { get; set; }
@@ -82,10 +99,24 @@ public sealed class ChatMessage
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+/// <summary>Chat preferences of a user: the model chosen last (preselected for new conversations) and the optional memory for all conversations.</summary>
+public sealed class ChatUserSettings
+{
+    public string UserId { get; set; } = "";
+    /// <summary>Model reference the user selected last; null = the default model.</summary>
+    public string? LastModel { get; set; }
+    /// <summary>The user's memory is given to the model in all conversations (only while an administrator allows user memory).</summary>
+    public bool MemoryEnabled { get; set; }
+    public string? Memory { get; set; }
+    public DateTimeOffset? MemoryUpdatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 /// <summary>Persistence port of the chat module (implemented by the management database context).</summary>
 public interface IChatDb
 {
     DbSet<ChatConversation> ChatConversations { get; }
     DbSet<ChatMessage> ChatMessages { get; }
+    DbSet<ChatUserSettings> ChatUserSettings { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

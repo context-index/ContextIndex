@@ -14,6 +14,26 @@ public sealed record ChatSettings
     public string? DefaultModel { get; init; }
     /// <summary>Project id → model reference used for conversations about only that project (when the conversation has no model of its own).</summary>
     public IReadOnlyDictionary<string, string> ProjectModels { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+    /// <summary>
+    /// Models users may choose in the chat (activated by an administrator). The default model and the per-project models are always active;
+    /// other installed models are offered only when they are listed here.
+    /// </summary>
+    public IReadOnlyList<string> ActiveModels { get; init; } = [];
+
+    /// <summary>"Search projects" for new conversations.</summary>
+    public bool DefaultProjectSearch { get; init; } = true;
+    /// <summary>"Web search" for new conversations (only while web search is enabled).</summary>
+    public bool DefaultWebSearch { get; init; }
+    /// <summary>Optional web search (off by default; enabling it requires a consent, see <see cref="WebSearchSettings"/>).</summary>
+    public WebSearchSettings WebSearch { get; init; } = new();
+    /// <summary>Upper limits for the per-conversation overrides of the generation settings.</summary>
+    public ChatUserLimits Limits { get; init; } = new();
+    /// <summary>Users may keep memory notes per conversation.</summary>
+    public bool ConversationMemoryAllowed { get; init; } = true;
+    /// <summary>Users may keep memory notes for all their conversations (off by default).</summary>
+    public bool UserMemoryAllowed { get; init; }
+    /// <summary>Tokens of memory notes per question (conversation and user memory together).</summary>
+    public int MemoryBudgetTokens { get; init; } = 600;
 
     public double Temperature { get; init; } = 0.2;
     public int MaxOutputTokens { get; init; } = 768;
@@ -23,8 +43,8 @@ public sealed record ChatSettings
     public int MaxEvidence { get; init; } = 8;
     /// <summary>Add passages that define entities named in the question (bounded relationship expansion).</summary>
     public bool RelationshipExpansion { get; init; } = true;
-    /// <summary>Earlier turns of the conversation included in the prompt.</summary>
-    public int HistoryTurns { get; init; } = 3;
+    /// <summary>Earlier turns of the conversation included in the prompt (as far as they fit into the context window).</summary>
+    public int HistoryTurns { get; init; } = 6;
 
     /// <summary>Context window allocated for the local model (prompt + answer), in tokens.</summary>
     public int ContextLength { get; init; } = 8192;
@@ -58,10 +78,18 @@ public sealed record ChatSettings
     public const int MinContextLength = 1024;
     public const int MaxContextLength = 131072;
 
-    /// <summary>The effective model for a conversation: its own model, else the project preference (single-project scope), else the default.</summary>
+    /// <summary>A model users may choose: activated, the default or a per-project model.</summary>
+    public bool IsActive(string? model) =>
+        !string.IsNullOrWhiteSpace(model) && (string.Equals(model, DefaultModel, StringComparison.Ordinal) || ActiveModels.Contains(model, StringComparer.Ordinal)
+                                              || ProjectModels.Values.Contains(model, StringComparer.Ordinal));
+
+    /// <summary>
+    /// The effective model for a conversation: its own model (while it is active), else the project preference (single-project scope),
+    /// else the default. A conversation model that is no longer active is never used (the caller reports the fallback).
+    /// </summary>
     public string? ResolveModel(string? conversationModel, IReadOnlyList<string> projectIds)
     {
-        if (!string.IsNullOrWhiteSpace(conversationModel)) return conversationModel;
+        if (!string.IsNullOrWhiteSpace(conversationModel) && IsActive(conversationModel)) return conversationModel;
         if (projectIds.Count == 1 && ProjectModels.TryGetValue(projectIds[0], out var preferred) && !string.IsNullOrWhiteSpace(preferred)) return preferred;
         return string.IsNullOrWhiteSpace(DefaultModel) ? null : DefaultModel;
     }
@@ -70,6 +98,7 @@ public sealed record ChatSettings
     public ChatGenerationOptions Defaults => new()
     {
         Temperature = Temperature, MaxOutputTokens = MaxOutputTokens, ContextBudgetTokens = ContextBudgetTokens, MaxEvidence = MaxEvidence,
+        HistoryTurns = HistoryTurns,
     };
 
     /// <summary>Validates the settings; throws <see cref="ValidationException"/>.</summary>
@@ -97,6 +126,26 @@ public sealed record ChatSettings
         Check(DefaultModel is null || ChatModelRef.TryParse(DefaultModel, out _), nameof(DefaultModel), ServiceMessages.ChatModelRefInvalid);
         foreach (var (project, model) in ProjectModels)
             Check(ChatModelRef.TryParse(model, out _), $"ProjectModels[{project}]", ServiceMessages.ChatModelRefInvalid);
+        foreach (var model in ActiveModels)
+            Check(ChatModelRef.TryParse(model, out _), "ActiveModels", ServiceMessages.ChatModelRefInvalid);
+        Check(MemoryBudgetTokens is >= 64 and <= 8192, nameof(MemoryBudgetTokens), ServiceMessages.Format(ServiceMessages.ChatRange, 64, 8192));
+        Check(Limits.MaxOutputTokens is >= 16 and <= 8192, "Limits.MaxOutputTokens", ServiceMessages.Format(ServiceMessages.ChatRange, 16, 8192));
+        Check(Limits.MaxContextBudgetTokens is >= 256 and <= 65536, "Limits.MaxContextBudgetTokens", ServiceMessages.Format(ServiceMessages.ChatRange, 256, 65536));
+        Check(Limits.MaxEvidence is >= 1 and <= 30, "Limits.MaxEvidence", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 30));
+        Check(Limits.MaxHistoryTurns is >= 0 and <= 20, "Limits.MaxHistoryTurns", ServiceMessages.Format(ServiceMessages.ChatRange, 0, 20));
+        Check(Limits.MaxOutputTokens >= MaxOutputTokens && Limits.MaxContextBudgetTokens >= ContextBudgetTokens && Limits.MaxEvidence >= MaxEvidence
+              && Limits.MaxHistoryTurns >= HistoryTurns, "Limits", ServiceMessages.ChatLimitsBelowDefaults);
+        if (WebSearch.Enabled)
+        {
+            Check(WebSearchProviders.IsKnown(WebSearch.Provider), "WebSearch.Provider", ServiceMessages.ChatWebProviderUnknown);
+            var endpointProblem = WebSearchSettings.CheckEndpoint(WebSearch.Endpoint);
+            Check(endpointProblem is null, "WebSearch.Endpoint", endpointProblem ?? "");
+        }
+        Check(WebSearch.MaxResults is >= 1 and <= 10, "WebSearch.MaxResults", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 10));
+        Check(WebSearch.FetchPages is >= 0 and <= 5, "WebSearch.FetchPages", ServiceMessages.Format(ServiceMessages.ChatRange, 0, 5));
+        Check(WebSearch.PageTimeoutSeconds is >= 2 and <= 30, "WebSearch.PageTimeoutSeconds", ServiceMessages.Format(ServiceMessages.ChatRange, 2, 30));
+        Check(WebSearch.MaxPageKilobytes is >= 16 and <= 5120, "WebSearch.MaxPageKilobytes", ServiceMessages.Format(ServiceMessages.ChatRange, 16, 5120));
+        Check(WebSearch.BudgetTokens is >= 128 and <= 16384, "WebSearch.BudgetTokens", ServiceMessages.Format(ServiceMessages.ChatRange, 128, 16384));
         foreach (var (name, endpoint) in new[] { ("Ollama", Ollama), ("OpenAiCompatible", OpenAiCompatible) })
         {
             if (!endpoint.Enabled) continue;
@@ -106,14 +155,84 @@ public sealed record ChatSettings
         if (errors.Count > 0) throw new ValidationException(errors);
     }
 
-    /// <summary>Generation options of a conversation merged with these defaults and clamped to the allowed ranges.</summary>
-    public ChatGenerationOptions Effective(ChatGenerationOptions? overrides) => new()
+    /// <summary>
+    /// Generation options of a conversation merged with these defaults and clamped to the administrator's limits; the evidence budget is
+    /// reduced when budget + answer + instructions would not fit into the context window.
+    /// </summary>
+    public ChatGenerationOptions Effective(ChatGenerationOptions? overrides)
     {
-        Temperature = Math.Clamp(overrides?.Temperature ?? Temperature, 0, 2),
-        MaxOutputTokens = Math.Clamp(overrides?.MaxOutputTokens ?? MaxOutputTokens, 16, 8192),
-        ContextBudgetTokens = Math.Clamp(overrides?.ContextBudgetTokens ?? ContextBudgetTokens, 256, 65536),
-        MaxEvidence = Math.Clamp(overrides?.MaxEvidence ?? MaxEvidence, 1, 30),
+        var output = Math.Clamp(overrides?.MaxOutputTokens ?? MaxOutputTokens, 16, Math.Max(16, Limits.MaxOutputTokens));
+        output = Math.Max(16, Math.Min(output, ContextLength - 512 - 256));
+        var budget = Math.Clamp(overrides?.ContextBudgetTokens ?? ContextBudgetTokens, 256, Math.Max(256, Limits.MaxContextBudgetTokens));
+        budget = Math.Max(256, Math.Min(budget, ContextLength - output - 512));
+        return new ChatGenerationOptions
+        {
+            Temperature = Math.Clamp(overrides?.Temperature ?? Temperature, 0, 2),
+            MaxOutputTokens = output,
+            ContextBudgetTokens = budget,
+            MaxEvidence = Math.Clamp(overrides?.MaxEvidence ?? MaxEvidence, 1, Math.Max(1, Limits.MaxEvidence)),
+            HistoryTurns = Math.Clamp(overrides?.HistoryTurns ?? HistoryTurns, 0, Math.Max(0, Limits.MaxHistoryTurns)),
+        };
+    }
+}
+
+/// <summary>Upper limits of the per-conversation overrides (users cannot go beyond them).</summary>
+public sealed record ChatUserLimits
+{
+    public int MaxOutputTokens { get; init; } = 4096;
+    public int MaxContextBudgetTokens { get; init; } = 16384;
+    public int MaxEvidence { get; init; } = 20;
+    public int MaxHistoryTurns { get; init; } = 20;
+}
+
+/// <summary>Known web search providers. Further providers (e.g. Tavily, Bing) implement <c>IWebSearchProvider</c> and are added here.</summary>
+public static class WebSearchProviders
+{
+    /// <summary>A self-hosted SearXNG instance (JSON API: <c>/search?format=json</c>).</summary>
+    public const string Searxng = "searxng";
+
+    public static readonly IReadOnlyList<string> All = [Searxng];
+
+    public static bool IsKnown(string? provider) => provider is not null && All.Contains(provider, StringComparer.Ordinal);
+
+    public static string DisplayName(string? provider) => provider switch
+    {
+        Searxng => "SearXNG",
+        _ => provider ?? "",
     };
+}
+
+/// <summary>
+/// Optional web search. Off by default; enabling it requires the administrator's consent that the questions of users who switch web search
+/// on are sent to the search provider (project content never is). Result pages are fetched from the public internet only.
+/// </summary>
+public sealed record WebSearchSettings
+{
+    public bool Enabled { get; init; }
+    /// <summary><see cref="WebSearchProviders"/>.</summary>
+    public string Provider { get; init; } = WebSearchProviders.Searxng;
+    /// <summary>Base URL of the provider (SearXNG: the instance, e.g. <c>http://127.0.0.1:8888</c>; its JSON format must be enabled).</summary>
+    public string Endpoint { get; init; } = "";
+    /// <summary>Search results given to the model.</summary>
+    public int MaxResults { get; init; } = 5;
+    /// <summary>Top results whose pages are fetched and read (the others contribute their snippet); 0 = snippets only.</summary>
+    public int FetchPages { get; init; } = 3;
+    public int PageTimeoutSeconds { get; init; } = 8;
+    public int MaxPageKilobytes { get; init; } = 1024;
+    /// <summary>Tokens of web text per question.</summary>
+    public int BudgetTokens { get; init; } = 1500;
+    /// <summary>Also fetch result pages over plain HTTP (off: HTTPS pages only; HTTP results contribute their snippet).</summary>
+    public bool AllowHttpPages { get; init; }
+    public bool SafeSearch { get; init; } = true;
+    public string? ConsentBy { get; init; }
+    public DateTimeOffset? ConsentAt { get; init; }
+
+    /// <summary>Null when the provider URL is acceptable (absolute http(s), no credentials, query or fragment), otherwise the reason.</summary>
+    public static string? CheckEndpoint(string? url) =>
+        !Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)
+            ? ServiceMessages.ChatWebEndpointInvalid
+            : null;
 }
 
 /// <summary>An optional HTTP model endpoint.</summary>

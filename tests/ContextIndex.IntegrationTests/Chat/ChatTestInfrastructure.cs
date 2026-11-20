@@ -13,35 +13,49 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.IntegrationTests.Chat;
 
 /// <summary>
-/// A deterministic chat provider (<c>fake:</c> models) that records every prompt. The answer quotes the first line of each source and cites it;
-/// questions containing "fabricate" cite a source that was never retrieved, "slow" streams slowly (for stop/queue tests).
+/// A deterministic chat provider (<c>fake:</c> models) that records every prompt. The answer has one paragraph per source (at most three) that
+/// quotes the source's first line and cites it; without sources it answers "Model answer: ..." from "general knowledge". Questions containing
+/// "fabricate" cite a source that was never retrieved, "note" add a paragraph without a citation, "slow" streams slowly (for stop/queue tests).
+/// <c>fake:second</c> is a second model for model selection tests.
 /// </summary>
 public sealed partial class FakeChatBackend : IChatBackend
 {
     public const string Model = "fake:echo";
+    public const string Second = "fake:second";
     public ConcurrentQueue<GenerationRequest> Requests { get; } = new();
     public int Calls => Requests.Count;
     public TimeSpan SlowDelay { get; set; } = TimeSpan.FromMilliseconds(150);
     public string Provider => "fake";
 
     public Task<IReadOnlyList<ChatModelOption>> ListModelsAsync(ChatSettings settings, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<ChatModelOption>>([new ChatModelOption { Ref = Model, DisplayName = "Fake echo", Provider = Provider, Available = true }]);
+        Task.FromResult<IReadOnlyList<ChatModelOption>>(
+        [
+            new ChatModelOption { Ref = Model, DisplayName = "Fake echo", Provider = Provider, Available = true },
+            new ChatModelOption { Ref = Second, DisplayName = "Fake second", Provider = Provider, Available = true },
+        ]);
 
     public Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken) =>
-        Task.FromResult(model.Name == "echo" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown fake model"));
+        Task.FromResult(model.Name is "echo" or "second" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown fake model"));
 
     public async IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         Requests.Enqueue(request);
         var turn = request.Messages[^1].Content;
-        var question = turn[(turn.LastIndexOf("Question: ", StringComparison.Ordinal) + "Question: ".Length)..];
+        var marker = turn.LastIndexOf("Question: ", StringComparison.Ordinal);
+        var question = marker < 0 ? turn : turn[(marker + "Question: ".Length)..];
         var sources = SourcePattern().Matches(turn).Select(m => (Id: m.Groups["id"].Value, Text: m.Groups["text"].Value.Trim())).ToList();
         var parts = new List<string>();
         if (question.Contains("slow", StringComparison.OrdinalIgnoreCase))
             parts.AddRange(Enumerable.Range(1, 40).Select(i => $"word{i} "));
-        foreach (var source in sources.Take(2))
-            parts.Add($"{source.Text.Split('\n')[0].Trim()} [{source.Id}]. ");
-        if (question.Contains("fabricate", StringComparison.OrdinalIgnoreCase)) parts.Add("See also [S99] and `docs/invented.md`.");
+        // At most two project passages and two web results, one paragraph each.
+        var content = sources.Where(s => s.Id[0] is 'P' or 'S').Take(2).Concat(sources.Where(s => s.Id[0] == 'W').Take(2)).ToList();
+        if (content.Count == 0) parts.Add($"Model answer: {question.Split('\n')[0].Trim()}");
+        foreach (var source in content)
+            parts.Add((parts.Count > 0 ? "\n\n" : "") + $"{source.Text.Split('\n')[0].TrimStart('#', ' ', '-').Trim()} [{source.Id}].");
+        foreach (var memory in sources.Where(s => s.Id.StartsWith('M')))
+            parts.Add($"\n\nFrom memory: {memory.Text.Split('\n')[0].Trim()} [{memory.Id}].");
+        if (question.Contains("note", StringComparison.OrdinalIgnoreCase)) parts.Add("\n\nA general note without a source.");
+        if (question.Contains("fabricate", StringComparison.OrdinalIgnoreCase)) parts.Add("\n\nSee also [P99] and `docs/invented.md`.");
         stats.PromptTokens = request.Messages.Sum(m => TokenEstimator.Estimate(m.Content));
         foreach (var part in parts)
         {
@@ -52,7 +66,7 @@ public sealed partial class FakeChatBackend : IChatBackend
         }
     }
 
-    [GeneratedRegex("<source id=\"(?<id>S\\d+)\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("<source id=\"(?<id>[PSWM]\\d+)\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant)]
     private static partial Regex SourcePattern();
 }
 
@@ -85,7 +99,7 @@ public class ChatTestFactory : WebTestFactory
     public async Task ConfigureChatAsync(Func<ChatSettings, ChatSettings>? change = null)
     {
         var store = Services.GetRequiredService<ChatSettingsStore>();
-        var settings = new ChatSettings { Enabled = true, DefaultModel = FakeChatBackend.Model };
+        var settings = new ChatSettings { Enabled = true, DefaultModel = FakeChatBackend.Model, ActiveModels = [FakeChatBackend.Second] };
         if (change is not null) settings = change(settings);
         await store.SaveAsync(settings, "test", null);
     }
