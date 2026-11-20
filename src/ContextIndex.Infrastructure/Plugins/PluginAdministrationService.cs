@@ -26,6 +26,8 @@ public static class PluginStatuses
     public const string Failed = "failed";
     /// <summary>The change (activation or deactivation) takes effect after a restart.</summary>
     public const string RequiresRestart = "requires-restart";
+    /// <summary>A new version of an active plugin is installed: the active version keeps running until the new one is approved.</summary>
+    public const string UpdateAvailable = "update-available";
 }
 
 public sealed record PluginDependencyInfo(string Path, string Sha256, long SizeBytes, bool Approved);
@@ -65,7 +67,13 @@ public sealed record PluginInfo(
     bool FileOnDisk,
     bool UnloadPending,
     bool CanApprove,
-    bool CanRevoke);
+    bool CanRevoke,
+    string? Folder = null,
+    bool CanUninstall = false,
+    PluginPackageVerificationInfo? Verification = null,
+    PluginLicenseInfo? License = null,
+    string? ActiveVersion = null,
+    string? Publisher = null);
 
 public sealed record PluginOverview(
     bool LoadingEnabled,
@@ -73,7 +81,11 @@ public sealed record PluginOverview(
     int ConfigurationApprovalCount,
     IReadOnlyList<PluginInfo> Plugins,
     IReadOnlyList<PluginApprovalInfo> Approvals,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings,
+    string? InstanceId = null,
+    PluginPackagePolicy? PackagePolicy = null,
+    IReadOnlyList<TrustedPublisherInfo>? TrustedPublishers = null,
+    IReadOnlyList<PluginUnloadInfo>? PendingUnloads = null);
 
 /// <summary>Approve one discovered plugin. The hashes and the plugin id must match what the administrator reviewed.</summary>
 public sealed record ApprovePluginRequest(string Path, string Sha256, string ManifestSha256, string ConfirmPluginId, string? Note);
@@ -94,6 +106,9 @@ public sealed partial class PluginAdministrationService(
     PluginRuntime runtime,
     IAuditLog audit,
     IIndexingCoordinator coordinator,
+    PluginTrustStore trust,
+    PluginLicenseService licenses,
+    InstanceIdentity identity,
     ILogger<PluginAdministrationService> logger)
 {
     public const int MaxNoteLength = 1000;
@@ -145,11 +160,16 @@ public sealed partial class PluginAdministrationService(
                 throw new InvalidOperationException("This plugin is already approved by configuration (ContextIndex:Plugins:ApprovedSha256).");
             if (evaluation.IsApproved)
                 throw new InvalidOperationException("This plugin is already approved.");
+            var verification = await VerifyAsync(package, await trust.LookupAsync(cancellationToken));
+            if (verification?.State == PluginPackageVerificationInfo.Invalid)
+                throw new InvalidOperationException("The package signature is invalid: the files were modified after the publisher signed them. " + verification.Detail);
 
-            // A new approval supersedes earlier approvals of the same file (changed assembly or dependencies).
+            // A new approval supersedes earlier approvals of the same file (changed assembly or dependencies) and of earlier versions
+            // of the same plugin (an update).
             var now = DateTimeOffset.UtcNow;
+            var pluginId = package.Manifest?.Id ?? package.ExpectedPluginId;
             var superseded = await db.PluginApprovals
-                .Where(a => a.RevokedAt == null && (a.RelativePath == package.RelativePath || a.Sha256 == package.Sha256))
+                .Where(a => a.RevokedAt == null && (a.RelativePath == package.RelativePath || a.Sha256 == package.Sha256 || a.PluginId == pluginId))
                 .ToListAsync(cancellationToken);
             foreach (var old in superseded)
             {
@@ -176,23 +196,60 @@ public sealed partial class PluginAdministrationService(
             await db.SaveChangesAsync(cancellationToken);
             await WriteAuditAsync(scope, "plugin.approved", package, true,
                 $"{approval.PluginId} {approval.Version}; manifest {approval.ManifestSha256}; {package.Dependencies.Count} dependency file(s)" +
+                (verification is null ? "" : $"; publisher {verification.State}" + (verification.Publisher is null ? "" : $" '{verification.Publisher}'") +
+                    (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})")) +
                 (superseded.Count > 0 ? $"; superseded {superseded.Count} earlier approval(s)" : "") +
                 (approval.Note is null ? "" : "; note: " + approval.Note), cancellationToken);
 
-            // An earlier version of this file that is still loaded (from its verified bytes) lost its approval: deactivate it
-            // first, which also frees its plugin and analyzer ids for the new version.
-            foreach (var old in superseded.Where(o => o.Sha256 != package.Sha256 && !runtime.ConfigurationApprovals.Contains(o.Sha256)).DistinctBy(o => o.Sha256))
+            // Earlier versions that are still loaded lost their approval. Analyzer plugins are replaced atomically by the new version
+            // (runs in progress finish with the old one); plugins contributing services are deactivated (they stay until a restart).
+            var oldHashes = superseded.Where(o => o.Sha256 != package.Sha256 && !runtime.ConfigurationApprovals.Contains(o.Sha256)).Select(o => o.Sha256)
+                .Concat(runtime.Describe().Where(r => r.PluginId == pluginId && r.Sha256 != package.Sha256 && !runtime.ConfigurationApprovals.Contains(r.Sha256)).Select(r => r.Sha256))
+                .ToHashSet(StringComparer.Ordinal);
+            var replacing = new List<string>();
+            foreach (var oldHash in oldHashes)
             {
-                var deactivation = runtime.Deactivate(old.Sha256);
+                var state = runtime.Describe(oldHash);
+                if (state is { State: PluginRuntimeState.Active, HasServiceContributions: false, RevokedPendingRestart: false })
+                {
+                    replacing.Add(oldHash);
+                    continue;
+                }
+                var deactivation = runtime.Deactivate(oldHash);
                 if (deactivation.Outcome is PluginActivationOutcome.Deactivated or PluginActivationOutcome.DeactivationRequiresRestart)
                     await WriteAuditAsync(scope, deactivation.Outcome == PluginActivationOutcome.Deactivated ? "plugin.unloaded" : "plugin.restart-required",
-                        $"{old.RelativePath} (sha256 {old.Sha256})", true, "Superseded by a new approval. " + deactivation.Message, cancellationToken);
+                        $"{state?.RelativePath} (sha256 {oldHash})", true, "Superseded by a new approval. " + deactivation.Message, cancellationToken);
             }
 
             approvals = await ApprovalsAsync(cancellationToken);
             evaluation = runtime.Evaluate(package, approvals);
-            var activation = runtime.Activate(package, evaluation.ApprovedDependencyHashes);
+            var activation = runtime.Activate(package, evaluation.ApprovedDependencyHashes, replacing);
             await AuditActivationAsync(scope, package, activation, cancellationToken);
+            if (activation.Outcome == PluginActivationOutcome.Failed && replacing.Count > 0)
+            {
+                // A failed update leaves the running version in place: restore its approval and withdraw the new one.
+                var restore = superseded.Where(o => replacing.Contains(o.Sha256)).ToList();
+                foreach (var old in restore)
+                {
+                    old.RevokedAt = null;
+                    old.RevokedBy = null;
+                }
+                var created = await db.PluginApprovals.FirstAsync(a => a.Id == approval.Id, cancellationToken);
+                created.RevokedAt = DateTimeOffset.UtcNow;
+                created.RevokedBy = scope.DisplayName + " (activation failed)";
+                await db.SaveChangesAsync(cancellationToken);
+                await WriteAuditAsync(scope, "plugin.update-rolled-back", package, false,
+                    $"The new version could not be activated; version(s) {string.Join(", ", replacing.Select(h => runtime.Describe(h)?.Version).Distinct())} stay active. {activation.Message}",
+                    cancellationToken);
+                approvals = await ApprovalsAsync(cancellationToken);
+                evaluation = runtime.Evaluate(package, approvals);
+            }
+            else
+            {
+                foreach (var oldHash in replacing)
+                    await WriteAuditAsync(scope, "plugin.unloaded", $"{runtime.Describe(oldHash)?.RelativePath} (sha256 {oldHash})", true,
+                        $"Replaced by version {activation.Runtime?.Version} without a restart.", cancellationToken);
+            }
             var info = Build(package, evaluation, runtime.Describe(package.Sha256), approvals);
             return new PluginActionResult(Outcome(activation.Outcome), activation.Message, info,
                 activation.Outcome is PluginActivationOutcome.Activated or PluginActivationOutcome.AlreadyActive);
@@ -338,10 +395,28 @@ public sealed partial class PluginAdministrationService(
     private async Task<PluginOverview> BuildOverviewAsync(PluginScan scan, CancellationToken cancellationToken)
     {
         var approvals = await ApprovalsAsync(cancellationToken);
-        var plugins = scan.Packages.Select(p => Build(p, runtime.Evaluate(p, approvals), runtime.Describe(p.Sha256), approvals)).ToList();
+        var lookup = await trust.LookupAsync(cancellationToken);
+        var pluginIds = scan.Packages.Select(p => p.Manifest?.Id ?? p.ExpectedPluginId).Concat(runtime.Describe().Select(r => r.PluginId).OfType<string>());
+        var licenseInfos = await licenses.GetAllAsync(pluginIds, cancellationToken);
+        var plugins = new List<PluginInfo>();
+        foreach (var package in scan.Packages)
+        {
+            var info = Build(package, runtime.Evaluate(package, approvals), runtime.Describe(package.Sha256), approvals);
+            var id = package.Manifest?.Id ?? package.ExpectedPluginId;
+            plugins.Add(info with
+            {
+                Verification = await VerifyAsync(package, lookup),
+                License = licenseInfos.GetValueOrDefault(id),
+                Folder = Folder(package),
+                CanUninstall = Folder(package) is { } folder && scan.Packages.Where(p => Folder(p) == folder).All(p => (p.Manifest?.Id ?? p.ExpectedPluginId) == id),
+            });
+        }
         var discovered = new HashSet<string>(scan.Packages.Select(p => p.Sha256), StringComparer.Ordinal);
-        // Plugins loaded from bytes that are no longer on disk (file replaced or removed after loading).
-        plugins.AddRange(runtime.Describe().Where(r => !discovered.Contains(r.Sha256) && r.State is PluginRuntimeState.Active).Select(BuildOrphan));
+        var updating = plugins.Where(p => p.Status == PluginStatuses.UpdateAvailable).Select(p => p.PluginId ?? p.ExpectedPluginId).ToHashSet(StringComparer.Ordinal);
+        // Plugins loaded from bytes that are no longer on disk (file replaced or removed after loading); an installed update shows the
+        // running version on its own card instead.
+        plugins.AddRange(runtime.Describe().Where(r => !discovered.Contains(r.Sha256) && r.State is PluginRuntimeState.Active && !updating.Contains(r.PluginId ?? ""))
+            .Select(r => BuildOrphan(r) with { License = r.PluginId is null ? null : licenseInfos.GetValueOrDefault(r.PluginId) }));
         var approvalInfos = approvals.Select(a => ToInfo(a, discovered.Contains(a.Sha256)))
             .Concat(runtime.ConfigurationApprovals.Order(StringComparer.Ordinal).Select(hash =>
             {
@@ -350,7 +425,47 @@ public sealed partial class PluginAdministrationService(
                     hash, null, [], null, null, null, package is not null || scan.Packages.Any(p => p.Dependencies.Any(d => d.Sha256 == hash)));
             }))
             .ToList();
-        return new PluginOverview(runtime.Options.Enabled, runtime.PluginsDirectory, runtime.ConfigurationApprovals.Count, plugins, approvalInfos, scan.Warnings);
+        string? instanceId = null;
+        try { instanceId = await identity.GetAsync(cancellationToken); }
+        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
+        {
+            logger.LogWarning(ex, "The installation id could not be read");
+        }
+        return new PluginOverview(runtime.Options.Enabled, runtime.PluginsDirectory, runtime.ConfigurationApprovals.Count, plugins, approvalInfos,
+            scan.Warnings.Concat(trust.ConfigurationWarnings()).ToList(), instanceId, await trust.GetPolicyAsync(cancellationToken),
+            await trust.ListAsync(cancellationToken), runtime.PendingUnloads(collect: true));
+    }
+
+    /// <summary>The package folder below the plugins directory (null for assemblies directly in it).</summary>
+    private static string? Folder(PluginPackage package) =>
+        package.RelativePath.IndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? package.RelativePath[..slash] : null;
+
+    /// <summary>
+    /// Publisher signature of a package folder with a manifest: the <c>signature</c> file must cover exactly the files of the folder.
+    /// Null for legacy packages without a manifest.
+    /// </summary>
+    private async Task<PluginPackageVerificationInfo?> VerifyAsync(PluginPackage package, Func<string, ContextIndex.Plugins.Signing.TrustedPublisherKey?> lookup)
+    {
+        if (!package.HasManifestFile) return null;
+        var slash = package.RelativePath.LastIndexOf('/');
+        var prefix = slash < 0 ? "" : package.RelativePath[..(slash + 1)];
+        var files = new Dictionary<string, string>(StringComparer.Ordinal) { [package.RelativePath[prefix.Length..]] = package.Sha256 };
+        foreach (var file in package.Dependencies.Where(d => d.Path.StartsWith(prefix, StringComparison.Ordinal)))
+            files[file.Path[prefix.Length..]] = file.Sha256;
+        byte[]? signature = null;
+        if (files.Remove(ContextIndex.Plugins.Signing.PluginPackageArchive.SignatureFileName, out var signatureHash))
+        {
+            try
+            {
+                signature = await File.ReadAllBytesAsync(Path.Combine(runtime.PluginsDirectory, (prefix + ContextIndex.Plugins.Signing.PluginPackageArchive.SignatureFileName).Replace('/', Path.DirectorySeparatorChar)));
+                if (!string.Equals(PluginLoader.Hash(signature), signatureHash, StringComparison.Ordinal)) signature = [];
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                signature = [];
+            }
+        }
+        return PluginPackageVerificationInfo.From(ContextIndex.Plugins.Signing.PackageSigner.Verify(signature, files, package.Manifest?.Id, package.Manifest?.Version, lookup));
     }
 
     private PluginInfo Build(PluginPackage package, PluginApprovalEvaluation evaluation, PluginRuntimeInfo? state, IReadOnlyList<PluginApproval> approvals)
@@ -368,6 +483,12 @@ public sealed partial class PluginAdministrationService(
             detail = evaluation.ChangeDetail + (state is { State: PluginRuntimeState.Active }
                 ? " The version loaded before the change (verified bytes) stays active until it is revoked or ContextIndex restarts; review the plugin and approve it again."
                 : " The plugin is not loaded; review it and approve it again.");
+        }
+        else if (!evaluation.IsApproved && RunningOtherVersion(package) is { } running)
+        {
+            status = PluginStatuses.UpdateAvailable;
+            detail = $"Version {package.Manifest?.Version ?? package.Version} is installed but not approved yet. Version {running.Version} stays active until you approve the update; " +
+                     (running.HasServiceContributions ? "the update takes effect after a restart." : "approving switches to the new version without a restart.");
         }
         else if (!evaluation.IsApproved)
         {
@@ -404,8 +525,19 @@ public sealed partial class PluginAdministrationService(
             FileOnDisk: true,
             UnloadPending: state?.UnloadPending ?? false,
             CanApprove: runtime.Options.Enabled && !evaluation.IsApproved,
-            CanRevoke: approvals.Any(x => x.IsActive && x.Sha256 == package.Sha256));
+            CanRevoke: approvals.Any(x => x.IsActive && x.Sha256 == package.Sha256),
+            ActiveVersion: RunningOtherVersion(package)?.Version ?? (state is { State: PluginRuntimeState.Active } ? state.Version : null),
+            Publisher: package.Manifest?.Publisher?.Name);
     }
+
+    /// <summary>
+    /// Another version of the same plugin (by manifest id) that is running while this package - a newer installed version with a
+    /// manifest - is not approved yet. Packages without a manifest (copied by hand) are reported as "changed" instead.
+    /// </summary>
+    private PluginRuntimeInfo? RunningOtherVersion(PluginPackage package) => package.Manifest?.Id is { } id
+        ? runtime.Describe().FirstOrDefault(r => r.State == PluginRuntimeState.Active && !r.RevokedPendingRestart && r.PluginId == id && r.Sha256 != package.Sha256
+                                                 && !string.Equals(r.Version, package.Manifest.Version, StringComparison.Ordinal))
+        : null;
 
     private static PluginInfo BuildOrphan(PluginRuntimeInfo state) => new(
         state.RelativePath, state.Sha256, 0, "", state.RevokedPendingRestart ? PluginStatuses.RequiresRestart : PluginStatuses.Active,
@@ -456,11 +588,7 @@ public sealed partial class PluginAdministrationService(
         }
     }
 
-    private static void EnsureAdministrator(AccessScope scope)
-    {
-        if (!scope.IsAuthenticated || !scope.IsAdministrator || scope.ApiKeyId is not null)
-            throw new AccessDeniedException("Administrator permission is required.");
-    }
+    private static void EnsureAdministrator(AccessScope scope) => PluginAccess.EnsureAdministrator(scope);
 
     private static void Validate(ApprovePluginRequest request)
     {

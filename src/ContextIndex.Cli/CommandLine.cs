@@ -14,7 +14,7 @@ public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Argume
 public static class CommandLine
 {
     private static readonly HashSet<string> Flags = new(StringComparer.Ordinal)
-        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only" };
+        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified" };
 
     public const string Usage = """
         ContextIndex command-line tool
@@ -36,6 +36,12 @@ public static class CommandLine
           models list|download|verify|delete [model] [--accept-license]
                                                 Manage local embedding models (default: multilingual-e5-small). Models with
                                                 license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
+          plugins list                          List plugin packages with status and publisher verification.
+          plugins install <package.cipkg> [--allow-unverified]
+                                                Install or update a plugin package (validated and signature-checked like an
+                                                upload in the UI; a running server picks it up without a restart). It runs
+                                                only after an administrator approved it (Administration > Plugins).
+          plugins uninstall <plugin-id>         Revoke, deactivate and remove an installed plugin package.
           migrate [status] [--confirm-backup] [--skip-backup]
                                                 Show or apply pending schema migrations of the management database and the
                                                 project databases (SQLite: verified backup first; PostgreSQL: back up with

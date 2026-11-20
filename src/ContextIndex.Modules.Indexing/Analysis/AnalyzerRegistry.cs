@@ -225,7 +225,8 @@ public sealed class AnalyzerRegistry
             if (result.Analysis is null)
             {
                 merged ??= new DocumentAnalysis();
-                merged.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Error, result.Error ?? "Analyzer failed.", null, analyzer.Id));
+                // A plugin that deliberately refuses work (for example without a valid license) is not a failure.
+                merged.Diagnostics.Add(new AnalysisDiagnostic(result.Refused ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error, result.Error ?? "Analyzer failed.", null, analyzer.Id));
                 continue;
             }
             if (merged is null) merged = result.Analysis;
@@ -289,7 +290,7 @@ public sealed class AnalyzerRegistry
         return analysis;
     }
 
-    private async Task<(T? Analysis, string? Error)> RunIsolatedAsync<T>(string analyzerId, TimeSpan timeout,
+    private async Task<(T? Analysis, string? Error, bool Refused)> RunIsolatedAsync<T>(string analyzerId, TimeSpan timeout,
         Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken) where T : class
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -305,21 +306,26 @@ public sealed class AnalyzerRegistry
                 cancellationToken.ThrowIfCancellationRequested();
                 RecordFailure(analyzerId);
                 _ = task.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
-                return (null, $"Analyzer '{analyzerId}' timed out after {timeout.TotalSeconds:0} s.");
+                return (null, $"Analyzer '{analyzerId}' timed out after {timeout.TotalSeconds:0} s.", false);
             }
             var value = await task.ConfigureAwait(false);
             State.ConsecutiveFailures[analyzerId] = 0;
-            return (value, null);
+            return (value, null, false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
+        catch (PluginWorkRefusedException ex)
+        {
+            // Deliberate refusal (license): reported, but it neither counts toward the circuit breaker nor is logged as an error.
+            return (null, $"Analyzer '{analyzerId}' refused the work: {ex.Message}", true);
+        }
         catch (Exception ex)
         {
             RecordFailure(analyzerId);
             logger.LogWarning(ex, "Analyzer {Analyzer} failed", analyzerId);
-            return (null, $"Analyzer '{analyzerId}' failed: {ex.GetType().Name}: {ex.Message}");
+            return (null, $"Analyzer '{analyzerId}' failed: {ex.GetType().Name}: {ex.Message}", false);
         }
     }
 

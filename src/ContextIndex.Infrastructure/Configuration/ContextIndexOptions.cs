@@ -138,6 +138,10 @@ public sealed class PluginOptions
     public List<string> ApprovedSha256 { get; set; } = [];
     /// <summary>Seconds a plugin's constructor and Register may take before its activation is abandoned (the code is not aborted).</summary>
     public int RegistrationTimeoutSeconds { get; set; } = 30;
+    /// <summary>Largest plugin package (.cipkg) accepted for upload, in megabytes (1-512).</summary>
+    public int MaxPackageSizeMegabytes { get; set; } = 64;
+    /// <summary>Publisher signatures of plugin packages (docs/PLUGINS.md, "Signed packages").</summary>
+    public PluginSigningOptions Signing { get; set; } = new();
 
     /// <summary>The effective plugins directory (absolute).</summary>
     public string ResolveDirectory(DataPaths paths)
@@ -146,6 +150,26 @@ public sealed class PluginOptions
         var configured = Environment.ExpandEnvironmentVariables(Directory);
         return Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(paths.DataDirectory, configured));
     }
+}
+
+public sealed class PluginSigningOptions
+{
+    /// <summary>
+    /// Publisher keys trusted by configuration (read-only in the UI), in addition to the keys administrators add under
+    /// Administration → Plugins. <c>PublicKey</c>: Base64 SubjectPublicKeyInfo or PEM of an ECDSA P-256/P-384 key.
+    /// </summary>
+    public List<TrustedPublisherKeyOptions> TrustedPublisherKeys { get; set; } = [];
+    /// <summary>
+    /// When true, only packages signed by a trusted publisher can be installed; administrators cannot allow unverified packages
+    /// in the UI. Default false: unsigned or untrusted packages are refused unless an administrator allows them.
+    /// </summary>
+    public bool RequireTrustedSignature { get; set; }
+}
+
+public sealed class TrustedPublisherKeyOptions
+{
+    public string Name { get; set; } = "";
+    public string PublicKey { get; set; } = "";
 }
 
 public sealed class ModelOptions

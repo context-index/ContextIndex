@@ -78,8 +78,13 @@ public static class DependencyInjection
         services.AddSingleton(paths);
         services.AddSingleton<IDataPaths>(paths);
         services.AddSingleton(database);
-        services.AddSingleton(sp => plugins.UseLogger(sp.GetRequiredService<ILoggerFactory>().CreateLogger<PluginRuntime>()));
+        // Plugins reach the host's database and Data Protection through IPluginHost once the container exists.
+        services.AddSingleton(sp => plugins.UseLogger(sp.GetRequiredService<ILoggerFactory>().CreateLogger<PluginRuntime>()).AttachServices(sp));
         services.AddSingleton<IPluginAnalyzerSource>(sp => sp.GetRequiredService<PluginRuntime>());
+        services.AddSingleton<InstanceIdentity>();
+        services.AddScoped<PluginTrustStore>();
+        services.AddScoped<PluginLicenseService>();
+        services.AddScoped<PluginPackageInstaller>();
         services.AddScoped<PluginAdministrationService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();
         services.AddSingleton(providers);
