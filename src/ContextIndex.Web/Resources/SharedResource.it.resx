@@ -3090,4 +3090,23 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>I valori simili a segreti sono stati sostituiti nella memoria prima del salvataggio.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Le note di memoria non rientravano nel budget per la memoria e sono state abbreviate per questa risposta.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>In questa conversazione non c'è alcuna risposta da rigenerare.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Segui il predefinito di sistema</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Attualmente: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Cambia automaticamente quando un amministratore modifica il predefinito di sistema.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>Fissa {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Fissato – non segue le future modifiche del predefinito.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Solo GPU</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Consigliati</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Non installati – scaricarli prima</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Apre Amministrazione → Modelli di embedding in una nuova scheda</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Connessione</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Usa la connessione salvata: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} da Connessioni ai database, ruolo {1}. La password salvata resta sul server.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Inserisci manualmente la stringa di connessione</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>Qualsiasi server PostgreSQL con pgvector, anche con altre credenziali.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Nome del database di gestione</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Database per i dati di gestione sul server salvato (creato dalle migrazioni se non esiste). La connessione usa l'utente di provisioning salvato; per il riavvio viene conservata una copia cifrata, quindi salvare di nuovo dopo aver cambiato la password della connessione.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Nessuna connessione PostgreSQL salvata</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Salvare il server una volta in Connessioni ai database per selezionarlo qui senza reinserire la password, oppure inserire una stringa di connessione qui sotto.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Crea una connessione salvata</value></data>
 </root>

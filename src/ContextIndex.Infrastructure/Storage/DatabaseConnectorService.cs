@@ -264,6 +264,22 @@ public sealed partial class DatabaseConnectorService(
         return report;
     }
 
+    /// <summary>
+    /// Connection string of a management database on the server of the saved profile (provisioning role: the migrations need
+    /// DDL rights), built on the server with the stored password. Administrators only; for testing and saving the management
+    /// database selection — never send it to a browser or API client.
+    /// </summary>
+    public async Task<string> ManagementConnectionStringAsync(AccessScope scope, string connectorType, string? databaseName, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var name = databaseName?.Trim();
+        if (string.IsNullOrEmpty(name) || !DatabasePattern().IsMatch(name))
+            throw ValidationException.For("databaseName", ServiceMessages.ConnectorDatabaseNameInvalid);
+        var settings = await GetSettingsAsync(connectorType, cancellationToken)
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ConnectorProfileMissing, connectorType));
+        return Driver(connectorType).OwnerConnectionString(settings, name);
+    }
+
     /// <summary>Tests the saved profile without an administrator scope (provisioning preflight); not audited separately.</summary>
     public async Task<ConnectorTestReport?> PreflightAsync(string connectorType, CancellationToken cancellationToken)
     {

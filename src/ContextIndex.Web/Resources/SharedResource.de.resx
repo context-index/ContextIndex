@@ -3090,4 +3090,23 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Geheimnisartige Werte wurden vor dem Speichern im Gedächtnis ersetzt.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Die Gedächtnisnotizen passten nicht in das Gedächtnisbudget und wurden für diese Antwort gekürzt.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>In dieser Unterhaltung gibt es keine Antwort, die neu erzeugt werden kann.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Dem Systemstandard folgen</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Aktuell: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Wechselt automatisch mit, wenn der Systemstandard geändert wird.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>{0} fest zuweisen</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Fest zugewiesen – folgt künftigen Änderungen des Standards nicht.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Nur GPU</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Nicht installiert – zuerst herunterladen</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Öffnet Administration → Embedding-Modelle in einem neuen Tab</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Gespeicherte Verbindung verwenden: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} aus Datenbankverbindungen, Rolle {1}. Das gespeicherte Passwort bleibt auf dem Server.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Verbindungszeichenfolge manuell eingeben</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>Beliebiger PostgreSQL-Server mit pgvector, auch mit anderen Zugangsdaten.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Name der Verwaltungsdatenbank</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Datenbank für die Verwaltungsdaten auf dem gespeicherten Server (die Migrationen legen sie an, falls sie fehlt). Die Verbindung nutzt den gespeicherten Bereitstellungsbenutzer; für den Neustart wird eine verschlüsselte Kopie gespeichert – speichere also erneut, nachdem du das Passwort der Verbindung geändert hast.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Keine gespeicherte PostgreSQL-Verbindung</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Speichere den Server einmal unter Datenbankverbindungen, um ihn hier ohne erneute Passworteingabe auszuwählen – oder gib unten eine Verbindungszeichenfolge ein.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Gespeicherte Verbindung anlegen</value></data>
 </root>

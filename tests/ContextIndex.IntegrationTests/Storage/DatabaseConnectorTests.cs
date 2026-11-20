@@ -101,6 +101,39 @@ public sealed class DatabaseConnectorTests
     }
 
     [Fact]
+    public async Task The_management_database_connection_is_built_on_the_server_from_the_saved_profile()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var service = (IServiceProvider sp) => sp.GetRequiredService<DatabaseConnectorService>();
+        // Nothing saved yet.
+        await Assert.ThrowsAsync<NotFoundException>(() => env.WithScopeAsync(sp =>
+            service(sp).ManagementConnectionStringAsync(Admin, ConnectorTypes.PostgreSql, "contextindex", Ct)));
+        await env.WithScopeAsync(sp => service(sp).CreateAsync(Admin, ConnectorTypes.PostgreSql, Request(), Ct));
+
+        // The provisioning role (DDL for the migrations) with the stored password, the chosen database and the profile's TLS settings.
+        var cs = await env.WithScopeAsync(sp => service(sp).ManagementConnectionStringAsync(Admin, ConnectorTypes.PostgreSql, " contextindex_mgmt ", Ct));
+        var builder = new Npgsql.NpgsqlConnectionStringBuilder(cs);
+        Assert.Equal("db.example.test", builder.Host);
+        Assert.Equal(5432, builder.Port);
+        Assert.Equal("contextindex_mgmt", builder.Database);
+        Assert.Equal("ci_owner", builder.Username);
+        Assert.Equal(Secret, builder.Password);
+        Assert.Equal(Npgsql.SslMode.VerifyFull, builder.SslMode); // TLS required with full certificate validation
+
+        // Only interactive administrators; database names are validated (no connection string injection).
+        await Assert.ThrowsAsync<AccessDeniedException>(() => env.WithScopeAsync(sp =>
+            service(sp).ManagementConnectionStringAsync(Reader(), ConnectorTypes.PostgreSql, "contextindex", Ct)));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => env.WithScopeAsync(sp =>
+            service(sp).ManagementConnectionStringAsync(Admin with { ApiKeyId = "key" }, ConnectorTypes.PostgreSql, "contextindex", Ct)));
+        foreach (var name in new[] { "", " ", "db;Password=x", "a b", new string('d', 64) })
+        {
+            var invalid = await Assert.ThrowsAsync<ValidationException>(() => env.WithScopeAsync(sp =>
+                service(sp).ManagementConnectionStringAsync(Admin, ConnectorTypes.PostgreSql, name, Ct)));
+            Assert.Contains("databaseName", invalid.Errors.Keys);
+        }
+    }
+
+    [Fact]
     public async Task Only_interactive_administrators_manage_connectors_and_input_is_validated()
     {
         await using var env = await TestEnvironment.CreateAsync();

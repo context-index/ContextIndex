@@ -4,6 +4,7 @@
 @using ContextIndex.Core.Auditing
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Persistence
+@using ContextIndex.Infrastructure.Storage
 @inject EffectiveDatabase Database
 @inject IReadOnlyList<IDatabaseProviderModule> Providers
 @inject DataPaths Paths
@@ -27,17 +28,43 @@
             {
                 <p class="ci-help">@L["PostgresNotAvailable"]</p>
             }
-            <TextField @bind-Value="connectionString" Label="@L["ConnectionString"]" Immediate="true" Disabled="Database.LockedByConfiguration"
-                       Type="@(showConnectionString ? "text" : "password")" HelperText="@ConnectionHint" Mono="true" MaxLength="2000" AutoComplete="off">
-                <Adornment>
-                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Eye" AriaLabel="@L["ToggleVisibility"]"
-                            Pressed="showConnectionString" OnClick="() => showConnectionString = !showConnectionString" />
-                </Adornment>
-            </TextField>
+            @if (provider == DatabaseProvider.PostgreSql && connectorSupported)
+            {
+                @if (savedConnection is null)
+                {
+                    <Callout Tone="Tone.Info" Title="@L["DbNoSavedConnectionTitle"]" Dense="true" data-testid="no-saved-connection">
+                        <ChildContent>@L["DbNoSavedConnection"]</ChildContent>
+                        <Actions>
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Plus" Href="/admin/database-connections">@L["DbCreateSavedConnection"]</Button>
+                        </Actions>
+                    </Callout>
+                }
+                else
+                {
+                    <div data-testid="connection-source">
+                        <RadioCards TValue="string" Label="@L["DbConnectionSource"]" Options="SourceOptions" Value="source" ValueChanged="SourceChanged"
+                                    Disabled="Database.LockedByConfiguration" />
+                    </div>
+                }
+            }
+            @if (UsesSavedConnection)
+            {
+                <TextField @bind-Value="databaseName" Label="@L["DbManagementDatabaseName"]" Immediate="true" Disabled="Database.LockedByConfiguration" Required="true"
+                           HelperText="@L["DbManagementDatabaseNameHint"]" Mono="true" MaxLength="63" AutoComplete="off" />
+            }
+            else
+            {
+                <TextField @bind-Value="connectionString" Label="@L["ConnectionString"]" Immediate="true" Disabled="Database.LockedByConfiguration"
+                           Type="@(showConnectionString ? "text" : "password")" HelperText="@ConnectionHint" Mono="true" MaxLength="2000" AutoComplete="off">
+                    <Adornment>
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Eye" AriaLabel="@L["ToggleVisibility"]"
+                                Pressed="showConnectionString" OnClick="() => showConnectionString = !showConnectionString" />
+                    </Adornment>
+                </TextField>
+            }
             <div class="ci-cluster">
                 <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" OnClick="TestAsync" Loading="testing" Disabled="Database.LockedByConfiguration">@L["TestConnection"]</Button>
-                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving"
-                        Disabled="@(Database.LockedByConfiguration || (provider != DatabaseProvider.Sqlite && string.IsNullOrWhiteSpace(connectionString)))">@L["SaveSelection"]</Button>
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@SaveDisabled">@L["SaveSelection"]</Button>
             </div>
             @if (testResult is { } result)
             {
@@ -72,12 +99,40 @@
     private bool saved;
     private (bool Success, string Message)? testResult;
     private DatabaseSelection? pending;
+    private const string SourceSaved = "saved";
+    private const string SourceManual = "manual";
+    private bool connectorSupported;
+    // The saved PostgreSQL profile (Administration → Database connections): host, port and role only, never its password.
+    private DatabaseConnectorView? savedConnection;
+    private string source = SourceManual;
+    private string? databaseName = "contextindex";
+
+    private bool UsesSavedConnection => provider == DatabaseProvider.PostgreSql && savedConnection is not null && source == SourceSaved;
+
+    private bool SaveDisabled => Database.LockedByConfiguration || (UsesSavedConnection
+        ? string.IsNullOrWhiteSpace(databaseName)
+        : provider != DatabaseProvider.Sqlite && string.IsNullOrWhiteSpace(connectionString));
+
+    private IReadOnlyList<UiOption<string>> SourceOptions => savedConnection is not { } connection ? [] :
+    [
+        new(SourceSaved, L["DbUseSavedConnection", $"{connection.Host}:{connection.Port}"], L["DbUseSavedConnectionHint", connection.Name, connection.Username], Icons.Link),
+        new(SourceManual, L["DbEnterConnectionString"], L["DbEnterConnectionStringHint"], Icons.Edit),
+    ];
 
     private string ConnectionHint => provider == DatabaseProvider.Sqlite ? L["SqliteConnectionHint"] : L["PostgresConnectionHint"];
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         provider = Database.Provider;
+        await TryAsync(async () =>
+        {
+            await using var services = ScopeFactory.CreateAsyncScope();
+            var connectors = services.ServiceProvider.Get<DatabaseConnectorService>();
+            connectorSupported = connectors.IsSupported(ConnectorTypes.PostgreSql);
+            if (connectorSupported) savedConnection = await connectors.GetAsync(await RequireAdministratorAsync(), ConnectorTypes.PostgreSql, Aborted);
+        });
+        // With a saved connection, using it is the default; a manual connection string stays possible.
+        source = savedConnection is null ? SourceManual : SourceSaved;
         try
         {
             pending = DatabaseBootstrap.ReadSelection(Paths);
@@ -91,6 +146,13 @@
     private void ProviderChanged(DatabaseProvider value)
     {
         provider = value;
+        testResult = null;
+        saved = false;
+    }
+
+    private void SourceChanged(string? value)
+    {
+        source = value ?? SourceManual;
         testResult = null;
         saved = false;
     }
@@ -117,20 +179,28 @@
     {
         var module = Module;
         if (module is null) return;
-        var cs = EffectiveConnectionString();
-        if (string.IsNullOrWhiteSpace(cs))
+        var useSaved = UsesSavedConnection;
+        var cs = useSaved ? null : EffectiveConnectionString();
+        if (!useSaved && string.IsNullOrWhiteSpace(cs))
         {
             testResult = (false, L["ConnectionStringRequired"]);
             return;
         }
         testing = true;
         testResult = null;
+        var name = databaseName;
         await TryAsync(async () =>
         {
-            await RequireAdministratorAsync();
+            var scope = await RequireAdministratorAsync();
+            // The saved connection's string (with the stored password) is built on the server and never rendered.
+            if (useSaved)
+            {
+                await using var services = ScopeFactory.CreateAsyncScope();
+                cs = await services.ServiceProvider.Get<DatabaseConnectorService>().ManagementConnectionStringAsync(scope, ConnectorTypes.PostgreSql, name, Aborted);
+            }
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
             timeout.CancelAfter(TimeSpan.FromSeconds(30));
-            testResult = await module.TestConnectionAsync(cs, timeout.Token);
+            testResult = await module.TestConnectionAsync(cs!, timeout.Token);
         });
         testing = false;
     }
@@ -142,15 +212,20 @@
         if (!await Confirm.AskAsync(L["SaveSelection"], L["DatabaseSwitchConfirm", ProviderName(provider)], L["SaveSelection"], L["Cancel"])) return;
         saving = true;
         saved = false;
+        var useSaved = UsesSavedConnection;
         var cs = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
+        var name = databaseName?.Trim();
+        var server = savedConnection is { } profile ? $"{profile.Username}@{profile.Host}:{profile.Port}/{name}" : null;
         var selected = provider;
         var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
+            // The saved connection's string is built and encrypted on the server; its password never reaches the browser.
+            if (useSaved) cs = await sp.Get<DatabaseConnectorService>().ManagementConnectionStringAsync(scope, ConnectorTypes.PostgreSql, name, ct);
             DatabaseBootstrap.SaveSelection(Paths, selected, cs, scope.DisplayName, Options.DataProtection);
             await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
             {
                 Actor = scope.DisplayName, ActorId = scope.UserId, Action = "database.selection-saved", Target = selected.ToString(),
-                Details = "Takes effect after a restart; indexed data is not migrated.",
+                Details = (useSaved ? $"Saved connection {server}. " : "") + "Takes effect after a restart; indexed data is not migrated.",
             }, ct);
         }));
         if (ok)
