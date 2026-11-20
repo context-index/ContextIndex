@@ -2883,4 +2883,78 @@
   <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Eine Lizenzdatei hat höchstens 64 KB.</value></data>
   <data name="PluginLicenseUploaded" xml:space="preserve"><value>Die Lizenzdatei wurde installiert.</value></data>
   <data name="PluginLicenseRemoved" xml:space="preserve"><value>Die Lizenz wurde entfernt.</value></data>
+  <!-- Per-project embedding models (project creation, project settings, Embedding models > Projects) -->
+  <data name="Svc_ProjectEmbeddingProfileUnknown" xml:space="preserve"><value>Das Embedding-Profil '{0}' existiert nicht.</value></data>
+  <data name="Svc_EmbeddingTargetAmbiguous" xml:space="preserve"><value>Wählen Sie genau ein Ziel: ein Embedding-Profil, ein Katalogmodell oder das Standardprofil.</value></data>
+  <data name="Svc_EmbeddingModelUnknown" xml:space="preserve"><value>Unbekanntes Embedding-Modell '{0}'.</value></data>
+  <data name="Svc_EmbeddingModelNotInstalled" xml:space="preserve"><value>Das Embedding-Modell '{0}' ist nicht installiert. Laden Sie es zuerst herunter (Administration &gt; Embedding-Modelle).</value></data>
+  <data name="Svc_EmbeddingModelAdminOnly" xml:space="preserve"><value>Nur Administratoren können ein Katalogmodell als Embedding-Profil hinzufügen.</value></data>
+  <data name="Svc_EmbeddingChangeAdminOnly" xml:space="preserve"><value>Nur Administratoren können hier die Embedding-Modelle von Projekten ändern.</value></data>
+  <data name="Svc_EmbeddingChangeNoProjects" xml:space="preserve"><value>Wählen Sie mindestens ein Projekt aus.</value></data>
+  <data name="Svc_EmbeddingChangeSelectionConflict" xml:space="preserve"><value>Wählen Sie entweder Projekte aus oder ändern Sie alle Projekte, nicht beides.</value></data>
+  <data name="Svc_EmbeddingChangeConfirmationRequired" xml:space="preserve"><value>Das Ändern aller Projekte erfordert die Bestätigung '{0}'.</value></data>
+  <data name="EmbeddingTabModels" xml:space="preserve"><value>Modelle</value></data>
+  <data name="EmbeddingTabProjects" xml:space="preserve"><value>Projekte</value></data>
+  <data name="EmbeddingChoiceDefault" xml:space="preserve"><value>Standard (derzeit: {0})</value></data>
+  <data name="EmbeddingChoiceDefaultNone" xml:space="preserve"><value>Standard (kein aktiviertes Standardprofil)</value></data>
+  <data name="EmbeddingChoiceDefaultProfile" xml:space="preserve"><value>Systemstandard</value></data>
+  <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>Aktuell</value></data>
+  <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>Legt ein Profil an</value></data>
+  <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} Dimensionen</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0} Chunks zu berechnen · ≈ {1} auf diesem Rechner</value></data>
+  <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>Alle Chunks haben bereits Vektoren dieses Modells.</value></data>
+  <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>≈ {0} Chunks pro Sekunde auf diesem Rechner (erstes Einbetten)</value></data>
+  <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>Laden Sie das Modell zuerst herunter:</value></data>
+  <data name="EmbeddingChoiceDownloadLink" xml:space="preserve"><value>Embedding-Modelle</value></data>
+  <data name="EmbeddingChoiceProfileNotInstalled" xml:space="preserve"><value>Das Modell ist noch nicht installiert; die Vektoren werden nach dem Download berechnet.</value></data>
+  <data name="ProjectEmbeddingCreateHint" xml:space="preserve"><value>Standard folgt dem Standardprofil des Systems. Ein anderes Modell gilt nur für dieses Projekt und kann später geändert werden.</value></data>
+  <data name="ProjectEmbeddingsTitle" xml:space="preserve"><value>Embedding-Modelle der Projekte</value></data>
+  <data name="ProjectEmbeddingsHint" xml:space="preserve"><value>Welches Modell jedes Projekt verwendet, wie weit das Einbetten ist, und Änderungen für ein, mehrere oder alle Projekte.</value></data>
+  <data name="ProjectEmbeddingsSearch" xml:space="preserve"><value>Projekte suchen</value></data>
+  <data name="ProjectEmbeddingsSearchPlaceholder" xml:space="preserve"><value>Name, ID oder Modell</value></data>
+  <data name="ProjectEmbeddingsFilter" xml:space="preserve"><value>Modell</value></data>
+  <data name="ProjectEmbeddingsAllModels" xml:space="preserve"><value>Alle Modelle</value></data>
+  <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>Folgen dem Standard</value></data>
+  <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>Auswahl ändern ({0})</value></data>
+  <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>Alle Projekte ändern</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} von {1} Projekt(en)</value></data>
+  <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} ausgewählt</value></data>
+  <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>Auswahl aufheben</value></data>
+  <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>Embedding-Modelle der Projekte</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>Alle {0} angezeigten Projekte auswählen</value></data>
+  <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>{0} auswählen</value></data>
+  <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>Embedding-Modell</value></data>
+  <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>Letzte Indizierung</value></data>
+  <data name="ProjectEmbeddingsNoModel" xml:space="preserve"><value>Kein Modell (semantische Suche deaktiviert)</value></data>
+  <data name="ProjectEmbeddingsNoChunks" xml:space="preserve"><value>Noch nicht indiziert</value></data>
+  <data name="ProjectEmbeddingsEmbedded" xml:space="preserve"><value>{0} / {1} Chunks mit Vektoren</value></data>
+  <data name="ProjectEmbeddingsPending" xml:space="preserve"><value>{0} ausstehend · ≈ {1}</value></data>
+  <data name="ProjectEmbeddingsIndexingQueued" xml:space="preserve"><value>Indizierung eingereiht</value></data>
+  <data name="ProjectEmbeddingsChange" xml:space="preserve"><value>Modell ändern</value></data>
+  <data name="ProjectEmbeddingsChangeNamed" xml:space="preserve"><value>Embedding-Modell von {0} ändern</value></data>
+  <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>Noch keine Projekte.</value></data>
+  <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>Kein Projekt passt zur Suche oder zum Filter.</value></data>
+  <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>Embedding-Modell von {0} ändern</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>Embedding-Modell von {0} Projekten ändern</value></data>
+  <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>Embedding-Modell aller Projekte ändern</value></data>
+  <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>Zu ändernde Projekte</value></data>
+  <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>Alle Projekte</value></data>
+  <data name="ProjectEmbeddingsScopeAllHint" xml:space="preserve"><value>Auch Projekte mit eigenem Profil wechseln.</value></data>
+  <data name="ProjectEmbeddingsScopeKeep" xml:space="preserve"><value>Eigene Profile behalten</value></data>
+  <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>Nur Projekte, die dem Standard folgen, wechseln; Projekte mit eigenem Profil behalten es.</value></data>
+  <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>Neues Embedding-Modell</value></data>
+  <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>Wählen Sie ein Modell, um zu sehen, welche Projekte wechseln und wie viel neu eingebettet werden muss.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} Projekt(e) wechseln · {1} verwenden dieses Modell bereits · {2} behalten ihr eigenes Profil.</value></data>
+  <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Es ändert sich nichts: Die Projekte verwenden dieses Modell bereits.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0} Chunks brauchen neue Vektoren – geschätzt ≈ {1} auf diesem Rechner, etwa {2} zusätzlicher Vektorspeicher.</value></data>
+  <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Alle Chunks dieser Projekte haben bereits Vektoren dieses Modells; nichts muss neu eingebettet werden.</value></data>
+  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>Das Profil "{0}" wird aus der Voreinstellung des Modells angelegt.</value></data>
+  <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Modell ändern</value></data>
+  <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Bestätigen: alle Projekte ändern</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0} Projekt(e) wechseln zu {1}. {2} Chunks werden neu eingebettet (≈ {3}). Bis dahin ist die semantische Suche dieser Projekte unvollständig.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0} Projekt(e) mit eigenem Profil behalten es.</value></data>
+  <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>Zur Bestätigung {0} eingeben</value></data>
+  <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Alle Projekte ändern</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Embedding-Modell für {0} Projekt(e) geändert.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} Chunks zu berechnen</value></data>
 </root>

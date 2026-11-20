@@ -170,6 +170,7 @@ public static class DependencyInjection
         services.AddSingleton<EmbeddingService>();
         services.AddSingleton<IEmbeddingService>(sp => sp.GetRequiredService<EmbeddingService>());
         services.AddSingleton<ModelDownloadService>();
+        services.AddScoped<ProjectEmbeddingService>();
 
         // Modules
         services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions

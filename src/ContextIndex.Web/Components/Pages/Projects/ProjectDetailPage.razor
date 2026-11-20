@@ -6,6 +6,7 @@
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Core.Projects
 @using ContextIndex.Core.Settings
+@using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Indexing.Coordination
 @using ContextIndex.Modules.Indexing.Embedding
 @using ContextIndex.Modules.Knowledge
@@ -109,16 +110,10 @@ else
             </Select>
             <NumberField TValue="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Disabled="@(edit.IndexingMode != IndexingMode.Interval)"
                          ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" />
-            <Select TValue="string" Value="@(edit.EmbeddingProfileId ?? DefaultProfile)" ValueChanged="ProfileChanged" Label="@L["EmbeddingProfile"]" ReadOnly="@(!canManage)"
-                    HelperText="@L["EmbeddingProfileHint"]">
-                <SelectOption Value="@DefaultProfile">@L["UseDefaultProfile"]@(profiles.FirstOrDefault(p => p.IsDefault) is { } defaultProfile ? $" ({defaultProfile.DisplayName})" : "")</SelectOption>
-                @foreach (var profile in profiles)
-                {
-                    <SelectOption Value="@profile.Id">@profile.DisplayName (@profile.Provider: @profile.Model)@Badge(profile)@(profile.Enabled ? "" : " – " + L["Disabled"])</SelectOption>
-                }
-            </Select>
             <Checkbox Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
         </div>
+        <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HelperText="@L["EmbeddingProfileHint"]" Choices="choices" Value="@SelectedChoiceKey"
+                              ValueChanged="ProfileChanged" CurrentKey="@OriginalChoiceKey" Pending="pendingByChoice" ReadOnly="@(!canManage)" />
         @if (profileSwitch is { } change)
         {
             <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="profile-switch-consequence">
@@ -284,8 +279,6 @@ else
 </div>
 
 @code {
-    private const string DefaultProfile = "__default";
-
     [Parameter] public string Id { get; set; } = "";
 
     private Project? original;
@@ -293,6 +286,10 @@ else
     private string originalJson = "";
     private ProjectInformation? info;
     private IReadOnlyList<EmbeddingProfile> profiles = [];
+    private IReadOnlyList<EmbeddingModelChoice> choices = [];
+    private IReadOnlyDictionary<string, long>? pendingByChoice;
+    /// <summary>A catalog model without a profile was chosen: its preset profile is created when saving.</summary>
+    private string? catalogSelection;
     private IReadOnlyList<Project> allProjects = [];
     private IReadOnlyList<IndexRunSummary> runs = [];
     private readonly Dictionary<Guid, GitFolderInfo> git = [];
@@ -306,7 +303,12 @@ else
     private bool leaving;
     private string? loadedId;
 
-    private bool IsDirty => edit is not null && JsonSerializer.Serialize(edit) != originalJson;
+    private bool IsDirty => edit is not null && (catalogSelection is not null || JsonSerializer.Serialize(edit) != originalJson);
+
+    private string SelectedChoiceKey => catalogSelection is not null ? EmbeddingChoiceKeys.Model(catalogSelection)
+        : edit?.EmbeddingProfileId is { } profileId ? EmbeddingChoiceKeys.Profile(profileId) : EmbeddingChoiceKeys.Default;
+
+    private string OriginalChoiceKey => original?.EmbeddingProfileId is { } profileId ? EmbeddingChoiceKeys.Profile(profileId) : EmbeddingChoiceKeys.Default;
 
     private IReadOnlyList<Project> OtherProjects => allProjects.Where(p => p.Id != Id).ToList();
 
@@ -355,9 +357,42 @@ else
             SetProject(ProjectService.ForCaller(scope, project));
             allProjects = (await sp.Get<ProjectService>().ListAsync(scope, Aborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList();
             profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
+            await LoadChoicesAsync(sp, scope);
             await LoadStatusAsync(sp, scope);
         });
         loading = false;
+    }
+
+    /// <summary>The embedding model choices (catalog models only for administrators) and, for managers, the chunks each one would have to embed.</summary>
+    private async Task LoadChoicesAsync(IServiceProvider sp, AccessScope scope)
+    {
+        choices = await sp.Get<ProjectEmbeddingService>().GetChoicesAsync(includeCatalogModels: scope.IsAdministrator, Aborted);
+        if (!canManage)
+        {
+            pendingByChoice = null;
+            return;
+        }
+        var usage = sp.Get<EmbeddingModelUsageService>();
+        var byModel = new Dictionary<string, long>(StringComparer.Ordinal);
+        var pending = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var choice in choices.Where(c => c.ModelKey.Length > 0 && c.Enabled))
+        {
+            if (!byModel.TryGetValue(choice.ModelKey, out var count))
+                byModel[choice.ModelKey] = count = await usage.CountPendingAsync(choice.ModelKey, [Id], Aborted);
+            pending[choice.Key] = count;
+        }
+        pendingByChoice = pending;
+    }
+
+    private async Task ReloadChoicesAsync()
+    {
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            profiles = await services.ServiceProvider.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
+            await LoadChoicesAsync(services.ServiceProvider, scope);
+        });
     }
 
     private async Task ReloadStatusAsync()
@@ -379,6 +414,7 @@ else
     private void SetProject(Project project)
     {
         profileSwitch = null;
+        catalogSelection = null;
         original = project;
         edit = Clone(project);
         originalJson = JsonSerializer.Serialize(edit);
@@ -432,9 +468,6 @@ else
 
     private EmbeddingProfileUsage? profileSwitch;
 
-    private string Badge(EmbeddingProfile profile) =>
-        ModelAdvice.Catalog(profile) is { } model && ModelAdvice.BadgeKey(model.Recommendation) is { } key ? " · " + L[key] : "";
-
     private string? Advice(ContextIndex.Infrastructure.Embeddings.CatalogModel model)
     {
         var text = L[ModelAdvice.AdviceKey(model)];
@@ -448,10 +481,16 @@ else
     private async Task ProfileChanged(string value)
     {
         if (edit is null) return;
-        edit.EmbeddingProfileId = value == DefaultProfile ? null : value;
+        var (kind, choiceId) = EmbeddingChoiceKeys.Parse(value);
+        var choice = choices.FirstOrDefault(c => c.Key == value);
+        catalogSelection = kind == EmbeddingChoiceKind.CatalogModel ? choiceId : null;
+        edit.EmbeddingProfileId = kind == EmbeddingChoiceKind.Default ? null : kind == EmbeddingChoiceKind.Profile ? choiceId : choice?.ProfileId;
         profileSwitch = null;
-        if (edit.EmbeddingProfileId == original?.EmbeddingProfileId) return;
-        var target = edit.EmbeddingProfileId is null ? profiles.FirstOrDefault(p => p.IsDefault) : profiles.FirstOrDefault(p => p.Id == edit.EmbeddingProfileId);
+        if (catalogSelection is null && edit.EmbeddingProfileId == original?.EmbeddingProfileId) return;
+        // A catalog model's preset profile does not exist yet: estimate with the profile that saving creates.
+        var target = kind == EmbeddingChoiceKind.CatalogModel
+            ? choice?.Catalog is { } model ? ModelCatalog.CreateProfile(model, choice.ProfileId ?? model.Id, model.DisplayName) : null
+            : edit.EmbeddingProfileId is null ? profiles.FirstOrDefault(p => p.IsDefault) : profiles.FirstOrDefault(p => p.Id == edit.EmbeddingProfileId);
         if (target is null || !target.Enabled) return;
         await TryAsync(async () =>
         {
@@ -498,13 +537,20 @@ else
         if (edit is null) return;
         saving = true;
         var update = Clone(edit);
+        var catalog = catalogSelection;
         Project? saved = null;
         var ok = await TryAsync(async () =>
-            saved = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().UpdateAsync(scope, update, ct)), L["ProjectSaved"]);
+            saved = await QueryAsync(async (sp, scope, ct) =>
+            {
+                // A catalog model without a profile: its preset profile is created first (administrators only).
+                if (catalog is not null) update.EmbeddingProfileId = await sp.Get<ProjectEmbeddingService>().ResolveSelectionAsync(scope, null, catalog, ct);
+                return await sp.Get<ProjectService>().UpdateAsync(scope, update, ct);
+            }), L["ProjectSaved"]);
         if (ok && saved is not null)
         {
             SetProject(Clone(saved));
             await ReloadStatusAsync();
+            await ReloadChoicesAsync();
         }
         saving = false;
         // Refreshing the Git information runs git for every folder and can take long on a busy server; it is not part of

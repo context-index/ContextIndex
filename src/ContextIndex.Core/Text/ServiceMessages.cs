@@ -84,6 +84,15 @@ public static class ServiceMessages
     public const string ProfileBatchSizeRange = "The batch size must be between 1 and 256.";
     public const string ProfileMaxTokensRange = "The maximum input tokens must be between 16 and 8192.";
     public const string ProfileInUse = "The profile is used by at least one project.";
+    public const string ProjectEmbeddingProfileUnknown = "The embedding profile '{0}' does not exist.";
+    public const string EmbeddingTargetAmbiguous = "Choose exactly one target: an embedding profile, a catalog model or the default profile.";
+    public const string EmbeddingModelUnknown = "Unknown embedding model '{0}'.";
+    public const string EmbeddingModelNotInstalled = "The embedding model '{0}' is not installed. Download it first (Administration > Embedding models).";
+    public const string EmbeddingModelAdminOnly = "Only administrators can add a catalog model as an embedding profile.";
+    public const string EmbeddingChangeAdminOnly = "Only administrators can change the embedding models of projects here.";
+    public const string EmbeddingChangeNoProjects = "Select at least one project.";
+    public const string EmbeddingChangeSelectionConflict = "Either select projects or change all projects, not both.";
+    public const string EmbeddingChangeConfirmationRequired = "Changing all projects requires the confirmation phrase '{0}'.";
 
     // ------------------------------------------------------------------ knowledge
     public const string EntityNotFound = "No indexed entity matches '{0}'.";

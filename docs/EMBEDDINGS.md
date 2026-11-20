@@ -116,7 +116,8 @@ dotnet test --project tests/ContextIndex.IntegrationTests -c Release -- --filter
 
 * **Administration → Embedding models → Use this model** creates (or updates) a profile with the model's preset — task prompts
   (`query: `, `task: search result | query: `, Qwen's instruction), pooling, input length and the optional smaller vector
-  size — and can make it the **system default**. Single projects choose a profile on their project page.
+  size — and can make it the **system default**. Single projects choose their model when they are created and on their project
+  page; the **Projects** tab changes one, several or all projects (see below).
 * A different model is a **new vector space**: vectors are stored per model key (`provider:model@revision`) and are never mixed.
   The affected projects must be re-embedded. The dialog shows the affected projects, the number of chunks without vectors of the
   new model and the estimated time (measured throughput, scaled to the number of CPU cores of this machine). **Re-embed now**
@@ -135,6 +136,37 @@ Command line: `contextindex models list`, `contextindex models download <id> [--
 `POST /api/v1/admin/models/{id}/download[?acceptLicense=true]`, `DELETE /api/v1/admin/models/{id}`.
 Air-gapped installations copy the files listed on the model card into `<data>/models/<id>/` (or use
 `ContextIndex:Models:DownloadBaseUrl` with an internal mirror) and press **Verify**.
+
+## Embedding model per project
+
+Every project either **follows the default** (no own profile: it uses the system default profile, also after the default
+changes) or uses an **own profile**. The choice offers:
+
+* **Default (currently: …)** — preselected when a project is created;
+* every **embedding profile**;
+* every **installed catalog model** that no profile uses yet (administrators). Choosing it creates the model's preset profile
+  on save, exactly like **Use this model** (without making it the default). Catalog models that are not installed are shown
+  disabled with a link to the catalog; download them first.
+
+Each choice shows the recommendation (fastest, best quality, large), the model facts and — on the project page — how many chunks
+of the project would have to be embedded and the estimated time on this machine (for a new project: the expected chunks per
+second).
+
+**Administration → Embedding models → Projects** (`/admin/models?tab=projects`, the URL keeps the search `q` and the model
+filter `model`) lists every project with its model (a **Default** badge when it follows the default), the vector size, embedded /
+total chunks with the pending ones and their estimate, and the last indexing. Search by project name, id or model, filter by
+model, then:
+
+* **Change model** on a row, or select rows and **Change selected**: choose the target, review the affected projects, the chunks
+  to re-embed, the estimated time and the additional vector storage (32-bit floats per dimension), optionally **Re-embed now**.
+* **Change all projects**: the same dialog with the choice between **All projects** and **Keep own profiles** (only projects that
+  follow the default switch), followed by a **second confirmation** that requires typing `CHANGE ALL`.
+
+Every change is audited (`project.embedding-changed` per project with the pending chunks, `project.embedding-bulk-changed` with
+scope, counts and project ids). Re-embedding queues one indexing run per changed, enabled project that has chunks without vectors
+of the new model; queued runs absorb repeated requests and the indexing concurrency limit applies. Old vectors are never deleted
+immediately: the daily maintenance removes vectors whose model no profile uses. The HTTP API offers the same
+(`/api/v1/admin/project-embeddings`, see [API.md](API.md)).
 
 ## Licenses
 

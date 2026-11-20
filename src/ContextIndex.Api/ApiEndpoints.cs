@@ -172,23 +172,39 @@ public static class ApiEndpoints
                 return Results.Ok((await service.ListAsync(scope, http.RequestAborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList());
             })
             .WithSummary("Project configurations visible to the caller (folder paths only for projects the caller can manage).").Produces<IReadOnlyList<Project>>();
-        projects.MapPost("", async (HttpContext http, ProjectService service, Project project, [FromQuery] string? storage, [FromQuery] bool? fallbackConfirmed,
-                [FromQuery] string? fallbackReason) =>
+        projects.MapPost("", async (HttpContext http, ProjectService service, ProjectEmbeddingService embeddingModels, Project project, [FromQuery] string? storage,
+                [FromQuery] bool? fallbackConfirmed, [FromQuery] string? fallbackReason, [FromQuery] string? embeddingModel) =>
             {
                 var request = storage is null && fallbackConfirmed is null ? null
                     : new Core.Storage.ProjectStorageRequest { Provider = storage, FallbackConfirmed = fallbackConfirmed ?? false, FallbackReason = fallbackReason };
-                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), project, request, http.RequestAborted);
+                var scope = await http.GetAccessScopeAsync();
+                if (!scope.IsAdministrator) throw new AccessDeniedException(Core.Text.ServiceMessages.ProjectCreateAdminOnly);
+                project.EmbeddingProfileId = await embeddingModels.ResolveSelectionAsync(scope, project.EmbeddingProfileId, embeddingModel, http.RequestAborted);
+                var created = await service.CreateAsync(scope, project, request, http.RequestAborted);
                 return Results.Created($"/api/v1/manage/projects/{created.Id}", created);
             }).RequireAuthorization(Policies.Administrator).WithSummary("Create a project and its knowledge database.")
             .WithDescription("storage=sqlite|postgresql|shared selects the database (default: the installation default). When PostgreSQL cannot provision " +
                              "the database, nothing is created and 409 storage-unavailable lists the reasons; repeat with storage=sqlite&fallbackConfirmed=true " +
-                             "(and fallbackReason) to use SQLite instead. The fallback is audited and recorded on the project.")
+                             "(and fallbackReason) to use SQLite instead. The fallback is audited and recorded on the project. Embedding model: embeddingProfileId " +
+                             "in the body selects a profile (null: the system default); embeddingModel=<catalog model id> selects an installed catalog model " +
+                             "instead (its preset profile is created when no profile uses the model yet).")
             .Produces<Project>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status409Conflict);
-        projects.MapPut("/{id}", async (HttpContext http, ProjectService service, string id, Project project) =>
+        projects.MapPut("/{id}", async (HttpContext http, ProjectService service, ProjectEmbeddingService embeddingModels, string id, Project project,
+                [FromQuery] string? embeddingModel) =>
             {
                 if (!string.Equals(id, project.Id, StringComparison.OrdinalIgnoreCase)) return Results.Problem("The project id cannot change.", statusCode: 400);
-                return Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), project, http.RequestAborted));
-            }).WithSummary("Update a project (settings, folders, links).").Produces<Project>();
+                var scope = await http.GetAccessScopeAsync();
+                if (!string.IsNullOrWhiteSpace(embeddingModel))
+                {
+                    if (!scope.CanManage(id.Trim().ToLowerInvariant()))
+                        throw new AccessDeniedException(Core.Text.ServiceMessages.Format(Core.Text.ServiceMessages.ProjectCannotManage, id));
+                    project.EmbeddingProfileId = await embeddingModels.ResolveSelectionAsync(scope, null, embeddingModel, http.RequestAborted);
+                }
+                return Results.Ok(await service.UpdateAsync(scope, project, http.RequestAborted));
+            }).WithSummary("Update a project (settings, folders, links).")
+            .WithDescription("embeddingProfileId selects the project's embedding profile (null: the system default). embeddingModel=<catalog model id> " +
+                             "assigns an installed catalog model instead; creating its preset profile (when no profile uses the model) needs an administrator.")
+            .Produces<Project>();
         projects.MapDelete("/{id}", async (HttpContext http, ProjectService service, string id) =>
             {
                 await service.DeleteAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
@@ -267,6 +283,24 @@ public static class ApiEndpoints
                 }, http.RequestAborted);
                 return Results.Ok(profile);
             }).WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
+        admin.MapGet("/project-embeddings", async (HttpContext http, ProjectEmbeddingService service, string? search) =>
+                Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), search, http.RequestAborted)))
+            .WithSummary("Embedding model choices and the embedding model of every project (profile, default marker, dimensions, embedded/total/pending chunks, last indexing).")
+            .WithDescription("search filters by project name or id, profile, provider or model. choices lists the default (projects without an own profile), " +
+                             "every profile and every catalog model without a profile (installed=false: download it first).")
+            .Produces<ProjectEmbeddingOverview>();
+        admin.MapPost("/project-embeddings/preview", async (HttpContext http, ProjectEmbeddingService service, ProjectEmbeddingChangeRequest request) =>
+                Results.Ok(await service.PreviewAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .WithSummary("Preview a change of the embedding model of projects: affected projects, chunks to re-embed, estimated time and vector storage. Changes nothing.")
+            .Produces<ProjectEmbeddingChangePreview>();
+        admin.MapPost("/project-embeddings/change", async (HttpContext http, ProjectEmbeddingService service, ProjectEmbeddingChangeRequest request) =>
+                Results.Ok(await service.ChangeAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .WithSummary("Change the embedding model of selected or all projects (audited; queues re-embedding runs).")
+            .WithDescription("Exactly one target: profileId, embeddingModel (catalog model id; its preset profile is created when needed) or useDefault=true. " +
+                             "Projects: projectIds, or allProjects=true with confirmation=\"CHANGE ALL\" (keepOwnProfiles=true changes only projects that " +
+                             "follow the default). reembed (default true) queues an indexing run per changed project with chunks lacking vectors of the new model; " +
+                             "old vectors are kept until the maintenance removes unused ones.")
+            .Produces<ProjectEmbeddingChangeResult>();
         admin.MapGet("/models", (ModelDownloadService models) =>
             Results.Ok(ModelCatalog.Models.Select(m => new
             {
