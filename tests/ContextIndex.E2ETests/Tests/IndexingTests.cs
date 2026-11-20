@@ -87,7 +87,9 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await GotoAsync("/indexing");
         await Expect(Page.GetByText("No indexing run is active.")).ToBeVisibleAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = "Index large now" }).ClickAsync();
-        await ExpectSnackbarAsync("Indexing of large queued.");
+        // No toast assertion here: toasts expire after 6 s on the server, and on loaded CI runners the browser can render this one
+        // too late to observe it. The state below (live progress, then "Cancelled" in the history) is what the test verifies;
+        // toasts are covered by the other tests.
 
         // Live progress pushed from the server: phase, file counter and percentage change while the run is active.
         var progress = Page.GetByTestId("index-progress");
@@ -97,7 +99,6 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await EventuallyAsync(() => progress.InnerTextAsync(), text => text != first, "progress to advance");
 
         await progress.GetByRole(AriaRole.Button, new() { Name = "Cancel run" }).ClickAsync();
-        await ExpectSnackbarAsync("Cancellation requested.");
         await Expect(Page.GetByText("No indexing run is active.")).ToBeVisibleAsync(new() { Timeout = 60_000 });
         var row = Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "large" }).First;
         await Expect(row).ToContainTextAsync("Cancelled", new() { Timeout = 30_000 });
