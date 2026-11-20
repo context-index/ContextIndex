@@ -3,7 +3,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Core.Storage;
 using ContextIndex.Modules.Knowledge.Explorer;
 
-namespace ContextIndex.UnitTests.Explorer;
+namespace ContextIndex.IntegrationTests.Explorer;
 
 /// <summary>Graph building blocks of the explorer: aggregation, limits, collapsing, cycle detection and the Mermaid export.</summary>
 public sealed class ExplorerGraphTests
