@@ -225,8 +225,10 @@ models** or `contextindex models download`; air-gapped: copy `model.onnx` and `t
 Snowflake Arctic Embed L v2.0, all running locally with the built-in ONNX provider; **[EMBEDDINGS.md](EMBEDDINGS.md)** explains how
 to choose, the measured quality/speed comparison, switching and re-embedding, and the licenses. Additional profiles can use
 **Ollama** (`http://127.0.0.1:11434`, e.g. `bge-m3`) or an **OpenAI-compatible** local server (LM Studio, llama.cpp, vLLM).
-Endpoints are loopback-only unless "allow remote endpoint" is set. Projects can override the default profile; changing a project's
-model triggers re-embedding on the next run. **Settings → Index automatically after a model download** (default on) queues
+Endpoints are loopback-only unless "allow remote endpoint" is set. Projects follow the default profile or choose their own model
+(when they are created, on the project page, or for several or all projects under **Administration → Embedding models →
+Projects**, see [EMBEDDINGS.md](EMBEDDINGS.md#embedding-model-per-project)); changing a project's model triggers re-embedding on
+the next run. **Settings → Index automatically after a model download** (default on) queues
 indexing runs for the projects that use a freshly downloaded model and still have chunks without vectors.
 
 ### GPU acceleration (Windows, optional)
