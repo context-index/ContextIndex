@@ -1,6 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>ContextIndex.Core</RootNamespace>
-    <Description>ContextIndex domain model, ports and plugin SDK. Plugin authors reference this assembly only.</Description>
+    <Description>ContextIndex domain model and ports. The plugin contracts live in ContextIndex.Plugins.Sdk (forwarded from here for plugins built against earlier versions).</Description>
+    <!-- Plugins built before the SDK existed reference this assembly: keep its binding identity on the plugin API version. -->
+    <AssemblyVersion>$(ContextIndexPluginApiVersion).0.0.0</AssemblyVersion>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Plugins.Sdk\ContextIndex.Plugins.Sdk.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Build facts read by ContextIndex.Core.Versioning.ProductInfo (see Directory.Build.props and docs/VERSIONING.md). -->
+    <AssemblyMetadata Include="ContextIndex.Channel" Value="$(ContextIndexChannel)" />
+    <AssemblyMetadata Include="ContextIndex.BuildTimestamp" Value="$(ContextIndexBuildTimestamp)" Condition="'$(ContextIndexBuildTimestamp)' != ''" />
+    <AssemblyMetadata Include="ContextIndex.Repository" Value="$(ContextIndexRepository)" Condition="'$(ContextIndexRepository)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+  </ItemGroup>
 </Project>

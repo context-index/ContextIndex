@@ -1,0 +1,124 @@
+using ContextIndex.Core.Versioning;
+
+namespace ContextIndex.Infrastructure.Updates;
+
+/// <summary>Bound from <c>ContextIndex:Updates</c> (deployment policy; the administrator's choices are <see cref="UpdateSettings"/>).</summary>
+public sealed class UpdateOptions
+{
+    /// <summary>False: the update check and downloads are unavailable (air-gapped or centrally managed installations).</summary>
+    public bool Allowed { get; set; } = true;
+    /// <summary>GitHub repository (<c>owner/name</c>) whose releases are checked; default: the repository the release was built from.</summary>
+    public string? Repository { get; set; }
+    /// <summary>GitHub REST API base URL (HTTPS). GitHub Enterprise Server: <c>https://ghe.example.org/api/v3</c>.</summary>
+    public string ApiBaseUrl { get; set; } = "https://api.github.com";
+    /// <summary>Hosts release assets may be downloaded from (after redirects). HTTPS only.</summary>
+    public List<string> AllowedDownloadHosts { get; set; } = ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"];
+    /// <summary>Largest release asset that is downloaded.</summary>
+    public long MaxDownloadBytes { get; set; } = 1024L * 1024 * 1024;
+    /// <summary>Where verified downloads are stored; default <c>&lt;data&gt;/updates</c>.</summary>
+    public string? DownloadDirectory { get; set; }
+}
+
+/// <summary>The administrator's update-check settings (stored in the management database; the check is off until enabled).</summary>
+public sealed record UpdateSettings
+{
+    public const int MinIntervalHours = 6;
+    public const int MaxIntervalHours = 168;
+
+    /// <summary>Periodic background check. Off by default: ContextIndex makes no outbound connection until an administrator opts in.</summary>
+    public bool Enabled { get; init; }
+    /// <summary><see cref="UpdateChannels.Stable"/> or <see cref="UpdateChannels.Prerelease"/>.</summary>
+    public string Channel { get; init; } = UpdateChannels.Stable;
+    public int IntervalHours { get; init; } = 24;
+    /// <summary>In-app notification (administrators only) when a newer version is available.</summary>
+    public bool Notify { get; init; } = true;
+}
+
+public static class UpdateChannels
+{
+    public const string Stable = "stable";
+    /// <summary>Also offers prereleases (release candidates, betas).</summary>
+    public const string Prerelease = "prerelease";
+}
+
+/// <summary>An asset of a release (validated: safe name, HTTPS URL on an allowed host).</summary>
+/// <param name="Sha256">The SHA-256 GitHub reports for the asset (<c>digest</c>), when present.</param>
+public sealed record ReleaseAsset(string Name, long SizeBytes, string DownloadUrl, string? Sha256);
+
+/// <summary>A published GitHub release (drafts, invalid tags and invalid fields are dropped by the client).</summary>
+/// <param name="Notes">Release notes as Markdown (length-limited; rendered without HTML by the UI).</param>
+public sealed record ReleaseInfo(
+    string Tag,
+    string Version,
+    string Name,
+    bool Prerelease,
+    DateTimeOffset? PublishedAt,
+    string? HtmlUrl,
+    string Notes,
+    IReadOnlyList<ReleaseAsset> Assets)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SemanticVersion Semantic => SemanticVersion.Parse(Version);
+}
+
+public static class UpdateErrors
+{
+    public const string Offline = "offline";
+    public const string RateLimited = "rate-limited";
+    public const string NotFound = "not-found";
+    public const string Moved = "moved";
+    public const string InvalidResponse = "invalid-response";
+    public const string HttpError = "http-error";
+    public const string NoRepository = "no-repository";
+    public const string NotAllowed = "not-allowed";
+}
+
+/// <summary>Result of the last check (persisted so the page shows it after a restart).</summary>
+public sealed record UpdateCheckState
+{
+    public DateTimeOffset? CheckedAt { get; init; }
+    public bool Success { get; init; }
+    /// <summary>One of <see cref="UpdateErrors"/>, null on success.</summary>
+    public string? Error { get; init; }
+    /// <summary>Safe, English detail of the error (no response bodies, no secrets).</summary>
+    public string? ErrorDetail { get; init; }
+    /// <summary>No request before this time (rate limit reset, Retry-After, error backoff).</summary>
+    public DateTimeOffset? RetryAfter { get; init; }
+    public int ConsecutiveFailures { get; init; }
+    public string? ETag { get; init; }
+    public string? Repository { get; init; }
+    /// <summary>The releases of the last successful check (newest first, at most <see cref="GitHubReleaseClient.MaxReleases"/>).</summary>
+    public IReadOnlyList<ReleaseInfo> Releases { get; init; } = [];
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
+
+/// <summary>How this instance was deployed (decides which upgrade path the UI offers).</summary>
+public enum DeploymentKind { Direct, Container }
+
+/// <summary>Everything the updates page shows.</summary>
+public sealed record UpdateStatus
+{
+    public required ProductBuild Installed { get; init; }
+    public required string RuntimeIdentifier { get; init; }
+    public required DeploymentKind Deployment { get; init; }
+    public required UpdateSettings Settings { get; init; }
+    public required bool AllowedByConfiguration { get; init; }
+    public string? Repository { get; init; }
+    public UpdateCheckState? LastCheck { get; init; }
+    /// <summary>Highest release of the selected channel, when a check succeeded.</summary>
+    public ReleaseInfo? Latest { get; init; }
+    public bool UpdateAvailable { get; init; }
+    /// <summary>Releases newer than the installed version in the selected channel (newest first).</summary>
+    public IReadOnlyList<ReleaseInfo> Newer { get; init; } = [];
+    /// <summary>Warning codes for the UI (see <see cref="UpdateWarnings"/>).</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+    public DateTimeOffset? NextCheckAt { get; init; }
+}
+
+public static class UpdateWarnings
+{
+    public const string DevelopmentBuild = "development-build";
+    public const string MajorUpgrade = "major-upgrade";
+    public const string InstalledNotPublished = "installed-not-published";
+    public const string SkippedReleases = "skipped-releases";
+}

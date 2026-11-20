@@ -218,7 +218,8 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             LoadedPlugin loaded;
             try
             {
-                loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, new ForwardingLogger(this));
+                loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, new ForwardingLogger(this),
+                    TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)));
             }
             catch (PluginLoadException ex)
             {

@@ -2250,6 +2250,100 @@
   <data name="Svc_PgProbeOkRuntime" xml:space="preserve"><value>A temporary database was created, pgvector enabled, a table created and used by the runtime role, and the database removed again.</value></data>
   <data name="Svc_PgProbeFailed" xml:space="preserve"><value>Provisioning failed: {0}</value></data>
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>A database named '{0}' already exists on the server.</value></data>
+  <!-- Release infrastructure: updates (/admin/updates), versioning, plugin manifests -->
+  <data name="NavUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Update available: {0}</value></data>
+  <data name="UpdBadge" xml:space="preserve"><value>New</value></data>
+  <data name="UpdSubtitle" xml:space="preserve"><value>Installed version, optional update check and upgrade instructions</value></data>
+  <data name="UpdCheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="UpdLoadFailed" xml:space="preserve"><value>The update status could not be loaded.</value></data>
+  <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Update checks are disabled by the server configuration (ContextIndex:Updates:Allowed=false). No outbound connection is made.</value></data>
+  <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} is available. Installed: {1}.</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>No check has run yet. The periodic check is enabled; use "Check now" to check immediately.</value></data>
+  <data name="UpdOffByDefault" xml:space="preserve"><value>The update check is off: ContextIndex makes no outbound connection for updates until you enable it below or press "Check now".</value></data>
+  <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} is up to date.</value></data>
+  <data name="UpdInstalled" xml:space="preserve"><value>Installed version</value></data>
+  <data name="UpdChannel" xml:space="preserve"><value>Release channel</value></data>
+  <data name="UpdChannelStable" xml:space="preserve"><value>Stable</value></data>
+  <data name="UpdChannelPrerelease" xml:space="preserve"><value>Prerelease</value></data>
+  <data name="UpdChannelDevelopment" xml:space="preserve"><value>Development build</value></data>
+  <data name="UpdCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="UpdBuildDate" xml:space="preserve"><value>Build date</value></data>
+  <data name="UpdBuildDateFileTime" xml:space="preserve"><value>(file time of the development build)</value></data>
+  <data name="UpdDeployment" xml:space="preserve"><value>Deployment</value></data>
+  <data name="UpdDeploymentContainer" xml:space="preserve"><value>Container image</value></data>
+  <data name="UpdDeploymentDirect" xml:space="preserve"><value>Direct installation</value></data>
+  <data name="UpdPluginApi" xml:space="preserve"><value>Plugin API version</value></data>
+  <data name="UpdCheckSection" xml:space="preserve"><value>Update check</value></data>
+  <data name="UpdLatest" xml:space="preserve"><value>Latest version (selected channel)</value></data>
+  <data name="UpdLastCheck" xml:space="preserve"><value>Last check</value></data>
+  <data name="UpdNever" xml:space="preserve"><value>Never</value></data>
+  <data name="UpdResult" xml:space="preserve"><value>Result</value></data>
+  <data name="UpdResultOk" xml:space="preserve"><value>Succeeded ({0} releases)</value></data>
+  <data name="UpdNextCheck" xml:space="preserve"><value>Next periodic check</value></data>
+  <data name="UpdDue" xml:space="preserve"><value>Due</value></data>
+  <data name="UpdNoPeriodicCheck" xml:space="preserve"><value>Off</value></data>
+  <data name="UpdRepository" xml:space="preserve"><value>Repository</value></data>
+  <data name="UpdPrivacyHint" xml:space="preserve"><value>The check sends one HTTPS request to the GitHub Releases API of this repository. It contains no project, user or installation data.</value></data>
+  <data name="UpdSettings" xml:space="preserve"><value>Update check settings</value></data>
+  <data name="UpdSettingsHint" xml:space="preserve"><value>Only administrators see and change these settings. Changes are audited.</value></data>
+  <data name="UpdEnable" xml:space="preserve"><value>Check periodically</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Off by default. When on, the server checks GitHub Releases at the chosen interval.</value></data>
+  <data name="UpdNotify" xml:space="preserve"><value>Notify administrators</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Show an in-app notification and a mark in the navigation when a newer version is available.</value></data>
+  <data name="UpdChannelSetting" xml:space="preserve"><value>Channel</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Prerelease also offers release candidates and betas.</value></data>
+  <data name="UpdInterval" xml:space="preserve"><value>Check interval</value></data>
+  <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
+  <data name="UpdSettingsSaved" xml:space="preserve"><value>Update settings saved.</value></data>
+  <data name="UpdHowToUpgrade" xml:space="preserve"><value>Upgrading to {0}</value></data>
+  <data name="UpdContainerIntro" xml:space="preserve"><value>This instance runs from a container image. Upgrade by changing the image version; ContextIndex never controls Docker itself.</value></data>
+  <data name="UpdContainerCommands" xml:space="preserve"><value>Commands (production Compose files)</value></data>
+  <data name="UpdRollbackWarning" xml:space="preserve"><value>Rolling back to the previous version does not roll back database migrations: restore the backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</value></data>
+  <data name="UpdNoDockerSocket" xml:space="preserve"><value>The web process has no access to the Docker socket; an administrator recreates the container.</value></data>
+  <data name="UpdNoAsset" xml:space="preserve"><value>This release has no archive for this platform ({0}).</value></data>
+  <data name="UpdNoChecksums" xml:space="preserve"><value>This release publishes no SHA256SUMS file, so a download could not be verified.</value></data>
+  <data name="UpdArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="UpdDownloadProgress" xml:space="preserve"><value>Download progress</value></data>
+  <data name="UpdDownload" xml:space="preserve"><value>Download and verify</value></data>
+  <data name="UpdDownloadHint" xml:space="preserve"><value>Downloads the archive over HTTPS from GitHub into the data directory and checks size and SHA-256. Nothing is installed and the running version is not changed.</value></data>
+  <data name="UpdDownloadVerified" xml:space="preserve"><value>The archive was downloaded and its SHA-256 matches the release checksums.</value></data>
+  <data name="UpdDownloadFailed" xml:space="preserve"><value>The download failed and was discarded: {0}</value></data>
+  <data name="UpdDownloadCancelled" xml:space="preserve"><value>The download was cancelled and the partial file deleted.</value></data>
+  <data name="UpdFile" xml:space="preserve"><value>File</value></data>
+  <data name="UpdSha256" xml:space="preserve"><value>SHA-256</value></data>
+  <data name="UpdManualSteps" xml:space="preserve"><value>Manual installation</value></data>
+  <data name="UpdStepVerify" xml:space="preserve"><value>Optionally verify the archive's build provenance (command below).</value></data>
+  <data name="UpdStepStop" xml:space="preserve"><value>Back up (contextindex backup) and stop the service.</value></data>
+  <data name="UpdStepExtract" xml:space="preserve"><value>Extract the archive into a new folder next to the current installation; never overwrite the running files.</value></data>
+  <data name="UpdStepStart" xml:space="preserve"><value>Point the service at the new folder and start it. The web host backs up and upgrades the database on start (PostgreSQL: run contextindex migrate --confirm-backup first).</value></data>
+  <data name="UpdVerifyCommands" xml:space="preserve"><value>Verify the download</value></data>
+  <data name="UpdReleaseNotes" xml:space="preserve"><value>Release notes</value></data>
+  <data name="UpdNoReleases" xml:space="preserve"><value>No release information</value></data>
+  <data name="UpdNoReleasesHint" xml:space="preserve"><value>Release notes appear after a successful update check.</value></data>
+  <data name="UpdInstalledBadge" xml:space="preserve"><value>Installed</value></data>
+  <data name="UpdLatestBadge" xml:space="preserve"><value>Latest</value></data>
+  <data name="UpdPrereleaseBadge" xml:space="preserve"><value>Prerelease</value></data>
+  <data name="UpdViewOnGitHub" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="UpdErrorOffline" xml:space="preserve"><value>GitHub could not be reached (offline or blocked). The last known releases are shown; the check is retried later.</value></data>
+  <data name="UpdErrorRateLimited" xml:space="preserve"><value>GitHub's API rate limit was reached. Next attempt after {0}.</value></data>
+  <data name="UpdErrorNotFound" xml:space="preserve"><value>The repository does not exist, is private or has no published releases.</value></data>
+  <data name="UpdErrorMoved" xml:space="preserve"><value>The repository has moved. Update ContextIndex:Updates:Repository.</value></data>
+  <data name="UpdErrorInvalid" xml:space="preserve"><value>GitHub returned an unexpected response; it was ignored.</value></data>
+  <data name="UpdErrorNoRepository" xml:space="preserve"><value>No release repository is known for this build. Set ContextIndex:Updates:Repository (owner/name).</value></data>
+  <data name="UpdErrorHttp" xml:space="preserve"><value>The update check failed. Try again later.</value></data>
+  <data name="UpdWarnDevelopment" xml:space="preserve"><value>This is a development build. It is never offered as a release, and version comparisons with releases are approximate.</value></data>
+  <data name="UpdWarnMajor" xml:space="preserve"><value>The latest version is a new major version: read its release notes for manual migration steps before upgrading.</value></data>
+  <data name="UpdWarnNotPublished" xml:space="preserve"><value>The installed version is not among the published releases (it may have been withdrawn).</value></data>
+  <data name="UpdWarnSkipped" xml:space="preserve"><value>Some releases have invalid version tags and were ignored.</value></data>
+  <data name="Svc_UpdateChannelInvalid" xml:space="preserve"><value>The update channel must be stable or prerelease.</value></data>
+  <data name="Svc_UpdateIntervalRange" xml:space="preserve"><value>The check interval must be between {0} and {1} hours.</value></data>
+  <data name="Svc_UpdatesDisabledByConfiguration" xml:space="preserve"><value>Update checks are disabled by the server configuration (ContextIndex:Updates:Allowed=false).</value></data>
+  <data name="Svc_UpdateUnknownRelease" xml:space="preserve"><value>The release '{0}' is not among the releases of the last update check.</value></data>
+  <data name="Svc_UpdateNoAssetForPlatform" xml:space="preserve"><value>Release {0} has no archive for this platform ({1}).</value></data>
+  <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>Release {0} publishes no SHA256SUMS file; the download cannot be verified and was not started.</value></data>
+  <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>This instance runs in a container: update it by changing the image version (see the instructions), not by downloading an archive.</value></data>
+  <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>A download is already running.</value></data>
   <!-- Architecture & graph explorer -->
   <data name="NavGraphExplorer" xml:space="preserve"><value>Architecture &amp; graph explorer</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Explore files, architecture, knowledge and cross-project relationships as interactive graphs, built only from indexed, source-backed evidence.</value></data>

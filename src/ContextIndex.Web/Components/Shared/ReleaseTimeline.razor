@@ -1,0 +1,54 @@
+@using ContextIndex.Infrastructure.Updates
+@inject IStringLocalizer<SharedResource> L
+@* Release notes of the update check, newest first. Notes are untrusted Markdown from GitHub and rendered by SafeMarkdown (no raw
+   HTML, no images, http(s) links only). *@
+@if (Releases.Count == 0)
+{
+    <EmptyState Compact="true" Icon="@Icons.Book" Title="@L["UpdNoReleases"]" Description="@L["UpdNoReleasesHint"]" />
+}
+else
+{
+    <ol class="ci-upd-timeline" role="list">
+        @foreach (var release in Releases)
+        {
+            <li class="ci-upd-release" data-testid="update-release" data-version="@release.Version">
+                <div class="ci-cluster ci-cluster-between">
+                    <h3 class="ci-upd-version">@release.Name</h3>
+                    <div class="ci-cluster">
+                        @if (release.Version == InstalledVersion)
+                        {
+                            <Badge Tone="Tone.Neutral" Icon="@Icons.Check">@L["UpdInstalledBadge"]</Badge>
+                        }
+                        @if (release.Version == LatestVersion)
+                        {
+                            <Badge Tone="Tone.Accent">@L["UpdLatestBadge"]</Badge>
+                        }
+                        @if (release.Prerelease)
+                        {
+                            <Badge Tone="Tone.Warning">@L["UpdPrereleaseBadge"]</Badge>
+                        }
+                    </div>
+                </div>
+                <div class="ci-cluster ci-xs ci-muted">
+                    <span class="ci-mono">@release.Version</span>
+                    @if (release.PublishedAt is { } published)
+                    {
+                        <time datetime="@published.ToString("O")">· @Ui.Date(published)</time>
+                    }
+                    @if (release.HtmlUrl is { } url)
+                    {
+                        <a href="@url" target="_blank" rel="noopener noreferrer">· @L["UpdViewOnGitHub"]</a>
+                    }
+                </div>
+                <div class="ci-upd-notes" data-testid="update-release-notes-body">@((MarkupString)SafeMarkdown.ToHtml(release.Notes))</div>
+            </li>
+        }
+    </ol>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ReleaseInfo> Releases { get; set; } = [];
+    /// <summary>The installed version without build metadata (marks its release).</summary>
+    [Parameter] public string? InstalledVersion { get; set; }
+    [Parameter] public string? LatestVersion { get; set; }
+}

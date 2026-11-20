@@ -186,7 +186,7 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
         builder.Services.AddMcpServer(o =>
             {
-                o.ServerInfo = new() { Name = McpRegistration.ServerName, Version = "1.0.0" };
+                o.ServerInfo = new() { Name = McpRegistration.ServerName, Version = Core.Versioning.ProductInfo.Current.Version };
                 o.ServerInstructions = McpRegistration.Instructions;
             })
             .WithHttpTransport(o => o.Stateless = true)

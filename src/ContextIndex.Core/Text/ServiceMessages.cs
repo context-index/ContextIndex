@@ -243,6 +243,16 @@ public static class ServiceMessages
     public const string PgProbeFailed = "Provisioning failed: {0}";
     public const string PgDatabaseExists = "A database named '{0}' already exists on the server.";
 
+    // ------------------------------------------------------------------ updates
+    public const string UpdateChannelInvalid = "The update channel must be stable or prerelease.";
+    public const string UpdateIntervalRange = "The check interval must be between {0} and {1} hours.";
+    public const string UpdatesDisabledByConfiguration = "Update checks are disabled by the server configuration (ContextIndex:Updates:Allowed=false).";
+    public const string UpdateUnknownRelease = "The release '{0}' is not among the releases of the last update check.";
+    public const string UpdateNoAssetForPlatform = "Release {0} has no archive for this platform ({1}).";
+    public const string UpdateNoChecksums = "Release {0} publishes no SHA256SUMS file; the download cannot be verified and was not started.";
+    public const string UpdateContainerDownload = "This instance runs in a container: update it by changing the image version (see the instructions), not by downloading an archive.";
+    public const string UpdateDownloadRunning = "A download is already running.";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

@@ -103,13 +103,17 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
     /// <summary>Number of searches answered through an HNSW index (diagnostics and tests).</summary>
     internal long ApproximateSearches => Interlocked.Read(ref approximateSearches);
 
-    public async Task InitializeAsync(CancellationToken cancellationToken)
+    /// <summary>Creates the schema of a new database or checks/repairs a current one; never upgrades (see <see cref="EnsureSchemaAsync"/>).</summary>
+    public Task InitializeAsync(CancellationToken cancellationToken) => EnsureSchemaAsync(KnowledgeSchemaPolicy.NoUpgrades, cancellationToken);
+
+    /// <summary>Applies version checks and upgrades (replaceable by tests).</summary>
+    internal PostgresKnowledgeSchemaManager SchemaManager { get; set; } = PostgresKnowledgeSchemaManager.Default;
+
+    public async Task EnsureSchemaAsync(KnowledgeSchemaPolicy policy, CancellationToken cancellationToken)
     {
+        await SchemaManager.EnsureAsync(schemaSource, $"'{database}'", policy, cancellationToken);
         await using (var connection = await schemaSource.OpenConnectionAsync(cancellationToken))
         {
-            // The DDL is applied by EF migrations; executing it again is idempotent and repairs a partially created schema.
-            await using (var command = new NpgsqlCommand(PostgresKnowledgeSchema.V1, connection))
-                await command.ExecuteNonQueryAsync(cancellationToken);
             // The vector type may have been created after this data source loaded its type catalog.
             await connection.ReloadTypesAsync(cancellationToken);
         }

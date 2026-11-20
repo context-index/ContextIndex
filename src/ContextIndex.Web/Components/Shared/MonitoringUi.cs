@@ -113,6 +113,7 @@ public static class MonitoringUi
         "indexing.file_errors" => localizer["NotifyIndexingFileErrors", projectId ?? "–"],
         "index.stale" => localizer["NotifyIndexStale", projectId ?? "–"],
         "embedding.unavailable" => localizer["NotifyEmbeddingUnavailable"],
+        "update.available" => localizer["NotifyUpdateAvailable", fallback],
         "database.unreachable" => localizer["NotifyDatabaseUnreachable"],
         "resource.cpu" => localizer["NotifyCpuHigh"],
         "resource.memory" => localizer["NotifyMemoryHigh"],

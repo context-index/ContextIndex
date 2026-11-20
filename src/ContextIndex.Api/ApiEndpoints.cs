@@ -40,7 +40,7 @@ public static class ApiEndpoints
 {
     public static IEndpointRouteBuilder MapContextIndexApi(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", product = "ContextIndex", version = typeof(ApiEndpoints).Assembly.GetName().Version?.ToString(3) }))
+        app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", product = "ContextIndex", version = ContextIndex.Core.Versioning.ProductInfo.Current.Version }))
             .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.");
 
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)
@@ -53,6 +53,7 @@ public static class ApiEndpoints
         MapManagement(manage);
         app.MapPluginAdministration();
         app.MapStorageAdministration();
+        app.MapUpdateAdministration();
         app.MapMonitoringApi();
         return app;
     }

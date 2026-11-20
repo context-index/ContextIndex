@@ -212,6 +212,9 @@ public sealed class KnowledgeStoreRouter(
     /// <summary>Initializes the shared knowledge tables; project databases are checked when they are opened.</summary>
     public Task InitializeAsync(CancellationToken cancellationToken) => shared.Store.InitializeAsync(cancellationToken);
 
+    /// <summary>Checks (and, when the policy allows, upgrades) the shared knowledge tables of the management database.</summary>
+    public Task EnsureSchemaAsync(KnowledgeSchemaPolicy policy, CancellationToken cancellationToken) => shared.Store.EnsureSchemaAsync(policy, cancellationToken);
+
     // ------------------------------------------------------------------ writes
 
     public async Task<IReadOnlyList<StoredDocumentState>> GetDocumentStatesAsync(string projectId, Guid sourceId, CancellationToken cancellationToken)

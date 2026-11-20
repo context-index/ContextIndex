@@ -1,0 +1,182 @@
+# Upgrading, rollback, backup and recovery
+
+An installation consists of:
+
+| Part | Where | Backed up by ContextIndex |
+|---|---|---|
+| Management database (users, permissions, projects, settings, audit, plugin approvals, shared knowledge tables) | SQLite `<data>/contextindex.db`, or a PostgreSQL database | SQLite: yes. PostgreSQL: **no** (use `pg_dump`) |
+| Project knowledge databases | SQLite files `<data>/projects/*.db`, or PostgreSQL databases `ci_<project>_<hash>` | SQLite: yes (`contextindex backup`, and each file before its own upgrade). PostgreSQL: **no** |
+| Data Protection key ring | `<data>/keys/` | yes - it decrypts `database.json`, connector passwords, OAuth signing keys and cookies |
+| Database selection | `<data>/database.json` (encrypted connection string) | yes |
+| Models, plugins, Git mirrors, reports | `<data>/models`, `plugins`, `git-mirrors`, `reports` | no (re-downloadable / reproducible) |
+
+A backup without the matching `keys/` folder cannot decrypt `database.json`, connector passwords or OAuth keys: always keep them together.
+Backups contain the key ring and are therefore as sensitive as the data directory. They are never part of diagnostics packages.
+
+## Migration policy
+
+Schema changes are applied by exactly two owners:
+
+| Process | New (empty) database | Existing database with an older schema | Database from a **newer** version |
+|---|---|---|---|
+| Web host, `AutomaticUpgrade=Safe` (default) | created | SQLite: upgraded after a verified backup. PostgreSQL: **refused** with instructions | refused |
+| Web host, `AutomaticUpgrade=Always` | created | upgraded; PostgreSQL without a ContextIndex backup (operator's responsibility, logged) | refused |
+| Web host, `AutomaticUpgrade=Never` | refused (run `migrate`) | refused (run `migrate`) | refused |
+| `contextindex migrate` | created | SQLite: upgraded after a verified backup (`--skip-backup` to opt out). PostgreSQL: requires `--confirm-backup` | refused |
+| Other CLI commands (`index`, `search`, `projects`, `setup-admin`, `models`, `info`, ...) | created (nothing to lose) | **refused**: "run `contextindex migrate`" | refused |
+| Stdio MCP server (`contextindex mcp`) | **refused** (read-only) | **refused** | refused |
+
+`ContextIndex:Database:Migrations` (environment `ContextIndex__Database__Migrations__*`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `AutomaticUpgrade` | `Safe` | see the table above |
+| `BackupDirectory` | `<data>/backups` | where pre-upgrade and manual backups go |
+| `LockTimeoutSeconds` | `120` | how long a process waits for another one that is changing the schema |
+
+How an upgrade runs (`SchemaMigrator`):
+
+1. The schema state is read: applied, pending and **unknown** migrations. Unknown migrations (written by a newer ContextIndex) stop every
+   process with an actionable message - downgrades are never attempted.
+2. A cross-process lock is taken: SQLite - an exclusive lock file `<database file>.schema.lock`; PostgreSQL - a session advisory lock in
+   the database. Other processes wait (`LockTimeoutSeconds`) and then find the schema current. The operating system/server releases the
+   lock when a process dies.
+3. SQLite: a consistent copy is written with `VACUUM INTO`, together with `keys/` and `database.json`, into
+   `<backups>/<timestamp>-pre-upgrade-<version>/` (first as `.partial`, renamed after verification). Verification: `PRAGMA integrity_check`
+   and the copy's migration history equals the database's. **Without a verified backup the upgrade does not run** (also when the disk is
+   too full - the error says how much space is needed).
+4. A migration lock left behind by a killed EF Core migration (`__EFMigrationsLock`) is removed - safe because step 2 proves no other
+   migration runs.
+5. The EF Core migrations are applied (each migration in its own transaction) and the result is checked.
+
+Knowledge databases (`kn_meta.schema_version`) follow the same rules when they are opened: a newer or invalid version makes only that
+project unavailable (searches list it under `failedProjects`, the database is never modified); an older version is upgraded only by the
+web host or `contextindex migrate`, SQLite files after a verified `VACUUM INTO` copy in `<data>/projects/backups/`, PostgreSQL databases
+only after `--confirm-backup` (or `AutomaticUpgrade=Always`); each upgrade runs in one transaction under a lock, so an interrupted upgrade
+leaves the previous version intact. `contextindex migrate` checks and upgrades every active project database and reports the ones that
+fail.
+
+> Version 1 of the knowledge schema is current; no knowledge upgrade step exists yet. The mechanism is exercised by tests with a test step.
+
+### Default local experience
+
+`dotnet run --project src/ContextIndex.Web` (or the published web host) on a fresh data directory creates the database on first start
+without any manual step. Upgrading a local SQLite installation is "install the new version and start it": the web host backs up, verifies
+and upgrades on start.
+
+## Upgrade procedures
+
+Check first: `contextindex migrate status` shows applied, pending and unknown migrations and project databases with an old schema version
+(exit code 2 for a database from a newer version). Read the release notes ([CHANGELOG.md](../CHANGELOG.md)) for manual steps.
+
+### Direct installation (SQLite)
+
+1. Stop the service (web host and any `contextindex mcp` / CLI processes on the same data directory).
+2. Optional but recommended: `contextindex backup` (verified copy of the management database, the SQLite project databases, `keys/` and
+   `database.json`).
+3. Install the new version next to the old one (new folder; never overwrite the running binaries).
+4. Start the new web host - it upgrades after its own verified backup - or run `contextindex migrate` first.
+
+### Direct installation or central server (PostgreSQL)
+
+1. Stop all ContextIndex processes that use the database.
+2. Back up the management database **and** every PostgreSQL project database (names: *Administration → Database connections → Project
+   databases*), e.g. `pg_dump -Fc -f contextindex.dump contextindex` and `pg_dump -Fc -f ci_orders_3f2a9c1b07.dump ci_orders_3f2a9c1b07`.
+   Also back up `<data>/keys` and `<data>/database.json` (`contextindex backup --management-only` copies both and records that the
+   PostgreSQL data is not included).
+3. Run the new version's `contextindex migrate --confirm-backup`.
+4. Start the new web host. Without step 3 the default web host refuses to start and prints these instructions; the previous version
+   keeps working with the unchanged database.
+
+Managed databases with point-in-time recovery may set `ContextIndex__Database__Migrations__AutomaticUpgrade=Always` instead of step 3.
+
+### Docker with SQLite (`compose.release.yaml`)
+
+```bash
+docker compose -f compose.release.yaml exec contextindex contextindex backup     # optional manual backup into the data volume
+# set CONTEXTINDEX_VERSION in .env to the new version (explicit version, never "latest")
+docker compose -f compose.release.yaml pull
+docker compose -f compose.release.yaml up -d                                     # recreates the container; the volumes are kept
+docker compose -f compose.release.yaml logs contextindex                         # shows the backup and the applied migrations
+```
+
+### Docker with PostgreSQL (`compose.release.yaml` + `compose.release.postgres.yaml`)
+
+```bash
+F="-f compose.release.yaml -f compose.release.postgres.yaml"
+docker compose $F stop contextindex
+docker compose $F exec -T postgres pg_dump -U contextindex -Fc contextindex > contextindex-pre-upgrade.dump   # repeat for every ci_* database
+# set CONTEXTINDEX_VERSION in .env to the new version
+docker compose $F pull
+docker compose $F run --rm --entrypoint contextindex contextindex migrate --confirm-backup
+docker compose $F up -d
+```
+
+List the project databases with `docker compose $F exec -T postgres psql -U contextindex -Atc "select datname from pg_database where datname like 'ci_%'"` and store the dumps safely.
+
+### Central deployments (several instances, orchestrators)
+
+- Run the migration **once**, as a separate step (`contextindex migrate --confirm-backup`, e.g. a Kubernetes Job or a CI deployment
+  step with the new image) before rolling out the new web hosts; set `AutomaticUpgrade=Never` on the web hosts so that no instance
+  changes the schema during a rolling update. The advisory/file lock prevents concurrent migrations if two run anyway.
+- During a rolling update old and new instances briefly share one database. A release whose migration is not backward compatible says
+  so in the release notes; then stop all old instances before migrating.
+- **Rolling back an image does not roll back migrations.** The old version refuses the migrated database (downgrade protection). Roll
+  back by restoring the backup (below), then starting the old image.
+
+## Rollback
+
+A rollback restores the pre-upgrade state; changes made after the upgrade are lost.
+
+**SQLite (direct or Docker):** stop every process, then restore from the backup directory (`<data>/backups/<timestamp>-pre-upgrade-*`):
+
+```bash
+contextindex backup verify <backup-dir>        # with the NEW or the OLD version: hashes + SQLite integrity
+cp <backup-dir>/management/contextindex.db <data>/contextindex.db
+rm -f <data>/contextindex.db-wal <data>/contextindex.db-shm
+cp -r <backup-dir>/keys/. <data>/keys/          # only if the key ring changed or was lost
+cp <backup-dir>/database.json <data>/           # if present
+# project databases from a manual backup: cp <backup-dir>/projects/*.db <data>/projects/  (remove their -wal/-shm files)
+```
+
+Project databases upgraded later have their own pre-upgrade copies in `<data>/projects/backups/<name>.v<version>.<timestamp>.db`.
+Then install/start the old version (Docker: set `CONTEXTINDEX_VERSION` back and `docker compose up -d`; with the volume restored, e.g.
+`docker run --rm -v contextindex-data:/data -v $PWD:/backup alpine cp ...`).
+
+**PostgreSQL:** stop every process, restore the dumps (`pg_restore --clean --if-exists -d contextindex contextindex.dump`, likewise for each
+project database), restore `keys/` and `database.json` if needed, then start the old version.
+
+## Backup and recovery
+
+- `contextindex backup [--output <dir>] [--management-only]` - consistent online copy (the web host may keep running): SQLite management and
+  project databases via `VACUUM INTO`, `keys/`, `database.json`, plus `manifest.json` (SHA-256 and size of every file, product version, applied
+  migrations, and notes such as "PostgreSQL databases are NOT included"). Written as `.partial` and renamed after verification.
+- `contextindex backup verify <dir>` - re-checks hashes, SQLite integrity and the recorded migration history.
+- Backups are never deleted automatically. Remove old ones yourself (`<data>/backups`, `<data>/projects/backups`).
+- PostgreSQL: schedule `pg_dump` (or use your platform's backups/PITR) for the management database and every project database.
+- Test restores regularly (the integration tests `ManagementSchemaUpgradeTests` restore a backup including key ring and `database.json`).
+
+## Interrupted upgrades
+
+| Interruption | State | Recovery |
+|---|---|---|
+| During the backup | `<name>.partial` left in the backup directory; database untouched | start again; delete the `.partial` folder |
+| After the backup, before/while migrating | each EF Core migration is transactional: the database is at the last completed migration | start again (the stale EF lock is removed automatically); a new backup is made |
+| Knowledge database upgrade | transaction rolled back: previous version intact | start again |
+| Process killed while holding the schema lock | the OS/server releases it | start again |
+
+## Adding a schema change (for contributors)
+
+- **Management database:** add an EF Core migration for **both** providers (`dotnet ef migrations add <Name>` with the design-time factories
+  in `ContextIndex.Infrastructure.Sqlite` and `ContextIndex.Infrastructure.PostgreSql`). Never edit, rename, reorder or delete a released
+  migration: `MigrationHistoryTests` compares every migration's SQL with `tests/ContextIndex.IntegrationTests/TestData/migration-history.json`.
+  Record the new migration once with `CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1` and commit the file. Migrations must not reference code
+  that can change later (copy SQL into the migration, as `KnowledgeSchemaV1` does).
+- Prefer additive, backward-compatible changes (new tables/nullable columns) so a rolling update and a quick rollback by backup stay possible;
+  data migrations must be idempotent and must not depend on the current EF model.
+- `ManagementSchemaUpgradeTests` automatically upgrades a populated database from **every** earlier migration: extend
+  `UpgradeTestHost.PopulateAsync` when new tables should carry data through upgrades.
+- **Knowledge databases:** never change `SqliteKnowledgeSchema.V1` / `PostgresKnowledgeSchema.V1` (frozen, hash-tested). Add a
+  `KnowledgeSchemaStep(FromVersion, Sql)` to `SqliteKnowledgeSchema.Steps` **and** `PostgresKnowledgeSchema.Steps` and raise
+  `KnowledgeSchemaVersion.Current`; the steps run in one transaction per database. The shared knowledge tables in the management database
+  are upgraded by the same steps.

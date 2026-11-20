@@ -64,6 +64,8 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
     {
         await using var client = await host.ConnectAsync(host.AdminKey);
         Assert.Equal("contextindex", client.ServerInfo?.Name);
+        // The HTTP MCP transport reports the product version (single source of truth: docs/VERSIONING.md).
+        Assert.Equal(ContextIndex.Core.Versioning.ProductInfo.Current.Version, client.ServerInfo?.Version);
         Assert.Contains("read-only", client.ServerInstructions ?? "");
         Assert.NotNull(client.ServerCapabilities.Tools);
     }

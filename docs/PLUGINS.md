@@ -29,7 +29,7 @@ reach the network and the database. Therefore nothing is loaded unless **both** 
      **Approved by configuration** and are read-only in the UI; change the configuration and restart to revoke them.
 
 Approvals are bound to hashes, not to file names. A database approval covers the main assembly and every file of the package
-(`.dll`, `.so`, `.dylib`, `.pdb` in the plugin's folder): if any of them changes, a file is added or removed, the plugin is shown as
+(`.dll`, `.so`, `.dylib`, `.pdb`, `*.deps.json`, `*.runtimeconfig.json`, the manifest `contextindex-plugin.json` and marker files in the plugin's folder): if any of them changes, a file is added or removed, the plugin is shown as
 **Changed since approval – re-approve** and is not loaded (a version that was already loaded from the verified bytes stays active until
 it is revoked or ContextIndex restarts). Re-approving replaces the earlier approval of that file.
 
@@ -41,7 +41,11 @@ Loading: each file is read once, hashed and loaded from exactly those bytes (`As
 verified again immediately before loading, so replacing a file after the check has no effect. Dependency assemblies are loaded the
 same way and only from inside the plugins directory; native libraries are hash-checked and loaded from a private copy written from the
 verified bytes (`<data>/plugin-native/…`), so transitive native dependencies must be resolvable through the plugin. Each plugin is
-loaded into its own collectible `AssemblyLoadContext` (only `ContextIndex.Core` and framework assemblies are shared). Load and
+loaded into its own collectible `AssemblyLoadContext` (only the contract assemblies `ContextIndex.Plugins.Sdk` and `ContextIndex.Core` and
+framework assemblies are shared; copies of them shipped with a plugin are ignored). Immediately before loading, every package file is hashed
+again and compared with the scan, so a `.deps.json` or manifest changed after the check stops the activation. A manifest, when present, must be
+valid and compatible with the host ([PLUGIN-SDK.md](PLUGIN-SDK.md)). The plugin's constructor and `Register` run with a deadline
+(`Plugins:RegistrationTimeoutSeconds`, 30 s) so a hanging plugin cannot block startup - its code is not aborted. Load and
 registration failures are recorded (status **Failed**) and never prevent ContextIndex from starting. A plugin cannot replace a
 built-in analyzer (built-in ids win) or an analyzer of another active plugin.
 
@@ -99,8 +103,10 @@ for changes, rate limited per user (`RateLimiting:PluginAdminRequestsPerMinute`,
 
 ## Writing a plugin
 
-1. Create a class library targeting `net10.0` that references `ContextIndex.Core` (compile-time only) and sets
-   `<EnableDynamicLoading>true</EnableDynamicLoading>`.
+1. Create a class library targeting `net10.0` that references the plugin SDK `ContextIndex.Plugins.Sdk` (compile-time only,
+   `ExcludeAssets="runtime"`), sets `<EnableDynamicLoading>true</EnableDynamicLoading>` and ships a `contextindex-plugin.json` manifest -
+   see [PLUGIN-SDK.md](PLUGIN-SDK.md) for the package, the manifest specification, compatibility rules and limits. Plugins built against
+   `ContextIndex.Core` before the SDK existed keep loading (the contract types are forwarded).
 2. Implement `IContextIndexPlugin` and register your components. Return constants from `Id`, `DisplayName` and `Version`
    (as below): ContextIndex reads them from the metadata for the approval without running your code.
 

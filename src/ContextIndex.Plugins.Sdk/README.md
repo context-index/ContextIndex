@@ -1,0 +1,39 @@
+# ContextIndex.Plugins.Sdk
+
+The public contracts for ContextIndex plugins: content analyzers, corpus analyzers, diagram parsers,
+fragment analyzers, source connectors and embedding providers, the analysis model they return, and the plugin manifest.
+
+- No dependencies besides .NET 10.
+- `PluginSdk.ApiVersion` is the plugin API version a host supports (currently `1`); the assembly's binding identity follows it,
+  so a plugin built against SDK 1.x loads in every host that supports plugin API 1.
+- Plugins run **in-process with the permissions of ContextIndex** after an administrator approved the exact package files
+  (SHA-256). An approval is not a statement about the publisher. Plugins must be read-only and must not access the network.
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The host provides the contracts at runtime: do not ship the SDK assembly with the plugin. -->
+    <PackageReference Include="ContextIndex.Plugins.Sdk" Version="1.*" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
+```
+
+```csharp
+using ContextIndex.Core.Plugins;
+
+public sealed class MyPlugin : IContextIndexPlugin
+{
+    public string Id => "acme.my-plugin";
+    public string DisplayName => "My plugin";
+    public string Version => "1.0.0";
+    public void Register(IPluginRegistration registration) => registration.AddContentAnalyzer(new MyAnalyzer());
+}
+```
+
+Ship a `contextindex-plugin.json` manifest next to the plugin assembly (id, version, plugin API version, minimum host version,
+publisher, SPDX license, capabilities). The full guide, the manifest specification and the security model are in the repository:
+`docs/PLUGIN-SDK.md` and `docs/PLUGINS.md`. Licensed under the ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`).

@@ -2250,6 +2250,100 @@
   <data name="Svc_PgProbeOkRuntime" xml:space="preserve"><value>Eine temporäre Datenbank wurde angelegt, pgvector aktiviert, eine Tabelle von der Laufzeitrolle angelegt und verwendet und die Datenbank wieder entfernt.</value></data>
   <data name="Svc_PgProbeFailed" xml:space="preserve"><value>Die Bereitstellung ist fehlgeschlagen: {0}</value></data>
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Auf dem Server existiert bereits eine Datenbank namens '{0}'.</value></data>
+  <!-- Release infrastructure: updates (/admin/updates), versioning, plugin manifests -->
+  <data name="NavUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Update verfügbar: {0}</value></data>
+  <data name="UpdBadge" xml:space="preserve"><value>Neu</value></data>
+  <data name="UpdSubtitle" xml:space="preserve"><value>Installierte Version, optionale Update-Prüfung und Upgrade-Anleitung</value></data>
+  <data name="UpdCheckNow" xml:space="preserve"><value>Jetzt prüfen</value></data>
+  <data name="UpdLoadFailed" xml:space="preserve"><value>Der Update-Status konnte nicht geladen werden.</value></data>
+  <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Update-Prüfungen sind durch die Serverkonfiguration deaktiviert (ContextIndex:Updates:Allowed=false). Es wird keine ausgehende Verbindung aufgebaut.</value></data>
+  <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} ist verfügbar. Installiert: {1}.</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>Es wurde noch nicht geprüft. Die regelmäßige Prüfung ist aktiv; mit „Jetzt prüfen“ sofort prüfen.</value></data>
+  <data name="UpdOffByDefault" xml:space="preserve"><value>Die Update-Prüfung ist aus: ContextIndex baut für Updates keine ausgehende Verbindung auf, bis Sie sie unten aktivieren oder „Jetzt prüfen“ wählen.</value></data>
+  <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} ist aktuell.</value></data>
+  <data name="UpdInstalled" xml:space="preserve"><value>Installierte Version</value></data>
+  <data name="UpdChannel" xml:space="preserve"><value>Release-Kanal</value></data>
+  <data name="UpdChannelStable" xml:space="preserve"><value>Stabil</value></data>
+  <data name="UpdChannelPrerelease" xml:space="preserve"><value>Vorabversion</value></data>
+  <data name="UpdChannelDevelopment" xml:space="preserve"><value>Entwicklungs-Build</value></data>
+  <data name="UpdCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="UpdBuildDate" xml:space="preserve"><value>Build-Datum</value></data>
+  <data name="UpdBuildDateFileTime" xml:space="preserve"><value>(Dateizeit des Entwicklungs-Builds)</value></data>
+  <data name="UpdDeployment" xml:space="preserve"><value>Bereitstellung</value></data>
+  <data name="UpdDeploymentContainer" xml:space="preserve"><value>Container-Image</value></data>
+  <data name="UpdDeploymentDirect" xml:space="preserve"><value>Direkte Installation</value></data>
+  <data name="UpdPluginApi" xml:space="preserve"><value>Plugin-API-Version</value></data>
+  <data name="UpdCheckSection" xml:space="preserve"><value>Update-Prüfung</value></data>
+  <data name="UpdLatest" xml:space="preserve"><value>Neueste Version (gewählter Kanal)</value></data>
+  <data name="UpdLastCheck" xml:space="preserve"><value>Letzte Prüfung</value></data>
+  <data name="UpdNever" xml:space="preserve"><value>Nie</value></data>
+  <data name="UpdResult" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="UpdResultOk" xml:space="preserve"><value>Erfolgreich ({0} Releases)</value></data>
+  <data name="UpdNextCheck" xml:space="preserve"><value>Nächste regelmäßige Prüfung</value></data>
+  <data name="UpdDue" xml:space="preserve"><value>Fällig</value></data>
+  <data name="UpdNoPeriodicCheck" xml:space="preserve"><value>Aus</value></data>
+  <data name="UpdRepository" xml:space="preserve"><value>Repository</value></data>
+  <data name="UpdPrivacyHint" xml:space="preserve"><value>Die Prüfung sendet eine HTTPS-Anfrage an die GitHub-Releases-API dieses Repositorys. Sie enthält keine Projekt-, Benutzer- oder Installationsdaten.</value></data>
+  <data name="UpdSettings" xml:space="preserve"><value>Einstellungen der Update-Prüfung</value></data>
+  <data name="UpdSettingsHint" xml:space="preserve"><value>Nur Administratoren sehen und ändern diese Einstellungen. Änderungen werden protokolliert.</value></data>
+  <data name="UpdEnable" xml:space="preserve"><value>Regelmäßig prüfen</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Standardmäßig aus. Wenn aktiv, prüft der Server GitHub Releases im gewählten Intervall.</value></data>
+  <data name="UpdNotify" xml:space="preserve"><value>Administratoren benachrichtigen</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Zeigt eine Benachrichtigung in der App und eine Markierung in der Navigation, wenn eine neuere Version verfügbar ist.</value></data>
+  <data name="UpdChannelSetting" xml:space="preserve"><value>Kanal</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Vorabversion bietet auch Release Candidates und Betas an.</value></data>
+  <data name="UpdInterval" xml:space="preserve"><value>Prüfintervall</value></data>
+  <data name="UpdHoursShort" xml:space="preserve"><value>Std.</value></data>
+  <data name="UpdSettingsSaved" xml:space="preserve"><value>Update-Einstellungen gespeichert.</value></data>
+  <data name="UpdHowToUpgrade" xml:space="preserve"><value>Upgrade auf {0}</value></data>
+  <data name="UpdContainerIntro" xml:space="preserve"><value>Diese Instanz läuft aus einem Container-Image. Aktualisieren Sie, indem Sie die Image-Version ändern; ContextIndex steuert Docker nie selbst.</value></data>
+  <data name="UpdContainerCommands" xml:space="preserve"><value>Befehle (Produktions-Compose-Dateien)</value></data>
+  <data name="UpdRollbackWarning" xml:space="preserve"><value>Ein Zurücksetzen auf die vorherige Version macht Datenbankmigrationen nicht rückgängig: Stellen Sie die vor dem Upgrade erstellte Sicherung wieder her (siehe docs/UPGRADING.md). Ein Upgrade löscht nie persistente Daten.</value></data>
+  <data name="UpdNoDockerSocket" xml:space="preserve"><value>Der Webprozess hat keinen Zugriff auf den Docker-Socket; ein Administrator erstellt den Container neu.</value></data>
+  <data name="UpdNoAsset" xml:space="preserve"><value>Dieses Release enthält kein Archiv für diese Plattform ({0}).</value></data>
+  <data name="UpdNoChecksums" xml:space="preserve"><value>Dieses Release veröffentlicht keine SHA256SUMS-Datei, daher könnte ein Download nicht geprüft werden.</value></data>
+  <data name="UpdArchive" xml:space="preserve"><value>Archiv</value></data>
+  <data name="UpdDownloadProgress" xml:space="preserve"><value>Download-Fortschritt</value></data>
+  <data name="UpdDownload" xml:space="preserve"><value>Herunterladen und prüfen</value></data>
+  <data name="UpdDownloadHint" xml:space="preserve"><value>Lädt das Archiv per HTTPS von GitHub in das Datenverzeichnis und prüft Größe und SHA-256. Es wird nichts installiert und die laufende Version nicht verändert.</value></data>
+  <data name="UpdDownloadVerified" xml:space="preserve"><value>Das Archiv wurde heruntergeladen und sein SHA-256 stimmt mit den Prüfsummen des Releases überein.</value></data>
+  <data name="UpdDownloadFailed" xml:space="preserve"><value>Der Download ist fehlgeschlagen und wurde verworfen: {0}</value></data>
+  <data name="UpdDownloadCancelled" xml:space="preserve"><value>Der Download wurde abgebrochen und die unvollständige Datei gelöscht.</value></data>
+  <data name="UpdFile" xml:space="preserve"><value>Datei</value></data>
+  <data name="UpdSha256" xml:space="preserve"><value>SHA-256</value></data>
+  <data name="UpdManualSteps" xml:space="preserve"><value>Manuelle Installation</value></data>
+  <data name="UpdStepVerify" xml:space="preserve"><value>Optional die Build-Provenienz des Archivs prüfen (Befehl unten).</value></data>
+  <data name="UpdStepStop" xml:space="preserve"><value>Sichern (contextindex backup) und den Dienst stoppen.</value></data>
+  <data name="UpdStepExtract" xml:space="preserve"><value>Das Archiv in einen neuen Ordner neben der aktuellen Installation entpacken; die laufenden Dateien nie überschreiben.</value></data>
+  <data name="UpdStepStart" xml:space="preserve"><value>Den Dienst auf den neuen Ordner umstellen und starten. Der Webhost sichert und aktualisiert die Datenbank beim Start (PostgreSQL: zuerst contextindex migrate --confirm-backup ausführen).</value></data>
+  <data name="UpdVerifyCommands" xml:space="preserve"><value>Download prüfen</value></data>
+  <data name="UpdReleaseNotes" xml:space="preserve"><value>Versionshinweise</value></data>
+  <data name="UpdNoReleases" xml:space="preserve"><value>Keine Release-Informationen</value></data>
+  <data name="UpdNoReleasesHint" xml:space="preserve"><value>Versionshinweise erscheinen nach einer erfolgreichen Update-Prüfung.</value></data>
+  <data name="UpdInstalledBadge" xml:space="preserve"><value>Installiert</value></data>
+  <data name="UpdLatestBadge" xml:space="preserve"><value>Neueste</value></data>
+  <data name="UpdPrereleaseBadge" xml:space="preserve"><value>Vorabversion</value></data>
+  <data name="UpdViewOnGitHub" xml:space="preserve"><value>Auf GitHub ansehen</value></data>
+  <data name="UpdErrorOffline" xml:space="preserve"><value>GitHub war nicht erreichbar (offline oder blockiert). Die zuletzt bekannten Releases werden angezeigt; die Prüfung wird später wiederholt.</value></data>
+  <data name="UpdErrorRateLimited" xml:space="preserve"><value>Das Ratenlimit der GitHub-API wurde erreicht. Nächster Versuch nach {0}.</value></data>
+  <data name="UpdErrorNotFound" xml:space="preserve"><value>Das Repository existiert nicht, ist privat oder hat keine veröffentlichten Releases.</value></data>
+  <data name="UpdErrorMoved" xml:space="preserve"><value>Das Repository wurde verschoben. Passen Sie ContextIndex:Updates:Repository an.</value></data>
+  <data name="UpdErrorInvalid" xml:space="preserve"><value>GitHub hat eine unerwartete Antwort geliefert; sie wurde ignoriert.</value></data>
+  <data name="UpdErrorNoRepository" xml:space="preserve"><value>Für diesen Build ist kein Release-Repository bekannt. Setzen Sie ContextIndex:Updates:Repository (Besitzer/Name).</value></data>
+  <data name="UpdErrorHttp" xml:space="preserve"><value>Die Update-Prüfung ist fehlgeschlagen. Versuchen Sie es später erneut.</value></data>
+  <data name="UpdWarnDevelopment" xml:space="preserve"><value>Dies ist ein Entwicklungs-Build. Er wird nie als Release angeboten, und Versionsvergleiche mit Releases sind nur ungefähr.</value></data>
+  <data name="UpdWarnMajor" xml:space="preserve"><value>Die neueste Version ist eine neue Hauptversion: Lesen Sie vor dem Upgrade die Versionshinweise zu manuellen Migrationsschritten.</value></data>
+  <data name="UpdWarnNotPublished" xml:space="preserve"><value>Die installierte Version ist nicht unter den veröffentlichten Releases (sie wurde möglicherweise zurückgezogen).</value></data>
+  <data name="UpdWarnSkipped" xml:space="preserve"><value>Einige Releases haben ungültige Versions-Tags und wurden ignoriert.</value></data>
+  <data name="Svc_UpdateChannelInvalid" xml:space="preserve"><value>Der Update-Kanal muss stable oder prerelease sein.</value></data>
+  <data name="Svc_UpdateIntervalRange" xml:space="preserve"><value>Das Prüfintervall muss zwischen {0} und {1} Stunden liegen.</value></data>
+  <data name="Svc_UpdatesDisabledByConfiguration" xml:space="preserve"><value>Update-Prüfungen sind durch die Serverkonfiguration deaktiviert (ContextIndex:Updates:Allowed=false).</value></data>
+  <data name="Svc_UpdateUnknownRelease" xml:space="preserve"><value>Das Release '{0}' ist nicht unter den Releases der letzten Update-Prüfung.</value></data>
+  <data name="Svc_UpdateNoAssetForPlatform" xml:space="preserve"><value>Release {0} enthält kein Archiv für diese Plattform ({1}).</value></data>
+  <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>Release {0} veröffentlicht keine SHA256SUMS-Datei; der Download kann nicht geprüft werden und wurde nicht gestartet.</value></data>
+  <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Diese Instanz läuft in einem Container: Aktualisieren Sie sie, indem Sie die Image-Version ändern (siehe Anleitung), nicht durch Herunterladen eines Archivs.</value></data>
+  <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>Ein Download läuft bereits.</value></data>
   <!-- Architecture & graph explorer -->
   <data name="NavGraphExplorer" xml:space="preserve"><value>Architektur- &amp; Graph-Explorer</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Dateien, Architektur, Wissen und projektübergreifende Beziehungen als interaktive Graphen erkunden – ausschließlich aus indizierten, belegten Fakten.</value></data>

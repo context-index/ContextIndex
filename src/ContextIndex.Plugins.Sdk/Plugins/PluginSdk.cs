@@ -1,0 +1,30 @@
+using System.Reflection;
+
+namespace ContextIndex.Core.Plugins;
+
+/// <summary>
+/// Version information of the plugin SDK and the plugin API it implements. The <see cref="ApiVersion"/> is the compatibility
+/// contract: a host loads plugins whose manifest declares the same plugin API major version. It only changes when a contract
+/// changes incompatibly; additions keep the version (see docs/PLUGIN-SDK.md).
+/// </summary>
+public static class PluginSdk
+{
+    /// <summary>Major version of the plugin API (contracts in <c>ContextIndex.Core.Plugins</c> and the analysis model).</summary>
+    public const int ApiVersion = 1;
+
+    /// <summary>Version of the plugin manifest format (<c>contextindex-plugin.json</c>, property <c>schemaVersion</c>).</summary>
+    public const int ManifestSchemaVersion = 1;
+
+    /// <summary>File name of the plugin manifest inside a plugin package folder.</summary>
+    public const string ManifestFileName = "contextindex-plugin.json";
+
+    /// <summary>The SDK package version (SemVer, the ContextIndex release it was built with).</summary>
+    public static string Version { get; } = ReadVersion();
+
+    private static string ReadVersion()
+    {
+        var informational = typeof(PluginSdk).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+        var plus = informational.IndexOf('+', StringComparison.Ordinal);
+        return plus < 0 ? informational : informational[..plus];
+    }
+}

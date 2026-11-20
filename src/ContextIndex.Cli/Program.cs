@@ -24,6 +24,7 @@ using Microsoft.Extensions.Logging;
 
 ContextIndex.Core.Text.RegexDefaults.Apply();
 var parsed = CommandLine.Parse(args);
+if (parsed.Command is null && parsed.Has("version")) return AdminCommands.PrintVersion(verbose: false);
 if (parsed.Command is null or "help" or "--help" or "-h")
 {
     Console.WriteLine(CommandLine.Usage);
@@ -47,12 +48,16 @@ try
         "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
         "unlock" => await WithServicesAsync(configuration, sp => UnlockAsync(sp, parsed)),
         "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
-        "migrate" => await WithServicesAsync(configuration, _ => { Console.WriteLine("Database is up to date."); return Task.FromResult(0); }),
+        "version" => AdminCommands.PrintVersion(verbose: true),
+        // Schema administration runs without the startup check: it has to work on old, new and not yet initialized databases.
+        "migrate" => await WithServicesAsync(configuration, sp => AdminCommands.MigrateAsync(sp, parsed), owner: null),
+        "backup" => await WithServicesAsync(configuration, sp => AdminCommands.BackupAsync(sp, parsed), owner: null),
         "info" => await WithServicesAsync(configuration, InfoAsync),
         _ => Fail($"Unknown command '{parsed.Command}'.\n\n{CommandLine.Usage}"),
     };
 }
-catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotFoundException or AccessDeniedException or ValidationException or IOException)
+catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotFoundException or AccessDeniedException or ValidationException or IOException
+                               or TimeoutException or InvalidDataException)
 {
     return Fail(ex.Message);
 }
@@ -78,12 +83,13 @@ static IServiceCollection AddCore(IServiceCollection services, IConfiguration co
     return services;
 }
 
-static async Task<int> WithServicesAsync(IConfiguration configuration, Func<IServiceProvider, Task<int>> action)
+static async Task<int> WithServicesAsync(IConfiguration configuration, Func<IServiceProvider, Task<int>> action, SchemaOwner? owner = SchemaOwner.CliCommand)
 {
     var services = new ServiceCollection();
     AddCore(services, configuration, ContextIndexHostKind.Cli);
     await using var provider = services.BuildServiceProvider();
-    await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+    // Ordinary commands may create a new database but never upgrade an existing one (docs/UPGRADING.md).
+    if (owner is { } schemaOwner) await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(schemaOwner, CancellationToken.None);
     return await action(provider);
 }
 
@@ -95,7 +101,8 @@ static async Task<int> RunMcpAsync(IConfiguration configuration)
     AddCore(builder.Services, builder.Configuration, ContextIndexHostKind.McpStdio);
     builder.Services.AddContextIndexMcpStdio();
     using var host = builder.Build();
-    await host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+    // The stdio MCP server is read-only: it never creates or upgrades a schema and refuses newer ones.
+    await host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(SchemaOwner.McpStdio, CancellationToken.None);
     await host.RunAsync();
     return 0;
 }
@@ -323,6 +330,9 @@ static async Task<int> InfoAsync(IServiceProvider services)
     var projects = await scope.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(AccessScope.LocalAdministrator("cli"));
     Console.WriteLine(JsonSerializer.Serialize(new
     {
+        version = ContextIndex.Core.Versioning.ProductInfo.Current.Version,
+        channel = ContextIndex.Core.Versioning.ProductInfo.Current.Channel,
+        commit = ContextIndex.Core.Versioning.ProductInfo.Current.Commit,
         dataDirectory = paths.DataDirectory, database = composition.Provider.ToString(), databaseSource = composition.Source,
         connection = DatabaseBootstrap.Redact(composition.ConnectionString), projects = projects.Count,
         models = ModelCatalog.Models.Select(m => new { m.Id, installed = services.GetRequiredService<ModelDownloadService>().GetState(m.Id).Installed }),

@@ -1,0 +1,34 @@
+# PostgreSQL + pgvector overlay for compose.release.yaml (published image):
+#   docker compose -f compose.release.yaml -f compose.release.postgres.yaml up -d
+# Requires in .env (never commit it): CONTEXTINDEX_IMAGE, CONTEXTINDEX_VERSION, CONTEXTINDEX_DB_PASSWORD.
+# Upgrades of an existing PostgreSQL database need a pg_dump backup and 'contextindex migrate --confirm-backup' (docs/UPGRADING.md).
+services:
+  postgres:
+    # Reviewed pgvector release pinned by digest (Dependabot proposes updates).
+    image: pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    environment:
+      POSTGRES_USER: contextindex
+      POSTGRES_DB: contextindex
+      POSTGRES_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
+    volumes:
+      - contextindex-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contextindex -d contextindex"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+  contextindex:
+    environment:
+      ContextIndex__Database__Provider: PostgreSql
+      ContextIndex__Database__ConnectionString: Host=postgres;Database=contextindex;Username=contextindex;Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  contextindex-postgres:

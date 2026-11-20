@@ -1,0 +1,265 @@
+using System.Text.Json;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Versioning;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Settings;
+using ContextIndex.Modules.Monitoring.Notifications;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using ProductInfo = ContextIndex.Core.Versioning.ProductInfo;
+
+namespace ContextIndex.Infrastructure.Updates;
+
+/// <summary>
+/// The optional update check (docs/UPDATES.md). Nothing leaves the machine unless an administrator enabled the periodic check or
+/// pressed "Check now"; the request goes to the GitHub Releases API of the configured repository and carries no installation data.
+/// Results are cached in the management database; the navigation indicator and the notification read only the cache.
+/// </summary>
+public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClient client, UpdateOptions options, NotificationCenter notifications,
+    TimeProvider time, ILogger<UpdateService> logger)
+{
+    internal const string SettingsKey = "updates";
+    internal const string StateKey = "updates.state";
+    internal const string NotificationKey = "update.available";
+    public const string NotificationKind = "update.available";
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private readonly SemaphoreSlim checkGate = new(1, 1);
+    private volatile UpdateStatus? cached;
+
+    /// <summary>Raised after settings changes and checks (UI refresh of the indicator).</summary>
+    public event Action? Changed;
+
+    /// <summary>The build facts this service compares against (replaceable by tests).</summary>
+    internal ProductBuild Installed { get; set; } = ProductInfo.Current;
+
+    /// <summary>Last evaluated status without touching the database or the network (navigation indicator).</summary>
+    public UpdateStatus? Cached => cached;
+
+    public string? Repository =>
+        !string.IsNullOrWhiteSpace(options.Repository) ? options.Repository.Trim() : Installed.Repository;
+
+    public static DeploymentKind DetectDeployment() =>
+        string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase)
+            ? DeploymentKind.Container : DeploymentKind.Direct;
+
+    public async Task<UpdateSettings> GetSettingsAsync(CancellationToken cancellationToken) =>
+        await ReadAsync<UpdateSettings>(SettingsKey, cancellationToken) ?? new UpdateSettings();
+
+    public static void Validate(UpdateSettings settings)
+    {
+        if (settings.Channel is not (UpdateChannels.Stable or UpdateChannels.Prerelease))
+            throw new ArgumentException(Core.Text.ServiceMessages.UpdateChannelInvalid);
+        if (settings.IntervalHours is < UpdateSettings.MinIntervalHours or > UpdateSettings.MaxIntervalHours)
+            throw new ArgumentException(Core.Text.ServiceMessages.Format(Core.Text.ServiceMessages.UpdateIntervalRange, UpdateSettings.MinIntervalHours, UpdateSettings.MaxIntervalHours));
+    }
+
+    public async Task<UpdateStatus> SaveSettingsAsync(UpdateSettings settings, string actor, string? actorId, CancellationToken cancellationToken)
+    {
+        Validate(settings);
+        if (settings.Enabled && !options.Allowed) throw new InvalidOperationException(Core.Text.ServiceMessages.UpdatesDisabledByConfiguration);
+        var previous = await GetSettingsAsync(cancellationToken);
+        await WriteAsync(SettingsKey, settings, actor, cancellationToken);
+        await AuditAsync(actor, actorId, "updates.settings-changed", ConfigurationAudit.DescribeChanges(previous, settings) ?? "no changes", true, cancellationToken);
+        var status = await GetStatusAsync(cancellationToken);
+        Changed?.Invoke();
+        return status;
+    }
+
+    public async Task<UpdateStatus> GetStatusAsync(CancellationToken cancellationToken)
+    {
+        var settings = await GetSettingsAsync(cancellationToken);
+        var state = await ReadAsync<UpdateCheckState>(StateKey, cancellationToken);
+        var status = Evaluate(Installed, settings, state, options.Allowed, Repository, DetectDeployment());
+        Publish(status);
+        return status;
+    }
+
+    /// <summary>Runs a check now (administrator action or the periodic check), unless a rate limit forbids it.</summary>
+    public async Task<UpdateStatus> CheckNowAsync(string actor, string? actorId, CancellationToken cancellationToken)
+    {
+        if (!options.Allowed) throw new InvalidOperationException(Core.Text.ServiceMessages.UpdatesDisabledByConfiguration);
+        await checkGate.WaitAsync(cancellationToken);
+        try
+        {
+            var previous = await ReadAsync<UpdateCheckState>(StateKey, cancellationToken);
+            var now = time.GetUtcNow();
+            if (previous?.RetryAfter is { } retry && retry > now && previous.Error == UpdateErrors.RateLimited)
+                return await GetStatusAsync(cancellationToken);
+            var state = await CheckCoreAsync(previous, now, cancellationToken);
+            await WriteAsync(StateKey, state, actor, cancellationToken);
+            await AuditAsync(actor, actorId, "updates.checked",
+                state.Success ? $"{state.Repository}: {state.Releases.Count} release(s)" : $"{state.Repository}: {state.Error} {state.ErrorDetail}", state.Success,
+                cancellationToken);
+            var status = await GetStatusAsync(cancellationToken);
+            Changed?.Invoke();
+            return status;
+        }
+        finally
+        {
+            checkGate.Release();
+        }
+    }
+
+    private async Task<UpdateCheckState> CheckCoreAsync(UpdateCheckState? previous, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var repository = Repository;
+        if (repository is null || !ProductInfo.IsRepositoryName(repository))
+            return new UpdateCheckState
+            {
+                CheckedAt = now, Error = UpdateErrors.NoRepository,
+                ErrorDetail = "No repository is known for this build; set ContextIndex:Updates:Repository (owner/name).",
+            };
+        var sameRepository = previous?.Repository == repository;
+        var fetch = await client.FetchAsync(repository, sameRepository ? previous?.ETag : null, cancellationToken);
+        if (fetch.Success && fetch.NotModified && sameRepository && previous is not null)
+            return previous with { CheckedAt = now, Success = true, Error = null, ErrorDetail = null, RetryAfter = null, ConsecutiveFailures = 0 };
+        if (fetch.Success)
+            return new UpdateCheckState
+            {
+                CheckedAt = now, Success = true, ETag = fetch.ETag, Repository = repository, Releases = fetch.Releases,
+                Warnings = fetch.Skipped > 0 ? [UpdateWarnings.SkippedReleases] : [],
+            };
+        var failures = (previous?.ConsecutiveFailures ?? 0) + 1;
+        logger.LogInformation("Update check failed: {Error} {Detail}", fetch.Error, fetch.ErrorDetail);
+        // Keep the last known releases so the page still shows them while offline; back off on repeated failures.
+        return new UpdateCheckState
+        {
+            CheckedAt = now, Success = false, Error = fetch.Error, ErrorDetail = fetch.ErrorDetail, Repository = repository,
+            RetryAfter = fetch.RetryAfter ?? now + TimeSpan.FromHours(Math.Min(24, Math.Pow(2, Math.Min(failures, 5)) / 2)),
+            ConsecutiveFailures = failures, ETag = sameRepository ? previous?.ETag : null,
+            Releases = sameRepository ? previous?.Releases ?? [] : [], Warnings = sameRepository ? previous?.Warnings ?? [] : [],
+        };
+    }
+
+    /// <summary>When the periodic check is due (null: not enabled).</summary>
+    public static DateTimeOffset? NextCheck(UpdateSettings settings, UpdateCheckState? state, bool allowed)
+    {
+        if (!allowed || !settings.Enabled) return null;
+        var due = state?.CheckedAt is { } checkedAt ? checkedAt + TimeSpan.FromHours(Math.Clamp(settings.IntervalHours, UpdateSettings.MinIntervalHours, UpdateSettings.MaxIntervalHours)) : DateTimeOffset.MinValue;
+        if (state is { Success: false, RetryAfter: { } retry }) due = retry < due ? retry : due;
+        if (state is { Error: UpdateErrors.RateLimited, RetryAfter: { } reset } && reset > due) due = reset;
+        return due;
+    }
+
+    /// <summary>Pure evaluation of a check result against the installed build (unit-tested).</summary>
+    public static UpdateStatus Evaluate(ProductBuild installed, UpdateSettings settings, UpdateCheckState? state, bool allowed, string? repository, DeploymentKind deployment)
+    {
+        var warnings = new List<string>();
+        if (installed.IsDevelopmentBuild) warnings.Add(UpdateWarnings.DevelopmentBuild);
+        var releases = state?.Releases ?? [];
+        var channel = releases.Where(r => settings.Channel == UpdateChannels.Prerelease || !r.Prerelease)
+            .Where(r => SemanticVersion.TryParse(r.Version, out _)).OrderByDescending(r => r.Semantic).ToList();
+        var latest = channel.FirstOrDefault();
+        var newer = channel.Where(r => r.Semantic > installed.Semantic).ToList();
+        if (latest is not null && latest.Semantic.Major > installed.Semantic.Major) warnings.Add(UpdateWarnings.MajorUpgrade);
+        if (state?.Success == true && !installed.IsDevelopmentBuild && releases.All(r => r.Semantic != installed.Semantic))
+            warnings.Add(UpdateWarnings.InstalledNotPublished);
+        if (state?.Warnings.Contains(UpdateWarnings.SkippedReleases) == true) warnings.Add(UpdateWarnings.SkippedReleases);
+        return new UpdateStatus
+        {
+            Installed = installed, RuntimeIdentifier = ProductInfo.RuntimeIdentifier, Deployment = deployment, Settings = settings,
+            AllowedByConfiguration = allowed, Repository = repository, LastCheck = state, Latest = latest, UpdateAvailable = newer.Count > 0,
+            Newer = newer, Warnings = warnings, NextCheckAt = NextCheck(settings, state, allowed),
+        };
+    }
+
+    private void Publish(UpdateStatus status)
+    {
+        cached = status;
+        if (status.UpdateAvailable && status.Settings.Notify && status.Latest is { } latest)
+            notifications.Raise(NotificationKey, new NotificationItem
+            {
+                Kind = NotificationKind, Severity = "info", Title = "ContextIndex " + latest.Version,
+                Message = $"ContextIndex {latest.Version} is available (installed: {status.Installed.Version}).", CreatedAt = time.GetUtcNow(),
+                UpdatedAt = time.GetUtcNow(), Occurrences = 1, Transient = true,
+            });
+        else
+            notifications.Resolve(NotificationKey);
+    }
+
+    private async Task<T?> ReadAsync<T>(string key, CancellationToken cancellationToken) where T : class
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == key, cancellationToken);
+        if (row is null) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<T>(row.Value, Json);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogWarning(ex, "Ignoring unreadable update data {Key}", key);
+            return null;
+        }
+    }
+
+    private async Task WriteAsync<T>(string key, T value, string actor, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var json = JsonSerializer.Serialize(value, Json);
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == key, cancellationToken);
+        if (row is null) db.Settings.Add(new SettingEntry { Key = key, Value = json, UpdatedBy = actor });
+        else
+        {
+            row.Value = json;
+            row.UpdatedAt = DateTimeOffset.UtcNow;
+            row.UpdatedBy = actor;
+        }
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task AuditAsync(string actor, string? actorId, string action, string details, bool success, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+            await audit.WriteAsync(new AuditEvent { Actor = actor, ActorId = actorId, Action = action, Target = "updates", Details = details, Success = success },
+                cancellationToken);
+    }
+}
+
+/// <summary>Runs the periodic check in the web host when an administrator enabled it (and the configuration allows it).</summary>
+public sealed class UpdateCheckBackgroundService(UpdateService updates, UpdateOptions options, TimeProvider time, ILogger<UpdateCheckBackgroundService> logger)
+    : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        if (!options.Allowed) return;
+        // Let the host start; then evaluate the cached state (indicator after a restart) and check when due.
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), time, stoppingToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15), time);
+        do
+        {
+            try
+            {
+                var status = await updates.GetStatusAsync(stoppingToken);
+                // Small random delay so that many instances do not hit the API at the same second.
+                if (status.NextCheckAt is { } due && due <= time.GetUtcNow())
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(Random.Shared.Next(0, 120)), time, stoppingToken);
+                    await updates.CheckNowAsync("system", null, stoppingToken);
+                }
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "Periodic update check failed");
+            }
+        }
+        while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+    }
+}

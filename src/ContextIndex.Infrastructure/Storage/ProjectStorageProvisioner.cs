@@ -342,10 +342,36 @@ public sealed class ProjectStorageProvisioner(
     }
 }
 
-/// <summary>Version of the knowledge schema created in project databases (kn_meta schema_version).</summary>
+/// <summary>
+/// Version of the knowledge schema created in project databases (kn_meta schema_version). Raise it together with a new step in
+/// <c>SqliteKnowledgeSchema.Steps</c> AND <c>PostgresKnowledgeSchema.Steps</c> (tests check that all three agree); never edit the frozen
+/// version-1 DDL (docs/UPGRADING.md, "Adding a schema change").
+/// </summary>
 public static class KnowledgeSchemaVersion
 {
     public const int Current = 1;
+}
+
+/// <summary>One knowledge schema upgrade: SQL that turns version <see cref="FromVersion"/> into <c>FromVersion + 1</c> (run in a transaction).</summary>
+public sealed record KnowledgeSchemaStep(int FromVersion, string Sql);
+
+public static class KnowledgeSchemaMessages
+{
+    public static string Newer(string database, int found, int supported) =>
+        $"The knowledge database {database} has schema version {found}, written by a newer ContextIndex version; this version supports up to " +
+        $"{supported}. Downgrading is not supported: install the newer version again or restore the backup made before the upgrade (docs/UPGRADING.md).";
+
+    public static string Invalid(string database, string? value) =>
+        $"The knowledge database {database} has invalid schema version metadata (kn_meta.schema_version = '{value ?? "missing"}'). " +
+        "It was not modified. Restore it from a backup or rebuild the project's knowledge (Change database → Reindex).";
+
+    public static string UpgradeNotAllowed(string database, int found, int current) =>
+        $"The knowledge database {database} has schema version {found} and needs an upgrade to version {current}. This process does not upgrade " +
+        "databases: start the web host or run 'contextindex migrate'.";
+
+    public static string UpgradeNeedsBackup(string database, int found, int current) =>
+        $"The PostgreSQL knowledge database {database} needs an upgrade from schema version {found} to {current}. ContextIndex cannot back up " +
+        "PostgreSQL databases: back it up (pg_dump -Fc) and run 'contextindex migrate --confirm-backup'.";
 }
 
 /// <summary>Deterministic, collision-resistant names for project databases (never derived from unchecked user input).</summary>

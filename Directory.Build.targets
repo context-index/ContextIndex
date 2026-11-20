@@ -1,0 +1,10 @@
+<Project>
+  <!-- A release version must be a plain SemVer 2.0.0 version without build metadata (the commit is added by Source Link). -->
+  <Target Name="ContextIndexValidateReleaseVersion" BeforeTargets="GetAssemblyVersion;GenerateNuspec;CoreCompile"
+          Condition="'$(ContextIndexReleaseVersion)' != ''">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(ContextIndexReleaseVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$'))"
+           Text="ContextIndexReleaseVersion '$(ContextIndexReleaseVersion)' is not a SemVer 2.0.0 version (MAJOR.MINOR.PATCH[-PRERELEASE], no build metadata)." />
+    <Error Condition="'$(ContextIndexBuildTimestamp)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(ContextIndexBuildTimestamp)', '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'))"
+           Text="ContextIndexBuildTimestamp '$(ContextIndexBuildTimestamp)' must be UTC ISO 8601 (yyyy-MM-ddTHH:mm:ssZ)." />
+  </Target>
+</Project>

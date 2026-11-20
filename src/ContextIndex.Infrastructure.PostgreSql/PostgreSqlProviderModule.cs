@@ -42,6 +42,80 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
         services.AddSingleton<Storage.IDatabaseServerConnector>(sp => new PostgreSqlServerConnector(
             sp.GetService<Microsoft.Extensions.Logging.ILogger<PostgreSqlServerConnector>>()));
 
+    /// <summary>Advisory lock key of ContextIndex schema changes ("CIXSCHEM"); advisory locks are scoped to the database.</summary>
+    internal const long SchemaLockKey = 0x4349_5853_4348_454D;
+
+    public async Task<IAsyncDisposable> AcquireSchemaLockAsync(string connectionString, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        // A dedicated, unpooled session: a session-level advisory lock is released when the session ends (also when the process dies).
+        var builder = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
+        var connection = new NpgsqlConnection(builder.ConnectionString);
+        try
+        {
+            try
+            {
+                await connection.OpenAsync(cancellationToken);
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InvalidCatalogName)
+            {
+                // First start against a server without the database: create it (as the migration would) so the lock has a home.
+                await CreateDatabaseAsync(builder, cancellationToken);
+                await connection.OpenAsync(cancellationToken);
+            }
+            var deadline = DateTime.UtcNow + timeout;
+            var delay = TimeSpan.FromMilliseconds(100);
+            while (!await connection.ExecuteScalarAsync<bool>(new CommandDefinition("SELECT pg_try_advisory_lock(@key)", new { key = SchemaLockKey },
+                       cancellationToken: cancellationToken)))
+            {
+                if (DateTime.UtcNow >= deadline)
+                    throw new TimeoutException($"Another ContextIndex process is changing the schema of database '{builder.Database}' " +
+                                               $"(advisory lock held); gave up after {timeout.TotalSeconds:0} s.");
+                await Task.Delay(delay, cancellationToken);
+                delay = TimeSpan.FromMilliseconds(Math.Min(delay.TotalMilliseconds * 2, 2000));
+            }
+            return new AdvisoryLock(connection);
+        }
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
+    }
+
+    private static async Task CreateDatabaseAsync(NpgsqlConnectionStringBuilder target, CancellationToken cancellationToken)
+    {
+        var maintenance = new NpgsqlConnectionStringBuilder(target.ConnectionString) { Database = "postgres", Pooling = false };
+        await using var connection = new NpgsqlConnection(maintenance.ConnectionString);
+        await connection.OpenAsync(cancellationToken);
+        try
+        {
+            await using var command = new NpgsqlCommand($"CREATE DATABASE \"{target.Database!.Replace("\"", "\"\"", StringComparison.Ordinal)}\"", connection);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.DuplicateDatabase)
+        {
+            // Created concurrently by another process.
+        }
+    }
+
+    private sealed class AdvisoryLock(NpgsqlConnection connection) : IAsyncDisposable
+    {
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                await using var command = new NpgsqlCommand("SELECT pg_advisory_unlock(@key)", connection);
+                command.Parameters.AddWithValue("key", SchemaLockKey);
+                await command.ExecuteScalarAsync();
+            }
+            catch (NpgsqlException)
+            {
+                // Closing the session releases the lock anyway.
+            }
+            await connection.DisposeAsync();
+        }
+    }
+
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
     {
         try

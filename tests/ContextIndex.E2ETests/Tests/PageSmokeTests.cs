@@ -40,6 +40,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/admin/audit", "Audit log" },
         { "/admin/diagnostics", "Diagnostics" },
         { "/admin/oauth-clients", "OAuth clients" },
+        { "/admin/updates", "Updates" },
         { "/operations", "Operations dashboard" },
         { "/monitoring/system", "System monitor" },
         { "/monitoring/api", "API analytics" },

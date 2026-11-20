@@ -366,7 +366,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
     }
 
     public Task ProvisionDatabaseAsync(ConnectorSettings settings, string databaseName, CancellationToken cancellationToken) =>
-        ProvisionCoreAsync(settings, databaseName, PostgresKnowledgeSchema.V1, "SELECT COUNT(*) FROM kn_documents; " +
+        ProvisionCoreAsync(settings, databaseName, PostgresKnowledgeSchema.CreateCurrent, "SELECT COUNT(*) FROM kn_documents; " +
             "BEGIN; INSERT INTO kn_meta(key, value) VALUES ('ci-runtime-check', '1') ON CONFLICT (key) DO NOTHING; ROLLBACK;", cancellationToken);
 
     private async Task ProvisionCoreAsync(ConnectorSettings settings, string databaseName, string schemaSql, string runtimeCheckSql, CancellationToken cancellationToken)

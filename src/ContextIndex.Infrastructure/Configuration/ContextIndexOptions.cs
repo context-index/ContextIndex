@@ -32,6 +32,8 @@ public sealed class ContextIndexOptions
     public DataProtectionOptions DataProtection { get; set; } = new();
     /// <summary>Resource monitor, request analytics, alerts and resource budgets (local only unless an OTLP exporter is configured).</summary>
     public ContextIndex.Modules.Monitoring.MonitoringOptions Monitoring { get; set; } = new();
+    /// <summary>Optional update check against GitHub Releases (<c>ContextIndex:Updates</c>, docs/UPDATES.md).</summary>
+    public Updates.UpdateOptions Updates { get; set; } = new();
 }
 
 public sealed class GitOptions
@@ -59,6 +61,32 @@ public sealed class DatabaseOptions
     public DatabaseProvider Provider { get; set; } = DatabaseProvider.Sqlite;
     /// <summary>PostgreSQL connection string, or an explicit SQLite connection string. Prefer environment variables/secret stores.</summary>
     public string? ConnectionString { get; set; }
+    /// <summary>Schema migration policy (<c>ContextIndex:Database:Migrations</c>, docs/UPGRADING.md).</summary>
+    public MigrationOptions Migrations { get; set; } = new();
+}
+
+/// <summary>What the web host may do when it finds an existing database with an older schema.</summary>
+public enum AutomaticUpgradeMode
+{
+    /// <summary>
+    /// Default. New (empty) databases are created. Existing SQLite databases are upgraded after a verified backup. Existing
+    /// PostgreSQL databases are NOT upgraded: back them up and run <c>contextindex migrate --confirm-backup</c>.
+    /// </summary>
+    Safe = 0,
+    /// <summary>As <see cref="Safe"/>, and PostgreSQL databases are upgraded too - the operator guarantees backups (e.g. managed point-in-time recovery).</summary>
+    Always = 1,
+    /// <summary>The web host never changes the schema, not even of a new database; only <c>contextindex migrate</c> does.</summary>
+    Never = 2,
+}
+
+/// <summary>Bound from <c>ContextIndex:Database:Migrations</c>.</summary>
+public sealed class MigrationOptions
+{
+    public AutomaticUpgradeMode AutomaticUpgrade { get; set; } = AutomaticUpgradeMode.Safe;
+    /// <summary>Directory of pre-upgrade and manual backups; default <c>&lt;data&gt;/backups</c>.</summary>
+    public string? BackupDirectory { get; set; }
+    /// <summary>How long a process waits for another one that is upgrading the schema.</summary>
+    public int LockTimeoutSeconds { get; set; } = 120;
 }
 
 /// <summary>Bound from <c>ContextIndex:Storage</c>.</summary>
@@ -106,6 +134,8 @@ public sealed class PluginOptions
     /// Assemblies with other hashes are never loaded.
     /// </summary>
     public List<string> ApprovedSha256 { get; set; } = [];
+    /// <summary>Seconds a plugin's constructor and Register may take before its activation is abandoned (the code is not aborted).</summary>
+    public int RegistrationTimeoutSeconds { get; set; } = 30;
 
     /// <summary>The effective plugins directory (absolute).</summary>
     public string ResolveDirectory(DataPaths paths)

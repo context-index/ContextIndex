@@ -22,6 +22,10 @@ public static partial class ConfigurationAudit
     public static string? DescribeChanges(EmbeddingProfile? before, EmbeddingProfile after) =>
         Describe(before, after, typeof(EmbeddingProfile), nameof(EmbeddingProfile.CreatedAt));
 
+    /// <summary>Changes of the update-check settings.</summary>
+    public static string? DescribeChanges(Updates.UpdateSettings before, Updates.UpdateSettings after) =>
+        Describe(before, after, typeof(Updates.UpdateSettings));
+
     private static string? Describe(object? before, object after, Type type, params string[] ignored)
     {
         var changes = new List<string>();

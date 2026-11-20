@@ -1,0 +1,312 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using ContextIndex.Core.Versioning;
+using ContextIndex.Infrastructure.Updates;
+using ContextIndex.Modules.Monitoring.Notifications;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.IntegrationTests.Updates;
+
+/// <summary>A scripted GitHub: answers requests in-process and records them (no network).</summary>
+public sealed class FakeGitHub : HttpMessageHandler
+{
+    public Func<HttpRequestMessage, HttpResponseMessage> Respond { get; set; } = _ => new HttpResponseMessage(HttpStatusCode.NotFound);
+    public List<HttpRequestMessage> Requests { get; } = [];
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        lock (Requests) Requests.Add(request);
+        return Task.FromResult(Respond(request));
+    }
+
+    public static HttpResponseMessage Json(string json, string? etag = null)
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+        if (etag is not null) response.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue(etag);
+        return response;
+    }
+}
+
+public sealed class UpdateCheckTests
+{
+    private const string Repository = "acme/contextindex";
+
+    internal static string ReleasesJson(params (string Tag, bool Prerelease, bool Draft, string Body)[] releases) =>
+        "[" + string.Join(",", releases.Select(r => $$"""
+            {"tag_name":"{{r.Tag}}","name":"ContextIndex {{r.Tag}}","prerelease":{{(r.Prerelease ? "true" : "false")}},"draft":{{(r.Draft ? "true" : "false")}},
+             "published_at":"2026-11-01T10:00:00Z","html_url":"https://github.com/acme/contextindex/releases/tag/{{r.Tag}}","body":{{System.Text.Json.JsonSerializer.Serialize(r.Body)}},
+             "assets":[]}
+            """)) + "]";
+
+    internal static async Task<(TestEnvironment Env, FakeGitHub GitHub, UpdateService Service)> CreateAsync(string installed = "1.1.0", string channel = "stable",
+        IReadOnlyDictionary<string, string?>? settings = null)
+    {
+        var github = new FakeGitHub();
+        var values = new Dictionary<string, string?> { ["ContextIndex:Updates:Repository"] = Repository };
+        if (settings is not null) foreach (var (k, v) in settings) values[k] = v;
+        var env = await TestEnvironment.CreateAsync(settingsOverrides: values, configureServices: s =>
+            s.AddHttpClient(GitHubReleaseClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => github));
+        var service = env.Services.GetRequiredService<UpdateService>();
+        service.Installed = ProductInfo.Parse(installed + "+0123456789abcdef", channel, null, Repository, null);
+        return (env, github, service);
+    }
+
+    [Fact]
+    public async Task Nothing_is_requested_until_an_administrator_opts_in()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        var status = await service.GetStatusAsync(CancellationToken.None);
+        Assert.False(status.Settings.Enabled);
+        Assert.Null(status.NextCheckAt);
+        Assert.Null(status.LastCheck);
+        Assert.False(status.UpdateAvailable);
+        Assert.Empty(github.Requests);
+    }
+
+    [Fact]
+    public async Task A_check_finds_the_latest_release_of_the_channel_and_sends_no_installation_data()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ => FakeGitHub.Json(ReleasesJson(
+            ("v1.2.0", false, false, "## Fixed\n\n- things"), ("v1.3.0-rc.1", true, false, "rc"), ("v9.9.9", false, true, "draft"),
+            ("nightly", false, false, "not semver"), ("v1.1.0", false, false, "installed"), ("v1.0.0", false, false, "old")));
+
+        var status = await service.CheckNowAsync("admin", null, CancellationToken.None);
+
+        var request = Assert.Single(github.Requests);
+        Assert.Equal("https://api.github.com/repos/acme/contextindex/releases?per_page=30", request.RequestUri!.ToString());
+        Assert.Equal("ContextIndex-UpdateCheck/1", request.Headers.UserAgent.ToString());
+        Assert.Null(request.Headers.Authorization);
+        Assert.Null(request.Content);
+        Assert.True(status.LastCheck!.Success);
+        Assert.Equal("1.2.0", status.Latest!.Version);
+        Assert.True(status.UpdateAvailable);
+        Assert.Equal(["1.2.0"], status.Newer.Select(r => r.Version));
+        Assert.DoesNotContain(status.LastCheck.Releases, r => r.Version == "9.9.9");
+        Assert.Contains(UpdateWarnings.SkippedReleases, status.Warnings);
+        Assert.Equal(UpdateService.NotificationKind, env.Services.GetRequiredService<NotificationCenter>().Transient.Single().Kind);
+
+        // The prerelease channel also offers release candidates.
+        var pre = await service.SaveSettingsAsync(status.Settings with { Channel = UpdateChannels.Prerelease }, "admin", null, CancellationToken.None);
+        Assert.Equal("1.3.0-rc.1", pre.Latest!.Version);
+        Assert.Equal(["1.3.0-rc.1", "1.2.0"], pre.Newer.Select(r => r.Version));
+        // Notifications off: the transient notification disappears.
+        await service.SaveSettingsAsync(pre.Settings with { Notify = false }, "admin", null, CancellationToken.None);
+        Assert.Empty(env.Services.GetRequiredService<NotificationCenter>().Transient);
+    }
+
+    [Fact]
+    public async Task Prerelease_and_development_installations_compare_by_semver_precedence()
+    {
+        var json = ReleasesJson(("v1.2.0", false, false, ""), ("v1.2.0-rc.2", true, false, ""));
+        var installed = ProductInfo.Parse("1.2.0-rc.2+abcdef1", "prerelease", null, null, null);
+        var state = new UpdateCheckState { Success = true, Releases = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(json), ["github.com"]).Releases };
+        var rc = UpdateService.Evaluate(installed, new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+        Assert.True(rc.UpdateAvailable);
+        Assert.Equal("1.2.0", rc.Latest!.Version);
+
+        var dev = UpdateService.Evaluate(ProductInfo.Parse("1.2.0-dev+abcdef1", "dev", null, null, null), new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+        Assert.True(dev.UpdateAvailable);
+        Assert.Contains(UpdateWarnings.DevelopmentBuild, dev.Warnings);
+
+        var current = UpdateService.Evaluate(ProductInfo.Parse("1.2.0+abcdef1", "stable", null, null, null), new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+        Assert.False(current.UpdateAvailable);
+        Assert.Empty(current.Warnings);
+
+        var withdrawn = UpdateService.Evaluate(ProductInfo.Parse("1.1.5+abcdef1", "stable", null, null, null), new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+        Assert.Contains(UpdateWarnings.InstalledNotPublished, withdrawn.Warnings);
+
+        var major = UpdateService.Evaluate(ProductInfo.Parse("0.9.0+abcdef1", "stable", null, null, null), new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+        Assert.Contains(UpdateWarnings.MajorUpgrade, major.Warnings);
+    }
+
+    [Fact]
+    public async Task Conditional_requests_reuse_the_cached_releases()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ => FakeGitHub.Json(ReleasesJson(("v1.2.0", false, false, "")), "\"abc\"");
+        await service.CheckNowAsync("admin", null, CancellationToken.None);
+        github.Respond = request =>
+        {
+            Assert.Equal("\"abc\"", request.Headers.IfNoneMatch.Single().ToString());
+            return new HttpResponseMessage(HttpStatusCode.NotModified);
+        };
+        var status = await service.CheckNowAsync("admin", null, CancellationToken.None);
+        Assert.Equal(2, github.Requests.Count);
+        Assert.True(status.LastCheck!.Success);
+        Assert.Equal("1.2.0", status.Latest!.Version);
+    }
+
+    [Fact]
+    public async Task Rate_limits_are_honoured_without_further_requests()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.Forbidden);
+            response.Headers.Add("X-RateLimit-Remaining", "0");
+            response.Headers.Add("X-RateLimit-Reset", DateTimeOffset.UtcNow.AddMinutes(30).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return response;
+        };
+        var status = await service.CheckNowAsync("admin", null, CancellationToken.None);
+        Assert.Equal(UpdateErrors.RateLimited, status.LastCheck!.Error);
+        Assert.InRange(status.LastCheck.RetryAfter!.Value, DateTimeOffset.UtcNow.AddMinutes(20), DateTimeOffset.UtcNow.AddMinutes(40));
+        await service.CheckNowAsync("admin", null, CancellationToken.None);
+        Assert.Single(github.Requests);
+    }
+
+    [Fact]
+    public async Task Offline_and_failing_servers_are_reported_and_keep_the_last_known_releases()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ => FakeGitHub.Json(ReleasesJson(("v1.2.0", false, false, "")));
+        await service.CheckNowAsync("admin", null, CancellationToken.None);
+
+        github.Respond = _ => throw new HttpRequestException("network down");
+        var offline = await service.CheckNowAsync("admin", null, CancellationToken.None);
+        Assert.Equal(UpdateErrors.Offline, offline.LastCheck!.Error);
+        Assert.Equal(3, github.Requests.Count); // one retry
+        Assert.Equal("1.2.0", offline.Latest!.Version);
+        Assert.NotNull(offline.LastCheck.RetryAfter);
+
+        foreach (var (status, error) in new[] { (HttpStatusCode.NotFound, UpdateErrors.NotFound), (HttpStatusCode.MovedPermanently, UpdateErrors.Moved),
+                                                (HttpStatusCode.BadGateway, UpdateErrors.HttpError) })
+        {
+            github.Respond = _ =>
+            {
+                var response = new HttpResponseMessage(status);
+                if (status == HttpStatusCode.MovedPermanently) response.Headers.Location = new Uri("https://evil.example/");
+                return response;
+            };
+            Assert.Equal(error, (await service.CheckNowAsync("admin", null, CancellationToken.None)).LastCheck!.Error);
+        }
+        // Redirects are never followed.
+        Assert.DoesNotContain(github.Requests, r => r.RequestUri!.Host == "evil.example");
+    }
+
+    [Theory]
+    [InlineData("{\"message\":\"not a list\"}")]
+    [InlineData("<html>")]
+    [InlineData("")]
+    public async Task Malformed_responses_are_rejected(string body)
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ => FakeGitHub.Json(body);
+        Assert.Equal(UpdateErrors.InvalidResponse, (await service.CheckNowAsync("admin", null, CancellationToken.None)).LastCheck!.Error);
+    }
+
+    [Fact]
+    public async Task Oversized_responses_are_cut_off()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(new byte[GitHubReleaseClient.MaxResponseBytes + 1]) };
+        Assert.Equal(UpdateErrors.InvalidResponse, (await service.CheckNowAsync("admin", null, CancellationToken.None)).LastCheck!.Error);
+    }
+
+    [Fact]
+    public void Release_metadata_is_validated_and_sanitized()
+    {
+        var json = """
+            [{"tag_name":"v2.0.0","name":"Evil\u0007 <b>name</b>","prerelease":false,"draft":false,"html_url":"javascript:alert(1)",
+              "body":"text\u0000 more","published_at":"not a date",
+              "assets":[
+                {"name":"contextindex-2.0.0-linux-x64.tar.gz","size":10,"browser_download_url":"https://github.com/acme/contextindex/releases/download/v2.0.0/contextindex-2.0.0-linux-x64.tar.gz","digest":"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+                {"name":"plain-http.zip","size":10,"browser_download_url":"http://github.com/x.zip"},
+                {"name":"other-host.zip","size":10,"browser_download_url":"https://evil.example/x.zip"},
+                {"name":"../escape.zip","size":10,"browser_download_url":"https://github.com/x.zip"},
+                {"name":"negative.zip","size":-1,"browser_download_url":"https://github.com/x.zip"}]},
+             {"tag_name":"v2.0.0+build","name":"build metadata","prerelease":false,"draft":false},
+             {"tag_name":"v3.0.0-beta.1","prerelease":false,"draft":false}]
+            """;
+        var (releases, skipped, valid) = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(json), ["github.com"]);
+        Assert.True(valid);
+        Assert.Equal(1, skipped);
+        var beta = releases[0];
+        Assert.Equal("3.0.0-beta.1", beta.Version);
+        Assert.True(beta.Prerelease); // SemVer prerelease even though the flag says otherwise
+        var release = releases[1];
+        Assert.Equal("Evil <b>name</b>", release.Name); // control characters removed; HTML is escaped by the UI
+        Assert.Null(release.HtmlUrl);
+        Assert.Null(release.PublishedAt);
+        Assert.Equal("text more", release.Notes);
+        var asset = Assert.Single(release.Assets);
+        Assert.Equal(new string('a', 64), asset.Sha256);
+    }
+
+    [Fact]
+    public async Task Settings_are_validated_audited_and_can_be_locked_by_configuration()
+    {
+        var (env, _, service) = await CreateAsync();
+        await using (env)
+        {
+            await Assert.ThrowsAsync<ArgumentException>(() => service.SaveSettingsAsync(new UpdateSettings { IntervalHours = 1 }, "admin", null, CancellationToken.None));
+            await Assert.ThrowsAsync<ArgumentException>(() => service.SaveSettingsAsync(new UpdateSettings { Channel = "nightly" }, "admin", null, CancellationToken.None));
+            var saved = await service.SaveSettingsAsync(new UpdateSettings { Enabled = true, IntervalHours = 12 }, "admin", null, CancellationToken.None);
+            Assert.True(saved.Settings.Enabled);
+            Assert.NotNull(saved.NextCheckAt);
+            var audit = await env.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents));
+            Assert.Contains(audit, a => a.Action == "updates.settings-changed" && a.Details!.Contains("IntervalHours", StringComparison.Ordinal));
+        }
+
+        var (locked, github, lockedService) = await CreateAsync(settings: new Dictionary<string, string?> { ["ContextIndex:Updates:Allowed"] = "false" });
+        await using (locked)
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => lockedService.CheckNowAsync("admin", null, CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => lockedService.SaveSettingsAsync(new UpdateSettings { Enabled = true }, "admin", null, CancellationToken.None));
+            Assert.False((await lockedService.GetStatusAsync(CancellationToken.None)).AllowedByConfiguration);
+            Assert.Empty(github.Requests);
+        }
+    }
+
+    [Theory]
+    [InlineData("8.8.8.8", true)]
+    [InlineData("140.82.112.3", true)]
+    [InlineData("2606:4700::1111", true)]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("10.1.2.3", false)]
+    [InlineData("172.16.0.1", false)]
+    [InlineData("192.168.1.1", false)]
+    [InlineData("169.254.169.254", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("0.0.0.0", false)]
+    [InlineData("224.0.0.1", false)]
+    [InlineData("::1", false)]
+    [InlineData("fe80::1", false)]
+    [InlineData("fd00::1", false)]
+    [InlineData("::ffff:10.0.0.1", false)]
+    [InlineData("2001:db8::1", false)]
+    public void Only_public_addresses_are_connected_to(string address, bool allowed) =>
+        Assert.Equal(allowed, OutboundHttp.IsPublic(IPAddress.Parse(address)));
+
+    [Fact]
+    public async Task The_real_handler_refuses_to_connect_to_loopback()
+    {
+        using var client = new HttpClient(OutboundHttp.CreateHandler());
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync("https://127.0.0.1:9/", TestContext.Current.CancellationToken));
+        Assert.Contains("public address", error.Message, StringComparison.Ordinal);
+        error = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync("https://localhost:9/", TestContext.Current.CancellationToken));
+        Assert.Contains("public address", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/a", true)]
+    [InlineData("https://GITHUB.com/a", true)]
+    [InlineData("http://github.com/a", false)]
+    [InlineData("https://github.com.evil.example/a", false)]
+    [InlineData("https://user:pw@github.com/a", false)]
+    [InlineData("file:///etc/passwd", false)]
+    [InlineData("not a url", false)]
+    public void Download_urls_must_be_https_on_allowed_hosts(string url, bool allowed) =>
+        Assert.Equal(allowed, OutboundHttp.IsAllowedHttpsUrl(url, ["github.com"], out _));
+
+    internal static string Sha256Hex(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+}

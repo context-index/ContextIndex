@@ -9,6 +9,7 @@
 @inject IIndexProgressTracker Progress
 @inject ContextIndexOptions Options
 @inject PageVisibility Visibility
+@inject ContextIndex.Infrastructure.Updates.UpdateService Updates
 
 <AuthorizeView>
     <Authorized>
@@ -26,6 +27,7 @@
                             <div class="ci-instance-meta">
                                 <span>@L["McpStdioAvailable"]</span>
                                 <span>@(Options.RemoteMcp.Enabled ? (Options.OAuth.Enabled ? L["McpHttpOAuth"] : L["McpHttpKeys"]) : L["McpHttpOff"])</span>
+                                <span class="ci-mono" data-testid="instance-version" title="@L["Version"]">@ContextIndex.Core.Versioning.ProductInfo.Current.Version</span>
                             </div>
                         </div>
                     </Footer>
@@ -79,6 +81,7 @@
         Shell.Changed += OnShellChanged;
         Progress.Changed += OnProgress;
         Progress.Completed += OnProgressCompleted;
+        Updates.Changed += OnUpdatesChanged;
         UpdateBadges();
     }
 
@@ -122,6 +125,8 @@
     {
         var running = Progress.Current.Count;
         badges = running > 0 ? new Dictionary<string, string> { ["/indexing"] = L["RunningCount", running] } : [];
+        // Cached result of the last update check (no network); the entry is only rendered for administrators.
+        if (Updates.Cached is { UpdateAvailable: true }) badges["/admin/updates"] = L["UpdBadge"];
     }
 
     private void OnProgress(IndexProgress _) => InvokeAsync(() =>
@@ -145,11 +150,18 @@
 
     private void OnShellChanged() => InvokeAsync(StateHasChanged);
 
+    private void OnUpdatesChanged() => InvokeAsync(() =>
+    {
+        UpdateBadges();
+        StateHasChanged();
+    });
+
     public void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
         Shell.Changed -= OnShellChanged;
         Progress.Changed -= OnProgress;
         Progress.Completed -= OnProgressCompleted;
+        Updates.Changed -= OnUpdatesChanged;
     }
 }

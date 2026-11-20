@@ -1,0 +1,45 @@
+# Dependency update proposals (pull requests only; nothing is merged or published automatically). Review every update:
+# action updates change pinned commit SHAs, base-image updates change pinned digests (docs/RELEASING.md, "Supply chain").
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      microsoft-extensions-aspnetcore-efcore:
+        patterns: ["Microsoft.Extensions.*", "Microsoft.AspNetCore.*", "Microsoft.EntityFrameworkCore*", "Microsoft.Data.Sqlite", "System.*"]
+        update-types: [minor, patch]
+      tests:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "bunit", "Microsoft.Playwright"]
+        update-types: [minor, patch]
+    ignore:
+      # 6.2.x is the last MIT-licensed release line; 6.5+ is AGPL-3.0 (THIRD-PARTY-NOTICES.md).
+      - dependency-name: "PDFsharp-MigraDoc"
+        versions: [">= 6.3.0"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      actions:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: "/docker"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5

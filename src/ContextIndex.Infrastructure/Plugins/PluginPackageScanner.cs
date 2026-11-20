@@ -32,6 +32,11 @@ public sealed class PluginPackage
     public required string ManifestSha256 { get; init; }
     public PluginMetadata? Metadata { get; init; }
     internal byte[] Bytes { get; init; } = [];
+    /// <summary>The package's <c>contextindex-plugin.json</c> (package folders only; root-level legacy packages have none), when readable.</summary>
+    public Core.Plugins.PluginManifest? Manifest { get; init; }
+    /// <summary>Why the manifest is unusable (unreadable or invalid), null when absent or valid.</summary>
+    public IReadOnlyList<string> ManifestErrors { get; init; } = [];
+    public bool HasManifestFile { get; init; }
 
     /// <summary>The plugin id an administrator has to confirm: the constant <c>Id</c> of the entry point, else the assembly name.</summary>
     public string ExpectedPluginId =>
@@ -63,6 +68,18 @@ public static class PluginPackageScanner
     /// <summary>Files that belong to a plugin package and are covered by its manifest.</summary>
     private static readonly HashSet<string> PackageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".dll", ".so", ".dylib", ".pdb" };
 
+    /// <summary>
+    /// Package files covered by the approval: assemblies, native libraries, symbols, and the files that decide what is loaded or how it is
+    /// described - <c>*.deps.json</c> (dependency resolution), <c>*.runtimeconfig.json</c>, the manifest and the legacy marker file.
+    /// </summary>
+    internal static bool IsPackageFile(string path)
+    {
+        var name = Path.GetFileName(path);
+        return PackageExtensions.Contains(Path.GetExtension(name))
+               || name.EndsWith(".deps.json", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".runtimeconfig.json", StringComparison.OrdinalIgnoreCase)
+               || name.Equals(Core.Plugins.PluginSdk.ManifestFileName, StringComparison.OrdinalIgnoreCase) || name.EndsWith(".contextindex-plugin", StringComparison.OrdinalIgnoreCase);
+    }
+
     public static PluginScan Scan(string directory, ILogger logger)
     {
         var warnings = new List<string>();
@@ -79,7 +96,7 @@ public static class PluginPackageScanner
         var count = 0;
         foreach (var file in Directory.EnumerateFiles(root, "*", options))
         {
-            if (!PackageExtensions.Contains(Path.GetExtension(file))) continue;
+            if (!IsPackageFile(file)) continue;
             if (++count > MaxFiles)
             {
                 warnings.Add($"More than {MaxFiles} files in the plugins directory; the remaining files were ignored.");
@@ -133,8 +150,16 @@ public static class PluginPackageScanner
                 .Select(f => new PluginFile(f.Relative, f.Hash, f.Bytes.LongLength))
                 .OrderBy(f => f.Path, StringComparer.Ordinal)
                 .ToList();
+            var manifestFile = atRoot ? default : files.FirstOrDefault(f =>
+                string.Equals(Path.GetDirectoryName(f.Full), packageDirectory, StringComparison.OrdinalIgnoreCase)
+                && Path.GetFileName(f.Full).Equals(Core.Plugins.PluginSdk.ManifestFileName, StringComparison.OrdinalIgnoreCase));
+            var (manifest, manifestErrors) = manifestFile.Full is null ? (null, (IReadOnlyList<string>)[])
+                : ReadManifest(manifestFile.Bytes, packageDirectory, files.Where(f => IsInside(packageDirectory, f.Full)).Select(f => (f.Full, f.Hash)));
             packages.Add(new PluginPackage
             {
+                Manifest = manifest,
+                ManifestErrors = manifestErrors,
+                HasManifestFile = manifestFile.Full is not null,
                 RelativePath = candidate.Relative,
                 FullPath = candidate.Full,
                 Sha256 = candidate.Hash,
@@ -146,6 +171,29 @@ public static class PluginPackageScanner
             });
         }
         return new PluginScan(root, packages, warnings);
+    }
+
+    /// <summary>Parses and validates a manifest; publisher-declared file hashes must match the package files exactly.</summary>
+    private static (Core.Plugins.PluginManifest?, IReadOnlyList<string>) ReadManifest(byte[] bytes, string packageDirectory,
+        IEnumerable<(string Full, string Hash)> packageFiles)
+    {
+        var manifest = Core.Plugins.PluginManifestReader.Parse(bytes, out var error);
+        if (manifest is null) return (null, [error ?? "The manifest cannot be read."]);
+        var errors = Core.Plugins.PluginManifestReader.Validate(manifest).ToList();
+        if (manifest.Files.Count > 0)
+        {
+            var actual = packageFiles
+                .Where(f => !Path.GetFileName(f.Full).Equals(Core.Plugins.PluginSdk.ManifestFileName, StringComparison.OrdinalIgnoreCase))
+                .ToDictionary(f => Path.GetRelativePath(packageDirectory, f.Full).Replace('\\', '/'), f => f.Hash, StringComparer.Ordinal);
+            foreach (var declared in manifest.Files.Where(f => f.Path is not null))
+            {
+                if (!actual.TryGetValue(declared.Path!, out var hash)) errors.Add($"files: {declared.Path} is declared but missing.");
+                else if (!string.Equals(hash, declared.Sha256, StringComparison.Ordinal)) errors.Add($"files: {declared.Path} does not match its declared SHA-256.");
+            }
+            foreach (var extra in actual.Keys.Except(manifest.Files.Select(f => f.Path ?? ""), StringComparer.Ordinal))
+                errors.Add($"files: {extra} is part of the package but not declared.");
+        }
+        return (manifest, errors);
     }
 
     /// <summary>SHA-256 over the canonical manifest: one "path TAB sha256" line per file (main assembly first, then by path).</summary>

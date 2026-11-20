@@ -116,7 +116,7 @@ public sealed partial class ResourceProbe : IResourceProbe
                     ThreadPoolPendingWorkItems = ThreadPool.PendingWorkItemCount,
                     Gen0Collections = GC.CollectionCount(0),
                     Gen2Collections = GC.CollectionCount(2),
-                    Version = typeof(ResourceProbe).Assembly.GetName().Version?.ToString(3) ?? "",
+                    Version = ContextIndex.Core.Versioning.ProductInfo.Current.Version,
                 },
             };
         }

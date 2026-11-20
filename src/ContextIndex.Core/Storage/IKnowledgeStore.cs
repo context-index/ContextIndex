@@ -67,8 +67,27 @@ public interface IKnowledgeIndexReader
 /// <summary>Creates/upgrades the provider schema.</summary>
 public interface IKnowledgeSchemaInitializer
 {
+    /// <summary>Creates the schema of a database ContextIndex has just created, or checks and repairs a current one (no upgrades).</summary>
     Task InitializeAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Checks the knowledge schema version (<c>kn_meta.schema_version</c>): creates the schema of a new database, refuses a database
+    /// written by a newer version or with invalid version metadata (<see cref="KnowledgeSchemaException"/>), and upgrades an older
+    /// one only when <paramref name="policy"/> allows it (SQLite: after a verified file backup).
+    /// </summary>
+    Task EnsureSchemaAsync(KnowledgeSchemaPolicy policy, CancellationToken cancellationToken) => InitializeAsync(cancellationToken);
 }
+
+/// <summary>What a process may do with knowledge databases whose schema is older than this build (docs/UPGRADING.md).</summary>
+/// <param name="AllowUpgrade">Upgrade older knowledge databases (web host, <c>contextindex migrate</c>); false for ordinary CLI commands and the stdio MCP server.</param>
+/// <param name="AllowUpgradeWithoutBackup">Also upgrade databases ContextIndex cannot back up itself (PostgreSQL): the operator confirmed a backup.</param>
+public sealed record KnowledgeSchemaPolicy(bool AllowUpgrade, bool AllowUpgradeWithoutBackup)
+{
+    public static KnowledgeSchemaPolicy NoUpgrades { get; } = new(false, false);
+}
+
+/// <summary>A knowledge database cannot be used with this build (newer schema, invalid metadata, or an upgrade that is not allowed here).</summary>
+public sealed class KnowledgeSchemaException(string message) : InvalidOperationException(message);
 
 /// <summary>Row counts of one project's knowledge, used to validate migrations.</summary>
 public sealed record KnowledgeCounts

@@ -13,7 +13,8 @@ public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Argume
 /// <summary>Minimal, dependency-free argument parsing (commands, positional arguments, --name value / --flag).</summary>
 public static class CommandLine
 {
-    private static readonly HashSet<string> Flags = new(StringComparer.Ordinal) { "full", "help", "accept-license" };
+    private static readonly HashSet<string> Flags = new(StringComparer.Ordinal)
+        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only" };
 
     public const string Usage = """
         ContextIndex command-line tool
@@ -35,8 +36,15 @@ public static class CommandLine
           models list|download|verify|delete [model] [--accept-license]
                                                 Manage local embedding models (default: multilingual-e5-small). Models with
                                                 license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
-          migrate                               Apply database migrations.
-          info                                  Show data directory, database and model status.
+          migrate [status] [--confirm-backup] [--skip-backup]
+                                                Show or apply pending schema migrations of the management database and the
+                                                project databases (SQLite: verified backup first; PostgreSQL: back up with
+                                                pg_dump, then confirm with --confirm-backup). See docs/UPGRADING.md.
+          backup [--output dir] [--management-only]
+                                                Verified backup of the SQLite databases, the key ring and database.json.
+          backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
+          info                                  Show version, data directory, database and model status.
+          version | --version                   Show the version (--version prints only the version number).
 
         Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
         and ContextIndex__Database__ConnectionString.

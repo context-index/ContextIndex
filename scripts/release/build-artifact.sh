@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Builds one self-contained release archive: contextindex-<version>-<rid>.(zip|tar.gz) with
+#   web/   the web host (UI, API, remote MCP)      - run: web/ContextIndex.Web(.exe)
+#   cli/   the command-line tool and stdio MCP      - run: cli/contextindex(.exe)
+#   LICENSE, THIRD-PARTY-NOTICES.md, README.md, CHANGELOG.md, VERSION
+# Self-contained: no .NET installation needed on the target. Not single-file (plugins and the ONNX native libraries load from disk).
+# Usage: scripts/release/build-artifact.sh <version> <rid> <output-dir> [commit] [build-timestamp] [repository]
+#   version: X.Y.Z[-pre] for releases, "dev" for a development build (dry runs)
+set -euo pipefail
+VERSION=${1:?version}; RID=${2:?rid}; OUT=${3:?output directory}
+COMMIT=${4:-$(git rev-parse HEAD 2>/dev/null || true)}
+TIMESTAMP=${5:-}
+REPOSITORY=${6:-}
+case "$RID" in win-x64|linux-x64|linux-arm64|osx-arm64|osx-x64|win-arm64) ;; *) echo "error: unsupported RID $RID" >&2; exit 1 ;; esac
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
+RELEASE_VERSION=$VERSION; [ "$VERSION" = "dev" ] && RELEASE_VERSION=""
+NAME="contextindex-${VERSION}-${RID}"
+STAGE=$(mktemp -d)/$NAME
+mkdir -p "$STAGE"
+PROPS=(-c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion="$RELEASE_VERSION" -p:SourceRevisionId="$COMMIT"
+       -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$REPOSITORY" -p:ContinuousIntegrationBuild=true)
+dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
+dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
+cp "$ROOT/LICENSE" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
+# The version the binaries report, when they can run here (same RID as the build machine).
+HOST_RID=$(dotnet --info | awk '/^ *RID:/ { print $2; exit }')
+if [ "$HOST_RID" = "$RID" ]; then
+  CLI="$STAGE/cli/contextindex"; [ -f "$CLI.exe" ] && CLI="$CLI.exe"
+  REPORTED=$("$CLI" --version)
+  echo "binaries report version $REPORTED"
+  if [ -n "$RELEASE_VERSION" ] && [ "$REPORTED" != "$RELEASE_VERSION" ]; then echo "error: built version $REPORTED != $RELEASE_VERSION" >&2; exit 1; fi
+  echo "$REPORTED" > "$STAGE/VERSION"
+else
+  echo "${RELEASE_VERSION:-dev}" > "$STAGE/VERSION"
+fi
+cd "$(dirname "$STAGE")"
+if [ "${RID%%-*}" = "win" ]; then
+  ARCHIVE="$OUT/$NAME.zip"
+  rm -f "$ARCHIVE"
+  if command -v pwsh >/dev/null 2>&1; then PS=pwsh; else PS=powershell; fi
+  "$PS" -NoProfile -Command "Compress-Archive -Path '$NAME' -DestinationPath '$(cygpath -w "$ARCHIVE" 2>/dev/null || echo "$ARCHIVE")' -CompressionLevel Optimal"
+else
+  ARCHIVE="$OUT/$NAME.tar.gz"
+  tar --owner=0 --group=0 -czf "$ARCHIVE" "$NAME" 2>/dev/null || tar -czf "$ARCHIVE" "$NAME"
+fi
+rm -rf "$(dirname "$STAGE")"
+echo "archive=$ARCHIVE"
