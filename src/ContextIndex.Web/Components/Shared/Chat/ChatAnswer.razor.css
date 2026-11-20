@@ -27,16 +27,16 @@
 .ci-chat-markdown { color: var(--ci-text); line-height: 1.6; overflow-wrap: anywhere; min-width: 0; }
 .ci-chat-markdown ::deep p { margin: 0 0 .7em; }
 .ci-chat-markdown ::deep p:last-child { margin-bottom: 0; }
-.ci-chat-markdown ::deep ul, .ci-chat-markdown ::deep ol { margin: 0 0 .7em; padding-left: 1.4em; }
+.ci-chat-markdown ::deep ul, .ci-chat-markdown ::deep ol { margin: 0 0 .7em; padding-inline-start: 1.4em; }
 .ci-chat-markdown ::deep li { margin: .15em 0; }
 .ci-chat-markdown ::deep h3, .ci-chat-markdown ::deep h4, .ci-chat-markdown ::deep h5, .ci-chat-markdown ::deep h6 {
     font-size: var(--ci-text-md);
     margin: .9em 0 .4em;
     color: var(--ci-text-strong);
 }
-.ci-chat-markdown ::deep blockquote { margin: 0 0 .7em; padding: 4px 12px; border-left: 3px solid var(--ci-border-strong); color: var(--ci-text-2); }
+.ci-chat-markdown ::deep blockquote { margin: 0 0 .7em; padding: 4px 12px; border-inline-start: 3px solid var(--ci-border-strong); color: var(--ci-text-2); }
 .ci-chat-markdown ::deep table { border-collapse: collapse; margin: 0 0 .7em; display: block; overflow-x: auto; max-width: 100%; }
-.ci-chat-markdown ::deep th, .ci-chat-markdown ::deep td { border: 1px solid var(--ci-border); padding: 4px 8px; text-align: left; }
+.ci-chat-markdown ::deep th, .ci-chat-markdown ::deep td { border: 1px solid var(--ci-border); padding: 4px 8px; text-align: start; }
 .ci-chat-markdown ::deep code {
     font-family: var(--ci-font-mono);
     font-size: .9em;
@@ -114,7 +114,7 @@
     border: 0;
     background: transparent;
     color: var(--ci-text);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     border-radius: var(--ci-radius-sm);
 }
@@ -130,4 +130,4 @@
 .ci-chat-metrics { font-size: 11.5px; color: var(--ci-text-muted); }
 .ci-chat-warnings { font-size: 12px; color: var(--ci-warning-text); }
 .ci-chat-warnings summary { cursor: pointer; }
-.ci-chat-warnings ul { margin: 4px 0 0; padding-left: 1.2em; color: var(--ci-text-2); }
+.ci-chat-warnings ul { margin: 4px 0 0; padding-inline-start: 1.2em; color: var(--ci-text-2); }

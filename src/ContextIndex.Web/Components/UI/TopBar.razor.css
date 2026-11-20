@@ -7,12 +7,12 @@
     padding: 12px 32px;
 }
 .ci-topbar ::deep .ci-topbar-drawer { display: none; }
-.ci-topbar ::deep .ci-topbar-collapse { margin-left: -10px; }
+.ci-topbar ::deep .ci-topbar-collapse { margin-inline-start: -10px; }
 .ci-topbar ::deep .ci-topbar-crumbs { flex: 0 1 auto; min-width: 0; }
 .ci-command {
     flex: 1 1 260px;
     max-width: 460px;
-    margin-left: auto;
+    margin-inline-start: auto;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -30,13 +30,13 @@
 .ci-topbar-tools { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 1023.98px) {
     .ci-topbar { padding: 10px 20px; }
-    .ci-topbar ::deep .ci-topbar-drawer { display: inline-flex; margin-left: -8px; }
+    .ci-topbar ::deep .ci-topbar-drawer { display: inline-flex; margin-inline-start: -8px; }
     .ci-topbar ::deep .ci-topbar-collapse { display: none; }
 }
 @media (max-width: 719.98px) {
     .ci-topbar { padding: 10px 14px; }
     .ci-topbar ::deep .ci-topbar-crumbs { flex: 1 1 calc(100% - 60px); order: 0; }
-    .ci-command { order: 3; flex: 1 1 100%; max-width: none; margin-left: 0; }
-    .ci-topbar-tools { margin-left: auto; }
+    .ci-command { order: 3; flex: 1 1 100%; max-width: none; margin-inline-start: 0; }
+    .ci-topbar-tools { margin-inline-start: auto; }
     .ci-command ::deep .ci-command-kbd { display: none; }
 }

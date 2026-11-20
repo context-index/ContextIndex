@@ -16,7 +16,7 @@
 button.ci-chip:hover:not(:disabled) { border-color: var(--ci-control-border); color: var(--ci-text-strong); }
 .ci-chip-dashed { border-style: dashed; background: transparent; }
 .ci-chip-pressed { border-color: var(--ci-accent); background: var(--ci-accent-soft); color: var(--ci-text-strong); }
-.ci-chip-applied { padding-right: 4px; }
+.ci-chip-applied { padding-inline-end: 4px; }
 .ci-chip-label { color: var(--ci-text-muted); }
 .ci-chip-pressed .ci-chip-label { color: var(--ci-text-2); }
 .ci-chip-value { color: var(--ci-text-strong); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }

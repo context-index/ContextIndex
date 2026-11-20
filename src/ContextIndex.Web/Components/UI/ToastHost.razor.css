@@ -1,6 +1,6 @@
 .ci-toast-region {
     position: fixed;
-    right: 16px;
+    inset-inline-end: 16px;
     bottom: 16px;
     z-index: 1500;
     display: flex;
@@ -20,7 +20,7 @@
     padding: 12px 10px 12px 14px;
     border-radius: var(--ci-radius-md);
     border: 1px solid var(--t-border);
-    border-left: 3px solid var(--t-fg);
+    border-inline-start: 3px solid var(--t-fg);
     background: var(--ci-surface-2);
     color: var(--ci-text);
     box-shadow: var(--ci-shadow-overlay);

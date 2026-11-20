@@ -39,12 +39,12 @@
 .ci-chat-heading { flex: 1 1 260px; min-width: 0; display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
 .ci-chat-title { font-size: var(--ci-text-lg); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-chat-rename { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ci-chat-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-left: auto; }
+.ci-chat-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-inline-start: auto; }
 .ci-chat-controls ::deep .ci-field { min-width: 220px; }
 .ci-chat-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ci-chat-scope-projects { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .ci-chat-options { padding: 14px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border); background: var(--ci-surface); display: flex; flex-direction: column; gap: 10px; }
-.ci-chat-admin-link { margin-left: 6px; }
+.ci-chat-admin-link { margin-inline-start: 6px; }
 
 .ci-chat-log { display: flex; flex-direction: column; gap: 14px; min-height: 160px; }
 .ci-chat-question {
@@ -88,6 +88,6 @@
     .ci-chat-list, .ci-chat-evidence { position: static; max-height: none; grid-column: auto; }
     .ci-chat-list { max-height: 220px; }
     .ci-chat-question { max-width: 100%; }
-    .ci-chat-controls { margin-left: 0; width: 100%; }
+    .ci-chat-controls { margin-inline-start: 0; width: 100%; }
     .ci-chat-controls ::deep .ci-field { min-width: 0; flex: 1; }
 }

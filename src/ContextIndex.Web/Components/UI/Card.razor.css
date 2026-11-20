@@ -40,7 +40,7 @@
     position: absolute;
     width: 520px;
     height: 520px;
-    right: -160px;
+    inset-inline-end: -160px;
     top: -300px;
     border-radius: 50%;
     background: var(--ci-glow);

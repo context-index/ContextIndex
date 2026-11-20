@@ -11,7 +11,7 @@
     border: 1px solid var(--ci-border-strong);
     background: var(--ci-surface);
     color: var(--ci-text);
-    text-align: left;
+    text-align: start;
 }
 .ci-switcher-wrap ::deep .ci-switcher:hover { border-color: var(--ci-control-border); }
 .ci-switcher-mark {

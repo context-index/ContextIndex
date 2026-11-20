@@ -111,7 +111,7 @@
                         var outgoing = e.Source == node.Id;
                         <li>
                             <span class="ci-small ci-break">
-                                @(outgoing ? "→" : "←") <span class="ci-mono">@e.Kind.Replace('_', ' ')</span>
+                                <span class="ci-flip-rtl">@(outgoing ? "→" : "←")</span> <span class="ci-mono">@e.Kind.Replace('_', ' ')</span>
                                 <button type="button" class="gx-link" @onclick="() => OnSelectNode.InvokeAsync(outgoing ? e.Target : e.Source)">@NodeLabel(outgoing ? e.Target : e.Source)</button>
                                 @if (e.Count > 1)
                                 {

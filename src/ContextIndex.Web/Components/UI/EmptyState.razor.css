@@ -9,7 +9,7 @@
     border-radius: var(--ci-radius-lg);
     background: var(--ci-inset);
 }
-.ci-empty-compact { flex-direction: row; text-align: left; align-items: center; padding: 14px 16px; gap: 12px; }
+.ci-empty-compact { flex-direction: row; text-align: start; align-items: center; padding: 14px 16px; gap: 12px; }
 .ci-empty-icon {
     width: 44px;
     height: 44px;
@@ -26,4 +26,4 @@
 .ci-empty-title { font-weight: 600; color: var(--ci-text-strong); }
 .ci-empty-desc { color: var(--ci-text-2); font-size: var(--ci-text-md); }
 .ci-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
-.ci-empty-compact .ci-empty-actions { margin: 0 0 0 auto; }
+.ci-empty-compact .ci-empty-actions { margin: 0; margin-inline-start: auto; }

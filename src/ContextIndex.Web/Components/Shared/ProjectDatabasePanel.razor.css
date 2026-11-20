@@ -5,4 +5,4 @@
 .ci-subheading { font-size: var(--ci-text-sm); font-weight: 600; margin: var(--ci-space-3) 0 var(--ci-space-2); color: var(--ci-text-2); }
 .ci-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ci-list > li { flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--ci-border-subtle); }
-.ci-list-plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.ci-list-plain { margin: 0; padding-inline-start: 1.1em; display: flex; flex-direction: column; gap: 4px; }

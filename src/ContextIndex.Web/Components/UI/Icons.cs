@@ -106,4 +106,16 @@ public static class Icons
     public const string Gauge = "M4.5 17a8 8 0 1 1 15 0M12 13l3.5-4M12 13h.01";
     public const string Activity = "M3 12h3l2-5 3 10 3-7 2 2h5";
     public const string Timer = "M12 6a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM12 9.5v3.5l2 1.5M10 3h4";
+
+    /// <summary>
+    /// Icons that point in the reading direction (arrows, chevrons, collapse/expand, send, sign-out): <see cref="Icon"/> marks
+    /// them so right-to-left pages mirror them (css/rtl.css).
+    /// </summary>
+    private static readonly HashSet<string> Directional = new(StringComparer.Ordinal)
+    {
+        ArrowRight, ArrowLeft, ChevronRight, ChevronLeft, Collapse, Expand, Send, Logout,
+    };
+
+    /// <summary>True for an icon that is mirrored in right-to-left layouts.</summary>
+    public static bool IsDirectional(string? path) => path is not null && Directional.Contains(path);
 }
