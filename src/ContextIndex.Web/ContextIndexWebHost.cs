@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
@@ -306,10 +305,10 @@ public static class ContextIndexWebHost
         });
         app.UseRequestLocalization(o =>
         {
-            var cultures = new[] { new CultureInfo("en"), new CultureInfo("de") };
-            o.DefaultRequestCulture = new RequestCulture("en");
-            o.SupportedCultures = cultures;
-            o.SupportedUICultures = cultures;
+            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default.
+            o.DefaultRequestCulture = new RequestCulture(UiLanguages.DefaultCode);
+            o.SupportedCultures = UiLanguages.FormattingCultures();
+            o.SupportedUICultures = UiLanguages.UiCultures();
         });
         app.UseStaticFiles();
         // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
