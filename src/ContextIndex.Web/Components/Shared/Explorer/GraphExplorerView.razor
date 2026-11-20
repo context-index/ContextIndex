@@ -1,0 +1,351 @@
+@using ContextIndex.Modules.Knowledge
+@using ContextIndex.Modules.Knowledge.Explorer
+@inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
+@* The explorer workbench shared by the four views: find, filter and group (client side), graph canvas or accessible table,
+   evidence panel for the selected node or relationship, expand/focus actions (server side, raised to the page) and Mermaid
+   export of exactly what is shown. *@
+<div class="gx-view" data-testid="graph-explorer" data-view="@View">
+    <div class="gx-toolbar">
+        <form class="gx-find" role="search" @onsubmit="FindAsync" @onsubmit:preventDefault="true" aria-label="@L["GxFindNode"]">
+            <SearchField Label="@L["GxFindNode"]" Value="@search" ValueChanged="SearchChanged" Placeholder="@L["GxFindPlaceholder"]" Large="false"
+                         ShortcutTarget="false" ShowShortcut="false" MaxLength="200" data-testid="graph-find" />
+            <Button Type="submit" Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Search">@L["GxFind"]</Button>
+            @if (matches is not null)
+            {
+                <span class="gx-find-result ci-small" role="status" data-testid="graph-find-result">@L["GxMatches", matches.Count]</span>
+            }
+        </form>
+        <div class="gx-toolbar-group">
+            <Select TValue="string" Label="@L["GxGroupBy"]" Value="@groupBy" ValueChanged="GroupByChanged" Class="gx-groupby" data-testid="graph-groupby">
+                <SelectOption Value="@ExplorerGrouping.Structure">@L["GxGroupStructure"]</SelectOption>
+                <SelectOption Value="@ExplorerGrouping.Project">@L["GxGroupProject"]</SelectOption>
+                <SelectOption Value="@ExplorerGrouping.Kind">@L["GxGroupKind"]</SelectOption>
+                <SelectOption Value="@ExplorerGrouping.None">@L["GxGroupNone"]</SelectOption>
+            </Select>
+            <Select TValue="string" Label="@L["GxShowCertainty"]" Value="@shownCertainty" ValueChanged="CertaintyChanged" Class="gx-certainty" data-testid="graph-certainty-filter">
+                <SelectOption Value="@("unknown")">@L["GxCertaintyAllLoaded"]</SelectOption>
+                <SelectOption Value="@("inferred")">@L["GxCertaintyUpToInferred"]</SelectOption>
+                <SelectOption Value="@("documented")">@L["GxCertaintyUpToDocumented"]</SelectOption>
+                <SelectOption Value="@("verified")">@L["GxCertaintyVerifiedOnly"]</SelectOption>
+            </Select>
+        </div>
+        <div class="gx-toolbar-actions">
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Collapse" OnClick="CollapseAll" Disabled="@(!HasGroups)" data-testid="graph-collapse-all">@L["CollapseAll"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Expand" OnClick="ExpandAll" Disabled="@(collapsed.Count == 0)" data-testid="graph-expand-all">@L["ExpandAll"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => mermaidOpen = true" Disabled="@(Graph is null)" data-testid="graph-mermaid">@L["GxExportMermaid"]</Button>
+            <TabBar Label="@L["GraphView"]" Items="modeTabs" Active="@mode" ActiveChanged="ModeChanged" PanelId="@panelId" IdPrefix="@tabPrefix" />
+        </div>
+    </div>
+
+    @if (Graph is not null && (Graph.NodeKinds.Count > 1 || Projects.Count > 1))
+    {
+        <div class="gx-filters">
+            @if (Graph.NodeKinds.Count > 1)
+            {
+                <div class="gx-chips" role="group" aria-label="@L["GxEntityKinds"]" data-testid="graph-kind-filter">
+                    <span class="ci-label">@L["GxEntityKinds"]</span>
+                    @foreach (var kind in Graph.NodeKinds)
+                    {
+                        var shown = !hiddenKinds.Contains(kind);
+                        <FilterChip Label="@kind" Mono="true" Pressed="shown" OnClick="() => ToggleKind(kind)" />
+                    }
+                </div>
+            }
+            @if (Projects.Count > 1)
+            {
+                <div class="gx-chips" role="group" aria-label="@L["Projects"]" data-testid="graph-project-filter">
+                    <span class="ci-label">@L["Projects"]</span>
+                    @foreach (var project in Projects)
+                    {
+                        var shown = !hiddenProjects.Contains(project);
+                        <FilterChip Label="@project" Mono="true" Pressed="shown" OnClick="() => ToggleProject(project)" />
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <div class="gx-main">
+        <div id="@panelId" class="gx-stage" role="tabpanel" aria-labelledby="@($"{tabPrefix}-{mode}")">
+            @if (Graph is null)
+            {
+                @if (Loading)
+                {
+                    <Skeleton Lines="10" Label="@L["Loading"]" />
+                }
+                else
+                {
+                    <EmptyState Icon="@Icons.Graph" Title="@L["GxEmptyTitle"]" Description="@EmptyHint" />
+                }
+            }
+            else if (display.Nodes.Count == 0)
+            {
+                <EmptyState Icon="@Icons.Graph" Title="@L["GxNoNodes"]" Description="@L["GxNoNodesHint"]" />
+            }
+            else if (mode == "graph")
+            {
+                <div class="gx-canvas-wrap">
+                    <GraphCanvas Display="display" Layout="@CanvasLayout" LayoutKey="@LayoutKey" SelectedId="@(selectedNode ?? selectedEdge)" HighlightIds="matches"
+                                 AriaLabel="@L["GxCanvasLabel", Title ?? View]" LabelOf="LabelOf" OnNodeSelected="SelectNodeAsync" OnEdgeSelected="SelectEdgeAsync"
+                                 OnNodeExpand="ExpandFromCanvasAsync" OnCleared="ClearSelection" />
+                </div>
+                <div class="gx-narrow">
+                    <Callout Tone="Tone.Info" Dense="true">@L["GraphNarrowFallback"]</Callout>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.ListIcon" OnClick="@(() => ModeChanged("table"))">@L["GxShowTable"]</Button>
+                </div>
+            }
+            else
+            {
+                <ExplorerTable Display="display" SelectedId="@(selectedNode ?? selectedEdge)" LabelOf="LabelOf" OnNodeSelected="SelectNodeAsync" OnEdgeSelected="SelectEdgeAsync" />
+            }
+            @if (Graph is not null)
+            {
+                <div class="gx-legend" aria-label="@L["Legend"]">
+                    <span><span class="gx-line gx-line-verified" aria-hidden="true"></span>@L["LegendVerified"]</span>
+                    <span><span class="gx-line gx-line-documented" aria-hidden="true"></span>@L["LegendDocumented"]</span>
+                    <span><span class="gx-line gx-line-inferred" aria-hidden="true"></span>@L["LegendInferred"]</span>
+                    <span><span class="gx-line gx-line-declared" aria-hidden="true"></span>@L["GxLegendDeclared"]</span>
+                    <span><span class="gx-line gx-line-cycle" aria-hidden="true"></span>@L["GxLegendCycle"]</span>
+                    <span><span class="gx-box gx-box-collapsed" aria-hidden="true"></span>@L["GxLegendCollapsed"]</span>
+                    <span class="gx-legend-count" data-testid="graph-counts">@L["GxShownCounts", display.Nodes.Count, display.Edges.Count]</span>
+                    @if (display.HiddenNodes > 0 || display.HiddenEdges > 0)
+                    {
+                        <span class="gx-legend-count">@L["GxHiddenCounts", display.HiddenNodes, display.HiddenEdges]</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <aside class="gx-side" aria-label="@L["Evidence"]">
+            <ExplorerEvidencePanel Graph="Graph" Display="display" View="@View" NodeId="@selectedNode" EdgeId="@selectedEdge" LabelOf="LabelOf" LoadExcerpt="LoadExcerpt"
+                              Collapsed="collapsed" OnExpand="RaiseExpandAsync" OnFocus="RaiseFocusAsync" OnToggleGroup="ToggleGroup" OnSelectNode="SelectNodeAsync" />
+        </aside>
+    </div>
+</div>
+
+<Dialog @bind-Open="mermaidOpen" Title="@L["GxMermaidTitle"]" Description="@L["GxMermaidHint"]" Icon="@Icons.Download" Size="DialogSize.Large" TestId="graph-mermaid-dialog">
+    <ChildContent>
+        @if (mermaidOpen && Graph is not null)
+        {
+            <CodeBlock Code="@MermaidText" Title="@L["MermaidSource"]" MaxHeight="420px" TestId="graph-mermaid-source" />
+        }
+    </ChildContent>
+    <Footer>
+        @if (Graph is not null)
+        {
+            <CopyButton Text="@MermaidText" Label="@L["CopyMermaid"]" Variant="ButtonVariant.Secondary" Size="ControlSize.Medium" />
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="DownloadMermaidAsync">@L["DownloadMermaid"]</Button>
+        }
+    </Footer>
+</Dialog>
+
+@code {
+    private readonly string panelId = UiIds.Next("gxp");
+    private readonly string tabPrefix = UiIds.Next("gxt");
+    private IReadOnlyList<TabItem> modeTabs = [];
+    private string mode = "graph";
+    private string groupBy = ExplorerGrouping.Structure;
+    private string shownCertainty = "unknown";
+    private readonly HashSet<string> collapsed = new(StringComparer.Ordinal);
+    private readonly HashSet<string> hiddenKinds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> hiddenProjects = new(StringComparer.Ordinal);
+    private DisplayGraph display = DisplayGraph.Empty;
+    private ExplorerGraph? builtFor;
+    private string? selectedNode;
+    private string? selectedEdge;
+    private string? search;
+    private IReadOnlyList<string>? matches;
+    private bool mermaidOpen;
+    private bool narrowChecked;
+
+    /// <summary>files, architecture, knowledge or cross-project.</summary>
+    [Parameter, EditorRequired] public string View { get; set; } = ExplorerViews.Architecture;
+    [Parameter] public ExplorerGraph? Graph { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? EmptyHint { get; set; }
+    /// <summary>Layout cache key (view + parameters that change the node set).</summary>
+    [Parameter] public string LayoutKey { get; set; } = "default";
+    /// <summary>Loads a few lines of source around evidence (read-only), or null.</summary>
+    [Parameter] public Func<EntityLocation, Task<DocumentContent?>>? LoadExcerpt { get; set; }
+    /// <summary>Load more around a node (server side): directories and groups, a file's dependencies, an entity's neighbours.</summary>
+    [Parameter] public EventCallback<ExplorerExpansion> OnExpand { get; set; }
+    /// <summary>Centre the view on a node (new focus).</summary>
+    [Parameter] public EventCallback<ExplorerNode> OnFocus { get; set; }
+
+    private IReadOnlyList<string> Projects => Graph?.Nodes.Where(n => n.ProjectId is not null).Select(n => n.ProjectId!).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() ?? [];
+
+    private bool HasGroups => display.Nodes.Any(n => n.IsGroup && !n.Collapsed);
+
+    private string CanvasLayout => View == ExplorerViews.Knowledge && display.Nodes.All(n => n.Parent is null) ? "breadthfirst" : "cose";
+
+    private string MermaidText => Graph is null ? "" : ExplorerMermaid.Render(ExplorerDisplay.ToGraph(Graph, display));
+
+    protected override void OnParametersSet()
+    {
+        modeTabs = [new("graph", L["GraphTab"], Icon: Icons.Graph), new("table", L["GxTableTab"], Icon: Icons.Table)];
+        if (Graph is not null && !ReferenceEquals(builtFor, Graph))
+        {
+            builtFor = Graph;
+            // Groups the user collapsed stay collapsed when they still exist.
+            collapsed.IntersectWith(Graph.Nodes.Where(n => n.IsGroup).Select(n => n.Id));
+            Rebuild();
+            if (selectedNode is not null && display.Nodes.All(n => n.Id != selectedNode)) selectedNode = null;
+            if (selectedEdge is not null && display.Edges.All(e => e.Id != selectedEdge)) selectedEdge = null;
+            selectedNode ??= selectedEdge is null ? Graph.FocusId is { } focus && display.Nodes.Any(n => n.Id == focus) ? focus : null : null;
+        }
+        else if (Graph is null)
+        {
+            builtFor = null;
+            display = DisplayGraph.Empty;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (narrowChecked || Graph is null) return;
+        narrowChecked = true;
+        try
+        {
+            // Small screens get the table (the canvas needs room); the graph tab stays available.
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/graph-explorer.js");
+            if (await module.InvokeAsync<bool>("isNarrow"))
+            {
+                mode = "table";
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+        }
+    }
+
+    private void Rebuild()
+    {
+        if (Graph is null) return;
+        display = ExplorerDisplay.Build(Graph, new ExplorerDisplayOptions
+        {
+            GroupBy = groupBy, Collapsed = collapsed, HiddenKinds = hiddenKinds, HiddenProjects = hiddenProjects, MinimumCertainty = shownCertainty,
+        });
+        matches = string.IsNullOrWhiteSpace(search) ? null : ExplorerDisplay.Search(display, search);
+    }
+
+    /// <summary>Localized labels of synthetic groups (database objects).</summary>
+    private string LabelOf(ExplorerNode node) => node.Category == ExplorerCategories.Module && node.Kind == "database" && node.Id.StartsWith("g:", StringComparison.Ordinal)
+        ? L["GxDatabaseObjects"]
+        : node.Label;
+
+    private void SearchChanged(string? value)
+    {
+        search = value;
+        if (string.IsNullOrWhiteSpace(value)) matches = null;
+    }
+
+    private Task FindAsync()
+    {
+        matches = string.IsNullOrWhiteSpace(search) ? null : ExplorerDisplay.Search(display, search);
+        if (matches is { Count: > 0 }) return SelectNodeAsync(matches[0]);
+        return Task.CompletedTask;
+    }
+
+    private void GroupByChanged(string? value)
+    {
+        groupBy = value ?? ExplorerGrouping.Structure;
+        collapsed.Clear();
+        Rebuild();
+    }
+
+    private void CertaintyChanged(string? value)
+    {
+        shownCertainty = value ?? "unknown";
+        Rebuild();
+    }
+
+    private void ToggleKind(string kind)
+    {
+        if (!hiddenKinds.Remove(kind)) hiddenKinds.Add(kind);
+        Rebuild();
+    }
+
+    private void ToggleProject(string project)
+    {
+        if (!hiddenProjects.Remove(project)) hiddenProjects.Add(project);
+        Rebuild();
+    }
+
+    private void ToggleGroup(string id)
+    {
+        if (!collapsed.Remove(id)) collapsed.Add(id);
+        Rebuild();
+    }
+
+    private void CollapseAll()
+    {
+        // Collapse the outermost expanded groups (their nested groups disappear with them).
+        foreach (var node in display.Nodes.Where(n => n.IsGroup && !n.Collapsed && (n.Parent is null || display.Nodes.All(p => p.Id != n.Parent))))
+            collapsed.Add(node.Id);
+        Rebuild();
+    }
+
+    private void ExpandAll()
+    {
+        collapsed.Clear();
+        Rebuild();
+    }
+
+    private void ModeChanged(string value) => mode = value;
+
+    private Task SelectNodeAsync(string id)
+    {
+        selectedNode = id;
+        selectedEdge = null;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task SelectEdgeAsync(string id)
+    {
+        selectedEdge = id;
+        selectedNode = null;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void ClearSelection()
+    {
+        selectedNode = null;
+        selectedEdge = null;
+        StateHasChanged();
+    }
+
+    /// <summary>Double-click or Enter on the canvas: open a collapsed group (client side) or load more (server side).</summary>
+    private async Task ExpandFromCanvasAsync(string id)
+    {
+        selectedNode = id;
+        selectedEdge = null;
+        if (collapsed.Contains(id))
+        {
+            collapsed.Remove(id);
+            Rebuild();
+            return;
+        }
+        var node = Graph?.Nodes.FirstOrDefault(n => n.Id == id);
+        if (node is { Expandable: true }) await RaiseExpandAsync(new ExplorerExpansion(node, "both"));
+    }
+
+    private Task RaiseExpandAsync(ExplorerExpansion expansion) => OnExpand.InvokeAsync(expansion);
+
+    private Task RaiseFocusAsync(ExplorerNode node) => OnFocus.InvokeAsync(node);
+
+    private async Task DownloadMermaidAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("ci.downloadText", $"graph-{View}.mmd", "text/plain", MermaidText);
+        }
+        catch (JSException)
+        {
+        }
+    }
+}

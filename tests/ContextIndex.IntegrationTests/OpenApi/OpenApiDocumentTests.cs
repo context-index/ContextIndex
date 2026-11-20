@@ -63,6 +63,8 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
         var operations = Operations().ToDictionary(o => o.Key, o => o.Operation);
         Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operations["GET /api/v1/search"]).Order(StringComparer.Ordinal));
         Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operations["GET /api/v1/graph/impact"]).Order(StringComparer.Ordinal));
+        foreach (var view in new[] { "files", "architecture", "knowledge", "cross-project", "{view}/mermaid" })
+            Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operations["GET /api/v1/graph/explorer/" + view]).Order(StringComparer.Ordinal));
         Assert.Equal(["Cookie"], Schemes(operations["PUT /api/v1/admin/settings"]));
         Assert.Equal(["Cookie"], Schemes(operations["POST /api/v1/manage/projects"]));
         Assert.Equal(["Cookie"], Schemes(operations["POST /api/v1/account/api-keys"]));
@@ -92,6 +94,11 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
         }
         var search = Operations().Single(o => o.Key == "GET /api/v1/search").Operation.GetProperty("responses").GetProperty("200");
         Assert.Contains("SearchResponse", search.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+        var explorer = Operations().Single(o => o.Key == "GET /api/v1/graph/explorer/knowledge").Operation;
+        Assert.Contains("ExplorerGraph", explorer.GetProperty("responses").GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+        var parameters = explorer.GetProperty("parameters").EnumerateArray().Select(p => p.GetProperty("name").GetString()).ToList();
+        foreach (var name in new[] { "project", "focus", "expand", "depth", "direction", "kind", "relationKind", "minimumCertainty", "branch", "maxNodes", "maxEdges" })
+            Assert.Contains(name, parameters);
         var settings = Operations().Single(o => o.Key == "GET /api/v1/admin/settings").Operation.GetProperty("responses").GetProperty("200");
         Assert.Contains("SystemSettings", settings.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
     }

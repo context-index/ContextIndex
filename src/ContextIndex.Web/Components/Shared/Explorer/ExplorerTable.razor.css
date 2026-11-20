@@ -1,0 +1,4 @@
+.gx-link { border: 0; background: transparent; padding: 0; color: var(--ci-accent-text); font: inherit; text-align: left; cursor: pointer; }
+.gx-link:hover { color: var(--ci-accent-hover); text-decoration: underline; }
+.gx-link:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; border-radius: 2px; }
+.gx-link[aria-pressed="true"] { color: var(--ci-text-strong); font-weight: 600; }

@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -7,6 +7,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Documents;
+using ContextIndex.Modules.Knowledge.Explorer;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Knowledge.Hierarchy;
 using ContextIndex.Modules.Knowledge.Projects;
@@ -229,6 +230,55 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Project id (optional).")] string? projectId = null,
         CancellationToken cancellationToken = default) =>
         RunAsync("get_indexing_status", (scope, sp) => sp.GetRequiredService<IndexStatusService>().GetAsync(scope, projectId, 10, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_architecture_map", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Architecture map of one or more projects: applications, modules (top-level folders), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large modules are collapsed (pass their ids in expand).")]
+    public Task<ExplorerGraph> GetArchitectureMap(
+        [Description("Restrict to these projects (default: all readable).")] string[]? projectIds = null,
+        [Description("Module or group ids to expand (from a previous result).")] string[]? expand = null,
+        [Description("Maximum nodes (default 150, capped by the server).")] int? maxNodes = null,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_architecture_map", (scope, sp) => sp.GetRequiredService<GraphExplorerService>().GetAsync(scope, ExplorerViews.Architecture, new ExplorerRequest
+        {
+            Projects = projectIds, Expand = expand, MaxNodes = maxNodes, MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_file_dependencies", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("File-level dependencies of one file: the files it depends on (imports, references, calls, inheritance, mappings, documentation links), the database objects it reads or writes, and the files and linked projects that depend on it. Every edge aggregates entity relations with a count and its strongest evidence (path, lines, certainty).")]
+    public Task<ExplorerGraph> GetFileDependencies(
+        [Description("Project id.")] string projectId,
+        [Description("File path within the project (source/path or path), or document key.")] string path,
+        [Description("both (default), outgoing or incoming.")] string direction = "both",
+        [Description("Maximum nodes (default 150, capped by the server).")] int? maxNodes = null,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_file_dependencies", (scope, sp) => sp.GetRequiredService<GraphExplorerService>().GetAsync(scope, ExplorerViews.Files, new ExplorerRequest
+        {
+            Projects = [projectId], Focus = path, Direction = direction, MaxNodes = maxNodes, MinimumCertainty = minimumCertainty, Branch = branch,
+            ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
+        }, cancellationToken), cancellationToken);
+
+    [McpServerTool(Name = "get_cross_project_map", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Cross-project map: the readable projects (each in its own database), the project links configured between them and the relations the linker resolved from one project into another, aggregated per project pair and kind. With focusProjectId the cross-project relations of that project are listed entity by entity. Entities of different projects are never merged; name-only resolutions and endpoint contract matches are inferred.")]
+    public Task<ExplorerGraph> GetCrossProjectMap(
+        [Description("Restrict to these projects (default: all readable).")] string[]? projectIds = null,
+        [Description("Project whose cross-project relations are shown entity by entity.")] string? focusProjectId = null,
+        [Description(MinimumCertaintyDescription)] string? minimumCertainty = null,
+        [Description(BranchDescription)] string? branch = null,
+        [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
+        [Description(CommittedOnlyDescription)] bool committedOnly = false,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_cross_project_map", (scope, sp) => sp.GetRequiredService<GraphExplorerService>().GetAsync(scope, ExplorerViews.CrossProject, new ExplorerRequest
+        {
+            Projects = projectIds, Focus = focusProjectId, MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
+        }, cancellationToken), cancellationToken);
 
     private const string MinimumCertaintyDescription =
         "Weakest certainty to include: verified, documented (default: verified + documented) or inferred. Overrides includeInferred when set.";

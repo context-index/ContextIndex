@@ -553,6 +553,16 @@ public sealed class KnowledgeStoreRouter(
         return results.Count == 1 ? rows.ToList() : rows.OrderBy(r => r.Id).Take(query.Limit).ToList();
     }
 
+    public async Task<IReadOnlyList<RelationRecord>> GetCrossProjectRelationsAsync(CrossProjectRelationQuery query, CancellationToken cancellationToken)
+    {
+        // Each project's database answers for its own relations; with a failure collector, unavailable databases are reported and skipped.
+        var results = await FanOutAsync(query.ProjectIds, query.Failures,
+            (store, group, ct) => store.GetCrossProjectRelationsAsync(query with { ProjectIds = group.Projects, Failures = null }, ct), cancellationToken);
+        var rows = results.SelectMany(r => r.Result.Select(x => r.Group.Slot == 0 ? x
+            : x with { Id = KnowledgeIds.Encode(r.Group.Slot, x.Id), DocumentId = KnowledgeIds.Encode(r.Group.Slot, x.DocumentId) }));
+        return rows.OrderBy(r => r.ProjectId, StringComparer.Ordinal).ThenBy(r => r.Id).ToList();
+    }
+
     public async Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken)
     {
         var (handle, slot) = await OpenProjectAsync(projectId, cancellationToken);

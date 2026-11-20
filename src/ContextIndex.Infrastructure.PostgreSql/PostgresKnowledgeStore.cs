@@ -679,6 +679,24 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
         return (await ReadAsync<KnowledgeRows.RelationRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
     }
 
+    public async Task<IReadOnlyList<RelationRecord>> GetCrossProjectRelationsAsync(CrossProjectRelationQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0) return [];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand { Connection = connection };
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id " +
+            "WHERE r.project_id = ANY(@projects) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND r.kind <> 'contains' AND r.certainty <= @certainty");
+        Add(command, "projects", query.ProjectIds.ToArray());
+        Add(command, "certainty", (int)query.MaxCertainty);
+        if (query.TargetProjectIds is { Count: > 0 }) { sql.Append(" AND r.resolved_project_id = ANY(@targets)"); Add(command, "targets", query.TargetProjectIds.ToArray()); }
+        if (query.Kinds is { Count: > 0 }) { sql.Append(" AND r.kind = ANY(@kinds)"); Add(command, "kinds", query.Kinds.ToArray()); }
+        AppendEvidence(sql, command, query.Evidence);
+        sql.Append(" ORDER BY r.id LIMIT @limit");
+        Add(command, "limit", Math.Clamp(query.Limit, 1, 50000));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.RelationRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
     public async Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

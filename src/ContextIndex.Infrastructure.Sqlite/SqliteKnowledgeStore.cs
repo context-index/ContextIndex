@@ -753,6 +753,24 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         return (await ReadAsync<KnowledgeRows.RelationRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
     }
 
+    public async Task<IReadOnlyList<RelationRecord>> GetCrossProjectRelationsAsync(CrossProjectRelationQuery query, CancellationToken cancellationToken)
+    {
+        if (query.ProjectIds.Count == 0) return [];
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        var projects = AddList(command, "$p", query.ProjectIds.Cast<object>());
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id " +
+            $"WHERE r.project_id IN ({projects}) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND r.kind <> 'contains' AND r.certainty <= $certainty");
+        command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
+        if (query.TargetProjectIds is { Count: > 0 }) sql.Append(" AND r.resolved_project_id IN (").Append(AddList(command, "$q", query.TargetProjectIds.Cast<object>())).Append(')');
+        if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
+        AppendEvidence(sql, command, query.Evidence);
+        sql.Append(" ORDER BY r.id LIMIT $limit");
+        command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 50000));
+        command.CommandText = sql.ToString();
+        return (await ReadAsync<KnowledgeRows.RelationRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
     public async Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);

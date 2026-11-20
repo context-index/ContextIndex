@@ -50,6 +50,13 @@ public interface IKnowledgeIndexReader
     Task<IReadOnlyList<DocumentRecord>> ListDocumentsAsync(DocumentListQuery query, CancellationToken cancellationToken);
     Task<IReadOnlyList<EntityRecord>> FindEntitiesAsync(EntityQuery query, CancellationToken cancellationToken);
     Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken);
+    /// <summary>
+    /// Relations of the queried projects that the linker resolved, through a project link, to an entity of another project
+    /// (explicit cross-project resolution; <see cref="RelationRecord.ResolvedProjectId"/> differs from the relation's project).
+    /// Ordered by id and bounded by <see cref="CrossProjectRelationQuery.Limit"/> per database.
+    /// </summary>
+    Task<IReadOnlyList<RelationRecord>> GetCrossProjectRelationsAsync(CrossProjectRelationQuery query, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("Cross-project relation queries are not supported by this knowledge reader.");
     Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken);
     Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken);
     Task<StorageInfo> GetStorageInfoAsync(CancellationToken cancellationToken);

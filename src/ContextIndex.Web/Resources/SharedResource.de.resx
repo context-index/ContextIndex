@@ -1886,11 +1886,11 @@
   <data name="ModelBadgeBest" xml:space="preserve"><value>Beste Qualität, auch für Code</value></data>
   <data name="ModelBadgeLarge" xml:space="preserve"><value>Hohe Qualität, groß</value></data>
   <data name="LicenseAcceptanceRequired" xml:space="preserve"><value>Lizenzzustimmung erforderlich</value></data>
-  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Am kleinsten und schnellsten (68 Chunks/s auf der Referenz-CPU); Basisqualität (hybride Suche: Recall@10 95,5 %, MRR@10 0,687). Gut für große Repositories und langsamere Rechner.</value></data>
+  <data name="ModelAdvice_multilingual_e5_small" xml:space="preserve"><value>Am kleinsten und schnellsten (66 Chunks/s auf der Referenz-CPU); Basisqualität (hybride Suche: Recall@10 95,5 %, MRR@10 0,687). Gut für große Repositories und langsamere Rechner.</value></data>
   <data name="ModelAdvice_embeddinggemma_300m" xml:space="preserve"><value>Beste gemessene Qualität, auch für Quellcode (MRR@10 0,795 semantisch / 0,761 hybrid, semantischer Recall@10 99,1 %); etwa 4× langsamer als der Standard. Erfordert die Zustimmung zu den Gemma-Nutzungsbedingungen.</value></data>
-  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Modell in voller Genauigkeit (2,4 GB); gemessen schwächer als EmbeddingGemma und Arctic Embed (hybrid MRR@10 0,720) und auf der CPU das langsamste Modell (etwa 17× langsamer als der Standard). Nur mit GPU-Beschleunigung oder für sehr lange Eingaben sinnvoll.</value></data>
-  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>Hohe Qualität (hybride Suche: Recall@10 98,2 %, MRR@10 0,741), aber ein 2,3-GB-Modell in voller Genauigkeit, auf der CPU etwa 15× langsamer als der Standard. Vor allem für GPUs oder sehr lange Eingaben.</value></data>
-  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praktisch die Qualität von EmbeddingGemma (semantischer Recall@10 100 %, MRR@10 0,787) unter der freizügigen Apache-2.0-Lizenz; etwa 8× langsamer als der Standard.</value></data>
+  <data name="ModelAdvice_qwen3_embedding_0_6b" xml:space="preserve"><value>Modell in voller Genauigkeit (2,4 GB); gemessen schwächer als EmbeddingGemma und Arctic Embed (hybrid MRR@10 0,720) und auf der CPU das langsamste Modell (etwa 23× langsamer als der Standard). Nur mit GPU-Beschleunigung oder für sehr lange Eingaben sinnvoll.</value></data>
+  <data name="ModelAdvice_bge_m3" xml:space="preserve"><value>Hohe Qualität (hybride Suche: Recall@10 98,2 %, MRR@10 0,741), aber ein 2,3-GB-Modell in voller Genauigkeit, auf der CPU etwa 17× langsamer als der Standard. Vor allem für GPUs oder sehr lange Eingaben.</value></data>
+  <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praktisch die Qualität von EmbeddingGemma (semantischer Recall@10 100 %, MRR@10 0,787) unter der freizügigen Apache-2.0-Lizenz; etwa 7× langsamer als der Standard.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Nur für GPU-Beschleunigung (DirectML): Auf der CPU ist das int8-Standardmodell schneller. Nicht Teil des Qualitätsvergleichs.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Das Standardmodell in halber Genauigkeit für GPU-Inferenz (DirectML unter Windows); seine Vektoren bilden einen eigenen Vektorraum. Etwa 252 MB.</value></data>
   <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell (rund 100 Sprachen, u. a. Deutsch, Englisch, Französisch, Italienisch). Für CPU-Inferenz quantisiert; etwa 118 MB.</value></data>
@@ -1903,7 +1903,7 @@
   <data name="ModelSizes" xml:space="preserve"><value>Download {0} · auf dem Datenträger {1}</value></data>
   <data name="ModelLicense" xml:space="preserve"><value>Lizenz</value></data>
   <data name="ModelMeasured" xml:space="preserve"><value>gemessen: Recall@10 {0} · MRR@10 {1} (hybride Suche, Evaluationsdatensatz)</value></data>
-  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} Chunks/s auf diesem Rechner – grobe Schätzung aus {1} Chunks/s, gemessen auf einer Referenz-CPU mit 24 Threads unter Last; zum relativen Vergleich der Modelle</value></data>
+  <data name="ModelSpeed" xml:space="preserve"><value>≈ {0} Chunks/s auf diesem Rechner – grobe Schätzung aus {1} Chunks/s, gemessen auf einer sonst unbelasteten Referenz-CPU mit 24 Threads, ein Modell nach dem anderen; die tatsächliche Geschwindigkeit hängt von CPU und Textlängen ab</value></data>
   <data name="ModelInUseBy" xml:space="preserve"><value>Verwendet von den Profilen: {0}</value></data>
   <data name="DeleteModel" xml:space="preserve"><value>Dateien löschen</value></data>
   <data name="DeleteModelNamed" xml:space="preserve"><value>Dateien von {0} löschen</value></data>
@@ -1926,7 +1926,7 @@
   <data name="UseModelSetDefault" xml:space="preserve"><value>Als Systemstandard festlegen (alle Projekte ohne eigenes Profil)</value></data>
   <data name="UseModelNoProjects" xml:space="preserve"><value>Noch kein Projekt verwendet dieses Profil. Legen Sie es als Standard fest oder wählen Sie es auf einer Projektseite aus.</value></data>
   <data name="UseModelAffected" xml:space="preserve"><value>{0} Projekt(e) verwenden dann dieses Modell: {1}</value></data>
-  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} Chunks brauchen neue Vektoren – geschätzte Dauer ≈ {1} auf diesem Rechner (grobe Schätzung aus unter Last gemessenen Geschwindigkeiten).</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} Chunks brauchen neue Vektoren – geschätzte Dauer ≈ {1} auf diesem Rechner (grobe Schätzung aus den gemessenen Referenzgeschwindigkeiten).</value></data>
   <data name="UseModelUpToDate" xml:space="preserve"><value>Alle Chunks haben bereits Vektoren dieses Modells.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Ein Modellwechsel erzeugt einen neuen Vektorraum; die betroffenen Projekte müssen neu eingebettet werden. Vektoren des bisherigen Modells bleiben erhalten, bis die tägliche Wartung Vektoren entfernt, die kein Profil mehr verwendet – ein Zurückwechseln davor erfordert keine Neuberechnung. Bis die neuen Vektoren vorliegen, findet die semantische Suche dieser Projekte nur bereits neu berechnete Chunks; die Stichwortsuche funktioniert weiter.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Jetzt neu berechnen (Indizierungsläufe für die betroffenen Projekte einreihen)</value></data>
@@ -2344,4 +2344,149 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>Release {0} veröffentlicht keine SHA256SUMS-Datei; der Download kann nicht geprüft werden und wurde nicht gestartet.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Diese Instanz läuft in einem Container: Aktualisieren Sie sie, indem Sie die Image-Version ändern (siehe Anleitung), nicht durch Herunterladen eines Archivs.</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>Ein Download läuft bereits.</value></data>
+  <!-- Architecture & graph explorer -->
+  <data name="NavGraphExplorer" xml:space="preserve"><value>Architektur- &amp; Graph-Explorer</value></data>
+  <data name="GxLandingSubtitle" xml:space="preserve"><value>Dateien, Architektur, Wissen und projektübergreifende Beziehungen als interaktive Graphen erkunden – ausschließlich aus indizierten, belegten Fakten.</value></data>
+  <data name="GxOpenView" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="GxEvidenceNote" xml:space="preserve"><value>Jede Beziehung verweist auf ihren Beleg (Datei, Zeilen, Sicherheit). Verifizierte, dokumentierte und abgeleitete Beziehungen werden unterschiedlich dargestellt; eine fehlende Kante beweist nicht, dass keine Abhängigkeit besteht.</value></data>
+  <data name="GxUnknownView" xml:space="preserve"><value>Diese Explorer-Ansicht gibt es nicht.</value></data>
+  <data name="GxViews" xml:space="preserve"><value>Explorer-Ansichten</value></data>
+  <data name="GxArchitectureTitle" xml:space="preserve"><value>Architekturkarte</value></data>
+  <data name="GxArchitectureDescription" xml:space="preserve"><value>Projekte, Module, Services, Endpunkte, Worker, Einstiegspunkte und Datenbanken – und wie sie miteinander kommunizieren.</value></data>
+  <data name="GxFilesTitle" xml:space="preserve"><value>Dateigraph</value></data>
+  <data name="GxFilesDescription" xml:space="preserve"><value>Verzeichnisse und Dateien eines Projekts mit Importen, Referenzen, Aufrufen, Datenbanknutzung und Dokumentationslinks.</value></data>
+  <data name="GxKnowledgeTitle" xml:space="preserve"><value>Wissensgraph</value></data>
+  <data name="GxKnowledgeDescription" xml:space="preserve"><value>Die Umgebung einer Entität: Features, Dokumente, Klassen, Methoden, Tabellen, Spalten, Schlüssel, Trigger, Endpunkte und Diagramme.</value></data>
+  <data name="GxCrossProjectTitle" xml:space="preserve"><value>Projektübergreifende Karte</value></data>
+  <data name="GxCrossProjectDescription" xml:space="preserve"><value>Projekte in ihren eigenen Datenbanken, konfigurierte Projektverknüpfungen und die zwischen ihnen aufgelösten Beziehungen.</value></data>
+  <data name="GxParameters" xml:space="preserve"><value>Graph-Parameter</value></data>
+  <data name="GxAllProjects" xml:space="preserve"><value>Alle lesbaren Projekte</value></data>
+  <data name="GxFolder" xml:space="preserve"><value>Ordner</value></data>
+  <data name="GxFolderPlaceholder" xml:space="preserve"><value>Quelle/Ordner (optional)</value></data>
+  <data name="GxFile" xml:space="preserve"><value>Datei</value></data>
+  <data name="GxFilePlaceholder" xml:space="preserve"><value>Quelle/Pfad/Datei.cs (optional)</value></data>
+  <data name="GxDetailsFor" xml:space="preserve"><value>Beziehungen des Projekts</value></data>
+  <data name="GxNoDetails" xml:space="preserve"><value>Nur Übersicht</value></data>
+  <data name="GxAnyBranch" xml:space="preserve"><value>Beliebiger Branch</value></data>
+  <data name="GxMaxNodes" xml:space="preserve"><value>Max. Knoten</value></data>
+  <data name="GxIncludeStructure" xml:space="preserve"><value>Struktur einbeziehen</value></data>
+  <data name="GxIncludeStructureHint" xml:space="preserve"><value>Auch Enthaltensein folgen: Tabelle → Spalten, Klasse → Member.</value></data>
+  <data name="GxShowGraph" xml:space="preserve"><value>Graph anzeigen</value></data>
+  <data name="GxResetExpansions" xml:space="preserve"><value>{0} Erweiterung(en) zurücksetzen</value></data>
+  <data name="GxOutgoing" xml:space="preserve"><value>Ausgehend</value></data>
+  <data name="GxIncoming" xml:space="preserve"><value>Eingehend</value></data>
+  <data name="GxErrorHint" xml:space="preserve"><value>Prüfen Sie Projekt, Datei oder Entität und versuchen Sie es erneut.</value></data>
+  <data name="GxNoProjects" xml:space="preserve"><value>Für den Dateigraphen ist kein lesbares Projekt verfügbar.</value></data>
+  <data name="GxProjectUnavailable" xml:space="preserve"><value>Projekt {0} konnte nicht gelesen werden ({1}); sein Teil des Graphen fehlt.</value></data>
+  <data name="GxLoadCancelled" xml:space="preserve"><value>Das Laden des Graphen wurde abgebrochen.</value></data>
+  <data name="GxTooManyExpansions" xml:space="preserve"><value>Höchstens {0} Knoten können erweitert werden. Setzen Sie die Erweiterungen zurück oder fokussieren Sie einen Knoten.</value></data>
+  <data name="GxFootnote" xml:space="preserve"><value>Berechnet in {0} ms aus Beziehungen der Sicherheit {1}.</value></data>
+  <data name="GxTruncatedNodes" xml:space="preserve"><value>{0} Knoten wurden am Knotenlimit von {1} weggelassen. Erweitern Sie weniger Knoten, filtern Sie oder erhöhen Sie das Limit.</value></data>
+  <data name="GxTruncatedEdges" xml:space="preserve"><value>{0} Beziehung(en) wurden weggelassen (Kantenlimit {1} oder weggelassene Knoten).</value></data>
+  <data name="GxScanLimit" xml:space="preserve"><value>Für dieses große Projekt wurde ein serverseitiges Abfragelimit erreicht; öffnen Sie einen Ordner oder fokussieren Sie eine Datei, um mehr zu sehen.</value></data>
+  <data name="GxDepthLimit" xml:space="preserve"><value>Das Tiefenlimit wurde erreicht; weiter entfernte Beziehungen können existieren.</value></data>
+  <data name="GxUnresolved" xml:space="preserve"><value>{0} Referenz(en) konnten keiner indizierten Entität zugeordnet werden und werden nicht angezeigt.</value></data>
+  <data name="GxExcludedInferred" xml:space="preserve"><value>{0} abgeleitete (mögliche) Beziehung(en) sind ausgeblendet; wählen Sie Abgeleitet als Mindestsicherheit, um sie zu prüfen.</value></data>
+  <data name="GxFiltered" xml:space="preserve"><value>{0} Knoten sind durch den Art-Filter ausgeblendet.</value></data>
+  <data name="GxCycles" xml:space="preserve"><value>{0} Abhängigkeitszyklen erkannt (hervorgehoben).</value></data>
+  <data name="GxFindNode" xml:space="preserve"><value>Knoten finden</value></data>
+  <data name="GxFindPlaceholder" xml:space="preserve"><value>Name, Schlüssel oder Pfad</value></data>
+  <data name="GxFind" xml:space="preserve"><value>Finden</value></data>
+  <data name="GxMatches" xml:space="preserve"><value>{0} Treffer</value></data>
+  <data name="GxGroupBy" xml:space="preserve"><value>Gruppieren nach</value></data>
+  <data name="GxGroupStructure" xml:space="preserve"><value>Struktur (Ordner, Module)</value></data>
+  <data name="GxGroupProject" xml:space="preserve"><value>Projekt</value></data>
+  <data name="GxGroupKind" xml:space="preserve"><value>Art</value></data>
+  <data name="GxGroupNone" xml:space="preserve"><value>Keine Gruppierung</value></data>
+  <data name="GxShowCertainty" xml:space="preserve"><value>Beziehungen anzeigen</value></data>
+  <data name="GxCertaintyAllLoaded" xml:space="preserve"><value>Alle geladenen</value></data>
+  <data name="GxCertaintyUpToInferred" xml:space="preserve"><value>Verifiziert, dokumentiert, abgeleitet</value></data>
+  <data name="GxCertaintyUpToDocumented" xml:space="preserve"><value>Verifiziert und dokumentiert</value></data>
+  <data name="GxCertaintyVerifiedOnly" xml:space="preserve"><value>Nur verifiziert</value></data>
+  <data name="GxExportMermaid" xml:space="preserve"><value>Mermaid-Export</value></data>
+  <data name="GxTableTab" xml:space="preserve"><value>Tabelle</value></data>
+  <data name="GxEntityKinds" xml:space="preserve"><value>Arten</value></data>
+  <data name="GxEmptyTitle" xml:space="preserve"><value>Noch kein Graph</value></data>
+  <data name="GxEmptyHint" xml:space="preserve"><value>Wählen Sie die Parameter und zeigen Sie den Graphen an.</value></data>
+  <data name="GxEmptyKnowledgeHint" xml:space="preserve"><value>Geben Sie einen Entitätsschlüssel oder Namen ein (zum Beispiel table:sales.orders oder OrderService), um seine Umgebung zu erkunden.</value></data>
+  <data name="GxNoNodes" xml:space="preserve"><value>Nichts anzuzeigen</value></data>
+  <data name="GxNoNodesHint" xml:space="preserve"><value>Die Filter blenden alle Knoten aus, oder nichts passt zu den Parametern.</value></data>
+  <data name="GxCanvasLabel" xml:space="preserve"><value>{0}: interaktiver Graph</value></data>
+  <data name="GxShowTable" xml:space="preserve"><value>Tabelle anzeigen</value></data>
+  <data name="GxLegendDeclared" xml:space="preserve"><value>Konfigurierte Projektverknüpfung</value></data>
+  <data name="GxLegendCycle" xml:space="preserve"><value>In einem Zyklus</value></data>
+  <data name="GxLegendCollapsed" xml:space="preserve"><value>Eingeklappte Gruppe</value></data>
+  <data name="GxShownCounts" xml:space="preserve"><value>{0} Knoten · {1} Beziehungen angezeigt</value></data>
+  <data name="GxHiddenCounts" xml:space="preserve"><value>{0} Knoten · {1} Beziehungen durch Filter ausgeblendet</value></data>
+  <data name="GxMermaidTitle" xml:space="preserve"><value>Mermaid-Export</value></data>
+  <data name="GxMermaidHint" xml:space="preserve"><value>Flussdiagramm genau des angezeigten Ausschnitts (Gruppen werden zu Subgraphen). In Markdown oder einen Mermaid-Editor einfügen.</value></data>
+  <data name="GxRelayout" xml:space="preserve"><value>Neu anordnen</value></data>
+  <data name="GxEdgeLabels" xml:space="preserve"><value>Kantenbeschriftungen</value></data>
+  <data name="GxKeyboardHint" xml:space="preserve"><value>Pfeiltasten wählen, Enter erweitert, + / - zoomen, 0 passt ein.</value></data>
+  <data name="GxGraphRole" xml:space="preserve"><value>Graph</value></data>
+  <data name="GxCanvasUnavailable" xml:space="preserve"><value>Die Graph-Zeichenfläche konnte in diesem Browser nicht gestartet werden; verwenden Sie die Tabellenansicht.</value></data>
+  <data name="GxEvidenceEmpty" xml:space="preserve"><value>Wählen Sie einen Knoten oder eine Beziehung, um den Beleg zu sehen.</value></data>
+  <data name="GxRoleCertainty" xml:space="preserve"><value>Rolle: {0}</value></data>
+  <data name="GxProjectFailed" xml:space="preserve"><value>Datenbank nicht verfügbar</value></data>
+  <data name="GxRelationCount" xml:space="preserve"><value>{0} Beziehung(en)</value></data>
+  <data name="GxDeclaredLink" xml:space="preserve"><value>Konfigurierte Verknüpfung</value></data>
+  <data name="GxInCycle" xml:space="preserve"><value>Zyklus</value></data>
+  <data name="GxAggregated" xml:space="preserve"><value>Zusammengefasst</value></data>
+  <data name="GxCrossBoundary" xml:space="preserve"><value>Überschreitet eine Grenze</value></data>
+  <data name="GxDefinedIn" xml:space="preserve"><value>Definiert in</value></data>
+  <data name="GxKey" xml:space="preserve"><value>Schlüssel</value></data>
+  <data name="GxMembers" xml:space="preserve"><value>Mitglieder</value></data>
+  <data name="GxGroupContents" xml:space="preserve"><value>Gruppeninhalt</value></data>
+  <data name="GxRelationsInView" xml:space="preserve"><value>Beziehungen in der Ansicht ({0})</value></data>
+  <data name="GxCertaintyExplained" xml:space="preserve"><value>Stärkster Beleg: {0}. Jede Zeile unten ist eine Stelle, an der die Beziehung gefunden wurde.</value></data>
+  <data name="GxDeclaredHint" xml:space="preserve"><value>Diese Projektverknüpfung wurde von einem Administrator konfiguriert; sie hat keinen Quellbeleg.</value></data>
+  <data name="GxNoEvidenceRows" xml:space="preserve"><value>Für diese Beziehung wurden keine Belege geliefert.</value></data>
+  <data name="GxMoreEvidence" xml:space="preserve"><value>{0} weitere Belege sind nicht aufgeführt.</value></data>
+  <data name="GxCollapseGroup" xml:space="preserve"><value>Gruppe einklappen</value></data>
+  <data name="GxExpandGroup" xml:space="preserve"><value>Gruppe ausklappen</value></data>
+  <data name="GxLoadMembers" xml:space="preserve"><value>Inhalt laden</value></data>
+  <data name="GxExpandOutgoing" xml:space="preserve"><value>Ausgehende erweitern</value></data>
+  <data name="GxExpandIncoming" xml:space="preserve"><value>Eingehende erweitern</value></data>
+  <data name="GxFocusHere" xml:space="preserve"><value>Hier fokussieren</value></data>
+  <data name="GxOpenInKnowledgeGraph" xml:space="preserve"><value>Wissensgraph</value></data>
+  <data name="GxNodesCaption" xml:space="preserve"><value>Knoten ({0})</value></data>
+  <data name="GxEdgesCaption" xml:space="preserve"><value>Beziehungen ({0})</value></data>
+  <data name="GxGroup" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="GxCollapsedGroup" xml:space="preserve"><value>Eingeklappte Gruppe</value></data>
+  <data name="GxDegree" xml:space="preserve"><value>Beziehungen</value></data>
+  <data name="GxFocus" xml:space="preserve"><value>Fokus</value></data>
+  <data name="GxRelationCountHeader" xml:space="preserve"><value>Anzahl</value></data>
+  <data name="GxDatabaseObjects" xml:space="preserve"><value>Datenbankobjekte</value></data>
+  <data name="GxRole_application" xml:space="preserve"><value>Anwendung</value></data>
+  <data name="GxRole_module" xml:space="preserve"><value>Modul</value></data>
+  <data name="GxRole_service" xml:space="preserve"><value>Dienst</value></data>
+  <data name="GxRole_worker" xml:space="preserve"><value>Hintergrund-Worker</value></data>
+  <data name="GxRole_api" xml:space="preserve"><value>API-Controller</value></data>
+  <data name="GxRole_endpoint" xml:space="preserve"><value>Endpunkt</value></data>
+  <data name="GxRole_entry-point" xml:space="preserve"><value>Einstiegspunkt</value></data>
+  <data name="GxRole_data-access" xml:space="preserve"><value>Datenzugriff</value></data>
+  <data name="GxRole_database" xml:space="preserve"><value>Datenbank</value></data>
+  <data name="GxRole_client" xml:space="preserve"><value>Client</value></data>
+  <data name="GxRole_feature" xml:space="preserve"><value>Funktion</value></data>
+  <data name="GxRole_realtime" xml:space="preserve"><value>Echtzeit-Hub</value></data>
+  <data name="GxCount_documents" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="GxCount_entities" xml:space="preserve"><value>Entitäten</value></data>
+  <data name="GxCount_relations" xml:space="preserve"><value>Beziehungen</value></data>
+  <data name="GxFact_path" xml:space="preserve"><value>Pfad</value></data>
+  <data name="GxFact_lines" xml:space="preserve"><value>Zeilen</value></data>
+  <data name="GxFact_title" xml:space="preserve"><value>Titel</value></data>
+  <data name="GxFact_gitMode" xml:space="preserve"><value>Git-Modus</value></data>
+  <data name="GxFact_gitRef" xml:space="preserve"><value>Git-Ref</value></data>
+  <data name="GxFact_branch" xml:space="preserve"><value>Zweig</value></data>
+  <data name="GxFact_commit" xml:space="preserve"><value>Commit-Stand</value></data>
+  <data name="GxFact_scope" xml:space="preserve"><value>Geltungsbereich</value></data>
+  <data name="GxFact_sourceKind" xml:space="preserve"><value>Quellenart</value></data>
+  <data name="GxFact_boundary" xml:space="preserve"><value>Grenze</value></data>
+  <data name="Resolution_link-key" xml:space="preserve"><value>Gleicher Schlüssel über Projektverknüpfung</value></data>
+  <data name="Resolution_declared" xml:space="preserve"><value>Konfiguriert</value></data>
+  <data name="Svc_ExplorerProjectRequired" xml:space="preserve"><value>Wählen Sie für den Dateigraphen genau ein Projekt.</value></data>
+  <data name="Svc_ExplorerFocusRequired" xml:space="preserve"><value>Für den Wissensgraphen ist ein Entitätsschlüssel oder -name erforderlich.</value></data>
+  <data name="Svc_ExplorerDirectionInvalid" xml:space="preserve"><value>direction muss both, outgoing oder incoming sein.</value></data>
+  <data name="Svc_ExplorerFileNotFound" xml:space="preserve"><value>Keine indizierte Datei passt zu '{0}'.</value></data>
+  <data name="Svc_ExplorerTooManyExpansions" xml:space="preserve"><value>Pro Anfrage werden höchstens {0} erweiterte Knoten unterstützt.</value></data>
 </root>
