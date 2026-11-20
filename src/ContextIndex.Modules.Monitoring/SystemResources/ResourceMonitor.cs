@@ -131,7 +131,8 @@ public sealed class ResourceMonitor : BackgroundService
         aggregator.Add(ResourceMetrics.HostCpuFrequencyMhz, snapshot.Cpu.FrequencyMhz, at);
         aggregator.Add(ResourceMetrics.HostMemoryUsedPercent, snapshot.Memory.HostUsedPercent, at);
         aggregator.Add(ResourceMetrics.HostMemoryUsedBytes, snapshot.Memory.HostUsedBytes, at);
-        aggregator.Add(ResourceMetrics.HostMemoryCachedBytes, snapshot.Memory.HostCachedBytes, at);
+        // The cache that is available at once (available − free; Windows standby lists): used + this stacks to at most the total.
+        aggregator.Add(ResourceMetrics.HostMemoryCachedBytes, snapshot.Memory.HostReclaimableBytes ?? snapshot.Memory.HostCachedBytes, at);
         aggregator.Add(ResourceMetrics.HostSwapUsedBytes, snapshot.Memory.SwapUsedBytes, at);
         aggregator.Add(ResourceMetrics.ProcessWorkingSetBytes, snapshot.Memory.ProcessWorkingSetBytes, at);
         aggregator.Add(ResourceMetrics.ProcessPrivateBytes, snapshot.Memory.ProcessPrivateBytes, at);

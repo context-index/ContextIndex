@@ -3109,4 +3109,158 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>لا يوجد اتصال PostgreSQL محفوظ</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>احفظ الخادم مرة واحدة ضمن اتصالات قواعد البيانات لتختاره هنا دون إدخال كلمة المرور مجددًا، أو أدخل سلسلة اتصال أدناه.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>إنشاء اتصال محفوظ</value></data>
+  <data name="DiskActiveWarning" xml:space="preserve"><value>تحذير زمن نشاط القرص</value></data>
+  <data name="DiskFreeAllVolumes" xml:space="preserve"><value>فحص المساحة الحرة على جميع وحدات التخزين</value></data>
+  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>تطبيق حد المساحة الحرة على كل وحدة تخزين ثابتة، وليس فقط على الوحدة التي تحتوي دليل البيانات.</value></data>
+  <data name="GpuMemoryWarning" xml:space="preserve"><value>تحذير ذاكرة GPU</value></data>
+  <data name="NetworkErrorsWarning" xml:space="preserve"><value>تحذير أخطاء الشبكة</value></data>
+  <data name="TemperatureWarning" xml:space="preserve"><value>تحذير درجة الحرارة</value></data>
+  <data name="PerMinuteUnit" xml:space="preserve"><value>/دقيقة</value></data>
+  <data name="ZeroIsOff" xml:space="preserve"><value>القيمة 0 توقف هذا التحذير.</value></data>
+  <data name="SampleIntervalHint" xml:space="preserve"><value>ثانية واحدة تعطي رسومًا بيانية مباشرة لكل ثانية (مثل إدارة المهام)؛ ويعرض مراقب النظام تكلفة القياس.</value></data>
+  <data name="NotifyDiskBusy" xml:space="preserve"><value>القرص مشغول</value></data>
+  <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>ذاكرة GPU شبه ممتلئة</value></data>
+  <data name="NotifyNetworkErrors" xml:space="preserve"><value>أخطاء الشبكة</value></data>
+  <data name="NotifyTemperatureHigh" xml:space="preserve"><value>درجة حرارة مرتفعة</value></data>
+  <data name="RangeLive5m" xml:space="preserve"><value>مباشر (5 دقائق)</value></data>
+  <data name="NetShort" xml:space="preserve"><value>شبكة</value></data>
+  <data name="MonSubtitle" xml:space="preserve"><value>الاستخدام المباشر والمخزَّن للمعالج والذاكرة والأقراص والشبكة وGPU والمستشعرات – للحاسوب بأكمله ولـ ContextIndex.</value></data>
+  <data name="MonViewMode" xml:space="preserve"><value>طريقة العرض</value></data>
+  <data name="MonViewCharts" xml:space="preserve"><value>رسوم بيانية</value></data>
+  <data name="MonViewTables" xml:space="preserve"><value>جداول</value></data>
+  <data name="MonPause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="MonResume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="MonSettingsLink" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="MonStatusLive" xml:space="preserve"><value>مباشر، قياس كل {0} ث (يتوقف مؤقتًا ما دام هذا التبويب مخفيًا)</value></data>
+  <data name="MonStatusPaused" xml:space="preserve"><value>العرض المباشر متوقف مؤقتًا</value></data>
+  <data name="MonStatusHistory" xml:space="preserve"><value>السجل المخزَّن</value></data>
+  <data name="MonCpu" xml:space="preserve"><value>المعالج</value></data>
+  <data name="MonMemory" xml:space="preserve"><value>الذاكرة</value></data>
+  <data name="MonDisks" xml:space="preserve"><value>الأقراص</value></data>
+  <data name="MonNetwork" xml:space="preserve"><value>الشبكة</value></data>
+  <data name="MonSensors" xml:space="preserve"><value>درجات الحرارة</value></data>
+  <data name="MonSections" xml:space="preserve"><value>الأقسام</value></data>
+  <data name="MonProcessTitle" xml:space="preserve"><value>عملية ContextIndex</value></data>
+  <data name="MonProcessHint" xml:space="preserve"><value>ما يستخدمه ContextIndex نفسه (الأقسام الأخرى تعرض الحاسوب بأكمله).</value></data>
+  <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
+  <data name="MonDiskTileHint" xml:space="preserve"><value>القرص الأكثر انشغالًا · قراءة {0} · كتابة {1}</value></data>
+  <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU، المحرك الأكثر انشغالًا</value></data>
+  <data name="MonSeeReason" xml:space="preserve"><value>يشرح القسم أدناه السبب</value></data>
+  <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: اتجاه الدقيقة الأخيرة</value></data>
+  <data name="MonWholeComputer" xml:space="preserve"><value>الحاسوب بأكمله</value></data>
+  <data name="MonContextIndex" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="MonOtherPrograms" xml:space="preserve"><value>برامج أخرى</value></data>
+  <data name="MonIdle" xml:space="preserve"><value>خامل</value></data>
+  <data name="MonClock" xml:space="preserve"><value>التردد</value></data>
+  <data name="MonBaseClock" xml:space="preserve"><value>الأساسي {0}</value></data>
+  <data name="MonMaxClock" xml:space="preserve"><value>أقصى تردد</value></data>
+  <data name="MonCpuShare" xml:space="preserve"><value>استخدام المعالج</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. في Windows تكون قيمة الحاسوب بأكمله هي «% Processor Utility» في إدارة المهام (يُحتسب التعزيز التوربيني).</value></data>
+  <data name="MonCpuChart" xml:space="preserve"><value>استخدام المعالج: الحاسوب بأكمله وContextIndex</value></data>
+  <data name="MonLogicalProcessors" xml:space="preserve"><value>المعالجات المنطقية</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>حمل {0} من المعالجات المنطقية</value></data>
+  <data name="MonCoreName" xml:space="preserve"><value>المعالج {0}: {1}</value></data>
+  <data name="MonCoreNameClock" xml:space="preserve"><value>المعالج {0}: {1} بتردد {2}</value></data>
+  <data name="MonCores" xml:space="preserve"><value>الأنوية</value></data>
+  <data name="MonCpuModes" xml:space="preserve"><value>وقت المعالج حسب الوضع</value></data>
+  <data name="MonCpuModesValue" xml:space="preserve"><value>المستخدم {0} · النواة {1} · المقاطعات {2}</value></data>
+  <data name="MonIoWaitSteal" xml:space="preserve"><value>انتظار الإدخال/الإخراج {0} · المسروق {1}</value></data>
+  <data name="MonTimeBased" xml:space="preserve"><value>قائم على الوقت</value></data>
+  <data name="MonProcessesThreads" xml:space="preserve"><value>العمليات · مسارات التنفيذ · المقابض</value></data>
+  <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonLoadAverage" xml:space="preserve"><value>متوسط الحمل (1 · 5 · 15 دقيقة)</value></data>
+  <data name="MonLoadAverageValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonSystemUptime" xml:space="preserve"><value>مدة تشغيل النظام</value></data>
+  <data name="MonMemoryChart" xml:space="preserve"><value>الذاكرة: قيد الاستخدام وذاكرة التخزين المؤقت المتاحة</value></data>
+  <data name="MonInUse" xml:space="preserve"><value>قيد الاستخدام</value></data>
+  <data name="MonCacheAvailable" xml:space="preserve"><value>ذاكرة التخزين المؤقت (متاحة)</value></data>
+  <data name="MonCachedOs" xml:space="preserve"><value>مخزَّنة مؤقتًا (حسب نظام التشغيل)</value></data>
+  <data name="MonFree" xml:space="preserve"><value>حرة</value></data>
+  <data name="MonCommitted" xml:space="preserve"><value>ملتزَم بها</value></data>
+  <data name="MonSwap" xml:space="preserve"><value>التبديل / ملف الصفحات</value></data>
+  <data name="MonSwapNone" xml:space="preserve"><value>لم تُهيَّأ مساحة تبديل</value></data>
+  <data name="MonProcessMemoryValue" xml:space="preserve"><value>مجموعة العمل {0} · خاصة {1} · كومة GC {2}</value></data>
+  <data name="MonDisksHint" xml:space="preserve"><value>الأقراص الفعلية (مع زمن النشاط كما في إدارة المهام) ووحدات التخزين؛ دليل البيانات مميَّز.</value></data>
+  <data name="MonDiskActiveChart" xml:space="preserve"><value>زمن نشاط القرص الأكثر انشغالًا</value></data>
+  <data name="MonBusiestDisk" xml:space="preserve"><value>القرص الأكثر انشغالًا</value></data>
+  <data name="MonPhysicalDisks" xml:space="preserve"><value>الأقراص الفعلية</value></data>
+  <data name="MonDisk" xml:space="preserve"><value>القرص</value></data>
+  <data name="MonActiveTime" xml:space="preserve"><value>زمن النشاط</value></data>
+  <data name="MonIops" xml:space="preserve"><value>عمليات/ث (قراءة / كتابة)</value></data>
+  <data name="MonQueue" xml:space="preserve"><value>قائمة الانتظار</value></data>
+  <data name="MonLatency" xml:space="preserve"><value>زمن الاستجابة</value></data>
+  <data name="MonLastMinute" xml:space="preserve"><value>الدقيقة الأخيرة</value></data>
+  <data name="MonReadWriteShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonDataDirectory" xml:space="preserve"><value>دليل البيانات</value></data>
+  <data name="MonTrendActive" xml:space="preserve"><value>{0}: زمن النشاط في الدقيقة الأخيرة، بحد أقصى {1}</value></data>
+  <data name="MonVolumes" xml:space="preserve"><value>وحدات التخزين</value></data>
+  <data name="MonVolume" xml:space="preserve"><value>وحدة التخزين</value></data>
+  <data name="MonUsedSpace" xml:space="preserve"><value>المستخدَم</value></data>
+  <data name="MonUsedOf" xml:space="preserve"><value>المساحة المستخدمة على {0}</value></data>
+  <data name="MonFileSystem" xml:space="preserve"><value>نظام الملفات</value></data>
+  <data name="MonNetworkHint" xml:space="preserve"><value>الواجهات النشطة؛ تُخفى واجهة الاسترجاع والأنفاق والمحولات الافتراضية ما لم تُهيَّأ بخلاف ذلك.</value></data>
+  <data name="MonNetworkUnit" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="MonUnitBits" xml:space="preserve"><value>بت/ث</value></data>
+  <data name="MonUnitBytes" xml:space="preserve"><value>بايت/ث</value></data>
+  <data name="MonNetworkChart" xml:space="preserve"><value>حركة الشبكة (جميع الواجهات المعروضة)</value></data>
+  <data name="MonReceived" xml:space="preserve"><value>المستلَم</value></data>
+  <data name="MonSent" xml:space="preserve"><value>المرسَل</value></data>
+  <data name="MonInterfaces" xml:space="preserve"><value>واجهات الشبكة</value></data>
+  <data name="MonInterface" xml:space="preserve"><value>الواجهة</value></data>
+  <data name="MonPackets" xml:space="preserve"><value>حزم/ث (وارد / صادر)</value></data>
+  <data name="MonErrorsDrops" xml:space="preserve"><value>أخطاء/ث · مُسقَطة/ث</value></data>
+  <data name="MonErrorsDropsValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MonInOutShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonLinkSpeed" xml:space="preserve"><value>سرعة الارتباط</value></data>
+  <data name="MonTrendTraffic" xml:space="preserve"><value>{0}: الحركة في الدقيقة الأخيرة، بحد أقصى {1}</value></data>
+  <data name="MonNicEthernet" xml:space="preserve"><value>إيثرنت</value></data>
+  <data name="MonNicWifi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="MonNicCellular" xml:space="preserve"><value>جوّال</value></data>
+  <data name="MonNicVirtual" xml:space="preserve"><value>افتراضية</value></data>
+  <data name="MonNicOther" xml:space="preserve"><value>أخرى</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>الاستخدام هو استخدام المحرك الأكثر انشغالًا (كما في إدارة المهام)؛ والذاكرة هي ذاكرة الفيديو المخصصة المستخدمة.</value></data>
+  <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="MonNpuHint" xml:space="preserve"><value>وحدة معالجة عصبية: مسرِّع لمهام الذكاء الاصطناعي بلا مخرج عرض.</value></data>
+  <data name="MonEngines" xml:space="preserve"><value>المحركات</value></data>
+  <data name="MonEngine3d" xml:space="preserve"><value>ثلاثي الأبعاد</value></data>
+  <data name="MonEngineCompute" xml:space="preserve"><value>الحوسبة</value></data>
+  <data name="MonEngineCopy" xml:space="preserve"><value>النسخ</value></data>
+  <data name="MonEngineVideoDecode" xml:space="preserve"><value>فك ترميز الفيديو</value></data>
+  <data name="MonEngineVideoEncode" xml:space="preserve"><value>ترميز الفيديو</value></data>
+  <data name="MonEngineOther" xml:space="preserve"><value>أخرى</value></data>
+  <data name="MonDedicatedMemory" xml:space="preserve"><value>الذاكرة المخصصة</value></data>
+  <data name="MonSharedMemory" xml:space="preserve"><value>الذاكرة المشتركة</value></data>
+  <data name="MonPower" xml:space="preserve"><value>القدرة</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>تتطلب درجة الحرارة والقدرة مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل)؛ ولا توفرها عدادات GPU في Windows.</value></data>
+  <data name="MonSensorsHint" xml:space="preserve"><value>المستشعرات التي يتيحها نظام التشغيل دون صلاحيات المسؤول، إضافة إلى درجات حرارة GPU.</value></data>
+  <data name="MonHottestSensor" xml:space="preserve"><value>أكثر المستشعرات حرارة</value></data>
+  <data name="MonNoSensors" xml:space="preserve"><value>لا توجد مستشعرات حرارة</value></data>
+  <data name="MonCritical" xml:space="preserve"><value>الحرجة</value></data>
+  <data name="MonAcpiHint" xml:space="preserve"><value>يبلغ Windows عن مناطق ACPI الحرارية في اللوحة الأم؛ وهي ليست بالضرورة درجة حرارة أنوية المعالج.</value></data>
+  <data name="MonContainerHint" xml:space="preserve"><value>يعمل ContextIndex ضمن مجموعة تحكم Linux (حاوية). تُعرض حدودها بجانب قيم المضيف؛ وتعرض الأقسام الأخرى المضيف بأكمله.</value></data>
+  <data name="MonContainerCpu" xml:space="preserve"><value>المعالج الذي تستخدمه الحاوية</value></data>
+  <data name="MonContainerPids" xml:space="preserve"><value>العمليات ومسارات التنفيذ</value></data>
+  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (المضيف: {1})</value></data>
+  <data name="MonContainerLimitations" xml:space="preserve"><value>داخل الحاوية لا تظهر عادةً درجات الحرارة ولا العمليات الأخرى ولا أقراص المضيف.</value></data>
+  <data name="MonHandles" xml:space="preserve"><value>المقابض</value></data>
+  <data name="MonGcCollections" xml:space="preserve"><value>{0} جيل 0 · {1} جيل 1 · {2} جيل 2</value></data>
+  <data name="MonGcPause" xml:space="preserve"><value>زمن توقف GC</value></data>
+  <data name="MonAllocations" xml:space="preserve"><value>التخصيصات {0}</value></data>
+  <data name="MonProcessCpuChart" xml:space="preserve"><value>معالج ContextIndex</value></data>
+  <data name="MonProcessMemoryChart" xml:space="preserve"><value>ذاكرة ContextIndex</value></data>
+  <data name="MonCollectionCost" xml:space="preserve"><value>تكلفة المراقبة</value></data>
+  <data name="MonCollectionCostValue" xml:space="preserve"><value>{0} لكل قياس، كل {1} ث</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>معالج الحاسوب عند {0} (الحد {1})؛ يستخدم ContextIndex منها {2}.</value></data>
+  <data name="MonHighTemperatureText" xml:space="preserve"><value>يُبلغ أكثر المستشعرات حرارة عن {0} (الحد {1}).</value></data>
+  <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
+  <data name="MonIndicatorOwnName" xml:space="preserve"><value>يستخدم ContextIndex {0} من المعالج.</value></data>
+  <data name="MonIndicatorNetworkName" xml:space="preserve"><value>الشبكة: المستلَم {0}، المرسَل {1}.</value></data>
+  <data name="MonIndicatorDiskName" xml:space="preserve"><value>القرص الأكثر انشغالًا نشط بنسبة {0}.</value></data>
+  <data name="MonNaPlatform" xml:space="preserve"><value>غير متاح على نظام التشغيل هذا.</value></data>
+  <data name="MonNaContainer" xml:space="preserve"><value>غير مرئي داخل هذه الحاوية.</value></data>
+  <data name="MonNaNone" xml:space="preserve"><value>لا يبلغ نظام التشغيل عن أي منها.</value></data>
+  <data name="MonNaDisabled" xml:space="preserve"><value>معطَّل في الإعدادات.</value></data>
+  <data name="MonNaWarmup" xml:space="preserve"><value>بانتظار القياس الثاني (تحتاج المعدلات إلى قياسين).</value></data>
+  <data name="MonNaError" xml:space="preserve"><value>تعذرت القراءة.</value></data>
 </root>

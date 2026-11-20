@@ -1,0 +1,38 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* Per logical processor: a tile whose fill height and tint follow the load (a heat map at a glance, as netdata's per-core
+   charts and Task Manager's logical processor view), with the value as text (never color alone) and the clock when known.
+   A list with one accessible name per processor; numbers stay left-to-right in Arabic. *@
+<ul class="ci-cores" role="list" aria-label="@L["MonCoresLabel", Cores.Count]" data-testid="core-grid">
+    @foreach (var core in Cores)
+    {
+        <li class="ci-core @Heat(core.Percent)" style="--ci-core-load:@Load(core.Percent)" title="@Name(core)" aria-label="@Name(core)">
+            <span class="ci-core-fill" aria-hidden="true"></span>
+            <span class="ci-core-index ci-num" aria-hidden="true">@core.Index</span>
+            <span class="ci-core-value ci-num" aria-hidden="true">@MonitoringUi.Percent(core.Percent)</span>
+            @if (core.FrequencyMhz is { } mhz)
+            {
+                <span class="ci-core-clock ci-num" aria-hidden="true">@MonitoringUi.Frequency(mhz)</span>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CoreMetrics> Cores { get; set; } = [];
+
+    private static string Load(double percent) => Math.Clamp(percent, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>Four load bands (the tint), so a busy core stands out also in high-contrast and grayscale (fill height).</summary>
+    private static string Heat(double percent) => percent switch
+    {
+        >= 90 => "ci-core-hot",
+        >= 60 => "ci-core-high",
+        >= 25 => "ci-core-mid",
+        _ => "ci-core-low",
+    };
+
+    private string Name(CoreMetrics core) => core.FrequencyMhz is { } mhz
+        ? L["MonCoreNameClock", core.Index, MonitoringUi.Percent(core.Percent), MonitoringUi.Frequency(mhz)]
+        : L["MonCoreName", core.Index, MonitoringUi.Percent(core.Percent)];
+}

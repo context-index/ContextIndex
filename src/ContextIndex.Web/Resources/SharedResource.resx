@@ -3121,4 +3121,158 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>No saved PostgreSQL connection</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Save the server once under Database connections to select it here without entering the password again – or enter a connection string below.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Create a saved connection</value></data>
+  <data name="DiskActiveWarning" xml:space="preserve"><value>Disk active time warning</value></data>
+  <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Check free space on all volumes</value></data>
+  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Apply the free space threshold to every fixed volume, not only to the one holding the data directory.</value></data>
+  <data name="GpuMemoryWarning" xml:space="preserve"><value>GPU memory warning</value></data>
+  <data name="NetworkErrorsWarning" xml:space="preserve"><value>Network error warning</value></data>
+  <data name="TemperatureWarning" xml:space="preserve"><value>Temperature warning</value></data>
+  <data name="PerMinuteUnit" xml:space="preserve"><value>/min</value></data>
+  <data name="ZeroIsOff" xml:space="preserve"><value>0 switches this alert off.</value></data>
+  <data name="SampleIntervalHint" xml:space="preserve"><value>1 s gives per-second live charts (like Task Manager); the system monitor shows what sampling costs.</value></data>
+  <data name="NotifyDiskBusy" xml:space="preserve"><value>Disk busy</value></data>
+  <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>GPU memory almost full</value></data>
+  <data name="NotifyNetworkErrors" xml:space="preserve"><value>Network errors</value></data>
+  <data name="NotifyTemperatureHigh" xml:space="preserve"><value>High temperature</value></data>
+  <data name="RangeLive5m" xml:space="preserve"><value>Live (5 min)</value></data>
+  <data name="NetShort" xml:space="preserve"><value>NET</value></data>
+  <data name="MonSubtitle" xml:space="preserve"><value>Live and stored use of CPU, memory, disks, network, GPU and sensors – for the whole computer and for ContextIndex.</value></data>
+  <data name="MonViewMode" xml:space="preserve"><value>Display</value></data>
+  <data name="MonViewCharts" xml:space="preserve"><value>Charts</value></data>
+  <data name="MonViewTables" xml:space="preserve"><value>Tables</value></data>
+  <data name="MonPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="MonResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="MonSettingsLink" xml:space="preserve"><value>Settings</value></data>
+  <data name="MonStatusLive" xml:space="preserve"><value>live, one sample every {0} s (paused while this tab is hidden)</value></data>
+  <data name="MonStatusPaused" xml:space="preserve"><value>live view paused</value></data>
+  <data name="MonStatusHistory" xml:space="preserve"><value>stored history</value></data>
+  <data name="MonCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="MonMemory" xml:space="preserve"><value>Memory</value></data>
+  <data name="MonDisks" xml:space="preserve"><value>Disks</value></data>
+  <data name="MonNetwork" xml:space="preserve"><value>Network</value></data>
+  <data name="MonSensors" xml:space="preserve"><value>Temperatures</value></data>
+  <data name="MonSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="MonProcessTitle" xml:space="preserve"><value>ContextIndex process</value></data>
+  <data name="MonProcessHint" xml:space="preserve"><value>What ContextIndex itself uses (the other sections show the whole computer).</value></data>
+  <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
+  <data name="MonDiskTileHint" xml:space="preserve"><value>Busiest disk · read {0} · write {1}</value></data>
+  <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU(s), busiest engine</value></data>
+  <data name="MonSeeReason" xml:space="preserve"><value>The section below explains why</value></data>
+  <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: trend of the last minute</value></data>
+  <data name="MonWholeComputer" xml:space="preserve"><value>Whole computer</value></data>
+  <data name="MonContextIndex" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="MonOtherPrograms" xml:space="preserve"><value>Other programs</value></data>
+  <data name="MonIdle" xml:space="preserve"><value>Idle</value></data>
+  <data name="MonClock" xml:space="preserve"><value>Clock</value></data>
+  <data name="MonBaseClock" xml:space="preserve"><value>base {0}</value></data>
+  <data name="MonMaxClock" xml:space="preserve"><value>Maximum clock</value></data>
+  <data name="MonCpuShare" xml:space="preserve"><value>CPU use</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Other programs = whole computer minus ContextIndex. On Windows the whole-computer value is Task Manager's “% Processor Utility” (turbo boost counts).</value></data>
+  <data name="MonCpuChart" xml:space="preserve"><value>CPU use: whole computer and ContextIndex</value></data>
+  <data name="MonLogicalProcessors" xml:space="preserve"><value>Logical processors</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>Load of {0} logical processors</value></data>
+  <data name="MonCoreName" xml:space="preserve"><value>Processor {0}: {1}</value></data>
+  <data name="MonCoreNameClock" xml:space="preserve"><value>Processor {0}: {1} at {2}</value></data>
+  <data name="MonCores" xml:space="preserve"><value>Cores</value></data>
+  <data name="MonCpuModes" xml:space="preserve"><value>CPU time by mode</value></data>
+  <data name="MonCpuModesValue" xml:space="preserve"><value>user {0} · kernel {1} · interrupts {2}</value></data>
+  <data name="MonIoWaitSteal" xml:space="preserve"><value>I/O wait {0} · steal {1}</value></data>
+  <data name="MonTimeBased" xml:space="preserve"><value>time-based</value></data>
+  <data name="MonProcessesThreads" xml:space="preserve"><value>Processes · threads · handles</value></data>
+  <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonLoadAverage" xml:space="preserve"><value>Load average (1 · 5 · 15 min)</value></data>
+  <data name="MonLoadAverageValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonSystemUptime" xml:space="preserve"><value>System uptime</value></data>
+  <data name="MonMemoryChart" xml:space="preserve"><value>Memory: in use and available cache</value></data>
+  <data name="MonInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="MonCacheAvailable" xml:space="preserve"><value>Cache (available)</value></data>
+  <data name="MonCachedOs" xml:space="preserve"><value>Cached (as the OS reports it)</value></data>
+  <data name="MonFree" xml:space="preserve"><value>Free</value></data>
+  <data name="MonCommitted" xml:space="preserve"><value>Committed</value></data>
+  <data name="MonSwap" xml:space="preserve"><value>Swap / page file</value></data>
+  <data name="MonSwapNone" xml:space="preserve"><value>No swap space configured</value></data>
+  <data name="MonProcessMemoryValue" xml:space="preserve"><value>working set {0} · private {1} · GC heap {2}</value></data>
+  <data name="MonDisksHint" xml:space="preserve"><value>Physical disks (with Task Manager's active time) and volumes; the data directory is marked.</value></data>
+  <data name="MonDiskActiveChart" xml:space="preserve"><value>Active time of the busiest disk</value></data>
+  <data name="MonBusiestDisk" xml:space="preserve"><value>Busiest disk</value></data>
+  <data name="MonPhysicalDisks" xml:space="preserve"><value>Physical disks</value></data>
+  <data name="MonDisk" xml:space="preserve"><value>Disk</value></data>
+  <data name="MonActiveTime" xml:space="preserve"><value>Active time</value></data>
+  <data name="MonIops" xml:space="preserve"><value>Operations/s (read / write)</value></data>
+  <data name="MonQueue" xml:space="preserve"><value>Queue</value></data>
+  <data name="MonLatency" xml:space="preserve"><value>Latency</value></data>
+  <data name="MonLastMinute" xml:space="preserve"><value>Last minute</value></data>
+  <data name="MonReadWriteShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonDataDirectory" xml:space="preserve"><value>Data directory</value></data>
+  <data name="MonTrendActive" xml:space="preserve"><value>{0}: active time in the last minute, at most {1}</value></data>
+  <data name="MonVolumes" xml:space="preserve"><value>Volumes</value></data>
+  <data name="MonVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="MonUsedSpace" xml:space="preserve"><value>Used</value></data>
+  <data name="MonUsedOf" xml:space="preserve"><value>Space used on {0}</value></data>
+  <data name="MonFileSystem" xml:space="preserve"><value>File system</value></data>
+  <data name="MonNetworkHint" xml:space="preserve"><value>Interfaces that are up; loopback, tunnels and virtual adapters are hidden unless configured otherwise.</value></data>
+  <data name="MonNetworkUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="MonUnitBits" xml:space="preserve"><value>bit/s</value></data>
+  <data name="MonUnitBytes" xml:space="preserve"><value>byte/s</value></data>
+  <data name="MonNetworkChart" xml:space="preserve"><value>Network traffic (all shown interfaces)</value></data>
+  <data name="MonReceived" xml:space="preserve"><value>Received</value></data>
+  <data name="MonSent" xml:space="preserve"><value>Sent</value></data>
+  <data name="MonInterfaces" xml:space="preserve"><value>Network interfaces</value></data>
+  <data name="MonInterface" xml:space="preserve"><value>Interface</value></data>
+  <data name="MonPackets" xml:space="preserve"><value>Packets/s (in / out)</value></data>
+  <data name="MonErrorsDrops" xml:space="preserve"><value>Errors/s · drops/s</value></data>
+  <data name="MonErrorsDropsValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MonInOutShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonLinkSpeed" xml:space="preserve"><value>Link speed</value></data>
+  <data name="MonTrendTraffic" xml:space="preserve"><value>{0}: traffic in the last minute, at most {1}</value></data>
+  <data name="MonNicEthernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="MonNicWifi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="MonNicCellular" xml:space="preserve"><value>Mobile</value></data>
+  <data name="MonNicVirtual" xml:space="preserve"><value>Virtual</value></data>
+  <data name="MonNicOther" xml:space="preserve"><value>Other</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Utilization is the busiest engine (as Task Manager shows it); memory is the dedicated video memory in use.</value></data>
+  <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="MonNpuHint" xml:space="preserve"><value>Neural processing unit: an accelerator for AI workloads without display output.</value></data>
+  <data name="MonEngines" xml:space="preserve"><value>Engines</value></data>
+  <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
+  <data name="MonEngineCompute" xml:space="preserve"><value>Compute</value></data>
+  <data name="MonEngineCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="MonEngineVideoDecode" xml:space="preserve"><value>Video decode</value></data>
+  <data name="MonEngineVideoEncode" xml:space="preserve"><value>Video encode</value></data>
+  <data name="MonEngineOther" xml:space="preserve"><value>Other</value></data>
+  <data name="MonDedicatedMemory" xml:space="preserve"><value>Dedicated memory</value></data>
+  <data name="MonSharedMemory" xml:space="preserve"><value>Shared memory</value></data>
+  <data name="MonPower" xml:space="preserve"><value>Power</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperature and power need the vendor's driver library (NVIDIA: installed with the driver); the Windows GPU counters do not report them.</value></data>
+  <data name="MonSensorsHint" xml:space="preserve"><value>Sensors the operating system exposes without administrator rights, plus GPU temperatures.</value></data>
+  <data name="MonHottestSensor" xml:space="preserve"><value>Hottest sensor</value></data>
+  <data name="MonNoSensors" xml:space="preserve"><value>No temperature sensors</value></data>
+  <data name="MonCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="MonAcpiHint" xml:space="preserve"><value>Windows reports the mainboard's ACPI thermal zones; they are not necessarily the CPU core temperature.</value></data>
+  <data name="MonContainerHint" xml:space="preserve"><value>ContextIndex runs in a Linux control group (container). Its limits are shown next to the host; the other sections show the whole host.</value></data>
+  <data name="MonContainerCpu" xml:space="preserve"><value>CPU used by the container</value></data>
+  <data name="MonContainerPids" xml:space="preserve"><value>Processes and threads</value></data>
+  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (host: {1})</value></data>
+  <data name="MonContainerLimitations" xml:space="preserve"><value>Inside a container, temperatures, other processes and the host's disks are usually not visible.</value></data>
+  <data name="MonHandles" xml:space="preserve"><value>Handles</value></data>
+  <data name="MonGcCollections" xml:space="preserve"><value>{0} gen 0 · {1} gen 1 · {2} gen 2</value></data>
+  <data name="MonGcPause" xml:space="preserve"><value>GC pause time</value></data>
+  <data name="MonAllocations" xml:space="preserve"><value>allocations {0}</value></data>
+  <data name="MonProcessCpuChart" xml:space="preserve"><value>ContextIndex CPU</value></data>
+  <data name="MonProcessMemoryChart" xml:space="preserve"><value>ContextIndex memory</value></data>
+  <data name="MonCollectionCost" xml:space="preserve"><value>Cost of monitoring</value></data>
+  <data name="MonCollectionCostValue" xml:space="preserve"><value>{0} per sample, every {1} s</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>The computer's CPU is at {0} (threshold {1}); ContextIndex uses {2} of it.</value></data>
+  <data name="MonHighTemperatureText" xml:space="preserve"><value>The hottest sensor reports {0} (threshold {1}).</value></data>
+  <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
+  <data name="MonIndicatorOwnName" xml:space="preserve"><value>ContextIndex uses {0} CPU.</value></data>
+  <data name="MonIndicatorNetworkName" xml:space="preserve"><value>Network: received {0}, sent {1}.</value></data>
+  <data name="MonIndicatorDiskName" xml:space="preserve"><value>Busiest disk active {0}.</value></data>
+  <data name="MonNaPlatform" xml:space="preserve"><value>Not available on this operating system.</value></data>
+  <data name="MonNaContainer" xml:space="preserve"><value>Not visible inside this container.</value></data>
+  <data name="MonNaNone" xml:space="preserve"><value>The operating system reports none.</value></data>
+  <data name="MonNaDisabled" xml:space="preserve"><value>Switched off in the configuration.</value></data>
+  <data name="MonNaWarmup" xml:space="preserve"><value>Waiting for the second sample (rates need two).</value></data>
+  <data name="MonNaError" xml:space="preserve"><value>Could not be read.</value></data>
 </root>
