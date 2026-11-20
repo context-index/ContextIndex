@@ -217,6 +217,22 @@ public sealed record RelationQuery
     public int Limit { get; init; } = 2000;
 }
 
+/// <summary>Relations resolved to entities of other projects (see <see cref="IKnowledgeIndexReader.GetCrossProjectRelationsAsync"/>).</summary>
+public sealed record CrossProjectRelationQuery
+{
+    /// <summary>Projects whose relations are read (access-checked).</summary>
+    public required IReadOnlyCollection<string> ProjectIds { get; init; }
+    /// <summary>Only relations resolved into these projects (null = any other project).</summary>
+    public IReadOnlyCollection<string>? TargetProjectIds { get; init; }
+    public IReadOnlyCollection<string>? Kinds { get; init; }
+    /// <summary>Most uncertain certainty to include (inclusive).</summary>
+    public Certainty MaxCertainty { get; init; } = Certainty.Documented;
+    public EvidenceFilter? Evidence { get; init; }
+    public int Limit { get; init; } = 2000;
+    /// <summary>When set, projects whose database fails are reported here instead of failing the whole query.</summary>
+    public PartialFailureCollector? Failures { get; init; }
+}
+
 public sealed record DocumentListQuery
 {
     public required IReadOnlyCollection<string> ProjectIds { get; init; }
