@@ -2763,4 +2763,98 @@
   <data name="Svc_ChatDownloadMirrorCatalogOnly" xml:space="preserve"><value>A download mirror is configured: only catalog models can be downloaded (custom repositories need the Hugging Face API).</value></data>
   <data name="Svc_ChatHuggingFaceUnavailable" xml:space="preserve"><value>Hugging Face could not be reached: {0}</value></data>
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>The Hugging Face token has an unexpected format (expected hf_...).</value></data>
+  <!-- Plugin packages, publisher signatures and licenses -->
+  <data name="PluginInstallSection" xml:space="preserve"><value>Install or update a plugin</value></data>
+  <data name="PluginUploadTitle" xml:space="preserve"><value>Drop a plugin package (.cipkg) here</value></data>
+  <data name="PluginUploadHint" xml:space="preserve"><value>Or choose a file. The package is validated and its publisher signature checked; nothing runs until you approve it. Updates replace the running version without a restart once approved.</value></data>
+  <data name="PluginUploadLimit" xml:space="preserve"><value>Packages up to {0} MB.</value></data>
+  <data name="PluginUploadChoose" xml:space="preserve"><value>Choose package…</value></data>
+  <data name="PluginUploadProgress" xml:space="preserve"><value>Uploading {0}: {1} of {2}</value></data>
+  <data name="PluginUploadValidating" xml:space="preserve"><value>Validating the package…</value></data>
+  <data name="PluginUploadTooLarge" xml:space="preserve"><value>The package is larger than {0} MB.</value></data>
+  <data name="PluginUploadInstalled" xml:space="preserve"><value>{0} {1} was installed. Review and approve it to activate it.</value></data>
+  <data name="PluginUploadUpdated" xml:space="preserve"><value>Version {1} of {0} was installed. The running version stays active until you approve the update.</value></data>
+  <data name="PluginUploadUnchanged" xml:space="preserve"><value>{0} {1} is already installed with exactly these files.</value></data>
+  <data name="PluginInstanceId" xml:space="preserve"><value>Installation id</value></data>
+  <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Copy installation id</value></data>
+  <data name="PluginInstanceIdHint" xml:space="preserve"><value>Plugin publishers bind licenses to this id. It identifies this ContextIndex installation (not your hardware) and is not secret.</value></data>
+  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Unload pending – restart required to free memory.</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>These earlier plugin versions are no longer used, but their code is still referenced (for example by a thread the plugin started); their memory is released by a restart: {0}</value></data>
+  <data name="PluginState_update-available" xml:space="preserve"><value>Update installed – approve to switch</value></data>
+  <data name="PluginVerification_trusted" xml:space="preserve"><value>Verified publisher</value></data>
+  <data name="PluginVerification_untrusted" xml:space="preserve"><value>Unverified publisher</value></data>
+  <data name="PluginVerification_unsigned" xml:space="preserve"><value>Unsigned – unverified publisher</value></data>
+  <data name="PluginVerification_invalid" xml:space="preserve"><value>Invalid signature</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>The publisher of this package is not verified: anyone could have built it. Approve it only if you obtained it from a source you trust and reviewed it.</value></data>
+  <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>The files were modified after the publisher signed them; the package cannot be approved.</value></data>
+  <data name="PluginPublisherLabel" xml:space="preserve"><value>Publisher</value></data>
+  <data name="PluginFingerprintLabel" xml:space="preserve"><value>Key fingerprint</value></data>
+  <data name="PluginActiveVersion" xml:space="preserve"><value>Running version</value></data>
+  <data name="PluginUpdateReplaces" xml:space="preserve"><value>Version {0} keeps running until this update is approved; approving switches without a restart.</value></data>
+  <data name="PluginUninstall" xml:space="preserve"><value>Remove</value></data>
+  <data name="PluginUninstallNamed" xml:space="preserve"><value>Remove plugin {0}</value></data>
+  <data name="PluginUninstallConfirm" xml:space="preserve"><value>Remove the plugin {0}? Its approval is revoked, it is deactivated without a restart and its files are deleted. Its license and data are kept.</value></data>
+  <data name="PluginUninstalled" xml:space="preserve"><value>{0} was removed without a restart.</value></data>
+  <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} was removed; it contributes services and stays active until ContextIndex is restarted.</value></data>
+  <data name="PluginPublishersTitle" xml:space="preserve"><value>Trusted publishers</value></data>
+  <data name="PluginPublishersEmpty" xml:space="preserve"><value>No publisher keys are trusted yet.</value></data>
+  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>No official publisher key is built into this version (see docs/PLUGINS.md).</value></data>
+  <data name="PluginPublisherAdd" xml:space="preserve"><value>Trust a publisher key</value></data>
+  <data name="PluginPublisherTrust" xml:space="preserve"><value>Trust this key</value></data>
+  <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>Packages signed with a trusted key are shown as verified. Trust only keys whose fingerprint you confirmed with the publisher through a second channel.</value></data>
+  <data name="PluginPublisherName" xml:space="preserve"><value>Publisher name</value></data>
+  <data name="PluginPublisherKey" xml:space="preserve"><value>Public key (PEM or Base64)</value></data>
+  <data name="PluginPublisherComputed" xml:space="preserve"><value>Fingerprint of this key:</value></data>
+  <data name="PluginPublisherExpected" xml:space="preserve"><value>Fingerprint from the publisher</value></data>
+  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>Obtained through a second channel (phone, signed e-mail, website). It must match the key exactly; spaces and colons are ignored.</value></data>
+  <data name="PluginPublisherNote" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="PluginPublisherAddedBy" xml:space="preserve"><value>Added by {0} on {1}</value></data>
+  <data name="PluginPublisherSource_official" xml:space="preserve"><value>Built in</value></data>
+  <data name="PluginPublisherSource_configuration" xml:space="preserve"><value>Configuration (read-only)</value></data>
+  <data name="PluginPublisherRemoveNamed" xml:space="preserve"><value>Remove publisher key {0}</value></data>
+  <data name="PluginPublisherRemoveConfirm" xml:space="preserve"><value>Stop trusting the key of {0}? Packages signed with it are shown as unverified from now on; installed plugins keep their approvals.</value></data>
+  <data name="PluginPublisherAdded" xml:space="preserve"><value>The publisher key is trusted.</value></data>
+  <data name="PluginPublisherRemoved" xml:space="preserve"><value>The publisher key was removed.</value></data>
+  <data name="CopyFingerprint" xml:space="preserve"><value>Copy fingerprint</value></data>
+  <data name="PluginPolicyAllowUnverified" xml:space="preserve"><value>Allow unsigned packages and packages of unverified publishers</value></data>
+  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>Off (recommended): only packages signed by a trusted publisher can be installed. Every package needs an approval either way.</value></data>
+  <data name="PluginPolicyLocked" xml:space="preserve"><value>The deployment requires trusted signatures (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
+  <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>Unverified packages can be installed. They are marked as unverified and still need your approval.</value></data>
+  <data name="PluginPolicyConfirm" xml:space="preserve"><value>Packages without a trusted signature can then be installed. Their origin cannot be verified; review each one before approving it.</value></data>
+  <data name="PluginPolicyAllow" xml:space="preserve"><value>Allow</value></data>
+  <data name="PluginPolicySaved" xml:space="preserve"><value>The package policy was saved.</value></data>
+  <data name="PluginLicenseTitle" xml:space="preserve"><value>License</value></data>
+  <data name="PluginLicenseState_valid" xml:space="preserve"><value>Valid</value></data>
+  <data name="PluginLicenseState_grace" xml:space="preserve"><value>Grace period</value></data>
+  <data name="PluginLicenseState_expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="PluginLicenseState_not-yet-valid" xml:space="preserve"><value>Not yet valid</value></data>
+  <data name="PluginLicenseState_missing" xml:space="preserve"><value>No license</value></data>
+  <data name="PluginLicenseState_invalid" xml:space="preserve"><value>Invalid license</value></data>
+  <data name="PluginLicenseState_wrong-instance" xml:space="preserve"><value>Other installation</value></data>
+  <data name="PluginLicenseState_tampering-suspected" xml:space="preserve"><value>Tampering suspected</value></data>
+  <data name="PluginLicenseState_refresh-required" xml:space="preserve"><value>Refresh required</value></data>
+  <data name="PluginLicenseState_unchecked" xml:space="preserve"><value>Not checked yet</value></data>
+  <data name="PluginLicenseHostSignature_trusted" xml:space="preserve"><value>Signed by a trusted publisher</value></data>
+  <data name="PluginLicenseHostSignature_invalid" xml:space="preserve"><value>Signature does not verify</value></data>
+  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>Signing key not in the trust store</value></data>
+  <data name="PluginLicenseDegraded" xml:space="preserve"><value>Licensed functions are disabled; existing data and index results are kept.</value></data>
+  <data name="PluginLicenseLicensee" xml:space="preserve"><value>Licensee</value></data>
+  <data name="PluginLicenseValidUntil" xml:space="preserve"><value>Valid until</value></data>
+  <data name="PluginLicensePerpetual" xml:space="preserve"><value>Perpetual</value></data>
+  <data name="PluginLicenseGraceUntil" xml:space="preserve"><value>Grace period until</value></data>
+  <data name="PluginLicenseBound" xml:space="preserve"><value>Bound to installation</value></data>
+  <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Any installation</value></data>
+  <data name="PluginLicenseFeatures" xml:space="preserve"><value>Features</value></data>
+  <data name="PluginLicenseChecked" xml:space="preserve"><value>Checked</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>The plugin has not checked its license yet (it does when it first works or after an upload).</value></data>
+  <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} uploaded by {1} on {2}</value></data>
+  <data name="PluginLicenseUpload" xml:space="preserve"><value>Upload license file</value></data>
+  <data name="PluginLicenseReplace" xml:space="preserve"><value>Replace license file</value></data>
+  <data name="PluginLicenseUploadNamed" xml:space="preserve"><value>Upload the license file of {0}</value></data>
+  <data name="PluginLicenseRemove" xml:space="preserve"><value>Remove license</value></data>
+  <data name="PluginLicenseRemoveNamed" xml:space="preserve"><value>Remove the license of {0}</value></data>
+  <data name="PluginLicenseRemoveConfirm" xml:space="preserve"><value>Remove the license of {0}? The plugin stops doing licensed work; its data and index results are kept.</value></data>
+  <data name="PluginLicenseTooLarge" xml:space="preserve"><value>A license file has at most 64 KB.</value></data>
+  <data name="PluginLicenseUploaded" xml:space="preserve"><value>The license file was installed.</value></data>
+  <data name="PluginLicenseRemoved" xml:space="preserve"><value>The license was removed.</value></data>
 </root>

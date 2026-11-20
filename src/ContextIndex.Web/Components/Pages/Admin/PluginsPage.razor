@@ -3,6 +3,7 @@
 @inherits AppComponentBase
 @using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Modules.Indexing.Analysis
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @inject AnalyzerRegistry Registry
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 
@@ -35,9 +36,36 @@
         </Section>
     </div>
 
+    <Section Title="@L["PluginInstallSection"]" data-testid="plugin-install">
+        <div class="ci-stack">
+            <PluginPackageUpload MaxMegabytes="@(policy?.MaxPackageSizeMegabytes ?? 64)" Disabled="@(!enabled)" OnInstalled="InstalledAsync" />
+            @if (instanceId is not null)
+            {
+                <div class="ci-stack ci-stack-xs" data-testid="plugin-instance">
+                    <span class="ci-label">@L["PluginInstanceId"]</span>
+                    <span class="ci-hash-row">
+                        <span class="ci-mono ci-small" data-testid="plugin-instance-id">@instanceId</span>
+                        <CopyButton Text="@instanceId" IconOnly="true" Label="@L["PluginInstanceIdCopy"]" Variant="ButtonVariant.Ghost" />
+                    </span>
+                    <span class="ci-help">@L["PluginInstanceIdHint"]</span>
+                </div>
+            }
+        </div>
+    </Section>
+
     @foreach (var warning in warnings)
     {
         <Callout Tone="Tone.Warning" Dense="true">@warning</Callout>
+    }
+
+    @if (pendingUnloads.Count > 0)
+    {
+        <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="plugin-unload-pending">
+            <ChildContent>
+                <strong>@L["PluginUnloadPendingTitle"]</strong>
+                <span>@L["PluginUnloadPendingText", string.Join(", ", pendingUnloads.Select(u => $"{u.PluginId} {u.Version}"))]</span>
+            </ChildContent>
+        </Callout>
     }
 
     @if (reindexRecommended)
@@ -72,6 +100,10 @@
                     </div>
                     <div class="ci-cluster">
                         <StatusChip Kind="@StatusKindOf(plugin.Status)" Label="@StatusLabel(plugin.Status)" data-testid="plugin-status" Class="ci-plugin-status" />
+                        @if (plugin.Verification is { } verification)
+                        {
+                            <StatusChip Kind="@VerificationKind(verification.State)" Label="@L["PluginVerification_" + verification.State]" data-testid="plugin-verification" />
+                        }
                         @if (plugin.ApprovalSource == "configuration")
                         {
                             <Badge Variant="BadgeVariant.Outline">@L["PluginApprovedByConfiguration"]</Badge>
@@ -86,13 +118,43 @@
                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Ban" OnClick="() => RevokeAsync(plugin.Sha256, plugin.PluginId ?? plugin.ExpectedPluginId)"
                                     Disabled="busy" AriaLabel="@L["PluginRevokeNamed", plugin.ExpectedPluginId]">@L["Revoke"]</Button>
                         }
+                        @if (plugin.CanUninstall)
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="() => UninstallAsync(plugin)" Disabled="busy"
+                                    AriaLabel="@L["PluginUninstallNamed", plugin.ExpectedPluginId]" data-testid="plugin-uninstall">@L["PluginUninstall"]</Button>
+                        }
                     </div>
                 </div>
                 @if (!string.IsNullOrEmpty(plugin.StatusDetail))
                 {
                     <p class="ci-small ci-break @(plugin.Status is PluginStatuses.Failed or PluginStatuses.Changed ? "ci-error-text" : "ci-text-2")" data-testid="plugin-status-detail">@plugin.StatusDetail</p>
                 }
+                @if (plugin.Verification is { State: "untrusted" or "unsigned" })
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-unverified-warning">@L["PluginUnverifiedWarning"]</Callout>
+                }
+                else if (plugin.Verification is { State: "invalid" } invalid)
+                {
+                    <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-invalid-signature">@L["PluginInvalidSignatureWarning"] <span class="ci-break">@invalid.Detail</span></Callout>
+                }
                 <dl class="ci-facts">
+                    @if (plugin.Verification is { } signed)
+                    {
+                        <div>
+                            <dt>@L["PluginPublisherLabel"]</dt>
+                            <dd data-testid="plugin-publisher">
+                                @(signed.Publisher ?? plugin.Publisher ?? "–")
+                                @if (signed.FormattedFingerprint is { } fingerprint)
+                                {
+                                    <div class="ci-hash-row"><span class="ci-xs ci-muted">@L["PluginFingerprintLabel"]</span> <span class="ci-mono ci-xs ci-break" data-testid="plugin-fingerprint">@fingerprint</span></div>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @if (plugin.Status == PluginStatuses.UpdateAvailable && plugin.ActiveVersion is { } running)
+                    {
+                        <div><dt>@L["PluginActiveVersion"]</dt><dd class="ci-mono" data-testid="plugin-active-version">@running</dd></div>
+                    }
                     <div><dt>@L["Path"]</dt><dd><span class="ci-mono ci-small ci-break">@plugin.Path</span>@(plugin.FileOnDisk ? "" : " – " + L["PluginFileMissing"])</dd></div>
                     <div><dt>@L["Size"]</dt><dd>@(plugin.FileOnDisk ? Ui.Bytes(plugin.SizeBytes) : "–")</dd></div>
                     <div>
@@ -148,6 +210,10 @@
                         </dd>
                     </div>
                 </dl>
+                @if (plugin.License is { } license && (license.Licensed || license.Installed) && (plugin.PluginId ?? plugin.ExpectedPluginId) is { } licensedId)
+                {
+                    <PluginLicensePanel PluginId="@licensedId" License="license" OnChanged="LoadAsync" />
+                }
             </article>
         }
     </section>
@@ -199,6 +265,8 @@
         </ChildContent>
     </Section>
 
+    <PluginPublisherKeys Publishers="publishers" Policy="policy" OnChanged="LoadAsync" />
+
     <div class="ci-page-grid">
         <Section Flush="true" data-testid="analyzer-registry">
             <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
@@ -245,8 +313,30 @@
         {
             <div class="ci-stack" data-testid="plugin-approve-dialog">
                 <Callout Tone="Tone.Warning">@L["PluginPermissionsWarning"]</Callout>
+                @if (candidate.Verification is { State: "untrusted" or "unsigned" })
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="plugin-approve-unverified">@L["PluginUnverifiedWarning"]</Callout>
+                }
                 <dl class="ci-facts">
                     <div><dt>@L["Plugin"]</dt><dd>@(candidate.DisplayName ?? candidate.ExpectedPluginId) <span class="ci-mono">@candidate.Version</span></dd></div>
+                    @if (candidate.Verification is { } verification)
+                    {
+                        <div>
+                            <dt>@L["PluginPublisherLabel"]</dt>
+                            <dd>
+                                <StatusChip Kind="@VerificationKind(verification.State)" Label="@L["PluginVerification_" + verification.State]" />
+                                <span>@(verification.Publisher ?? candidate.Publisher ?? "–")</span>
+                                @if (verification.FormattedFingerprint is { } fingerprint)
+                                {
+                                    <div class="ci-mono ci-xs ci-break">@fingerprint</div>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @if (candidate.ActiveVersion is { } running && candidate.Status == PluginStatuses.UpdateAvailable)
+                    {
+                        <div><dt>@L["PluginActiveVersion"]</dt><dd>@L["PluginUpdateReplaces", running]</dd></div>
+                    }
                     <div><dt>@L["Path"]</dt><dd class="ci-mono ci-small ci-break">@candidate.Path</dd></div>
                     <div><dt>SHA-256</dt><dd class="ci-mono ci-xs ci-break" data-testid="plugin-approve-sha256">@candidate.Sha256</dd></div>
                     <div><dt>@L["PluginManifestHash"]</dt><dd class="ci-mono ci-xs ci-break">@candidate.ManifestSha256</dd></div>
@@ -289,6 +379,11 @@
     private bool busy;
     private bool reindexRecommended;
 
+    private IReadOnlyList<TrustedPublisherInfo> publishers = [];
+    private PluginPackagePolicy? policy;
+    private IReadOnlyList<PluginUnloadInfo> pendingUnloads = [];
+    private string? instanceId;
+
     private bool approveOpen;
     private PluginInfo? approving;
     private string? confirmId;
@@ -311,6 +406,10 @@
         enabled = overview.LoadingEnabled;
         directory = overview.Directory;
         configurationApprovals = overview.ConfigurationApprovalCount;
+        publishers = overview.TrustedPublishers ?? [];
+        policy = overview.PackagePolicy;
+        pendingUnloads = overview.PendingUnloads ?? [];
+        instanceId = overview.InstanceId;
         analyzers = Registry.Describe().OrderBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
     }
 
@@ -359,6 +458,36 @@
         await LoadAsync();
     }
 
+    /// <summary>After an upload: show the installed package and open its approval dialog.</summary>
+    private async Task InstalledAsync(PluginInstallResult result)
+    {
+        await LoadAsync();
+        if (plugins.FirstOrDefault(p => p.Path == result.Path && p.FileOnDisk) is { CanApprove: true } installed) OpenApprove(installed);
+    }
+
+    private async Task UninstallAsync(PluginInfo plugin)
+    {
+        var id = plugin.PluginId ?? plugin.ExpectedPluginId;
+        if (!await Confirm.AskAsync(L["PluginUninstall"], L["PluginUninstallConfirm", id], L["PluginUninstall"], L["Cancel"])) return;
+        busy = true;
+        PluginActionResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().UninstallAsync(scope, id, ct))) && result is not null)
+        {
+            Toast.Add(result.Outcome == "restart-required" ? L["PluginUninstalledRestart", id] : L["PluginUninstalled", id],
+                result.Outcome == "restart-required" ? ToastLevel.Warning : ToastLevel.Success);
+            reindexRecommended |= result.ReindexRecommended;
+        }
+        busy = false;
+        await LoadAsync();
+    }
+
+    private static StatusKind VerificationKind(string state) => state switch
+    {
+        PluginPackageVerificationInfo.Trusted => StatusKind.Success,
+        PluginPackageVerificationInfo.Invalid => StatusKind.Failed,
+        _ => StatusKind.Warning,
+    };
+
     private async Task RescanAsync()
     {
         busy = true;
@@ -382,7 +511,7 @@
     private static StatusKind StatusKindOf(string status) => status switch
     {
         PluginStatuses.Active => StatusKind.Success,
-        PluginStatuses.Approved or PluginStatuses.RequiresRestart => StatusKind.Info,
+        PluginStatuses.Approved or PluginStatuses.RequiresRestart or PluginStatuses.UpdateAvailable => StatusKind.Info,
         PluginStatuses.NotApproved or PluginStatuses.Changed => StatusKind.Warning,
         PluginStatuses.Failed => StatusKind.Failed,
         _ => StatusKind.Neutral,

@@ -1,0 +1,13 @@
+.ci-pkg-upload { display: flex; flex-direction: column; gap: 10px; }
+.ci-pkg-drop { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px 20px; border-radius: var(--ci-radius-lg);
+    border: 1.5px dashed var(--ci-border-strong); background: var(--ci-surface-2); transition: border-color var(--ci-duration) var(--ci-ease), background var(--ci-duration) var(--ci-ease); }
+.ci-pkg-drop > .ci-stack { flex: 1 1 240px; min-width: 0; }
+.ci-pkg-upload-drag .ci-pkg-drop { border-color: var(--ci-accent); background: var(--ci-accent-soft); }
+.ci-pkg-upload-busy .ci-pkg-drop { opacity: .7; }
+.ci-pkg-drop-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--ci-accent-soft); color: var(--ci-accent); flex: none; }
+.ci-pkg-choose { display: inline-flex; align-items: center; gap: 6px; height: var(--ci-control-h-sm); padding: 0 12px; border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-control-border); background: var(--ci-surface); color: var(--ci-text); font-weight: 500; white-space: nowrap; }
+/* Transparent input over the whole zone: click, keyboard and drop all reach it. */
+::deep .ci-pkg-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+::deep .ci-pkg-input:disabled { cursor: progress; }
+.ci-pkg-drop:focus-within { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
