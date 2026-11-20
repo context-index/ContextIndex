@@ -16,6 +16,8 @@ artifacts/
 *.db-shm
 /models/
 *.onnx
+*.gguf
+*.gguf.partial
 
 # Secrets
 .env

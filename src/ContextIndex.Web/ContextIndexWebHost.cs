@@ -8,6 +8,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
 using ContextIndex.Mcp;
@@ -80,6 +81,8 @@ public static class ContextIndexWebHost
         var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger);
         var options = composition.Options;
         builder.Services.AddBuiltInAnalyzers();
+        // Local GGUF chat models (llama.cpp): registered here, loaded only for the first generation of an enabled chat.
+        builder.Services.AddLlamaCppChat();
         builder.Services.AddHttpContextAccessor();
         builder.Services.ConfigureHttpJsonOptions(o =>
         {

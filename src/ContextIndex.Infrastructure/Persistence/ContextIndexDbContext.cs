@@ -4,6 +4,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
@@ -25,7 +26,7 @@ namespace ContextIndex.Infrastructure.Persistence;
 /// through the provider knowledge stores.
 /// </summary>
 public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext> options)
-    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb
+    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb, IChatDb
 {
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<SourceFolder> SourceFolders => Set<SourceFolder>();
@@ -46,6 +47,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<DatabaseConnectorProfile> DatabaseConnectors => Set<DatabaseConnectorProfile>();
     public DbSet<ProjectDatabase> ProjectDatabases => Set<ProjectDatabase>();
     public DbSet<StorageJob> StorageJobs => Set<StorageJob>();
+    public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -312,6 +315,31 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.HasIndex(j => new { j.ProjectId, j.CreatedAt });
             // At most one open (queued, running or validating) job per project.
             e.HasIndex(j => j.ProjectId, "IX_ci_storage_jobs_ProjectId_Open").IsUnique().HasFilter("\"Status\" IN ('queued', 'running', 'validating')");
+        });
+        // AI chat (management database; conversations are private to their user).
+        builder.Entity<ChatConversation>(e =>
+        {
+            e.ToTable("ci_chat_conversations");
+            e.HasKey(c => c.Id);
+            e.Property(c => c.UserId).HasMaxLength(450).IsRequired();
+            e.Property(c => c.Title).HasMaxLength(200).IsRequired();
+            e.Property(c => c.Model).HasMaxLength(300);
+            e.Property(c => c.ScopeMode).HasMaxLength(16).IsRequired();
+            e.Property(c => c.ProjectIdsJson).IsRequired();
+            e.HasMany(c => c.Messages).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(c => new { c.UserId, c.UpdatedAt });
+            e.HasIndex(c => c.UpdatedAt);
+        });
+        builder.Entity<ChatMessage>(e =>
+        {
+            e.ToTable("ci_chat_messages");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Role).HasMaxLength(16).IsRequired();
+            e.Property(m => m.Content).IsRequired();
+            e.Property(m => m.Status).HasMaxLength(16).IsRequired();
+            e.Property(m => m.Error).HasMaxLength(2000);
+            e.Property(m => m.Model).HasMaxLength(300);
+            e.HasIndex(m => new { m.ConversationId, m.Id });
         });
         builder.Entity<PluginApproval>(e =>
         {

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Infrastructure.LlamaCpp</RootNamespace>
+    <Description>Local GGUF chat models through llama.cpp (LLamaSharp). Loaded lazily: nothing here touches the native runtime until the first generation.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Modules.Chat\ContextIndex.Modules.Chat.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LLamaSharp" />
+    <!-- The package's build props would copy the native libraries of every platform (about 110 MB) into every output folder that references
+         this project. They are excluded; the target below copies only the target runtime's files (or the build machine's runtime when no
+         RuntimeIdentifier is set). -p:ContextIndexLlamaAllRuntimes=true copies all of them (portable multi-platform folder). -->
+    <PackageReference Include="LLamaSharp.Backend.Cpu" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <PropertyGroup>
+    <_ContextIndexLlamaRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_ContextIndexLlamaRid>
+    <_ContextIndexLlamaRid Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</_ContextIndexLlamaRid>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ContextIndexLlamaAllRuntimes)' != 'true'">
+    <Content Include="$(PkgLLamaSharp_Backend_Cpu)/LLamaSharpRuntimes/$(_ContextIndexLlamaRid)/**/*" Visible="false" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" Link="runtimes/$(_ContextIndexLlamaRid)/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ContextIndexLlamaAllRuntimes)' == 'true'">
+    <Content Include="$(PkgLLamaSharp_Backend_Cpu)/LLamaSharpRuntimes/**/*" Exclude="$(PkgLLamaSharp_Backend_Cpu)/LLamaSharpRuntimes/android*/**" Visible="false"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+  </ItemGroup>
+</Project>

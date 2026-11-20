@@ -1,0 +1,177 @@
+namespace ContextIndex.Modules.Chat.Models;
+
+/// <summary>
+/// A curated chat model: one GGUF file pinned to an exact upstream revision and SHA-256 (the LFS object id Hugging Face reports
+/// for the file). Architecture figures (layers, key/value heads, head size) come from the model's <c>config.json</c> and are used
+/// for memory estimates only.
+/// </summary>
+public sealed record ChatCatalogModel
+{
+    public required string Id { get; init; }
+    public required string DisplayName { get; init; }
+    /// <summary>Who trained the model (e.g. Alibaba Qwen, Google, Microsoft, IBM).</summary>
+    public required string Provider { get; init; }
+    /// <summary>Who produced the GGUF quantization when that is not the model provider.</summary>
+    public string? QuantizedBy { get; init; }
+    public required string Parameters { get; init; }
+    public required string Quantization { get; init; }
+    public required string Description { get; init; }
+    /// <summary>https://huggingface.co/{organization}/{repository}</summary>
+    public required string Repository { get; init; }
+    /// <summary>Full commit SHA of the repository revision the file is pinned to.</summary>
+    public required string Revision { get; init; }
+    public required string FileName { get; init; }
+    public required string Sha256 { get; init; }
+    public required long SizeBytes { get; init; }
+    /// <summary>Context length the model was trained for (tokens).</summary>
+    public required int ContextLength { get; init; }
+    public required string Languages { get; init; }
+    public required string License { get; init; }
+    public required string LicenseUrl { get; init; }
+    /// <summary>The license has terms beyond a standard open-source license (shown prominently in the license dialog).</summary>
+    public bool SpecialLicenseTerms { get; init; }
+    public int Layers { get; init; }
+    public int KeyValueHeads { get; init; }
+    public int HeadDimension { get; init; }
+    /// <summary>Sliding-window attention: window size and share of layers that use it (Gemma 3: 5 of 6 layers, 1024 tokens).</summary>
+    public int SlidingWindow { get; init; }
+    public double SlidingWindowLayerShare { get; init; }
+    /// <summary>Appended to the user turn to switch off a "thinking" phase (Qwen3: <c>/no_think</c>).</summary>
+    public string? PromptSuffix { get; init; }
+    /// <summary>Recommended first choice.</summary>
+    public bool Recommended { get; init; }
+    /// <summary>Additional honest remarks (third-party quantization, gated official repository, quality limits).</summary>
+    public string? Notes { get; init; }
+
+    public string Ref => "local:" + Id;
+    public string DownloadUrl(string? mirrorBaseUrl = null)
+    {
+        var repository = string.IsNullOrWhiteSpace(mirrorBaseUrl)
+            ? Repository
+            : mirrorBaseUrl.Trim().TrimEnd('/') + new Uri(Repository).AbsolutePath;
+        return $"{repository}/resolve/{Revision}/{FileName}";
+    }
+
+    /// <summary>"organization/name".</summary>
+    public string RepositoryId => new Uri(Repository).AbsolutePath.Trim('/');
+}
+
+/// <summary>Memory estimates for running a GGUF model with llama.cpp.</summary>
+public static class ChatModelResources
+{
+    /// <summary>Compute buffers and runtime overhead (measured: roughly 0.3-0.5 GB for 0.5-4B models at 8k context on the CPU).</summary>
+    public const long RuntimeOverheadBytes = 450L * 1024 * 1024;
+
+    /// <summary>Key/value cache bytes for <paramref name="contextLength"/> tokens (f16 cache).</summary>
+    public static long KeyValueCacheBytes(ChatCatalogModel model, int contextLength)
+    {
+        if (model.Layers <= 0 || model.KeyValueHeads <= 0 || model.HeadDimension <= 0) return 0;
+        long perLayerPerToken = 2L * model.KeyValueHeads * model.HeadDimension * 2;
+        var slidingLayers = model.SlidingWindow > 0 ? (int)Math.Round(model.Layers * model.SlidingWindowLayerShare) : 0;
+        var fullLayers = model.Layers - slidingLayers;
+        return perLayerPerToken * (fullLayers * (long)contextLength + slidingLayers * (long)Math.Min(contextLength, model.SlidingWindow));
+    }
+
+    /// <summary>Estimated memory for weights, cache and buffers.</summary>
+    public static long EstimateBytes(ChatCatalogModel model, int contextLength) => model.SizeBytes + KeyValueCacheBytes(model, contextLength) + RuntimeOverheadBytes;
+
+    /// <summary>Estimate for a model without architecture data (custom downloads): weights + 15 % per 8k context + overhead.</summary>
+    public static long EstimateBytes(long fileBytes, int contextLength) =>
+        fileBytes + (long)(fileBytes * 0.15 * contextLength / 8192.0) + RuntimeOverheadBytes;
+}
+
+/// <summary>
+/// The built-in model catalog. Revisions, file sizes and SHA-256 checksums were resolved from the Hugging Face API
+/// (<c>/api/models/{repo}</c> and <c>/api/models/{repo}/tree/{revision}</c>) and are verified after every download; licenses were
+/// checked on the model cards. All models run on the CPU through llama.cpp (no GPU required).
+/// </summary>
+public static class ChatModelCatalog
+{
+    private const string GraniteLanguages = "English, German, Spanish, French, Japanese, Portuguese, Arabic, Czech, Italian, Korean, Dutch, Chinese";
+
+    public static readonly IReadOnlyList<ChatCatalogModel> Models =
+    [
+        new()
+        {
+            Id = "qwen3-4b-q4km", DisplayName = "Qwen3 4B (Q4_K_M)", Provider = "Alibaba Qwen", Parameters = "4.0B", Quantization = "Q4_K_M",
+            Description = "Strong multilingual reasoning and instruction following for its size; good default on CPUs with 16 GB RAM.",
+            Repository = "https://huggingface.co/Qwen/Qwen3-4B-GGUF", Revision = "bc640142c66e1fdd12af0bd68f40445458f3869b",
+            FileName = "Qwen3-4B-Q4_K_M.gguf", Sha256 = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", SizeBytes = 2_497_280_256,
+            ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE",
+            Layers = 36, KeyValueHeads = 8, HeadDimension = 128, PromptSuffix = " /no_think", Recommended = true,
+            Notes = "Hybrid thinking model: ContextIndex switches the thinking phase off (/no_think) and hides any thinking output.",
+        },
+        new()
+        {
+            Id = "gemma-3-4b-it-q4km", DisplayName = "Gemma 3 4B IT (Q4_K_M)", Provider = "Google", QuantizedBy = "ggml-org (llama.cpp)",
+            Parameters = "3.9B", Quantization = "Q4_K_M",
+            Description = "Google's multilingual instruction model with a long context window; text-only use (the vision projector is not downloaded).",
+            Repository = "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF", Revision = "d0976223747697cb51e056d85c532013931fe52e",
+            FileName = "gemma-3-4b-it-Q4_K_M.gguf", Sha256 = "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863", SizeBytes = 2_489_757_856,
+            ContextLength = 131072, Languages = "over 140 languages",
+            License = "Gemma Terms of Use", LicenseUrl = "https://ai.google.dev/gemma/terms", SpecialLicenseTerms = true,
+            Layers = 34, KeyValueHeads = 4, HeadDimension = 256, SlidingWindow = 1024, SlidingWindowLayerShare = 5.0 / 6,
+            Notes = "Google's own GGUF repository (google/gemma-3-4b-it-qat-q4_0-gguf) is gated: it needs a Hugging Face login, accepting the terms " +
+                    "and an access token. This pinned file is the llama.cpp project's conversion of the same weights; the Gemma Terms of Use and the " +
+                    "Prohibited Use Policy apply either way.",
+        },
+        new()
+        {
+            Id = "phi-4-mini-instruct-q4km", DisplayName = "Phi-4-mini-instruct (Q4_K_M)", Provider = "Microsoft", QuantizedBy = "Unsloth",
+            Parameters = "3.8B", Quantization = "Q4_K_M",
+            Description = "Microsoft's compact instruction model, strong at reasoning, code and English; MIT licensed.",
+            Repository = "https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF", Revision = "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
+            FileName = "Phi-4-mini-instruct-Q4_K_M.gguf", Sha256 = "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a", SizeBytes = 2_491_874_272,
+            ContextLength = 131072,
+            Languages = "23 languages (Arabic, Chinese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, " +
+                        "Norwegian, Polish, Portuguese, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian)",
+            License = "MIT", LicenseUrl = "https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/main/LICENSE",
+            Layers = 32, KeyValueHeads = 8, HeadDimension = 128,
+            Notes = "Microsoft publishes no GGUF files of this model; this is Unsloth's quantization (with the corrected chat template).",
+        },
+        new()
+        {
+            Id = "granite-4.0-micro-q4km", DisplayName = "IBM Granite 4.0 Micro 3B (Q4_K_M)", Provider = "IBM", Parameters = "3B", Quantization = "Q4_K_M",
+            Description = "IBM's enterprise-oriented 3B instruction model (dense transformer) for RAG, summarization and tool-free Q&A.",
+            Repository = "https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF", Revision = "55cded3dcb8ab9f0fdd5373f4e960ffb7fda1c61",
+            FileName = "granite-4.0-micro-Q4_K_M.gguf", Sha256 = "97c417dcc0534b0737c74016fb2af083cb17c3b51eaac621192d23961b7024eb", SizeBytes = 2_099_502_528,
+            ContextLength = 131072, Languages = GraniteLanguages,
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-4.0-micro/blob/main/LICENSE",
+            Layers = 40, KeyValueHeads = 8, HeadDimension = 64,
+        },
+        new()
+        {
+            Id = "granite-3.3-2b-instruct-q4km", DisplayName = "IBM Granite 3.3 2B Instruct (Q4_K_M)", Provider = "IBM", Parameters = "2.5B", Quantization = "Q4_K_M",
+            Description = "Smaller IBM Granite model: quicker on modest CPUs, long context window.",
+            Repository = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct-GGUF", Revision = "7cdf86ccd1f1bb3491c9b7017b033f2e51367397",
+            FileName = "granite-3.3-2b-instruct-Q4_K_M.gguf", Sha256 = "ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852", SizeBytes = 1_545_303_328,
+            ContextLength = 131072, Languages = GraniteLanguages,
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct/blob/main/LICENSE",
+            Layers = 40, KeyValueHeads = 8, HeadDimension = 64,
+        },
+        new()
+        {
+            Id = "qwen2.5-0.5b-instruct-q4km", DisplayName = "Qwen2.5 0.5B Instruct (Q4_K_M)", Provider = "Alibaba Qwen", Parameters = "0.5B", Quantization = "Q4_K_M",
+            Description = "Tiny and fast (about 0.5 GB): for low-end machines, quick trials and tests. Answers are noticeably weaker than those of the 2-4B models.",
+            Repository = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF", Revision = "9217f5db79a29953eb74d5343926648285ec7e67",
+            FileName = "qwen2.5-0.5b-instruct-q4_k_m.gguf", Sha256 = "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db", SizeBytes = 491_400_032,
+            ContextLength = 32768, Languages = "over 29 languages (incl. English and German)",
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/LICENSE",
+            Layers = 24, KeyValueHeads = 2, HeadDimension = 64,
+        },
+    ];
+
+    public static ChatCatalogModel? Find(string? id, IEnumerable<ChatCatalogModel>? additional = null) =>
+        Models.Concat(additional ?? []).FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Lowercase directory-safe id: letters, digits, '.', '-' and '_' (at most 80 characters).</summary>
+    public static string SafeId(string value)
+    {
+        var chars = value.Trim().ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' ? c : '-').ToArray();
+        var id = new string(chars).Trim('.', '-');
+        while (id.Contains("--", StringComparison.Ordinal)) id = id.Replace("--", "-", StringComparison.Ordinal);
+        if (id.Length > 80) id = id[..80].Trim('.', '-');
+        return id.Length == 0 ? "model" : id;
+    }
+}

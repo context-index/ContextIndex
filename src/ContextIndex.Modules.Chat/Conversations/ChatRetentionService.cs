@@ -1,0 +1,25 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Modules.Chat.Conversations;
+
+/// <summary>Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> (run by the daily maintenance).</summary>
+public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger)
+{
+    public async Task<int> PurgeAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var current = await settings.GetAsync(cancellationToken);
+        if (current.RetentionDays <= 0) return 0;
+        var cutoff = now.AddDays(-current.RetentionDays);
+        var expired = await db.ChatConversations.Where(c => c.UpdatedAt < cutoff).Select(c => c.Id).ToListAsync(cancellationToken);
+        if (expired.Count == 0) return 0;
+        var deleted = 0;
+        foreach (var batch in expired.Chunk(200))
+        {
+            await db.ChatMessages.Where(m => batch.Contains(m.ConversationId)).ExecuteDeleteAsync(cancellationToken);
+            deleted += await db.ChatConversations.Where(c => batch.Contains(c.Id)).ExecuteDeleteAsync(cancellationToken);
+        }
+        logger.LogInformation("Chat retention deleted {Count} conversations not updated since {Cutoff:u}", deleted, cutoff);
+        return deleted;
+    }
+}

@@ -1,0 +1,75 @@
+namespace ContextIndex.Modules.Chat.Models;
+
+/// <summary>Where an installed model came from.</summary>
+public static class ChatModelSources
+{
+    public const string Catalog = "catalog";
+    /// <summary>A file chosen from a Hugging Face repository or link (checksum from the Hugging Face metadata).</summary>
+    public const string HuggingFace = "huggingface";
+    /// <summary>Copied into the models folder by an administrator (offline installation); verified only when it matches a catalog checksum.</summary>
+    public const string Manual = "manual";
+}
+
+/// <summary>
+/// A GGUF model in <c>&lt;data&gt;/chat-models/&lt;id&gt;/</c>. Downloads write a <c>manifest.json</c> next to the file (origin, revision,
+/// checksum, license acceptance); folders copied manually without a manifest are listed as <see cref="ChatModelSources.Manual"/>.
+/// </summary>
+public sealed record InstalledChatModel
+{
+    public required string Id { get; init; }
+    public required string DisplayName { get; init; }
+    public required string FileName { get; init; }
+    /// <summary>Absolute path of the GGUF file (administrators only).</summary>
+    public required string FilePath { get; init; }
+    public required long SizeBytes { get; init; }
+    public required string Source { get; init; }
+    public string? CatalogId { get; init; }
+    public string? Repository { get; init; }
+    public string? Revision { get; init; }
+    public string? Sha256 { get; init; }
+    /// <summary>The file was verified against <see cref="Sha256"/> after the download.</summary>
+    public bool Verified { get; init; }
+    public string? License { get; init; }
+    public string? LicenseUrl { get; init; }
+    public string? LicenseAcceptedBy { get; init; }
+    public DateTimeOffset? LicenseAcceptedAt { get; init; }
+    public DateTimeOffset InstalledAt { get; init; }
+    public string? Quantization { get; init; }
+
+    public string Ref => "local:" + Id;
+}
+
+/// <summary>Installed local models (read from the models directory).</summary>
+public interface IChatModelStore
+{
+    string ModelsDirectory { get; }
+    IReadOnlyList<InstalledChatModel> List();
+    InstalledChatModel? Find(string id);
+}
+
+/// <summary>Configuration of the chat module (<c>ContextIndex:Chat</c>; operators, not the UI).</summary>
+public sealed class ChatOptions
+{
+    /// <summary>False disables the chat and the model administration entirely (nothing can be enabled from the UI).</summary>
+    public bool Allowed { get; set; } = true;
+    /// <summary>Folder of the local chat models. Default: <c>&lt;data&gt;/chat-models</c>.</summary>
+    public string? ModelsDirectory { get; set; }
+    /// <summary>
+    /// Base URL of a Hugging Face compatible mirror for catalog models (<c>{base}/{org}/{repo}/resolve/{revision}/{file}</c>), e.g. an internal
+    /// artifact proxy. When set, only catalog models (pinned checksums) can be downloaded. Plain HTTP is accepted only for loopback mirrors.
+    /// </summary>
+    public string? DownloadBaseUrl { get; set; }
+    /// <summary>
+    /// Hosts downloads and their redirects may use: exact names or <c>*.domain</c> for subdomains; HTTPS only; non-public addresses are always
+    /// refused. Empty: <see cref="DefaultDownloadHosts"/> (Hugging Face and its CDN).
+    /// </summary>
+    public List<string> AllowedDownloadHosts { get; set; } = [];
+
+    public static readonly IReadOnlyList<string> DefaultDownloadHosts = ["huggingface.co", "*.huggingface.co", "*.hf.co"];
+
+    public IReadOnlyList<string> EffectiveDownloadHosts => AllowedDownloadHosts.Count > 0 ? AllowedDownloadHosts : DefaultDownloadHosts;
+    /// <summary>Largest model file that may be downloaded (default 40 GB).</summary>
+    public long MaxDownloadBytes { get; set; } = 40L * 1024 * 1024 * 1024;
+    /// <summary>Additional catalog entries maintained by the operator (e.g. internally mirrored models), same fields as the built-in catalog.</summary>
+    public List<ChatCatalogModel> AdditionalCatalog { get; set; } = [];
+}

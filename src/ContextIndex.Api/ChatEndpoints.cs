@@ -1,0 +1,221 @@
+using System.Text.Json;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Chat;
+using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Identity;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace ContextIndex.Api;
+
+public sealed record SecretRequest(string? Value);
+public sealed record SecretsStatus(bool HuggingFaceToken, bool OpenAiApiKey);
+public sealed record VerifyResult(bool Valid, string Message);
+public sealed record LoadModelRequest(string Model);
+
+/// <summary>
+/// AI chat under <c>/api/v1/chat</c> (signed-in browser sessions of the conversation's owner; API keys and OAuth tokens are read-only and cannot
+/// chat) and model administration under <c>/api/v1/admin/chat</c> (interactive administrators only, re-checked per request; never API keys or
+/// MCP tokens). State changes require the CSRF header. Answers stream as server-sent events. MCP does not expose any of this.
+/// </summary>
+public static class ChatEndpoints
+{
+    public static IEndpointRouteBuilder MapChatApi(this IEndpointRouteBuilder app)
+    {
+        var chat = app.MapGroup("/api/v1/chat").RequireAuthorization(Policies.Interactive)
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Chat").WithProblemResponses();
+
+        chat.MapGet("/status", async (HttpContext http, ChatService service) => Results.Ok(await service.GetStatusAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Whether the chat is enabled, the selectable models (with availability and resource warnings), defaults and retention.")
+            .Produces<ChatStatus>();
+
+        chat.MapGet("/conversations", async (HttpContext http, ChatService service) =>
+                Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The caller's conversations, most recently updated first (conversations are private to their owner).")
+            .Produces<IReadOnlyList<ChatConversationSummary>>();
+
+        chat.MapPost("/conversations", async (HttpContext http, ChatService service, CreateConversationRequest request) =>
+            {
+                var created = await service.CreateAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
+                return Results.Created($"/api/v1/chat/conversations/{created.Conversation.Id}", created);
+            })
+            .WithSummary("Create a conversation with a scope (project: one project, projects: several, all: every readable project), an optional model and options.")
+            .Produces<ChatConversationDetails>(StatusCodes.Status201Created);
+
+        chat.MapGet("/conversations/{id:guid}", async (HttpContext http, ChatService service, Guid id) =>
+                Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .WithSummary("A conversation with its messages, evidence and validated citations. Evidence of projects the caller can no longer read is hidden.")
+            .Produces<ChatConversationDetails>();
+
+        chat.MapPatch("/conversations/{id:guid}", async (HttpContext http, ChatService service, Guid id, UpdateConversationRequest request) =>
+                Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), id, request, http.RequestAborted)))
+            .WithSummary("Rename a conversation or change its model, scope or generation options (null fields are unchanged; an empty model selects the default).")
+            .Produces<ChatConversationDetails>();
+
+        chat.MapDelete("/conversations/{id:guid}", async (HttpContext http, ChatService service, Guid id) =>
+            {
+                await service.DeleteAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Delete a conversation with all its messages.").Produces(StatusCodes.Status204NoContent);
+
+        chat.MapDelete("/conversations", async (HttpContext http, ChatService service) =>
+                Results.Ok(new { deleted = await service.DeleteAllAsync(await http.GetAccessScopeAsync(), http.RequestAborted) }))
+            .WithSummary("Delete all conversations of the caller.");
+
+        chat.MapPost("/conversations/{id:guid}/messages", async (HttpContext http, ChatService service, Guid id, AskRequest request,
+                IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                // Validation, scope and model checks happen before the first event: failures are ordinary problem responses.
+                var stream = service.AskAsync(scope, id, request, http.RequestAborted);
+                await using var events = stream.GetAsyncEnumerator(http.RequestAborted);
+                var first = await events.MoveNextAsync() ? events.Current : null;
+                http.Response.ContentType = "text/event-stream";
+                http.Response.Headers.CacheControl = "no-store";
+                http.Response.Headers["X-Accel-Buffering"] = "no";
+                var connected = true;
+                async Task WriteAsync(ChatStreamEvent item)
+                {
+                    if (!connected) return;
+                    try
+                    {
+                        await http.Response.WriteAsync($"event: {item.Type}\ndata: {JsonSerializer.Serialize(item, json.Value.SerializerOptions)}\n\n", CancellationToken.None);
+                        await http.Response.Body.FlushAsync(CancellationToken.None);
+                    }
+                    catch (Exception ex) when (ex is IOException or OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+                    {
+                        // The client went away: keep draining so the (stopped) answer is still stored.
+                        connected = false;
+                    }
+                }
+                if (first is not null) await WriteAsync(first);
+                while (await events.MoveNextAsync()) await WriteAsync(events.Current);
+                return Results.Empty;
+            })
+            .WithSummary("Ask a question; the answer streams as server-sent events (started, evidence, queued, generating, token, done | error).")
+            .WithDescription("Each SSE event carries a JSON ChatStreamEvent. The question is stored first; the answer is stored when the stream ends " +
+                             "(also when the client disconnects or stops it: status stopped). Citations [S1], [S2], ... in the answer are validated against the " +
+                             "retrieved evidence; unknown ids are listed as invalidCitations. Errors before the stream starts are problem responses " +
+                             "(404 unknown conversation, 409 disabled chat / unavailable model / a generation already running, 400 invalid question).")
+            .Produces<ChatStreamEvent>(StatusCodes.Status200OK, "text/event-stream")
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        chat.MapPost("/conversations/{id:guid}/stop", async (HttpContext http, ChatService service, Guid id) =>
+            {
+                await service.StopAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Stop the answer that is being generated (the partial answer is stored with status stopped).")
+            .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status409Conflict);
+
+        MapAdministration(app);
+        return app;
+    }
+
+    private static void MapAdministration(IEndpointRouteBuilder app)
+    {
+        var admin = app.MapGroup("/api/v1/admin/chat").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Chat administration")
+            .WithProblemResponses();
+
+        admin.MapGet("/models", async (HttpContext http, ChatAdministrationService service) =>
+                Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Catalog (pinned repositories, revisions, SHA-256, licenses, memory estimates, compatibility), installed models, downloads, runtime health and settings.")
+            .Produces<ChatModelsOverview>();
+
+        admin.MapGet("/health", async (HttpContext http, ChatAdministrationService service) =>
+                Results.Ok(await service.GetHealthAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Shared runtime: running and queued generations, loaded model, native library, last throughput and errors per provider.")
+            .Produces<ChatRuntimeHealth>();
+
+        admin.MapPut("/settings", async (HttpContext http, ChatAdministrationService service, SaveChatSettingsRequest request) =>
+                Results.Ok(await service.SaveSettingsAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .WithSummary("Enable the chat; default and per-project models; generation, context, CPU/GPU, concurrency, queue, timeout, retention and endpoint settings (audited). " +
+                         "Allowing remote endpoints requires remoteEndpointsConsent=true.")
+            .Produces<ChatSettings>();
+
+        admin.MapPost("/downloads/resolve", async (HttpContext http, ChatAdministrationService service, ChatModelDownloadRequest request) =>
+                Results.Ok(await service.ResolveAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .WithSummary("Resolve a catalog id, repository file or Hugging Face link to the pinned commit, size, SHA-256 and license (shown before the license acceptance).")
+            .Produces<ResolvedChatDownload>();
+
+        admin.MapGet("/downloads", (ChatModelDownloadService downloads) => Results.Ok(downloads.List()))
+            .WithSummary("Running, paused (resumable), failed and completed downloads.").Produces<IReadOnlyList<ChatDownloadProgress>>();
+
+        admin.MapPost("/downloads", async (HttpContext http, ChatAdministrationService service, ChatModelDownloadRequest request) =>
+            {
+                var started = await service.StartDownloadAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
+                return Results.Accepted("/api/v1/admin/chat/downloads", started);
+            })
+            .WithSummary("Start or resume a download (licenseAccepted=true required; audited). HTTPS from Hugging Face only, SHA-256 verified, atomic installation.")
+            .Produces<ChatDownloadProgress>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+
+        admin.MapDelete("/downloads/{modelId}", async (HttpContext http, ChatAdministrationService service, string modelId, [FromQuery] bool? discard) =>
+            {
+                await service.CancelDownloadAsync(await http.GetAccessScopeAsync(), modelId, discard ?? false);
+                return Results.NoContent();
+            })
+            .WithSummary("Cancel a download (the partial file is kept for a resume) or discard it (discard=true).").Produces(StatusCodes.Status204NoContent);
+
+        admin.MapDelete("/models/{modelId}", async (HttpContext http, ChatAdministrationService service, string modelId) =>
+            {
+                await service.DeleteModelAsync(await http.GetAccessScopeAsync(), modelId);
+                return Results.NoContent();
+            })
+            .WithSummary("Remove an installed model (unloaded first; refused while it generates).").Produces(StatusCodes.Status204NoContent);
+
+        admin.MapPost("/models/{modelId}/verify", async (HttpContext http, ChatAdministrationService service, string modelId) =>
+            {
+                var (valid, message) = await service.VerifyModelAsync(await http.GetAccessScopeAsync(), modelId, http.RequestAborted);
+                return Results.Ok(new VerifyResult(valid, message));
+            })
+            .WithSummary("Compute the SHA-256 of an installed model; a manually copied catalog file becomes a verified installation.").Produces<VerifyResult>();
+
+        admin.MapPost("/runtime/load", async (HttpContext http, ChatAdministrationService service, LoadModelRequest request) =>
+                Results.Ok(await service.LoadAsync(await http.GetAccessScopeAsync(), request.Model, http.RequestAborted)))
+            .WithSummary("Load a model into memory ahead of the first question.").Produces<BackendStatus>();
+
+        admin.MapPost("/runtime/unload", async (HttpContext http, ChatAdministrationService service) =>
+            {
+                await service.UnloadAsync(await http.GetAccessScopeAsync());
+                return Results.NoContent();
+            })
+            .WithSummary("Release the loaded model (waits for running generations).").Produces(StatusCodes.Status204NoContent);
+
+        admin.MapGet("/huggingface/search", async (HttpContext http, ChatAdministrationService service, [FromQuery] string q) =>
+                Results.Ok(await service.SearchAsync(await http.GetAccessScopeAsync(), q, http.RequestAborted)))
+            .WithSummary("Search Hugging Face for GGUF repositories (one outbound HTTPS request).").Produces<IReadOnlyList<HfRepositoryHit>>();
+
+        admin.MapGet("/huggingface/repository", async (HttpContext http, ChatAdministrationService service, [FromQuery] string repository,
+                [FromQuery] string? revision) =>
+                Results.Ok(await service.GetRepositoryAsync(await http.GetAccessScopeAsync(), repository, revision, http.RequestAborted)))
+            .WithSummary("A repository's commit, license, gating and GGUF files with sizes and SHA-256 (split and projector files are marked unsupported).")
+            .Produces<HfRepository>();
+
+        admin.MapGet("/secrets", async (IChatSecretStore secrets, HttpContext http) =>
+                Results.Ok(new SecretsStatus(await secrets.HasAsync(ChatSecrets.HuggingFaceToken, http.RequestAborted),
+                    await secrets.HasAsync(ChatSecrets.OpenAiApiKey, http.RequestAborted))))
+            .WithSummary("Which secrets are stored (values are never returned).").Produces<SecretsStatus>();
+
+        admin.MapPut("/secrets/{name}", async (HttpContext http, ChatAdministrationService service, string name, SecretRequest request) =>
+            {
+                await service.SetSecretAsync(await http.GetAccessScopeAsync(), name, request.Value, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Store a secret (huggingface-token for gated repositories; openai-api-key for the OpenAI-compatible endpoint), encrypted; audited without the value.")
+            .Produces(StatusCodes.Status204NoContent);
+
+        admin.MapDelete("/secrets/{name}", async (HttpContext http, ChatAdministrationService service, string name) =>
+            {
+                await service.SetSecretAsync(await http.GetAccessScopeAsync(), name, null, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Remove a stored secret.").Produces(StatusCodes.Status204NoContent);
+    }
+}

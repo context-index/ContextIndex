@@ -3,6 +3,7 @@ using ContextIndex.Core.Events;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Connectors;
 using ContextIndex.Infrastructure.Embeddings;
@@ -14,6 +15,10 @@ using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Infrastructure.Settings;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Core.Storage;
+using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Conversations;
+using ContextIndex.Modules.Chat.Models;
+using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Analysis;
@@ -192,6 +197,29 @@ public static class DependencyInjection
         services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
         services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // AI chat (optional; disabled until an administrator enables it). Nothing here loads a model or a native library: the local GGUF
+        // runtime is registered by the web host (ContextIndex.Infrastructure.LlamaCpp) and loads llama.cpp only for the first generation.
+        services.AddChatModule(options.Chat);
+        services.AddScoped<IChatDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        services.AddSingleton<ChatSettingsStore>();
+        services.AddSingleton<IChatSettingsStore>(sp => sp.GetRequiredService<ChatSettingsStore>());
+        services.AddSingleton<IChatSecretStore, ChatSecretStore>();
+        services.AddSingleton<ChatModelStore>();
+        services.AddSingleton<IChatModelStore>(sp => sp.GetRequiredService<ChatModelStore>());
+        // Hugging Face API and downloads: HTTPS, manual redirects, no connections to non-public addresses (OutboundHttp).
+        services.AddHttpClient(HuggingFaceClient.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(60))
+            .ConfigurePrimaryHttpMessageHandler(Updates.OutboundHttp.CreateHandler);
+        // An operator-configured mirror (may be internal); redirects are followed manually and must stay on the mirror host.
+        services.AddHttpClient(ChatModelDownloadService.MirrorHttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(15) });
+        // Ollama / OpenAI-compatible endpoints: never follow redirects (they could leave the checked host).
+        services.AddHttpClient(EndpointChatBackend.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
+        services.AddSingleton<HuggingFaceClient>();
+        services.AddSingleton<ChatModelDownloadService>();
+        services.AddSingleton<ChatAdministrationService>();
+        services.AddSingleton<IChatBackend, OllamaChatBackend>();
+        services.AddSingleton<IChatBackend, OpenAiCompatibleChatBackend>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         services.TryAddScoped<IAuditLog, AuditLog>();
         return new ContextIndexComposition(options, paths, database, plugins, providers);

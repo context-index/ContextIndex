@@ -49,6 +49,10 @@
     <PackageVersion Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
     <PackageVersion Include="Microsoft.AI.DirectML" Version="1.15.4" />
     <PackageVersion Include="System.Numerics.Tensors" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- Local chat models (optional module, docs/AI-CHAT.md): llama.cpp through LLamaSharp (MIT) with its CPU backend (MIT; native
+         llama.cpp/ggml libraries, MIT). Only the target runtime's native files are copied (ContextIndex.Infrastructure.LlamaCpp.csproj). -->
+    <PackageVersion Include="LLamaSharp" Version="0.30.0" />
+    <PackageVersion Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
     <!-- Security pins for transitive dependencies -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Reports -->
