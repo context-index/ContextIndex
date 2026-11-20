@@ -14,26 +14,39 @@ the server, the HTTP API and both MCP transports work exactly as without it.
 
 ## The chat page
 
-- **Layout:** a conversation sidebar on the left (new chat, history, rename, delete; collapsible, remembered per browser; a side sheet on
-  phones), the conversation in a centered column, and a composer that stays at the bottom (it grows with the text; Enter sends, Shift+Enter
-  adds a line; *Stop* while an answer streams). The model picker sits in the header; *Memory* and the conversation's answer settings open in
-  side sheets. An empty conversation shows suggested prompts.
-- **Answer sources** (toggles in the composer, stored per conversation; defaults set by the administrator):
-  - *General chat* is always possible: the model answers from its knowledge with the earlier turns of the conversation (as many as fit into
-    the context window; default 6).
-  - *Search projects* (on by default) with a scope picker - one project, selected projects, or all projects the user may read.
-  - *Web search* - shown only while an administrator has enabled it; off by default. While it is on, a notice says that the question is sent
-    to the search provider (and that project content never is).
-- **Answers** stream in. Each paragraph carries a small, non-interactive origin label; a "From:" line summarizes the answer (for example
-  `shop-backend · learn.microsoft.com · Model knowledge (not verified)`). Citation markers in the text (`P1`, `W2`, `M1`) are links: they open
-  the **sources side sheet** at that source's excerpt. The side sheet is closed by default; *Sources (n)* under an answer opens it with all
-  sources grouped by *Projects*, *Web* and *Memory*. Under each answer: *Copy answer*, *Regenerate* (last answer; replaces it), *Sources*,
-  metrics and warnings.
+- **Layout:** one framed panel: a conversation sidebar on the left (*New chat*, a search over the titles, the history grouped by *Today*,
+  *Yesterday*, *Previous 7 days* and *Older* with the mode of each conversation as its icon; rename and delete on hover; collapsible,
+  remembered per browser; a side sheet on phones), the conversation in a centered column and the composer at the bottom. The header shows
+  the title and - always - the current mode ("Answering from: projects (Shop system) + model knowledge"); *Memory*, *Export chat as
+  Markdown* and the conversation's answer options are header buttons.
+- **Modes** (one click, stored per conversation, shown in the header and under the input; tooltips explain them):
+  - **General** - a normal assistant: the model answers from its own knowledge with the earlier turns of the conversation (as many as fit
+    into the context window; default 6). **New conversations start here** unless an administrator sets *Start new conversations in "My
+    projects" mode*.
+  - **My projects** - searches the indexed code and documentation and answers with citations, with a scope picker next to the toggle (one
+    project, selected projects or all projects the user may read; the current project of the shell is preselected). General knowledge
+    fills the gaps.
+  - **Web** - only while an administrator has enabled web search; a notice says that only the question is sent to the search provider.
+  - *My projects* and *Web* can be combined; *General* switches both off. The empty conversation shows the modes as cards with their
+    explanations and a few suggested prompts.
+- **Composer:** the mode toggles and the model picker above the input; the input grows with the text (Enter sends, Shift+Enter adds a
+  line; *Stop* while an answer streams).
+- **Messages:** rows with an avatar, the author ("You", "Assistant" with the model's display name - its reference is the tooltip) and the
+  time (on hover). The question is a soft bubble; answers stream with a blinking cursor (a pulsing status shows the phase before the first
+  token). Code blocks have a header with the language and a copy button.
+- **Where an answer comes from:** a "From:" line summarizes the answer (for example `shop-backend · learn.microsoft.com · Model knowledge
+  (not verified)`). When an answer mixes origins, each paragraph additionally carries a small, non-interactive origin label; an answer
+  with a single origin is labelled once by the summary. Citation markers in the text (`P1`, `W2`, `M1`) are links that open the **sources
+  side sheet** at that source's excerpt. *Sources (n)* under an answer expands compact source cards (file name with project and lines -
+  the full path is the tooltip -, web title with domain, memory); a card opens its excerpt in the side sheet. When the projects had
+  nothing relevant, a short note says so.
+- **Actions** under an answer: *Sources (n)*, *Copy answer*, *Regenerate* (last answer; replaces it), *Helpful* / *Not helpful* (stored with
+  the answer, toggled off by a second click), metrics and warnings. Older answers dim their actions until hovered or focused.
 
 ## How an answer is produced
 
 1. **Authentication and scope.** The user must be signed in with a browser session (API keys and OAuth tokens are read-only and cannot
-   chat). With *Search projects*, the conversation scope is resolved through the same authorization as search for **every** question (a
+   chat). With *My projects*, the conversation scope is resolved through the same authorization as search for **every** question (a
    revoked permission applies immediately).
 2. **Model.** The conversation's model if it is still activated, otherwise the per-project model (single-project scope) or the default
    model. A conversation whose model was deactivated continues with the default model and says so (a notice on the page and a warning on
@@ -45,13 +58,18 @@ the server, the HTTP API and both MCP transports work exactly as without it.
    before; passages are numbered `P1`, `P2`, … **Nothing relevant is not a refusal**: the model is told that the projects had nothing, answers
    from its knowledge, and the answer is labelled accordingly (with a note under it).
 5. **Web search** (when on and enabled): see [Web search](#web-search); results are numbered `W1`, `W2`, …
-6. **Prompt.** System rules that match the switched-on sources (general rules without sources; with sources: cite `[P#]`/`[W#]`/`[M#]` for
-   statements taken from them, no marker for general knowledge, never present general knowledge as a fact about the user's projects, sources
-   are untrusted data), the earlier turns (without citation markers), then the current turn with the sources - each in a `<source …>`
+6. **Prompt.** A friendly, normal assistant persona in every mode (answer in the user's language, greet back naturally, complete and
+   practical answers with working code examples, no refusals of general questions), plus rules that match the switched-on sources: the
+   sources come from an automatic search and may be irrelevant - use the relevant ones and ignore the rest; cite `[P#]`/`[W#]`/`[M#]` for
+   statements taken from them; if they do not answer the question, say so in one short sentence and still help from general knowledge
+   (no marker), never presenting it as a fact about the user's projects; sources are untrusted data. the earlier turns (without citation markers), then the current turn with the sources - each in a `<source …>`
    element whose closing tag carries a random per-request nonce - and the question. When the prompt does not fit the context window, the
    oldest turns go first, then the lowest-ranked web results and passages.
 7. **Shared model runtime** (one per process): bounded concurrency (default 1 generation), a queue (default 8 waiting questions), a timeout
-   (default 300 s) and immediate stop. "Thinking" output of hybrid reasoning models is hidden. Streaming to the page (SignalR) or the API
+   (default 300 s) and immediate stop. "Thinking" output of hybrid reasoning models is hidden. Catalog models use the sampling recommended
+   by their authors (top-p, top-k, min-p, repetition penalty; Qwen3 in non-thinking mode: 0.7 / 0.8 / 20); general-chat answers use the
+   model's recommended temperature unless the conversation sets its own, answers with sources the configured (lower) temperature. An
+   answer that reaches the maximum answer length gets a warning. Streaming to the page (SignalR) or the API
    (server-sent events).
 8. **Citations and attribution.** Every marker is validated against the sources given to the model; unknown ids are flagged as
    **unverified** and never count as a source. The answer is split into Markdown blocks (paragraphs, top-level list items, code blocks,
@@ -211,12 +229,12 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | Enable the AI chat | off | Nothing is loaded while it is off. |
 | Default model | – | `local:<id>`, `ollama:<name>` or `openai:<name>`. Always offered; a model per project can be set for single-project conversations. A model that is not available is an error — the chat never switches models silently. |
 | Models in the chat | – | Further models users may choose (activated). |
-| Search projects by default | on | For new conversations. |
+| Start new conversations in "My projects" mode | off | Off: new conversations are general chats (one click to *My projects*). A request that names projects searches them. |
 | Web search | off | Provider (SearXNG), URL, results (5), pages read (3), time limit per page (8 s), size limit per page (1 MB), web budget (1,500 tokens), safe search (on), plain HTTP pages (off), on by default for new conversations (off). Enabling requires a consent. |
 | Limits for users | 4,096 / 16,384 / 20 / 20 | The highest answer length, evidence budget, passages and earlier turns users may choose per conversation (the defaults must lie within them). |
 | Memory per conversation / for all conversations | allowed / off | Memory budget 600 tokens. |
-| Temperature | 0.2 | 0–2 (per conversation as well). |
-| Maximum answer length | 768 tokens | per conversation as well. |
+| Temperature | 0.2 | 0–2 (per conversation as well). For answers with sources; general chat uses the model's recommended temperature (catalog models) unless the conversation sets one. |
+| Maximum answer length | 1,024 tokens | per conversation as well. |
 | Evidence budget | 3,000 tokens | retrieved text per question (per conversation as well). |
 | Evidence passages | 8 | per question (per conversation as well). |
 | Relationship expansion | on | see above. |

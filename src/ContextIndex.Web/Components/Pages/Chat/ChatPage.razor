@@ -17,218 +17,275 @@
 
 <div class="ci-page ci-page-fullbleed ci-chat-page" data-testid="chat-page" data-sidebar="@(sidebarCollapsed ? "collapsed" : "expanded")">
     <h1 class="visually-hidden" tabindex="-1">@L["NavChat"]</h1>
-    <aside class="ci-chat-sidebar" id="chat-sidebar" aria-label="@L["ChatConversations"]" data-testid="chat-conversations">
-        @Sidebar
-    </aside>
+    <div class="ci-chat-panel">
+        <aside class="ci-chat-sidebar" id="chat-sidebar" aria-label="@L["ChatConversations"]" data-testid="chat-conversations">
+            @Sidebar
+        </aside>
 
-    <section class="ci-chat-main" aria-label="@L["ChatConversation"]">
-        <header class="ci-chat-header" data-testid="chat-header">
-            <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Menu" AriaLabel="@(sidebarCollapsed ? L["ChatShowSidebar"] : L["ChatHideSidebar"])"
-                    OnClick="ToggleSidebarAsync" aria-expanded="@(sidebarCollapsed ? "false" : "true")" aria-controls="chat-sidebar" data-testid="chat-sidebar-toggle" />
-            <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Plus" AriaLabel="@L["ChatNew"]" OnClick="NewConversation" Class="ci-chat-header-new"
-                    data-testid="chat-new-header" />
-            @if (details is not null && renaming)
-            {
-                <form class="ci-chat-rename" @onsubmit="RenameAsync">
-                    <TextField Label="@L["ChatTitle"]" HideLabel="true" @bind-Value="title" MaxLength="200" Immediate="true" data-testid="chat-title-input" />
-                    <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small">@L["Save"]</Button>
-                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => renaming = false">@L["Cancel"]</Button>
-                </form>
-            }
-            else
-            {
-                <div class="ci-chat-heading">
-                    <h2 class="ci-chat-title" data-testid="chat-title" title="@details?.Conversation.Title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
-                    @if (details is not null)
-                    {
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@L["ChatRename"]" OnClick="StartRename" />
-                    }
-                </div>
-            }
-            <div class="ci-chat-header-tools">
-                <Select TValue="string" Label="@L["ChatModel"]" HideLabel="true" Value="@model" ValueChanged="ModelChangedAsync" Disabled="@(status?.Enabled != true || generating)"
-                        data-testid="chat-model">
-                    <SelectOption Value="@("")">@DefaultModelLabel</SelectOption>
-                    @foreach (var option in status?.Models ?? [])
-                    {
-                        <SelectOption Value="@option.Ref" Disabled="@(!option.Available)">@OptionLabel(option)</SelectOption>
-                    }
-                </Select>
-                @if (MemoryAvailable)
+        <section class="ci-chat-main" aria-label="@L["ChatConversation"]">
+            <header class="ci-chat-header" data-testid="chat-header">
+                <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Menu" AriaLabel="@(sidebarCollapsed ? L["ChatShowSidebar"] : L["ChatHideSidebar"])"
+                        OnClick="ToggleSidebarAsync" aria-expanded="@(sidebarCollapsed ? "false" : "true")" aria-controls="chat-sidebar" data-testid="chat-sidebar-toggle" />
+                <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Plus" AriaLabel="@L["ChatNew"]" OnClick="NewConversation" Class="ci-chat-header-new"
+                        data-testid="chat-new-header" />
+                @if (details is not null && renaming)
                 {
-                    <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Book" OnClick="OpenMemoryAsync" Class="ci-chat-tool" data-testid="chat-memory-open"
-                            Title="@L["ChatMemoryTitle"]">@(details?.Conversation.MemoryEnabled == true ? L["ChatMemoryOn"] : L["ChatMemory"])</Button>
-                }
-                <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Sliders" AriaLabel="@L["ChatOptions"]" OnClick="() => optionsOpen = true"
-                        data-testid="chat-options-toggle" />
-            </div>
-        </header>
-
-        <div class="ci-chat-scroll" id="chat-scroll" data-testid="chat-scroll">
-            <div class="ci-chat-column">
-                @if (status is null)
-                {
-                    @if (loadFailed)
-                    {
-                        <ErrorState Message="@L["ChatLoadFailed"]" OnRetry="LoadAsync" />
-                    }
-                    else
-                    {
-                        <Card><Skeleton Lines="5" /></Card>
-                    }
+                    <form class="ci-chat-rename" @onsubmit="RenameAsync">
+                        <TextField Label="@L["ChatTitle"]" HideLabel="true" @bind-Value="title" MaxLength="200" Immediate="true" data-testid="chat-title-input" />
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small">@L["Save"]</Button>
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => renaming = false">@L["Cancel"]</Button>
+                    </form>
                 }
                 else
                 {
-                    @foreach (var warning in status.Warnings)
-                    {
-                        <Callout Tone="@(status.Enabled ? Tone.Warning : Tone.Neutral)" Icon="@(status.Enabled ? Icons.Warning : Icons.Info)" Dense="true" data-testid="chat-status-warning">
-                            @L.Localize(warning)
-                            @if (CurrentScope?.IsAdministrator == true)
+                    <div class="ci-chat-heading">
+                        <div class="ci-chat-title-row">
+                            <h2 class="ci-chat-title" data-testid="chat-title" title="@details?.Conversation.Title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
+                            @if (details is not null)
                             {
-                                <a href="/admin/ai-models" class="ci-chat-admin-link">@L["ChatOpenModels"]</a>
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@L["ChatRename"]" OnClick="StartRename" />
                             }
-                        </Callout>
-                    }
-                    @if (details is { ModelUnavailable: true })
-                    {
-                        <Callout Tone="Tone.Warning" Icon="@Icons.Warning" Dense="true" data-testid="chat-model-notice">
-                            @L["ChatModelNoLongerAvailable", details.Conversation.Model ?? "", status.DefaultModel ?? "–"]
-                        </Callout>
-                    }
-                    @if (SelectedOption is { ResourceWarning: { } resource })
-                    {
-                        <Callout Tone="Tone.Warning" Icon="@Icons.Gauge" Dense="true" data-testid="chat-resource-warning">@resource</Callout>
-                    }
-                    @if (SelectedOption is { Remote: true })
-                    {
-                        <Callout Tone="Tone.Warning" Icon="@Icons.Globe" Dense="true">@L["ChatRemoteModelWarning"]</Callout>
-                    }
-
-                    <div class="ci-chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions" data-testid="chat-log">
-                        @if (messages.Count == 0 && !generating)
-                        {
-                            <div class="ci-chat-welcome" data-testid="chat-welcome">
-                                <span class="ci-chat-welcome-mark" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="26" /></span>
-                                <h2 class="ci-chat-welcome-title">@L["ChatWelcomeTitle"]</h2>
-                                <p class="ci-chat-welcome-text">@WelcomeText</p>
-                                <div class="ci-chat-suggestions" role="list" aria-label="@L["ChatSuggestions"]">
-                                    @foreach (var suggestion in Suggestions)
-                                    {
-                                        <div role="listitem" @key="suggestion.Text">
-                                            <button type="button" class="ci-chat-suggestion" @onclick="() => AskSuggestionAsync(suggestion.Text)" disabled="@(!status.Enabled)"
-                                                    data-testid="chat-suggestion">
-                                                <Icon Path="@suggestion.Icon" Size="16" />
-                                                <span class="ci-chat-suggestion-title">@suggestion.Text</span>
-                                                <span class="ci-chat-suggestion-hint">@suggestion.Hint</span>
-                                            </button>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        }
-                        @foreach (var message in messages)
-                        {
-                            @if (message.Role == ChatRoles.User)
-                            {
-                                <div class="ci-chat-question" @key="message.Id" data-testid="chat-question">
-                                    <span class="visually-hidden">@L["ChatYou"]:</span>
-                                    <p>@message.Content</p>
-                                </div>
-                            }
-                            else
-                            {
-                                <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames"
-                                            CanRegenerate="@(!generating && message.Id == LastAnswerId && status.Enabled)"
-                                            OnOpenSources="id => OpenSources(message.Id, id)" OnRegenerate="RegenerateAsync"
-                                            OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
-                            }
-                        }
-                        @if (generating && pending is not null)
-                        {
-                            <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" BasePath="@AnswerPath" ProjectNames="projectNames" />
-                        }
+                        </div>
+                        <p class="ci-chat-subtitle" data-testid="chat-mode-summary"><Icon Path="@ModeIcon" Size="13" StrokeWidth="2" /><span>@ModeSummary</span></p>
                     </div>
                 }
-            </div>
-        </div>
-
-        @if (status is not null)
-        {
-            <form class="ci-chat-composer" @onsubmit="SendAsync" data-testid="chat-composer">
-                <div class="ci-chat-column">
-                    @if (webSearch && status.WebSearchAvailable)
+                <div class="ci-chat-header-tools">
+                    @if (MemoryAvailable)
                     {
-                        <p class="ci-chat-notice" data-testid="chat-web-notice">
-                            <Icon Path="@Icons.Globe" Size="14" />
-                            @L["ChatWebPrivacy", status.WebSearchProvider ?? "", status.WebSearchHost ?? ""]
-                        </p>
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Book" OnClick="OpenMemoryAsync" Class="ci-chat-tool" data-testid="chat-memory-open"
+                                Pressed="@(details?.Conversation.MemoryEnabled == true)" Title="@L["ChatMemoryTitle"]">@(details?.Conversation.MemoryEnabled == true ? L["ChatMemoryOn"] : L["ChatMemory"])</Button>
                     }
-                    @if (scopeOpen && projectSearch)
+                    @if (messages.Any(m => m.Role == ChatRoles.Assistant))
                     {
-                        <div id="chat-scope" class="ci-chat-scope" data-testid="chat-scope">
-                            <SegmentedControl TValue="string" Label="@L["ChatScope"]" Options="ScopeOptions" Value="@scopeMode" ValueChanged="ScopeModeChangedAsync" Size="ControlSize.Small" />
-                            @if (scopeMode == ChatScopeModes.Project)
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Download" AriaLabel="@L["ChatExport"]" Title="@L["ChatExport"]"
+                                OnClick="ExportAsync" data-testid="chat-export" />
+                    }
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Sliders" AriaLabel="@L["ChatOptions"]" Title="@L["ChatOptions"]"
+                            OnClick="() => optionsOpen = true" data-testid="chat-options-toggle" />
+                </div>
+            </header>
+
+            <div class="ci-chat-scroll" id="chat-scroll" data-testid="chat-scroll">
+                <div class="ci-chat-column">
+                    @if (status is null)
+                    {
+                        @if (loadFailed)
+                        {
+                            <ErrorState Message="@L["ChatLoadFailed"]" OnRetry="LoadAsync" />
+                        }
+                        else
+                        {
+                            <Skeleton Lines="5" />
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var warning in status.Warnings)
+                        {
+                            <Callout Tone="@(status.Enabled ? Tone.Warning : Tone.Neutral)" Icon="@(status.Enabled ? Icons.Warning : Icons.Info)" Dense="true" data-testid="chat-status-warning">
+                                @L.Localize(warning)
+                                @if (CurrentScope?.IsAdministrator == true)
+                                {
+                                    <a href="/admin/ai-models" class="ci-chat-admin-link">@L["ChatOpenModels"]</a>
+                                }
+                            </Callout>
+                        }
+                        @if (details is { ModelUnavailable: true })
+                        {
+                            <Callout Tone="Tone.Warning" Icon="@Icons.Warning" Dense="true" data-testid="chat-model-notice">
+                                @L["ChatModelNoLongerAvailable", details.Conversation.Model ?? "", status.DefaultModel ?? "–"]
+                            </Callout>
+                        }
+                        @if (SelectedOption is { ResourceWarning: { } resource })
+                        {
+                            <Callout Tone="Tone.Warning" Icon="@Icons.Gauge" Dense="true" data-testid="chat-resource-warning">@resource</Callout>
+                        }
+                        @if (SelectedOption is { Remote: true })
+                        {
+                            <Callout Tone="Tone.Warning" Icon="@Icons.Globe" Dense="true">@L["ChatRemoteModelWarning"]</Callout>
+                        }
+
+                        <div class="ci-chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions" data-testid="chat-log">
+                            @if (messages.Count == 0 && !generating)
                             {
-                                <Select TValue="string" Label="@L["Project"]" HideLabel="true" Value="@(selectedProjects.FirstOrDefault() ?? "")" ValueChanged="SingleProjectChangedAsync" data-testid="chat-scope-project">
-                                    <SelectOption Value="@("")">@L["ChatChooseProject"]</SelectOption>
-                                    @foreach (var project in projects)
-                                    {
-                                        <SelectOption Value="@project.Id">@project.Name</SelectOption>
-                                    }
-                                </Select>
-                            }
-                            else if (scopeMode == ChatScopeModes.Projects)
-                            {
-                                <div class="ci-chat-scope-projects" role="group" aria-label="@L["Projects"]">
-                                    @foreach (var project in projects)
-                                    {
-                                        <Checkbox Label="@project.Name" Value="@selectedProjects.Contains(project.Id)" ValueChanged="v => ToggleProjectAsync(project.Id, v)" data-project="@project.Id" />
-                                    }
+                                <div class="ci-chat-welcome" data-testid="chat-welcome">
+                                    <span class="ci-chat-welcome-mark" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="24" StrokeWidth="2" /></span>
+                                    <h2 class="ci-chat-welcome-title">@L["ChatWelcomeTitle"]</h2>
+                                    <p class="ci-chat-welcome-text">@WelcomeText</p>
+                                    <div class="ci-chat-mode-cards" role="group" aria-label="@L["ChatModeGroup"]">
+                                        <button type="button" class="ci-chat-mode-card" aria-pressed="@(IsGeneral ? "true" : "false")" @onclick="SetGeneralAsync"
+                                                disabled="@(!status.Enabled)" data-testid="chat-mode-card" data-mode="general">
+                                            <span class="ci-chat-mode-card-icon"><Icon Path="@Icons.Chat" Size="18" /></span>
+                                            <span class="ci-chat-mode-card-title">@L["ChatModeGeneral"]</span>
+                                            <span class="ci-chat-mode-card-check" aria-hidden="true">@if (IsGeneral) { <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.4" /> }</span>
+                                            <span class="ci-chat-mode-card-text">@L["ChatModeGeneralHint"]</span>
+                                        </button>
+                                        <button type="button" class="ci-chat-mode-card" aria-pressed="@(projectSearch ? "true" : "false")" @onclick="ToggleProjectSearchAsync"
+                                                disabled="@(!status.Enabled || projects.Count == 0)" title="@(projects.Count == 0 ? L["ChatModeProjectsEmpty"].Value : null)"
+                                                data-testid="chat-mode-card" data-mode="projects">
+                                            <span class="ci-chat-mode-card-icon"><Icon Path="@Icons.Folder" Size="18" /></span>
+                                            <span class="ci-chat-mode-card-title">@L["ChatModeProjects"]</span>
+                                            <span class="ci-chat-mode-card-check" aria-hidden="true">@if (projectSearch) { <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.4" /> }</span>
+                                            <span class="ci-chat-mode-card-text">@L["ChatModeProjectsHint"]</span>
+                                        </button>
+                                        @if (status.WebSearchAvailable)
+                                        {
+                                            <button type="button" class="ci-chat-mode-card" aria-pressed="@(webSearch ? "true" : "false")" @onclick="ToggleWebSearchAsync"
+                                                    disabled="@(!status.Enabled)" data-testid="chat-mode-card" data-mode="web">
+                                                <span class="ci-chat-mode-card-icon"><Icon Path="@Icons.Globe" Size="18" /></span>
+                                                <span class="ci-chat-mode-card-title">@L["ChatModeWeb"]</span>
+                                            <span class="ci-chat-mode-card-check" aria-hidden="true">@if (webSearch) { <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.4" /> }</span>
+                                                <span class="ci-chat-mode-card-text">@L["ChatModeWebHint", status.WebSearchProvider ?? ""]</span>
+                                            </button>
+                                        }
+                                    </div>
+                                    <div class="ci-chat-suggestions" role="list" aria-label="@L["ChatSuggestions"]">
+                                        @foreach (var suggestion in Suggestions)
+                                        {
+                                            <div role="listitem" @key="suggestion.Text">
+                                                <button type="button" class="ci-chat-suggestion" @onclick="() => AskSuggestionAsync(suggestion.Text)" disabled="@(!status.Enabled)"
+                                                        data-testid="chat-suggestion">
+                                                    <Icon Path="@suggestion.Icon" Size="14" />
+                                                    <span>@suggestion.Text</span>
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
                                 </div>
                             }
-                            else
+                            @foreach (var message in messages)
                             {
-                                <span class="ci-help">@L["ChatScopeAllHint", projects.Count]</span>
+                                @if (message.Role == ChatRoles.User)
+                                {
+                                    <div class="ci-chat-msg ci-chat-question" data-role="user" @key="message.Id" data-testid="chat-question">
+                                        <span class="ci-chat-avatar is-user" aria-hidden="true"><Icon Path="@Icons.User" Size="15" /></span>
+                                        <div class="ci-chat-msg-main">
+                                            <div class="ci-chat-msg-head">
+                                                <span class="ci-chat-who">@L["ChatYou"]</span>
+                                                @if (message.CreatedAt != default)
+                                                {
+                                                    <time class="ci-chat-time" datetime="@message.CreatedAt.ToString("o")" title="@Ui.Date(message.CreatedAt)">@Ui.Time(message.CreatedAt)</time>
+                                                }
+                                            </div>
+                                            <div class="ci-chat-bubble"><p>@message.Content</p></div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames" ModelName="@ModelNameOf(message.Model)"
+                                                CanRegenerate="@(!generating && message.Id == LastAnswerId && status.Enabled)" IsLast="@(message.Id == LastAnswerId && !generating)"
+                                                OnOpenSources="id => OpenSources(message.Id, id)" OnRegenerate="RegenerateAsync" OnFeedback="value => FeedbackAsync(message.Id, value)"
+                                                OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
+                                }
                             }
-                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => scopeOpen = false" data-testid="chat-scope-done">@L["ChatDone"]</Button>
+                            @if (generating && pending is not null)
+                            {
+                                <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" BasePath="@AnswerPath" ProjectNames="projectNames"
+                                            ModelName="@ModelNameOf(pending.Model)" />
+                            }
                         </div>
                     }
-                    <div class="ci-chat-composer-box">
-                        <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
-                        <textarea id="chat-question" class="ci-chat-input" rows="1" maxlength="4000" placeholder="@Placeholder" @bind="question" @bind:event="oninput"
-                                  disabled="@(!status.Enabled)" data-testid="chat-input" data-ci-submit-on-enter data-ci-autosize aria-describedby="chat-composer-hint"></textarea>
-                        <div class="ci-chat-composer-bar">
-                            <div class="ci-chat-modes" role="group" aria-label="@L["ChatAnswerSources"]">
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Pressed="projectSearch" Icon="@(projectSearch ? Icons.Check : Icons.Folder)"
-                                        OnClick="ToggleProjectSearchAsync" Disabled="generating" data-testid="chat-toggle-projects">@L["ChatSearchProjects"]</Button>
+                </div>
+            </div>
+
+            @if (status is not null)
+            {
+                <form class="ci-chat-composer" @onsubmit="SendAsync" data-testid="chat-composer">
+                    <div class="ci-chat-column">
+                        @if (scopeOpen && projectSearch)
+                        {
+                            <div id="chat-scope" class="ci-chat-scope" data-testid="chat-scope">
+                                <SegmentedControl TValue="string" Label="@L["ChatScope"]" Options="ScopeOptions" Value="@scopeMode" ValueChanged="ScopeModeChangedAsync" Size="ControlSize.Small" />
+                                @if (scopeMode == ChatScopeModes.Project)
+                                {
+                                    <Select TValue="string" Label="@L["Project"]" HideLabel="true" Value="@(selectedProjects.FirstOrDefault() ?? "")" ValueChanged="SingleProjectChangedAsync" data-testid="chat-scope-project">
+                                        <SelectOption Value="@("")">@L["ChatChooseProject"]</SelectOption>
+                                        @foreach (var project in projects)
+                                        {
+                                            <SelectOption Value="@project.Id">@project.Name</SelectOption>
+                                        }
+                                    </Select>
+                                }
+                                else if (scopeMode == ChatScopeModes.Projects)
+                                {
+                                    <div class="ci-chat-scope-projects" role="group" aria-label="@L["Projects"]">
+                                        @foreach (var project in projects)
+                                        {
+                                            <Checkbox Label="@project.Name" Value="@selectedProjects.Contains(project.Id)" ValueChanged="v => ToggleProjectAsync(project.Id, v)" data-project="@project.Id" />
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="ci-help">@L["ChatScopeAllHint", projects.Count]</span>
+                                }
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => scopeOpen = false" data-testid="chat-scope-done">@L["ChatDone"]</Button>
+                            </div>
+                        }
+                        <div class="ci-chat-composer-controls">
+                            <div class="ci-chat-modes" role="group" aria-label="@L["ChatModeGroup"]">
+                                <button type="button" class="ci-chat-mode" aria-pressed="@(IsGeneral ? "true" : "false")" title="@L["ChatModeGeneralHint"]" @onclick="SetGeneralAsync"
+                                        disabled="@(generating || !status.Enabled)" data-testid="chat-mode-general">
+                                    <Icon Path="@(IsGeneral ? Icons.Check : Icons.Chat)" Size="14" StrokeWidth="2" /><span>@L["ChatModeGeneral"]</span>
+                                </button>
+                                <button type="button" class="ci-chat-mode" aria-pressed="@(projectSearch ? "true" : "false")" title="@(projects.Count == 0 ? L["ChatModeProjectsEmpty"] : L["ChatModeProjectsHint"])"
+                                        @onclick="ToggleProjectSearchAsync" disabled="@(generating || !status.Enabled || (projects.Count == 0 && !projectSearch))" data-testid="chat-toggle-projects">
+                                    <Icon Path="@(projectSearch ? Icons.Check : Icons.Folder)" Size="14" StrokeWidth="2" /><span>@L["ChatModeProjects"]</span>
+                                </button>
                                 @if (projectSearch)
                                 {
-                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconEnd="@Icons.ChevronDown" OnClick="() => scopeOpen = !scopeOpen"
-                                            aria-expanded="@(scopeOpen ? "true" : "false")" aria-controls="chat-scope" Disabled="generating" data-testid="chat-scope-toggle"
-                                            Title="@L["ChatScope"]">@ScopeSummary</Button>
+                                    <button type="button" class="ci-chat-mode ci-chat-scope-toggle" aria-expanded="@(scopeOpen ? "true" : "false")" aria-controls="chat-scope"
+                                            title="@L["ChatScope"]" @onclick="() => scopeOpen = !scopeOpen" disabled="@generating" data-testid="chat-scope-toggle">
+                                        <span class="ci-chat-scope-label">@ScopeSummary</span><Icon Path="@(scopeOpen ? Icons.ChevronUp : Icons.ChevronDown)" Size="14" />
+                                    </button>
                                 }
                                 @if (status.WebSearchAvailable)
                                 {
-                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Pressed="webSearch" Icon="@(webSearch ? Icons.Check : Icons.Globe)"
-                                            OnClick="ToggleWebSearchAsync" Disabled="generating" data-testid="chat-toggle-web">@L["ChatWebSearch"]</Button>
+                                    <button type="button" class="ci-chat-mode" aria-pressed="@(webSearch ? "true" : "false")" title="@L["ChatModeWebHint", status.WebSearchProvider ?? ""]"
+                                            @onclick="ToggleWebSearchAsync" disabled="@(generating || !status.Enabled)" data-testid="chat-toggle-web">
+                                        <Icon Path="@(webSearch ? Icons.Check : Icons.Globe)" Size="14" StrokeWidth="2" /><span>@L["ChatModeWeb"]</span>
+                                    </button>
                                 }
                             </div>
-                            <span id="chat-composer-hint" class="ci-chat-composer-hint">@L["ChatComposerHint"]</span>
+                            <Select TValue="string" Label="@L["ChatModel"]" HideLabel="true" Value="@model" ValueChanged="ModelChangedAsync" Disabled="@(status.Enabled != true || generating)"
+                                    Class="ci-chat-model-select" data-testid="chat-model">
+                                <SelectOption Value="@("")">@DefaultModelLabel</SelectOption>
+                                @foreach (var option in status.Models)
+                                {
+                                    <SelectOption Value="@option.Ref" Disabled="@(!option.Available)">@OptionLabel(option)</SelectOption>
+                                }
+                            </Select>
+                        </div>
+                        <div class="ci-chat-composer-box">
+                            <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
+                            <textarea id="chat-question" class="ci-chat-input" rows="1" maxlength="4000" placeholder="@Placeholder" @bind="question" @bind:event="oninput"
+                                      disabled="@(!status.Enabled)" data-testid="chat-input" data-ci-submit-on-enter data-ci-autosize aria-describedby="chat-composer-hint chat-composer-summary"></textarea>
                             @if (generating)
                             {
-                                <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="StopAsync" data-testid="chat-stop">@L["ChatStop"]</Button>
+                                <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="StopAsync" Class="ci-chat-send" data-testid="chat-stop">@L["ChatStop"]</Button>
                             }
                             else
                             {
-                                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Send" Disabled="@(!CanSend)" data-testid="chat-send">@L["ChatSend"]</Button>
+                                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Send" Disabled="@(!CanSend)" Class="ci-chat-send" data-testid="chat-send">@L["ChatSend"]</Button>
                             }
                         </div>
+                        @if (webSearch && status.WebSearchAvailable)
+                        {
+                            <p class="ci-chat-notice" data-testid="chat-web-notice">
+                                <Icon Path="@Icons.Globe" Size="13" />
+                                @L["ChatWebPrivacy", status.WebSearchProvider ?? "", status.WebSearchHost ?? ""]
+                            </p>
+                        }
+                        <div class="ci-chat-composer-foot">
+                            <span id="chat-composer-summary" class="ci-chat-answering" data-testid="chat-composer-summary"><Icon Path="@ModeIcon" Size="12" StrokeWidth="2" />@ModeSummary</span>
+                            <span id="chat-composer-hint" class="ci-chat-composer-hint">@L["ChatComposerHint"]</span>
+                        </div>
                     </div>
-                    <p class="ci-chat-disclaimer">@L["ChatDisclaimer"]</p>
-                </div>
-            </form>
-        }
-    </section>
+                </form>
+            }
+        </section>
+    </div>
 </div>
 
 <Drawer @bind-Open="sidebarDrawerOpen" Title="@L["ChatConversations"]" Side="start" TestId="chat-sidebar-drawer" Class="ci-chat-sidebar-drawer">
@@ -293,7 +350,7 @@
     private string scopeMode = ChatScopeModes.All;
     private List<string> selectedProjects = [];
     private string model = "";
-    private bool projectSearch = true;
+    private bool projectSearch;
     private bool webSearch;
     private string? question;
     private double? temperature;
@@ -305,6 +362,7 @@
     private string? title;
     private Guid? renamingId;
     private string? renameText;
+    private string? searchText;
 
     private bool sidebarCollapsed;
     private bool sidebarDrawerOpen;
@@ -349,7 +407,28 @@
 
     private string Placeholder => projectSearch && webSearch ? L["ChatPlaceholderAll"] : projectSearch ? L["ChatPlaceholderProjects"] : webSearch ? L["ChatPlaceholderWeb"] : L["ChatPlaceholderGeneral"];
 
-    private string WelcomeText => projectSearch && webSearch ? L["ChatWelcomeAll"] : projectSearch ? L["ChatWelcomeProjects"] : webSearch ? L["ChatWelcomeWeb"] : L["ChatWelcomeGeneral"];
+    private string WelcomeText => projectSearch && webSearch ? L["ChatIntroAll"] : projectSearch ? L["ChatIntroProjects"] : webSearch ? L["ChatIntroWeb"] : L["ChatIntroGeneral"];
+
+    /// <summary>General chat: neither the projects nor the web are searched (the model's own knowledge).</summary>
+    private bool IsGeneral => !projectSearch && !webSearch;
+
+    private string ModeIcon => projectSearch && webSearch ? Icons.Layers : projectSearch ? Icons.Folder : webSearch ? Icons.Globe : Icons.Chat;
+
+    /// <summary>"Answering from: model knowledge / projects: X / web" - always visible in the header and under the composer.</summary>
+    private string ModeSummary
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (projectSearch) parts.Add(L["ChatAnswerFromProjects", ScopeSummary]);
+            if (webSearch && status?.WebSearchAvailable == true) parts.Add(L["ChatAnswerFromWeb"]);
+            parts.Add(L["ChatAnswerFromModel"]);
+            return L["ChatAnsweringFrom", string.Join(" + ", parts)];
+        }
+    }
+
+    private string? ModelNameOf(string? reference) =>
+        reference is null ? null : status?.Models.FirstOrDefault(m => m.Ref == reference)?.DisplayName ?? reference;
 
     private string ScopeSummary => scopeMode switch
     {
@@ -371,9 +450,10 @@
                 if (name is not null) list.Add(new Suggestion(L["ChatSuggestOverview", name], L["ChatSuggestFromProjects"], Icons.Folder));
                 list.Add(new Suggestion(L["ChatSuggestErrors"], L["ChatSuggestFromProjects"], Icons.Search));
             }
-            list.Add(new Suggestion(L["ChatSuggestAsync"], L["ChatSuggestFromModel"], Icons.Sparkle));
             if (webSearch && status?.WebSearchAvailable == true) list.Add(new Suggestion(L["ChatSuggestNews"], L["ChatSuggestFromWeb"], Icons.Globe));
-            else list.Add(new Suggestion(L["ChatSuggestTest"], L["ChatSuggestFromModel"], Icons.Code));
+            list.Add(new Suggestion(L["ChatSuggestAsync"], L["ChatSuggestFromModel"], Icons.Sparkle));
+            list.Add(new Suggestion(L["ChatSuggestTest"], L["ChatSuggestFromModel"], Icons.Code));
+            list.Add(new Suggestion(L["ChatSuggestReadFile"], L["ChatSuggestFromModel"], Icons.FileText));
             return list.Take(4).ToList();
         }
     }
@@ -399,41 +479,59 @@
     private RenderFragment Sidebar => __builder =>
     {
         <div class="ci-chat-sidebar-inner">
-            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" FullWidth="true" OnClick="NewConversation" data-testid="chat-new">@L["ChatNew"]</Button>
-            <h2 class="ci-chat-sidebar-title">@L["ChatHistory"]</h2>
-            @if (conversations.Count == 0)
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" FullWidth="true" OnClick="NewConversation" Class="ci-chat-new" data-testid="chat-new">@L["ChatNew"]</Button>
+            @if (conversations.Count > 0)
             {
-                <p class="ci-help">@L["ChatNoConversations"]</p>
+                <div class="ci-chat-search">
+                    <Icon Path="@Icons.Search" Size="14" />
+                    <input type="search" class="ci-chat-search-input" placeholder="@L["ChatSearchConversations"]" aria-label="@L["ChatSearchConversations"]"
+                           @bind="searchText" @bind:event="oninput" maxlength="200" data-testid="chat-search" />
+                </div>
             }
-            <ul class="ci-chat-conversations" role="list">
-                @foreach (var conversation in conversations)
+            <nav class="ci-chat-history" aria-label="@L["ChatHistory"]">
+                @if (conversations.Count == 0)
                 {
-                    var name = string.IsNullOrWhiteSpace(conversation.Title) ? L["ChatUntitled"].Value : conversation.Title;
-                    <li class="ci-chat-conversation @(conversation.Id == ConversationId ? "is-active" : null)" @key="conversation.Id" data-testid="chat-conversation">
-                        @if (renamingId == conversation.Id)
-                        {
-                            <form class="ci-chat-conversation-rename" @onsubmit="() => RenameItemAsync(conversation.Id)">
-                                <TextField Label="@L["ChatTitle"]" HideLabel="true" @bind-Value="renameText" MaxLength="200" Immediate="true" data-testid="chat-rename-input" />
-                                <Button Type="submit" Size="ControlSize.Small" Variant="ButtonVariant.Secondary">@L["Save"]</Button>
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => renamingId = null">@L["Cancel"]</Button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)" @onclick="() => sidebarDrawerOpen = false">
-                                <span class="ci-chat-conversation-title">@name</span>
-                                <span class="ci-chat-conversation-meta">@Ui.Relative(L, conversation.UpdatedAt) · @L["ChatMessagesCount", conversation.MessageCount]</span>
-                            </a>
-                            <span class="ci-chat-conversation-actions">
-                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@($"{L["ChatRename"]}: {name}")"
-                                        OnClick="() => StartRenameItem(conversation)" data-testid="chat-rename" />
-                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@($"{L["ChatDelete"]}: {name}")"
-                                        OnClick="() => DeleteAsync(conversation)" data-testid="chat-delete" />
-                            </span>
-                        }
-                    </li>
+                    <p class="ci-help ci-chat-history-empty">@L["ChatNoConversations"]</p>
                 }
-            </ul>
+                else if (!FilteredConversations.Any())
+                {
+                    <p class="ci-help ci-chat-history-empty">@L["ChatNoMatches"]</p>
+                }
+                @foreach (var group in ConversationGroups)
+                {
+                    <h2 class="ci-chat-sidebar-title">@group.Title</h2>
+                    <ul class="ci-chat-conversations" role="list">
+                        @foreach (var conversation in group.Items)
+                        {
+                            var name = string.IsNullOrWhiteSpace(conversation.Title) ? L["ChatUntitled"].Value : conversation.Title;
+                            <li class="ci-chat-conversation @(conversation.Id == ConversationId ? "is-active" : null)" @key="conversation.Id" data-testid="chat-conversation">
+                                @if (renamingId == conversation.Id)
+                                {
+                                    <form class="ci-chat-conversation-rename" @onsubmit="() => RenameItemAsync(conversation.Id)">
+                                        <TextField Label="@L["ChatTitle"]" HideLabel="true" @bind-Value="renameText" MaxLength="200" Immediate="true" data-testid="chat-rename-input" />
+                                        <Button Type="submit" Size="ControlSize.Small" Variant="ButtonVariant.Secondary">@L["Save"]</Button>
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => renamingId = null">@L["Cancel"]</Button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)" @onclick="() => sidebarDrawerOpen = false"
+                                       title="@($"{name} · {Ui.Relative(L, conversation.UpdatedAt)} · {L["ChatMessagesCount", conversation.MessageCount]}")">
+                                        <Icon Path="@(conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
+                                        <span class="ci-chat-conversation-title">@name</span>
+                                    </a>
+                                    <span class="ci-chat-conversation-actions">
+                                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@($"{L["ChatRename"]}: {name}")"
+                                                OnClick="() => StartRenameItem(conversation)" data-testid="chat-rename" />
+                                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@($"{L["ChatDelete"]}: {name}")"
+                                                OnClick="() => DeleteAsync(conversation)" data-testid="chat-delete" />
+                                    </span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </nav>
             <div class="ci-chat-sidebar-foot">
                 @if (conversations.Count > 1)
                 {
@@ -446,6 +544,27 @@
             </div>
         </div>
     };
+
+    private sealed record ConversationGroup(string Title, IReadOnlyList<ChatConversationSummary> Items);
+
+    private IEnumerable<ChatConversationSummary> FilteredConversations => string.IsNullOrWhiteSpace(searchText)
+        ? conversations
+        : conversations.Where(c => (string.IsNullOrWhiteSpace(c.Title) ? L["ChatUntitled"].Value : c.Title).Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>Conversations grouped by their last activity (today, yesterday, the previous 7 days, older).</summary>
+    private IReadOnlyList<ConversationGroup> ConversationGroups
+    {
+        get
+        {
+            var today = DateTimeOffset.Now.Date;
+            string GroupOf(ChatConversationSummary c)
+            {
+                var day = c.UpdatedAt.ToLocalTime().Date;
+                return day >= today ? L["ChatToday"] : day >= today.AddDays(-1) ? L["ChatYesterday"] : day >= today.AddDays(-7) ? L["ChatLast7Days"] : L["ChatOlder"];
+            }
+            return FilteredConversations.GroupBy(GroupOf).Select(g => new ConversationGroup(g.Key, g.ToList())).ToList();
+        }
+    }
 
     // ------------------------------------------------------------------ lifecycle
 
@@ -503,7 +622,7 @@
         messages = [];
         memory = null;
         model = preferredModel;
-        projectSearch = status?.DefaultProjectSearch ?? true;
+        projectSearch = status?.DefaultProjectSearch == true && projects.Count > 0;
         webSearch = status?.DefaultWebSearch == true && status.WebSearchAvailable;
         temperature = null;
         maxOutputTokens = contextBudget = maxEvidence = historyTurns = null;
@@ -770,6 +889,49 @@
         projectSearch = !projectSearch;
         if (!projectSearch) scopeOpen = false;
         await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = projectSearch });
+    }
+
+    /// <summary>General chat: switches the project and web search off in one click.</summary>
+    private async Task SetGeneralAsync()
+    {
+        if (IsGeneral) return;
+        projectSearch = false;
+        webSearch = false;
+        scopeOpen = false;
+        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false, WebSearch = false });
+    }
+
+    private async Task FeedbackAsync(long messageId, string? value)
+    {
+        if (details is null) return;
+        var id = details.Conversation.Id;
+        ChatMessageView? updated = null;
+        if (await TryAsync(async () => updated = await QueryAsync((sp, scope, ct) =>
+                sp.Get<ChatService>().SetFeedbackAsync(scope, id, messageId, new ChatFeedbackRequest { Feedback = value }, ct))) && updated is not null)
+        {
+            var index = messages.FindIndex(m => m.Id == messageId);
+            if (index >= 0) messages[index] = messages[index] with { Feedback = updated.Feedback };
+            if (value is not null) Toast.Success(L["ChatFeedbackThanks"]);
+        }
+    }
+
+    /// <summary>Downloads the conversation as Markdown (questions, answers and their sources).</summary>
+    private async Task ExportAsync()
+    {
+        var text = new System.Text.StringBuilder();
+        text.Append("# ").Append(details?.Conversation.Title is { Length: > 0 } t ? t : L["ChatNewTitle"].Value).Append("\n\n");
+        foreach (var message in messages)
+        {
+            text.Append("## ").Append(message.Role == ChatRoles.User ? L["ChatYou"].Value : L["ChatAssistant"].Value);
+            if (message.Role == ChatRoles.Assistant && ModelNameOf(message.Model) is { } name) text.Append(" (").Append(name).Append(')');
+            text.Append("\n\n").Append(message.Content.Trim()).Append("\n\n");
+            var sources = message.Evidence.Select(e => $"- [{e.Id}] {e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}")
+                .Concat(message.WebSources.Select(w => $"- [{w.Id}] {w.Url}")).ToList();
+            if (sources.Count > 0) text.Append(L["ChatSourcesTitle"].Value).Append(":\n").AppendJoin("\n", sources).Append("\n\n");
+        }
+        try { await JS.InvokeVoidAsync("ci.downloadText", $"chat-{(details is null ? "new" : details.Conversation.Id.ToString("N")[..8])}.md", "text/markdown", text.ToString()); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
     }
 
     private async Task ToggleWebSearchAsync()

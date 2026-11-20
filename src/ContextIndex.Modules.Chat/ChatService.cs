@@ -115,7 +115,7 @@ public sealed class ChatService(
         {
             UserId = userId, Title = title, Model = NullIfEmpty(request.Model), ScopeMode = mode, ProjectIdsJson = JsonSerializer.Serialize(projects, Json),
             OptionsJson = request.Options is null ? null : JsonSerializer.Serialize(Clamp(request.Options, settings), Json),
-            ProjectSearch = request.ProjectSearch ?? settings.DefaultProjectSearch, WebSearch = web,
+            ProjectSearch = request.ProjectSearch ?? (mode != ChatScopeModes.All || settings.DefaultProjectSearch), WebSearch = web,
         };
         db.ChatConversations.Add(conversation);
         if (request.Model is not null) await RememberModelAsync(userId, conversation.Model, cancellationToken);
@@ -246,6 +246,19 @@ public sealed class ChatService(
                       ?? throw new NotFoundException(ServiceMessages.ChatConversationNotFound);
         message.MemoryProposal = null;
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Rates an answer of the caller's conversation (helpful / not helpful) or removes the rating.</summary>
+    public async Task<ChatMessageView> SetFeedbackAsync(AccessScope scope, Guid id, long messageId, ChatFeedbackRequest request, CancellationToken cancellationToken)
+    {
+        await LoadAsync(scope, id, tracking: false, cancellationToken);
+        var value = string.IsNullOrWhiteSpace(request.Feedback) ? null : request.Feedback.Trim().ToLowerInvariant();
+        if (!ChatFeedback.IsValid(value)) throw ValidationException.For("Feedback", ServiceMessages.ChatFeedbackInvalid);
+        var message = await db.ChatMessages.FirstOrDefaultAsync(m => m.ConversationId == id && m.Id == messageId && m.Role == ChatRoles.Assistant, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.ChatConversationNotFound);
+        message.Feedback = value;
+        await db.SaveChangesAsync(cancellationToken);
+        return View(message, scope);
     }
 
     public async Task<ChatMemoryView> GetUserMemoryAsync(AccessScope scope, CancellationToken cancellationToken)
@@ -438,6 +451,10 @@ public sealed class ChatService(
                          + (catalogEntry?.PromptSuffix ?? "");
             var messages = FitPrompt(question, analysis.Language, evidence, webSources, memory, projectSearch, web, history, suffix, settings, effective,
                 count, warnings);
+            // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
+            // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models.
+            var temperature = !anySources && Options(conversation).Temperature is null && catalogEntry?.ChatTemperature is { } chatTemperature
+                ? chatTemperature : effective.Temperature!.Value;
             var stats = new GenerationStats();
             var channel = Channel.CreateUnbounded<ChatStreamEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
             var answer = new StringBuilder();
@@ -451,7 +468,8 @@ public sealed class ChatService(
                     var generating = false;
                     await foreach (var token in runtime.GenerateAsync(new GenerationRequest
                                        {
-                                           Model = model, Messages = messages, Temperature = effective.Temperature!.Value, MaxOutputTokens = effective.MaxOutputTokens!.Value,
+                                           Model = model, Messages = messages, Temperature = temperature, MaxOutputTokens = effective.MaxOutputTokens!.Value,
+                                           TopP = catalogEntry?.TopP, TopK = catalogEntry?.TopK, MinP = catalogEntry?.MinP, RepeatPenalty = catalogEntry?.RepeatPenalty,
                                            Settings = settings, CorrelationId = conversationId.ToString("N"),
                                        }, stats,
                                        position => channel.Writer.WriteAsync(new ChatStreamEvent
@@ -502,6 +520,7 @@ public sealed class ChatService(
             if (check.Invalid.Count > 0) warnings.Add(ServiceMessages.Format(ServiceMessages.ChatInvalidCitationsWarning, string.Join(", ", check.Invalid)));
             if (failure is null && content.Length > 0 && anySources && check.Valid.Count == 0 && !check.WebCited.Any(id => id.StartsWith('W')))
                 warnings.Add(ServiceMessages.ChatNoCitationsWarning);
+            if (failure is null && stats.CompletionTokens >= effective.MaxOutputTokens!.Value) warnings.Add(ServiceMessages.ChatAnswerTruncated);
             if (check.UnknownFiles.Count > 0) warnings.Add(ServiceMessages.Format(ServiceMessages.ChatUnknownFilesWarning, string.Join(", ", check.UnknownFiles)));
             var attribution = AnswerAttribution.Analyze(content, evidence, webSources, projectSearch, web, noProjectEvidence, web && webSources.Count == 0, memory);
             string status;
@@ -724,7 +743,7 @@ public sealed class ChatService(
             Evidence = hidden ? [] : evidence, Citations = hidden ? [] : citations, InvalidCitations = Deserialize<string>(m.InvalidCitationsJson),
             Warnings = Deserialize<string>(m.WarningsJson), ProjectIds = projects.Where(scope.CanRead).ToList(),
             WebSources = hidden ? [] : Deserialize<ChatWebSource>(m.WebSourcesJson), Memory = hidden ? [] : Deserialize<ChatMemorySource>(m.MemoryJson),
-            Attribution = attribution, MemoryProposal = hidden ? null : m.MemoryProposal, PromptTokens = m.PromptTokens,
+            Attribution = attribution, MemoryProposal = hidden ? null : m.MemoryProposal, Feedback = m.Feedback, PromptTokens = m.PromptTokens,
             CompletionTokens = m.CompletionTokens, DurationMs = m.DurationMs, FirstTokenMs = m.FirstTokenMs, CreatedAt = m.CreatedAt, EvidenceHidden = hidden,
         };
     }

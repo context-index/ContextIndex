@@ -1123,6 +1123,10 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<string>("EvidenceJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<int>("FirstTokenMs")
                         .HasColumnType("integer");
 

@@ -62,6 +62,8 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
 
         await Page.SetViewportSizeAsync(1600, 1100);
         await GotoAsync("/chat");
+        await Page.GetByTestId("chat-toggle-projects").ClickAsync();
+        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "true");
         await Page.GetByTestId("chat-input").FillAsync("Which stored procedure closes an order, and what does it check? Cite the sources.");
         await Page.GetByTestId("chat-send").ClickAsync();
         var answer = Page.GetByTestId("chat-answer").Last;
@@ -70,12 +72,13 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         Assert.False(string.IsNullOrWhiteSpace(text));
         var metrics = await answer.GetByTestId("chat-metrics").InnerTextAsync();
         Console.WriteLine($"Real model answer ({model.Id}): {metrics}\n{text}");
-        // Every paragraph is labelled; the sources open in the side sheet.
-        await Expect(answer.GetByTestId("chat-origin").First).ToBeVisibleAsync();
+        // The summary says where the answer comes from (paragraph labels when origins are mixed); the sources open as cards and in the side sheet.
+        await Expect(answer.GetByTestId("chat-attribution-summary")).ToBeVisibleAsync();
         var origins = await answer.GetByTestId("chat-origin").EvaluateAllAsync<string[]>("els => els.map(e => e.dataset.origin)");
-        Console.WriteLine($"Real model project answer origins: {string.Join(", ", origins)}");
+        Console.WriteLine($"Real model project answer origins: {string.Join(", ", origins)}; {await answer.GetByTestId("chat-attribution-summary").InnerTextAsync()}");
         await Expect(answer.GetByTestId("chat-sources-button")).ToBeVisibleAsync();
         await answer.GetByTestId("chat-sources-button").ClickAsync();
+        await answer.GetByTestId("chat-source-card").First.ClickAsync();
         await Expect(Page.GetByTestId("chat-evidence").GetByTestId("chat-evidence-item").First).ToBeVisibleAsync();
 
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory)
@@ -90,17 +93,16 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         }
         await Page.Keyboard.PressAsync("Escape");
 
-        // General chat: project search off, a normal question and a follow-up that needs the earlier turn.
+        // General chat (the default of a new chat): a normal question and a follow-up that needs the earlier turn.
         await Page.GetByTestId("chat-new").ClickAsync();
-        await Page.GetByTestId("chat-toggle-projects").ClickAsync();
-        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "true");
         await Page.GetByTestId("chat-input").FillAsync("Hello! In one sentence: what is async/await in C#?");
         await Page.GetByTestId("chat-send").ClickAsync();
         var general = Page.GetByTestId("chat-answer").Last;
         await Expect(general).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 240_000 });
         var generalText = await general.GetByTestId("chat-answer-body").InnerTextAsync();
         Assert.False(string.IsNullOrWhiteSpace(generalText));
-        await Expect(general.GetByTestId("chat-origin").First).ToHaveAttributeAsync("data-origin", "model");
+        await Expect(general.GetByTestId("chat-attribution-summary")).ToContainTextAsync("Model knowledge");
         Console.WriteLine($"Real model general answer ({model.Id}): {await general.GetByTestId("chat-metrics").InnerTextAsync()}" + Environment.NewLine + generalText);
         await Page.GetByTestId("chat-input").FillAsync("And give me a short code example of it.");
         await Page.GetByTestId("chat-send").ClickAsync();

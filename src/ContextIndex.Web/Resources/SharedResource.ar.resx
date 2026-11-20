@@ -2956,8 +2956,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>يمكن للمستخدمين اختيار النموذج الافتراضي والنماذج المفعَّلة هنا. لا تُعرض النماذج المعطَّلة أبدًا؛ وتستمر المحادثات التي استخدمت أحدها بالنموذج الافتراضي وتعرض تنبيهًا.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>أنماط الإجابة والحدود للمستخدمين</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>القيم الافتراضية للمحادثات الجديدة والحدود القصوى التي يمكن للمستخدمين اختيارها لكل محادثة (يجب أن تقع القيم الافتراضية أعلاه ضمنها).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>البحث في المشاريع افتراضيًا</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>تسترجع المحادثات الجديدة مقاطع نصية من المشاريع ضمن نطاقها. ويمكن للمستخدمين إيقاف ذلك للأسئلة العامة.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>البحث على الويب مفعَّل افتراضيًا</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>تبدأ المحادثات الجديدة والبحث على الويب مفعَّل (ويمكن للمستخدمين إيقافه).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>أقصى طول للإجابة يمكن للمستخدمين اختياره</value></data>
@@ -2992,8 +2990,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>مع البحث على الويب، تُرسَل أسئلة المستخدمين الذين يفعّلونه إلى مزوّد البحث المُعَدّ، وتُنزَّل صفحات النتائج من الإنترنت. لا يُرسَل محتوى المشاريع أبدًا. ويرى المستخدمون تنبيهًا ما دام البحث على الويب مفعَّلًا.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>أدرك أن الأسئلة تغادر هذا الخادم عندما يفعّل المستخدمون البحث على الويب.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>تفعيل البحث على الويب</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>مصادر الإجابة</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>قد تكون الإجابات خاطئة. الفقرات المعلَّمة بأنها من معرفة النموذج غير متحقَّق منها؛ راجع المصادر.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>من:</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>إخفاء المحادثات</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>إظهار المحادثات</value></data>
@@ -3045,8 +3041,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>اسأل عن أي شيء</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>إعادة التوليد</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} مشروع</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>البحث في المشاريع</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>البحث على الويب</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>البحث على الويب مفعَّل: يُرسَل سؤالك إلى {0} ({1}). لا يُرسَل محتوى المشاريع أبدًا.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>المصادر ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>المصادر</value></data>
@@ -3065,10 +3059,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>معرفة عامة</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>مع البحث على الويب</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>كيف يمكنني المساعدة؟</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>اسأل عن الشيفرة والتوثيق الخاصين بك، أو عن أي شيء آخر. تُظهر كل فقرة مصدرها.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>تستند الإجابات إلى مشاريعك والويب ومعرفة النموذج. تُظهر كل فقرة مصدرها.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>تستند الإجابات إلى البحث على الويب ومعرفة النموذج. تُظهر كل فقرة مصدرها.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>محادثة عامة مع النموذج المحلي. فعّل "البحث في المشاريع" لتسأل عن الشيفرة الخاصة بك.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>يجب ألا تقل حدود المحادثات عن القيم الافتراضية.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>مزوّد بحث على الويب غير معروف.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>يجب أن يكون عنوان URL للبحث على الويب عنوان URL مطلقًا من نوع http(s) دون بيانات اعتماد أو استعلام أو جزء.</value></data>
@@ -3090,6 +3080,38 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>استُبدلت القيم التي تشبه الأسرار في الذاكرة قبل حفظها.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>لم تتسع ملاحظات الذاكرة ضمن ميزانية الذاكرة، فاختُصرت لهذه الإجابة.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>لا توجد في هذه المحادثة إجابة يمكن إعادة توليدها.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>الإجابة من</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>عام</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>مساعد عادي: يجيب من المعرفة الذاتية للنموذج دون البحث في مشاريعك.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>مشاريعي</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>يبحث في الشيفرة والوثائق المفهرسة لديك ويجيب مع ذكر المصادر؛ وتسدّ المعرفة العامة الثغرات.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>لا توجد بعد مشاريع مفهرسة يمكنك قراءتها.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>الويب</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>يبحث أيضًا على الويب باستخدام {0}؛ يُرسَل سؤالك فقط، ولا يُرسَل محتوى المشاريع أبدًا.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>مصدر الإجابة: {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>معرفة النموذج</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>المشاريع ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>الويب</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>تحدّث مع النموذج المحلي كما تتحدث مع أي مساعد. انتقل إلى «مشاريعي» لطرح أسئلة عن الشيفرة والوثائق الخاصة بك.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>تأتي الإجابات من الشيفرة والوثائق المفهرسة لديك مع ذكر المصادر، وتسدّ المعرفة العامة الثغرات.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>تستخدم الإجابات نتائج البحث على الويب ومعرفة النموذج، مع ذكر المصادر.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>تستخدم الإجابات مشاريعك والويب ومعرفة النموذج، مع ذكر المصادر.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>البحث في المحادثات</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>لا توجد محادثات تطابق بحثك.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>اليوم</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>أمس</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>آخر 7 أيام</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>أقدم</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>تصدير المحادثة بصيغة Markdown</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>مفيدة</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>غير مفيدة</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>شكرًا على ملاحظاتك.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>كيف أقرأ ملفًا سطرًا بسطر في C#؟</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>بدء المحادثات الجديدة في وضع «مشاريعي»</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>متوقف (افتراضي): تبدأ المحادثات الجديدة كمحادثة عامة، وينتقل المستخدمون إلى «مشاريعي» بنقرة واحدة. مُفعَّل: تبحث المحادثات الجديدة في مشاريع نطاقها.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>بلغت الإجابة الحد الأقصى لطولها وقد تكون مقتطعة؛ اطلب المتابعة أو ارفع طول الإجابة في خيارات المحادثة.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>يجب أن تكون الملاحظات 'up' أو 'down' أو فارغة.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>اتباع الإعداد الافتراضي للنظام</value></data>
   <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>حاليًا: {0}</value></data>
   <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>يتغيّر تلقائيًا عندما يغيّر المسؤول الإعداد الافتراضي للنظام.</value></data>
