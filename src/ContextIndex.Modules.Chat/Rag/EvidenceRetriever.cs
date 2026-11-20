@@ -108,7 +108,7 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
             used += tokens;
             selected.Add(new ChatEvidence
             {
-                Id = "S" + (selected.Count + 1), ProjectId = candidate.ProjectId, ProjectName = candidate.ProjectName, DocumentId = candidate.DocumentId,
+                Id = "P" + (selected.Count + 1), ProjectId = candidate.ProjectId, ProjectName = candidate.ProjectName, DocumentId = candidate.DocumentId,
                 ChunkId = candidate.ChunkId, Source = candidate.Source, Path = candidate.Path, Title = candidate.Title, HeadingPath = candidate.HeadingPath,
                 StartLine = candidate.StartLine, EndLine = endLine, Text = text, MatchedBy = candidate.MatchedBy, Score = candidate.Score,
                 Branch = candidate.Branch, Commit = candidate.Commit, Uncommitted = candidate.Uncommitted, Reason = candidate.Reason,

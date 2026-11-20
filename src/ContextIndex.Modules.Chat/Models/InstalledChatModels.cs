@@ -70,6 +70,8 @@ public sealed class ChatOptions
     public IReadOnlyList<string> EffectiveDownloadHosts => AllowedDownloadHosts.Count > 0 ? AllowedDownloadHosts : DefaultDownloadHosts;
     /// <summary>Largest model file that may be downloaded (default 40 GB).</summary>
     public long MaxDownloadBytes { get; set; } = 40L * 1024 * 1024 * 1024;
+    /// <summary>False removes web search entirely (administrators cannot enable it).</summary>
+    public bool WebSearchAllowed { get; set; } = true;
     /// <summary>Additional catalog entries maintained by the operator (e.g. internally mirrored models), same fields as the built-in catalog.</summary>
     public List<ChatCatalogModel> AdditionalCatalog { get; set; } = [];
 }

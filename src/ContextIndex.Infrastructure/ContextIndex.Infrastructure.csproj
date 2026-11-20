@@ -27,6 +27,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <PackageReference Include="Dapper" />
+    <PackageReference Include="AngleSharp" />
     <!-- CPU inference everywhere by default. With -p:ContextIndexDirectML=true (Windows only) the DirectML build of ONNX Runtime
          is used instead; the DirectML redistributable (Microsoft.AI.DirectML, not MIT-licensed) is excluded and the DirectML.dll
          that ships with Windows (System32) is used. -->

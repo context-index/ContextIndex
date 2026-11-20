@@ -47,9 +47,10 @@
         <Button Type="submit" Variant="ButtonVariant.Inverse" Size="ControlSize.Large" IconEnd="@Icons.ArrowRight" Class="ci-hero-submit">@L["Search"]</Button>
     </form>
     <div class="ci-cluster">
-        <a class="ci-hero-chip" href="/explore">@L["HeroExploreEntities"]</a>
-        <a class="ci-hero-chip" href="/impact">@L["HeroImpact"]</a>
-        <a class="ci-hero-chip" href="/developers">@L["HeroConnectAgent"]</a>
+        @* Navigation actions: buttons (links styled as buttons), not tag-like pills. *@
+        <Button Href="/explore" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.ArrowRight">@L["HeroExploreEntities"]</Button>
+        <Button Href="/impact" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.ArrowRight">@L["HeroImpact"]</Button>
+        <Button Href="/developers" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.ArrowRight">@L["HeroConnectAgent"]</Button>
     </div>
 </Card>
 

@@ -11,21 +11,24 @@ namespace ContextIndex.Infrastructure.Updates;
 /// </summary>
 public static class OutboundHttp
 {
-    public static SocketsHttpHandler CreateHandler() => new()
+    public static SocketsHttpHandler CreateHandler() => CreateHandler(IsPublic);
+
+    /// <summary>A handler whose connections are limited to addresses accepted by <paramref name="isAllowed"/> (tests widen it to loopback).</summary>
+    public static SocketsHttpHandler CreateHandler(Func<IPAddress, bool> isAllowed) => new()
     {
         AllowAutoRedirect = false,
         AutomaticDecompression = DecompressionMethods.All,
         ConnectTimeout = TimeSpan.FromSeconds(15),
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-        ConnectCallback = ConnectAsync,
+        ConnectCallback = (context, cancellationToken) => ConnectAsync(context, isAllowed, cancellationToken),
     };
 
-    private static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
+    private static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, Func<IPAddress, bool> isAllowed, CancellationToken cancellationToken)
     {
         var host = context.DnsEndPoint.Host;
         var proxy = IsConfiguredProxy(context);
         var addresses = IPAddress.TryParse(host, out var literal) ? [literal] : await Dns.GetHostAddressesAsync(host, cancellationToken);
-        var allowed = proxy ? addresses : addresses.Where(IsPublic).ToArray();
+        var allowed = proxy ? addresses : addresses.Where(a => isAllowed(a.IsIPv4MappedToIPv6 ? a.MapToIPv4() : a)).ToArray();
         if (allowed.Length == 0)
             throw new HttpRequestException($"Refusing to connect to {host}: it does not resolve to a public address.");
         Exception? last = null;

@@ -1,0 +1,63 @@
+@using ContextIndex.Modules.Chat
+@inject IStringLocalizer<SharedResource> L
+@* A memory document (Markdown) under the user's control: switch it on or off, edit, clear and export it. Nothing is added without the user:
+   answers can only propose notes, which the user accepts. Secret-like values are replaced when saving. *@
+<div class="ci-stack" data-testid="@TestId">
+    @if (!Memory.Allowed)
+    {
+        <Callout Tone="Tone.Neutral" Icon="@Icons.Ban" Dense="true">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatMemoryNotAllowed)</Callout>
+    }
+    <p class="ci-help ci-m0">@Description</p>
+    <Checkbox Switch="true" Label="@L["ChatMemoryUse"]" Description="@L["ChatMemoryUseHint"]" Value="Memory.Enabled" ValueChanged="v => OnToggle.InvokeAsync(v)"
+              Disabled="@(!Memory.Allowed)" data-testid="chat-memory-enabled" />
+    <div class="ci-field">
+        <label class="ci-label" for="@inputId">@L["ChatMemoryText"]</label>
+        <div class="ci-control ci-control-multiline">
+            <textarea id="@inputId" class="ci-input ci-chat-memory-input" rows="10" maxlength="@Memory.MaxLength" @bind="text" @bind:event="oninput"
+                      placeholder="@L["ChatMemoryPlaceholder"]" disabled="@(!Memory.Allowed)" aria-describedby="@($"{inputId}-hint")" data-testid="chat-memory-text"></textarea>
+        </div>
+        <span id="@($"{inputId}-hint")" class="ci-help">@L["ChatMemoryHint", (text ?? "").Length, Memory.MaxLength]</span>
+    </div>
+    @if (Memory.UpdatedAt is { } updated)
+    {
+        <p class="ci-help ci-m0">@L["ChatMemoryUpdated", Ui.Date(updated)]</p>
+    }
+    <div class="ci-cluster">
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="() => OnSave.InvokeAsync(text ?? string.Empty)" Disabled="@(!Memory.Allowed || !Changed)"
+                data-testid="chat-memory-save">@L["Save"]</Button>
+        <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="() => OnClear.InvokeAsync()" Disabled="@string.IsNullOrEmpty(Memory.Memory)"
+                data-testid="chat-memory-clear">@L["ChatMemoryClear"]</Button>
+        @if (!string.IsNullOrEmpty(ExportHref))
+        {
+            <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Download" Href="@ExportHref" Download="@ExportName" Disabled="@string.IsNullOrEmpty(Memory.Memory)"
+                    data-testid="chat-memory-export">@L["ChatMemoryExport"]</Button>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string inputId = UiIds.Next("mem");
+    private string? text;
+    private string? loaded;
+
+    [Parameter, EditorRequired] public ChatMemoryView Memory { get; set; } = default!;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? ExportHref { get; set; }
+    [Parameter] public string? ExportName { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public EventCallback<string> OnSave { get; set; }
+    [Parameter] public EventCallback<bool> OnToggle { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+
+    private bool Changed => !string.Equals((text ?? "").Trim(), Memory.Memory.Trim(), StringComparison.Ordinal);
+
+    protected override void OnParametersSet()
+    {
+        // Take the stored text whenever it changed on the server (save, accepted proposal, clear).
+        if (loaded != Memory.Memory)
+        {
+            loaded = Memory.Memory;
+            text = Memory.Memory;
+        }
+    }
+}

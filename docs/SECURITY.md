@@ -20,7 +20,10 @@
   download (pinned revision, SHA-256 verified), configured Git remotes, the configured OIDC provider and - only after an administrator
   enabled it or pressed *Check now* - the update check against GitHub Releases and the verified download of a release archive
   (HTTPS, allow-listed hosts, no connections to non-public addresses, no installation data sent; [UPDATES.md](UPDATES.md);
-  `ContextIndex:Updates:Allowed=false` disables it). Embedding endpoints are loopback-only unless explicitly allowed per profile.
+  `ContextIndex:Updates:Allowed=false` disables it). Embedding endpoints are loopback-only unless explicitly allowed per profile. The optional
+  chat web search is off until an administrator enables it with an audited consent: then only the questions of users who switch it on go to
+  the configured SearXNG instance, and result pages are read from public internet addresses only ([CHAT.md](CHAT.md#web-search);
+  `ContextIndex:Chat:WebSearchAllowed=false` removes it).
 - **Least privilege:** API keys and OAuth access tokens are read-only; administration requires an interactive (cookie) session with the
   Administrator role, re-checked against the database on every administrative request; project access is deny-by-default and
   enforced in every query (unknown and unauthorized projects are indistinguishable). Relationships that were resolved into a
@@ -216,6 +219,17 @@ administrator approves one exact package, either in the configuration (`Approved
   addresses, verify size, SHA-256 and the GGUF header, install atomically and never execute repository content; the optional Hugging Face token
   is encrypted at rest and sent to `huggingface.co` only. Ollama/OpenAI-compatible endpoints must be on loopback unless an administrator allows
   remote endpoints with an explicit, audited consent (HTTPS required). See [CHAT.md](CHAT.md).
+- **Web search (optional):** off by default; enabling requires an administrator's audited consent. Only the user's question (secret-like
+  values replaced) is sent to the search provider - never project content, memory or earlier answers; users see a notice whenever it is on.
+  Result pages are fetched with SSRF protection: http(s) on ports 80/443 only (plain HTTP only when allowed), no credentials in URLs,
+  loopback/private/link-local/CGNAT/multicast and other non-public addresses refused after DNS resolution (DNS rebinding included),
+  redirects checked hop by hop (at most 3), size, time and content-type limits, no cookies. Page text is reduced to plain text, redacted and
+  delimited as untrusted data like project passages.
+- **Memory notes:** user-controlled Markdown per conversation (and, only when an administrator allows it, per user); nothing is stored
+  silently ("remember that …" only proposes a note), secret-like values are replaced on save, notes are private to their owner and
+  deleted with the conversation.
+- **Source attribution:** every answer paragraph shows whether it is supported by project passages, web results or memory notes - or only
+  by the model's knowledge ("not verified"); citations of sources that were not given to the model are flagged and never count.
 
 ## Security test coverage
 
@@ -239,6 +253,7 @@ Regression tests per area (integration tests in `tests/ContextIndex.IntegrationT
 | Outbound connections (models, embeddings) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
 | Project deletion, indexing lease | `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests` |
 | AI chat: isolation, authorization, citations, prompt injection, redaction, downloads (SSRF, redirects, path traversal, checksums, resume), remote-endpoint consent | `Chat/ChatPipelineTests`, `Chat/ChatDownloadTests`, `Chat/ChatRagUnitTests`, `Chat/ChatConcurrencyTests`, `OpenApi/OpenApiDocumentTests`, `Web.Tests/ChatUiTests` |
+| AI chat: answer modes, attribution, web search (query privacy, SSRF, redirects, content types, limits, injection in web pages, consent), activated models, memory | `Chat/ChatModesTests`, `Chat/ChatWebSearchTests`, `Chat/ChatAttributionTests`, `OutboundConnectionTests` |
 | Committed files | `RepositoryHygieneTests` |
 
 ## Reporting vulnerabilities

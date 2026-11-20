@@ -131,7 +131,7 @@ public sealed class ChatRagUnitTests
         ];
         var warnings = new List<string>();
         var selected = EvidenceRetriever.Select(candidates, new RetrievalLimits(10, 400, true), warnings);
-        Assert.Equal(["S1", "S2", "S3"], selected.Select(e => e.Id));
+        Assert.Equal(["P1", "P2", "P3"], selected.Select(e => e.Id));
         Assert.Equal([11L, 13L, 21L], selected.Select(e => e.ChunkId));
         Assert.True(selected[0].Redacted);
         Assert.DoesNotContain("VeryLongSecret99", selected[0].Text, StringComparison.Ordinal);
@@ -154,8 +154,11 @@ public sealed class ChatRagUnitTests
         Assert.Throws<ValidationException>(() => new ChatSettings
             { AllowRemoteEndpoints = true, OpenAiCompatible = new EndpointSettings { Enabled = true, Endpoint = "http://llm.example.org" } }.Validate());
 
-        var settings = new ChatSettings { DefaultModel = "local:a", ProjectModels = new Dictionary<string, string> { ["shop"] = "local:b" } };
+        var settings = new ChatSettings { DefaultModel = "local:a", ProjectModels = new Dictionary<string, string> { ["shop"] = "local:b" }, ActiveModels = ["local:c"] };
         Assert.Equal("local:c", settings.ResolveModel("local:c", ["shop"]));
+        // A conversation model that is not (or no longer) activated is never used.
+        Assert.Equal("local:a", settings.ResolveModel("local:d", ["other"]));
+        Assert.True(settings.IsActive("local:b") && settings.IsActive("local:a") && !settings.IsActive("local:d"));
         Assert.Equal("local:b", settings.ResolveModel(null, ["shop"]));
         Assert.Equal("local:a", settings.ResolveModel(null, ["shop", "other"]));
         var effective = settings.Effective(new ChatGenerationOptions { Temperature = 9, MaxEvidence = 0 });

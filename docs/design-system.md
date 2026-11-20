@@ -66,6 +66,7 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
 | Graph | `DependencyGraph` — node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom/fit/pan, a list fallback below 720 px |
 | Overlays and feedback | `Dialog` (native `<dialog>`), `ConfirmService` + `ConfirmHost`, `ToastService` + `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
+| AI chat (`Components/Shared/Chat`) | `ChatAnswer` (paragraph origin labels, summary, actions), `ChatSources` (sources grouped by project/web/memory for the side sheet), `ChatMemoryEditor`, `DownloadRow` |
 | States | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Live data | `PageVisibility` (Page Visibility API through `ci.visibility`) and `Poller` (interval refresh that pauses while the tab is hidden and refreshes once when it becomes visible again) |
 
@@ -78,6 +79,23 @@ Samples further apart than `MaxGap` are not connected, so missing data shows as 
 The monitoring UI's application components live in `Components/Shared`: `SystemIndicator` and `NotificationBell` (top bar),
 `RequestAnalyticsView` (totals, trends, status codes, slowest and top groups of request analytics) and the `MonitoringUi`
 formatting helpers (see [OBSERVABILITY.md](OBSERVABILITY.md#user-interface)).
+
+## Actions and labels
+
+Actions and information must never look alike:
+
+- **Actions are buttons.** Anything that does something - saves, sets a default, activates, opens a panel or a side sheet, navigates as a
+  call to action - is a `Button` (a link styled as a button when it navigates: `Button Href=…`). Use `Variant` for the weight (primary for
+  the main action, secondary for normal actions, ghost for low-emphasis actions, danger for destructive ones). Toggle buttons set `Pressed`
+  (rendered as `aria-pressed`, with a check mark or a changed icon in the on state - never color alone).
+- **Information is a badge.** `Badge` and `StatusChip` are never interactive: no click handler, no link, no tab stop. They label state
+  ("Default", "In chat", "Installed", "Redacted") next to the actions that change it (for example the default model shows a "Default" badge,
+  every other installed model a "Set as default" button). Next to buttons, badges use the soft or outline variants so that they never look
+  like a filled (primary) button.
+- **Filter chips are filters only.** `FilterChip` is either a filter toggle (`Pressed`, check mark when on) or an applied filter with a
+  remove button (`OnRemove`). A chip without either throws - use a `Button` for actions. Do not style links or buttons as pills or tags.
+- The AI chat's paragraph origin labels (`.ci-origin`) are information: small, square-cornered labels with an icon, never focusable; the
+  citation markers in the text (`P1`, `W1`) are the links that open the sources.
 
 ## Rules
 
@@ -95,6 +113,8 @@ formatting helpers (see [OBSERVABILITY.md](OBSERVABILITY.md#user-interface)).
   English in markup.
 - **Responsive.** The sidebar becomes a drawer below 1024 px; pages must not scroll horizontally at 390 px (wide tables
   scroll inside their own region).
+- **Full-bleed pages.** A page whose root has `ci-page-fullbleed` (the AI chat) fills the content area below the top bar without padding
+  and scrolls inside its own regions; give scroll containers `position: relative` so visually hidden texts stay inside them.
 
 ## Tests
 

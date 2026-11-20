@@ -70,9 +70,13 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         Assert.False(string.IsNullOrWhiteSpace(text));
         var metrics = await answer.GetByTestId("chat-metrics").InnerTextAsync();
         Console.WriteLine($"Real model answer ({model.Id}): {metrics}\n{text}");
-        await Expect(answer.GetByTestId("chat-sources")).ToBeVisibleAsync();
-        if (await answer.GetByTestId("chat-source").CountAsync() > 0)
-            await answer.GetByTestId("chat-source").First.Locator("button").ClickAsync();
+        // Every paragraph is labelled; the sources open in the side sheet.
+        await Expect(answer.GetByTestId("chat-origin").First).ToBeVisibleAsync();
+        var origins = await answer.GetByTestId("chat-origin").EvaluateAllAsync<string[]>("els => els.map(e => e.dataset.origin)");
+        Console.WriteLine($"Real model project answer origins: {string.Join(", ", origins)}");
+        await Expect(answer.GetByTestId("chat-sources-button")).ToBeVisibleAsync();
+        await answer.GetByTestId("chat-sources-button").ClickAsync();
+        await Expect(Page.GetByTestId("chat-evidence").GetByTestId("chat-evidence-item").First).ToBeVisibleAsync();
 
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory)
         {
@@ -84,6 +88,34 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
                 await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, $"chat-real-{theme}.png") });
             }
         }
+        await Page.Keyboard.PressAsync("Escape");
+
+        // General chat: project search off, a normal question and a follow-up that needs the earlier turn.
+        await Page.GetByTestId("chat-new").ClickAsync();
+        await Page.GetByTestId("chat-toggle-projects").ClickAsync();
+        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "false");
+        await Page.GetByTestId("chat-input").FillAsync("Hello! In one sentence: what is async/await in C#?");
+        await Page.GetByTestId("chat-send").ClickAsync();
+        var general = Page.GetByTestId("chat-answer").Last;
+        await Expect(general).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 240_000 });
+        var generalText = await general.GetByTestId("chat-answer-body").InnerTextAsync();
+        Assert.False(string.IsNullOrWhiteSpace(generalText));
+        await Expect(general.GetByTestId("chat-origin").First).ToHaveAttributeAsync("data-origin", "model");
+        Console.WriteLine($"Real model general answer ({model.Id}): {await general.GetByTestId("chat-metrics").InnerTextAsync()}" + Environment.NewLine + generalText);
+        await Page.GetByTestId("chat-input").FillAsync("And give me a short code example of it.");
+        await Page.GetByTestId("chat-send").ClickAsync();
+        await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(2, new() { Timeout = 240_000 });
+        var followUp = Page.GetByTestId("chat-answer").Last;
+        await Expect(followUp).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 240_000 });
+        Console.WriteLine("Real model follow-up:" + Environment.NewLine + $"{await followUp.GetByTestId("chat-answer-body").InnerTextAsync()}");
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } generalDirectory)
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                await Page.WaitForTimeoutAsync(400);
+                await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(generalDirectory, $"chat-real-general-{theme}.png") });
+            }
+
         // The runtime status (loaded model) is shown on the administration page.
         await GotoAsync("/admin/ai-models");
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } modelsDirectory)

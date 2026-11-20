@@ -28,6 +28,8 @@ public sealed record ChatModelsOverview
 {
     public required ChatSettings Settings { get; init; }
     public bool AllowedByConfiguration { get; init; } = true;
+    /// <summary>Web search may be enabled (<c>ContextIndex:Chat:WebSearchAllowed</c>).</summary>
+    public bool WebSearchAllowedByConfiguration { get; init; } = true;
     public bool MirrorConfigured { get; init; }
     public IReadOnlyList<string> AllowedDownloadHosts { get; init; } = [];
     public IReadOnlyList<ChatCatalogEntryView> Catalog { get; init; } = [];
@@ -58,6 +60,8 @@ public sealed record SaveChatSettingsRequest
     public required ChatSettings Settings { get; init; }
     /// <summary>The administrator confirms that questions and retrieved source excerpts will be sent to endpoints on other machines.</summary>
     public bool RemoteEndpointsConsent { get; init; }
+    /// <summary>The administrator confirms that the questions of users who switch on web search are sent to the search provider.</summary>
+    public bool WebSearchConsent { get; init; }
 }
 
 /// <summary>Administration of the chat models and settings (administrators only; callers check the permission, this service re-checks it).</summary>
@@ -94,7 +98,7 @@ public sealed class ChatAdministrationService(
         var catalogInstalled = catalog.Select(c => c.Installed?.Id).OfType<string>().ToHashSet(StringComparer.Ordinal);
         return new ChatModelsOverview
         {
-            Settings = current, AllowedByConfiguration = options.Chat.Allowed, MirrorConfigured = !string.IsNullOrWhiteSpace(options.Chat.DownloadBaseUrl),
+            Settings = current, AllowedByConfiguration = options.Chat.Allowed, WebSearchAllowedByConfiguration = options.Chat.WebSearchAllowed, MirrorConfigured = !string.IsNullOrWhiteSpace(options.Chat.DownloadBaseUrl),
             AllowedDownloadHosts = options.Chat.EffectiveDownloadHosts, Catalog = catalog,
             OtherInstalled = installed.Where(i => !catalogInstalled.Contains(i.Id)).ToList(), Downloads = progress, Health = Health(current),
             HasHuggingFaceToken = await secrets.HasAsync(ChatSecrets.HuggingFaceToken, cancellationToken),
@@ -122,6 +126,9 @@ public sealed class ChatAdministrationService(
         var previous = await settings.GetAsync(cancellationToken);
         if (request.Settings.AllowRemoteEndpoints && !previous.AllowRemoteEndpoints && !request.RemoteEndpointsConsent)
             throw new InvalidOperationException(ServiceMessages.ChatRemoteConsentRequired);
+        if (request.Settings.WebSearch.Enabled && !options.Chat.WebSearchAllowed) throw new InvalidOperationException(ServiceMessages.ChatWebSearchDisabled);
+        if (request.Settings.WebSearch.Enabled && !previous.WebSearch.Enabled && !request.WebSearchConsent)
+            throw new InvalidOperationException(ServiceMessages.ChatWebConsentRequired);
         var next = request.Settings with
         {
             Ollama = request.Settings.Ollama with { HasApiKey = false },

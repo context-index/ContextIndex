@@ -1033,6 +1033,15 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Memory")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("MemoryEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("MemoryUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Model")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
@@ -1043,6 +1052,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<string>("ProjectIdsJson")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("ProjectSearch")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("ScopeMode")
                         .IsRequired()
@@ -1062,6 +1074,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
+                    b.Property<bool>("WebSearch")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UpdatedAt");
@@ -1078,6 +1093,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AttributionJson")
+                        .HasColumnType("text");
 
                     b.Property<string>("CitationsJson")
                         .HasColumnType("text");
@@ -1111,6 +1129,13 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<string>("InvalidCitationsJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("MemoryJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MemoryProposal")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
                     b.Property<string>("Model")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
@@ -1134,11 +1159,41 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<string>("WarningsJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("WebSourcesJson")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ConversationId", "Id");
 
                     b.ToTable("ci_chat_messages", (string)null);
+                });
+
+            modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatUserSettings", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("LastModel")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Memory")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("MemoryEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("MemoryUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("ci_chat_user_settings", (string)null);
                 });
 
             modelBuilder.Entity("ContextIndex.Modules.Identity.ApiKey", b =>

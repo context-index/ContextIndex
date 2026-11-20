@@ -1,5 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
-@* Filter chip: "Label Value" toggle (aria-pressed) or an applied filter with a remove button. *@
+@* Filter chip: a "Label Value" filter toggle (aria-pressed; a check mark when on, never color alone) or an applied filter with a remove
+   button. Not for actions: anything that opens, saves or navigates is a Button (docs/design-system.md, "Actions and labels"). *@
 @if (OnRemove.HasDelegate)
 {
     <span class="ci-chip ci-chip-applied @Class" @attributes="AdditionalAttributes">
@@ -18,7 +19,11 @@ else
 {
     <button type="button" class="ci-chip @(Dashed ? "ci-chip-dashed" : "") @(Pressed == true ? "ci-chip-pressed" : "") @Class"
             aria-pressed="@(Pressed is null ? null : Pressed.Value ? "true" : "false")" disabled="@Disabled" @onclick="() => OnClick.InvokeAsync()" @attributes="AdditionalAttributes">
-        @if (!string.IsNullOrEmpty(Icon))
+        @if (Pressed == true)
+        {
+            <Icon Path="@Icons.Check" Size="13" StrokeWidth="2.4" />
+        }
+        else if (!string.IsNullOrEmpty(Icon))
         {
             <Icon Path="@Icon" Size="13" StrokeWidth="2" />
         }
@@ -36,7 +41,7 @@ else
     [Parameter] public string? Value { get; set; }
     [Parameter] public bool Mono { get; set; }
     [Parameter] public string? Icon { get; set; }
-    /// <summary>Toggle state (aria-pressed); null for an action chip.</summary>
+    /// <summary>Toggle state (aria-pressed). Required unless the chip is an applied filter (<see cref="OnRemove"/>).</summary>
     [Parameter] public bool? Pressed { get; set; }
     [Parameter] public bool Dashed { get; set; }
     [Parameter] public bool Disabled { get; set; }
@@ -46,4 +51,11 @@ else
     [Parameter] public EventCallback OnRemove { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Chips are filter toggles or applied filters; actions must look like actions (Button).
+        if (Pressed is null && !OnRemove.HasDelegate)
+            throw new InvalidOperationException("A FilterChip is a filter toggle (Pressed) or an applied filter (OnRemove); use a Button for actions.");
+    }
 }
