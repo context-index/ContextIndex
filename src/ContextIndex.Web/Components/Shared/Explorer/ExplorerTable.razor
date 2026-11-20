@@ -1,0 +1,113 @@
+@using System.Globalization
+@using ContextIndex.Modules.Knowledge.Explorer
+@inject IStringLocalizer<SharedResource> L
+@* Accessible alternative to the canvas: every displayed node and relationship as sortable, paged tables. Selecting a row
+   drives the same evidence panel as the canvas. *@
+<div class="gx-table ci-stack ci-stack-sm" data-testid="graph-table">
+    <DataTable Items="NodeRows" Caption="@L["GxNodesCaption", NodeRows.Count]" MinWidth="760px" Key="n => n.Id" PageSize="25" TestId="graph-node-table"
+               IsSelected="n => n.Id == SelectedId">
+        <HeaderContent>
+            <SortHeader Title="@L["Name"]" SortBy="n => Label(n)" />
+            <SortHeader Title="@L["Kind"]" SortBy="n => n.Node.Kind" />
+            <SortHeader Title="@L["GxGroup"]" SortBy="n => ParentLabel(n)" />
+            <SortHeader Title="@L["Project"]" SortBy="n => n.Node.ProjectId ?? string.Empty" />
+            <SortHeader Title="@L["GxDegree"]" SortBy="n => Degree(n.Id)" Numeric="true" />
+            <SortHeader Title="@L["Certainty"]" SortBy="n => ExplorerDisplay.CertaintyRank(n.Node.Certainty)" />
+            <th scope="col">@L["Location"]</th>
+        </HeaderContent>
+        <RowTemplate>
+            <td>
+                <button type="button" class="gx-link" @onclick="() => OnNodeSelected.InvokeAsync(context.Id)" aria-pressed="@(context.Id == SelectedId ? "true" : "false")"
+                        data-node-id="@context.Id">@Label(context)</button>
+                @if (context.Node.Focus)
+                {
+                    <Badge Tone="Tone.Accent">@L["GxFocus"]</Badge>
+                }
+                @if (context.IsGroup)
+                {
+                    <Badge Tone="Tone.Neutral" Icon="@Icons.Layers">@(context.Collapsed ? L["GxCollapsedGroup"] : L["GxGroup"])</Badge>
+                }
+                @if (context.Node.Role is not null)
+                {
+                    <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline">@context.Node.Role</Badge>
+                }
+            </td>
+            <td class="ci-mono">@context.Node.Kind</td>
+            <td>@ParentLabel(context)</td>
+            <td>@context.Node.ProjectId</td>
+            <td class="ci-num ci-mono">@Degree(context.Id).ToString(CultureInfo.CurrentCulture)</td>
+            <td>
+                @if (context.Node.Certainty is { } certainty)
+                {
+                    <CertaintyBadge Certainty="@certainty" />
+                }
+            </td>
+            <td><LocationLink Location="@context.Node.Location" /></td>
+        </RowTemplate>
+        <EmptyContent><span class="ci-muted">@L["GxNoNodes"]</span></EmptyContent>
+    </DataTable>
+
+    <DataTable Items="EdgeRows" Caption="@L["GxEdgesCaption", EdgeRows.Count]" MinWidth="860px" Key="e => e.Id" PageSize="25" TestId="graph-edge-table"
+               IsSelected="e => e.Id == SelectedId">
+        <HeaderContent>
+            <SortHeader Title="@L["From"]" SortBy="e => NodeLabel(e.Source)" />
+            <SortHeader Title="@L["RelationKind"]" SortBy="e => e.Kind" />
+            <SortHeader Title="@L["To"]" SortBy="e => NodeLabel(e.Target)" />
+            <SortHeader Title="@L["Certainty"]" SortBy="e => ExplorerDisplay.CertaintyRank(e.Certainty)" />
+            <SortHeader Title="@L["GxRelationCountHeader"]" SortBy="e => e.Count" Numeric="true" />
+            <th scope="col">@L["Evidence"]</th>
+        </HeaderContent>
+        <RowTemplate>
+            <td class="ci-break">@NodeLabel(context.Source)</td>
+            <td>
+                <button type="button" class="gx-link ci-mono" @onclick="() => OnEdgeSelected.InvokeAsync(context.Id)" aria-pressed="@(context.Id == SelectedId ? "true" : "false")"
+                        data-edge-id="@context.Id">@context.Kind</button>
+                @if (context.CrossProject)
+                {
+                    <Badge Tone="Tone.Violet" Icon="@Icons.Link">@L["CrossProject"]</Badge>
+                }
+                @if (context.InCycle)
+                {
+                    <Badge Tone="Tone.Error">@L["GxInCycle"]</Badge>
+                }
+                @if (context.Declared)
+                {
+                    <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline">@L["GxDeclaredLink"]</Badge>
+                }
+            </td>
+            <td class="ci-break">@NodeLabel(context.Target)</td>
+            <td><CertaintyBadge Certainty="@context.Certainty" /></td>
+            <td class="ci-num ci-mono">@context.Count.ToString(CultureInfo.CurrentCulture)</td>
+            <td><LocationLink Location="@context.Members.SelectMany(m => m.Evidence).FirstOrDefault()?.Location" /></td>
+        </RowTemplate>
+        <EmptyContent><span class="ci-muted">@L["NoRelationships"]</span></EmptyContent>
+    </DataTable>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public DisplayGraph Display { get; set; } = DisplayGraph.Empty;
+    [Parameter] public string? SelectedId { get; set; }
+    [Parameter] public Func<ExplorerNode, string>? LabelOf { get; set; }
+    [Parameter] public EventCallback<string> OnNodeSelected { get; set; }
+    [Parameter] public EventCallback<string> OnEdgeSelected { get; set; }
+
+    private IReadOnlyList<DisplayNode> NodeRows => Display.Nodes;
+    private IReadOnlyList<DisplayEdge> EdgeRows => Display.Edges;
+
+    private Dictionary<string, DisplayNode>? index;
+    private Dictionary<string, int>? degrees;
+
+    protected override void OnParametersSet()
+    {
+        index = Display.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
+        degrees = Display.Edges.SelectMany(e => new[] { e.Source, e.Target }).GroupBy(id => id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+    }
+
+    private string Label(DisplayNode node) => LabelOf?.Invoke(node.Node) ?? node.Node.Label;
+
+    private string NodeLabel(string id) => index is not null && index.TryGetValue(id, out var node) ? Label(node) : id;
+
+    private string ParentLabel(DisplayNode node) => node.Parent is null ? "" : NodeLabel(node.Parent);
+
+    private int Degree(string id) => degrees?.GetValueOrDefault(id) ?? 0;
+}

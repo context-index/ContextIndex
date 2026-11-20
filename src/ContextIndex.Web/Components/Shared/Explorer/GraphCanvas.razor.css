@@ -1,0 +1,12 @@
+.gx-canvas { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); background: var(--ci-inset); overflow: hidden; }
+.gx-canvas-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ci-space-1) var(--ci-space-2); padding: var(--ci-space-1) var(--ci-space-2); border-bottom: 1px solid var(--ci-border); background: var(--ci-surface); }
+.gx-canvas-zoom { min-width: 3.2em; text-align: center; font-family: var(--ci-font-mono); font-size: var(--ci-text-xs); color: var(--ci-text-2); }
+.gx-canvas-hint { margin-left: auto; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.gx-canvas-host { position: relative; width: 100%; height: clamp(420px, 64vh, 820px); background-color: var(--ci-inset);
+    background-image: radial-gradient(var(--ci-grid-line) 1px, transparent 1px); background-size: 18px 18px; outline: none; }
+.gx-canvas-host:focus-visible { box-shadow: inset 0 0 0 2px var(--ci-border-focus); }
+.gx-canvas-toolbar ::deep .gx-canvas-switch { margin-left: var(--ci-space-2); }
+@media (max-width: 719px) {
+    .gx-canvas-hint { display: none; }
+    .gx-canvas-host { height: 360px; }
+}
