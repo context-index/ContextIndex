@@ -34,6 +34,69 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
     {
     }
 
+    public string? DatabaseFile(string connectionString)
+    {
+        var source = new SqliteConnectionStringBuilder(connectionString).DataSource;
+        return string.IsNullOrEmpty(source) || source == ":memory:" || source.StartsWith("file:", StringComparison.OrdinalIgnoreCase)
+            ? null : Path.GetFullPath(source);
+    }
+
+    public Task<IAsyncDisposable> AcquireSchemaLockAsync(string connectionString, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        var file = DatabaseFile(connectionString);
+        return file is null
+            ? FileSchemaLock.AcquireInProcessAsync(connectionString, timeout, cancellationToken)
+            : FileSchemaLock.AcquireAsync(file + ".schema.lock", timeout, cancellationToken);
+    }
+
+    public bool CanBackUpDatabase => true;
+
+    public async Task BackUpDatabaseAsync(string connectionString, string targetFile, CancellationToken cancellationToken)
+    {
+        if (File.Exists(targetFile)) throw new IOException($"The backup file {targetFile} exists already.");
+        await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString());
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        // VACUUM INTO writes a transactionally consistent, compacted copy (a read transaction: concurrent readers and the WAL are fine).
+        command.CommandText = "VACUUM INTO $target";
+        command.Parameters.AddWithValue("$target", targetFile);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<string>> VerifyBackupAsync(string backupFile, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(backupFile)) throw new InvalidDataException($"The backup file {backupFile} does not exist.");
+        await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+            { DataSource = backupFile, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+        await connection.OpenAsync(cancellationToken);
+        await using (var check = connection.CreateCommand())
+        {
+            check.CommandText = "PRAGMA integrity_check";
+            var result = (await check.ExecuteScalarAsync(cancellationToken))?.ToString();
+            if (!string.Equals(result, "ok", StringComparison.Ordinal))
+                throw new InvalidDataException($"The backup {Path.GetFileName(backupFile)} failed the SQLite integrity check: {result}");
+        }
+        var migrations = new List<string>();
+        await using var history = connection.CreateCommand();
+        history.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '__EFMigrationsHistory'";
+        if (await history.ExecuteScalarAsync(cancellationToken) is null) return migrations;
+        history.CommandText = "SELECT MigrationId FROM \"__EFMigrationsHistory\" ORDER BY MigrationId";
+        await using var reader = await history.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken)) migrations.Add(reader.GetString(0));
+        return migrations;
+    }
+
+    public async Task<bool> ClearStaleMigrationLockAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '__EFMigrationsLock'";
+        if (await command.ExecuteScalarAsync(cancellationToken) is null) return false;
+        command.CommandText = "DELETE FROM \"__EFMigrationsLock\"";
+        return await command.ExecuteNonQueryAsync(cancellationToken) > 0;
+    }
+
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
     {
         try

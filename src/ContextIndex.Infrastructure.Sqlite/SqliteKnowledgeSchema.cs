@@ -1,8 +1,18 @@
 namespace ContextIndex.Infrastructure.Sqlite;
 
-/// <summary>Knowledge-store DDL for SQLite, applied by the EF Core migration "KnowledgeSchemaV1".</summary>
+/// <summary>
+/// Knowledge-store DDL for SQLite (project databases and the shared knowledge tables of the management database).
+/// <para><b>Frozen:</b> <see cref="V1"/> is the released version-1 schema; existing databases were created from exactly this text and it
+/// must never change (a regression test compares its hash). Schema changes are added to <see cref="Steps"/> (version N to N+1) and
+/// <see cref="Storage.KnowledgeSchemaVersion.Current"/> is raised; <see cref="SqliteKnowledgeSchemaManager"/> applies them after a
+/// verified backup. The EF Core migration "KnowledgeSchemaV1" keeps its own frozen copy of this text.</para>
+/// </summary>
 public static class SqliteKnowledgeSchema
 {
+    /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2). Empty: version 1 is current.</summary>
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [];
+
+    /// <summary>FROZEN version-1 schema (idempotent statements; also used to repair a partially created version-1 database).</summary>
     public const string V1 = """
         CREATE TABLE IF NOT EXISTS kn_documents (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,0 +1,263 @@
+using ContextIndex.Core.Storage;
+using ContextIndex.Infrastructure.PostgreSql;
+using ContextIndex.Infrastructure.Sqlite;
+using ContextIndex.Infrastructure.Storage;
+using ContextIndex.IntegrationTests.PostgreSql;
+using ContextIndex.Modules.Knowledge;
+using ContextIndex.Modules.Knowledge.Search;
+using Dapper;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+namespace ContextIndex.IntegrationTests.Upgrades;
+
+/// <summary>
+/// Knowledge schema versions (<c>kn_meta.schema_version</c>) of project databases and the shared tables: newer and invalid versions
+/// are refused without touching the database, and upgrades (exercised with a test step, since version 1 is current) run only where
+/// allowed, after a verified SQLite backup, once under concurrency, and atomically.
+/// </summary>
+public sealed class KnowledgeSchemaUpgradeTests : IDisposable
+{
+    private readonly string root = TestPaths.NewTempDirectory("ci-kschema-");
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        TestPaths.TryDeleteDirectory(root);
+    }
+
+    private static readonly KnowledgeSchemaStep TestStep = new(1,
+        "CREATE TABLE kn_upgrade_probe (value INTEGER NOT NULL); INSERT INTO kn_upgrade_probe (value) SELECT COUNT(*) FROM kn_documents;");
+
+    private static readonly KnowledgeSchemaPolicy Upgrade = new(AllowUpgrade: true, AllowUpgradeWithoutBackup: false);
+
+    private async Task<(string File, string ConnectionString)> PopulatedVersion1Async(string name = "project.db")
+    {
+        var file = Path.Combine(root, "projects", name);
+        var connectionString = ProjectDatabaseLocator.SqliteConnectionString(file);
+        await using (var store = new SqliteKnowledgeStore(connectionString)) await store.InitializeAsync(CancellationToken.None);
+        await using var connection = new SqliteConnection(connectionString);
+        await connection.ExecuteAsync("""
+            INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, content, content_hash, size_bytes,
+                line_count, uncommitted, scope, analyzer_fingerprint, analysis_status, indexed_at)
+            VALUES ('p', '00000000-0000-0000-0000-000000000001', 'docs', 'a.md', 'p/docs/a.md', 'A', 'markdown', 'alpha', 'h', 5, 1, 0, 'Local', 'f', 'ok', 1);
+            """);
+        return (file, connectionString);
+    }
+
+    private static async Task<string?> VersionAsync(string connectionString)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        return await connection.ExecuteScalarAsync<string?>("SELECT value FROM kn_meta WHERE key = 'schema_version'");
+    }
+
+    private static async Task<long> ProbeTablesAsync(string connectionString)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        return await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM sqlite_master WHERE name = 'kn_upgrade_probe'");
+    }
+
+    [Fact]
+    public async Task New_databases_get_the_current_version_and_existing_ones_are_repaired_not_upgraded()
+    {
+        var (_, cs) = await PopulatedVersion1Async();
+        Assert.Equal("1", await VersionAsync(cs));
+        // Interrupted creation: the version row is missing; checking repairs the version-1 schema in place.
+        await using (var connection = new SqliteConnection(cs)) await connection.ExecuteAsync("DELETE FROM kn_meta WHERE key = 'schema_version'; DROP INDEX ix_kn_chunks_hash;");
+        await using (var store = new SqliteKnowledgeStore(cs)) await store.InitializeAsync(CancellationToken.None);
+        Assert.Equal("1", await VersionAsync(cs));
+        await using (var connection = new SqliteConnection(cs))
+            Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM sqlite_master WHERE name = 'ix_kn_chunks_hash'"));
+    }
+
+    [Theory]
+    [InlineData("2", "newer ContextIndex version")]
+    [InlineData("abc", "invalid schema version metadata")]
+    [InlineData("0", "invalid schema version metadata")]
+    public async Task Newer_or_invalid_versions_are_refused_and_the_database_is_not_modified(string version, string expected)
+    {
+        var (file, cs) = await PopulatedVersion1Async();
+        await using (var connection = new SqliteConnection(cs)) await connection.ExecuteAsync("UPDATE kn_meta SET value = @version WHERE key = 'schema_version'", new { version });
+        await using var store = new SqliteKnowledgeStore(cs);
+        var error = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => store.EnsureSchemaAsync(Upgrade, CancellationToken.None));
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
+        Assert.Equal(version, await VersionAsync(cs));
+        Assert.False(Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
+    }
+
+    [Fact]
+    public async Task An_older_database_is_upgraded_once_with_a_verified_backup_where_upgrades_are_allowed()
+    {
+        var (file, cs) = await PopulatedVersion1Async();
+        var manager = new SqliteKnowledgeSchemaManager([TestStep]);
+        await using var store = new SqliteKnowledgeStore(cs) { SchemaManager = manager };
+
+        // CLI commands and the stdio MCP server only check versions.
+        var refused = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => store.EnsureSchemaAsync(KnowledgeSchemaPolicy.NoUpgrades, CancellationToken.None));
+        Assert.Contains("needs an upgrade to version 2", refused.Message, StringComparison.Ordinal);
+        Assert.Equal("1", await VersionAsync(cs));
+
+        await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
+        Assert.Equal("2", await VersionAsync(cs));
+        await using (var connection = new SqliteConnection(cs))
+            Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT value FROM kn_upgrade_probe"));
+        var backup = Assert.Single(Directory.GetFiles(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
+        Assert.Contains(".v1.", Path.GetFileName(backup), StringComparison.Ordinal);
+        await using (var copy = new SqliteConnection($"Data Source={backup};Mode=ReadOnly;Pooling=False"))
+        {
+            Assert.Equal("ok", await copy.ExecuteScalarAsync<string>("PRAGMA integrity_check"));
+            Assert.Equal("1", await copy.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
+            Assert.Equal(1L, await copy.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_documents"));
+        }
+
+        // Idempotent: nothing happens the second time.
+        await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
+        Assert.Single(Directory.GetFiles(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
+        // A build that only knows version 1 refuses the upgraded database (downgrade protection).
+        await using var older = new SqliteKnowledgeStore(cs);
+        await Assert.ThrowsAsync<KnowledgeSchemaException>(() => older.EnsureSchemaAsync(Upgrade, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Concurrent_upgrades_apply_the_step_exactly_once()
+    {
+        var (_, cs) = await PopulatedVersion1Async();
+        var stores = Enumerable.Range(0, 4).Select(_ => new SqliteKnowledgeStore(cs) { SchemaManager = new SqliteKnowledgeSchemaManager([TestStep]) }).ToList();
+        await Task.WhenAll(stores.Select(s => Task.Run(() => s.EnsureSchemaAsync(Upgrade, CancellationToken.None))));
+        foreach (var store in stores) await store.DisposeAsync();
+        Assert.Equal("2", await VersionAsync(cs));
+        await using var connection = new SqliteConnection(cs);
+        Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_upgrade_probe"));
+    }
+
+    [Fact]
+    public async Task An_interrupted_upgrade_leaves_the_previous_version_intact()
+    {
+        var (_, cs) = await PopulatedVersion1Async();
+        var manager = new SqliteKnowledgeSchemaManager([TestStep]) { BeforeCommitForTesting = () => throw new IOException("simulated crash") };
+        await using var store = new SqliteKnowledgeStore(cs) { SchemaManager = manager };
+        var error = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => store.EnsureSchemaAsync(Upgrade, CancellationToken.None));
+        Assert.Contains("left at its previous schema version", error.Message, StringComparison.Ordinal);
+        Assert.Equal("1", await VersionAsync(cs));
+        Assert.Equal(0L, await ProbeTablesAsync(cs));
+        manager.BeforeCommitForTesting = null;
+        await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
+        Assert.Equal("2", await VersionAsync(cs));
+    }
+
+    [Fact]
+    public async Task A_project_database_from_a_newer_version_makes_only_that_project_unavailable()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var docs = Path.Combine(env.Root, "sources", "docs");
+        Directory.CreateDirectory(docs);
+        await File.WriteAllTextAsync(Path.Combine(docs, "guide.md"), "# Guide\n\nVersion checks protect knowledge databases.\n");
+        await env.CreateProjectAsync("guarded", ("docs", docs, Core.Projects.SourceKind.Documentation));
+        await env.IndexAsync("guarded");
+        var file = Assert.Single(Directory.GetFiles(Path.Combine(env.DataDirectory, "projects"), "*.db"));
+        await using (var connection = new SqliteConnection($"Data Source={file};Pooling=False"))
+            await connection.ExecuteAsync("UPDATE kn_meta SET value = '7' WHERE key = 'schema_version'");
+
+        // Another process (a fresh composition) opens the project database for the first time.
+        await using var other = UpgradeTestHost.Create(env.DataDirectory);
+        using var scope = other.Services.CreateScope();
+        var result = await scope.ServiceProvider.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
+            new SearchRequest { Query = "knowledge", Mode = SearchModes.Keyword, Projects = ["guarded"] }, CancellationToken.None);
+        var failed = Assert.Single(result.FailedProjects);
+        Assert.Equal("guarded", failed.ProjectId);
+        await using (var connection = new SqliteConnection($"Data Source={file};Pooling=False"))
+            Assert.Equal("7", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
+    }
+
+    // ---------------------------------------------------------------- PostgreSQL
+
+    private static async Task<(string Database, string ConnectionString)> PostgresDatabaseAsync()
+    {
+        var server = PostgresTestDatabase.ServerConnectionString!;
+        var name = "ci_kschema_" + Guid.NewGuid().ToString("N")[..10];
+        await using (var admin = new NpgsqlConnection(server))
+        {
+            await admin.OpenAsync();
+            await using var create = new NpgsqlCommand($"CREATE DATABASE \"{name}\"", admin);
+            await create.ExecuteNonQueryAsync();
+        }
+        return (name, new NpgsqlConnectionStringBuilder(server) { Database = name }.ToString());
+    }
+
+    private static async Task DropAsync(string name)
+    {
+        NpgsqlConnection.ClearAllPools();
+        await using var admin = new NpgsqlConnection(PostgresTestDatabase.ServerConnectionString!);
+        await admin.OpenAsync();
+        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)", admin);
+        await drop.ExecuteNonQueryAsync();
+    }
+
+    [PostgresFact]
+    public async Task Postgres_knowledge_databases_are_checked_and_upgraded_only_with_a_confirmed_backup()
+    {
+        var (name, cs) = await PostgresDatabaseAsync();
+        try
+        {
+            await using (var store = new PostgresKnowledgeStore(cs)) await store.InitializeAsync(CancellationToken.None);
+            await using (var connection = new NpgsqlConnection(cs))
+                await connection.ExecuteAsync("""
+                    INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, content, content_hash, size_bytes,
+                        line_count, uncommitted, scope, analyzer_fingerprint, analysis_status, indexed_at)
+                    VALUES ('p', 's', 'docs', 'a.md', 'p/docs/a.md', 'A', 'markdown', 'alpha', 'h', 5, 1, false, 'Local', 'f', 'ok', 1);
+                    """);
+            var step = new KnowledgeSchemaStep(1, TestStep.Sql);
+
+            await using (var store = new PostgresKnowledgeStore(cs) { SchemaManager = new PostgresKnowledgeSchemaManager([step]) })
+            {
+                var needsBackup = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => store.EnsureSchemaAsync(Upgrade, CancellationToken.None));
+                Assert.Contains("pg_dump", needsBackup.Message, StringComparison.Ordinal);
+                await Assert.ThrowsAsync<KnowledgeSchemaException>(() => store.EnsureSchemaAsync(KnowledgeSchemaPolicy.NoUpgrades, CancellationToken.None));
+            }
+            // Concurrent upgrades serialize on the advisory lock; the step runs once.
+            var confirmed = new KnowledgeSchemaPolicy(true, true);
+            var stores = Enumerable.Range(0, 3).Select(_ => new PostgresKnowledgeStore(cs) { SchemaManager = new PostgresKnowledgeSchemaManager([step]) }).ToList();
+            await Task.WhenAll(stores.Select(s => Task.Run(() => s.EnsureSchemaAsync(confirmed, CancellationToken.None))));
+            foreach (var store in stores) await store.DisposeAsync();
+            await using (var connection = new NpgsqlConnection(cs))
+            {
+                Assert.Equal("2", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
+                Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_upgrade_probe"));
+            }
+            // The version-1 build refuses the upgraded database.
+            await using (var older = new PostgresKnowledgeStore(cs))
+            {
+                var newer = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => older.EnsureSchemaAsync(confirmed, CancellationToken.None));
+                Assert.Contains("newer ContextIndex version", newer.Message, StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            await DropAsync(name);
+        }
+    }
+
+    [PostgresFact]
+    public async Task A_failing_postgres_upgrade_step_rolls_back_completely()
+    {
+        var (name, cs) = await PostgresDatabaseAsync();
+        try
+        {
+            await using (var store = new PostgresKnowledgeStore(cs)) await store.InitializeAsync(CancellationToken.None);
+            var broken = new KnowledgeSchemaStep(1, "CREATE TABLE kn_upgrade_probe (value integer); SELECT 1 / 0;");
+            await using (var store = new PostgresKnowledgeStore(cs) { SchemaManager = new PostgresKnowledgeSchemaManager([broken]) })
+            {
+                var error = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => store.EnsureSchemaAsync(new KnowledgeSchemaPolicy(true, true), CancellationToken.None));
+                Assert.Contains("left at its previous schema version", error.Message, StringComparison.Ordinal);
+            }
+            await using var connection = new NpgsqlConnection(cs);
+            Assert.Equal("1", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
+            Assert.False(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('kn_upgrade_probe') IS NOT NULL"));
+        }
+        finally
+        {
+            await DropAsync(name);
+        }
+    }
+}

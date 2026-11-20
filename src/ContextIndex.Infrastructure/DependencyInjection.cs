@@ -112,7 +112,15 @@ public static class DependencyInjection
         services.AddScoped<ProjectStorageStatusService>();
         services.AddSingleton<StorageJobRunner>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<StorageJobRunner>());
+        services.AddSingleton<InstallationBackupService>();
+        services.AddSingleton<SchemaMigrator>();
         services.AddSingleton<DatabaseInitializer>();
+        // Knowledge schema upgrades: only the web host (per AutomaticUpgrade) - CLI commands and the stdio MCP server only check versions;
+        // "contextindex migrate" passes its own policy.
+        var upgrades = options.Database.Migrations.AutomaticUpgrade;
+        services.AddSingleton(new KnowledgeSchemaPolicy(
+            AllowUpgrade: host == ContextIndexHostKind.Web && upgrades != AutomaticUpgradeMode.Never,
+            AllowUpgradeWithoutBackup: host == ContextIndexHostKind.Web && upgrades == AutomaticUpgradeMode.Always));
 
         // Shared services
         services.AddSingleton<ISettingsStore, SettingsStore>();

@@ -1,12 +1,23 @@
 namespace ContextIndex.Infrastructure.PostgreSql;
 
 /// <summary>
-/// Knowledge-store DDL for PostgreSQL + pgvector, applied by the EF Core migration "KnowledgeSchemaV1". Tables and
-/// columns mirror the SQLite schema (timestamps are unix milliseconds) so both providers share the Dapper row mapping.
-/// Every statement is idempotent; <see cref="PostgresKnowledgeStore.InitializeAsync"/> re-applies it at startup.
+/// Knowledge-store DDL for PostgreSQL + pgvector. Tables and columns mirror the SQLite schema (timestamps are unix milliseconds) so
+/// both providers share the Dapper row mapping.
+/// <para><b>Frozen:</b> <see cref="V1"/> is the released version-1 schema and must never change (regression test); schema changes are
+/// added to <see cref="Steps"/> together with the SQLite step and <c>KnowledgeSchemaVersion.Current</c>. The EF Core migration
+/// "KnowledgeSchemaV1" keeps its own frozen copy.</para>
 /// </summary>
 public static class PostgresKnowledgeSchema
 {
+    /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2). Empty: version 1 is current.</summary>
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [];
+
+    /// <summary>DDL that creates a new database at the current version (version 1 plus every step).</summary>
+    public static string CreateCurrent => Steps.Count == 0 ? V1
+        : V1 + "\n" + string.Join("\n", Steps.Select(s => s.Sql)) +
+          $"\nUPDATE kn_meta SET value = '{1 + Steps.Count}' WHERE key = 'schema_version';";
+
+    /// <summary>FROZEN version-1 schema (idempotent statements; also used to repair a partially created version-1 database).</summary>
     public const string V1 = """
         CREATE EXTENSION IF NOT EXISTS vector;
 

@@ -22,6 +22,35 @@ public interface IDatabaseProviderModule
     void AddProviderServices(IServiceCollection services);
     /// <summary>Validates that the server is reachable and has the required extensions.</summary>
     Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Serializes schema changes of the management database across processes and machines (SQLite: an exclusive lock file
+    /// next to the database file; PostgreSQL: a session advisory lock). Throws <see cref="TimeoutException"/> after
+    /// <paramref name="timeout"/>. Disposing releases the lock; the operating system / server releases it when the process dies.
+    /// </summary>
+    Task<IAsyncDisposable> AcquireSchemaLockAsync(string connectionString, TimeSpan timeout, CancellationToken cancellationToken) =>
+        throw new NotSupportedException($"{DisplayName} does not support schema locks.");
+
+    /// <summary>True when the provider can copy the database itself (SQLite). PostgreSQL databases need <c>pg_dump</c> by an operator.</summary>
+    bool CanBackUpDatabase => false;
+
+    /// <summary>The database file (SQLite), or null for server databases.</summary>
+    string? DatabaseFile(string connectionString) => null;
+
+    /// <summary>Writes a transactionally consistent copy of the database to <paramref name="targetFile"/> (SQLite: VACUUM INTO).</summary>
+    Task BackUpDatabaseAsync(string connectionString, string targetFile, CancellationToken cancellationToken) =>
+        throw new NotSupportedException($"{DisplayName} databases cannot be backed up by ContextIndex.");
+
+    /// <summary>Checks a backup copy: integrity check and the migrations recorded in it. Returns the applied migrations.</summary>
+    Task<IReadOnlyList<string>> VerifyBackupAsync(string backupFile, CancellationToken cancellationToken) =>
+        throw new NotSupportedException($"{DisplayName} databases cannot be backed up by ContextIndex.");
+
+    /// <summary>
+    /// Removes a migration lock that EF Core left behind when a migration process was killed (SQLite keeps it in the table
+    /// <c>__EFMigrationsLock</c>). Only called while <see cref="AcquireSchemaLockAsync"/> is held, so no live migration owns it.
+    /// Returns true when a stale lock was removed.
+    /// </summary>
+    Task<bool> ClearStaleMigrationLockAsync(string connectionString, CancellationToken cancellationToken) => Task.FromResult(false);
 }
 
 public sealed record EffectiveDatabase(DatabaseProvider Provider, string ConnectionString, string Source, bool LockedByConfiguration);

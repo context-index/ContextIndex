@@ -90,11 +90,15 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     private readonly SemaphoreSlim postgresSlots;
     /// <summary>Databases whose schema was checked by this process (re-opening after eviction skips the check).</summary>
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> initialized = new();
+    /// <summary>Whether this process may upgrade older knowledge schemas (web host) or only checks them (CLI, stdio MCP).</summary>
+    private readonly KnowledgeSchemaPolicy schemaPolicy;
     private bool disposed;
 
-    public KnowledgeStorePool(ProjectDatabaseLocator locator, ContextIndexOptions options, ILogger<KnowledgeStorePool> logger, TimeProvider? time = null)
+    public KnowledgeStorePool(ProjectDatabaseLocator locator, ContextIndexOptions options, ILogger<KnowledgeStorePool> logger, TimeProvider? time = null,
+        KnowledgeSchemaPolicy? schemaPolicy = null)
     {
         this.locator = locator;
+        this.schemaPolicy = schemaPolicy ?? KnowledgeSchemaPolicy.NoUpgrades;
         this.options = options.Storage;
         this.logger = logger;
         this.time = time ?? TimeProvider.System;
@@ -134,7 +138,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         try
         {
             if (database.Provider == StorageProviderKind.PostgreSql) await entry.EnsureSlotAsync(postgresSlots, cancellationToken);
-            await entry.EnsureOpenAsync(locator, initialized, cancellationToken);
+            await entry.EnsureOpenAsync(locator, initialized, schemaPolicy, cancellationToken);
             entry.Parked = false;
         }
         catch
@@ -288,7 +292,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
             }
         }
 
-        public async Task EnsureOpenAsync(ProjectDatabaseLocator locator, System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> initialized,
+        public async Task EnsureOpenAsync(ProjectDatabaseLocator locator, System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> initialized, KnowledgeSchemaPolicy policy,
             CancellationToken cancellationToken)
         {
             if (store is not null) return;
@@ -302,7 +306,15 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
                     // Idempotent schema check (creates missing objects, applies knowledge schema upgrades), once per process.
                     if (!initialized.ContainsKey(Database.Id))
                     {
-                        await created.InitializeAsync(cancellationToken);
+                        try
+                        {
+                            await created.EnsureSchemaAsync(policy, cancellationToken);
+                        }
+                        catch (KnowledgeSchemaException ex)
+                        {
+                            // Newer or invalid schema, or an upgrade this process may not run: the project is unavailable, the database untouched.
+                            throw new ProjectStorageUnavailableException(ex.Message, Database.ProjectId);
+                        }
                         initialized.TryAdd(Database.Id, 0);
                     }
                 }

@@ -104,13 +104,14 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
     }
 
-    public async Task InitializeAsync(CancellationToken cancellationToken)
-    {
-        await using var connection = await OpenAsync(cancellationToken);
-        await connection.ExecuteAsync(new CommandDefinition("PRAGMA journal_mode=WAL;", cancellationToken: cancellationToken));
-        // The DDL is applied by EF migrations; executing it again is idempotent and repairs a partially created schema.
-        await connection.ExecuteAsync(new CommandDefinition(SqliteKnowledgeSchema.V1, cancellationToken: cancellationToken));
-    }
+    /// <summary>Creates the schema of a new database or checks/repairs a current one; never upgrades (see <see cref="EnsureSchemaAsync"/>).</summary>
+    public Task InitializeAsync(CancellationToken cancellationToken) => EnsureSchemaAsync(KnowledgeSchemaPolicy.NoUpgrades, cancellationToken);
+
+    public Task EnsureSchemaAsync(KnowledgeSchemaPolicy policy, CancellationToken cancellationToken) =>
+        SchemaManager.EnsureAsync(connectionString, DatabaseFile, policy, cancellationToken);
+
+    /// <summary>Applies version checks and upgrades (replaceable by tests).</summary>
+    internal SqliteKnowledgeSchemaManager SchemaManager { get; set; } = SqliteKnowledgeSchemaManager.Default;
 
     // ------------------------------------------------------------------ writes
 
