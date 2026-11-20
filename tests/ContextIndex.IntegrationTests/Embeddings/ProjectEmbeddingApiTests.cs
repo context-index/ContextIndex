@@ -100,7 +100,10 @@ public sealed class ProjectEmbeddingApiTests(ProjectEmbeddingApiTests.Fixture fi
         var choices = overview.GetProperty("choices").EnumerateArray().ToList();
         Assert.Equal("default", choices[0].GetProperty("key").GetString());
         Assert.Equal("Default", choices[0].GetProperty("kind").GetString());
-        Assert.Contains(choices, c => c.GetProperty("key").GetString() == "model:" + ModelCatalog.BgeM3Id && c.GetProperty("selectable").GetBoolean());
+        // bge-m3 is offered as an installed catalog model - or, when another test of this class already switched a project to it
+        // (shared fixture, test order varies), as the profile created from its preset.
+        Assert.Contains(choices, c => c.GetProperty("key").GetString() is var key
+            && (key == "model:" + ModelCatalog.BgeM3Id || key == "profile:" + ModelCatalog.BgeM3Id) && c.GetProperty("selectable").GetBoolean());
         Assert.Contains(choices, c => c.GetProperty("key").GetString() == "model:" + ModelCatalog.EmbeddingGemmaId && !c.GetProperty("selectable").GetBoolean());
     }
 
