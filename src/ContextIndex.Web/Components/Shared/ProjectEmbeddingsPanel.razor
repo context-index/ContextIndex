@@ -1,0 +1,432 @@
+@using ContextIndex.Infrastructure.Embeddings
+@inject IStringLocalizer<SharedResource> L
+@* Embedding models → Projects: the embedding model of every project with search, model filter, selection, a change dialog
+   for one or the selected projects, and "change all projects" behind a second confirmation (typed phrase). Data access is
+   done by the page (Preview/Apply callbacks); this component only presents and collects the decision. *@
+<div class="ci-stack" data-testid="project-embeddings">
+    <div class="ci-pe-toolbar">
+        <SearchField Label="@L["ProjectEmbeddingsSearch"]" Placeholder="@L["ProjectEmbeddingsSearchPlaceholder"]" Value="@Search" ValueChanged="SearchChangedAsync"
+                     Large="false" ShortcutTarget="false" ShowShortcut="false" Class="ci-pe-search" data-testid="project-embeddings-search" />
+        <Select TValue="string" Label="@L["ProjectEmbeddingsFilter"]" Value="@(ModelFilter ?? "")" ValueChanged="FilterChangedAsync" Class="ci-pe-filter"
+                data-testid="project-embeddings-filter">
+            <SelectOption Value="@("")">@L["ProjectEmbeddingsAllModels"]</SelectOption>
+            <SelectOption Value="@EmbeddingChoiceKeys.Default">@L["ProjectEmbeddingsFollowsDefault"]</SelectOption>
+            @foreach (var (key, label) in FilterOptions)
+            {
+                <SelectOption Value="@key">@label</SelectOption>
+            }
+        </Select>
+        <div class="ci-cluster ci-pe-actions">
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Layers" Disabled="@(SelectedVisible.Count == 0)" OnClick="OpenSelectedAsync"
+                    data-testid="project-embeddings-change-selected">@L["ProjectEmbeddingsChangeSelected", SelectedVisible.Count]</Button>
+            <Button Variant="ButtonVariant.Danger" Icon="@Icons.Refresh" Disabled="@(Rows.Count == 0)" OnClick="OpenAllAsync"
+                    data-testid="project-embeddings-change-all">@L["ProjectEmbeddingsChangeAll"]</Button>
+        </div>
+    </div>
+
+    <div class="ci-cluster ci-small" role="status">
+        <span class="ci-muted" data-testid="project-embeddings-count">@L["ProjectEmbeddingsShown", Filtered.Count, Rows.Count]</span>
+        @if (SelectedVisible.Count > 0)
+        {
+            <Badge Tone="Tone.Accent" data-testid="project-embeddings-selected">@L["ProjectEmbeddingsSelected", SelectedVisible.Count]</Badge>
+            <Button Variant="ButtonVariant.Link" Size="ControlSize.Small" OnClick="ClearSelection">@L["ProjectEmbeddingsClearSelection"]</Button>
+        }
+    </div>
+
+    <DataTable Items="Filtered" Caption="@L["ProjectEmbeddingsTable"]" Loading="Loading" Error="@Error" OnRetry="OnRetry" MinWidth="1080px" Key="r => r.ProjectId"
+               TestId="project-embeddings-table" RowTestId="project-embedding-row" IsSelected="r => selected.Contains(r.ProjectId)" PageSize="25">
+        <HeaderContent>
+            <th scope="col" class="ci-pe-select">
+                <Checkbox Label="@L["ProjectEmbeddingsSelectAll", Filtered.Count]" HideLabel="true" Value="@AllFilteredSelected" ValueChanged="SelectAllChanged"
+                          Disabled="@(Filtered.Count == 0)" data-testid="project-embeddings-select-all" />
+            </th>
+            <SortHeader Title="@L["Project"]" SortBy="r => r.ProjectName" />
+            <SortHeader Title="@L["ProjectEmbeddingsModelColumn"]" SortBy="r => r.EffectiveProfileName" />
+            <SortHeader Title="@L["Dimensions"]" SortBy="r => r.Dimensions" />
+            <SortHeader Title="@L["EmbeddingProgress"]" SortBy="r => r.PendingChunks" />
+            <SortHeader Title="@L["ProjectEmbeddingsLastIndexing"]" SortBy="r => r.LastIndexedAt" />
+            <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+        </HeaderContent>
+        <RowTemplate>
+            <td class="ci-pe-select">
+                <Checkbox Label="@L["ProjectEmbeddingsSelectProject", context.ProjectName]" HideLabel="true" Value="@selected.Contains(context.ProjectId)"
+                          ValueChanged="v => Toggle(context.ProjectId, v)" data-testid="project-embedding-select" />
+            </td>
+            <td>
+                <div class="ci-cell-title">@context.ProjectName</div>
+                <div class="ci-cluster">
+                    <span class="ci-muted ci-xs ci-mono">@context.ProjectId</span>
+                    @if (!context.Enabled)
+                    {
+                        <Badge>@L["Disabled"]</Badge>
+                    }
+                </div>
+            </td>
+            <td>
+                <div class="ci-cluster">
+                    <span class="ci-small">@(context.EffectiveProfileName ?? L["ProjectEmbeddingsNoModel"])</span>
+                    @if (context.InheritsDefault)
+                    {
+                        <Badge Tone="Tone.Accent" Icon="@Icons.Check" data-testid="project-embedding-default">@L["Default"]</Badge>
+                    }
+                    @if (!context.ModelInstalled)
+                    {
+                        <StatusChip Kind="StatusKind.Neutral" Label="@L["NotInstalled"]" />
+                    }
+                    @if (context.EffectiveProfileId is not null && !context.ProfileEnabled)
+                    {
+                        <StatusChip Kind="StatusKind.Disabled" Label="@L["Disabled"]" />
+                    }
+                </div>
+                @if (context.Provider is not null)
+                {
+                    <div class="ci-muted ci-xs ci-mono ci-break">@context.Provider · @context.Model</div>
+                }
+            </td>
+            <td class="ci-mono ci-small">@EmbeddingUi.Dimensions(L, context.Dimensions)</td>
+            <td data-testid="project-embedding-progress">
+                @if (context.Chunks == 0)
+                {
+                    <span class="ci-muted ci-xs">@L["ProjectEmbeddingsNoChunks"]</span>
+                }
+                else
+                {
+                    <div class="ci-stack-xs">
+                        <span class="ci-xs">@L["ProjectEmbeddingsEmbedded", EmbeddingUi.Number(context.EmbeddedChunks), EmbeddingUi.Number(context.Chunks)]</span>
+                        <ProgressBar Value="@(100.0 * context.EmbeddedChunks / context.Chunks)" Size="ControlSize.Small" Animated="false"
+                                     Tone="@(context.PendingChunks == 0 ? Tone.Success : Tone.Info)" Label="@L["EmbeddingProgressNamed", context.ProjectName]" />
+                        @if (context.PendingChunks > 0)
+                        {
+                            <span class="ci-muted ci-xs">@L["ProjectEmbeddingsPending", EmbeddingUi.Number(context.PendingChunks), EmbeddingUi.Estimate(L, context.EstimatedSeconds)]</span>
+                        }
+                    </div>
+                }
+            </td>
+            <td>
+                <div class="ci-stack-xs">
+                    @if (context.IndexingActive)
+                    {
+                        <StatusChip Kind="StatusKind.Queued" Label="@L["ProjectEmbeddingsIndexingQueued"]" />
+                    }
+                    @if (context.LastIndexedAt is null)
+                    {
+                        <span class="ci-muted ci-xs">@L["NeverIndexed"]</span>
+                    }
+                    else
+                    {
+                        <span class="ci-xs" title="@Ui.Date(context.LastIndexedAt)">@Ui.Relative(L, context.LastIndexedAt)</span>
+                        <RunStatusChip Status="@context.LastRunStatus" />
+                    }
+                </div>
+            </td>
+            <td class="ci-actions">
+                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Edit" OnClick="() => OpenSingleAsync(context)"
+                        AriaLabel="@L["ProjectEmbeddingsChangeNamed", context.ProjectName]" data-testid="project-embedding-change">@L["ProjectEmbeddingsChange"]</Button>
+            </td>
+        </RowTemplate>
+        <EmptyContent>
+            <EmptyState Compact="true" Icon="@Icons.Folder" Title="@(Rows.Count == 0 ? L["ProjectEmbeddingsEmpty"] : L["ProjectEmbeddingsNoMatch"])" />
+        </EmptyContent>
+    </DataTable>
+</div>
+
+<Dialog @bind-Open="changeOpen" Title="@DialogTitle" Size="DialogSize.Large" TestId="project-embedding-dialog" Icon="@Icons.Cube">
+    <ChildContent>
+        <div class="ci-stack">
+            @if (mode == ChangeMode.All)
+            {
+                <RadioCards TValue="bool" Label="@L["ProjectEmbeddingsScope"]" Options="ScopeOptions" Value="keepOwn" ValueChanged="KeepOwnChangedAsync" Columns="true" />
+            }
+            else if (mode == ChangeMode.Selected)
+            {
+                <p class="ci-m0 ci-small ci-break" data-testid="project-embedding-dialog-projects">@string.Join(", ", targets.Select(t => t.ProjectName))</p>
+            }
+            <EmbeddingModelPicker Label="@L["ProjectEmbeddingsTarget"]" Choices="Choices" Value="@targetKey" ValueChanged="TargetChangedAsync"
+                                  CurrentKey="@(mode == ChangeMode.Single ? targets.FirstOrDefault()?.ChoiceKey : null)" TestId="project-embedding-picker" />
+            <div aria-live="polite" data-testid="project-embedding-preview">
+                @if (targetKey is null)
+                {
+                    <Callout Tone="Tone.Neutral" Dense="true">@L["ProjectEmbeddingsChooseModel"]</Callout>
+                }
+                else if (previewLoading && preview is null)
+                {
+                    <Skeleton Lines="2" />
+                }
+                else if (previewError is not null)
+                {
+                    <Callout Tone="Tone.Error" Dense="true">@previewError</Callout>
+                }
+                else if (preview is { } p)
+                {
+                    <div class="ci-stack-sm">
+                        <p class="ci-m0 ci-small" data-testid="project-embedding-affected">@L["ProjectEmbeddingsAffected", p.ProjectIds.Count, p.Unchanged, p.Kept]</p>
+                        @if (p.ProjectIds.Count == 0)
+                        {
+                            <Callout Tone="Tone.Info" Dense="true">@L["ProjectEmbeddingsNothingChanges"]</Callout>
+                        }
+                        else
+                        {
+                            <Callout Tone="@(p.PendingChunks > 0 ? Tone.Warning : Tone.Success)" Dense="true" data-testid="project-embedding-estimate">
+                                @(p.PendingChunks > 0
+                                    ? L["ProjectEmbeddingsReembedEstimate", EmbeddingUi.Number(p.PendingChunks), EmbeddingUi.Estimate(L, p.EstimatedSeconds), Ui.Bytes(p.EstimatedVectorBytes)]
+                                    : L["ProjectEmbeddingsUpToDate"])
+                            </Callout>
+                            @if (p.ProfileWillBeCreated)
+                            {
+                                <p class="ci-m0 ci-small">@L["ProjectEmbeddingsProfileCreated", p.ProfileId ?? ""]</p>
+                            }
+                            <p class="ci-m0 ci-muted ci-xs">@L["UseModelVectorsKept"]</p>
+                            <Checkbox @bind-Value="reembed" Label="@L["ReembedNow"]" Disabled="@(p.PendingChunks == 0)" data-testid="project-embedding-reembed" />
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="CloseAll">@L["Cancel"]</Button>
+        @if (mode == ChangeMode.All)
+        {
+            <Button Variant="ButtonVariant.Primary" IconEnd="@Icons.ArrowRight" Disabled="@(!CanApply)" OnClick="ContinueToConfirm"
+                    data-testid="project-embedding-continue">@L["Continue"]</Button>
+        }
+        else
+        {
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" Disabled="@(!CanApply)" Loading="applying" OnClick="ApplyAsync"
+                    data-testid="project-embedding-apply">@L["ProjectEmbeddingsApply"]</Button>
+        }
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="confirmOpen" Title="@L["ProjectEmbeddingsConfirmTitle"]" Size="DialogSize.Medium" Tone="Tone.Error" Icon="@Icons.Warning" Alert="true"
+        TestId="project-embedding-confirm-dialog">
+    <ChildContent>
+        @if (preview is { } p)
+        {
+            <div class="ci-stack">
+                <Callout Tone="Tone.Warning" data-testid="project-embedding-confirm-summary">
+                    @L["ProjectEmbeddingsConfirmText", p.ProjectIds.Count, p.TargetName, EmbeddingUi.Number(reembed ? p.PendingChunks : 0), EmbeddingUi.Estimate(L, reembed ? p.EstimatedSeconds : 0)]
+                </Callout>
+                @if (keepOwn && p.Kept > 0)
+                {
+                    <p class="ci-m0 ci-small">@L["ProjectEmbeddingsConfirmKept", p.Kept]</p>
+                }
+                <TextField Label="@L["ProjectEmbeddingsConfirmLabel", ProjectEmbeddingService.ChangeAllConfirmation]" Value="@confirmText"
+                           ValueChanged="v => confirmText = v" Immediate="true" Mono="true" AutoComplete="off" data-testid="project-embedding-confirm-input" />
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft" OnClick="BackToChoice">@L["Back"]</Button>
+        <Button Variant="ButtonVariant.Danger" Icon="@Icons.Check" Disabled="@(!ConfirmationMatches)" Loading="applying" OnClick="ApplyAsync"
+                data-testid="project-embedding-confirm-apply">@L["ProjectEmbeddingsConfirmApply"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private enum ChangeMode { Single, Selected, All }
+
+    private readonly HashSet<string> selected = new(StringComparer.Ordinal);
+    private IReadOnlyList<ProjectEmbeddingAssignment> targets = [];
+    private ChangeMode mode;
+    private string? targetKey;
+    private bool keepOwn;
+    private bool reembed = true;
+    private bool changeOpen;
+    private bool confirmOpen;
+    private bool applying;
+    private bool previewLoading;
+    private string? previewError;
+    private string? confirmText;
+    private ProjectEmbeddingChangePreview? preview;
+    private int previewVersion;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ProjectEmbeddingAssignment> Rows { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<EmbeddingModelChoice> Choices { get; set; } = [];
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public EventCallback<string?> SearchChanged { get; set; }
+    /// <summary>"" (all), "default" (projects that follow the default) or "profile:&lt;id&gt;" (effective profile).</summary>
+    [Parameter] public string? ModelFilter { get; set; }
+    [Parameter] public EventCallback<string?> ModelFilterChanged { get; set; }
+    /// <summary>Computes what a change would do (nothing is changed). Errors are shown in the dialog.</summary>
+    [Parameter, EditorRequired] public Func<ProjectEmbeddingChangeRequest, Task<ProjectEmbeddingChangePreview>> Preview { get; set; } = default!;
+    /// <summary>Applies a change; returns true on success (the page shows the outcome and reloads the rows).</summary>
+    [Parameter, EditorRequired] public Func<ProjectEmbeddingChangeRequest, Task<bool>> Apply { get; set; } = default!;
+
+    private IReadOnlyList<ProjectEmbeddingAssignment> Filtered => Rows
+        .Where(r => string.IsNullOrWhiteSpace(Search) || ProjectEmbeddingService.Matches(r, Search.Trim()))
+        .Where(r => string.IsNullOrEmpty(ModelFilter)
+                    || (ModelFilter == EmbeddingChoiceKeys.Default ? r.InheritsDefault : r.EffectiveProfileId is not null && EmbeddingChoiceKeys.Profile(r.EffectiveProfileId) == ModelFilter))
+        .ToList();
+
+    private IReadOnlyList<ProjectEmbeddingAssignment> SelectedVisible => Filtered.Where(r => selected.Contains(r.ProjectId)).ToList();
+
+    private bool AllFilteredSelected => Filtered.Count > 0 && Filtered.All(r => selected.Contains(r.ProjectId));
+
+    /// <summary>Profiles in use (effective), for the model filter.</summary>
+    private IEnumerable<(string Key, string Label)> FilterOptions => Rows
+        .Where(r => r.EffectiveProfileId is not null)
+        .GroupBy(r => r.EffectiveProfileId!, StringComparer.Ordinal)
+        .Select(g => (EmbeddingChoiceKeys.Profile(g.Key), $"{g.First().EffectiveProfileName} ({g.Count()})"))
+        .OrderBy(o => o.Item2, StringComparer.CurrentCultureIgnoreCase);
+
+    private IReadOnlyList<UiOption<bool>> ScopeOptions =>
+    [
+        new(false, L["ProjectEmbeddingsScopeAll"], L["ProjectEmbeddingsScopeAllHint"], Icons.Layers),
+        new(true, L["ProjectEmbeddingsScopeKeep"], L["ProjectEmbeddingsScopeKeepHint"], Icons.Shield),
+    ];
+
+    private string DialogTitle => mode switch
+    {
+        ChangeMode.Single => L["ProjectEmbeddingsDialogSingle", targets.FirstOrDefault()?.ProjectName ?? ""],
+        ChangeMode.Selected => L["ProjectEmbeddingsDialogSelected", targets.Count],
+        _ => L["ProjectEmbeddingsDialogAll"],
+    };
+
+    private bool CanApply => !applying && !previewLoading && preview is { ProjectIds.Count: > 0 } && previewError is null && targetKey is not null;
+
+    private bool ConfirmationMatches => CanApply && string.Equals(confirmText?.Trim(), ProjectEmbeddingService.ChangeAllConfirmation, StringComparison.Ordinal);
+
+    protected override void OnParametersSet()
+    {
+        // Rows can disappear after a reload (deleted projects): forget their selection.
+        selected.IntersectWith(Rows.Select(r => r.ProjectId));
+    }
+
+    private Task SearchChangedAsync(string? value)
+    {
+        Search = value;
+        return SearchChanged.InvokeAsync(value);
+    }
+
+    private Task FilterChangedAsync(string? value)
+    {
+        ModelFilter = string.IsNullOrEmpty(value) ? null : value;
+        return ModelFilterChanged.InvokeAsync(ModelFilter);
+    }
+
+    private void Toggle(string projectId, bool value)
+    {
+        if (value) selected.Add(projectId);
+        else selected.Remove(projectId);
+    }
+
+    private void SelectAllChanged(bool value)
+    {
+        foreach (var row in Filtered)
+        {
+            if (value) selected.Add(row.ProjectId);
+            else selected.Remove(row.ProjectId);
+        }
+    }
+
+    private void ClearSelection() => selected.Clear();
+
+    private Task OpenSingleAsync(ProjectEmbeddingAssignment row) => OpenAsync(ChangeMode.Single, [row]);
+
+    private Task OpenSelectedAsync() => OpenAsync(ChangeMode.Selected, SelectedVisible);
+
+    private Task OpenAllAsync() => OpenAsync(ChangeMode.All, Rows);
+
+    private Task OpenAsync(ChangeMode changeMode, IReadOnlyList<ProjectEmbeddingAssignment> projects)
+    {
+        if (projects.Count == 0) return Task.CompletedTask;
+        mode = changeMode == ChangeMode.Selected && projects.Count == 1 ? ChangeMode.Single : changeMode;
+        targets = projects.ToList();
+        targetKey = null;
+        keepOwn = false;
+        reembed = true;
+        preview = null;
+        previewError = null;
+        confirmText = null;
+        confirmOpen = false;
+        changeOpen = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task TargetChangedAsync(string key)
+    {
+        targetKey = key;
+        await RefreshPreviewAsync();
+    }
+
+    private async Task KeepOwnChangedAsync(bool value)
+    {
+        keepOwn = value;
+        if (targetKey is not null) await RefreshPreviewAsync();
+    }
+
+    private ProjectEmbeddingChangeRequest BuildRequest() => ProjectEmbeddingChangeRequest.ForChoice(targetKey!) with
+    {
+        ProjectIds = mode == ChangeMode.All ? null : targets.Select(t => t.ProjectId).ToList(),
+        AllProjects = mode == ChangeMode.All,
+        KeepOwnProfiles = mode == ChangeMode.All && keepOwn,
+        Reembed = reembed && preview is { PendingChunks: > 0 },
+        Confirmation = mode == ChangeMode.All ? confirmText?.Trim() : null,
+    };
+
+    private async Task RefreshPreviewAsync()
+    {
+        if (targetKey is null) return;
+        var version = ++previewVersion;
+        previewLoading = true;
+        previewError = null;
+        try
+        {
+            var result = await Preview(BuildRequest());
+            if (version != previewVersion) return;
+            preview = result;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            if (version != previewVersion) return;
+            preview = null;
+            previewError = L.Localize(ex.Message);
+        }
+        finally
+        {
+            if (version == previewVersion) previewLoading = false;
+        }
+    }
+
+    private void ContinueToConfirm()
+    {
+        if (!CanApply) return;
+        confirmText = null;
+        changeOpen = false;
+        confirmOpen = true;
+    }
+
+    private void BackToChoice()
+    {
+        confirmOpen = false;
+        changeOpen = true;
+    }
+
+    private void CloseAll()
+    {
+        changeOpen = false;
+        confirmOpen = false;
+    }
+
+    private async Task ApplyAsync()
+    {
+        if (!CanApply || (mode == ChangeMode.All && !ConfirmationMatches)) return;
+        applying = true;
+        try
+        {
+            if (await Apply(BuildRequest()))
+            {
+                CloseAll();
+                selected.Clear();
+            }
+        }
+        finally
+        {
+            applying = false;
+        }
+    }
+}

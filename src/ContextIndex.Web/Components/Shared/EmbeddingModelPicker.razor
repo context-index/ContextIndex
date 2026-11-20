@@ -1,0 +1,126 @@
+@using ContextIndex.Infrastructure.Embeddings
+@inject IStringLocalizer<SharedResource> L
+@* Embedding model choice for a project (native radios: arrow keys move the selection): the default (follows the system
+   default profile), every profile and every catalog model without a profile. Not installed catalog models are disabled
+   with a hint where to download them. Badges carry information only; the radio is the action. *@
+<fieldset class="ci-fieldset ci-emb-picker @Class" disabled="@ReadOnly" data-testid="@TestId">
+    <legend class="@(HideLabel ? "visually-hidden" : null)">@Label</legend>
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <p class="ci-help ci-emb-picker-help">@HelperText</p>
+    }
+    @foreach (var choice in Choices)
+    {
+        var id = $"{name}-{index[choice.Key]}";
+        var selected = choice.Key == Value;
+        var disabled = !choice.Selectable && !selected;
+        var advice = EmbeddingUi.Advice(L, choice);
+        var recommendation = EmbeddingUi.Recommendation(choice);
+        var badge = ModelAdvice.BadgeKey(recommendation);
+        <label class="ci-emb-choice @(selected ? "ci-emb-choice-selected" : "") @(disabled ? "ci-emb-choice-disabled" : "")" for="@id"
+               data-testid="embedding-choice" data-key="@choice.Key" data-selected="@(selected ? "true" : "false")">
+            <input id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@disabled" aria-describedby="@(id + "-desc")"
+                   @onchange="() => ChooseAsync(choice)" />
+            <span class="ci-emb-choice-body">
+                <span class="ci-emb-choice-title">
+                    <span class="ci-emb-choice-name">@EmbeddingUi.Title(L, choice)</span>
+                    @if (choice.Kind == EmbeddingChoiceKind.Default)
+                    {
+                        <Badge Tone="Tone.Accent" Icon="@Icons.Check" data-testid="embedding-choice-default">@L["Default"]</Badge>
+                    }
+                    else if (choice.IsDefaultProfile)
+                    {
+                        <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline">@L["EmbeddingChoiceDefaultProfile"]</Badge>
+                    }
+                    @if (choice.Key == CurrentKey)
+                    {
+                        <Badge Tone="Tone.Info" data-testid="embedding-choice-current">@L["EmbeddingChoiceCurrent"]</Badge>
+                    }
+                    @if (badge is not null)
+                    {
+                        <Badge Tone="@ModelAdvice.BadgeTone(recommendation)" Icon="@Icons.Sparkle">@L[badge]</Badge>
+                    }
+                    @if (choice.Kind == EmbeddingChoiceKind.CatalogModel)
+                    {
+                        <Badge Variant="BadgeVariant.Dashed" Icon="@Icons.Plus">@L["EmbeddingChoiceNewProfile"]</Badge>
+                    }
+                    @if (choice.Downloading)
+                    {
+                        <StatusChip Kind="StatusKind.Running" Label="@L["Downloading"]" />
+                    }
+                    else if (!choice.Installed)
+                    {
+                        <StatusChip Kind="StatusKind.Neutral" Label="@L["NotInstalled"]" data-testid="embedding-choice-not-installed" />
+                    }
+                    @if (!choice.Enabled && choice.Kind != EmbeddingChoiceKind.CatalogModel)
+                    {
+                        <StatusChip Kind="StatusKind.Disabled" Label="@L["Disabled"]" />
+                    }
+                </span>
+                <span id="@(id + "-desc")" class="ci-emb-choice-desc">
+                    @if (EmbeddingUi.Facts(L, choice) is { Length: > 0 } facts)
+                    {
+                        <span class="ci-emb-choice-facts">@facts</span>
+                    }
+                    @if (advice is not null)
+                    {
+                        <span>@advice</span>
+                    }
+                    @if (EstimateText(choice) is { } estimate)
+                    {
+                        <span class="ci-emb-choice-estimate" data-testid="embedding-choice-estimate">@estimate</span>
+                    }
+                    @if (choice.Kind == EmbeddingChoiceKind.CatalogModel && !choice.Installed && !choice.Downloading)
+                    {
+                        <span>@L["EmbeddingChoiceDownloadHint"] <a class="ci-link" href="/admin/models">@L["EmbeddingChoiceDownloadLink"]</a></span>
+                    }
+                    else if (choice.Kind != EmbeddingChoiceKind.CatalogModel && !choice.Installed && !choice.Downloading)
+                    {
+                        <span>@L["EmbeddingChoiceProfileNotInstalled"]</span>
+                    }
+                </span>
+            </span>
+        </label>
+    }
+</fieldset>
+
+@code {
+    private readonly string name = UiIds.Next("emb");
+    private Dictionary<string, int> index = new(StringComparer.Ordinal);
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<EmbeddingModelChoice> Choices { get; set; } = [];
+    /// <summary>Key of the selected choice.</summary>
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    /// <summary>Key of the project's current assignment (marked "current").</summary>
+    [Parameter] public string? CurrentKey { get; set; }
+    /// <summary>Chunks to embed per choice key (shown with the estimated time); without it the speed on this machine is shown.</summary>
+    [Parameter] public IReadOnlyDictionary<string, long>? Pending { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public string? TestId { get; set; } = "embedding-picker";
+    [Parameter] public string? Class { get; set; }
+
+    protected override void OnParametersSet() =>
+        index = Choices.Select((c, i) => (c.Key, i)).DistinctBy(c => c.Key).ToDictionary(c => c.Key, c => c.i, StringComparer.Ordinal);
+
+    private string? EstimateText(EmbeddingModelChoice choice)
+    {
+        if (Pending is not null && Pending.TryGetValue(choice.Key, out var pending))
+            return pending <= 0 ? L["EmbeddingChoiceUpToDate"]
+                : choice.ChunksPerSecond is > 0 ? L["EmbeddingChoicePending", EmbeddingUi.Number(pending), EmbeddingUi.Estimate(L, choice.ChunksPerSecond, pending)]
+                : L["EmbeddingChoicePendingNoEstimate", EmbeddingUi.Number(pending)];
+        return choice.ChunksPerSecond is { } speed
+            ? L["EmbeddingChoiceSpeed", speed.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)].Value
+            : null;
+    }
+
+    private async Task ChooseAsync(EmbeddingModelChoice choice)
+    {
+        if (!choice.Selectable) return;
+        Value = choice.Key;
+        await ValueChanged.InvokeAsync(choice.Key);
+    }
+}

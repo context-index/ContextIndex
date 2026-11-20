@@ -52,6 +52,14 @@ public sealed class EmbeddingModelUsageService(IEmbeddingProfileStore profiles, 
         return new EmbeddingProfileUsage(profile, projectIds, chunks, pending);
     }
 
+    /// <summary>Distinct chunk texts of <paramref name="projectIds"/> (whatever their vectors).</summary>
+    public Task<long> CountChunksAsync(IReadOnlyList<string> projectIds, CancellationToken cancellationToken) =>
+        projectIds.Count == 0 ? Task.FromResult(0L) : writer.CountPendingEmbeddingsAsync(NoModelKey, projectIds, cancellationToken);
+
+    /// <summary>Distinct chunk texts of <paramref name="projectIds"/> without a vector of <paramref name="modelKey"/>.</summary>
+    public Task<long> CountPendingAsync(string modelKey, IReadOnlyList<string> projectIds, CancellationToken cancellationToken) =>
+        projectIds.Count == 0 ? Task.FromResult(0L) : writer.CountPendingEmbeddingsAsync(modelKey, projectIds, cancellationToken);
+
     /// <summary>
     /// Counts for a profile that is about to be saved: the enabled projects that select it explicitly plus, when it is or becomes
     /// the default, those without an own profile, and how many of their chunks have no vector of its model yet.

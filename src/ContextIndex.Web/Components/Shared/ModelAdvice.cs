@@ -7,12 +7,8 @@ namespace ContextIndex.Web.Components.Shared;
 /// <summary>Recommendation badges, localized texts and time estimates for catalog embedding models.</summary>
 public static class ModelAdvice
 {
-    /// <summary>Workers of the reference machine (24 logical processors, one worker per physical core).</summary>
-    private const int ReferenceParallelism = ModelCatalog.ReferenceProcessorCount / 2;
-
     /// <summary>The catalog model of a profile that uses the built-in ONNX provider.</summary>
-    public static CatalogModel? Catalog(EmbeddingProfile profile) =>
-        string.Equals(profile.Provider, "onnx", StringComparison.OrdinalIgnoreCase) ? ModelCatalog.Find(profile.Model) : null;
+    public static CatalogModel? Catalog(EmbeddingProfile profile) => EmbeddingEstimates.Catalog(profile);
 
     /// <summary>Resource key of the recommendation badge, or null.</summary>
     public static string? BadgeKey(ModelRecommendation recommendation) => recommendation switch
@@ -43,16 +39,10 @@ public static class ModelAdvice
     /// Expected passages per second on this machine: the throughput measured on the reference machine, scaled by the number of
     /// inference workers (one per physical core). A rough estimate: memory bandwidth, CPU generation and other load matter too.
     /// </summary>
-    public static double EstimatedChunksPerSecond(CatalogModel model) =>
-        model.ReferenceChunksPerSecond * OnnxEmbeddingProvider.DefaultParallelism / ReferenceParallelism;
+    public static double EstimatedChunksPerSecond(CatalogModel model) => EmbeddingEstimates.ChunksPerSecond(model);
 
     /// <summary>Estimated time to embed <paramref name="chunks"/> passages with the profile's model; null when unknown (server providers).</summary>
-    public static TimeSpan? EstimateDuration(EmbeddingProfile profile, long chunks)
-    {
-        if (chunks <= 0) return TimeSpan.Zero;
-        if (Catalog(profile) is not { ReferenceChunksPerSecond: > 0 } model) return null;
-        return TimeSpan.FromSeconds(chunks / EstimatedChunksPerSecond(model));
-    }
+    public static TimeSpan? EstimateDuration(EmbeddingProfile profile, long chunks) => EmbeddingEstimates.Duration(profile, chunks);
 
     /// <summary>"≈ 3h 05m" style duration (rounded up to whole minutes above one minute).</summary>
     public static string Duration(TimeSpan duration) =>

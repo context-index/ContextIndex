@@ -3,6 +3,7 @@ using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -22,7 +23,8 @@ public sealed class ProjectService(
     SourcePathPolicy? pathPolicy = null,
     IEnumerable<IProjectDeletionParticipant>? deletionParticipants = null,
     WorktreeMixingGuard? mixingGuard = null,
-    IProjectStorageProvisioner? storageProvisioner = null)
+    IProjectStorageProvisioner? storageProvisioner = null,
+    IEmbeddingProfileStore? embeddingProfiles = null)
 {
     private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
 
@@ -84,6 +86,7 @@ public sealed class ProjectService(
         if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(project.Folders, cancellationToken);
         if (await db.Projects.AnyAsync(p => p.Id == project.Id, cancellationToken))
             throw ValidationException.For(nameof(Project.Id), ServiceMessages.Format(ServiceMessages.ProjectIdExists, project.Id));
+        await EnsureEmbeddingProfileExistsAsync(project.EmbeddingProfileId, cancellationToken);
         await EnsureLinksAllowedAsync(scope, project.Links.Select(l => l.LinkedProjectId), cancellationToken);
         project.CreatedAt = project.UpdatedAt = DateTimeOffset.UtcNow;
         foreach (var folder in project.Folders) folder.ProjectId = project.Id;
@@ -118,7 +121,11 @@ public sealed class ProjectService(
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.created", Target = project.Id,
-            Details = provisioned is null ? null : $"knowledge database: {provisioned.Info.Label}",
+            Details = string.Join("; ", new[]
+            {
+                provisioned is null ? null : $"knowledge database: {provisioned.Info.Label}",
+                $"embedding profile: {project.EmbeddingProfileId ?? "(default)"}",
+            }.Where(d => d is not null)),
         }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(project.Id, "created"), cancellationToken);
         logger.LogInformation("Project {ProjectId} created by {Actor}", project.Id, scope.DisplayName);
@@ -134,6 +141,9 @@ public sealed class ProjectService(
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
             ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, update.Id));
+        var previousProfile = existing.EmbeddingProfileId;
+        if (!string.Equals(previousProfile, update.EmbeddingProfileId, StringComparison.Ordinal))
+            await EnsureEmbeddingProfileExistsAsync(update.EmbeddingProfileId, cancellationToken);
 
         // Where and what is read (path, Git mode, remote, extension list) is administrator-only; maintainers may still
         // rename, schedule, enable/disable, change exclusions and remove folders.
@@ -183,10 +193,14 @@ public sealed class ProjectService(
         foreach (var folder in removed)
             await index.DeleteSourceAsync(existing.Id, folder.Id, cancellationToken);
 
+        var details = new List<string>();
+        if (removed.Count > 0) details.Add($"removed folders: {string.Join(", ", removed.Select(f => f.Name))}");
+        if (!string.Equals(previousProfile, existing.EmbeddingProfileId, StringComparison.Ordinal))
+            details.Add($"embedding profile: {previousProfile ?? "(default)"} -> {existing.EmbeddingProfileId ?? "(default)"}");
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.updated", Target = existing.Id,
-            Details = removed.Count > 0 ? $"removed folders: {string.Join(", ", removed.Select(f => f.Name))}" : null,
+            Details = details.Count > 0 ? string.Join("; ", details) : null,
         }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(existing.Id, "updated"), cancellationToken);
         return existing;
@@ -234,6 +248,14 @@ public sealed class ProjectService(
         var rejected = ids.Where(id => !known.Contains(id, StringComparer.Ordinal) || !scope.CanManage(id)).ToList();
         if (rejected.Count > 0)
             throw ValidationException.For("Links", ServiceMessages.Format(ServiceMessages.ProjectLinkRejected, string.Join(", ", rejected)));
+    }
+
+    /// <summary>A project's own embedding profile must exist (null: the system default profile).</summary>
+    private async Task EnsureEmbeddingProfileExistsAsync(string? profileId, CancellationToken cancellationToken)
+    {
+        if (profileId is null || embeddingProfiles is null) return;
+        if (await embeddingProfiles.GetAsync(profileId, cancellationToken) is null)
+            throw ValidationException.For(nameof(Project.EmbeddingProfileId), ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
     }
 
     private static bool LocationDiffers(SourceFolder current, SourceFolder update) =>

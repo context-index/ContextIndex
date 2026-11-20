@@ -89,6 +89,19 @@ revokes its consents and tokens). Source policy (read-only): `GET /api/v1/admin/
 checks one location without saving (`accepted`, `reason`, `message`, `suggestedEnvironmentVariable`). Saving a project with a
 rejected folder returns a validation problem whose field error (`Folders[<name>].Path`) carries the same message.
 
+Embedding model per project (see [EMBEDDINGS.md](EMBEDDINGS.md#embedding-model-per-project)). `POST /api/v1/manage/projects` and
+`PUT /api/v1/manage/projects/{id}` take the profile in the body (`embeddingProfileId`, `null` = follow the system default; an
+unknown profile is a validation error) or an installed catalog model as `?embeddingModel=<catalog model id>`: an existing profile of
+the model is used, otherwise its preset profile is created (administrators only; not installed models are rejected). The projects
+overview and changes of several projects are administrator-only (browser session, `X-Requested-With: ContextIndex`; API keys are
+rejected) and audited (`project.embedding-changed` per project, `project.embedding-bulk-changed` with the counts):
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/admin/project-embeddings?search=` | `{defaultProfileId, defaultProfileName, choices, projects}`: the choices (`key` = `default`, `profile:<id>` or `model:<catalog id>`, `kind`, `displayName`, `provider`, `model`, `dimensions`, `installed`, `selectable`, `recommendation`, `chunksPerSecond`) and per project `profileId` (`null` = follows the default, `inheritsDefault`), the effective profile, `dimensions`, `chunks`, `embeddedChunks`, `pendingChunks`, `estimatedSeconds`, `lastIndexedAt`, `lastRunStatus`, `indexingActive`. `search` matches project name/id, profile, provider and model. |
+| `POST /api/v1/admin/project-embeddings/preview` | What a change would do, without changing anything: `projectIds` (those that change), `unchanged`, `kept`, `chunks`, `pendingChunks` (to re-embed), `estimatedSeconds`, `estimatedVectorBytes`, `profileWillBeCreated`. Body as for `change`. |
+| `POST /api/v1/admin/project-embeddings/change` | `{"profileId": "bge-m3"}`, `{"embeddingModel": "embeddinggemma-300m"}` or `{"useDefault": true}` (exactly one), plus `"projectIds": ["shop", "erp"]` or `"allProjects": true` with `"confirmation": "CHANGE ALL"` (`"keepOwnProfiles": true` changes only projects that follow the default). `"reembed": true` (default) queues an indexing run per changed, enabled project with chunks lacking vectors of the new model (coalesced with queued runs, limited by the indexing concurrency). Returns `profileId`, `profileCreated`, `changedProjectIds`, `unchanged`, `kept`, `pendingChunks`, `queuedRuns`. Old vectors stay until the maintenance removes unused ones. |
+
 Plugins (administrators, browser session, `X-Requested-With: ContextIndex` for changes, own rate limit, bodies up to 16 KB; see
 [PLUGINS.md](PLUGINS.md)):
 

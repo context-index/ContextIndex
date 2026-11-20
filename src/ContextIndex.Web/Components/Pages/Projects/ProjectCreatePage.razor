@@ -6,6 +6,7 @@
 @using ContextIndex.Core.Projects
 @using ContextIndex.Core.Settings
 @using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Indexing.Coordination
 @using ContextIndex.Core.Storage
 @using ContextIndex.Infrastructure.Storage
@@ -105,14 +106,8 @@
                         <p class="ci-help">@(postgresConfigured ? L["PostgresConnectorNotVerified"] : L["PostgresConnectorMissing"])</p>
                     }
                 </Section>
-                <Section Title="@L["EmbeddingProfile"]" Description="@L["EmbeddingProfileHint"]">
-                    <Select TValue="string" Label="@L["EmbeddingModelOverride"]" @bind-Value="profileId">
-                        <SelectOption Value="@((string?)null)">@L["UseDefaultProfile"] @(defaultProfile is null ? "" : $"· {defaultProfile.DisplayName}")</SelectOption>
-                        @foreach (var profile in profiles)
-                        {
-                            <SelectOption Value="@profile.Id">@profile.DisplayName · @profile.Model</SelectOption>
-                        }
-                    </Select>
+                <Section Title="@L["EmbeddingModelOverride"]" Description="@L["ProjectEmbeddingCreateHint"]" data-testid="project-embedding">
+                    <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HideLabel="true" Choices="choices" Value="@choiceKey" ValueChanged="k => choiceKey = k" />
                 </Section>
             }
             else
@@ -133,7 +128,7 @@
                             <dd>@if (docFolders.Count == 0) { <span class="ci-muted">–</span> } @foreach (var f in docFolders) { <div class="ci-mono ci-break">@f.Name · @f.Path</div> }</dd>
                         </div>
                         <div><dt>@L["IndexingMode"]</dt><dd>@scheduleOptions.First(o => o.Value == schedule).Label @(schedule == Schedule.Custom ? $"· {customMinutes} {L["MinutesShort"]}" : "")</dd></div>
-                        <div><dt>@L["EmbeddingProfile"]</dt><dd>@(profiles.FirstOrDefault(p => p.Id == profileId)?.DisplayName ?? L["UseDefaultProfile"])</dd></div>
+                        <div><dt>@L["EmbeddingModelOverride"]</dt><dd data-testid="review-embedding">@ChoiceTitle</dd></div>
                         <div><dt>@L["KnowledgeDatabase"]</dt><dd><StorageBadge Storage="@StorageLabel(storage)" /></dd></div>
                     </dl>
                     @if (unavailable is not null)
@@ -197,8 +192,8 @@
     private readonly Dictionary<SourceFolder, SourceFolderRow> rows = [];
     private IReadOnlyList<string> steps = [];
     private IReadOnlyList<UiOption<Schedule>> scheduleOptions = [];
-    private IReadOnlyList<EmbeddingProfile> profiles = [];
-    private EmbeddingProfile? defaultProfile;
+    private IReadOnlyList<EmbeddingModelChoice> choices = [];
+    private string choiceKey = EmbeddingChoiceKeys.Default;
     private SystemSettings? settings;
     private SourcePolicyReport? policy;
     private int step;
@@ -210,7 +205,6 @@
     private bool respectGitIgnore = true;
     private Schedule schedule = Schedule.Default;
     private int customMinutes = 30;
-    private string? profileId;
     private bool creating;
     private string storage = ProjectStorageProviders.Sqlite;
     private bool postgresConfigured;
@@ -233,6 +227,8 @@
         ProjectStorageProviders.Shared => Options.Database.Provider == DatabaseProvider.PostgreSql ? ProjectStorageLabels.SharedPostgreSql : ProjectStorageLabels.SharedSqlite,
         _ => ProjectStorageLabels.Sqlite,
     };
+
+    private string ChoiceTitle => choices.FirstOrDefault(c => c.Key == choiceKey) is { } choice ? EmbeddingUi.Title(L, choice) : L["UseDefaultProfile"].Value;
 
     private IEnumerable<SourceFolder> AllFolders => codeFolders.Concat(docFolders);
     private int TotalFolders => codeFolders.Count + docFolders.Count;
@@ -269,8 +265,7 @@
             await using var services = ScopeFactory.CreateAsyncScope();
             var sp = services.ServiceProvider;
             settings = await sp.Get<ISettingsStore>().GetAsync(Aborted);
-            profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
-            defaultProfile = await sp.Get<IEmbeddingProfileStore>().GetDefaultAsync(Aborted);
+            choices = await sp.Get<ProjectEmbeddingService>().GetChoicesAsync(includeCatalogModels: true, Aborted);
             policy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
             storage = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(Aborted)).DefaultProvider;
             var connector = await sp.Get<DatabaseConnectorService>().GetAsync(scope, ConnectorTypes.PostgreSql, Aborted);
@@ -401,7 +396,6 @@
                 _ => IndexingMode.Interval,
             },
             IntervalMinutes = schedule switch { Schedule.Every1 => 1, Schedule.Every5 => 5, Schedule.Custom => customMinutes, _ => null },
-            EmbeddingProfileId = profileId,
             Folders = AllFolders.Select(f => new SourceFolder
             {
                 Name = f.Name, Path = f.Path.Trim(), Kind = f.Kind, RespectGitIgnore = respectGitIgnore, ExcludePatterns = [.. patterns],
@@ -416,7 +410,14 @@
         {
             try
             {
-                created = await QueryAsync((sp, scope, ct) => sp.Get<ContextIndex.Modules.Projects.ProjectService>().CreateAsync(scope, project, request, ct));
+                created = await QueryAsync(async (sp, scope, ct) =>
+                {
+                    // A catalog model without a profile gets its preset profile (as "Use this model" does); the default stays null.
+                    var (kind, choiceId) = EmbeddingChoiceKeys.Parse(choiceKey);
+                    project.EmbeddingProfileId = await sp.Get<ProjectEmbeddingService>().ResolveSelectionAsync(scope,
+                        kind == EmbeddingChoiceKind.Profile ? choiceId : null, kind == EmbeddingChoiceKind.CatalogModel ? choiceId : null, ct);
+                    return await sp.Get<ContextIndex.Modules.Projects.ProjectService>().CreateAsync(scope, project, request, ct);
+                });
             }
             catch (StorageProvisioningUnavailableException ex)
             {
@@ -440,6 +441,6 @@
         // Field errors: show the step that holds them.
         if (FieldErrors.Keys.Any(k => k is "Name" or "Id" or "Description")) step = 0;
         else if (FieldErrors.Keys.Any(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))) step = 1;
-        else if (FieldErrors.ContainsKey("IntervalMinutes")) step = 2;
+        else if (FieldErrors.Keys.Any(k => k is "IntervalMinutes" or "EmbeddingProfileId" or "EmbeddingModel")) step = 2;
     }
 }
