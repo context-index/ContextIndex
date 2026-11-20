@@ -59,9 +59,18 @@ internal sealed class LlamaSession : IDisposable
                 else if (level == LLamaLogLevel.Warning) logger.LogDebug("llama.cpp: {Message}", message.TrimEnd());
             });
             NativeLibraryConfig.All.WithAutoFallback(true);
-            if (NativeLibraryConfig.LLama.DryRun(out var library) && library is not null)
-                nativeDescription = library.Metadata?.ToString();
+            if (NativeLibraryConfig.LLama.DryRun(out var library) && library?.Metadata is { } metadata)
+                nativeDescription = Describe(metadata.ToString() ?? "");
         }
+    }
+
+    /// <summary>"llama.cpp CPU (AVX512)" from the library description "(NativeLibraryName: LLama, UseCuda: False, UseVulkan: False, AvxLevel: Avx512)".</summary>
+    internal static string Describe(string metadata)
+    {
+        string? Value(string name) => System.Text.RegularExpressions.Regex.Match(metadata, name + @":\s*(\w+)") is { Success: true } m ? m.Groups[1].Value : null;
+        var backend = Value("UseCuda") == "True" ? "CUDA" : Value("UseVulkan") == "True" ? "Vulkan" : "CPU";
+        var avx = Value("AvxLevel");
+        return string.IsNullOrEmpty(avx) || avx == "None" ? $"llama.cpp {backend}" : $"llama.cpp {backend} ({avx.ToUpperInvariant()})";
     }
 
     public int CountTokens(string text) => weights.Tokenize(text, true, true, Encoding.UTF8).Length;

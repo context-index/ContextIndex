@@ -185,7 +185,8 @@ public sealed class RealModelChatTests : IAsyncLifetime
         var stopWatch = new Stopwatch();
         var (events, _, _) = await AskAsync(admin, conversation, "Describe every table of the shop database in detail, column by column.", async count =>
         {
-            if (count != 5) return;
+            // Early: small models may give short answers.
+            if (count != 2) return;
             stopWatch.Start();
             using var services = factory!.Services.CreateScope();
             await services.ServiceProvider.GetRequiredService<ChatService>().StopAsync(admin, conversation, CancellationToken.None);
@@ -193,7 +194,7 @@ public sealed class RealModelChatTests : IAsyncLifetime
         stopWatch.Stop();
         var done = Assert.Single(events, e => e.IsTerminal);
         Assert.Equal(ChatMessageStatus.Stopped, done.Message!.Status);
-        Assert.InRange(events.Count(e => e.Type == ChatStreamEventTypes.Token), 5, 40);
+        Assert.InRange(events.Count(e => e.Type == ChatStreamEventTypes.Token), 2, 40);
         Assert.True(stopWatch.ElapsedMilliseconds < 5000, $"Stopping took {stopWatch.ElapsedMilliseconds} ms.");
         Console.WriteLine($"[real-model] stop took effect after {stopWatch.ElapsedMilliseconds} ms");
 

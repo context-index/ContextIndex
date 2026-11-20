@@ -98,6 +98,10 @@ public sealed class ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger
                 if (!next) break;
                 yield return tokens.Current;
             }
+            // Some backends end their stream quietly when cancelled: report a stop or a timeout as such, never as a complete answer.
+            if (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                throw new ChatTimeoutException(ServiceMessages.Format(ServiceMessages.ChatTimeout, request.Settings.GenerationTimeoutSeconds));
+            cancellationToken.ThrowIfCancellationRequested();
         }
         finally
         {

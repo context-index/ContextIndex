@@ -164,13 +164,18 @@ a model that does not fit at all is refused with an explanation instead of being
 
 ## Hardware
 
-| Model size | RAM (8k context) | Typical CPU speed |
-|---|---|---|
-| 0.5B (Q4_K_M) | ~1 GB | 60–80 tokens/s on a recent 12-core laptop CPU (measured: Ryzen AI 9 HX 370, AVX-512) |
-| 2–4B (Q4_K_M) | 2.5–4 GB | roughly 10–25 tokens/s on the same class of CPU |
+Measured on the reference laptop (AMD Ryzen AI 9 HX 370, 12 cores / 24 threads, 32 GB RAM, CPU only, AVX-512 build selected automatically,
+12 threads, 4,096-token context):
 
-Answers start after the prompt (up to about 3,000 evidence tokens) has been processed; on a CPU this takes one to a few seconds for small
-models and longer for 4B models. 16 GB of RAM is a comfortable minimum for the 4B models next to ContextIndex itself.
+| Model | RAM (8k context, estimate) | Prompt processing | Generation | Typical answer (≈ 850 prompt tokens) |
+|---|---|---|---|---|
+| Qwen2.5 0.5B Instruct Q4_K_M | ~1 GB | ≈ 750 tokens/s | 60–80 tokens/s | first token ≈ 1–2 s, complete in 2–4 s |
+| Qwen3 4B Q4_K_M | ~3.9 GB | ≈ 155 tokens/s | 20–22 tokens/s | first token ≈ 6–8 s (incl. loading the model once, ≈ 2 s), complete in ≈ 11 s |
+
+Prompt processing dominates the waiting time of larger models: the default evidence budget (3,000 tokens) means up to about 20 s before the
+first token of a 4B model on this CPU; lower the budget (per conversation or as default) for faster first tokens. More threads than physical
+cores did not help (24 threads: slower generation). Other 2–4B catalog models are in the same size class as Qwen3 4B and are expected to
+perform similarly; they were not measured here. 16 GB of RAM is a comfortable minimum for the 4B models next to ContextIndex itself.
 
 ## Security model
 
