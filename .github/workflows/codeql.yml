@@ -1,7 +1,9 @@
 name: CodeQL
 
 # Static analysis of the C# code (security-and-quality queries). Build mode "none" analyses the sources without compiling, which
-# keeps the job well within CI time limits; findings appear under Security -> Code scanning.
+# keeps the job well within CI time limits. Findings are uploaded to Security -> Code scanning only when the repository variable
+# CODE_SCANNING_ENABLED is "true" (code scanning must be enabled for the repository; for private repositories it requires GitHub
+# Code Security). Otherwise the SARIF file is kept as a workflow artifact.
 on:
   push:
     branches: [main]
@@ -35,3 +37,13 @@ jobs:
       - uses: github/codeql-action/analyze@9418214df1f2c4b8128c770156c409013b07d6b9 # v3.39.3
         with:
           category: "/language:csharp"
+          upload: ${{ vars.CODE_SCANNING_ENABLED == 'true' && 'always' || 'never' }}
+          output: codeql-results
+      - name: Keep the SARIF results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: codeql-csharp-sarif
+          path: codeql-results/
+          if-no-files-found: ignore
+          retention-days: 14
