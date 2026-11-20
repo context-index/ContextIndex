@@ -47,7 +47,9 @@ docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex info | tee
 grep -qi postgres info.txt || fail "not on PostgreSQL"
 docker compose "${P[@]}" "${PG[@]}" up -d --no-build --force-recreate contextindex
 scripts/ci/wait-healthy.sh contextindex
-docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex migrate status | grep -q "up to date" || fail "PostgreSQL schema status"
+# Write to a file first: with pipefail, "| grep -q" can fail on SIGPIPE when grep exits before the command finishes writing.
+docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex migrate status | tee status.txt
+grep -q "up to date" status.txt || fail "PostgreSQL schema status"
 docker compose "${P[@]}" "${PG[@]}" down -v
 rm -f backup.txt status.txt info.txt
 echo "production Compose files OK"
