@@ -91,6 +91,13 @@ public static class ServiceMessages
     public const string EntityNotATable = "'{0}' resolves to a {1}, not a table or view.";
     public const string MinimumCertaintyInvalid = "minimumCertainty must be verified, documented or inferred.";
 
+    // ------------------------------------------------------------------ architecture and graph explorer
+    public const string ExplorerProjectRequired = "Choose exactly one project for the file graph.";
+    public const string ExplorerFocusRequired = "An entity key or name is required for the knowledge graph.";
+    public const string ExplorerDirectionInvalid = "direction must be both, outgoing or incoming.";
+    public const string ExplorerFileNotFound = "No indexed file matches '{0}'.";
+    public const string ExplorerTooManyExpansions = "At most {0} expanded nodes are supported per request.";
+
     // ------------------------------------------------------------------ database connectors and project databases
     public const string ConnectorExists = "A {0} connection profile already exists. Edit or replace it; a second profile is not allowed.";
     public const string ConnectorTypeUnavailable = "The connector type '{0}' is not available in this build.";

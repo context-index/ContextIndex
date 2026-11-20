@@ -11,6 +11,7 @@ internal static class McpTestSupport
     [
         "search_knowledge", "get_document", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
         "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
+        "get_architecture_map", "get_file_dependencies", "get_cross_project_map",
     ];
 
     /// <summary>Required arguments per tool (from the JSON input schema).</summary>
@@ -27,6 +28,9 @@ internal static class McpTestSupport
         ["get_impact_diagram"] = ["entity"],
         ["get_project_information"] = [],
         ["get_indexing_status"] = [],
+        ["get_architecture_map"] = [],
+        ["get_file_dependencies"] = ["projectId", "path"],
+        ["get_cross_project_map"] = [],
     };
 
     public static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -60,7 +64,8 @@ internal static class McpTestSupport
             Assert.True(search.TryGetProperty(name, out _), "search_knowledge." + name);
         Assert.Equal("integer", search.GetProperty("pageSize").GetProperty("type").GetString());
         // Graph, entity and table tools accept the evidence filters (and, except find_entities, minimumCertainty).
-        foreach (var tool in new[] { "get_table_details", "find_entities", "get_entity_relationships", "trace_dependencies", "analyze_impact", "get_impact_diagram" })
+        foreach (var tool in new[] { "get_table_details", "find_entities", "get_entity_relationships", "trace_dependencies", "analyze_impact", "get_impact_diagram",
+                     "get_architecture_map", "get_file_dependencies", "get_cross_project_map" })
         {
             var properties = tools.Single(t => t.Name == tool).ProtocolTool.InputSchema.GetProperty("properties");
             foreach (var name in new[] { "branch", "approvedOnly", "committedOnly" })
@@ -194,6 +199,26 @@ internal static class McpTestSupport
         // get_indexing_status
         var status = await CallOkAsync(client, "get_indexing_status", new() { ["projectId"] = "shop-db" });
         Assert.Equal(JsonValueKind.Object, status.ValueKind);
+
+        // get_architecture_map: components with roles, grouped by module; edges carry evidence.
+        var architecture = await CallOkAsync(client, "get_architecture_map", new() { ["projectIds"] = new[] { "shop-backend", "shop-db" } });
+        Assert.Equal("architecture", architecture.GetProperty("view").GetString());
+        var archNodes = architecture.GetProperty("nodes").EnumerateArray().ToList();
+        Assert.Contains(archNodes, n => n.GetProperty("label").GetString() == "OrdersController" && n.GetProperty("role").GetString() == "api");
+        Assert.Contains(archNodes, n => n.TryGetProperty("key", out var k) && k.GetString() == "table:sales.orders");
+        Assert.All(architecture.GetProperty("edges").EnumerateArray().SelectMany(e => e.GetProperty("evidence").EnumerateArray()), e => AssertCitation(e.GetProperty("location")));
+
+        // get_file_dependencies: the backend file maps to the shared table of the database project.
+        var file = await CallOkAsync(client, "get_file_dependencies", new() { ["projectId"] = "shop-backend", ["path"] = "src/Orders.cs" });
+        Assert.EndsWith("Orders.cs", file.GetProperty("focusId").GetString());
+        Assert.Contains(file.GetProperty("edges").EnumerateArray(), e => e.GetProperty("kind").GetString() == "maps_to");
+
+        // get_cross_project_map: project nodes with their database, declared links and resolved relations.
+        var cross = await CallOkAsync(client, "get_cross_project_map", new());
+        var projectNodes = cross.GetProperty("nodes").EnumerateArray().Where(n => n.GetProperty("category").GetString() == "project").ToList();
+        Assert.All(ShopSystemCorpus.Projects, p => Assert.Contains(projectNodes, n => n.GetProperty("projectId").GetString() == p));
+        Assert.Contains(cross.GetProperty("edges").EnumerateArray(), e => e.GetProperty("declared").GetBoolean());
+        Assert.Contains(cross.GetProperty("edges").EnumerateArray(), e => !e.GetProperty("declared").GetBoolean() && e.GetProperty("crossProject").GetBoolean());
     }
 
     /// <summary>Errors are tool results with isError (unknown, ambiguous, invalid arguments), never protocol failures.</summary>

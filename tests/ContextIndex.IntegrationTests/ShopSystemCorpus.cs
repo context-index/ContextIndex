@@ -15,7 +15,9 @@ internal static class ShopSystemCorpus
     public static readonly string[] Projects = ["shop-db", "shop-backend", "shop-mobile", "shop-docs"];
 
     /// <summary>Copies the example corpus to <paramref name="target"/>, creates the projects with links and indexes them.</summary>
-    public static async Task<IReadOnlyList<IndexRun>> CreateAndIndexAsync(IServiceProvider services, string target)
+    /// <param name="storage">Database of each project (null: the default dedicated database).</param>
+    public static async Task<IReadOnlyList<IndexRun>> CreateAndIndexAsync(IServiceProvider services, string target,
+        Func<string, ContextIndex.Core.Storage.ProjectStorageRequest?>? storage = null)
     {
         var root = TestPaths.CopyExamples("shop-system", target);
         var admin = AccessScope.LocalAdministrator("test");
@@ -35,7 +37,7 @@ internal static class ShopSystemCorpus
                 {
                     Id = project, Name = project, IndexingMode = IndexingMode.Manual,
                     Folders = [new SourceFolder { Name = folder, Path = path, Kind = kind, GitMode = GitMode.Auto }],
-                });
+                }, storage?.Invoke(project), CancellationToken.None);
             }
             foreach (var (project, linked) in new[] { ("shop-backend", "shop-db"), ("shop-mobile", "shop-backend"), ("shop-docs", "shop-db"), ("shop-docs", "shop-backend") })
             {
