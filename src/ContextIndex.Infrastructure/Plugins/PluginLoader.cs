@@ -84,12 +84,17 @@ public static class PluginLoader
     /// Loads the package and runs its entry points' <c>Register</c>. Throws <see cref="PluginLoadException"/> and never
     /// leaves a load context behind on failure.
     /// </summary>
+    /// <summary>How long a plugin's constructor and <c>Register</c> may run before activation is abandoned.</summary>
+    public static readonly TimeSpan DefaultRegistrationTimeout = TimeSpan.FromSeconds(30);
+
     public static LoadedPlugin Load(PluginPackage package, string pluginsDirectory, IReadOnlySet<string> approvedDependencies,
-        string nativeCacheDirectory, ILogger logger)
+        string nativeCacheDirectory, ILogger logger, TimeSpan? registrationTimeout = null)
     {
         // Re-verify at load time: the bytes about to be loaded must be exactly the approved ones.
         if (package.Bytes.Length == 0 || !string.Equals(Hash(package.Bytes), package.Sha256, StringComparison.Ordinal))
             throw new PluginLoadException("The plugin bytes do not match the approved SHA-256.");
+        CheckManifest(package);
+        RevalidatePackageFiles(package, pluginsDirectory);
         var context = new PluginLoadContext(package.FullPath, pluginsDirectory, approvedDependencies,
             Path.Combine(nativeCacheDirectory, package.ManifestSha256[..16]), logger);
         var loaded = new LoadedPlugin(package, context);
@@ -99,13 +104,32 @@ public static class PluginLoader
             var entryTypes = assembly.GetExportedTypes()
                 .Where(t => typeof(IContextIndexPlugin).IsAssignableFrom(t) && t is { IsAbstract: false, IsInterface: false }).ToList();
             if (entryTypes.Count == 0) throw new PluginLoadException("No public IContextIndexPlugin implementation found.");
+            var timeout = registrationTimeout ?? DefaultRegistrationTimeout;
             foreach (var type in entryTypes)
             {
-                var plugin = (IContextIndexPlugin)Activator.CreateInstance(type)!;
                 var registration = new Registration(loaded);
-                plugin.Register(registration);
-                loaded.Entries.Add(new LoadedPluginEntry(Limit(plugin.Id), Limit(plugin.DisplayName), Limit(plugin.Version), registration.Contributions));
+                // Plugin code (constructor, Register, the identity getters) runs on its own thread with a deadline so that a plugin that
+                // hangs cannot block the host's startup. A timed-out plugin is NOT stopped - in-process code cannot be aborted safely - it
+                // is only not activated; its thread may keep running until the process restarts (docs/PLUGIN-SDK.md, "Limits").
+                var run = Task.Factory.StartNew(() =>
+                {
+                    var plugin = (IContextIndexPlugin)Activator.CreateInstance(type)!;
+                    plugin.Register(registration);
+                    return new LoadedPluginEntry(Limit(plugin.Id), Limit(plugin.DisplayName), Limit(plugin.Version), registration.Contributions);
+                }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                try
+                {
+                    if (!run.Wait(timeout))
+                        throw new PluginLoadException($"{type.FullName}: creating the plugin and Register did not finish within {timeout.TotalSeconds:0} s; it was not activated. " +
+                                                      "Its code may still be running: remove the plugin and restart ContextIndex.");
+                }
+                catch (AggregateException ex) when (ex.InnerException is not null)
+                {
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException is TargetInvocationException { InnerException: { } inner } ? inner : ex.InnerException).Throw();
+                }
+                loaded.Entries.Add(run.Result);
             }
+            CheckDeclaredContributions(package, loaded);
             return loaded;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -117,6 +141,58 @@ public static class PluginLoader
             var message = ex is PluginLoadException ? ex.Message : ex.GetType().Name + ": " + ex.Message;
             throw new PluginLoadException(Limit(message, 1500) + rejected, ex);
         }
+    }
+
+    /// <summary>
+    /// A manifest, when present, must be valid and compatible with this host (plugin API version, host version range). Packages without a
+    /// manifest (plugins built before manifests existed) still load; the administration page reports the missing manifest.
+    /// </summary>
+    private static void CheckManifest(PluginPackage package)
+    {
+        if (!package.HasManifestFile) return;
+        if (package.Manifest is null || package.ManifestErrors.Count > 0)
+            throw new PluginLoadException("The plugin manifest is invalid: " + string.Join(" ", package.ManifestErrors.Take(5)));
+        var host = Core.Versioning.ProductInfo.Current;
+        if (PluginManifestReader.CheckCompatibility(package.Manifest, host.Semantic, host.IsDevelopmentBuild, PluginSdk.ApiVersion) is { } problem)
+            throw new PluginLoadException("Incompatible plugin: " + problem);
+        var expected = package.ExpectedPluginId;
+        if (package.Metadata?.EntryPoints.Any(e => e.Id is not null) == true && !string.Equals(package.Manifest.Id, expected, StringComparison.Ordinal))
+            throw new PluginLoadException($"The manifest id '{package.Manifest.Id}' differs from the plugin's id '{expected}'.");
+    }
+
+    /// <summary>
+    /// The package files on disk must still be the ones scanned (and approved): a changed .deps.json, manifest, native library or
+    /// dependency between the scan and the activation stops it. Assemblies are additionally checked when they are loaded.
+    /// </summary>
+    private static void RevalidatePackageFiles(PluginPackage package, string pluginsDirectory)
+    {
+        foreach (var file in package.Dependencies)
+        {
+            var path = Path.Combine(pluginsDirectory, file.Path.Replace('/', Path.DirectorySeparatorChar));
+            string? hash;
+            try
+            {
+                hash = File.Exists(path) ? Hash(path) : null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                hash = null;
+            }
+            if (!string.Equals(hash, file.Sha256, StringComparison.Ordinal))
+                throw new PluginLoadException($"{file.Path} changed or disappeared since the plugin directory was scanned; re-scan and review the approval.");
+        }
+    }
+
+    /// <summary>With a manifest, every registered contribution and every entry id must be declared.</summary>
+    private static void CheckDeclaredContributions(PluginPackage package, LoadedPlugin loaded)
+    {
+        if (package.Manifest is not { } manifest) return;
+        var undeclared = loaded.Contributions.Select(c => c.Split(':', 2)[0]).Distinct(StringComparer.Ordinal)
+            .Where(kind => !manifest.Capabilities.Contains(kind)).ToList();
+        if (undeclared.Count > 0)
+            throw new PluginLoadException("The plugin registered capabilities its manifest does not declare: " + string.Join(", ", undeclared) + ".");
+        if (loaded.Entries.All(e => e.Id != manifest.Id))
+            throw new PluginLoadException($"No plugin entry point has the manifest id '{manifest.Id}'.");
     }
 
     private static string Limit(string? value, int max = 200)
@@ -168,7 +244,8 @@ public static class PluginLoader
 
         protected override Assembly? Load(AssemblyName assemblyName)
         {
-            if (assemblyName.Name is null or "ContextIndex.Core") return null; // use the host's copy so contract types match
+            // The contract assemblies always come from the host so that contract types match (a copy shipped with the plugin is ignored).
+            if (assemblyName.Name is null or "ContextIndex.Core" or "ContextIndex.Plugins.Sdk") return null;
             var path = resolver.ResolveAssemblyToPath(assemblyName) ?? Candidate(assemblyName.Name + ".dll");
             if (path is null || !File.Exists(path)) return null;
             if (!PluginPackageScanner.IsInside(pluginsDirectory, path))

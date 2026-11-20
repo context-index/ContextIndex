@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-proto",
+  "name": "Protocol Buffers (sample plugin)",
+  "version": "1.0.0",
+  "description": "Analyzes Protocol Buffers (.proto) files: packages, messages, enums, services and their references.",
+  "publisher": { "name": "ContextIndex contributors" },
+  "license": "MIT",
+  "pluginApiVersion": 1,
+  "host": { "minVersion": "1.0.0" },
+  "capabilities": [ "content-analyzer" ],
+  "activation": { "requiresRestart": false }
+}

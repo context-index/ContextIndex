@@ -1,0 +1,275 @@
+using System.Text;
+using System.Text.Json;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Plugins;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace ContextIndex.IntegrationTests.Plugins;
+
+/// <summary>
+/// Plugin SDK compatibility and package integrity: plugins built against the former ContextIndex.Core contract assembly still load
+/// (type forwarding), manifests are enforced (API version, host range, declared capabilities), every package file - including
+/// .deps.json and the manifest - is covered by the approval and re-checked before activation, and plugin registration is time-bounded.
+/// </summary>
+public sealed class PluginSdkTests : IDisposable
+{
+    private readonly string root = TestPaths.NewTempDirectory("ci-plugin-sdk-");
+    private string Plugins => Path.Combine(root, "plugins");
+
+    public void Dispose() => TestPaths.TryDeleteDirectory(root);
+
+    private static IEnumerable<MetadataReference> FrameworkReferences() =>
+        ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+        .Where(p => Path.GetFileName(p).StartsWith("System.", StringComparison.Ordinal) || Path.GetFileName(p) is "netstandard.dll" or "mscorlib.dll")
+        .Select(p => MetadataReference.CreateFromFile(p));
+
+    private static byte[] Emit(CSharpCompilation compilation)
+    {
+        using var output = new MemoryStream();
+        var result = compilation.Emit(output);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Take(20)));
+        return output.ToArray();
+    }
+
+    /// <summary>
+    /// "ContextIndex.Core" as plugins knew it before the SDK existed: the contract sources compiled into an assembly of that name and
+    /// version 1.0.0.0. A plugin compiled against it references the contract types in ContextIndex.Core.
+    /// </summary>
+    private static MetadataReference LegacyCoreReference()
+    {
+        var sdk = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "src", "ContextIndex.Plugins.Sdk");
+        var sources = new[] { "Plugins/Analyzers.cs", "Plugins/Embeddings.cs", "Plugins/Fragments.cs", "Plugins/PluginEntryPoint.cs", "Plugins/SourceConnectors.cs",
+                              "Knowledge/Certainty.cs", "Knowledge/EntityKey.cs", "Knowledge/Extraction.cs", "Knowledge/Kinds.cs", "Text/ChunkBuilder.cs", "Text/LineIndex.cs",
+                              "Projects/SourceFolder.cs" }
+            .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(sdk, f)), path: f))
+            .Append(CSharpSyntaxTree.ParseText("""
+                global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq;
+                global using System.Threading; global using System.Threading.Tasks;
+                [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+                """));
+        var compilation = CSharpCompilation.Create("ContextIndex.Core", sources, FrameworkReferences(),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+        return MetadataReference.CreateFromImage(Emit(compilation));
+    }
+
+    private static string LegacyPlugin => PluginSource("legacy-lines");
+
+    /// <summary>A content-analyzer plugin with the given id (written against the contracts as they look in both assemblies).</summary>
+    private static string PluginSource(string id) => PluginTemplate.Replace("__ID__", id, StringComparison.Ordinal);
+
+    private const string PluginTemplate = """
+        using System.Threading;
+        using System.Threading.Tasks;
+        using ContextIndex.Core.Knowledge;
+        using ContextIndex.Core.Plugins;
+        using ContextIndex.Core.Text;
+
+        namespace Legacy;
+
+        public sealed class LegacyPlugin : IContextIndexPlugin
+        {
+            public string Id => "__ID__";
+            public string DisplayName => "Legacy line counter";
+            public string Version => "0.9.0";
+            public void Register(IPluginRegistration registration) => registration.AddContentAnalyzer(new LineCounter());
+        }
+
+        public sealed class LineCounter : IContentAnalyzer
+        {
+            public string Id => "legacy-lines";
+            public string DisplayName => "Lines";
+            public string Version => "1";
+            public int Priority => 1;
+            public bool CanAnalyze(SourceFileDescriptor file) => file.Extension == ".lines";
+            public Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken)
+            {
+                var analysis = new DocumentAnalysis { Title = "lines: " + TextUtilities.SplitLines(file.Content).Length };
+                return Task.FromResult(analysis);
+            }
+        }
+        """;
+
+    private PluginPackage DeployAndScan(string folder, string fileName, byte[] assembly, string? manifest = null, IReadOnlyDictionary<string, string>? extraFiles = null)
+    {
+        var directory = Path.Combine(Plugins, folder);
+        Directory.CreateDirectory(directory);
+        File.WriteAllBytes(Path.Combine(directory, fileName), assembly);
+        if (manifest is not null) File.WriteAllText(Path.Combine(directory, PluginSdk.ManifestFileName), manifest);
+        foreach (var (name, content) in extraFiles ?? new Dictionary<string, string>()) File.WriteAllText(Path.Combine(directory, name), content);
+        return PluginPackageScanner.Scan(Plugins, NullLogger.Instance).Packages.Single(p => p.RelativePath == $"{folder}/{fileName}");
+    }
+
+    private LoadedPlugin Load(PluginPackage package, TimeSpan? timeout = null) =>
+        PluginLoader.Load(package, Plugins, new HashSet<string>(), Path.Combine(root, "native"), NullLogger.Instance, timeout);
+
+    private static byte[] CompilePlugin(string assemblyName, string source, params MetadataReference[] contracts) =>
+        Emit(CSharpCompilation.Create(assemblyName, [CSharpSyntaxTree.ParseText(source)], FrameworkReferences().Concat(contracts),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)));
+
+    private static MetadataReference SdkReference => MetadataReference.CreateFromFile(typeof(IContextIndexPlugin).Assembly.Location);
+
+    [Fact]
+    public async Task A_plugin_built_against_the_former_core_contract_assembly_still_loads_and_runs()
+    {
+        var plugin = CompilePlugin("Legacy.Plugin", LegacyPlugin, LegacyCoreReference());
+        // The binary references the contracts in ContextIndex.Core, as plugins built before the SDK do.
+        using (var pe = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(plugin)))
+        {
+            var md = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            Assert.Contains(md.AssemblyReferences, r => md.GetString(md.GetAssemblyReference(r).Name) == "ContextIndex.Core");
+            Assert.DoesNotContain(md.AssemblyReferences, r => md.GetString(md.GetAssemblyReference(r).Name) == "ContextIndex.Plugins.Sdk");
+        }
+        var loaded = Load(DeployAndScan("legacy", "Legacy.Plugin.dll", plugin));
+        try
+        {
+            var analyzer = Assert.Single(loaded.ContentAnalyzers);
+            Assert.Equal("legacy-lines", Assert.Single(loaded.Entries).Id);
+            var analysis = await analyzer.AnalyzeAsync(new AnalysisContext
+            {
+                ProjectId = "p", SourceName = "s", SourceKind = Core.Projects.SourceKind.Code, DocumentKey = "k",
+            }, new SourceFile("a.lines", ".lines", "1\n2\n3", Core.Projects.SourceKind.Code), CancellationToken.None);
+            Assert.Equal("lines: 3", analysis.Title);
+        }
+        finally
+        {
+            loaded.Unload();
+        }
+    }
+
+    [Fact]
+    public void Every_contract_type_that_lived_in_core_is_forwarded_to_the_sdk()
+    {
+        var forwarded = typeof(Core.Versioning.ProductInfo).Assembly.GetForwardedTypes().Select(t => t.FullName).ToHashSet(StringComparer.Ordinal);
+        string[] added = ["PluginSdk", "PluginManifest", "PluginManifestReader", "PluginCapabilities", "PluginPublisher", "PluginHostRange", "PluginDependency",
+                          "PluginManifestFile", "PluginActivation", "SemanticVersion"];
+        var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
+        Assert.True(contracts.Count >= 40);
+        foreach (var type in contracts) Assert.True(forwarded.Contains(type.FullName), $"{type.FullName} is not forwarded from ContextIndex.Core");
+    }
+
+    private static string Manifest(string id = "acme.lines", string min = "1.0.0", string? max = null, int api = PluginSdk.ApiVersion,
+        string capabilities = "\"content-analyzer\"", string? files = null) => $$"""
+        {
+          "schemaVersion": 1, "id": "{{id}}", "name": "Line counter", "version": "1.0.0", "publisher": { "name": "Acme" }, "license": "MIT",
+          "pluginApiVersion": {{api}}, "host": { "minVersion": "{{min}}"{{(max is null ? "" : $", \"maxVersion\": \"{max}\"")}} },
+          "capabilities": [ {{capabilities}} ], "activation": { "requiresRestart": false }{{(files is null ? "" : ", \"files\": " + files)}}
+        }
+        """;
+
+    private byte[] CompileSdkPlugin(string id) => CompilePlugin("Acme.Lines", PluginSource(id), SdkReference);
+
+    [Fact]
+    public void A_valid_compatible_manifest_is_accepted_and_reported()
+    {
+        var package = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest());
+        Assert.True(package.HasManifestFile);
+        Assert.Empty(package.ManifestErrors);
+        Assert.Equal("acme.lines", package.Manifest!.Id);
+        // The manifest is one of the approved package files.
+        Assert.Contains(package.Dependencies, d => d.Path == "acme/" + PluginSdk.ManifestFileName);
+        var loaded = Load(package);
+        Assert.Single(loaded.ContentAnalyzers);
+        loaded.Unload();
+    }
+
+    [Theory]
+    [InlineData("99.0.0", null, PluginSdk.ApiVersion, "requires ContextIndex 99.0.0")]
+    [InlineData("0.1.0", "0.2.0", PluginSdk.ApiVersion, "below 0.2.0")]
+    [InlineData("1.0.0", null, PluginSdk.ApiVersion + 1, "plugin API")]
+    public void Incompatible_plugins_are_refused_before_any_plugin_code_runs(string min, string? max, int api, string expected)
+    {
+        var package = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(min: min, max: max, api: api));
+        var error = Assert.Throws<PluginLoadException>(() => Load(package));
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Invalid_manifests_and_undeclared_capabilities_are_refused()
+    {
+        var invalid = DeployAndScan("bad", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), "{ \"schemaVersion\": 1, \"id\": \"Not Valid\", \"licenseKey\": \"x\" }");
+        Assert.NotEmpty(invalid.ManifestErrors);
+        Assert.Contains("invalid", Assert.Throws<PluginLoadException>(() => Load(invalid)).Message, StringComparison.Ordinal);
+
+        TestPaths.TryDeleteDirectory(Plugins);
+        var mismatch = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(id: "acme.other"));
+        Assert.Contains("differs from the plugin's id", Assert.Throws<PluginLoadException>(() => Load(mismatch)).Message, StringComparison.Ordinal);
+
+        TestPaths.TryDeleteDirectory(Plugins);
+        var undeclared = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(capabilities: "\"diagram-parser\""));
+        Assert.Contains("does not declare: content-analyzer", Assert.Throws<PluginLoadException>(() => Load(undeclared)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Declared_file_hashes_must_match_the_package()
+    {
+        var assembly = CompileSdkPlugin("acme.lines");
+        var hash = PluginLoader.Hash(assembly);
+        var good = DeployAndScan("acme", "Acme.Lines.dll", assembly, Manifest(files: $"[{{ \"path\": \"Acme.Lines.dll\", \"sha256\": \"{hash}\" }}]"));
+        Assert.Empty(good.ManifestErrors);
+
+        TestPaths.TryDeleteDirectory(Plugins);
+        var wrong = DeployAndScan("acme", "Acme.Lines.dll", assembly, Manifest(files: $"[{{ \"path\": \"Acme.Lines.dll\", \"sha256\": \"{new string('0', 64)}\" }}]"),
+            new Dictionary<string, string> { ["Acme.Lines.deps.json"] = "{}" });
+        Assert.Contains(wrong.ManifestErrors, e => e.Contains("does not match", StringComparison.Ordinal));
+        Assert.Contains(wrong.ManifestErrors, e => e.Contains("Acme.Lines.deps.json is part of the package but not declared", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_changed_deps_json_invalidates_the_approval_and_is_caught_again_before_activation()
+    {
+        var assembly = CompileSdkPlugin("acme.lines");
+        var deps = new Dictionary<string, string> { ["Acme.Lines.deps.json"] = "{ \"runtimeTarget\": { \"name\": \".NETCoreApp,Version=v10.0\" } }" };
+        var scanned = DeployAndScan("acme", "Acme.Lines.dll", assembly, extraFiles: deps);
+        Assert.Contains(scanned.Dependencies, d => d.Path == "acme/Acme.Lines.deps.json");
+        var approval = new PluginApproval
+        {
+            PluginId = "acme.lines", RelativePath = scanned.RelativePath, Sha256 = scanned.Sha256, ManifestSha256 = scanned.ManifestSha256,
+            Dependencies = scanned.Dependencies, ApprovedBy = "admin",
+        };
+        var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, Plugins, Path.Combine(root, "native"), NullLogger.Instance);
+        Assert.True(runtime.Evaluate(scanned, [approval]).IsApproved);
+
+        // Tampering after the approval: a new scan no longer matches it.
+        File.WriteAllText(Path.Combine(Plugins, "acme", "Acme.Lines.deps.json"), "{ \"libraries\": { \"Evil/1.0.0\": { \"type\": \"project\" } } }");
+        var rescanned = PluginPackageScanner.Scan(Plugins, NullLogger.Instance).Packages.Single();
+        var evaluation = runtime.Evaluate(rescanned, [approval]);
+        Assert.False(evaluation.IsApproved);
+        Assert.Contains("changed acme/Acme.Lines.deps.json", evaluation.ChangeDetail, StringComparison.Ordinal);
+
+        // Tampering between the scan and the activation: the loader re-checks every package file.
+        var error = Assert.Throws<PluginLoadException>(() => Load(scanned));
+        Assert.Contains("Acme.Lines.deps.json changed or disappeared", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_plugin_that_hangs_in_register_does_not_block_activation_forever()
+    {
+        var source = LegacyPlugin.Replace("public void Register(IPluginRegistration registration) => registration.AddContentAnalyzer(new LineCounter());",
+            "public void Register(IPluginRegistration registration) { System.Threading.Thread.Sleep(8000); registration.AddContentAnalyzer(new LineCounter()); }",
+            StringComparison.Ordinal);
+        Assert.Contains("Sleep(8000)", source, StringComparison.Ordinal);
+        var package = DeployAndScan("slow", "Slow.Plugin.dll", CompilePlugin("Slow.Plugin", source, SdkReference));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var error = Assert.Throws<PluginLoadException>(() => Load(package, TimeSpan.FromSeconds(1)));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), watch.Elapsed.ToString());
+        Assert.Contains("did not finish within 1 s", error.Message, StringComparison.Ordinal);
+        Assert.Contains("may still be running", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_sample_plugin_ships_a_valid_manifest()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        var manifest = PluginManifestReader.Parse(File.ReadAllBytes(Path.Combine(root, "samples", "ContextIndex.Samples.ProtoAnalyzer", PluginSdk.ManifestFileName)), out var error);
+        Assert.Null(error);
+        Assert.Empty(PluginManifestReader.Validate(manifest!));
+        Assert.Equal("sample-proto", manifest!.Id);
+        Assert.Null(PluginManifestReader.CheckCompatibility(manifest, Core.Versioning.ProductInfo.Current.Semantic, Core.Versioning.ProductInfo.Current.IsDevelopmentBuild,
+            PluginSdk.ApiVersion));
+        _ = JsonSerializer.Serialize(manifest);
+        _ = Encoding.UTF8;
+    }
+}

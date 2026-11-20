@@ -1,0 +1,123 @@
+# Plugin SDK and manifest
+
+`ContextIndex.Plugins.Sdk` is the package plugins compile against. It contains **only** the public plugin contracts - no host code, no
+dependencies besides .NET 10:
+
+| Namespace | Contents |
+|---|---|
+| `ContextIndex.Core.Plugins` | `IContextIndexPlugin`, `IPluginRegistration`, `IContentAnalyzer`, `ICorpusAnalyzer`/`IIncrementalCorpusAnalyzer`, `IDiagramParser`, `IFragmentLanguageAnalyzer`, `ISourceConnector`, `IEmbeddingProviderFactory`/`IEmbeddingProvider` and their argument types; `PluginSdk` (versions); `PluginManifest`, `PluginManifestReader`, `PluginCapabilities` |
+| `ContextIndex.Core.Knowledge` | the analysis model (`DocumentAnalysis`, `ExtractedEntity`, `ExtractedRelation`, ...), `EntityKey`, `EntityKinds`, `RelationKinds`, `Certainty` |
+| `ContextIndex.Core.Text` | `ChunkBuilder`, `LineIndex`, `TextUtilities` |
+| `ContextIndex.Core.Projects` | `SourceFolder`, `SourceKind`, `GitMode`, `KnowledgeScope` (what source connectors receive) |
+| `ContextIndex.Core.Versioning` | `SemanticVersion` (SemVer 2.0.0 precedence) |
+
+The namespaces are the ones these types always had. They used to live in the `ContextIndex.Core` assembly, which now **forwards** them
+(`[TypeForwardedTo]`): plugin binaries built against `ContextIndex.Core` load unchanged (test:
+`PluginSdkTests.A_plugin_built_against_the_former_core_contract_assembly_still_loads_and_runs`). New plugins reference the SDK only; other
+`ContextIndex.Core` types are host internals without a compatibility promise.
+
+The package is built by CI and attached to every GitHub release (`ContextIndex.Plugins.Sdk.<version>.nupkg`, CISAL 1.0); it is not published to
+a public feed. Use it from a local folder or a private feed (`dotnet nuget add source <folder>`).
+
+## Versions and compatibility
+
+- **Plugin API version** (`PluginSdk.ApiVersion`, currently `1`): the compatibility contract. It changes only with an incompatible contract
+  change; additions keep it. The host loads plugins whose manifest declares the same API version. The binding identity
+  (`AssemblyVersion`) of `ContextIndex.Plugins.Sdk` and `ContextIndex.Core` is `<api>.0.0.0`, so a plugin built against any SDK 1.x binds to
+  every host with plugin API 1.
+- **SDK version** (`PluginSdk.Version`, the package version): the ContextIndex release it was built with; informational.
+- **Host version range** (manifest `host.minVersion`, optional exclusive `host.maxVersion`): checked with SemVer precedence against the
+  host version. Development builds of the host (`1.2.0-dev+sha`) compare by `1.2.0`.
+- The host shares the contract assemblies with every plugin (a copy shipped in the plugin folder is ignored) - always reference the SDK with
+  `ExcludeAssets="runtime"` / `Private=false`.
+
+## Project setup
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ContextIndex.Plugins.Sdk" Version="1.*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <None Update="contextindex-plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+```
+
+The repository's example is `samples/ContextIndex.Samples.ProtoAnalyzer` (a content analyzer for `.proto` files) with its manifest. Deploy the
+build output folder as `<data>/plugins/<plugin>/` and approve it under *Administration → Plugins* ([PLUGINS.md](PLUGINS.md)).
+
+## Manifest specification (`contextindex-plugin.json`, schema version 1)
+
+Placed next to the plugin assembly in the plugin's own folder (plugins directly in the plugins root have no manifest). JSON, comments and
+trailing commas allowed, at most 64 KB; **unknown properties are rejected**.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "acme.proto-analyzer",
+  "name": "Proto analyzer",
+  "version": "2.1.0",
+  "description": "Messages, enums and services of .proto files.",
+  "publisher": { "name": "Acme Ltd", "url": "https://acme.example" },
+  "license": "MIT",
+  "url": "https://acme.example/plugins/proto",
+  "pluginApiVersion": 1,
+  "sdkVersion": "1.0.0",
+  "host": { "minVersion": "1.0.0", "maxVersion": "2.0.0" },
+  "capabilities": ["content-analyzer"],
+  "dependencies": [{ "id": "acme.base", "minVersion": "1.0.0" }],
+  "files": [{ "path": "Acme.Proto.dll", "sha256": "<64 hex>" }],
+  "activation": { "requiresRestart": false },
+  "extensions": { }
+}
+```
+
+| Property | Required | Rules |
+|---|---|---|
+| `schemaVersion` | yes | `1` |
+| `id` | yes | 1-100 chars, lower-case letters/digits separated by `.` or `-`; must equal the plugin's `Id` (constant getter) |
+| `name`, `version` | yes | name ≤ 200 chars; version SemVer |
+| `description` | no | ≤ 2000 chars |
+| `publisher.name` | yes | ≤ 200 chars; `publisher.url` https |
+| `license` | yes | SPDX license expression (`MIT`, `Apache-2.0 OR MIT`, `GPL-2.0-only WITH Classpath-exception-2.0`) |
+| `url` | no | https |
+| `pluginApiVersion` | yes | must equal the host's plugin API version |
+| `sdkVersion` | no | SemVer |
+| `host.minVersion` | yes | SemVer, inclusive; `host.maxVersion` optional, exclusive, greater than the minimum |
+| `capabilities` | yes | any of `content-analyzer`, `corpus-analyzer`, `diagram-parser`, `fragment-analyzer`, `source-connector`, `embedding-provider`; registering anything not declared fails activation |
+| `activation.requiresRestart` | conditional | must be `true` when declaring `source-connector` or `embedding-provider` (they become services at startup) |
+| `dependencies` | no | other plugin ids with an optional SemVer minimum (informational) |
+| `files` | no | publisher-declared SHA-256 of every package file (except the manifest); when present it must match the folder exactly |
+| `extensions` | no | free-form object reserved for future metadata (for example catalog or distribution information); ignored by the host; must never contain secrets - ContextIndex has no licensing, entitlement or activation mechanism |
+
+Enforcement (host): an invalid or incompatible manifest stops the activation before any plugin code runs and the plugin shows as
+**Failed** with the reason; a manifest id that differs from the plugin id, an entry point without the manifest id, or an undeclared
+capability fails it after registration (the plugin is unloaded). Packages without a manifest still load (legacy); the manifest is part of the
+approved files, so editing it requires a new approval.
+
+## Integrity, trust and limits
+
+- **Approval covers files, not people.** An administrator approves the exact bytes of every package file: assemblies, native libraries,
+  symbols, `*.deps.json` (it decides which assembly is resolved), `*.runtimeconfig.json`, the manifest and marker files. Any change makes the
+  plugin *changed since approval* and it is not loaded; updated code never runs under an old approval. The files are hashed again right
+  before activation. An approval is **not** a statement about the publisher's trustworthiness; the manifest's `publisher` is self-declared
+  and unverified.
+- **Same process, same permissions.** Plugins run in-process with every permission of ContextIndex (files, secrets, network, database).
+  The plugin contract asks plugins to be read-only and offline, but nothing technical enforces it. Only install plugins you would run as
+  part of ContextIndex itself.
+- **Bounded activation, not sandboxing.** Construction and `Register` run on a separate thread with a deadline
+  (`Plugins:RegistrationTimeoutSeconds`, default 30). A plugin that misses it is not activated and startup continues, but its thread is
+  **not stopped** - .NET cannot abort in-process code safely, and cancellation tokens only help code that observes them. Remove such a plugin
+  and restart. Analyzer calls have timeouts and fault isolation (exceptions become diagnostics) with the same caveat.
+- **Unloading** uses collectible load contexts; a plugin that keeps threads, timers or static event subscriptions alive prevents its memory
+  from being released until restart.
+- **Process isolation** (running plugins out of process) is not implemented: it would need a serialization boundary for every contract and
+  is out of scope for plugin API 1.
+- **Native dependencies** are loaded from a private copy of the verified bytes (`<data>/plugin-native`); a native library may load further
+  native libraries by name from the system, which ContextIndex cannot verify.
+- The `AssemblyDependencyResolver` reads the (verified) `.deps.json` when the load context is created; every assembly it resolves is still
+  hash-checked against the approval before loading.

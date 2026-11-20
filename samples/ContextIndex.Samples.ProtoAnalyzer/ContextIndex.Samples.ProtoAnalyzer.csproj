@@ -2,13 +2,18 @@
   <PropertyGroup>
     <RootNamespace>ContextIndex.Samples.ProtoAnalyzer</RootNamespace>
     <Description>Sample ContextIndex plugin: analyzes Protocol Buffers (.proto) files.</Description>
-    <!-- Plugins reference the Core contract assembly only; the host provides it at runtime. -->
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ContextIndex.Core\ContextIndex.Core.csproj">
+    <!-- Plugins reference the plugin SDK only; the host provides it at runtime (never ship it with the plugin). Outside this
+         repository: <PackageReference Include="ContextIndex.Plugins.Sdk" Version="1.*" ExcludeAssets="runtime" PrivateAssets="all" />. -->
+    <ProjectReference Include="..\..\src\ContextIndex.Plugins.Sdk\ContextIndex.Plugins.Sdk.csproj">
       <Private>false</Private>
       <ExcludeAssets>runtime</ExcludeAssets>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The plugin manifest ships next to the plugin assembly (docs/PLUGIN-SDK.md). -->
+    <None Update="contextindex-plugin.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

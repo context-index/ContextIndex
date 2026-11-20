@@ -45,3 +45,5 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(ContextIndex.Core.Projects.SourceKind))]
 [assembly: TypeForwardedTo(typeof(ContextIndex.Core.Projects.GitMode))]
 [assembly: TypeForwardedTo(typeof(ContextIndex.Core.Projects.KnowledgeScope))]
+[assembly: TypeForwardedTo(typeof(ContextIndex.Core.Text.LineIndex))]
+[assembly: TypeForwardedTo(typeof(ContextIndex.Core.Text.TextUtilities))]

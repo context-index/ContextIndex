@@ -1,0 +1,210 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Versioning;
+
+namespace ContextIndex.Core.Plugins;
+
+/// <summary>
+/// <c>contextindex-plugin.json</c>: the versioned description of a plugin package (docs/PLUGIN-SDK.md). The host validates it before any
+/// plugin code runs and refuses packages that are incompatible with it. The manifest is part of the package files covered by the
+/// administrator's approval (SHA-256), so changing it requires a new approval. It describes; it does not grant trust - an approval
+/// is a decision about exact files, not a statement about the publisher.
+/// </summary>
+public sealed record PluginManifest
+{
+    /// <summary>Format version; this SDK reads <see cref="PluginSdk.ManifestSchemaVersion"/>.</summary>
+    public int SchemaVersion { get; init; }
+    /// <summary>Stable id: lower-case letters and digits separated by '.' or '-', e.g. <c>acme.proto-analyzer</c>. Must equal the plugin's <c>Id</c>.</summary>
+    public string? Id { get; init; }
+    public string? Name { get; init; }
+    /// <summary>Plugin version (SemVer).</summary>
+    public string? Version { get; init; }
+    public string? Description { get; init; }
+    public PluginPublisher? Publisher { get; init; }
+    /// <summary>SPDX license expression, e.g. <c>MIT</c> or <c>Apache-2.0 OR MIT</c>.</summary>
+    public string? License { get; init; }
+    /// <summary>Project or documentation URL (https).</summary>
+    public string? Url { get; init; }
+    /// <summary>Plugin API version the plugin was built for (<see cref="PluginSdk.ApiVersion"/> of its SDK).</summary>
+    public int PluginApiVersion { get; init; }
+    /// <summary>Version of the SDK package it was built with (informational).</summary>
+    public string? SdkVersion { get; init; }
+    public PluginHostRange? Host { get; init; }
+    /// <summary>What the plugin registers (<see cref="PluginCapabilities"/>); registering anything else fails activation.</summary>
+    public IReadOnlyList<string> Capabilities { get; init; } = [];
+    /// <summary>Other plugins this one needs (informational; reported when missing).</summary>
+    public IReadOnlyList<PluginDependency> Dependencies { get; init; } = [];
+    /// <summary>Optional publisher-declared hashes of package files; when present they must match the files exactly.</summary>
+    public IReadOnlyList<PluginManifestFile> Files { get; init; } = [];
+    public PluginActivation? Activation { get; init; }
+    /// <summary>
+    /// Free-form metadata for future use (for example catalog or distribution information). The host ignores it; it must not carry
+    /// secrets (no license keys or tokens - the host never evaluates entitlements).
+    /// </summary>
+    public JsonElement? Extensions { get; init; }
+}
+
+public sealed record PluginPublisher(string? Name, string? Url);
+
+/// <param name="MinVersion">Oldest host version (SemVer, inclusive).</param>
+/// <param name="MaxVersion">First host version that is NOT supported (exclusive), optional.</param>
+public sealed record PluginHostRange(string? MinVersion, string? MaxVersion);
+
+public sealed record PluginDependency(string? Id, string? MinVersion);
+
+public sealed record PluginManifestFile(string? Path, string? Sha256);
+
+public sealed record PluginActivation(bool RequiresRestart);
+
+/// <summary>Capability names used in manifests (they match the contribution kinds the host reports).</summary>
+public static class PluginCapabilities
+{
+    public const string ContentAnalyzer = "content-analyzer";
+    public const string CorpusAnalyzer = "corpus-analyzer";
+    public const string DiagramParser = "diagram-parser";
+    public const string FragmentAnalyzer = "fragment-analyzer";
+    public const string SourceConnector = "source-connector";
+    public const string EmbeddingProvider = "embedding-provider";
+
+    public static IReadOnlyList<string> All { get; } = [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider];
+
+    /// <summary>Capabilities that become services at startup: activating or removing them needs a restart.</summary>
+    public static bool RequiresRestart(string capability) => capability is SourceConnector or EmbeddingProvider;
+}
+
+/// <summary>Parses and validates manifests (no plugin code involved).</summary>
+public static partial class PluginManifestReader
+{
+    public const int MaxBytes = 64 * 1024;
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        MaxDepth = 16,
+    };
+
+    /// <summary>Parses a manifest; returns null and the reason for unreadable documents.</summary>
+    public static PluginManifest? Parse(ReadOnlySpan<byte> json, out string? error)
+    {
+        error = null;
+        if (json.Length > MaxBytes)
+        {
+            error = $"The manifest is larger than {MaxBytes / 1024} KB.";
+            return null;
+        }
+        try
+        {
+            var manifest = JsonSerializer.Deserialize<PluginManifest>(json, Json);
+            if (manifest is null) error = "The manifest is empty.";
+            return manifest;
+        }
+        catch (JsonException ex)
+        {
+            error = "The manifest is not valid JSON for schema version " + PluginSdk.ManifestSchemaVersion + ": " + ex.Message;
+            return null;
+        }
+    }
+
+    /// <summary>Structural validation (independent of the host). Returns human-readable problems; empty when valid.</summary>
+    public static IReadOnlyList<string> Validate(PluginManifest manifest)
+    {
+        var errors = new List<string>();
+        if (manifest.SchemaVersion != PluginSdk.ManifestSchemaVersion)
+            errors.Add($"schemaVersion must be {PluginSdk.ManifestSchemaVersion} (found {manifest.SchemaVersion}).");
+        if (manifest.Id is null || manifest.Id.Length > 100 || !IdPattern().IsMatch(manifest.Id))
+            errors.Add("id must be 1-100 lower-case letters and digits separated by '.' or '-'.");
+        if (string.IsNullOrWhiteSpace(manifest.Name) || manifest.Name.Length > 200) errors.Add("name is required (at most 200 characters).");
+        if (!SemanticVersion.TryParse(manifest.Version, out _)) errors.Add("version must be a semantic version (e.g. 1.2.0).");
+        if (manifest.Description is { Length: > 2000 }) errors.Add("description is limited to 2000 characters.");
+        if (manifest.Publisher is null || string.IsNullOrWhiteSpace(manifest.Publisher.Name) || manifest.Publisher.Name.Length > 200)
+            errors.Add("publisher.name is required (at most 200 characters).");
+        if (manifest.Publisher?.Url is { } publisherUrl && !IsHttpsUrl(publisherUrl)) errors.Add("publisher.url must be an https URL.");
+        if (manifest.Url is { } url && !IsHttpsUrl(url)) errors.Add("url must be an https URL.");
+        if (manifest.License is null || !IsSpdxExpression(manifest.License)) errors.Add("license must be an SPDX license expression (e.g. MIT).");
+        if (manifest.PluginApiVersion < 1) errors.Add("pluginApiVersion is required (the SDK's PluginSdk.ApiVersion).");
+        if (manifest.SdkVersion is not null && !SemanticVersion.TryParse(manifest.SdkVersion, out _)) errors.Add("sdkVersion must be a semantic version.");
+        if (manifest.Host?.MinVersion is null || !SemanticVersion.TryParse(manifest.Host.MinVersion, out var min))
+            errors.Add("host.minVersion is required (the oldest ContextIndex version the plugin supports).");
+        else if (manifest.Host.MaxVersion is { } maxText && (!SemanticVersion.TryParse(maxText, out var max) || max <= min))
+            errors.Add("host.maxVersion must be a semantic version greater than host.minVersion (exclusive upper bound).");
+        if (manifest.Capabilities.Count == 0) errors.Add("capabilities must list what the plugin registers.");
+        foreach (var capability in manifest.Capabilities.Where(c => !PluginCapabilities.All.Contains(c)))
+            errors.Add($"Unknown capability '{Clip(capability)}' (known: {string.Join(", ", PluginCapabilities.All)}).");
+        if (manifest.Capabilities.Any(PluginCapabilities.RequiresRestart) && manifest.Activation?.RequiresRestart != true)
+            errors.Add("activation.requiresRestart must be true for source-connector and embedding-provider plugins.");
+        foreach (var dependency in manifest.Dependencies)
+        {
+            if (dependency.Id is null || !IdPattern().IsMatch(dependency.Id)) errors.Add("dependencies[].id must be a plugin id.");
+            if (dependency.MinVersion is not null && !SemanticVersion.TryParse(dependency.MinVersion, out _)) errors.Add("dependencies[].minVersion must be a semantic version.");
+        }
+        foreach (var file in manifest.Files)
+        {
+            if (file.Path is null || file.Path.Contains("..", StringComparison.Ordinal) || file.Path.StartsWith('/') || file.Path.Contains('\\', StringComparison.Ordinal))
+                errors.Add("files[].path must be a relative '/'-separated path inside the package.");
+            if (file.Sha256 is null || !Sha256Pattern().IsMatch(file.Sha256)) errors.Add("files[].sha256 must be 64 lower-case hex characters.");
+        }
+        if (manifest.Files.Count > 1000) errors.Add("files lists more than 1000 entries.");
+        return errors;
+    }
+
+    /// <summary>Whether a host can load the plugin. Development hosts compare by MAJOR.MINOR.PATCH (their version is a prerelease).</summary>
+    public static string? CheckCompatibility(PluginManifest manifest, SemanticVersion hostVersion, bool developmentHost, int hostApiVersion)
+    {
+        if (manifest.PluginApiVersion != hostApiVersion)
+            return $"The plugin was built for plugin API {manifest.PluginApiVersion}; this ContextIndex supports plugin API {hostApiVersion}.";
+        var host = developmentHost ? SemanticVersion.Parse($"{hostVersion.Major}.{hostVersion.Minor}.{hostVersion.Patch}") : hostVersion;
+        if (manifest.Host?.MinVersion is { } minText && SemanticVersion.TryParse(minText, out var min) && host < min)
+            return $"The plugin requires ContextIndex {min} or later (this is {hostVersion}).";
+        if (manifest.Host?.MaxVersion is { } maxText && SemanticVersion.TryParse(maxText, out var max) && host >= max)
+            return $"The plugin supports ContextIndex versions below {max} only (this is {hostVersion}).";
+        return null;
+    }
+
+    /// <summary>Simple SPDX expression check: license ids (optionally with +), AND, OR, WITH and parentheses.</summary>
+    public static bool IsSpdxExpression(string value)
+    {
+        if (value.Length is 0 or > 200) return false;
+        var tokens = SpdxToken().Matches(value).Select(m => m.Value).ToList();
+        if (string.Concat(tokens).Length != value.Replace(" ", "", StringComparison.Ordinal).Length) return false;
+        var depth = 0;
+        var expectOperand = true;
+        foreach (var token in tokens)
+        {
+            switch (token)
+            {
+                case "(":
+                    if (!expectOperand) return false;
+                    depth++;
+                    break;
+                case ")":
+                    if (expectOperand || --depth < 0) return false;
+                    break;
+                case "AND" or "OR" or "WITH":
+                    if (expectOperand) return false;
+                    expectOperand = true;
+                    break;
+                default:
+                    if (!expectOperand) return false;
+                    expectOperand = false;
+                    break;
+            }
+        }
+        return depth == 0 && !expectOperand;
+    }
+
+    private static bool IsHttpsUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
+
+    private static string Clip(string value) => value.Length > 50 ? value[..50] : value;
+
+    [GeneratedRegex("^[a-z0-9]+([.-][a-z0-9]+)*$")]
+    private static partial Regex IdPattern();
+
+    [GeneratedRegex("^[0-9a-f]{64}$")]
+    private static partial Regex Sha256Pattern();
+
+    [GeneratedRegex(@"\(|\)|[A-Za-z0-9][A-Za-z0-9.\-]*\+?")]
+    private static partial Regex SpdxToken();
+}

@@ -134,6 +134,8 @@ public sealed class PluginOptions
     /// Assemblies with other hashes are never loaded.
     /// </summary>
     public List<string> ApprovedSha256 { get; set; } = [];
+    /// <summary>Seconds a plugin's constructor and Register may take before its activation is abandoned (the code is not aborted).</summary>
+    public int RegistrationTimeoutSeconds { get; set; } = 30;
 
     /// <summary>The effective plugins directory (absolute).</summary>
     public string ResolveDirectory(DataPaths paths)
