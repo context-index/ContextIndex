@@ -60,3 +60,7 @@
     animation: ci-spin .8s linear infinite;
 }
 @keyframes ci-spin { to { transform: rotate(360deg); } }
+
+/* Toggle buttons (Pressed): the on state is shown by a border and background and, in the components that use it, a check mark. */
+.ci-btn[aria-pressed="true"] { background: var(--ci-accent-soft); border-color: var(--ci-accent-soft-border); color: var(--ci-text-strong); }
+.ci-btn[aria-pressed="true"]:hover { border-color: var(--ci-accent); }

@@ -111,7 +111,7 @@
         <div class="ci-cluster">
             <FilterChip Label="@L["Project"]" Value="example" Pressed="true" OnClick="() => { }" />
             <FilterChip Label="@L["Branch"]" Value="main" Mono="true" OnRemove="() => { }" />
-            <FilterChip Label="@L["MoreFilters"]" Dashed="true" Icon="@Icons.Plus" OnClick="() => { }" />
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Plus" OnClick="() => { }">@L["MoreFilters"]</Button>
         </div>
         <Tabs Label="@L["KitTabs"]" Active="@tab" ActiveChanged="t => tab = t">
             <TabPanel Key="one" Title="@L["AllResults"]" Count="12"><p class="ci-small">@L["AllResults"]</p></TabPanel>

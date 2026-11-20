@@ -2,16 +2,6 @@
 .ci-hero-title { font-family: var(--ci-font-display); font-size: var(--ci-text-3xl); font-weight: 600; letter-spacing: -0.015em; max-width: 640px; }
 .ci-hero-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
 .ci-hero-form ::deep .ci-hero-submit { min-height: 52px; padding: 0 22px; border-radius: 12px; }
-.ci-hero-chip {
-    font-size: 12.5px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--ci-border-strong);
-    background: color-mix(in srgb, var(--ci-surface) 80%, transparent);
-    color: var(--ci-text-2);
-}
-.ci-hero-chip:hover { border-color: var(--ci-control-border); color: var(--ci-text-strong); text-decoration: none; }
-
 .ci-overview-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
 .ci-overview-row-top { align-items: flex-start; }
 .ci-overview-row ::deep .ci-overview-main { flex: 2 1 560px; min-width: 0; }

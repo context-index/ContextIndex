@@ -1,0 +1,157 @@
+@using ContextIndex.Modules.Chat
+@inject IStringLocalizer<SharedResource> L
+@* The sources of one answer, grouped by kind (projects, web, memory). Shown in the chat page's side sheet; the selected source shows its
+   excerpt (the exact text given to the model). *@
+<div class="ci-chat-sources" data-testid="chat-sources">
+    @if (Message.Evidence.Count > 0)
+    {
+        <section class="ci-chat-source-group" aria-labelledby="@($"{id}-p")" data-testid="chat-source-group-project">
+            <h3 id="@($"{id}-p")" class="ci-chat-source-group-title"><Icon Path="@Icons.Folder" Size="14" />@L["ChatSourcesProjects", Message.Evidence.Count]</h3>
+            <TokenBudgetMeter Label="@L["ChatContextUsed"]" Used="@Message.Evidence.Sum(e => (long)e.EstimatedTokens)" Budget="@BudgetTokens" Unit="@L["ChatTokensUnit"]" />
+            <ol class="ci-chat-source-list" role="list">
+                @foreach (var evidence in Message.Evidence)
+                {
+                    var active = string.Equals(Selected, evidence.Id, StringComparison.OrdinalIgnoreCase);
+                    var cited = Message.Citations.Any(c => c.Id == evidence.Id);
+                    <li class="ci-chat-source-item @(active ? "is-selected" : null)" @key="evidence.Id" data-testid="chat-evidence-item" data-source="@evidence.Id">
+                        <div class="ci-chat-source-head">
+                            <Badge Tone="Tone.Accent" Mono="true">@evidence.Id</Badge>
+                            <span class="ci-chat-source-project">@NameOf(evidence)</span>
+                            <Badge Tone="@(evidence.MatchedBy == "relationship" ? Tone.Violet : Tone.Neutral)">@MatchLabel(evidence.MatchedBy)</Badge>
+                            @if (!cited)
+                            {
+                                <Badge Variant="BadgeVariant.Outline">@L["ChatNotCited"]</Badge>
+                            }
+                            @if (evidence.Redacted)
+                            {
+                                <Badge Tone="Tone.Warning" Icon="@Icons.Lock" Title="@L["ChatRedactedHint"]">@L["ChatRedacted"]</Badge>
+                            }
+                            @if (evidence.Truncated)
+                            {
+                                <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
+                            }
+                            @if (evidence.Uncommitted)
+                            {
+                                <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit">@L["Uncommitted"]</Badge>
+                            }
+                        </div>
+                        <SourceRef Project="@evidence.ProjectId" Path="@($"{evidence.Source}/{evidence.Path}")" StartLine="@evidence.StartLine" EndLine="@evidence.EndLine"
+                                   Commit="@evidence.Commit" State="@evidence.Branch" Href="@Ui.DocumentUrl(evidence.DocumentId, evidence.StartLine)" />
+                        @if (!string.IsNullOrEmpty(evidence.Reason))
+                        {
+                            <p class="ci-help">@L["ChatExpansionReason", evidence.Reason]</p>
+                        }
+                        @if (active)
+                        {
+                            <CodeBlock Code="@evidence.Text" LineNumbers="true" StartLine="@evidence.StartLine" Copy="false" MaxHeight="320px"
+                                       AriaLabel="@($"{evidence.Id}: {evidence.Path}")" TestId="chat-evidence-text" />
+                        }
+                        <div class="ci-cluster">
+                            <Button Href="@Ui.DocumentUrl(evidence.DocumentId, evidence.StartLine)" Size="ControlSize.Small" Icon="@Icons.Brackets">@L["OpenAtLine", evidence.StartLine]</Button>
+                            @if (!active)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Eye" OnClick="() => OnSelect.InvokeAsync(evidence.Id)">@L["ChatShowExcerpt"]</Button>
+                            }
+                            <CopyButton Text="@evidence.Citation" Label="@L["CopyCitation"]" Variant="ButtonVariant.Ghost" />
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    @if (Message.WebSources.Count > 0)
+    {
+        <section class="ci-chat-source-group" aria-labelledby="@($"{id}-w")" data-testid="chat-source-group-web">
+            <h3 id="@($"{id}-w")" class="ci-chat-source-group-title"><Icon Path="@Icons.Globe" Size="14" />@L["ChatSourcesWeb", Message.WebSources.Count]</h3>
+            <ol class="ci-chat-source-list" role="list">
+                @foreach (var web in Message.WebSources)
+                {
+                    var active = string.Equals(Selected, web.Id, StringComparison.OrdinalIgnoreCase);
+                    <li class="ci-chat-source-item @(active ? "is-selected" : null)" @key="web.Id" data-testid="chat-evidence-item" data-source="@web.Id">
+                        <div class="ci-chat-source-head">
+                            <Badge Tone="Tone.Info" Mono="true">@web.Id</Badge>
+                            <span class="ci-chat-source-project">@web.Domain</span>
+                            @if (web.Fetched)
+                            {
+                                <Badge>@L["ChatWebPageRead"]</Badge>
+                            }
+                            else
+                            {
+                                <Badge Variant="BadgeVariant.Outline" Title="@web.FetchError">@L["ChatWebSnippetOnly"]</Badge>
+                            }
+                            @if (web.Redacted)
+                            {
+                                <Badge Tone="Tone.Warning" Icon="@Icons.Lock" Title="@L["ChatRedactedHint"]">@L["ChatRedacted"]</Badge>
+                            }
+                        </div>
+                        <a class="ci-link ci-chat-web-title" href="@web.Url" target="_blank" rel="noopener noreferrer nofollow">
+                            @(web.Title ?? web.Url) <Icon Path="@Icons.External" Size="12" />
+                            <span class="visually-hidden">@L["ChatOpensInNewTab"]</span>
+                        </a>
+                        <p class="ci-help ci-mono ci-break">@web.Url</p>
+                        @if (active)
+                        {
+                            <CodeBlock Code="@web.Text" Copy="false" Wrap="true" MaxHeight="320px" AriaLabel="@($"{web.Id}: {web.Domain}")" TestId="chat-evidence-text" />
+                        }
+                        else
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Eye" OnClick="() => OnSelect.InvokeAsync(web.Id)">@L["ChatShowExcerpt"]</Button>
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    @if (Message.Memory.Count > 0)
+    {
+        <section class="ci-chat-source-group" aria-labelledby="@($"{id}-m")" data-testid="chat-source-group-memory">
+            <h3 id="@($"{id}-m")" class="ci-chat-source-group-title"><Icon Path="@Icons.Book" Size="14" />@L["ChatSourcesMemory"]</h3>
+            <ol class="ci-chat-source-list" role="list">
+                @foreach (var note in Message.Memory)
+                {
+                    <li class="ci-chat-source-item @(string.Equals(Selected, note.Id, StringComparison.OrdinalIgnoreCase) ? "is-selected" : null)" @key="note.Id"
+                        data-testid="chat-evidence-item" data-source="@note.Id">
+                        <div class="ci-chat-source-head">
+                            <Badge Tone="Tone.Violet" Mono="true">@note.Id</Badge>
+                            <span class="ci-chat-source-project">@(note.Scope == ChatMemoryScopes.User ? L["ChatMemoryUserScope"] : L["ChatMemoryConversationScope"])</span>
+                            @if (note.Truncated)
+                            {
+                                <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
+                            }
+                        </div>
+                        <CodeBlock Code="@note.Text" Copy="false" Wrap="true" MaxHeight="220px" AriaLabel="@note.Id" />
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    @if (Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count == 0)
+    {
+        <p class="ci-help">@L["ChatEvidenceEmpty"]</p>
+    }
+</div>
+
+@code {
+    private readonly string id = UiIds.Next("src");
+
+    [Parameter, EditorRequired] public ChatMessageView Message { get; set; } = default!;
+    [Parameter] public string? Selected { get; set; }
+    [Parameter] public long BudgetTokens { get; set; } = 3000;
+    [Parameter] public IReadOnlyDictionary<string, string>? ProjectNames { get; set; }
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+
+    private string NameOf(ChatEvidence evidence) =>
+        ProjectNames?.TryGetValue(evidence.ProjectId, out var name) == true ? name : evidence.ProjectName ?? evidence.ProjectId;
+
+    private string MatchLabel(string matchedBy) => matchedBy switch
+    {
+        "hybrid" => L["ModeHybrid"],
+        "semantic" => L["ModeSemantic"],
+        "keyword" => L["ModeKeyword"],
+        "relationship" => L["ChatMatchRelationship"],
+        _ => matchedBy,
+    };
+}

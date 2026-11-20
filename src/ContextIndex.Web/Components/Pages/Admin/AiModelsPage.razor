@@ -89,7 +89,11 @@
                                 }
                                 @if (settings.DefaultModel == model.Ref || (installed is not null && settings.DefaultModel == installed.Ref))
                                 {
-                                    <Badge Tone="Tone.Accent" Icon="@Icons.Check">@L["AiIsDefault"]</Badge>
+                                    <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid" data-testid="ai-default-badge">@L["AiIsDefault"]</Badge>
+                                }
+                                else if (installed is not null && settings.IsActive(installed.Ref))
+                                {
+                                    <Badge Tone="Tone.Info" data-testid="ai-active-badge">@L["AiActiveInChat"]</Badge>
                                 }
                                 <StatusChip Kind="@CompatibilityKind(entry.Compatibility)" Label="@CompatibilityLabel(entry.Compatibility)" data-testid="ai-compatibility" />
                             </div>
@@ -131,7 +135,15 @@
                                 {
                                     @if (settings.DefaultModel != installed.Ref)
                                     {
-                                        <Button Size="ControlSize.Small" Icon="@Icons.Check" OnClick="() => SetDefaultAsync(installed.Ref)" data-testid="ai-set-default">@L["AiSetDefault"]</Button>
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => SetDefaultAsync(installed.Ref)" data-testid="ai-set-default">@L["AiSetAsDefault"]</Button>
+                                        @if (settings.IsActive(installed.Ref))
+                                        {
+                                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => SetActiveAsync(installed.Ref, false)" data-testid="ai-deactivate">@L["AiDeactivate"]</Button>
+                                        }
+                                        else
+                                        {
+                                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => SetActiveAsync(installed.Ref, true)" data-testid="ai-activate">@L["AiActivate"]</Button>
+                                        }
                                     }
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.ShieldCheck" OnClick="() => VerifyAsync(installed)" data-testid="ai-verify">@L["AiVerify"]</Button>
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="() => DeleteAsync(installed)" data-testid="ai-delete">@L["Delete"]</Button>
@@ -156,7 +168,7 @@
                         <th scope="col">@L["AiLicense"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </HeaderContent>
                     <RowTemplate Context="model">
-                        <td>@model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent">@L["AiIsDefault"]</Badge> }</td>
+                        <td>@model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid">@L["AiIsDefault"]</Badge> } else if (settings.IsActive(model.Ref)) { <Badge Tone="Tone.Info">@L["AiActiveInChat"]</Badge> }</td>
                         <td class="ci-mono">@model.FileName</td>
                         <td>@Ui.Bytes(model.SizeBytes)</td>
                         <td>@SourceLabel(model) @if (!model.Verified) { <Badge Tone="Tone.Warning">@L["AiUnverified"]</Badge> }</td>
@@ -164,7 +176,15 @@
                         <td class="ci-ai-row-actions">
                             @if (settings.DefaultModel != model.Ref)
                             {
-                                <Button Size="ControlSize.Small" OnClick="() => SetDefaultAsync(model.Ref)">@L["AiSetDefault"]</Button>
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => SetDefaultAsync(model.Ref)">@L["AiSetAsDefault"]</Button>
+                                @if (settings.IsActive(model.Ref))
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => SetActiveAsync(model.Ref, false)">@L["AiDeactivate"]</Button>
+                                }
+                                else
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => SetActiveAsync(model.Ref, true)">@L["AiActivate"]</Button>
+                                }
                             }
                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => VerifyAsync(model)">@L["AiVerify"]</Button>
                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@($"{L["Delete"]}: {model.DisplayName}")" OnClick="() => DeleteAsync(model)" />
@@ -288,6 +308,80 @@
                 </div>
                 <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
                           ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
+
+                <fieldset class="ci-fieldset" data-testid="ai-active-models">
+                    <legend>@L["AiActiveModels"]</legend>
+                    <p class="ci-help">@L["AiActiveModelsHint"]</p>
+                    <div class="ci-ai-active-list">
+                        @foreach (var option in ModelChoices)
+                        {
+                            var isDefault = option.Ref == draft.DefaultModel;
+                            <Checkbox Label="@option.Label" Description="@(isDefault ? L["AiIsDefault"].Value : null)" Value="@(isDefault || draft.ActiveModels.Contains(option.Ref))" Disabled="isDefault"
+                                      ValueChanged="v => ToggleDraftActive(option.Ref, v)" data-model="@option.Ref" />
+                        }
+                    </div>
+                </fieldset>
+
+                <fieldset class="ci-fieldset" data-testid="ai-chat-defaults">
+                    <legend>@L["AiChatDefaults"]</legend>
+                    <p class="ci-help">@L["AiChatDefaultsHint"]</p>
+                    <Checkbox Switch="true" Label="@L["AiDefaultProjectSearch"]" Description="@L["AiDefaultProjectSearchHint"]" Value="draft.DefaultProjectSearch"
+                              ValueChanged="v => draft = draft with { DefaultProjectSearch = v }" data-testid="ai-default-project-search" />
+                    <div class="ci-form-grid" style="--ci-min:200px">
+                        <NumberField TValue="int" Label="@L["AiLimitOutput"]" Value="draft.Limits.MaxOutputTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxOutputTokens = v } }" Min="16" Max="8192" Error="@ErrorFor("Limits.MaxOutputTokens")" />
+                        <NumberField TValue="int" Label="@L["AiLimitBudget"]" Value="draft.Limits.MaxContextBudgetTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxContextBudgetTokens = v } }" Min="256" Max="65536" Error="@ErrorFor("Limits.MaxContextBudgetTokens")" />
+                        <NumberField TValue="int" Label="@L["AiLimitEvidence"]" Value="draft.Limits.MaxEvidence" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxEvidence = v } }" Min="1" Max="30" Error="@ErrorFor("Limits.MaxEvidence")" />
+                        <NumberField TValue="int" Label="@L["AiLimitHistory"]" Value="draft.Limits.MaxHistoryTurns" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxHistoryTurns = v } }" Min="0" Max="20" Error="@ErrorFor("Limits.MaxHistoryTurns")" />
+                    </div>
+                    @if (ErrorFor("Limits") is { } limitsError)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle">@limitsError</Callout>
+                    }
+                </fieldset>
+
+                <fieldset class="ci-fieldset" data-testid="ai-memory-settings">
+                    <legend>@L["AiMemorySettings"]</legend>
+                    <Checkbox Switch="true" Label="@L["AiConversationMemory"]" Description="@L["AiConversationMemoryHint"]" Value="draft.ConversationMemoryAllowed"
+                              ValueChanged="v => draft = draft with { ConversationMemoryAllowed = v }" />
+                    <Checkbox Switch="true" Label="@L["AiUserMemory"]" Description="@L["AiUserMemoryHint"]" Value="draft.UserMemoryAllowed"
+                              ValueChanged="v => draft = draft with { UserMemoryAllowed = v }" data-testid="ai-user-memory" />
+                    <NumberField TValue="int" Label="@L["AiMemoryBudget"]" Value="draft.MemoryBudgetTokens" ValueChanged="v => draft = draft with { MemoryBudgetTokens = v }" Min="64" Max="8192" Error="@ErrorFor("MemoryBudgetTokens")" />
+                </fieldset>
+
+                <fieldset class="ci-fieldset" data-testid="ai-web-search">
+                    <legend>@L["AiWebSearch"]</legend>
+                    <p class="ci-help">@L["AiWebSearchHint"]</p>
+                    @if (!overview.WebSearchAllowedByConfiguration)
+                    {
+                        <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Ban">@L["AiWebSearchDisabledByConfig"]</Callout>
+                    }
+                    <Checkbox Switch="true" Label="@L["AiWebSearchEnable"]" Description="@L["AiWebSearchEnableHint"]" Value="draft.WebSearch.Enabled" ValueChanged="SetWebSearch"
+                              Disabled="@(!overview.WebSearchAllowedByConfiguration)" data-testid="ai-web-enable" />
+                    @if (settings.WebSearch.ConsentBy is { } webBy)
+                    {
+                        <p class="ci-help">@L["AiWebConsentBy", webBy, Ui.Date(settings.WebSearch.ConsentAt)]</p>
+                    }
+                    <div class="ci-form-grid" style="--ci-min:220px">
+                        <Select TValue="string" Label="@L["AiWebProvider"]" Value="@draft.WebSearch.Provider" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { Provider = v ?? WebSearchProviders.Searxng } }">
+                            @foreach (var provider in WebSearchProviders.All)
+                            {
+                                <SelectOption Value="@provider">@WebSearchProviders.DisplayName(provider)</SelectOption>
+                            }
+                        </Select>
+                        <TextField Label="@L["AiWebEndpoint"]" Mono="true" Value="@draft.WebSearch.Endpoint" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { Endpoint = (v ?? string.Empty).Trim() } }"
+                                   Placeholder="http://127.0.0.1:8888" HelperText="@L["AiWebEndpointHint"]" Error="@ErrorFor("WebSearch.Endpoint")" data-testid="ai-web-endpoint" />
+                        <NumberField TValue="int" Label="@L["AiWebMaxResults"]" Value="draft.WebSearch.MaxResults" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxResults = v } }" Min="1" Max="10" Error="@ErrorFor("WebSearch.MaxResults")" />
+                        <NumberField TValue="int" Label="@L["AiWebFetchPages"]" Value="draft.WebSearch.FetchPages" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { FetchPages = v } }" Min="0" Max="5" HelperText="@L["AiWebFetchPagesHint"]" Error="@ErrorFor("WebSearch.FetchPages")" />
+                        <NumberField TValue="int" Label="@L["AiWebTimeout"]" Value="draft.WebSearch.PageTimeoutSeconds" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { PageTimeoutSeconds = v } }" Min="2" Max="30" Suffix="s" Error="@ErrorFor("WebSearch.PageTimeoutSeconds")" />
+                        <NumberField TValue="int" Label="@L["AiWebPageSize"]" Value="draft.WebSearch.MaxPageKilobytes" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxPageKilobytes = v } }" Min="16" Max="5120" Suffix="KB" Error="@ErrorFor("WebSearch.MaxPageKilobytes")" />
+                        <NumberField TValue="int" Label="@L["AiWebBudget"]" Value="draft.WebSearch.BudgetTokens" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { BudgetTokens = v } }" Min="128" Max="16384" Error="@ErrorFor("WebSearch.BudgetTokens")" />
+                    </div>
+                    <Checkbox Switch="true" Label="@L["AiDefaultWebSearch"]" Description="@L["AiDefaultWebSearchHint"]" Value="draft.DefaultWebSearch"
+                              ValueChanged="v => draft = draft with { DefaultWebSearch = v }" Disabled="@(!draft.WebSearch.Enabled)" />
+                    <Checkbox Switch="true" Label="@L["AiWebSafeSearch"]" Value="draft.WebSearch.SafeSearch" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { SafeSearch = v } }" />
+                    <Checkbox Switch="true" Label="@L["AiWebAllowHttp"]" Description="@L["AiWebAllowHttpHint"]" Value="draft.WebSearch.AllowHttpPages"
+                              ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { AllowHttpPages = v } }" />
+                </fieldset>
 
                 <fieldset class="ci-fieldset" data-testid="ai-project-models">
                     <legend>@L["AiProjectModels"]</legend>
@@ -427,7 +521,22 @@
     </Footer>
 </Dialog>
 
+<Dialog @bind-Open="webConsentOpen" Title="@L["AiWebConsentTitle"]" Icon="@Icons.Globe" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-web-dialog"
+        OnClose="WebDialogClosed">
+    <ChildContent>
+        <p class="ci-m0">@L["AiWebConsentText"]</p>
+        <Checkbox Label="@L["AiWebConsentCheck"]" @bind-Value="webConsent" data-testid="ai-web-consent" />
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="WebDialogClosed">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="ConfirmWeb" Disabled="@(!webConsent)" data-testid="ai-web-confirm">@L["AiWebConsentConfirm"]</Button>
+    </Footer>
+</Dialog>
+
 @code {
+    private bool webConsentOpen;
+    private bool webConsent;
+    private bool webConsentGiven;
     private ChatModelsOverview? overview;
     private bool loadFailed;
     private ChatSettings settings = new();
@@ -539,13 +648,53 @@
         if (await TryAsync(async () =>
             {
                 settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
-                    new SaveChatSettingsRequest { Settings = next, RemoteEndpointsConsent = remoteConsentGiven }, ct));
+                    new SaveChatSettingsRequest { Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven }, ct));
                 draft = settings;
             }, message))
         {
             remoteConsentGiven = false;
+            webConsentGiven = false;
             await RefreshAsync();
         }
+    }
+
+    /// <summary>Activates a model for the chat (users may choose it) or removes it from the choice; saved immediately.</summary>
+    private async Task SetActiveAsync(string modelRef, bool active)
+    {
+        var models = settings.ActiveModels.Where(m => m != modelRef).ToList();
+        if (active) models.Add(modelRef);
+        await SaveAsync(settings with { ActiveModels = models }, active ? L["AiActivated", modelRef] : L["AiDeactivated", modelRef]);
+    }
+
+    private void ToggleDraftActive(string modelRef, bool active)
+    {
+        var models = draft.ActiveModels.Where(m => m != modelRef).ToList();
+        if (active) models.Add(modelRef);
+        draft = draft with { ActiveModels = models };
+    }
+
+    private void SetWebSearch(bool enabled)
+    {
+        // The switch shows the pending choice; it is reverted unless the consent is confirmed.
+        draft = draft with { WebSearch = draft.WebSearch with { Enabled = enabled } };
+        if (enabled && !settings.WebSearch.Enabled && !webConsentGiven)
+        {
+            webConsent = false;
+            webConsentOpen = true;
+        }
+    }
+
+    private void ConfirmWeb()
+    {
+        webConsentGiven = true;
+        webConsentOpen = false;
+        draft = draft with { WebSearch = draft.WebSearch with { Enabled = true } };
+    }
+
+    private void WebDialogClosed()
+    {
+        webConsentOpen = false;
+        if (!webConsentGiven) draft = draft with { WebSearch = draft.WebSearch with { Enabled = settings.WebSearch.Enabled } };
     }
 
     private void ResetDraft() => draft = settings;

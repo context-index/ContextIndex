@@ -94,28 +94,137 @@ public sealed class ChatUiTests : IAsyncDisposable
     };
 
     [Fact]
-    public void An_answer_shows_cited_and_uncited_sources_with_links_to_the_document_lines()
+    public void An_answer_links_valid_citations_flags_invalid_ones_and_offers_its_sources_as_a_button()
     {
-        var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("Orders close via the procedure [S1]. Unknown [S7].")).Add(a => a.BasePath, "/chat/abc"));
+        string? opened = "none";
+        var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("Orders close via the procedure [S1]. Unknown [S7]."))
+            .Add(a => a.BasePath, "/chat/abc").Add(a => a.OnOpenSources, (string? id) => opened = id));
         var link = One(cut, "[data-testid=chat-answer-body] a.ci-cite");
         Assert.Equal("/chat/abc#src-5-S1", link.GetAttribute("href"));
+        Assert.Equal("S1", link.GetAttribute("data-source"));
+        Assert.Equal("5", One(cut, "[data-testid=chat-answer]").GetAttribute("data-message-id"));
         Assert.Contains("S7", One(cut, "[data-testid=chat-invalid-citations]").TextContent, StringComparison.Ordinal);
-        var sources = All(cut, "[data-testid=chat-source]");
-        Assert.Equal(["src-5-S1", "src-5-S2"], sources.Select(s => s.Id));
-        Assert.Contains("is-cited", sources[0].ClassName, StringComparison.Ordinal);
-        Assert.Contains("not cited", sources[1].TextContent, StringComparison.Ordinal);
-        Assert.Equal("/documents/10?line=1", sources[0].QuerySelector("a")!.GetAttribute("href"));
+        // The sources are not listed inline: a button opens the side sheet.
+        Assert.Empty(All(cut, "[data-testid=chat-evidence-item]"));
+        var sources = One(cut, "[data-testid=chat-sources-button]");
+        Assert.Equal("BUTTON", sources.TagName);
+        Assert.Contains("Sources (2)", sources.TextContent, StringComparison.Ordinal);
+        sources.Click();
+        Assert.Null(opened);
         Assert.Contains("120 answer tokens", One(cut, "[data-testid=chat-metrics]").TextContent, StringComparison.Ordinal);
         Assert.Contains("60.0 tokens/s", One(cut, "[data-testid=chat-metrics]").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Selecting_a_source_reports_it()
+    public void Every_paragraph_shows_a_non_interactive_origin_and_the_answer_a_summary()
+    {
+        var message = Answer("") with
+        {
+            Content = "## Closing\n\nThe procedure closes the order [P1].\n\nThe docs recommend retries [W1].\n\nBoth agree [P1][W1].\n\nIn general, be careful.",
+            Evidence = [new ChatEvidence { Id = "P1", ProjectId = "shop", ProjectName = "Shop backend", DocumentId = 10, Source = "code", Path = "a.md", StartLine = 1, EndLine = 2, Text = "a", MatchedBy = "hybrid" }],
+            WebSources = [new ChatWebSource { Id = "W1", Url = "https://learn.microsoft.com/x", Domain = "learn.microsoft.com", Text = "w" }],
+            Citations = [], InvalidCitations = [],
+        };
+        var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, message));
+        var chips = All(cut, "[data-testid=chat-origin]");
+        Assert.Equal(["project", "web", "mixed", "model"], chips.Select(c => c.GetAttribute("data-origin")));
+        Assert.Equal("Source: Shop backend", chips[0].TextContent.Trim());
+        Assert.Equal("Source: learn.microsoft.com", chips[1].TextContent.Trim());
+        Assert.Equal("Source: Shop backend · learn.microsoft.com", chips[2].TextContent.Trim());
+        Assert.Equal("Source: Model", chips[3].TextContent.Trim());
+        // Labels are information, never actions: no buttons, links or tab stops.
+        Assert.All(chips, c => Assert.Equal("SPAN", c.TagName));
+        Assert.All(chips, c => Assert.Null(c.GetAttribute("tabindex")));
+        Assert.Empty(All(cut, ".ci-origin a, .ci-origin button"));
+        // The chip sits inside the paragraph it labels; the heading has none.
+        Assert.NotNull(chips[0].Closest("p"));
+        Assert.Equal(5, All(cut, ".ci-chat-block").Count);
+        var summary = One(cut, "[data-testid=chat-attribution-summary]").TextContent;
+        Assert.Contains("From:", summary, StringComparison.Ordinal);
+        Assert.Contains("Shop backend", summary, StringComparison.Ordinal);
+        Assert.Contains("learn.microsoft.com", summary, StringComparison.Ordinal);
+        Assert.Contains("Model knowledge (not verified)", summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Answers_without_relevant_project_sources_say_so_and_offer_regenerate_and_memory_proposals()
+    {
+        long? accepted = null;
+        var regenerated = false;
+        var message = Answer("") with
+        {
+            Content = "Async methods return tasks.", Evidence = [], Citations = [], MemoryProposal = "I prefer short answers",
+            Attribution = new ChatAttribution
+            {
+                Origin = ChatOrigins.Model, ModelKnowledge = true, ProjectSearch = true, NoProjectEvidence = true,
+                Paragraphs = [new ChatParagraphAttribution { Index = 0, Start = 0, Length = 27, Kind = "text", Origin = ChatOrigins.Model }],
+            },
+        };
+        var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, message).Add(a => a.CanRegenerate, true)
+            .Add(a => a.OnRegenerate, () => regenerated = true).Add(a => a.OnAcceptMemory, (long id) => accepted = id));
+        Assert.Contains("Nothing relevant was found", One(cut, "[data-testid=chat-no-project-evidence]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("model", One(cut, "[data-testid=chat-origin]").GetAttribute("data-origin"));
+        Assert.Empty(All(cut, "[data-testid=chat-sources-button]"));
+        One(cut, "[data-testid=chat-regenerate]").Click();
+        Assert.True(regenerated);
+        Assert.Contains("I prefer short answers", One(cut, "[data-testid=chat-memory-proposal]").TextContent, StringComparison.Ordinal);
+        One(cut, "[data-testid=chat-memory-accept]").Click();
+        Assert.Equal(5, accepted);
+    }
+
+    [Fact]
+    public void The_sources_sheet_groups_project_web_and_memory_sources_and_shows_the_selected_excerpt()
     {
         string? selected = null;
-        var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("Text [S1]")).Add(a => a.OnSelect, (string id) => selected = id));
-        All(cut, "[data-testid=chat-source] button")[1].Click();
-        Assert.Equal("S2", selected);
+        var message = Answer("x") with
+        {
+            WebSources = [new ChatWebSource { Id = "W1", Url = "https://example.org/a", Domain = "example.org", Title = "Example", Text = "web text", Fetched = false, FetchError = "Timed out." }],
+            Memory = [new ChatMemorySource { Id = "M1", Scope = ChatMemoryScopes.Conversation, Text = "- note" }],
+        };
+        var cut = context.Render<ChatSources>(p => p.Add(s => s.Message, message).Add(s => s.Selected, "S2").Add(s => s.OnSelect, (string id) => selected = id));
+        Assert.Equal(["S1", "S2"], All(cut, "[data-testid=chat-source-group-project] [data-testid=chat-evidence-item]").Select(i => i.GetAttribute("data-source")));
+        Assert.Contains("not cited", All(cut, "[data-testid=chat-evidence-item]")[1].TextContent, StringComparison.Ordinal);
+        Assert.Equal("S2", One(cut, "[data-testid=chat-evidence-text]").Closest("[data-testid=chat-evidence-item]")!.GetAttribute("data-source"));
+        var web = One(cut, "[data-testid=chat-source-group-web]");
+        Assert.Contains("Snippet only", web.TextContent, StringComparison.Ordinal);
+        var external = web.QuerySelector("a.ci-chat-web-title")!;
+        Assert.Equal("https://example.org/a", external.GetAttribute("href"));
+        Assert.Contains("noopener", external.GetAttribute("rel"), StringComparison.Ordinal);
+        Assert.NotNull(One(cut, "[data-testid=chat-source-group-memory]"));
+        All(cut, "[data-testid=chat-source-group-project] [data-testid=chat-evidence-item]")[0].QuerySelectorAll("button").First(b => b.TextContent.Contains("Show excerpt", StringComparison.Ordinal)).Click();
+        Assert.Equal("S1", selected);
+        Assert.Equal("/documents/10?line=1", All(cut, "[data-testid=chat-evidence-item]")[0].QuerySelector("a")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    public void The_memory_editor_saves_toggles_clears_and_exports()
+    {
+        string? saved = null;
+        bool? toggled = null;
+        var memory = new ChatMemoryView { Scope = ChatMemoryScopes.Conversation, Allowed = true, Enabled = false, Memory = "- one" };
+        var cut = context.Render<ChatMemoryEditor>(p => p.Add(m => m.Memory, memory).Add(m => m.ExportHref, "/api/v1/chat/conversations/x/memory.md")
+            .Add(m => m.OnSave, (string text) => saved = text).Add(m => m.OnToggle, (bool on) => toggled = on));
+        Assert.Equal("- one", One(cut, "[data-testid=chat-memory-text]").GetAttribute("value") ?? One(cut, "[data-testid=chat-memory-text]").TextContent);
+        Assert.True(One(cut, "[data-testid=chat-memory-save]").HasAttribute("disabled"));
+        One(cut, "[data-testid=chat-memory-text]").Input("- one\n- two");
+        One(cut, "[data-testid=chat-memory-save]").Click();
+        Assert.Equal("- one\n- two", saved);
+        One(cut, "[data-testid=chat-memory-enabled]").Change(true);
+        Assert.True(toggled);
+        Assert.Equal("/api/v1/chat/conversations/x/memory.md", One(cut, "[data-testid=chat-memory-export]").GetAttribute("href"));
+
+        var notAllowed = context.Render<ChatMemoryEditor>(p => p.Add(m => m.Memory, memory with { Allowed = false }));
+        Assert.True(One(notAllowed, "[data-testid=chat-memory-text]").HasAttribute("disabled"));
+        Assert.Contains("not enabled by an administrator", notAllowed.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Filter_chips_are_toggles_or_applied_filters_never_actions()
+    {
+        var toggle = context.Render<ContextIndex.Web.Components.UI.FilterChip>(p => p.Add(c => c.Label, "kind").Add(c => c.Pressed, true).Add(c => c.OnClick, () => { }));
+        Assert.Equal("true", One(toggle, "button").GetAttribute("aria-pressed"));
+        Assert.NotNull(One(toggle, "svg"));
+        Assert.Throws<InvalidOperationException>(() => context.Render<ContextIndex.Web.Components.UI.FilterChip>(p => p.Add(c => c.Label, "Open").Add(c => c.OnClick, () => { })));
     }
 
     [Fact]
@@ -131,7 +240,7 @@ public sealed class ChatUiTests : IAsyncDisposable
         var streaming = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("") with { Status = "streaming" }).Add(a => a.Streaming, true)
             .Add(a => a.StreamingPhase, "Searching the indexed sources"));
         Assert.Contains("Searching the indexed sources", One(streaming, ".ci-chat-typing").TextContent, StringComparison.Ordinal);
-        Assert.Empty(All(streaming, "[data-testid=chat-sources]"));
+        Assert.Empty(All(streaming, "[data-testid=chat-sources-button]"));
         Assert.Equal("true", One(streaming, "[data-testid=chat-answer]").GetAttribute("aria-busy"));
     }
 

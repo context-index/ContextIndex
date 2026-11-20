@@ -142,3 +142,11 @@
     .ci-shell-sidebar, .ci-shell-topbar, .ci-toast-region, .ci-skip-link { display: none !important; }
     body { background: #fff; color: #000; }
 }
+
+/* Full-bleed application pages (the AI chat): the page fills the content area below the top bar and scrolls inside its own regions. */
+.ci-shell-main:has(> .ci-shell-content > .ci-page-fullbleed) { height: 100dvh; min-height: 480px; }
+.ci-shell-content:has(> .ci-page-fullbleed) { max-width: none; padding: 0; gap: 0; min-height: 0; overflow: hidden; }
+.ci-page-fullbleed { gap: 0; flex: 1 1 auto; min-height: 0; }
+.ci-shell:has(.ci-page-fullbleed) { height: 100dvh; min-height: 480px; overflow: hidden; }
+.ci-shell:has(.ci-page-fullbleed) .ci-shell-sidebar { min-height: 0; overflow: hidden; }
+.ci-shell:has(.ci-page-fullbleed) .ci-shell-sidebar-inner { position: static; height: 100%; max-height: 100%; }

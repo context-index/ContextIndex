@@ -114,8 +114,20 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         await Expect(entry.GetByTestId("ai-installed-version")).ToContainTextAsync("fedcba9876");
         await Expect(entry.GetByTestId("ai-installed-version")).ToContainTextAsync("SHA-256 verified");
 
-        await entry.GetByTestId("ai-set-default").ClickAsync();
+        // Actions are real buttons; "Default" is only a (non-interactive) badge on the default model.
+        var setDefault = entry.GetByRole(AriaRole.Button, new() { Name = "Set as default", Exact = true });
+        await Expect(setDefault).ToHaveAttributeAsync("data-testid", "ai-set-default");
+        await Expect(entry.GetByTestId("ai-default-badge")).ToHaveCountAsync(0);
+        await entry.GetByTestId("ai-activate").ClickAsync();
+        await Expect(entry.GetByTestId("ai-active-badge")).ToHaveTextAsync("In chat");
+        await Expect(entry.GetByTestId("ai-deactivate")).ToBeVisibleAsync();
+        await setDefault.ClickAsync();
         await Expect(Page.GetByTestId("ai-default-model")).ToHaveTextAsync("local:" + AiModelsServerFixture.TinyId);
+        var badge = entry.GetByTestId("ai-default-badge");
+        await Expect(badge).ToHaveTextAsync("Default");
+        Assert.Equal("span", await badge.EvaluateAsync<string>("e => e.tagName.toLowerCase()"));
+        Assert.Null(await badge.GetAttributeAsync("tabindex"));
+        await Expect(entry.GetByTestId("ai-set-default")).ToHaveCountAsync(0);
         await entry.GetByTestId("ai-verify").ClickAsync();
         await Expect(Page.GetByText(new Regex("SHA-256 verified: [0-9a-f]{64}"))).ToBeVisibleAsync();
 
@@ -150,6 +162,20 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         await Expect(dialog).ToContainTextAsync("source excerpts");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
         await Expect(Page.GetByTestId("ai-allow-remote")).Not.ToBeCheckedAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Enabling_web_search_asks_for_consent()
+    {
+        await GotoAsync("/admin/ai-models");
+        var toggle = Page.GetByTestId("ai-web-enable");
+        await toggle.CheckAsync();
+        var dialog = Page.GetByTestId("ai-web-dialog");
+        await Expect(dialog).ToContainTextAsync("Project content is never sent");
+        await Expect(dialog.GetByTestId("ai-web-confirm")).ToBeDisabledAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(toggle).Not.ToBeCheckedAsync();
         await AssertHealthyAsync();
     }
 

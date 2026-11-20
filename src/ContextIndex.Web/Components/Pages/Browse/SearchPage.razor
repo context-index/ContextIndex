@@ -28,8 +28,11 @@
                 <SegmentedControl TValue="string" Label="@L["SearchIn"]" Options="ScopeOptions" Value="@ScopeValue" ValueChanged="ScopeChanged" />
             </div>
             <div class="ci-cluster" aria-label="@L["ActiveFilters"]" role="group">
-                <FilterChip Label="@L["Projects"]" Value="@ProjectSummary" OnClick="ToggleFilters" Icon="@Icons.Folder"
-                            Extra="@(includeLinked ? (RenderFragment)(b => { b.OpenElement(0, "span"); b.AddAttribute(1, "class", "ci-chip-extra"); b.AddContent(2, L["PlusLinked"]); b.CloseElement(); }) : null)" />
+                @* An action (opens the filters): a real button, not a chip. *@
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Folder" OnClick="ToggleFilters"
+                        aria-expanded="@(filtersOpen ? "true" : "false")" data-testid="search-projects-filter">
+                    @L["Projects"]: <strong>@ProjectSummary</strong>@(includeLinked ? $" {L["PlusLinked"]}" : "")
+                </Button>
                 @if (!string.IsNullOrWhiteSpace(branch))
                 {
                     <FilterChip Label="@L["Branch"]" Value="@branch" Mono="true" OnRemove="() => ClearAsync(() => branch = null)" />

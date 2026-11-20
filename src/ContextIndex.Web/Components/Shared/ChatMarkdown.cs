@@ -70,6 +70,22 @@ public static partial class ChatMarkdown
         return LinkCitations(writer.ToString(), anchorPrefix, sources, labels);
     }
 
+    /// <summary>
+    /// Places trusted chip HTML at the end of a rendered block: inline after the text of a paragraph, list item or quote, on its own line
+    /// after code blocks and tables.
+    /// </summary>
+    public static string AppendToBlock(string html, string chip)
+    {
+        var trimmed = html.TrimEnd();
+        string? closing = trimmed.EndsWith("</p>", StringComparison.Ordinal) || trimmed.EndsWith("</blockquote>", StringComparison.Ordinal) ? "</p>"
+            : trimmed.EndsWith("</ul>", StringComparison.Ordinal) || trimmed.EndsWith("</ol>", StringComparison.Ordinal) ? "</li>"
+            : null;
+        var index = closing is null ? -1 : trimmed.LastIndexOf(closing, StringComparison.Ordinal);
+        return index < 0
+            ? trimmed + "<div class=\"ci-origin-row\">" + chip + "</div>"
+            : trimmed[..index] + " " + chip + trimmed[index..];
+    }
+
     /// <summary>Replaces citation markers outside code with source links (valid ids) or unverified chips.</summary>
     internal static string LinkCitations(string html, string anchorPrefix, IReadOnlyDictionary<string, string> sources, ChatMarkdownLabels labels)
     {
@@ -93,7 +109,7 @@ public static partial class ChatMarkdown
             {
                 var key = id.Value.ToUpperInvariant();
                 if (sources.TryGetValue(key, out var location))
-                    chips.Append("<a class=\"ci-cite\" href=\"").Append(WebUtility.HtmlEncode(anchorPrefix + key)).Append("\" aria-label=\"")
+                    chips.Append("<a class=\"ci-cite\" data-source=\"").Append(key).Append("\" href=\"").Append(WebUtility.HtmlEncode(anchorPrefix + key)).Append("\" aria-label=\"")
                         .Append(WebUtility.HtmlEncode($"{labels.Source} {key}: {location}")).Append("\" title=\"").Append(WebUtility.HtmlEncode(location))
                         .Append("\">").Append(key).Append("</a>");
                 else
@@ -134,10 +150,10 @@ public static partial class ChatMarkdown
     [GeneratedRegex(@"<pre[\s\S]*?</pre>|<code>[\s\S]*?</code>", RegexOptions.CultureInvariant)]
     private static partial Regex CodeSegment();
 
-    [GeneratedRegex(@"\[\s*S\d{1,3}(?:\s*[,;]\s*S\d{1,3})*\s*\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\[\s*[PSWM]\d{1,3}(?:\s*[,;]\s*[PSWM]\d{1,3})*\s*\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Marker();
 
-    [GeneratedRegex(@"S\d{1,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"[PSWM]\d{1,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Id();
 
     [GeneratedRegex(@"^[A-Za-z0-9#+_-]{1,20}", RegexOptions.CultureInvariant)]
