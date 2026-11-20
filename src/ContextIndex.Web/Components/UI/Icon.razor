@@ -1,5 +1,6 @@
-@* Inline SVG icon (24×24 view box, round 1.8 px strokes). Decorative unless Label is set. *@
-<svg class="ci-icon @Class" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+@* Inline SVG icon (24×24 view box, round 1.8 px strokes). Decorative unless Label is set. Directional icons get ci-icon-flip
+   (mirrored on right-to-left pages, css/rtl.css). *@
+<svg class="ci-icon@(Icons.IsDirectional(Path) ? " ci-icon-flip" : "") @Class" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
      stroke-width="@Stroke" stroke-linecap="round" stroke-linejoin="round" focusable="false"
      aria-hidden="@(string.IsNullOrEmpty(Label) ? "true" : null)" role="@(string.IsNullOrEmpty(Label) ? null : "img")" aria-label="@Label"
      style="@Style"><path d="@Path" /></svg>

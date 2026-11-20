@@ -49,7 +49,7 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
     }
 
     [Fact]
-    public void Every_localization_key_used_by_components_exists_in_english_and_german()
+    public void Every_localization_key_used_by_components_exists_in_every_language()
     {
         var web = Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web");
         var used = Directory.EnumerateFiles(Path.Combine(web, "Components"), "*.*", SearchOption.AllDirectories)
@@ -66,6 +66,13 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         foreach (var (key, value) in english)
         {
             Assert.True(PlaceholderCount(value) == PlaceholderCount(german[key]), $"Placeholder mismatch for {key}");
+        }
+        // Every other UI language (LanguageTests checks values and placeholders in detail).
+        foreach (var language in UiLanguages.All.Where(l => l.Code is not ("en" or "de")))
+        {
+            var translated = Keys(Path.Combine(web, "Resources", $"SharedResource.{language.Code}.resx"));
+            Assert.Empty(used.Where(k => !translated.ContainsKey(k)).Order());
+            Assert.Empty(english.Keys.Except(translated.Keys).Order());
         }
     }
 

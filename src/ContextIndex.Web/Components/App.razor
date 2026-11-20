@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+@* Language and writing direction of the UI culture (Arabic: dir="rtl", docs/LOCALIZATION.md). *@
+<html lang="@UiLanguages.Current.Code" dir="@UiLanguages.Current.Direction">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,6 +18,8 @@
     <link href="@Assets["css/forms.css"]" rel="stylesheet" />
     <link href="@Assets["css/utilities.css"]" rel="stylesheet" />
     <link href="@Assets["ContextIndex.Web.styles.css"]" rel="stylesheet" />
+    @* After the component styles: right-to-left overrides (Arabic). *@
+    <link href="@Assets["css/rtl.css"]" rel="stylesheet" />
     <ImportMap />
     <HeadOutlet @rendermode="PageRenderMode" />
 </head>

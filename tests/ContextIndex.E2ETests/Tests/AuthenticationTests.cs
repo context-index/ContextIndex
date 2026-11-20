@@ -140,7 +140,8 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
         await GotoAsync("/projects");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Projects", Level = 1 })).ToBeVisibleAsync();
 
-        await Page.GetByRole(AriaRole.Group, new() { Name = "Language" }).GetByRole(AriaRole.Link, new() { Name = "Deutsch" }).ClickAsync();
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByRole(AriaRole.List, new() { Name = "Language" }).GetByRole(AriaRole.Link, new() { Name = "Deutsch" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/projects$"));
         await WaitForInteractiveAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Projekte", Level = 1 })).ToBeVisibleAsync();
@@ -151,7 +152,9 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
         await GotoAsync("/search");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Suche", Level = 1 })).ToBeVisibleAsync();
 
-        await Page.GetByRole(AriaRole.Group, new() { Name = "Sprache" }).GetByRole(AriaRole.Link, new() { Name = "English" }).ClickAsync();
+        await Expect(Page.GetByTestId("language-picker-trigger")).ToHaveAccessibleNameAsync("Sprache: Deutsch");
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByRole(AriaRole.List, new() { Name = "Sprache" }).GetByRole(AriaRole.Link, new() { Name = "English" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/search$"));
         await WaitForInteractiveAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Search", Level = 1 })).ToBeVisibleAsync();

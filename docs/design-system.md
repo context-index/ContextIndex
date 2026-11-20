@@ -109,8 +109,11 @@ Actions and information must never look alike:
   long-running work shows a determinate progress bar when measurable.
 - **Secrets and paths.** Secrets are shown once (API key creation) and never again; server paths are shown only to
   administrators.
-- **Localization.** All text comes from `Resources/SharedResource(.de).resx`; the completeness test fails on hard-coded
-  English in markup.
+- **Localization.** All text comes from `Resources/SharedResource(.<code>).resx` (nine UI languages, docs/LOCALIZATION.md);
+  the completeness test fails on hard-coded English in markup.
+- **Right-to-left.** Arabic renders with `dir="rtl"`: use logical properties (`margin-inline-start`, `inset-inline-end`,
+  `text-align: start`), never `left`/`right`; directional icons mirror automatically (`Icons.IsDirectional`); code,
+  paths and identifiers (`ci-mono`) and table numbers (`ci-num`) stay left-to-right (`css/rtl.css`).
 - **Responsive.** The sidebar becomes a drawer below 1024 px; pages must not scroll horizontally at 390 px (wide tables
   scroll inside their own region).
 - **Full-bleed pages.** A page whose root has `ci-page-fullbleed` (the AI chat) fills the content area below the top bar without padding

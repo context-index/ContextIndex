@@ -13,7 +13,7 @@
     position: relative;
     min-width: 0;
     overflow: hidden;
-    border-right: 1px solid var(--ci-border);
+    border-inline-end: 1px solid var(--ci-border);
     background: var(--ci-sidebar);
 }
 .ci-chat-sidebar-inner {
@@ -73,14 +73,14 @@
 .ci-chat-heading { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; }
 .ci-chat-title { font-size: var(--ci-text-md); font-weight: 600; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-chat-rename { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ci-chat-header-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+.ci-chat-header-tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; min-width: 0; }
 .ci-chat-header-tools ::deep .ci-field { min-width: 0; width: clamp(160px, 24vw, 300px); }
 
 /* Positioned: visually hidden (absolutely positioned) texts inside the log must not escape its scroll area. */
 .ci-chat-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .ci-chat-column { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
 .ci-chat-scroll > .ci-chat-column { padding-top: 22px; padding-bottom: 28px; }
-.ci-chat-admin-link { margin-left: 6px; }
+.ci-chat-admin-link { margin-inline-start: 6px; }
 
 .ci-chat-log { display: flex; flex-direction: column; gap: 22px; }
 .ci-chat-question {
@@ -120,7 +120,7 @@
     border: 1px solid var(--ci-border-strong);
     background: var(--ci-surface);
     color: var(--ci-text);
-    text-align: left;
+    text-align: start;
     font: inherit;
     cursor: pointer;
     transition: background-color var(--ci-duration) var(--ci-ease), border-color var(--ci-duration) var(--ci-ease);
@@ -160,7 +160,7 @@
 .ci-chat-input:focus-visible { outline: none; }
 .ci-chat-input::placeholder { color: var(--ci-text-muted); }
 .ci-chat-composer-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ci-chat-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-right: auto; min-width: 0; }
+.ci-chat-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-end: auto; min-width: 0; }
 .ci-chat-modes ::deep .ci-btn { border-radius: var(--ci-radius-pill); border-color: var(--ci-border); }
 .ci-chat-composer-hint { font-size: 11.5px; color: var(--ci-text-muted); }
 .ci-chat-composer-box ::deep .ci-btn-primary, .ci-chat-composer-box ::deep .ci-btn-danger { border-radius: var(--ci-radius-pill); }
@@ -188,7 +188,7 @@
     .ci-chat-page[data-sidebar] ::deep .ci-chat-header-new { display: inline-flex; }
     .ci-chat-header { flex-wrap: wrap; padding: 6px 8px; gap: 2px 4px; }
     .ci-chat-heading, .ci-chat-rename { flex: 1 1 0; }
-    .ci-chat-header-tools { order: 3; flex: 1 0 100%; margin-left: 0; }
+    .ci-chat-header-tools { order: 3; flex: 1 0 100%; margin-inline-start: 0; }
     .ci-chat-header-tools ::deep .ci-field { flex: 1 1 auto; width: auto; }
     /* Icon-only on phones; the label stays available to assistive technology. */
     .ci-chat-header-tools ::deep .ci-chat-tool .ci-btn-label,

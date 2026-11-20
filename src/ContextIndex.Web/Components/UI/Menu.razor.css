@@ -27,6 +27,6 @@
     flex-direction: column;
     gap: 1px;
 }
-.ci-menu-end { right: 0; }
-.ci-menu-start { left: 0; }
+.ci-menu-end { inset-inline-end: 0; }
+.ci-menu-start { inset-inline-start: 0; }
 .ci-menu-header { padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--ci-border); font-size: var(--ci-text-sm); color: var(--ci-text-muted); }

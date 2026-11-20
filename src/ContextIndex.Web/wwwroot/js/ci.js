@@ -1,5 +1,5 @@
 // ContextIndex UI helpers (ES module, no dependencies, works offline):
-// clipboard copy, <dialog> showModal/close, theme persistence and keyboard shortcuts (Ctrl/Cmd+K and "/").
+// clipboard copy, <dialog> showModal/close, theme persistence, keyboard shortcuts (Ctrl/Cmd+K and "/") and the language picker.
 // Exposed as window.ci for Blazor JS interop (e.g. JS.InvokeAsync<bool>("ci.copyText", text)).
 
 const THEME_KEY = "ci-theme";
@@ -146,7 +146,9 @@ document.addEventListener("keydown", (event) => {
     const group = event.target && event.target.closest ? event.target.closest("[data-ci-roving]") : null;
     if (!group || event.altKey || event.ctrlKey || event.metaKey) return;
     const orientation = group.getAttribute("data-ci-roving");
-    const horizontal = { ArrowRight: 1, ArrowLeft: -1 };
+    // Right-to-left pages (Arabic): ArrowLeft moves to the next item, as the items are laid out from the right.
+    const forward = getComputedStyle(group).direction === "rtl" ? -1 : 1;
+    const horizontal = { ArrowRight: forward, ArrowLeft: -forward };
     const vertical = { ArrowDown: 1, ArrowUp: -1 };
     let step = null;
     if (event.key in horizontal && orientation !== "vertical") step = horizontal[event.key];
@@ -182,6 +184,59 @@ document.addEventListener("pointerdown", (event) => {
     pane.addEventListener("pointermove", move);
     pane.addEventListener("pointerup", up);
     pane.addEventListener("pointercancel", up);
+});
+
+// Language picker (<details data-ci-langpick>, also on static pages): ArrowDown/ArrowUp/Home/End move between the languages
+// (ArrowDown on the closed button opens the list at the current language), Escape closes and returns to the button, and a
+// click or focus outside closes the list. The languages are plain links (/culture/set), so the picker works without script.
+function langItems(picker) {
+    return Array.from(picker.querySelectorAll("[data-ci-langpick-item]"));
+}
+
+function closeLangPicker(picker, focusTrigger) {
+    if (!picker.open) return;
+    picker.open = false;
+    if (focusTrigger) picker.querySelector("summary")?.focus();
+}
+
+document.addEventListener("keydown", (event) => {
+    const picker = event.target && event.target.closest ? event.target.closest("[data-ci-langpick]") : null;
+    if (!picker || event.altKey || event.ctrlKey || event.metaKey) return;
+    const items = langItems(picker);
+    if (items.length === 0) return;
+    const onTrigger = event.target.tagName === "SUMMARY";
+    if (event.key === "Escape") {
+        if (!picker.open) return;
+        event.preventDefault();
+        closeLangPicker(picker, true);
+        return;
+    }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    if (!picker.open) picker.open = true;
+    const index = items.indexOf(document.activeElement);
+    let next;
+    if (event.key === "Home") next = items[0];
+    else if (event.key === "End") next = items[items.length - 1];
+    else if (onTrigger || index < 0) {
+        const current = items.find((item) => item.getAttribute("aria-current") === "true");
+        next = event.key === "ArrowUp" && !current ? items[items.length - 1] : current || items[0];
+    } else next = items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length];
+    next.focus();
+});
+
+document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    for (const picker of document.querySelectorAll("details[data-ci-langpick][open]")) {
+        if (!target || !picker.contains(target)) closeLangPicker(picker, false);
+    }
+});
+
+document.addEventListener("focusin", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    for (const picker of document.querySelectorAll("details[data-ci-langpick][open]")) {
+        if (!target || !picker.contains(target)) closeLangPicker(picker, false);
+    }
 });
 
 /** Size of an element (for "fit to view"). */

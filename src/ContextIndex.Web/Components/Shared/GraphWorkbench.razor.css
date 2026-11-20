@@ -4,6 +4,6 @@
 .ci-evidence-edges { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .ci-evidence-edges li { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--ci-border-subtle); }
 .ci-evidence-edges li:last-child { border-bottom: 0; }
-.ci-linkish { border: 0; background: transparent; padding: 0; color: var(--ci-accent-text); font-family: var(--ci-font-mono); font-size: 13px; text-align: left; cursor: pointer; }
+.ci-linkish { border: 0; background: transparent; padding: 0; color: var(--ci-accent-text); font-family: var(--ci-font-mono); font-size: 13px; text-align: start; cursor: pointer; }
 .ci-linkish:hover { color: var(--ci-accent-hover); text-decoration: underline; }
 .ci-linkish[aria-pressed="true"] { color: var(--ci-text-strong); font-weight: 600; }

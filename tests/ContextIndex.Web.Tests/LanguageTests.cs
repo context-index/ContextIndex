@@ -1,0 +1,347 @@
+using static ContextIndex.Web.Tests.Dom;
+using AngleSharp.Dom;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using ContextIndex.Core.Text;
+using ContextIndex.Web.Components.UI;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// UI languages (docs/LOCALIZATION.md): every resource file has every key with the same placeholders, format strings render
+/// in every culture, service messages are translated, the language picker lists every language with flag and native name,
+/// and Arabic is rendered right-to-left with Latin digits.
+/// </summary>
+public sealed partial class LanguageTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+    private readonly CultureInfo previousUi = CultureInfo.CurrentUICulture;
+    private readonly CultureInfo previous = CultureInfo.CurrentCulture;
+
+    private static string WebRoot => Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web");
+
+    public static TheoryData<string> Translations() => new(UiLanguages.All.Where(l => l.Code != UiLanguages.DefaultCode).Select(l => l.Code));
+
+    public static TheoryData<string> Languages() => new(UiLanguages.All.Select(l => l.Code));
+
+    private static Dictionary<string, string> Resources(string code) =>
+        XDocument.Load(Path.Combine(WebRoot, "Resources", code == UiLanguages.DefaultCode ? "SharedResource.resx" : $"SharedResource.{code}.resx"))
+            .Root!.Elements("data")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "", StringComparer.Ordinal);
+
+    private static List<string> Placeholders(string text) =>
+        PlaceholderPattern().Matches(text).Select(m => m.Value).Order(StringComparer.Ordinal).ToList();
+
+    [Fact]
+    public void Nine_languages_with_flags_and_native_names_and_a_resource_file_each()
+    {
+        Assert.Equal(["en", "de", "ar", "tr", "fr", "es", "it", "pt", "el"], UiLanguages.All.Select(l => l.Code));
+        Assert.Equal(["English", "Deutsch", "العربية", "Türkçe", "Français", "Español", "Italiano", "Português", "Ελληνικά"], UiLanguages.All.Select(l => l.NativeName));
+        // English: USA, German: Switzerland, Arabic: Syria, Greek: Greece.
+        Assert.Equal(["us.svg", "ch.svg", "sy.svg", "tr.svg", "fr.svg", "es.svg", "it.svg", "pt.svg", "gr.svg"], UiLanguages.All.Select(l => l.Flag));
+        foreach (var language in UiLanguages.All)
+            Assert.True(File.Exists(Path.Combine(WebRoot, "wwwroot", language.FlagUrl)), language.FlagUrl);
+        var files = Directory.GetFiles(Path.Combine(WebRoot, "Resources"), "SharedResource*.resx")
+            .Select(f => Path.GetFileName(f) is var n && n == "SharedResource.resx" ? "en" : n.Split('.')[1]).Order(StringComparer.Ordinal);
+        Assert.Equal(UiLanguages.All.Select(l => l.Code).Order(StringComparer.Ordinal), files);
+        Assert.Equal(["ar"], UiLanguages.All.Where(l => l.RightToLeft).Select(l => l.Code));
+        Assert.Equal("rtl", UiLanguages.For(CultureInfo.GetCultureInfo("ar-SY")).Direction);
+        Assert.Equal("ltr", UiLanguages.For(CultureInfo.GetCultureInfo("de-CH")).Direction);
+        // Unsupported cultures fall back to English.
+        Assert.Equal("en", UiLanguages.For(CultureInfo.GetCultureInfo("ja")).Code);
+        Assert.Null(UiLanguages.Find("xx"));
+    }
+
+    [Fact]
+    public void The_syrian_flag_is_the_current_one()
+    {
+        // Green-white-black horizontal tricolour with three red stars (adopted 2025), not the former red-white-black flag.
+        var svg = File.ReadAllText(Path.Combine(WebRoot, "wwwroot", "lib", "flag-icons", "flags", "4x3", "sy.svg"));
+        Assert.Contains("#007a3d", svg, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("#ce1126", svg, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(3, Regex.Matches(svg, "39-120 39 120").Count);
+    }
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void Every_resource_is_translated_with_the_same_placeholders(string code)
+    {
+        var english = Resources("en");
+        var translated = Resources(code);
+        Assert.Empty(english.Keys.Except(translated.Keys).Order(StringComparer.Ordinal));
+        Assert.Empty(translated.Keys.Except(english.Keys).Order(StringComparer.Ordinal));
+        foreach (var (key, value) in english)
+        {
+            var text = translated[key];
+            Assert.False(string.IsNullOrWhiteSpace(text), $"{code}: empty value for {key}");
+            Assert.True(Placeholders(value).SequenceEqual(Placeholders(text)), $"{code}: placeholders of {key} differ: '{text}'");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Every_format_string_renders_with_sample_arguments(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = UiLanguages.FormattingCulture(code);
+        var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+        foreach (var (key, value) in Resources("en"))
+        {
+            var used = PlaceholderPattern().Matches(value).Select(m => int.Parse(m.Value[1..^1], CultureInfo.InvariantCulture)).ToHashSet();
+            var arguments = Enumerable.Range(0, used.Count == 0 ? 0 : used.Max() + 1).Select(i => (object)$"«arg{i}»").ToArray();
+            var text = localizer[key, arguments];
+            Assert.False(text.ResourceNotFound, $"{code}: {key} not found");
+            foreach (var index in used) Assert.Contains($"«arg{index}»", text.Value, StringComparison.Ordinal);
+            Assert.DoesNotMatch(PlaceholderPattern(), text.Value);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void Service_messages_are_translated_in_every_language(string code)
+    {
+        var translated = Resources(code);
+        foreach (var (messageCode, template) in ServiceMessages.All)
+        {
+            var key = ServiceMessageLocalizer.ResourcePrefix + messageCode;
+            Assert.True(translated.TryGetValue(key, out var text), $"{code}: missing {key}");
+            Assert.True(Placeholders(template).SequenceEqual(Placeholders(text!)), $"{code}: placeholders of {key} differ");
+            // Translated unless the message is only names and placeholders (e.g. "PostgreSQL: {0}").
+            if (ProseWords().Matches(template).Count >= 2) Assert.NotEqual(template, text);
+        }
+
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+        var shown = localizer.Localize(ServiceMessages.Format(ServiceMessages.ProjectIdExists, "shop"));
+        Assert.Contains("'shop'", shown, StringComparison.Ordinal);
+        Assert.NotEqual("A project with id 'shop' already exists.", shown);
+        Assert.Equal(translated[ServiceMessageLocalizer.ResourcePrefix + "ProjectIdExists"].Replace("{0}", "shop", StringComparison.Ordinal), shown);
+    }
+
+    [Fact]
+    public void German_uses_the_informal_address_and_swiss_spelling()
+    {
+        // The German UI says "du" (informal) and follows Swiss Standard German (no "ß"). Capitalised Sie/Ihr/Ihnen are not
+        // allowed anywhere: mid-sentence they are the formal address, and at the start of a sentence ("Sie werden …" = they)
+        // they read as formal in a du-UI, so such sentences name the subject instead ("Diese Ordner werden …").
+        var german = Resources("de");
+        var findings = new List<string>();
+        foreach (var (key, value) in german)
+        {
+            if (value.Contains('ß', StringComparison.Ordinal)) findings.Add($"{key}: ß in '{value}'");
+            foreach (Match formal in FormalAddress().Matches(value)) findings.Add($"{key}: formal '{formal.Value}' in '{value}'");
+            // du, dein, dir, dich are lowercase unless they start a sentence.
+            foreach (Match informal in CapitalisedInformal().Matches(value))
+                if (!SentenceStart().IsMatch(value[..informal.Index])) findings.Add($"{key}: capitalised '{informal.Value}' in '{value}'");
+        }
+        Assert.True(findings.Count == 0, "German style:\n" + string.Join("\n", findings));
+        Assert.True(german.Values.Count(v => InformalAddress().IsMatch(v)) >= 50, "The German texts address the user with du.");
+        Assert.Equal("Mit Liebe in der Schweiz gemacht", german["MadeInSwitzerland"]);
+    }
+
+    [Fact]
+    public void Missing_keys_fall_back_to_english()
+    {
+        // The neutral (English) resources are the fallback of every culture: a key that only exists in English, e.g. one
+        // added by a later change before it is translated, shows the English text instead of the key.
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("el");
+        var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+        Assert.Equal("Γλώσσα", localizer["Language"].Value);
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("el-GR");
+        Assert.Equal("Γλώσσα", localizer["Language"].Value);
+        Assert.True(localizer["NoSuchKeyAnywhere"].ResourceNotFound);
+    }
+
+    [Fact]
+    public void Arabic_formats_technical_data_with_latin_digits_and_the_gregorian_calendar()
+    {
+        var arabic = UiLanguages.FormattingCulture("ar");
+        Assert.IsType<GregorianCalendar>(arabic.DateTimeFormat.Calendar);
+        Assert.Equal("1,234,567.89", 1234567.891.ToString("N2", arabic));
+        Assert.Equal("-5", (-5).ToString(arabic));
+        Assert.Equal("20/11/2026 18:05", new DateTime(2026, 11, 20, 18, 5, 0).ToString("g", arabic));
+        Assert.DoesNotMatch("[٠-٩۰-۹٫٬]", 0.955.ToString("P1", arabic));
+        // Every supported formatting culture is the culture of a UI language.
+        Assert.Equal(UiLanguages.All.Select(l => l.Code), UiLanguages.FormattingCultures().Select(c => c.Name));
+        Assert.Equal(UiLanguages.All.Select(l => l.Code), UiLanguages.UiCultures().Select(c => c.Name));
+    }
+
+    [Fact]
+    public void Language_picker_lists_every_language_with_flag_and_native_name()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/projects?x=1");
+        var cut = context.Render<LanguageSwitch>();
+
+        // A disclosure: <summary> is a native button (Enter/Space toggle it); ci.js adds arrow keys, Home/End and Escape.
+        var picker = One(cut, "details[data-ci-langpick]");
+        var trigger = One(cut, "details > summary");
+        Assert.Equal("Language: English", trigger.GetAttribute("aria-label"));
+        Assert.Equal("EN", One(cut, ".ci-langpick-code").TextContent);
+        Assert.Equal("true", One(cut, ".ci-langpick-code").GetAttribute("aria-hidden"));
+        var triggerFlag = One(cut, "summary img.ci-flag");
+        Assert.Equal("lib/flag-icons/flags/4x3/us.svg", triggerFlag.GetAttribute("src"));
+        Assert.Equal("", triggerFlag.GetAttribute("alt"));
+        Assert.Equal("Language", One(cut, "ul.ci-langpick-list").GetAttribute("aria-label"));
+
+        var options = All(cut, "a[data-ci-langpick-item]");
+        Assert.Equal(9, options.Count);
+        Assert.Equal(UiLanguages.All.Select(l => l.NativeName), options.Select(o => o.TextContent.Trim()));
+        for (var i = 0; i < options.Count; i++)
+        {
+            var language = UiLanguages.All[i];
+            var option = options[i];
+            Assert.Equal($"/culture/set?culture={language.Code}&returnUrl=%2Fprojects%3Fx%3D1", option.GetAttribute("href"));
+            Assert.Equal(language.Code, option.GetAttribute("hreflang"));
+            Assert.Equal(language.Code, option.GetAttribute("lang"));
+            Assert.Equal(language.NativeName, option.QuerySelector("bdi")!.TextContent);
+            Assert.Equal("false", option.GetAttribute("data-enhance-nav"));
+            var flag = option.QuerySelector("img.ci-flag")!;
+            Assert.Equal(language.FlagUrl, flag.GetAttribute("src"));
+            // Decorative: the name next to it is the accessible name.
+            Assert.Equal("", flag.GetAttribute("alt"));
+        }
+        var current = Assert.Single(options, o => o.GetAttribute("aria-current") == "true");
+        Assert.Equal("English", current.TextContent.Trim());
+        Assert.NotNull(current.QuerySelector("svg"));
+        Assert.Null(picker.GetAttribute("open"));
+    }
+
+    [Fact]
+    public void Language_picker_shows_the_current_language()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var cut = context.Render<LanguageSwitch>();
+        Assert.Equal("اللغة: العربية", One(cut, "summary").GetAttribute("aria-label"));
+        Assert.Equal("AR", One(cut, ".ci-langpick-code").TextContent);
+        Assert.Equal("lib/flag-icons/flags/4x3/sy.svg", One(cut, "summary img").GetAttribute("src"));
+        var current = Assert.Single(All(cut, "a[data-ci-langpick-item]"), o => o.GetAttribute("aria-current") == "true");
+        Assert.Equal("ar", current.GetAttribute("hreflang"));
+        Assert.Equal("ar", current.GetAttribute("lang"));
+
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("el");
+        cut = context.Render<LanguageSwitch>();
+        Assert.Equal("Γλώσσα: Ελληνικά", One(cut, "summary").GetAttribute("aria-label"));
+        Assert.Equal("EL", One(cut, ".ci-langpick-code").TextContent);
+        Assert.Equal("lib/flag-icons/flags/4x3/gr.svg", One(cut, "summary img").GetAttribute("src"));
+    }
+
+    [Fact]
+    public void Language_picker_keyboard_support_is_wired()
+    {
+        // Keyboard behaviour itself runs in the browser (E2E: LanguageE2ETests); here the hooks it relies on.
+        var script = File.ReadAllText(Path.Combine(WebRoot, "wwwroot", "js", "ci.js"));
+        foreach (var hook in new[] { "[data-ci-langpick]", "[data-ci-langpick-item]", "ArrowDown", "ArrowUp", "Home", "End", "Escape" })
+            Assert.Contains(hook, script, StringComparison.Ordinal);
+        var cut = context.Render<LanguageSwitch>();
+        Assert.All(All(cut, "a[data-ci-langpick-item]"), a => Assert.False(string.IsNullOrEmpty(a.GetAttribute("href"))));
+    }
+
+    [Theory]
+    [InlineData("en", "Made with love in Switzerland", "Made with", "in Switzerland")]
+    [InlineData("de", "Mit Liebe in der Schweiz gemacht", "Mit", "in der Schweiz gemacht")]
+    [InlineData("ar", "صُنع بحبّ في سويسرا", "صُنع بـ", "في سويسرا")]
+    [InlineData("el", "Φτιαγμένο με αγάπη στην Ελβετία", "Φτιαγμένο με", "στην Ελβετία")]
+    public void Made_in_switzerland_shows_heart_and_swiss_flag_with_an_accessible_sentence(string code, string sentence, string before, string after)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        var cut = context.Render<MadeInSwitzerland>();
+        var line = One(cut, "[data-testid=made-in-switzerland]");
+        Assert.Equal(sentence, One(cut, ".ci-sr-only").TextContent);
+        var visual = One(cut, ".ci-madein-visual");
+        Assert.Equal("true", visual.GetAttribute("aria-hidden"));
+        Assert.Equal([before, after], visual.QuerySelectorAll(":scope > span").Select(s => s.TextContent));
+        Assert.NotNull(visual.QuerySelector("svg.ci-madein-heart"));
+        var flag = One(cut, "img.ci-madein-flag");
+        Assert.Equal("lib/flag-icons/flags/4x3/ch.svg", flag.GetAttribute("src"));
+        Assert.Equal("", flag.GetAttribute("alt"));
+        Assert.Null(line.GetAttribute("title"));
+
+        // Collapsed sidebar: heart and flag only; the sentence stays the accessible text and becomes the tooltip.
+        var compact = context.Render<MadeInSwitzerland>(p => p.Add(c => c.Compact, true));
+        Assert.Equal(sentence, One(compact, ".ci-sr-only").TextContent);
+        Assert.Equal(sentence, One(compact, "[data-testid=made-in-switzerland]").GetAttribute("title"));
+        Assert.Empty(compact.Nodes.QuerySelectorAll(".ci-madein-visual > span"));
+        Assert.NotNull(compact.Nodes.QuerySelector(".ci-madein-visual svg"));
+        Assert.NotNull(compact.Nodes.QuerySelector(".ci-madein-visual img.ci-madein-flag"));
+    }
+
+    [Fact]
+    public void Made_in_switzerland_is_in_the_sidebar_also_when_collapsed_and_on_the_sign_in_layout()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        var expanded = context.Render<SideNav>(p => p.Add(c => c.Collapsed, false));
+        Assert.Equal("Made with love in Switzerland", One(expanded, "[data-testid=made-in-switzerland] .ci-sr-only").TextContent);
+        var collapsed = context.Render<SideNav>(p => p.Add(c => c.Collapsed, true));
+        Assert.Contains("ci-madein-compact", One(collapsed, "[data-testid=made-in-switzerland]").ClassName, StringComparison.Ordinal);
+        var layout = File.ReadAllText(Path.Combine(WebRoot, "Components", "Layout", "AuthLayout.razor"));
+        Assert.Contains("<footer class=\"ci-auth-footer\"><MadeInSwitzerland /></footer>", layout, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("ar", "rtl")]
+    [InlineData("en", "ltr")]
+    [InlineData("el", "ltr")]
+    public void Html_element_has_the_language_and_direction_of_the_ui_culture(string code, string direction)
+    {
+        // App.razor renders <html lang dir> from UiLanguages.Current.
+        var app = File.ReadAllText(Path.Combine(WebRoot, "Components", "App.razor"));
+        Assert.Contains("<html lang=\"@UiLanguages.Current.Code\" dir=\"@UiLanguages.Current.Direction\">", app, StringComparison.Ordinal);
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        Assert.Equal(code, UiLanguages.Current.Code);
+        Assert.Equal(direction, UiLanguages.Current.Direction);
+    }
+
+    [Fact]
+    public void Directional_icons_are_mirrored_in_right_to_left_layouts()
+    {
+        var arrow = context.Render<Icon>(p => p.Add(c => c.Path, Icons.ArrowRight));
+        Assert.Contains("ci-icon-flip", One(arrow, "svg").ClassName, StringComparison.Ordinal);
+        var search = context.Render<Icon>(p => p.Add(c => c.Path, Icons.Search));
+        Assert.DoesNotContain("ci-icon-flip", One(search, "svg").ClassName, StringComparison.Ordinal);
+        var rtl = File.ReadAllText(Path.Combine(WebRoot, "wwwroot", "css", "rtl.css"));
+        Assert.Contains("[dir=\"rtl\"] .ci-icon-flip { transform: scaleX(-1); }", rtl, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Self_hosted_fonts_cover_greek_and_arabic()
+    {
+        var fonts = File.ReadAllText(Path.Combine(WebRoot, "wwwroot", "css", "fonts.css"));
+        foreach (Match url in Regex.Matches(fonts, @"url\(""\.\./fonts/([^""]+)""\)"))
+            Assert.True(File.Exists(Path.Combine(WebRoot, "wwwroot", "fonts", url.Groups[1].Value)), url.Groups[1].Value);
+        Assert.Contains("inter-greek.woff2", fonts, StringComparison.Ordinal);
+        Assert.Contains("noto-sans-arabic.woff2", fonts, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(WebRoot, "wwwroot", "fonts", "OFL-NotoSansArabic.txt")));
+        var tokens = File.ReadAllText(Path.Combine(WebRoot, "wwwroot", "css", "tokens.css"));
+        Assert.Contains("--ci-font-ui: \"Inter\", \"Noto Sans Arabic\"", tokens, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex(@"\{\d+\}")]
+    private static partial Regex PlaceholderPattern();
+
+    [GeneratedRegex(@"\b[a-z]{3,}\b")]
+    private static partial Regex ProseWords();
+
+    [GeneratedRegex(@"\b(?:Sie|Ihr|Ihre|Ihren|Ihrem|Ihres|Ihrer|Ihnen)\b")]
+    private static partial Regex FormalAddress();
+
+    [GeneratedRegex(@"\b(?:Du|Dein|Deine|Deinen|Deinem|Deines|Deiner|Dir|Dich)\b")]
+    private static partial Regex CapitalisedInformal();
+
+    [GeneratedRegex(@"\b(?:du|dein|deine|deinen|deinem|deines|deiner|dir|dich|Du|Dein|Deine)\b")]
+    private static partial Regex InformalAddress();
+
+    /// <summary>Text before a word that starts a sentence: nothing, or a sentence end, colon, quote or bracket.</summary>
+    [GeneratedRegex(@"(?:^|[.!?:;]\s+|[„“""'(«–—]\s*)$")]
+    private static partial Regex SentenceStart();
+
+    public async ValueTask DisposeAsync()
+    {
+        CultureInfo.CurrentUICulture = previousUi;
+        CultureInfo.CurrentCulture = previous;
+        await context.DisposeAsync();
+    }
+}

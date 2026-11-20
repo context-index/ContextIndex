@@ -389,7 +389,7 @@
                     @foreach (var (project, modelRef) in draft.ProjectModels)
                     {
                         <div class="ci-cluster" @key="project">
-                            <span class="ci-mono">@project</span><span aria-hidden="true">→</span><span class="ci-mono">@modelRef</span>
+                            <span class="ci-mono">@project</span><span class="ci-flip-rtl" aria-hidden="true">→</span><span class="ci-mono">@modelRef</span>
                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@($"{L["Remove"]}: {project}")" OnClick="() => RemoveProjectModel(project)" />
                         </div>
                     }

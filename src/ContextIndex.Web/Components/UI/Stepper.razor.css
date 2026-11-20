@@ -11,7 +11,7 @@
     background: var(--ci-surface);
     color: var(--ci-text-2);
     font-size: var(--ci-text-base);
-    text-align: left;
+    text-align: start;
 }
 .ci-step-btn:disabled { cursor: default; opacity: 1; }
 .ci-step-btn:not(:disabled):hover { border-color: var(--ci-border-strong); color: var(--ci-text-strong); }

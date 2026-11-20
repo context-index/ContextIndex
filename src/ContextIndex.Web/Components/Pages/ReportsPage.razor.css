@@ -6,4 +6,4 @@
 .ci-cert-verified { background: var(--ci-accent); }
 .ci-cert-documented { background: var(--ci-info); }
 .ci-cert-inferred, .ci-cert-potential { background: repeating-linear-gradient(90deg, var(--ci-warning) 0 6px, transparent 6px 9px); }
-.ci-cert-value { font-variant-numeric: tabular-nums; color: var(--ci-text-muted); font-size: 12.5px; min-width: 4ch; text-align: right; }
+.ci-cert-value { font-variant-numeric: tabular-nums; color: var(--ci-text-muted); font-size: 12.5px; min-width: 4ch; text-align: end; }

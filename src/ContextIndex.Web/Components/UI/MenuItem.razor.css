@@ -10,7 +10,7 @@
     background: transparent;
     color: var(--ci-text);
     font-size: var(--ci-text-md);
-    text-align: left;
+    text-align: start;
     text-decoration: none;
 }
 .ci-menu-item:hover, .ci-menu-item:focus-visible { background: var(--ci-hover); color: var(--ci-text-strong); text-decoration: none; outline: none; }

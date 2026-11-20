@@ -16,5 +16,5 @@
 .ci-folder-git { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 12px; border-top: 1px solid var(--ci-border-subtle); }
 .ci-folder-worktrees { overflow-x: auto; }
 .ci-mini-table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
-.ci-mini-table th { text-align: left; font-weight: 500; color: var(--ci-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--ci-border); }
+.ci-mini-table th { text-align: start; font-weight: 500; color: var(--ci-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--ci-border); }
 .ci-mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--ci-border-subtle); }

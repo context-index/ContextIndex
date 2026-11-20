@@ -2,7 +2,7 @@
 
 .ci-skip-link {
     position: absolute;
-    left: 12px;
+    inset-inline-start: 12px;
     top: -60px;
     z-index: 1000;
     padding: 10px 14px;
@@ -22,7 +22,7 @@
 
 .ci-shell-sidebar {
     background: var(--ci-sidebar);
-    border-right: 1px solid var(--ci-border);
+    border-inline-end: 1px solid var(--ci-border);
     z-index: 30;
     min-width: 0;
 }
@@ -63,7 +63,8 @@
     .ci-shell-sidebar-inner { position: static; max-height: none; }
     .ci-shell-sidebar {
         position: fixed;
-        inset: 0 auto 0 0;
+        inset-block: 0;
+        inset-inline: 0 auto;
         overflow-y: auto;
         width: min(300px, 86vw);
         transform: translateX(-102%);
@@ -95,6 +96,7 @@
 .ci-auth-shell {
     min-height: 100vh;
     display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
     place-items: center;
     padding: var(--ci-space-8) var(--ci-space-4);
     position: relative;
@@ -123,9 +125,10 @@
     gap: var(--ci-space-4);
 }
 .ci-auth-card.ci-auth-wide { max-width: 560px; }
+.ci-auth-footer { position: relative; padding-top: var(--ci-space-5); }
 .ci-auth-brand { display: flex; align-items: center; gap: 10px; font-family: var(--ci-font-display); font-weight: 600; font-size: 16px; }
 .ci-auth-card h1 { font-size: var(--ci-text-3xl); }
-.ci-auth-tools { position: absolute; top: 16px; right: 16px; z-index: 2; display: flex; gap: 8px; }
+.ci-auth-tools { position: absolute; top: 16px; inset-inline-end: 16px; z-index: 2; display: flex; gap: 8px; }
 
 /* Page grids: main column + side panel (stacks under 1100 px) */
 .ci-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--ci-space-4); align-items: start; }

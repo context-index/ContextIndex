@@ -32,4 +32,4 @@
 .ci-legend-list > div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: start; }
 .ci-legend-list dd { margin: 0; color: var(--ci-text-2); }
 .ci-also-in { display: block; margin-top: 6px; font-size: var(--ci-text-sm); color: var(--ci-text-2); overflow-wrap: anywhere; }
-.ci-partial-list { margin: 0; padding-left: 1.1em; overflow-wrap: anywhere; }
+.ci-partial-list { margin: 0; padding-inline-start: 1.1em; overflow-wrap: anywhere; }

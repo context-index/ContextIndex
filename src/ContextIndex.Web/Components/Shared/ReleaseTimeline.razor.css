@@ -1,17 +1,17 @@
 /* Release-notes timeline: a vertical rule with one card per release; notes use the page's typography. */
-.ci-upd-timeline { list-style: none; margin: 0; padding: 0 0 0 var(--ci-space-4); border-left: 2px solid var(--ci-border-subtle); display: flex; flex-direction: column; gap: var(--ci-space-4); }
+.ci-upd-timeline { list-style: none; margin: 0; padding: 0; padding-inline-start: var(--ci-space-4); border-inline-start: 2px solid var(--ci-border-subtle); display: flex; flex-direction: column; gap: var(--ci-space-4); }
 .ci-upd-release { position: relative; padding: var(--ci-space-3) var(--ci-space-4); border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); background: var(--ci-surface); min-width: 0; }
-.ci-upd-release::before { content: ""; position: absolute; left: calc(-1 * var(--ci-space-4) - 7px); top: var(--ci-space-4); width: 10px; height: 10px; border-radius: 50%; background: var(--ci-accent); border: 2px solid var(--ci-bg); }
+.ci-upd-release::before { content: ""; position: absolute; inset-inline-start: calc(-1 * var(--ci-space-4) - 7px); top: var(--ci-space-4); width: 10px; height: 10px; border-radius: 50%; background: var(--ci-accent); border: 2px solid var(--ci-bg); }
 .ci-upd-version { margin: 0; font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-upd-notes { margin-top: var(--ci-space-2); color: var(--ci-text-2); font-size: var(--ci-text-sm); overflow-wrap: anywhere; }
 .ci-upd-notes ::deep h3, .ci-upd-notes ::deep h4, .ci-upd-notes ::deep h5, .ci-upd-notes ::deep h6 { font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text); margin: var(--ci-space-3) 0 var(--ci-space-1); }
-.ci-upd-notes ::deep ul, .ci-upd-notes ::deep ol { padding-left: var(--ci-space-5); margin: var(--ci-space-1) 0; }
+.ci-upd-notes ::deep ul, .ci-upd-notes ::deep ol { padding-inline-start: var(--ci-space-5); margin: var(--ci-space-1) 0; }
 .ci-upd-notes ::deep code { font-family: var(--ci-font-mono); background: var(--ci-code-bg); color: var(--ci-code-text); padding: 0 4px; border-radius: var(--ci-radius-sm); }
 .ci-upd-notes ::deep pre { background: var(--ci-code-bg); color: var(--ci-code-text); padding: var(--ci-space-3); border-radius: var(--ci-radius-sm); overflow-x: auto; }
 .ci-upd-notes ::deep table { border-collapse: collapse; display: block; overflow-x: auto; }
 .ci-upd-notes ::deep th, .ci-upd-notes ::deep td { border: 1px solid var(--ci-border-subtle); padding: 2px 8px; }
 @media (max-width: 640px) {
-    .ci-upd-timeline { padding-left: var(--ci-space-3); }
+    .ci-upd-timeline { padding-inline-start: var(--ci-space-3); }
     .ci-upd-release { padding: var(--ci-space-3); }
-    .ci-upd-release::before { left: calc(-1 * var(--ci-space-3) - 7px); }
+    .ci-upd-release::before { inset-inline-start: calc(-1 * var(--ci-space-3) - 7px); }
 }

@@ -1,19 +1,40 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<SharedResource> L
-@* EN / DE switch: links to /culture/set (sets the culture cookie and returns to the current page). *@
-<div class="ci-lang @Class" role="group" aria-label="@L["Language"]">
-    @foreach (var (lang, label, name) in Languages)
-    {
-        var current = string.Equals(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, lang, StringComparison.OrdinalIgnoreCase);
-        <a href="@Link(lang)" class="ci-lang-option @(current ? "ci-lang-current" : "")" aria-current="@(current ? "true" : null)" hreflang="@lang" lang="@lang"
-           aria-label="@name" data-enhance-nav="false">@label</a>
-    }
-</div>
+@* Language picker: a disclosure (<details>) with the flag and short code of the current language; the list shows flag and
+   native name of every UI language as links to /culture/set (sets the culture cookie and returns to the current page), so it
+   also works on static pages and without script. ci.js adds arrow keys, Home/End, Escape and closing on outside clicks.
+   Flags are decorative (alt=""): the language name is the accessible name. Rows follow the page direction; <bdi> isolates
+   names written in the other direction (العربية in a left-to-right page, Latin names in Arabic). *@
+<details class="ci-langpick @Class" data-ci-langpick data-testid="language-picker">
+    <summary class="ci-langpick-trigger" aria-label="@L["LanguagePickerLabel", Current.NativeName]" title="@L["Language"]" data-testid="language-picker-trigger">
+        <img class="ci-flag" src="@Current.FlagUrl" alt="" width="20" height="15" decoding="async" />
+        <span class="ci-langpick-code" aria-hidden="true">@Current.ShortCode</span>
+        <Icon Path="@Icons.ChevronDown" Size="14" StrokeWidth="2" Class="ci-langpick-chevron" />
+    </summary>
+    <ul class="ci-langpick-list" role="list" aria-label="@L["Language"]">
+        @foreach (var language in UiLanguages.All)
+        {
+            var current = language == Current;
+            <li>
+                <a href="@Link(language.Code)" class="ci-langpick-item @(current ? "ci-langpick-current" : "")" data-ci-langpick-item
+                   hreflang="@language.Code" lang="@language.Code" aria-current="@(current ? "true" : null)"
+                   data-enhance-nav="false" data-testid="language-option-@language.Code">
+                    <img class="ci-flag" src="@language.FlagUrl" alt="" width="20" height="15" decoding="async" loading="lazy" />
+                    <bdi class="ci-langpick-name">@language.NativeName</bdi>
+                    @if (current)
+                    {
+                        <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.2" Class="ci-langpick-check" />
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+</details>
 
 @code {
-    private static readonly (string Code, string Label, string Name)[] Languages = [("en", "EN", "English"), ("de", "DE", "Deutsch")];
-
     [Parameter] public string? Class { get; set; }
+
+    private static UiLanguage Current => UiLanguages.Current;
 
     private string Link(string culture) =>
         $"/culture/set?culture={culture}&returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";

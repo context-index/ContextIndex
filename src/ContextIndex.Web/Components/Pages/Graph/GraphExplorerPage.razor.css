@@ -14,7 +14,7 @@
 .ci-page ::deep .gx-param-number { width: 120px; }
 .ci-page ::deep .gx-param-branch { min-width: 160px; }
 .gx-param-actions { display: flex; flex-wrap: wrap; gap: var(--ci-space-2); align-items: center; }
-.gx-messages { margin: 0; padding-left: 1.1em; }
+.gx-messages { margin: 0; padding-inline-start: 1.1em; }
 .gx-footnote { font-family: var(--ci-font-mono); }
 @media (max-width: 719px) {
     .gx-view-link { padding: 0 var(--ci-space-2); }

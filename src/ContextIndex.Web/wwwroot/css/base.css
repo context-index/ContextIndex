@@ -103,8 +103,8 @@ dialog::backdrop { background: var(--ci-scrim); }
     color: var(--ci-warning-text);
     box-shadow: var(--ci-shadow-overlay);
 }
-#blazor-error-ui .reload { margin-left: 12px; color: inherit; font-weight: 600; text-decoration: underline; }
-#blazor-error-ui .dismiss { float: right; border: 0; background: transparent; color: inherit; font-size: 1rem; }
+#blazor-error-ui .reload { margin-inline-start: 12px; color: inherit; font-weight: 600; text-decoration: underline; }
+#blazor-error-ui .dismiss { float: inline-end; border: 0; background: transparent; color: inherit; font-size: 1rem; }
 
 /* Validation messages of the static SSR forms */
 .validation-message { color: var(--ci-error-text); font-size: var(--ci-text-sm); }

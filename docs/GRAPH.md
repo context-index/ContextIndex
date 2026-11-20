@@ -84,7 +84,7 @@ in `failedProjects` and marked on their node; the rest of the graph is still ret
   contents, open the source (read-only), open the entity page or the knowledge graph. Relationship: kind, count, flags
   (declared, cross-project, cycle, aggregated, cross-boundary) and the evidence rows with an excerpt of the first one.
 - **Small screens.** Below 720 px the table replaces the canvas. The views use the design-system tokens in the dark and the
-  light theme and are localized (English, German).
+  light theme and are localized (all UI languages, docs/LOCALIZATION.md).
 
 A 3D view is not offered: the graphs are layered dependency structures with grouping, which read better as 2D boxes and arrows,
 and 3D navigation would make keyboard access, text legibility and the table equivalence worse.

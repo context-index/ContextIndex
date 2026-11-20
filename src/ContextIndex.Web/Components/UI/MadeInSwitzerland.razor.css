@@ -1,0 +1,6 @@
+/* Positioned: the visually hidden sentence (absolutely positioned) must stay inside the sidebar's scroll area. */
+.ci-madein { position: relative; margin: 0; font-size: 11.5px; color: var(--ci-text-muted); }
+.ci-madein-visual { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ci-madein-visual ::deep .ci-madein-heart { color: var(--ci-error); fill: currentColor; flex: none; }
+.ci-madein-flag { flex: none; width: 16px; height: 12px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px var(--ci-border); }
+.ci-madein-compact { display: flex; justify-content: center; }
