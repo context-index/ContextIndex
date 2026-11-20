@@ -2489,4 +2489,278 @@
   <data name="Svc_ExplorerDirectionInvalid" xml:space="preserve"><value>direction muss both, outgoing oder incoming sein.</value></data>
   <data name="Svc_ExplorerFileNotFound" xml:space="preserve"><value>Keine indizierte Datei passt zu '{0}'.</value></data>
   <data name="Svc_ExplorerTooManyExpansions" xml:space="preserve"><value>Pro Anfrage werden höchstens {0} erweiterte Knoten unterstützt.</value></data>
+  <!-- AI chat and local models -->
+  <data name="NavChat" xml:space="preserve"><value>KI-Chat</value></data>
+  <data name="NavAiModels" xml:space="preserve"><value>Lokale KI-Modelle</value></data>
+  <data name="Reset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="ChatConversations" xml:space="preserve"><value>Unterhaltungen</value></data>
+  <data name="ChatConversation" xml:space="preserve"><value>Unterhaltung</value></data>
+  <data name="ChatNew" xml:space="preserve"><value>Neuer Chat</value></data>
+  <data name="ChatNewTitle" xml:space="preserve"><value>Neue Unterhaltung</value></data>
+  <data name="ChatNoConversations" xml:space="preserve"><value>Noch keine Unterhaltungen. Stellen Sie eine Frage, um eine zu beginnen.</value></data>
+  <data name="ChatUntitled" xml:space="preserve"><value>Unbenannte Unterhaltung</value></data>
+  <data name="ChatMessagesCount" xml:space="preserve"><value>{0} Nachrichten</value></data>
+  <data name="ChatDelete" xml:space="preserve"><value>Unterhaltung löschen</value></data>
+  <data name="ChatDeleteAll" xml:space="preserve"><value>Alle Unterhaltungen löschen</value></data>
+  <data name="ChatDeleteTitle" xml:space="preserve"><value>Diese Unterhaltung löschen?</value></data>
+  <data name="ChatDeleteMessage" xml:space="preserve"><value>„{0}“ wird mit allen Nachrichten, Belegen und Zitaten endgültig gelöscht.</value></data>
+  <data name="ChatDeleteAllTitle" xml:space="preserve"><value>Alle Unterhaltungen löschen?</value></data>
+  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>Alle {0} Ihrer Unterhaltungen werden endgültig gelöscht.</value></data>
+  <data name="ChatDeleted" xml:space="preserve"><value>Gelöscht.</value></data>
+  <data name="ChatRetentionNote" xml:space="preserve"><value>Unterhaltungen ohne Aktivität werden nach {0} Tagen automatisch gelöscht.</value></data>
+  <data name="ChatTitle" xml:space="preserve"><value>Titel</value></data>
+  <data name="ChatRename" xml:space="preserve"><value>Unterhaltung umbenennen</value></data>
+  <data name="ChatModel" xml:space="preserve"><value>Modell</value></data>
+  <data name="ChatOptions" xml:space="preserve"><value>Optionen</value></data>
+  <data name="ChatScope" xml:space="preserve"><value>Suchen in</value></data>
+  <data name="ChatScopeAll" xml:space="preserve"><value>Allen meinen Projekten</value></data>
+  <data name="ChatScopeProject" xml:space="preserve"><value>Einem Projekt</value></data>
+  <data name="ChatScopeProjects" xml:space="preserve"><value>Ausgewählten Projekten</value></data>
+  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0} lesbare Projekte; der Zugriff wird bei jeder Frage geprüft.</value></data>
+  <data name="ChatChooseProject" xml:space="preserve"><value>Projekt wählen</value></data>
+  <data name="ChatTemperature" xml:space="preserve"><value>Temperatur</value></data>
+  <data name="ChatTemperatureHint" xml:space="preserve"><value>Niedriger ist sachlicher und reproduzierbarer.</value></data>
+  <data name="ChatMaxOutputTokens" xml:space="preserve"><value>Maximale Antwortlänge (Tokens)</value></data>
+  <data name="ChatContextBudget" xml:space="preserve"><value>Beleg-Budget (Tokens)</value></data>
+  <data name="ChatContextBudgetHint" xml:space="preserve"><value>Wie viel gefundener Quelltext dem Modell pro Frage vorgelegt wird.</value></data>
+  <data name="ChatMaxEvidence" xml:space="preserve"><value>Belegstellen</value></data>
+  <data name="ChatUseDefaults" xml:space="preserve"><value>Standardwerte verwenden</value></data>
+  <data name="ChatOptionsSaved" xml:space="preserve"><value>Optionen für diese Unterhaltung gespeichert.</value></data>
+  <data name="ChatDefaultsHint" xml:space="preserve"><value>Standard: Temperatur {0}, {1} Antwort-Tokens, {2} Beleg-Tokens, Kontextfenster {3} Tokens.</value></data>
+  <data name="ChatDefaultModelNamed" xml:space="preserve"><value>Standard ({0})</value></data>
+  <data name="ChatDefaultModelNone" xml:space="preserve"><value>Standard (keins ausgewählt)</value></data>
+  <data name="ChatUnavailable" xml:space="preserve"><value>nicht verfügbar</value></data>
+  <data name="ChatLoadFailed" xml:space="preserve"><value>Der Chat konnte nicht geladen werden.</value></data>
+  <data name="ChatOpenModels" xml:space="preserve"><value>Lokale KI-Modelle öffnen</value></data>
+  <data name="ChatRemoteModelWarning" xml:space="preserve"><value>Dieses Modell läuft auf einem anderen Rechner: Ihre Frage und die gefundenen Quellauszüge werden dorthin gesendet.</value></data>
+  <data name="ChatEmptyTitle" xml:space="preserve"><value>Fragen Sie zu Ihrem Code und Ihrer Dokumentation</value></data>
+  <data name="ChatEmptyHint" xml:space="preserve"><value>Antworten beruhen nur auf den indexierten Quellen der ausgewählten Projekte und zitieren sie als [S1], [S2], … Jedes Zitat wird gegen die gefundenen Belege geprüft.</value></data>
+  <data name="ChatYou" xml:space="preserve"><value>Sie</value></data>
+  <data name="ChatQuestion" xml:space="preserve"><value>Frage</value></data>
+  <data name="ChatPlaceholder" xml:space="preserve"><value>Frage stellen (Deutsch, Englisch oder eine andere Sprache)</value></data>
+  <data name="ChatComposerHint" xml:space="preserve"><value>Enter sendet, Umschalt+Enter fügt eine Zeile ein.</value></data>
+  <data name="ChatSend" xml:space="preserve"><value>Senden</value></data>
+  <data name="ChatStop" xml:space="preserve"><value>Stoppen</value></data>
+  <data name="ChatPhaseRetrieving" xml:space="preserve"><value>Durchsuche die indexierten Quellen</value></data>
+  <data name="ChatPhaseQueued" xml:space="preserve"><value>Warte auf das Modell ({0} vor Ihnen)</value></data>
+  <data name="ChatPhaseGenerating" xml:space="preserve"><value>Schreibe die Antwort</value></data>
+  <data name="ChatThinking" xml:space="preserve"><value>Arbeite</value></data>
+  <data name="ChatEvidenceTitle" xml:space="preserve"><value>Belege</value></data>
+  <data name="ChatEvidenceEmpty" xml:space="preserve"><value>Hier erscheinen die dem Modell vorgelegten Textstellen mit Fundort und Grund.</value></data>
+  <data name="ChatContextUsed" xml:space="preserve"><value>Belege im Prompt</value></data>
+  <data name="ChatTokensUnit" xml:space="preserve"><value>Tokens</value></data>
+  <data name="ChatRedacted" xml:space="preserve"><value>Geschwärzt</value></data>
+  <data name="ChatRedactedHint" xml:space="preserve"><value>Geheimnisähnliche Werte wurden ersetzt, bevor die Stelle dem Modell vorgelegt wurde.</value></data>
+  <data name="ChatTruncated" xml:space="preserve"><value>Gekürzt</value></data>
+  <data name="ChatExpansionReason" xml:space="preserve"><value>Über eine Beziehung ergänzt: {0}</value></data>
+  <data name="ChatShowExcerpt" xml:space="preserve"><value>Auszug zeigen</value></data>
+  <data name="ChatMatchRelationship" xml:space="preserve"><value>Beziehung</value></data>
+  <data name="ChatAnswerLabel" xml:space="preserve"><value>Antwort</value></data>
+  <data name="ChatAssistant" xml:space="preserve"><value>Assistent</value></data>
+  <data name="ChatStatusStopped" xml:space="preserve"><value>Gestoppt</value></data>
+  <data name="ChatStatusError" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="ChatStatusNoEvidence" xml:space="preserve"><value>Keine Belege</value></data>
+  <data name="ChatAnswerHidden" xml:space="preserve"><value>Diese Antwort beruhte auf Quellen von Projekten, auf die Sie keinen Zugriff mehr haben; sie wird ausgeblendet.</value></data>
+  <data name="ChatInvalidCitations" xml:space="preserve"><value>Nicht belegte Zitate: {0}. Diese Kennungen gehörten nicht zu den gefundenen Quellen; verlassen Sie sich nicht auf die so zitierten Aussagen.</value></data>
+  <data name="ChatSourcesCount" xml:space="preserve"><value>Quellen: {0} zitiert von {1} gefunden</value></data>
+  <data name="ChatShowEvidence" xml:space="preserve"><value>Beleg {0} anzeigen: {1}</value></data>
+  <data name="ChatNotCited" xml:space="preserve"><value>nicht zitiert</value></data>
+  <data name="ChatCopyAnswer" xml:space="preserve"><value>Antwort kopieren</value></data>
+  <data name="ChatCopyCode" xml:space="preserve"><value>Code kopieren</value></data>
+  <data name="ChatSource" xml:space="preserve"><value>Quelle</value></data>
+  <data name="ChatUnverifiedCitation" xml:space="preserve"><value>Nicht belegtes Zitat: gehört nicht zu den gefundenen Quellen</value></data>
+  <data name="ChatTokens" xml:space="preserve"><value>{0} Prompt- / {1} Antwort-Tokens</value></data>
+  <data name="ChatTokensPerSecond" xml:space="preserve"><value>Tokens/s</value></data>
+  <data name="ChatWarningsCount" xml:space="preserve"><value>{0} Hinweise</value></data>
+  <data name="AiSubtitle" xml:space="preserve"><value>Lokale Chat-Modelle, Downloads und die gemeinsame Modell-Laufzeit. Nichts wird ohne Ihr Zutun geladen oder heruntergeladen.</value></data>
+  <data name="AiOpenChat" xml:space="preserve"><value>Chat öffnen</value></data>
+  <data name="AiLoadFailed" xml:space="preserve"><value>Die Modellverwaltung konnte nicht geladen werden.</value></data>
+  <data name="AiStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="AiStatusHint" xml:space="preserve"><value>Der Chat ist aus, bis Sie ihn einschalten. Solange er aus ist, wird kein Modell und keine native Laufzeit geladen; MCP und Suche sind nicht betroffen.</value></data>
+  <data name="AiEnableChat" xml:space="preserve"><value>KI-Chat einschalten</value></data>
+  <data name="AiEnableChatHint" xml:space="preserve"><value>Angemeldete Benutzer können dann Fragen zu den Projekten stellen, die sie lesen dürfen.</value></data>
+  <data name="AiChatEnabled" xml:space="preserve"><value>Der KI-Chat ist eingeschaltet.</value></data>
+  <data name="AiChatDisabled" xml:space="preserve"><value>Der KI-Chat ist ausgeschaltet.</value></data>
+  <data name="AiDefaultModel" xml:space="preserve"><value>Standardmodell</value></data>
+  <data name="AiNoneSelected" xml:space="preserve"><value>Keins ausgewählt</value></data>
+  <data name="AiLoadedModel" xml:space="preserve"><value>Geladenes Modell</value></data>
+  <data name="AiNothingLoaded" xml:space="preserve"><value>Keins (wird mit der ersten Frage geladen)</value></data>
+  <data name="AiQueue" xml:space="preserve"><value>Generierungen</value></data>
+  <data name="AiQueueValue" xml:space="preserve"><value>{0} laufen, {1} warten (Grenzen {2} / {3})</value></data>
+  <data name="AiNativeRuntime" xml:space="preserve"><value>Native Laufzeit</value></data>
+  <data name="AiNativeNotLoaded" xml:space="preserve"><value>nicht geladen</value></data>
+  <data name="AiLastThroughput" xml:space="preserve"><value>Letzter Durchsatz</value></data>
+  <data name="AiMemory" xml:space="preserve"><value>Speicher und CPU</value></data>
+  <data name="AiMemoryValue" xml:space="preserve"><value>{0} verfügbar, {1} logische Prozessoren</value></data>
+  <data name="AiLoadDefault" xml:space="preserve"><value>Standardmodell laden</value></data>
+  <data name="AiLoaded" xml:space="preserve"><value>{0} ist geladen.</value></data>
+  <data name="AiUnload" xml:space="preserve"><value>Entladen</value></data>
+  <data name="AiUnloaded" xml:space="preserve"><value>Das Modell wurde entladen.</value></data>
+  <data name="AiCatalog" xml:space="preserve"><value>Kuratierte Modelle</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF-Dateien, festgelegt auf eine exakte Repository-Revision und SHA-256; die Speicherschätzung nutzt das eingestellte Kontextfenster von {0} Tokens. Alle laufen auf der CPU.</value></data>
+  <data name="AiMirrorConfigured" xml:space="preserve"><value>Ein Download-Spiegel ist konfiguriert: Katalogmodelle werden von dort geladen und gegen die festgelegten Prüfsummen geprüft.</value></data>
+  <data name="AiRecommended" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="AiInstalled" xml:space="preserve"><value>Installiert</value></data>
+  <data name="AiIsDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="AiFits" xml:space="preserve"><value>Passt zu diesem Rechner</value></data>
+  <data name="AiTight" xml:space="preserve"><value>Knapp beim Speicher</value></data>
+  <data name="AiTooLarge" xml:space="preserve"><value>Zu groß für diesen Rechner</value></data>
+  <data name="AiProvider" xml:space="preserve"><value>Anbieter</value></data>
+  <data name="AiQuantizedBy" xml:space="preserve"><value>quantisiert von {0}</value></data>
+  <data name="AiParameters" xml:space="preserve"><value>Parameter</value></data>
+  <data name="AiQuantization" xml:space="preserve"><value>Quantisierung</value></data>
+  <data name="AiDownloadSize" xml:space="preserve"><value>Download</value></data>
+  <data name="AiEstimatedMemory" xml:space="preserve"><value>Geschätzter RAM</value></data>
+  <data name="AiEstimatedMemoryValue" xml:space="preserve"><value>{0} bei {1} Tokens</value></data>
+  <data name="AiEstimatedMemoryShort" xml:space="preserve"><value>ca. {0} RAM</value></data>
+  <data name="AiContextLength" xml:space="preserve"><value>Kontextfenster (Tokens)</value></data>
+  <data name="AiContextLengthHint" xml:space="preserve"><value>Prompt plus Antwort; größere Fenster brauchen mehr Speicher.</value></data>
+  <data name="AiLanguages" xml:space="preserve"><value>Sprachen</value></data>
+  <data name="AiLicense" xml:space="preserve"><value>Lizenz</value></data>
+  <data name="AiLicenseValue" xml:space="preserve"><value>Lizenz: {0}</value></data>
+  <data name="AiRevision" xml:space="preserve"><value>Revision</value></data>
+  <data name="AiRepository" xml:space="preserve"><value>Repository</value></data>
+  <data name="AiFile" xml:space="preserve"><value>Datei</value></data>
+  <data name="AiInstalledVersion" xml:space="preserve"><value>Installierte Revision {0} am {1} · {2}</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>SHA-256 geprüft</value></data>
+  <data name="AiUnverified" xml:space="preserve"><value>nicht geprüft</value></data>
+  <data name="AiDownload" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="AiSetDefault" xml:space="preserve"><value>Als Standard verwenden</value></data>
+  <data name="AiDefaultSet" xml:space="preserve"><value>Standardmodell gespeichert.</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>Prüfen</value></data>
+  <data name="AiDeleteTitle" xml:space="preserve"><value>Dieses Modell löschen?</value></data>
+  <data name="AiDeleteMessage" xml:space="preserve"><value>{0} ({1}) wird von der Festplatte entfernt. Unterhaltungen, die es verwenden, melden es als nicht verfügbar, bis es erneut installiert ist.</value></data>
+  <data name="AiDeleted" xml:space="preserve"><value>{0} wurde gelöscht.</value></data>
+  <data name="AiOtherModels" xml:space="preserve"><value>Weitere installierte Modelle</value></data>
+  <data name="AiOtherModelsHint" xml:space="preserve"><value>Dateien aus Hugging-Face-Repositories und manuell nach {0} kopierte Modelle.</value></data>
+  <data name="AiNoOtherModels" xml:space="preserve"><value>Keine weiteren Modelle installiert.</value></data>
+  <data name="AiSource" xml:space="preserve"><value>Herkunft</value></data>
+  <data name="AiSourceCatalog" xml:space="preserve"><value>Katalog</value></data>
+  <data name="AiSourceHuggingFace" xml:space="preserve"><value>Hugging Face</value></data>
+  <data name="AiSourceManual" xml:space="preserve"><value>Manuell kopiert</value></data>
+  <data name="AiHuggingFace" xml:space="preserve"><value>Von Hugging Face hinzufügen</value></data>
+  <data name="AiHuggingFaceHint" xml:space="preserve"><value>GGUF-Repositories suchen, ein Repository öffnen oder einen Link auf eine .gguf-Datei einfügen. Die Revision wird festgelegt und der SHA-256 geprüft; nur einzelne .gguf-Dateien werden geladen, nichts wird ausgeführt.</value></data>
+  <data name="AiSearchHuggingFace" xml:space="preserve"><value>Hugging Face durchsuchen</value></data>
+  <data name="AiHitMeta" xml:space="preserve"><value>{0} Downloads · Lizenz {1}</value></data>
+  <data name="AiGated" xml:space="preserve"><value>Zugangsbeschränkt</value></data>
+  <data name="AiRepositoryOrLink" xml:space="preserve"><value>Repository oder Dateilink</value></data>
+  <data name="AiRepositoryOrLinkHint" xml:space="preserve"><value>Organisation/Name, https://huggingface.co/Organisation/Name oder …/resolve/&lt;Revision&gt;/&lt;Datei&gt;.gguf</value></data>
+  <data name="AiOpen" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="AiNoGgufFiles" xml:space="preserve"><value>Dieses Repository enthält keine GGUF-Dateien.</value></data>
+  <data name="AiLicenseTitle" xml:space="preserve"><value>Lizenz prüfen</value></data>
+  <data name="AiSpecialTerms" xml:space="preserve"><value>Für dieses Modell gelten Lizenzbedingungen über eine übliche Open-Source-Lizenz hinaus (Nutzungsbeschränkungen). Lesen Sie sie, bevor Sie zustimmen.</value></data>
+  <data name="AiThirdPartyNote" xml:space="preserve"><value>Kein kuratiertes Modell: Lizenz und Inhalt stammen aus den Metadaten des Repositorys. Prüfen Sie die Modellkarte selbst.</value></data>
+  <data name="AiAcceptLicense" xml:space="preserve"><value>Ich habe die Lizenz ({0}) gelesen und akzeptiere sie für diese Installation.</value></data>
+  <data name="AiAcceptAndDownload" xml:space="preserve"><value>Akzeptieren und herunterladen</value></data>
+  <data name="AiDownloadStarted" xml:space="preserve"><value>{0} wird heruntergeladen.</value></data>
+  <data name="AiDownloadCompleted" xml:space="preserve"><value>{0} wurde heruntergeladen, geprüft und installiert.</value></data>
+  <data name="AiDownloadFailed" xml:space="preserve"><value>Der Download von {0} ist fehlgeschlagen.</value></data>
+  <data name="AiDownloadFailedDetail" xml:space="preserve"><value>Der Download von {0} ist fehlgeschlagen: {1}</value></data>
+  <data name="AiDownloadPaused" xml:space="preserve"><value>Der Download von {0} wurde angehalten; er kann fortgesetzt werden.</value></data>
+  <data name="AiDownloadCancelled" xml:space="preserve"><value>Der Download wurde abgebrochen; die Teildatei bleibt für eine Fortsetzung erhalten.</value></data>
+  <data name="AiDownloadDiscarded" xml:space="preserve"><value>Der Teildownload wurde entfernt.</value></data>
+  <data name="AiDownloading" xml:space="preserve"><value>{0} wird heruntergeladen</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>{0} wird geprüft</value></data>
+  <data name="AiProgressValue" xml:space="preserve"><value>{0} von {1} ({2} %)</value></data>
+  <data name="AiResumed" xml:space="preserve"><value>Vom vorherigen Versuch fortgesetzt (HTTP-Range-Anfrage).</value></data>
+  <data name="AiPaused" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="AiResume" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="AiRetry" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="AiDiscard" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="AiSettingsHint" xml:space="preserve"><value>Standards für alle Unterhaltungen; Benutzer können Temperatur, Antwortlänge und Beleg-Budget pro Unterhaltung ändern.</value></data>
+  <data name="AiHistoryTurns" xml:space="preserve"><value>Frühere Runden im Prompt</value></data>
+  <data name="AiThreads" xml:space="preserve"><value>CPU-Threads</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatisch (etwa die Hälfte der {0} logischen Prozessoren).</value></data>
+  <data name="AiGpuLayers" xml:space="preserve"><value>GPU-Schichten</value></data>
+  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = nur CPU. Größere Werte lagern Schichten aus, wenn die native Laufzeit ein GPU-Backend hat (Metal auf Apple Silicon).</value></data>
+  <data name="AiMaxConcurrent" xml:space="preserve"><value>Gleichzeitige Generierungen</value></data>
+  <data name="AiMaxQueue" xml:space="preserve"><value>Wartende Fragen (Warteschlange)</value></data>
+  <data name="AiTimeout" xml:space="preserve"><value>Zeitlimit der Generierung</value></data>
+  <data name="AiIdleUnload" xml:space="preserve"><value>Entladen nach Leerlauf</value></data>
+  <data name="AiZeroKeeps" xml:space="preserve"><value>0 = geladen lassen</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Unterhaltungen löschen nach (Tagen)</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Tage ohne Aktivität; 0 = behalten, bis der Benutzer löscht.</value></data>
+  <data name="AiRelationshipExpansion" xml:space="preserve"><value>Beziehungserweiterung</value></data>
+  <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Dem Modell auch die Stellen vorlegen, die in der Frage genannte Entitäten und ihre direkten Beziehungsziele definieren (belegte und dokumentierte Beziehungen, begrenzt).</value></data>
+  <data name="AiProjectModels" xml:space="preserve"><value>Modell pro Projekt</value></data>
+  <data name="AiProjectModelsHint" xml:space="preserve"><value>Gilt für Unterhaltungen zu genau diesem Projekt ohne eigenes Modell.</value></data>
+  <data name="AiEndpoints" xml:space="preserve"><value>Optionale Modell-Endpunkte</value></data>
+  <data name="AiEndpointsHint" xml:space="preserve"><value>Ollama oder ein OpenAI-kompatibler Server (llama.cpp-Server, LM Studio, vLLM, …) auf diesem Rechner. Standardmäßig aus.</value></data>
+  <data name="AiOllama" xml:space="preserve"><value>Ollama</value></data>
+  <data name="AiOpenAiCompatible" xml:space="preserve"><value>OpenAI-kompatibler Endpunkt</value></data>
+  <data name="AiEndpointUrl" xml:space="preserve"><value>URL</value></data>
+  <data name="AiEndpointModels" xml:space="preserve"><value>Modelle</value></data>
+  <data name="AiEndpointModelsHint" xml:space="preserve"><value>Kommagetrennt; leer = die vom Endpunkt gemeldeten Modelle.</value></data>
+  <data name="AiAllowRemote" xml:space="preserve"><value>Endpunkte auf anderen Rechnern erlauben</value></data>
+  <data name="AiAllowRemoteHint" xml:space="preserve"><value>Standardmäßig aus. Entfernte Endpunkte müssen HTTPS verwenden; Fragen und Quellauszüge verlassen diesen Server.</value></data>
+  <data name="AiRemoteConsentBy" xml:space="preserve"><value>Entfernte Endpunkte erlaubt von {0} am {1}.</value></data>
+  <data name="AiRemoteConsentTitle" xml:space="preserve"><value>Entfernte Modell-Endpunkte erlauben?</value></data>
+  <data name="AiRemoteConsentText" xml:space="preserve"><value>Fragen aller Benutzer und die gefundenen Auszüge aus den Quellen ihrer Projekte würden an die konfigurierten Endpunkte gesendet. Erlauben Sie dies nur für Endpunkte, die Sie betreiben oder denen Sie vertrauen, und nur über HTTPS.</value></data>
+  <data name="AiRemoteConsentCheck" xml:space="preserve"><value>Mir ist bewusst, dass Quellauszüge diesen Server verlassen.</value></data>
+  <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Erlauben</value></data>
+  <data name="AiSettingsSaved" xml:space="preserve"><value>Einstellungen gespeichert.</value></data>
+  <data name="AiSecrets" xml:space="preserve"><value>Zugriffstoken</value></data>
+  <data name="AiSecretsHint" xml:space="preserve"><value>Verschlüsselt gespeichert; werden nie wieder angezeigt und nie in Prompts eingefügt.</value></data>
+  <data name="AiHfToken" xml:space="preserve"><value>Hugging-Face-Zugriffstoken (zugangsbeschränkte Repositories)</value></data>
+  <data name="AiOpenAiKey" xml:space="preserve"><value>API-Schlüssel des OpenAI-kompatiblen Endpunkts</value></data>
+  <data name="AiSecretStored" xml:space="preserve"><value>Ein Wert ist gespeichert.</value></data>
+  <data name="AiSecretNotStored" xml:space="preserve"><value>Nicht gespeichert.</value></data>
+  <data name="AiSecretSaved" xml:space="preserve"><value>Verschlüsselt gespeichert.</value></data>
+  <data name="AiSecretRemoved" xml:space="preserve"><value>Entfernt.</value></data>
+  <data name="AiOffline" xml:space="preserve"><value>Offline-Installation</value></data>
+  <data name="AiOfflineHint" xml:space="preserve"><value>Ohne Internetzugang GGUF-Dateien in den Modellordner kopieren; Katalogdateien werden an Name und Größe erkannt und lassen sich gegen den festgelegten SHA-256 prüfen.</value></data>
+  <data name="AiOfflineStep1" xml:space="preserve"><value>1. Datei (z. B. Qwen3-4B-Q4_K_M.gguf) in einen eigenen Ordner kopieren:</value></data>
+  <data name="AiOfflineStep2" xml:space="preserve"><value>2. Diese Seite neu laden: Das Modell erscheint unter Weitere installierte Modelle (oder im Katalog).</value></data>
+  <data name="AiOfflineStep3" xml:space="preserve"><value>3. Prüfen wählen, um den SHA-256 zu berechnen; eine passende Katalogdatei wird zur geprüften Installation.</value></data>
+  <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>Die Temperatur muss zwischen 0 und 2 liegen.</value></data>
+  <data name="Svc_ChatRange" xml:space="preserve"><value>Der Wert muss zwischen {0} und {1} liegen.</value></data>
+  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Beleg-Budget plus maximale Antwortlänge (und 512 Tokens für Anweisungen) müssen in das Kontextfenster passen.</value></data>
+  <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>Ungültige Modellreferenz (erwartet Anbieter:Name, z. B. local:qwen3-4b-q4km).</value></data>
+  <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>Der Endpunkt muss eine absolute http(s)-URL ohne Zugangsdaten, Query oder Fragment sein.</value></data>
+  <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Nur Endpunkte auf diesem Rechner (Loopback) sind erlaubt. Erlauben Sie entfernte Endpunkte zuerst mit einer ausdrücklichen Zustimmung.</value></data>
+  <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Entfernte Endpunkte müssen HTTPS verwenden.</value></data>
+  <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Entfernte Endpunkte zu erlauben erfordert die Bestätigung, dass Fragen und Quellauszüge an sie gesendet werden.</value></data>
+  <data name="Svc_ChatDisabled" xml:space="preserve"><value>Der KI-Chat ist ausgeschaltet. Ein Administrator kann ihn unter Administration &gt; Lokale KI-Modelle einschalten.</value></data>
+  <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Der KI-Chat ist durch die Serverkonfiguration ausgeschaltet (ContextIndex:Chat:Allowed=false).</value></data>
+  <data name="Svc_ChatNoModel" xml:space="preserve"><value>Kein Chat-Modell ausgewählt. Ein Administrator kann unter Administration &gt; Lokale KI-Modelle ein Modell installieren und als Standard wählen.</value></data>
+  <data name="Svc_ChatModelUnavailable" xml:space="preserve"><value>Das Modell '{0}' ist nicht verfügbar: {1}</value></data>
+  <data name="Svc_ChatModelNotInstalled" xml:space="preserve"><value>Das Modell '{0}' ist nicht installiert.</value></data>
+  <data name="Svc_ChatProviderUnknown" xml:space="preserve"><value>Kein Anbieter verarbeitet das Modell '{0}'.</value></data>
+  <data name="Svc_ChatProviderDisabled" xml:space="preserve"><value>Der Anbieter des Modells '{0}' ist nicht eingeschaltet.</value></data>
+  <data name="Svc_ChatBusy" xml:space="preserve"><value>Das Modell ist ausgelastet: {0} Frage(n) warten bereits. Versuchen Sie es gleich noch einmal.</value></data>
+  <data name="Svc_ChatTimeout" xml:space="preserve"><value>Die Antwort hat länger als {0} Sekunden gedauert und wurde abgebrochen.</value></data>
+  <data name="Svc_ChatQuestionLength" xml:space="preserve"><value>Die Frage muss 1–4000 Zeichen enthalten.</value></data>
+  <data name="Svc_ChatConversationNotFound" xml:space="preserve"><value>Die Unterhaltung wurde nicht gefunden.</value></data>
+  <data name="Svc_ChatTitleLength" xml:space="preserve"><value>Der Titel muss 1–200 Zeichen enthalten.</value></data>
+  <data name="Svc_ChatScopeInvalid" xml:space="preserve"><value>Der Umfang muss project, projects oder all sein.</value></data>
+  <data name="Svc_ChatScopeProjectRequired" xml:space="preserve"><value>Wählen Sie für diesen Umfang genau ein Projekt.</value></data>
+  <data name="Svc_ChatScopeProjectsRequired" xml:space="preserve"><value>Wählen Sie für diesen Umfang mindestens ein Projekt.</value></data>
+  <data name="Svc_ChatGenerationRunning" xml:space="preserve"><value>In dieser Unterhaltung wird bereits eine Antwort erzeugt.</value></data>
+  <data name="Svc_ChatNoGenerationRunning" xml:space="preserve"><value>In dieser Unterhaltung wird keine Antwort erzeugt.</value></data>
+  <data name="Svc_ChatModelUnknown" xml:space="preserve"><value>Unbekanntes Modell '{0}'.</value></data>
+  <data name="Svc_ChatModelInUse" xml:space="preserve"><value>Das Modell '{0}' erzeugt gerade eine Antwort; versuchen Sie es nach deren Abschluss erneut.</value></data>
+  <data name="Svc_ChatModelLicenseNotAccepted" xml:space="preserve"><value>Der Download von '{0}' erfordert die Zustimmung zu seiner Lizenz ({1}).</value></data>
+  <data name="Svc_ChatDownloadRunning" xml:space="preserve"><value>Ein Download von '{0}' läuft bereits.</value></data>
+  <data name="Svc_ChatDownloadNotFound" xml:space="preserve"><value>Es gibt keinen Download mit dieser Kennung.</value></data>
+  <data name="Svc_ChatDownloadHostNotAllowed" xml:space="preserve"><value>Download von {0} abgelehnt: Nur HTTPS von {1} ist erlaubt.</value></data>
+  <data name="Svc_ChatDownloadNotGguf" xml:space="preserve"><value>Nur .gguf-Modelldateien können heruntergeladen werden.</value></data>
+  <data name="Svc_ChatDownloadInvalidName" xml:space="preserve"><value>'{0}' ist kein zulässiger Modelldateiname.</value></data>
+  <data name="Svc_ChatDownloadTooLarge" xml:space="preserve"><value>Die Datei hat {0} Bytes; höchstens {1} Bytes sind erlaubt.</value></data>
+  <data name="Svc_ChatDownloadNoChecksum" xml:space="preserve"><value>Hugging Face meldet keine SHA-256-Prüfsumme für '{0}'; die Datei kann nicht geprüft werden und wurde nicht heruntergeladen.</value></data>
+  <data name="Svc_ChatDownloadChecksumMismatch" xml:space="preserve"><value>Prüfsummenfehler bei '{0}': erwartet {1}, erhalten {2}. Die Datei wurde verworfen.</value></data>
+  <data name="Svc_ChatDownloadSizeMismatch" xml:space="preserve"><value>'{0}' hat {1} statt der erwarteten {2} Bytes. Die Datei wurde verworfen.</value></data>
+  <data name="Svc_ChatDownloadDiskSpace" xml:space="preserve"><value>Nicht genug freier Speicherplatz: {0} MB benötigt, {1} MB verfügbar.</value></data>
+  <data name="Svc_ChatDownloadGated" xml:space="preserve"><value>Das Repository '{0}' ist zugangsbeschränkt: Akzeptieren Sie die Bedingungen auf Hugging Face und hinterlegen Sie ein Hugging-Face-Zugriffstoken, oder laden Sie die Datei manuell herunter.</value></data>
+  <data name="Svc_ChatDownloadRepoInvalid" xml:space="preserve"><value>Geben Sie ein Hugging-Face-Repository als Organisation/Name oder https://huggingface.co/Organisation/Name ein.</value></data>
+  <data name="Svc_ChatDownloadRepoNotFound" xml:space="preserve"><value>Das Repository '{0}' wurde auf Hugging Face nicht gefunden (oder ist privat).</value></data>
+  <data name="Svc_ChatDownloadFileNotFound" xml:space="preserve"><value>Das Repository enthält in dieser Revision keine Datei '{0}'.</value></data>
+  <data name="Svc_ChatDownloadUrlInvalid" xml:space="preserve"><value>Geben Sie einen HTTPS-Link auf eine .gguf-Datei auf huggingface.co ein (.../resolve/&lt;revision&gt;/&lt;file&gt;.gguf).</value></data>
+  <data name="Svc_ChatDownloadSplitUnsupported" xml:space="preserve"><value>Aufgeteilte GGUF-Dateien (...-00001-of-0000N.gguf) werden nicht unterstützt; wählen Sie eine Quantisierung in einer Datei.</value></data>
+  <data name="Svc_ChatDownloadProjectorUnsupported" xml:space="preserve"><value>Multimodale Projektordateien (mmproj) sind keine Chat-Modelle.</value></data>
+  <data name="Svc_ChatDownloadNotGgufContent" xml:space="preserve"><value>Die heruntergeladene Datei ist kein GGUF-Modell (falscher Dateikopf). Die Datei wurde verworfen.</value></data>
+  <data name="Svc_ChatDownloadFailed" xml:space="preserve"><value>Der Download ist fehlgeschlagen: {0}</value></data>
+  <data name="Svc_ChatDownloadMirrorCatalogOnly" xml:space="preserve"><value>Ein Download-Spiegel ist konfiguriert: Nur Katalogmodelle können heruntergeladen werden (eigene Repositories benötigen die Hugging-Face-API).</value></data>
+  <data name="Svc_ChatHuggingFaceUnavailable" xml:space="preserve"><value>Hugging Face ist nicht erreichbar: {0}</value></data>
+  <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>Das Hugging-Face-Token hat ein unerwartetes Format (erwartet hf_...).</value></data>
 </root>

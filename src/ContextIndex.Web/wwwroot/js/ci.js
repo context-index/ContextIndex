@@ -234,6 +234,42 @@ const visibility = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility };
+// AI chat: Enter sends (Shift+Enter: new line), the log follows new output, code blocks of answers have copy buttons. All handlers are
+// delegated on the document, so they also work for markup that the circuit renders later (answers are rendered server-side).
+const chat = {
+    bound: false,
+    bindComposer() {
+        if (chat.bound) return;
+        chat.bound = true;
+        document.addEventListener("keydown", (event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLTextAreaElement) || !target.hasAttribute("data-ci-submit-on-enter")) return;
+            if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+            event.preventDefault();
+            if (target.form && target.value.trim().length > 0) target.form.requestSubmit();
+        });
+        document.addEventListener("click", async (event) => {
+            const button = event.target instanceof Element ? event.target.closest("[data-ci-copy-code]") : null;
+            if (!button) return;
+            const code = button.closest(".ci-md-code")?.querySelector("pre code");
+            if (!code) return;
+            const ok = await copyText(code.textContent || "");
+            if (!ok) return;
+            const label = button.textContent;
+            button.textContent = button.getAttribute("data-copied") || label;
+            setTimeout(() => { button.textContent = label; }, 1600);
+        });
+    },
+    /** Keeps the end of the chat log (and the composer) in view. */
+    scrollToEnd(id) {
+        const log = document.getElementById(id);
+        const last = log?.lastElementChild;
+        if (!last) return;
+        const rect = last.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 160 || rect.top < 0) last.scrollIntoView({ block: "end", behavior: "auto" });
+    },
+};
 
-export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility, chat };
+
+export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility, chat };

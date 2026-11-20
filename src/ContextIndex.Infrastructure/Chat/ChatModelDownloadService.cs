@@ -247,6 +247,13 @@ public sealed class ChatModelDownloadService(
     {
         var staging = StagingDirectory(resolved.ModelId);
         var partial = Path.Combine(staging, resolved.FileName + ".partial");
+        if (!progress.TryGetValue(resolved.ModelId, out var initial) || initial.State != ChatDownloadStates.Downloading)
+            Set(new ChatDownloadProgress
+            {
+                ModelId = resolved.ModelId, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Downloading, TotalBytes = resolved.SizeBytes,
+                Repository = resolved.Repository, FileName = resolved.FileName, Revision = resolved.Revision, Sha256 = resolved.Sha256,
+                StartedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow,
+            });
         try
         {
             Directory.CreateDirectory(staging);

@@ -1,0 +1,622 @@
+@page "/chat"
+@page "/chat/{ConversationId:guid}"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@implements IAsyncDisposable
+@using ContextIndex.Core.Projects
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Conversations
+@using ContextIndex.Web.Components.Shared.Chat
+@inject IJSRuntime JS
+@* AI chat over the indexed knowledge: conversations (private to the user), scope, model and budget per conversation, streamed answers with
+   validated citations and an evidence panel. Answers come from the server-side RAG pipeline (ChatService); nothing here talks to a model. *@
+
+<PageTitle>@(details?.Conversation.Title is { Length: > 0 } t ? $"{t} · {L["NavChat"]}" : L["NavChat"]) · ContextIndex</PageTitle>
+
+<div class="ci-page ci-chat-page" data-testid="chat-page">
+    <h1 class="visually-hidden" tabindex="-1">@L["NavChat"]</h1>
+    <div class="ci-chat-layout">
+        <aside class="ci-chat-list" aria-label="@L["ChatConversations"]" data-testid="chat-conversations">
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" FullWidth="true" OnClick="NewConversation" data-testid="chat-new">@L["ChatNew"]</Button>
+            @if (conversations.Count == 0)
+            {
+                <p class="ci-help">@L["ChatNoConversations"]</p>
+            }
+            <ul class="ci-chat-conversations" role="list">
+                @foreach (var conversation in conversations)
+                {
+                    <li class="ci-chat-conversation @(conversation.Id == ConversationId ? "is-active" : null)" @key="conversation.Id" data-testid="chat-conversation">
+                        <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)">
+                            <span class="ci-chat-conversation-title">@(string.IsNullOrWhiteSpace(conversation.Title) ? L["ChatUntitled"] : conversation.Title)</span>
+                            <span class="ci-chat-conversation-meta">@Ui.Relative(L, conversation.UpdatedAt) · @L["ChatMessagesCount", conversation.MessageCount]</span>
+                        </a>
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash"
+                                AriaLabel="@($"{L["ChatDelete"]}: {(string.IsNullOrWhiteSpace(conversation.Title) ? L["ChatUntitled"] : conversation.Title)}")"
+                                OnClick="() => DeleteAsync(conversation)" data-testid="chat-delete" />
+                    </li>
+                }
+            </ul>
+            @if (conversations.Count > 1)
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="DeleteAllAsync" data-testid="chat-delete-all">@L["ChatDeleteAll"]</Button>
+            }
+            @if (status is { RetentionDays: > 0 })
+            {
+                <p class="ci-help ci-chat-retention">@L["ChatRetentionNote", status.RetentionDays]</p>
+            }
+        </aside>
+
+        <section class="ci-chat-main" aria-label="@L["ChatConversation"]">
+            <header class="ci-chat-toolbar">
+                @if (details is not null && renaming)
+                {
+                    <form class="ci-chat-rename" @onsubmit="RenameAsync">
+                        <TextField Label="@L["ChatTitle"]" HideLabel="true" @bind-Value="title" MaxLength="200" Immediate="true" data-testid="chat-title-input" />
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small">@L["Save"]</Button>
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => renaming = false">@L["Cancel"]</Button>
+                    </form>
+                }
+                else
+                {
+                    <h2 class="ci-chat-title" data-testid="chat-title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
+                    @if (details is not null)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@L["ChatRename"]" OnClick="StartRename" />
+                    }
+                }
+                <div class="ci-chat-controls">
+                    <Select TValue="string" Label="@L["ChatModel"]" Value="@model" ValueChanged="ModelChangedAsync" Disabled="@(status?.Enabled != true || generating)" data-testid="chat-model">
+                        <SelectOption Value="@("")">@DefaultModelLabel</SelectOption>
+                        @foreach (var option in status?.Models ?? [])
+                        {
+                            <SelectOption Value="@option.Ref" Disabled="@(!option.Available)">@OptionLabel(option)</SelectOption>
+                        }
+                    </Select>
+                    <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders" OnClick="() => optionsOpen = !optionsOpen" aria-expanded="@(optionsOpen ? "true" : "false")"
+                            aria-controls="chat-options" data-testid="chat-options-toggle">@L["ChatOptions"]</Button>
+                </div>
+            </header>
+
+            <div class="ci-chat-scope" data-testid="chat-scope">
+                <SegmentedControl TValue="string" Label="@L["ChatScope"]" Options="ScopeOptions" Value="@scopeMode" ValueChanged="ScopeModeChangedAsync" Size="ControlSize.Small" />
+                @if (scopeMode == ChatScopeModes.Project)
+                {
+                    <Select TValue="string" Label="@L["Project"]" HideLabel="true" Value="@(selectedProjects.FirstOrDefault() ?? "")" ValueChanged="SingleProjectChangedAsync" data-testid="chat-scope-project">
+                        <SelectOption Value="@("")">@L["ChatChooseProject"]</SelectOption>
+                        @foreach (var project in projects)
+                        {
+                            <SelectOption Value="@project.Id">@project.Name</SelectOption>
+                        }
+                    </Select>
+                }
+                else if (scopeMode == ChatScopeModes.Projects)
+                {
+                    <div class="ci-chat-scope-projects" role="group" aria-label="@L["Projects"]">
+                        @foreach (var project in projects)
+                        {
+                            <Checkbox Label="@project.Name" Value="@selectedProjects.Contains(project.Id)" ValueChanged="v => ToggleProjectAsync(project.Id, v)" data-project="@project.Id" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="ci-help">@L["ChatScopeAllHint", projects.Count]</span>
+                }
+            </div>
+
+            @if (optionsOpen)
+            {
+                <div id="chat-options" class="ci-chat-options" data-testid="chat-options">
+                    <div class="ci-form-grid" style="--ci-min:170px">
+                        <NumberField TValue="double?" Label="@L["ChatTemperature"]" @bind-Value="temperature" Min="0" Max="2" Step="0.1" HelperText="@L["ChatTemperatureHint"]" />
+                        <NumberField TValue="int?" Label="@L["ChatMaxOutputTokens"]" @bind-Value="maxOutputTokens" Min="16" Max="8192" Step="16" />
+                        <NumberField TValue="int?" Label="@L["ChatContextBudget"]" @bind-Value="contextBudget" Min="256" Max="65536" Step="256" HelperText="@L["ChatContextBudgetHint"]" />
+                        <NumberField TValue="int?" Label="@L["ChatMaxEvidence"]" @bind-Value="maxEvidence" Min="1" Max="30" />
+                    </div>
+                    <div class="ci-form-actions">
+                        <Button Variant="ButtonVariant.Ghost" OnClick="ResetOptions">@L["ChatUseDefaults"]</Button>
+                        <Button Variant="ButtonVariant.Secondary" OnClick="SaveOptionsAsync" Disabled="@(details is null)" data-testid="chat-options-save">@L["Save"]</Button>
+                    </div>
+                    @if (status is not null)
+                    {
+                        <p class="ci-help">@L["ChatDefaultsHint", Format(status.Defaults.Temperature), status.Defaults.MaxOutputTokens ?? 0, status.Defaults.ContextBudgetTokens ?? 0, status.ContextLength]</p>
+                    }
+                </div>
+            }
+
+            @if (status is null)
+            {
+                @if (loadFailed)
+                {
+                    <ErrorState Message="@L["ChatLoadFailed"]" OnRetry="LoadAsync" />
+                }
+                else
+                {
+                    <Card><Skeleton Lines="5" /></Card>
+                }
+            }
+            else
+            {
+                @foreach (var warning in status.Warnings)
+                {
+                    <Callout Tone="@(status.Enabled ? Tone.Warning : Tone.Neutral)" Icon="@(status.Enabled ? Icons.Warning : Icons.Info)" Dense="true" data-testid="chat-status-warning">
+                        @L.Localize(warning)
+                        @if (CurrentScope?.IsAdministrator == true)
+                        {
+                            <a href="/admin/ai-models" class="ci-chat-admin-link">@L["ChatOpenModels"]</a>
+                        }
+                    </Callout>
+                }
+                @if (SelectedOption is { ResourceWarning: { } resource })
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.Gauge" Dense="true" data-testid="chat-resource-warning">@resource</Callout>
+                }
+                @if (SelectedOption is { Remote: true })
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.Globe" Dense="true">@L["ChatRemoteModelWarning"]</Callout>
+                }
+
+                <div class="ci-chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions" data-testid="chat-log">
+                    @if (messages.Count == 0 && !generating)
+                    {
+                        <EmptyState Icon="@Icons.Sparkle" Title="@L["ChatEmptyTitle"]" Description="@L["ChatEmptyHint"]" Compact="true" />
+                    }
+                    @foreach (var message in messages)
+                    {
+                        @if (message.Role == ChatRoles.User)
+                        {
+                            <div class="ci-chat-question" @key="message.Id" data-testid="chat-question">
+                                <span class="visually-hidden">@L["ChatYou"]:</span>
+                                <p>@message.Content</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <ChatAnswer @key="message.Id" Message="message" Selected="@(selectedMessage == message.Id ? selectedSource : null)"
+                                        OnSelect="id => SelectSource(message.Id, id)" />
+                        }
+                    }
+                    @if (generating && pending is not null)
+                    {
+                        <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" />
+                    }
+                </div>
+
+                <form class="ci-chat-composer" @onsubmit="SendAsync" data-testid="chat-composer">
+                    <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
+                    <div class="ci-control ci-control-multiline">
+                        <textarea id="chat-question" class="ci-input ci-chat-input" rows="3" maxlength="4000" placeholder="@L["ChatPlaceholder"]" @bind="question" @bind:event="oninput"
+                              disabled="@(!status.Enabled)" data-testid="chat-input" data-ci-submit-on-enter aria-describedby="chat-composer-hint"></textarea>
+                    </div>
+                    <div class="ci-chat-composer-bar">
+                        <span id="chat-composer-hint" class="ci-help">@L["ChatComposerHint"]</span>
+                        @if (generating)
+                        {
+                            <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="StopAsync" data-testid="chat-stop">@L["ChatStop"]</Button>
+                        }
+                        else
+                        {
+                            <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Send" Disabled="@(!CanSend)" data-testid="chat-send">@L["ChatSend"]</Button>
+                        }
+                    </div>
+                </form>
+            }
+        </section>
+
+        <aside class="ci-chat-evidence" aria-label="@L["Evidence"]" data-testid="chat-evidence">
+            <EvidencePanel Title="@L["ChatEvidenceTitle"]" EmptyText="@L["ChatEvidenceEmpty"]">
+                <ChildContent>
+                    @if (EvidenceMessage is { } shown && shown.Evidence.Count > 0)
+                    {
+                        <TokenBudgetMeter Label="@L["ChatContextUsed"]" Used="@shown.Evidence.Sum(e => (long)e.EstimatedTokens)"
+                                          Budget="@(details?.Options.ContextBudgetTokens ?? status?.Defaults.ContextBudgetTokens ?? 3000)" Unit="@L["ChatTokensUnit"]" />
+                        <ol class="ci-chat-evidence-list" role="list">
+                            @foreach (var evidence in shown.Evidence)
+                            {
+                                var active = selectedSource == evidence.Id;
+                                <li class="ci-chat-evidence-item @(active ? "is-selected" : null)" @key="evidence.Id" data-testid="chat-evidence-item" data-source="@evidence.Id">
+                                    <div class="ci-chat-evidence-head">
+                                        <Badge Tone="Tone.Accent" Mono="true">@evidence.Id</Badge>
+                                        <Badge Tone="@(evidence.MatchedBy == "relationship" ? Tone.Violet : Tone.Neutral)">@MatchLabel(evidence.MatchedBy)</Badge>
+                                        @if (evidence.Redacted)
+                                        {
+                                            <Badge Tone="Tone.Warning" Icon="@Icons.Lock" Title="@L["ChatRedactedHint"]">@L["ChatRedacted"]</Badge>
+                                        }
+                                        @if (evidence.Truncated)
+                                        {
+                                            <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
+                                        }
+                                        @if (evidence.Uncommitted)
+                                        {
+                                            <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit">@L["Uncommitted"]</Badge>
+                                        }
+                                    </div>
+                                    <SourceRef Project="@evidence.ProjectId" Path="@($"{evidence.Source}/{evidence.Path}")" StartLine="@evidence.StartLine" EndLine="@evidence.EndLine"
+                                               Commit="@evidence.Commit" State="@evidence.Branch" Href="@Ui.DocumentUrl(evidence.DocumentId, evidence.StartLine)" />
+                                    @if (!string.IsNullOrEmpty(evidence.Reason))
+                                    {
+                                        <p class="ci-help">@L["ChatExpansionReason", evidence.Reason]</p>
+                                    }
+                                    @if (active)
+                                    {
+                                        <CodeBlock Code="@evidence.Text" LineNumbers="true" StartLine="@evidence.StartLine" Copy="false" MaxHeight="320px"
+                                                   AriaLabel="@($"{evidence.Id}: {evidence.Path}")" TestId="chat-evidence-text" />
+                                    }
+                                    <div class="ci-cluster">
+                                        <Button Href="@Ui.DocumentUrl(evidence.DocumentId, evidence.StartLine)" Size="ControlSize.Small" Icon="@Icons.Brackets">@L["OpenAtLine", evidence.StartLine]</Button>
+                                        @if (!active)
+                                        {
+                                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Eye" OnClick="() => SelectSource(shown.Id, evidence.Id)">@L["ChatShowExcerpt"]</Button>
+                                        }
+                                        <CopyButton Text="@evidence.Citation" Label="@L["CopyCitation"]" Variant="ButtonVariant.Ghost" />
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </ChildContent>
+            </EvidencePanel>
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public Guid? ConversationId { get; set; }
+
+    private ChatStatus? status;
+    private bool loadFailed;
+    private IReadOnlyList<ChatConversationSummary> conversations = [];
+    private ChatConversationDetails? details;
+    private List<ChatMessageView> messages = [];
+    private IReadOnlyList<Project> projects = [];
+    private string scopeMode = ChatScopeModes.All;
+    private List<string> selectedProjects = [];
+    private string model = "";
+    private string? question;
+    private bool optionsOpen;
+    private double? temperature;
+    private int? maxOutputTokens;
+    private int? contextBudget;
+    private int? maxEvidence;
+    private bool renaming;
+    private string? title;
+
+    private bool generating;
+    private ChatMessageView? pending;
+    private string streamingText = "";
+    private string? phase;
+    private int? queuePosition;
+    private CancellationTokenSource? stop;
+    private long selectedMessage;
+    private string? selectedSource;
+    private Guid? loadedConversation;
+    private DateTime lastRender;
+
+    private bool CanSend => status?.Enabled == true && !generating && !string.IsNullOrWhiteSpace(question)
+                            && (scopeMode == ChatScopeModes.All || selectedProjects.Count > 0);
+
+    private ChatModelOption? SelectedOption => status?.Models.FirstOrDefault(m => m.Ref == (string.IsNullOrEmpty(model) ? status.DefaultModel : model));
+
+    private string DefaultModelLabel => status?.DefaultModel is { } name
+        ? L["ChatDefaultModelNamed", status.Models.FirstOrDefault(m => m.Ref == name)?.DisplayName ?? name]
+        : L["ChatDefaultModelNone"];
+
+    private ChatMessageView? EvidenceMessage => messages.FirstOrDefault(m => m.Id == selectedMessage)
+                                                ?? (generating ? pending : null)
+                                                ?? messages.LastOrDefault(m => m.Role == ChatRoles.Assistant);
+
+    private string? PhaseText => phase switch
+    {
+        "retrieving" => L["ChatPhaseRetrieving"].Value,
+        "queued" => L["ChatPhaseQueued", queuePosition ?? 1].Value,
+        "generating" => L["ChatPhaseGenerating"].Value,
+        _ => null,
+    };
+
+    private IReadOnlyList<UiOption<string>> ScopeOptions =>
+    [
+        new(ChatScopeModes.All, L["ChatScopeAll"]),
+        new(ChatScopeModes.Project, L["ChatScopeProject"]),
+        new(ChatScopeModes.Projects, L["ChatScopeProjects"]),
+    ];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (status is null || loadedConversation == ConversationId) return;
+        await LoadConversationAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try { await JS.InvokeVoidAsync("ci.chat.bindComposer"); }
+            catch (JSException) { }
+            catch (JSDisconnectedException) { }
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        loadFailed = false;
+        var ok = await TryAsync(async () =>
+        {
+            status = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().GetStatusAsync(scope, ct));
+            conversations = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().ListAsync(scope, ct));
+            projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct));
+        });
+        if (!ok)
+        {
+            loadFailed = true;
+            return;
+        }
+        if (Shell.CurrentProjectId is { } current && projects.Any(p => p.Id == current) && ConversationId is null)
+        {
+            scopeMode = ChatScopeModes.Project;
+            selectedProjects = [current];
+        }
+        await LoadConversationAsync();
+    }
+
+    private async Task LoadConversationAsync()
+    {
+        loadedConversation = ConversationId;
+        selectedMessage = 0;
+        selectedSource = null;
+        renaming = false;
+        if (ConversationId is not { } id)
+        {
+            details = null;
+            messages = [];
+            return;
+        }
+        await TryAsync(async () =>
+        {
+            details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().GetAsync(scope, id, ct));
+            messages = details.Messages.ToList();
+            scopeMode = details.Conversation.ScopeMode;
+            selectedProjects = details.Conversation.ProjectIds.ToList();
+            model = details.Conversation.Model ?? "";
+            temperature = details.Options.Temperature;
+            maxOutputTokens = details.Options.MaxOutputTokens;
+            contextBudget = details.Options.ContextBudgetTokens;
+            maxEvidence = details.Options.MaxEvidence;
+        });
+        if (details is null) Navigation.NavigateTo("/chat");
+        await ScrollToEndAsync();
+    }
+
+    private void NewConversation()
+    {
+        if (generating) return;
+        Navigation.NavigateTo("/chat");
+    }
+
+    private ChatGenerationOptions CurrentOptions() => new()
+    {
+        Temperature = temperature, MaxOutputTokens = maxOutputTokens, ContextBudgetTokens = contextBudget, MaxEvidence = maxEvidence,
+    };
+
+    private async Task<bool> EnsureConversationAsync()
+    {
+        if (details is not null) return true;
+        return await TryAsync(async () =>
+        {
+            details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().CreateAsync(scope, new CreateConversationRequest
+            {
+                Model = string.IsNullOrEmpty(model) ? null : model, ScopeMode = scopeMode, ProjectIds = selectedProjects,
+                Options = temperature is null && maxOutputTokens is null && contextBudget is null && maxEvidence is null ? null : CurrentOptions(),
+            }, ct));
+            loadedConversation = details.Conversation.Id;
+            ConversationId = details.Conversation.Id;
+        });
+    }
+
+    private async Task SendAsync()
+    {
+        if (!CanSend) return;
+        var text = question!.Trim();
+        if (!await EnsureConversationAsync() || details is null) return;
+        var id = details.Conversation.Id;
+        question = "";
+        generating = true;
+        phase = "retrieving";
+        streamingText = "";
+        queuePosition = null;
+        pending = new ChatMessageView { Id = 0, Role = ChatRoles.Assistant, Content = "", Status = "streaming", Model = SelectedOption?.Ref };
+        selectedMessage = 0;
+        selectedSource = null;
+        stop = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
+        // Optimistic question; replaced by the stored one when the stream starts.
+        messages.Add(new ChatMessageView { Id = -1, Role = ChatRoles.User, Content = text, Status = ChatMessageStatus.Complete });
+        StateHasChanged();
+        await ScrollToEndAsync();
+        var replaceUrl = ConversationId is not null && !Navigation.Uri.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase);
+        if (replaceUrl) Navigation.NavigateTo($"/chat/{id}", new NavigationOptions { ReplaceHistoryEntry = true });
+        var ok = await TryAsync(async () =>
+        {
+            await ExecuteAsync(async (sp, scope, ct) =>
+            {
+                var service = sp.Get<ChatService>();
+                await foreach (var item in service.AskAsync(scope, id, new AskRequest { Question = text }, stop.Token))
+                    await HandleAsync(item);
+            });
+        });
+        if (!ok) messages.RemoveAll(m => m.Id == -1);
+        generating = false;
+        pending = null;
+        phase = null;
+        stop?.Dispose();
+        stop = null;
+        await RefreshListAsync();
+        StateHasChanged();
+        await ScrollToEndAsync();
+    }
+
+    private async Task HandleAsync(ChatStreamEvent item)
+    {
+        switch (item.Type)
+        {
+            case ChatStreamEventTypes.Started when item.Message is { } stored:
+                var optimistic = messages.FindIndex(m => m.Id == -1);
+                if (optimistic >= 0) messages[optimistic] = stored;
+                else messages.Add(stored);
+                break;
+            case ChatStreamEventTypes.Evidence:
+                pending = pending! with { Evidence = item.Evidence ?? [], Warnings = item.Warnings ?? [] };
+                break;
+            case ChatStreamEventTypes.Queued:
+                phase = "queued";
+                queuePosition = item.QueuePosition;
+                break;
+            case ChatStreamEventTypes.Generating:
+                phase = "generating";
+                break;
+            case ChatStreamEventTypes.Token:
+                streamingText += item.Text;
+                if ((DateTime.UtcNow - lastRender).TotalMilliseconds < 80) return;
+                break;
+            case ChatStreamEventTypes.Done or ChatStreamEventTypes.Error:
+                if (item.Message is { } answer)
+                {
+                    messages.Add(answer);
+                    selectedMessage = answer.Id;
+                }
+                else if (item.Error is { } error) Toast.Error(L.Localize(error));
+                generating = false;
+                break;
+        }
+        lastRender = DateTime.UtcNow;
+        await InvokeAsync(StateHasChanged);
+        if (item.Type is ChatStreamEventTypes.Token or ChatStreamEventTypes.Done or ChatStreamEventTypes.Error) await ScrollToEndAsync();
+    }
+
+    private async Task StopAsync()
+    {
+        if (stop is not null) await stop.CancelAsync();
+    }
+
+    private async Task RefreshListAsync() =>
+        await TryAsync(async () => conversations = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().ListAsync(scope, ct)));
+
+    private void SelectSource(long messageId, string source)
+    {
+        selectedMessage = messageId;
+        selectedSource = source;
+    }
+
+    private async Task UpdateConversationAsync(UpdateConversationRequest request)
+    {
+        if (details is null) return;
+        var id = details.Conversation.Id;
+        await TryAsync(async () =>
+        {
+            details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().UpdateAsync(scope, id, request, ct));
+            await RefreshListAsync();
+        });
+    }
+
+    private async Task ModelChangedAsync(string? value)
+    {
+        model = value ?? "";
+        await UpdateConversationAsync(new UpdateConversationRequest { Model = model });
+    }
+
+    private async Task ScopeModeChangedAsync(string? value)
+    {
+        scopeMode = value ?? ChatScopeModes.All;
+        if (scopeMode == ChatScopeModes.Project && selectedProjects.Count > 1) selectedProjects = [selectedProjects[0]];
+        if (scopeMode == ChatScopeModes.All) await UpdateConversationAsync(new UpdateConversationRequest { ScopeMode = scopeMode, ProjectIds = [] });
+        else if (selectedProjects.Count > 0) await UpdateConversationAsync(new UpdateConversationRequest { ScopeMode = scopeMode, ProjectIds = selectedProjects });
+    }
+
+    private async Task SingleProjectChangedAsync(string? value)
+    {
+        selectedProjects = string.IsNullOrEmpty(value) ? [] : [value];
+        if (selectedProjects.Count > 0) await UpdateConversationAsync(new UpdateConversationRequest { ScopeMode = scopeMode, ProjectIds = selectedProjects });
+    }
+
+    private async Task ToggleProjectAsync(string id, bool selected)
+    {
+        if (selected && !selectedProjects.Contains(id)) selectedProjects.Add(id);
+        if (!selected) selectedProjects.Remove(id);
+        if (selectedProjects.Count > 0) await UpdateConversationAsync(new UpdateConversationRequest { ScopeMode = scopeMode, ProjectIds = selectedProjects });
+    }
+
+    private async Task SaveOptionsAsync()
+    {
+        await UpdateConversationAsync(new UpdateConversationRequest { Options = CurrentOptions() });
+        if (details is not null) Toast.Success(L["ChatOptionsSaved"]);
+    }
+
+    private void ResetOptions()
+    {
+        temperature = null;
+        maxOutputTokens = null;
+        contextBudget = null;
+        maxEvidence = null;
+    }
+
+    private void StartRename()
+    {
+        title = details?.Conversation.Title;
+        renaming = true;
+    }
+
+    private async Task RenameAsync()
+    {
+        if (string.IsNullOrWhiteSpace(title)) return;
+        await UpdateConversationAsync(new UpdateConversationRequest { Title = title });
+        renaming = false;
+    }
+
+    private async Task DeleteAsync(ChatConversationSummary conversation)
+    {
+        var name = string.IsNullOrWhiteSpace(conversation.Title) ? L["ChatUntitled"].Value : conversation.Title;
+        if (!await Confirm.AskAsync(L["ChatDeleteTitle"], L["ChatDeleteMessage", name], L["ChatDelete"])) return;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ChatService>().DeleteAsync(scope, conversation.Id, ct)), L["ChatDeleted"]))
+        {
+            await RefreshListAsync();
+            if (conversation.Id == ConversationId) Navigation.NavigateTo("/chat");
+        }
+    }
+
+    private async Task DeleteAllAsync()
+    {
+        if (!await Confirm.AskAsync(L["ChatDeleteAllTitle"], L["ChatDeleteAllMessage", conversations.Count], L["ChatDeleteAll"])) return;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ChatService>().DeleteAllAsync(scope, ct)), L["ChatDeleted"]))
+        {
+            await RefreshListAsync();
+            Navigation.NavigateTo("/chat");
+        }
+    }
+
+    private async Task ScrollToEndAsync()
+    {
+        try { await JS.InvokeVoidAsync("ci.chat.scrollToEnd", "chat-log"); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private string OptionLabel(ChatModelOption option) =>
+        option.Available ? option.DisplayName : $"{option.DisplayName} · {L["ChatUnavailable"]}";
+
+    private string MatchLabel(string matchedBy) => matchedBy switch
+    {
+        "hybrid" => L["ModeHybrid"],
+        "semantic" => L["ModeSemantic"],
+        "keyword" => L["ModeKeyword"],
+        "relationship" => L["ChatMatchRelationship"],
+        _ => matchedBy,
+    };
+
+    private static string Format(double? value) => value?.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture) ?? "–";
+
+    public async ValueTask DisposeAsync()
+    {
+        if (stop is not null) await stop.CancelAsync();
+    }
+}

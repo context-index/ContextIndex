@@ -81,6 +81,13 @@
     --ci-code-bg: #0A0D12;
     --ci-code-text: #D7DCE5;
     --ci-line-number: #838CA0;
+    /* Syntax highlighting of code in chat answers (>= 4.5:1 on code-bg and surface-3). */
+    --ci-code-keyword: #C4B2FF;
+    --ci-code-string: #8FD9A8;
+    --ci-code-comment: #8A93A6;
+    --ci-code-number: #F5C76B;
+    --ci-code-type: #7CB4FF;
+    --ci-code-attr: #5EEAD4;
     --ci-line-highlight: rgba(245, 199, 107, 0.12);
     --ci-mark-bg: rgba(94, 234, 212, 0.16);
     --ci-mark-text: #E6E8EE;
@@ -165,6 +172,12 @@
     --ci-code-bg: #F5F7FA;
     --ci-code-text: #1B2230;
     --ci-line-number: #5F6879;
+    --ci-code-keyword: #6D3FD1;
+    --ci-code-string: #1E7A3C;
+    --ci-code-comment: #5F6879;
+    --ci-code-number: #8A5A00;
+    --ci-code-type: #1F5FBF;
+    --ci-code-attr: #0E6E64;
     --ci-line-highlight: rgba(183, 121, 31, 0.14);
     --ci-mark-bg: rgba(11, 127, 112, 0.14);
     --ci-mark-text: #0F1420;

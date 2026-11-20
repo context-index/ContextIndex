@@ -1,0 +1,40 @@
+.ci-ai-status { display: flex; flex-direction: column; gap: 12px; }
+.ci-ai-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; }
+.ci-ai-facts > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-ai-facts dt { font-size: 11.5px; color: var(--ci-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ci-ai-facts dd { margin: 0; font-size: var(--ci-text-sm); color: var(--ci-text-strong); overflow-wrap: anywhere; }
+
+.ci-ai-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+.ci-page ::deep .ci-ai-installed { border-color: var(--ci-success-border); }
+.ci-ai-name { font-size: var(--ci-text-md); margin: 0; overflow-wrap: anywhere; }
+.ci-ai-specs { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; font-size: 12.5px; }
+.ci-ai-specs > div { min-width: 0; }
+.ci-ai-specs dt { color: var(--ci-text-muted); font-size: 11.5px; }
+.ci-ai-specs dd { margin: 0; color: var(--ci-text); overflow-wrap: anywhere; }
+::deep .ci-ai-download { display: flex; flex-direction: column; gap: 6px; }
+
+.ci-ai-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.ci-ai-search ::deep .ci-field { flex: 1 1 280px; }
+.ci-ai-hits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px; }
+.ci-ai-hit {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-inset);
+    color: var(--ci-text);
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.ci-ai-hit:hover, .ci-ai-hit.is-active { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); }
+.ci-ai-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ci-ai-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-ai-file-name { flex: 1 1 260px; overflow-wrap: anywhere; }
+.ci-ai-unsupported { color: var(--ci-text-muted); }
+.ci-ai-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.ci-ai-project-add { align-items: flex-end; }
