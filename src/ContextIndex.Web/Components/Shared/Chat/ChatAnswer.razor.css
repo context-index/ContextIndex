@@ -1,0 +1,133 @@
+.ci-chat-answer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--ci-radius-lg);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface);
+    min-width: 0;
+}
+.ci-chat-answer.is-streaming { border-color: var(--ci-accent-soft-border); }
+.ci-chat-answer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ci-chat-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--ci-accent-soft);
+    border: 1px solid var(--ci-accent-soft-border);
+    color: var(--ci-accent-text);
+}
+.ci-chat-who { font-weight: 600; color: var(--ci-text-strong); font-size: var(--ci-text-sm); }
+.ci-chat-typing { color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+.ci-chat-typing::after { content: " …"; }
+
+.ci-chat-markdown { color: var(--ci-text); line-height: 1.6; overflow-wrap: anywhere; min-width: 0; }
+.ci-chat-markdown ::deep p { margin: 0 0 .7em; }
+.ci-chat-markdown ::deep p:last-child { margin-bottom: 0; }
+.ci-chat-markdown ::deep ul, .ci-chat-markdown ::deep ol { margin: 0 0 .7em; padding-left: 1.4em; }
+.ci-chat-markdown ::deep li { margin: .15em 0; }
+.ci-chat-markdown ::deep h3, .ci-chat-markdown ::deep h4, .ci-chat-markdown ::deep h5, .ci-chat-markdown ::deep h6 {
+    font-size: var(--ci-text-md);
+    margin: .9em 0 .4em;
+    color: var(--ci-text-strong);
+}
+.ci-chat-markdown ::deep blockquote { margin: 0 0 .7em; padding: 4px 12px; border-left: 3px solid var(--ci-border-strong); color: var(--ci-text-2); }
+.ci-chat-markdown ::deep table { border-collapse: collapse; margin: 0 0 .7em; display: block; overflow-x: auto; max-width: 100%; }
+.ci-chat-markdown ::deep th, .ci-chat-markdown ::deep td { border: 1px solid var(--ci-border); padding: 4px 8px; text-align: left; }
+.ci-chat-markdown ::deep code {
+    font-family: var(--ci-font-mono);
+    font-size: .9em;
+    background: var(--ci-code-bg);
+    border: 1px solid var(--ci-border-subtle);
+    border-radius: var(--ci-radius-sm);
+    padding: 1px 5px;
+}
+.ci-chat-markdown ::deep .ci-md-code { margin: 0 0 .8em; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); background: var(--ci-code-bg); overflow: hidden; }
+.ci-chat-markdown ::deep .ci-md-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px 4px 12px;
+    border-bottom: 1px solid var(--ci-border-subtle);
+    font-size: 11.5px;
+    color: var(--ci-text-muted);
+}
+.ci-chat-markdown ::deep .ci-md-code-lang { font-family: var(--ci-font-mono); text-transform: lowercase; }
+.ci-chat-markdown ::deep .ci-md-copy {
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: var(--ci-radius-sm);
+    border: 1px solid var(--ci-border-strong);
+    background: transparent;
+    color: var(--ci-text-2);
+    font-size: 12px;
+    cursor: pointer;
+}
+.ci-chat-markdown ::deep .ci-md-copy:hover { color: var(--ci-text-strong); border-color: var(--ci-control-border); }
+.ci-chat-markdown ::deep pre { margin: 0; padding: 10px 12px; overflow-x: auto; max-height: 480px; }
+.ci-chat-markdown ::deep pre code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.55; color: var(--ci-code-text); white-space: pre; }
+.ci-chat-markdown ::deep .tok-k { color: var(--ci-code-keyword); }
+.ci-chat-markdown ::deep .tok-s { color: var(--ci-code-string); }
+.ci-chat-markdown ::deep .tok-c { color: var(--ci-code-comment); font-style: italic; }
+.ci-chat-markdown ::deep .tok-n { color: var(--ci-code-number); }
+.ci-chat-markdown ::deep .tok-t { color: var(--ci-code-type); }
+.ci-chat-markdown ::deep .tok-a { color: var(--ci-code-attr); }
+.ci-chat-markdown ::deep .ci-cites { white-space: nowrap; }
+.ci-chat-markdown ::deep .ci-cite {
+    display: inline-block;
+    margin: 0 1px;
+    padding: 0 5px;
+    border-radius: var(--ci-radius-pill);
+    font-family: var(--ci-font-mono);
+    font-size: 11px;
+    line-height: 17px;
+    vertical-align: 1px;
+    text-decoration: none;
+    background: var(--ci-accent-soft);
+    border: 1px solid var(--ci-accent-soft-border);
+    color: var(--ci-accent-text);
+}
+.ci-chat-markdown ::deep a.ci-cite:hover, .ci-chat-markdown ::deep a.ci-cite:focus-visible { background: var(--ci-selected); color: var(--ci-text-strong); }
+.ci-chat-markdown ::deep .ci-cite-invalid {
+    background: var(--ci-warning-soft);
+    border: 1px dashed var(--ci-warning-strong-border);
+    color: var(--ci-warning-text);
+    cursor: help;
+}
+
+.ci-chat-sources { border-top: 1px solid var(--ci-border-subtle); padding-top: 10px; }
+.ci-chat-sources-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ci-text-muted); margin: 0 0 6px; }
+.ci-chat-source-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ci-chat-source { display: flex; align-items: center; gap: 6px; border-radius: var(--ci-radius-sm); scroll-margin-top: 80px; }
+.ci-chat-source:target, .ci-chat-source.is-selected { background: var(--ci-selected); outline: 1px solid var(--ci-accent-soft-border); }
+.ci-chat-source-select {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ci-text);
+    text-align: left;
+    cursor: pointer;
+    border-radius: var(--ci-radius-sm);
+}
+.ci-chat-source-select:hover { background: var(--ci-hover); }
+.ci-chat-source-id { flex: none; font-family: var(--ci-font-mono); font-size: 11.5px; color: var(--ci-accent-text); min-width: 26px; }
+.ci-chat-source-path { font-size: 12px; color: var(--ci-text-2); overflow-wrap: anywhere; }
+.ci-chat-source:not(.is-cited) .ci-chat-source-path { color: var(--ci-text-muted); }
+.ci-chat-source-note { flex: none; font-size: 11px; color: var(--ci-text-muted); }
+.ci-chat-source-open { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--ci-radius-sm); color: var(--ci-text-2); }
+.ci-chat-source-open:hover { background: var(--ci-hover); color: var(--ci-text-strong); }
+
+.ci-chat-answer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ci-chat-metrics { font-size: 11.5px; color: var(--ci-text-muted); }
+.ci-chat-warnings { font-size: 12px; color: var(--ci-warning-text); }
+.ci-chat-warnings summary { cursor: pointer; }
+.ci-chat-warnings ul { margin: 4px 0 0; padding-left: 1.2em; color: var(--ci-text-2); }

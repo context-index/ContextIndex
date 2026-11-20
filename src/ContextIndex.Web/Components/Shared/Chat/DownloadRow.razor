@@ -1,0 +1,52 @@
+@using ContextIndex.Infrastructure.Chat
+@inject IStringLocalizer<SharedResource> L
+@* Progress of one model download with its actions (cancel keeps the partial file; resume continues it; discard removes it). *@
+<div class="ci-ai-download" data-testid="ai-download-progress" data-state="@Download.State" data-model="@Download.ModelId">
+    @switch (Download.State)
+    {
+        case ChatDownloadStates.Downloading:
+            <ProgressBar Value="@(Download.Fraction * 100)" Label="@L["AiDownloading", Download.DisplayName]"
+                         ValueText="@L["AiProgressValue", Ui.Bytes(Download.BytesReceived), Ui.Bytes(Download.TotalBytes), (Download.Fraction * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)]" TestId="ai-progress" />
+            @if (Download.Resumed)
+            {
+                <span class="ci-help">@L["AiResumed"]</span>
+            }
+            <div class="ci-cluster">
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="OnCancel" data-testid="ai-download-cancel">@L["Cancel"]</Button>
+            </div>
+            break;
+        case ChatDownloadStates.Verifying:
+            <ProgressBar Value="@null" Label="@L["AiVerifying", Download.DisplayName]" TestId="ai-progress" />
+            break;
+        case ChatDownloadStates.Paused:
+            <StatusChip Kind="StatusKind.Cancelled" Label="@L["AiPaused"]" Detail="@L["AiProgressValue", Ui.Bytes(Download.BytesReceived), Ui.Bytes(Download.TotalBytes), (Download.Fraction * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)]" />
+            <div class="ci-cluster">
+                @if (OnResume.HasDelegate)
+                {
+                    <Button Size="ControlSize.Small" Icon="@Icons.Play" OnClick="OnResume" data-testid="ai-download-resume">@L["AiResume"]</Button>
+                }
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="OnDiscard" data-testid="ai-download-discard">@L["AiDiscard"]</Button>
+            </div>
+            break;
+        case ChatDownloadStates.Failed:
+            <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="ai-download-error">@L["AiDownloadFailedDetail", Download.DisplayName, L.Localize(Download.Error)]</Callout>
+            <div class="ci-cluster">
+                @if (OnResume.HasDelegate)
+                {
+                    <Button Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="OnResume">@L["AiRetry"]</Button>
+                }
+                @if (Download.Resumable)
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="OnDiscard">@L["AiDiscard"]</Button>
+                }
+            </div>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChatDownloadProgress Download { get; set; } = default!;
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+    [Parameter] public EventCallback OnResume { get; set; }
+}

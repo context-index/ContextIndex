@@ -80,6 +80,26 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
     }
 
     [Fact]
+    public void Chat_and_model_administration_need_a_browser_session_and_are_documented()
+    {
+        var operations = Operations().ToList();
+        var chat = operations.Where(o => o.Path.StartsWith("/api/v1/chat", StringComparison.Ordinal) || o.Path.StartsWith("/api/v1/admin/chat", StringComparison.Ordinal)).ToList();
+        Assert.True(chat.Count >= 20, $"only {chat.Count} chat operations");
+        foreach (var (key, _, operation) in chat)
+        {
+            Assert.Equal(["Cookie"], Schemes(operation));
+            Assert.True(operation.TryGetProperty("summary", out _), key);
+        }
+        var stream = operations.Single(o => o.Key == "POST /api/v1/chat/conversations/{id}/messages").Operation.GetProperty("responses").GetProperty("200");
+        Assert.True(stream.GetProperty("content").TryGetProperty("text/event-stream", out _));
+        foreach (var key in new[] { "GET /api/v1/admin/chat/models", "POST /api/v1/admin/chat/downloads", "DELETE /api/v1/admin/chat/models/{modelId}", "PUT /api/v1/admin/chat/settings",
+                     "GET /api/v1/admin/chat/health", "GET /api/v1/admin/chat/huggingface/search", "PUT /api/v1/admin/chat/secrets/{name}", "POST /api/v1/chat/conversations/{id}/stop" })
+            Assert.Contains(operations, o => o.Key == key);
+        Assert.Contains("ChatModelsOverview", operations.Single(o => o.Key == "GET /api/v1/admin/chat/models").Operation.GetProperty("responses").GetProperty("200")
+            .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+    }
+
+    [Fact]
     public void Api_operations_document_problem_responses_and_typed_results()
     {
         foreach (var (key, path, operation) in Operations().Where(o => o.Path.StartsWith("/api/v1/", StringComparison.Ordinal) && !Anonymous.Contains(o.Key)))

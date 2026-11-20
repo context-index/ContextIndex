@@ -11,6 +11,7 @@
     <ProjectReference Include="..\ContextIndex.Mcp\ContextIndex.Mcp.csproj" />
     <ProjectReference Include="..\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
     <ProjectReference Include="..\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
+    <ProjectReference Include="..\ContextIndex.Infrastructure.LlamaCpp\ContextIndex.Infrastructure.LlamaCpp.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

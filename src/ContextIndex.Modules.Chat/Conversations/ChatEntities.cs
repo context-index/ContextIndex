@@ -1,0 +1,91 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Modules.Chat.Conversations;
+
+/// <summary>Which projects a conversation retrieves evidence from.</summary>
+public static class ChatScopeModes
+{
+    /// <summary>Exactly one project.</summary>
+    public const string Project = "project";
+    /// <summary>An explicit list of projects.</summary>
+    public const string Projects = "projects";
+    /// <summary>Every project the user can read at the time of each question.</summary>
+    public const string All = "all";
+
+    public static bool IsValid(string? mode) => mode is Project or Projects or All;
+}
+
+public static class ChatRoles
+{
+    public const string User = "user";
+    public const string Assistant = "assistant";
+}
+
+/// <summary>Outcome of an assistant message.</summary>
+public static class ChatMessageStatus
+{
+    public const string Complete = "complete";
+    /// <summary>The user stopped the generation; the partial answer is kept.</summary>
+    public const string Stopped = "stopped";
+    public const string Error = "error";
+    /// <summary>Retrieval found no evidence: the model was not asked (nothing to ground an answer in).</summary>
+    public const string NoEvidence = "no-evidence";
+}
+
+/// <summary>
+/// A chat conversation. Conversations belong to exactly one user and are never visible to others (administrators included):
+/// every query filters by <see cref="UserId"/>.
+/// </summary>
+public sealed class ChatConversation
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string UserId { get; set; } = "";
+    public string Title { get; set; } = "";
+    /// <summary>Model reference (<c>local:&lt;id&gt;</c>, <c>ollama:&lt;name&gt;</c>, <c>openai:&lt;name&gt;</c>); null = the default model at question time.</summary>
+    public string? Model { get; set; }
+    public string ScopeMode { get; set; } = ChatScopeModes.All;
+    /// <summary>JSON array of project ids (scope modes project/projects).</summary>
+    public string ProjectIdsJson { get; set; } = "[]";
+    /// <summary>JSON of <see cref="ChatGenerationOptions"/> overrides (null values = server defaults).</summary>
+    public string? OptionsJson { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public List<ChatMessage> Messages { get; set; } = [];
+}
+
+/// <summary>A question or an answer. Evidence and citations are stored with the answer so the history can be reviewed later.</summary>
+public sealed class ChatMessage
+{
+    public long Id { get; set; }
+    public Guid ConversationId { get; set; }
+    public string Role { get; set; } = ChatRoles.User;
+    public string Content { get; set; } = "";
+    public string Status { get; set; } = ChatMessageStatus.Complete;
+    public string? Error { get; set; }
+    /// <summary>Model reference that produced an assistant message.</summary>
+    public string? Model { get; set; }
+    /// <summary>JSON array of the evidence items given to the model (<see cref="ChatEvidence"/>).</summary>
+    public string? EvidenceJson { get; set; }
+    /// <summary>JSON array of the validated citations (<see cref="ChatCitation"/>).</summary>
+    public string? CitationsJson { get; set; }
+    /// <summary>JSON array of citation markers in the answer that did not match any evidence item.</summary>
+    public string? InvalidCitationsJson { get; set; }
+    /// <summary>JSON array of warnings (partial search, unavailable semantic search, truncated context, ...).</summary>
+    public string? WarningsJson { get; set; }
+    /// <summary>JSON array of the project ids the evidence was retrieved from.</summary>
+    public string? ProjectIdsJson { get; set; }
+    public int PromptTokens { get; set; }
+    public int CompletionTokens { get; set; }
+    public int DurationMs { get; set; }
+    /// <summary>Time to the first generated token.</summary>
+    public int FirstTokenMs { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>Persistence port of the chat module (implemented by the management database context).</summary>
+public interface IChatDb
+{
+    DbSet<ChatConversation> ChatConversations { get; }
+    DbSet<ChatMessage> ChatMessages { get; }
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

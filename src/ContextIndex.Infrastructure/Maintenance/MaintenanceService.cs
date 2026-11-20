@@ -41,6 +41,8 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
         var vectors = await scope.ServiceProvider.GetRequiredService<IKnowledgeIndexWriter>().PruneEmbeddingsAsync(activeModels, cancellationToken);
         logger.LogInformation("Maintenance removed {Usage} usage events, {Audit} audit events, {Diagnostics} diagnostics and {Vectors} unused vectors",
             usage, audit, diagnostics, vectors);
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.Chat.Conversations.ChatRetentionService>() is { } chat)
+            await chat.PurgeAsync(now, cancellationToken);
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.Monitoring.MonitoringMaintenance>() is { } monitoring)
         {
             var cleaned = await monitoring.RunAsync(cancellationToken);

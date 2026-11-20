@@ -1,0 +1,728 @@
+@page "/admin/ai-models"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Projects
+@using ContextIndex.Infrastructure.Chat
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Models
+@using ContextIndex.Modules.Chat.Runtime
+@using ContextIndex.Web.Components.Shared.Chat
+@inject ChatModelDownloadService DownloadEvents
+@* Administration → Local AI models: the chat switch and settings, the curated GGUF catalog (pinned revisions and SHA-256, licenses, memory
+   estimates), downloads with license acceptance, progress, cancel/resume and verification, Hugging Face search and links, installed models,
+   the shared runtime's health and the optional local/remote endpoints. Everything shown is real state; nothing is downloaded or loaded
+   without an explicit action. *@
+
+<PageTitle>@L["NavAiModels"] · ContextIndex</PageTitle>
+
+<div class="ci-page ci-stack-lg" data-testid="ai-models-page">
+    <PageHeader Title="@L["NavAiModels"]" Subtitle="@L["AiSubtitle"]">
+        <Button Href="/chat" Variant="ButtonVariant.Secondary" Icon="@Icons.Chat">@L["AiOpenChat"]</Button>
+    </PageHeader>
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">@announcement</div>
+
+    @if (overview is null)
+    {
+        @if (loadFailed)
+        {
+            <ErrorState Message="@L["AiLoadFailed"]" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        @if (!overview.AllowedByConfiguration)
+        {
+            <Callout Tone="Tone.Neutral" Icon="@Icons.Ban" data-testid="ai-disabled-by-config">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatDisabledByConfiguration)</Callout>
+        }
+
+        <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" data-testid="ai-status">
+            <div class="ci-ai-status">
+                <Checkbox Switch="true" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
+                          Disabled="@(!overview.AllowedByConfiguration)" data-testid="ai-enable" />
+                <dl class="ci-ai-facts">
+                    <div><dt>@L["AiDefaultModel"]</dt><dd data-testid="ai-default-model">@(settings.DefaultModel ?? L["AiNoneSelected"])</dd></div>
+                    <div><dt>@L["AiLoadedModel"]</dt><dd class="ci-mono" data-testid="ai-loaded-model">@(LocalStatus?.LoadedModel ?? L["AiNothingLoaded"])</dd></div>
+                    <div><dt>@L["AiQueue"]</dt><dd class="ci-mono">@L["AiQueueValue", overview.Health.Load.Active, overview.Health.Load.Waiting, overview.Health.Load.MaxConcurrent, overview.Health.Load.MaxQueue]</dd></div>
+                    <div><dt>@L["AiNativeRuntime"]</dt><dd class="ci-mono">@(LocalStatus?.NativeLibrary ?? L["AiNativeNotLoaded"])</dd></div>
+                    <div><dt>@L["AiLastThroughput"]</dt><dd class="ci-mono">@(LocalStatus?.LastTokensPerSecond is { } tps ? $"{tps:0.0} {L["ChatTokensPerSecond"]}" : "–")</dd></div>
+                    <div><dt>@L["AiMemory"]</dt><dd class="ci-mono">@L["AiMemoryValue", Ui.Bytes(overview.AvailableMemoryBytes), overview.ProcessorCount]</dd></div>
+                </dl>
+                @foreach (var backend in overview.Health.Backends.Where(b => !string.IsNullOrEmpty(b.LastError)))
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@($"{backend.Provider}: {backend.LastError}")</Callout>
+                }
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading"
+                            Disabled="@(settings.DefaultModel is null || !settings.Enabled)" data-testid="ai-load">@L["AiLoadDefault"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="UnloadAsync" Disabled="@(LocalStatus?.LoadedModel is null)" data-testid="ai-unload">@L["AiUnload"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="LoadAsync">@L["Refresh"]</Button>
+                </div>
+            </div>
+        </Section>
+
+        <Section Title="@L["AiCatalog"]" Description="@L["AiCatalogHint", settings.ContextLength]" data-testid="ai-catalog">
+            @if (overview.MirrorConfigured)
+            {
+                <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Server">@L["AiMirrorConfigured"]</Callout>
+            }
+            <div class="ci-ai-catalog">
+                @foreach (var entry in overview.Catalog)
+                {
+                    var model = entry.Model;
+                    var installed = entry.Installed;
+                    var download = entry.Download;
+                    <Card Inset="true" @key="model.Id" Class="@(installed is not null ? "ci-ai-installed" : null)" data-testid="ai-catalog-entry" data-model="@model.Id">
+                        <div class="ci-stack-sm">
+                            <div class="ci-cluster">
+                                <h3 class="ci-ai-name">@model.DisplayName</h3>
+                                @if (model.Recommended)
+                                {
+                                    <Badge Tone="Tone.Accent" Icon="@Icons.Sparkle">@L["AiRecommended"]</Badge>
+                                }
+                                @if (installed is not null)
+                                {
+                                    <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="ai-installed-badge">@L["AiInstalled"]</Badge>
+                                }
+                                @if (settings.DefaultModel == model.Ref || (installed is not null && settings.DefaultModel == installed.Ref))
+                                {
+                                    <Badge Tone="Tone.Accent" Icon="@Icons.Check">@L["AiIsDefault"]</Badge>
+                                }
+                                <StatusChip Kind="@CompatibilityKind(entry.Compatibility)" Label="@CompatibilityLabel(entry.Compatibility)" data-testid="ai-compatibility" />
+                            </div>
+                            <p class="ci-m0 ci-small ci-text-2">@model.Description</p>
+                            <dl class="ci-ai-specs">
+                                <div><dt>@L["AiProvider"]</dt><dd>@model.Provider@(model.QuantizedBy is { } by ? $" · {L["AiQuantizedBy", by]}" : "")</dd></div>
+                                <div><dt>@L["AiParameters"]</dt><dd>@model.Parameters</dd></div>
+                                <div><dt>@L["AiQuantization"]</dt><dd class="ci-mono">@model.Quantization</dd></div>
+                                <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(model.SizeBytes)</dd></div>
+                                <div><dt>@L["AiEstimatedMemory"]</dt><dd>@L["AiEstimatedMemoryValue", Ui.Bytes(entry.EstimatedMemoryBytes), Math.Min(settings.ContextLength, model.ContextLength).ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+                                <div><dt>@L["AiContextLength"]</dt><dd>@model.ContextLength.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</dd></div>
+                                <div><dt>@L["AiLanguages"]</dt><dd>@model.Languages</dd></div>
+                                <div><dt>@L["AiLicense"]</dt><dd><a href="@model.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@model.License</a></dd></div>
+                                <div><dt>@L["AiRevision"]</dt><dd class="ci-mono"><a href="@($"{model.Repository}/tree/{model.Revision}")" target="_blank" rel="noopener noreferrer" class="ci-link">@($"{model.RepositoryId}@{model.Revision[..10]}")</a></dd></div>
+                            </dl>
+                            @if (model.Notes is { } notes)
+                            {
+                                <p class="ci-m0 ci-xs ci-muted">@notes</p>
+                            }
+                            @if (installed is not null)
+                            {
+                                <p class="ci-m0 ci-xs ci-muted" data-testid="ai-installed-version">@L["AiInstalledVersion", installed.Revision is { Length: > 10 } r ? r[..10] : installed.Revision ?? "–", Ui.Date(installed.InstalledAt), installed.Verified ? L["AiVerified"] : L["AiUnverified"]]</p>
+                            }
+                            @if (download is { State: ChatDownloadStates.Downloading or ChatDownloadStates.Verifying or ChatDownloadStates.Paused or ChatDownloadStates.Failed })
+                            {
+                                <DownloadRow Download="download" OnCancel="() => CancelAsync(download.ModelId, false)" OnDiscard="() => CancelAsync(download.ModelId, true)"
+                                             OnResume="() => OpenLicenseAsync(new ChatModelDownloadRequest { CatalogId = model.Id })" />
+                            }
+                            <div class="ci-cluster">
+                                @if (installed is null)
+                                {
+                                    @if (download is not { State: ChatDownloadStates.Downloading or ChatDownloadStates.Verifying })
+                                    {
+                                        <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => OpenLicenseAsync(new ChatModelDownloadRequest { CatalogId = model.Id })"
+                                                Disabled="@(!overview.AllowedByConfiguration)" data-testid="ai-download">@L["AiDownload"]</Button>
+                                    }
+                                }
+                                else
+                                {
+                                    @if (settings.DefaultModel != installed.Ref)
+                                    {
+                                        <Button Size="ControlSize.Small" Icon="@Icons.Check" OnClick="() => SetDefaultAsync(installed.Ref)" data-testid="ai-set-default">@L["AiSetDefault"]</Button>
+                                    }
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.ShieldCheck" OnClick="() => VerifyAsync(installed)" data-testid="ai-verify">@L["AiVerify"]</Button>
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="() => DeleteAsync(installed)" data-testid="ai-delete">@L["Delete"]</Button>
+                                }
+                            </div>
+                        </div>
+                    </Card>
+                }
+            </div>
+        </Section>
+
+        <Section Title="@L["AiOtherModels"]" Description="@L["AiOtherModelsHint", overview.ModelsDirectory]" data-testid="ai-other-models">
+            @if (overview.OtherInstalled.Count == 0)
+            {
+                <p class="ci-help">@L["AiNoOtherModels"]</p>
+            }
+            else
+            {
+                <DataTable TItem="InstalledChatModel" Items="overview.OtherInstalled" Caption="@L["AiOtherModels"]" Paginate="false" Key="m => m.Id" RowTestId="ai-other-model">
+                    <HeaderContent>
+                        <th scope="col">@L["Name"]</th><th scope="col">@L["AiFile"]</th><th scope="col">@L["Size"]</th><th scope="col">@L["AiSource"]</th>
+                        <th scope="col">@L["AiLicense"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </HeaderContent>
+                    <RowTemplate Context="model">
+                        <td>@model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent">@L["AiIsDefault"]</Badge> }</td>
+                        <td class="ci-mono">@model.FileName</td>
+                        <td>@Ui.Bytes(model.SizeBytes)</td>
+                        <td>@SourceLabel(model) @if (!model.Verified) { <Badge Tone="Tone.Warning">@L["AiUnverified"]</Badge> }</td>
+                        <td>@(model.License ?? "–")</td>
+                        <td class="ci-ai-row-actions">
+                            @if (settings.DefaultModel != model.Ref)
+                            {
+                                <Button Size="ControlSize.Small" OnClick="() => SetDefaultAsync(model.Ref)">@L["AiSetDefault"]</Button>
+                            }
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => VerifyAsync(model)">@L["AiVerify"]</Button>
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@($"{L["Delete"]}: {model.DisplayName}")" OnClick="() => DeleteAsync(model)" />
+                        </td>
+                    </RowTemplate>
+                </DataTable>
+            }
+            @foreach (var download in overview.Downloads.Where(d => overview.Catalog.All(c => c.Download?.ModelId != d.ModelId) && d.State != ChatDownloadStates.Completed))
+            {
+                <DownloadRow Download="download" OnCancel="() => CancelAsync(download.ModelId, false)" OnDiscard="() => CancelAsync(download.ModelId, true)" />
+            }
+        </Section>
+
+        <Section Title="@L["AiHuggingFace"]" Description="@L["AiHuggingFaceHint"]" data-testid="ai-huggingface">
+            @if (overview.MirrorConfigured)
+            {
+                <Callout Tone="Tone.Neutral" Dense="true">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatDownloadMirrorCatalogOnly)</Callout>
+            }
+            else
+            {
+                <div class="ci-stack">
+                    <form class="ci-ai-search" @onsubmit="SearchAsync">
+                        <TextField Label="@L["AiSearchHuggingFace"]" @bind-Value="searchQuery" Immediate="true" MaxLength="100" Placeholder="qwen3 4b gguf" data-testid="ai-hf-query" />
+                        <Button Type="submit" Icon="@Icons.Search" Loading="searching" Disabled="@string.IsNullOrWhiteSpace(searchQuery)">@L["Search"]</Button>
+                    </form>
+                    @if (hits is not null)
+                    {
+                        @if (hits.Count == 0)
+                        {
+                            <p class="ci-help">@L["NoResults"]</p>
+                        }
+                        <ul class="ci-ai-hits" role="list">
+                            @foreach (var hit in hits)
+                            {
+                                <li @key="hit.Id">
+                                    <button type="button" class="ci-ai-hit @(repository?.Id == hit.Id ? "is-active" : null)" @onclick="() => OpenRepositoryAsync(hit.Id, null)">
+                                        <span class="ci-mono">@hit.Id</span>
+                                        <span class="ci-help">@L["AiHitMeta", hit.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), hit.License ?? "?"]</span>
+                                        @if (hit.Gated)
+                                        {
+                                            <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
+                                        }
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <form class="ci-ai-search" @onsubmit="ResolveLinkAsync">
+                        <TextField Label="@L["AiRepositoryOrLink"]" @bind-Value="link" Immediate="true" MaxLength="500" Mono="true"
+                                   Placeholder="https://huggingface.co/Qwen/Qwen3-4B-GGUF" HelperText="@L["AiRepositoryOrLinkHint"]" data-testid="ai-hf-link" />
+                        <Button Type="submit" Icon="@Icons.ArrowRight" Disabled="@string.IsNullOrWhiteSpace(link)">@L["AiOpen"]</Button>
+                    </form>
+                    @if (repository is not null)
+                    {
+                        <Card Inset="true" data-testid="ai-hf-repository">
+                            <div class="ci-stack-sm">
+                                <div class="ci-cluster">
+                                    <h3 class="ci-ai-name ci-mono">@repository.Id</h3>
+                                    <Badge Mono="true">@repository.Commit[..10]</Badge>
+                                    <Badge>@L["AiLicenseValue", repository.License ?? "?"]</Badge>
+                                    @if (repository.Gated is not null)
+                                    {
+                                        <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
+                                    }
+                                </div>
+                                @if (!repository.HasAccess)
+                                {
+                                    <Callout Tone="Tone.Warning" Dense="true">@L.Localize(string.Format(System.Globalization.CultureInfo.InvariantCulture, ContextIndex.Core.Text.ServiceMessages.ChatDownloadGated, repository.Id))</Callout>
+                                }
+                                @if (repository.Files.Count == 0 && repository.HasAccess)
+                                {
+                                    <p class="ci-help">@L["AiNoGgufFiles"]</p>
+                                }
+                                <ul class="ci-ai-files" role="list">
+                                    @foreach (var file in repository.Files)
+                                    {
+                                        <li @key="file.Path" class="ci-ai-file" data-testid="ai-hf-file">
+                                            <span class="ci-mono ci-ai-file-name">@file.Path</span>
+                                            <span class="ci-help">@Ui.Bytes(file.SizeBytes) · @(file.Quantization ?? "?") · @L["AiEstimatedMemoryShort", Ui.Bytes(ChatModelResources.EstimateBytes(file.SizeBytes, settings.ContextLength))]</span>
+                                            @if (file.Supported)
+                                            {
+                                                <Button Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => OpenLicenseAsync(new ChatModelDownloadRequest { Repository = repository.Id, FileName = file.Path, Revision = repository.Commit })">@L["AiDownload"]</Button>
+                                            }
+                                            else
+                                            {
+                                                <span class="ci-help ci-ai-unsupported">@L.Localize(file.Problem)</span>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </Card>
+                    }
+                </div>
+            }
+        </Section>
+
+        <Section Title="@L["AiSettings"]" Description="@L["AiSettingsHint"]" data-testid="ai-settings">
+            <form class="ci-stack" @onsubmit="SaveSettingsAsync">
+                <div class="ci-form-grid" style="--ci-min:220px">
+                    <Select TValue="string" Label="@L["AiDefaultModel"]" Value="@(draft.DefaultModel ?? "")" ValueChanged="v => draft = draft with { DefaultModel = string.IsNullOrEmpty(v) ? null : v }" data-testid="ai-settings-default">
+                        <SelectOption Value="@("")">@L["AiNoneSelected"]</SelectOption>
+                        @foreach (var option in ModelChoices)
+                        {
+                            <SelectOption Value="@option.Ref">@option.Label</SelectOption>
+                        }
+                    </Select>
+                    <NumberField TValue="double" Label="@L["ChatTemperature"]" Value="draft.Temperature" ValueChanged="v => draft = draft with { Temperature = v }" Min="0" Max="2" Step="0.05" Error="@ErrorFor("Temperature")" />
+                    <NumberField TValue="int" Label="@L["ChatMaxOutputTokens"]" Value="draft.MaxOutputTokens" ValueChanged="v => draft = draft with { MaxOutputTokens = v }" Min="16" Max="8192" Error="@ErrorFor("MaxOutputTokens")" />
+                    <NumberField TValue="int" Label="@L["ChatContextBudget"]" Value="draft.ContextBudgetTokens" ValueChanged="v => draft = draft with { ContextBudgetTokens = v }" Min="256" Max="65536" Error="@ErrorFor("ContextBudgetTokens")" />
+                    <NumberField TValue="int" Label="@L["ChatMaxEvidence"]" Value="draft.MaxEvidence" ValueChanged="v => draft = draft with { MaxEvidence = v }" Min="1" Max="30" Error="@ErrorFor("MaxEvidence")" />
+                    <NumberField TValue="int" Label="@L["AiHistoryTurns"]" Value="draft.HistoryTurns" ValueChanged="v => draft = draft with { HistoryTurns = v }" Min="0" Max="20" Error="@ErrorFor("HistoryTurns")" />
+                    <NumberField TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
+                    <NumberField TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", Environment.ProcessorCount]" Error="@ErrorFor("Threads")" />
+                    <NumberField TValue="int" Label="@L["AiGpuLayers"]" Value="draft.GpuLayers" ValueChanged="v => draft = draft with { GpuLayers = v }" Min="0" Max="1000" HelperText="@L["AiGpuLayersHint"]" Error="@ErrorFor("GpuLayers")" />
+                    <NumberField TValue="int" Label="@L["AiMaxConcurrent"]" Value="draft.MaxConcurrentGenerations" ValueChanged="v => draft = draft with { MaxConcurrentGenerations = v }" Min="1" Max="16" Error="@ErrorFor("MaxConcurrentGenerations")" />
+                    <NumberField TValue="int" Label="@L["AiMaxQueue"]" Value="draft.MaxQueueLength" ValueChanged="v => draft = draft with { MaxQueueLength = v }" Min="0" Max="256" Error="@ErrorFor("MaxQueueLength")" />
+                    <NumberField TValue="int" Label="@L["AiTimeout"]" Value="draft.GenerationTimeoutSeconds" ValueChanged="v => draft = draft with { GenerationTimeoutSeconds = v }" Min="10" Max="3600" Suffix="s" Error="@ErrorFor("GenerationTimeoutSeconds")" />
+                    <NumberField TValue="int" Label="@L["AiIdleUnload"]" Value="draft.IdleUnloadMinutes" ValueChanged="v => draft = draft with { IdleUnloadMinutes = v }" Min="0" Max="10080" Suffix="min" HelperText="@L["AiZeroKeeps"]" Error="@ErrorFor("IdleUnloadMinutes")" />
+                    <NumberField TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }" Min="0" Max="3650" HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" />
+                </div>
+                <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
+                          ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
+
+                <fieldset class="ci-fieldset" data-testid="ai-project-models">
+                    <legend>@L["AiProjectModels"]</legend>
+                    <p class="ci-help">@L["AiProjectModelsHint"]</p>
+                    @foreach (var (project, modelRef) in draft.ProjectModels)
+                    {
+                        <div class="ci-cluster" @key="project">
+                            <span class="ci-mono">@project</span><span aria-hidden="true">→</span><span class="ci-mono">@modelRef</span>
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@($"{L["Remove"]}: {project}")" OnClick="() => RemoveProjectModel(project)" />
+                        </div>
+                    }
+                    <div class="ci-cluster ci-ai-project-add">
+                        <Select TValue="string" Label="@L["Project"]" @bind-Value="newProject">
+                            <SelectOption Value="@("")">–</SelectOption>
+                            @foreach (var project in projects)
+                            {
+                                <SelectOption Value="@project.Id">@project.Name</SelectOption>
+                            }
+                        </Select>
+                        <Select TValue="string" Label="@L["ChatModel"]" @bind-Value="newProjectModel">
+                            <SelectOption Value="@("")">–</SelectOption>
+                            @foreach (var option in ModelChoices)
+                            {
+                                <SelectOption Value="@option.Ref">@option.Label</SelectOption>
+                            }
+                        </Select>
+                        <Button Size="ControlSize.Small" Icon="@Icons.Plus" OnClick="AddProjectModel" Disabled="@(string.IsNullOrEmpty(newProject) || string.IsNullOrEmpty(newProjectModel))">@L["Add"]</Button>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ci-fieldset" data-testid="ai-endpoints">
+                    <legend>@L["AiEndpoints"]</legend>
+                    <p class="ci-help">@L["AiEndpointsHint"]</p>
+                    <div class="ci-form-grid" style="--ci-min:260px">
+                        <div class="ci-stack-sm">
+                            <Checkbox Switch="true" Label="@L["AiOllama"]" Value="draft.Ollama.Enabled" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Enabled = v } }" />
+                            <TextField Label="@L["AiEndpointUrl"]" Mono="true" Value="@draft.Ollama.Endpoint" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Endpoint = v ?? string.Empty } }" Error="@ErrorFor("Ollama.Endpoint")" />
+                            <TextField Label="@L["AiEndpointModels"]" Mono="true" Value="@string.Join(", ", draft.Ollama.Models)" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Models = SplitList(v) } }" HelperText="@L["AiEndpointModelsHint"]" />
+                        </div>
+                        <div class="ci-stack-sm">
+                            <Checkbox Switch="true" Label="@L["AiOpenAiCompatible"]" Value="draft.OpenAiCompatible.Enabled" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Enabled = v } }" />
+                            <TextField Label="@L["AiEndpointUrl"]" Mono="true" Value="@draft.OpenAiCompatible.Endpoint" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Endpoint = v ?? string.Empty } }" Error="@ErrorFor("OpenAiCompatible.Endpoint")" />
+                            <TextField Label="@L["AiEndpointModels"]" Mono="true" Value="@string.Join(", ", draft.OpenAiCompatible.Models)" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Models = SplitList(v) } }" HelperText="@L["AiEndpointModelsHint"]" />
+                        </div>
+                    </div>
+                    <Checkbox Switch="true" Label="@L["AiAllowRemote"]" Description="@L["AiAllowRemoteHint"]" Value="draft.AllowRemoteEndpoints" ValueChanged="SetAllowRemote" data-testid="ai-allow-remote" />
+                    @if (settings.RemoteEndpointsConsentBy is { } by)
+                    {
+                        <p class="ci-help">@L["AiRemoteConsentBy", by, Ui.Date(settings.RemoteEndpointsConsentAt)]</p>
+                    }
+                </fieldset>
+                <div class="ci-form-actions">
+                    <Button Variant="ButtonVariant.Ghost" OnClick="ResetDraft">@L["Reset"]</Button>
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" data-testid="ai-settings-save">@L["Save"]</Button>
+                </div>
+            </form>
+        </Section>
+
+        <Section Title="@L["AiSecrets"]" Description="@L["AiSecretsHint"]" data-testid="ai-secrets">
+            <div class="ci-form-grid" style="--ci-min:280px">
+                <form class="ci-stack-sm" @onsubmit="() => SaveSecretAsync(ChatSecrets.HuggingFaceToken)">
+                    <TextField Label="@L["AiHfToken"]" Type="password" AutoComplete="off" @bind-Value="hfToken" Immediate="true" Mono="true"
+                               HelperText="@(overview.HasHuggingFaceToken ? L["AiSecretStored"] : L["AiSecretNotStored"])" data-testid="ai-hf-token" />
+                    <div class="ci-cluster">
+                        <Button Type="submit" Size="ControlSize.Small" Disabled="@string.IsNullOrWhiteSpace(hfToken)">@L["Save"]</Button>
+                        @if (overview.HasHuggingFaceToken)
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => RemoveSecretAsync(ChatSecrets.HuggingFaceToken)">@L["Remove"]</Button>
+                        }
+                    </div>
+                </form>
+                <form class="ci-stack-sm" @onsubmit="() => SaveSecretAsync(ChatSecrets.OpenAiApiKey)">
+                    <TextField Label="@L["AiOpenAiKey"]" Type="password" AutoComplete="off" @bind-Value="openAiKey" Immediate="true" Mono="true"
+                               HelperText="@(overview.HasOpenAiApiKey ? L["AiSecretStored"] : L["AiSecretNotStored"])" />
+                    <div class="ci-cluster">
+                        <Button Type="submit" Size="ControlSize.Small" Disabled="@string.IsNullOrWhiteSpace(openAiKey)">@L["Save"]</Button>
+                        @if (overview.HasOpenAiApiKey)
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => RemoveSecretAsync(ChatSecrets.OpenAiApiKey)">@L["Remove"]</Button>
+                        }
+                    </div>
+                </form>
+            </div>
+        </Section>
+
+        <Section Title="@L["AiOffline"]" Description="@L["AiOfflineHint"]">
+            <CodeBlock Code="@OfflineInstructions" Language="text" Title="@L["AiOffline"]" MaxHeight="220px" />
+        </Section>
+    }
+</div>
+
+<Dialog @bind-Open="licenseOpen" Title="@L["AiLicenseTitle"]" Icon="@Icons.Book" Size="DialogSize.Medium" TestId="ai-license-dialog">
+    <ChildContent>
+        @if (resolving)
+        {
+            <Skeleton Lines="4" />
+        }
+        else if (resolved is not null)
+        {
+            <div class="ci-stack-sm">
+                <p class="ci-m0"><strong>@resolved.DisplayName</strong></p>
+                <dl class="ci-ai-specs">
+                    <div><dt>@L["AiRepository"]</dt><dd class="ci-mono">@resolved.Repository</dd></div>
+                    <div><dt>@L["AiRevision"]</dt><dd class="ci-mono">@resolved.Revision</dd></div>
+                    <div><dt>@L["AiFile"]</dt><dd class="ci-mono">@resolved.RemotePath</dd></div>
+                    <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(resolved.SizeBytes)</dd></div>
+                    <div><dt>SHA-256</dt><dd class="ci-mono ci-break" data-testid="ai-license-sha">@resolved.Sha256</dd></div>
+                    <div><dt>@L["AiLicense"]</dt><dd><a href="@resolved.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link" data-testid="ai-license-link">@resolved.License</a></dd></div>
+                </dl>
+                @if (SpecialTerms(resolved))
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["AiSpecialTerms"]</Callout>
+                }
+                @if (resolved.Source != ChatModelSources.Catalog)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Info">@L["AiThirdPartyNote"]</Callout>
+                }
+                <Checkbox Label="@L["AiAcceptLicense", resolved.License ?? "?"]" @bind-Value="licenseAccepted" data-testid="ai-license-accept" />
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => licenseOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="StartDownloadAsync" Disabled="@(!licenseAccepted || resolved is null)" data-testid="ai-license-download">@L["AiAcceptAndDownload"]</Button>
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="remoteConsentOpen" Title="@L["AiRemoteConsentTitle"]" Icon="@Icons.Globe" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-remote-dialog"
+        OnClose="RemoteDialogClosed">
+    <ChildContent>
+        <p class="ci-m0">@L["AiRemoteConsentText"]</p>
+        <Checkbox Label="@L["AiRemoteConsentCheck"]" @bind-Value="remoteConsent" />
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="RemoteDialogClosed">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="ConfirmRemote" Disabled="@(!remoteConsent)">@L["AiAllowRemoteConfirm"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private ChatModelsOverview? overview;
+    private bool loadFailed;
+    private ChatSettings settings = new();
+    private ChatSettings draft = new();
+    private IReadOnlyList<Project> projects = [];
+    private string? announcement;
+    private bool loading;
+    private string? searchQuery;
+    private bool searching;
+    private IReadOnlyList<HfRepositoryHit>? hits;
+    private HfRepository? repository;
+    private string? link;
+    private bool licenseOpen;
+    private bool resolving;
+    private ResolvedChatDownload? resolved;
+    private ChatModelDownloadRequest? pendingRequest;
+    private bool licenseAccepted;
+    private bool remoteConsentOpen;
+    private bool remoteConsent;
+    private bool remoteConsentGiven;
+    private string? newProject;
+    private string? newProjectModel;
+    private string? hfToken;
+    private string? openAiKey;
+    private DateTime lastProgressRender;
+
+    private BackendStatus? LocalStatus => overview?.Health.Backends.FirstOrDefault(b => b.Provider == "local");
+
+    private IEnumerable<(string Ref, string Label)> ModelChoices =>
+        (overview?.Catalog.Select(c => c.Installed).OfType<InstalledChatModel>() ?? []).Concat(overview?.OtherInstalled ?? [])
+        .Select(m => (m.Ref, m.DisplayName))
+        .Concat(draft.Ollama.Enabled ? draft.Ollama.Models.Select(m => ("ollama:" + m, $"{m} (Ollama)")) : [])
+        .Concat(draft.OpenAiCompatible.Enabled ? draft.OpenAiCompatible.Models.Select(m => ("openai:" + m, $"{m} (OpenAI-compatible)")) : [])
+        .Concat(draft.DefaultModel is { } current ? [(current, current)] : [])
+        .DistinctBy(m => m.Item1);
+
+    private string OfflineInstructions => string.Join('\n',
+        L["AiOfflineStep1"], $"  {overview?.ModelsDirectory}{System.IO.Path.DirectorySeparatorChar}<model-id>{System.IO.Path.DirectorySeparatorChar}<file>.gguf",
+        L["AiOfflineStep2"], L["AiOfflineStep3"]);
+
+    protected override async Task OnInitializedAsync()
+    {
+        DownloadEvents.Changed += OnDownloadChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loadFailed = false;
+        var ok = await TryAsync(async () =>
+        {
+            overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetOverviewAsync(scope, ct));
+            projects = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct));
+            settings = overview.Settings;
+            draft = settings;
+        });
+        if (!ok) loadFailed = true;
+    }
+
+    private async Task RefreshAsync()
+    {
+        await TryAsync(async () =>
+        {
+            overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetOverviewAsync(scope, ct));
+            settings = overview.Settings;
+        });
+    }
+
+    private void OnDownloadChanged(ChatDownloadProgress progress)
+    {
+        var terminal = progress.State is ChatDownloadStates.Completed or ChatDownloadStates.Failed or ChatDownloadStates.Paused;
+        if (!terminal && (DateTime.UtcNow - lastProgressRender).TotalMilliseconds < 400) return;
+        lastProgressRender = DateTime.UtcNow;
+        _ = InvokeAsync(async () =>
+        {
+            if (terminal)
+            {
+                announcement = progress.State switch
+                {
+                    ChatDownloadStates.Completed => L["AiDownloadCompleted", progress.DisplayName],
+                    ChatDownloadStates.Failed => L["AiDownloadFailed", progress.DisplayName],
+                    _ => L["AiDownloadPaused", progress.DisplayName],
+                };
+                if (progress.State == ChatDownloadStates.Failed && progress.Error is { } error) Toast.Error(L.Localize(error));
+                await RefreshAsync();
+            }
+            else if (overview is not null)
+            {
+                overview = overview with
+                {
+                    Catalog = overview.Catalog.Select(c => c.Model.Id == progress.ModelId || ChatModelCatalog.SafeId(c.Model.Id) == progress.ModelId ? c with { Download = progress } : c).ToList(),
+                    Downloads = overview.Downloads.Where(d => d.ModelId != progress.ModelId).Append(progress).ToList(),
+                };
+            }
+            StateHasChanged();
+        });
+    }
+
+    private async Task ToggleEnabledAsync(bool enabled)
+    {
+        draft = draft with { Enabled = enabled };
+        await SaveAsync(draft with { Enabled = enabled }, enabled ? L["AiChatEnabled"] : L["AiChatDisabled"]);
+    }
+
+    private async Task SaveSettingsAsync() => await SaveAsync(draft, L["AiSettingsSaved"]);
+
+    private async Task SaveAsync(ChatSettings next, string message)
+    {
+        if (await TryAsync(async () =>
+            {
+                settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
+                    new SaveChatSettingsRequest { Settings = next, RemoteEndpointsConsent = remoteConsentGiven }, ct));
+                draft = settings;
+            }, message))
+        {
+            remoteConsentGiven = false;
+            await RefreshAsync();
+        }
+    }
+
+    private void ResetDraft() => draft = settings;
+
+    private async Task SetDefaultAsync(string modelRef) => await SaveAsync(settings with { DefaultModel = modelRef }, L["AiDefaultSet"]);
+
+    private void SetAllowRemote(bool allow)
+    {
+        // The switch shows the pending choice; it is reverted unless the consent is confirmed.
+        draft = draft with { AllowRemoteEndpoints = allow };
+        if (allow && !settings.AllowRemoteEndpoints && !remoteConsentGiven)
+        {
+            remoteConsent = false;
+            remoteConsentOpen = true;
+        }
+    }
+
+    private void ConfirmRemote()
+    {
+        remoteConsentGiven = true;
+        remoteConsentOpen = false;
+        draft = draft with { AllowRemoteEndpoints = true };
+    }
+
+    private void RemoteDialogClosed()
+    {
+        remoteConsentOpen = false;
+        if (!remoteConsentGiven) draft = draft with { AllowRemoteEndpoints = settings.AllowRemoteEndpoints };
+    }
+
+    private void AddProjectModel()
+    {
+        if (string.IsNullOrEmpty(newProject) || string.IsNullOrEmpty(newProjectModel)) return;
+        var map = new Dictionary<string, string>(draft.ProjectModels, StringComparer.Ordinal) { [newProject] = newProjectModel };
+        draft = draft with { ProjectModels = map };
+        newProject = newProjectModel = null;
+    }
+
+    private void RemoveProjectModel(string project)
+    {
+        var map = new Dictionary<string, string>(draft.ProjectModels, StringComparer.Ordinal);
+        map.Remove(project);
+        draft = draft with { ProjectModels = map };
+    }
+
+    private static IReadOnlyList<string> SplitList(string? value) =>
+        (value ?? "").Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
+
+    private async Task OpenLicenseAsync(ChatModelDownloadRequest request)
+    {
+        pendingRequest = request;
+        resolved = null;
+        licenseAccepted = false;
+        resolving = true;
+        licenseOpen = true;
+        StateHasChanged();
+        var ok = await TryAsync(async () =>
+            resolved = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().ResolveAsync(scope, request, ct)));
+        resolving = false;
+        if (!ok) licenseOpen = false;
+    }
+
+    private async Task StartDownloadAsync()
+    {
+        if (pendingRequest is null || !licenseAccepted) return;
+        var request = pendingRequest with { LicenseAccepted = true };
+        licenseOpen = false;
+        if (await TryAsync(async () =>
+            {
+                var started = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().StartDownloadAsync(scope, request, ct));
+                announcement = L["AiDownloadStarted", started.DisplayName];
+            }))
+            await RefreshAsync();
+    }
+
+    private async Task CancelAsync(string modelId, bool discard)
+    {
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, _) => sp.Get<ChatAdministrationService>().CancelDownloadAsync(scope, modelId, discard)),
+                discard ? L["AiDownloadDiscarded"] : L["AiDownloadCancelled"]))
+            await RefreshAsync();
+    }
+
+    private async Task DeleteAsync(InstalledChatModel model)
+    {
+        if (!await Confirm.AskAsync(L["AiDeleteTitle"], L["AiDeleteMessage", model.DisplayName, Ui.Bytes(model.SizeBytes)], L["Delete"])) return;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, _) => sp.Get<ChatAdministrationService>().DeleteModelAsync(scope, model.Id)), L["AiDeleted", model.DisplayName]))
+            await RefreshAsync();
+    }
+
+    private async Task VerifyAsync(InstalledChatModel model)
+    {
+        await TryAsync(async () =>
+        {
+            var (valid, message) = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().VerifyModelAsync(scope, model.Id, ct));
+            if (valid) Toast.Success(message);
+            else Toast.Warning(message);
+        });
+        await RefreshAsync();
+    }
+
+    private async Task LoadDefaultAsync()
+    {
+        if (settings.DefaultModel is not { } model) return;
+        loading = true;
+        await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) => await sp.Get<ChatAdministrationService>().LoadAsync(scope, model, ct)), L["AiLoaded", model]);
+        loading = false;
+        await RefreshAsync();
+    }
+
+    private async Task UnloadAsync()
+    {
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, _) => sp.Get<ChatAdministrationService>().UnloadAsync(scope)), L["AiUnloaded"]))
+            await RefreshAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        if (string.IsNullOrWhiteSpace(searchQuery)) return;
+        searching = true;
+        await TryAsync(async () => hits = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SearchAsync(scope, searchQuery!, ct)));
+        searching = false;
+    }
+
+    private async Task OpenRepositoryAsync(string id, string? revision)
+    {
+        await TryAsync(async () => repository = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetRepositoryAsync(scope, id, revision, ct)));
+    }
+
+    private async Task ResolveLinkAsync()
+    {
+        var value = (link ?? "").Trim();
+        if (value.Length == 0) return;
+        if (value.Contains("/resolve/", StringComparison.Ordinal) || value.Contains("/blob/", StringComparison.Ordinal))
+            await OpenLicenseAsync(new ChatModelDownloadRequest { Url = value });
+        else await OpenRepositoryAsync(value, null);
+    }
+
+    private async Task SaveSecretAsync(string name)
+    {
+        var value = name == ChatSecrets.HuggingFaceToken ? hfToken : openAiKey;
+        if (string.IsNullOrWhiteSpace(value)) return;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SetSecretAsync(scope, name, value, ct)), L["AiSecretSaved"]))
+        {
+            hfToken = openAiKey = null;
+            await RefreshAsync();
+        }
+    }
+
+    private async Task RemoveSecretAsync(string name)
+    {
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SetSecretAsync(scope, name, null, ct)), L["AiSecretRemoved"]))
+            await RefreshAsync();
+    }
+
+    private bool SpecialTerms(ResolvedChatDownload download) =>
+        download.CatalogId is { } id && ChatModelCatalog.Find(id)?.SpecialLicenseTerms == true;
+
+    private static StatusKind CompatibilityKind(string compatibility) => compatibility switch
+    {
+        "fits" => StatusKind.Success,
+        "tight" => StatusKind.Warning,
+        _ => StatusKind.Failed,
+    };
+
+    private string CompatibilityLabel(string compatibility) => compatibility switch
+    {
+        "fits" => L["AiFits"],
+        "tight" => L["AiTight"],
+        _ => L["AiTooLarge"],
+    };
+
+    private string SourceLabel(InstalledChatModel model) => model.Source switch
+    {
+        ChatModelSources.Catalog => L["AiSourceCatalog"],
+        ChatModelSources.HuggingFace => L["AiSourceHuggingFace"],
+        _ => L["AiSourceManual"],
+    };
+
+    protected override void OnDispose() => DownloadEvents.Changed -= OnDownloadChanged;
+}

@@ -253,6 +253,58 @@ public static class ServiceMessages
     public const string UpdateContainerDownload = "This instance runs in a container: update it by changing the image version (see the instructions), not by downloading an archive.";
     public const string UpdateDownloadRunning = "A download is already running.";
 
+    // ------------------------------------------------------------------ AI chat and local models
+    public const string ChatTemperatureRange = "The temperature must be between 0 and 2.";
+    public const string ChatRange = "The value must be between {0} and {1}.";
+    public const string ChatBudgetExceedsContext = "The context budget plus the maximum answer length (and 512 tokens for instructions) must fit into the context length.";
+    public const string ChatModelRefInvalid = "Invalid model reference (expected provider:name, e.g. local:qwen3-4b-q4km).";
+    public const string ChatEndpointInvalid = "The endpoint must be an absolute http(s) URL without credentials, query or fragment.";
+    public const string ChatEndpointNotLocal = "Only endpoints on this machine (loopback) are allowed. Allow remote endpoints with an explicit consent first.";
+    public const string ChatEndpointRemoteHttps = "Remote endpoints must use HTTPS.";
+    public const string ChatRemoteConsentRequired = "Allowing remote endpoints requires confirming that questions and source excerpts will be sent to them.";
+    public const string ChatDisabled = "The AI chat is disabled. An administrator can enable it under Administration > Local AI models.";
+    public const string ChatDisabledByConfiguration = "The AI chat is disabled by the server configuration (ContextIndex:Chat:Allowed=false).";
+    public const string ChatNoModel = "No chat model is selected. An administrator can install a model and choose a default under Administration > Local AI models.";
+    public const string ChatModelUnavailable = "The model '{0}' is not available: {1}";
+    public const string ChatModelNotInstalled = "The model '{0}' is not installed.";
+    public const string ChatProviderUnknown = "No provider handles the model '{0}'.";
+    public const string ChatProviderDisabled = "The provider of the model '{0}' is not enabled.";
+    public const string ChatBusy = "The model is busy: {0} question(s) are already waiting. Try again in a moment.";
+    public const string ChatTimeout = "The answer took longer than {0} seconds and was stopped.";
+    public const string ChatQuestionLength = "The question must contain 1-4000 characters.";
+    public const string ChatConversationNotFound = "The conversation was not found.";
+    public const string ChatTitleLength = "The title must contain 1-200 characters.";
+    public const string ChatScopeInvalid = "The scope must be project, projects or all.";
+    public const string ChatScopeProjectRequired = "Choose exactly one project for this scope.";
+    public const string ChatScopeProjectsRequired = "Choose at least one project for this scope.";
+    public const string ChatGenerationRunning = "An answer is already being generated in this conversation.";
+    public const string ChatNoGenerationRunning = "No answer is being generated in this conversation.";
+    public const string ChatModelUnknown = "Unknown model '{0}'.";
+    public const string ChatModelInUse = "The model '{0}' is generating an answer; try again when it has finished.";
+    public const string ChatModelLicenseNotAccepted = "Downloading '{0}' requires accepting its license ({1}).";
+    public const string ChatDownloadRunning = "A download of '{0}' is already running.";
+    public const string ChatDownloadNotFound = "No download with this id exists.";
+    public const string ChatDownloadHostNotAllowed = "Refusing to download from {0}: only HTTPS from {1} is allowed.";
+    public const string ChatDownloadNotGguf = "Only .gguf model files can be downloaded.";
+    public const string ChatDownloadInvalidName = "'{0}' is not an acceptable model file name.";
+    public const string ChatDownloadTooLarge = "The file is {0} bytes; at most {1} bytes are allowed.";
+    public const string ChatDownloadNoChecksum = "Hugging Face reports no SHA-256 checksum for '{0}'; the file cannot be verified and was not downloaded.";
+    public const string ChatDownloadChecksumMismatch = "Checksum mismatch for '{0}': expected {1}, received {2}. The file was discarded.";
+    public const string ChatDownloadSizeMismatch = "'{0}' has {1} bytes instead of the expected {2}. The file was discarded.";
+    public const string ChatDownloadDiskSpace = "Not enough free disk space: {0} MB needed, {1} MB available.";
+    public const string ChatDownloadGated = "The repository '{0}' is gated: accept its terms on Hugging Face and store a Hugging Face access token, or download the file manually.";
+    public const string ChatDownloadRepoInvalid = "Enter a Hugging Face repository as organization/name or https://huggingface.co/organization/name.";
+    public const string ChatDownloadRepoNotFound = "The repository '{0}' was not found on Hugging Face (or is private).";
+    public const string ChatDownloadFileNotFound = "The repository has no file '{0}' at this revision.";
+    public const string ChatDownloadUrlInvalid = "Enter an HTTPS link to a .gguf file on huggingface.co (.../resolve/<revision>/<file>.gguf).";
+    public const string ChatDownloadSplitUnsupported = "Split GGUF files (...-00001-of-0000N.gguf) are not supported; choose a single-file quantization.";
+    public const string ChatDownloadProjectorUnsupported = "Multimodal projector files (mmproj) are not chat models.";
+    public const string ChatDownloadNotGgufContent = "The downloaded file is not a GGUF model (wrong file header). The file was discarded.";
+    public const string ChatDownloadFailed = "The download failed: {0}";
+    public const string ChatDownloadMirrorCatalogOnly = "A download mirror is configured: only catalog models can be downloaded (custom repositories need the Hugging Face API).";
+    public const string ChatHuggingFaceUnavailable = "Hugging Face could not be reached: {0}";
+    public const string ChatHfTokenInvalid = "The Hugging Face token has an unexpected format (expected hf_...).";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

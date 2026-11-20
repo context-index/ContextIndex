@@ -15,9 +15,11 @@ src/
   ContextIndex.Modules.Identity     Users, roles, project permissions, API keys, access scopes, audit, setup
   ContextIndex.Modules.Reports      Usage metrics, statistics, HTML/PDF reports
   ContextIndex.Modules.Monitoring   Resource monitor, request/MCP analytics, indexing logs, quality, alerts (OBSERVABILITY.md)
+  ContextIndex.Modules.Chat         AI chat: conversations, RAG pipeline (retrieval via search, citations), shared model runtime, catalog (CHAT.md)
   ContextIndex.Infrastructure       EF Core context, settings, events, Git, connectors, embedding providers, plugins
   ContextIndex.Infrastructure.Sqlite      SQLite knowledge store (FTS5, SIMD vectors) + migrations
   ContextIndex.Infrastructure.PostgreSql  PostgreSQL knowledge store (tsvector, pgvector HNSW) + migrations
+  ContextIndex.Infrastructure.LlamaCpp    Local GGUF chat models (llama.cpp via LLamaSharp), loaded lazily by the web host
   ContextIndex.Api                  Versioned HTTP API (minimal APIs)
   ContextIndex.Mcp                  Read-only MCP tools (stdio + Streamable HTTP)
   ContextIndex.Web                  Host: Blazor UI, API, remote MCP, auth, background indexing

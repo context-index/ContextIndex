@@ -31,6 +31,7 @@ public static class NavCatalog
             new("NavKnowledgeExplorer", "/explore", Icons.Explorer),
             new("NavImpactAnalysis", "/impact", Icons.Impact),
             new("NavGraphExplorer", "/graph", Icons.Graph),
+            new("NavChat", "/chat", Icons.Chat),
         ]),
         new("NavOperations",
         [
@@ -41,6 +42,7 @@ public static class NavCatalog
             new("NavApiAnalytics", "/monitoring/api", Icons.Code, AdminOnly: true),
             new("NavSearchQuality", "/monitoring/search", Icons.Search, AdminOnly: true),
             new("NavModels", "/admin/models", Icons.Chip, AdminOnly: true),
+            new("NavAiModels", "/admin/ai-models", Icons.Sparkle, AdminOnly: true),
             new("NavModelPerformance", "/monitoring/models", Icons.Timer, AdminOnly: true),
             new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
             new("NavIntegrations", "/developers", Icons.Link),

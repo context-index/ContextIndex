@@ -231,6 +231,38 @@ When a project database fails, the search still answers: that project is listed 
 (`{"projectId": "beta", "reason": "The SQLite knowledge database of project 'beta' is unavailable. …"}`), `partial` is `true` and its
 entry in `projects` has `"status": "failed"`.
 
+## AI chat (browser session)
+
+Signed-in browser sessions only (API keys and OAuth tokens are read-only and get `403`); state changes need `X-Requested-With: ContextIndex`.
+Conversations are private: other users (administrators included) get `404`. See [CHAT.md](CHAT.md).
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/chat/status` | Whether the chat is enabled, selectable models (availability, resource warnings, remote flag), defaults, context window, retention. |
+| `GET/POST /api/v1/chat/conversations` | List the caller's conversations; create one: `{"scopeMode": "project|projects|all", "projectIds": ["shop"], "model": "local:qwen3-4b-q4km", "options": {"temperature": 0.2, "maxOutputTokens": 768, "contextBudgetTokens": 3000, "maxEvidence": 8}}` (unreadable projects: `404`). |
+| `DELETE /api/v1/chat/conversations` | Delete all of the caller's conversations (`{"deleted": n}`). |
+| `GET/PATCH/DELETE /api/v1/chat/conversations/{id}` | Messages with evidence, validated citations, invalid citations, warnings and metrics; rename or change model, scope and options (`null` = unchanged, `""` model = default); delete. |
+| `POST /api/v1/chat/conversations/{id}/messages` | Ask `{"question": "…"}`; the answer streams as `text/event-stream`. Events: `started` (stored question), `evidence` (passages S1…Sn with project, path, lines, reason), `queued` (position), `generating`, `token` (`text`), then `done` (stored answer: `content`, `status` complete/stopped/no-evidence, `citations`, `invalidCitations`, `warnings`, token counts, timings) or `error` (`code`: busy, timeout, model-unavailable, failed, retrieval-failed). Errors before the stream (`400` empty question, `404`, `409` disabled chat, unavailable model or an answer already running) are problem responses. Disconnecting stops the generation; the partial answer is stored as `stopped`. |
+| `POST /api/v1/chat/conversations/{id}/stop` | Stop the running answer (`204`; `409` when nothing runs). |
+
+Model administration (interactive administrators only, re-checked per request; API keys — also an administrator's — and OAuth tokens get `403`;
+every change is audited):
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/admin/chat/models` | Catalog (pinned repository, revision, file, SHA-256, size, license, memory estimate, compatibility), installed models, downloads, runtime health, settings, which secrets are stored. |
+| `GET /api/v1/admin/chat/health` | Shared runtime: running/waiting generations and limits, loaded model, native library, last throughput, last errors. |
+| `PUT /api/v1/admin/chat/settings` | `{"settings": {…}, "remoteEndpointsConsent": false}` — enabling remote endpoints requires the consent flag (`409` without it). |
+| `POST /api/v1/admin/chat/downloads/resolve` | Resolve `{"catalogId": "…"}`, `{"repository": "org/name", "fileName": "x.gguf", "revision": "main"}` or `{"url": "https://huggingface.co/…/resolve/…/x.gguf"}` to commit, size, SHA-256 and license. |
+| `GET/POST /api/v1/admin/chat/downloads` | List downloads; start or resume one (same body plus `"licenseAccepted": true`), `202`. |
+| `DELETE /api/v1/admin/chat/downloads/{modelId}` | Cancel (partial file kept for a resume) or `?discard=true`. |
+| `DELETE /api/v1/admin/chat/models/{modelId}` | Remove an installed model (`409` while it generates). |
+| `POST /api/v1/admin/chat/models/{modelId}/verify` | Compute the SHA-256; a manually copied catalog file becomes a verified installation. |
+| `POST /api/v1/admin/chat/runtime/load`, `POST /api/v1/admin/chat/runtime/unload` | Load a model (`{"model": "local:…"}`) ahead of the first question / release it. |
+| `GET /api/v1/admin/chat/huggingface/search` | `?q=` — GGUF repositories on Hugging Face (one outbound request). |
+| `GET /api/v1/admin/chat/huggingface/repository` | `?repository=org/name&revision=main` — commit, license, gating and GGUF files with size, SHA-256 and support status. |
+| `GET /api/v1/admin/chat/secrets`, `PUT/DELETE /api/v1/admin/chat/secrets/{name}` | Whether `huggingface-token` / `openai-api-key` are stored; store (`{"value": "…"}`, encrypted) or remove one. Values are never returned. |
+
 ## Monitoring and observability
 
 Browser session only (API keys and OAuth tokens never get monitoring data); changes need `X-Requested-With: ContextIndex`.

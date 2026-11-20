@@ -95,6 +95,8 @@ public static class Icons
     public const string Expand = "M9 6l6 6-6 6M4 4v16";
     public const string Save = "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6";
     public const string Send = "M4 12l16-8-6 16-3-7z";
+    /// <summary>Speech bubble (AI chat).</summary>
+    public const string Chat = "M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13h5";
     public const string Language = "M4 6h9M8.5 4v2M11 6c-1 4-3.5 7-7 9M6.5 9.5c1 2 2.6 3.6 4.5 4.5M13 20l3.5-8 3.5 8M14 17.5h5";
     // Monitoring
     public const string Bell = "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0";

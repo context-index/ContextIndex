@@ -182,6 +182,25 @@ administrator approves one exact package, either in the configuration (`Approved
   database credentials; no HTTP, MCP or API-key caller can trigger them. Backups contain the Data Protection key ring and are stored with
   owner-only permissions (Unix) in the data directory; they are never part of diagnostics packages. See [UPGRADING.md](UPGRADING.md).
 
+## AI chat and local models
+
+- **Off by default.** The chat is enabled by an administrator; while it is off nothing loads a model or the native llama.cpp runtime.
+  Operators can forbid it entirely (`ContextIndex:Chat:Allowed=false`). MCP stays read-only and exposes neither chat nor model administration.
+- **Who:** signed-in browser sessions only (API keys and OAuth tokens are read-only and cannot chat). Conversations are private to their
+  owner; administrators cannot read other users' conversations. Model downloads, deletion, loading, settings and secrets are
+  administrator-only (re-checked against the database per request) and audited (`chat.*` audit actions; license acceptance included).
+- **Data:** every question is authorized against the user's current project permissions; retrieval only reads the authorized projects and
+  re-checks every passage; answers based on projects the user lost access to are hidden and never sent to a model again. Conversations are
+  deleted after the retention period (default 90 days without activity) or by their owner.
+- **Prompt injection:** retrieved passages are untrusted data, delimited with a per-request nonce, with tag-like text and chat-template control
+  tokens defused; the model has no tools and cannot change sources. Secret-like values in passages are redacted; no credentials or settings
+  are ever put into prompts. Answers are untrusted: rendered without HTML, links and images as text, citations validated against the evidence
+  (unknown ids flagged), generated code never executed.
+- **Network:** nothing is sent anywhere by default. Model downloads use HTTPS with a host allow-list per redirect hop, refuse non-public
+  addresses, verify size, SHA-256 and the GGUF header, install atomically and never execute repository content; the optional Hugging Face token
+  is encrypted at rest and sent to `huggingface.co` only. Ollama/OpenAI-compatible endpoints must be on loopback unless an administrator allows
+  remote endpoints with an explicit, audited consent (HTTPS required). See [CHAT.md](CHAT.md).
+
 ## Security test coverage
 
 Regression tests per area (integration tests in `tests/ContextIndex.IntegrationTests` unless noted):
@@ -203,6 +222,7 @@ Regression tests per area (integration tests in `tests/ContextIndex.IntegrationT
 | Key ring protection, secrets in logs, audit | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/ConfigurationAuditTests` |
 | Outbound connections (models, embeddings) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
 | Project deletion, indexing lease | `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests` |
+| AI chat: isolation, authorization, citations, prompt injection, redaction, downloads (SSRF, redirects, path traversal, checksums, resume), remote-endpoint consent | `Chat/ChatPipelineTests`, `Chat/ChatDownloadTests`, `Chat/ChatRagUnitTests`, `Chat/ChatConcurrencyTests`, `OpenApi/OpenApiDocumentTests`, `Web.Tests/ChatUiTests` |
 | Committed files | `RepositoryHygieneTests` |
 
 ## Reporting vulnerabilities
