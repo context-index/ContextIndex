@@ -98,7 +98,9 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
         await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveTextAsync(hash);
-        await Expect(Card.Locator("[data-testid=plugin-dependency]")).ToContainTextAsync("ContextIndex.Samples.ProtoAnalyzer.pdb");
+        // Every package file is part of the approval, including the files that decide what is loaded (.deps.json).
+        foreach (var file in new[] { "ContextIndex.Samples.ProtoAnalyzer.pdb", "ContextIndex.Samples.ProtoAnalyzer.deps.json", "ContextIndex.Samples.ProtoAnalyzer.runtimeconfig.json" })
+            await Expect(Card.Locator("[data-testid=plugin-dependency]").Filter(new() { HasText = file })).ToHaveCountAsync(1);
         await CopyAndReadClipboardAsync(Card.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).First, text => text == hash, "the hash in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);

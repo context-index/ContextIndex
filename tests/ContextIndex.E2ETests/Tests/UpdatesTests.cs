@@ -118,4 +118,16 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         await Expect(Page).ToHaveURLAsync(new Regex("/account/denied"));
         await AssertHealthyAsync();
     }
+
+    [Fact]
+    public async Task The_page_fits_a_phone_screen_in_dark_mode()
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await GotoAsync("/admin/updates");
+        await Expect(Page.Locator("[data-testid=update-release]").First).ToBeVisibleAsync();
+        var overflow = await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth + 1");
+        Assert.False(overflow, "The updates page scrolls horizontally on a 390 px wide screen.");
+        await AssertHealthyAsync();
+    }
 }

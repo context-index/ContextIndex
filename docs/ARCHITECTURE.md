@@ -6,7 +6,8 @@ communicate through in-process domain events, so the system deploys as one proce
 
 ```
 src/
-  ContextIndex.Core                 Domain model, ports, plugin SDK (analyzers, diagram parsers, connectors, embeddings)
+  ContextIndex.Plugins.Sdk          Plugin contracts (analyzers, diagram parsers, connectors, embeddings), analysis model, manifest, SemVer
+  ContextIndex.Core                 Domain model, ports, product version (forwards the plugin contracts to the SDK)
   ContextIndex.Analyzers            Built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart
   ContextIndex.Modules.Projects     Projects, source folders, links (validation, audit, events)
   ContextIndex.Modules.Indexing     Pipeline, change detection, analyzer host, linker, embeddings, scheduler/queue

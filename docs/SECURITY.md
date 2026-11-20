@@ -163,6 +163,24 @@ administrator approves one exact package, either in the configuration (`Approved
   A plugin cannot replace a built-in analyzer (ids of built-in analyzers win) or another active plugin's analyzers.
 - **Audit.** `plugin.approved`, `plugin.revoked`, `plugin.loaded` (also at startup, actor `system`), `plugin.load-failed`,
   `plugin.unloaded`, `plugin.restart-required`, `plugin.rescanned` and `plugin.reindex-requested`.
+- **Package integrity and limits** (details in [PLUGIN-SDK.md](PLUGIN-SDK.md#integrity-trust-and-limits)): the approval also covers
+  `*.deps.json`, `*.runtimeconfig.json`, the manifest and marker files, every file is re-hashed right before activation, incompatible or
+  invalid manifests and undeclared capabilities stop activation, and registration is time-bounded (not aborted). An approval is a decision
+  about exact files, not about the publisher; plugins remain trusted in-process code.
+
+## Releases, updates and schema migrations
+
+- **Releases** are built only from approved `v*` tags on `main` and published only after `RELEASE_PUBLISHING_ENABLED` and an approval in the
+  protected `release` environment; artifacts carry SHA-256 checksums, SPDX SBOMs and GitHub build-provenance attestations, images a keyless
+  cosign signature ([RELEASING.md](RELEASING.md)). Workflow actions are pinned to commit SHAs with least-privilege tokens. Windows and macOS
+  binaries are not code-signed/notarized.
+- **Update check and downloads** are administrator-only (interactive sessions; API keys and OAuth tokens never), off until enabled, send no
+  installation data, accept HTTPS from allow-listed hosts only, refuse connections to non-public addresses (SSRF), verify SHA-256 and size,
+  and never install or execute anything. Release notes are rendered without HTML. Build provenance of a downloaded archive is not verified in
+  the application (use `gh attestation verify`). See [UPDATES.md](UPDATES.md).
+- **Schema migrations** run only in the web host (per policy) or `contextindex migrate`, which needs local access to the data directory and
+  database credentials; no HTTP, MCP or API-key caller can trigger them. Backups contain the Data Protection key ring and are stored with
+  owner-only permissions (Unix) in the data directory; they are never part of diagnostics packages. See [UPGRADING.md](UPGRADING.md).
 
 ## Security test coverage
 
