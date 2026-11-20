@@ -1,0 +1,14 @@
+.ci-pe-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ci-space-3);
+}
+.ci-pe-toolbar ::deep .ci-pe-search { flex: 1 1 260px; min-width: 0; }
+.ci-pe-toolbar ::deep .ci-pe-filter { flex: 0 1 260px; min-width: 0; }
+.ci-pe-actions { margin-inline-start: auto; }
+.ci-pe-select { width: 1%; }
+@media (max-width: 640px) {
+    .ci-pe-actions { margin-inline-start: 0; }
+    .ci-pe-toolbar ::deep .ci-pe-filter { flex-basis: 100%; }
+}

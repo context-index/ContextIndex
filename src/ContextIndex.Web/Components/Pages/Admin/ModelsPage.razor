@@ -16,9 +16,15 @@
 
 <div class="ci-page ci-stack-lg">
     <PageHeader Title="@L["EmbeddingModels"]" Subtitle="@L["EmbeddingModelsSubtitle"]">
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="OpenCreate">@L["NewProfile"]</Button>
+        @if (tab == ModelsTab)
+        {
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="OpenCreate">@L["NewProfile"]</Button>
+        }
     </PageHeader>
 
+    <Tabs Label="@L["EmbeddingModels"]" Active="@tab" ActiveChanged="TabChangedAsync">
+    <TabPanel Key="@ModelsTab" Title="@L["EmbeddingTabModels"]" Icon="@Icons.Cube">
+    <div class="ci-stack-lg">
     <Callout Tone="Tone.Info">@L["ModelChangeHint"]</Callout>
 
     <Section Title="@L["ModelCatalog"]" Description="@L["ModelCatalogHint", Paths.ModelsDirectory]">
@@ -221,6 +227,16 @@
             <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>
         </DataTable>
     </Section>
+    </div>
+    </TabPanel>
+    <TabPanel Key="@ProjectsTab" Title="@L["EmbeddingTabProjects"]" Icon="@Icons.Folder" Count="@overview?.Projects.Count">
+        <Section Title="@L["ProjectEmbeddingsTitle"]" Description="@L["ProjectEmbeddingsHint"]">
+            <ProjectEmbeddingsPanel Rows="@(overview?.Projects ?? [])" Choices="@(overview?.Choices ?? [])" Loading="overviewLoading" Error="@overviewError"
+                                    OnRetry="LoadOverviewAsync" Search="@search" SearchChanged="SearchChangedAsync" ModelFilter="@modelFilter"
+                                    ModelFilterChanged="ModelFilterChangedAsync" Preview="PreviewChangeAsync" Apply="ApplyChangeAsync" />
+        </Section>
+    </TabPanel>
+    </Tabs>
 </div>
 
 <Dialog @bind-Open="editorOpen" Title="@(isNew ? L["NewProfile"] : L["EditProfile"])" Size="DialogSize.Medium" TestId="profile-dialog">
@@ -355,6 +371,8 @@
 </Dialog>
 
 @code {
+    private const string ModelsTab = "models";
+    private const string ProjectsTab = "projects";
     private const string OllamaModelExample = "bge-m3";
     private const string OpenAiModelExample = "text-embedding-nomic-embed-text-v1.5";
     private const string OllamaEndpoint = "http://localhost:11434";
@@ -381,6 +399,93 @@
         await LoadProfilesAsync();
         await LoadUsageAsync();
         if (states.Values.Any(s => s.Downloading)) StartPolling();
+    }
+
+    // ---- Tabs: models (catalog and profiles) and projects (the embedding model of every project); the URL keeps tab, search and filter ----
+
+    [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] private string? SearchParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "model")] private string? ModelParameter { get; set; }
+
+    private string tab = ModelsTab;
+    private string? search;
+    private string? modelFilter;
+    private ProjectEmbeddingOverview? overview;
+    private bool overviewLoading;
+    private string? overviewError;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        tab = TabParameter == ProjectsTab ? ProjectsTab : ModelsTab;
+        search = string.IsNullOrWhiteSpace(SearchParameter) ? null : SearchParameter;
+        modelFilter = string.IsNullOrWhiteSpace(ModelParameter) ? null : ModelParameter;
+        if (tab == ProjectsTab && overview is null && !overviewLoading) await LoadOverviewAsync();
+    }
+
+    private void UpdateUrl() => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        ["tab"] = tab == ModelsTab ? null : tab,
+        ["q"] = tab == ProjectsTab ? search : null,
+        ["model"] = tab == ProjectsTab ? modelFilter : null,
+    }), replace: true);
+
+    private async Task TabChangedAsync(string key)
+    {
+        tab = key == ProjectsTab ? ProjectsTab : ModelsTab;
+        UpdateUrl();
+        if (tab == ProjectsTab) await LoadOverviewAsync();
+    }
+
+    private Task SearchChangedAsync(string? value)
+    {
+        search = string.IsNullOrWhiteSpace(value) ? null : value;
+        UpdateUrl();
+        return Task.CompletedTask;
+    }
+
+    private Task ModelFilterChangedAsync(string? value)
+    {
+        modelFilter = string.IsNullOrWhiteSpace(value) ? null : value;
+        UpdateUrl();
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadOverviewAsync()
+    {
+        overviewLoading = true;
+        overviewError = null;
+        try
+        {
+            overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectEmbeddingService>().GetOverviewAsync(scope, null, ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            overviewError = L.Localize(ex.Message);
+        }
+        finally
+        {
+            overviewLoading = false;
+        }
+        // Also when called from the projects panel's callbacks (they re-render only the panel, not this page).
+        StateHasChanged();
+    }
+
+    private Task<ProjectEmbeddingChangePreview> PreviewChangeAsync(ProjectEmbeddingChangeRequest request) =>
+        QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectEmbeddingService>().PreviewAsync(scope, request, ct));
+
+    private async Task<bool> ApplyChangeAsync(ProjectEmbeddingChangeRequest request)
+    {
+        ProjectEmbeddingChangeResult? result = null;
+        var ok = await TryAsync(async () =>
+            result = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectEmbeddingService>().ChangeAsync(scope, request, ct)));
+        if (!ok || result is null) return false;
+        Toast.Success(result.QueuedRuns > 0
+            ? $"{L["ProjectEmbeddingsChanged", result.ChangedProjectIds.Count]} {L["ReembedQueued", result.QueuedRuns]}"
+            : L["ProjectEmbeddingsChanged", result.ChangedProjectIds.Count]);
+        if (result.ProfileCreated) await LoadProfilesAsync();
+        await LoadUsageAsync();
+        await LoadOverviewAsync();
+        return true;
     }
 
     private string DownloadingLabel(ModelInstallState state) =>

@@ -1,0 +1,315 @@
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Settings;
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Modules.Projects;
+using Microsoft.Extensions.DependencyInjection;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>
+/// Three indexed projects (Alpha and Beta follow the default, Gamma uses the "Hash B" profile), a second hash profile and an
+/// installed catalog model (Snowflake Arctic Embed; fake files: no project is indexed with it).
+/// </summary>
+public sealed class ProjectEmbeddingServerFixture : ServerFixture
+{
+    public const string HashB = "Hash B";
+
+    protected override async Task SeedAsync(AppServer app)
+    {
+        await app.WithScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<IEmbeddingProfileStore>().SaveAsync(new EmbeddingProfile
+            {
+                Id = "hash-b", DisplayName = HashB, Provider = HashEmbeddingProviderFactory.Id, Model = "hash-b", Dimensions = 64, Enabled = true,
+            });
+            sp.GetRequiredService<IEmbeddingService>().Invalidate();
+            var model = ModelCatalog.Find(ModelCatalog.ArcticEmbedId)!;
+            var directory = Path.Combine(sp.GetRequiredService<IDataPaths>().ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id));
+            Directory.CreateDirectory(directory);
+            foreach (var file in model.Files) await File.WriteAllTextAsync(Path.Combine(directory, file.LocalName), "x");
+        });
+        foreach (var (id, name, profile) in new[] { ("alpha", "Alpha Shop", (string?)null), ("beta", "Beta Billing", null), ("gamma", "Gamma Legacy", "hash-b") })
+        {
+            var docs = app.CopyExample("legacy-docs", "docs-" + id);
+            await app.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(AppServer.AdminScope, new Project
+            {
+                Id = id, Name = name, IndexingMode = IndexingMode.Manual, EmbeddingProfileId = profile,
+                Folders = [new SourceFolder { Name = "docs", Path = docs, Kind = SourceKind.Documentation, GitMode = GitMode.None }],
+            }));
+            Assert.Equal(IndexRunStatus.Succeeded, (await app.IndexAndWaitAsync(id)).Status);
+        }
+    }
+}
+
+/// <summary>
+/// Embedding model per project: choosing it when creating a project, the projects tab of the embedding models page (search,
+/// filter, URL state), changing one project, the selected projects and all projects (both confirmations, cancel path),
+/// both themes and a phone-sized screen.
+/// </summary>
+public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<ProjectEmbeddingServerFixture>(fixture, playwright), IClassFixture<ProjectEmbeddingServerFixture>
+{
+    private const string ArcticName = "Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)";
+
+    private ILocator Rows => Page.GetByTestId("project-embedding-row");
+    private ILocator Row(string name) => Rows.Filter(new() { HasText = name });
+    private ILocator ChangeDialog => Page.GetByTestId("project-embedding-dialog");
+    private ILocator ConfirmDialog => Page.GetByTestId("project-embedding-confirm-dialog");
+
+    private static ILocator Choice(ILocator scope, string key) => scope.Locator($"[data-testid=embedding-choice][data-key='{key}']");
+
+    /// <summary>Tests run in any order: restore the seeded assignments (Alpha and Beta follow the default, Gamma uses Hash B).</summary>
+    private Task ResetAssignmentsAsync() => Server.WithScopeAsync(async sp =>
+    {
+        var db = sp.GetRequiredService<IProjectsDb>();
+        foreach (var project in await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(db.Projects))
+            project.EmbeddingProfileId = project.Id == "gamma" ? "hash-b" : project.Id is "alpha" or "beta" ? null : project.EmbeddingProfileId;
+        await db.SaveChangesAsync();
+        sp.GetRequiredService<IEmbeddingService>().Invalidate();
+    });
+
+    /// <summary>The wizard's sources step without folders (the initial empty rows removed).</summary>
+    private async Task SkipFoldersAsync(ILocator next)
+    {
+        await next.ClickAsync();
+        await Expect(Page.GetByTestId("folders-code")).ToBeVisibleAsync();
+        var remove = Page.GetByRole(AriaRole.Button, new() { Name = "Remove folder" });
+        for (var count = await remove.CountAsync(); count > 0; count--)
+        {
+            await remove.First.ClickAsync();
+            await Expect(remove).ToHaveCountAsync(count - 1);
+        }
+        await next.ClickAsync();
+    }
+
+    private async Task OpenProjectsTabAsync(string query = "")
+    {
+        await ResetAssignmentsAsync();
+        await GotoAsync("/admin/models?tab=projects" + query);
+        await Expect(Page.GetByRole(AriaRole.Tab, new() { Name = "Projects" })).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(Page.GetByTestId("project-embeddings-table")).ToBeVisibleAsync();
+        await WaitForLoadedAsync();
+    }
+
+    [Fact]
+    public async Task A_project_is_created_with_a_chosen_catalog_model()
+    {
+        await GotoAsync("/projects/new");
+        await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Delta Search");
+        await Expect(Page.GetByLabel("Project id")).ToHaveValueAsync("delta-search");
+        var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
+        await SkipFoldersAsync(next);
+
+        // The default is preselected and named; not installed catalog models are disabled with a download link.
+        var picker = Page.GetByTestId("project-embedding");
+        await Expect(Choice(picker, "default")).ToHaveAttributeAsync("data-selected", "true");
+        await Expect(Choice(picker, "default")).ToContainTextAsync("Default (currently: Local multilingual (default))");
+        await Expect(Choice(picker, "default").GetByTestId("embedding-choice-default")).ToHaveTextAsync("Default");
+        await Expect(Choice(picker, "model:embeddinggemma-300m").Locator("input")).ToBeDisabledAsync();
+        await Expect(Choice(picker, "model:embeddinggemma-300m").GetByRole(AriaRole.Link, new() { Name = "Embedding models" })).ToHaveAttributeAsync("href", "/admin/models");
+        var arctic = Choice(picker, "model:snowflake-arctic-embed-l-v2.0");
+        await Expect(arctic).ToContainTextAsync("Creates a profile");
+        await Expect(arctic.GetByTestId("embedding-choice-estimate")).ToContainTextAsync("chunks per second on this machine");
+        await arctic.Locator("input").CheckAsync();
+        await Expect(arctic).ToHaveAttributeAsync("data-selected", "true");
+
+        await next.ClickAsync();
+        await Expect(Page.GetByTestId("review-embedding")).ToHaveTextAsync(ArcticName);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/projects/delta-search$"));
+
+        // The project page shows the created profile as the current (and selected) choice.
+        var current = Choice(Page.GetByTestId("embedding-picker"), "profile:snowflake-arctic-embed-l-v2.0");
+        await Expect(current).ToHaveAttributeAsync("data-selected", "true");
+        await Expect(current.GetByTestId("embedding-choice-current")).ToBeVisibleAsync();
+        var created = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "delta-search"));
+        Assert.Equal("snowflake-arctic-embed-l-v2.0", created!.EmbeddingProfileId);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_projects_tab_searches_filters_and_keeps_its_state_in_the_url()
+    {
+        await ResetAssignmentsAsync();
+        await GotoAsync("/admin/models");
+        await Expect(Page.GetByTestId("model-entry").First).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Projects" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/admin/models\\?tab=projects$"));
+        await Expect(Row("Alpha Shop")).ToBeVisibleAsync();
+        await Expect(Row("Gamma Legacy")).ToBeVisibleAsync();
+        // Every row shows embedded/total chunks and its last indexing; actions are buttons, "Default" is a badge.
+        await Expect(Row("Alpha Shop").GetByTestId("project-embedding-progress")).ToContainTextAsync("chunks with vectors");
+        await Expect(Row("Alpha Shop").GetByRole(AriaRole.Button, new() { Name = "Change the embedding model of Alpha Shop" })).ToBeVisibleAsync();
+
+        await Page.GetByLabel("Search projects").FillAsync("gamma");
+        await Expect(Rows).ToHaveCountAsync(1);
+        await Expect(Row("Gamma Legacy")).ToContainTextAsync(ProjectEmbeddingServerFixture.HashB);
+        await Expect(Page).ToHaveURLAsync(new Regex("tab=projects&q=gamma"));
+
+        // Reloading keeps the tab and the search.
+        await GotoAsync(CurrentPath);
+        await Expect(Page.GetByLabel("Search projects")).ToHaveValueAsync("gamma");
+        await Expect(Rows).ToHaveCountAsync(1);
+
+        // Searching by model name; then filtering by model.
+        await Page.GetByLabel("Search projects").FillAsync("hash-b");
+        await Expect(Row("Gamma Legacy")).ToBeVisibleAsync();
+        await Page.GetByLabel("Search projects").FillAsync("");
+        await SelectAsync("Model", "Following the default");
+        await Expect(Page).ToHaveURLAsync(new Regex("model=default"));
+        await Expect(Rows.Filter(new() { HasNot = Page.GetByTestId("project-embedding-default") })).ToHaveCountAsync(0);
+        await SelectAsync("Model", "All models");
+        await Expect(Page).Not.ToHaveURLAsync(new Regex("model="));
+
+        // The models tab keeps its content.
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Models" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/admin/models$"));
+        await Expect(Page.GetByTestId("profile-table")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task One_project_and_the_selected_projects_change_their_model()
+    {
+        await OpenProjectsTabAsync();
+        await Row("Beta Billing").GetByRole(AriaRole.Button, new() { Name = "Change the embedding model of Beta Billing" }).ClickAsync();
+        await Expect(ChangeDialog).ToBeVisibleAsync();
+        await Expect(ChangeDialog.GetByRole(AriaRole.Heading, new() { Name = "Change the embedding model of Beta Billing" })).ToBeVisibleAsync();
+        var apply = ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Change model", Exact = true });
+        await Expect(apply).ToBeDisabledAsync();
+        await Choice(ChangeDialog, "profile:hash-b").Locator("input").CheckAsync();
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("1 project(s) change");
+        await Expect(ChangeDialog.GetByTestId("project-embedding-estimate")).ToContainTextAsync("chunks need new vectors");
+        await Expect(ChangeDialog.GetByLabel("Re-embed now (queue indexing runs for the affected projects)")).ToBeCheckedAsync();
+        await apply.ClickAsync();
+        await ExpectSnackbarAsync("Embedding model changed for 1 project(s).");
+        await Expect(ChangeDialog).ToBeHiddenAsync();
+        await Expect(Row("Beta Billing")).ToContainTextAsync(ProjectEmbeddingServerFixture.HashB);
+        await Expect(Row("Beta Billing").GetByTestId("project-embedding-default")).ToHaveCountAsync(0);
+
+        // Selected projects: Alpha and Beta back to the default, without re-embedding.
+        await Row("Alpha Shop").GetByLabel("Select Alpha Shop").CheckAsync();
+        await Row("Beta Billing").GetByLabel("Select Beta Billing").CheckAsync();
+        await Page.GetByTestId("project-embeddings-change-selected").ClickAsync();
+        await Expect(ChangeDialog.GetByRole(AriaRole.Heading, new() { Name = "Change the embedding model of 2 projects" })).ToBeVisibleAsync();
+        await Choice(ChangeDialog, "default").Locator("input").CheckAsync();
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync(new Regex("project\\(s\\) change"));
+        await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Change model", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Embedding model changed for");
+        await Expect(Row("Beta Billing").GetByTestId("project-embedding-default")).ToBeVisibleAsync();
+        await Expect(Row("Alpha Shop").GetByTestId("project-embedding-default")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task All_projects_change_only_after_the_second_confirmation()
+    {
+        await OpenProjectsTabAsync();
+        var changeAll = Page.GetByRole(AriaRole.Button, new() { Name = "Change all projects" });
+
+        // Cancel path: the phrase must match, and cancelling changes nothing.
+        await changeAll.ClickAsync();
+        await Expect(ChangeDialog.GetByRole(AriaRole.Heading, new() { Name = "Change the embedding model of all projects" })).ToBeVisibleAsync();
+        await Choice(ChangeDialog, "profile:hash-b").Locator("input").CheckAsync();
+        await ChangeDialog.GetByText("Keep own profiles").ClickAsync();
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("keep their own profile");
+        await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Continue" }).ClickAsync();
+        await Expect(ConfirmDialog).ToBeVisibleAsync();
+        await Expect(ChangeDialog).ToBeHiddenAsync();
+        var confirm = ConfirmDialog.GetByRole(AriaRole.Button, new() { Name = "Change all projects" });
+        await Expect(confirm).ToBeDisabledAsync();
+        await ConfirmDialog.GetByLabel("Type CHANGE ALL to confirm").FillAsync("change all");
+        await Expect(confirm).ToBeDisabledAsync();
+        await ConfirmDialog.GetByRole(AriaRole.Button, new() { Name = "Back" }).ClickAsync();
+        await Expect(ChangeDialog).ToBeVisibleAsync();
+        await Expect(Choice(ChangeDialog, "profile:hash-b")).ToHaveAttributeAsync("data-selected", "true");
+        await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(ChangeDialog).ToBeHiddenAsync();
+        await Expect(Row("Gamma Legacy").GetByTestId("project-embedding-default")).ToHaveCountAsync(0);
+
+        // Both confirmations: every project follows the default afterwards.
+        await changeAll.ClickAsync();
+        await Choice(ChangeDialog, "default").Locator("input").CheckAsync();
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("project(s) change");
+        await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Continue" }).ClickAsync();
+        await Expect(ConfirmDialog.GetByTestId("project-embedding-confirm-summary")).ToContainTextAsync("switch to Local multilingual (default)");
+        await ConfirmDialog.GetByLabel("Type CHANGE ALL to confirm").FillAsync("CHANGE ALL");
+        await Expect(confirm).ToBeEnabledAsync();
+        await confirm.ClickAsync();
+        await ExpectSnackbarAsync("Embedding model changed for");
+        await Expect(ConfirmDialog).ToBeHiddenAsync();
+        await Expect(Rows.Filter(new() { HasNot = Page.GetByTestId("project-embedding-default") })).ToHaveCountAsync(0);
+        var audit = await Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(
+            sp.GetRequiredService<ContextIndex.Modules.Identity.IIdentityDb>().AuditEvents, a => a.Action == "project.embedding-bulk-changed"));
+        Assert.True(audit >= 1);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_projects_tab_fits_a_phone_screen_and_has_no_horizontal_scroll()
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        await OpenProjectsTabAsync();
+        var overflow = await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth + 1");
+        Assert.False(overflow, "The projects tab scrolls horizontally at 390 px.");
+        await Row("Alpha Shop").GetByRole(AriaRole.Button, new() { Name = "Change the embedding model of Alpha Shop" }).ClickAsync();
+        await Expect(ChangeDialog).ToBeVisibleAsync();
+        overflow = await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth + 1");
+        Assert.False(overflow, "The change dialog scrolls horizontally at 390 px.");
+        await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Screenshots_in_light_and_dark_mode()
+    {
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
+        Directory.CreateDirectory(directory!);
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.SetViewportSizeAsync(1440, 1000);
+            await OpenProjectsTabAsync();
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(400);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-embeddings-tab-{theme}.png"), FullPage = true });
+
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Change all projects" }).ClickAsync();
+            await Choice(ChangeDialog, "profile:hash-b").Locator("input").CheckAsync();
+            await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToBeVisibleAsync();
+            await Page.WaitForTimeoutAsync(300);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-embeddings-change-all-{theme}.png") });
+            await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Continue" }).ClickAsync();
+            await ConfirmDialog.GetByLabel("Type CHANGE ALL to confirm").FillAsync("CHANGE");
+            await Page.WaitForTimeoutAsync(300);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-embeddings-confirm-{theme}.png") });
+            await ConfirmDialog.GetByRole(AriaRole.Button, new() { Name = "Back" }).ClickAsync();
+            await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+
+            await GotoAsync("/projects/gamma");
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(400);
+            await Page.GetByTestId("embedding-picker").ScrollIntoViewIfNeededAsync();
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-detail-embedding-{theme}.png") });
+
+            await GotoAsync("/projects/new");
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Screenshot");
+            var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
+            await SkipFoldersAsync(next);
+            await Page.GetByTestId("project-embedding").ScrollIntoViewIfNeededAsync();
+            await Page.WaitForTimeoutAsync(300);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-create-embedding-{theme}.png"), FullPage = true });
+
+            await Page.SetViewportSizeAsync(390, 844);
+            await OpenProjectsTabAsync();
+            await Page.WaitForTimeoutAsync(300);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-embeddings-phone-{theme}.png"), FullPage = true });
+        }
+    }
+}
