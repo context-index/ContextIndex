@@ -67,6 +67,8 @@ public sealed class ChatUiTests : IAsyncDisposable
     [Theory]
     [InlineData("csharp", "public sealed class A { // note\n string s = \"<b>\"; int n = 42; }", "tok-k", "tok-c", "tok-s", "tok-n")]
     [InlineData("sql", "SELECT id FROM orders -- open ones\nWHERE status = 'open'", "tok-k", "tok-c", "tok-s")]
+    [InlineData("sql", "UPDATE orders SET status = 'closed' WHERE id = @OrderId", "tok-k", "tok-s")]
+    [InlineData("csharp", "var p = @\"C:\temp\"; var e = @event; // @", "tok-k", "tok-s", "tok-c")]
     [InlineData("python", "def f(x):\n    return \"y\"  # z", "tok-k", "tok-s", "tok-c")]
     [InlineData("html", "<div class=\"a\"><!-- c --></div>", "tok-k", "tok-s", "tok-c", "tok-a")]
     [InlineData("json", "{\"a\": true, \"b\": 1}", "tok-s", "tok-k", "tok-n")]

@@ -143,7 +143,9 @@ public static class CodeHighlighter
             }
             if (IsWordStart(c))
             {
-                var end = i;
+                // The first character is always consumed: '@' and '$' start words (SQL parameters, C# verbatim strings, decorators)
+                // but are not word characters themselves - starting at i made a lone '@' an endless loop.
+                var end = i + 1;
                 while (end < code.Length && IsWord(code[end])) end++;
                 var word = code[i..end];
                 if (lang.Keywords.Contains(word)) Emit(output, "k", word);
