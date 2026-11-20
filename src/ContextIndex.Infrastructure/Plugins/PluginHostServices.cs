@@ -1,0 +1,269 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Infrastructure.Plugins;
+
+/// <summary>
+/// The stable id of this ContextIndex installation: a random GUID created once and stored in the management database (settings
+/// key <c>instance.id</c>), so every server of one installation and every restart reports the same id. Publishers bind licenses
+/// to it. It identifies the installation, not the hardware, and is not a secret.
+/// </summary>
+public sealed class InstanceIdentity(IServiceScopeFactory scopes)
+{
+    public const string SettingKey = "instance.id";
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private string? cached;
+
+    public async Task<string> GetAsync(CancellationToken cancellationToken = default)
+    {
+        if (cached is { } known) return known;
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (cached is { } again) return again;
+            await using var scope = scopes.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == SettingKey, cancellationToken);
+            if (row is null)
+            {
+                db.Settings.Add(new SettingEntry { Key = SettingKey, Value = Guid.NewGuid().ToString("D"), UpdatedBy = "system" });
+                try
+                {
+                    await db.SaveChangesAsync(cancellationToken);
+                }
+                catch (DbUpdateException)
+                {
+                    // Another server created it at the same time: use theirs.
+                }
+                db.ChangeTracker.Clear();
+                row = await db.Settings.AsNoTracking().FirstAsync(s => s.Key == SettingKey, cancellationToken);
+            }
+            return cached = row.Value;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+}
+
+/// <summary>
+/// <see cref="IPluginHost"/> for one loaded plugin package. Holds no plugin objects except the license-check delegate, which the
+/// runtime drops when the plugin is unloaded.
+/// </summary>
+internal sealed partial class PluginHostServices : IPluginHost
+{
+    private readonly PluginRuntime runtime;
+    private readonly string sha256;
+
+    public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256)
+    {
+        this.runtime = runtime;
+        this.sha256 = sha256;
+        PluginId = pluginId;
+        ProtectedStore = new PluginProtectedStore(runtime, pluginId);
+    }
+
+    public string PluginId { get; }
+    public IPluginProtectedStore ProtectedStore { get; }
+    public TimeProvider Time => runtime.Services?.GetService<TimeProvider>() ?? TimeProvider.System;
+
+    public async ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default) =>
+        await Services().GetRequiredService<InstanceIdentity>().GetAsync(cancellationToken);
+
+    public async ValueTask<byte[]?> ReadLicenseFileAsync(CancellationToken cancellationToken = default)
+    {
+        await using var scope = Services().CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var license = await db.PluginLicenses.AsNoTracking().Where(l => l.PluginId == PluginId && l.RemovedAt == null)
+            .OrderByDescending(l => l.UploadedAt).Select(l => l.Content).FirstOrDefaultAsync(cancellationToken);
+        return license is null ? null : Encoding.UTF8.GetBytes(license);
+    }
+
+    public async ValueTask<DateTimeOffset?> GetLatestRecordedTimeAsync(CancellationToken cancellationToken = default)
+    {
+        await using var scope = Services().CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var audit = await db.AuditEvents.AsNoTracking().OrderByDescending(a => a.Timestamp).Select(a => (DateTimeOffset?)a.Timestamp).FirstOrDefaultAsync(cancellationToken);
+        var run = await db.IndexRuns.AsNoTracking().OrderByDescending(r => r.QueuedAt).Select(r => (DateTimeOffset?)r.QueuedAt).FirstOrDefaultAsync(cancellationToken);
+        var finished = await db.IndexRuns.AsNoTracking().Where(r => r.FinishedAt != null).OrderByDescending(r => r.FinishedAt).Select(r => r.FinishedAt).FirstOrDefaultAsync(cancellationToken);
+        return new[] { audit, run, finished }.Max();
+    }
+
+    public void ReportLicenseStatus(PluginLicenseStatus status)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        runtime.RecordLicenseStatus(PluginId, Sanitize(status));
+    }
+
+    public void SetLicenseCheck(Func<CancellationToken, Task<PluginLicenseStatus>> check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        runtime.SetLicenseCheck(sha256, PluginId, check);
+    }
+
+    private IServiceProvider Services() => runtime.Services
+        ?? throw new PluginHostUnavailableException("ContextIndex has not finished starting; host services are available once it has.");
+
+    /// <summary>Plugin-provided text is shown on the administration page: strip control characters and limit lengths.</summary>
+    internal static PluginLicenseStatus Sanitize(PluginLicenseStatus status) => status with
+    {
+        State = PluginLicenseStates.IsUsable(status.State) || KnownStates.Contains(status.State) ? status.State : PluginLicenseStates.Invalid,
+        Message = Clean(status.Message, 1000),
+        LicenseId = Clean(status.LicenseId, 100),
+        Licensee = Clean(status.Licensee, 200),
+        BoundInstanceId = Clean(status.BoundInstanceId, 100),
+        Features = (status.Features ?? []).Take(50).Select(f => Clean(f, 100)!).Where(f => f.Length > 0).ToList(),
+    };
+
+    private static readonly HashSet<string> KnownStates =
+    [
+        PluginLicenseStates.Valid, PluginLicenseStates.Grace, PluginLicenseStates.Expired, PluginLicenseStates.NotYetValid, PluginLicenseStates.Missing,
+        PluginLicenseStates.Invalid, PluginLicenseStates.WrongInstance, PluginLicenseStates.TamperingSuspected, PluginLicenseStates.RefreshRequired,
+    ];
+
+    private static string? Clean(string? value, int max)
+    {
+        if (value is null) return null;
+        var text = new string(value.Where(c => !char.IsControl(c)).ToArray()).Trim();
+        return text.Length > max ? text[..max] : text;
+    }
+}
+
+/// <summary>
+/// The protected store of one plugin: values encrypted with ASP.NET Core Data Protection (purpose
+/// <c>ContextIndex.Plugins.ProtectedStore.v1</c> / plugin id / key) in two locations - a file under
+/// <c>&lt;data&gt;/plugin-data/&lt;plugin&gt;/protected/</c> and a row in <c>ci_plugin_protected_values</c>.
+/// </summary>
+internal sealed partial class PluginProtectedStore(PluginRuntime runtime, string pluginId) : IPluginProtectedStore
+{
+    public const string FileLocation = "file";
+    public const string DatabaseLocation = "database";
+    public const int MaxValueBytes = 16 * 1024;
+    public const int MaxKeys = 100;
+
+    public IReadOnlyList<string> Locations { get; } = [FileLocation, DatabaseLocation];
+
+    public async Task<IReadOnlyList<PluginProtectedValue>> ReadAsync(string key, CancellationToken cancellationToken = default)
+    {
+        ValidateKey(key);
+        var services = Services();
+        var protector = Protector(services, key);
+        var results = new List<PluginProtectedValue>(2);
+        var file = FilePath(services, key);
+        if (File.Exists(file))
+        {
+            try
+            {
+                var bytes = await File.ReadAllBytesAsync(file, cancellationToken);
+                results.Add(Unprotect(protector, FileLocation, bytes, File.GetLastWriteTimeUtc(file)));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                results.Add(new PluginProtectedValue(FileLocation, null, true, null));
+            }
+        }
+        else results.Add(new PluginProtectedValue(FileLocation, null, false, null));
+
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var row = await db.PluginProtectedValues.AsNoTracking().FirstOrDefaultAsync(v => v.PluginId == pluginId && v.Key == key, cancellationToken);
+        if (row is null) results.Add(new PluginProtectedValue(DatabaseLocation, null, false, null));
+        else
+        {
+            byte[]? bytes = null;
+            try { bytes = Convert.FromBase64String(row.Value); }
+            catch (FormatException) { }
+            results.Add(bytes is null ? new PluginProtectedValue(DatabaseLocation, null, true, row.UpdatedAt) : Unprotect(protector, DatabaseLocation, bytes, row.UpdatedAt));
+        }
+        return results;
+    }
+
+    public async Task<IReadOnlyList<string>> WriteAsync(string key, byte[] value, CancellationToken cancellationToken = default)
+    {
+        ValidateKey(key);
+        ArgumentNullException.ThrowIfNull(value);
+        if (value.Length > MaxValueBytes) throw new ArgumentException($"Protected values are limited to {MaxValueBytes / 1024} KB.", nameof(value));
+        var services = Services();
+        var protectedBytes = Protector(services, key).Protect(value);
+        var failed = new List<string>();
+        var file = FilePath(services, key);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            var temporary = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            await File.WriteAllBytesAsync(temporary, protectedBytes, cancellationToken);
+            File.Move(temporary, file, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            failed.Add(FileLocation);
+        }
+        try
+        {
+            await using var scope = services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            var row = await db.PluginProtectedValues.FirstOrDefaultAsync(v => v.PluginId == pluginId && v.Key == key, cancellationToken);
+            if (row is null)
+            {
+                if (await db.PluginProtectedValues.CountAsync(v => v.PluginId == pluginId, cancellationToken) >= MaxKeys)
+                    throw new InvalidOperationException($"A plugin can store at most {MaxKeys} protected values.");
+                db.PluginProtectedValues.Add(row = new PluginProtectedEntry { PluginId = pluginId, Key = key });
+            }
+            row.Value = Convert.ToBase64String(protectedBytes);
+            row.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException)
+        {
+            failed.Add(DatabaseLocation);
+        }
+        return failed;
+    }
+
+    private static PluginProtectedValue Unprotect(IDataProtector protector, string location, byte[] bytes, DateTimeOffset? writtenAt)
+    {
+        try
+        {
+            return new PluginProtectedValue(location, protector.Unprotect(bytes), false, writtenAt);
+        }
+        catch (CryptographicException)
+        {
+            return new PluginProtectedValue(location, null, true, writtenAt);
+        }
+    }
+
+    private IDataProtector Protector(IServiceProvider services, string key) =>
+        services.GetRequiredService<IDataProtectionProvider>().CreateProtector("ContextIndex.Plugins.ProtectedStore.v1", pluginId, key);
+
+    private string FilePath(IServiceProvider services, string key) =>
+        Path.Combine(services.GetRequiredService<DataPaths>().DataDirectory, "plugin-data", PluginDataFolder(pluginId), "protected", key + ".bin");
+
+    /// <summary>A file-system-safe folder name for a plugin id (manifest ids are already safe; others are sanitized and hashed).</summary>
+    internal static string PluginDataFolder(string pluginId) => SafeId().IsMatch(pluginId)
+        ? pluginId
+        : Regex.Replace(pluginId, "[^a-z0-9.-]", "_", RegexOptions.None, TimeSpan.FromSeconds(1))[..Math.Min(pluginId.Length, 60)] + "-" +
+          Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pluginId)))[..12];
+
+    private IServiceProvider Services() => runtime.Services
+        ?? throw new PluginHostUnavailableException("ContextIndex has not finished starting; the protected store is available once it has.");
+
+    private static void ValidateKey(string key)
+    {
+        if (key is null || !KeyPattern().IsMatch(key)) throw new ArgumentException("Keys are 1-64 characters [a-z0-9._-] and must not start with a dot.", nameof(key));
+    }
+
+    [GeneratedRegex("^[a-z0-9_-][a-z0-9._-]{0,63}$")]
+    private static partial Regex KeyPattern();
+
+    [GeneratedRegex("^[a-z0-9]+([.-][a-z0-9]+)*$")]
+    private static partial Regex SafeId();
+}

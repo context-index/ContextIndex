@@ -22,6 +22,8 @@
     <ProjectReference Include="..\..\samples\ContextIndex.Samples.ProtoAnalyzer\ContextIndex.Samples.ProtoAnalyzer.csproj" ReferenceOutputAssembly="false" />
     <!-- Built so that the stdio MCP tests can start the real command-line tool as a child process. -->
     <ProjectReference Include="..\..\src\ContextIndex.Cli\ContextIndex.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- Built so that the publisher tooling tests can run contextindex-plugin-dev as a child process. -->
+    <ProjectReference Include="..\..\tools\ContextIndex.PluginDevTool\ContextIndex.PluginDevTool.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

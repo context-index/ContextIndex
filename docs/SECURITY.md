@@ -167,6 +167,22 @@ administrator approves one exact package, either in the configuration (`Approved
   `*.deps.json`, `*.runtimeconfig.json`, the manifest and marker files, every file is re-hashed right before activation, incompatible or
   invalid manifests and undeclared capabilities stop activation, and registration is time-bounded (not aborted). An approval is a decision
   about exact files, not about the publisher; plugins remain trusted in-process code.
+- **Packages (`.cipkg`).** Uploads are limited in size (`Plugins:MaxPackageSizeMegabytes`) and streamed to a staging folder; the archive
+  is rejected for zip-slip paths (absolute, drive letters, `..`), backslashes, alternate data streams, control/reserved characters,
+  Windows device names, hidden entries, symbolic links/devices/reparse points, duplicates, file types outside the allow-list, entry
+  count/size limits and zip bombs; manifest, host compatibility, the single plugin assembly and its constant id are checked before the
+  package is moved into place atomically (directory renames). Installing never runs code; updates keep the running version until the new
+  hashes are approved. Rejections and every change are audited (`plugin.package.*`).
+- **Publisher signatures.** ECDSA P-256/P-384 signatures over the hashes of every package file are verified against the trust store
+  (administrator-added keys with out-of-band fingerprint confirmation, configured keys, an official key slot that is empty in source
+  builds). Unsigned and untrusted packages are refused unless an administrator allows them (`plugin.package-policy.changed`;
+  `Plugins:Signing:RequireTrustedSignature` forbids it); invalid signatures are always refused, also at approval time.
+- **Licenses.** Plugin license files, the installation id and the per-plugin protected store (Data Protection, file + database) are
+  described in [LICENSING.md](LICENSING.md), including the threat model: license enforcement lives inside closed-source plugins and can
+  be raised in cost, not made unbreakable, on a machine the user controls. License uploads and removals are audited
+  (`plugin.license.*`); plugin-reported status text is sanitized before display.
+- **No API-key administration.** Package, publisher, policy and license endpoints share the plugin API's rules: interactive
+  administrator sessions only, CSRF header, per-user rate limit; MCP and API keys (also an administrator's) get 403.
 
 ## Releases, updates and schema migrations
 

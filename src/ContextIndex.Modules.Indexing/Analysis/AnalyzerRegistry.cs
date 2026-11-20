@@ -34,13 +34,15 @@ public sealed class AnalyzerRegistry
     /// <summary>State used outside a run, and the analyzers tripped by the most recent runs (for display).</summary>
     private readonly BreakerState defaultState = new();
     private readonly ConcurrentDictionary<string, bool> recentlyTripped = new(StringComparer.Ordinal);
+    /// <summary>Analyses in which a plugin refused the work (<see cref="PluginWorkRefusedException"/>).</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DocumentAnalysis, object> refused = new();
 
     private sealed class BreakerState
     {
         public ConcurrentDictionary<string, int> ConsecutiveFailures { get; } = new(StringComparer.Ordinal);
         public ConcurrentDictionary<string, bool> Tripped { get; } = new(StringComparer.Ordinal);
-        /// <summary>Analyzer catalog of the run (null outside a run: the current catalog applies).</summary>
-        public Catalog? Catalog { get; init; }
+        /// <summary>Analyzer catalog of the run (null outside a run: the current catalog applies). Cleared when the run ends.</summary>
+        public Catalog? Catalog { get; set; }
     }
 
     private sealed record CatalogEntry(PluginAnalyzerSet Source, Catalog Catalog);
@@ -170,9 +172,16 @@ public sealed class AnalyzerRegistry
     public IDisposable BeginRun()
     {
         var previous = currentRun.Value;
-        currentRun.Value = new BreakerState { Catalog = CurrentCatalog };
+        var state = new BreakerState { Catalog = CurrentCatalog };
+        currentRun.Value = state;
         recentlyTripped.Clear();
-        return new RunScope(() => currentRun.Value = previous);
+        return new RunScope(() =>
+        {
+            // Timers or pools created during the run capture the execution context (and with it this AsyncLocal value) for their
+            // lifetime: drop the catalog so that it cannot keep unloaded plugin load contexts alive.
+            state.Catalog = null;
+            currentRun.Value = previous;
+        });
     }
 
     private sealed class RunScope(Action end) : IDisposable
@@ -225,14 +234,30 @@ public sealed class AnalyzerRegistry
             if (result.Analysis is null)
             {
                 merged ??= new DocumentAnalysis();
-                merged.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Error, result.Error ?? "Analyzer failed.", null, analyzer.Id));
+                // A plugin that deliberately refuses work (for example without a valid license) is not a failure.
+                merged.Diagnostics.Add(new AnalysisDiagnostic(result.Refused ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error, result.Error ?? "Analyzer failed.", null, analyzer.Id));
+                if (result.Refused) refused.AddOrUpdate(merged, analyzer.Id);
                 continue;
             }
             if (merged is null) merged = result.Analysis;
-            else merged.Merge(result.Analysis);
+            else
+            {
+                var wasRefused = refused.TryGetValue(merged, out _);
+                merged.Merge(result.Analysis);
+                if (wasRefused) refused.AddOrUpdate(merged, analyzer.Id);
+            }
         }
         return merged ?? new DocumentAnalysis();
     }
+
+    /// <summary>
+    /// True when a plugin analyzer refused to analyze the file (for example without a valid license). The pipeline then keeps the
+    /// previously indexed version of the document and analyzes the file again in the next run.
+    /// </summary>
+    public bool WasRefused(DocumentAnalysis analysis) => refused.TryGetValue(analysis, out _);
+
+    /// <summary>A fingerprint that never equals a real one, so that a file analyzed while a plugin refused is analyzed again next time.</summary>
+    public static string RefusedFingerprint(string fingerprint) => "r" + fingerprint[1..];
 
     public async Task<(IReadOnlyDictionary<string, DocumentAnalysis>? Results, string? Error)> AnalyzeCorpusAsync(
         ICorpusAnalyzer analyzer, CorpusContext context, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
@@ -289,7 +314,7 @@ public sealed class AnalyzerRegistry
         return analysis;
     }
 
-    private async Task<(T? Analysis, string? Error)> RunIsolatedAsync<T>(string analyzerId, TimeSpan timeout,
+    private async Task<(T? Analysis, string? Error, bool Refused)> RunIsolatedAsync<T>(string analyzerId, TimeSpan timeout,
         Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken) where T : class
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -305,21 +330,26 @@ public sealed class AnalyzerRegistry
                 cancellationToken.ThrowIfCancellationRequested();
                 RecordFailure(analyzerId);
                 _ = task.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
-                return (null, $"Analyzer '{analyzerId}' timed out after {timeout.TotalSeconds:0} s.");
+                return (null, $"Analyzer '{analyzerId}' timed out after {timeout.TotalSeconds:0} s.", false);
             }
             var value = await task.ConfigureAwait(false);
             State.ConsecutiveFailures[analyzerId] = 0;
-            return (value, null);
+            return (value, null, false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
+        catch (PluginWorkRefusedException ex)
+        {
+            // Deliberate refusal (license): reported, but it neither counts toward the circuit breaker nor is logged as an error.
+            return (null, $"Analyzer '{analyzerId}' refused the work: {ex.Message}", true);
+        }
         catch (Exception ex)
         {
             RecordFailure(analyzerId);
             logger.LogWarning(ex, "Analyzer {Analyzer} failed", analyzerId);
-            return (null, $"Analyzer '{analyzerId}' failed: {ex.GetType().Name}: {ex.Message}");
+            return (null, $"Analyzer '{analyzerId}' failed: {ex.GetType().Name}: {ex.Message}", false);
         }
     }
 

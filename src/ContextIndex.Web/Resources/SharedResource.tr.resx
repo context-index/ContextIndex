@@ -2780,4 +2780,97 @@
   <data name="LanguagePickerLabel" xml:space="preserve"><value>Dil: {0}</value></data>
   <data name="MadeInSwitzerland" xml:space="preserve"><value>İsviçre'de sevgiyle yapıldı</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>İsviçre'de {0} ile yapıldı</value></data>
+  <data name="PluginInstallSection" xml:space="preserve"><value>Eklenti kur veya güncelle</value></data>
+  <data name="PluginUploadTitle" xml:space="preserve"><value>Eklenti paketini (.cipkg) buraya bırakın</value></data>
+  <data name="PluginUploadHint" xml:space="preserve"><value>Veya bir dosya seçin. Paket doğrulanır ve yayıncı imzası denetlenir; siz onaylayana kadar hiçbir şey çalıştırılmaz. Onaylanan güncellemeler, çalışan sürümün yerini yeniden başlatma gerektirmeden alır.</value></data>
+  <data name="PluginUploadLimit" xml:space="preserve"><value>En fazla {0} MB boyutunda paketler.</value></data>
+  <data name="PluginUploadChoose" xml:space="preserve"><value>Paket seç…</value></data>
+  <data name="PluginUploadProgress" xml:space="preserve"><value>{0} karşıya yükleniyor: {1} / {2}</value></data>
+  <data name="PluginUploadValidating" xml:space="preserve"><value>Paket doğrulanıyor…</value></data>
+  <data name="PluginUploadTooLarge" xml:space="preserve"><value>Paket boyutu {0} MB sınırını aşıyor.</value></data>
+  <data name="PluginUploadInstalled" xml:space="preserve"><value>{0} {1} kuruldu. Etkinleştirmek için inceleyip onaylayın.</value></data>
+  <data name="PluginUploadUpdated" xml:space="preserve"><value>{0} için {1} sürümü kuruldu. Siz güncellemeyi onaylayana kadar çalışan sürüm etkin kalır.</value></data>
+  <data name="PluginUploadUnchanged" xml:space="preserve"><value>{0} {1} tam olarak bu dosyalarla zaten kurulu.</value></data>
+  <data name="PluginInstanceId" xml:space="preserve"><value>Kurulum kimliği</value></data>
+  <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Kurulum kimliğini kopyala</value></data>
+  <data name="PluginInstanceIdHint" xml:space="preserve"><value>Eklenti yayıncıları lisansları bu kimliğe bağlar. Kimlik, donanımınızı değil bu ContextIndex kurulumunu tanımlar ve gizli değildir.</value></data>
+  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Bellekten kaldırma bekliyor – belleği boşaltmak için yeniden başlatma gerekli.</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Bu eski eklenti sürümleri artık kullanılmıyor, ancak kodlarına hâlâ başvuruluyor (örneğin eklentinin başlattığı bir iş parçacığı tarafından); bellekleri yeniden başlatmayla serbest bırakılır: {0}</value></data>
+  <data name="PluginState_update-available" xml:space="preserve"><value>Güncelleme kuruldu – geçiş için onaylayın</value></data>
+  <data name="PluginVerification_trusted" xml:space="preserve"><value>Doğrulanmış yayıncı</value></data>
+  <data name="PluginVerification_untrusted" xml:space="preserve"><value>Doğrulanmamış yayıncı</value></data>
+  <data name="PluginVerification_unsigned" xml:space="preserve"><value>İmzasız – doğrulanmamış yayıncı</value></data>
+  <data name="PluginVerification_invalid" xml:space="preserve"><value>Geçersiz imza</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>Bu paketin yayıncısı doğrulanmamış: paketi herhangi biri oluşturmuş olabilir. Yalnızca güvendiğiniz bir kaynaktan edindiyseniz ve incelediyseniz onaylayın.</value></data>
+  <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>Dosyalar, yayıncı tarafından imzalandıktan sonra değiştirilmiş; paket onaylanamaz.</value></data>
+  <data name="PluginPublisherLabel" xml:space="preserve"><value>Yayıncı</value></data>
+  <data name="PluginFingerprintLabel" xml:space="preserve"><value>Anahtar parmak izi</value></data>
+  <data name="PluginActiveVersion" xml:space="preserve"><value>Çalışan sürüm</value></data>
+  <data name="PluginUpdateReplaces" xml:space="preserve"><value>Bu güncelleme onaylanana kadar {0} sürümü çalışmaya devam eder; onay, yeniden başlatma olmadan geçişi yapar.</value></data>
+  <data name="PluginUninstall" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="PluginUninstallNamed" xml:space="preserve"><value>Eklentiyi kaldır: {0}</value></data>
+  <data name="PluginUninstallConfirm" xml:space="preserve"><value>'{0}' eklentisi kaldırılsın mı? Onayı iptal edilir, yeniden başlatma olmadan devre dışı bırakılır ve dosyaları silinir. Lisansı ve verileri korunur.</value></data>
+  <data name="PluginUninstalled" xml:space="preserve"><value>{0} yeniden başlatma olmadan kaldırıldı.</value></data>
+  <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} kaldırıldı; hizmet sağladığı için ContextIndex yeniden başlatılana kadar etkin kalır.</value></data>
+  <data name="PluginPublishersTitle" xml:space="preserve"><value>Güvenilen yayıncılar</value></data>
+  <data name="PluginPublishersEmpty" xml:space="preserve"><value>Henüz güvenilen bir yayıncı anahtarı yok.</value></data>
+  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Bu sürümde yerleşik resmi yayıncı anahtarı yok (bkz. docs/PLUGINS.md).</value></data>
+  <data name="PluginPublisherAdd" xml:space="preserve"><value>Yayıncı anahtarına güven</value></data>
+  <data name="PluginPublisherTrust" xml:space="preserve"><value>Bu anahtara güven</value></data>
+  <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>Güvenilen bir anahtarla imzalanmış paketler doğrulanmış olarak gösterilir. Yalnızca parmak izini yayıncıyla ikinci bir kanal üzerinden teyit ettiğiniz anahtarlara güvenin.</value></data>
+  <data name="PluginPublisherName" xml:space="preserve"><value>Yayıncı adı</value></data>
+  <data name="PluginPublisherKey" xml:space="preserve"><value>Ortak anahtar (PEM veya Base64)</value></data>
+  <data name="PluginPublisherComputed" xml:space="preserve"><value>Bu anahtarın parmak izi:</value></data>
+  <data name="PluginPublisherExpected" xml:space="preserve"><value>Yayıncının bildirdiği parmak izi</value></data>
+  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>İkinci bir kanal üzerinden edinilir (telefon, imzalı e-posta, web sitesi). Anahtarla tam olarak eşleşmelidir; boşluklar ve iki nokta üst üste işaretleri yok sayılır.</value></data>
+  <data name="PluginPublisherNote" xml:space="preserve"><value>Not (isteğe bağlı)</value></data>
+  <data name="PluginPublisherAddedBy" xml:space="preserve"><value>{1} tarihinde {0} tarafından eklendi</value></data>
+  <data name="PluginPublisherSource_official" xml:space="preserve"><value>Yerleşik</value></data>
+  <data name="PluginPublisherSource_configuration" xml:space="preserve"><value>Yapılandırma (salt okunur)</value></data>
+  <data name="PluginPublisherRemoveNamed" xml:space="preserve"><value>Yayıncı anahtarını kaldır: {0}</value></data>
+  <data name="PluginPublisherRemoveConfirm" xml:space="preserve"><value>'{0}' yayıncısının anahtarına artık güvenilmesin mi? Bu anahtarla imzalanmış paketler bundan sonra doğrulanmamış olarak gösterilir; kurulu eklentiler onaylarını korur.</value></data>
+  <data name="PluginPublisherAdded" xml:space="preserve"><value>Yayıncı anahtarına artık güveniliyor.</value></data>
+  <data name="PluginPublisherRemoved" xml:space="preserve"><value>Yayıncı anahtarı kaldırıldı.</value></data>
+  <data name="CopyFingerprint" xml:space="preserve"><value>Parmak izini kopyala</value></data>
+  <data name="PluginPolicyAllowUnverified" xml:space="preserve"><value>İmzasız paketlere ve doğrulanmamış yayıncıların paketlerine izin ver</value></data>
+  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>Kapalı (önerilen): yalnızca güvenilen bir yayıncı tarafından imzalanmış paketler kurulabilir. Her durumda her paketin onaylanması gerekir.</value></data>
+  <data name="PluginPolicyLocked" xml:space="preserve"><value>Dağıtım, güvenilir imzalar gerektiriyor (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
+  <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>Doğrulanmamış paketler kurulabilir. Bu paketler doğrulanmamış olarak işaretlenir ve yine de onayınızı gerektirir.</value></data>
+  <data name="PluginPolicyConfirm" xml:space="preserve"><value>Bu durumda güvenilir imzası olmayan paketler kurulabilir. Bu paketlerin kaynağı doğrulanamaz; her birini onaylamadan önce inceleyin.</value></data>
+  <data name="PluginPolicyAllow" xml:space="preserve"><value>İzin ver</value></data>
+  <data name="PluginPolicySaved" xml:space="preserve"><value>Paket ilkesi kaydedildi.</value></data>
+  <data name="PluginLicenseTitle" xml:space="preserve"><value>Lisans</value></data>
+  <data name="PluginLicenseState_valid" xml:space="preserve"><value>Geçerli</value></data>
+  <data name="PluginLicenseState_grace" xml:space="preserve"><value>Ek süre</value></data>
+  <data name="PluginLicenseState_expired" xml:space="preserve"><value>Süresi doldu</value></data>
+  <data name="PluginLicenseState_not-yet-valid" xml:space="preserve"><value>Henüz geçerli değil</value></data>
+  <data name="PluginLicenseState_missing" xml:space="preserve"><value>Lisans yok</value></data>
+  <data name="PluginLicenseState_invalid" xml:space="preserve"><value>Geçersiz lisans</value></data>
+  <data name="PluginLicenseState_wrong-instance" xml:space="preserve"><value>Başka kurulum</value></data>
+  <data name="PluginLicenseState_tampering-suspected" xml:space="preserve"><value>Kurcalama şüphesi</value></data>
+  <data name="PluginLicenseState_refresh-required" xml:space="preserve"><value>Yenileme gerekli</value></data>
+  <data name="PluginLicenseState_unchecked" xml:space="preserve"><value>Henüz kontrol edilmedi</value></data>
+  <data name="PluginLicenseHostSignature_trusted" xml:space="preserve"><value>Güvenilen bir yayıncı tarafından imzalandı</value></data>
+  <data name="PluginLicenseHostSignature_invalid" xml:space="preserve"><value>İmza doğrulanamıyor</value></data>
+  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>İmza anahtarı güven deposunda yok</value></data>
+  <data name="PluginLicenseDegraded" xml:space="preserve"><value>Lisanslı işlevler devre dışı; mevcut veriler ve dizin sonuçları korunur.</value></data>
+  <data name="PluginLicenseLicensee" xml:space="preserve"><value>Lisans sahibi</value></data>
+  <data name="PluginLicenseValidUntil" xml:space="preserve"><value>Geçerlilik bitişi</value></data>
+  <data name="PluginLicensePerpetual" xml:space="preserve"><value>Süresiz</value></data>
+  <data name="PluginLicenseGraceUntil" xml:space="preserve"><value>Ek süre bitişi</value></data>
+  <data name="PluginLicenseBound" xml:space="preserve"><value>Bağlı olduğu kurulum</value></data>
+  <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Herhangi bir kurulum</value></data>
+  <data name="PluginLicenseFeatures" xml:space="preserve"><value>Özellikler</value></data>
+  <data name="PluginLicenseChecked" xml:space="preserve"><value>Kontrol zamanı</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Eklenti lisansını henüz kontrol etmedi (bunu ilk çalıştığında veya bir karşıya yüklemeden sonra yapar).</value></data>
+  <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} – {2} tarihinde {1} tarafından karşıya yüklendi</value></data>
+  <data name="PluginLicenseUpload" xml:space="preserve"><value>Lisans dosyasını karşıya yükle</value></data>
+  <data name="PluginLicenseReplace" xml:space="preserve"><value>Lisans dosyasını değiştir</value></data>
+  <data name="PluginLicenseUploadNamed" xml:space="preserve"><value>Lisans dosyasını karşıya yükle: {0}</value></data>
+  <data name="PluginLicenseRemove" xml:space="preserve"><value>Lisansı kaldır</value></data>
+  <data name="PluginLicenseRemoveNamed" xml:space="preserve"><value>Lisansı kaldır: {0}</value></data>
+  <data name="PluginLicenseRemoveConfirm" xml:space="preserve"><value>'{0}' eklentisinin lisansı kaldırılsın mı? Eklenti lisanslı işleri yapmayı bırakır; verileri ve dizin sonuçları korunur.</value></data>
+  <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Bir lisans dosyası en fazla 64 KB olabilir.</value></data>
+  <data name="PluginLicenseUploaded" xml:space="preserve"><value>Lisans dosyası kuruldu.</value></data>
+  <data name="PluginLicenseRemoved" xml:space="preserve"><value>Lisans kaldırıldı.</value></data>
 </root>

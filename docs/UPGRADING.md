@@ -9,6 +9,7 @@ An installation consists of:
 | Data Protection key ring | `<data>/keys/` | yes - it decrypts `database.json`, connector passwords, OAuth signing keys and cookies |
 | Database selection | `<data>/database.json` (encrypted connection string) | yes |
 | Models, plugins, Git mirrors, reports | `<data>/models`, `plugins`, `git-mirrors`, `reports` | no (re-downloadable / reproducible) |
+| Plugin protected data (license clock and other plugin values; a second copy is in the management database) | `<data>/plugin-data` | no |
 
 A backup without the matching `keys/` folder cannot decrypt `database.json`, connector passwords or OAuth keys: always keep them together.
 Backups contain the key ring and are therefore as sensitive as the data directory. They are never part of diagnostics packages.

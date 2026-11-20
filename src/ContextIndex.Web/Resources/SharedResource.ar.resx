@@ -2780,4 +2780,97 @@
   <data name="LanguagePickerLabel" xml:space="preserve"><value>اللغة: {0}</value></data>
   <data name="MadeInSwitzerland" xml:space="preserve"><value>صُنع بحبّ في سويسرا</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>صُنع بـ {0} في سويسرا</value></data>
+  <data name="PluginInstallSection" xml:space="preserve"><value>تثبيت مكوّن إضافي أو تحديثه</value></data>
+  <data name="PluginUploadTitle" xml:space="preserve"><value>أفلت حزمة مكوّن إضافي (.cipkg) هنا</value></data>
+  <data name="PluginUploadHint" xml:space="preserve"><value>أو اختر ملفًا. يُتحقَّق من صحة الحزمة ومن توقيع ناشرها، ولا يُشغَّل أي شيء حتى تعتمدها. بعد الاعتماد، تحل التحديثات محل الإصدار قيد التشغيل دون إعادة تشغيل.</value></data>
+  <data name="PluginUploadLimit" xml:space="preserve"><value>الحزم حتى {0} MB.</value></data>
+  <data name="PluginUploadChoose" xml:space="preserve"><value>اختيار حزمة…</value></data>
+  <data name="PluginUploadProgress" xml:space="preserve"><value>جارٍ رفع {0}: {1} من {2}</value></data>
+  <data name="PluginUploadValidating" xml:space="preserve"><value>جارٍ التحقق من صحة الحزمة…</value></data>
+  <data name="PluginUploadTooLarge" xml:space="preserve"><value>حجم الحزمة أكبر من {0} MB.</value></data>
+  <data name="PluginUploadInstalled" xml:space="preserve"><value>تم تثبيت {0} {1}. راجعه واعتمده لتنشيطه.</value></data>
+  <data name="PluginUploadUpdated" xml:space="preserve"><value>تم تثبيت الإصدار {1} من {0}. يبقى الإصدار قيد التشغيل نشطًا حتى تعتمد التحديث.</value></data>
+  <data name="PluginUploadUnchanged" xml:space="preserve"><value>{0} {1} مثبَّت بالفعل بهذه الملفات نفسها تمامًا.</value></data>
+  <data name="PluginInstanceId" xml:space="preserve"><value>معرّف التثبيت</value></data>
+  <data name="PluginInstanceIdCopy" xml:space="preserve"><value>نسخ معرّف التثبيت</value></data>
+  <data name="PluginInstanceIdHint" xml:space="preserve"><value>يربط ناشرو المكوّنات الإضافية التراخيص بهذا المعرّف. وهو يعرّف تثبيت ContextIndex هذا (لا جهازك) وليس سريًا.</value></data>
+  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>إلغاء التحميل معلّق – يلزم إعادة التشغيل لتحرير الذاكرة.</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>لم تعد إصدارات المكوّنات الإضافية السابقة هذه مستخدمة، لكن لا تزال هناك مراجع إلى شيفرتها (مثلًا من خيط بدأه المكوّن الإضافي)؛ وتُحرَّر ذاكرتها بإعادة التشغيل: {0}</value></data>
+  <data name="PluginState_update-available" xml:space="preserve"><value>التحديث مثبَّت – اعتمده للتبديل</value></data>
+  <data name="PluginVerification_trusted" xml:space="preserve"><value>ناشر مُتحقَّق منه</value></data>
+  <data name="PluginVerification_untrusted" xml:space="preserve"><value>ناشر غير مُتحقَّق منه</value></data>
+  <data name="PluginVerification_unsigned" xml:space="preserve"><value>غير موقَّعة – ناشر غير مُتحقَّق منه</value></data>
+  <data name="PluginVerification_invalid" xml:space="preserve"><value>توقيع غير صالح</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>ناشر هذه الحزمة غير مُتحقَّق منه: كان بإمكان أي شخص إنشاؤها. لا تعتمدها إلا إذا حصلت عليها من مصدر تثق به وراجعتها.</value></data>
+  <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>عُدِّلت الملفات بعد أن وقّعها الناشر؛ لا يمكن اعتماد الحزمة.</value></data>
+  <data name="PluginPublisherLabel" xml:space="preserve"><value>الناشر</value></data>
+  <data name="PluginFingerprintLabel" xml:space="preserve"><value>بصمة المفتاح</value></data>
+  <data name="PluginActiveVersion" xml:space="preserve"><value>الإصدار قيد التشغيل</value></data>
+  <data name="PluginUpdateReplaces" xml:space="preserve"><value>يستمر تشغيل الإصدار {0} حتى يُعتمد هذا التحديث؛ ويؤدي الاعتماد إلى التبديل دون إعادة تشغيل.</value></data>
+  <data name="PluginUninstall" xml:space="preserve"><value>إزالة</value></data>
+  <data name="PluginUninstallNamed" xml:space="preserve"><value>إزالة المكوّن الإضافي {0}</value></data>
+  <data name="PluginUninstallConfirm" xml:space="preserve"><value>هل تريد إزالة المكوّن الإضافي {0}؟ يُبطَل اعتماده ويُعطَّل دون إعادة تشغيل وتُحذف ملفاته. يُحتفظ بترخيصه وبياناته.</value></data>
+  <data name="PluginUninstalled" xml:space="preserve"><value>أُزيل {0} دون إعادة تشغيل.</value></data>
+  <data name="PluginUninstalledRestart" xml:space="preserve"><value>أُزيل {0}؛ لكنه يوفّر خدمات ويبقى نشطًا حتى إعادة تشغيل ContextIndex.</value></data>
+  <data name="PluginPublishersTitle" xml:space="preserve"><value>الناشرون الموثوقون</value></data>
+  <data name="PluginPublishersEmpty" xml:space="preserve"><value>لا توجد مفاتيح ناشرين موثوقة بعد.</value></data>
+  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>لا يتضمن هذا الإصدار مفتاح ناشر رسميًا مدمجًا (راجع docs/PLUGINS.md).</value></data>
+  <data name="PluginPublisherAdd" xml:space="preserve"><value>الوثوق بمفتاح ناشر</value></data>
+  <data name="PluginPublisherTrust" xml:space="preserve"><value>الوثوق بهذا المفتاح</value></data>
+  <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>تُعرض الحزم الموقَّعة بمفتاح موثوق على أنها مُتحقَّق منها. لا تثق إلا بالمفاتيح التي أكدت بصمتها مع الناشر عبر قناة ثانية.</value></data>
+  <data name="PluginPublisherName" xml:space="preserve"><value>اسم الناشر</value></data>
+  <data name="PluginPublisherKey" xml:space="preserve"><value>المفتاح العام (PEM أو Base64)</value></data>
+  <data name="PluginPublisherComputed" xml:space="preserve"><value>بصمة هذا المفتاح:</value></data>
+  <data name="PluginPublisherExpected" xml:space="preserve"><value>البصمة كما أبلغ بها الناشر</value></data>
+  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>يُحصل عليها عبر قناة ثانية (الهاتف، بريد إلكتروني موقَّع، موقع ويب). يجب أن تطابق المفتاح تمامًا؛ وتُتجاهل المسافات والنقطتان.</value></data>
+  <data name="PluginPublisherNote" xml:space="preserve"><value>ملاحظة (اختيارية)</value></data>
+  <data name="PluginPublisherAddedBy" xml:space="preserve"><value>أضافه {0} في {1}</value></data>
+  <data name="PluginPublisherSource_official" xml:space="preserve"><value>مدمج</value></data>
+  <data name="PluginPublisherSource_configuration" xml:space="preserve"><value>الإعدادات (للقراءة فقط)</value></data>
+  <data name="PluginPublisherRemoveNamed" xml:space="preserve"><value>إزالة مفتاح الناشر {0}</value></data>
+  <data name="PluginPublisherRemoveConfirm" xml:space="preserve"><value>هل تريد التوقف عن الوثوق بمفتاح {0}؟ ستُعرض الحزم الموقَّعة به من الآن فصاعدًا على أنها غير مُتحقَّق منها؛ وتحتفظ المكوّنات الإضافية المثبَّتة باعتماداتها.</value></data>
+  <data name="PluginPublisherAdded" xml:space="preserve"><value>أصبح مفتاح الناشر موثوقًا.</value></data>
+  <data name="PluginPublisherRemoved" xml:space="preserve"><value>أُزيل مفتاح الناشر.</value></data>
+  <data name="CopyFingerprint" xml:space="preserve"><value>نسخ البصمة</value></data>
+  <data name="PluginPolicyAllowUnverified" xml:space="preserve"><value>السماح بالحزم غير الموقَّعة وبحزم الناشرين غير المُتحقَّق منهم</value></data>
+  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>إيقاف (موصى به): لا يمكن تثبيت إلا الحزم الموقَّعة من ناشر موثوق. وتحتاج كل حزمة إلى اعتماد في جميع الأحوال.</value></data>
+  <data name="PluginPolicyLocked" xml:space="preserve"><value>يتطلب النشر توقيعات موثوقة (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
+  <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>يمكن تثبيت الحزم غير المُتحقَّق منها. وتُعلَّم بأنها غير مُتحقَّق منها وتظل بحاجة إلى اعتمادك.</value></data>
+  <data name="PluginPolicyConfirm" xml:space="preserve"><value>سيصبح بالإمكان عندئذٍ تثبيت الحزم التي ليس لها توقيع موثوق. لا يمكن التحقق من مصدرها؛ راجع كل حزمة منها قبل اعتمادها.</value></data>
+  <data name="PluginPolicyAllow" xml:space="preserve"><value>سماح</value></data>
+  <data name="PluginPolicySaved" xml:space="preserve"><value>حُفظت سياسة الحزم.</value></data>
+  <data name="PluginLicenseTitle" xml:space="preserve"><value>الترخيص</value></data>
+  <data name="PluginLicenseState_valid" xml:space="preserve"><value>صالح</value></data>
+  <data name="PluginLicenseState_grace" xml:space="preserve"><value>فترة السماح</value></data>
+  <data name="PluginLicenseState_expired" xml:space="preserve"><value>منتهي الصلاحية</value></data>
+  <data name="PluginLicenseState_not-yet-valid" xml:space="preserve"><value>غير صالح بعد</value></data>
+  <data name="PluginLicenseState_missing" xml:space="preserve"><value>لا يوجد ترخيص</value></data>
+  <data name="PluginLicenseState_invalid" xml:space="preserve"><value>ترخيص غير صالح</value></data>
+  <data name="PluginLicenseState_wrong-instance" xml:space="preserve"><value>تثبيت آخر</value></data>
+  <data name="PluginLicenseState_tampering-suspected" xml:space="preserve"><value>يُشتبه في تلاعب</value></data>
+  <data name="PluginLicenseState_refresh-required" xml:space="preserve"><value>يلزم التجديد</value></data>
+  <data name="PluginLicenseState_unchecked" xml:space="preserve"><value>لم يُتحقَّق منه بعد</value></data>
+  <data name="PluginLicenseHostSignature_trusted" xml:space="preserve"><value>موقَّع من ناشر موثوق</value></data>
+  <data name="PluginLicenseHostSignature_invalid" xml:space="preserve"><value>تعذّر التحقق من التوقيع</value></data>
+  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>مفتاح التوقيع غير موجود في مخزن الثقة</value></data>
+  <data name="PluginLicenseDegraded" xml:space="preserve"><value>الوظائف المرخَّصة معطَّلة؛ ويُحتفظ بالبيانات الموجودة ونتائج الفهرسة.</value></data>
+  <data name="PluginLicenseLicensee" xml:space="preserve"><value>المرخَّص له</value></data>
+  <data name="PluginLicenseValidUntil" xml:space="preserve"><value>صالح حتى</value></data>
+  <data name="PluginLicensePerpetual" xml:space="preserve"><value>دائم</value></data>
+  <data name="PluginLicenseGraceUntil" xml:space="preserve"><value>فترة السماح حتى</value></data>
+  <data name="PluginLicenseBound" xml:space="preserve"><value>مرتبط بالتثبيت</value></data>
+  <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>أي تثبيت</value></data>
+  <data name="PluginLicenseFeatures" xml:space="preserve"><value>الميزات</value></data>
+  <data name="PluginLicenseChecked" xml:space="preserve"><value>وقت التحقق</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>لم يتحقق المكوّن الإضافي من ترخيصه بعد (يفعل ذلك عند أول عمل له أو بعد الرفع).</value></data>
+  <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} – رفعه {1} في {2}</value></data>
+  <data name="PluginLicenseUpload" xml:space="preserve"><value>رفع ملف الترخيص</value></data>
+  <data name="PluginLicenseReplace" xml:space="preserve"><value>استبدال ملف الترخيص</value></data>
+  <data name="PluginLicenseUploadNamed" xml:space="preserve"><value>رفع ملف ترخيص {0}</value></data>
+  <data name="PluginLicenseRemove" xml:space="preserve"><value>إزالة الترخيص</value></data>
+  <data name="PluginLicenseRemoveNamed" xml:space="preserve"><value>إزالة ترخيص {0}</value></data>
+  <data name="PluginLicenseRemoveConfirm" xml:space="preserve"><value>هل تريد إزالة ترخيص {0}؟ يتوقف المكوّن الإضافي عن أداء العمل المرخَّص؛ ويُحتفظ ببياناته ونتائج فهرسته.</value></data>
+  <data name="PluginLicenseTooLarge" xml:space="preserve"><value>الحد الأقصى لحجم ملف الترخيص 64 KB.</value></data>
+  <data name="PluginLicenseUploaded" xml:space="preserve"><value>ثُبِّت ملف الترخيص.</value></data>
+  <data name="PluginLicenseRemoved" xml:space="preserve"><value>أُزيل الترخيص.</value></data>
 </root>

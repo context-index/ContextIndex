@@ -52,6 +52,9 @@ public enum PluginActivationOutcome { Activated, AlreadyActive, RestartRequired,
 
 public sealed record PluginActivationResult(PluginActivationOutcome Outcome, string Message, PluginRuntimeInfo? Runtime);
 
+/// <summary>A load context that was asked to unload but is still referenced (memory not released yet).</summary>
+public sealed record PluginUnloadInfo(string Sha256, string? PluginId, string? Version, DateTimeOffset Since);
+
 /// <summary>Plugin event recorded for the audit log (startup loads are flushed once the database is ready).</summary>
 public sealed record PluginRuntimeEvent(string Action, string Target, bool Success, string Details, DateTimeOffset Timestamp);
 
@@ -69,6 +72,15 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
     private readonly ConcurrentQueue<PluginRuntimeEvent> pendingEvents = new();
     private ILogger logger;
     private volatile PluginAnalyzerSet current = PluginAnalyzerSet.Empty;
+    private volatile IServiceProvider? services;
+    /// <summary>Load contexts that were unloaded; kept as weak references to report the ones that are still alive.</summary>
+    private readonly List<PendingUnload> unloading = [];
+    /// <summary>Latest license status reported by each plugin (by plugin id; survives updates of the plugin).</summary>
+    private readonly ConcurrentDictionary<string, PluginLicenseStatus> licenseStatuses = new(StringComparer.Ordinal);
+    /// <summary>License-check delegates of loaded plugins (by package SHA-256); dropped when the plugin is unloaded.</summary>
+    private readonly ConcurrentDictionary<string, (string PluginId, Func<CancellationToken, Task<PluginLicenseStatus>> Check)> licenseChecks = new(StringComparer.Ordinal);
+
+    private sealed record PendingUnload(string Sha256, string? PluginId, string? Version, WeakReference Context, DateTimeOffset Since);
 
     private sealed class Entry
     {
@@ -103,6 +115,16 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
         logger = hostLogger;
         return this;
     }
+
+    /// <summary>Makes the host's services (database, Data Protection) available to plugins (<see cref="IPluginHost"/>).</summary>
+    public PluginRuntime AttachServices(IServiceProvider provider)
+    {
+        services = provider;
+        return this;
+    }
+
+    /// <summary>The host's root service provider once the host has started (null while plugins are loaded at startup).</summary>
+    public IServiceProvider? Services => services;
 
     public PluginOptions Options { get; }
     public string PluginsDirectory { get; }
@@ -196,11 +218,17 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
     /// Activates an approved package at runtime. Analyzer-only plugins are loaded and published immediately; plugins that
     /// contribute services are loaded to discover their contributions, unloaded again and marked "restart required".
     /// </summary>
-    public PluginActivationResult Activate(PluginPackage package, IReadOnlySet<string> approvedDependencyHashes) =>
-        ActivateCore(package, approvedDependencyHashes, startup: false);
+    /// <param name="replacing">
+    /// Packages (SHA-256) this one replaces - an update of the same plugin. Their analyzers are swapped for the new ones in one
+    /// step: indexing runs that start afterwards use the new version, runs in progress finish with the old one, and the old load
+    /// context is unloaded. If the new version fails to load, the old one stays active.
+    /// </param>
+    public PluginActivationResult Activate(PluginPackage package, IReadOnlySet<string> approvedDependencyHashes, IReadOnlyCollection<string>? replacing = null) =>
+        ActivateCore(package, approvedDependencyHashes, startup: false, replacing ?? []);
 
-    private PluginActivationResult ActivateCore(PluginPackage package, IReadOnlySet<string> approvedDependencyHashes, bool startup)
+    private PluginActivationResult ActivateCore(PluginPackage package, IReadOnlySet<string> approvedDependencyHashes, bool startup, IReadOnlyCollection<string>? replacing = null)
     {
+        replacing ??= [];
         lock (sync)
         {
             if (entries.TryGetValue(package.Sha256, out var existing))
@@ -219,19 +247,27 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             try
             {
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, new ForwardingLogger(this),
-                    TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)));
+                    TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
+                    new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256));
             }
             catch (PluginLoadException ex)
             {
+                licenseChecks.TryRemove(package.Sha256, out _);
                 logger.LogError(ex, "Plugin {File} failed to load", package.RelativePath);
                 var failed = Record(package, PluginRuntimeState.Failed, null, ex.Message);
                 if (startup) Event("plugin.load-failed", package, false, ex.Message);
                 return new PluginActivationResult(PluginActivationOutcome.Failed, ex.Message, Describe(failed));
             }
 
-            var conflict = FindConflict(loaded);
+            var replaced = entries.Values
+                .Where(e => replacing.Contains(e.Sha256) && e.Sha256 != package.Sha256 && e.State == PluginRuntimeState.Active && e.Loaded is not null
+                            && !e.HasServiceContributions && !e.RevokedPendingRestart)
+                .ToList();
+            var conflict = FindConflict(loaded, replaced.Select(r => r.Sha256).ToHashSet(StringComparer.Ordinal));
             if (conflict is not null)
             {
+                licenseChecks.TryRemove(package.Sha256, out _);
+                TrackUnload(package.Sha256, loaded.PluginId, loaded.Version, loaded.ContextReference);
                 loaded.Unload();
                 var failed = Record(package, PluginRuntimeState.Failed, null, conflict);
                 if (startup) Event("plugin.load-failed", package, false, conflict);
@@ -244,16 +280,35 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
                 var entry = Record(package, PluginRuntimeState.PendingRestart, loaded, null);
                 entry.Loaded = null;
                 entry.UnloadedContext = loaded.ContextReference;
+                licenseChecks.TryRemove(package.Sha256, out _);
+                TrackUnload(package.Sha256, loaded.PluginId, loaded.Version, loaded.ContextReference);
                 loaded.Unload();
                 return new PluginActivationResult(PluginActivationOutcome.RestartRequired, RestartMessage(entry), Describe(entry));
             }
 
             var active = Record(package, PluginRuntimeState.Active, loaded, null);
             active.LoadedAtStartup = startup;
+            var previous = new List<LoadedPlugin>();
+            foreach (var old in replaced)
+            {
+                previous.Add(old.Loaded!);
+                old.State = PluginRuntimeState.Unloaded;
+                old.UnloadedContext = old.Loaded!.ContextReference;
+                old.Loaded = null;
+                old.ChangedAt = DateTimeOffset.UtcNow;
+                licenseChecks.TryRemove(old.Sha256, out _);
+                TrackUnload(old.Sha256, old.PluginId, old.Version, old.UnloadedContext);
+            }
+            // One atomic publication: new runs see the new version only, runs in progress keep the catalog they captured.
             Publish();
+            foreach (var old in previous) old.Unload();
             logger.LogInformation("Loaded plugin {Plugin} {Version} from {File}", active.PluginId, active.Version, package.RelativePath);
             if (startup) Event("plugin.loaded", package, true, $"{active.PluginId} {active.Version}: {string.Join(", ", active.Contributions)}" + (startup ? " (startup)" : ""));
-            return new PluginActivationResult(PluginActivationOutcome.Activated, "The plugin is active.", Describe(active));
+            var message = replaced.Count == 0
+                ? "The plugin is active."
+                : $"The plugin was updated to version {active.Version} without a restart: new indexing runs use it, runs in progress finish with version " +
+                  $"{string.Join(", ", replaced.Select(r => r.Version).Distinct())}, whose assemblies are then unloaded.";
+            return new PluginActivationResult(PluginActivationOutcome.Activated, message, Describe(active));
         }
     }
 
@@ -281,6 +336,8 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
                     entry.Loaded = null;
                     entry.UnloadedContext = loaded.ContextReference;
                     entry.ChangedAt = DateTimeOffset.UtcNow;
+                    licenseChecks.TryRemove(sha256, out _);
+                    TrackUnload(sha256, entry.PluginId, entry.Version, loaded.ContextReference);
                     Publish();
                     loaded.Unload();
                     logger.LogInformation("Deactivated plugin {Plugin} ({File})", entry.PluginId, entry.RelativePath);
@@ -317,10 +374,11 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
         foreach (var e in events) pendingEvents.Enqueue(e);
     }
 
-    private string? FindConflict(LoadedPlugin loaded)
+    private string? FindConflict(LoadedPlugin loaded, IReadOnlySet<string> replaced)
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var other in entries.Values.Where(e => e.State == PluginRuntimeState.Active && !e.RevokedPendingRestart && e.Loaded is not null && e.Sha256 != loaded.Sha256))
+        foreach (var other in entries.Values.Where(e => e.State == PluginRuntimeState.Active && !e.RevokedPendingRestart && e.Loaded is not null
+                                                        && e.Sha256 != loaded.Sha256 && !replaced.Contains(e.Sha256)))
         {
             foreach (var a in other.Loaded!.ContentAnalyzers) ids.Add("content:" + a.Id);
             foreach (var a in other.Loaded.CorpusAnalyzers) ids.Add("corpus:" + a.Id);
@@ -366,6 +424,86 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
                 e.Loaded!.ContentAnalyzers.ToList(), e.Loaded.CorpusAnalyzers.ToList(), e.Loaded.DiagramParsers.ToList(), e.Loaded.FragmentAnalyzers.ToList()))
             .ToList();
         current = new PluginAnalyzerSet(contributions);
+    }
+
+    private void TrackUnload(string sha256, string? pluginId, string? version, WeakReference context) =>
+        unloading.Add(new PendingUnload(sha256, pluginId, version, context, DateTimeOffset.UtcNow));
+
+    /// <summary>
+    /// Load contexts that were unloaded but are still alive. With <paramref name="collect"/> a few garbage collections are run first
+    /// (only when something is pending). A context that stays alive is referenced by something (a run in progress, a thread or
+    /// a static subscription of the plugin): its memory is released once that ends, at the latest by a restart.
+    /// </summary>
+    public IReadOnlyList<PluginUnloadInfo> PendingUnloads(bool collect)
+    {
+        bool pending;
+        lock (sync) pending = unloading.Count > 0;
+        if (collect && pending)
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                lock (sync) if (unloading.All(u => !u.Context.IsAlive)) break;
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
+        lock (sync)
+        {
+            unloading.RemoveAll(u => !u.Context.IsAlive);
+            return unloading.Select(u => new PluginUnloadInfo(u.Sha256, u.PluginId, u.Version, u.Since)).ToList();
+        }
+    }
+
+    /// <summary>Stores the license status a plugin reported.</summary>
+    internal void RecordLicenseStatus(string pluginId, PluginLicenseStatus status) => licenseStatuses[pluginId] = status;
+
+    internal void SetLicenseCheck(string sha256, string pluginId, Func<CancellationToken, Task<PluginLicenseStatus>> check) => licenseChecks[sha256] = (pluginId, check);
+
+    /// <summary>The latest license status a plugin reported (null when it never reported one).</summary>
+    public PluginLicenseStatus? LicenseStatus(string pluginId) => licenseStatuses.TryGetValue(pluginId, out var status) ? status : null;
+
+    /// <summary>True when an active plugin with this id registered a license check (it is a licensed plugin).</summary>
+    public bool HasLicenseCheck(string pluginId)
+    {
+        lock (sync)
+            return licenseChecks.Any(c => c.Value.PluginId == pluginId && entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active);
+    }
+
+    /// <summary>
+    /// Asks the active plugin with this id to re-evaluate its license (after an upload or removal); at most 10 seconds. Returns the
+    /// status, or null when the plugin has no license check or did not answer in time.
+    /// </summary>
+    public async Task<PluginLicenseStatus?> RunLicenseCheckAsync(string pluginId, CancellationToken cancellationToken)
+    {
+        Func<CancellationToken, Task<PluginLicenseStatus>>? check;
+        lock (sync)
+            check = licenseChecks.Where(c => c.Value.PluginId == pluginId && entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active)
+                .Select(c => c.Value.Check).FirstOrDefault();
+        if (check is null) return null;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            var task = Task.Run(() => check(timeout.Token), CancellationToken.None);
+            var completed = await Task.WhenAny(task, Task.Delay(Timeout.InfiniteTimeSpan, timeout.Token)).ConfigureAwait(false);
+            if (completed != task)
+            {
+                _ = task.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
+                return null;
+            }
+            var status = PluginHostServices.Sanitize(await task.ConfigureAwait(false));
+            RecordLicenseStatus(pluginId, status);
+            return status;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The license check of plugin {Plugin} failed", pluginId);
+            return null;
+        }
     }
 
     private void Event(string action, PluginPackage package, bool success, string details) =>

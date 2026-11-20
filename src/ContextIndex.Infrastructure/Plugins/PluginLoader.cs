@@ -88,7 +88,7 @@ public static class PluginLoader
     public static readonly TimeSpan DefaultRegistrationTimeout = TimeSpan.FromSeconds(30);
 
     public static LoadedPlugin Load(PluginPackage package, string pluginsDirectory, IReadOnlySet<string> approvedDependencies,
-        string nativeCacheDirectory, ILogger logger, TimeSpan? registrationTimeout = null)
+        string nativeCacheDirectory, ILogger logger, TimeSpan? registrationTimeout = null, IPluginHost? host = null)
     {
         // Re-verify at load time: the bytes about to be loaded must be exactly the approved ones.
         if (package.Bytes.Length == 0 || !string.Equals(Hash(package.Bytes), package.Sha256, StringComparison.Ordinal))
@@ -107,7 +107,7 @@ public static class PluginLoader
             var timeout = registrationTimeout ?? DefaultRegistrationTimeout;
             foreach (var type in entryTypes)
             {
-                var registration = new Registration(loaded);
+                var registration = new Registration(loaded, host);
                 // Plugin code (constructor, Register, the identity getters) runs on its own thread with a deadline so that a plugin that
                 // hangs cannot block the host's startup. A timed-out plugin is NOT stopped - in-process code cannot be aborted safely - it
                 // is only not activated; its thread may keep running until the process restarts (docs/PLUGIN-SDK.md, "Limits").
@@ -201,9 +201,11 @@ public static class PluginLoader
         return text.Length > max ? text[..max] : text;
     }
 
-    private sealed class Registration(LoadedPlugin loaded) : IPluginRegistration
+    private sealed class Registration(LoadedPlugin loaded, IPluginHost? host) : IPluginRegistration
     {
         public List<string> Contributions { get; } = [];
+
+        public IPluginHost? Host => host;
 
         private void Track(string kind, string id) => Contributions.Add($"{kind}:{Limit(id, 100)}");
 

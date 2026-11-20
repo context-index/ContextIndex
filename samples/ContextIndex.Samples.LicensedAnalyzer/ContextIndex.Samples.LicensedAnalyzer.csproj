@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Samples.LicensedAnalyzer</RootNamespace>
+    <Description>Sample licensed ContextIndex plugin: analyzes Gherkin (.feature) files and enforces a signed license with ContextIndex.Plugins.Licensing.</Description>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The SDK comes from the host at runtime; the licensing helpers ship WITH the plugin (they run in the plugin's load context).
+         Outside this repository: PackageReference ContextIndex.Plugins.Sdk (ExcludeAssets="runtime") and ContextIndex.Plugins.Licensing. -->
+    <ProjectReference Include="..\..\src\ContextIndex.Plugins.Sdk\ContextIndex.Plugins.Sdk.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="contextindex-plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

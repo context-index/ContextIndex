@@ -99,6 +99,16 @@ Plugins (administrators, browser session, `X-Requested-With: ContextIndex` for c
 | `DELETE /api/v1/admin/plugins/approvals/{sha256}` | Revoke the database approval and deactivate (`deactivated`, or `restart-required` for connector/embedding plugins). Configuration approvals: 409. |
 | `POST /api/v1/admin/plugins/rescan` | Re-scan the directory; activate approved plugins that are not loaded, deactivate loaded plugins without approval. |
 | `POST /api/v1/admin/plugins/reindex` | Queue an indexing run for every project (`{"fullRebuild": false}`), 202. |
+| `POST /api/v1/admin/plugins/packages` | Install or update a `.cipkg` package (raw body, `?fileName=`); validated, signature-checked, moved into `<plugins>/<id>/`; returns `PluginInstallResult` (`installed`, `updated`, `unchanged`). 400 with the reason when rejected, 413 when too large. Approval still required. |
+| `DELETE /api/v1/admin/plugins/packages/{pluginId}` | Revoke, deactivate (without a restart for analyzer plugins) and delete an installed plugin; its license and data are kept. |
+| `GET /api/v1/admin/plugins/publishers` | Trusted publisher keys (`official`, `configuration`, `database`). |
+| `POST /api/v1/admin/plugins/publishers/preview` | `{"publicKey": "…"}` → fingerprint and algorithm. |
+| `POST /api/v1/admin/plugins/publishers` | Trust a key: `{"name": "Acme", "publicKey": "…", "expectedFingerprint": "…", "note": null}`; the fingerprint must match (400 otherwise). |
+| `DELETE /api/v1/admin/plugins/publishers/{fingerprint}` | Stop trusting an administrator-added key (204; configured/built-in keys: 409). |
+| `PUT /api/v1/admin/plugins/package-policy` | `{"allowUnverified": false}`; 409 when the deployment requires trusted signatures. |
+| `GET /api/v1/admin/plugins/licenses/{pluginId}` | Installed license file and the status the plugin reported. |
+| `PUT /api/v1/admin/plugins/licenses/{pluginId}` | Install/replace a license file (raw body, at most 64 KB); the plugin re-checks immediately. |
+| `DELETE /api/v1/admin/plugins/licenses/{pluginId}` | Remove the license file (the plugin's data is kept). |
 
 ## Database connectors, project databases and migrations
 

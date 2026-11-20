@@ -2780,4 +2780,97 @@
   <data name="LanguagePickerLabel" xml:space="preserve"><value>Γλώσσα: {0}</value></data>
   <data name="MadeInSwitzerland" xml:space="preserve"><value>Φτιαγμένο με αγάπη στην Ελβετία</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Φτιαγμένο με {0} στην Ελβετία</value></data>
+  <data name="PluginInstallSection" xml:space="preserve"><value>Εγκατάσταση ή ενημέρωση προσθέτου</value></data>
+  <data name="PluginUploadTitle" xml:space="preserve"><value>Αφήστε εδώ ένα πακέτο προσθέτου (.cipkg)</value></data>
+  <data name="PluginUploadHint" xml:space="preserve"><value>Ή επιλέξτε ένα αρχείο. Το πακέτο επικυρώνεται και ελέγχεται η υπογραφή του εκδότη· τίποτα δεν εκτελείται πριν το εγκρίνετε. Μετά την έγκριση, οι ενημερώσεις αντικαθιστούν την εκτελούμενη έκδοση χωρίς επανεκκίνηση.</value></data>
+  <data name="PluginUploadLimit" xml:space="preserve"><value>Πακέτα έως {0} MB.</value></data>
+  <data name="PluginUploadChoose" xml:space="preserve"><value>Επιλογή πακέτου…</value></data>
+  <data name="PluginUploadProgress" xml:space="preserve"><value>Μεταφόρτωση του {0}: {1} από {2}</value></data>
+  <data name="PluginUploadValidating" xml:space="preserve"><value>Επικύρωση του πακέτου…</value></data>
+  <data name="PluginUploadTooLarge" xml:space="preserve"><value>Το πακέτο είναι μεγαλύτερο από {0} MB.</value></data>
+  <data name="PluginUploadInstalled" xml:space="preserve"><value>Το {0} {1} εγκαταστάθηκε. Ελέγξτε το και εγκρίνετέ το για να ενεργοποιηθεί.</value></data>
+  <data name="PluginUploadUpdated" xml:space="preserve"><value>Η έκδοση {1} του {0} εγκαταστάθηκε. Η εκτελούμενη έκδοση παραμένει ενεργή μέχρι να εγκρίνετε την ενημέρωση.</value></data>
+  <data name="PluginUploadUnchanged" xml:space="preserve"><value>Το {0} {1} είναι ήδη εγκατεστημένο με ακριβώς αυτά τα αρχεία.</value></data>
+  <data name="PluginInstanceId" xml:space="preserve"><value>Id εγκατάστασης</value></data>
+  <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Αντιγραφή id εγκατάστασης</value></data>
+  <data name="PluginInstanceIdHint" xml:space="preserve"><value>Οι εκδότες προσθέτων δεσμεύουν τις άδειες χρήσης σε αυτό το id. Προσδιορίζει αυτήν την εγκατάσταση του ContextIndex (όχι το υλικό σας) και δεν είναι μυστικό.</value></data>
+  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Εκκρεμεί η αποφόρτωση – απαιτείται επανεκκίνηση για την αποδέσμευση της μνήμης.</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Αυτές οι παλαιότερες εκδόσεις προσθέτων δεν χρησιμοποιούνται πλέον, αλλά ο κώδικάς τους εξακολουθεί να αναφέρεται (για παράδειγμα από ένα νήμα που ξεκίνησε το πρόσθετο)· η μνήμη τους αποδεσμεύεται με επανεκκίνηση: {0}</value></data>
+  <data name="PluginState_update-available" xml:space="preserve"><value>Η ενημέρωση εγκαταστάθηκε – εγκρίνετε για εναλλαγή</value></data>
+  <data name="PluginVerification_trusted" xml:space="preserve"><value>Επαληθευμένος εκδότης</value></data>
+  <data name="PluginVerification_untrusted" xml:space="preserve"><value>Μη επαληθευμένος εκδότης</value></data>
+  <data name="PluginVerification_unsigned" xml:space="preserve"><value>Χωρίς υπογραφή – μη επαληθευμένος εκδότης</value></data>
+  <data name="PluginVerification_invalid" xml:space="preserve"><value>Μη έγκυρη υπογραφή</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>Ο εκδότης αυτού του πακέτου δεν είναι επαληθευμένος: οποιοσδήποτε θα μπορούσε να το έχει δημιουργήσει. Εγκρίνετέ το μόνο αν το αποκτήσατε από αξιόπιστη πηγή και το έχετε ελέγξει.</value></data>
+  <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>Τα αρχεία τροποποιήθηκαν αφού τα υπέγραψε ο εκδότης· το πακέτο δεν μπορεί να εγκριθεί.</value></data>
+  <data name="PluginPublisherLabel" xml:space="preserve"><value>Εκδότης</value></data>
+  <data name="PluginFingerprintLabel" xml:space="preserve"><value>Αποτύπωμα κλειδιού</value></data>
+  <data name="PluginActiveVersion" xml:space="preserve"><value>Εκτελούμενη έκδοση</value></data>
+  <data name="PluginUpdateReplaces" xml:space="preserve"><value>Η έκδοση {0} συνεχίζει να εκτελείται μέχρι να εγκριθεί αυτή η ενημέρωση· η έγκριση κάνει την εναλλαγή χωρίς επανεκκίνηση.</value></data>
+  <data name="PluginUninstall" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="PluginUninstallNamed" xml:space="preserve"><value>Αφαίρεση προσθέτου {0}</value></data>
+  <data name="PluginUninstallConfirm" xml:space="preserve"><value>Αφαίρεση του προσθέτου {0}; Η έγκρισή του ανακαλείται, απενεργοποιείται χωρίς επανεκκίνηση και τα αρχεία του διαγράφονται. Η άδεια χρήσης και τα δεδομένα του διατηρούνται.</value></data>
+  <data name="PluginUninstalled" xml:space="preserve"><value>Το {0} αφαιρέθηκε χωρίς επανεκκίνηση.</value></data>
+  <data name="PluginUninstalledRestart" xml:space="preserve"><value>Το {0} αφαιρέθηκε· παρέχει υπηρεσίες και παραμένει ενεργό μέχρι την επανεκκίνηση του ContextIndex.</value></data>
+  <data name="PluginPublishersTitle" xml:space="preserve"><value>Αξιόπιστοι εκδότες</value></data>
+  <data name="PluginPublishersEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη αξιόπιστα κλειδιά εκδοτών.</value></data>
+  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Δεν υπάρχει ενσωματωμένο επίσημο κλειδί εκδότη σε αυτήν την έκδοση (βλ. docs/PLUGINS.md).</value></data>
+  <data name="PluginPublisherAdd" xml:space="preserve"><value>Ορισμός κλειδιού εκδότη ως αξιόπιστου</value></data>
+  <data name="PluginPublisherTrust" xml:space="preserve"><value>Ορισμός αυτού του κλειδιού ως αξιόπιστου</value></data>
+  <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>Τα πακέτα που είναι υπογεγραμμένα με αξιόπιστο κλειδί εμφανίζονται ως επαληθευμένα. Ορίζετε ως αξιόπιστα μόνο κλειδιά των οποίων το αποτύπωμα επιβεβαιώσατε με τον εκδότη μέσω δεύτερου καναλιού.</value></data>
+  <data name="PluginPublisherName" xml:space="preserve"><value>Όνομα εκδότη</value></data>
+  <data name="PluginPublisherKey" xml:space="preserve"><value>Δημόσιο κλειδί (PEM ή Base64)</value></data>
+  <data name="PluginPublisherComputed" xml:space="preserve"><value>Αποτύπωμα αυτού του κλειδιού:</value></data>
+  <data name="PluginPublisherExpected" xml:space="preserve"><value>Αποτύπωμα από τον εκδότη</value></data>
+  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>Αποκτήθηκε μέσω δεύτερου καναλιού (τηλέφωνο, υπογεγραμμένο e-mail, ιστότοπος). Πρέπει να αντιστοιχεί ακριβώς στο κλειδί· τα κενά και οι άνω-κάτω τελείες αγνοούνται.</value></data>
+  <data name="PluginPublisherNote" xml:space="preserve"><value>Σημείωση (προαιρετικά)</value></data>
+  <data name="PluginPublisherAddedBy" xml:space="preserve"><value>Προστέθηκε από τον χρήστη {0} στις {1}</value></data>
+  <data name="PluginPublisherSource_official" xml:space="preserve"><value>Ενσωματωμένο</value></data>
+  <data name="PluginPublisherSource_configuration" xml:space="preserve"><value>Διαμόρφωση (μόνο για ανάγνωση)</value></data>
+  <data name="PluginPublisherRemoveNamed" xml:space="preserve"><value>Αφαίρεση κλειδιού εκδότη {0}</value></data>
+  <data name="PluginPublisherRemoveConfirm" xml:space="preserve"><value>Να μην θεωρείται πλέον αξιόπιστο το κλειδί του {0}; Τα πακέτα που είναι υπογεγραμμένα με αυτό θα εμφανίζονται στο εξής ως μη επαληθευμένα· τα εγκατεστημένα πρόσθετα διατηρούν τις εγκρίσεις τους.</value></data>
+  <data name="PluginPublisherAdded" xml:space="preserve"><value>Το κλειδί εκδότη ορίστηκε ως αξιόπιστο.</value></data>
+  <data name="PluginPublisherRemoved" xml:space="preserve"><value>Το κλειδί εκδότη αφαιρέθηκε.</value></data>
+  <data name="CopyFingerprint" xml:space="preserve"><value>Αντιγραφή αποτυπώματος</value></data>
+  <data name="PluginPolicyAllowUnverified" xml:space="preserve"><value>Να επιτρέπονται πακέτα χωρίς υπογραφή και πακέτα μη επαληθευμένων εκδοτών</value></data>
+  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>Ανενεργό (συνιστάται): μπορούν να εγκατασταθούν μόνο πακέτα υπογεγραμμένα από αξιόπιστο εκδότη. Σε κάθε περίπτωση, κάθε πακέτο χρειάζεται έγκριση.</value></data>
+  <data name="PluginPolicyLocked" xml:space="preserve"><value>Η ανάπτυξη απαιτεί αξιόπιστες υπογραφές (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
+  <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>Μπορούν να εγκατασταθούν μη επαληθευμένα πακέτα. Επισημαίνονται ως μη επαληθευμένα και εξακολουθούν να χρειάζονται την έγκρισή σας.</value></data>
+  <data name="PluginPolicyConfirm" xml:space="preserve"><value>Στο εξής θα μπορούν να εγκατασταθούν πακέτα χωρίς αξιόπιστη υπογραφή. Η προέλευσή τους δεν μπορεί να επαληθευτεί· ελέγξτε το καθένα πριν το εγκρίνετε.</value></data>
+  <data name="PluginPolicyAllow" xml:space="preserve"><value>Να επιτρέπεται</value></data>
+  <data name="PluginPolicySaved" xml:space="preserve"><value>Η πολιτική πακέτων αποθηκεύτηκε.</value></data>
+  <data name="PluginLicenseTitle" xml:space="preserve"><value>Άδεια χρήσης</value></data>
+  <data name="PluginLicenseState_valid" xml:space="preserve"><value>Έγκυρη</value></data>
+  <data name="PluginLicenseState_grace" xml:space="preserve"><value>Περίοδος χάριτος</value></data>
+  <data name="PluginLicenseState_expired" xml:space="preserve"><value>Έληξε</value></data>
+  <data name="PluginLicenseState_not-yet-valid" xml:space="preserve"><value>Δεν ισχύει ακόμη</value></data>
+  <data name="PluginLicenseState_missing" xml:space="preserve"><value>Χωρίς άδεια χρήσης</value></data>
+  <data name="PluginLicenseState_invalid" xml:space="preserve"><value>Μη έγκυρη άδεια χρήσης</value></data>
+  <data name="PluginLicenseState_wrong-instance" xml:space="preserve"><value>Άλλη εγκατάσταση</value></data>
+  <data name="PluginLicenseState_tampering-suspected" xml:space="preserve"><value>Υποψία παραποίησης</value></data>
+  <data name="PluginLicenseState_refresh-required" xml:space="preserve"><value>Απαιτείται ανανέωση</value></data>
+  <data name="PluginLicenseState_unchecked" xml:space="preserve"><value>Δεν έχει ελεγχθεί ακόμη</value></data>
+  <data name="PluginLicenseHostSignature_trusted" xml:space="preserve"><value>Υπογεγραμμένη από αξιόπιστο εκδότη</value></data>
+  <data name="PluginLicenseHostSignature_invalid" xml:space="preserve"><value>Η υπογραφή δεν επαληθεύεται</value></data>
+  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>Το κλειδί υπογραφής δεν βρίσκεται στον χώρο αποθήκευσης αξιόπιστων κλειδιών</value></data>
+  <data name="PluginLicenseDegraded" xml:space="preserve"><value>Οι λειτουργίες που απαιτούν άδεια χρήσης είναι απενεργοποιημένες· τα υπάρχοντα δεδομένα και τα αποτελέσματα του ευρετηρίου διατηρούνται.</value></data>
+  <data name="PluginLicenseLicensee" xml:space="preserve"><value>Κάτοχος άδειας</value></data>
+  <data name="PluginLicenseValidUntil" xml:space="preserve"><value>Ισχύει έως</value></data>
+  <data name="PluginLicensePerpetual" xml:space="preserve"><value>Αορίστου χρόνου</value></data>
+  <data name="PluginLicenseGraceUntil" xml:space="preserve"><value>Περίοδος χάριτος έως</value></data>
+  <data name="PluginLicenseBound" xml:space="preserve"><value>Δεσμευμένη σε εγκατάσταση</value></data>
+  <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Οποιαδήποτε εγκατάσταση</value></data>
+  <data name="PluginLicenseFeatures" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="PluginLicenseChecked" xml:space="preserve"><value>Ελέγχθηκε</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Το πρόσθετο δεν έχει ελέγξει ακόμη την άδεια χρήσης του (το κάνει όταν εργάζεται για πρώτη φορά ή μετά από μεταφόρτωση).</value></data>
+  <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>Το {0} μεταφορτώθηκε από τον χρήστη {1} στις {2}</value></data>
+  <data name="PluginLicenseUpload" xml:space="preserve"><value>Μεταφόρτωση αρχείου άδειας χρήσης</value></data>
+  <data name="PluginLicenseReplace" xml:space="preserve"><value>Αντικατάσταση αρχείου άδειας χρήσης</value></data>
+  <data name="PluginLicenseUploadNamed" xml:space="preserve"><value>Μεταφόρτωση του αρχείου άδειας χρήσης του {0}</value></data>
+  <data name="PluginLicenseRemove" xml:space="preserve"><value>Αφαίρεση άδειας χρήσης</value></data>
+  <data name="PluginLicenseRemoveNamed" xml:space="preserve"><value>Αφαίρεση της άδειας χρήσης του {0}</value></data>
+  <data name="PluginLicenseRemoveConfirm" xml:space="preserve"><value>Αφαίρεση της άδειας χρήσης του {0}; Το πρόσθετο σταματά να εκτελεί εργασίες που απαιτούν άδεια χρήσης· τα δεδομένα του και τα αποτελέσματα του ευρετηρίου διατηρούνται.</value></data>
+  <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Ένα αρχείο άδειας χρήσης έχει μέγεθος έως 64 KB.</value></data>
+  <data name="PluginLicenseUploaded" xml:space="preserve"><value>Το αρχείο άδειας χρήσης εγκαταστάθηκε.</value></data>
+  <data name="PluginLicenseRemoved" xml:space="preserve"><value>Η άδεια χρήσης αφαιρέθηκε.</value></data>
 </root>

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-licensed-gherkin",
+  "name": "Gherkin features (licensed sample plugin)",
+  "version": "1.0.0",
+  "description": "Analyzes Gherkin (.feature) files: features and scenarios. Demonstrates license enforcement with ContextIndex.Plugins.Licensing.",
+  "publisher": { "name": "ContextIndex contributors" },
+  "license": "MIT",
+  "pluginApiVersion": 1,
+  "host": { "minVersion": "1.0.0" },
+  "capabilities": [ "content-analyzer" ],
+  "activation": { "requiresRestart": false }
+}

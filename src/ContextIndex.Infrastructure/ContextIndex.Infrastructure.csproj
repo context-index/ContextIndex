@@ -15,6 +15,12 @@
     <ProjectReference Include="..\ContextIndex.Modules.Reports\ContextIndex.Modules.Reports.csproj" />
     <ProjectReference Include="..\ContextIndex.Modules.Monitoring\ContextIndex.Modules.Monitoring.csproj" />
     <ProjectReference Include="..\ContextIndex.Modules.Chat\ContextIndex.Modules.Chat.csproj" />
+    <ProjectReference Include="..\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Built-in "official" plugin publisher key slot (docs/PLUGINS.md, "Signed packages"). Empty in this repository; an official
+         release build sets it with -p:ContextIndexOfficialPluginPublisherKey=<Base64 SubjectPublicKeyInfo>. Public key only. -->
+    <AssemblyMetadata Include="ContextIndex.OfficialPluginPublisherKey" Value="$(ContextIndexOfficialPluginPublisherKey)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />

@@ -1,0 +1,278 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Plugins;
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Plugins.Licensing;
+using ContextIndex.Plugins.Signing;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>Plugin loading enabled, no plugins installed: packages are uploaded through the UI.</summary>
+public sealed class PackageServerFixture : ServerFixture
+{
+    protected override AppServerOptions Options => new() { Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
+}
+
+/// <summary>Plugin packages built in the test (Roslyn); publisher keys are generated per run and never stored.</summary>
+internal static class E2EPackages
+{
+    public static byte[] Compile(string assemblyName, string source, params string[] extraReferences)
+    {
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(p => Path.GetFileName(p).StartsWith("System.", StringComparison.Ordinal) || Path.GetFileName(p) is "netstandard.dll" or "mscorlib.dll")
+            .Append(typeof(IContextIndexPlugin).Assembly.Location).Concat(extraReferences).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(p => MetadataReference.CreateFromFile(p));
+        var compilation = CSharpCompilation.Create(assemblyName,
+            [CSharpSyntaxTree.ParseText(source), CSharpSyntaxTree.ParseText("global using System; global using System.IO; global using System.Linq; global using System.Collections.Generic; global using System.Threading; global using System.Threading.Tasks;")],
+            references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, deterministic: true));
+        using var output = new MemoryStream();
+        var result = compilation.Emit(output);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
+        return output.ToArray();
+    }
+
+    public static string LinesPlugin(string version) => $$"""
+        using ContextIndex.Core.Knowledge;
+        using ContextIndex.Core.Plugins;
+        namespace Acme;
+        public sealed class LinesPlugin : IContextIndexPlugin
+        {
+            public string Id => "acme.lines";
+            public string DisplayName => "Acme line analyzer";
+            public string Version => "{{version}}";
+            public void Register(IPluginRegistration registration) => registration.AddContentAnalyzer(new LinesAnalyzer());
+        }
+        public sealed class LinesAnalyzer : IContentAnalyzer
+        {
+            public string Id => "acme-lines";
+            public string DisplayName => "Acme lines";
+            public string Version => "{{version}}";
+            public int Priority => 100;
+            public bool CanAnalyze(SourceFileDescriptor file) => file.Extension == ".lines";
+            public Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken) => Task.FromResult(new DocumentAnalysis());
+        }
+        """;
+
+    public static string Manifest(string id, string name, string version) => $$"""
+        { "schemaVersion": 1, "id": "{{id}}", "name": "{{name}}", "version": "{{version}}", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
+          "pluginApiVersion": 1, "host": { "minVersion": "1.0.0" }, "capabilities": [ "content-analyzer" ] }
+        """;
+
+    public static string Pack(string directory, string name, IReadOnlyDictionary<string, byte[]> files, PackageSigningKey? key = null)
+    {
+        var folder = Path.Combine(directory, name + "-src");
+        Directory.CreateDirectory(folder);
+        foreach (var (path, content) in files) File.WriteAllBytes(Path.Combine(folder, path), content);
+        var package = Path.Combine(directory, name + ".cipkg");
+        using (var output = File.Create(package)) PluginPackageBuilder.Create(folder, output, key);
+        return package;
+    }
+
+    public static string LinesPackage(string directory, string version) => Pack(directory, "acme-lines-" + version, new Dictionary<string, byte[]>
+    {
+        ["Acme.Lines.dll"] = Compile("Acme.Lines", LinesPlugin(version)),
+        ["contextindex-plugin.json"] = Encoding.UTF8.GetBytes(Manifest("acme.lines", "Acme line analyzer", version)),
+    });
+
+    /// <summary>The licensed sample (samples/ContextIndex.Samples.LicensedAnalyzer) compiled with a key generated for this run.</summary>
+    public static string LicensedPackage(string directory, PublisherKeyPair publisher)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "ContextIndex.sln"))) root = root.Parent!;
+        var sample = Path.Combine(root.FullName, "samples", "ContextIndex.Samples.LicensedAnalyzer");
+        var source = File.ReadAllText(Path.Combine(sample, "LicensedGherkinPlugin.cs"))
+            .Replace("internal const string PublisherPublicKey = \"\";", $"internal const string PublisherPublicKey = \"{publisher.PublicKey}\";", StringComparison.Ordinal);
+        var licensing = typeof(LicenseGuard).Assembly.Location;
+        return Pack(directory, "licensed", new Dictionary<string, byte[]>
+        {
+            ["ContextIndex.Samples.LicensedAnalyzer.dll"] = Compile("ContextIndex.Samples.LicensedAnalyzer", source, licensing),
+            ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),
+            ["contextindex-plugin.json"] = File.ReadAllBytes(Path.Combine(sample, "contextindex-plugin.json")),
+        }, new PackageSigningKey(publisher.PrivateKeyPem, "Sample Publisher"));
+    }
+}
+
+/// <summary>
+/// Administration → Plugins as an administrator uses it: upload a package (drag &amp; drop zone / file picker), the unverified
+/// publisher warning and the package policy, approval and activation without a restart, a hot update, removal, trusted
+/// publisher keys, a signed licensed plugin and its license upload. Screenshots of both themes with CONTEXTINDEX_E2E_SCREENSHOTS.
+/// </summary>
+public sealed class PluginPackageUiTests(PackageServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<PackageServerFixture>(fixture, playwright), IClassFixture<PackageServerFixture>
+{
+    private readonly string work = Path.Combine(Path.GetTempPath(), "ci-e2e-pkg-" + Guid.NewGuid().ToString("N")[..8]);
+
+    private ILocator CardOf(string id) => Page.Locator("[data-testid=plugin-card]").Filter(new() { Has = Page.Locator($"text={id}") });
+    private ILocator Upload => Page.GetByTestId("plugin-upload-input");
+    private ILocator Registry => Page.Locator("[data-testid=analyzer-registry] tbody tr");
+
+    private async Task ScreenshotAsync(string name)
+    {
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        if (string.IsNullOrEmpty(directory)) return;
+        Directory.CreateDirectory(directory);
+        await Page.SetViewportSizeAsync(1440, 2400);
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(400);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, $"plugins-{name}-{theme}.png") });
+        }
+    }
+
+    private async Task ApproveInDialogAsync(string id)
+    {
+        var dialog = Page.Locator("[data-testid=plugin-approve-dialog]");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Page.GetByTestId("plugin-confirm-id").FillAsync(id);
+        await Page.GetByTestId("plugin-approve-confirm").ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+    }
+
+    [Fact]
+    public async Task A_package_is_uploaded_approved_updated_and_removed_without_a_restart()
+    {
+        Directory.CreateDirectory(work);
+        await GotoAsync("/admin/plugins");
+        await Expect(Page.GetByTestId("plugin-install")).ToContainTextAsync("Drop a plugin package (.cipkg) here");
+        await Expect(Page.GetByTestId("plugin-instance-id")).ToHaveTextAsync(new Regex("^[0-9a-f-]{36}$"));
+        var policy = Page.GetByTestId("plugin-policy-unverified");
+        await Expect(policy).Not.ToBeCheckedAsync();
+
+        // Unsigned packages are refused while only trusted publishers are allowed.
+        AllowConsoleError("Validation failed");
+        await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "1.0.0"));
+        await Expect(Page.GetByTestId("plugin-upload-error")).ToContainTextAsync("not signed");
+        await Expect(Page.Locator("[data-testid=plugin-card]")).ToHaveCountAsync(0);
+
+        // Allowing unverified packages asks for confirmation and shows a warning.
+        await policy.CheckAsync(new() { Force = true });
+        await ConfirmDialogAsync("Allow");
+        await ExpectSnackbarAsync("The package policy was saved.");
+        await Expect(Page.GetByTestId("plugin-policy-warning")).ToBeVisibleAsync();
+
+        // Upload: installed but not running; the approval dialog opens with the unverified-publisher warning.
+        // (A new file name: browsers do not report choosing the same file again as a change.)
+        var retry = Path.Combine(work, "acme-lines-1.0.0-retry.cipkg");
+        File.Copy(Path.Combine(work, "acme-lines-1.0.0.cipkg"), retry);
+        await Upload.SetInputFilesAsync(retry);
+        await ExpectSnackbarAsync("acme.lines 1.0.0 was installed.");
+        await Expect(Page.GetByTestId("plugin-approve-unverified")).ToContainTextAsync("not verified");
+        await ScreenshotAsync("approve-unverified");
+        await ApproveInDialogAsync("acme.lines");
+        await ExpectSnackbarAsync("The plugin is active.");
+        var card = CardOf("acme.lines");
+        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(card.GetByTestId("plugin-verification")).ToHaveTextAsync("Unsigned – unverified publisher");
+        await Expect(card.GetByTestId("plugin-unverified-warning")).ToBeVisibleAsync();
+        await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
+
+        // Update: version 1 keeps running until version 2 is approved, then the switch happens without a restart.
+        await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "2.0.0"));
+        await ExpectSnackbarAsync("Version 2.0.0 of acme.lines was installed.");
+        await Page.Locator("dialog[open]").GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Update installed – approve to switch");
+        await Expect(card.GetByTestId("plugin-active-version")).ToHaveTextAsync("1.0.0");
+        await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
+        await ScreenshotAsync("update-available");
+        await card.GetByRole(AriaRole.Button, new() { Name = "Approve plugin acme.lines" }).ClickAsync();
+        await Expect(Page.Locator("[data-testid=plugin-approve-dialog]")).ToContainTextAsync("Version 1.0.0 keeps running until this update is approved");
+        await ApproveInDialogAsync("acme.lines");
+        await ExpectSnackbarAsync("updated to version 2.0.0 without a restart");
+        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("2.0.0");
+
+        // Remove: deactivated and deleted at runtime.
+        await card.GetByTestId("plugin-uninstall").ClickAsync();
+        await ConfirmDialogAsync("Remove");
+        await ExpectSnackbarAsync("acme.lines was removed without a restart.");
+        await Expect(Page.Locator("[data-testid=plugin-card]")).ToHaveCountAsync(0);
+        await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToHaveCountAsync(0);
+        Assert.False(Directory.Exists(Path.Combine(Server.DataDirectory, "plugins", "acme.lines")));
+
+        await policy.UncheckAsync(new() { Force = true });
+        await ExpectSnackbarAsync("The package policy was saved.");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task A_signed_licensed_plugin_from_a_trusted_publisher_is_installed_and_licensed()
+    {
+        Directory.CreateDirectory(work);
+        var publisher = PublisherKeys.Generate();
+        await GotoAsync("/admin/plugins");
+
+        // Trust the publisher: the fingerprint has to be confirmed.
+        await Page.GetByTestId("plugin-publisher-add").ClickAsync();
+        var dialog = Page.Locator("[data-testid=plugin-publisher-dialog]");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Page.Locator("[data-testid=plugin-publisher-name] input, input[data-testid=plugin-publisher-name]").First.FillAsync("Sample Publisher");
+        var key = Page.Locator("[data-testid=plugin-publisher-key] textarea, textarea[data-testid=plugin-publisher-key]").First;
+        await key.FillAsync(publisher.PublicKey);
+        await key.BlurAsync();
+        await Expect(Page.GetByTestId("plugin-publisher-preview")).ToContainTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
+        var expected = Page.Locator("[data-testid=plugin-publisher-expected] input, input[data-testid=plugin-publisher-expected]").First;
+        await expected.FillAsync(new string('0', 64));
+        AllowConsoleError("Validation failed");
+        await Page.GetByTestId("plugin-publisher-confirm").ClickAsync();
+        await Expect(dialog).ToContainTextAsync("does not match the key");
+        await expected.FillAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
+        await Page.GetByTestId("plugin-publisher-confirm").ClickAsync();
+        await ExpectSnackbarAsync("The publisher key is trusted.");
+        await Expect(Page.GetByTestId("plugin-publisher-fingerprint")).ToHaveTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
+
+        // A signed package of a trusted publisher installs although unverified packages are not allowed.
+        await Upload.SetInputFilesAsync(E2EPackages.LicensedPackage(work, publisher));
+        await ExpectSnackbarAsync("sample-licensed-gherkin 1.0.0 was installed.");
+        var approveDialog = Page.Locator("[data-testid=plugin-approve-dialog]");
+        await Expect(approveDialog).ToContainTextAsync("Verified publisher");
+        await Expect(approveDialog).ToContainTextAsync("Sample Publisher");
+        await Expect(Page.GetByTestId("plugin-approve-unverified")).ToHaveCountAsync(0);
+        await ApproveInDialogAsync("sample-licensed-gherkin");
+        var card = CardOf("sample-licensed-gherkin");
+        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(card.GetByTestId("plugin-verification")).ToHaveTextAsync("Verified publisher");
+        await Expect(card.GetByTestId("plugin-fingerprint")).ToHaveTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
+        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
+
+        // A license for another installation is installed but reported by the plugin.
+        var instance = (await Page.GetByTestId("plugin-instance-id").TextContentAsync())!.Trim();
+        LicensePayload Payload(string bound) => new()
+        {
+            LicenseId = "LIC-E2E-" + Guid.NewGuid().ToString("N")[..6], PluginId = "sample-licensed-gherkin", Licensee = "Example GmbH", InstanceId = bound,
+            IssuedAt = DateTimeOffset.UtcNow.AddDays(-1), ExpiresAt = DateTimeOffset.UtcNow.AddDays(90), GraceDays = 14, Features = ["scenarios"],
+        };
+        var foreign = Path.Combine(work, "foreign.cilic");
+        await File.WriteAllBytesAsync(foreign, LicenseIssuer.Issue(Payload(Guid.NewGuid().ToString()), publisher.PrivateKeyPem));
+        await card.GetByTestId("plugin-license-upload").Locator("input[type=file]").SetInputFilesAsync(foreign);
+        await ExpectSnackbarAsync("The license file was installed.");
+        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("Other installation");
+        await Expect(card.GetByTestId("plugin-license-message")).ToContainTextAsync("existing data and index results are kept");
+        await ScreenshotAsync("license-wrong-installation");
+
+        // The license for this installation: valid immediately, no restart.
+        var valid = Path.Combine(work, "valid.cilic");
+        await File.WriteAllBytesAsync(valid, LicenseIssuer.Issue(Payload(instance), publisher.PrivateKeyPem));
+        await card.GetByTestId("plugin-license-upload").Locator("input[type=file]").SetInputFilesAsync(valid);
+        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("Valid");
+        await Expect(card.GetByTestId("plugin-license-licensee")).ToHaveTextAsync("Example GmbH");
+        await Expect(card.GetByTestId("plugin-license")).ToContainTextAsync(instance);
+        await Expect(card.GetByTestId("plugin-license")).ToContainTextAsync("Signed by a trusted publisher");
+        await ScreenshotAsync("license-valid");
+
+        await card.GetByTestId("plugin-license-remove").ClickAsync();
+        await ConfirmDialogAsync("Remove license");
+        await ExpectSnackbarAsync("The license was removed.");
+        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
+        await AssertHealthyAsync();
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}

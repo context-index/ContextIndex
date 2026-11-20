@@ -2789,4 +2789,98 @@
   <data name="LanguagePickerLabel" xml:space="preserve"><value>Sprache: {0}</value></data>
   <data name="MadeInSwitzerland" xml:space="preserve"><value>Mit Liebe in der Schweiz gemacht</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Mit {0} in der Schweiz gemacht</value></data>
+  <!-- Plugin packages, publisher signatures and licenses -->
+  <data name="PluginInstallSection" xml:space="preserve"><value>Plugin installieren oder aktualisieren</value></data>
+  <data name="PluginUploadTitle" xml:space="preserve"><value>Plugin-Paket (.cipkg) hier ablegen</value></data>
+  <data name="PluginUploadHint" xml:space="preserve"><value>Oder eine Datei auswählen. Das Paket wird geprüft, ebenso die Signatur des Herausgebers; ausgeführt wird erst nach Ihrer Freigabe. Updates ersetzen die laufende Version nach der Freigabe ohne Neustart.</value></data>
+  <data name="PluginUploadLimit" xml:space="preserve"><value>Pakete bis {0} MB.</value></data>
+  <data name="PluginUploadChoose" xml:space="preserve"><value>Paket auswählen…</value></data>
+  <data name="PluginUploadProgress" xml:space="preserve"><value>{0} wird hochgeladen: {1} von {2}</value></data>
+  <data name="PluginUploadValidating" xml:space="preserve"><value>Paket wird geprüft…</value></data>
+  <data name="PluginUploadTooLarge" xml:space="preserve"><value>Das Paket ist größer als {0} MB.</value></data>
+  <data name="PluginUploadInstalled" xml:space="preserve"><value>{0} {1} wurde installiert. Prüfen und freigeben, um es zu aktivieren.</value></data>
+  <data name="PluginUploadUpdated" xml:space="preserve"><value>Version {1} von {0} wurde installiert. Die laufende Version bleibt aktiv, bis Sie das Update freigeben.</value></data>
+  <data name="PluginUploadUnchanged" xml:space="preserve"><value>{0} {1} ist mit genau diesen Dateien bereits installiert.</value></data>
+  <data name="PluginInstanceId" xml:space="preserve"><value>Installations-ID</value></data>
+  <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Installations-ID kopieren</value></data>
+  <data name="PluginInstanceIdHint" xml:space="preserve"><value>Plugin-Herausgeber binden Lizenzen an diese ID. Sie kennzeichnet diese ContextIndex-Installation (nicht Ihre Hardware) und ist nicht geheim.</value></data>
+  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Entladen ausstehend – Neustart nötig, um den Speicher freizugeben.</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Diese früheren Plugin-Versionen werden nicht mehr verwendet, ihr Code ist aber noch referenziert (zum Beispiel durch einen vom Plugin gestarteten Thread); ihr Speicher wird durch einen Neustart freigegeben: {0}</value></data>
+  <data name="PluginState_update-available" xml:space="preserve"><value>Update installiert – zum Wechseln freigeben</value></data>
+  <data name="PluginVerification_trusted" xml:space="preserve"><value>Verifizierter Herausgeber</value></data>
+  <data name="PluginVerification_untrusted" xml:space="preserve"><value>Nicht verifizierter Herausgeber</value></data>
+  <data name="PluginVerification_unsigned" xml:space="preserve"><value>Unsigniert – nicht verifizierter Herausgeber</value></data>
+  <data name="PluginVerification_invalid" xml:space="preserve"><value>Ungültige Signatur</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>Der Herausgeber dieses Pakets ist nicht verifiziert: Jeder könnte es erstellt haben. Geben Sie es nur frei, wenn es aus einer vertrauenswürdigen Quelle stammt und Sie es geprüft haben.</value></data>
+  <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>Die Dateien wurden nach der Signatur durch den Herausgeber verändert; das Paket kann nicht freigegeben werden.</value></data>
+  <data name="PluginPublisherLabel" xml:space="preserve"><value>Herausgeber</value></data>
+  <data name="PluginFingerprintLabel" xml:space="preserve"><value>Schlüssel-Fingerabdruck</value></data>
+  <data name="PluginActiveVersion" xml:space="preserve"><value>Laufende Version</value></data>
+  <data name="PluginUpdateReplaces" xml:space="preserve"><value>Version {0} läuft weiter, bis dieses Update freigegeben ist; die Freigabe wechselt ohne Neustart.</value></data>
+  <data name="PluginUninstall" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="PluginUninstallNamed" xml:space="preserve"><value>Plugin {0} entfernen</value></data>
+  <data name="PluginUninstallConfirm" xml:space="preserve"><value>Plugin {0} entfernen? Die Freigabe wird widerrufen, das Plugin ohne Neustart deaktiviert und seine Dateien gelöscht. Lizenz und Daten bleiben erhalten.</value></data>
+  <data name="PluginUninstalled" xml:space="preserve"><value>{0} wurde ohne Neustart entfernt.</value></data>
+  <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} wurde entfernt; es stellt Dienste bereit und bleibt bis zum Neustart von ContextIndex aktiv.</value></data>
+  <data name="PluginPublishersTitle" xml:space="preserve"><value>Vertrauenswürdige Herausgeber</value></data>
+  <data name="PluginPublishersEmpty" xml:space="preserve"><value>Noch keine Herausgeber-Schlüssel als vertrauenswürdig hinterlegt.</value></data>
+  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>In diese Version ist kein offizieller Herausgeber-Schlüssel eingebaut (siehe docs/PLUGINS.md).</value></data>
+  <data name="PluginPublisherAdd" xml:space="preserve"><value>Herausgeber-Schlüssel vertrauen</value></data>
+  <data name="PluginPublisherTrust" xml:space="preserve"><value>Diesem Schlüssel vertrauen</value></data>
+  <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>Mit einem vertrauenswürdigen Schlüssel signierte Pakete gelten als verifiziert. Vertrauen Sie nur Schlüsseln, deren Fingerabdruck Sie über einen zweiten Kanal mit dem Herausgeber abgeglichen haben.</value></data>
+  <data name="PluginPublisherName" xml:space="preserve"><value>Name des Herausgebers</value></data>
+  <data name="PluginPublisherKey" xml:space="preserve"><value>Öffentlicher Schlüssel (PEM oder Base64)</value></data>
+  <data name="PluginPublisherComputed" xml:space="preserve"><value>Fingerabdruck dieses Schlüssels:</value></data>
+  <data name="PluginPublisherExpected" xml:space="preserve"><value>Fingerabdruck laut Herausgeber</value></data>
+  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>Über einen zweiten Kanal erhalten (Telefon, signierte E-Mail, Website). Er muss exakt zum Schlüssel passen; Leerzeichen und Doppelpunkte werden ignoriert.</value></data>
+  <data name="PluginPublisherNote" xml:space="preserve"><value>Notiz (optional)</value></data>
+  <data name="PluginPublisherAddedBy" xml:space="preserve"><value>Hinzugefügt von {0} am {1}</value></data>
+  <data name="PluginPublisherSource_official" xml:space="preserve"><value>Eingebaut</value></data>
+  <data name="PluginPublisherSource_configuration" xml:space="preserve"><value>Konfiguration (schreibgeschützt)</value></data>
+  <data name="PluginPublisherRemoveNamed" xml:space="preserve"><value>Herausgeber-Schlüssel {0} entfernen</value></data>
+  <data name="PluginPublisherRemoveConfirm" xml:space="preserve"><value>Dem Schlüssel von {0} nicht mehr vertrauen? Damit signierte Pakete gelten ab sofort als nicht verifiziert; installierte Plugins behalten ihre Freigaben.</value></data>
+  <data name="PluginPublisherAdded" xml:space="preserve"><value>Der Herausgeber-Schlüssel ist jetzt vertrauenswürdig.</value></data>
+  <data name="PluginPublisherRemoved" xml:space="preserve"><value>Der Herausgeber-Schlüssel wurde entfernt.</value></data>
+  <data name="CopyFingerprint" xml:space="preserve"><value>Fingerabdruck kopieren</value></data>
+  <data name="PluginPolicyAllowUnverified" xml:space="preserve"><value>Unsignierte Pakete und Pakete nicht verifizierter Herausgeber zulassen</value></data>
+  <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>Aus (empfohlen): Nur von vertrauenswürdigen Herausgebern signierte Pakete können installiert werden. Jedes Paket braucht in jedem Fall eine Freigabe.</value></data>
+  <data name="PluginPolicyLocked" xml:space="preserve"><value>Die Bereitstellung verlangt vertrauenswürdige Signaturen (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
+  <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>Nicht verifizierte Pakete können installiert werden. Sie werden als nicht verifiziert markiert und brauchen weiterhin Ihre Freigabe.</value></data>
+  <data name="PluginPolicyConfirm" xml:space="preserve"><value>Danach können Pakete ohne vertrauenswürdige Signatur installiert werden. Ihre Herkunft ist nicht überprüfbar; prüfen Sie jedes vor der Freigabe.</value></data>
+  <data name="PluginPolicyAllow" xml:space="preserve"><value>Zulassen</value></data>
+  <data name="PluginPolicySaved" xml:space="preserve"><value>Die Paket-Richtlinie wurde gespeichert.</value></data>
+  <data name="PluginLicenseTitle" xml:space="preserve"><value>Lizenz</value></data>
+  <data name="PluginLicenseState_valid" xml:space="preserve"><value>Gültig</value></data>
+  <data name="PluginLicenseState_grace" xml:space="preserve"><value>Kulanzzeit</value></data>
+  <data name="PluginLicenseState_expired" xml:space="preserve"><value>Abgelaufen</value></data>
+  <data name="PluginLicenseState_not-yet-valid" xml:space="preserve"><value>Noch nicht gültig</value></data>
+  <data name="PluginLicenseState_missing" xml:space="preserve"><value>Keine Lizenz</value></data>
+  <data name="PluginLicenseState_invalid" xml:space="preserve"><value>Ungültige Lizenz</value></data>
+  <data name="PluginLicenseState_wrong-instance" xml:space="preserve"><value>Andere Installation</value></data>
+  <data name="PluginLicenseState_tampering-suspected" xml:space="preserve"><value>Manipulationsverdacht</value></data>
+  <data name="PluginLicenseState_refresh-required" xml:space="preserve"><value>Erneuerung nötig</value></data>
+  <data name="PluginLicenseState_unchecked" xml:space="preserve"><value>Noch nicht geprüft</value></data>
+  <data name="PluginLicenseHostSignature_trusted" xml:space="preserve"><value>Von vertrauenswürdigem Herausgeber signiert</value></data>
+  <data name="PluginLicenseHostSignature_invalid" xml:space="preserve"><value>Signatur ungültig</value></data>
+  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>Signaturschlüssel nicht hinterlegt</value></data>
+  <data name="PluginLicenseDegraded" xml:space="preserve"><value>Lizenzpflichtige Funktionen sind deaktiviert; vorhandene Daten und Indexergebnisse bleiben erhalten.</value></data>
+  <data name="PluginLicenseLicensee" xml:space="preserve"><value>Lizenznehmer</value></data>
+  <data name="PluginLicenseValidUntil" xml:space="preserve"><value>Gültig bis</value></data>
+  <data name="PluginLicensePerpetual" xml:space="preserve"><value>Unbefristet</value></data>
+  <data name="PluginLicenseGraceUntil" xml:space="preserve"><value>Kulanzzeit bis</value></data>
+  <data name="PluginLicenseBound" xml:space="preserve"><value>Gebunden an Installation</value></data>
+  <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Beliebige Installation</value></data>
+  <data name="PluginLicenseFeatures" xml:space="preserve"><value>Funktionen</value></data>
+  <data name="PluginLicenseChecked" xml:space="preserve"><value>Geprüft</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Das Plugin hat seine Lizenz noch nicht geprüft (es prüft bei der ersten Arbeit oder nach einem Upload).</value></data>
+  <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} hochgeladen von {1} am {2}</value></data>
+  <data name="PluginLicenseUpload" xml:space="preserve"><value>Lizenzdatei hochladen</value></data>
+  <data name="PluginLicenseReplace" xml:space="preserve"><value>Lizenzdatei ersetzen</value></data>
+  <data name="PluginLicenseUploadNamed" xml:space="preserve"><value>Lizenzdatei für {0} hochladen</value></data>
+  <data name="PluginLicenseRemove" xml:space="preserve"><value>Lizenz entfernen</value></data>
+  <data name="PluginLicenseRemoveNamed" xml:space="preserve"><value>Lizenz von {0} entfernen</value></data>
+  <data name="PluginLicenseRemoveConfirm" xml:space="preserve"><value>Lizenz von {0} entfernen? Das Plugin stellt lizenzpflichtige Arbeit ein; seine Daten und Indexergebnisse bleiben erhalten.</value></data>
+  <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Eine Lizenzdatei hat höchstens 64 KB.</value></data>
+  <data name="PluginLicenseUploaded" xml:space="preserve"><value>Die Lizenzdatei wurde installiert.</value></data>
+  <data name="PluginLicenseRemoved" xml:space="preserve"><value>Die Lizenz wurde entfernt.</value></data>
 </root>
