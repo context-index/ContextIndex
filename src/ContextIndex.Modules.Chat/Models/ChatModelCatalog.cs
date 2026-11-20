@@ -174,8 +174,9 @@ public static class ChatModelCatalog
             ContextLength = 32768, Languages = "over 29 languages (incl. English and German)",
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/LICENSE",
             Layers = 24, KeyValueHeads = 2, HeadDimension = 64,
-            // Qwen2.5 generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.05 (cooler: the tiny model drifts easily).
-            ChatTemperature = 0.5, TopP = 0.8, TopK = 20, MinP = 0.05, RepeatPenalty = 1.05,
+            // Qwen2.5 generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.05. The tiny model drifts easily: cooler, and a
+            // stronger repetition penalty (with 1.05 it repeated whole list items at low temperatures - measured).
+            ChatTemperature = 0.5, TopP = 0.8, TopK = 20, MinP = 0.05, RepeatPenalty = 1.1,
             // With the reminder the 0.5B model answers with bare citation markers only (measured); without it, it writes sentences.
             CitationReminder = false,
         },

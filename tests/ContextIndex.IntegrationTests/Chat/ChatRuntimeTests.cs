@@ -182,7 +182,7 @@ public sealed class RealModelChatTests : IAsyncLifetime
         foreach (var answer in answers.Append(csharp).Append(outside))
             Assert.DoesNotContain(Refusals, r => answer.Content.Contains(r, StringComparison.OrdinalIgnoreCase));
         Assert.Contains(answers[2].Content, c => c is >= '؀' and <= 'ۿ');
-        Assert.Contains("File", csharp.Content, StringComparison.Ordinal);
+        Assert.Contains("```", csharp.Content, StringComparison.Ordinal);
         Assert.NotEmpty(project.Evidence);
     }
 

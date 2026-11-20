@@ -2968,8 +2968,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>Users can choose the default model and the models activated here. Deactivated models are never offered; conversations that used one continue with the default model and show a notice.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>Answer modes and limits for users</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>Defaults for new conversations and the upper limits users can choose per conversation (the defaults above must lie within them).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Search projects by default</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>New conversations retrieve passages from the projects of their scope. Users can switch it off for general questions.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>Web search on by default</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>New conversations start with web search switched on (users can switch it off).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>Maximum answer length users may choose</value></data>
@@ -3004,8 +3002,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>With web search, the questions of users who switch it on are sent to the configured search provider, and result pages are downloaded from the internet. Project content is never sent. Users see a notice whenever web search is on.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>I understand that questions leave this server when users switch on web search.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>Enable web search</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>Answer sources</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>Answers can be wrong. Paragraphs marked as model knowledge are not verified - check the sources.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>From:</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>Hide conversations</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>Show conversations</value></data>
@@ -3057,8 +3053,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Ask anything</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Regenerate</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} projects</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>Search projects</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>Web search</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>Web search is on: your question is sent to {0} ({1}). Project content is never sent.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Sources ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Sources</value></data>
@@ -3077,10 +3071,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>General knowledge</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>With web search</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>What can I help with?</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Ask about your code and documentation - or anything else. Every paragraph shows where it comes from.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>Answers use your projects, the web and the model's knowledge. Every paragraph shows where it comes from.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Answers use web search and the model's knowledge. Every paragraph shows where it comes from.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>General chat with the local model. Switch on "Search projects" to ask about your code.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>The limits for conversations must not be lower than the defaults.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Unknown web search provider.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>The web search URL must be an absolute http(s) URL without credentials, query or fragment.</value></data>
@@ -3102,4 +3092,36 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Secret-like values were replaced in the memory before it was saved.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>The memory notes did not fit into the memory budget and were shortened for this answer.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>There is no answer to regenerate in this conversation.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>Answer from</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>A normal assistant: answers from the model's own knowledge, without searching your projects.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>My projects</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>Searches your indexed code and documentation and answers with citations; general knowledge fills the gaps.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>There are no indexed projects you can read yet.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>Also searches the web with {0}; only your question is sent, never project content.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>Answering from: {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>model knowledge</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>projects ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>web</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>Chat with the local model like with any assistant. Switch to “My projects” to ask about your own code and documentation.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>Answers come from your indexed code and documentation, with citations - general knowledge fills the gaps.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>Answers use web search results and the model's knowledge, with citations.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>Answers use your projects, the web and the model's knowledge, with citations.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>Search chats</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>No chats match your search.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>Today</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>Previous 7 days</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>Older</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>Export chat as Markdown</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>Helpful</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>Not helpful</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>Thanks for your feedback.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>How do I read a file line by line in C#?</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>Start new conversations in “My projects” mode</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Off (default): new conversations start as a general chat and users switch to My projects with one click. On: new conversations search the projects of their scope.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>The answer reached the maximum answer length and may be cut off; ask to continue or raise the answer length in the chat settings.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Feedback must be 'up', 'down' or empty.</value></data>
 </root>

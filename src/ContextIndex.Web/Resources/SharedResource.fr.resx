@@ -2956,8 +2956,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>Les utilisateurs peuvent choisir le modèle par défaut et les modèles activés ici. Les modèles désactivés ne sont jamais proposés ; les conversations qui en utilisaient un continuent avec le modèle par défaut et affichent un avertissement.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>Modes de réponse et limites pour les utilisateurs</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>Valeurs par défaut des nouvelles conversations et limites maximales que les utilisateurs peuvent choisir par conversation (les valeurs par défaut ci-dessus doivent rester dans ces limites).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Rechercher dans les projets par défaut</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>Les nouvelles conversations récupèrent des passages dans les projets de leur portée. Les utilisateurs peuvent désactiver cette option pour des questions générales.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>Recherche web activée par défaut</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>Les nouvelles conversations démarrent avec la recherche web activée (les utilisateurs peuvent la désactiver).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>Longueur de réponse maximale au choix des utilisateurs</value></data>
@@ -2992,8 +2990,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>Avec la recherche web, les questions des utilisateurs qui l'activent sont envoyées au fournisseur de recherche configuré, et les pages de résultats sont téléchargées depuis Internet. Le contenu des projets n'est jamais envoyé. Les utilisateurs voient un avertissement tant que la recherche web est activée.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>Je comprends que les questions quittent ce serveur lorsque des utilisateurs activent la recherche web.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>Activer la recherche web</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>Sources de la réponse</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>Les réponses peuvent être erronées. Les paragraphes marqués comme connaissances du modèle ne sont pas vérifiés – consultez les sources.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>Origine :</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>Masquer les conversations</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>Afficher les conversations</value></data>
@@ -3045,8 +3041,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Posez n'importe quelle question</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Régénérer</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} projets</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>Rechercher dans les projets</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>Recherche web</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>La recherche web est activée : votre question est envoyée à {0} ({1}). Le contenu des projets n'est jamais envoyé.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Sources ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Sources</value></data>
@@ -3065,10 +3059,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>Connaissances générales</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Avec la recherche web</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>Comment puis-je vous aider ?</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Posez vos questions sur votre code et votre documentation – ou sur tout autre sujet. Chaque paragraphe indique d'où il provient.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>Les réponses s'appuient sur vos projets, le web et les connaissances du modèle. Chaque paragraphe indique d'où il provient.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Les réponses s'appuient sur la recherche web et les connaissances du modèle. Chaque paragraphe indique d'où il provient.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Chat général avec le modèle local. Activez « Rechercher dans les projets » pour poser des questions sur votre code.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Les limites des conversations ne doivent pas être inférieures aux valeurs par défaut.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Fournisseur de recherche web inconnu.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>L'URL de recherche web doit être une URL http(s) absolue sans identifiants, requête ni fragment.</value></data>
@@ -3090,4 +3080,36 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Des valeurs ressemblant à des secrets ont été remplacées dans la mémoire avant son enregistrement.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Les notes de mémoire dépassaient le budget de mémoire et ont été raccourcies pour cette réponse.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Cette conversation ne contient aucune réponse à régénérer.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>Répondre à partir de</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>Général</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>Un assistant classique : répond à partir des connaissances propres du modèle, sans rechercher dans vos projets.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>Mes projets</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>Recherche dans votre code et votre documentation indexés et répond avec des citations ; les connaissances générales comblent les lacunes.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>Aucun projet indexé que vous pouvez lire pour l'instant.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>Recherche aussi sur le Web avec {0} ; seule votre question est envoyée, jamais le contenu des projets.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>Réponse à partir de : {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>connaissances du modèle</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>projets ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>Discutez avec le modèle local comme avec n'importe quel assistant. Passez à « Mes projets » pour poser des questions sur votre propre code et votre documentation.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>Les réponses proviennent de votre code et de votre documentation indexés, avec des citations ; les connaissances générales comblent les lacunes.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>Les réponses utilisent les résultats de recherche Web et les connaissances du modèle, avec des citations.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>Les réponses utilisent vos projets, le Web et les connaissances du modèle, avec des citations.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>Rechercher dans les chats</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>Aucun chat ne correspond à votre recherche.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>Hier</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>7 derniers jours</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>Plus ancien</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>Exporter le chat en Markdown</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>Utile</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>Pas utile</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>Merci pour votre retour.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>Comment lire un fichier ligne par ligne en C# ?</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>Démarrer les nouvelles conversations en mode « Mes projets »</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Désactivé (par défaut) : les nouvelles conversations commencent comme un chat général et les utilisateurs passent à Mes projets en un clic. Activé : les nouvelles conversations recherchent dans les projets de leur périmètre.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>La réponse a atteint la longueur maximale et est peut-être tronquée ; demandez la suite ou augmentez la longueur de réponse dans les options du chat.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Le retour doit être 'up', 'down' ou vide.</value></data>
 </root>
