@@ -3112,4 +3112,23 @@
   <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>متوقف (افتراضي): تبدأ المحادثات الجديدة كمحادثة عامة، وينتقل المستخدمون إلى «مشاريعي» بنقرة واحدة. مُفعَّل: تبحث المحادثات الجديدة في مشاريع نطاقها.</value></data>
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>بلغت الإجابة الحد الأقصى لطولها وقد تكون مقتطعة؛ اطلب المتابعة أو ارفع طول الإجابة في خيارات المحادثة.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>يجب أن تكون الملاحظات 'up' أو 'down' أو فارغة.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>اتباع الإعداد الافتراضي للنظام</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>حاليًا: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>يتغيّر تلقائيًا عندما يغيّر المسؤول الإعداد الافتراضي للنظام.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>تثبيت {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>مثبَّت – لا يتبع التغييرات المستقبلية على الإعداد الافتراضي.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>GPU فقط</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>موصى بها</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>غير مثبَّتة – يلزم تنزيلها أولًا</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>يفتح الإدارة ← نماذج التضمين في علامة تبويب جديدة</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>الاتصال</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>استخدام الاتصال المحفوظ: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} من اتصالات قواعد البيانات، الدور {1}. تبقى كلمة المرور المحفوظة على الخادم.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>إدخال سلسلة الاتصال يدويًا</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>أي خادم PostgreSQL مع pgvector، وبأي بيانات اعتماد أخرى أيضًا.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>اسم قاعدة بيانات الإدارة</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>قاعدة بيانات لبيانات الإدارة على الخادم المحفوظ (تُنشئها عمليات الترحيل إن لم تكن موجودة). يستخدم الاتصال مستخدم التهيئة المحفوظ، وتُحفَظ نسخة مشفّرة لإعادة التشغيل، لذا احفظ مجددًا بعد تغيير كلمة مرور الاتصال.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>لا يوجد اتصال PostgreSQL محفوظ</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>احفظ الخادم مرة واحدة ضمن اتصالات قواعد البيانات لتختاره هنا دون إدخال كلمة المرور مجددًا، أو أدخل سلسلة اتصال أدناه.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>إنشاء اتصال محفوظ</value></data>
 </root>

@@ -2,9 +2,6 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using ContextIndex.Core.Security;
-using MigraDoc.DocumentObjectModel;
-using MigraDoc.DocumentObjectModel.Tables;
-using MigraDoc.Rendering;
 using PdfSharp.Fonts;
 
 namespace ContextIndex.Modules.Reports;
@@ -12,9 +9,6 @@ namespace ContextIndex.Modules.Reports;
 /// <summary>Generates HTML and PDF reports from the live statistics (no placeholder data).</summary>
 public sealed class ReportService(StatisticsService statistics)
 {
-    private static readonly Lock FontLock = new();
-    private static bool fontsRegistered;
-
     public async Task<string> BuildHtmlAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken)
     {
         var s = await statistics.GetAsync(scope, projectId, periodDays, cancellationToken);
@@ -92,156 +86,32 @@ public sealed class ReportService(StatisticsService statistics)
     public async Task<byte[]> BuildPdfAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken)
     {
         var s = await statistics.GetAsync(scope, projectId, periodDays, cancellationToken);
-        EnsureFonts();
-        var document = new Document();
-        document.Info.Title = "ContextIndex knowledge report";
-        document.Info.Author = "ContextIndex";
-        var style = document.Styles[StyleNames.Normal]!;
-        style.Font.Name = EmbeddedFontResolver.FamilyName;
-        style.Font.Size = 9.5;
-        var section = document.AddSection();
-        section.PageSetup = document.DefaultPageSetup.Clone();
-        section.PageSetup.PageFormat = PageFormat.A4;
-        section.PageSetup.Orientation = Orientation.Landscape;
-        section.PageSetup.LeftMargin = section.PageSetup.RightMargin = Unit.FromCentimeter(1.6);
-        section.PageSetup.TopMargin = section.PageSetup.BottomMargin = Unit.FromCentimeter(1.5);
-        var footer = section.Footers.Primary.AddParagraph();
-        footer.AddText("ContextIndex · page ");
-        footer.AddPageField();
-        footer.Format.Font.Size = 8;
-        footer.Format.Alignment = ParagraphAlignment.Right;
-
-        var title = section.AddParagraph("ContextIndex knowledge report");
-        title.Format.Font.Size = 20;
-        title.Format.Font.Bold = true;
-        var subtitle = section.AddParagraph($"Generated {s.GeneratedAt:yyyy-MM-dd HH:mm} UTC · last {s.PeriodDays} days · scope: {projectId ?? "all accessible projects"}");
-        subtitle.Format.Font.Color = Colors.Gray;
-        subtitle.Format.SpaceAfter = Unit.FromPoint(10);
-
-        var summary = new (string, string)[]
-        {
-            ("Projects", Num(s.Projects)), ("Files indexed", Num(s.Documents)), ("Markdown documents", Num(s.MarkdownDocuments)),
-            ("Source-code files", Num(s.SourceCodeFiles)), ("Entities", Num(s.Entities)), ("Relationships", Num(s.Relations)),
-            ("Unresolved relationships", Num(s.UnresolvedRelations)), ("Embedded chunks", $"{Num(s.EmbeddedChunks)} / {Num(s.Chunks)}"),
-            ("Search requests", Num(s.SearchRequests)), ("Search average / p95", $"{s.SearchAverageMs:0} ms / {s.SearchP95Ms:0} ms"),
-            ("MCP requests", Num(s.McpRequests)), ("Indexing runs (failed)", $"{s.RunsInPeriod} ({s.FailedRunsInPeriod})"),
-            ("Last successful index", s.LastSuccessfulIndex?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "never"),
-            ("Storage", s.DatabaseSizeBytes is { } b ? $"{s.StorageProvider}, {b / 1024d / 1024d:0.0} MB" : s.StorageProvider),
-        };
-        Heading(section, "Summary");
-        var summaryTable = Table(section, [6, 6, 6, 6]);
-        for (var i = 0; i < summary.Length; i += 2)
-        {
-            var row = summaryTable.AddRow();
-            row.Cells[0].AddParagraph(summary[i].Item1).Format.Font.Color = Colors.Gray;
-            row.Cells[1].AddParagraph(summary[i].Item2).Format.Font.Bold = true;
-            if (i + 1 < summary.Length)
-            {
-                row.Cells[2].AddParagraph(summary[i + 1].Item1).Format.Font.Color = Colors.Gray;
-                row.Cells[3].AddParagraph(summary[i + 1].Item2).Format.Font.Bold = true;
-            }
-        }
-
-        Heading(section, "Projects");
-        var projects = Table(section, [5.2, 2, 2, 2, 2, 2, 2, 2.2, 3.3, 2.6]);
-        Header(projects, "Project", "Files", "Markdown", "Code", "Entities", "Relations", "Unresolved", "Embedded", "Last success", "Last run");
-        foreach (var p in s.PerProject)
-        {
-            var row = projects.AddRow();
-            row.Cells[0].AddParagraph($"{p.Name} ({p.ProjectId})");
-            row.Cells[1].AddParagraph(Num(p.Documents));
-            row.Cells[2].AddParagraph(Num(p.MarkdownDocuments));
-            row.Cells[3].AddParagraph(Num(p.SourceCodeFiles));
-            row.Cells[4].AddParagraph(Num(p.Entities));
-            row.Cells[5].AddParagraph(Num(p.Relations));
-            row.Cells[6].AddParagraph(Num(p.UnresolvedRelations));
-            row.Cells[7].AddParagraph($"{p.EmbeddingCoverage:0.0} %");
-            row.Cells[8].AddParagraph(p.LastSuccessfulIndex?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "never");
-            row.Cells[9].AddParagraph(p.LastRunStatus ?? "–");
-            for (var c = 1; c <= 7; c++) row.Cells[c].Format.Alignment = ParagraphAlignment.Right;
-        }
-        if (s.PerProject.Count == 0) projects.AddRow().Cells[0].AddParagraph("No projects.");
-
-        void Counts(string heading, IReadOnlyList<CountItem> items)
-        {
-            Heading(section, heading);
-            var table = Table(section, [10, 4]);
-            foreach (var item in items.Take(20))
-            {
-                var row = table.AddRow();
-                row.Cells[0].AddParagraph(item.Name);
-                row.Cells[1].AddParagraph(Num(item.Count)).Format.Alignment = ParagraphAlignment.Right;
-            }
-            if (items.Count == 0) table.AddRow().Cells[0].AddParagraph("No data.");
-        }
-        Counts("Documents by type", s.DocumentsByKind);
-        Counts("Entities by kind", s.EntitiesByKind);
-        Counts("Relationships by certainty", s.RelationsByCertainty);
-        Counts("MCP tool usage", s.McpByOperation);
-        var note = section.AddParagraph("Certainty: verified = proven by a parser/compiler; documented = stated in documentation; inferred = potential, name-based.");
-        note.Format.SpaceBefore = Unit.FromPoint(12);
-        note.Format.Font.Color = Colors.Gray;
-
-        var renderer = new PdfDocumentRenderer { Document = document };
-        renderer.RenderDocument();
-        using var stream = new MemoryStream();
-        renderer.PdfDocument.Save(stream, false);
-        return stream.ToArray();
+        return RenderPdf(s, projectId);
     }
 
-    private static string Num(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
-
-    private static void Heading(Section section, string text)
-    {
-        var p = section.AddParagraph(text);
-        p.Format.Font.Size = 13;
-        p.Format.Font.Bold = true;
-        p.Format.SpaceBefore = Unit.FromPoint(14);
-        p.Format.SpaceAfter = Unit.FromPoint(6);
-    }
-
-    private static Table Table(Section section, double[] widthsCm)
-    {
-        var table = section.AddTable();
-        table.Borders.Bottom.Width = 0.5;
-        table.Borders.Color = new Color(220, 224, 232);
-        table.TopPadding = table.BottomPadding = Unit.FromPoint(2.5);
-        foreach (var w in widthsCm) table.AddColumn(Unit.FromCentimeter(w));
-        return table;
-    }
-
-    private static void Header(Table table, params string[] titles)
-    {
-        var row = table.AddRow();
-        row.HeadingFormat = true;
-        row.Format.Font.Bold = true;
-        row.Shading.Color = new Color(240, 243, 248);
-        for (var i = 0; i < titles.Length; i++) row.Cells[i].AddParagraph(titles[i]);
-    }
-
-    private static void EnsureFonts()
-    {
-        lock (FontLock)
-        {
-            if (fontsRegistered) return;
-            if (GlobalFontSettings.FontResolver is null) GlobalFontSettings.FontResolver = new EmbeddedFontResolver();
-            fontsRegistered = true;
-        }
-    }
+    /// <summary>Renders the PDF report of already collected statistics (<paramref name="projectId"/>: the scope shown, null = all accessible projects).</summary>
+    public static byte[] RenderPdf(DashboardStatistics statistics, string? projectId) =>
+        PdfReportComposer.Render(PdfReportComposer.Compose(statistics, projectId));
 }
 
-/// <summary>Serves the bundled Noto Sans fonts (SIL OFL 1.1) so PDFs render identically on every OS, including non-Latin text.</summary>
+/// <summary>
+/// Serves the bundled Noto Sans fonts (SIL OFL 1.1) so PDFs render identically on every OS: Noto Sans for Latin, Greek and
+/// Cyrillic, Noto Sans Arabic (regular; bold is simulated) for Arabic text.
+/// </summary>
 public sealed class EmbeddedFontResolver : IFontResolver
 {
     public const string FamilyName = "Noto Sans";
+    public const string ArabicFamilyName = "Noto Sans Arabic";
 
     public FontResolverInfo? ResolveTypeface(string familyName, bool bold, bool italic) =>
-        new(bold ? "NotoSans-Bold" : "NotoSans-Regular", false, italic);
+        string.Equals(familyName, ArabicFamilyName, StringComparison.OrdinalIgnoreCase)
+            ? new FontResolverInfo("NotoSansArabic-Regular", bold, italic)
+            : new FontResolverInfo(bold ? "NotoSans-Bold" : "NotoSans-Regular", false, italic);
 
     public byte[]? GetFont(string faceName)
     {
         var assembly = typeof(EmbeddedFontResolver).Assembly;
-        var resource = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(faceName + ".ttf", StringComparison.Ordinal));
+        var resource = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("." + faceName + ".ttf", StringComparison.Ordinal));
         if (resource is null) return null;
         using var stream = assembly.GetManifestResourceStream(resource)!;
         using var memory = new MemoryStream();

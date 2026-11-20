@@ -3112,4 +3112,23 @@
   <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Kapalı (varsayılan): yeni sohbetler genel sohbet olarak başlar ve kullanıcılar tek tıklamayla Projelerim moduna geçer. Açık: yeni sohbetler kapsamlarındaki projelerde arama yapar.</value></data>
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>Yanıt azami yanıt uzunluğuna ulaştı ve kesilmiş olabilir; devam etmesini isteyin veya sohbet seçeneklerinde yanıt uzunluğunu artırın.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Geri bildirim 'up', 'down' veya boş olmalıdır.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Sistem varsayılanını izle</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Şu anda: {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Bir yönetici sistem varsayılanını değiştirdiğinde otomatik olarak değişir.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>Sabitle: {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Sabitlenmiş – gelecekteki varsayılan değişikliklerini izlemez.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Yalnızca GPU</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Önerilen</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Yüklü değil – önce indirin</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Yönetim → Embedding modelleri sayfasını yeni sekmede açar</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Kayıtlı bağlantıyı kullan: {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>Veritabanı bağlantılarından {0}, rol: {1}. Kayıtlı parola sunucuda kalır.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Bağlantı dizesini elle gir</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>pgvector içeren herhangi bir PostgreSQL sunucusu, farklı kimlik bilgileriyle de.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Yönetim veritabanı adı</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Kayıtlı sunucuda yönetim verileri için veritabanı (yoksa geçişler tarafından oluşturulur). Bağlantı kayıtlı hazırlık kullanıcısını kullanır; yeniden başlatma için şifrelenmiş bir kopya saklanır, bu nedenle bağlantının parolasını değiştirdikten sonra yeniden kaydedin.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Kayıtlı PostgreSQL bağlantısı yok</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Sunucuyu burada parolayı yeniden girmeden seçmek için bir kez Veritabanı bağlantıları altında kaydedin ya da aşağıya bir bağlantı dizesi girin.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Kayıtlı bağlantı oluştur</value></data>
 </root>

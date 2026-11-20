@@ -3112,4 +3112,23 @@
   <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Désactivé (par défaut) : les nouvelles conversations commencent comme un chat général et les utilisateurs passent à Mes projets en un clic. Activé : les nouvelles conversations recherchent dans les projets de leur périmètre.</value></data>
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>La réponse a atteint la longueur maximale et est peut-être tronquée ; demandez la suite ou augmentez la longueur de réponse dans les options du chat.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Le retour doit être 'up', 'down' ou vide.</value></data>
+  <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Suivre la valeur par défaut du système</value></data>
+  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Actuellement : {0}</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Change automatiquement lorsqu'un administrateur modifie la valeur par défaut du système.</value></data>
+  <data name="EmbeddingChoicePin" xml:space="preserve"><value>Épingler {0}</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Épinglé – ne suit pas les futures modifications de la valeur par défaut.</value></data>
+  <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>GPU uniquement</value></data>
+  <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Recommandés</value></data>
+  <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Non installés – à télécharger d'abord</value></data>
+  <data name="EmbeddingChoiceDownloadTitle" xml:space="preserve"><value>Ouvre Administration → Modèles d'embedding dans un nouvel onglet</value></data>
+  <data name="DbConnectionSource" xml:space="preserve"><value>Connexion</value></data>
+  <data name="DbUseSavedConnection" xml:space="preserve"><value>Utiliser la connexion enregistrée : {0}</value></data>
+  <data name="DbUseSavedConnectionHint" xml:space="preserve"><value>{0} depuis Connexions aux bases de données, rôle {1}. Le mot de passe enregistré reste sur le serveur.</value></data>
+  <data name="DbEnterConnectionString" xml:space="preserve"><value>Saisir la chaîne de connexion manuellement</value></data>
+  <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>N'importe quel serveur PostgreSQL avec pgvector, également avec d'autres identifiants.</value></data>
+  <data name="DbManagementDatabaseName" xml:space="preserve"><value>Nom de la base de données de gestion</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Base de données des données de gestion sur le serveur enregistré (créée par les migrations si elle n'existe pas). La connexion utilise l'utilisateur de provisionnement enregistré ; une copie chiffrée est conservée pour le redémarrage : enregistrez à nouveau après avoir changé le mot de passe de la connexion.</value></data>
+  <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Aucune connexion PostgreSQL enregistrée</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Enregistrez le serveur une fois sous Connexions aux bases de données pour le sélectionner ici sans ressaisir le mot de passe – ou saisissez une chaîne de connexion ci-dessous.</value></data>
+  <data name="DbCreateSavedConnection" xml:space="preserve"><value>Créer une connexion enregistrée</value></data>
 </root>

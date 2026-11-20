@@ -1,92 +1,46 @@
 @using ContextIndex.Infrastructure.Embeddings
 @inject IStringLocalizer<SharedResource> L
-@* Embedding model choice for a project (native radios: arrow keys move the selection): the default (follows the system
-   default profile), every profile and every catalog model without a profile. Not installed catalog models are disabled
-   with a hint where to download them. Badges carry information only; the radio is the action. *@
+@* Embedding model choice for a project (native radios of one group: arrow keys move the selection).
+   1. "Follow the system default" (changes with the default) and, right below it, "Pin <the default model>" (the system default
+      profile itself: stays on that model when the default changes later). The default profile is not listed a second time.
+   2. Every other profile and catalog model, grouped: Recommended, Installed, Not installed (warning tone, with a Download
+      link that opens Administration → Embedding models in a new tab, so a wizard keeps its state).
+   Badges carry information only; the radio is the action. *@
 <fieldset class="ci-fieldset ci-emb-picker @Class" disabled="@ReadOnly" data-testid="@TestId">
     <legend class="@(HideLabel ? "visually-hidden" : null)">@Label</legend>
     @if (!string.IsNullOrEmpty(HelperText))
     {
         <p class="ci-help ci-emb-picker-help">@HelperText</p>
     }
-    @foreach (var choice in Choices)
+    @if (defaultChoice is { } follow)
     {
-        var id = $"{name}-{index[choice.Key]}";
-        var selected = choice.Key == Value;
-        var disabled = !choice.Selectable && !selected;
-        var advice = EmbeddingUi.Advice(L, choice);
-        var recommendation = EmbeddingUi.Recommendation(choice);
-        var badge = ModelAdvice.BadgeKey(recommendation);
-        <label class="ci-emb-choice @(selected ? "ci-emb-choice-selected" : "") @(disabled ? "ci-emb-choice-disabled" : "")" for="@id"
-               data-testid="embedding-choice" data-key="@choice.Key" data-selected="@(selected ? "true" : "false")">
-            <input id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@disabled" aria-describedby="@(id + "-desc")"
-                   @onchange="() => ChooseAsync(choice)" />
-            <span class="ci-emb-choice-body">
-                <span class="ci-emb-choice-title">
-                    <span class="ci-emb-choice-name">@EmbeddingUi.Title(L, choice)</span>
-                    @if (choice.Kind == EmbeddingChoiceKind.Default)
-                    {
-                        <Badge Tone="Tone.Accent" Icon="@Icons.Check" data-testid="embedding-choice-default">@L["Default"]</Badge>
-                    }
-                    else if (choice.IsDefaultProfile)
-                    {
-                        <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline">@L["EmbeddingChoiceDefaultProfile"]</Badge>
-                    }
-                    @if (choice.Key == CurrentKey)
-                    {
-                        <Badge Tone="Tone.Info" data-testid="embedding-choice-current">@L["EmbeddingChoiceCurrent"]</Badge>
-                    }
-                    @if (badge is not null)
-                    {
-                        <Badge Tone="@ModelAdvice.BadgeTone(recommendation)" Icon="@Icons.Sparkle">@L[badge]</Badge>
-                    }
-                    @if (choice.Kind == EmbeddingChoiceKind.CatalogModel)
-                    {
-                        <Badge Variant="BadgeVariant.Dashed" Icon="@Icons.Plus">@L["EmbeddingChoiceNewProfile"]</Badge>
-                    }
-                    @if (choice.Downloading)
-                    {
-                        <StatusChip Kind="StatusKind.Running" Label="@L["Downloading"]" />
-                    }
-                    else if (!choice.Installed)
-                    {
-                        <StatusChip Kind="StatusKind.Neutral" Label="@L["NotInstalled"]" data-testid="embedding-choice-not-installed" />
-                    }
-                    @if (!choice.Enabled && choice.Kind != EmbeddingChoiceKind.CatalogModel)
-                    {
-                        <StatusChip Kind="StatusKind.Disabled" Label="@L["Disabled"]" />
-                    }
-                </span>
-                <span id="@(id + "-desc")" class="ci-emb-choice-desc">
-                    @if (EmbeddingUi.Facts(L, choice) is { Length: > 0 } facts)
-                    {
-                        <span class="ci-emb-choice-facts">@facts</span>
-                    }
-                    @if (advice is not null)
-                    {
-                        <span>@advice</span>
-                    }
-                    @if (EstimateText(choice) is { } estimate)
-                    {
-                        <span class="ci-emb-choice-estimate" data-testid="embedding-choice-estimate">@estimate</span>
-                    }
-                    @if (choice.Kind == EmbeddingChoiceKind.CatalogModel && !choice.Installed && !choice.Downloading)
-                    {
-                        <span>@L["EmbeddingChoiceDownloadHint"] <a class="ci-link" href="/admin/models">@L["EmbeddingChoiceDownloadLink"]</a></span>
-                    }
-                    else if (choice.Kind != EmbeddingChoiceKind.CatalogModel && !choice.Installed && !choice.Downloading)
-                    {
-                        <span>@L["EmbeddingChoiceProfileNotInstalled"]</span>
-                    }
-                </span>
-            </span>
-        </label>
+        <div class="ci-emb-default" data-testid="embedding-default-group">
+            @ChoiceCard(follow, false)
+            @if (pinChoice is { } pin)
+            {
+                @ChoiceCard(pin, true)
+            }
+        </div>
+    }
+    @foreach (var (key, items) in groups)
+    {
+        var headingId = $"{name}-{key}";
+        <div class="ci-emb-group" role="group" aria-labelledby="@headingId" data-testid="embedding-group" data-group="@key">
+            <p id="@headingId" class="ci-emb-group-title @(key == "missing" ? "ci-emb-group-title-warning" : null)">@GroupTitle(key)</p>
+            @foreach (var choice in items)
+            {
+                @ChoiceCard(choice, false)
+            }
+        </div>
     }
 </fieldset>
 
 @code {
     private readonly string name = UiIds.Next("emb");
     private Dictionary<string, int> index = new(StringComparer.Ordinal);
+    private EmbeddingModelChoice? defaultChoice;
+    private EmbeddingModelChoice? pinChoice;
+    private List<(string Key, List<EmbeddingModelChoice> Items)> groups = [];
 
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter] public bool HideLabel { get; set; }
@@ -103,8 +57,124 @@
     [Parameter] public string? TestId { get; set; } = "embedding-picker";
     [Parameter] public string? Class { get; set; }
 
-    protected override void OnParametersSet() =>
+    protected override void OnParametersSet()
+    {
         index = Choices.Select((c, i) => (c.Key, i)).DistinctBy(c => c.Key).ToDictionary(c => c.Key, c => c.i, StringComparer.Ordinal);
+        defaultChoice = Choices.FirstOrDefault(c => c.Kind == EmbeddingChoiceKind.Default);
+        // The system default profile is offered as "pin" under the default (only while the default follows an enabled profile).
+        pinChoice = defaultChoice is { DisplayName.Length: > 0 }
+            ? Choices.FirstOrDefault(c => c.Kind == EmbeddingChoiceKind.Profile && c.IsDefaultProfile) : null;
+        var rest = Choices.Where(c => c.Kind != EmbeddingChoiceKind.Default && !ReferenceEquals(c, pinChoice)).ToList();
+        groups = new List<(string Key, List<EmbeddingModelChoice> Items)>
+        {
+            ("recommended", rest.Where(c => c.Installed && !c.Downloading && IsRecommended(c)).ToList()),
+            ("installed", rest.Where(c => c.Installed && !c.Downloading && !IsRecommended(c)).ToList()),
+            ("missing", rest.Where(c => !c.Installed || c.Downloading).ToList()),
+        }.Where(g => g.Items.Count > 0).ToList();
+    }
+
+    private static bool IsRecommended(EmbeddingModelChoice choice) =>
+        choice.Enabled && EmbeddingUi.Recommendation(choice) is ModelRecommendation.Fast or ModelRecommendation.BestQuality;
+
+    private string GroupTitle(string key) => key switch
+    {
+        "recommended" => L["EmbeddingGroupRecommended"],
+        "installed" => L["Installed"],
+        _ => L["EmbeddingGroupNotInstalled"],
+    };
+
+    private RenderFragment ChoiceCard(EmbeddingModelChoice choice, bool pin) => __builder =>
+    {
+        var id = $"{name}-{index[choice.Key]}";
+        var selected = choice.Key == Value;
+        var disabled = !choice.Selectable && !selected;
+        var follow = choice.Kind == EmbeddingChoiceKind.Default;
+        var advice = EmbeddingUi.Advice(L, choice);
+        var recommendation = EmbeddingUi.Recommendation(choice);
+        var badge = ModelAdvice.BadgeKey(recommendation);
+        var missing = !choice.Installed && !choice.Downloading && (!follow || choice.DisplayName.Length > 0);
+        <div class="ci-emb-choice @(pin ? "ci-emb-choice-pin" : null) @(selected ? "ci-emb-choice-selected" : null) @(disabled ? "ci-emb-choice-disabled" : null) @(missing ? "ci-emb-choice-missing" : null)"
+             data-testid="embedding-choice" data-key="@choice.Key" data-selected="@(selected ? "true" : "false")">
+            <label class="ci-emb-choice-main" for="@id">
+                <input id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@disabled" aria-describedby="@(id + "-desc")"
+                       @onchange="() => ChooseAsync(choice)" />
+                <span class="ci-emb-choice-body">
+                    <span class="ci-emb-choice-title">
+                        <span class="ci-emb-choice-name">@(follow ? L["EmbeddingChoiceFollowDefault"] : pin ? L["EmbeddingChoicePin", choice.DisplayName] : choice.DisplayName)</span>
+                        @if (follow)
+                        {
+                            <Badge Tone="Tone.Accent" Icon="@Icons.Check" data-testid="embedding-choice-default">@L["Default"]</Badge>
+                        }
+                        @if (choice.Key == CurrentKey)
+                        {
+                            <Badge Tone="Tone.Info" data-testid="embedding-choice-current">@L["EmbeddingChoiceCurrent"]</Badge>
+                        }
+                        @if (badge is not null && !pin)
+                        {
+                            <Badge Tone="@ModelAdvice.BadgeTone(recommendation)" Icon="@Icons.Sparkle">@L[badge]</Badge>
+                        }
+                        @if (choice.Catalog is { PreferGpu: true })
+                        {
+                            <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Chip" Title="@advice" data-testid="embedding-choice-gpu">@L["EmbeddingChoiceGpuOnly"]</Badge>
+                        }
+                        @if (choice.Kind == EmbeddingChoiceKind.CatalogModel)
+                        {
+                            <Badge Variant="BadgeVariant.Dashed" Icon="@Icons.Plus">@L["EmbeddingChoiceNewProfile"]</Badge>
+                        }
+                        @if (choice.Downloading)
+                        {
+                            <StatusChip Kind="StatusKind.Running" Label="@L["Downloading"]" />
+                        }
+                        else if (missing)
+                        {
+                            <StatusChip Kind="StatusKind.Warning" Label="@L["NotInstalled"]" data-testid="embedding-choice-not-installed" />
+                        }
+                        @if (!choice.Enabled && choice.Kind == EmbeddingChoiceKind.Profile)
+                        {
+                            <StatusChip Kind="StatusKind.Disabled" Label="@L["Disabled"]" />
+                        }
+                    </span>
+                    <span id="@(id + "-desc")" class="ci-emb-choice-desc">
+                        @if (follow)
+                        {
+                            <span class="ci-emb-choice-current">@(choice.DisplayName.Length > 0 ? L["EmbeddingChoiceFollowCurrently", choice.DisplayName] : L["EmbeddingChoiceDefaultNone"])</span>
+                        }
+                        @if (EmbeddingUi.Facts(L, choice) is { Length: > 0 } facts)
+                        {
+                            <span class="ci-emb-choice-facts">@facts</span>
+                        }
+                        @if (follow)
+                        {
+                            <span>@L["EmbeddingChoiceFollowHint"]</span>
+                        }
+                        else if (pin)
+                        {
+                            <span data-testid="embedding-choice-pin-hint">@L["EmbeddingChoicePinHint"]</span>
+                        }
+                        else if (advice is not null)
+                        {
+                            <span>@advice</span>
+                        }
+                        @if (EstimateText(choice) is { } estimate)
+                        {
+                            <span class="ci-emb-choice-estimate" data-testid="embedding-choice-estimate">@estimate</span>
+                        }
+                    </span>
+                </span>
+            </label>
+            @if (missing)
+            {
+                <div class="ci-emb-choice-download" data-testid="embedding-choice-download">
+                    <span class="ci-emb-choice-download-text">
+                        <Icon Path="@Icons.Warning" Size="14" />
+                        @(choice.Kind == EmbeddingChoiceKind.CatalogModel ? L["EmbeddingChoiceDownloadHint"] : L["EmbeddingChoiceProfileNotInstalled"])
+                    </span>
+                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" IconEnd="@Icons.External" Href="/admin/models" Target="_blank"
+                            Title="@L["EmbeddingChoiceDownloadTitle"]">@L["Download"]</Button>
+                </div>
+            }
+        </div>
+    };
 
     private string? EstimateText(EmbeddingModelChoice choice)
     {
