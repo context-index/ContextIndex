@@ -8,12 +8,14 @@ using Microsoft.Extensions.Logging;
 namespace ContextIndex.Modules.Monitoring.SystemResources;
 
 /// <summary>
-/// Samples resources at the configured interval (web host only), keeps the latest snapshot and the last hour in memory
-/// (live views, alerts, the indexing throttle) and feeds minute buckets to the <see cref="MetricAggregator"/>.
+/// Samples resources at the configured interval (default every second; web host only), keeps the latest snapshot and the
+/// most recent <see cref="RecentCapacity"/> samples in memory (live views, alerts, the indexing throttle), raises
+/// <see cref="Sampled"/> for live views and feeds minute buckets (count, sum, min, max) to the <see cref="MetricAggregator"/>.
 /// </summary>
 public sealed class ResourceMonitor : BackgroundService
 {
-    private const int RecentCapacity = 720; // 2 h at 10 s
+    /// <summary>Samples kept in memory: 15 minutes at one per second (longer at slower intervals).</summary>
+    public const int RecentCapacity = 900;
     private readonly IResourceProbe probe;
     private readonly IMonitoringHostInfo host;
     private readonly IMonitoringSettingsStore settings;
@@ -47,6 +49,9 @@ public sealed class ResourceMonitor : BackgroundService
         ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.cpu", () => active?.Latest?.Cpu.HostPercent ?? 0, "%", "Host CPU use.");
         ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.process.working_set", () => active?.Latest?.Memory.ProcessWorkingSetBytes ?? 0, "By", "Process working set.");
         ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.memory.used", () => active?.Latest?.Memory.HostUsedBytes ?? 0, "By", "Host memory in use.");
+        ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.network.receive", () => active?.Latest?.NetworkReceiveBytesPerSecond ?? 0, "By/s", "Received bytes per second (shown interfaces).");
+        ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.network.send", () => active?.Latest?.NetworkSendBytesPerSecond ?? 0, "By/s", "Sent bytes per second (shown interfaces).");
+        ContextIndexMetrics.Meter.CreateObservableGauge("contextindex.host.disk.active", () => active?.Latest?.DiskActivePercent ?? 0, "%", "Active time of the busiest physical disk.");
         return true;
     });
 
@@ -56,12 +61,21 @@ public sealed class ResourceMonitor : BackgroundService
         get { lock (gate) return latest; }
     }
 
-    /// <summary>Samples of the last two hours (oldest first).</summary>
+    /// <summary>Samples within <paramref name="window"/> of the ones kept in memory (oldest first).</summary>
     public IReadOnlyList<ResourceSnapshot> Recent(TimeSpan window)
     {
         var since = DateTimeOffset.UtcNow - window;
         lock (gate) return recent.Where(s => s.Timestamp >= since).ToList();
     }
+
+    /// <summary>
+    /// Raised after every sample (on the sampler's thread; handlers must be fast and must not throw). Live views subscribe
+    /// instead of polling, so a sample reaches the browser as soon as it is taken.
+    /// </summary>
+    public event Action<ResourceSnapshot>? Sampled;
+
+    /// <summary>The current sampling interval in seconds (from the monitoring settings).</summary>
+    public int IntervalSeconds { get; private set; } = 1;
 
     /// <summary>Takes a sample now (on-demand views before the first scheduled sample).</summary>
     public ResourceSnapshot SampleNow()
@@ -75,9 +89,12 @@ public sealed class ResourceMonitor : BackgroundService
     {
         if (!options.Enabled) return;
         await Task.Yield();
+        // Samples are aligned to a fixed schedule (next = previous + interval), so the time the probe takes does not drift the rate.
+        var next = DateTime.UtcNow;
         while (!stoppingToken.IsCancellationRequested)
         {
             var current = await SafeSettingsAsync(stoppingToken);
+            IntervalSeconds = Math.Clamp(current.ResourceSampleIntervalSeconds, 1, 300);
             try
             {
                 if (current.CollectionEnabled) SampleNow();
@@ -86,7 +103,10 @@ public sealed class ResourceMonitor : BackgroundService
             {
                 logger.LogDebug(ex, "Resource sample failed");
             }
-            try { await Task.Delay(TimeSpan.FromSeconds(Math.Clamp(current.ResourceSampleIntervalSeconds, 2, 300)), stoppingToken); }
+            var now = DateTime.UtcNow;
+            next = next.AddSeconds(IntervalSeconds);
+            if (next <= now || next - now > TimeSpan.FromSeconds(IntervalSeconds)) next = now.AddSeconds(IntervalSeconds);
+            try { await Task.Delay(next - now, stoppingToken); }
             catch (OperationCanceledException) { break; }
         }
     }
@@ -108,22 +128,41 @@ public sealed class ResourceMonitor : BackgroundService
         var at = snapshot.Timestamp;
         aggregator.Add(ResourceMetrics.HostCpuPercent, snapshot.Cpu.HostPercent, at);
         aggregator.Add(ResourceMetrics.ProcessCpuPercent, snapshot.Cpu.ProcessPercent, at);
+        aggregator.Add(ResourceMetrics.HostCpuFrequencyMhz, snapshot.Cpu.FrequencyMhz, at);
         aggregator.Add(ResourceMetrics.HostMemoryUsedPercent, snapshot.Memory.HostUsedPercent, at);
         aggregator.Add(ResourceMetrics.HostMemoryUsedBytes, snapshot.Memory.HostUsedBytes, at);
+        aggregator.Add(ResourceMetrics.HostMemoryCachedBytes, snapshot.Memory.HostCachedBytes, at);
+        aggregator.Add(ResourceMetrics.HostSwapUsedBytes, snapshot.Memory.SwapUsedBytes, at);
         aggregator.Add(ResourceMetrics.ProcessWorkingSetBytes, snapshot.Memory.ProcessWorkingSetBytes, at);
+        aggregator.Add(ResourceMetrics.ProcessPrivateBytes, snapshot.Memory.ProcessPrivateBytes, at);
         aggregator.Add(ResourceMetrics.ProcessGcHeapBytes, snapshot.Memory.GcHeapBytes, at);
         aggregator.Add(ResourceMetrics.ProcessThreads, snapshot.Process.Threads, at);
-        if (snapshot.Gpus.Count > 0)
+        aggregator.Add(ResourceMetrics.ProcessHandles, snapshot.Process.Handles, at);
+        var gpus = snapshot.Gpus.Where(g => g.Kind == "gpu").ToList();
+        if (gpus.Count > 0)
         {
-            aggregator.Add(ResourceMetrics.GpuUtilizationPercent, snapshot.Gpus.Max(g => g.UtilizationPercent), at);
-            aggregator.Add(ResourceMetrics.GpuMemoryUsedBytes, snapshot.Gpus.Sum(g => g.MemoryUsedBytes ?? 0), at);
-            aggregator.Add(ResourceMetrics.GpuTemperatureCelsius, snapshot.Gpus.Max(g => g.TemperatureCelsius), at);
+            aggregator.Add(ResourceMetrics.GpuUtilizationPercent, snapshot.GpuUtilizationPercent, at);
+            aggregator.Add(ResourceMetrics.GpuMemoryUsedBytes, gpus.Sum(g => g.MemoryUsedBytes ?? 0), at);
+            aggregator.Add(ResourceMetrics.GpuTemperatureCelsius, gpus.Max(g => g.TemperatureCelsius), at);
         }
         aggregator.Add(ResourceMetrics.DiskFreeBytes, snapshot.Disk?.FreeBytes, at);
         aggregator.Add(ResourceMetrics.DiskReadBytesPerSecond, snapshot.Disk?.ReadBytesPerSecond, at);
         aggregator.Add(ResourceMetrics.DiskWriteBytesPerSecond, snapshot.Disk?.WriteBytesPerSecond, at);
+        aggregator.Add(ResourceMetrics.DiskActivePercent, snapshot.DiskActivePercent, at);
+        aggregator.Add(ResourceMetrics.NetworkReceiveBytesPerSecond, snapshot.NetworkReceiveBytesPerSecond, at);
+        aggregator.Add(ResourceMetrics.NetworkSendBytesPerSecond, snapshot.NetworkSendBytesPerSecond, at);
+        aggregator.Add(ResourceMetrics.NetworkErrorsPerSecond, snapshot.NetworkErrorsPerSecond, at);
+        aggregator.Add(ResourceMetrics.TemperatureMaxCelsius, snapshot.TemperatureMaxCelsius, at);
         aggregator.Add(ResourceMetrics.ContainerMemoryUsedBytes, snapshot.Container?.MemoryUsageBytes, at);
+        aggregator.Add(ResourceMetrics.ContainerCpuUsageCores, snapshot.Container?.CpuUsageCores, at);
         aggregator.Add(ResourceMetrics.IndexingActiveRuns, coordinator?.RunningRuns.Count ?? 0, at);
+        var handlers = Sampled;
+        if (handlers is null) return;
+        foreach (var handler in handlers.GetInvocationList().Cast<Action<ResourceSnapshot>>())
+        {
+            try { handler(snapshot); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Resource sample subscriber failed"); }
+        }
     }
 
     public override void Dispose()

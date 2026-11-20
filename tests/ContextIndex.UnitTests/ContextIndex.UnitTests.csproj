@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\src\ContextIndex.Core\ContextIndex.Core.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+    <ProjectReference Include="..\..\src\ContextIndex.Modules.Monitoring\ContextIndex.Modules.Monitoring.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

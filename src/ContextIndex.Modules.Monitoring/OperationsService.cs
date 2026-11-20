@@ -24,6 +24,13 @@ public sealed record ResourceIndicator
     public long ProcessMemoryBytes { get; init; }
     public double? GpuPercent { get; init; }
     public bool GpuAvailable { get; init; }
+    /// <summary>All shown network interfaces (bytes per second).</summary>
+    public double? NetworkReceiveBytesPerSecond { get; init; }
+    public double? NetworkSendBytesPerSecond { get; init; }
+    /// <summary>Active time of the busiest physical disk.</summary>
+    public double? DiskActivePercent { get; init; }
+    /// <summary>Seconds between resource samples.</summary>
+    public int SampleIntervalSeconds { get; init; }
     public int ActiveIndexingRuns { get; init; }
     /// <summary>ok, warning (a threshold is exceeded) or unknown (no sample yet / monitoring disabled).</summary>
     public string Status { get; init; } = "unknown";
@@ -76,13 +83,17 @@ public sealed class OperationsService(
         var snapshot = Current();
         if (snapshot is null) return new ResourceIndicator { Timestamp = DateTimeOffset.UtcNow, ActiveIndexingRuns = coordinator?.RunningRuns.Count ?? 0 };
         var warning = snapshot.Cpu.HostPercent >= current.CpuWarningPercent || snapshot.Memory.HostUsedPercent >= current.MemoryWarningPercent
-                      || snapshot.Disk?.FreePercent <= current.DiskFreeWarningPercent;
+                      || snapshot.Disk?.FreePercent <= current.DiskFreeWarningPercent
+                      || (current.TemperatureWarningCelsius > 0 && snapshot.TemperatureMaxCelsius >= current.TemperatureWarningCelsius)
+                      || (current.GpuMemoryWarningPercent > 0 && snapshot.Gpus.Any(g => g.MemoryUsedPercent >= current.GpuMemoryWarningPercent));
         return new ResourceIndicator
         {
             Timestamp = snapshot.Timestamp, CpuPercent = snapshot.Cpu.HostPercent, ProcessCpuPercent = snapshot.Cpu.ProcessPercent,
             MemoryUsedPercent = snapshot.Memory.HostUsedPercent, MemoryUsedBytes = snapshot.Memory.HostUsedBytes, MemoryTotalBytes = snapshot.Memory.HostTotalBytes,
             ProcessMemoryBytes = snapshot.Memory.ProcessWorkingSetBytes,
-            GpuPercent = snapshot.Gpus.Count == 0 ? null : snapshot.Gpus.Max(g => g.UtilizationPercent), GpuAvailable = snapshot.Gpus.Count > 0,
+            GpuPercent = snapshot.GpuUtilizationPercent, GpuAvailable = snapshot.Gpus.Any(g => g.Kind == "gpu"),
+            NetworkReceiveBytesPerSecond = snapshot.NetworkReceiveBytesPerSecond, NetworkSendBytesPerSecond = snapshot.NetworkSendBytesPerSecond,
+            DiskActivePercent = snapshot.DiskActivePercent, SampleIntervalSeconds = monitor.IntervalSeconds,
             ActiveIndexingRuns = coordinator?.RunningRuns.Count ?? 0,
             Status = warning ? "warning" : "ok",
         };

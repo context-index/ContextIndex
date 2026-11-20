@@ -1,6 +1,7 @@
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Storage;
 using ContextIndex.Modules.Indexing.Coordination;
+using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Monitoring.Analytics;
 using ContextIndex.Modules.Monitoring.Diagnostics;
 using ContextIndex.Modules.Monitoring.SystemResources;
@@ -87,6 +88,155 @@ public sealed class ResourceProbeTests
         Assert.Empty(sample.Gpus);
         Assert.Equal("GPU metrics are disabled.", sample.GpuStatus);
     }
+
+    /// <summary>
+    /// The real performance counters of this machine (Windows): per-core utility, clock, memory lists, paging file, physical
+    /// disks, interfaces and volumes, cross-checked with independent APIs (GlobalMemoryStatusEx via .NET, DriveInfo).
+    /// </summary>
+    [Fact]
+    public async Task Windows_probe_reads_task_manager_counters_of_this_machine()
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Skip("Windows performance counters only.");
+        var dataDirectory = AppContext.BaseDirectory;
+        using var probe = new ResourceProbe(new SystemMonitorOptions());
+        probe.Sample(dataDirectory);
+        await Task.Delay(1100, TestContext.Current.CancellationToken);
+        var s = probe.Sample(dataDirectory);
+
+        // CPU: Task Manager's utility counter in total and per logical processor (one group up to 64 processors).
+        Assert.InRange(s.Cpu.HostPercent ?? -1, 0, 100);
+        if (Environment.ProcessorCount <= 64) Assert.Equal(Environment.ProcessorCount, s.Cpu.Cores.Count);
+        Assert.All(s.Cpu.Cores, c => Assert.InRange(c.Percent, 0, 100));
+        Assert.Equal(Enumerable.Range(0, s.Cpu.Cores.Count), s.Cpu.Cores.Select(c => c.Index));
+        Assert.True(s.Cpu.BaseFrequencyMhz > 100, "nominal clock");
+        Assert.True(s.Cpu.FrequencyMhz > 100, "current clock");
+        Assert.InRange(s.Cpu.UserPercent ?? -1, 0, 100);
+        Assert.InRange(s.Cpu.KernelPercent ?? -1, 0, 100);
+
+        // Memory: the counters agree with the memory status the runtime sees.
+        var gcTotal = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        Assert.InRange(s.Memory.HostTotalBytes ?? 0, gcTotal * 0.9, gcTotal * 1.1);
+        Assert.InRange(s.Memory.HostFreeBytes ?? -1, 0, s.Memory.HostAvailableBytes!.Value);
+        Assert.InRange(s.Memory.HostCachedBytes ?? -1, 0, s.Memory.HostTotalBytes!.Value);
+        Assert.True(s.Memory.CommittedBytes > 0 && s.Memory.CommitLimitBytes >= s.Memory.CommittedBytes);
+        if (s.Memory.SwapTotalBytes is { } swap) Assert.InRange(s.Memory.SwapUsedBytes ?? -1, 0, swap);
+        Assert.True(s.Memory.ProcessPrivateBytes > 0);
+
+        // System: processes, threads and handles of the whole machine; uptime from the tick count.
+        Assert.True(s.System.Processes > 10);
+        Assert.True(s.System.Threads > s.System.Processes);
+        Assert.True(s.System.Handles > 0);
+        Assert.True(s.System.UptimeSeconds > 0);
+        Assert.Null(s.System.LoadAverage1);
+        Assert.Equal(UnavailableReasons.Platform, s.Unavailable[MetricGroups.LoadAverage]);
+        Assert.True(s.Process.Handles > 0);
+
+        // Disks: physical disks with Task Manager's active time; the data directory's disk is marked.
+        Assert.NotEmpty(s.Disks);
+        Assert.All(s.Disks, d =>
+        {
+            Assert.InRange(d.ActivePercent ?? -1, 0, 100);
+            Assert.True(d.ReadBytesPerSecond >= 0 && d.WriteBytesPerSecond >= 0 && d.QueueLength >= 0);
+        });
+        Assert.Contains(s.Disks, d => d.HoldsDataDirectory);
+
+        // Volumes: the data directory's volume, with the same capacity DriveInfo reports.
+        var volume = Assert.Single(s.Volumes, v => v.IsDataVolume);
+        var drive = new DriveInfo(Path.GetPathRoot(dataDirectory)!);
+        Assert.Equal(drive.TotalSize, volume.TotalBytes);
+        Assert.Equal(volume.Name, s.Disk!.Volume);
+
+        // Network: shown interfaces are up, never loopback, and have rates from the second sample on.
+        Assert.All(s.Network, n =>
+        {
+            Assert.True(n.Up);
+            Assert.DoesNotContain("Loopback", n.Description ?? n.Name, StringComparison.OrdinalIgnoreCase);
+            Assert.True(n.ReceiveBytesPerSecond >= 0 && n.SendBytesPerSecond >= 0);
+        });
+
+        // GPUs (any vendor through the GPU counters): utilization and per-engine values in range.
+        foreach (var gpu in s.Gpus)
+        {
+            Assert.InRange(gpu.UtilizationPercent ?? 0, 0, 100);
+            Assert.All(gpu.Engines, e => Assert.InRange(e.Percent, 0, 100));
+            if (gpu.Engines.Count > 0) Assert.Equal(gpu.Engines.Max(e => e.Percent), gpu.UtilizationPercent);
+        }
+        // Thermal zones are optional (many desktops have none); when present they are plausible.
+        Assert.All(s.Temperatures, t => Assert.InRange(t.Celsius, -40, 150));
+        Assert.True(s.CollectionMilliseconds > 0);
+    }
+
+    /// <summary>
+    /// Sampling once per second must stay well below 1 % CPU (Task Manager's normalization: share of all logical processors).
+    /// The CPU time of the sampling thread is measured; set CONTEXTINDEX_OVERHEAD_REPORT to a file to keep the numbers.
+    /// </summary>
+    [Fact]
+    [Trait("Category", "Performance")]
+    public async Task Sampling_every_second_costs_well_below_one_percent_cpu()
+    {
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux()) Assert.Skip("Thread CPU time is measured on Windows and Linux.");
+        var dataDirectory = AppContext.BaseDirectory;
+        using var probe = new ResourceProbe(new SystemMonitorOptions());
+        // Warm up (JIT, first counter collections, volume and interface lists).
+        for (var i = 0; i < 5; i++)
+        {
+            probe.Sample(dataDirectory);
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        }
+        const int samples = 12;
+        var cpu = TimeSpan.Zero;
+        var wall = 0.0;
+        var thread = new Thread(() =>
+        {
+            for (var i = 0; i < samples; i++)
+            {
+                Thread.Sleep(1000);
+                var before = ThreadCpu();
+                var snapshot = probe.Sample(dataDirectory);
+                cpu += ThreadCpu() - before;
+                wall += snapshot.CollectionMilliseconds;
+            }
+        });
+        thread.Start();
+        while (thread.IsAlive) await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        var perSampleMs = cpu.TotalMilliseconds / samples;
+        // One sample per second: CPU milliseconds per second / 10 = percent of one logical processor.
+        var oneCorePercent = perSampleMs / 10;
+        var hostPercent = oneCorePercent / Environment.ProcessorCount;
+        var report = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"resource probe, {samples} samples at 1 s: CPU {perSampleMs:0.00} ms per sample (wall {wall / samples:0.00} ms) = {oneCorePercent:0.000} % of one logical processor = {hostPercent:0.0000} % of the host ({Environment.ProcessorCount} logical processors)");
+        TestContext.Current.SendDiagnosticMessage(report);
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_OVERHEAD_REPORT") is { Length: > 0 } path) await File.AppendAllTextAsync(path, report + Environment.NewLine, TestContext.Current.CancellationToken);
+        Assert.True(hostPercent < 1, report);
+        // Even relative to a single logical processor the probe stays small (generous bound for busy CI machines).
+        Assert.True(oneCorePercent < 10, report);
+    }
+
+    private static TimeSpan ThreadCpu()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            ThreadTimes.GetThreadTimes(ThreadTimes.GetCurrentThread(), out _, out _, out var kernel, out var user);
+            return TimeSpan.FromTicks(kernel + user);
+        }
+        // Linux: utime + stime of this thread (clock ticks, USER_HZ = 100).
+        var stat = File.ReadAllText($"/proc/thread-self/stat");
+        var fields = stat[(stat.LastIndexOf(')') + 2)..].Split(' ');
+        return TimeSpan.FromMilliseconds((long.Parse(fields[11], System.Globalization.CultureInfo.InvariantCulture) + long.Parse(fields[12], System.Globalization.CultureInfo.InvariantCulture)) * 10);
+    }
+}
+
+internal static class ThreadTimes
+{
+#pragma warning disable SYSLIB1054 // The test project does not allow unsafe code (needed by LibraryImport).
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    internal static extern bool GetThreadTimes(IntPtr thread, out long creation, out long exit, out long kernel, out long user);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    internal static extern IntPtr GetCurrentThread();
+#pragma warning restore SYSLIB1054
 }
 
 public sealed class PathRedactorTests
