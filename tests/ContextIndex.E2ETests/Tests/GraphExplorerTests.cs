@@ -36,15 +36,31 @@ public sealed class GraphExplorerTests(GraphExplorerServerFixture fixture, Playw
     private async Task ClickNodeAsync(string id, bool doubleClick = false)
     {
         await Page.GetByTestId("graph-canvas-host").ScrollIntoViewIfNeededAsync();
-        var node = (await CanvasWithAsync(s => s.Nodes.Any(n => n.Id == id && n.X is not null && n.Y is not null), "node " + id)).Nodes.Single(n => n.Id == id);
-        var host = await Page.GetByTestId("graph-canvas-host").BoundingBoxAsync();
-        Assert.NotNull(host);
-        // Groups are clicked inside their border (their centre is usually covered by members).
-        var group = node.Classes.Split(' ').Contains("group");
-        var x = (float)(host!.X + (group ? node.Left!.Value + 6 : node.X!.Value));
-        var y = (float)(host.Y + (group ? node.Top!.Value + 6 : node.Y!.Value));
-        if (doubleClick) await Page.Mouse.DblClickAsync(x, y);
-        else await Page.Mouse.ClickAsync(x, y);
+        // Positions are read from the canvas and clicked by coordinates. On slow runners the layout or the page scroll can still
+        // move between reading and clicking, so a single click is retried (with fresh coordinates) until the node is selected.
+        for (var attempt = 1; ; attempt++)
+        {
+            var node = (await CanvasWithAsync(s => s.Nodes.Any(n => n.Id == id && n.X is not null && n.Y is not null), "node " + id)).Nodes.Single(n => n.Id == id);
+            var host = await Page.GetByTestId("graph-canvas-host").BoundingBoxAsync();
+            Assert.NotNull(host);
+            // Groups are clicked inside their border (their centre is usually covered by members).
+            var group = node.Classes.Split(' ').Contains("group");
+            var x = (float)(host!.X + (group ? node.Left!.Value + 6 : node.X!.Value));
+            var y = (float)(host.Y + (group ? node.Top!.Value + 6 : node.Y!.Value));
+            if (doubleClick)
+            {
+                await Page.Mouse.DblClickAsync(x, y);
+                return;
+            }
+            await Page.Mouse.ClickAsync(x, y);
+            var deadline = DateTime.UtcNow.AddSeconds(3);
+            while (DateTime.UtcNow < deadline)
+            {
+                if ((await SnapshotAsync()).Selected.Contains(id)) return;
+                await Task.Delay(150);
+            }
+            if (attempt >= 4) throw new InvalidOperationException($"Node {id} was not selected after {attempt} clicks.");
+        }
     }
 
     private async Task ScreenshotAsync(string name)
