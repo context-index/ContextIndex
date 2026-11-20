@@ -136,7 +136,10 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Page.GetByTestId("chat-title-input").FillAsync("Order tables");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await Expect(Page.GetByTestId("chat-title")).ToHaveTextAsync("Order tables");
-        var entry = Page.GetByTestId("chat-conversation").Filter(new() { HasText = "Order tables" });
+        // Exact title: HasText is a case-insensitive substring match and would also find other tests' conversations
+        // (e.g. "slow: describe the order tables") in the shared fixture.
+        var entry = Page.GetByTestId("chat-conversation")
+            .Filter(new() { Has = Page.Locator(".ci-chat-conversation-title", new() { HasTextRegex = new Regex("^Order tables$") }) });
         await Expect(entry).ToHaveCountAsync(1);
 
         await entry.GetByTestId("chat-delete").ClickAsync();

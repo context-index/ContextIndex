@@ -83,13 +83,17 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
                 await Page.WaitForTimeoutAsync(400);
                 await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, $"chat-real-{theme}.png") });
             }
-            await GotoAsync("/admin/ai-models");
+        }
+        // The runtime status (loaded model) is shown on the administration page.
+        await GotoAsync("/admin/ai-models");
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } modelsDirectory)
+        {
             await Page.SetViewportSizeAsync(1600, 1800);
             foreach (var theme in new[] { "light", "dark" })
             {
                 await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
                 await Page.WaitForTimeoutAsync(400);
-                await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, $"models-installed-{theme}.png") });
+                await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(modelsDirectory, $"models-installed-{theme}.png") });
             }
         }
         await Expect(Page.GetByTestId("ai-loaded-model")).ToHaveTextAsync(new Regex(Regex.Escape(model.Id)));
