@@ -96,7 +96,7 @@ public sealed class ResponsiveAndAccessibilityTests(SeededServerFixture fixture,
         "/indexing", "/developers", "/admin/settings", "/admin/users", "/admin/models",
         "/operations", "/monitoring/system", "/monitoring/api", "/monitoring/mcp", "/monitoring/search", "/monitoring/models", "/admin/monitoring",
         "/projects/shop/statistics", "/graph", "/graph/architecture", "/graph/files?project=shop", "/graph/knowledge?focus=table%3Asales.orders",
-        "/graph/cross-project",
+        "/graph/cross-project", "/chat", "/admin/ai-models",
     };
 
     [Fact]

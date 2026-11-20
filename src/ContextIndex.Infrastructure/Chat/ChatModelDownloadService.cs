@@ -481,7 +481,10 @@ public sealed class ChatModelDownloadService(
             if (runtime.Load.Active > 0) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, model.DisplayName));
             await runtime.UnloadAllAsync();
         }
-        var directory = store.DirectoryFor(model.Id);
+        // The model's own folder (manual installations may use any plain folder name).
+        var directory = Path.GetDirectoryName(model.FilePath)!;
+        if (!string.Equals(Path.GetDirectoryName(directory), Path.GetFullPath(store.ModelsDirectory).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Invalid model folder.");
         TryDeleteDirectory(directory);
         if (Directory.Exists(directory)) throw new IOException($"The folder of '{model.Id}' could not be removed completely; it is probably still in use.");
         progress.TryRemove(model.Id, out _);

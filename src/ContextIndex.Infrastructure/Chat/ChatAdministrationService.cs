@@ -1,9 +1,11 @@
+using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Infrastructure.Chat;
 
@@ -67,7 +69,8 @@ public sealed class ChatAdministrationService(
     ChatModelRuntime runtime,
     ChatGenerationRegistry registry,
     HuggingFaceClient huggingFace,
-    ContextIndexOptions options)
+    ContextIndexOptions options,
+    IServiceScopeFactory scopes)
 {
     public async Task<ChatModelsOverview> GetOverviewAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -176,13 +179,24 @@ public sealed class ChatAdministrationService(
         var availability = await backend.CheckAsync(model, current, cancellationToken);
         if (!availability.Available) throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, modelRef, availability.Message ?? ""));
         await backend.LoadAsync(model, current, cancellationToken);
-        return backend.GetStatus();
+        var status = backend.GetStatus();
+        await AuditAsync(scope, "chat.model-loaded", modelRef, $"{status.NativeLibrary}; load {status.LastLoadMs} ms");
+        return status;
     }
 
     public async Task UnloadAsync(AccessScope scope)
     {
         RequireAdministrator(scope);
         await runtime.UnloadAllAsync();
+        await AuditAsync(scope, "chat.model-unloaded", "runtime", null);
+    }
+
+    private async Task AuditAsync(AccessScope scope, string action, string target, string? details)
+    {
+        await using var services = scopes.CreateAsyncScope();
+        if (services.ServiceProvider.GetService<IAuditLog>() is { } audit)
+            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = "chat-model:" + target, Details = details },
+                CancellationToken.None);
     }
 
     public async Task<IReadOnlyList<HfRepositoryHit>> SearchAsync(AccessScope scope, string query, CancellationToken cancellationToken)

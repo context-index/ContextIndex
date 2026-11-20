@@ -160,7 +160,7 @@ public readonly record struct ChatModelRef(string Provider, string Name)
         var provider = value[..colon];
         var name = value[(colon + 1)..];
         if (!provider.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-')) return false;
-        if (name.Any(c => char.IsControl(c) || char.IsWhiteSpace(c))) return false;
+        if (name.Any(char.IsControl) || name != name.Trim()) return false;
         model = new ChatModelRef(provider, name);
         return true;
     }

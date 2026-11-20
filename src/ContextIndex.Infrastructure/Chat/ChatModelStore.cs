@@ -53,8 +53,12 @@ public sealed class ChatModelStore(DataPaths paths, ContextIndexOptions options,
 
     public InstalledChatModel? Find(string id)
     {
-        if (string.IsNullOrWhiteSpace(id) || ChatModelCatalog.SafeId(id) != id) return null;
+        // Folder names of manual installations may contain upper-case letters; only plain names (no separators, no traversal) are accepted.
+        if (string.IsNullOrWhiteSpace(id) || id != Path.GetFileName(id) || id.StartsWith('.') || id.Contains("..", StringComparison.Ordinal)
+            || id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || id.Contains('/') || id.Contains('\\')) return null;
         var directory = new DirectoryInfo(Path.Combine(ModelsDirectory, id));
+        if (!string.Equals(directory.Parent?.FullName.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(ModelsDirectory).TrimEnd(Path.DirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase)) return null;
         if (!directory.Exists || directory.Attributes.HasFlag(FileAttributes.ReparsePoint)) return null;
         return Read(directory);
     }

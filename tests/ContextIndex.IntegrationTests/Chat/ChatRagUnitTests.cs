@@ -171,7 +171,8 @@ public sealed class ChatRagUnitTests
     [InlineData("Local:x", false)]
     [InlineData("local:", false)]
     [InlineData(":x", false)]
-    [InlineData("local:has space", false)]
+    [InlineData("local:folder with spaces", true)]
+    [InlineData("local: leading", false)]
     public void Model_references_are_parsed(string value, bool valid) => Assert.Equal(valid, ChatModelRef.TryParse(value, out _));
 
     [Theory]
