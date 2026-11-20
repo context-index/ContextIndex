@@ -2946,4 +2946,148 @@
   <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Alterar todos os projetos</value></data>
   <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Modelo de embedding alterado para {0} projeto(s).</value></data>
   <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} fragmentos a aguardar embeddings</value></data>
+  <data name="AiSetAsDefault" xml:space="preserve"><value>Definir como predefinido</value></data>
+  <data name="AiActivate" xml:space="preserve"><value>Ativar para o chat</value></data>
+  <data name="AiDeactivate" xml:space="preserve"><value>Remover do chat</value></data>
+  <data name="AiActivated" xml:space="preserve"><value>{0} está disponível no chat.</value></data>
+  <data name="AiDeactivated" xml:space="preserve"><value>{0} deixou de ser disponibilizado no chat.</value></data>
+  <data name="AiActiveInChat" xml:space="preserve"><value>No chat</value></data>
+  <data name="AiActiveModels" xml:space="preserve"><value>Modelos no chat</value></data>
+  <data name="AiActiveModelsHint" xml:space="preserve"><value>Os utilizadores podem escolher o modelo predefinido e os modelos ativados aqui. Os modelos desativados nunca são disponibilizados; as conversas que utilizavam um deles continuam com o modelo predefinido e mostram um aviso.</value></data>
+  <data name="AiChatDefaults" xml:space="preserve"><value>Modos de resposta e limites para os utilizadores</value></data>
+  <data name="AiChatDefaultsHint" xml:space="preserve"><value>Predefinições para novas conversas e limites máximos que os utilizadores podem escolher por conversa (as predefinições acima têm de estar dentro desses limites).</value></data>
+  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Pesquisar nos projetos por predefinição</value></data>
+  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>As novas conversas recuperam passagens dos projetos do respetivo âmbito. Os utilizadores podem desativar esta opção para perguntas gerais.</value></data>
+  <data name="AiDefaultWebSearch" xml:space="preserve"><value>Pesquisa na web ativada por predefinição</value></data>
+  <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>As novas conversas começam com a pesquisa na web ativada (os utilizadores podem desativá-la).</value></data>
+  <data name="AiLimitOutput" xml:space="preserve"><value>Comprimento máximo da resposta que os utilizadores podem escolher</value></data>
+  <data name="AiLimitBudget" xml:space="preserve"><value>Orçamento máximo de evidências que os utilizadores podem escolher</value></data>
+  <data name="AiLimitEvidence" xml:space="preserve"><value>Número máximo de passagens que os utilizadores podem escolher</value></data>
+  <data name="AiLimitHistory" xml:space="preserve"><value>Número máximo de turnos anteriores que os utilizadores podem escolher</value></data>
+  <data name="AiMemorySettings" xml:space="preserve"><value>Memória do chat</value></data>
+  <data name="AiConversationMemory" xml:space="preserve"><value>Permitir notas de memória por conversa</value></data>
+  <data name="AiConversationMemoryHint" xml:space="preserve"><value>Os utilizadores podem manter notas em Markdown para uma conversa, que são fornecidas ao modelo (escritas ou aceites pelo utilizador; os valores semelhantes a segredos são substituídos).</value></data>
+  <data name="AiUserMemory" xml:space="preserve"><value>Permitir memória para todas as conversas de um utilizador</value></data>
+  <data name="AiUserMemoryHint" xml:space="preserve"><value>Desativado por predefinição. Cada utilizador pode então manter notas pessoais que são fornecidas ao modelo em todas as suas conversas.</value></data>
+  <data name="AiMemoryBudget" xml:space="preserve"><value>Orçamento de memória (tokens por pergunta)</value></data>
+  <data name="AiWebSearch" xml:space="preserve"><value>Pesquisa na web</value></data>
+  <data name="AiWebSearchHint" xml:space="preserve"><value>Opcional e desativada por predefinição. Quando ativada, os utilizadores veem um interruptor «Pesquisa na web» no chat. Apenas a pergunta do utilizador é enviada ao fornecedor de pesquisa - nunca o conteúdo dos projetos; as páginas de resultados são lidas apenas a partir da Internet pública.</value></data>
+  <data name="AiWebSearchDisabledByConfig" xml:space="preserve"><value>A pesquisa na web está desativada pela configuração do servidor (ContextIndex:Chat:WebSearchAllowed=false).</value></data>
+  <data name="AiWebSearchEnable" xml:space="preserve"><value>Ativar a pesquisa na web</value></data>
+  <data name="AiWebSearchEnableHint" xml:space="preserve"><value>Requer a confirmação de que as perguntas saem deste servidor. Fica registado na auditoria.</value></data>
+  <data name="AiWebProvider" xml:space="preserve"><value>Fornecedor de pesquisa</value></data>
+  <data name="AiWebEndpoint" xml:space="preserve"><value>URL do SearXNG</value></data>
+  <data name="AiWebEndpointHint" xml:space="preserve"><value>A sua instância do SearXNG com o formato JSON ativado (settings.yml: search.formats: [html, json]).</value></data>
+  <data name="AiWebMaxResults" xml:space="preserve"><value>Resultados por pergunta</value></data>
+  <data name="AiWebFetchPages" xml:space="preserve"><value>Páginas lidas por pergunta</value></data>
+  <data name="AiWebFetchPagesHint" xml:space="preserve"><value>Os primeiros resultados são obtidos e lidos; os restantes contribuem com o respetivo excerto. 0 = apenas excertos.</value></data>
+  <data name="AiWebTimeout" xml:space="preserve"><value>Limite de tempo por página</value></data>
+  <data name="AiWebPageSize" xml:space="preserve"><value>Limite de tamanho por página</value></data>
+  <data name="AiWebBudget" xml:space="preserve"><value>Orçamento de texto da web (tokens por pergunta)</value></data>
+  <data name="AiWebSafeSearch" xml:space="preserve"><value>Pesquisa segura</value></data>
+  <data name="AiWebAllowHttp" xml:space="preserve"><value>Ler também páginas HTTP não encriptadas</value></data>
+  <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Desativado: apenas são lidas páginas HTTPS; os resultados HTTP contribuem com o respetivo excerto.</value></data>
+  <data name="AiWebConsentBy" xml:space="preserve"><value>Ativada por {0} em {1}.</value></data>
+  <data name="AiWebConsentTitle" xml:space="preserve"><value>Enviar perguntas para um fornecedor de pesquisa na web?</value></data>
+  <data name="AiWebConsentText" xml:space="preserve"><value>Com a pesquisa na web, as perguntas dos utilizadores que a ativam são enviadas para o fornecedor de pesquisa configurado e as páginas de resultados são transferidas da Internet. O conteúdo dos projetos nunca é enviado. Os utilizadores veem um aviso sempre que a pesquisa na web está ativada.</value></data>
+  <data name="AiWebConsentCheck" xml:space="preserve"><value>Compreendo que as perguntas saem deste servidor quando os utilizadores ativam a pesquisa na web.</value></data>
+  <data name="AiWebConsentConfirm" xml:space="preserve"><value>Ativar a pesquisa na web</value></data>
+  <data name="ChatAnswerSources" xml:space="preserve"><value>Fontes da resposta</value></data>
+  <data name="ChatDisclaimer" xml:space="preserve"><value>As respostas podem estar erradas. Os parágrafos assinalados como conhecimento do modelo não estão verificados - consulte as fontes.</value></data>
+  <data name="ChatFrom" xml:space="preserve"><value>De:</value></data>
+  <data name="ChatHideSidebar" xml:space="preserve"><value>Ocultar conversas</value></data>
+  <data name="ChatShowSidebar" xml:space="preserve"><value>Mostrar conversas</value></data>
+  <data name="ChatHistory" xml:space="preserve"><value>Histórico</value></data>
+  <data name="ChatHistoryTurns" xml:space="preserve"><value>Turnos anteriores no prompt</value></data>
+  <data name="ChatHistoryTurnsHint" xml:space="preserve"><value>Na medida em que caibam na janela de contexto.</value></data>
+  <data name="ChatLimitHint" xml:space="preserve"><value>No máximo {0} (definido por um administrador).</value></data>
+  <data name="ChatOptionsHint" xml:space="preserve"><value>Definições para esta conversa; os campos vazios utilizam as predefinições do administrador.</value></data>
+  <data name="ChatDone" xml:space="preserve"><value>Concluído</value></data>
+  <data name="ChatMemory" xml:space="preserve"><value>Memória</value></data>
+  <data name="ChatMemoryOn" xml:space="preserve"><value>Memória ativada</value></data>
+  <data name="ChatMemoryTitle" xml:space="preserve"><value>Memória</value></data>
+  <data name="ChatMemoryUse" xml:space="preserve"><value>Utilizar estas notas nas respostas</value></data>
+  <data name="ChatMemoryUseHint" xml:space="preserve"><value>As notas são fornecidas ao modelo com cada pergunta (dentro do orçamento de memória) e apresentadas como «Memória» onde uma resposta as utiliza.</value></data>
+  <data name="ChatMemoryText" xml:space="preserve"><value>Notas (Markdown)</value></data>
+  <data name="ChatMemoryPlaceholder" xml:space="preserve"><value>- Prefiro respostas curtas com exemplos de código em C#.</value></data>
+  <data name="ChatMemoryHint" xml:space="preserve"><value>{0} de {1} caracteres. Os valores semelhantes a segredos (palavras-passe, tokens, chaves) são substituídos ao guardar.</value></data>
+  <data name="ChatMemoryUpdated" xml:space="preserve"><value>Última alteração: {0}.</value></data>
+  <data name="ChatMemoryClear" xml:space="preserve"><value>Limpar memória</value></data>
+  <data name="ChatMemoryClearTitle" xml:space="preserve"><value>Limpar a memória?</value></data>
+  <data name="ChatMemoryClearMessage" xml:space="preserve"><value>Todas as notas desta memória são eliminadas. Esta ação não pode ser anulada.</value></data>
+  <data name="ChatMemoryCleared" xml:space="preserve"><value>Memória limpa.</value></data>
+  <data name="ChatMemorySaved" xml:space="preserve"><value>Memória guardada.</value></data>
+  <data name="ChatMemoryAdded" xml:space="preserve"><value>Adicionado à memória.</value></data>
+  <data name="ChatMemoryExport" xml:space="preserve"><value>Exportar como .md</value></data>
+  <data name="ChatMemoryConversationScope" xml:space="preserve"><value>Esta conversa</value></data>
+  <data name="ChatMemoryConversationHint" xml:space="preserve"><value>Notas apenas para esta conversa. Nada é adicionado sem a sua intervenção: quando pede para memorizar algo, a resposta propõe uma nota que pode aceitar ou ignorar.</value></data>
+  <data name="ChatMemoryUserScope" xml:space="preserve"><value>Todas as minhas conversas</value></data>
+  <data name="ChatMemoryUserHint" xml:space="preserve"><value>Notas pessoais fornecidas ao modelo em todas as suas conversas enquanto estiverem ativadas.</value></data>
+  <data name="ChatMemoryProposalTitle" xml:space="preserve"><value>Memorizar isto?</value></data>
+  <data name="ChatMemoryAccept" xml:space="preserve"><value>Adicionar à memória</value></data>
+  <data name="ChatMemoryDismiss" xml:space="preserve"><value>Ignorar</value></data>
+  <data name="ChatModelNoLongerAvailable" xml:space="preserve"><value>O modelo {0} desta conversa já não está disponível. As respostas utilizam agora o modelo predefinido ({1}).</value></data>
+  <data name="ChatNoProjectEvidenceNote" xml:space="preserve"><value>Não foi encontrado nada relevante nos projetos selecionados - esta resposta provém do conhecimento geral do modelo.</value></data>
+  <data name="ChatOpensInNewTab" xml:space="preserve"><value>(abre num novo separador)</value></data>
+  <data name="ChatOriginPrefix" xml:space="preserve"><value>Fonte:</value></data>
+  <data name="ChatOriginModel" xml:space="preserve"><value>Modelo</value></data>
+  <data name="ChatOriginModelLong" xml:space="preserve"><value>Conhecimento do modelo (não verificado)</value></data>
+  <data name="ChatOriginModelHint" xml:space="preserve"><value>Conhecimento do modelo, não verificado com uma fonte</value></data>
+  <data name="ChatOriginMemory" xml:space="preserve"><value>Memória</value></data>
+  <data name="ChatOriginMemoryHint" xml:space="preserve"><value>Das suas notas de memória</value></data>
+  <data name="ChatOriginProjectHint" xml:space="preserve"><value>Do projeto indexado</value></data>
+  <data name="ChatOriginWebHint" xml:space="preserve"><value>Dos resultados da pesquisa na web</value></data>
+  <data name="ChatOriginMixedHint" xml:space="preserve"><value>De vários tipos de fontes</value></data>
+  <data name="ChatPhaseWeb" xml:space="preserve"><value>A pesquisar na web</value></data>
+  <data name="ChatPlaceholderProjects" xml:space="preserve"><value>Pergunte sobre os seus projetos ou sobre qualquer outro assunto</value></data>
+  <data name="ChatPlaceholderAll" xml:space="preserve"><value>Pergunte sobre os seus projetos, a web ou qualquer outro assunto</value></data>
+  <data name="ChatPlaceholderWeb" xml:space="preserve"><value>Pergunte o que quiser - a web também é pesquisada</value></data>
+  <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Pergunte o que quiser</value></data>
+  <data name="ChatRegenerate" xml:space="preserve"><value>Regenerar</value></data>
+  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} projetos</value></data>
+  <data name="ChatSearchProjects" xml:space="preserve"><value>Pesquisar nos projetos</value></data>
+  <data name="ChatWebSearch" xml:space="preserve"><value>Pesquisa na web</value></data>
+  <data name="ChatWebPrivacy" xml:space="preserve"><value>A pesquisa na web está ativada: a sua pergunta é enviada para {0} ({1}). O conteúdo dos projetos nunca é enviado.</value></data>
+  <data name="ChatSourcesButton" xml:space="preserve"><value>Fontes ({0})</value></data>
+  <data name="ChatSourcesTitle" xml:space="preserve"><value>Fontes</value></data>
+  <data name="ChatSourcesProjects" xml:space="preserve"><value>Projetos ({0})</value></data>
+  <data name="ChatSourcesWeb" xml:space="preserve"><value>Web ({0})</value></data>
+  <data name="ChatSourcesMemory" xml:space="preserve"><value>Memória</value></data>
+  <data name="ChatWebPageRead" xml:space="preserve"><value>Página lida</value></data>
+  <data name="ChatWebSnippetOnly" xml:space="preserve"><value>Apenas excerto</value></data>
+  <data name="ChatSuggestions" xml:space="preserve"><value>Sugestões</value></data>
+  <data name="ChatSuggestOverview" xml:space="preserve"><value>Dá-me uma visão geral de {0}</value></data>
+  <data name="ChatSuggestErrors" xml:space="preserve"><value>Onde está implementado o tratamento de erros?</value></data>
+  <data name="ChatSuggestAsync" xml:space="preserve"><value>Explica async e await em C#</value></data>
+  <data name="ChatSuggestTest" xml:space="preserve"><value>Escreve um teste unitário para um analisador de datas</value></data>
+  <data name="ChatSuggestNews" xml:space="preserve"><value>O que há de novo no .NET 10?</value></data>
+  <data name="ChatSuggestFromProjects" xml:space="preserve"><value>Resposta a partir dos seus projetos</value></data>
+  <data name="ChatSuggestFromModel" xml:space="preserve"><value>Conhecimento geral</value></data>
+  <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Com pesquisa na web</value></data>
+  <data name="ChatWelcomeTitle" xml:space="preserve"><value>Em que posso ajudar?</value></data>
+  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Pergunte sobre o seu código e documentação - ou sobre qualquer outro assunto. Cada parágrafo mostra de onde provém.</value></data>
+  <data name="ChatWelcomeAll" xml:space="preserve"><value>As respostas utilizam os seus projetos, a web e o conhecimento do modelo. Cada parágrafo mostra de onde provém.</value></data>
+  <data name="ChatWelcomeWeb" xml:space="preserve"><value>As respostas utilizam a pesquisa na web e o conhecimento do modelo. Cada parágrafo mostra de onde provém.</value></data>
+  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Chat geral com o modelo local. Ative «Pesquisar nos projetos» para fazer perguntas sobre o seu código.</value></data>
+  <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Os limites para as conversas não podem ser inferiores às predefinições.</value></data>
+  <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Fornecedor de pesquisa na web desconhecido.</value></data>
+  <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>O URL da pesquisa na web tem de ser um URL http(s) absoluto sem credenciais, consulta nem fragmento.</value></data>
+  <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Ativar a pesquisa na web requer a confirmação de que as perguntas dos utilizadores que a ativam são enviadas para o fornecedor de pesquisa.</value></data>
+  <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>A pesquisa na web não foi ativada por um administrador.</value></data>
+  <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>A pesquisa na web está ativada para esta conversa, mas um administrador desativou-a; a resposta não utiliza a web.</value></data>
+  <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>A pesquisa na web falhou: {0}</value></data>
+  <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>A pesquisa na web não devolveu resultados utilizáveis.</value></data>
+  <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>O modelo '{0}' não está ativado para o chat.</value></data>
+  <data name="Svc_ChatModelFallback" xml:space="preserve"><value>O modelo '{0}' desta conversa já não está disponível; esta resposta foi gerada por '{1}'.</value></data>
+  <data name="Svc_ChatNoProjectEvidence" xml:space="preserve"><value>Não foi encontrado nada relevante nos projetos selecionados; a resposta baseia-se no conhecimento geral do modelo.</value></data>
+  <data name="Svc_ChatRetrievalFailed" xml:space="preserve"><value>A pesquisa nos projetos falhou: {0}</value></data>
+  <data name="Svc_ChatInvalidCitationsWarning" xml:space="preserve"><value>A resposta cita fontes que não foram recuperadas: {0}. Estão assinaladas como não verificadas.</value></data>
+  <data name="Svc_ChatNoCitationsWarning" xml:space="preserve"><value>A resposta não cita nenhuma das fontes recuperadas; verifique-a em relação às evidências antes de confiar nela.</value></data>
+  <data name="Svc_ChatUnknownFilesWarning" xml:space="preserve"><value>A resposta menciona ficheiros que não fazem parte das evidências recuperadas: {0}.</value></data>
+  <data name="Svc_ChatContextTooSmall" xml:space="preserve"><value>A janela de contexto do modelo é demasiado pequena para todas as passagens recuperadas; as de classificação mais baixa foram omitidas.</value></data>
+  <data name="Svc_ChatMemoryTooLong" xml:space="preserve"><value>A memória pode conter, no máximo, {0} caracteres.</value></data>
+  <data name="Svc_ChatMemoryNotAllowed" xml:space="preserve"><value>As notas de memória não foram ativadas por um administrador.</value></data>
+  <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Os valores semelhantes a segredos foram substituídos na memória antes de ser guardada.</value></data>
+  <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>As notas de memória não cabiam no orçamento de memória e foram abreviadas para esta resposta.</value></data>
+  <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Não existe nenhuma resposta para regenerar nesta conversa.</value></data>
 </root>

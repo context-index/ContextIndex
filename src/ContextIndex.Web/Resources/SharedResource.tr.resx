@@ -2946,4 +2946,148 @@
   <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Tüm projeleri değiştir</value></data>
   <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>{0} proje için embedding modeli değiştirildi.</value></data>
   <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>Embedding bekleyen parça: {0}</value></data>
+  <data name="AiSetAsDefault" xml:space="preserve"><value>Varsayılan yap</value></data>
+  <data name="AiActivate" xml:space="preserve"><value>Sohbet için etkinleştir</value></data>
+  <data name="AiDeactivate" xml:space="preserve"><value>Sohbetten kaldır</value></data>
+  <data name="AiActivated" xml:space="preserve"><value>{0} sohbette kullanılabilir.</value></data>
+  <data name="AiDeactivated" xml:space="preserve"><value>{0} artık sohbette sunulmuyor.</value></data>
+  <data name="AiActiveInChat" xml:space="preserve"><value>Sohbette</value></data>
+  <data name="AiActiveModels" xml:space="preserve"><value>Sohbetteki modeller</value></data>
+  <data name="AiActiveModelsHint" xml:space="preserve"><value>Kullanıcılar varsayılan modeli ve burada etkinleştirilen modelleri seçebilir. Devre dışı bırakılan modeller asla sunulmaz; bunlardan birini kullanan konuşmalar varsayılan modelle devam eder ve bir uyarı gösterir.</value></data>
+  <data name="AiChatDefaults" xml:space="preserve"><value>Kullanıcılar için yanıt modları ve sınırlar</value></data>
+  <data name="AiChatDefaultsHint" xml:space="preserve"><value>Yeni konuşmalar için varsayılanlar ve kullanıcıların konuşma başına seçebileceği üst sınırlar (yukarıdaki varsayılan değerler bu sınırların içinde olmalıdır).</value></data>
+  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Varsayılan olarak projelerde ara</value></data>
+  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>Yeni konuşmalar, kapsamlarındaki projelerden pasajlar getirir. Kullanıcılar genel sorular için bunu kapatabilir.</value></data>
+  <data name="AiDefaultWebSearch" xml:space="preserve"><value>Web araması varsayılan olarak açık</value></data>
+  <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>Yeni konuşmalar web araması açık olarak başlar (kullanıcılar kapatabilir).</value></data>
+  <data name="AiLimitOutput" xml:space="preserve"><value>Kullanıcıların seçebileceği maksimum yanıt uzunluğu</value></data>
+  <data name="AiLimitBudget" xml:space="preserve"><value>Kullanıcıların seçebileceği maksimum kanıt bütçesi</value></data>
+  <data name="AiLimitEvidence" xml:space="preserve"><value>Kullanıcıların seçebileceği maksimum pasaj sayısı</value></data>
+  <data name="AiLimitHistory" xml:space="preserve"><value>Kullanıcıların seçebileceği maksimum önceki tur sayısı</value></data>
+  <data name="AiMemorySettings" xml:space="preserve"><value>Hafıza</value></data>
+  <data name="AiConversationMemory" xml:space="preserve"><value>Konuşma başına hafıza notlarına izin ver</value></data>
+  <data name="AiConversationMemoryHint" xml:space="preserve"><value>Kullanıcılar bir konuşma için modele verilen Markdown notları tutabilir (kullanıcı tarafından yazılır veya kabul edilir; gizli bilgiye benzeyen değerler değiştirilir).</value></data>
+  <data name="AiUserMemory" xml:space="preserve"><value>Bir kullanıcının tüm konuşmaları için hafızaya izin ver</value></data>
+  <data name="AiUserMemoryHint" xml:space="preserve"><value>Varsayılan olarak kapalı. Bu durumda her kullanıcı, tüm konuşmalarında modele verilen kişisel notlar tutabilir.</value></data>
+  <data name="AiMemoryBudget" xml:space="preserve"><value>Hafıza bütçesi (soru başına token)</value></data>
+  <data name="AiWebSearch" xml:space="preserve"><value>Web araması</value></data>
+  <data name="AiWebSearchHint" xml:space="preserve"><value>İsteğe bağlıdır ve varsayılan olarak kapalıdır. Etkinleştirildiğinde kullanıcılar sohbette bir "Web araması" anahtarı görür. Arama sağlayıcısına yalnızca kullanıcının sorusu gönderilir, proje içeriği asla gönderilmez; sonuç sayfaları yalnızca herkese açık internetten okunur.</value></data>
+  <data name="AiWebSearchDisabledByConfig" xml:space="preserve"><value>Web araması sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Chat:WebSearchAllowed=false).</value></data>
+  <data name="AiWebSearchEnable" xml:space="preserve"><value>Web aramasını etkinleştir</value></data>
+  <data name="AiWebSearchEnableHint" xml:space="preserve"><value>Soruların bu sunucudan dışarı çıktığının onaylanmasını gerektirir. Denetim günlüğüne kaydedilir.</value></data>
+  <data name="AiWebProvider" xml:space="preserve"><value>Arama sağlayıcısı</value></data>
+  <data name="AiWebEndpoint" xml:space="preserve"><value>SearXNG URL'si</value></data>
+  <data name="AiWebEndpointHint" xml:space="preserve"><value>JSON biçimi etkinleştirilmiş SearXNG örneğiniz (settings.yml: search.formats: [html, json]).</value></data>
+  <data name="AiWebMaxResults" xml:space="preserve"><value>Soru başına sonuç</value></data>
+  <data name="AiWebFetchPages" xml:space="preserve"><value>Soru başına okunan sayfa</value></data>
+  <data name="AiWebFetchPagesHint" xml:space="preserve"><value>En üstteki sonuçlar getirilip okunur; diğerleri yalnızca özetleriyle katkıda bulunur. 0 = yalnızca özetler.</value></data>
+  <data name="AiWebTimeout" xml:space="preserve"><value>Sayfa başına süre sınırı</value></data>
+  <data name="AiWebPageSize" xml:space="preserve"><value>Sayfa başına boyut sınırı</value></data>
+  <data name="AiWebBudget" xml:space="preserve"><value>Web metni bütçesi (soru başına token)</value></data>
+  <data name="AiWebSafeSearch" xml:space="preserve"><value>Güvenli arama</value></data>
+  <data name="AiWebAllowHttp" xml:space="preserve"><value>Şifrelenmemiş HTTP sayfalarını da oku</value></data>
+  <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Kapalı: yalnızca HTTPS sayfaları okunur; HTTP sonuçları yalnızca özetleriyle katkıda bulunur.</value></data>
+  <data name="AiWebConsentBy" xml:space="preserve"><value>{1} tarihinde {0} tarafından etkinleştirildi.</value></data>
+  <data name="AiWebConsentTitle" xml:space="preserve"><value>Sorular bir web araması sağlayıcısına gönderilsin mi?</value></data>
+  <data name="AiWebConsentText" xml:space="preserve"><value>Web aramasında, bunu açan kullanıcıların soruları yapılandırılan arama sağlayıcısına gönderilir ve sonuç sayfaları internetten indirilir. Proje içeriği asla gönderilmez. Web araması açık olduğu sürece kullanıcılar bir uyarı görür.</value></data>
+  <data name="AiWebConsentCheck" xml:space="preserve"><value>Kullanıcılar web aramasını açtığında soruların bu sunucudan dışarı çıktığını anlıyorum.</value></data>
+  <data name="AiWebConsentConfirm" xml:space="preserve"><value>Web aramasını etkinleştir</value></data>
+  <data name="ChatAnswerSources" xml:space="preserve"><value>Yanıt kaynakları</value></data>
+  <data name="ChatDisclaimer" xml:space="preserve"><value>Yanıtlar hatalı olabilir. Model bilgisi olarak işaretlenen paragraflar doğrulanmamıştır; kaynakları kontrol edin.</value></data>
+  <data name="ChatFrom" xml:space="preserve"><value>Kaynak:</value></data>
+  <data name="ChatHideSidebar" xml:space="preserve"><value>Konuşmaları gizle</value></data>
+  <data name="ChatShowSidebar" xml:space="preserve"><value>Konuşmaları göster</value></data>
+  <data name="ChatHistory" xml:space="preserve"><value>Geçmiş</value></data>
+  <data name="ChatHistoryTurns" xml:space="preserve"><value>İstemdeki önceki konuşma turları</value></data>
+  <data name="ChatHistoryTurnsHint" xml:space="preserve"><value>Bağlam penceresine sığdığı kadarıyla.</value></data>
+  <data name="ChatLimitHint" xml:space="preserve"><value>En fazla {0} (bir yönetici tarafından belirlendi).</value></data>
+  <data name="ChatOptionsHint" xml:space="preserve"><value>Bu konuşmanın ayarları; boş alanlar yöneticinin varsayılanlarını kullanır.</value></data>
+  <data name="ChatDone" xml:space="preserve"><value>Tamam</value></data>
+  <data name="ChatMemory" xml:space="preserve"><value>Hafıza</value></data>
+  <data name="ChatMemoryOn" xml:space="preserve"><value>Hafıza açık</value></data>
+  <data name="ChatMemoryTitle" xml:space="preserve"><value>Hafıza</value></data>
+  <data name="ChatMemoryUse" xml:space="preserve"><value>Bu notları yanıtlarda kullan</value></data>
+  <data name="ChatMemoryUseHint" xml:space="preserve"><value>Notlar her soruyla birlikte modele verilir (hafıza bütçesi dahilinde) ve bir yanıtın bunları kullandığı yerde "Hafıza" olarak gösterilir.</value></data>
+  <data name="ChatMemoryText" xml:space="preserve"><value>Notlar (Markdown)</value></data>
+  <data name="ChatMemoryPlaceholder" xml:space="preserve"><value>- C# kod örnekleri içeren kısa yanıtları tercih ederim.</value></data>
+  <data name="ChatMemoryHint" xml:space="preserve"><value>{0} / {1} karakter. Gizli bilgiye benzeyen değerler (parolalar, token'lar, anahtarlar) kaydedilirken değiştirilir.</value></data>
+  <data name="ChatMemoryUpdated" xml:space="preserve"><value>Son değişiklik: {0}.</value></data>
+  <data name="ChatMemoryClear" xml:space="preserve"><value>Hafızayı temizle</value></data>
+  <data name="ChatMemoryClearTitle" xml:space="preserve"><value>Hafıza temizlensin mi?</value></data>
+  <data name="ChatMemoryClearMessage" xml:space="preserve"><value>Bu hafızadaki tüm notlar silinir. Bu işlem geri alınamaz.</value></data>
+  <data name="ChatMemoryCleared" xml:space="preserve"><value>Hafıza temizlendi.</value></data>
+  <data name="ChatMemorySaved" xml:space="preserve"><value>Hafıza kaydedildi.</value></data>
+  <data name="ChatMemoryAdded" xml:space="preserve"><value>Hafızaya eklendi.</value></data>
+  <data name="ChatMemoryExport" xml:space="preserve"><value>.md olarak dışa aktar</value></data>
+  <data name="ChatMemoryConversationScope" xml:space="preserve"><value>Bu konuşma</value></data>
+  <data name="ChatMemoryConversationHint" xml:space="preserve"><value>Yalnızca bu konuşmaya ait notlar. Siz olmadan hiçbir şey eklenmez: bir şeyi hatırlamasını istediğinizde yanıt, kabul edebileceğiniz veya reddedebileceğiniz bir not önerir.</value></data>
+  <data name="ChatMemoryUserScope" xml:space="preserve"><value>Tüm konuşmalarım</value></data>
+  <data name="ChatMemoryUserHint" xml:space="preserve"><value>Açık olduğu sürece tüm konuşmalarınızda modele verilen kişisel notlar.</value></data>
+  <data name="ChatMemoryProposalTitle" xml:space="preserve"><value>Bu hatırlansın mı?</value></data>
+  <data name="ChatMemoryAccept" xml:space="preserve"><value>Hafızaya ekle</value></data>
+  <data name="ChatMemoryDismiss" xml:space="preserve"><value>Reddet</value></data>
+  <data name="ChatModelNoLongerAvailable" xml:space="preserve"><value>Bu konuşmanın modeli ({0}) artık kullanılamıyor. Yanıtlar artık varsayılan modeli ({1}) kullanıyor.</value></data>
+  <data name="ChatNoProjectEvidenceNote" xml:space="preserve"><value>Seçili projelerde ilgili bir şey bulunamadı; bu yanıt modelin genel bilgisine dayanıyor.</value></data>
+  <data name="ChatOpensInNewTab" xml:space="preserve"><value>(yeni sekmede açılır)</value></data>
+  <data name="ChatOriginPrefix" xml:space="preserve"><value>Kaynak:</value></data>
+  <data name="ChatOriginModel" xml:space="preserve"><value>Model</value></data>
+  <data name="ChatOriginModelLong" xml:space="preserve"><value>Model bilgisi (doğrulanmadı)</value></data>
+  <data name="ChatOriginModelHint" xml:space="preserve"><value>Model bilgisi, bir kaynakla doğrulanmadı</value></data>
+  <data name="ChatOriginMemory" xml:space="preserve"><value>Hafıza</value></data>
+  <data name="ChatOriginMemoryHint" xml:space="preserve"><value>Hafıza notlarınızdan</value></data>
+  <data name="ChatOriginProjectHint" xml:space="preserve"><value>Dizinlenmiş projeden</value></data>
+  <data name="ChatOriginWebHint" xml:space="preserve"><value>Web araması sonuçlarından</value></data>
+  <data name="ChatOriginMixedHint" xml:space="preserve"><value>Birden fazla kaynak türünden</value></data>
+  <data name="ChatPhaseWeb" xml:space="preserve"><value>Web'de aranıyor</value></data>
+  <data name="ChatPlaceholderProjects" xml:space="preserve"><value>Projeleriniz veya başka herhangi bir konu hakkında soru sorun</value></data>
+  <data name="ChatPlaceholderAll" xml:space="preserve"><value>Projeleriniz, web veya başka herhangi bir konu hakkında soru sorun</value></data>
+  <data name="ChatPlaceholderWeb" xml:space="preserve"><value>Herhangi bir şey sorun; web'de de arama yapılır</value></data>
+  <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Herhangi bir şey sorun</value></data>
+  <data name="ChatRegenerate" xml:space="preserve"><value>Yeniden oluştur</value></data>
+  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} proje</value></data>
+  <data name="ChatSearchProjects" xml:space="preserve"><value>Projelerde ara</value></data>
+  <data name="ChatWebSearch" xml:space="preserve"><value>Web araması</value></data>
+  <data name="ChatWebPrivacy" xml:space="preserve"><value>Web araması açık: sorunuz {0} ({1}) hizmetine gönderilir. Proje içeriği asla gönderilmez.</value></data>
+  <data name="ChatSourcesButton" xml:space="preserve"><value>Kaynaklar ({0})</value></data>
+  <data name="ChatSourcesTitle" xml:space="preserve"><value>Kaynaklar</value></data>
+  <data name="ChatSourcesProjects" xml:space="preserve"><value>Projeler ({0})</value></data>
+  <data name="ChatSourcesWeb" xml:space="preserve"><value>Web ({0})</value></data>
+  <data name="ChatSourcesMemory" xml:space="preserve"><value>Hafıza</value></data>
+  <data name="ChatWebPageRead" xml:space="preserve"><value>Sayfa okundu</value></data>
+  <data name="ChatWebSnippetOnly" xml:space="preserve"><value>Yalnızca özet</value></data>
+  <data name="ChatSuggestions" xml:space="preserve"><value>Öneriler</value></data>
+  <data name="ChatSuggestOverview" xml:space="preserve"><value>Bana {0} hakkında genel bir bakış ver</value></data>
+  <data name="ChatSuggestErrors" xml:space="preserve"><value>Hata işleme nerede uygulanmış?</value></data>
+  <data name="ChatSuggestAsync" xml:space="preserve"><value>C# dilinde async ve await kavramlarını açıkla</value></data>
+  <data name="ChatSuggestTest" xml:space="preserve"><value>Bir tarih ayrıştırıcısı için birim testi yaz</value></data>
+  <data name="ChatSuggestNews" xml:space="preserve"><value>.NET 10'da neler yeni?</value></data>
+  <data name="ChatSuggestFromProjects" xml:space="preserve"><value>Projelerinizden yanıt</value></data>
+  <data name="ChatSuggestFromModel" xml:space="preserve"><value>Genel bilgi</value></data>
+  <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Web aramasıyla</value></data>
+  <data name="ChatWelcomeTitle" xml:space="preserve"><value>Size nasıl yardımcı olabilirim?</value></data>
+  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Kodunuz ve dokümantasyonunuz ya da başka herhangi bir konu hakkında soru sorun. Her paragraf nereden geldiğini gösterir.</value></data>
+  <data name="ChatWelcomeAll" xml:space="preserve"><value>Yanıtlar projelerinizi, web'i ve modelin bilgisini kullanır. Her paragraf nereden geldiğini gösterir.</value></data>
+  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Yanıtlar web aramasını ve modelin bilgisini kullanır. Her paragraf nereden geldiğini gösterir.</value></data>
+  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Yerel modelle genel sohbet. Kodunuz hakkında soru sormak için "Projelerde ara" seçeneğini açın.</value></data>
+  <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Konuşma sınırları varsayılan değerlerden düşük olamaz.</value></data>
+  <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Bilinmeyen web araması sağlayıcısı.</value></data>
+  <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Web araması URL'si; kimlik bilgisi, sorgu veya parça içermeyen mutlak bir http(s) URL'si olmalıdır.</value></data>
+  <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Web aramasını etkinleştirmek, bunu açan kullanıcıların sorularının arama sağlayıcısına gönderileceğinin onaylanmasını gerektirir.</value></data>
+  <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Web araması bir yönetici tarafından etkinleştirilmemiş.</value></data>
+  <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Web araması bu konuşma için açık, ancak bir yönetici tarafından devre dışı bırakıldı; yanıt web'i kullanmıyor.</value></data>
+  <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>Web araması başarısız oldu: {0}</value></data>
+  <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>Web araması kullanılabilir bir sonuç döndürmedi.</value></data>
+  <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>'{0}' modeli sohbet için etkinleştirilmemiş.</value></data>
+  <data name="Svc_ChatModelFallback" xml:space="preserve"><value>Bu konuşmanın '{0}' modeli artık kullanılamıyor; bu yanıt '{1}' tarafından üretildi.</value></data>
+  <data name="Svc_ChatNoProjectEvidence" xml:space="preserve"><value>Seçili projelerde ilgili bir şey bulunamadı; yanıt modelin genel bilgisine dayanıyor.</value></data>
+  <data name="Svc_ChatRetrievalFailed" xml:space="preserve"><value>Proje araması başarısız oldu: {0}</value></data>
+  <data name="Svc_ChatInvalidCitationsWarning" xml:space="preserve"><value>Yanıt, erişilmemiş kaynaklara atıf yapıyor: {0}. Bunlar doğrulanmamış olarak işaretlendi.</value></data>
+  <data name="Svc_ChatNoCitationsWarning" xml:space="preserve"><value>Yanıt, erişilen kaynakların hiçbirine atıf yapmıyor; yanıta güvenmeden önce kanıtlarla karşılaştırarak doğrulayın.</value></data>
+  <data name="Svc_ChatUnknownFilesWarning" xml:space="preserve"><value>Yanıt, erişilen kanıtlar arasında olmayan dosyalardan söz ediyor: {0}.</value></data>
+  <data name="Svc_ChatContextTooSmall" xml:space="preserve"><value>Modelin bağlam penceresi erişilen tüm pasajlar için çok küçük; en düşük sıralı olanlar dışarıda bırakıldı.</value></data>
+  <data name="Svc_ChatMemoryTooLong" xml:space="preserve"><value>Hafıza en fazla {0} karakter içerebilir.</value></data>
+  <data name="Svc_ChatMemoryNotAllowed" xml:space="preserve"><value>Hafıza notları bir yönetici tarafından etkinleştirilmemiş.</value></data>
+  <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Gizli bilgiye benzeyen değerler, hafıza kaydedilmeden önce değiştirildi.</value></data>
+  <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Hafıza notları hafıza bütçesine sığmadı ve bu yanıt için kısaltıldı.</value></data>
+  <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Bu konuşmada yeniden oluşturulacak bir yanıt yok.</value></data>
 </root>
