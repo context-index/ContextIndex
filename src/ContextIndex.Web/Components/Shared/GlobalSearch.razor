@@ -308,7 +308,10 @@
         try { scope = await GetScopeAsync(); }
         catch (OperationCanceledException) { return; }
         if (Query.Length == 0) await LoadRecentAsync();
+        // Also called from JavaScript (Ctrl/⌘ K, [JSInvokable]), where no event handler renders afterwards.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
     }
 
     /// <summary>Closes the listbox (Escape, the close button, a click or focus outside).</summary>
@@ -319,7 +322,10 @@
         open = false;
         expanded = null;
         activeKey = null;
+        // Also called from JavaScript (a click or focus outside, [JSInvokable]), where no event handler renders afterwards.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
         return Task.CompletedTask;
     }
 

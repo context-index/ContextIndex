@@ -41,8 +41,9 @@ public sealed class McpStdioFixture : IAsyncLifetime
     public static string CliAssembly()
     {
         var root = PluginLoaderTests.FindRepositoryRoot() ?? throw new InvalidOperationException("Repository root not found.");
-        var configuration = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)).Parent!.Name;
-        var path = Path.Combine(root, "src", "ContextIndex.Cli", "bin", configuration, "net10.0", "contextindex.dll");
+        var output = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var (configuration, framework) = (output.Parent!.Name, output.Name);
+        var path = Path.Combine(root, "src", "ContextIndex.Cli", "bin", configuration, framework, "contextindex.dll");
         Assert.True(File.Exists(path), $"The command-line tool was not built: {path}");
         return path;
     }

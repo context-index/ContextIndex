@@ -7,7 +7,7 @@
 #
 # Base images are pinned by digest (reviewed; Dependabot proposes updates: .github/dependabot.yml).
 
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS build
 ARG TARGETARCH
 # Empty = development build "<prefix>-dev+<commit>".
 ARG CONTEXTINDEX_RELEASE_VERSION=
@@ -26,7 +26,7 @@ RUN case "$TARGETARCH" in amd64) RID=linux-x64 ;; arm64) RID=linux-arm64 ;; *) e
  && dotnet publish src/ContextIndex.Web/ContextIndex.Web.csproj "$@" -o /out/web \
  && dotnet publish src/ContextIndex.Cli/ContextIndex.Cli.csproj "$@" -o /out/cli
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:12b1135f5f8b3c0a214f2a680ff2033dff4f684f445d6c697d9524ceeb303586 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:bc0d6653979efba491ab3d6f589d691f96c309c3c3ef81325efa6978e7b7f242 AS runtime
 ARG CONTEXTINDEX_RELEASE_VERSION=
 ARG CONTEXTINDEX_COMMIT=
 ARG CONTEXTINDEX_BUILD_TIMESTAMP=
@@ -38,7 +38,7 @@ LABEL org.opencontainers.image.title="ContextIndex" \
       org.opencontainers.image.version="${CONTEXTINDEX_RELEASE_VERSION:-dev}" \
       org.opencontainers.image.revision="${CONTEXTINDEX_COMMIT}" \
       org.opencontainers.image.created="${CONTEXTINDEX_BUILD_TIMESTAMP}" \
-      org.opencontainers.image.base.name="mcr.microsoft.com/dotnet/aspnet:10.0"
+      org.opencontainers.image.base.name="mcr.microsoft.com/dotnet/aspnet:11.0"
 # git: Git-aware indexing (.gitignore, branches, worktrees, approved refs). curl: health check. libgomp1: OpenMP runtime needed by the
 # llama.cpp libraries of the optional AI chat (loaded only when a local chat model generates).
 # /data/models exists in the image so that a separate named volume mounted there inherits the non-root owner.

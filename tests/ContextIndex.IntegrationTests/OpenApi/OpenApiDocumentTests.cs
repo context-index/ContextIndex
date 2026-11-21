@@ -27,6 +27,13 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
         fixture.Document.GetProperty("paths").EnumerateObject().SelectMany(path => path.Value.EnumerateObject()
             .Where(m => Methods.Contains(m.Name)).Select(m => ($"{m.Name.ToUpperInvariant()} {path.Name}", path.Name, m.Value)));
 
+    [Fact]
+    public void The_document_stays_openapi_3_1()
+    {
+        // ASP.NET Core 11 would emit OpenAPI 3.2 by default; clients and generators of the published API expect 3.1.
+        Assert.StartsWith("3.1.", fixture.Document.GetProperty("openapi").GetString(), StringComparison.Ordinal);
+    }
+
     private static IReadOnlyList<string> Schemes(JsonElement operation) => operation.TryGetProperty("security", out var security)
         ? security.EnumerateArray().SelectMany(r => r.EnumerateObject().Select(p => p.Name)).ToList() : [];
 

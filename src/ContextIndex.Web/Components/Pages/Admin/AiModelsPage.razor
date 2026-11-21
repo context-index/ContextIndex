@@ -899,7 +899,6 @@
     private async Task ReloadModelAsync(string reference)
     {
         busyModel = reference;
-        StateHasChanged();
         if (StateOf(reference)?.State == ModelRuntimeStates.Ready)
             await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().ReloadAsync(scope, reference, ct)), L["AiRtReloaded", reference]);
         else
@@ -1084,7 +1083,6 @@
             focusAfterRender = "ai-hf-pane-title";
         }
         else licenseOpen = true;
-        StateHasChanged();
         var ok = await TryAsync(async () =>
             resolved = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().ResolveAsync(scope, request, ct)));
         resolving = false;
