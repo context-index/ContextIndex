@@ -128,6 +128,9 @@ Tags are the approval of a release: the release workflow accepts only tags on co
 
 ## Cutting a release
 
+Releases are tags on `main` (workflow in [CONTRIBUTING.md](../CONTRIBUTING.md#workflow-pull-requests-into-main-releases-are-tags)):
+a beta first, then the stable tag on **the same commit** once the beta has proven itself. Nothing is merged for a release.
+
 1. Make sure `main` is green.
 2. Move the `## [Unreleased]` entries of `CHANGELOG.md` into `## [X.Y.Z] - YYYY-MM-DD` (the workflow publishes exactly this section and
    fails without it; for a prerelease the heading carries the full version, e.g. `## [0.9.0-beta.1] - YYYY-MM-DD`). Note migrations
