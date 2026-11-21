@@ -4276,4 +4276,127 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Unbekannte Platzierungsstrategie: Wähle Automatisch oder eine Strategie eines aktiven model-placement-Plugins.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Die Platzierungseinstellungen sind ungültig: höchstens 16 Werte mit bis zu 500 Zeichen und Schlüsseln aus a-z, 0-9, '.', '_' oder '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Ungültiger Wert: {0}</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1 Jahr</value></data>
+  <data name="RangeCustom" xml:space="preserve"><value>Eigener Zeitraum</value></data>
+  <data name="RangeCustomDescription" xml:space="preserve"><value>Beginn und Ende wählen (Datum und Uhrzeit)</value></data>
+  <data name="RangeEditCustom" xml:space="preserve"><value>Eigenen Zeitraum ändern ({0})</value></data>
+  <data name="RangeFrom" xml:space="preserve"><value>Von</value></data>
+  <data name="RangeUntil" xml:space="preserve"><value>Bis</value></data>
+  <data name="RangeApply" xml:space="preserve"><value>Anwenden</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Zeiten in {0}. Bis zu {1} Tage zurück (Aufbewahrung dieser Daten).</value></data>
+  <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>Länger als die Aufbewahrung von {0} Tagen</value></data>
+  <data name="RangeErrorDate" xml:space="preserve"><value>Gib Datum und Uhrzeit ein.</value></data>
+  <data name="RangeErrorOrder" xml:space="preserve"><value>Das Ende muss nach dem Beginn liegen.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>Der Zeitraum darf höchstens {0} Tage lang sein.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Diese Daten werden {0} Tage aufbewahrt: Wähle einen späteren Beginn.</value></data>
+  <data name="RangeErrorFuture" xml:space="preserve"><value>Der Beginn darf nicht in der Zukunft liegen.</value></data>
+  <data name="ResolutionRawSamples" xml:space="preserve"><value>Einzelne Messwerte (alle {0} s)</value></data>
+  <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Minutenmittelwerte</value></data>
+  <data name="ResolutionHourlyAverages" xml:space="preserve"><value>Stundenmittelwerte</value></data>
+  <data name="ResolutionDailyAverages" xml:space="preserve"><value>Tagesmittelwerte</value></data>
+  <data name="ResolutionDailyTotals" xml:space="preserve"><value>Tagessummen</value></data>
+  <data name="ResolutionDay" xml:space="preserve"><value>Tag</value></data>
+  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · Instanz {3}</value></data>
+  <data name="ChartPointRange" xml:space="preserve"><value>Min. {0} · Max. {1}</value></data>
+  <data name="ChartPointP95" xml:space="preserve"><value>P95 {0}</value></data>
+  <data name="DiagnosticsOtherFormats" xml:space="preserve"><value>Weitere Formate</value></data>
+  <data name="DiagnosticsZip" xml:space="preserve"><value>ZIP-Paket</value></data>
+  <data name="DiagnosticsZipHint" xml:space="preserve"><value>diagnostics.json und CSV-Dateien für den Support</value></data>
+  <data name="DiagnosticsHtml" xml:space="preserve"><value>HTML-Bericht</value></data>
+  <data name="DiagnosticsHtmlHint" xml:space="preserve"><value>Eine eigenständige Seite für jeden Browser</value></data>
+  <data name="DiagnosticsPdf" xml:space="preserve"><value>PDF-Bericht</value></data>
+  <data name="DiagnosticsPdfHint" xml:space="preserve"><value>Derselbe Bericht zum Drucken oder Anhängen</value></data>
+  <data name="RetentionResourceHistory" xml:space="preserve"><value>Ressourcenverlauf</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>Messwerte (standardmässig jede Sekunde) bleiben eine Stunde im Speicher und werden als Minutenwerte gespeichert; Stunden- und Tageswerte behalten Mittel, Minimum, Maximum und 95. Perzentil länger. Lange Zeiträume werden aus diesen Zusammenfassungen gelesen.</value></data>
+  <data name="DayRollupRetention" xml:space="preserve"><value>Tageswerte</value></data>
+  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>API- und MCP-Analysen</value></data>
+  <data name="RetentionRecords" xml:space="preserve"><value>Einträge</value></data>
+  <data name="DayRollupRetentionError" xml:space="preserve"><value>Gib mindestens die Aufbewahrung der Stundenwerte und höchstens 3650 Tage ein.</value></data>
+  <data name="StorageEstimateTitle" xml:space="preserve"><value>Geschätzter Speicherbedarf</value></data>
+  <data name="StorageData" xml:space="preserve"><value>Daten</value></data>
+  <data name="StorageRowsPerDay" xml:space="preserve"><value>Zeilen pro Tag</value></data>
+  <data name="StorageKept" xml:space="preserve"><value>Aufbewahrt</value></data>
+  <data name="StorageEstimated" xml:space="preserve"><value>Geschätzte Grösse</value></data>
+  <data name="StorageEditElsewhere" xml:space="preserve"><value>In den zugehörigen Einstellungen ändern</value></data>
+  <data name="StorageKeptForever" xml:space="preserve"><value>bis zum Löschen</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="StorageUnbounded" xml:space="preserve"><value>wächst unbegrenzt</value></data>
+  <data name="StorageEstimateHint" xml:space="preserve"><value>{0} bei etwa {1} Zeilen pro Tag</value></data>
+  <data name="StorageTotal" xml:space="preserve"><value>Insgesamt etwa {0} ({1}). Die Schätzungen enthalten die Indizes; nach dem Löschen wird die Datenbankdatei erst beim Komprimieren kleiner.</value></data>
+  <data name="StorageItem_resource_minute" xml:space="preserve"><value>Ressourcenverlauf · Minutenwerte</value></data>
+  <data name="StorageItem_resource_hour" xml:space="preserve"><value>Ressourcenverlauf · Stundenwerte</value></data>
+  <data name="StorageItem_resource_day" xml:space="preserve"><value>Ressourcenverlauf · Tageswerte</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>API- und MCP-Analysen · Minutenwerte</value></data>
+  <data name="StorageItem_requests_hour" xml:space="preserve"><value>API- und MCP-Analysen · Stundenwerte</value></data>
+  <data name="StorageItem_requests_day" xml:space="preserve"><value>API- und MCP-Analysen · Tageswerte</value></data>
+  <data name="StorageItem_usage" xml:space="preserve"><value>Nutzungsereignisse (Suchen, API- und MCP-Aufrufe)</value></data>
+  <data name="StorageItem_indexRuns" xml:space="preserve"><value>Indexierungsläufe mit Diagnosen</value></data>
+  <data name="StorageItem_notifications" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="StorageItem_audit" xml:space="preserve"><value>Audit-Protokoll</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>Nutzungseinträge des KI-Chats</value></data>
+  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>KI-Chat-Unterhaltungen</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>{0} Minutenwerte, {1} Stunden- und {2} Tageswerte, {3} Benachrichtigungen und {4} Indexierungsläufe entfernt; {5} Suchtexte geleert.</value></data>
+  <data name="DiagRptTitle" xml:space="preserve"><value>ContextIndex-Diagnosebericht</value></data>
+  <data name="DiagRptGenerated" xml:space="preserve"><value>Erstellt {0}</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Enthält keine Geheimnisse, Tokens, Verbindungszeichenfolgen, Embedding-Endpunkte, Dokumentinhalte oder Suchtexte. Serverpfade sind durch Platzhalter wie &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; und &lt;path&gt; ersetzt.</value></data>
+  <data name="DiagRptContents" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="DiagRptSummary" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="DiagRptSystem" xml:space="preserve"><value>System</value></data>
+  <data name="DiagRptConfiguration" xml:space="preserve"><value>Konfiguration</value></data>
+  <data name="DiagRptDatabaseStorage" xml:space="preserve"><value>Datenbank und Speicher</value></data>
+  <data name="DiagRptIndexing" xml:space="preserve"><value>Indexierung</value></data>
+  <data name="DiagRptAlerts" xml:space="preserve"><value>Warnungen</value></data>
+  <data name="DiagRptResources" xml:space="preserve"><value>Ressourcen</value></data>
+  <data name="DiagRptAiRuntime" xml:space="preserve"><value>KI-Laufzeit und GPU</value></data>
+  <data name="DiagRptPlugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="DiagRptRecentErrors" xml:space="preserve"><value>Letzte Fehler</value></data>
+  <data name="DiagRptVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="DiagRptHost" xml:space="preserve"><value>Host</value></data>
+  <data name="DiagRptDeployment" xml:space="preserve"><value>Betriebsmodus</value></data>
+  <data name="DiagRptOperatingSystem" xml:space="preserve"><value>Betriebssystem</value></data>
+  <data name="DiagRptArchitecture" xml:space="preserve"><value>Architektur</value></data>
+  <data name="DiagRptRuntime" xml:space="preserve"><value>Laufzeit</value></data>
+  <data name="DiagRptProcessors" xml:space="preserve"><value>Logische Prozessoren</value></data>
+  <data name="DiagRptModules" xml:space="preserve"><value>Module</value></data>
+  <data name="DiagRptFeatures" xml:space="preserve"><value>Funktionen</value></data>
+  <data name="DiagRptFindings" xml:space="preserve"><value>Konfigurationsbefunde</value></data>
+  <data name="DiagRptNoFindings" xml:space="preserve"><value>Keine Konfigurationsprobleme gefunden.</value></data>
+  <data name="DiagRptSystemSettings" xml:space="preserve"><value>Systemeinstellungen</value></data>
+  <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>Überwachungseinstellungen</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Embedding-Profile</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Embedding-Anbieter</value></data>
+  <data name="DiagRptDatabase" xml:space="preserve"><value>Datenbank</value></data>
+  <data name="DiagRptReachable" xml:space="preserve"><value>Erreichbar</value></data>
+  <data name="DiagRptDatabaseSize" xml:space="preserve"><value>Datenbankgrösse</value></data>
+  <data name="DiagRptStorage" xml:space="preserve"><value>Speicher</value></data>
+  <data name="DiagRptDataVolume" xml:space="preserve"><value>Datenlaufwerk (frei / gesamt)</value></data>
+  <data name="DiagRptProjects" xml:space="preserve"><value>Projekte</value></data>
+  <data name="DiagRptNoProjects" xml:space="preserve"><value>Keine Projekte.</value></data>
+  <data name="DiagRptRecentRuns" xml:space="preserve"><value>Letzte Indexierungsläufe</value></data>
+  <data name="DiagRptNoRuns" xml:space="preserve"><value>Keine Indexierungsläufe in den letzten 30 Tagen.</value></data>
+  <data name="DiagRptOpenAlerts" xml:space="preserve"><value>Offene Warnungen</value></data>
+  <data name="DiagRptNoAlerts" xml:space="preserve"><value>Keine offenen Warnungen.</value></data>
+  <data name="DiagRptCurrent" xml:space="preserve"><value>Aktuelle Werte</value></data>
+  <data name="DiagRptChartsHint" xml:space="preserve"><value>Stundenmittel (Linie) und Maxima (Fläche) der letzten 7 Tage.</value></data>
+  <data name="DiagRptNoHistory" xml:space="preserve"><value>Noch kein Ressourcenverlauf aufgezeichnet.</value></data>
+  <data name="DiagRptGpus" xml:space="preserve"><value>GPUs</value></data>
+  <data name="DiagRptNoGpus" xml:space="preserve"><value>Keine GPU gemeldet.</value></data>
+  <data name="DiagRptModels" xml:space="preserve"><value>Modelle</value></data>
+  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>In diesem Host nicht verfügbar.</value></data>
+  <data name="DiagRptNoPlugins" xml:space="preserve"><value>Keine Plugins gefunden.</value></data>
+  <data name="DiagRptNoErrors" xml:space="preserve"><value>Keine aktuellen Fehler.</value></data>
+  <data name="DiagRptErrorsShown" xml:space="preserve"><value>Die {0} neuesten von {1} Fehlern werden angezeigt; das ZIP-Paket enthält alle.</value></data>
+  <data name="DiagRptYes" xml:space="preserve"><value>Ja</value></data>
+  <data name="DiagRptNo" xml:space="preserve"><value>Nein</value></data>
+  <data name="DiagRptName" xml:space="preserve"><value>Name</value></data>
+  <data name="DiagRptValue" xml:space="preserve"><value>Wert</value></data>
+  <data name="DiagRptCpu" xml:space="preserve"><value>CPU (ganzer Computer)</value></data>
+  <data name="DiagRptProcessCpu" xml:space="preserve"><value>CPU (ContextIndex)</value></data>
+  <data name="DiagRptMemory" xml:space="preserve"><value>Belegter Arbeitsspeicher</value></data>
+  <data name="DiagRptDiskActive" xml:space="preserve"><value>Aktive Datenträgerzeit</value></data>
+  <data name="DiagRptGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DiagRptTemperature" xml:space="preserve"><value>Heissester Sensor</value></data>
+  <data name="DiagRptAverage" xml:space="preserve"><value>Mittelwert</value></data>
+  <data name="DiagRptMaximum" xml:space="preserve"><value>Maximum</value></data>
 </root>

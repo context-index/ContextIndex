@@ -48,6 +48,33 @@ public sealed class LatencyHistogram
         MaxMs = Math.Max(MaxMs, maxMs);
     }
 
+    /// <summary>The bucket counts of a serialized histogram (parsed once, merged many times with <see cref="Merge(long[], double)"/>).</summary>
+    public static long[] Parse(string? serialized)
+    {
+        var result = new long[BoundsMs.Length + 1];
+        if (string.IsNullOrEmpty(serialized)) return result;
+        var span = serialized.AsSpan();
+        var index = 0;
+        foreach (var range in span.Split(','))
+        {
+            if (index >= result.Length) break;
+            if (long.TryParse(span[range], NumberStyles.None, CultureInfo.InvariantCulture, out var value) && value > 0) result[index] = value;
+            index++;
+        }
+        return result;
+    }
+
+    /// <summary>Merges parsed bucket counts (<see cref="Parse"/>) with their observed maximum.</summary>
+    public void Merge(long[] parsed, double maxMs)
+    {
+        for (var i = 0; i < counts.Length && i < parsed.Length; i++)
+        {
+            counts[i] += parsed[i];
+            Total += parsed[i];
+        }
+        MaxMs = Math.Max(MaxMs, maxMs);
+    }
+
     public string Serialize()
     {
         // Trailing empty buckets are omitted.

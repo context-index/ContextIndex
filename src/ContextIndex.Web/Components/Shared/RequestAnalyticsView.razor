@@ -118,7 +118,12 @@
         _ => code,
     };
 
-    private string ResolutionText => L["BucketResolution", Analytics.ResolutionMinutes == 1 ? L["ResolutionMinute"] : L["ResolutionHour"]];
+    private string ResolutionText => L["BucketResolution", Analytics.ResolutionMinutes switch
+    {
+        1 => L["ResolutionMinute"],
+        60 => L["ResolutionHour"],
+        _ => L["ResolutionDay"],
+    }];
 
     /// <summary>The service's threshold warnings in the UI language (values from the totals).</summary>
     private IEnumerable<string> Warnings => Analytics.Warnings.Select(w =>

@@ -20,3 +20,6 @@
 .ci-linechart-a4 { fill: var(--ci-chart-4); }
 .ci-linechart-table { max-height: 260px; overflow: auto; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); }
 .ci-linechart-table table { width: 100%; }
+.ci-linechart-hit { fill: transparent; pointer-events: all; }
+.ci-linechart-hit:hover { fill: var(--ci-hover); fill-opacity: .45; }
+.ci-linechart-resolution { display: block; margin-block-start: 2px; }

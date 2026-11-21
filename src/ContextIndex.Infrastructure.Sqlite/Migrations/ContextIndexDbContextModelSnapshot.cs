@@ -124,6 +124,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.HasIndex("Operation", "DurationMs", "Timestamp", "ProjectId", "UserId")
                         .HasDatabaseName("IX_ci_usage_events_operation_duration");
 
+                    b.HasIndex("Operation", "Timestamp", "Channel", "Mode", "Success", "ResultCount", "LowConfidence", "Degraded", "DurationMs")
+                        .HasDatabaseName("IX_ci_usage_events_search_quality");
+
                     b.ToTable("ci_usage_events", (string)null);
                 });
 
@@ -1499,6 +1502,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<double>("Min")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("P95")
                         .HasColumnType("REAL");
 
                     b.Property<int>("ResolutionMinutes")

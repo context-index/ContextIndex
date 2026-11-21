@@ -128,7 +128,11 @@ public static class MonitoringEndpoints
         admin.MapGet("/resources/history", async (HttpContext http, ResourceHistoryService history, [FromQuery] string[]? metric, string? range, DateTimeOffset? from,
                 DateTimeOffset? to, string? instance) =>
                 Results.Ok(await history.GetAsync(metric, range, from, to, instance, http.RequestAborted)))
-            .WithSummary("Resource time series (minute buckets up to 6 h, hourly rollups for 24h/7d/30d/90d).").Produces<ResourceHistory>();
+            .WithSummary("Resource time series: raw samples up to 1 h (in memory), minute buckets up to 2 days, hourly rollups up to 60 days, daily rollups beyond (range 1h/24h/7d/30d/90d/1y or from/to).")
+            .Produces<ResourceHistory>();
+        admin.MapGet("/storage", async (HttpContext http, StorageEstimateService estimate) => Results.Ok(await estimate.GetAsync(http.RequestAborted)))
+            .WithSummary("Rows per day, row size estimate and retention of every kind of stored history (storage cost of retention choices).")
+            .Produces<StorageEstimate>();
 
         admin.MapGet("/requests", async (HttpContext http, RequestAnalyticsService requests, [FromQuery] string[]? channel, string? range, DateTimeOffset? from,
                 DateTimeOffset? to, string? groupBy, string? projectId, string? userId, string? apiKeyId, string? clientId, string? authMethod, string? instance,
@@ -170,9 +174,11 @@ public static class MonitoringEndpoints
         admin.MapGet("/indexing", async (HttpContext http, IndexingAnalyticsService analytics, int? history) =>
                 Results.Ok(await analytics.GetManyAsync(await http.GetAccessScopeAsync(), null, history ?? 10, http.RequestAborted)))
             .WithSummary("Indexing statistics and performance of every project.").Produces<IReadOnlyList<ProjectIndexingAnalytics>>();
-        admin.MapGet("/search-quality", async (HttpContext http, SearchQualityService quality, int? days) =>
-                Results.Ok(await quality.GetAsync(await http.GetAccessScopeAsync(), days ?? 7, http.RequestAborted)))
-            .WithSummary("Search quality signals: zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results.")
+        admin.MapGet("/search-quality", async (HttpContext http, SearchQualityService quality, int? days, DateTimeOffset? from, DateTimeOffset? to) =>
+                Results.Ok(from is { } start && to is { } end
+                    ? await quality.GetAsync(await http.GetAccessScopeAsync(), start, end, http.RequestAborted)
+                    : await quality.GetAsync(await http.GetAccessScopeAsync(), days ?? 7, http.RequestAborted)))
+            .WithSummary("Search quality signals (last days, or from/to): zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results.")
             .Produces<SearchQualityReport>();
         admin.MapGet("/reference-queries", async (HttpContext http, SearchQualityService quality) =>
                 Results.Ok(await quality.ListReferenceQueriesAsync(http.RequestAborted)))
@@ -206,15 +212,19 @@ public static class MonitoringEndpoints
         admin.MapGet("/budgets", async (HttpContext http, BudgetService budgets) => Results.Ok(await budgets.GetAsync(http.RequestAborted)))
             .WithSummary("Usage and resource budgets in effect (indexing concurrency and CPU/memory budgets, embedding workers, rate limits, response sizes).")
             .Produces<BudgetReport>();
-        admin.MapGet("/diagnostics-package", async (HttpContext http, DiagnosticsPackageService package, IAuditLog audit) =>
+        admin.MapGet("/diagnostics-package", async (HttpContext http, DiagnosticsPackageService package, IAuditLog audit, string? format) =>
             {
                 var scope = await http.GetAccessScopeAsync();
-                var (content, fileName) = await package.BuildAsync(scope, http.RequestAborted);
+                // Report labels in the request's UI language (culture cookie) when the web host provides translations.
+                var text = http.RequestServices.GetService<IDiagnosticsReportLocalizer>()?.Create();
+                var (content, contentType, fileName) = await package.BuildAsync(scope, format, text, http.RequestAborted);
                 await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "diagnostics.exported", Target = fileName }, http.RequestAborted);
-                return Results.File(content, "application/zip", fileName);
+                // The HTML report is self-contained; the sandbox keeps it inert if it is opened in place.
+                if (contentType.StartsWith("text/html", StringComparison.Ordinal)) http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+                return Results.File(content, contentType, fileName);
             })
-            .WithSummary("Download a sanitized diagnostics package (ZIP: version, runtime, providers, health, resources, settings, configuration findings, recent errors).")
-            .Produces<byte[]>(StatusCodes.Status200OK, "application/zip");
+            .WithSummary("Download a sanitized diagnostics package: format=zip (default: diagnostics.json and CSV files), html (a self-contained report) or pdf (the same report). Identical redaction in every format.")
+            .Produces<byte[]>(StatusCodes.Status200OK, "application/zip", "text/html", "application/pdf");
         admin.MapPost("/alerts/evaluate", async (HttpContext http, IServiceProvider services) =>
             {
                 var evaluator = services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<AlertEvaluator>().FirstOrDefault();

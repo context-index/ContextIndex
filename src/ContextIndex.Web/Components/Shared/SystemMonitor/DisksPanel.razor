@@ -4,10 +4,10 @@
    queue, latency, last-minute trend) and a table of volumes (the data directory's volume first and marked). *@
 <Section Title="@L["MonDisks"]" Description="@L["MonDisksHint"]" Id="disks" data-testid="monitor-disks">
     <div class="ci-grid-2">
-        <LineChart Title="@L["DiskThroughput"]" Height="140" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["DiskThroughput"]" Height="140" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.BytesPerSecond(v)" EmptyText="@MonitorText.Reason(L, View.Unavailable(MetricGroups.Disks))" TestId="disk-chart"
                    Series="@([View.Series(L["DiskRead"], s => s.Disk?.ReadBytesPerSecond, ResourceMetrics.DiskReadBytesPerSecond), View.Series(L["DiskWrite"], s => s.Disk?.WriteBytesPerSecond, ResourceMetrics.DiskWriteBytesPerSecond)])" />
-        <LineChart Title="@L["MonDiskActiveChart"]" Height="140" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonDiskActiveChart"]" Height="140" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To"
                    MaxGap="View.MaxGap" ValueFormat="v => MonitoringUi.Percent(v)" EmptyText="@MonitorText.Reason(L, View.Unavailable(MetricGroups.Disks))"
                    Threshold="@(View.Settings.DiskActiveWarningPercent > 0 ? View.Settings.DiskActiveWarningPercent : null)" ThresholdLabel="@L["WarningThreshold"]"
                    Series="@([View.Series(L["MonBusiestDisk"], s => s.DiskActivePercent, ResourceMetrics.DiskActivePercent)])" />

@@ -121,15 +121,27 @@ public static class MonitoringUi
         new("7d", localizer["Range7d"]), new("30d", localizer["Range30d"]),
     ];
 
-    /// <summary>Resource time series as chart points (bucket averages).</summary>
+    /// <summary>Export/API query parameters of a range: <c>range=7d</c>, or <c>from</c> and <c>to</c> (UTC) for a custom range.</summary>
+    public static IEnumerable<string> RangeParameters(TimeRangeSelection selection) => selection.IsCustom
+        ? ["from=" + Uri.EscapeDataString(selection.From!.Value.UtcDateTime.ToString("o", CultureInfo.InvariantCulture)),
+           "to=" + Uri.EscapeDataString(selection.To!.Value.UtcDateTime.ToString("o", CultureInfo.InvariantCulture))]
+        : ["range=" + Uri.EscapeDataString(selection.Range)];
+
+    /// <summary>Resource time series as chart points (bucket averages; minimum, maximum and 95th percentile for the tooltips).</summary>
     public static ChartSeries Series(ResourceHistory? history, string metric, string name, Func<double, double>? scale = null)
     {
         var points = history?.Series.FirstOrDefault(s => s.Metric == metric)?.Points ?? [];
-        return new ChartSeries(name, points.Select(p => new ChartPoint(p.Start, scale is null ? p.Average : scale(p.Average))).ToList());
+        var f = scale ?? (v => v);
+        var aggregated = history is { ResolutionMinutes: > 0 };
+        return new ChartSeries(name, points.Select(p => aggregated
+            ? new ChartPoint(p.Start, f(p.Average), f(p.Min), f(p.Max), p.P95 is { } p95 ? f(p95) : null)
+            : new ChartPoint(p.Start, f(p.Average))).ToList());
     }
 
     /// <summary>Largest gap between two buckets that is still drawn as a line (missing buckets beyond that show as gaps).</summary>
-    public static TimeSpan GapFor(int resolutionMinutes) => TimeSpan.FromMinutes(Math.Max(1, resolutionMinutes) * 3);
+    public static TimeSpan GapFor(int resolutionMinutes, int sampleIntervalSeconds = 1) => resolutionMinutes == 0
+        ? TimeSpan.FromSeconds(Math.Max(3, sampleIntervalSeconds * 3))
+        : TimeSpan.FromMinutes(resolutionMinutes * 3);
 
     /// <summary>Localized name of a request channel (api, mcp, mcp-http, oauth).</summary>
     public static string ChannelName(IStringLocalizer localizer, string channel) => channel switch

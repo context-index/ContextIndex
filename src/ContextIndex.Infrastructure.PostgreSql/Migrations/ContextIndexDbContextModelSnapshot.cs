@@ -134,6 +134,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.HasIndex("Operation", "DurationMs", "Timestamp", "ProjectId", "UserId")
                         .HasDatabaseName("IX_ci_usage_events_operation_duration");
 
+                    b.HasIndex("Operation", "Timestamp", "Channel", "Mode", "Success", "ResultCount", "LowConfidence", "Degraded", "DurationMs")
+                        .HasDatabaseName("IX_ci_usage_events_search_quality");
+
                     b.ToTable("ci_usage_events", (string)null);
                 });
 
@@ -1519,6 +1522,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                         .HasColumnType("character varying(64)");
 
                     b.Property<double>("Min")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("P95")
                         .HasColumnType("double precision");
 
                     b.Property<int>("ResolutionMinutes")

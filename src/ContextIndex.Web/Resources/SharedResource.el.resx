@@ -4276,4 +4276,127 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Άγνωστη στρατηγική τοποθέτησης: επιλέξτε Αυτόματα ή μια στρατηγική ενεργού πρόσθετου model-placement.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Οι ρυθμίσεις τοποθέτησης δεν είναι έγκυρες: έως 16 τιμές έως 500 χαρακτήρων με κλειδιά a-z, 0-9, '.', '_' ή '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Μη έγκυρη τιμή: {0}</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1 έτος</value></data>
+  <data name="RangeCustom" xml:space="preserve"><value>Προσαρμοσμένο</value></data>
+  <data name="RangeCustomDescription" xml:space="preserve"><value>Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</value></data>
+  <data name="RangeEditCustom" xml:space="preserve"><value>Αλλαγή προσαρμοσμένου διαστήματος ({0})</value></data>
+  <data name="RangeFrom" xml:space="preserve"><value>Από</value></data>
+  <data name="RangeUntil" xml:space="preserve"><value>Έως</value></data>
+  <data name="RangeApply" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Ώρες σε {0}. Έως {1} ημέρες πίσω (διατήρηση αυτών των δεδομένων).</value></data>
+  <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>Μεγαλύτερο από τη διατήρηση των {0} ημερών</value></data>
+  <data name="RangeErrorDate" xml:space="preserve"><value>Εισαγάγετε ημερομηνία και ώρα.</value></data>
+  <data name="RangeErrorOrder" xml:space="preserve"><value>Το τέλος πρέπει να είναι μετά την αρχή.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>Το διάστημα μπορεί να είναι έως {0} ημέρες.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Τα δεδομένα αυτά διατηρούνται {0} ημέρες: επιλέξτε μεταγενέστερη αρχή.</value></data>
+  <data name="RangeErrorFuture" xml:space="preserve"><value>Η αρχή δεν μπορεί να είναι στο μέλλον.</value></data>
+  <data name="ResolutionRawSamples" xml:space="preserve"><value>Ακατέργαστα δείγματα (κάθε {0} δ)</value></data>
+  <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Μέσοι όροι ανά λεπτό</value></data>
+  <data name="ResolutionHourlyAverages" xml:space="preserve"><value>Ωριαίοι μέσοι όροι</value></data>
+  <data name="ResolutionDailyAverages" xml:space="preserve"><value>Ημερήσιοι μέσοι όροι</value></data>
+  <data name="ResolutionDailyTotals" xml:space="preserve"><value>Ημερήσια σύνολα</value></data>
+  <data name="ResolutionDay" xml:space="preserve"><value>ημέρα</value></data>
+  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · παρουσία {3}</value></data>
+  <data name="ChartPointRange" xml:space="preserve"><value>ελάχ. {0} · μέγ. {1}</value></data>
+  <data name="ChartPointP95" xml:space="preserve"><value>p95 {0}</value></data>
+  <data name="DiagnosticsOtherFormats" xml:space="preserve"><value>Άλλες μορφές</value></data>
+  <data name="DiagnosticsZip" xml:space="preserve"><value>Πακέτο ZIP</value></data>
+  <data name="DiagnosticsZipHint" xml:space="preserve"><value>diagnostics.json και αρχεία CSV για υποστήριξη</value></data>
+  <data name="DiagnosticsHtml" xml:space="preserve"><value>Αναφορά HTML</value></data>
+  <data name="DiagnosticsHtmlHint" xml:space="preserve"><value>Μία αυτόνομη σελίδα για κάθε πρόγραμμα περιήγησης</value></data>
+  <data name="DiagnosticsPdf" xml:space="preserve"><value>Αναφορά PDF</value></data>
+  <data name="DiagnosticsPdfHint" xml:space="preserve"><value>Η ίδια αναφορά για εκτύπωση ή επισύναψη</value></data>
+  <data name="RetentionResourceHistory" xml:space="preserve"><value>Ιστορικό πόρων</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>Τα δείγματα (κάθε δευτερόλεπτο από προεπιλογή) μένουν μία ώρα στη μνήμη και αποθηκεύονται ανά λεπτό· οι ωριαίες και ημερήσιες συγκεντρώσεις διατηρούν μέσο όρο, ελάχιστο, μέγιστο και 95ο εκατοστημόριο για περισσότερο. Τα μεγάλα διαστήματα διαβάζονται από τις συγκεντρώσεις.</value></data>
+  <data name="DayRollupRetention" xml:space="preserve"><value>Ημερήσιες συγκεντρώσεις</value></data>
+  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>Αναλύσεις API και MCP</value></data>
+  <data name="RetentionRecords" xml:space="preserve"><value>Εγγραφές</value></data>
+  <data name="DayRollupRetentionError" xml:space="preserve"><value>Εισαγάγετε τουλάχιστον τη διατήρηση των ωριαίων συγκεντρώσεων και έως 3650 ημέρες.</value></data>
+  <data name="StorageEstimateTitle" xml:space="preserve"><value>Εκτιμώμενος χώρος</value></data>
+  <data name="StorageData" xml:space="preserve"><value>Δεδομένα</value></data>
+  <data name="StorageRowsPerDay" xml:space="preserve"><value>Γραμμές ανά ημέρα</value></data>
+  <data name="StorageKept" xml:space="preserve"><value>Διατήρηση</value></data>
+  <data name="StorageEstimated" xml:space="preserve"><value>Εκτιμώμενο μέγεθος</value></data>
+  <data name="StorageEditElsewhere" xml:space="preserve"><value>Αλλαγή στις ρυθμίσεις του</value></data>
+  <data name="StorageKeptForever" xml:space="preserve"><value>έως τη διαγραφή</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="StorageUnbounded" xml:space="preserve"><value>αυξάνεται χωρίς όριο</value></data>
+  <data name="StorageEstimateHint" xml:space="preserve"><value>{0} με περίπου {1} γραμμές ανά ημέρα</value></data>
+  <data name="StorageTotal" xml:space="preserve"><value>Σύνολο περίπου {0} ({1}). Οι εκτιμήσεις περιλαμβάνουν τα ευρετήρια· μετά από διαγραφές το αρχείο της βάσης μικραίνει μόνο όταν συμπιεστεί.</value></data>
+  <data name="StorageItem_resource_minute" xml:space="preserve"><value>Ιστορικό πόρων · ανά λεπτό</value></data>
+  <data name="StorageItem_resource_hour" xml:space="preserve"><value>Ιστορικό πόρων · ωριαίες συγκεντρώσεις</value></data>
+  <data name="StorageItem_resource_day" xml:space="preserve"><value>Ιστορικό πόρων · ημερήσιες συγκεντρώσεις</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>Αναλύσεις API και MCP · ανά λεπτό</value></data>
+  <data name="StorageItem_requests_hour" xml:space="preserve"><value>Αναλύσεις API και MCP · ωριαίες συγκεντρώσεις</value></data>
+  <data name="StorageItem_requests_day" xml:space="preserve"><value>Αναλύσεις API και MCP · ημερήσιες συγκεντρώσεις</value></data>
+  <data name="StorageItem_usage" xml:space="preserve"><value>Συμβάντα χρήσης (αναζητήσεις, κλήσεις API και MCP)</value></data>
+  <data name="StorageItem_indexRuns" xml:space="preserve"><value>Εκτελέσεις ευρετηρίασης με τα διαγνωστικά τους</value></data>
+  <data name="StorageItem_notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="StorageItem_audit" xml:space="preserve"><value>Αρχείο ελέγχου</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>Εγγραφές χρήσης της συνομιλίας ΤΝ</value></data>
+  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Συνομιλίες ΤΝ</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>Αφαιρέθηκαν {0} τιμές ανά λεπτό, {1} ωριαίες και {2} ημερήσιες συγκεντρώσεις, {3} ειδοποιήσεις και {4} εκτελέσεις ευρετηρίασης· διαγράφηκαν {5} κείμενα ερωτημάτων.</value></data>
+  <data name="DiagRptTitle" xml:space="preserve"><value>Αναφορά διαγνωστικών ContextIndex</value></data>
+  <data name="DiagRptGenerated" xml:space="preserve"><value>Δημιουργήθηκε {0}</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Δεν περιέχει μυστικά, διακριτικά, συμβολοσειρές σύνδεσης, τελικά σημεία embedding, περιεχόμενα εγγράφων ή κείμενα ερωτημάτων. Οι διαδρομές του διακομιστή αντικαθίστανται από δεσμευτικά θέσης όπως &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; και &lt;path&gt;.</value></data>
+  <data name="DiagRptContents" xml:space="preserve"><value>Περιεχόμενα</value></data>
+  <data name="DiagRptSummary" xml:space="preserve"><value>Σύνοψη</value></data>
+  <data name="DiagRptSystem" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="DiagRptConfiguration" xml:space="preserve"><value>Διαμόρφωση</value></data>
+  <data name="DiagRptDatabaseStorage" xml:space="preserve"><value>Βάση δεδομένων και αποθήκευση</value></data>
+  <data name="DiagRptIndexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
+  <data name="DiagRptAlerts" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="DiagRptResources" xml:space="preserve"><value>Πόροι</value></data>
+  <data name="DiagRptAiRuntime" xml:space="preserve"><value>Περιβάλλον ΤΝ και GPU</value></data>
+  <data name="DiagRptPlugins" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="DiagRptRecentErrors" xml:space="preserve"><value>Πρόσφατα σφάλματα</value></data>
+  <data name="DiagRptVersion" xml:space="preserve"><value>Έκδοση</value></data>
+  <data name="DiagRptHost" xml:space="preserve"><value>Κεντρικός υπολογιστής</value></data>
+  <data name="DiagRptDeployment" xml:space="preserve"><value>Λειτουργία ανάπτυξης</value></data>
+  <data name="DiagRptOperatingSystem" xml:space="preserve"><value>Λειτουργικό σύστημα</value></data>
+  <data name="DiagRptArchitecture" xml:space="preserve"><value>Αρχιτεκτονική</value></data>
+  <data name="DiagRptRuntime" xml:space="preserve"><value>Περιβάλλον εκτέλεσης</value></data>
+  <data name="DiagRptProcessors" xml:space="preserve"><value>Λογικοί επεξεργαστές</value></data>
+  <data name="DiagRptModules" xml:space="preserve"><value>Λειτουργικές μονάδες</value></data>
+  <data name="DiagRptFeatures" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="DiagRptFindings" xml:space="preserve"><value>Ευρήματα διαμόρφωσης</value></data>
+  <data name="DiagRptNoFindings" xml:space="preserve"><value>Δεν βρέθηκαν προβλήματα διαμόρφωσης.</value></data>
+  <data name="DiagRptSystemSettings" xml:space="preserve"><value>Ρυθμίσεις συστήματος</value></data>
+  <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>Ρυθμίσεις παρακολούθησης</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Προφίλ embedding</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Πάροχοι embedding</value></data>
+  <data name="DiagRptDatabase" xml:space="preserve"><value>Βάση δεδομένων</value></data>
+  <data name="DiagRptReachable" xml:space="preserve"><value>Προσβάσιμη</value></data>
+  <data name="DiagRptDatabaseSize" xml:space="preserve"><value>Μέγεθος βάσης</value></data>
+  <data name="DiagRptStorage" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="DiagRptDataVolume" xml:space="preserve"><value>Τόμος δεδομένων (ελεύθερο / σύνολο)</value></data>
+  <data name="DiagRptProjects" xml:space="preserve"><value>Έργα</value></data>
+  <data name="DiagRptNoProjects" xml:space="preserve"><value>Δεν υπάρχουν έργα.</value></data>
+  <data name="DiagRptRecentRuns" xml:space="preserve"><value>Πρόσφατες εκτελέσεις ευρετηρίασης</value></data>
+  <data name="DiagRptNoRuns" xml:space="preserve"><value>Καμία εκτέλεση ευρετηρίασης τις τελευταίες 30 ημέρες.</value></data>
+  <data name="DiagRptOpenAlerts" xml:space="preserve"><value>Ανοιχτές ειδοποιήσεις</value></data>
+  <data name="DiagRptNoAlerts" xml:space="preserve"><value>Δεν υπάρχουν ανοιχτές ειδοποιήσεις.</value></data>
+  <data name="DiagRptCurrent" xml:space="preserve"><value>Τρέχουσες τιμές</value></data>
+  <data name="DiagRptChartsHint" xml:space="preserve"><value>Ωριαίοι μέσοι όροι (γραμμή) και μέγιστα (σκίαση) των τελευταίων 7 ημερών.</value></data>
+  <data name="DiagRptNoHistory" xml:space="preserve"><value>Δεν έχει καταγραφεί ακόμη ιστορικό πόρων.</value></data>
+  <data name="DiagRptGpus" xml:space="preserve"><value>GPU</value></data>
+  <data name="DiagRptNoGpus" xml:space="preserve"><value>Δεν αναφέρθηκε GPU.</value></data>
+  <data name="DiagRptModels" xml:space="preserve"><value>Μοντέλα</value></data>
+  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>Μη διαθέσιμο σε αυτόν τον κεντρικό υπολογιστή.</value></data>
+  <data name="DiagRptNoPlugins" xml:space="preserve"><value>Δεν βρέθηκαν πρόσθετα.</value></data>
+  <data name="DiagRptNoErrors" xml:space="preserve"><value>Δεν υπάρχουν πρόσφατα σφάλματα.</value></data>
+  <data name="DiagRptErrorsShown" xml:space="preserve"><value>Εμφανίζονται τα {0} πιο πρόσφατα από {1} σφάλματα· το πακέτο ZIP τα περιέχει όλα.</value></data>
+  <data name="DiagRptYes" xml:space="preserve"><value>Ναι</value></data>
+  <data name="DiagRptNo" xml:space="preserve"><value>Όχι</value></data>
+  <data name="DiagRptName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="DiagRptValue" xml:space="preserve"><value>Τιμή</value></data>
+  <data name="DiagRptCpu" xml:space="preserve"><value>CPU (όλος ο υπολογιστής)</value></data>
+  <data name="DiagRptProcessCpu" xml:space="preserve"><value>CPU (ContextIndex)</value></data>
+  <data name="DiagRptMemory" xml:space="preserve"><value>Μνήμη σε χρήση</value></data>
+  <data name="DiagRptDiskActive" xml:space="preserve"><value>Χρόνος δραστηριότητας δίσκου</value></data>
+  <data name="DiagRptGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DiagRptTemperature" xml:space="preserve"><value>Θερμότερος αισθητήρας</value></data>
+  <data name="DiagRptAverage" xml:space="preserve"><value>Μέσος όρος</value></data>
+  <data name="DiagRptMaximum" xml:space="preserve"><value>Μέγιστο</value></data>
 </root>
