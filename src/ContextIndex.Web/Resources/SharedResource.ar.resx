@@ -4135,4 +4135,17 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>لم يُعثر على المستخدم.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>إدارة الإشعارات مقصورة على المسؤولين.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>سجّل الدخول بحساب المستخدم الخاص بك لإدارة إشعاراتك.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>اللغات المدعومة</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>كل اللغات التي يتعرّف عليها ContextIndex ومدى عمق تحليلها. أنواع الملفات التي تُفهرس تُحدَّد في الإعدادات:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>أنواع الملفات في الإعدادات</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>التحليل</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>الامتدادات وأسماء الملفات</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>كامل (دلالي)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>بنيوي</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>إعدادات</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>نص</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>تحليل بمستوى المترجم: الأنواع والأعضاء والمراجع والاستدعاءات.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>التعريفات بأسطرها بالضبط، والاستيرادات والوراثة؛ تقسيم حسب التعريفات.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>تقسيم حسب مسارات المفاتيح (مثل services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>تقسيم حسب الفقرات والعناوين.</value></data>
 </root>

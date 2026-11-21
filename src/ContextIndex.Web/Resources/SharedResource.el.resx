@@ -4135,4 +4135,17 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Ο χρήστης δεν βρέθηκε.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να διαχειρίζονται τις ειδοποιήσεις.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Υποστηριζόμενες γλώσσες</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Όλες οι γλώσσες που αναγνωρίζει το ContextIndex και πόσο βαθιά τις αναλύει. Ποιοι τύποι αρχείων ευρετηριάζονται ορίζεται στις ρυθμίσεις:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Ανάλυση</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Επεκτάσεις και ονόματα αρχείων</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Πλήρης (σημασιολογική)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Δομική</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Ανάλυση επιπέδου μεταγλωττιστή: τύποι, μέλη, αναφορές και κλήσεις.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Δηλώσεις με ακριβείς γραμμές, εισαγωγές και κληρονομικότητα· τμήματα κατά τις δηλώσεις.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Τμήματα κατά τις διαδρομές κλειδιών (π.χ. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Τμήματα κατά παραγράφους και επικεφαλίδες.</value></data>
 </root>

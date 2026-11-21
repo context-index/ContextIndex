@@ -4135,4 +4135,17 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>L'utilisateur est introuvable.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Seuls les administrateurs peuvent gérer les notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Connectez-vous avec votre compte utilisateur pour gérer vos notifications.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Langages pris en charge</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Tous les langages reconnus par ContextIndex et la profondeur de leur analyse. Les types de fichiers indexés se règlent dans les paramètres :</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Types de fichiers dans les paramètres</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Analyse</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Extensions et noms de fichiers</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Complète (sémantique)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Structurelle</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Analyse de niveau compilateur : types, membres, références et appels.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Déclarations avec leurs lignes exactes, imports et héritage ; segments alignés sur les déclarations.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segments selon les chemins de clés (p. ex. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segments par paragraphes et titres.</value></data>
 </root>
