@@ -135,22 +135,50 @@ public sealed class ChatThinkUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void The_model_chip_shows_the_capability_and_says_when_answers_take_longer()
+    public void The_model_chip_shows_the_capabilities_as_icons_and_says_when_answers_take_longer()
     {
         var cut = context.Render<ChatModelChip>(p => p.Add(c => c.Model, Qwen3).Add(c => c.ThinkOn, false));
         var chip = One(cut, "[data-testid=chat-model-chip]");
         Assert.Contains("Qwen3 4B (Q4_K_M)", chip.TextContent, StringComparison.Ordinal);
-        Assert.Equal("switchable", One(cut, "[data-testid=model-capability]").GetAttribute("data-capability"));
+        // Icons, no capability text: the outline lightbulb (Think off) and the wrench, each with its words as aria-label and tooltip.
+        Assert.DoesNotContain("Can think (switchable)", chip.TextContent, StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=model-capability]"));
+        var think = One(cut, "[data-testid=model-capability-think]");
+        Assert.Equal("off", think.GetAttribute("data-think"));
+        Assert.Equal("img", think.GetAttribute("role"));
+        Assert.Equal("Can think step by step — Think is off", think.GetAttribute("aria-label"));
+        Assert.Equal("Can think step by step — Think is off", TooltipOf(cut, think));
+        Assert.Equal("Can use project data", One(cut, "[data-testid=model-capability-tools]").GetAttribute("aria-label"));
         Assert.Empty(All(cut, "[data-testid=chat-think-slower]"));
         Assert.NotNull(One(cut, ".ci-assistant-mark[data-variant=simplified]"));
 
+        // Think on: the filled lightbulb.
         cut.Render(p => p.Add(c => c.ThinkOn, true));
+        Assert.Equal("on", One(cut, "[data-testid=model-capability-think]").GetAttribute("data-think"));
+        Assert.Equal("Thinks step by step — Think is on", One(cut, "[data-testid=model-capability-think]").GetAttribute("aria-label"));
         Assert.Contains("answers take longer", One(cut, "[data-testid=chat-think-slower]").TextContent, StringComparison.Ordinal);
 
-        // A model that cannot think says so; no "slower" note.
-        cut.Render(p => p.Add(c => c.Model, Gemma));
-        Assert.Equal("none", One(cut, "[data-testid=model-capability]").GetAttribute("data-capability"));
+        // A model that always thinks: filled, whatever Think says.
+        cut.Render(p => p.Add(c => c.Model, DeepSeek).Add(c => c.ThinkOn, false));
+        Assert.Equal("always", One(cut, "[data-testid=model-capability-think]").GetAttribute("data-think"));
+        Assert.Equal("Thinks always", One(cut, "[data-testid=model-capability-think]").GetAttribute("aria-label"));
+
+        // A model that cannot think: no lightbulb, screen readers hear it; no "slower" note, no wrench.
+        cut.Render(p => p.Add(c => c.Model, Gemma).Add(c => c.ThinkOn, true));
+        Assert.Empty(All(cut, "[data-testid=model-capability-think]"));
+        Assert.Empty(All(cut, "[data-testid=model-capability-tools]"));
+        Assert.Equal("Doesn't think step by step", One(cut, "[data-testid=model-capability-none]").TextContent.Trim());
+        Assert.Contains("visually-hidden", One(cut, "[data-testid=model-capability-none]").ClassList);
         Assert.Empty(All(cut, "[data-testid=chat-think-slower]"));
+    }
+
+    /// <summary>The text of the tooltip that describes an element (the Tooltip component: anchor with aria-describedby, role=tooltip bubble).</summary>
+    internal static string TooltipOf<T>(IRenderedComponent<T> cut, AngleSharp.Dom.IElement element) where T : Microsoft.AspNetCore.Components.IComponent
+    {
+        var anchor = element.Closest(".ci-tooltip-anchor") ?? throw new InvalidOperationException("No tooltip around the element.");
+        var bubble = One(cut, $"#{anchor.GetAttribute("aria-describedby")}");
+        Assert.Equal("tooltip", bubble.GetAttribute("role"));
+        return bubble.TextContent.Trim();
     }
 
     [Fact]

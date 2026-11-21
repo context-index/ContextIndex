@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Ο χρήστης δεν βρέθηκε.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να διαχειρίζονται τις ειδοποιήσεις.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Αναζητήθηκε η δομή του {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Δομή</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Υποέργα που βρέθηκαν στα ευρετηριασμένα αρχεία build (λύσεις, αρχεία έργων και πακέτων) και οι μεταξύ τους εξαρτήσεις.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της δομής.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Δεν βρέθηκαν υποέργα: δεν υπάρχουν ευρετηριασμένα αρχεία λύσης, έργου ή πακέτου για αυτό το έργο.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} υποέργα · {1} σημεία εισόδου · {2} έργα δοκιμών</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Χάρτης αρχιτεκτονικής</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Λύση</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Χώρος εργασίας</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} μέλη</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} αρχεία</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Εξαρτάται από</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Εμφάνιση όλων ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Κονσόλα</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Επιφάνεια εργασίας</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Κεντρικός υπολογιστής εφαρμογής</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Δοκιμές</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Βιβλιοθήκη</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Υποστηριζόμενες γλώσσες</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Όλες οι γλώσσες που αναγνωρίζει το ContextIndex και πόσο βαθιά τις αναλύει. Ποιοι τύποι αρχείων ευρετηριάζονται ορίζεται στις ρυθμίσεις:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
@@ -4175,6 +4197,42 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Επιλέξτε μοντέλο</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Ακολουθεί το προεπιλεγμένο μοντέλο</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Φορτωμένο σε {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Φορτωμένο στη CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Φορτωμένο</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Αποφόρτωση…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Απέτυχε: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Εκτελείται σε εξωτερικό endpoint ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Μη φορτωμένο — φορτώνεται αυτόματα όταν στείλετε</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Μη φορτωμένο — η αυτόματη φόρτωση είναι απενεργοποιημένη</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>περίπου {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 συνομιλία τη φορά</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} συνομιλίες ταυτόχρονα μόλις φορτωθεί</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Φορτώνεται πρώτα (περίπου {0} δ) και μετά απαντά</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Φορτώνεται πρώτα και μετά απαντά</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Πρέπει πρώτα να το φορτώσει ένας διαχειριστής</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Οι απαντήσεις ξεκινούν μόλις ολοκληρωθεί η φόρτωση</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Αποφορτώνεται — μια ερώτηση θα περίμενε</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Απασχολημένο (1 συνομιλία τη φορά) — θα περιμένατε (θέση {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Απασχολημένο (1 συνομιλία τη φορά) — θα περιμένατε ({0} σε αναμονή, θέση {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>Και οι {0} συνομιλίες απασχολημένες — θα περιμένατε (θέση {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>Και οι {0} συνομιλίες απασχολημένες — θα περιμένατε ({1} σε αναμονή, θέση {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>Το όριο του διακομιστή των {0} ταυτόχρονων απαντήσεων συμπληρώθηκε — θα περιμένατε</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 από {0} συνομιλίες ελεύθερη — η τελευταία, οι απαντήσεις ξεκινούν αμέσως</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Ελεύθερο — οι απαντήσεις ξεκινούν αμέσως (1 συνομιλία τη φορά)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} από {1} συνομιλίες ελεύθερες — οι απαντήσεις ξεκινούν αμέσως</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Σκέφτεται πάντα</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Μπορεί να χρησιμοποιεί δεδομένα του έργου</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Μη διαθέσιμο</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Ελεύθερο τώρα: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Αυτό το μοντέλο απαντά αμέσως — μεταβείτε σε αυτό</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Σκέφτεται βήμα προς βήμα — η Σκέψη είναι ενεργή</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Μπορεί να σκεφτεί βήμα προς βήμα — η Σκέψη είναι ανενεργή</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Δεν σκέφτεται βήμα προς βήμα</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>Συσκευή</value></data>
   <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Αυτόματα (γενική επιλογή)</value></data>

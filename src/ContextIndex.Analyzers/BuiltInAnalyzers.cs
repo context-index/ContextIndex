@@ -27,7 +27,7 @@ public static class BuiltInAnalyzers
         new ConfigFileAnalyzer(),
     ];
 
-    public static IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers() => [new CSharpCorpusAnalyzer()];
+    public static IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers() => [new CSharpCorpusAnalyzer(), new Manifests.BuildManifestAnalyzer()];
 
     public static IReadOnlyList<IDiagramParser> DiagramParsers() => [new MermaidDiagramParser()];
 

@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Der Benutzer wurde nicht gefunden.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Nur Administratoren können Benachrichtigungen verwalten.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Melde dich mit deinem Benutzerkonto an, um deine Benachrichtigungen zu verwalten.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Struktur von {0} nachgeschlagen</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Struktur</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Unterprojekte aus den indexierten Build-Dateien (Solutions, Projekt- und Paketdateien) und wie sie voneinander abhängen.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Die Struktur konnte nicht geladen werden.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Keine Unterprojekte gefunden: Für dieses Projekt sind keine Solution-, Projekt- oder Paketdateien indexiert.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} Unterprojekte · {1} Einstiegspunkte · {2} Testprojekte</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Architekturkarte</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Solution</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} Mitglieder</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} Dateien</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Hängt ab von</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Alle {0} anzeigen</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Konsole</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>App</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>App-Host</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Tests</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Bibliothek</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Unterstützte Sprachen</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Alle Sprachen, die ContextIndex erkennt, und wie genau es sie analysiert. Welche Dateitypen indexiert werden, legst du in den Einstellungen fest:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Dateitypen in den Einstellungen</value></data>
@@ -4175,6 +4197,42 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Versionshinweise nachgeschlagen</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Versionshinweise nachgeschlagen: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Versionshinweise ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Modell wählen</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Folgt dem Standardmodell</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Geladen auf {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Auf der CPU geladen</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Geladen</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Wird entladen…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Fehlgeschlagen: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Laden fehlgeschlagen</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Läuft auf einem externen Endpunkt ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Nicht geladen – wird beim Senden automatisch geladen</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Nicht geladen – automatisches Laden ist aus</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>etwa {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 Chat gleichzeitig</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} Chats gleichzeitig, sobald es geladen ist</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Wird zuerst geladen (etwa {0} s), dann antwortet es</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Wird zuerst geladen, dann antwortet es</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Ein Administrator muss es zuerst laden</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Antworten starten, sobald es geladen ist</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Es wird gerade entladen – eine Frage müsste warten</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Belegt (1 Chat gleichzeitig) – du müsstest warten (Position {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Belegt (1 Chat gleichzeitig) – du müsstest warten ({0} in der Warteschlange, Position {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>Alle {0} Chats belegt – du müsstest warten (Position {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>Alle {0} Chats belegt – du müsstest warten ({1} in der Warteschlange, Position {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>Die Grenze des Servers von {0} Antwort(en) gleichzeitig ist erreicht – du müsstest warten</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 von {0} Chats frei – der letzte, Antworten starten sofort</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Frei – Antworten starten sofort (1 Chat gleichzeitig)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} von {1} Chats frei – Antworten starten sofort</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Denkt immer</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Kann Projektdaten nutzen</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Nicht verfügbar</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Jetzt frei: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Dieses Modell antwortet sofort – wechsle dazu</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Denkt Schritt für Schritt – Denken ist an</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Kann Schritt für Schritt denken – Denken ist aus</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Denkt nicht Schritt für Schritt</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>Gerät</value></data>
   <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automatisch (globale Wahl)</value></data>

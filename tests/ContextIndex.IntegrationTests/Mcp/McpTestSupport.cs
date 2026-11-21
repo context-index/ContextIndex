@@ -11,7 +11,7 @@ internal static class McpTestSupport
     [
         "search_knowledge", "get_document", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
         "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
-        "get_architecture_map", "get_file_dependencies", "get_cross_project_map",
+        "get_architecture_map", "get_file_dependencies", "get_cross_project_map", "get_project_structure",
     ];
 
     /// <summary>Required arguments per tool (from the JSON input schema).</summary>
@@ -31,6 +31,7 @@ internal static class McpTestSupport
         ["get_architecture_map"] = [],
         ["get_file_dependencies"] = ["projectId", "path"],
         ["get_cross_project_map"] = [],
+        ["get_project_structure"] = [],
     };
 
     public static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -195,6 +196,16 @@ internal static class McpTestSupport
         Assert.Equal("shop-docs", info.GetProperty("id").GetString());
         Assert.True(info.GetProperty("documents").GetInt64() >= 1);
         Assert.Contains("shop-db", info.GetProperty("linkedProjects").EnumerateArray().Select(e => e.GetString()));
+        Assert.Contains("get_project_structure", info.GetProperty("subProjects").GetProperty("hint").GetString());
+
+        // get_project_structure: the example corpus has no build manifests; the folder tree and source folders are still described.
+        var structure = await CallOkAsync(client, "get_project_structure", new() { ["projectId"] = "shop-backend" });
+        var backend = Assert.Single(structure.GetProperty("projects").EnumerateArray());
+        Assert.Equal("shop-backend", backend.GetProperty("projectId").GetString());
+        Assert.Equal(0, backend.GetProperty("subProjectCount").GetInt32());
+        Assert.Equal("src", Assert.Single(backend.GetProperty("sourceFolders").EnumerateArray()).GetProperty("name").GetString());
+        Assert.Contains(backend.GetProperty("folderTree").EnumerateArray(), f => f.GetProperty("path").GetString() == "src");
+        Assert.NotEmpty(backend.GetProperty("notes").EnumerateArray());
 
         // get_indexing_status
         var status = await CallOkAsync(client, "get_indexing_status", new() { ["projectId"] = "shop-db" });

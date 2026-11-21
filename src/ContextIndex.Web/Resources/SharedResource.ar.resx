@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>لم يُعثر على المستخدم.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>إدارة الإشعارات مقصورة على المسؤولين.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>سجّل الدخول بحساب المستخدم الخاص بك لإدارة إشعاراتك.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>تم البحث عن بنية {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>البنية</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>المشاريع الفرعية الموجودة في ملفات البناء المفهرسة (الحلول وملفات المشاريع والحزم) وكيف يعتمد بعضها على بعض.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>تعذّر تحميل البنية.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>لم يتم العثور على مشاريع فرعية: لا توجد ملفات حلول أو مشاريع أو حزم مفهرسة لهذا المشروع.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} مشاريع فرعية · {1} نقاط دخول · {2} مشاريع اختبار</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>خريطة البنية المعمارية</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>حل</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>مساحة عمل</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} أعضاء</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} ملفات</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>يعتمد على</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>عرض الكل ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>عرض أقل</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>ويب</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>عامل خلفية</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>وحدة تحكم</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>سطح المكتب</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>مضيف التطبيق</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>اختبارات</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>مكتبة</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>اللغات المدعومة</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>كل اللغات التي يتعرّف عليها ContextIndex ومدى عمق تحليلها. أنواع الملفات التي تُفهرس تُحدَّد في الإعدادات:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>أنواع الملفات في الإعدادات</value></data>
@@ -4175,6 +4197,42 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>اختر نموذجًا</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>يتبع النموذج الافتراضي</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>محمَّل على {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>محمَّل على المعالج (CPU)</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>محمَّل</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>جارٍ إلغاء التحميل…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>فشل: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>يعمل على نقطة اتصال خارجية ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>غير محمَّل — يُحمَّل تلقائيًا عند الإرسال</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>غير محمَّل — التحميل التلقائي متوقف</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>نحو {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>محادثة واحدة في كل مرة</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} محادثات في الوقت نفسه بعد التحميل</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>يُحمَّل أولًا (نحو {0} ث)، ثم يجيب</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>يُحمَّل أولًا، ثم يجيب</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>يجب أن يحمّله مسؤول أولًا</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>تبدأ الإجابات بعد اكتمال التحميل</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>يجري إلغاء تحميله — سينتظر السؤال</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>مشغول (محادثة واحدة في كل مرة) — ستنتظر (الترتيب {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>مشغول (محادثة واحدة في كل مرة) — ستنتظر ({0} في قائمة الانتظار، الترتيب {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>كل المحادثات الـ{0} مشغولة — ستنتظر (الترتيب {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>كل المحادثات الـ{0} مشغولة — ستنتظر ({1} في قائمة الانتظار، الترتيب {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>بلغ الخادم حدَّه من الإجابات المتزامنة ({0}) — ستنتظر</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>محادثة واحدة حرة من {0} — الأخيرة، تبدأ الإجابات فورًا</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>متاح — تبدأ الإجابات فورًا (محادثة واحدة في كل مرة)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} من {1} محادثات حرة — تبدأ الإجابات فورًا</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>يفكّر دائمًا</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>يمكنه استخدام بيانات المشروع</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>متاح الآن: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>هذا النموذج يجيب فورًا — انتقل إليه</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>يفكّر خطوة بخطوة — التفكير مفعّل</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>يمكنه التفكير خطوة بخطوة — التفكير متوقف</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>لا يفكّر خطوة بخطوة</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>الجهاز</value></data>
   <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>تلقائي (الاختيار العام)</value></data>

@@ -20,6 +20,7 @@ public static class KnowledgeModule
         services.TryAddScoped<GraphService>();
         services.TryAddScoped<TableDetailsService>();
         services.TryAddScoped<ProjectInfoService>();
+        services.TryAddScoped<ProjectStructureService>();
         services.AddMemoryCache();
         services.TryAddScoped<GraphExplorerService>();
         return services;

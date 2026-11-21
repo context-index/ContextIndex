@@ -77,6 +77,13 @@ and are not re-analyzed. `.env` files, keys and credential files are no longer i
 already indexed copies are removed by the next run. To keep the previous behaviour, remove the new extensions under
 *Settings → Code extensions* or give the folder its own extension list.
 
+Versions with the build manifest analyzer (defaults revision 2) add the manifest extensions (`.csproj`, `.fsproj`, `.vbproj`, `.props`,
+`.targets`, `.sln`, `.slnx`) to the stored code extensions once; `go.mod`, `go.work` and `pom.xml` are indexed as well-known file names in
+code and mixed folders. The next run of a project adds these files and analyzes the existing `package.json`, `Cargo.toml`,
+`pyproject.toml`, `pubspec.yaml` and Gradle files once more (their fingerprint includes the new analyzer); no other file is re-analyzed.
+`nuget.config` and other package-manager credential files are no longer indexed. Run *Index now* to see the sub-projects of an existing
+project right away ([ANALYZERS.md](ANALYZERS.md#build-manifests-and-project-structure)).
+
 ## Upgrade procedures
 
 Check first: `contextindex migrate status` shows applied, pending and unknown migrations and project databases with an old schema version

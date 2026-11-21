@@ -126,14 +126,14 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
     {
         await ResetAsync();
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(FakeResidentChatBackend.Alpha);
         await AskAsync(Page, "hold: the first question takes the only slot");
         await EventuallyAsync(() => Task.FromResult(Fixture.Runtime.Load.Active), active => active == 1, "the first answer runs");
         var second = await OpenAsync("/chat");
-        await second.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(second, FakeResidentChatBackend.Alpha);
         await AskAsync(second, "hold: the second waits");
         var third = await OpenAsync("/chat");
-        await third.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(third, FakeResidentChatBackend.Alpha);
         await AskAsync(third, "hold: the third waits behind it");
 
         await Expect(second.GetByTestId("chat-phase")).ToHaveTextAsync("Waiting for a free chat slot on Alpha 4B (position 1)", new() { Timeout = 20_000 });
@@ -199,10 +199,10 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         });
         await LoadAsync(FakeResidentChatBackend.Beta);
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(FakeResidentChatBackend.Alpha);
         await AskAsync(Page, "hold: explain the order service");
         var waiting = await OpenAsync("/chat");
-        await waiting.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(waiting, FakeResidentChatBackend.Alpha);
         await AskAsync(waiting, "hold: and the refunds");
         await Expect(waiting.GetByTestId("chat-queue-hint")).ToBeVisibleAsync(new() { Timeout = 20_000 });
 
@@ -246,7 +246,7 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await waiting.SetViewportSizeAsync(390, 844);
         await waiting.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fchat");
         await WaitForInteractiveAsync(waiting);
-        await waiting.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(waiting, FakeResidentChatBackend.Alpha);
         await AskAsync(waiting, "سؤال ينتظر");
         await Expect(waiting.GetByTestId("chat-queue-hint")).ToBeVisibleAsync(new() { Timeout = 20_000 });
         await waiting.WaitForTimeoutAsync(400);

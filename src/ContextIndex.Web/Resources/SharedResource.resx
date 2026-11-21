@@ -4147,6 +4147,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>The user was not found.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Only administrators can manage notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Sign in with your user account to manage your notifications.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Looked up the structure of {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Structure</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Sub-projects found in the indexed build manifests (solutions, project and package files) and how they depend on each other.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>The structure could not be loaded.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>No sub-projects found: no solution, project or package files are indexed for this project.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} sub-projects · {1} entry points · {2} test projects</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Architecture map</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Solution</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} members</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} files</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Depends on</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Show all {0}</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Show fewer</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Console</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>App</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>App host</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Tests</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Supported languages</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Every language ContextIndex recognizes and how deeply it analyzes it. Which file types are indexed is set in the settings:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>File types in the settings</value></data>
@@ -4187,6 +4209,43 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Looked up the release notes</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Looked up the release notes: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Release notes ({0})</value></data>
+  <!-- Chat model picker (ChatModelPicker, ModelPickerInfo) and the capability icons of the composer (ModelCapabilityIcons) -->
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Choose a model</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Follows the default model</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Loaded on {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Loaded on the CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Loaded</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Unloading…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Loading failed</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Runs on an external endpoint ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Not loaded — loads automatically when you send</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Not loaded — automatic loading is off</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>about {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 chat at a time</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} chats at a time once loaded</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Loads first (about {0} s), then answers</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Loads first, then answers</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>An administrator has to load it first</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Answers start once it has loaded</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>It is being unloaded — a question would wait</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Busy (1 chat at a time) — you would wait (position {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Busy (1 chat at a time) — you would wait ({0} in queue, position {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>All {0} chats busy — you would wait (position {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>All {0} chats busy — you would wait ({1} in queue, position {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>The server's limit of {0} answer(s) at a time is reached — you would wait</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 of {0} chats free — the last one, answers start immediately</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Free — answers start immediately (1 chat at a time)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} of {1} chats free — answers start immediately</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Thinks always</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Can use project data</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Free now: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>This model answers immediately — switch to it</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Thinks step by step — Think is on</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Can think step by step — Think is off</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Doesn't think step by step</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>Device</value></data>
   <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automatic (global choice)</value></data>
