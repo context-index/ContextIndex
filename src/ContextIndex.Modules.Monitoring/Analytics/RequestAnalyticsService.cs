@@ -154,16 +154,16 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         var (endpointRows, _) = await IsLargeAsync(range, [RequestChannels.McpHttp], endpointQuery, cancellationToken)
             ? (await CollapsedAsync(range, [RequestChannels.McpHttp], endpointQuery, "status", cancellationToken), false)
             : await LoadAsync(range, [RequestChannels.McpHttp], endpointQuery, cancellationToken);
-        // A large tier was collapsed by the tool analytics' dimension: each breakdown is aggregated in the database by its own one.
-        var collapsed = toolRows.Count > 0 && toolRows[0].Collapsed;
-        async Task<List<Row>> By(string dimension) => collapsed
-            ? (await CollapsedAsync(range, [RequestChannels.Mcp], query, dimension, cancellationToken)).Where(r => r.Key is not null).ToList()
+        // A large tier was collapsed by the tool analytics' dimension: the breakdowns (whole range, no time series) are read in one
+        // more database aggregate over the breakdown dimensions, whose size depends on the distinct callers, not on the days.
+        var breakdown = toolRows.Count > 0 && toolRows[0].Collapsed
+            ? await BreakdownAsync(range, [RequestChannels.Mcp], query, cancellationToken)
             : toolRows;
-        var byTransport = await By("transport");
-        var byCaller = (await By("caller")).Where(r => collapsed ? !r.Key!.StartsWith("user:", StringComparison.Ordinal) : r.Metric.ClientId is not null || r.Metric.ApiKeyId is not null).ToList();
-        var byLabel = (await By("clientLabel")).Where(r => collapsed || r.Metric.ClientLabel is not null).ToList();
-        var byUser = (await By("user")).Where(r => collapsed || r.Metric.UserId is not null).ToList();
-        var byProject = (await By("project")).Where(r => collapsed || r.Metric.ProjectId is not null).ToList();
+        var byCaller = breakdown.Where(r => r.Metric.ClientId is not null || r.Metric.ApiKeyId is not null).ToList();
+        var byLabel = breakdown.Where(r => r.Metric.ClientLabel is not null).ToList();
+        var byUser = breakdown.Where(r => r.Metric.UserId is not null).ToList();
+        var byProject = breakdown.Where(r => r.Metric.ProjectId is not null).ToList();
+        var byTransport = breakdown;
         var recentFrom = Resolution.Floor(DateTimeOffset.UtcNow.AddMinutes(-5), Resolution.Minute);
         var recent = await db.RequestMetrics.AsNoTracking()
             .Where(r => r.ResolutionMinutes == Resolution.Minute && r.BucketStart >= recentFrom
@@ -317,6 +317,44 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
             }, merged, a.Key, Collapsed: true));
         }
         return rows;
+    }
+
+    /// <summary>
+    /// The MCP breakdown dimensions (transport, caller, client label, user, project) of a large tier aggregated in the database over
+    /// the whole range; the rows carry those dimensions, so the usual grouping applies.
+    /// </summary>
+    private async Task<List<Row>> BreakdownAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query, CancellationToken cancellationToken)
+    {
+        var aggregates = await Filter(range, channels, query)
+            .GroupBy(r => new { r.Transport, r.ClientId, r.ApiKeyId, r.UserId, r.ClientLabel, r.ProjectId })
+            .Select(x => new
+            {
+                x.Key.Transport, x.Key.ClientId, x.Key.ApiKeyId, x.Key.UserId, x.Key.ClientLabel, x.Key.ProjectId,
+                Count = x.Sum(r => r.Count), Failures = x.Sum(r => r.Failures), Timeouts = x.Sum(r => r.Timeouts), Cancellations = x.Sum(r => r.Cancellations),
+                RateLimited = x.Sum(r => r.RateLimited), AuthFailures = x.Sum(r => r.AuthFailures), DurationSumMs = x.Sum(r => r.DurationSumMs),
+                DurationMaxMs = x.Max(r => r.DurationMaxMs), RequestBytes = x.Sum(r => r.RequestBytes), ResponseBytes = x.Sum(r => r.ResponseBytes),
+                EstimatedTokens = x.Sum(r => r.EstimatedTokens), Histograms = string.Join(";", x.Select(r => r.Histogram)),
+            })
+            .ToListAsync(cancellationToken);
+        return aggregates.Select(a => new Row(new RequestMetric
+        {
+            Transport = a.Transport, ClientId = a.ClientId, ApiKeyId = a.ApiKeyId, UserId = a.UserId, ClientLabel = a.ClientLabel, ProjectId = a.ProjectId,
+            Count = a.Count, Failures = a.Failures, Timeouts = a.Timeouts, Cancellations = a.Cancellations, RateLimited = a.RateLimited, AuthFailures = a.AuthFailures,
+            DurationSumMs = a.DurationSumMs, DurationMaxMs = a.DurationMaxMs, RequestBytes = a.RequestBytes, ResponseBytes = a.ResponseBytes,
+            EstimatedTokens = a.EstimatedTokens,
+        }, Merge(a.Histograms))).ToList();
+    }
+
+    /// <summary>The sum of the histograms concatenated by the database (separated by ';').</summary>
+    private static long[] Merge(string? histograms)
+    {
+        var merged = new long[LatencyHistogram.BoundsMs.Length + 1];
+        foreach (var part in (histograms ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parsed = LatencyHistogram.Parse(part);
+            for (var i = 0; i < merged.Length; i++) merged[i] += parsed[i];
+        }
+        return merged;
     }
 
     /// <summary>Distinct callers (OAuth client, API key or user) of a large tier, counted in the database.</summary>

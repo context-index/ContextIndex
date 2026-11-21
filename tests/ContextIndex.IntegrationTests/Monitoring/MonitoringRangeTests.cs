@@ -267,6 +267,13 @@ public sealed class MonitoringRangeTests
                     };
                     db.RequestMetrics.Add(row);
                     expected.Add(row);
+                    db.RequestMetrics.Add(new RequestMetric
+                    {
+                        ResolutionMinutes = row.ResolutionMinutes, BucketStart = row.BucketStart, Instance = row.Instance, Channel = RequestChannels.Mcp,
+                        Transport = c % 2 == 0 ? "http" : "stdio", Operation = "tool" + (c % 6), StatusCode = 200, UserId = row.UserId, ApiKeyId = row.ApiKeyId,
+                        ClientLabel = c % 4 == 0 ? "label" + (c % 3) : null, ProjectId = c % 5 == 0 ? "p" + (c % 2) : null, Count = row.Count, DurationSumMs = row.DurationSumMs,
+                        DurationMaxMs = row.DurationMaxMs, Histogram = row.Histogram,
+                    });
                 }
             }
             await db.SaveChangesAsync();
@@ -296,8 +303,22 @@ public sealed class MonitoringRangeTests
             Assert.Equal([("200", expected.Where(r => r.StatusCode == 200).Sum(r => r.Count)), ("500", expected.Where(r => r.StatusCode == 500).Sum(r => r.Count))],
                 analytics.StatusCodes.Select(s => (s.Name, s.Count)).Order());
         }
-        var mcpLike = await env.WithScopeAsync(sp => sp.GetRequiredService<RequestAnalyticsService>().GetAsync(new RequestQuery { Range = "1y", GroupBy = "user", MaxGroups = 1000 }, CancellationToken.None));
-        Assert.Equal(20, mcpLike.Groups.Count);
+        var byUser = await env.WithScopeAsync(sp => sp.GetRequiredService<RequestAnalyticsService>().GetAsync(new RequestQuery { Range = "1y", GroupBy = "user", MaxGroups = 1000 }, CancellationToken.None));
+        Assert.Equal(20, byUser.Groups.Count);
+
+        // MCP on a large tier: tools collapsed by tool, breakdowns from one aggregate over the whole range.
+        var mcp = await env.WithScopeAsync(sp => sp.GetRequiredService<RequestAnalyticsService>().GetMcpAsync(new RequestQuery { Range = "1y", MaxGroups = 1000 }, CancellationToken.None));
+        var total = expected.Sum(r => r.Count);
+        Assert.Equal(total, mcp.Tools.Totals.Requests);
+        Assert.Equal(6, mcp.Tools.Groups.Count);
+        Assert.Equal(["http", "stdio"], mcp.ByTransport.Select(g => g.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(total, mcp.ByTransport.Sum(g => g.Stats.Requests));
+        Assert.Equal(20, mcp.ByUser.Count);
+        Assert.Equal(3, mcp.ByClientLabel.Count);
+        Assert.Equal(2, mcp.ByProject.Count);
+        Assert.All(mcp.ByClient, g => Assert.StartsWith("api-key:", g.Key, StringComparison.Ordinal));
+        Assert.Equal(expected.Where(r => r.ApiKeyId is not null).Sum(r => r.Count), mcp.ByClient.Sum(g => g.Stats.Requests));
+        Assert.Equal(reference.P95Ms, mcp.Tools.Totals.P95Ms);
     }
 
     [Theory]
