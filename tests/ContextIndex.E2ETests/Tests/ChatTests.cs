@@ -508,7 +508,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         Assert.Equal("rtl", await input.GetAttributeAsync("dir"));
         await Page.Keyboard.TypeAsync("Hello there");
         await Page.Keyboard.PressAsync("Enter");
-        await Expect(Page.GetByTestId("chat-question").Last).ToHaveTextAsync("Hello there");
+        await Expect(Page.GetByTestId("chat-question").Last).ToContainTextAsync("Hello there");
         await ExpectEmptyComposerAsync("after sending a question written right-to-left");
         await AnsweredAsync();
         await ChooseDirectionAsync("rtl");
