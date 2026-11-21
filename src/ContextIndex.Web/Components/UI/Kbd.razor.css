@@ -10,4 +10,7 @@
     color: var(--ci-text-2);
     background: var(--ci-surface);
     white-space: nowrap;
+    /* Never stretched by a column flex container (e.g. an empty state): a key is as wide as its label. */
+    flex: none;
+    align-self: center;
 }
