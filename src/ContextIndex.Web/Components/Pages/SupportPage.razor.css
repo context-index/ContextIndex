@@ -13,3 +13,7 @@
 .ci-sponsor-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ci-space-2) var(--ci-space-4); }
 .ci-sponsor-list-gold { font-size: 1.125rem; font-weight: 600; }
 .ci-sponsor-list-silver { font-size: 1rem; font-weight: 600; }
+.ci-support-icon-buymeacoffee { color: #0A0C10; background: #FFDD00; }
+.ci-support-icon-paypal { color: #1f6fd1; background: color-mix(in srgb, #1f6fd1 14%, transparent); }
+.ci-support-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--ci-space-2); }
+.ci-support-qr img { width: 144px; height: 144px; padding: 6px; border-radius: var(--ci-radius-md, 10px); background: #fff; border: 1px solid var(--ci-border); }
