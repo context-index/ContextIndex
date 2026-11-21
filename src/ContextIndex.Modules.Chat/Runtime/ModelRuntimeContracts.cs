@@ -262,6 +262,13 @@ public sealed record ModelRuntimeStatus
     public string? DevicePin { get; init; }
     /// <summary>The pinned GPU's name.</summary>
     public string? DevicePinName { get; init; }
+    /// <summary>
+    /// The model is loaded with another device setting than <see cref="DevicePin"/> (it was changed since): Reload applies it now; otherwise
+    /// the model is loaded again with it when it is next idle and used. Running answers are never interrupted for it.
+    /// </summary>
+    public bool DevicePending { get; init; }
+    /// <summary>The device setting the loaded model was loaded with (null: automatic, or not loaded).</summary>
+    public string? LoadedDevicePin { get; init; }
     /// <summary>The pinned GPU is missing or unusable: automatic placement is used (the reason and detail).</summary>
     public DevicePinNotice? PinNotice { get; init; }
     /// <summary>The placement strategy that made the current plan (<see cref="ResolvedPlacement.CoreStrategyId"/> for the built-in one).</summary>

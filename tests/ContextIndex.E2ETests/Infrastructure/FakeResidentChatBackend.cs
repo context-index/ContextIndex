@@ -46,12 +46,28 @@ public sealed class FakeResidentChatBackend : IChatBackend, IResidentModelBacken
     public Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken) =>
         LoadInstanceAsync(new ModelInstanceLoad(model, ModelInstances.Default, settings, slots, InstanceTarget.Automatic), cancellationToken);
 
+    /// <summary>The GPUs this fake offers the placement (none by default: then a pinned GPU is "missing" and the usual devices are used).</summary>
+    public List<GpuDevice> Gpus { get; } = [];
+
+    /// <summary>
+    /// Model name → the GPU it runs on instead of its pinned GPU, with the backend's reason and detail (the pinned GPU refused it at load, as
+    /// an integrated GPU does when the free system memory is too small).
+    /// </summary>
+    public Dictionary<string, (GpuDevice Device, string Reason, string Detail)> RunElsewhere { get; } = new(StringComparer.Ordinal);
+
+    private readonly Dictionary<string, GpuDevice> onGpu = new(StringComparer.Ordinal);
+
+    public Task<IReadOnlyList<DeviceBudget>> DeviceBudgetsAsync(ChatSettings settings, CancellationToken cancellationToken)
+    {
+        lock (sync) return Task.FromResult<IReadOnlyList<DeviceBudget>>(Gpus.Select(g => new DeviceBudget(g, 0, g.FreeMemoryBytes ?? g.MemoryBytes, g.Supported)).ToList());
+    }
+
     /// <summary>How long a load takes (150 ms by default).</summary>
     public TimeSpan LoadDuration { get; set; } = TimeSpan.FromMilliseconds(150);
     /// <summary>The load reports llama.cpp-like progress: alpha offloads to its "GPU", beta reads on the "CPU" (ticks every 40 ms); false: none.</summary>
     public bool ReportProgress { get; set; }
 
-    /// <summary>A model pinned to the CPU runs there (the placement says it is the pin); other targets use the model's usual device.</summary>
+    /// <summary>A model pinned to the CPU or a GPU runs there (the placement says it is the pin); other targets use the model's usual device.</summary>
     public async Task<ModelPlacement> LoadInstanceAsync(ModelInstanceLoad load, CancellationToken cancellationToken)
     {
         if (ReportProgress && load.Progress is { } progress)
@@ -71,7 +87,9 @@ public sealed class FakeResidentChatBackend : IChatBackend, IResidentModelBacken
         {
             loaded.Add(load.Model.Name);
             cpuPinned.Remove(load.Model.Name);
+            onGpu.Remove(load.Model.Name);
             if (load.Target.Kind == ContextIndex.Core.Plugins.PlacementKinds.Cpu) cpuPinned.Add(load.Model.Name);
+            if (load.Target is { Kind: ContextIndex.Core.Plugins.PlacementKinds.Device, Device: { } device }) onGpu[load.Model.Name] = device;
         }
         return Placement(load.Model)! with { Slots = load.Slots };
     }
@@ -89,6 +107,17 @@ public sealed class FakeResidentChatBackend : IChatBackend, IResidentModelBacken
             if (!loaded.Contains(model.Name)) return null;
             if (cpuPinned.Contains(model.Name))
                 return new ModelPlacement { Backend = GpuBackends.Cpu, RamBytes = 2_650L << 20, Threads = 8, ContextLength = 8192, Reason = GpuFallbackReasons.PinnedCpu, Pinned = true };
+            if (onGpu.TryGetValue(model.Name, out var gpu))
+            {
+                (GpuDevice Device, string Reason, string Detail)? elsewhere = RunElsewhere.TryGetValue(model.Name, out var other) ? other : null;
+                var used = elsewhere?.Device ?? gpu;
+                return new ModelPlacement
+                {
+                    Backend = GpuBackends.Vulkan, DeviceName = used.Name, DeviceId = used.StableId, DeviceKind = used.Kind, LayersOffloaded = 29, TotalLayers = 29,
+                    VramBytes = 2_200L << 20, VramMeasured = true, Threads = 4, ContextLength = 8192, Pinned = elsewhere is null,
+                    Notice = elsewhere?.Reason, NoticeDetail = elsewhere?.Detail,
+                };
+            }
             return model.Name == "alpha"
                 ? new ModelPlacement { Backend = GpuBackends.Vulkan, DeviceName = "Test GPU 8 GB", LayersOffloaded = 37, TotalLayers = 37, VramBytes = 3_100L << 20, VramMeasured = true, Threads = 4, ContextLength = 8192 }
                 : new ModelPlacement { Backend = GpuBackends.Cpu, RamBytes = 2_650L << 20, Threads = 8, ContextLength = 8192, Reason = GpuFallbackReasons.FewLayers };

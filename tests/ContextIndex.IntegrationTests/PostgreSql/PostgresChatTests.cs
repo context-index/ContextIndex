@@ -12,6 +12,9 @@ public sealed class PostgresChatTests(PostgresTestDatabase database) : IClassFix
     {
         public Task<ChatSettings> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(settings);
         public Task SaveAsync(ChatSettings value, string actor, string? actorId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task<(ChatSettings Previous, ChatSettings Saved)> UpdateAsync(Func<ChatSettings, ChatSettings> change, string actor, string? actorId,
+            CancellationToken cancellationToken = default) => Task.FromResult((settings, settings));
     }
 
     [PostgresFact]

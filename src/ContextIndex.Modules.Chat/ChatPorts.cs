@@ -9,6 +9,12 @@ public interface IChatSettingsStore
     Task<ChatSettings> GetAsync(CancellationToken cancellationToken = default);
     /// <summary>Validates, stores and audits the settings.</summary>
     Task SaveAsync(ChatSettings settings, string actor, string? actorId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Changes the stored settings atomically (one write at a time, also against <see cref="SaveAsync"/>): <paramref name="change"/> gets the
+    /// settings as stored now; its result is validated, stored and audited. Returns the settings before and after.
+    /// </summary>
+    Task<(ChatSettings Previous, ChatSettings Saved)> UpdateAsync(Func<ChatSettings, ChatSettings> change, string actor, string? actorId,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>Names of the encrypted chat secrets.</summary>

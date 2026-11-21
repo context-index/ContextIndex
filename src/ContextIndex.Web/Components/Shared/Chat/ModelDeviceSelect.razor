@@ -1,0 +1,164 @@
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* One model's own device on its card (administrators: the live panel's cards and the installed-models list): Automatic (the default GPU for
+   all models, with what that is now), CPU only, or one detected GPU by its stable identity with kind and free memory; unusable GPUs are
+   listed disabled with the reason, and a pinned GPU that is not detected stays selectable as "(not detected)". The page saves a change with
+   PUT /api/v1/admin/chat/models/{ref}/device (the same validation and audit as the settings form). For a loaded model it then offers
+   Reload (idle) or says that the change applies after the running answers; and when the model runs elsewhere than its pin it says where and
+   why, prominently. *@
+<div class="ci-mds" data-testid="model-device" data-model="@Model" data-value="@(Device ?? "")">
+    <Select TValue="string" Label="@(HideLabel ? L["AiDevFor", ModelName ?? Model].Value : L["AiPlDevice"].Value)" HideLabel="HideLabel" Value="@SelectedValue"
+            ValueChanged="ChangeAsync" Disabled="Busy" Id="@selectId" Class="ci-mds-field" data-testid="model-device-select">
+        <SelectOption Value="@("")">@L["AiDevAutomaticFollows", DefaultChoice]</SelectOption>
+        <SelectOption Value="@ModelDevicePins.Cpu">@L["AiPlCpuOnly"]</SelectOption>
+        @foreach (var gpu in Devices)
+        {
+            <SelectOption Value="@ModelDevicePins.Gpu(gpu)" Disabled="@(!gpu.Supported)">@GpuLabel(gpu)</SelectOption>
+        }
+        @if (MissingPin is { } missing)
+        {
+            <SelectOption Value="@Device">@L["AiPlDeviceMissingOption", missing]</SelectOption>
+        }
+    </Select>
+
+    @if (Mismatch is { } mismatch)
+    {
+        @* Pinned to one device but running on another (or the CPU): never silent. *@
+        <div class="ci-mds-mismatch" role="alert" data-testid="model-device-mismatch" data-reason="@mismatch.Reason">
+            <Icon Path="@Icons.Warning" Size="16" StrokeWidth="2" />
+            <span class="ci-mds-mismatch-text">
+                <strong dir="auto">@L["AiDevMismatch", mismatch.Pinned, mismatch.Running]</strong>
+                @* The reason, unless the card's pin notice right above already says it. *@
+                @if (!mismatch.Explained && mismatch.Reason is { } reason)
+                {
+                    <span> · @ReasonText(reason)</span>
+                }
+                @if (!mismatch.Explained && mismatch.Detail is { } detail)
+                {
+                    <span class="ci-mds-detail ci-xs" dir="auto">@detail</span>
+                }
+                <a href="@("#" + selectId)" class="ci-mds-link" data-testid="model-device-fix">@L["AiDevChange"]</a>
+            </span>
+        </div>
+    }
+
+    @if (Status is { DevicePending: true } pending)
+    {
+        @if (pending.Running > 0 || pending.State is ModelRuntimeStates.Generating or ModelRuntimeStates.Loading)
+        {
+            <p class="ci-mds-note" role="status" data-testid="model-device-after-answers">
+                <Icon Path="@Icons.Clock" Size="14" StrokeWidth="2" />
+                <span>@L["AiDevAfterAnswers"]</span>
+            </p>
+        }
+        else if (pending.State == ModelRuntimeStates.Ready)
+        {
+            <div class="ci-mds-note" role="status" data-testid="model-device-reload-prompt">
+                <Icon Path="@Icons.Refresh" Size="14" StrokeWidth="2" />
+                <span>@L["AiDevReloadPrompt"]</span>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" Disabled="Busy" Loading="Busy" OnClick="() => OnReload.InvokeAsync()"
+                        data-testid="model-device-reload">@L["AiDevReloadNow"]</Button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private readonly string selectId = UiIds.Next("model-device");
+
+    /// <summary>The model reference.</summary>
+    [Parameter, EditorRequired] public string Model { get; set; } = "";
+    /// <summary>The model's name (the hidden label in tables).</summary>
+    [Parameter] public string? ModelName { get; set; }
+    /// <summary>The stored device: null (automatic), <c>cpu</c> or <c>gpu:&lt;stable id&gt;</c>.</summary>
+    [Parameter] public string? Device { get; set; }
+    /// <summary>The pinned GPU's name (shown when it is not detected).</summary>
+    [Parameter] public string? DeviceName { get; set; }
+    /// <summary>The stored settings (the default GPU for all models).</summary>
+    [Parameter, EditorRequired] public ChatSettings Settings { get; set; } = new();
+    /// <summary>The detected GPUs.</summary>
+    [Parameter] public IReadOnlyList<GpuDevice> Devices { get; set; } = [];
+    /// <summary>The model's live state (null: not loaded): the reload prompt and the warning when it runs elsewhere than pinned.</summary>
+    [Parameter] public ModelRuntimeStatus? Status { get; set; }
+    /// <summary>A change or reload of this model is running.</summary>
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>Only the hidden label (table cells).</summary>
+    [Parameter] public bool HideLabel { get; set; }
+    /// <summary>The new device: null (automatic), <c>cpu</c> or <c>gpu:&lt;stable id&gt;</c>.</summary>
+    [Parameter] public EventCallback<string?> OnChange { get; set; }
+    [Parameter] public EventCallback OnReload { get; set; }
+
+    /// <summary>The detected GPU the stored pin names (also a name-only pin of a device that now has the same name).</summary>
+    private GpuDevice? Pinned => ModelDevicePins.DeviceIdOf(Device) is { } id ? DeviceIdentity.Find(Devices, id, DeviceName) : null;
+
+    private string SelectedValue => Pinned is { } gpu ? ModelDevicePins.Gpu(gpu) : Device ?? "";
+
+    /// <summary>The pinned GPU's name when it is not among the detected devices.</summary>
+    private string? MissingPin => ModelDevicePins.DeviceIdOf(Device) is { } id && Pinned is null ? DeviceName ?? id : null;
+
+    /// <summary>What Automatic means now: the CPU when GPU acceleration is off, the chosen default GPU, else the GPU the automatic choice takes.</summary>
+    private string DefaultChoice
+    {
+        get
+        {
+            if (Settings.GpuAcceleration == GpuAccelerationModes.Off) return L["AiDevDefaultCpuOff"];
+            if (!string.IsNullOrWhiteSpace(Settings.GpuDevice)) return GpuNames.Short(Settings.GpuDevice);
+            var best = Devices.Where(d => d.Supported && d.Kind != GpuDeviceKind.Cpu)
+                .OrderByDescending(d => d.Kind == GpuDeviceKind.Discrete).ThenByDescending(d => d.FreeMemoryBytes ?? d.MemoryBytes).FirstOrDefault();
+            return best is null ? L["AiDevDefaultCpu"] : GpuNames.Short(best.Name);
+        }
+    }
+
+    /// <summary>"RTX 5080 · discrete · 15.0 GB free", with the reason when the GPU cannot run models.</summary>
+    private string GpuLabel(GpuDevice gpu)
+    {
+        var name = GpuNames.Short(gpu.Name) + (gpu.NameOrdinal > 1 ? $" #{gpu.NameOrdinal}" : "");
+        var memory = gpu.FreeMemoryBytes is { } free ? L["AiGpuFree", Ui.Bytes(free)].Value : Ui.Bytes(gpu.MemoryBytes);
+        var label = $"{name} · {KindLabel(gpu.Kind)} · {memory}";
+        if (gpu.Supported) return label;
+        var reason = gpu.Kind == GpuDeviceKind.Cpu ? L["AiDevUnusableSoftware"].Value
+            : gpu.ApiVersion is { Length: > 0 } version ? L["AiDevUnusableVulkan", version].Value : L["AiGpuUnsupported"].Value;
+        return $"{label} · {reason}";
+    }
+
+    private string KindLabel(GpuDeviceKind kind) => kind switch
+    {
+        GpuDeviceKind.Discrete => L["AiGpuKindDiscrete"],
+        GpuDeviceKind.Integrated => L["AiGpuKindIntegrated"],
+        GpuDeviceKind.Virtual => L["AiGpuKindVirtual"],
+        GpuDeviceKind.Cpu => L["AiGpuKindSoftware"],
+        _ => L["AiGpuKindOther"],
+    };
+
+    private string ReasonText(string reason) =>
+        L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;
+
+    /// <summary>
+    /// The loaded model runs elsewhere than its pin (loaded with the current pin, so not a pending change): the pinned device, where it runs,
+    /// and why (the backend's notice, the runtime's pin notice or the GPU reason). <c>Explained</c>: the card's pin notice (shown for the
+    /// runtime's or the backend's notice) already gives the reason and detail.
+    /// </summary>
+    private (string Pinned, string Running, string? Reason, string? Detail, bool Explained)? Mismatch
+    {
+        get
+        {
+            if (Status is not { DevicePending: false, Placement: { } placement } status) return null;
+            if (status.State is not (ModelRuntimeStates.Ready or ModelRuntimeStates.Generating)) return null;
+            var running = placement.UsesGpu ? GpuNames.Short(placement.DeviceName ?? "GPU") : L["AiGpuBackendCpu"].Value;
+            if (status.DevicePin == ModelDevicePins.Cpu)
+                return placement.UsesGpu ? (L["AiGpuBackendCpu"].Value, running, null, null, false) : null;
+            if (ModelDevicePins.DeviceIdOf(status.DevicePin) is not { } id) return null;
+            if (placement.UsesGpu && (placement.Pinned || placement.DeviceId == id || placement.Split.Any(s => s.DeviceId == id))) return null;
+            var notice = status.PinNotice;
+            return (GpuNames.Short(status.DevicePinName ?? notice?.DeviceName ?? id), running, placement.Notice ?? notice?.Reason ?? placement.Reason,
+                placement.NoticeDetail ?? notice?.Detail, notice is not null || placement.Notice is not null);
+        }
+    }
+
+    private Task ChangeAsync(string? value)
+    {
+        var next = string.IsNullOrEmpty(value) ? null : value;
+        return next == (Device is null ? null : SelectedValue) ? Task.CompletedTask : OnChange.InvokeAsync(next);
+    }
+}

@@ -269,7 +269,7 @@
         MissingPin(own) is { } missing ? L["AiPlDeviceMissingHint", missing]
         : own.Device == ModelDevicePins.Cpu ? L["AiPlCpuOnlyHint"]
         : own.Device is not null ? L["AiPlDevicePinnedHint"]
-        : L["AiPlDeviceHint"];
+        : L["AiDevPerModelHint"];
 
     private PlacementStrategyView? StrategyOf(ModelRuntimeOverride own) => own.PlacementStrategy is { } id ? Strategies.FirstOrDefault(s => s.Id == id) : null;
 

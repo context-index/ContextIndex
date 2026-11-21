@@ -4442,4 +4442,25 @@
   <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>How many answers one user can have running at once. They continue in the background while the user opens another conversation, starts a new one or leaves the page; each still waits for a free chat slot of its model.</value></data>
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>You already have {0} answer(s) being written. Wait until one has finished or stop one, then ask again.</value></data>
   <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>The server was restarted while this answer was being written. The part written until then is kept; regenerate the answer to get a complete one.</value></data>
+  <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Automatic (follows the global setting: {0})</value></data>
+  <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, GPU acceleration is off</value></data>
+  <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiDevFor" xml:space="preserve"><value>Device of {0}</value></data>
+  <data name="AiDevUnusableSoftware" xml:space="preserve"><value>not usable: software renderer</value></data>
+  <data name="AiDevUnusableVulkan" xml:space="preserve"><value>not usable: needs Vulkan 1.2 or later (has {0})</value></data>
+  <data name="AiDevReloadPrompt" xml:space="preserve"><value>Reload now to apply the new device.</value></data>
+  <data name="AiDevReloadNow" xml:space="preserve"><value>Reload</value></data>
+  <data name="AiDevAfterAnswers" xml:space="preserve"><value>Applies after the current answers finish.</value></data>
+  <data name="AiDevMismatch" xml:space="preserve"><value>Pinned to {0}, running on {1}</value></data>
+  <data name="AiDevChange" xml:space="preserve"><value>Change device</value></data>
+  <data name="AiDevSavedNextLoad" xml:space="preserve"><value>{0} uses {1} from its next load.</value></data>
+  <data name="AiDevSavedReload" xml:space="preserve"><value>{0} uses {1} after a reload: Reload applies it now.</value></data>
+  <data name="AiDevSavedAfterAnswers" xml:space="preserve"><value>{0} uses {1} after the current answers finish.</value></data>
+  <data name="AiDevPerModelHint" xml:space="preserve"><value>Where this model runs (the same choice as on the model's card). Automatic uses the default GPU for all models below.</value></data>
+  <data name="AiGpuDefaultsLegend" xml:space="preserve"><value>Defaults for all models: GPU acceleration</value></data>
+  <data name="AiGpuDefaultDevice" xml:space="preserve"><value>Default GPU for models set to Automatic</value></data>
+  <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>To use a different GPU for one model, choose it on that model's card.</value></data>
+  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>The GPU '{0}' is not detected on this server: choose Automatic, CPU only or a detected GPU.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>The GPU '{0}' cannot run models ({1}): choose another device.</value></data>
+  <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</value></data>
 </root>

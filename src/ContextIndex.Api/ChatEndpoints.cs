@@ -285,6 +285,14 @@ public static class ChatEndpoints
             })
             .WithSummary("Compute the SHA-256 of an installed model; a manually copied catalog file becomes a verified installation.").Produces<VerifyResult>();
 
+        admin.MapPut("/models/{model}/device", async (HttpContext http, ChatAdministrationService service, string model, SetModelDeviceRequest request) =>
+                Results.Ok(await service.SetModelDeviceAsync(await http.GetAccessScopeAsync(), Uri.UnescapeDataString(model), request, http.RequestAborted)))
+            .WithSummary("Set one model's own device: null (automatic: the default GPU for all models), \"cpu\" or \"gpu:<stable id>\" of a detected, usable GPU. " +
+                         "Only this model's device changes (its other settings and every other setting stay as stored, also under a concurrent settings " +
+                         "save). Validated and audited (chat.model-device-pinned). A loaded model keeps its device until Reload (or its next idle use); " +
+                         "applies says when it takes effect.")
+            .Produces<ModelDeviceResult>();
+
         admin.MapGet("/runtime", async (HttpContext http, ChatAdministrationService service) =>
                 Results.Ok(await service.GetRuntimeStatusAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Live state of the shared runtime: generations and queue (all models and per model), loaded models with state, device and layers, " +

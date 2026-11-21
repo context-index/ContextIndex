@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using ContextIndex.Modules.Chat;
@@ -52,14 +53,14 @@ public sealed class ChatPlacementRealTests : IAsyncLifetime
         },
     };
 
-    private static async Task<(string Answer, GenerationStats Stats, double Seconds)> AskAsync(ChatModelRuntime runtime, ChatSettings settings)
+    private static async Task<(string Answer, GenerationStats Stats, double Seconds)> AskAsync(ChatModelRuntime runtime, ChatSettings settings, ChatModelRef? model = null)
     {
         var stats = new GenerationStats();
         var answer = new StringBuilder();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         await foreach (var piece in runtime.GenerateAsync(new GenerationRequest
                        {
-                           Model = Model, Messages = [new ChatPromptMessage(ChatPromptMessage.User, "Explain in three sentences what a hash table is. /no_think")],
+                           Model = model ?? Model, Messages = [new ChatPromptMessage(ChatPromptMessage.User, "Explain in three sentences what a hash table is. /no_think")],
                            Temperature = 0, MaxOutputTokens = 160, Settings = settings, Seed = 1, TopK = 1, RepeatPenalty = 1,
                        }, stats, new GenerationProgress(), CancellationToken.None))
             answer.Append(piece);
@@ -121,6 +122,85 @@ public sealed class ChatPlacementRealTests : IAsyncLifetime
             Assert.True(igpu.Placement!.DeviceId == integrated.StableId || igpu.PinNotice is not null || igpu.Placement.Notice is not null,
                 "a pinned GPU that is not used must say why");
             if (igpu.Placement.DeviceId != integrated.StableId) Assert.False(igpu.Placement.Pinned);
+        }
+        await runtime.UnloadAllAsync();
+    }
+
+    /// <summary>The second model of the two-model check (<c>CONTEXTINDEX_TEST_SECOND_MODEL</c>, default <c>qwen3-4b-q4km</c>), when installed.</summary>
+    private static ChatModelRef? Second =>
+        (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_SECOND_MODEL") is { Length: > 0 } id ? id : "qwen3-4b-q4km") is var second
+        && ModelsDirectory is not null && ChatModelCatalog.Find(second) is { } model && File.Exists(Path.Combine(ModelsDirectory, second, model.FileName))
+            ? ChatModelRef.Parse("local:" + second) : null;
+
+    /// <summary>
+    /// Two real models loaded side by side, each pinned on its own card through <c>PUT /api/v1/admin/chat/models/{ref}/device</c>: model A
+    /// on the discrete GPU and model B on the CPU, then B on the integrated GPU. Each step reports where each model runs (device, layers,
+    /// tokens per second, the reason when it is not where it is pinned).
+    /// </summary>
+    [Fact]
+    public async Task Two_real_models_pinned_on_their_cards_run_where_each_is_pinned()
+    {
+        Assert.SkipWhen(!Enabled || ModelsDirectory is null || Second is null,
+            "Set CONTEXTINDEX_TEST_GPU_PLACEMENT=1 and CONTEXTINDEX_TEST_REASONING_MODELS_DIR with two installed models (CONTEXTINDEX_TEST_SECOND_MODEL).");
+        var probe = await factory!.Services.GetRequiredService<IGpuProbe>().ProbeAsync();
+        var discrete = probe.Devices.FirstOrDefault(d => d.Kind == GpuDeviceKind.Discrete && d.Supported);
+        Assert.SkipWhen(discrete is null, "No discrete GPU.");
+        var a = Model;
+        var b = Second!.Value;
+        var store = factory.Services.GetRequiredService<ContextIndex.Infrastructure.Chat.ChatSettingsStore>();
+        await store.SaveAsync(Settings(null, null) with
+        {
+            ActiveModels = [b.ToString()], ContextBudgetTokens = 2048, MaxOutputTokens = 512,
+            Runtime = new ChatRuntimeSettings { EnergySaving = false, MaxLoadedModels = 2, AutoLoad = false },
+        }, "real-test", null);
+        using var admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
+
+        async Task PinAsync(ChatModelRef model, string device)
+        {
+            var response = await admin.PutAsJsonAsync(
+                $"/api/v1/admin/chat/models/{Uri.EscapeDataString(model.ToString())}/device", new { device });
+            Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        }
+
+        var runtime = factory.Services.GetRequiredService<ChatModelRuntime>();
+        async Task<ModelRuntimeStatus> RunAsync(string step, ChatModelRef model)
+        {
+            store.Invalidate();
+            var settings = await store.GetAsync();
+            if (runtime.IsLoaded(model)) await runtime.ReloadAsync(model, settings, "real-test", null, CancellationToken.None);
+            else await runtime.LoadAsync(model, settings, "real-test", null, CancellationToken.None);
+            await AskAsync(runtime, settings, model);
+            var (answer, stats, seconds) = await AskAsync(runtime, settings, model);
+            var status = Assert.Single(runtime.GetStatus(settings).Models, m => m.Ref == model.ToString());
+            await ReportAsync(new Dictionary<string, object?>
+            {
+                ["step"] = step, ["model"] = model.ToString(), ["pin"] = status.DevicePin, ["pinName"] = status.DevicePinName, ["backend"] = status.Placement?.Backend,
+                ["device"] = status.Placement?.DeviceName, ["pinned"] = status.Placement?.Pinned, ["layers"] = $"{status.Placement?.LayersOffloaded}/{status.Placement?.TotalLayers}",
+                ["reason"] = status.Placement?.Reason, ["notice"] = status.Placement?.Notice, ["noticeDetail"] = status.Placement?.NoticeDetail,
+                ["pinNotice"] = status.PinNotice?.Reason, ["pinNoticeDetail"] = status.PinNotice?.Detail, ["tokensPerSecond"] = status.LastTokensPerSecond,
+                ["completionTokens"] = stats.CompletionTokens, ["seconds"] = Math.Round(seconds, 2), ["loadedModels"] = runtime.GetStatus(settings).LoadedModels,
+            });
+            Assert.False(string.IsNullOrWhiteSpace(answer));
+            return status;
+        }
+
+        await PinAsync(a, ModelDevicePins.Gpu(discrete!));
+        await PinAsync(b, ModelDevicePins.Cpu);
+        var onGpu = await RunAsync("A-pinned-discrete", a);
+        var onCpu = await RunAsync("B-pinned-cpu", b);
+        Assert.True(runtime.IsLoaded(a) && runtime.IsLoaded(b), "both models are loaded side by side");
+        Assert.Equal((true, discrete!.StableId, true), (onGpu.Placement!.UsesGpu, onGpu.Placement.DeviceId, onGpu.Placement.Pinned));
+        Assert.Equal((false, GpuFallbackReasons.PinnedCpu), (onCpu.Placement!.UsesGpu, onCpu.Placement.Reason));
+
+        if (probe.Devices.FirstOrDefault(d => d.Kind == GpuDeviceKind.Integrated) is { } integrated)
+        {
+            await PinAsync(b, ModelDevicePins.Gpu(integrated));
+            var igpu = await RunAsync("B-pinned-integrated", b);
+            // Either it runs on the integrated GPU, or it says why it does not (never silently on the other card).
+            Assert.True(igpu.Placement!.DeviceId == integrated.StableId || igpu.PinNotice is not null || igpu.Placement.Notice is not null,
+                "a pinned GPU that is not used must say why");
+            var again = Assert.Single(runtime.GetStatus(await store.GetAsync()).Models, m => m.Ref == a.ToString());
+            Assert.Equal(discrete.StableId, again.Placement!.DeviceId);
         }
         await runtime.UnloadAllAsync();
     }
