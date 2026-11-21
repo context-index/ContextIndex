@@ -3300,4 +3300,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>Switched off in the configuration.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>Waiting for the second sample (rates need two).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>Could not be read.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Project {0} is large for SQLite</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Large project on SQLite</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>This project has {0} chunks in a {1} SQLite database. For projects of this size PostgreSQL with pgvector is recommended: the vectors stay in the database with an HNSW index instead of being loaded into memory for semantic search.</value></data>
 </root>

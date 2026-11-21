@@ -38,6 +38,10 @@ public sealed record ProjectStorageStatus
     public StorageJobView? Migration { get; init; }
     /// <summary>Documents the project left in the shared tables after it moved to its own database (administrators only).</summary>
     public long? SharedCopyDocuments { get; init; }
+    /// <summary>Chunks of the project (cached knowledge statistics; null when unavailable).</summary>
+    public long? Chunks { get; init; }
+    /// <summary>0, or 1/2 when the project uses SQLite and is large enough that PostgreSQL + pgvector is recommended (<see cref="LargeSqliteProject"/>).</summary>
+    public int LargeSqliteTier { get; init; }
 }
 
 /// <summary>Health, size and migration status of project databases.</summary>
@@ -55,6 +59,7 @@ public sealed class ProjectStorageStatusService(
         if (!scope.CanManage(projectId) || !await db.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
             throw new NotFoundException(ServiceMessages.Format(ServiceMessages.StorageProjectNotManageable, projectId));
         var admin = scope.IsAdministrator && scope.ApiKeyId is null;
+        var size = default(long?);
         var route = await catalog.RouteAsync(projectId, cancellationToken);
         var info = catalog.Describe(route);
         var row = route.Database is { } active ? await db.ProjectDatabases.FirstOrDefaultAsync(d => d.Id == active.Id, cancellationToken) : null;
@@ -91,15 +96,47 @@ public sealed class ProjectStorageStatusService(
                 logger.LogDebug(ex, "Counting the shared copy of {Project} failed", projectId);
             }
         }
+        size = await SizeAsync(route, cancellationToken);
+        var (chunks, tier) = await LargeTierAsync(route, info.Provider, size, cancellationToken);
         return new ProjectStorageStatus
         {
             ProjectId = projectId, Storage = info.Label, Provider = ProjectStorageProviders.For(info.Provider), Layout = info.Layout.ToString().ToLowerInvariant(),
             State = info.State, Healthy = healthy, HealthMessage = message, LastCheckedAt = checkedAt,
-            SizeBytes = await SizeAsync(route, cancellationToken), Location = admin ? row?.Location : null, DatabaseId = row?.Id,
+            SizeBytes = size, Location = admin ? row?.Location : null, DatabaseId = row?.Id, Chunks = chunks, LargeSqliteTier = tier,
             FallbackReason = row?.FallbackReason, ActivatedAt = row?.ActivatedAt, SchemaVersion = row?.SchemaVersion ?? KnowledgeSchemaVersion.Current,
             IndexingRunning = running, LastIndexStatus = lastRun?.Status.ToString(), LastIndexedAt = lastRun?.FinishedAt,
             Migration = job is null ? null : StorageJobView.From(job), SharedCopyDocuments = sharedCopy,
         };
+    }
+
+    /// <summary>
+    /// Large-project assessment for the notification after an indexing run: provider, chunks, size and tier (no access
+    /// check: called by the system).
+    /// </summary>
+    public async Task<(string Provider, long Chunks, long? SizeBytes, int Tier)> AssessAsync(string projectId, CancellationToken cancellationToken)
+    {
+        var route = await catalog.RouteAsync(projectId, cancellationToken);
+        var info = catalog.Describe(route);
+        var size = route.Database is null ? null : await SizeAsync(route, cancellationToken);
+        var (chunks, tier) = await LargeTierAsync(route, info.Provider, size, cancellationToken);
+        return (ProjectStorageProviders.For(info.Provider), chunks ?? 0, size, tier);
+    }
+
+    private async Task<(long? Chunks, int Tier)> LargeTierAsync(StorageRoute route, StorageProviderKind provider, long? size, CancellationToken cancellationToken)
+    {
+        if (provider != StorageProviderKind.Sqlite || services.GetService<IKnowledgeIndexReader>() is not { } reader) return (null, 0);
+        long? chunks = null;
+        try
+        {
+            // Cached per database until the next write: cheap even on large projects.
+            chunks = (await reader.GetStatisticsAsync([route.ProjectId], cancellationToken)).FirstOrDefault()?.Chunks;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogDebug(ex, "Statistics of {Project} are unavailable", route.ProjectId);
+        }
+        var options = services.GetService<Configuration.ContextIndexOptions>()?.Storage ?? new Configuration.ProjectStorageOptions();
+        return (chunks, LargeSqliteProject.Tier(options, ProjectStorageProviders.Sqlite, route.Database is not null, chunks ?? 0, size));
     }
 
     /// <summary>Opens the database and reads it (connection, schema and data access).</summary>

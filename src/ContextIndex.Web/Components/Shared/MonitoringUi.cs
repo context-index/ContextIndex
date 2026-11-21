@@ -166,6 +166,7 @@ public static class MonitoringUi
         "resource.temperature" => localizer["NotifyTemperatureHigh"],
         "api.error_spike" => localizer["NotifyApiErrorSpike"],
         "mcp.auth_failures" => localizer["NotifyMcpAuthFailures"],
+        "storage.large_sqlite" => localizer["NotifyLargeSqliteProject", projectId ?? "–"],
         _ => fallback,
     };
 

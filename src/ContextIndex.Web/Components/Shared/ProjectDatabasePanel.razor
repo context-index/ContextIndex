@@ -3,7 +3,7 @@
 @using ContextIndex.Core.Storage
 @using ContextIndex.Infrastructure.Storage
 
-<Section Title="@L["KnowledgeDatabase"]" Description="@L["KnowledgeDatabaseHint"]" data-testid="project-database">
+<Section Title="@L["KnowledgeDatabase"]" Description="@L["KnowledgeDatabaseHint"]" data-testid="project-database" id="project-database">
     <Actions>
         <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Pulse" OnClick="CheckAsync" Loading="checking">@L["CheckConnection"]</Button>
         @if (IsAdministrator)
@@ -85,6 +85,19 @@
                     <div><dt>@L["DatabaseLocation"]</dt><dd class="ci-mono ci-small ci-break">@status.Location</dd></div>
                 }
             </dl>
+            @if (status.LargeSqliteTier > 0)
+            {
+                <Callout Tone="Tone.Info" Dense="true" Title="@L["LargeSqliteHintTitle"]" data-testid="large-sqlite-hint">
+                    <ChildContent>@L["LargeSqliteHint", (status.Chunks ?? 0).ToString("N0"), status.SizeBytes is { } bytes ? Ui.Bytes(bytes) : L["SizeUnknown"]]</ChildContent>
+                    <Actions>
+                        @if (IsAdministrator)
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Database" OnClick="OpenWizard"
+                                    Disabled="@JobOpen" data-testid="large-sqlite-change-database">@L["ChangeDatabase"]</Button>
+                        }
+                    </Actions>
+                </Callout>
+            }
             @if (!string.IsNullOrEmpty(status.FallbackReason))
             {
                 <Callout Tone="Tone.Info" Dense="true" Title="@L["SqliteFallbackRecorded"]">@status.FallbackReason</Callout>

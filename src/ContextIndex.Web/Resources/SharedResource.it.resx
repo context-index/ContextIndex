@@ -3288,4 +3288,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>Disattivato nella configurazione.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>In attesa della seconda misurazione (le velocità ne richiedono due).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>Impossibile leggere.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Il progetto {0} è grande per SQLite</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Progetto grande su SQLite</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>Questo progetto ha {0} frammenti in un database SQLite di {1}. Per progetti di queste dimensioni si consiglia PostgreSQL con pgvector: i vettori restano nel database con un indice HNSW invece di essere caricati in memoria per la ricerca semantica.</value></data>
 </root>

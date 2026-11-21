@@ -3288,4 +3288,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>Yapılandırmada kapatılmış.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>İkinci ölçüm bekleniyor (hızlar için iki ölçüm gerekir).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>Okunamadı.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>{0} projesi SQLite için büyük</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>SQLite üzerinde büyük proje</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>Bu projenin {1} boyutunda bir SQLite veritabanında {0} parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</value></data>
 </root>

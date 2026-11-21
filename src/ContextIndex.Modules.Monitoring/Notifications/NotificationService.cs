@@ -20,6 +20,11 @@ public static class NotificationKinds
     public const string TemperatureHigh = "resource.temperature";
     public const string ApiErrorSpike = "api.error_spike";
     public const string McpAuthFailures = "mcp.auth_failures";
+    /// <summary>A SQLite project grew past the size where PostgreSQL + pgvector is recommended (administrators only).</summary>
+    public const string LargeSqliteProject = "storage.large_sqlite";
+
+    /// <summary>Project notifications that only administrators see (they concern server configuration, not the project's content).</summary>
+    public static readonly IReadOnlySet<string> AdministratorOnly = new HashSet<string>(StringComparer.Ordinal) { LargeSqliteProject };
 }
 
 public sealed record NotificationItem
@@ -102,7 +107,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
         if (!includeResolved) query = query.Where(n => n.ResolvedAt == null);
         if (projectId is not null) query = query.Where(n => n.ProjectId == projectId);
         var rows = await query.OrderByDescending(n => n.UpdatedAt).Take(2000).ToListAsync(cancellationToken);
-        var visible = rows.Where(n => Visible(scope, n.ProjectId)).Select(ToItem).ToList();
+        var visible = rows.Where(n => Visible(scope, n.Kind, n.ProjectId)).Select(ToItem).ToList();
         if (scope.IsAdministrator && projectId is null) visible.InsertRange(0, center.Transient);
         var open = visible.Where(n => n.ResolvedAt is null).ToList();
         return new NotificationList(open.Count, open.Count(n => n.Severity == "critical"), open.Count(n => n.Severity == "warning"),
@@ -112,7 +117,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
     public async Task<NotificationItem> AcknowledgeAsync(AccessScope scope, long id, CancellationToken cancellationToken)
     {
         var notification = await db.Notifications.FirstOrDefaultAsync(n => n.Id == id, cancellationToken);
-        if (notification is null || !Visible(scope, notification.ProjectId)) throw new NotFoundException("Notification not found.");
+        if (notification is null || !Visible(scope, notification.Kind, notification.ProjectId)) throw new NotFoundException("Notification not found.");
         // System notifications: administrators; project notifications: callers who can manage the project.
         if (notification.ProjectId is null ? !scope.IsAdministrator : !scope.CanManage(notification.ProjectId))
             throw new AccessDeniedException("You cannot acknowledge this notification.");
@@ -122,7 +127,8 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
         return ToItem(notification);
     }
 
-    private static bool Visible(AccessScope scope, string? projectId) => projectId is null ? scope.IsAdministrator : scope.CanRead(projectId);
+    private static bool Visible(AccessScope scope, string kind, string? projectId) =>
+        projectId is null || NotificationKinds.AdministratorOnly.Contains(kind) ? scope.IsAdministrator : scope.CanRead(projectId);
 
     private static NotificationItem ToItem(MonitoringNotification n) => new()
     {
