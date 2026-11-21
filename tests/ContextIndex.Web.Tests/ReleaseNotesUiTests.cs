@@ -347,7 +347,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         RenderPage();
         notice.WaitForAssertion(() => Assert.Empty(All(notice, "[data-testid=whatsnew-notice]")), Wait);
         Assert.False(state.HasUnseen);
-        notice.WaitForAssertion(() => Assert.Equal("0.9.0-beta.1", store.Rows["user-1"].SeenVersion), Wait);
+        await StoredAsync(r => r.SeenVersion == "0.9.0-beta.1");
 
         var after = context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice").Add(c => c.HasNews, state.HasUnseen));
         Assert.Empty(All(after, "[data-testid=whatsnew-dot]"));
@@ -369,7 +369,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         notice.WaitForAssertion(() => Assert.Empty(All(notice, "[data-testid=whatsnew-notice]")), Wait);
         Assert.True(state.HasUnseen);
         Assert.False(state.ShowNotice);
-        notice.WaitForAssertion(() => Assert.Equal("0.9.0-beta.1", store.Rows["user-1"].NoticeDismissedVersion), Wait);
+        await StoredAsync(r => r.NoticeDismissedVersion == "0.9.0-beta.1");
         Assert.Equal("0.8.0", store.Rows["user-1"].SeenVersion);
 
         // A new circuit: the badge again, the notice not.
@@ -429,6 +429,21 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Equal("NavReleaseNotes", match.Value.Entry.LabelKey);
         Assert.Equal("NavWorkspace", match.Value.Section.LabelKey);
         Assert.False(match.Value.Entry.AdminOnly);
+    }
+
+    /// <summary>
+    /// Waits until user-1's stored row satisfies <paramref name="condition"/>. The write runs on the thread pool after the page or the
+    /// notice rendered; a bUnit WaitForAssertion re-checks only when its component renders, so a write that landed after the last render
+    /// was seen only when the wait timed out (the test was reported "canceled" after 10 s under load). This checks the store itself.
+    /// </summary>
+    private async Task StoredAsync(Func<ReleaseNotesSeen, bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (!(store.Rows.TryGetValue("user-1", out var row) && condition(row)))
+        {
+            Assert.True(DateTime.UtcNow < deadline, $"The release notes state was not stored: {(store.Rows.TryGetValue("user-1", out var last) ? last : null)}");
+            await Task.Delay(20, Xunit.TestContext.Current.CancellationToken);
+        }
     }
 
     private sealed class FakeStore : IReleaseNotesSeenStore
