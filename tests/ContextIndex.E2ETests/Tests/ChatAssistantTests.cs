@@ -76,7 +76,12 @@ public sealed class AssistantServerFixture : SeededServerFixture
                        "cardData":{"license":"apache-2.0","language":["en","de"]},
                        "siblings":[{"rfilename":"Qwen3-4B-Q4_K_M.gguf"},{"rfilename":"Qwen3-4B-Q8_0.gguf"}]},
                       {"id":"e2e/Giant-70B-GGUF","downloads":9000,"likes":10,"pipeline_tag":"text-generation","tags":["gguf","conversational","license:llama3"],
-                       "gguf":{"total":70000000000,"architecture":"llama"},"siblings":[{"rfilename":"Giant-70B-Q4_K_M.gguf"}]}
+                       "gguf":{"total":70000000000,"architecture":"llama"},"siblings":[{"rfilename":"Giant-70B-Q4_K_M.gguf"}]},
+                      {"id":"e2e/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF","downloads":800,"likes":5,"pipeline_tag":"image-text-to-text",
+                       "tags":["gguf","conversational","license:apache-2.0"],"gguf":{"total":1863907840,"architecture":"qwen35","context_length":262144},
+                       "siblings":[{"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-FastMTP-32K.gguf"},{"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ2_M.gguf"},
+                                   {"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-original-full-precision-export-without-quantization-name.gguf"},
+                                   {"rfilename":"mmproj-Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-BF16.gguf"}]}
                     ]
                     """;
             else if (path == "/api/models/e2e/Qwen3-4B-GGUF/revision/main")
@@ -413,7 +418,14 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(hub).ToBeVisibleAsync();
         await hub.GetByTestId("ai-hf-query").FillAsync("qwen3");
         await hub.GetByTestId("ai-hf-search").ClickAsync();
-        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(2);
+        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(3);
+        // A repository with an MTP helper model: the parameters are the model's (27B, not the helper's 1.9B), the helper and the projector are
+        // not offered, and the IQ2_M estimate is about 9 GB.
+        var mtp = hub.Locator("[data-testid=ai-hf-hit][data-repo='e2e/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF']");
+        await Expect(mtp.GetByTestId("ai-hf-params")).ToHaveTextAsync("27B");
+        await Expect(mtp.GetByTestId("ai-hf-variant")).ToHaveCountAsync(2);
+        await Expect(mtp.GetByTestId("ai-hf-variant").Filter(new() { HasText = "FastMTP" })).ToHaveCountAsync(0);
+        await Expect(mtp.GetByTestId("ai-hf-download")).ToHaveTextAsync(new Regex("^Download IQ2_M · ≈ (8|9)\\.\\d GB$"));
         await hub.GetByTestId("ai-hf-filters").Locator("summary").ClickAsync();
         await hub.GetByTestId("ai-hf-max-params").FillAsync("8");
         await hub.GetByTestId("ai-hf-permissive").CheckAsync();
@@ -421,7 +433,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         var hit = hub.GetByTestId("ai-hf-hit");
         await Expect(hit).ToHaveCountAsync(1);
         await Expect(hit).ToHaveAttributeAsync("data-repo", "e2e/Qwen3-4B-GGUF");
-        await Expect(hub.GetByTestId("ai-hf-count")).ToContainTextAsync("1 of 2 results");
+        await Expect(hub.GetByTestId("ai-hf-count")).ToContainTextAsync("1 of 3 results");
         await Expect(hit.GetByTestId("ai-hf-params")).ToHaveTextAsync("4B");
         await Expect(hit.GetByTestId("ai-hf-estimate")).ToContainTextAsync("tokens/s");
         await Expect(hit).ToContainTextAsync("Q8_0");
@@ -463,7 +475,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await hub.GetByTestId("ai-hf-max-params").FillAsync("");
         await hub.GetByTestId("ai-hf-permissive").UncheckAsync();
         await hub.GetByTestId("ai-hf-search").ClickAsync();
-        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(2);
+        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(3);
         await hub.GetByTestId("ai-hf-select").First.FocusAsync();
         await Page.Keyboard.PressAsync("ArrowDown");
         await Expect(hub.GetByTestId("ai-hf-hit").Nth(1)).ToHaveAttributeAsync("data-selected", "true");
@@ -481,6 +493,12 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(hub.GetByTestId("ai-hf-select").Nth(1)).ToBeFocusedAsync();
         await Expect(pane).ToBeHiddenAsync();
         await ShootAsync("hf-dialog-phone-list");
+        // 320 px: nothing in a result card runs past its edge (long repository and file names wrap).
+        await Page.SetViewportSizeAsync(320, 700);
+        await mtp.ScrollIntoViewIfNeededAsync();
+        Assert.Equal(0, await hub.GetByTestId("ai-hf-hit").EvaluateAllAsync<int>(OverflowingCards));
+        await ShootAsync("hf-dialog-320");
+        await Page.SetViewportSizeAsync(390, 844);
         await hub.GetByTestId("ai-hf-select").First.ClickAsync();
         await Expect(hub.GetByTestId("ai-hf-browser")).ToHaveAttributeAsync("data-view", "details");
         await Expect(hub.GetByTestId("ai-hf-hit").First).ToBeHiddenAsync();
@@ -491,23 +509,35 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Page.Keyboard.PressAsync("Escape");
         await Expect(hub).Not.ToBeVisibleAsync();
 
-        if (Screenshots is not null)
-        {
-            // Right-to-left: the results on the right, the details on the left.
-            await Page.GetByTestId("language-picker-trigger").ClickAsync();
-            await Page.GetByTestId("language-option-ar").ClickAsync();
-            await WaitForInteractiveAsync();
-            await Page.GetByTestId("ai-hf-open").ClickAsync();
-            await hub.GetByTestId("ai-hf-query").FillAsync("qwen3");
-            await hub.GetByTestId("ai-hf-search").ClickAsync();
-            await hub.GetByTestId("ai-hf-hit").First.GetByTestId("ai-hf-details").ClickAsync();
-            await Expect(pane.GetByTestId("ai-hf-repository")).ToBeVisibleAsync();
-            await ShootAsync("hf-dialog-arabic");
-            await Page.Keyboard.PressAsync("Escape");
-            await Page.GetByTestId("language-picker-trigger").ClickAsync();
-            await Page.GetByTestId("language-option-en").ClickAsync();
-            await WaitForInteractiveAsync();
-        }
+        // Right-to-left: the results on the right, the details on the left; nothing overflows a card at 320 px either.
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-ar").ClickAsync();
+        await WaitForInteractiveAsync();
+        await Page.GetByTestId("ai-hf-open").ClickAsync();
+        await hub.GetByTestId("ai-hf-query").FillAsync("qwen3");
+        await hub.GetByTestId("ai-hf-search").ClickAsync();
+        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(3);
+        await hub.GetByTestId("ai-hf-hit").First.GetByTestId("ai-hf-details").ClickAsync();
+        await Expect(pane.GetByTestId("ai-hf-repository")).ToBeVisibleAsync();
+        await ShootAsync("hf-dialog-arabic");
+        await Page.SetViewportSizeAsync(320, 700);
+        await pane.GetByTestId("ai-hf-back").ClickAsync();
+        Assert.Equal(0, await hub.GetByTestId("ai-hf-hit").EvaluateAllAsync<int>(OverflowingCards));
+        await ShootAsync("hf-dialog-arabic-320");
+        await Page.SetViewportSizeAsync(1440, 1000);
+        await Page.Keyboard.PressAsync("Escape");
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-en").ClickAsync();
+        await WaitForInteractiveAsync();
         await AssertHealthyAsync();
     }
+
+    /// <summary>Result cards with content outside their box (either side, so right-to-left pages are covered as well).</summary>
+    private const string OverflowingCards = """
+        cards => cards.filter(card => {
+            const box = card.getBoundingClientRect();
+            return card.scrollWidth > card.clientWidth + 1
+                || [...card.querySelectorAll('*')].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1); });
+        }).length
+        """;
 }

@@ -23,14 +23,14 @@
 
 /* The "Find a model" dialog: results (search, filters, link, result cards) on the start side, the selected repository on the other. Each pane
    scrolls on its own; below 900 px the dialog is full screen and shows one pane at a time (data-view), the details with "Back". */
-.ci-hf-browser { display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); gap: 0; height: 100%; min-height: 0; margin-inline: -20px; border-top: 1px solid var(--ci-border); }
+.ci-hf-browser { display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; flex: 1 1 0; min-height: 0; margin: -16px -20px 0; border-top: 1px solid var(--ci-border); }
 .ci-hf-master, .ci-hf-detail { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 20px; }
 .ci-hf-master { display: flex; flex-direction: column; gap: 12px; border-inline-end: 1px solid var(--ci-border); background: var(--ci-surface); }
 .ci-hf-detail { background: var(--ci-bg); }
 .ci-hf-hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ci-hf-license-title { margin: 0; font-size: var(--ci-text-md); color: var(--ci-text-strong); }
 @media (max-width: 899.98px) {
-    .ci-hf-browser { grid-template-columns: minmax(0, 1fr); margin-inline: -12px; }
+    .ci-hf-browser { grid-template-columns: minmax(0, 1fr); margin: -10px -12px 0; }
     .ci-hf-master, .ci-hf-detail { padding: 12px; }
     .ci-hf-master { border-inline-end: 0; }
     .ci-hf-browser[data-view="list"] .ci-hf-detail, .ci-hf-browser[data-view="details"] .ci-hf-master { display: none; }
