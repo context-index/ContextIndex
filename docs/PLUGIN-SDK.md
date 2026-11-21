@@ -23,13 +23,38 @@ a public feed. Use it from a local folder or a private feed (`dotnet nuget add s
 
 - **Plugin API version** (`PluginSdk.ApiVersion`, currently `1`): the compatibility contract. It changes only with an incompatible contract
   change; additions keep it. The host loads plugins whose manifest declares the same API version. The binding identity
-  (`AssemblyVersion`) of `ContextIndex.Plugins.Sdk` and `ContextIndex.Core` is `<api>.0.0.0`, so a plugin built against any SDK 1.x binds to
-  every host with plugin API 1.
+  (`AssemblyVersion`) of `ContextIndex.Plugins.Sdk` and `ContextIndex.Core` is `<api>.0.0.0`, so a plugin built against any SDK package
+  with plugin API 1 (`0.9.0-beta.1`, `0.9.x`, `1.x`) binds to every host with plugin API 1.
 - **SDK version** (`PluginSdk.Version`, the package version): the ContextIndex release it was built with; informational.
-- **Host version range** (manifest `host.minVersion`, optional exclusive `host.maxVersion`): checked with SemVer precedence against the
-  host version. Development builds of the host (`1.2.0-dev+sha`) compare by `1.2.0`.
+- **Host version range** (manifest `host.minVersion`, inclusive; optional `host.maxVersion`, exclusive): the ContextIndex versions the
+  plugin supports, see the rule below.
 - The host shares the contract assemblies with every plugin (a copy shipped in the plugin folder is ignored) - always reference the SDK with
   `ExcludeAssets="runtime"` / `Private=false`.
+
+### Host version range: prerelease and development hosts
+
+The bounds name **release lines**. Under plain SemVer precedence `0.9.0-beta.1` and `0.9.0-dev` sort *before* `0.9.0`, so a plugin
+declaring `"minVersion": "0.9.0"` would be refused by the beta and by every development build of the very line it was written for.
+The host therefore compares as follows (`PluginManifestReader.CheckCompatibility`):
+
+1. A **stable host** (`0.9.0`, `1.2.3`) compares with SemVer precedence.
+2. A **prerelease host** (`0.9.0-beta.1`, `1.0.0-rc.2`) and a **development host** (`0.9.0-dev+<sha>`) count as their
+   `MAJOR.MINOR.PATCH` against a bound without prerelease identifiers: `"minVersion": "0.9.0"` accepts `0.9.0-beta.1`, `0.9.0-rc.1` and
+   `0.9.0-dev+<sha>`; `"maxVersion": "1.0.0"` (exclusive) refuses `1.0.0-beta.1`, `1.0.0-rc.1` and `1.0.0-dev+<sha>` - the whole 1.0.0 line.
+3. A bound that is itself a prerelease (`"minVersion": "0.9.0-beta.2"`) is compared with full SemVer precedence against prerelease hosts
+   (`0.9.0-beta.1` is refused, `0.9.0-beta.2` and `0.9.0-rc.1` load). Development hosts always count as their `MAJOR.MINOR.PATCH`
+   (they build the head of their line).
+
+| Host | `"minVersion": "0.9.0"` | `"minVersion": "0.9.0-beta.2"` | `"minVersion": "1.0.0"` | `"maxVersion": "1.0.0"` |
+|---|---|---|---|---|
+| `0.9.0-beta.1` (first release) | loads | refused | refused | loads |
+| `0.9.0-dev+<sha>` (development build) | loads | loads | refused | loads |
+| `0.9.0` | loads | loads | refused | loads |
+| `1.0.0-rc.1` | loads | loads | loads | refused |
+
+Declare the oldest **release line** whose features the plugin uses: `"minVersion": "0.9.0"` for plugins written against the 0.9 beta.
+Use a prerelease minimum only when the plugin needs something added within a prerelease series. The plugin's own `version` and the
+plugin API version are independent of this range.
 
 ## Project setup
 
@@ -41,11 +66,15 @@ a public feed. Use it from a local folder or a private feed (`dotnet nuget add s
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ContextIndex.Plugins.Sdk" Version="1.*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="ContextIndex.Plugins.Sdk" Version="0.9.0-beta.1" ExcludeAssets="runtime" PrivateAssets="all" />
     <None Update="contextindex-plugin.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
 ```
+
+`Version="0.9.0-beta.1"` is a minimum: NuGet uses the lowest available package at or above it (the one downloaded from the release).
+Do not use a floating `1.*` yet - it matches only stable 1.x packages and does not resolve while the SDK exists only as 0.9.0
+prereleases.
 
 The repository's example is `samples/ContextIndex.Samples.ProtoAnalyzer` (a content analyzer for `.proto` files) with its manifest. Deploy the
 build output folder as `<data>/plugins/<plugin>/` and approve it under *Administration → Plugins* ([PLUGINS.md](PLUGINS.md)).
@@ -66,8 +95,8 @@ trailing commas allowed, at most 64 KB; **unknown properties are rejected**.
   "license": "MIT",
   "url": "https://acme.example/plugins/proto",
   "pluginApiVersion": 1,
-  "sdkVersion": "1.0.0",
-  "host": { "minVersion": "1.0.0", "maxVersion": "2.0.0" },
+  "sdkVersion": "0.9.0-beta.1",
+  "host": { "minVersion": "0.9.0", "maxVersion": "2.0.0" },
   "capabilities": ["content-analyzer"],
   "dependencies": [{ "id": "acme.base", "minVersion": "1.0.0" }],
   "files": [{ "path": "Acme.Proto.dll", "sha256": "<64 hex>" }],

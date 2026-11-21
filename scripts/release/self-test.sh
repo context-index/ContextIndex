@@ -9,8 +9,16 @@ for tag in 1.2.3 v1.2 v1.2.3.4 v01.2.3 v1.2.3-01 v1.2.3+build v1.2.3- "v1.2.3 " 
 done
 [ "$(scripts/release/validate-tag.sh v1.2.3-rc.1 | grep prerelease=)" = "prerelease=true" ] || fail "prerelease flag"
 [ "$(scripts/release/validate-tag.sh v1.2.3 | grep prerelease=)" = "prerelease=false" ] || fail "stable flag"
+# The first release (docs/VERSIONING.md, "Version plan"): a prerelease of 0.9.0.
+[ "$(scripts/release/validate-tag.sh v0.9.0-beta.1 | grep version=)" = "version=0.9.0-beta.1" ] || fail "version of v0.9.0-beta.1"
+[ "$(scripts/release/validate-tag.sh v0.9.0-beta.1 | grep prerelease=)" = "prerelease=true" ] || fail "v0.9.0-beta.1 is a prerelease"
+[ "$(scripts/release/validate-tag.sh v0.9.0 | grep prerelease=)" = "prerelease=false" ] || fail "v0.9.0 is stable"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 printf '# Changelog\n\n## [Unreleased]\n\n- next\n\n## [1.2.0] - 2030-01-02\n\n### Added\n\n- feature\n\n## [1.1.0] - 2029-12-01\n\n- old\n' > "$TMP/CHANGELOG.md"
+printf '# Changelog\n\n## [0.9.0-beta.2] - 2030-02-01\n\n- second beta\n\n## [0.9.0-beta.1] - 2030-01-01\n\n- first beta\n' > "$TMP/BETA.md"
+BETA=$(scripts/release/changelog-notes.sh 0.9.0-beta.1 "$TMP/BETA.md")
+grep -q "first beta" <<<"$BETA" || fail "notes of 0.9.0-beta.1"
+if grep -q "second beta" <<<"$BETA"; then fail "notes of another prerelease"; fi
 NOTES=$(scripts/release/changelog-notes.sh 1.2.0 "$TMP/CHANGELOG.md")
 grep -q feature <<<"$NOTES" || fail "notes of 1.2.0"
 if grep -q old <<<"$NOTES"; then fail "notes leak into the next section"; fi

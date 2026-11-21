@@ -150,17 +150,28 @@ public static partial class PluginManifestReader
         return errors;
     }
 
-    /// <summary>Whether a host can load the plugin. Development hosts compare by MAJOR.MINOR.PATCH (their version is a prerelease).</summary>
+    /// <summary>
+    /// Whether a host can load the plugin (docs/PLUGIN-SDK.md, "Host version range"). The host range names release lines: a
+    /// prerelease host (<c>0.9.0-beta.1</c>, <c>0.9.0-rc.1</c>) and a development host (<c>0.9.0-dev+sha</c>) belong to the line
+    /// <c>0.9.0</c>, so against a bound without prerelease identifiers they compare by MAJOR.MINOR.PATCH: <c>minVersion "0.9.0"</c>
+    /// accepts them, and <c>maxVersion "1.0.0"</c> (exclusive) rejects <c>1.0.0-rc.1</c>. A bound that is itself a prerelease
+    /// (<c>"0.9.0-beta.2"</c>) is compared with full SemVer precedence against prerelease hosts; development hosts always compare
+    /// by MAJOR.MINOR.PATCH (they build the head of their line).
+    /// </summary>
     public static string? CheckCompatibility(PluginManifest manifest, SemanticVersion hostVersion, bool developmentHost, int hostApiVersion)
     {
         if (manifest.PluginApiVersion != hostApiVersion)
             return $"The plugin was built for plugin API {manifest.PluginApiVersion}; this ContextIndex supports plugin API {hostApiVersion}.";
-        var host = developmentHost ? SemanticVersion.Parse($"{hostVersion.Major}.{hostVersion.Minor}.{hostVersion.Patch}") : hostVersion;
-        if (manifest.Host?.MinVersion is { } minText && SemanticVersion.TryParse(minText, out var min) && host < min)
+        if (manifest.Host?.MinVersion is { } minText && SemanticVersion.TryParse(minText, out var min) && HostFor(min) < min)
             return $"The plugin requires ContextIndex {min} or later (this is {hostVersion}).";
-        if (manifest.Host?.MaxVersion is { } maxText && SemanticVersion.TryParse(maxText, out var max) && host >= max)
+        if (manifest.Host?.MaxVersion is { } maxText && SemanticVersion.TryParse(maxText, out var max) && HostFor(max) >= max)
             return $"The plugin supports ContextIndex versions below {max} only (this is {hostVersion}).";
         return null;
+
+        SemanticVersion HostFor(SemanticVersion bound) =>
+            hostVersion.IsPrerelease && (developmentHost || !bound.IsPrerelease)
+                ? SemanticVersion.Parse($"{hostVersion.Major}.{hostVersion.Minor}.{hostVersion.Patch}")
+                : hostVersion;
     }
 
     /// <summary>Simple SPDX expression check: license ids (optionally with +), AND, OR, WITH and parentheses.</summary>
