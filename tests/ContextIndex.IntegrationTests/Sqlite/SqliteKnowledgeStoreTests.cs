@@ -387,6 +387,45 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
         Assert.Equal(300, store.Vectors.CachedCount(model));
     }
 
+    [Fact]
+    public async Task A_cancelled_query_stops_waiting_for_the_vector_load_which_completes_for_the_next_query()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var model = NewModel();
+        var random = new Random(5);
+        var chunks = Enumerable.Range(0, 50).Select(i => ($"text {i}", $"{project}-w{i}")).ToArray();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "load.md", chunks), Ct);
+        var vectors = chunks.Select(c => (c.Item2, Normalize(Enumerable.Range(0, Dimensions).Select(_ => (float)(random.NextDouble() * 2 - 1)).ToArray()))).ToList();
+        await store.StoreEmbeddingsAsync(project, model, Dimensions, vectors, Ct);
+
+        // The load waits (like reading the vectors of a large project) until released.
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var index = new SqliteVectorIndex(open: async ct =>
+        {
+            await release.Task;
+            var own = new SqliteConnection(database.ConnectionString);
+            await own.OpenAsync(ct);
+            return own;
+        });
+        var allowed = vectors.Select(v => v.Item1).ToHashSet(StringComparer.Ordinal);
+        await using var connection = new SqliteConnection(database.ConnectionString);
+        await connection.OpenAsync(Ct);
+        using var leaving = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        var search = index.SearchAsync(connection, model, vectors[3].Item2, allowed, 5, leaving.Token);
+        await Task.Delay(100, Ct);
+        Assert.False(search.IsCompleted);
+
+        // The user leaves the page: the query returns at once, the load is not abandoned.
+        await leaving.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => search.WaitAsync(TimeSpan.FromSeconds(5), Ct));
+        release.SetResult();
+        for (var i = 0; i < 200 && index.CachedCount(model) == 0; i++) await Task.Delay(25, Ct);
+        Assert.Equal(50, index.CachedCount(model));
+        var results = await index.SearchAsync(connection, model, vectors[3].Item2, allowed, 5, Ct);
+        Assert.Equal(vectors[3].Item1, results[0].TextHash);
+    }
+
     private sealed class ToleranceComparer(double tolerance) : IEqualityComparer<double>
     {
         public bool Equals(double x, double y) => Math.Abs(x - y) <= tolerance;

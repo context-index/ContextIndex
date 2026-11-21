@@ -45,7 +45,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
 
     private readonly string connectionString;
     private readonly SemaphoreSlim writeGate = new(1, 1);
-    private readonly SqliteVectorIndex vectors = new();
+    private readonly SqliteVectorIndex vectors;
 
     /// <summary>The in-memory vector cache (tests, diagnostics).</summary>
     internal SqliteVectorIndex Vectors => vectors;
@@ -65,6 +65,9 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         if (builder.DefaultTimeout < 60) builder.DefaultTimeout = 60;
         this.connectionString = builder.ToString();
         writeCounter = WriteCounters.GetOrAdd(this.connectionString, _ => new StrongBox<long>());
+        // Vector loads use their own connection (they outlive cancelled queries); an in-memory database exists only per connection.
+        var inMemory = string.IsNullOrEmpty(builder.DataSource) || builder.DataSource == ":memory:" || builder.Mode == SqliteOpenMode.Memory;
+        vectors = new SqliteVectorIndex(open: inMemory ? null : OpenAsync);
         if (!string.IsNullOrEmpty(builder.DataSource) && builder.DataSource != ":memory:")
         {
             var directory = Path.GetDirectoryName(Path.GetFullPath(builder.DataSource));
