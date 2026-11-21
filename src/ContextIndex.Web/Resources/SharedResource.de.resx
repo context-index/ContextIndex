@@ -4148,4 +4148,31 @@
   <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Deklarationen mit genauen Zeilen, Importe und Vererbung; Abschnitte entlang der Deklarationen.</value></data>
   <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Abschnitte entlang der Schlüsselpfade (z. B. services &gt; web).</value></data>
   <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Abschnitte nach Absätzen und Überschriften.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Energiesparen entlädt Modelle, die eine Weile niemand benutzt hat, und spart so Speicher und Strom; bei Bedarf werden sie automatisch wieder geladen.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Energiespar-Einstellungen</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Ein: unbenutzte Modelle werden nach {0} Min. entladen{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Energiespar-Einstellungen bearbeiten</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Nur 1 Chat gleichzeitig: weitere Anfragen von dir oder anderen Benutzern warten in der Warteschlange.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Parallele Chats erhöhen</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>ein weiterer paralleler Chat braucht etwa {0} mehr Speicher</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Energiesparen für dieses Modell</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Für dieses Modell ändern</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Energiesparen für {0} ändern</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Wird nie entladen (eigene Einstellung)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Eigene Wartezeit: wird nach {0} Min. ohne Nutzung entladen</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Übernimmt den Standard: wird nach {0} Min. ohne Nutzung entladen</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Übernimmt den Standard: wird nach {0} Min. ohne Nutzung und in den Zeitplänen entladen</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Übernimmt den Standard: Energiesparen ist aus, das Modell bleibt geladen</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>Warte auf einen freien Chat-Platz bei {0} (Position {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Dieses Modell beantwortet jeweils nur einen Chat.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Parallele Chats erhöhen</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Bitte deine Administration, mehr parallele Chats zu erlauben.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Das Modell wird geladen … es wurde nach {0} Min. ohne Nutzung zum Energiesparen entladen</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Das Modell wird geladen … es wurde zum Energiesparen entladen ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Versionshinweise</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Die Versionshinweise der installierten ContextIndex-Version</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Versionshinweise nachgeschlagen</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Versionshinweise nachgeschlagen: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Versionshinweise ({0})</value></data>
 </root>

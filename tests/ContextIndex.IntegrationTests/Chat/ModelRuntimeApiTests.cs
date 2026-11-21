@@ -210,4 +210,34 @@ public sealed class ModelRuntimeApiTests(ChatFixture fixture) : IClassFixture<Ch
         // The limits apply to the runtime at once.
         Assert.Equal(4, Runtime.GetStatus(stored).MaxConcurrent);
     }
+
+    [Fact]
+    public async Task A_waiting_question_hears_the_models_slots_and_a_reloaded_model_says_energy_saving_unloaded_it()
+    {
+        // One chat at a time on alpha: Bob's question waits behind Alice's and its stream says so (position, one slot, the default setting).
+        var always = new EnergySchedule { Name = "Always", Days = Enum.GetValues<DayOfWeek>(), From = "00:00", To = "00:00", MinIdleMinutes = 0 };
+        await ConfigureAsync(r => r with { Schedules = [always] });
+        var alice = await ConversationAsync(fixture.AliceId, Alpha);
+        var bob = await ConversationAsync(fixture.BobId, Alpha);
+        var first = AskAsync(fixture.AliceId, alice, "hold: the only slot");
+        await UntilAsync(() => Factory.Resident.Running("alpha") == 1, "alice's answer runs");
+        var second = AskAsync(fixture.BobId, bob, "hold: waits for the slot");
+        await UntilAsync(() => Runtime.Load.Waiting == 1, "bob waits");
+        Factory.Resident.Release();
+        await first;
+        await UntilAsync(() => Factory.Resident.Running("alpha") == 1, "bob's answer runs");
+        Factory.Resident.Release();
+        var waited = await second;
+        var queued = Assert.Single(waited, e => e.Type == ChatStreamEventTypes.Queued);
+        Assert.Equal((Alpha, 1, 1, false, false), (queued.Model, queued.QueuePosition, queued.ParallelChats, queued.OwnParallelChats, queued.ServerLimit));
+
+        // The schedule unloads the idle model; the next question loads it again and the loading event says why.
+        var settings = await Factory.Services.GetRequiredService<IChatSettingsStore>().GetAsync();
+        await Runtime.RunMaintenanceAsync(settings, CancellationToken.None);
+        await UntilAsync(() => !Runtime.IsLoaded(ChatModelRef.Parse(Alpha)), "the schedule unloaded alpha");
+        var again = await AskAsync(fixture.AliceId, alice, "and now?");
+        var loading = Assert.Single(again, e => e.Type == ChatStreamEventTypes.Loading);
+        Assert.Equal(new ChatLoadReason(ChatLoadReason.EnergySchedule, Schedule: "Always (00:00–00:00)"), loading.LoadReason);
+        Assert.Equal(ChatStreamEventTypes.Done, Assert.Single(again, e => e.IsTerminal).Type);
+    }
 }
