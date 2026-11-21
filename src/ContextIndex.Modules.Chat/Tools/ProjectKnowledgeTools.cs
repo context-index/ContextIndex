@@ -183,8 +183,19 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
     {
         var project = ProjectArgument(projects, args, required: true)!;
         var stats = project.Statistics ?? (await reader.GetStatisticsAsync([project.Id], cancellationToken)).FirstOrDefault();
+        var disk = readDisk ? DiskCounts(project.Folders) : null;
         var text = new StringBuilder();
         text.Append("Project: ").Append(project.Name).Append(" (id: ").Append(project.Id).Append(")\n");
+        // A summary first: small models take the first matching number, so the answer to "how many classes / files" must come first.
+        var summary = new List<string>();
+        foreach (var kind in new[] { EntityKinds.Class, EntityKinds.Interface, EntityKinds.Record, EntityKinds.Enum, EntityKinds.Method, EntityKinds.Function,
+                     EntityKinds.Table, EntityKinds.View, EntityKinds.Procedure, EntityKinds.Endpoint })
+            if (stats?.EntitiesByKind.FirstOrDefault(k => k.Key == kind) is { Count: > 0 } found) summary.Add($"{Plural(kind)}: {found.Count}");
+        if (disk is not null)
+            summary.Add($"files of all types in the source folders on disk: {disk.Total}{(disk.Truncated ? "+" : "")}" +
+                        (disk.Generated > 0 ? $" ({disk.Total - disk.Generated} without build and dependency folders)" : ""));
+        summary.Add($"indexed files (text and code that the index reads): {stats?.Documents ?? 0}");
+        text.Append("Summary: ").Append(string.Join("; ", summary)).Append('\n');
         if (!string.IsNullOrWhiteSpace(project.Description)) text.Append("Description: ").Append(Shorten(OneLine(project.Description), 300)).Append('\n');
         if (stats is null || stats.Documents == 0)
         {
@@ -217,11 +228,7 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
                 text.Append(')').Append(folder.LastIndexedAt is { } indexed ? ", last indexed " + Date(indexed) : "").Append('\n');
             }
         }
-        if (readDisk)
-        {
-            var disk = DiskCounts(project.Folders);
-            if (disk is not null) text.Append(disk);
-        }
+        if (disk is not null) text.Append(disk.Text);
         return new ToolResult(ChatTools.ProjectStatistics, text.ToString().TrimEnd()) { ProjectId = project.Id, ProjectName = project.Name, ProjectIds = [project.Id] };
     }
 
@@ -249,8 +256,18 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
         }
     }
 
+    private static string Plural(string kind) => kind switch
+    {
+        EntityKinds.Class => "classes",
+        EntityKinds.Index => "indexes",
+        _ => kind + "s",
+    };
+
+    /// <summary>Counted files on disk.</summary>
+    internal sealed record DiskCount(string Text, long Total, long Generated, bool Truncated);
+
     /// <summary>Files of all types in the project's local source folders on disk (read-only, bounded), or null when no folder may be read.</summary>
-    internal string? DiskCounts(IReadOnlyList<SourceFolder> folders)
+    internal DiskCount? DiskCounts(IReadOnlyList<SourceFolder> folders)
     {
         var readable = folders.Where(f => f.Enabled && LocalRoot(f) is not null).ToList();
         if (readable.Count == 0) return null;
@@ -300,7 +317,7 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
         text.Append("Files on disk by type: ").Append(Join(Ordered(counts), 20)).Append('\n');
         if (generated > 0)
             text.Append(CultureInfo.InvariantCulture, $"Of these, {generated} are in build or dependency folders (bin, obj, node_modules, ...); without them: {total - generated}\n");
-        return text.ToString();
+        return new DiskCount(text.ToString(), total, generated, truncated);
     }
 
     /// <summary>The canonical root of a local source folder that the path policy allows, else null (remote mirrors, Git refs, denied paths).</summary>

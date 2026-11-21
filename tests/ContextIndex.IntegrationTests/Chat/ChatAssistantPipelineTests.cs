@@ -112,6 +112,8 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
         Assert.Equal(ChatTools.ProjectStatistics, data.Tool);
         Assert.Equal(ChatToolTriggers.Question, data.Trigger);
         Assert.Equal("advanced-calculator", data.ProjectId);
+        Assert.Contains("Summary: classes: 4; interfaces: 1", data.Text, StringComparison.Ordinal);
+        Assert.Contains("files of all types in the source folders on disk: ", data.Text, StringComparison.Ordinal);
         Assert.Contains("class 4", data.Text, StringComparison.Ordinal);
         Assert.Contains("interface 1", data.Text, StringComparison.Ordinal);
         Assert.Contains("Indexed files by type:", data.Text, StringComparison.Ordinal);

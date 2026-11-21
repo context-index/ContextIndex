@@ -79,7 +79,7 @@ public sealed class RealAssistantModelTests(RealAssistantFixture fixture, Playwr
         var metrics = await Answer.GetByTestId("chat-metrics").InnerTextAsync();
         var tools = await Answer.GetByTestId("chat-tool-call").AllInnerTextsAsync();
         var from = await Answer.GetByTestId("chat-attribution-summary").CountAsync() > 0 ? await Answer.GetByTestId("chat-attribution-summary").InnerTextAsync() : "";
-        var reasoning = await Answer.GetByTestId("chat-reasoning-text").CountAsync() > 0 ? await Answer.GetByTestId("chat-reasoning-text").InnerTextAsync() : null;
+        var reasoning = await Answer.GetByTestId("chat-reasoning-text").CountAsync() > 0 ? await Answer.GetByTestId("chat-reasoning-text").TextContentAsync() : null;
         Console.WriteLine($"===== {label}\nQ: {question}\nTools: {string.Join(" | ", tools.Select(t => t.Trim()))}\n" +
                           (reasoning is null ? "" : $"Reasoning ({reasoning.Length} chars): {reasoning[..Math.Min(600, reasoning.Length)]}\n") +
                           $"A: {text}\n{from.Replace('\n', ' ')}\n{metrics}\n");
