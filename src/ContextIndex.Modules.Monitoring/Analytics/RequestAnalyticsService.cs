@@ -99,14 +99,14 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
 
     public async Task<RequestAnalytics> GetAsync(RequestQuery query, CancellationToken cancellationToken)
     {
-        var range = TimeRange.Parse(query.Range, query.From, query.To);
         var groupBy = string.IsNullOrWhiteSpace(query.GroupBy) ? "operation" : query.GroupBy.Trim();
         if (!GroupByOptions.Contains(groupBy, StringComparer.Ordinal))
             throw new ArgumentException("groupBy must be one of: " + string.Join(", ", GroupByOptions) + ".");
         var channels = (query.Channels is { Count: > 0 } c ? c : [RequestChannels.Api]).Select(x => x.Trim().ToLowerInvariant()).Distinct().ToList();
         if (channels.Any(x => !RequestChannels.All.Contains(x))) throw new ArgumentException("channel must be one of: " + string.Join(", ", RequestChannels.All) + ".");
-        var (rows, truncated) = await LoadAsync(range, channels, query, cancellationToken);
         var current = await settings.GetAsync(cancellationToken);
+        var range = await ResolveRangeAsync(query, channels, current, cancellationToken);
+        var (rows, truncated) = await LoadAsync(range, channels, query, cancellationToken);
         var totals = Stats(rows, range);
         var warnings = new List<string>();
         if (totals.Requests >= current.ApiErrorMinimumRequests && totals.ErrorRatePercent >= current.ApiErrorRateWarningPercent)
@@ -131,7 +131,8 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
     public async Task<McpAnalytics> GetMcpAsync(RequestQuery query, CancellationToken cancellationToken)
     {
         var tools = await GetAsync(query with { Channels = [RequestChannels.Mcp], GroupBy = query.GroupBy ?? "operation" }, cancellationToken);
-        var range = TimeRange.Parse(query.Range, query.From, query.To);
+        // The breakdowns read the same tier as the tool analytics.
+        var range = new TimeRange(tools.From, tools.To, tools.ResolutionMinutes, tools.Range);
         var (toolRows, _) = await LoadAsync(range, [RequestChannels.Mcp], query, cancellationToken);
         var (endpointRows, _) = await LoadAsync(range, [RequestChannels.McpHttp], query with { ProjectId = null }, cancellationToken);
         var recentFrom = Resolution.Floor(DateTimeOffset.UtcNow.AddMinutes(-5), Resolution.Minute);
@@ -184,8 +185,29 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
     /// <summary>Persists pending buckets before a query (so very recent requests are included).</summary>
     public Task FlushPendingAsync(CancellationToken cancellationToken) => flush.FlushAsync(cancellationToken);
 
-    private async Task<(List<RequestMetric> Rows, bool Truncated)> LoadAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query,
+    /// <summary>Rows of a tier aggregated in memory per answer before a coarser tier is used.</summary>
+    public const int RowBudget = 60_000;
+
+    /// <summary>
+    /// The window and tier of a query: the tier the range asks for (<see cref="ResolutionPolicy.Requests"/>, within each tier's
+    /// retention), or a coarser one when it holds more than <see cref="RowBudget"/> matching rows (many callers, keys or
+    /// operations): the answer then stays fast and its memory bounded whatever the traffic was. Daily rollups are the last resort.
+    /// </summary>
+    private async Task<TimeRange> ResolveRangeAsync(RequestQuery query, IReadOnlyCollection<string> channels, MonitoringSettings current,
         CancellationToken cancellationToken)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var range = TimeRange.Parse(query.Range, query.From, query.To, now, ResolutionPolicy.Requests, current.RequestRetentionDays);
+        var tiers = ResolutionPolicy.Requests.Candidates(range.From, range.To, now, current.RequestRetentionDays);
+        for (var i = 0; i < tiers.Count - 1; i++)
+        {
+            var candidate = range.WithResolution(tiers[i]);
+            if (await Filter(candidate, channels, query).Take(RowBudget + 1).CountAsync(cancellationToken) <= RowBudget) return candidate;
+        }
+        return range.WithResolution(tiers[^1]);
+    }
+
+    private IQueryable<RequestMetric> Filter(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query)
     {
         var rows = db.RequestMetrics.AsNoTracking()
             .Where(r => r.ResolutionMinutes == range.ResolutionMinutes && r.BucketStart >= range.From && r.BucketStart < range.To && channels.Contains(r.Channel));
@@ -197,7 +219,13 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         if (query.Instance is { } instance) rows = rows.Where(r => r.Instance == instance);
         if (query.Operation is { } operation) rows = rows.Where(r => r.Operation == operation);
         if (query.Transport is { } transport) rows = rows.Where(r => r.Transport == transport);
-        var list = await rows.OrderBy(r => r.Id).Take(MaxRows + 1).ToListAsync(cancellationToken);
+        return rows;
+    }
+
+    private async Task<(List<RequestMetric> Rows, bool Truncated)> LoadAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query,
+        CancellationToken cancellationToken)
+    {
+        var list = await Filter(range, channels, query).OrderBy(r => r.Id).Take(MaxRows + 1).ToListAsync(cancellationToken);
         var truncated = list.Count > MaxRows;
         if (truncated) list.RemoveAt(list.Count - 1);
         return (list, truncated);

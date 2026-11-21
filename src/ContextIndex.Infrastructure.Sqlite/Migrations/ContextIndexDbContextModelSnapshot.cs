@@ -1501,6 +1501,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<double>("Min")
                         .HasColumnType("REAL");
 
+                    b.Property<double?>("P95")
+                        .HasColumnType("REAL");
+
                     b.Property<int>("ResolutionMinutes")
                         .HasColumnType("INTEGER");
 

@@ -210,6 +210,8 @@ public static class DependencyInjection
         services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
         services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        services.AddScoped<ContextIndex.Modules.Monitoring.Analytics.IRetentionVolumeSource, ContextIndex.Infrastructure.Monitoring.ChatRetentionVolumeSource>();
+        services.AddScoped<ContextIndex.Modules.Monitoring.Diagnostics.IDiagnosticsContributor, ContextIndex.Infrastructure.Monitoring.RuntimeDiagnosticsContributor>();
         // Notifications (docs/NOTIFICATIONS.md): e-mail, Telegram, webhooks and the in-app channel through a durable outbox. Delivered by the web
         // host only; the CLI and the stdio MCP server publish into a no-op publisher.
         services.AddNotificationsModule(options.Notifications, options.PublicBaseUrl, dispatcher: host == ContextIndexHostKind.Web);
