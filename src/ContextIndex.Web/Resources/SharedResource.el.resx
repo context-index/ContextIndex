@@ -3438,4 +3438,47 @@
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>Το SearXNG στο {0} δεν είναι προσβάσιμο: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>Η δοκιμή SearXNG απέτυχε: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>Το μοντέλο ζήτησε περισσότερα δεδομένα έργου από όσα επιτρέπει μία απάντηση· η απάντηση χρησιμοποιεί τα δεδομένα που αναζητήθηκαν έως τώρα.</value></data>
+  <data name="GsLabel" xml:space="preserve"><value>Αναζήτηση παντού</value></data>
+  <data name="GsPlaceholder" xml:space="preserve"><value>Αναζήτηση σε σελίδες, ρυθμίσεις, έργα, κώδικα…</value></data>
+  <data name="GsClose" xml:space="preserve"><value>Κλείσιμο αναζήτησης</value></data>
+  <data name="GsKeyboardHint" xml:space="preserve"><value>Πληκτρολογήστε για αναζήτηση σε σελίδες, ρυθμίσεις, έργα, κώδικα, σύμβολα και στις συνομιλίες σας. Τα βέλη πάνω και κάτω μετακινούνται στα αποτελέσματα, το Enter ανοίγει ένα, το Tab μεταβαίνει στην επόμενη ομάδα, το Escape κλείνει.</value></data>
+  <data name="GsGroupPages" xml:space="preserve"><value>Σελίδες και ρυθμίσεις</value></data>
+  <data name="GsGroupActions" xml:space="preserve"><value>Ενέργειες</value></data>
+  <data name="GsGroupCode" xml:space="preserve"><value>Κώδικας και τεκμηρίωση</value></data>
+  <data name="GsGroupEntities" xml:space="preserve"><value>Οντότητες και σύμβολα</value></data>
+  <data name="GsGroupConversations" xml:space="preserve"><value>Συνομιλίες chat</value></data>
+  <data name="GsGroupModels" xml:space="preserve"><value>Μοντέλα</value></data>
+  <data name="GsGroupUsers" xml:space="preserve"><value>Χρήστες</value></data>
+  <data name="GsGroupFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αναζήτηση σε αυτή την ομάδα αυτή τη στιγμή· τα υπόλοιπα αποτελέσματα είναι πλήρη.</value></data>
+  <data name="GsRecentSearches" xml:space="preserve"><value>Πρόσφατες αναζητήσεις</value></data>
+  <data name="GsRecentItems" xml:space="preserve"><value>Άνοιξαν πρόσφατα</value></data>
+  <data name="GsClearRecent" xml:space="preserve"><value>Εκκαθάριση ιστορικού</value></data>
+  <data name="GsEmptyHint" xml:space="preserve"><value>Αναζητήστε σε σελίδες, ρυθμίσεις, έργα, κώδικα, σύμβολα και στις συνομιλίες σας.</value></data>
+  <data name="GsNoResults" xml:space="preserve"><value>Δεν υπάρχουν αποτελέσματα για «{0}»</value></data>
+  <data name="GsNoResultsHint" xml:space="preserve"><value>Ελέγξτε την ορθογραφία ή δοκιμάστε λιγότερες λέξεις. Η σελίδα αναζήτησης βρίσκει αποσπάσματα και με βάση το νόημά τους.</value></data>
+  <data name="GsSearching" xml:space="preserve"><value>Αναζήτηση…</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>{0} αποτελέσματα</value></data>
+  <data name="GsResultCountOne" xml:space="preserve"><value>1 αποτέλεσμα</value></data>
+  <data name="GsShowAll" xml:space="preserve"><value>Εμφάνιση όλων σε {0}</value></data>
+  <data name="GsBackToAll" xml:space="preserve"><value>Επιστροφή σε όλα τα αποτελέσματα</value></data>
+  <data name="GsSeeAllResults" xml:space="preserve"><value>Όλα τα αποτελέσματα για «{0}»</value></data>
+  <data name="GsKeyMove" xml:space="preserve"><value>μετακίνηση</value></data>
+  <data name="GsKeyOpen" xml:space="preserve"><value>άνοιγμα</value></data>
+  <data name="GsKeyGroup" xml:space="preserve"><value>επόμενη ομάδα</value></data>
+  <data name="GsKeyClose" xml:space="preserve"><value>κλείσιμο</value></data>
+  <data name="GsSetting" xml:space="preserve"><value>Ρύθμιση</value></data>
+  <data name="GsAction" xml:space="preserve"><value>Ενέργεια</value></data>
+  <data name="GsActionOpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
+  <data name="GsActionCreateApiKey" xml:space="preserve"><value>Δημιουργία κλειδιού API</value></data>
+  <data name="GsActionIndexVerb" xml:space="preserve"><value>ευρετηρίαση</value></data>
+  <data name="GsActionIndexProject" xml:space="preserve"><value>Ευρετηρίαση του έργου {0}</value></data>
+  <data name="GsIndexedAt" xml:space="preserve"><value>Ευρετηριάστηκε {0}</value></data>
+  <data name="GsNotIndexed" xml:space="preserve"><value>Δεν έχει ευρετηριαστεί ακόμη</value></data>
+  <data name="GsUpdatedAt" xml:space="preserve"><value>Ενημερώθηκε {0}</value></data>
+  <data name="GsCreatedAt" xml:space="preserve"><value>Δημιουργήθηκε {0}</value></data>
+  <data name="GsChatModel" xml:space="preserve"><value>Μοντέλο chat</value></data>
+  <data name="GsEmbeddingModel" xml:space="preserve"><value>Μοντέλο ενσωματώσεων</value></data>
+  <data name="GsVersion" xml:space="preserve"><value>Έκδοση {0}</value></data>
+  <data name="GsOAuthDynamic" xml:space="preserve"><value>Καταχωρίστηκε δυναμικά</value></data>
+  <data name="GsFailed" xml:space="preserve"><value>Απέτυχε</value></data>
 </root>

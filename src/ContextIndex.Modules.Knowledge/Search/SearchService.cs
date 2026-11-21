@@ -181,7 +181,7 @@ public sealed class SearchService(
         {
             usage.Record(new UsageEvent
             {
-                Channel = scope.Channel, Operation = "search", ProjectId = projects.Count == 1 ? projects[0] : null, UserId = scope.UserId,
+                Channel = scope.Channel, Operation = request.UsageOperation is "search" or "quick_search" ? request.UsageOperation : "search", ProjectId = projects.Count == 1 ? projects[0] : null, UserId = scope.UserId,
                 DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = resultCount, Success = success,
                 Mode = usedMode, LowConfidence = lowConfidence, Degraded = degraded, Detail = recordedQuery,
             });

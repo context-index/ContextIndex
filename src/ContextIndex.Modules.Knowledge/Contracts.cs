@@ -37,6 +37,11 @@ public sealed record SearchRequest
     /// best-ranked result, listing the other locations in <see cref="SearchResultItem.AlsoFoundIn"/>. Off by default.
     /// </summary>
     public bool CollapseDuplicates { get; init; }
+    /// <summary>
+    /// Operation recorded in the usage statistics. Searches count as <c>search</c> (statistics, search quality, model performance); the
+    /// typeahead of the global search records <c>quick_search</c>, so that its keystrokes do not count as searches.
+    /// </summary>
+    public string UsageOperation { get; init; } = "search";
 }
 
 public sealed record SearchResultItem

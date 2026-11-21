@@ -95,6 +95,12 @@ public sealed record ChatMessageView
     public double TokensPerSecond => CompletionTokens > 0 && DurationMs - FirstTokenMs > 0 ? CompletionTokens * 1000.0 / Math.Max(1, DurationMs - FirstTokenMs) : 0;
 }
 
+/// <summary>
+/// A conversation of the caller found by the global search: by its title or by one of the caller's questions (<see cref="Excerpt"/>,
+/// the question text around the match). Answers are not searched: an answer based on projects the caller can no longer read is withheld.
+/// </summary>
+public sealed record ChatConversationMatch(Guid Id, string Title, DateTimeOffset UpdatedAt, string? Excerpt);
+
 public sealed record ChatConversationSummary(Guid Id, string Title, string? Model, string ScopeMode, IReadOnlyList<string> ProjectIds,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int MessageCount)
 {

@@ -113,6 +113,43 @@ public sealed class ChatService(
         return rows.OrderByDescending(r => r.Conversation.UpdatedAt).Select(r => Summary(r.Conversation, r.Count)).ToList();
     }
 
+    /// <summary>
+    /// The caller's own conversations whose title or one of whose questions contains <paramref name="text"/> (case-insensitive), title
+    /// matches first, then the most recently updated, at most <paramref name="limit"/> (global search). Only the caller's questions are
+    /// searched, never answers.
+    /// </summary>
+    public async Task<IReadOnlyList<ChatConversationMatch>> SearchAsync(AccessScope scope, string text, int limit, CancellationToken cancellationToken)
+    {
+        var userId = RequireUser(scope);
+        var needle = text.Trim().ToLowerInvariant();
+        if (needle.Length == 0) return [];
+        if (needle.Length > 200) needle = needle[..200];
+        limit = Math.Clamp(limit, 1, 50);
+        var mine = db.ChatConversations.AsNoTracking().Where(c => c.UserId == userId);
+        var byTitle = await mine.Where(c => c.Title.ToLower().Contains(needle))
+            .OrderByDescending(c => c.UpdatedAt).Take(limit).Select(c => new { c.Id, c.Title, c.UpdatedAt }).ToListAsync(cancellationToken);
+        var byQuestion = await mine
+            .SelectMany(c => c.Messages.Where(m => m.Role == ChatRoles.User && m.Content.ToLower().Contains(needle)),
+                (c, m) => new { c.Id, c.Title, c.UpdatedAt, MessageId = m.Id, m.Content })
+            .OrderByDescending(m => m.MessageId).Take(limit * 4).ToListAsync(cancellationToken);
+        var matches = new Dictionary<Guid, ChatConversationMatch>();
+        foreach (var row in byTitle) matches[row.Id] = new ChatConversationMatch(row.Id, row.Title, row.UpdatedAt, null);
+        foreach (var row in byQuestion)
+            matches.TryAdd(row.Id, new ChatConversationMatch(row.Id, row.Title, row.UpdatedAt, Around(row.Content, needle)));
+        return matches.Values.OrderBy(m => m.Excerpt is null ? 0 : 1).ThenByDescending(m => m.UpdatedAt).Take(limit).ToList();
+    }
+
+    /// <summary>About 120 characters of <paramref name="content"/> around the first occurrence of <paramref name="needle"/>, on one line.</summary>
+    private static string Around(string content, string needle)
+    {
+        var flat = Regex.Replace(content, @"\s+", " ", RegexOptions.None, TimeSpan.FromMilliseconds(200)).Trim();
+        if (flat.Length <= 120) return flat;
+        var index = Math.Max(0, flat.IndexOf(needle, StringComparison.OrdinalIgnoreCase));
+        var start = Math.Max(0, Math.Min(index - 40, flat.Length - 120));
+        var end = Math.Min(flat.Length, start + 120);
+        return (start > 0 ? "…" : "") + flat[start..end] + (end < flat.Length ? "…" : "");
+    }
+
     public async Task<ChatConversationDetails> CreateAsync(AccessScope scope, CreateConversationRequest request, CancellationToken cancellationToken)
     {
         var userId = RequireUser(scope);

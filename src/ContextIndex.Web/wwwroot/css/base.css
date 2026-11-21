@@ -76,6 +76,12 @@ mark { background: var(--ci-mark-bg); color: var(--ci-mark-text); border-radius:
 @keyframes ci-stripe { from { background-position: 0 0; } to { background-position: 28px 0; } }
 @keyframes ci-indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 @keyframes ci-shimmer { 0% { background-position: -320px 0; } 100% { background-position: 320px 0; } }
+/* A field opened from the global search (ci.palette.focusWhenReady): briefly outlined so the eye finds it. */
+.ci-field-flash { border-radius: var(--ci-radius-sm); animation: ci-field-flash 1.8s var(--ci-ease) 1; }
+@keyframes ci-field-flash {
+    0%, 60% { box-shadow: 0 0 0 3px var(--ci-accent-soft), 0 0 0 1px var(--ci-accent); }
+    100% { box-shadow: 0 0 0 3px transparent, 0 0 0 1px transparent; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

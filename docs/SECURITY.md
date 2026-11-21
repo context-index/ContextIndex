@@ -66,6 +66,13 @@ Grants can target users, roles or external groups, per project or for all projec
 the interactive, management or administration policies; their project access is the owner's user and role grants (group grants
 from an external sign-in apply to the interactive session only).
 
+The **global search** of the top bar ([design system](design-system.md#global-search)) authorizes every result group like the page it
+opens, with the permissions re-resolved from the database each time it opens: projects, code and symbols of readable projects only
+(the same federated search and entity lookup as the pages, results outside the readable set discarded), the user's own conversations
+(questions only, never answers, administrators included) and own API keys (names, never hashes; administrators see all keys);
+administrator pages, settings and the model, plugin, user, OAuth client and audit groups are never searched for other users, so their
+names do not appear. *Index project X* re-checks the manage permission before it queues the run.
+
 ## Hardening
 
 Rate limiting (sign-in/setup and dynamic client registration: 10 per 5 minutes per IP; OAuth authorize/token/revoke: 60 per
