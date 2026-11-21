@@ -40,6 +40,7 @@ public static class Icons
     public const string Info = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 11v5M12 8v.5";
     public const string Ban = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM6.3 6.3l11.4 11.4";
     public const string Exclamation = "M12 7v6M12 16.5v.5";
+    public const string Lightbulb = "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z";
     public const string Sparkle = "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z";
     public const string Dot = "M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z";
 

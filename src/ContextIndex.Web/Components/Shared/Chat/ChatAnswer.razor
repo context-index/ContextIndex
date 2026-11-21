@@ -4,9 +4,11 @@
 @using ContextIndex.Modules.Chat.Rag
 @inject IStringLocalizer<SharedResource> L
 @inject IJSRuntime JS
-@* One assistant answer as a message row: avatar, name, model and time (on hover), the safe Markdown with highlighted code and citation links,
-   a summary line that says where the answer comes from (paragraph origin labels only when an answer mixes origins), the sources as compact
-   cards behind a "Sources (n)" disclosure (a card opens the excerpt in the page's side sheet) and the actions (copy, regenerate, feedback). *@
+@* One assistant answer as a message row: avatar, name, model and time (on hover), the project data the read-only tools looked up ("Looked up
+   statistics for Shop"; a button opens the data), the model's reasoning in a collapsible "Thinking" panel (only when the conversation shows
+   it; open while streaming, collapsed with its duration afterwards, never part of the answer), the safe Markdown with highlighted code and
+   citation links, a summary line that says where the answer comes from (paragraph origin labels only when an answer mixes origins), the
+   sources as compact cards behind a "Sources (n)" disclosure (a card opens the excerpt in the page's side sheet) and the actions. *@
 <article class="ci-chat-msg ci-chat-answer @(Streaming ? "is-streaming" : null) @(IsLast ? "is-last" : null)" data-role="assistant" data-testid="chat-answer"
          data-status="@Message.Status" data-message-id="@Message.Id" aria-busy="@(Streaming ? "true" : "false")" aria-label="@L["ChatAnswerLabel"]">
     <span class="ci-chat-avatar is-assistant" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="15" StrokeWidth="2" /></span>
@@ -35,13 +37,49 @@
             }
         </div>
 
+        @if (!Message.EvidenceHidden && ToolCalls.Count > 0)
+        {
+            <ul class="ci-chat-tools" role="list" aria-label="@L["ChatToolCalls"]" data-testid="chat-tool-calls">
+                @foreach (var call in ToolCalls)
+                {
+                    <li @key="call.Id">
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@ToolIcon(call)" Class="@($"ci-chat-tool-call{(call.Error is null ? "" : " is-failed")}")"
+                                Title="@ToolTitle(call)" OnClick="() => OnOpenSources.InvokeAsync(call.Id)" data-testid="chat-tool-call" data-tool="@call.Tool" data-source="@call.Id">
+                            <span class="ci-chat-tool-text">@ChatToolText.Label(L, call, NameOf(call.ProjectId ?? "", call.ProjectName))</span>
+                            @if (call.Error is not null)
+                            {
+                                <span class="ci-chat-tool-state">· @L["ChatToolFailed"]</span>
+                            }
+                        </Button>
+                    </li>
+                }
+            </ul>
+        }
+        @if (!Message.EvidenceHidden && !string.IsNullOrWhiteSpace(ReasoningText))
+        {
+            <details class="ci-chat-reasoning" open="@Streaming" data-testid="chat-reasoning" data-state="@(Streaming && ReasoningActive ? "thinking" : "done")">
+                <summary>
+                    <Icon Path="@Icons.Lightbulb" Size="14" StrokeWidth="2" />
+                    @if (Streaming && ReasoningActive)
+                    {
+                        <span class="ci-chat-reasoning-label">@L["ChatReasoningThinking"]</span><span class="ci-chat-pulse" aria-hidden="true"></span>
+                    }
+                    else
+                    {
+                        <span class="ci-chat-reasoning-label">@(Message.ReasoningMs > 0 ? L["ChatReasoningDone", Ui.Duration(Message.ReasoningMs / 1000.0)] : L["ChatReasoning"])</span>
+                    }
+                    <Icon Path="@Icons.ChevronDown" Size="14" Class="ci-chat-reasoning-chevron" />
+                </summary>
+                <div class="ci-chat-reasoning-text" data-testid="chat-reasoning-text">@ReasoningText</div>
+            </details>
+        }
         @if (Message.EvidenceHidden)
         {
             <p class="ci-chat-note" data-testid="chat-answer-hidden"><Icon Path="@Icons.Lock" Size="14" />@L["ChatAnswerHidden"]</p>
         }
         else if (string.IsNullOrWhiteSpace(Text) && Streaming)
         {
-            <p class="ci-chat-typing" role="status"><span class="ci-chat-pulse" aria-hidden="true"></span>@(StreamingPhase ?? L["ChatThinking"])</p>
+            <p class="ci-chat-typing" role="status" data-testid="chat-phase"><span class="ci-chat-pulse" aria-hidden="true"></span>@(StreamingPhase ?? L["ChatThinking"])</p>
         }
         else
         {
@@ -60,6 +98,10 @@
                 {
                     <span class="ci-origin ci-origin-web"><Icon Path="@Icons.Globe" Size="12" StrokeWidth="2" />@domain</span>
                 }
+                @if (summary.ProjectData)
+                {
+                    <span class="ci-origin ci-origin-data" title="@L["ChatOriginDataHint"]" data-testid="chat-origin-data"><Icon Path="@Icons.Database" Size="12" StrokeWidth="2" />@L["ChatOriginData"]</span>
+                }
                 @if (summary.Memory)
                 {
                     <span class="ci-origin ci-origin-memory"><Icon Path="@Icons.Book" Size="12" StrokeWidth="2" />@L["ChatOriginMemory"]</span>
@@ -75,6 +117,21 @@
             }
         }
 
+        @if (!Streaming && WebJsonDisabled)
+        {
+            <Callout Tone="Tone.Warning" Icon="@Icons.Globe" Dense="true" data-testid="chat-web-json-disabled">
+                <strong>@L["ChatWebJsonDisabledTitle"]</strong>
+                <span>@L["ChatWebJsonDisabledNote"]</span>
+                @if (IsAdministrator)
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Sliders" Href="/admin/ai-models#web-search" data-testid="chat-web-setup-link">@L["ChatWebSetup"]</Button>
+                }
+                else
+                {
+                    <span class="ci-help">@L["ChatWebAskAdmin"]</span>
+                }
+            </Callout>
+        }
         @if (!string.IsNullOrEmpty(Message.Error))
         {
             <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" Dense="true" data-testid="chat-answer-error">@L.Localize(Message.Error)</Callout>
@@ -126,6 +183,18 @@
                             <Icon Path="@Icons.Globe" Size="13" />
                             <span class="ci-chat-source-name">@(string.IsNullOrWhiteSpace(web.Title) ? web.Domain : web.Title)</span>
                             <span class="ci-chat-source-meta ci-mono">@web.Domain</span>
+                        </button>
+                    </div>
+                }
+                @foreach (var data in VisibleData)
+                {
+                    <div role="listitem" @key="data.Id">
+                        <button type="button" class="ci-chat-source-card" data-testid="chat-source-card" data-source="@data.Id" title="@ToolTitle(data)"
+                                @onclick="() => OnOpenSources.InvokeAsync(data.Id)">
+                            <span class="ci-chat-source-id is-data">@data.Id</span>
+                            <Icon Path="@Icons.Database" Size="13" />
+                            <span class="ci-chat-source-name">@ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))</span>
+                            <span class="ci-chat-source-meta">@L["ChatOriginData"]</span>
                         </button>
                     </div>
                 }
@@ -242,17 +311,59 @@
     [Parameter] public EventCallback<string?> OnFeedback { get; set; }
     [Parameter] public EventCallback<long> OnAcceptMemory { get; set; }
     [Parameter] public EventCallback<long> OnDismissMemory { get; set; }
+    /// <summary>The reasoning streamed so far (replaces <see cref="ChatMessageView.Reasoning"/> while streaming).</summary>
+    [Parameter] public string? StreamingReasoning { get; set; }
+    /// <summary>The model is still reasoning (the panel shows "Thinking").</summary>
+    [Parameter] public bool ReasoningActive { get; set; }
+    /// <summary>The viewer is an administrator (setup links instead of "ask an administrator").</summary>
+    [Parameter] public bool IsAdministrator { get; set; }
 
     private string Text => Streaming ? StreamingText ?? "" : Message.Content;
 
-    private int SourceCount => Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count;
+    private string? ReasoningText => Streaming ? StreamingReasoning : Message.Reasoning;
+
+    /// <summary>Tool calls shown above the answer (the projects-in-scope context is a source, not a call).</summary>
+    private IReadOnlyList<ChatProjectData> ToolCalls => Message.ProjectData.Where(d => d.Trigger != ChatToolTriggers.Context).ToList();
+
+    private bool WebJsonDisabled => Message.Warnings.Any(w => w.Contains(ContextIndex.Core.Text.ServiceMessages.ChatWebSearchJsonDisabled, StringComparison.Ordinal));
+
+    private int SourceCount => Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count + VisibleData.Count;
+
+    /// <summary>Project data shown as source cards: the lookups, and the projects-in-scope context only when the answer cites it.</summary>
+    private IReadOnlyList<ChatProjectData> VisibleData
+    {
+        get
+        {
+            if (Message.ProjectData.Count == 0) return [];
+            var cited = AnswerAttribution.MarkerIds(Text).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return Message.ProjectData.Where(d => d.Trigger != ChatToolTriggers.Context || cited.Contains(d.Id)).ToList();
+        }
+    }
+
+    private static string ToolIcon(ChatProjectData call) => call.Error is not null ? Icons.Warning : call.Tool switch
+    {
+        ChatTools.ListProjects => Icons.Folder,
+        ChatTools.ProjectStatistics => Icons.Chart,
+        ChatTools.FindEntities => Icons.Cube,
+        ChatTools.FindFiles => Icons.Search,
+        ChatTools.ReadFile => Icons.FileText,
+        _ => Icons.Database,
+    };
+
+    private string ToolTitle(ChatProjectData call)
+    {
+        var parts = new List<string> { call.Trigger == ChatToolTriggers.Model ? L["ChatToolByModel"] : L["ChatToolByQuestion"] };
+        if (call.Error is { } error) parts.Add(error);
+        if (call.DurationMs > 0) parts.Add(Ui.Duration(call.DurationMs / 1000.0));
+        return string.Join(" · ", parts);
+    }
 
     /// <summary>The stored attribution; while streaming (and for answers stored before attribution existed) it is computed from the text.</summary>
     private ChatAttribution? Attribution =>
         !Streaming && Message.Attribution is { } stored ? stored
         : string.IsNullOrWhiteSpace(Text) ? null
         : AnswerAttribution.Analyze(Text, Message.Evidence, Message.WebSources, Message.Attribution?.ProjectSearch ?? true, Message.Attribution?.WebSearch ?? false,
-            memory: Message.Memory);
+            memory: Message.Memory, projectData: Message.ProjectData);
 
     private string NameOf(string id, string? name) =>
         ProjectNames?.TryGetValue(id, out var known) == true ? known : string.IsNullOrWhiteSpace(name) ? id : name;
@@ -268,6 +379,7 @@
         var sources = Message.Evidence.ToDictionary(e => e.Id, e => $"{e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}", StringComparer.OrdinalIgnoreCase);
         foreach (var web in Message.WebSources) sources[web.Id] = web.Url;
         foreach (var note in Message.Memory) sources[note.Id] = L["ChatOriginMemory"];
+        foreach (var data in Message.ProjectData) sources[data.Id] = $"{L["ChatOriginData"]}: {ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))}";
         var labels = new ChatMarkdownLabels(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
         var prefix = $"{BasePath}#src-{Message.Id}-";
         var blocks = AnswerAttribution.Split(Text);
@@ -296,8 +408,10 @@
         parts.AddRange(paragraph.Projects.Select(p => NameOf(p, Message.Evidence.FirstOrDefault(e => e.ProjectId == p)?.ProjectName)));
         parts.AddRange(paragraph.Domains);
         if (paragraph.Memory) parts.Add(L["ChatOriginMemory"]);
+        if (paragraph.ProjectData && paragraph.Origin == ChatOrigins.Mixed) parts.Add(L["ChatOriginData"]);
         var (icon, text, title) = paragraph.Origin switch
         {
+            ChatOrigins.Data => (Icons.Database, paragraph.Projects.Count > 0 ? $"{L["ChatOriginData"]} · {Short(parts)}" : L["ChatOriginData"].Value, L["ChatOriginDataHint"].Value),
             ChatOrigins.Project => (Icons.Folder, Short(parts), L["ChatOriginProjectHint"].Value),
             ChatOrigins.Web => (Icons.Globe, Short(parts), L["ChatOriginWebHint"].Value),
             ChatOrigins.Memory => (Icons.Book, L["ChatOriginMemory"].Value, L["ChatOriginMemoryHint"].Value),

@@ -24,6 +24,20 @@ public sealed record ChatSettings
     public bool DefaultProjectSearch { get; init; }
     /// <summary>"Web search" for new conversations (only while web search is enabled).</summary>
     public bool DefaultWebSearch { get; init; }
+    /// <summary>"Show reasoning" for new conversations: models that can reason think visibly (slower); off: thinking stays off.</summary>
+    public bool DefaultShowReasoning { get; init; }
+    /// <summary>
+    /// Answers with project search may use the read-only project tools (projects in scope, statistics, entity counts, file lists, file
+    /// excerpts). On by default; every call is authorized per project.
+    /// </summary>
+    public bool ProjectTools { get; init; } = true;
+    /// <summary>
+    /// The project tools may also read the registered source folders on disk (file counts of all types, excerpts of files that are not
+    /// indexed) - read-only, inside the folders, path policy enforced, size-limited, secrets redacted.
+    /// </summary>
+    public bool ProjectToolsReadDisk { get; init; } = true;
+    /// <summary>Tokens the model may additionally spend on reasoning when a conversation shows it.</summary>
+    public int ReasoningBudgetTokens { get; init; } = 2048;
     /// <summary>Optional web search (off by default; enabling it requires a consent, see <see cref="WebSearchSettings"/>).</summary>
     public WebSearchSettings WebSearch { get; init; } = new();
     /// <summary>Upper limits for the per-conversation overrides of the generation settings.</summary>
@@ -129,6 +143,7 @@ public sealed record ChatSettings
         foreach (var model in ActiveModels)
             Check(ChatModelRef.TryParse(model, out _), "ActiveModels", ServiceMessages.ChatModelRefInvalid);
         Check(MemoryBudgetTokens is >= 64 and <= 8192, nameof(MemoryBudgetTokens), ServiceMessages.Format(ServiceMessages.ChatRange, 64, 8192));
+        Check(ReasoningBudgetTokens is >= 0 and <= 16384, nameof(ReasoningBudgetTokens), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 16384));
         Check(Limits.MaxOutputTokens is >= 16 and <= 8192, "Limits.MaxOutputTokens", ServiceMessages.Format(ServiceMessages.ChatRange, 16, 8192));
         Check(Limits.MaxContextBudgetTokens is >= 256 and <= 65536, "Limits.MaxContextBudgetTokens", ServiceMessages.Format(ServiceMessages.ChatRange, 256, 65536));
         Check(Limits.MaxEvidence is >= 1 and <= 30, "Limits.MaxEvidence", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 30));

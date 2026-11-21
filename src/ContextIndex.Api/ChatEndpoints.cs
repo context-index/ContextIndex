@@ -2,7 +2,9 @@ using System.Text.Json;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Analytics;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Chat.Web;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -102,9 +104,12 @@ public static class ChatEndpoints
                 return Results.Empty;
             })
             .WithSummary("Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events " +
-                         "(started, evidence, web, queued, generating, token, done | error).")
+                         "(started, tool, evidence, web, queued, generating, reasoning, token, done | error).")
             .WithDescription("Each SSE event carries a JSON ChatStreamEvent. The question is stored first; the answer is stored when the stream ends " +
-                             "(also when the client disconnects or stops it: status stopped). What the answer uses follows the conversation: general chat " +
+                             "(also when the client disconnects or stops it: status stopped). uiLanguage (optional, two-letter code) is the language for " +
+                             "short or ambiguous questions; a language the user asks for is kept for the conversation. With projectSearch the read-only " +
+                             "project tools add project data ([D1], ...: projects in scope, statistics, entities, files, excerpts; tool events). With " +
+                             "showReasoning, models that reason stream their thinking as reasoning events (never part of the answer). What the answer uses follows the conversation: general chat " +
                              "(always), projectSearch (project passages [P1], [P2], ...), webSearch (web results [W1], ... - only while an administrator enabled " +
                              "web search) and memory notes ([M1], [M2]). Citations are validated against what was given to the model; unknown ids are listed as " +
                              "invalidCitations. The final message carries attribution: the origin of every paragraph (project, web, memory, model, mixed) " +
@@ -171,6 +176,19 @@ public static class ChatEndpoints
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(memory.Memory), "text/markdown; charset=utf-8", "chat-memory.md");
             })
             .WithSummary("Export the caller's memory for all conversations as a Markdown file.").Produces<string>(StatusCodes.Status200OK, "text/markdown");
+
+        chat.MapGet("/usage", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model) =>
+                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, Model = model, OwnOnly = true }, http.RequestAborted)))
+            .WithSummary("The caller's own chat usage (conversations, questions, tokens, tokens per second, latency, errors, ratings, tool calls, web searches) per model and day.")
+            .Produces<ChatUsageReport>();
+
+        chat.MapGet("/usage.csv", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var rows = await analytics.ExportAsync(scope, new ChatUsageQuery { Range = range, Model = model, OwnOnly = true }, http.RequestAborted);
+                return Results.File(System.Text.Encoding.UTF8.GetBytes(ChatAnalyticsService.ToCsv(rows, _ => scope.DisplayName)), "text/csv; charset=utf-8", "my-chat-usage.csv");
+            })
+            .WithSummary("The caller's own chat usage per day and model as CSV (no question or answer text).").Produces<string>(StatusCodes.Status200OK, "text/csv");
 
         MapAdministration(app);
         return app;
@@ -250,6 +268,34 @@ public static class ChatEndpoints
         admin.MapGet("/huggingface/search", async (HttpContext http, ChatAdministrationService service, [FromQuery] string q) =>
                 Results.Ok(await service.SearchAsync(await http.GetAccessScopeAsync(), q, http.RequestAborted)))
             .WithSummary("Search Hugging Face for GGUF repositories (one outbound HTTPS request).").Produces<IReadOnlyList<HfRepositoryHit>>();
+
+        admin.MapGet("/huggingface/models", async (HttpContext http, ChatAdministrationService service, [FromQuery] string q, [FromQuery] string? sort,
+                [FromQuery] double? minParams, [FromQuery] double? maxParams, [FromQuery] string? quantization, [FromQuery] bool? fitsInMemory,
+                [FromQuery] long? maxFileBytes, [FromQuery] bool? permissiveOnly, [FromQuery] string? language, [FromQuery] string? task) =>
+                Results.Ok(await service.SearchAsync(await http.GetAccessScopeAsync(), new HfSearchRequest
+                {
+                    Query = q, Sort = sort ?? "downloads", MinParametersB = minParams, MaxParametersB = maxParams, Quantization = quantization,
+                    FitsInMemory = fitsInMemory == true, MaxFileBytes = maxFileBytes, PermissiveOnly = permissiveOnly == true, Language = language, Task = task ?? "chat",
+                }, http.RequestAborted)))
+            .WithSummary("Search Hugging Face for GGUF models with filters: parameters (billions), quantization, file size, fits into this machine's memory, " +
+                         "permissive license, language, chat/instruct task; sort by downloads, likes, updated or trending (one outbound HTTPS request).")
+            .Produces<HfSearchResult>();
+
+        admin.MapPost("/web-search/test", async (HttpContext http, ChatAdministrationService service, WebSearchSettings settings) =>
+                Results.Ok(await service.TestWebSearchAsync(await http.GetAccessScopeAsync(), settings, http.RequestAborted)))
+            .WithSummary("Test the web search provider with the query \"test\" (the settings need not be saved): JSON format disabled, rate limited, unreachable or the number of results.")
+            .Produces<WebSearchTestResult>();
+
+        admin.MapGet("/analytics", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model) =>
+                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, UserId = userId, Model = model }, http.RequestAborted)))
+            .WithSummary("Chat analytics of all users: totals, per user, per model and per day (no question or answer text).").Produces<ChatUsageReport>();
+
+        admin.MapGet("/analytics.csv", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model) =>
+            {
+                var rows = await analytics.ExportAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, UserId = userId, Model = model }, http.RequestAborted);
+                return Results.File(System.Text.Encoding.UTF8.GetBytes(ChatAnalyticsService.ToCsv(rows)), "text/csv; charset=utf-8", "chat-usage.csv");
+            })
+            .WithSummary("Chat usage per day, user and model as CSV.").Produces<string>(StatusCodes.Status200OK, "text/csv");
 
         admin.MapGet("/huggingface/repository", async (HttpContext http, ChatAdministrationService service, [FromQuery] string repository,
                 [FromQuery] string? revision) =>

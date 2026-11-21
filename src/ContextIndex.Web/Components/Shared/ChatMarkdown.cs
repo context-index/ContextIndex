@@ -150,10 +150,10 @@ public static partial class ChatMarkdown
     [GeneratedRegex(@"<pre[\s\S]*?</pre>|<code>[\s\S]*?</code>", RegexOptions.CultureInvariant)]
     private static partial Regex CodeSegment();
 
-    [GeneratedRegex(@"\[\s*[PSWM]\d{1,3}(?:\s*[,;]\s*[PSWM]\d{1,3})*\s*\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\[\s*[PSWMD]\d{1,3}(?:\s*[,;]\s*[PSWMD]\d{1,3})*\s*\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Marker();
 
-    [GeneratedRegex(@"[PSWM]\d{1,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"[PSWMD]\d{1,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Id();
 
     [GeneratedRegex(@"^[A-Za-z0-9#+_-]{1,20}", RegexOptions.CultureInvariant)]

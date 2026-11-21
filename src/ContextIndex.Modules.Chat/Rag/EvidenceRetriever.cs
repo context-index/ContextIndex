@@ -12,7 +12,11 @@ public sealed record RetrievalResult(IReadOnlyList<ChatEvidence> Evidence, IRead
     int Candidates, long ElapsedMs);
 
 /// <summary>Limits of one retrieval.</summary>
-public sealed record RetrievalLimits(int MaxEvidence, int BudgetTokens, bool RelationshipExpansion, Func<string, int>? CountTokens = null);
+public sealed record RetrievalLimits(int MaxEvidence, int BudgetTokens, bool RelationshipExpansion, Func<string, int>? CountTokens = null)
+{
+    /// <summary>The question is about the projects in general ("all my projects"): every project with a hit gets a passage, also a weak one.</summary>
+    public bool Broad { get; init; }
+}
 
 /// <summary>
 /// Retrieval for the chat: the existing hybrid search (keyword + semantic, federated over the authorized projects, partial results
@@ -20,12 +24,20 @@ public sealed record RetrievalLimits(int MaxEvidence, int BudgetTokens, bool Rel
 /// relate to are added (bounded relationship expansion over verified/documented relations); duplicates and overlapping line ranges are
 /// removed; secret-like values are redacted; the evidence is cut to the token budget. It only reads, and only from
 /// <paramref name="projects"/> - the projects already authorized for the caller (every passage is checked again).
+/// <para>
+/// Several projects are balanced: one large project must not crowd out the small ones. Projects that the federated ranking left without a
+/// passage are searched on their own (bounded: at most <see cref="MaxBalancedProjects"/> projects, a few results each), and every project's
+/// best passage that matches the question's words (keyword or hybrid match; any passage for broad questions about all projects) is placed
+/// before the rest of the ranking, so it fits into the evidence limit.
+/// </para>
 /// </summary>
 public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReader reader, ILogger<EvidenceRetriever> logger)
 {
     private const int MaxPerDocument = 2;
     private const int MaxExpansions = 4;
     private const int MinTruncatedTokens = 120;
+    /// <summary>Projects searched on their own when the federated ranking has no passage of them.</summary>
+    public const int MaxBalancedProjects = 8;
 
     public async Task<RetrievalResult> RetrieveAsync(AccessScope scope, string question, QuestionAnalysis analysis, IReadOnlyList<string> projects,
         RetrievalLimits limits, CancellationToken cancellationToken)
@@ -51,6 +63,17 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
             candidates.Add(new Candidate(result.ProjectId, result.ProjectName, result.DocumentId, chunk.Id, result.Source, result.Path, result.Title,
                 chunk.HeadingPath, chunk.StartLine, chunk.EndLine, chunk.Text, result.MatchedBy, result.Score, result.Branch, result.Commit, result.Uncommitted, null));
         }
+        if (authorized.Count > 1)
+        {
+            try
+            {
+                candidates = await BalanceAsync(scope, analysis, authorized, candidates, limits, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            {
+                logger.LogInformation(ex, "Balancing the passages of several projects was skipped");
+            }
+        }
 
         if (limits.RelationshipExpansion)
         {
@@ -67,6 +90,67 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
 
         var selected = Select(candidates, limits, warnings);
         return new RetrievalResult(selected, warnings.Distinct(StringComparer.Ordinal).ToList(), response.ProjectsSearched, candidates.Count, started.ElapsedMilliseconds);
+    }
+
+    /// <summary>
+    /// Searches the projects that have no candidate yet on their own and puts each project's best matching passage first (see the type's
+    /// remarks).
+    /// </summary>
+    private async Task<List<Candidate>> BalanceAsync(AccessScope scope, QuestionAnalysis analysis, HashSet<string> authorized, List<Candidate> candidates,
+        RetrievalLimits limits, CancellationToken cancellationToken)
+    {
+        var represented = candidates.Select(c => c.ProjectId).ToHashSet(StringComparer.Ordinal);
+        var missing = authorized.Where(p => !represented.Contains(p)).OrderBy(p => p, StringComparer.Ordinal).Take(MaxBalancedProjects).ToList();
+        var extra = new List<Candidate>();
+        if (missing.Count > 0)
+        {
+            var perProject = Math.Clamp(limits.MaxEvidence / Math.Max(1, authorized.Count), 1, 2) + 1;
+            using var gate = new SemaphoreSlim(3);
+            var searches = missing.Select(async project =>
+            {
+                await gate.WaitAsync(cancellationToken);
+                try
+                {
+                    var single = await search.SearchAsync(scope, new SearchRequest
+                    {
+                        Query = analysis.RetrievalQuery, Mode = SearchModes.Hybrid, Projects = [project], GroupByDocument = false, IncludeRelatedEntities = false,
+                        PageSize = perProject,
+                    }, cancellationToken);
+                    return single.Results.Where(r => r.ProjectId == project && authorized.Contains(r.ProjectId)).ToList();
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            });
+            var results = (await Task.WhenAll(searches)).SelectMany(r => r).ToList();
+            var chunks = (await reader.GetChunksAsync(results.Select(r => r.ChunkId).Distinct().ToList(), cancellationToken)).ToDictionary(c => c.Id);
+            foreach (var result in results)
+            {
+                if (!chunks.TryGetValue(result.ChunkId, out var chunk)) continue;
+                extra.Add(new Candidate(result.ProjectId, result.ProjectName, result.DocumentId, chunk.Id, result.Source, result.Path, result.Title,
+                    chunk.HeadingPath, chunk.StartLine, chunk.EndLine, chunk.Text, result.MatchedBy, result.Score, result.Branch, result.Commit, result.Uncommitted,
+                    null));
+            }
+        }
+        return Balance(candidates, extra, limits.Broad);
+    }
+
+    /// <summary>
+    /// The federated ranking with each project's best passage moved to the front (in the order of the projects' best ranks). A passage found
+    /// only by meaning (semantic) is a weak guess for another project and is only moved for broad questions.
+    /// </summary>
+    internal static List<Candidate> Balance(IReadOnlyList<Candidate> ranked, IReadOnlyList<Candidate> extra, bool broad)
+    {
+        var all = ranked.Concat(extra).ToList();
+        var guaranteed = new List<Candidate>();
+        foreach (var group in all.GroupBy(c => c.ProjectId, StringComparer.Ordinal))
+        {
+            var best = group.FirstOrDefault(c => broad || c.MatchedBy is SearchModes.Keyword or SearchModes.Hybrid);
+            if (best is not null) guaranteed.Add(best);
+        }
+        if (guaranteed.Count <= 1) return all;
+        return guaranteed.Concat(all.Where(c => !guaranteed.Contains(c))).ToList();
     }
 
     /// <summary>Dedupe, per-document cap, redaction, numbering and the token budget.</summary>

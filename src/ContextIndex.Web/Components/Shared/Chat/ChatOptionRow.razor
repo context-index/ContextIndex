@@ -1,0 +1,44 @@
+@inject IStringLocalizer<SharedResource> L
+@* One option of a conversation in the options side sheet: the effective value with a Default/Custom label, the editor, the administrator's
+   default and limit, and "Reset to default" when the conversation uses its own value. *@
+<div class="ci-chat-option" data-testid="chat-option" data-option="@Key" data-state="@(Custom ? "custom" : "default")">
+    <div class="ci-chat-option-head">
+        <span class="ci-chat-option-label">@Label</span>
+        @if (Custom)
+        {
+            <Badge Tone="Tone.Accent" Icon="@Icons.Edit" data-testid="chat-option-custom">@L["ChatOptionCustom"]</Badge>
+        }
+        else
+        {
+            <Badge Variant="BadgeVariant.Outline" data-testid="chat-option-default">@L["ChatOptionDefault"]</Badge>
+        }
+        <span class="ci-chat-option-value ci-mono" data-testid="chat-option-value">@Current</span>
+    </div>
+    @ChildContent
+    <div class="ci-chat-option-foot">
+        <span class="ci-help" data-testid="chat-option-default-value">@L["ChatOptionDefaultValue", DefaultValue]@(Limit is null ? "" : " · " + L["ChatOptionLimit", Limit])</span>
+        @if (Custom)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="OnReset" data-testid="chat-option-reset">@L["ChatOptionReset"]</Button>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <p class="ci-help ci-m0">@Hint</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Hint { get; set; }
+    /// <summary>The conversation uses its own value.</summary>
+    [Parameter] public bool Custom { get; set; }
+    /// <summary>The value that applies now.</summary>
+    [Parameter] public string Current { get; set; } = "";
+    [Parameter] public string DefaultValue { get; set; } = "";
+    /// <summary>The administrator's upper limit (null: none).</summary>
+    [Parameter] public string? Limit { get; set; }
+    [Parameter] public EventCallback OnReset { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

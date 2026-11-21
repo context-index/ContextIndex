@@ -1,7 +1,9 @@
+using ContextIndex.Modules.Chat.Analytics;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Rag;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Chat.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -21,6 +23,8 @@ public static class ChatModule
         services.TryAddScoped<EvidenceRetriever>();
         services.TryAddScoped<ChatService>();
         services.TryAddScoped<ChatRetentionService>();
+        services.TryAddScoped<ProjectKnowledgeTools>();
+        services.TryAddScoped<ChatAnalyticsService>();
         return services;
     }
 }

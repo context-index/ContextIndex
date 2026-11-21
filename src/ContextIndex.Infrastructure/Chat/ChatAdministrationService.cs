@@ -5,6 +5,7 @@ using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Chat.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Infrastructure.Chat;
@@ -211,6 +212,41 @@ public sealed class ChatAdministrationService(
         RequireAdministrator(scope);
         RequireAllowed();
         return await huggingFace.SearchAsync(query, cancellationToken);
+    }
+
+    /// <summary>The Hugging Face search with filters (parameters, quantization, size, memory of this machine, license, language, task, sort).</summary>
+    public async Task<HfSearchResult> SearchAsync(AccessScope scope, HfSearchRequest request, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        RequireAllowed();
+        return await huggingFace.SearchAsync(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Bytes of model weights this machine streams per second while generating (measured: the last tokens per second of the loaded local model
+    /// times its file size; null before the first measured answer). Tokens per second of another model ≈ this value / its file size.
+    /// </summary>
+    public double? MeasuredBytesPerSecond()
+    {
+        foreach (var backend in runtime.Backends)
+        {
+            var status = backend.GetStatus();
+            if (status is { LastTokensPerSecond: > 0, LoadedModel: { } loaded } && store.Find(loaded) is { SizeBytes: > 0 } model)
+                return status.LastTokensPerSecond.Value * model.SizeBytes;
+        }
+        return null;
+    }
+
+    /// <summary>Tests the web search provider with a fixed query (the endpoint may be unsaved); audited without results.</summary>
+    public async Task<WebSearchTestResult> TestWebSearchAsync(AccessScope scope, WebSearchSettings settings, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        RequireAllowed();
+        await using var services = scopes.CreateAsyncScope();
+        var web = services.ServiceProvider.GetService<WebSearchService>() ?? throw new InvalidOperationException(ServiceMessages.ChatWebSearchDisabled);
+        var result = await web.TestAsync(settings, cancellationToken);
+        await AuditAsync(scope, "chat.web-search-test", "web-search", result.Status);
+        return result;
     }
 
     public async Task<HfRepository> GetRepositoryAsync(AccessScope scope, string repository, string? revision, CancellationToken cancellationToken)
