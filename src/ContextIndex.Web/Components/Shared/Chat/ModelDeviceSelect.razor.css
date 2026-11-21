@@ -1,0 +1,20 @@
+/* A model's own device on its card: the select, the warning when it runs elsewhere than pinned, and the reload prompt. */
+.ci-mds { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-mds ::deep .ci-mds-field { margin: 0; min-width: 0; max-width: 100%; }
+.ci-mds ::deep .ci-select { max-width: 100%; text-overflow: ellipsis; }
+
+/* Prominent: the warning colors plus the icon and the text (never color alone). */
+.ci-mds-mismatch {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; font-size: var(--ci-text-sm); color: var(--ci-warning-text);
+    background: var(--ci-warning-soft); border: 1px solid var(--ci-warning-strong-border); border-radius: var(--ci-radius-md);
+}
+.ci-mds-mismatch-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; overflow-wrap: anywhere; }
+.ci-mds-mismatch-text strong { color: inherit; }
+.ci-mds-detail { flex-basis: 100%; color: var(--ci-text-muted); }
+.ci-mds-link { font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; color: inherit; }
+
+.ci-mds-note {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 6px 10px; font-size: var(--ci-text-sm); color: var(--ci-text);
+    background: var(--ci-info-soft); border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md);
+}
+.ci-mds-note > span { min-width: 0; overflow-wrap: anywhere; }

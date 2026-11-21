@@ -138,6 +138,11 @@
                             <a href="@SettingsLink(RuntimeSettingAnchors.ModelDevice(model.Ref))" class="ci-rt-link" data-testid="runtime-pin-link">@L["AiPlChangeDevice"]</a>
                         </Callout>
                     }
+                    @if (DeviceEditor is { } deviceEditor && model.Resident)
+                    {
+                        @* The model's own device on its card (administrators): the page renders it. *@
+                        @deviceEditor(model)
+                    }
 
                     @if (model.MaxParallel <= 1)
                     {
@@ -378,6 +383,8 @@
     [Parameter] public IReadOnlyCollection<string>? ConfigurableModels { get; set; }
     /// <summary>The settings form is on this page (in-page links, <c>#id</c>); false: links open <c>/admin/ai-models#id</c>.</summary>
     [Parameter] public bool SettingsOnPage { get; set; } = true;
+    /// <summary>The device selector of a model's card (<see cref="ModelDeviceSelect"/>; null: none, e.g. for readers).</summary>
+    [Parameter] public RenderFragment<ModelRuntimeStatus>? DeviceEditor { get; set; }
 
     private string SettingsLink(string id) => SettingsOnPage ? RuntimeSettingAnchors.InPage(id) : RuntimeSettingAnchors.FromElsewhere(id);
 

@@ -17,8 +17,12 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
     public const string Key = "chat";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim gate = new(1, 1);
+    /// <summary>One write at a time (a save of the whole document or <see cref="UpdateAsync"/>): a read-modify-write never loses a concurrent change.</summary>
+    private readonly SemaphoreSlim writeGate = new(1, 1);
     private ChatSettings? cached;
     private DateTimeOffset cachedAt;
+    /// <summary>Incremented by every save: a read that raced with a save does not cache the older value.</summary>
+    private long version;
 
     public event Action<ChatSettings>? Changed;
 
@@ -28,12 +32,15 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
         await gate.WaitAsync(cancellationToken);
         try
         {
+            var before = Interlocked.Read(ref version);
             using var scope = scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
             var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
-            cached = Read(row?.Value);
+            var read = Read(row?.Value);
+            if (Interlocked.Read(ref version) != before) return cached ?? read;
+            cached = read;
             cachedAt = DateTimeOffset.UtcNow;
-            return cached;
+            return read;
         }
         finally
         {
@@ -42,6 +49,46 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
     }
 
     public async Task SaveAsync(ChatSettings settings, string actor, string? actorId, CancellationToken cancellationToken = default)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await SaveLockedAsync(settings, actor, actorId, cancellationToken);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Changes the stored settings atomically: <paramref name="change"/> receives the settings as stored now (read again from the database,
+    /// never the cache), and its result is validated, stored and audited before any other save may run. A save of the whole document and a
+    /// focused change (one model's device) therefore never lose each other's values. <paramref name="change"/> may throw to refuse the change.
+    /// </summary>
+    /// <returns>The settings before and after the change.</returns>
+    public async Task<(ChatSettings Previous, ChatSettings Saved)> UpdateAsync(Func<ChatSettings, ChatSettings> change, string actor, string? actorId,
+        CancellationToken cancellationToken = default)
+    {
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            ChatSettings previous;
+            using (var scope = scopeFactory.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+                previous = Read((await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == Key, cancellationToken))?.Value);
+            }
+            var saved = await SaveLockedAsync(change(previous), actor, actorId, cancellationToken);
+            return (previous, saved);
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    private async Task<ChatSettings> SaveLockedAsync(ChatSettings settings, string actor, string? actorId, CancellationToken cancellationToken)
     {
         settings.Validate();
         using var scope = scopeFactory.CreateScope();
@@ -70,6 +117,7 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
             row.UpdatedBy = actor;
         }
         await db.SaveChangesAsync(cancellationToken);
+        Interlocked.Increment(ref version);
         cached = settings;
         cachedAt = DateTimeOffset.UtcNow;
         if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
@@ -92,6 +140,7 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
                 }, cancellationToken);
         }
         Changed?.Invoke(settings);
+        return settings;
     }
 
     /// <summary>Discards the cache (tests, external changes).</summary>

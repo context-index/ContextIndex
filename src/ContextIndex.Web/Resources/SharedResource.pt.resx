@@ -4413,4 +4413,24 @@
   <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Quantas respostas um utilizador pode ter a ser escritas ao mesmo tempo. Continuam em segundo plano enquanto o utilizador abre outra conversa, começa uma nova ou sai da página; cada uma continua à espera de um lugar de conversa livre no seu modelo.</value></data>
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Já tem {0} resposta(s) a ser escrita(s). Aguarde até que uma termine ou pare uma e pergunte novamente.</value></data>
   <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenere a resposta para obter uma completa.</value></data>
+  <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Automático (segue a configuração global: {0})</value></data>
+  <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, a aceleração por GPU está desligada</value></data>
+  <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiDevFor" xml:space="preserve"><value>Dispositivo de {0}</value></data>
+  <data name="AiDevUnusableSoftware" xml:space="preserve"><value>não utilizável: renderizador por software</value></data>
+  <data name="AiDevUnusableVulkan" xml:space="preserve"><value>não utilizável: requer Vulkan 1.2 ou posterior (tem {0})</value></data>
+  <data name="AiDevReloadPrompt" xml:space="preserve"><value>Recarregue agora para usar o novo dispositivo.</value></data>
+  <data name="AiDevReloadNow" xml:space="preserve"><value>Recarregar</value></data>
+  <data name="AiDevAfterAnswers" xml:space="preserve"><value>Aplica-se quando as respostas em curso terminarem.</value></data>
+  <data name="AiDevMismatch" xml:space="preserve"><value>Fixado em {0}, a correr em {1}</value></data>
+  <data name="AiDevChange" xml:space="preserve"><value>Alterar o dispositivo</value></data>
+  <data name="AiDevSavedNextLoad" xml:space="preserve"><value>{0} usa {1} a partir do próximo carregamento.</value></data>
+  <data name="AiDevSavedReload" xml:space="preserve"><value>{0} usa {1} após recarregar: Recarregar aplica-o agora.</value></data>
+  <data name="AiDevSavedAfterAnswers" xml:space="preserve"><value>{0} usa {1} quando as respostas em curso terminarem.</value></data>
+  <data name="AiDevPerModelHint" xml:space="preserve"><value>Onde este modelo é executado (a mesma escolha que no cartão do modelo). Automático usa a GPU predefinida de todos os modelos mais abaixo.</value></data>
+  <data name="AiGpuDefaultsLegend" xml:space="preserve"><value>Predefinições para todos os modelos: aceleração por GPU</value></data>
+  <data name="AiGpuDefaultDevice" xml:space="preserve"><value>GPU predefinida para modelos em Automático</value></data>
+  <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Para usar outra GPU num modelo, escolha-a no cartão desse modelo.</value></data>
+  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>A GPU «{0}» não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>A GPU «{0}» não consegue executar modelos ({1}): escolha outro dispositivo.</value></data>
 </root>
