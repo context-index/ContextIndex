@@ -61,8 +61,8 @@ public sealed class SupportPageTests : IAsyncDisposable
     public void Maintainer_links_show_their_qr_codes_and_the_first_link_is_the_primary_action()
     {
         var options = new ContextIndexOptions();
-        options.Support.PayPal = "https://www.paypal.com/qrcodes/managed/c9462f34-9adb-4e0e-9cbc-aad45e41c016";
         options.Support.BuyMeACoffee = "Husam";
+        options.Support.PayPal = "https://paypal.me/someone"; // no bundled QR code for PayPal
         context.Services.AddSingleton(options);
 
         var cut = context.Render<SupportPage>();
@@ -70,9 +70,9 @@ public sealed class SupportPageTests : IAsyncDisposable
         var cards = All(cut, "[data-testid=support-link]");
         Assert.Equal(["PayPal", "BuyMeACoffee"], cards.Select(c => c.GetAttribute("data-kind")));
         var images = All(cut, "[data-testid=support-qr] img");
-        Assert.Equal(["img/support/paypal-qr.png", "img/support/buymeacoffee-qr.png"], images.Select(i => i.GetAttribute("src")));
-        Assert.Equal("QR code for PayPal", images[0].GetAttribute("alt"));
-        Assert.Contains("Scan with your phone", cards[0].TextContent, StringComparison.Ordinal);
+        Assert.Equal(["img/support/buymeacoffee-qr.png"], images.Select(i => i.GetAttribute("src")));
+        Assert.Equal("QR code for Buy Me a Coffee", images[0].GetAttribute("alt"));
+        Assert.Contains("Scan with your phone", cards[1].TextContent, StringComparison.Ordinal);
         Assert.Contains("ci-btn-primary", cards[0].QuerySelector("a")!.ClassName, StringComparison.Ordinal);
         Assert.DoesNotContain("ci-btn-primary", cards[1].QuerySelector("a")!.ClassName, StringComparison.Ordinal);
     }
@@ -95,7 +95,6 @@ public sealed class SupportPageTests : IAsyncDisposable
     public void The_bundled_qr_images_exist()
     {
         var root = Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "wwwroot");
-        Assert.True(File.Exists(Path.Combine(root, "img", "support", "paypal-qr.png")), root);
         Assert.True(File.Exists(Path.Combine(root, "img", "support", "buymeacoffee-qr.png")), root);
     }
 

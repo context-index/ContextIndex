@@ -149,9 +149,8 @@ server for the connector tests; optional `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT`)
 If ContextIndex saves you time, you can support its development:
 
 - [Buy me a coffee](https://buymeacoffee.com/Husam)
-- [Donate with PayPal](https://www.paypal.com/qrcodes/managed/c9462f34-9adb-4e0e-9cbc-aad45e41c016)
 
-The same links, with QR codes for your phone, are on the *Support ContextIndex* page in the app.
+The same link, with a QR code for your phone, is on the *Support ContextIndex* page in the app.
 
 ## License
 
