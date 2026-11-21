@@ -580,6 +580,13 @@ and the model's row). It comes from llama.cpp itself: `llama_model_params.progre
   and the picker of other chat pages its 5-second refresh. HTTP: `loadProgress` in `GET /api/v1/admin/chat/runtime` (per model and per
   instance) and in `GET /api/v1/chat/models/states` (phase, percent, estimated, elapsed and remaining seconds - counts and progress only).
 
+**Measured** (opt-in `ChatLoadProgressRealTests`, `CONTEXTINDEX_TEST_LOAD_PROGRESS=1`; reference laptop, Qwen3 1.7B Q8_0): the native callback
+fires on the GPU and on the CPU, on one native thread, with monotonic values from 0 to 1. RTX 5080 (Vulkan, all 29 layers, first load
+with the self-test, 7.3 s in all): the first tick about 0.6 s after the load starts (metadata and allocation), then 313 ticks in 2.1 s
+(median gap 2.4 ms, longest 0.48 s); the self-test adds 376 ticks in 3.1 s (its GPU answer, the CPU copy, the CPU answer; longest gap
+0.9 s: prompt processing). CPU only (memory-mapped, 0.9 s in all): 312 ticks in 0.47 s. The bar was published 32 times in 7.3 s. A load
+cancelled at its fifth tick stopped 0.1 s later (GPU) and 0.05 s later (CPU) without a further tick and without a loaded model.
+
 ### Eject, reload, set as default
 
 - **Eject** (an administrator, per model): an idle model is unloaded at once. A model that is answering finishes its running answers first
