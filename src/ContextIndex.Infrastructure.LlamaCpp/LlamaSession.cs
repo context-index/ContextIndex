@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using ContextIndex.Modules.Chat.Runtime;
 using LLama;
@@ -13,55 +14,115 @@ namespace ContextIndex.Infrastructure.LlamaCpp;
 /// The only type that touches LLamaSharp. It is created for the first generation (never at startup), holds the model weights once for the
 /// process and creates a short-lived context per generation (so concurrent generations do not share state).
 /// </summary>
-internal sealed class LlamaSession : IDisposable
+internal sealed class LlamaSession : ILlamaModel
 {
     private static readonly Lock NativeSetup = new();
-    private static bool nativeConfigured;
-    private static string? nativeDescription;
+    private static LlamaNativeInfo? native;
+    private static string? ggmlBasePath;
     private readonly LLamaWeights weights;
     private readonly ILogger logger;
 
-    private LlamaSession(LLamaWeights weights, string path, int gpuLayers, ILogger logger)
+    private LlamaSession(LLamaWeights weights, LlamaLoadOptions options, ILogger logger)
     {
         this.weights = weights;
         this.logger = logger;
-        Path = path;
-        GpuLayers = gpuLayers;
+        Path = options.Path;
+        GpuLayers = options.GpuLayers;
+        Device = options.Device;
     }
 
     public string Path { get; }
     public int GpuLayers { get; }
-    public static string? NativeDescription => nativeDescription;
-    public long ParameterCount => (long)weights.ParameterCount;
-    public int TrainedContextLength => weights.ContextSize;
+    public string? Device { get; }
+    public int LayerCount => weights.NativeHandle.LayerCount;
+    public static LlamaNativeInfo? Native => native;
 
-    public static async Task<LlamaSession> LoadAsync(string path, int gpuLayers, ILogger logger, CancellationToken cancellationToken)
+    public static async Task<LlamaSession> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken)
     {
-        ConfigureNative(logger);
-        var parameters = new ModelParams(path) { GpuLayerCount = gpuLayers };
+        if (native is null) throw new InvalidOperationException("The native runtime is not initialized.");
+        var parameters = new ModelParams(options.Path) { GpuLayerCount = options.GpuLayers == int.MaxValue ? -1 : options.GpuLayers };
+        // Always name the device: without a list llama.cpp spreads the layers over every GPU it sees (a discrete GPU and the integrated one).
+        if (options.Device is { } device && options.GpuLayers > 0) parameters.Devices.Add(device);
         var weights = await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken);
-        return new LlamaSession(weights, path, gpuLayers, logger);
+        return new LlamaSession(weights, options, logger);
     }
 
-    /// <summary>Native library selection (CPU feature detection: AVX-512, AVX2, AVX or none) and llama.cpp log forwarding, once per process.</summary>
-    private static void ConfigureNative(ILogger logger)
+    /// <summary>
+    /// Native library selection, once per process: the Vulkan build when preferred (with only the given Vulkan devices visible to ggml), else
+    /// the CPU build with CPU feature detection (AVX-512, AVX2, AVX or none); LLamaSharp falls back to the CPU build when the Vulkan build cannot
+    /// be loaded (no Vulkan loader, missing dependency). llama.cpp's log is forwarded (errors as warnings).
+    /// </summary>
+    public static LlamaNativeInfo ConfigureNative(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger)
     {
         lock (NativeSetup)
         {
-            if (nativeConfigured) return;
-            nativeConfigured = true;
-            if (NativeLibraryConfig.LLama.LibraryHasLoaded) return;
-            NativeLibraryConfig.All.WithLogCallback((level, message) =>
+            if (native is not null) return native;
+            var vulkan = false;
+            var description = "llama.cpp";
+            if (!NativeLibraryConfig.LLama.LibraryHasLoaded)
             {
-                // "Continue" lines (progress dots) and info/debug output are dropped.
-                if (string.IsNullOrWhiteSpace(message) || message.Trim() == ".") return;
-                if (level == LLamaLogLevel.Error) logger.LogWarning("llama.cpp: {Message}", message.TrimEnd());
-                else if (level == LLamaLogLevel.Warning) logger.LogDebug("llama.cpp: {Message}", message.TrimEnd());
-            });
-            NativeLibraryConfig.All.WithAutoFallback(true);
-            if (NativeLibraryConfig.LLama.DryRun(out var library) && library?.Metadata is { } metadata)
-                nativeDescription = Describe(metadata.ToString() ?? "");
+                NativeLibraryConfig.All.WithLogCallback((level, message) =>
+                {
+                    // "Continue" lines (progress dots) and info/debug output are dropped.
+                    if (string.IsNullOrWhiteSpace(message) || message.Trim() == ".") return;
+                    if (level == LLamaLogLevel.Error) logger.LogWarning("llama.cpp: {Message}", message.TrimEnd());
+                    else if (level == LLamaLogLevel.Warning) logger.LogDebug("llama.cpp: {Message}", message.TrimEnd());
+                });
+                // An operator's own GGML_VK_VISIBLE_DEVICES wins.
+                if (preferVulkan && visibleVulkanDevices.Count > 0 && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES")))
+                    NativeEnvironment.Set("GGML_VK_VISIBLE_DEVICES", string.Join(',', visibleVulkanDevices));
+                NativeLibraryConfig.All.WithCuda(false).WithVulkan(preferVulkan).WithAutoFallback(true);
+                if (NativeLibraryConfig.LLama.DryRun(out var library) && library?.Metadata is { } metadata)
+                {
+                    vulkan = metadata.UseVulkan;
+                    description = Describe(metadata.ToString() ?? "");
+                    ggmlBasePath = GgmlBasePath(metadata);
+                }
+            }
+            // The first native call initializes llama.cpp and ggml's backend registry (the Vulkan backend enumerates its devices here).
+            _ = NativeApi.llama_max_devices();
+            var devices = ListDevices();
+            var visible = vulkan && Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES") is { Length: > 0 } list
+                ? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(v => int.TryParse(v, out var i) ? i : -1).Where(i => i >= 0).ToList()
+                : [];
+            native = new LlamaNativeInfo { Vulkan = vulkan, Description = description, Devices = devices, VisibleVulkanDevices = visible };
+            logger.LogInformation("Native runtime: {Native}; devices: {Devices}", description,
+                string.Join("; ", devices.Select(d => $"{d.Name} = {d.Description} ({d.Type}, {d.FreeBytes / 1048576} of {d.TotalBytes / 1048576} MB free)")));
+            return native;
         }
+    }
+
+    /// <summary>The ggml devices (CPU and, with the Vulkan build, the visible GPUs) with their free memory now.</summary>
+    public static IReadOnlyList<LlamaDevice> ListDevices()
+    {
+        var devices = new List<LlamaDevice>();
+        var count = (int)NativeApi.ggml_backend_dev_count();
+        for (var i = 0; i < count; i++)
+        {
+            var device = NativeApi.ggml_backend_dev_get((nuint)i);
+            if (device == IntPtr.Zero) continue;
+            var name = Marshal.PtrToStringUTF8(NativeApi.ggml_backend_dev_name(device)) ?? $"device{i}";
+            var (description, type, free, total) = GgmlDevice.Describe(ggmlBasePath, device);
+            devices.Add(new LlamaDevice(name, description ?? name, type, free, total));
+        }
+        return devices;
+    }
+
+    /// <summary>ggml-base of the loaded build (its device functions: description, type, memory).</summary>
+    private static string? GgmlBasePath(NativeLibraryMetadata metadata)
+    {
+        var (prefix, extension) = OperatingSystem.IsWindows() ? ("", ".dll") : OperatingSystem.IsMacOS() ? ("lib", ".dylib") : ("lib", ".so");
+        var folder = metadata.UseVulkan ? "vulkan" : metadata.AvxLevel switch
+        {
+            AvxLevel.Avx512 => "avx512",
+            AvxLevel.Avx2 => "avx2",
+            AvxLevel.Avx => "avx",
+            _ => "noavx",
+        };
+        var root = System.IO.Path.Combine(AppContext.BaseDirectory, "runtimes", LlamaNativeRuntime.NativeRid, "native");
+        foreach (var candidate in new[] { System.IO.Path.Combine(root, folder, prefix + "ggml-base" + extension), System.IO.Path.Combine(root, prefix + "ggml-base" + extension) })
+            if (File.Exists(candidate)) return candidate;
+        return null;
     }
 
     /// <summary>"llama.cpp CPU (AVX512)" from the library description "(NativeLibraryName: LLama, UseCuda: False, UseVulkan: False, AvxLevel: Avx512)".</summary>
@@ -70,7 +131,8 @@ internal sealed class LlamaSession : IDisposable
         string? Value(string name) => System.Text.RegularExpressions.Regex.Match(metadata, name + @":\s*(\w+)") is { Success: true } m ? m.Groups[1].Value : null;
         var backend = Value("UseCuda") == "True" ? "CUDA" : Value("UseVulkan") == "True" ? "Vulkan" : "CPU";
         var avx = Value("AvxLevel");
-        return string.IsNullOrEmpty(avx) || avx == "None" ? $"llama.cpp {backend}" : $"llama.cpp {backend} ({avx.ToUpperInvariant()})";
+        // The Vulkan build loads the CPU part of the best AVX level too.
+        return string.IsNullOrEmpty(avx) || avx == "None" ? $"llama.cpp {backend}" : $"llama.cpp {backend} ({(backend == "CPU" ? "" : "CPU ")}{avx.ToUpperInvariant()})";
     }
 
     public int CountTokens(string text) => weights.Tokenize(text, true, true, Encoding.UTF8).Length;
@@ -83,12 +145,15 @@ internal sealed class LlamaSession : IDisposable
         return Encoding.UTF8.GetString(template.Apply());
     }
 
-    public async IAsyncEnumerable<string> GenerateAsync(string prompt, int contextLength, int threads, GenerationRequest request, GenerationStats stats,
+    public async IAsyncEnumerable<string> GenerateAsync(string prompt, LlamaGenerateOptions options, GenerationRequest request, GenerationStats stats,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var parameters = new ModelParams(Path)
         {
-            ContextSize = (uint)contextLength, Threads = threads, BatchThreads = threads, BatchSize = 512, UBatchSize = 512, GpuLayerCount = GpuLayers,
+            ContextSize = (uint)options.ContextLength, Threads = options.Threads, BatchThreads = options.Threads, BatchSize = 512, UBatchSize = 512,
+            GpuLayerCount = GpuLayers == int.MaxValue ? -1 : GpuLayers,
+            // CPU mode on the Vulkan build: neither the cache nor large host operations go to the GPU.
+            NoKqvOffload = !options.Gpu, OpOffload = options.Gpu,
         };
         var executor = new StatelessExecutor(weights, parameters, logger) { ApplyTemplate = false };
         var inference = new InferenceParams
@@ -97,7 +162,7 @@ internal sealed class LlamaSession : IDisposable
             SamplingPipeline = new DefaultSamplingPipeline
             {
                 Temperature = (float)request.Temperature, TopP = (float)(request.TopP ?? 0.9), TopK = request.TopK ?? 40, MinP = (float)(request.MinP ?? 0.05),
-                RepeatPenalty = (float)(request.RepeatPenalty ?? 1.1), Seed = (uint)Random.Shared.Next(),
+                RepeatPenalty = (float)(request.RepeatPenalty ?? 1.1), Seed = request.Seed ?? (uint)Random.Shared.Next(),
             },
         };
         stats.PromptTokens = CountTokens(prompt);
@@ -109,4 +174,51 @@ internal sealed class LlamaSession : IDisposable
     }
 
     public void Dispose() => weights.Dispose();
+}
+
+/// <summary>ggml's device functions that LLamaSharp does not bind (description, type, memory), resolved from the loaded ggml-base.</summary>
+internal static class GgmlDevice
+{
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr DescriptionFn(IntPtr device);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int TypeFn(IntPtr device);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void MemoryFn(IntPtr device, out nuint free, out nuint total);
+
+    private static readonly Lock Gate = new();
+    private static bool resolved;
+    private static DescriptionFn? description;
+    private static TypeFn? type;
+    private static MemoryFn? memory;
+
+    public static (string? Description, string Type, long Free, long Total) Describe(string? ggmlBase, IntPtr device)
+    {
+        Resolve(ggmlBase);
+        try
+        {
+            var text = description is null ? null : Marshal.PtrToStringUTF8(description(device));
+            // enum ggml_backend_dev_type { CPU, GPU, IGPU, ACCEL }
+            var kind = type is null ? "unknown" : type(device) switch { 0 => "cpu", 1 => "gpu", 2 => "igpu", 3 => "accel", _ => "unknown" };
+            nuint free = 0, total = 0;
+            memory?.Invoke(device, out free, out total);
+            return (text, kind, (long)free, (long)total);
+        }
+        catch (Exception ex) when (ex is EntryPointNotFoundException or MarshalDirectiveException or SEHException)
+        {
+            return (null, "unknown", 0, 0);
+        }
+    }
+
+    private static void Resolve(string? ggmlBase)
+    {
+        lock (Gate)
+        {
+            if (resolved) return;
+            resolved = true;
+            if (ggmlBase is null || !NativeLibrary.TryLoad(ggmlBase, out var library)) return;
+            T? Get<T>(string name) where T : Delegate =>
+                NativeLibrary.TryGetExport(library, name, out var address) ? Marshal.GetDelegateForFunctionPointer<T>(address) : null;
+            description = Get<DescriptionFn>("ggml_backend_dev_description");
+            type = Get<TypeFn>("ggml_backend_dev_type");
+            memory = Get<MemoryFn>("ggml_backend_dev_memory");
+        }
+    }
 }

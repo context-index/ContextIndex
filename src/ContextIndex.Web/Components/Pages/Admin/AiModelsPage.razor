@@ -54,6 +54,10 @@
                     <div><dt>@L["AiLastThroughput"]</dt><dd class="ci-mono">@(LocalStatus?.LastTokensPerSecond is { } tps ? $"{tps:0.0} {L["ChatTokensPerSecond"]}" : "–")</dd></div>
                     <div><dt>@L["AiMemory"]</dt><dd class="ci-mono">@L["AiMemoryValue", Ui.Bytes(overview.AvailableMemoryBytes), overview.ProcessorCount]</dd></div>
                 </dl>
+                @if (overview.Acceleration is { } acceleration)
+                {
+                    <GpuAccelerationStatus Status="acceleration" OnRetry="RetryGpuAsync" Retrying="retryingGpu" />
+                }
                 @foreach (var backend in overview.Health.Backends.Where(b => !string.IsNullOrEmpty(b.LastError)))
                 {
                     <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@($"{backend.Provider}: {backend.LastError}")</Callout>
@@ -103,6 +107,10 @@
                                     <Badge Tone="Tone.Info" data-testid="ai-active-badge">@L["AiActiveInChat"]</Badge>
                                 }
                                 <StatusChip Kind="@CompatibilityKind(entry.Compatibility)" Label="@CompatibilityLabel(entry.Compatibility)" data-testid="ai-compatibility" />
+                                @if (entry.Gpu is { } gpu)
+                                {
+                                    <StatusChip Kind="@(gpu.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@GpuFitLabel(gpu)" Title="@gpu.Detail" data-testid="ai-gpu-fit" />
+                                }
                             </div>
                             <ModelCapabilityBadges Reasoning="model.Reasoning" ReasoningSwitch="model.ReasoningSwitch" Tools="model.Tools" />
                             <p class="ci-m0 ci-small ci-text-2">@model.Description</p>
@@ -321,7 +329,6 @@
                     <NumberField TValue="int" Label="@L["AiHistoryTurns"]" Value="draft.HistoryTurns" ValueChanged="v => draft = draft with { HistoryTurns = v }" Min="0" Max="20" Error="@ErrorFor("HistoryTurns")" />
                     <NumberField TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
                     <NumberField TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", Environment.ProcessorCount]" Error="@ErrorFor("Threads")" />
-                    <NumberField TValue="int" Label="@L["AiGpuLayers"]" Value="draft.GpuLayers" ValueChanged="v => draft = draft with { GpuLayers = v }" Min="0" Max="1000" HelperText="@L["AiGpuLayersHint"]" Error="@ErrorFor("GpuLayers")" />
                     <NumberField TValue="int" Label="@L["AiMaxConcurrent"]" Value="draft.MaxConcurrentGenerations" ValueChanged="v => draft = draft with { MaxConcurrentGenerations = v }" Min="1" Max="16" Error="@ErrorFor("MaxConcurrentGenerations")" />
                     <NumberField TValue="int" Label="@L["AiMaxQueue"]" Value="draft.MaxQueueLength" ValueChanged="v => draft = draft with { MaxQueueLength = v }" Min="0" Max="256" Error="@ErrorFor("MaxQueueLength")" />
                     <NumberField TValue="int" Label="@L["AiTimeout"]" Value="draft.GenerationTimeoutSeconds" ValueChanged="v => draft = draft with { GenerationTimeoutSeconds = v }" Min="10" Max="3600" Suffix="s" Error="@ErrorFor("GenerationTimeoutSeconds")" />
@@ -330,6 +337,8 @@
                 </div>
                 <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
                           ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
+
+                <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 
                 <fieldset class="ci-fieldset" data-testid="ai-active-models">
                     <legend>@L["AiActiveModels"]</legend>
@@ -1211,6 +1220,20 @@
         "tight" => L["AiTight"],
         _ => L["AiTooLarge"],
     };
+
+    private bool retryingGpu;
+
+    /// <summary>"GPU: all layers", "GPU: 20 of 36 layers" or "CPU" (where the model would run now).</summary>
+    private string GpuFitLabel(GpuPlan gpu) =>
+        !gpu.UsesGpu ? L["AiGpuFitCpu"] : gpu.AllLayers || gpu.TotalLayers <= 0 ? L["AiGpuFitAll"] : L["AiGpuFitPartial", gpu.GpuLayers, gpu.TotalLayers];
+
+    private async Task RetryGpuAsync()
+    {
+        retryingGpu = true;
+        await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) => await sp.Get<ChatAdministrationService>().RetryGpuAsync(scope, ct)), L["AiGpuRetried"]);
+        retryingGpu = false;
+        await RefreshAsync();
+    }
 
     private string SourceLabel(InstalledChatModel model) => model.Source switch
     {

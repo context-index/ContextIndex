@@ -266,7 +266,9 @@ public static class ServiceMessages
     public const string ChatTemperatureRange = "The temperature must be between 0 and 2.";
     public const string ChatRange = "The value must be between {0} and {1}.";
     public const string ChatBudgetExceedsContext = "The context budget plus the maximum answer length (and 512 tokens for instructions) must fit into the context length.";
-    public const string ChatModelRefInvalid = "Invalid model reference (expected provider:name, e.g. local:qwen3-4b-q4km).";
+    public const string ChatGpuAccelerationInvalid = "GPU acceleration must be auto or off.";
+    public const string ChatGpuDeviceInvalid = "The GPU name must contain 1-200 characters without control characters or surrounding spaces.";
+    public const string ChatModelRefInvalid ="Invalid model reference (expected provider:name, e.g. local:qwen3-4b-q4km).";
     public const string ChatEndpointInvalid = "The endpoint must be an absolute http(s) URL without credentials, query or fragment.";
     public const string ChatEndpointNotLocal = "Only endpoints on this machine (loopback) are allowed. Allow remote endpoints with an explicit consent first.";
     public const string ChatEndpointRemoteHttps = "Remote endpoints must use HTTPS.";

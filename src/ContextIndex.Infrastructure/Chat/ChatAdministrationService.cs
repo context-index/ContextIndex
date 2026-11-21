@@ -22,6 +22,8 @@ public sealed record ChatCatalogEntryView
     public required string Compatibility { get; init; }
     public InstalledChatModel? Installed { get; init; }
     public ChatDownloadProgress? Download { get; init; }
+    /// <summary>Where the model would run with the current settings and GPU (null: the GPU has not been probed or is off).</summary>
+    public GpuPlan? Gpu { get; init; }
 }
 
 /// <summary>Everything the Local AI models page shows.</summary>
@@ -44,6 +46,8 @@ public sealed record ChatModelsOverview
     public required string ModelsDirectory { get; init; }
     public long AvailableMemoryBytes { get; init; }
     public int ProcessorCount { get; init; }
+    /// <summary>GPU acceleration of the local runtime: effective (a model is loaded) or planned for the default model.</summary>
+    public AccelerationStatus? Acceleration { get; init; }
 }
 
 /// <summary>Health of the shared runtime and its backends.</summary>
@@ -84,6 +88,14 @@ public sealed class ChatAdministrationService(
         var installed = store.List();
         var progress = downloads.List();
         var available = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        // The GPU is probed only for an enabled chat (nothing native is touched while it is off).
+        var accelerated = runtime.Backends.OfType<IAcceleratedBackend>().FirstOrDefault();
+        AccelerationStatus? acceleration = null;
+        if (accelerated is not null)
+        {
+            try { acceleration = await accelerated.DescribeAccelerationAsync(current, null, options.Chat.Allowed && current.Enabled, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { acceleration = null; }
+        }
         var catalog = ChatModelCatalog.Models.Concat(options.Chat.AdditionalCatalog).Select(model =>
         {
             var estimate = ChatModelResources.EstimateBytes(model, Math.Min(current.ContextLength, model.ContextLength));
@@ -94,6 +106,7 @@ public sealed class ChatAdministrationService(
                 Installed = installed.FirstOrDefault(i => string.Equals(i.CatalogId, model.Id, StringComparison.OrdinalIgnoreCase))
                             ?? installed.FirstOrDefault(i => i.Id == ChatModelCatalog.SafeId(model.Id)),
                 Download = progress.FirstOrDefault(p => p.ModelId == ChatModelCatalog.SafeId(model.Id)),
+                Gpu = model.Layers > 0 ? accelerated?.PlanFor(current, ModelShape.Of(model, model.SizeBytes, current.ContextLength)) : null,
             };
         }).ToList();
         var catalogInstalled = catalog.Select(c => c.Installed?.Id).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -105,7 +118,23 @@ public sealed class ChatAdministrationService(
             HasHuggingFaceToken = await secrets.HasAsync(ChatSecrets.HuggingFaceToken, cancellationToken),
             HasOpenAiApiKey = await secrets.HasAsync(ChatSecrets.OpenAiApiKey, cancellationToken),
             ModelsDirectory = store.ModelsDirectory, AvailableMemoryBytes = available, ProcessorCount = Environment.ProcessorCount,
+            Acceleration = acceleration,
         };
+    }
+
+    /// <summary>
+    /// "Retry GPU": forgets a remembered GPU failure (an initialization that ended the process, a failed or slower self-test, a device lost
+    /// during an answer) and probes the GPU again; the next model load plans again. Audited.
+    /// </summary>
+    public async Task<AccelerationStatus?> RetryGpuAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        RequireAllowed();
+        var current = await settings.GetAsync(cancellationToken);
+        if (runtime.Backends.OfType<IAcceleratedBackend>().FirstOrDefault() is not { } accelerated) return null;
+        var status = await accelerated.RetryGpuAsync(current, cancellationToken);
+        await AuditAsync(scope, "chat.gpu-retry", "runtime", $"{status.Backend}{(status.DeviceName is { } device ? " " + device : "")}{(status.Reason is { } reason ? "; " + reason : "")}");
+        return status;
     }
 
     public async Task<ChatRuntimeHealth> GetHealthAsync(AccessScope scope, CancellationToken cancellationToken)
@@ -188,7 +217,10 @@ public sealed class ChatAdministrationService(
         if (!availability.Available) throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, modelRef, availability.Message ?? ""));
         await backend.LoadAsync(model, current, cancellationToken);
         var status = backend.GetStatus();
-        await AuditAsync(scope, "chat.model-loaded", modelRef, $"{status.NativeLibrary}; load {status.LastLoadMs} ms");
+        var placement = status.Acceleration is { } a
+            ? a.UsesGpu ? $"GPU {a.DeviceName}, {a.LayersOffloaded}/{a.TotalLayers} layers" : $"CPU{(a.Reason is { } reason ? " (" + reason + ")" : "")}"
+            : "CPU";
+        await AuditAsync(scope, "chat.model-loaded", modelRef, $"{status.NativeLibrary}; {placement}; load {status.LastLoadMs} ms");
         return status;
     }
 
@@ -231,8 +263,12 @@ public sealed class ChatAdministrationService(
         foreach (var backend in runtime.Backends)
         {
             var status = backend.GetStatus();
-            if (status is { LastTokensPerSecond: > 0, LoadedModel: { } loaded } && store.Find(loaded) is { SizeBytes: > 0 } model)
-                return status.LastTokensPerSecond.Value * model.SizeBytes;
+            if (status is { LoadedModel: { } loaded } && store.Find(loaded) is { SizeBytes: > 0 } model)
+            {
+                // The loaded model's last answer, else its GPU self-test (both on the backend actually in use: GPU or CPU).
+                if (status.LastTokensPerSecond is > 0) return status.LastTokensPerSecond.Value * model.SizeBytes;
+                if (status.Acceleration is { UsesGpu: true, SelfTest: { Passed: true, GpuTokensPerSecond: > 0 } test }) return test.GpuTokensPerSecond * model.SizeBytes;
+            }
         }
         return null;
     }

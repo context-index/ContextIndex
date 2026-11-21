@@ -3533,4 +3533,62 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Projeleri aç</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Projeler olmadan yanıtla</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Bu erişim isteği bulunamadı veya zaten yanıtlandı.</value></data>
+  <data name="Svc_ChatGpuAccelerationInvalid" xml:space="preserve"><value>GPU hızlandırma auto veya off olmalıdır.</value></data>
+  <data name="Svc_ChatGpuDeviceInvalid" xml:space="preserve"><value>GPU adı, kontrol karakterleri ve baştaki/sondaki boşluklar olmadan 1-200 karakter içermelidir.</value></data>
+  <data name="AiGpu" xml:space="preserve"><value>GPU hızlandırma</value></data>
+  <data name="AiGpuHint" xml:space="preserve"><value>Yerel modeller llama.cpp&apos;nin Vulkan arka ucu üzerinden GPU&apos;da çalışır (güncel sürücülü NVIDIA, AMD ve Intel GPU&apos;lar; x64 üzerinde Windows ve Linux). Otomatik mod; GPU yoksa, çok küçükse, hata verirse veya CPU&apos;dan yavaşsa CPU&apos;da kalır.</value></data>
+  <data name="AiGpuMode" xml:space="preserve"><value>GPU hızlandırma</value></data>
+  <data name="AiGpuModeAuto" xml:space="preserve"><value>Otomatik (fayda sağlıyorsa GPU, değilse CPU)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>Kapalı (yalnızca CPU)</value></data>
+  <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AiGpuDeviceAuto" xml:space="preserve"><value>Otomatik (önce harici GPU, sonra en çok boş bellek)</value></data>
+  <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (algılanmadı)</value></data>
+  <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = otomatik: boş video belleğine (yedek payıyla) sığan tüm katmanlar, geri kalanı CPU&apos;da.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>GPU&apos;lar sohbet etkinleştirildiğinde ve bir model yüklendiğinde algılanır.</value></data>
+  <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuEffective" xml:space="preserve"><value>yüklü model tarafından kullanılıyor</value></data>
+  <data name="AiGpuPlanned" xml:space="preserve"><value>bir sonraki yükleme için planlandı</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Aygıt</value></data>
+  <data name="AiGpuLayersLabel" xml:space="preserve"><value>GPU&apos;daki katmanlar</value></data>
+  <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="AiGpuLayersAll" xml:space="preserve"><value>tümü</value></data>
+  <data name="AiGpuVram" xml:space="preserve"><value>Video belleği</value></data>
+  <data name="AiGpuVramValue" xml:space="preserve"><value>{0} kullanılıyor · {2} içinden {1} boş</value></data>
+  <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} gerekli · {1} boş</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>CPU iş parçacıkları</value></data>
+  <data name="AiGpuSelfTest" xml:space="preserve"><value>Öz test</value></data>
+  <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} token/s</value></data>
+  <data name="AiGpuDevices" xml:space="preserve"><value>Algılanan GPU&apos;lar ({0})</value></data>
+  <data name="AiGpuFree" xml:space="preserve"><value>{0} boş</value></data>
+  <data name="AiGpuUnsupported" xml:space="preserve"><value>kullanılamaz</value></data>
+  <data name="AiGpuRetry" xml:space="preserve"><value>GPU&apos;yu yeniden dene</value></data>
+  <data name="AiGpuRetried" xml:space="preserve"><value>GPU yeniden denetlendi; çalışıyorsa bir sonraki model yüklemesi onu kullanır.</value></data>
+  <data name="AiGpuKindDiscrete" xml:space="preserve"><value>harici</value></data>
+  <data name="AiGpuKindIntegrated" xml:space="preserve"><value>tümleşik (paylaşılan bellek)</value></data>
+  <data name="AiGpuKindVirtual" xml:space="preserve"><value>sanal</value></data>
+  <data name="AiGpuKindSoftware" xml:space="preserve"><value>yazılım işleyici</value></data>
+  <data name="AiGpuKindOther" xml:space="preserve"><value>diğer</value></data>
+  <data name="AiGpuFitAll" xml:space="preserve"><value>GPU: tüm katmanlar</value></data>
+  <data name="AiGpuFitPartial" xml:space="preserve"><value>GPU: {1} katmandan {0}</value></data>
+  <data name="AiGpuFitCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
+  <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuReason_off" xml:space="preserve"><value>GPU hızlandırma ayarlarda kapalı.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Bu platformun GPU arka ucu yok: yalnızca x64 üzerindeki Windows ve Linux hızlandırılır; macOS, ARM64 ve kapsayıcı imajı CPU&apos;da çalışır.</value></data>
+  <data name="AiGpuReason_no_loader" xml:space="preserve"><value>Vulkan sürücüsü bulunamadı: GPU sürücüsünü kurun veya güncelleyin (Vulkan&apos;ı içerir).</value></data>
+  <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</value></data>
+  <data name="AiGpuReason_no_device" xml:space="preserve"><value>llama.cpp&apos;nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2&apos;den eski).</value></data>
+  <data name="AiGpuReason_device_missing" xml:space="preserve"><value>Seçilen GPU bulunamadı; otomatik seçim kullanılıyor.</value></data>
+  <data name="AiGpuReason_no_memory" xml:space="preserve"><value>Boş video belleğine tek bir katman bile sığmıyor.</value></data>
+  <data name="AiGpuReason_library_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan derlemesi yüklenemedi; bunun yerine CPU derlemesi çalışıyor.</value></data>
+  <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan arka ucu GPU&apos;yu başlatamadı.</value></data>
+  <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Modelin GPU&apos;ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU&apos;da çalışıyor.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Bu işlem çalışma zamanını CPU&apos;da başlattı; GPU&apos;yu kullanmak için ContextIndex&apos;i yeniden başlatın.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</value></data>
+  <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Vulkan sürücüsü zamanında yanıt vermedi.</value></data>
+  <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU&apos;dan hızlıdır.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>GPU öz testi bu aygıtta başarısız oldu.</value></data>
+  <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Öz testte GPU, CPU&apos;dan belirgin şekilde yavaştı.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya aygıt çıkarıldı); yeniden deneyene kadar CPU kullanılır.</value></data>
 </root>

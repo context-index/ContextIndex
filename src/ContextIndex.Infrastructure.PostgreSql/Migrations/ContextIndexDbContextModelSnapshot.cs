@@ -1101,6 +1101,10 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Accelerator")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("AttributionJson")
                         .HasColumnType("text");
 

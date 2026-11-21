@@ -92,6 +92,8 @@ public sealed record ChatMessageView
     public int CompletionTokens { get; init; }
     public int DurationMs { get; init; }
     public int FirstTokenMs { get; init; }
+    /// <summary>Where a local model computed the answer (<see cref="Runtime.GpuNames.Accelerator"/>): <c>vulkan:&lt;GPU&gt;</c> or <c>cpu</c>; null otherwise.</summary>
+    public string? Accelerator { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     /// <summary>Some evidence of this message came from projects the user can no longer read; it is hidden.</summary>
     public bool EvidenceHidden { get; init; }

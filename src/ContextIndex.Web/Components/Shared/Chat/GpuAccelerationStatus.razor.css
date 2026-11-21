@@ -1,0 +1,7 @@
+.ci-gpu-status { border-top: 1px solid var(--ci-border); padding-top: 12px; }
+.ci-ai-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; }
+.ci-ai-facts > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-ai-facts dt { font-size: 11.5px; color: var(--ci-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ci-ai-facts dd { margin: 0; font-size: var(--ci-text-sm); color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-gpu-devices summary { cursor: pointer; font-size: var(--ci-text-sm); color: var(--ci-text-2, var(--ci-text-muted)); }
+.ci-gpu-devices ul { padding-inline-start: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: var(--ci-text-sm); }

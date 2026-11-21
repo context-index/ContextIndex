@@ -302,21 +302,15 @@ AVX-512/AVX2/AVX/no-AVX is selected at runtime, Apple Silicon includes Metal). W
 | Platforms | every platform ContextIndex is built for (CI: ubuntu x64/arm64, windows, macOS arm64, Docker) |
 | Models | GGUF, the format the Qwen, Gemma, Phi and Granite releases ship in; quantized 2–4B models run on ordinary CPUs |
 | In-process | no separate server, no Python; loaded lazily |
-| Size | native files per platform: linux-x64 30 MB (four CPU variants), win-x64 19 MB, linux-arm64 7 MB, osx-arm64 6 MB. Only the target runtime's files are published (`dotnet publish -r <rid>`; the container image gets linux-x64 or linux-arm64 only). The Linux libraries need the OpenMP runtime `libgomp1` (installed in the image). |
+| GPU | llama.cpp's **Vulkan** backend (`LLamaSharp.Backend.Vulkan.Windows` / `.Linux` 0.30.0, MIT) for win-x64 and linux-x64: one backend for NVIDIA, AMD and Intel GPUs that needs only the GPU driver. See [GPU acceleration](#gpu-acceleration). |
+| Size | CPU native files per platform: linux-x64 30 MB (four CPU variants), win-x64 19 MB, linux-arm64 7 MB, osx-arm64 6 MB; the Vulkan backend adds 52 MB (win-x64) / 55 MB (linux-x64). Only the target runtime's files are published (`dotnet publish -r <rid>`). The container image is CPU-only (`-p:ContextIndexLlamaVulkan=false`). The Linux libraries need the OpenMP runtime `libgomp1` (installed in the image). |
 
 The LLamaSharp assembly and the native library are loaded on the first generation of an enabled chat, never at startup; the
-*Local AI models* page shows whether the native runtime has been loaded and which variant was selected.
+*Local AI models* page shows whether the native runtime has been loaded, which build (Vulkan or CPU, AVX level) was selected and where
+the model runs.
 
-**GPU:** the default build is CPU-only. `GPU layers > 0` offloads layers when the native library has a GPU backend (Metal on Apple Silicon).
-LLamaSharp's CUDA/Vulkan backend packages are not part of the build; they can be added in a custom build. LLamaSharp 0.30 offers (all MIT):
-
-| Package | Native files (win-x64) | Needs |
-|---|---|---|
-| `LLamaSharp.Backend.Vulkan` (`.Windows` 17 MB / `.Linux` 18 MB packages) | `ggml-vulkan.dll` 51 MB | a Vulkan driver (NVIDIA, AMD and Intel GPUs, also integrated ones) |
-| `LLamaSharp.Backend.Cuda12` (`.Windows` 239 MB / `.Linux` 241 MB packages) | `ggml-cuda.dll` 537 MB | an NVIDIA GPU and the CUDA 12 runtime (cudart, cuBLAS) installed separately - not bundled; redistributing it falls under NVIDIA's CUDA EULA |
-
-Vulkan is the smaller and more portable choice (one backend for NVIDIA and AMD); CUDA is usually faster on NVIDIA GPUs. Newer GPU
-generations need kernels built for them (check the backend's CUDA architectures before relying on it).
+CUDA (`LLamaSharp.Backend.Cuda12`, 537 MB `ggml-cuda.dll`, needs the separately installed CUDA 12 runtime under NVIDIA's EULA) is not part of
+the build: Vulkan is far smaller, covers every GPU vendor and was fast enough in the measurements below.
 
 ### Curated catalog
 
@@ -437,8 +431,10 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | Relationship expansion | on | see above. |
 | Earlier turns in the prompt | 6 | as many as fit into the context window (per conversation as well). |
 | Context window | 8,192 tokens | prompt + answer; budget + answer length + 512 must fit. Larger windows need more memory (see the estimates). |
-| CPU threads | 0 = automatic | half of the logical processors (physical cores) by default. |
-| GPU layers | 0 | CPU only. |
+| CPU threads | 0 = automatic | half of the logical processors (physical cores); 4 when the whole model runs on the GPU. The indexing CPU budget is separate and unchanged. |
+| GPU acceleration | Auto | *Auto*: a Vulkan GPU when it helps, else the CPU; *Off*: CPU only, the GPU backend is never loaded. See [GPU acceleration](#gpu-acceleration). |
+| GPU | Automatic | a discrete GPU before an integrated one, then the most free memory; or one of the detected GPUs by name. |
+| GPU layers | 0 = automatic | all layers that fit into the free video memory (the rest on the CPU), or at most this many. |
 | Concurrent generations / queue | 1 / 8 | for the whole server. |
 | Generation timeout | 300 s | |
 | Unload after idle time | 30 min | 0 keeps the model loaded. |
@@ -461,6 +457,139 @@ Prompt processing dominates the waiting time of larger models: the default evide
 first token of a 4B model on this CPU; lower the budget (per conversation or as default) for faster first tokens. More threads than physical
 cores did not help (24 threads: slower generation). Other 2–4B catalog models are in the same size class as Qwen3 4B and are expected to
 perform similarly; they were not measured here. 16 GB of RAM is a comfortable minimum for the 4B models next to ContextIndex itself.
+With a supported GPU the same models answer several times faster: see [GPU acceleration](#gpu-acceleration).
+
+## GPU acceleration
+
+Local models can run on a GPU through llama.cpp's **Vulkan** backend (LLamaSharp's `LLamaSharp.Backend.Vulkan.Windows` / `.Linux`, MIT). Vulkan
+comes with every current GPU driver (NVIDIA, AMD, Intel; discrete and integrated), so nothing else has to be installed - no CUDA, no
+ROCm. The CPU backend is always shipped and stays the fallback. **Auto never makes things worse than the CPU path:** whenever the GPU is
+missing, too small, fails or is slower, the model runs on the CPU and the reason is shown.
+
+### How it works
+
+1. **Probe** (only for a model load or the *Local AI models* page of an enabled chat - never at startup and never while the chat is off):
+   ContextIndex asks the driver's Vulkan loader (`vulkan-1.dll`, `libvulkan.so.1`) for its devices: name, **type** (discrete, integrated,
+   virtual, software), Vulkan version, video memory and its free budget (`VK_EXT_memory_budget`). It runs on its own thread with a 10 s limit;
+   a missing loader, a failing driver, a remote session or a service account without GPU access simply mean "no GPU" (logged).
+2. **Choice:** the configured GPU, else automatically by Vulkan device type - discrete before integrated before others - then the most
+   free memory. Names are never interpreted (no vendor or model is special-cased). Software renderers (llvmpipe, SwiftShader) and devices
+   older than Vulkan 1.2 are not usable.
+3. **Fit:** the layers that fit into the **free** video memory (not the total) after a reserve of 10 % (at least 512 MB) and about 384 MB of
+   compute buffers, counting each layer's weights *and* its key/value cache for the configured context length (catalog figures, else the
+   model's GGUF header). Everything that fits goes to the GPU, the rest stays on the CPU. An **integrated GPU** takes system memory: it is
+   additionally capped by the free system memory minus 20 % of the RAM (at least 2 GB), so the operating system is never starved. A partial
+   offload of less than half of the layers is not used (it is rarely faster than the CPU).
+4. **Native runtime** (once per process): the Vulkan build of llama.cpp when a usable GPU exists, with only the usable GPUs visible to it
+   (`GGML_VK_VISIBLE_DEVICES`); otherwise the CPU build (AVX-512/AVX2/AVX/none). If the Vulkan build cannot be loaded, LLamaSharp loads
+   the CPU build. The model is loaded with an explicit device, so a laptop's iGPU never receives layers meant for its dGPU.
+5. **Self-test** (first GPU load per device, driver version, application version and full/partial offload): a short greedy answer on the GPU,
+   then on the CPU (the same file loaded a second time, memory-mapped). The GPU is kept unless it failed or was more than 10 % slower. The
+   result is remembered in `<models>/.gpu-selftest.json`; a device that failed or was slower stays on the CPU until the driver or ContextIndex
+   is updated or an administrator presses **Retry GPU**. A device whose model load failed is no longer shown to llama.cpp at all.
+6. **Threads:** with the whole model on the GPU, generation uses 4 CPU threads (the CPU only feeds the GPU); with a partial offload or on the
+   CPU, the physical cores. An explicit *CPU threads* setting wins. The indexing CPU budget is separate and unchanged.
+7. **Failures while running:** a GPU error before the first token of an answer (e.g. no video memory for the cache) reloads the model on the
+   CPU and the same answer continues there. A GPU error during an answer ends that answer with "the GPU failed during this answer ...; the
+   next answer runs on the CPU", and the CPU is used until *Retry GPU*. A driver that ends the process during a GPU step leaves the marker
+   `<models>/.gpu-init`: the next start uses the CPU (reason *An earlier GPU step did not finish*) instead of crashing again.
+
+The *Local AI models* page shows in **Status** where the model runs (GPU (Vulkan) or CPU, effective or planned for the next load), the
+device and its type, the layers on the GPU, the video memory used (measured: free memory before loading minus free memory while
+generating), the threads, the self-test (GPU and CPU tokens per second), every detected GPU and - when the GPU is not used - the reason with
+its technical detail and *Retry GPU*. Catalog cards show *GPU: all layers*, *GPU: 20 of 36 layers* or *CPU* for the current settings. Every
+answer's metrics end with **GPU · RTX 5080** or **CPU** (stored with the answer; the full device name is the tooltip). Tokens-per-second
+estimates of the Hugging Face search use the measured speed of the loaded model (its last answer or its GPU self-test).
+
+### Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| GPU acceleration | Auto | *Auto*: GPU when it helps, else CPU. *Off*: CPU only; the Vulkan backend is never loaded (no driver code in the process). |
+| GPU | Automatic | A discrete GPU first, then the most free memory; or a detected GPU by name. A chosen GPU that is gone (eGPU unplugged) falls back to the automatic choice with a note. |
+| GPU layers | 0 = automatic | All layers that fit (with the reserve); a number forces at most that many (the administrator's decision: the fit, the minimum share and the iGPU cap do not apply; a failing load still falls back). |
+| CPU threads | 0 = automatic | 4 with the whole model on the GPU, else the physical cores. |
+
+The settings are stored with the other chat settings, validated (`gpuAcceleration` must be `auto` or `off`; the GPU name 1-200
+characters) and audited (`chat.settings-changed`); *Retry GPU* is audited as `chat.gpu-retry`, model loads record the placement
+(`GPU <name>, 37/37 layers` or `CPU (<reason>)`). HTTP: `POST /api/v1/admin/chat/gpu/retry`; the overview (`GET /api/v1/admin/chat/models`)
+contains `acceleration` and, per catalog entry, `gpu`. Changing GPU acceleration from *Off* to *Auto* after the CPU build was loaded in the
+process needs a restart (reason *restart required*); everything else applies to the next model load. Settings saved before this feature
+read as *Auto*; the old *GPU layers* value 0 now means "automatic".
+
+### Hardware support
+
+| Platform / GPU | What happens | How to check or force it |
+|---|---|---|
+| Windows x64, Linux x64 (glibc) with a discrete NVIDIA, AMD or Intel GPU and a current driver | Vulkan; the whole model on the GPU when it fits, else a partial offload of at least half of the layers | *Status* shows *GPU (Vulkan)*, the device and the layers; *GPU acceleration: Off* forces the CPU |
+| Small discrete GPUs (2-4 GB) | Partial offload when at least half of the layers fit, else CPU (*Less than half of the model fits*); the self-test sends a slower GPU back to the CPU | *GPU layers* forces a number of layers |
+| Integrated GPUs (Intel UHD/Iris/Arc, AMD APUs) | Only when no discrete GPU is usable (or chosen explicitly), capped by the free system memory; the self-test decides | choose it under *GPU* |
+| Several GPUs, Optimus / switchable laptops, eGPUs | The discrete GPU with the most free memory; exactly one device per model; a GPU that disappears falls back to the CPU (next load or next answer) | choose a GPU under *GPU*; *Retry GPU* after re-plugging |
+| No GPU, no Vulkan driver, Vulkan older than 1.2, software renderers, VMs, remote desktop sessions, Windows Server without GPU driver, service accounts without GPU access | CPU; the reason says why (*No Vulkan driver*, *No GPU that llama.cpp can use*, *could not be initialized*) | install or update the GPU driver, then *Retry GPU* |
+| Linux musl (Alpine), Linux ARM64, Windows ARM64 | CPU: LLamaSharp ships no Vulkan build for them (*no GPU backend*) | - |
+| macOS | CPU (Metal is not part of this build; Apple Silicon's CPU build is fast) | - |
+| Container image (`docker/Dockerfile`) | CPU only: the image has no Vulkan loader or GPU driver and is built with `-p:ContextIndexLlamaVulkan=false` (saves 55 MB) | GPU passthrough into containers (NVIDIA Container Toolkit, `/dev/dri`) would also need `libvulkan1` and the driver's ICD in the image - not supported |
+
+Operators can hide devices from llama.cpp with the standard `GGML_VK_VISIBLE_DEVICES` environment variable (Vulkan loader indices, comma
+separated; ContextIndex then does not set its own). Release archives (`scripts/release/build-artifact.sh`) and `dotnet publish -r win-x64`
+/ `-r linux-x64` include the Vulkan backend for that runtime only (52 MB / 55 MB); other runtimes and the container image do not.
+
+### Troubleshooting
+
+| Reason shown | Meaning and what to do |
+|---|---|
+| *GPU acceleration is off* | Set *GPU acceleration* to *Auto*. |
+| *This platform has no GPU backend* | macOS, ARM64, musl or the container image: CPU by design. |
+| *No Vulkan driver found* | `vulkan-1.dll` / `libvulkan.so.1` is missing: install or update the GPU vendor's driver (on Linux the distribution's Vulkan loader and driver package, e.g. `libvulkan1` and Mesa or the NVIDIA driver), then *Retry GPU*. `vulkaninfo --summary` shows what Vulkan sees. |
+| *The Vulkan driver could not be initialized* / *did not answer in time* | Driver problem, a remote desktop session or a service account without access to the GPU. Run ContextIndex in a session with GPU access or update the driver; *Retry GPU*. |
+| *No GPU that llama.cpp can use* | No GPU, only a software renderer, or a GPU older than Vulkan 1.2 (old Intel HD). CPU. |
+| *Not a single layer fits* / *Less than half of the model fits* | Too little **free** video memory (other programs use it), or the context length is large: close GPU-heavy programs, choose a smaller model or context, or force *GPU layers*. |
+| *The Vulkan build of llama.cpp could not be loaded* | The Vulkan native files are missing or a dependency is missing; the CPU build runs. Check that `runtimes/<rid>/native/vulkan/` exists next to the application. |
+| *llama.cpp's Vulkan backend could not initialize the GPU* | ggml did not list the GPU (e.g. hidden by `GGML_VK_VISIBLE_DEVICES`). |
+| *Loading the model onto the GPU failed* | Often too little video memory, or the driver could not create the device (seen on an AMD Radeon 890M: `ErrorExtensionNotPresent`). Remembered for the device; update the driver, then *Retry GPU*. |
+| *The GPU was clearly slower than the CPU in the self-test* / *The GPU self-test failed* | Remembered until the driver or ContextIndex changes; *Retry GPU* tests again. |
+| *The GPU failed during an answer* | Driver reset, sleep, eGPU unplugged. The CPU is used until *Retry GPU*. |
+| *An earlier GPU step did not finish* | The process ended during a GPU initialization (driver crash, or the process was killed). *Retry GPU* when the cause is fixed. |
+| *restart ContextIndex to use the GPU* | The CPU build was loaded in this process (GPU was off): restart. |
+
+### Measured: CPU and GPU
+
+Reference laptop: AMD Ryzen AI 9 HX 370 (12 cores / 24 threads, CPU build AVX-512), 32 GB RAM, **NVIDIA GeForce RTX 5080 Laptop GPU**
+(16 GB, Blackwell, driver 591.84, Vulkan 1.4.325) and **AMD Radeon 890M** (integrated, driver 32.0.13062.3005, Vulkan 1.3.302). Real
+backend through the opt-in test `ChatGpuRealTests` (one process per row), context 4,096 tokens, greedy decoding (temperature 0, fixed
+seed), after a warm-up; "long prompt" = 1,149 prompt tokens (second run: the driver's shader cache warm), "short" = 23 prompt tokens.
+Conditions: other programs were running (3.6-3.8 GB of the GPU's memory and 22-25 GB of the RAM in use by them, CPU 0-26 % busy before each
+run), mains power.
+
+| Model | Backend | Prompt processing (long) | Generation | First token: long / short prompt | Video memory used | CPU threads |
+|---|---|---|---|---|---|---|
+| Qwen3 1.7B Q8_0 | CPU | 262 tokens/s | 25-28 tokens/s | 4.4 s / 0.28 s | – | 12 |
+| Qwen3 1.7B Q8_0 | RTX 5080 (29/29 layers) | 2,060 tokens/s | 144-156 tokens/s | 0.56 s / 0.51 s | 2.5 GB | 4 |
+| Qwen3 4B Q4_K_M | CPU | 160 tokens/s | 21-23 tokens/s | 7.2 s / 0.36 s | – | 12 |
+| Qwen3 4B Q4_K_M | RTX 5080 (37/37 layers) | 1,452 tokens/s | 116 tokens/s | 0.79 s / 0.57 s | 3.3 GB | 4 |
+| Qwen3 8B Q4_K_M | CPU | 86 tokens/s | 12-13 tokens/s | 13.4 s / 0.59 s | – | 12 |
+| Qwen3 8B Q4_K_M | RTX 5080 (37/37 layers) | 1,143 tokens/s | 61-63 tokens/s | 1.0 s / 0.61 s | 5.4 GB | 4 |
+| any | Radeon 890M | – | – | – | – | – |
+
+- **RTX 5080:** 5-6× faster generation and 7-13× faster prompt processing; the self-test measured 145 vs 24 tokens/s (Qwen3 1.7B) and kept
+  the GPU. Blackwell needs nothing special with Vulkan (the shaders are compiled by the driver).
+- **Radeon 890M:** llama.cpp's Vulkan backend (LLamaSharp 0.30) cannot create the device with this AMD driver
+  (`vk::PhysicalDevice::createDevice: ErrorExtensionNotPresent`), for every model. The load fell back to the CPU (CPU speed as above), the
+  failure was remembered and later starts did not touch the device again. With *GPU: automatic* the 890M is never chosen on this laptop
+  (the RTX 5080 is discrete). In the process where the device creation failed, ggml's Vulkan backend crashed when the process exited
+  (`vkDestroyFence: Invalid device`, after shutdown): that is why such a device is remembered and hidden from llama.cpp afterwards.
+- **Same answers:** with greedy decoding, the long-prompt answers of Qwen3 4B and 8B were identical on CPU and GPU. The other four
+  answers (both short prompts, and Qwen3 1.7B's long prompt) had the same content but different wording after a few dozen tokens. GPU and
+  CPU add floating-point numbers in a different order, so a near-tie between two tokens can go either way.
+- **Simulated failures on the same machine** (real native code): all Vulkan devices hidden (`GGML_VK_VISIBLE_DEVICES=99`) → CPU with
+  *llama.cpp's Vulkan backend could not initialize the GPU*; the Vulkan build made unloadable (its `ggml-vulkan.dll` removed, as without
+  `vulkan-1.dll`) → LLamaSharp loaded the CPU build, *The Vulkan build of llama.cpp could not be loaded*; *GPU acceleration: Off* → the CPU
+  build only. Each answered normally.
+
+The first answer after installing ContextIndex or a new driver is slower once per quantization type: the driver compiles llama.cpp's
+Vulkan shaders (measured: about 13 s for the first long prompt of Qwen3 1.7B and of Qwen3 4B on the RTX 5080; the driver caches them
+afterwards). Each answer creates its own context, which costs about 0.2-0.3 s more on the GPU than on the CPU (visible in the first token
+of very short prompts).
 
 ## Security model
 
@@ -492,6 +621,10 @@ perform similarly; they were not measured here. 16 GB of RAM is a comfortable mi
 - The retrieval uses the project's search: projects without embeddings fall back to keyword retrieval (reported as a warning).
 - Token counts of endpoint models depend on what the endpoint reports; the budget uses an estimate until a local model is loaded.
 - One local model is loaded at a time; switching models waits for running generations.
+- GPU: Vulkan on win-x64 and linux-x64 only (no Metal, no CUDA, no ARM64); one GPU per model (no split across GPUs); the native build
+  (Vulkan or CPU) is chosen once per process. llama.cpp ends the process on some fatal Vulkan errors (for example a device lost inside
+  the driver) instead of reporting them. ContextIndex cannot catch such an error, but it notices it at the next start and keeps the GPU
+  off until *Retry GPU*. Errors that llama.cpp does report fall back to the CPU without ending the process.
 - Multimodal inputs (images) are not supported; tools are limited to the read-only project tools.
 - Access requests recognize common phrasings only (see [Access requests](#access-requests)); a question about the user's projects in other
   words goes to the model, and the request is offered afterwards only when the answer says that it cannot see the projects.
