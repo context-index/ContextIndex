@@ -219,9 +219,12 @@
         {
             edit = (await sp.Get<IMonitoringSettingsStore>().GetAsync(ct)).Clone();
             budgets = await sp.Get<BudgetService>().GetAsync(ct);
-            estimate = await sp.Get<ContextIndex.Modules.Monitoring.Analytics.StorageEstimateService>().GetAsync(ct);
         }));
         if (!ok && edit is null) loadError = L["MonitoringSettingsLoadFailed"];
+        if (edit is null) return;
+        // The storage estimate counts rows of the last days: the form is shown first, the estimate follows.
+        StateHasChanged();
+        await TryAsync(async () => estimate = await QueryAdminAsync((sp, _, ct) => sp.Get<ContextIndex.Modules.Monitoring.Analytics.StorageEstimateService>().GetAsync(ct)));
     }
 
     /// <summary>The ranges of <see cref="MonitoringSettings.Validate"/>, reported per field in the UI language (the service validates again).</summary>

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ContextIndex.Infrastructure.Sqlite.Migrations
 {
     [DbContext(typeof(ContextIndexDbContext))]
-    [Migration("20261121184847_MonitoringRollups")]
+    [Migration("20261121193241_MonitoringRollups")]
     partial class MonitoringRollups
     {
         /// <inheritdoc />
@@ -126,6 +126,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
 
                     b.HasIndex("Operation", "DurationMs", "Timestamp", "ProjectId", "UserId")
                         .HasDatabaseName("IX_ci_usage_events_operation_duration");
+
+                    b.HasIndex("Operation", "Timestamp", "Channel", "Mode", "Success", "ResultCount", "LowConfidence", "Degraded", "DurationMs")
+                        .HasDatabaseName("IX_ci_usage_events_search_quality");
 
                     b.ToTable("ci_usage_events", (string)null);
                 });

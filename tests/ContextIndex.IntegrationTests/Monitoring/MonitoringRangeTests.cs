@@ -244,6 +244,65 @@ public sealed class MonitoringRangeTests
     [Theory]
     [InlineData(TestDatabase.Sqlite)]
     [InlineData(TestDatabase.PostgreSql)]
+    public async Task A_large_tier_is_aggregated_in_the_database_with_the_same_results(TestDatabase database)
+    {
+        await using var env = await TestEnvironment.CreateAsync(database: database);
+        var now = DateTimeOffset.UtcNow;
+        var expected = new List<RequestMetric>();
+        await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IMonitoringDb>();
+            ((DbContext)db).ChangeTracker.AutoDetectChangesEnabled = false;
+            // More rows than the row budget in the daily tier: 310 days × 200 combinations of operation, status, user and key.
+            for (var d = 1; d <= 310; d++)
+            {
+                for (var c = 0; c < 200; c++)
+                {
+                    var row = new RequestMetric
+                    {
+                        ResolutionMinutes = Resolution.Day, BucketStart = Resolution.Floor(now.AddDays(-d), Resolution.Day), Instance = "test-host",
+                        Channel = RequestChannels.Api, Transport = "http", Operation = "op" + (c % 8), StatusCode = c % 10 == 0 ? 500 : 200, UserId = "u" + (c % 20),
+                        ApiKeyId = c % 3 == 0 ? null : "k" + (c % 7), Count = 1 + c % 5, Failures = c % 10 == 0 ? 1 : 0, DurationSumMs = 10 * (1 + c % 5), DurationMaxMs = 30 + c % 50,
+                        Histogram = $"0,0,{c % 4},{1 + c % 5}", RequestBytes = 100, ResponseBytes = 1000 + c, EstimatedTokens = 7,
+                    };
+                    db.RequestMetrics.Add(row);
+                    expected.Add(row);
+                }
+            }
+            await db.SaveChangesAsync();
+            return 0;
+        });
+        Assert.True(expected.Count > RequestAnalyticsService.RowBudget);
+        var range = TimeRange.Parse("1y", now: now, policy: ResolutionPolicy.Requests);
+        var reference = RequestAnalyticsService.Stats(expected, range);
+        foreach (var groupBy in new[] { "operation", "caller", "status", "statusClass" })
+        {
+            var analytics = await env.WithScopeAsync(sp => sp.GetRequiredService<RequestAnalyticsService>().GetAsync(new RequestQuery { Range = "1y", GroupBy = groupBy, MaxGroups = 1000 }, CancellationToken.None));
+            Assert.Equal(Resolution.Day, analytics.ResolutionMinutes);
+            Assert.Equal(reference with { RequestsPerSecond = analytics.Totals.RequestsPerSecond }, analytics.Totals);
+            Assert.Equal(310, analytics.Series.Count);
+            Assert.Equal(expected.Sum(r => r.Count), analytics.Series.Sum(p => p.Requests));
+            var keys = groupBy switch
+            {
+                "operation" => expected.Select(r => r.Operation),
+                "status" => expected.Select(r => r.StatusCode.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                "statusClass" => expected.Select(r => RequestTelemetry.StatusClass(r.StatusCode)),
+                _ => expected.Select(r => r.ApiKeyId is not null ? "api-key:" + r.ApiKeyId : "user:" + r.UserId),
+            };
+            Assert.Equal(keys.Distinct().Order(StringComparer.Ordinal), analytics.Groups.Select(g => g.Key).Order(StringComparer.Ordinal));
+            var first = analytics.Groups[0];
+            if (groupBy == "operation") Assert.Equal(RequestAnalyticsService.Stats(expected.Where(r => r.Operation == first.Key).ToList(), range).P95Ms, first.Stats.P95Ms);
+            Assert.Equal(expected.Select(r => r.ApiKeyId is not null ? "k" + r.ApiKeyId : "u" + r.UserId).Distinct().Count(), analytics.DistinctCallers);
+            Assert.Equal([("200", expected.Where(r => r.StatusCode == 200).Sum(r => r.Count)), ("500", expected.Where(r => r.StatusCode == 500).Sum(r => r.Count))],
+                analytics.StatusCodes.Select(s => (s.Name, s.Count)).Order());
+        }
+        var mcpLike = await env.WithScopeAsync(sp => sp.GetRequiredService<RequestAnalyticsService>().GetAsync(new RequestQuery { Range = "1y", GroupBy = "user", MaxGroups = 1000 }, CancellationToken.None));
+        Assert.Equal(20, mcpLike.Groups.Count);
+    }
+
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
     public async Task Storage_estimates_measure_rows_per_day_and_multiply_by_the_retention(TestDatabase database)
     {
         await using var env = await TestEnvironment.CreateAsync(database: database);

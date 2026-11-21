@@ -115,8 +115,8 @@
         if (from is null) fromError = L["RangeErrorDate"];
         if (to is null) toError = L["RangeErrorDate"];
         if (from is null || to is null) return;
-        // An end in the future is clamped to now (the history ends now).
-        if (to > Current) to = Current;
+        // An end in the future is clamped to now (the history ends now), to the minute like the fields (the URL keeps the same value).
+        if (to > Current) to = new DateTimeOffset(Current.UtcTicks - Current.UtcTicks % TimeSpan.TicksPerMinute, TimeSpan.Zero);
         var selection = new TimeRangeSelection(TimeRangeSelection.Custom, from, to);
         if (selection.Validate(MaxDays, Current) is { } problem)
         {
