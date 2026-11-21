@@ -18,6 +18,7 @@ public static class ChatToolText
             ChatTools.FindFiles => project is null ? localizer["ChatToolFilesAll", subject] : localizer["ChatToolFiles", subject, project],
             ChatTools.ReadFile => project is null ? localizer["ChatToolReadAll", subject] : localizer["ChatToolRead", subject, project],
             ChatTools.ProjectStructure => localizer["ChatToolStructure", project ?? "?"],
+            ChatTools.ReleaseNotes => subject.Length == 0 ? localizer["ChatToolReleaseNotes"] : localizer["ChatToolReleaseNotesFor", subject],
             _ => localizer["ChatToolUnknown", call.Tool],
         };
     }

@@ -133,6 +133,23 @@ tools*) and disk access separately (*Also read the source folders on disk*).
   to 1,500 tokens (excerpts 3,000) and cited as `[D#]`. A paragraph without a marker that states numbers taken from the project data is
   attributed to it as well.
 
+### Release notes
+
+Questions about ContextIndex itself - "what's new in this version?", "what changed in 0.9.0?", "was the GPU support released?", "in which
+version was Telegram added?" - are answered from the **release notes of the installed build**: the embedded `CHANGELOG.md`, the same versions
+the in-app *Release notes* page shows (a release build never sees notes of later versions).
+
+- **Recognized** deterministically in the nine UI languages ("Was ist neu in dieser Version?", "ما الجديد في هذا الإصدار؟", "Bu sürümde neler
+  yeni?", "Quoi de neuf dans cette version ?", "¿Qué hay de nuevo en esta versión?", "Cosa c'è di nuovo in questa versione?", "O que há de
+  novo nesta versão?", "Τι νέο υπάρχει σε αυτή την έκδοση;", and "what changed in 0.8.0" / "seit welcher Version …" with a version or a
+  feature). Questions about other products ("what's new in Python 3.13?", "the latest version of Node.js") are not taken over.
+- **In every mode** (general chat, *My projects*, web) and **without any project permission**: the release notes are public to every
+  signed-in user and no project is read. Models that call tools are also offered `get_release_notes` (`version`, `topic`).
+- **The source** (`get_release_notes`, cited as `[D#]`): the installed version and the list of versions, the installed version's
+  **Highlights first** (a requested version's Highlights before them), the entries of any version that mention the question's topic
+  ("gpu"), then the version's changes - shortened to the tool budget, delimited as untrusted data (`type="release-notes"`) in its own
+  block. The answer is attributed as **Release notes** (origin chip, tool call "Looked up the release notes", sources sheet).
+
 ## Access requests
 
 A question about the user's own projects in a conversation that does not search them (*General* or *Web*) is not answered with "I don't
@@ -491,6 +508,25 @@ the same queue, and when it got its turn the first model was unloaded and the se
 - **Locking:** loading, reloading and unloading a model hold that model's own lock; counters and queues are guarded by one short lock;
   a model is never unloaded while one of its answers streams (tested with concurrent users, models, ejects and energy saving).
 
+### Waiting for a chat slot
+
+A question that waits because the model's parallel chats are busy shows *Waiting for a free chat slot on <model> (position N)*; the
+position is updated live as the queue moves (a question ahead started or gave up) and when an administrator changes the model's parallel
+chats. A model with one parallel chat adds *This model answers one chat at a time*. Administrators get **Increase parallel chats**, a link
+to the exact field on *Local AI models* (the model's own value when it has one, else *Parallel chats per model*), which opens the page,
+scrolls to the field and focuses it; other users read *Ask your administrator to allow more parallel chats*. When the server's limit of
+generations (all models) is the reason, the parallel-chats hint is left out. The answer stream's `queued` event carries `queuePosition`,
+`parallelChats`, `ownParallelChats` and `serverLimit` and is sent again whenever they change.
+
+On the *Loaded models* panel a model card with **one** parallel chat says *Only 1 chat at a time: further requests from you or other users
+wait in the queue*, with *Increase parallel chats* (the same exact field, as an in-page link) and the memory of one more parallel chat.
+
+### Notifications
+
+Loads, unloads (eject, forced eject, make room), failed loads, no room / out of memory, energy-saving unloads and chat model downloads are
+notified as the `ai.model.*` events ([NOTIFICATIONS.md](NOTIFICATIONS.md#for-developers)): short texts without file paths, sent in the
+background - a notification never delays or fails a load, an unload or an answer.
+
 ### Energy saving
 
 - **Idle timeout** (on, 30 min): a model without a question for that long is unloaded. Per model: its **own idle time** (longer or shorter;
@@ -502,6 +538,13 @@ the same queue, and when it got its turn the first model was unloaded and the se
 - Checked every 30 seconds; a model that is answering or has waiting questions is skipped and unloaded on a later run once idle. Every unload
   is logged with its reason ("idle 30 min", "schedule: Nightly (20:00–06:00)") in the application log, the audit log (`chat.model-unloaded`)
   and the model's events. The panel shows the next schedule and each model's remaining idle time.
+- **Hints on the panel:** while energy saving is off, *Energy saving unloads models that nobody used for a while to free memory and power;
+  they load again automatically when needed* with a link to the switch; while it is on, the current rule in plain words (*On: idle models
+  unload after 30 min; Nightly (20:00–06:00)*) and *Edit*. Each model card names its effective rule - *Inherits the default: …*, *Own
+  timeout: unloads after 90 min idle* or *Never unloaded (own setting)* - with a link to that model's own field. The links scroll to and
+  focus the field (in-page fragments, which work with `<base href="/">`; from another page the page focuses the field once it has loaded).
+- **In the chat:** a question for a model that energy saving unloaded says why the model loads first: *Loading the model … it was unloaded
+  to save energy after 30 min idle* (or *… (Nightly (20:00–06:00))* for a schedule); the `loading` event carries `loadReason`.
 
 ### The "Loaded models" panel and the model lists
 

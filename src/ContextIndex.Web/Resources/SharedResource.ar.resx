@@ -4157,4 +4157,44 @@
   <data name="StructureTypeAppHost" xml:space="preserve"><value>مضيف التطبيق</value></data>
   <data name="StructureTypeTest" xml:space="preserve"><value>اختبارات</value></data>
   <data name="StructureTypeLibrary" xml:space="preserve"><value>مكتبة</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>اللغات المدعومة</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>كل اللغات التي يتعرّف عليها ContextIndex ومدى عمق تحليلها. أنواع الملفات التي تُفهرس تُحدَّد في الإعدادات:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>أنواع الملفات في الإعدادات</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>التحليل</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>الامتدادات وأسماء الملفات</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>كامل (دلالي)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>بنيوي</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>إعدادات</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>نص</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>تحليل بمستوى المترجم: الأنواع والأعضاء والمراجع والاستدعاءات.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>التعريفات بأسطرها بالضبط، والاستيرادات والوراثة؛ تقسيم حسب التعريفات.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>تقسيم حسب مسارات المفاتيح (مثل services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>تقسيم حسب الفقرات والعناوين.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>يُزيل توفير الطاقة من الذاكرة النماذجَ التي لم يستخدمها أحد منذ مدة لتوفير الذاكرة والطاقة؛ وتُحمَّل مجددًا تلقائيًا عند الحاجة.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>إعدادات توفير الطاقة</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>مُفعَّل: تُزال النماذج غير المستخدمة بعد {0} دقيقة{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>تعديل إعدادات توفير الطاقة</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>محادثة واحدة فقط في الوقت نفسه: تنتظر الطلبات الأخرى منك أو من مستخدمين آخرين في قائمة الانتظار.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>زيادة المحادثات المتوازية</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>تحتاج محادثة متوازية إضافية إلى نحو {0} من الذاكرة الإضافية</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>توفير الطاقة لهذا النموذج</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>التغيير لهذا النموذج</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>تغيير توفير الطاقة للنموذج {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>لا يُزال أبدًا (إعداد خاص)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>مهلة خاصة: يُزال بعد {0} دقيقة دون استخدام</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>يتبع الإعداد الافتراضي: يُزال بعد {0} دقيقة دون استخدام</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>يتبع الإعداد الافتراضي: يُزال بعد {0} دقيقة دون استخدام وضمن الجداول الزمنية</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>يتبع الإعداد الافتراضي: توفير الطاقة متوقف ويبقى النموذج محمَّلًا</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>بانتظار مكان محادثة شاغر على {0} (الترتيب {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>يجيب هذا النموذج عن محادثة واحدة في كل مرة.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>زيادة المحادثات المتوازية</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>اطلب من المسؤول السماح بمزيد من المحادثات المتوازية.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>جارٍ تحميل النموذج … أُزيل لتوفير الطاقة بعد {0} دقيقة دون استخدام</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>جارٍ تحميل النموذج … أُزيل لتوفير الطاقة ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>ملاحظات الإصدار لنسخة ContextIndex المثبَّتة</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار ({0})</value></data>
 </root>
