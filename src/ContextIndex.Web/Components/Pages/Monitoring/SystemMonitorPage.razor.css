@@ -1,2 +1,50 @@
-.ci-plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-::deep .ci-monitor-interval { min-width: 150px; }
+/* Status line: a dot that pulses while live samples arrive (static when paused, hidden or showing history). */
+.ci-mon-status { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.ci-mon-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ci-text-dim); flex: none; }
+.ci-mon-dot-on { background: var(--ci-success); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ci-success) 60%, transparent); animation: ci-mon-pulse 2s infinite; }
+@keyframes ci-mon-pulse { 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .ci-mon-dot-on { animation: none; } }
+
+/* In-page section links (wrap on phones). */
+.ci-mon-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--ci-text-sm); padding: 4px 0; border-bottom: 1px solid var(--ci-border-subtle); }
+
+.ci-monitor { display: flex; flex-direction: column; gap: var(--ci-space-4); }
+.ci-monitor ::deep .ci-plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ci-monitor ::deep .ci-section { scroll-margin-top: calc(var(--ci-topbar-h) + 12px); }
+.ci-monitor ::deep .ci-section-body { display: flex; flex-direction: column; gap: var(--ci-space-4); min-width: 0; }
+
+/* Big figures of a section (whole computer / ContextIndex / other programs / clock). */
+.ci-monitor ::deep .ci-mon-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--ci-space-4); align-items: center; }
+.ci-monitor ::deep .ci-mon-split > :last-child { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-monitor ::deep .ci-mon-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.ci-monitor ::deep .ci-mon-figure { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-monitor ::deep .ci-mon-figure-label { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-monitor ::deep .ci-mon-figure-value { font-family: var(--ci-font-display); font-size: var(--ci-text-xl); font-weight: 600; color: var(--ci-text-strong); line-height: 1.2; }
+.ci-monitor ::deep .ci-mon-figure-hint { font-size: var(--ci-text-xs); color: var(--ci-text-dim); }
+.ci-monitor ::deep .ci-mon-subtitle { margin: 0; font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-2); }
+.ci-monitor ::deep .ci-mon-facts > div { grid-template-columns: minmax(120px, 220px) 1fr; }
+.ci-monitor ::deep .ci-mon-badge { margin-inline-start: 6px; vertical-align: middle; }
+.ci-monitor ::deep .ci-mon-highlight { box-shadow: inset 3px 0 0 var(--ci-accent); }
+[dir="rtl"] .ci-monitor ::deep .ci-mon-highlight { box-shadow: inset -3px 0 0 var(--ci-accent); }
+.ci-monitor ::deep .ci-mon-warn { color: var(--ci-warning-text); font-weight: 600; }
+
+/* GPU cards. */
+.ci-monitor ::deep .ci-mon-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-lg); background: var(--ci-surface-2); min-width: 0; }
+.ci-monitor ::deep .ci-mon-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ci-monitor ::deep .ci-mon-card-title { margin: 0; font-size: var(--ci-text-base, 14px); font-weight: 600; color: var(--ci-text-strong); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ci-monitor ::deep .ci-mon-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 899.98px) {
+    .ci-monitor ::deep .ci-mon-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+    .ci-monitor ::deep .ci-mon-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* Numbers in facts and figures keep tabular digits but start-aligned (they are values, not table columns). */
+.ci-monitor ::deep .ci-mon-facts dd.ci-num,
+.ci-monitor ::deep .ci-mon-figure .ci-num { text-align: start; }
+[dir="rtl"] .ci-monitor ::deep .ci-mon-facts dd.ci-num,
+[dir="rtl"] .ci-monitor ::deep .ci-mon-figure .ci-num { text-align: right; }
+/* KPI values ("100 %", "205 kbit/s") read left-to-right also in Arabic. */
+[dir="rtl"] .ci-monitor ::deep .ci-kpis .ci-stat-value { direction: ltr; unicode-bidi: isolate; text-align: right; }

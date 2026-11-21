@@ -6,28 +6,33 @@
 @using ContextIndex.Modules.Monitoring
 @using ContextIndex.Modules.Monitoring.Analytics
 @using ContextIndex.Modules.Monitoring.SystemResources
+@using ContextIndex.Web.Components.Shared.SystemMonitor
 @inject PageVisibility Visibility
 @inject IIndexProgressTracker Progress
+@inject ResourceMonitor Monitor
+@* System monitor (inspired by netdata and Task Manager): every sample is pushed to the page as soon as the monitor takes it
+   (default once per second) while the tab is visible and live view is not paused; 1 h / 24 h / 7 d come from the stored
+   minute and hour buckets. Sections: overview, CPU, memory, disks, network, GPU, sensors, container, the ContextIndex process. *@
 
 <PageTitle>@L["NavSystemMonitor"] · ContextIndex</PageTitle>
 
-<div class="ci-page">
-    <PageHeader Title="@L["NavSystemMonitor"]" Subtitle="@L["SystemMonitorSubtitle"]">
-        <Select TValue="int" Value="intervalSeconds" ValueChanged="ChangeIntervalAsync" Label="@L["RefreshInterval"]" Class="ci-monitor-interval" data-testid="refresh-interval">
-            <SelectOption Value="0">@L["RefreshPaused"]</SelectOption>
-            <SelectOption Value="2">@L["EverySeconds", 2]</SelectOption>
-            <SelectOption Value="5">@L["EverySeconds", 5]</SelectOption>
-            <SelectOption Value="10">@L["EverySeconds", 10]</SelectOption>
-            <SelectOption Value="30">@L["EverySeconds", 30]</SelectOption>
-            <SelectOption Value="60">@L["EverySeconds", 60]</SelectOption>
-        </Select>
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAllAsync" Loading="loading">@L["Refresh"]</Button>
-        <Button Variant="ButtonVariant.Ghost" Href="@MonitoringUi.OperationsUrl" IconEnd="@Icons.ArrowRight">@L["NavOperationsDashboard"]</Button>
+<div class="ci-page ci-monitor">
+    <PageHeader Title="@L["NavSystemMonitor"]" Subtitle="@L["MonSubtitle"]">
+        <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.MonitorRanges(L)" Value="range" ValueChanged="ChangeRangeAsync" Size="ControlSize.Small"
+                          data-testid="time-range" />
+        <SegmentedControl TValue="string" Label="@L["MonViewMode"]" Size="ControlSize.Small" Value="@(tables ? "tables" : "charts")" ValueChanged="ChangeView"
+                          Options="@([new("charts", L["MonViewCharts"], Icon: Icons.Chart), new("tables", L["MonViewTables"], Icon: Icons.Table)])" data-testid="view-mode" />
+        @if (range == "live")
+        {
+            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@(paused ? Icons.Play : Icons.Stop)" Pressed="paused" OnClick="TogglePause"
+                    data-testid="pause-live">@(paused ? L["MonResume"] : L["MonPause"])</Button>
+        }
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="@MonitoringUi.SettingsUrl" Icon="@Icons.Sliders">@L["MonSettingsLink"]</Button>
     </PageHeader>
 
     @if (loadError is not null && snapshot is null)
     {
-        <ErrorState Message="@loadError" OnRetry="RefreshAllAsync" />
+        <ErrorState Message="@loadError" OnRetry="LoadAsync" />
     }
     else if (!loaded)
     {
@@ -39,263 +44,182 @@
     }
     else
     {
-        var s = snapshot;
-        <p class="ci-xs ci-muted" aria-live="off" data-testid="sample-time">@L["SampledAt", Ui.Date(s.Timestamp)] · @(poller?.Active == true ? L["AutoRefreshOn", intervalSeconds] : L["AutoRefreshOff"])</p>
-
+        var view = View(snapshot);
+        <p class="ci-xs ci-muted ci-mon-status" aria-live="off" data-testid="sample-time">
+            <span class="ci-mon-dot @(LiveRunning ? "ci-mon-dot-on" : "")" aria-hidden="true"></span>
+            <span>@StatusText</span>
+        </p>
         @if (pollError)
         {
             <Callout Tone="Tone.Warning" Dense="true">@L["MonitorRefreshFailed"]</Callout>
         }
-        @foreach (var warning in Warnings(s))
+        @foreach (var warning in Warnings(snapshot))
         {
             <Callout Tone="Tone.Warning" Title="@warning.Title" data-testid="usage-warning">@warning.Text</Callout>
         }
 
-        <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="resource-kpis">
-            <StatTile Label="@L["HostCpu"]" Value="@MonitoringUi.Percent(s.Cpu.HostPercent)" Icon="@Icons.Gauge" Hint="@L["CoresSummary", s.Cpu.PhysicalCores?.ToString() ?? "–", s.Cpu.LogicalCores]">
-                <HintContent><ProgressBar Value="s.Cpu.HostPercent" Size="ControlSize.Small" Tone="MonitoringUi.UsageTone(s.Cpu.HostPercent, settings.CpuWarningPercent)" Label="@L["HostCpu"]" Animated="false" /></HintContent>
+        <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="resource-kpis">
+            <StatTile Label="@L["MonCpu"]" Value="@MonitoringUi.Percent(snapshot.Cpu.HostPercent)" Icon="@Icons.Gauge" Href="#cpu"
+                      Hint="@L["MonCpuTileHint", MonitoringUi.Percent(snapshot.Cpu.ProcessPercent)]">
+                <HintContent><Sparkline Values="@view.Recent(s => s.Cpu.HostPercent)" Label="@L["MonTrendLastMinute", L["MonCpu"]]" Width="120" Height="22" /></HintContent>
             </StatTile>
-            <StatTile Label="@L["ProcessCpu"]" Value="@MonitoringUi.Percent(s.Cpu.ProcessPercent)" Icon="@Icons.Activity" Hint="@L["ProcessCpuHint"]" />
-            <StatTile Label="@L["HostMemory"]" Value="@MonitoringUi.Percent(s.Memory.HostUsedPercent)" Icon="@Icons.Layers"
-                      Hint="@L["UsedOfTotal", MonitoringUi.Bytes(s.Memory.HostUsedBytes), MonitoringUi.Bytes(s.Memory.HostTotalBytes)]">
-                <HintContent><ProgressBar Value="s.Memory.HostUsedPercent" Size="ControlSize.Small" Tone="MonitoringUi.UsageTone(s.Memory.HostUsedPercent, settings.MemoryWarningPercent)" Label="@L["HostMemory"]" Animated="false" /></HintContent>
+            <StatTile Label="@L["MonMemory"]" Value="@MonitoringUi.Percent(snapshot.Memory.HostUsedPercent)" Icon="@Icons.Layers" Href="#memory"
+                      Hint="@L["UsedOfTotal", MonitoringUi.Bytes(snapshot.Memory.HostUsedBytes), MonitoringUi.Bytes(snapshot.Memory.HostTotalBytes)]">
+                <HintContent><Sparkline Values="@view.Recent(s => s.Memory.HostUsedPercent)" Label="@L["MonTrendLastMinute", L["MonMemory"]]" Width="120" Height="22" /></HintContent>
             </StatTile>
-            <StatTile Label="@L["ProcessMemory"]" Value="@Ui.Bytes(s.Memory.ProcessWorkingSetBytes)" Icon="@Icons.Chip" Hint="@L["GcHeapHint", Ui.Bytes(s.Memory.GcHeapBytes)]" />
-            <StatTile Label="@L["DiskFree"]" Value="@MonitoringUi.Percent(s.Disk?.FreePercent)" Icon="@Icons.Database"
-                      Hint="@(s.Disk is null ? L["NotAvailable"].Value : L["FreeOfTotal", MonitoringUi.Bytes(s.Disk.FreeBytes), MonitoringUi.Bytes(s.Disk.TotalBytes)].Value)" />
-            <StatTile Label="@L["Gpu"]" Value="@(s.Gpus.Count == 0 ? L["Unavailable"].Value : MonitoringUi.Percent(s.Gpus.Max(g => g.UtilizationPercent)))" Icon="@Icons.Cube"
-                      Hint="@(s.Gpus.Count == 0 ? GpuReason(s.GpuStatus) : string.Join(", ", s.Gpus.Select(g => g.Name)))" data-testid="gpu-tile" />
+            <StatTile Label="@L["MonDisks"]" Value="@MonitoringUi.Percent(snapshot.DiskActivePercent)" Icon="@Icons.Database" Href="#disks"
+                      Hint="@L["MonDiskTileHint", MonitoringUi.BytesPerSecond(snapshot.Disk?.ReadBytesPerSecond), MonitoringUi.BytesPerSecond(snapshot.Disk?.WriteBytesPerSecond)]">
+                <HintContent><Sparkline Values="@view.Recent(s => s.DiskActivePercent)" Label="@L["MonTrendLastMinute", L["MonDisks"]]" Width="120" Height="22" /></HintContent>
+            </StatTile>
+            <StatTile Label="@L["MonNetwork"]" Value="@MonitoringUi.NetworkRate(Sum(snapshot.NetworkReceiveBytesPerSecond, snapshot.NetworkSendBytesPerSecond), bits)" Icon="@Icons.Globe"
+                      Href="#network" Hint="@L["MonNetworkTileHint", MonitoringUi.NetworkRate(snapshot.NetworkReceiveBytesPerSecond, bits), MonitoringUi.NetworkRate(snapshot.NetworkSendBytesPerSecond, bits)]">
+                <HintContent><Sparkline Values="@view.Recent(s => Sum(s.NetworkReceiveBytesPerSecond, s.NetworkSendBytesPerSecond))" Label="@L["MonTrendLastMinute", L["MonNetwork"]]" Width="120" Height="22" /></HintContent>
+            </StatTile>
+            <StatTile Label="@L["Gpu"]" Value="@(snapshot.Gpus.Count == 0 ? L["Unavailable"].Value : MonitoringUi.Percent(snapshot.GpuUtilizationPercent))" Icon="@Icons.Cube" Href="#gpu"
+                      Hint="@(snapshot.Gpus.Count == 0 ? L["MonSeeReason"].Value : L["MonGpuTileHint", snapshot.Gpus.Count(g => g.Kind == "gpu")].Value)" data-testid="gpu-tile" />
+            <StatTile Label="@L["MonSensors"]" Value="@MonitoringUi.Celsius(snapshot.TemperatureMaxCelsius)" Icon="@Icons.Activity" Href="#sensors"
+                      Hint="@(snapshot.TemperatureMaxCelsius is null ? L["MonSeeReason"].Value : L["MonHottestSensor"].Value)" />
         </div>
 
-        <Section Title="@L["LiveUsage"]" Description="@L["LiveUsageHint", live.Count]" data-testid="live-usage">
-            <div class="ci-grid-2">
-                <LineChart Title="@L["CpuUsage"]" Series="LiveCpu" MaxValue="100" ValueFormat="v => MonitoringUi.Percent(v)" Threshold="settings.CpuWarningPercent"
-                           ThresholdLabel="@L["WarningThreshold"]" ShowLegend="true" Height="150" MaxGap="TimeSpan.FromSeconds(Math.Max(10, intervalSeconds * 3))"
-                           EmptyText="@L["LiveUsageEmpty"]" TestId="live-cpu-chart" />
-                <LineChart Title="@L["MemoryUsage"]" Series="LiveMemory" MaxValue="100" ValueFormat="v => MonitoringUi.Percent(v)" Threshold="settings.MemoryWarningPercent"
-                           ThresholdLabel="@L["WarningThreshold"]" ShowLegend="true" Height="150" MaxGap="TimeSpan.FromSeconds(Math.Max(10, intervalSeconds * 3))"
-                           EmptyText="@L["LiveUsageEmpty"]" />
-            </div>
-        </Section>
-
-        <Section Title="@L["ResourceHistory"]" Description="@HistoryDescription" data-testid="resource-history">
-            <Actions>
-                @if (history is { Instances.Count: > 1 })
-                {
-                    <Select TValue="string" Value="instance" ValueChanged="ChangeInstanceAsync" Label="@L["Instance"]">
-                        @foreach (var name in history.Instances)
-                        {
-                            <SelectOption Value="@name">@name</SelectOption>
-                        }
-                    </Select>
-                }
-                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.HistoryRanges(L)" Value="range" ValueChanged="ChangeRangeAsync" Size="ControlSize.Small" />
-            </Actions>
-            <ChildContent>
-                @if (historyError is not null)
-                {
-                    <ErrorState Message="@historyError" OnRetry="LoadHistoryAsync" />
-                }
-                else if (history is null)
-                {
-                    <Skeleton Lines="5" />
-                }
-                else
-                {
-                    <div class="ci-grid-2">
-                        <LineChart Title="@L["CpuUsage"]" ShowLegend="true" MaxValue="100" ValueFormat="v => MonitoringUi.Percent(v)" Threshold="settings.CpuWarningPercent"
-                                   ThresholdLabel="@L["WarningThreshold"]" From="history.From" To="history.To" MaxGap="MonitoringUi.GapFor(history.ResolutionMinutes)"
-                                   EmptyText="@L["HistoryEmpty"]" TestId="history-cpu-chart"
-                                   Series="@([MonitoringUi.Series(history, ResourceMetrics.HostCpuPercent, L["HostCpu"]), MonitoringUi.Series(history, ResourceMetrics.ProcessCpuPercent, L["ProcessCpu"])])" />
-                        <LineChart Title="@L["MemoryUsage"]" ShowLegend="true" ValueFormat="v => MonitoringUi.Gigabytes((long)(v * (1L << 30)))" From="history.From" To="history.To"
-                                   MaxGap="MonitoringUi.GapFor(history.ResolutionMinutes)" EmptyText="@L["HistoryEmpty"]"
-                                   Series="@([MonitoringUi.Series(history, ResourceMetrics.HostMemoryUsedBytes, L["HostMemoryUsed"], Gb), MonitoringUi.Series(history, ResourceMetrics.ProcessWorkingSetBytes, L["ProcessMemory"], Gb), MonitoringUi.Series(history, ResourceMetrics.ContainerMemoryUsedBytes, L["ContainerMemory"], Gb)])" />
-                        <LineChart Title="@L["DiskThroughput"]" ShowLegend="true" ValueFormat="v => MonitoringUi.BytesPerSecond(v)" From="history.From" To="history.To"
-                                   MaxGap="MonitoringUi.GapFor(history.ResolutionMinutes)" EmptyText="@L["DiskThroughputUnavailable"]"
-                                   Series="@([MonitoringUi.Series(history, ResourceMetrics.DiskReadBytesPerSecond, L["DiskRead"]), MonitoringUi.Series(history, ResourceMetrics.DiskWriteBytesPerSecond, L["DiskWrite"])])" />
-                        @if (s.Gpus.Count > 0 || HasPoints(ResourceMetrics.GpuUtilizationPercent))
-                        {
-                            <LineChart Title="@L["GpuUsage"]" ShowLegend="true" MaxValue="100" ValueFormat="v => MonitoringUi.Percent(v)" From="history.From" To="history.To"
-                                       MaxGap="MonitoringUi.GapFor(history.ResolutionMinutes)" EmptyText="@L["HistoryEmpty"]"
-                                       Series="@([MonitoringUi.Series(history, ResourceMetrics.GpuUtilizationPercent, L["GpuUtilization"])])" />
-                        }
-                        else
-                        {
-                            <LineChart Title="@L["IndexingActivity"]" ShowLegend="true" From="history.From" To="history.To" MaxGap="MonitoringUi.GapFor(history.ResolutionMinutes)"
-                                       EmptyText="@L["HistoryEmpty"]" ValueFormat="FormatCount"
-                                       Series="@([MonitoringUi.Series(history, ResourceMetrics.IndexingActiveRuns, L["ActiveIndexingRuns"])])" />
-                        }
-                    </div>
-                }
-            </ChildContent>
-        </Section>
-
-        <div class="ci-grid-2">
-            <Section Title="@L["Processor"]" data-testid="processor-facts">
-                <dl class="ci-facts">
-                    <div><dt>@L["ProcessorModel"]</dt><dd>@(s.Cpu.Model ?? "–")</dd></div>
-                    <div><dt>@L["PhysicalCores"]</dt><dd>@(s.Cpu.PhysicalCores?.ToString() ?? "–")</dd></div>
-                    <div><dt>@L["LogicalCores"]</dt><dd>@s.Cpu.LogicalCores</dd></div>
-                    <div><dt>@L["Architecture"]</dt><dd class="ci-mono">@s.Architecture</dd></div>
-                    <div><dt>@L["OperatingSystem"]</dt><dd>@s.OperatingSystem</dd></div>
-                    <div><dt>@L["Runtime"]</dt><dd>@s.Runtime</dd></div>
-                    <div><dt>@L["HostCpu"]</dt><dd>@MonitoringUi.Percent(s.Cpu.HostPercent)</dd></div>
-                    <div><dt>@L["ProcessCpu"]</dt><dd>@MonitoringUi.Percent(s.Cpu.ProcessPercent)</dd></div>
-                </dl>
-            </Section>
-            <Section Title="@L["Memory"]" data-testid="memory-facts">
-                <dl class="ci-facts">
-                    <div><dt>@L["HostTotal"]</dt><dd>@MonitoringUi.Bytes(s.Memory.HostTotalBytes)</dd></div>
-                    <div><dt>@L["HostAvailable"]</dt><dd>@MonitoringUi.Bytes(s.Memory.HostAvailableBytes)</dd></div>
-                    <div><dt>@L["HostMemoryUsed"]</dt><dd>@MonitoringUi.Bytes(s.Memory.HostUsedBytes) (@MonitoringUi.Percent(s.Memory.HostUsedPercent))</dd></div>
-                    <div><dt>@L["ProcessWorkingSet"]</dt><dd>@Ui.Bytes(s.Memory.ProcessWorkingSetBytes)</dd></div>
-                    <div><dt>@L["ProcessPrivateBytes"]</dt><dd>@MonitoringUi.Bytes(s.Memory.ProcessPrivateBytes)</dd></div>
-                    <div><dt>@L["GcHeap"]</dt><dd>@Ui.Bytes(s.Memory.GcHeapBytes) · @L["GcCommitted", Ui.Bytes(s.Memory.GcCommittedBytes)]</dd></div>
-                </dl>
-            </Section>
-            <Section Title="@L["DiskAndStorage"]" data-testid="disk-facts">
-                <dl class="ci-facts">
-                    @if (s.Disk is { } disk)
-                    {
-                        <div><dt>@L["DataVolume"]</dt><dd class="ci-mono ci-break ci-small">@disk.Volume</dd></div>
-                        <div><dt>@L["Capacity"]</dt><dd>@MonitoringUi.Bytes(disk.TotalBytes)</dd></div>
-                        <div><dt>@L["DiskFree"]</dt><dd>@MonitoringUi.Bytes(disk.FreeBytes) (@MonitoringUi.Percent(disk.FreePercent))</dd></div>
-                        <div><dt>@L["HostDiskIo"]</dt><dd>@L["ReadWrite", MonitoringUi.BytesPerSecond(disk.ReadBytesPerSecond), MonitoringUi.BytesPerSecond(disk.WriteBytesPerSecond)]</dd></div>
-                        <div><dt>@L["ProcessDiskIo"]</dt><dd>@L["ReadWrite", MonitoringUi.BytesPerSecond(disk.ProcessReadBytesPerSecond), MonitoringUi.BytesPerSecond(disk.ProcessWriteBytesPerSecond)]</dd></div>
-                    }
-                    else
-                    {
-                        <div><dt>@L["DataVolume"]</dt><dd>@L["NotAvailable"]</dd></div>
-                    }
-                    <div><dt>@L["DatabaseProvider"]</dt><dd>@(storage?.Provider ?? "–")</dd></div>
-                    <div><dt>@L["DatabaseIndexSize"]</dt><dd data-testid="database-size">@(storage?.DatabaseSizeBytes is { } size ? Ui.Bytes(size) : L["SizeUnknown"].Value)</dd></div>
-                </dl>
-            </Section>
-            <Section Title="@L["Gpu"]" data-testid="gpu-facts">
-                @if (s.Gpus.Count == 0)
-                {
-                    <EmptyState Compact="true" Icon="@Icons.Info" Title="@L["GpuUnavailable"]" Description="@GpuReason(s.GpuStatus)" data-testid="gpu-unavailable" />
-                }
-                @foreach (var gpu in s.Gpus)
-                {
-                    <dl class="ci-facts">
-                        <div><dt>@L["Name"]</dt><dd>@gpu.Name</dd></div>
-                        <div><dt>@L["Source"]</dt><dd class="ci-mono">@gpu.Source</dd></div>
-                        <div><dt>@L["GpuUtilization"]</dt><dd>@MonitoringUi.Percent(gpu.UtilizationPercent)</dd></div>
-                        <div><dt>@L["GpuMemory"]</dt><dd>@(gpu.MemoryTotalBytes is null ? MonitoringUi.Bytes(gpu.MemoryUsedBytes) : L["UsedOfTotal", MonitoringUi.Bytes(gpu.MemoryUsedBytes), MonitoringUi.Bytes(gpu.MemoryTotalBytes)].Value)</dd></div>
-                        <div><dt>@L["Temperature"]</dt><dd>@(gpu.TemperatureCelsius is { } t ? t.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " °C" : "–")</dd></div>
-                    </dl>
-                }
-            </Section>
-            @if (s.Container is { InContainer: true } container)
+        <nav class="ci-mon-nav" aria-label="@L["MonSections"]">
+            <a href="#cpu">@L["MonCpu"]</a>
+            <a href="#memory">@L["MonMemory"]</a>
+            <a href="#disks">@L["MonDisks"]</a>
+            <a href="#network">@L["MonNetwork"]</a>
+            <a href="#gpu">@L["Gpu"]</a>
+            <a href="#sensors">@L["MonSensors"]</a>
+            @if (snapshot.Container is { InContainer: true })
             {
-                <Section Title="@L["ContainerLimits"]" data-testid="container-facts">
-                    <dl class="ci-facts">
-                        <div><dt>@L["CgroupVersion"]</dt><dd>@(container.CgroupVersion?.ToString() ?? "–")</dd></div>
-                        <div><dt>@L["CpuLimit"]</dt><dd>@(container.CpuLimitCores is { } cores ? L["CoresCount", cores.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture)].Value : L["Unlimited"].Value)</dd></div>
-                        <div><dt>@L["MemoryLimit"]</dt><dd>@(container.MemoryLimitBytes is { } limit ? Ui.Bytes(limit) : L["Unlimited"].Value)</dd></div>
-                        <div><dt>@L["ContainerMemory"]</dt><dd>@MonitoringUi.Bytes(container.MemoryUsageBytes)</dd></div>
-                    </dl>
-                </Section>
+                <a href="#container">@L["ContainerLimits"]</a>
             }
-            <Section Title="@L["ProcessAndWorkers"]" data-testid="process-facts">
-                <dl class="ci-facts">
-                    <div><dt>@L["Version"]</dt><dd class="ci-mono">@(string.IsNullOrEmpty(s.Process.Version) ? "–" : s.Process.Version)</dd></div>
-                    <div><dt>@L["ProcessUptime"]</dt><dd>@Ui.Duration(s.Process.UptimeSeconds) · @L["StartedAt", Ui.Date(s.Process.StartedAt)]</dd></div>
-                    <div><dt>@L["ProcessId"]</dt><dd class="ci-mono">@s.Process.Id</dd></div>
-                    <div><dt>@L["Threads"]</dt><dd>@s.Process.Threads</dd></div>
-                    <div><dt>@L["ThreadPool"]</dt><dd>@L["ThreadPoolSummary", s.Process.ThreadPoolThreads, s.Process.ThreadPoolPendingWorkItems]</dd></div>
-                    <div><dt>@L["GarbageCollections"]</dt><dd>@L["GcCollections", s.Process.Gen0Collections, s.Process.Gen2Collections]</dd></div>
-                    <div>
-                        <dt>@L["ActiveIndexingRuns"]</dt>
-                        <dd>
-                            @if (Progress.Current.Count == 0)
-                            {
-                                <span>0</span>
-                            }
-                            else
-                            {
-                                <ul class="ci-plain-list">
-                                    @foreach (var run in Progress.Current.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
-                                    {
-                                        <li><a href="@MonitoringUi.RunUrl(run.RunId)" class="ci-mono">@run.ProjectId</a> · @run.Percent.ToString("0") %</li>
-                                    }
-                                </ul>
-                            }
-                        </dd>
-                    </div>
-                </dl>
-            </Section>
-        </div>
+            <a href="#process">@L["MonProcessTitle"]</a>
+        </nav>
+
+        @if (historyError is not null)
+        {
+            <ErrorState Message="@historyError" OnRetry="LoadHistoryAsync" />
+        }
+        else if (range != "live" && history is null)
+        {
+            <Skeleton Lines="5" />
+        }
+        else
+        {
+            @if (history is not null)
+            {
+                <p class="ci-xs ci-muted" data-testid="resource-history">@HistoryDescription</p>
+            }
+            <CpuPanel View="view" />
+            <MemoryPanel View="view" />
+            <DisksPanel View="view" DatabaseProvider="@storage?.Provider" DatabaseSizeBytes="@storage?.DatabaseSizeBytes" />
+            <NetworkPanel View="view" BitsChanged="ChangeBits" />
+            <GpuPanel View="view" />
+            <SensorsPanel View="view" />
+            @if (snapshot.Container is { InContainer: true } container)
+            {
+                <ContainerPanel Container="container" />
+            }
+            <ProcessPanel View="view" Runs="Progress.Current" />
+            @if (history is { Instances.Count: > 1 })
+            {
+                <Select TValue="string" Value="instance" ValueChanged="ChangeInstanceAsync" Label="@L["Instance"]">
+                    @foreach (var name in history.Instances)
+                    {
+                        <SelectOption Value="@name">@name</SelectOption>
+                    }
+                </Select>
+            }
+        }
     }
 </div>
 
 @code {
-    private const int MaxLiveSamples = 180;
+    private static readonly TimeSpan LiveWindow = TimeSpan.FromMinutes(5);
+    private static readonly string[] HistoryMetrics =
+    [
+        ResourceMetrics.HostCpuPercent, ResourceMetrics.ProcessCpuPercent, ResourceMetrics.HostMemoryUsedBytes, ResourceMetrics.HostMemoryCachedBytes,
+        ResourceMetrics.ProcessWorkingSetBytes, ResourceMetrics.ProcessPrivateBytes, ResourceMetrics.ProcessGcHeapBytes, ResourceMetrics.DiskReadBytesPerSecond,
+        ResourceMetrics.DiskWriteBytesPerSecond, ResourceMetrics.DiskActivePercent, ResourceMetrics.NetworkReceiveBytesPerSecond,
+        ResourceMetrics.NetworkSendBytesPerSecond, ResourceMetrics.GpuUtilizationPercent, ResourceMetrics.TemperatureMaxCelsius,
+    ];
+    private readonly List<ResourceSnapshot> live = [];
     private ResourceSnapshot? snapshot;
     private ResourceHistory? history;
     private StorageInfo? storage;
     private MonitoringSettings settings = new();
-    private readonly List<ResourceSnapshot> live = [];
-    private Poller? poller;
-    private int intervalSeconds = 5;
-    private string range = "1h";
+    private string range = "live";
     private string? instance;
+    private bool tables;
+    private bool bits = true;
+    private bool paused;
     private bool loaded;
-    private bool loading;
     private bool pollError;
+    private bool subscribed;
     private string? loadError;
     private string? historyError;
-    private DateTime historyLoadedAt;
+    private DateTime contextLoadedAt;
+    private Poller? historyPoller;
 
     private sealed record UsageWarning(string Title, string Text);
 
-    private static double Gb(double bytes) => bytes / (1L << 30);
+    private bool LiveRunning => range == "live" && !paused && subscribed && !Visibility.Hidden;
 
-    private static string FormatCount(double value) => MonitoringUi.Number(value, value == Math.Round(value) ? "0" : "0.#");
+    private MonitorView View(ResourceSnapshot current) => new()
+    {
+        Current = current, Live = live, History = range == "live" ? null : history, Settings = settings, Tables = tables, Bits = bits,
+        IntervalSeconds = Monitor.IntervalSeconds, LiveWindow = LiveWindow,
+    };
 
-    private IReadOnlyList<ChartSeries> LiveCpu =>
-    [
-        new(L["HostCpu"], live.Where(x => x.Cpu.HostPercent is not null).Select(x => new ChartPoint(x.Timestamp, x.Cpu.HostPercent!.Value)).ToList()),
-        new(L["ProcessCpu"], live.Where(x => x.Cpu.ProcessPercent is not null).Select(x => new ChartPoint(x.Timestamp, x.Cpu.ProcessPercent!.Value)).ToList()),
-    ];
+    private string StatusText
+    {
+        get
+        {
+            var sampled = L["SampledAt", snapshot!.Timestamp.ToLocalTime().ToString(range == "live" ? "T" : "g", System.Globalization.CultureInfo.CurrentCulture)].Value;
+            if (range != "live") return sampled + " · " + L["MonStatusHistory"];
+            if (paused) return sampled + " · " + L["MonStatusPaused"];
+            return sampled + " · " + L["MonStatusLive", Monitor.IntervalSeconds];
+        }
+    }
 
-    private IReadOnlyList<ChartSeries> LiveMemory =>
-    [
-        new(L["HostMemory"], live.Where(x => x.Memory.HostUsedPercent is not null).Select(x => new ChartPoint(x.Timestamp, x.Memory.HostUsedPercent!.Value)).ToList()),
-    ];
-
-    private string HistoryDescription => history is null ? L["ResourceHistoryHint"] :
+    private string HistoryDescription => history is null ? "" :
         L["ResourceHistoryResolution", history.ResolutionMinutes == 1 ? L["ResolutionMinute"] : L["ResolutionHour"], history.Instance];
 
-    private bool HasPoints(string metric) => history?.Series.Any(s => s.Metric == metric && s.Points.Count > 0) == true;
+    private static double? Sum(double? a, double? b) => a is null && b is null ? null : (a ?? 0) + (b ?? 0);
 
     protected override async Task OnInitializedAsync()
     {
+        culture = (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture);
         Shell.SetCrumbs(null);
-        await RefreshAllAsync();
+        await LoadAsync();
     }
 
     protected override void OnAfterRender(bool firstRender)
     {
         if (!firstRender || !RendererInfo.IsInteractive) return;
-        poller = new Poller(() => InvokeAsync(TickAsync), Visibility);
-        if (intervalSeconds > 0) poller.Start(TimeSpan.FromSeconds(intervalSeconds));
+        Monitor.Sampled += OnSampled;
+        Visibility.Changed += OnVisibilityChanged;
+        subscribed = true;
+        // History ranges refresh once a minute (new buckets); the live view is pushed by the monitor.
+        historyPoller = new Poller(() => InvokeAsync(RefreshHistoryAsync), Visibility);
+        historyPoller.Start(TimeSpan.FromSeconds(60));
         StateHasChanged();
     }
 
-    private async Task RefreshAllAsync()
+    private async Task LoadAsync()
     {
-        loading = true;
         loadError = null;
-        var ok = await TryAsync(() => LoadSnapshotAsync());
+        var ok = await TryAsync(LoadContextAsync);
         if (!ok && snapshot is null) loadError = L["SystemMonitorLoadFailed"];
+        if (snapshot is not null && live.Count == 0)
+        {
+            live.AddRange(Monitor.Recent(LiveWindow));
+            if (live.Count == 0 || live[^1].Timestamp != snapshot.Timestamp) live.Add(snapshot);
+        }
         loaded = true;
-        loading = false;
-        await LoadHistoryAsync();
     }
 
-    private async Task LoadSnapshotAsync()
+    /// <summary>Settings, storage facts and the current sample; re-checks the administrator role in the database (also every 30 s while live).</summary>
+    private async Task LoadContextAsync()
     {
         await ExecuteAdminAsync(async (sp, _, ct) =>
         {
@@ -303,61 +227,86 @@
             snapshot = sp.Get<OperationsService>().Current();
             storage = await sp.Get<IKnowledgeIndexReader>().GetStorageInfoAsync(ct);
         });
-        if (snapshot is not null && (live.Count == 0 || live[^1].Timestamp != snapshot.Timestamp))
-        {
-            live.Add(snapshot);
-            if (live.Count > MaxLiveSamples) live.RemoveRange(0, live.Count - MaxLiveSamples);
-        }
+        contextLoadedAt = DateTime.UtcNow;
     }
 
-    private async Task LoadHistoryAsync()
+    /// <summary>
+    /// The sampler raises the event on its own thread, whose culture would flow into the render: the circuit's UI language is
+    /// restored before rendering (otherwise a pushed sample would render the page in the server's language).
+    /// </summary>
+    private void OnSampled(ResourceSnapshot sample) => _ = InvokeAsync(() =>
     {
-        historyError = null;
-        var ok = await TryAsync(async () =>
-            history = await QueryAdminAsync((sp, _, ct) => sp.Get<ResourceHistoryService>().GetAsync(
-            [
-                ResourceMetrics.HostCpuPercent, ResourceMetrics.ProcessCpuPercent, ResourceMetrics.HostMemoryUsedBytes, ResourceMetrics.ProcessWorkingSetBytes,
-                ResourceMetrics.ContainerMemoryUsedBytes, ResourceMetrics.DiskReadBytesPerSecond, ResourceMetrics.DiskWriteBytesPerSecond,
-                ResourceMetrics.GpuUtilizationPercent, ResourceMetrics.IndexingActiveRuns,
-            ], range, null, null, instance, ct)));
-        if (!ok) historyError = L["ResourceHistoryLoadFailed"];
-        else instance = history?.Instance;
-        historyLoadedAt = DateTime.UtcNow;
+        RestoreCulture();
+        return ApplySampleAsync(sample);
+    });
+
+    private void OnVisibilityChanged() => _ = InvokeAsync(() =>
+    {
+        RestoreCulture();
+        StateHasChanged();
+    });
+
+    private (System.Globalization.CultureInfo Culture, System.Globalization.CultureInfo UiCulture) culture;
+
+    private void RestoreCulture()
+    {
+        if (culture.Culture is null) return;
+        System.Globalization.CultureInfo.CurrentCulture = culture.Culture;
+        System.Globalization.CultureInfo.CurrentUICulture = culture.UiCulture;
     }
 
-    /// <summary>Periodic refresh: the snapshot every tick, the minute history at most once a minute (failures shown inline, not as toasts).</summary>
-    private async Task TickAsync()
+    /// <summary>A pushed sample: buffered always (so resuming shows the full window), rendered while live, unpaused and visible.</summary>
+    private async Task ApplySampleAsync(ResourceSnapshot sample)
     {
-        try
+        if (!subscribed) return;
+        if (live.Count == 0 || sample.Timestamp > live[^1].Timestamp) live.Add(sample);
+        var oldest = sample.Timestamp - LiveWindow;
+        var drop = live.FindIndex(s => s.Timestamp >= oldest);
+        if (drop > 0) live.RemoveRange(0, drop);
+        if (range != "live" || paused || Visibility.Hidden) return;
+        if (DateTime.UtcNow - contextLoadedAt > TimeSpan.FromSeconds(30))
         {
-            await LoadSnapshotAsync();
-            pollError = false;
-            if (range == "1h" && DateTime.UtcNow - historyLoadedAt > TimeSpan.FromMinutes(1)) await LoadHistoryAsync();
+            try
+            {
+                await LoadContextAsync();
+                pollError = false;
+            }
+            catch (AccessDeniedException)
+            {
+                Unsubscribe();
+                Navigation.Refresh(forceReload: true);
+                return;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+            {
+                pollError = true;
+                contextLoadedAt = DateTime.UtcNow;
+            }
         }
-        catch (OperationCanceledException) when (Aborted.IsCancellationRequested)
-        {
-            return;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            pollError = true;
-        }
+        snapshot = sample;
         StateHasChanged();
     }
 
-    private Task ChangeIntervalAsync(int seconds)
+    private void TogglePause()
     {
-        intervalSeconds = seconds;
-        if (poller is null) return Task.CompletedTask;
-        if (seconds <= 0) poller.Stop();
-        else poller.Start(TimeSpan.FromSeconds(seconds));
-        return Task.CompletedTask;
+        paused = !paused;
+        if (!paused && live.Count > 0) snapshot = live[^1];
     }
+
+    private void ChangeView(string? value) => tables = value == "tables";
+
+    private void ChangeBits(bool value) => bits = value;
 
     private async Task ChangeRangeAsync(string? value)
     {
-        range = value ?? "1h";
+        range = value ?? "live";
         history = null;
+        historyError = null;
+        if (range == "live")
+        {
+            if (live.Count > 0) snapshot = live[^1];
+            return;
+        }
         await LoadHistoryAsync();
     }
 
@@ -367,19 +316,47 @@
         await LoadHistoryAsync();
     }
 
-    private string GpuReason(string status) => status == "available" ? L["GpuNoDevices"] : L["GpuUnavailableReason", status];
+    private async Task RefreshHistoryAsync()
+    {
+        if (range == "live") return;
+        await LoadHistoryAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        historyError = null;
+        var ok = await TryAsync(async () =>
+            history = await QueryAdminAsync((sp, _, ct) => sp.Get<ResourceHistoryService>().GetAsync(HistoryMetrics, range, null, null, instance, ct)));
+        if (!ok) historyError = L["ResourceHistoryLoadFailed"];
+        else instance = history?.Instance;
+    }
 
     private IEnumerable<UsageWarning> Warnings(ResourceSnapshot s)
     {
         if (s.Cpu.HostPercent >= settings.CpuWarningPercent)
-            yield return new(L["HighCpuTitle"], L["HighCpuText", MonitoringUi.Percent(s.Cpu.HostPercent), MonitoringUi.Percent(settings.CpuWarningPercent)]);
+            yield return new(L["HighCpuTitle"], L["MonHighCpuText", MonitoringUi.Percent(s.Cpu.HostPercent), MonitoringUi.Percent(settings.CpuWarningPercent), MonitoringUi.Percent(s.Cpu.ProcessPercent)]);
         if (s.Memory.HostUsedPercent >= settings.MemoryWarningPercent)
             yield return new(L["HighMemoryTitle"], L["HighMemoryText", MonitoringUi.Percent(s.Memory.HostUsedPercent), MonitoringUi.Percent(settings.MemoryWarningPercent)]);
         if (s.Disk?.FreePercent <= settings.DiskFreeWarningPercent)
             yield return new(L["LowDiskTitle"], L["LowDiskText", MonitoringUi.Percent(s.Disk!.FreePercent), MonitoringUi.Percent(settings.DiskFreeWarningPercent)]);
         if (s.Container is { MemoryLimitBytes: > 0, MemoryUsageBytes: { } used } c && 100.0 * used / c.MemoryLimitBytes.Value >= settings.MemoryWarningPercent)
             yield return new(L["ContainerMemoryTitle"], L["ContainerMemoryText", Ui.Bytes(used), Ui.Bytes(c.MemoryLimitBytes.Value)]);
+        if (settings.TemperatureWarningCelsius > 0 && s.TemperatureMaxCelsius >= settings.TemperatureWarningCelsius)
+            yield return new(L["NotifyTemperatureHigh"], L["MonHighTemperatureText", MonitoringUi.Celsius(s.TemperatureMaxCelsius), MonitoringUi.Celsius(settings.TemperatureWarningCelsius)]);
     }
 
-    protected override void OnDispose() => poller?.Dispose();
+    private void Unsubscribe()
+    {
+        if (!subscribed) return;
+        subscribed = false;
+        Monitor.Sampled -= OnSampled;
+        Visibility.Changed -= OnVisibilityChanged;
+    }
+
+    protected override void OnDispose()
+    {
+        Unsubscribe();
+        historyPoller?.Dispose();
+    }
 }

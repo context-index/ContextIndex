@@ -2956,8 +2956,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>Οι χρήστες μπορούν να επιλέξουν το προεπιλεγμένο μοντέλο και τα μοντέλα που ενεργοποιούνται εδώ. Τα απενεργοποιημένα μοντέλα δεν προσφέρονται ποτέ· οι συνομιλίες που χρησιμοποιούσαν κάποιο από αυτά συνεχίζουν με το προεπιλεγμένο μοντέλο και εμφανίζουν σχετική ειδοποίηση.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>Λειτουργίες απάντησης και όρια για τους χρήστες</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>Προεπιλογές για νέες συνομιλίες και τα ανώτατα όρια που μπορούν να επιλέξουν οι χρήστες ανά συνομιλία (οι παραπάνω προεπιλογές πρέπει να βρίσκονται εντός αυτών).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Αναζήτηση στα έργα από προεπιλογή</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>Οι νέες συνομιλίες ανακτούν αποσπάσματα από τα έργα του εύρους τους. Οι χρήστες μπορούν να απενεργοποιήσουν την αναζήτηση για γενικές ερωτήσεις.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>Αναζήτηση στον ιστό ενεργή από προεπιλογή</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>Οι νέες συνομιλίες ξεκινούν με ενεργοποιημένη την αναζήτηση στον ιστό (οι χρήστες μπορούν να την απενεργοποιήσουν).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>Μέγιστο μήκος απάντησης που μπορούν να επιλέξουν οι χρήστες</value></data>
@@ -2992,8 +2990,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>Με την αναζήτηση στον ιστό, οι ερωτήσεις των χρηστών που την ενεργοποιούν αποστέλλονται στον διαμορφωμένο πάροχο αναζήτησης και οι σελίδες αποτελεσμάτων λαμβάνονται από το διαδίκτυο. Το περιεχόμενο των έργων δεν αποστέλλεται ποτέ. Οι χρήστες βλέπουν ειδοποίηση όσο η αναζήτηση στον ιστό είναι ενεργή.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>Κατανοώ ότι οι ερωτήσεις φεύγουν από αυτόν τον διακομιστή όταν οι χρήστες ενεργοποιούν την αναζήτηση στον ιστό.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>Ενεργοποίηση αναζήτησης στον ιστό</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>Πηγές απάντησης</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>Οι απαντήσεις μπορεί να είναι λανθασμένες. Οι παράγραφοι που επισημαίνονται ως γνώση του μοντέλου δεν είναι επαληθευμένες - ελέγξτε τις πηγές.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>Από:</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>Απόκρυψη συνομιλιών</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>Εμφάνιση συνομιλιών</value></data>
@@ -3045,8 +3041,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Ρωτήστε οτιδήποτε</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Αναδημιουργία</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} έργα</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>Αναζήτηση στα έργα</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>Αναζήτηση στον ιστό</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>Η αναζήτηση στον ιστό είναι ενεργή: η ερώτησή σας αποστέλλεται στο {0} ({1}). Το περιεχόμενο των έργων δεν αποστέλλεται ποτέ.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Πηγές ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Πηγές</value></data>
@@ -3065,10 +3059,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>Γενική γνώση</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Με αναζήτηση στον ιστό</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>Πώς μπορώ να βοηθήσω;</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Ρωτήστε για τον κώδικα και την τεκμηρίωσή σας - ή για οτιδήποτε άλλο. Κάθε παράγραφος δείχνει από πού προέρχεται.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν τα έργα σας, τον ιστό και τη γνώση του μοντέλου. Κάθε παράγραφος δείχνει από πού προέρχεται.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν την αναζήτηση στον ιστό και τη γνώση του μοντέλου. Κάθε παράγραφος δείχνει από πού προέρχεται.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Γενική συνομιλία με το τοπικό μοντέλο. Ενεργοποιήστε την «Αναζήτηση στα έργα» για να κάνετε ερωτήσεις σχετικά με τον κώδικά σας.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Τα όρια για τις συνομιλίες δεν επιτρέπεται να είναι χαμηλότερα από τις προεπιλογές.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος αναζήτησης στον ιστό.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Το URL της αναζήτησης στον ιστό πρέπει να είναι απόλυτο URL http(s) χωρίς διαπιστευτήρια, query ή fragment.</value></data>
@@ -3092,6 +3082,38 @@
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Δεν υπάρχει απάντηση προς αναδημιουργία σε αυτήν τη συνομιλία.</value></data>
   <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Όριο CPU για την ευρετηρίαση</value></data>
   <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Ποσοστό όλων των νημάτων του επεξεργαστή που μπορεί να χρησιμοποιεί συνολικά η ευρετηρίαση (όλα τα έργα). Η αναζήτηση, η συνομιλία και η διεπαφή δεν περιορίζονται. Προεπιλογή: 50 %.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>Απάντηση από</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>Γενικά</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>Ένας κανονικός βοηθός: απαντά από τη γνώση του ίδιου του μοντέλου, χωρίς αναζήτηση στα έργα σας.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>Τα έργα μου</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>Αναζητά στον ευρετηριασμένο κώδικα και την τεκμηρίωσή σας και απαντά με παραπομπές· η γενική γνώση καλύπτει τα κενά.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη ευρετηριασμένα έργα που μπορείτε να διαβάσετε.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>Ιστός</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>Αναζητά επίσης στον ιστό με το {0}· αποστέλλεται μόνο η ερώτησή σας, ποτέ περιεχόμενο των έργων.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>Απάντηση από: {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>γνώση του μοντέλου</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>έργα ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>ιστός</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>Συνομιλήστε με το τοπικό μοντέλο όπως με οποιονδήποτε βοηθό. Μεταβείτε στο «Τα έργα μου» για ερωτήσεις σχετικά με τον δικό σας κώδικα και την τεκμηρίωση.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>Οι απαντήσεις προέρχονται από τον ευρετηριασμένο κώδικα και την τεκμηρίωσή σας, με παραπομπές· η γενική γνώση καλύπτει τα κενά.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν αποτελέσματα αναζήτησης στον ιστό και τη γνώση του μοντέλου, με παραπομπές.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν τα έργα σας, τον ιστό και τη γνώση του μοντέλου, με παραπομπές.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>Αναζήτηση συνομιλιών</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>Καμία συνομιλία δεν ταιριάζει με την αναζήτησή σας.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>Σήμερα</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>Χθες</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>Τελευταίες 7 ημέρες</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>Παλαιότερες</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>Εξαγωγή συνομιλίας ως Markdown</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>Χρήσιμη</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>Μη χρήσιμη</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>Ευχαριστούμε για τα σχόλιά σας.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>Πώς διαβάζω ένα αρχείο γραμμή προς γραμμή σε C#;</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>Έναρξη νέων συνομιλιών στη λειτουργία «Τα έργα μου»</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Ανενεργό (προεπιλογή): οι νέες συνομιλίες ξεκινούν ως γενική συνομιλία και οι χρήστες μεταβαίνουν στο «Τα έργα μου» με ένα κλικ. Ενεργό: οι νέες συνομιλίες αναζητούν στα έργα του εύρους τους.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>Η απάντηση έφτασε το μέγιστο μήκος και ίσως είναι κομμένη· ζητήστε τη συνέχεια ή αυξήστε το μήκος απάντησης στις επιλογές της συνομιλίας.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Τα σχόλια πρέπει να είναι 'up', 'down' ή κενά.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Ακολούθηση της προεπιλογής συστήματος</value></data>
   <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Τρέχον: {0}</value></data>
   <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Αλλάζει αυτόματα όταν ένας διαχειριστής αλλάζει την προεπιλογή συστήματος.</value></data>
@@ -3112,4 +3134,158 @@
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Αποθηκεύστε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγετε εδώ χωρίς να εισάγετε ξανά τον κωδικό πρόσβασης – ή εισαγάγετε παρακάτω μια συμβολοσειρά σύνδεσης.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Δημιουργία αποθηκευμένης σύνδεσης</value></data>
   <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Σε αυτόν τον διακομιστή: {0} από {1} νήματα του επεξεργαστή.</value></data>
+  <data name="DiskActiveWarning" xml:space="preserve"><value>Προειδοποίηση χρόνου δραστηριότητας δίσκου</value></data>
+  <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Έλεγχος ελεύθερου χώρου σε όλους τους τόμους</value></data>
+  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Το όριο ελεύθερου χώρου ισχύει για κάθε σταθερό τόμο, όχι μόνο για εκείνον με τον κατάλογο δεδομένων.</value></data>
+  <data name="GpuMemoryWarning" xml:space="preserve"><value>Προειδοποίηση μνήμης GPU</value></data>
+  <data name="NetworkErrorsWarning" xml:space="preserve"><value>Προειδοποίηση σφαλμάτων δικτύου</value></data>
+  <data name="TemperatureWarning" xml:space="preserve"><value>Προειδοποίηση θερμοκρασίας</value></data>
+  <data name="PerMinuteUnit" xml:space="preserve"><value>/λεπτό</value></data>
+  <data name="ZeroIsOff" xml:space="preserve"><value>Το 0 απενεργοποιεί αυτή την προειδοποίηση.</value></data>
+  <data name="SampleIntervalHint" xml:space="preserve"><value>Το 1 δευτ. δίνει ζωντανά γραφήματα ανά δευτερόλεπτο (όπως η Διαχείριση εργασιών)· η οθόνη συστήματος δείχνει το κόστος της μέτρησης.</value></data>
+  <data name="NotifyDiskBusy" xml:space="preserve"><value>Δίσκος απασχολημένος</value></data>
+  <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>Μνήμη GPU σχεδόν γεμάτη</value></data>
+  <data name="NotifyNetworkErrors" xml:space="preserve"><value>Σφάλματα δικτύου</value></data>
+  <data name="NotifyTemperatureHigh" xml:space="preserve"><value>Υψηλή θερμοκρασία</value></data>
+  <data name="RangeLive5m" xml:space="preserve"><value>Ζωντανά (5 λεπτά)</value></data>
+  <data name="NetShort" xml:space="preserve"><value>ΔΙΚΤ</value></data>
+  <data name="MonSubtitle" xml:space="preserve"><value>Ζωντανή και αποθηκευμένη χρήση CPU, μνήμης, δίσκων, δικτύου, GPU και αισθητήρων – για όλο τον υπολογιστή και για το ContextIndex.</value></data>
+  <data name="MonViewMode" xml:space="preserve"><value>Προβολή</value></data>
+  <data name="MonViewCharts" xml:space="preserve"><value>Γραφήματα</value></data>
+  <data name="MonViewTables" xml:space="preserve"><value>Πίνακες</value></data>
+  <data name="MonPause" xml:space="preserve"><value>Παύση</value></data>
+  <data name="MonResume" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="MonSettingsLink" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="MonStatusLive" xml:space="preserve"><value>ζωντανά, μία μέτρηση κάθε {0} δευτ. (σε παύση όσο αυτή η καρτέλα είναι κρυφή)</value></data>
+  <data name="MonStatusPaused" xml:space="preserve"><value>η ζωντανή προβολή είναι σε παύση</value></data>
+  <data name="MonStatusHistory" xml:space="preserve"><value>αποθηκευμένο ιστορικό</value></data>
+  <data name="MonCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="MonMemory" xml:space="preserve"><value>Μνήμη</value></data>
+  <data name="MonDisks" xml:space="preserve"><value>Δίσκοι</value></data>
+  <data name="MonNetwork" xml:space="preserve"><value>Δίκτυο</value></data>
+  <data name="MonSensors" xml:space="preserve"><value>Θερμοκρασίες</value></data>
+  <data name="MonSections" xml:space="preserve"><value>Ενότητες</value></data>
+  <data name="MonProcessTitle" xml:space="preserve"><value>Διεργασία ContextIndex</value></data>
+  <data name="MonProcessHint" xml:space="preserve"><value>Τι χρησιμοποιεί το ίδιο το ContextIndex (οι άλλες ενότητες δείχνουν όλο τον υπολογιστή).</value></data>
+  <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
+  <data name="MonDiskTileHint" xml:space="preserve"><value>Πιο απασχολημένος δίσκος · ανάγνωση {0} · εγγραφή {1}</value></data>
+  <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU, πιο απασχολημένη μηχανή</value></data>
+  <data name="MonSeeReason" xml:space="preserve"><value>Η παρακάτω ενότητα εξηγεί τον λόγο</value></data>
+  <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: τάση του τελευταίου λεπτού</value></data>
+  <data name="MonWholeComputer" xml:space="preserve"><value>Όλος ο υπολογιστής</value></data>
+  <data name="MonContextIndex" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="MonOtherPrograms" xml:space="preserve"><value>Άλλα προγράμματα</value></data>
+  <data name="MonIdle" xml:space="preserve"><value>Αδράνεια</value></data>
+  <data name="MonClock" xml:space="preserve"><value>Συχνότητα</value></data>
+  <data name="MonBaseClock" xml:space="preserve"><value>βάση {0}</value></data>
+  <data name="MonMaxClock" xml:space="preserve"><value>Μέγιστη συχνότητα</value></data>
+  <data name="MonCpuShare" xml:space="preserve"><value>Χρήση CPU</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Στα Windows η τιμή όλου του υπολογιστή είναι το «% Processor Utility» της Διαχείρισης εργασιών (μετράει και το turbo).</value></data>
+  <data name="MonCpuChart" xml:space="preserve"><value>Χρήση CPU: όλος ο υπολογιστής και ContextIndex</value></data>
+  <data name="MonLogicalProcessors" xml:space="preserve"><value>Λογικοί επεξεργαστές</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>Φόρτος {0} λογικών επεξεργαστών</value></data>
+  <data name="MonCoreName" xml:space="preserve"><value>Επεξεργαστής {0}: {1}</value></data>
+  <data name="MonCoreNameClock" xml:space="preserve"><value>Επεξεργαστής {0}: {1} στα {2}</value></data>
+  <data name="MonCores" xml:space="preserve"><value>Πυρήνες</value></data>
+  <data name="MonCpuModes" xml:space="preserve"><value>Χρόνος CPU ανά λειτουργία</value></data>
+  <data name="MonCpuModesValue" xml:space="preserve"><value>χρήστης {0} · πυρήνας {1} · διακοπές {2}</value></data>
+  <data name="MonIoWaitSteal" xml:space="preserve"><value>αναμονή Ε/Ε {0} · steal {1}</value></data>
+  <data name="MonTimeBased" xml:space="preserve"><value>βάσει χρόνου</value></data>
+  <data name="MonProcessesThreads" xml:space="preserve"><value>Διεργασίες · νήματα · δείκτες</value></data>
+  <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonLoadAverage" xml:space="preserve"><value>Μέσος φόρτος (1 · 5 · 15 λεπτά)</value></data>
+  <data name="MonLoadAverageValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonSystemUptime" xml:space="preserve"><value>Χρόνος λειτουργίας συστήματος</value></data>
+  <data name="MonMemoryChart" xml:space="preserve"><value>Μνήμη: σε χρήση και διαθέσιμη κρυφή μνήμη</value></data>
+  <data name="MonInUse" xml:space="preserve"><value>Σε χρήση</value></data>
+  <data name="MonCacheAvailable" xml:space="preserve"><value>Κρυφή μνήμη (διαθέσιμη)</value></data>
+  <data name="MonCachedOs" xml:space="preserve"><value>Στην κρυφή μνήμη (κατά το σύστημα)</value></data>
+  <data name="MonFree" xml:space="preserve"><value>Ελεύθερη</value></data>
+  <data name="MonCommitted" xml:space="preserve"><value>Δεσμευμένη</value></data>
+  <data name="MonSwap" xml:space="preserve"><value>Swap / αρχείο σελιδοποίησης</value></data>
+  <data name="MonSwapNone" xml:space="preserve"><value>Δεν έχει ρυθμιστεί χώρος swap</value></data>
+  <data name="MonProcessMemoryValue" xml:space="preserve"><value>σύνολο εργασίας {0} · ιδιωτική {1} · σωρός GC {2}</value></data>
+  <data name="MonDisksHint" xml:space="preserve"><value>Φυσικοί δίσκοι (με τον χρόνο δραστηριότητας της Διαχείρισης εργασιών) και τόμοι· ο κατάλογος δεδομένων είναι σημειωμένος.</value></data>
+  <data name="MonDiskActiveChart" xml:space="preserve"><value>Χρόνος δραστηριότητας του πιο απασχολημένου δίσκου</value></data>
+  <data name="MonBusiestDisk" xml:space="preserve"><value>Πιο απασχολημένος δίσκος</value></data>
+  <data name="MonPhysicalDisks" xml:space="preserve"><value>Φυσικοί δίσκοι</value></data>
+  <data name="MonDisk" xml:space="preserve"><value>Δίσκος</value></data>
+  <data name="MonActiveTime" xml:space="preserve"><value>Χρόνος δραστηριότητας</value></data>
+  <data name="MonIops" xml:space="preserve"><value>Λειτουργίες/δευτ. (ανάγνωση / εγγραφή)</value></data>
+  <data name="MonQueue" xml:space="preserve"><value>Ουρά</value></data>
+  <data name="MonLatency" xml:space="preserve"><value>Καθυστέρηση</value></data>
+  <data name="MonLastMinute" xml:space="preserve"><value>Τελευταίο λεπτό</value></data>
+  <data name="MonReadWriteShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonDataDirectory" xml:space="preserve"><value>Κατάλογος δεδομένων</value></data>
+  <data name="MonTrendActive" xml:space="preserve"><value>{0}: χρόνος δραστηριότητας στο τελευταίο λεπτό, έως {1}</value></data>
+  <data name="MonVolumes" xml:space="preserve"><value>Τόμοι</value></data>
+  <data name="MonVolume" xml:space="preserve"><value>Τόμος</value></data>
+  <data name="MonUsedSpace" xml:space="preserve"><value>Σε χρήση</value></data>
+  <data name="MonUsedOf" xml:space="preserve"><value>Χώρος σε χρήση στο {0}</value></data>
+  <data name="MonFileSystem" xml:space="preserve"><value>Σύστημα αρχείων</value></data>
+  <data name="MonNetworkHint" xml:space="preserve"><value>Ενεργές διεπαφές· το loopback, οι σήραγγες και οι εικονικοί προσαρμογείς αποκρύπτονται, εκτός αν ρυθμιστεί διαφορετικά.</value></data>
+  <data name="MonNetworkUnit" xml:space="preserve"><value>Μονάδα</value></data>
+  <data name="MonUnitBits" xml:space="preserve"><value>bit/δευτ.</value></data>
+  <data name="MonUnitBytes" xml:space="preserve"><value>byte/δευτ.</value></data>
+  <data name="MonNetworkChart" xml:space="preserve"><value>Κίνηση δικτύου (όλες οι εμφανιζόμενες διεπαφές)</value></data>
+  <data name="MonReceived" xml:space="preserve"><value>Ληφθέντα</value></data>
+  <data name="MonSent" xml:space="preserve"><value>Απεσταλμένα</value></data>
+  <data name="MonInterfaces" xml:space="preserve"><value>Διεπαφές δικτύου</value></data>
+  <data name="MonInterface" xml:space="preserve"><value>Διεπαφή</value></data>
+  <data name="MonPackets" xml:space="preserve"><value>Πακέτα/δευτ. (εισ. / εξ.)</value></data>
+  <data name="MonErrorsDrops" xml:space="preserve"><value>Σφάλματα/δευτ. · απορρίψεις/δευτ.</value></data>
+  <data name="MonErrorsDropsValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MonInOutShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonLinkSpeed" xml:space="preserve"><value>Ταχύτητα σύνδεσης</value></data>
+  <data name="MonTrendTraffic" xml:space="preserve"><value>{0}: κίνηση στο τελευταίο λεπτό, έως {1}</value></data>
+  <data name="MonNicEthernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="MonNicWifi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="MonNicCellular" xml:space="preserve"><value>Κινητό</value></data>
+  <data name="MonNicVirtual" xml:space="preserve"><value>Εικονική</value></data>
+  <data name="MonNicOther" xml:space="preserve"><value>Άλλη</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Η χρήση είναι αυτή της πιο απασχολημένης μηχανής (όπως στη Διαχείριση εργασιών)· η μνήμη είναι η αποκλειστική μνήμη βίντεο σε χρήση.</value></data>
+  <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="MonNpuHint" xml:space="preserve"><value>Μονάδα νευρωνικής επεξεργασίας: επιταχυντής για εργασίες AI χωρίς έξοδο οθόνης.</value></data>
+  <data name="MonEngines" xml:space="preserve"><value>Μηχανές</value></data>
+  <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
+  <data name="MonEngineCompute" xml:space="preserve"><value>Υπολογισμός</value></data>
+  <data name="MonEngineCopy" xml:space="preserve"><value>Αντιγραφή</value></data>
+  <data name="MonEngineVideoDecode" xml:space="preserve"><value>Αποκωδικοποίηση βίντεο</value></data>
+  <data name="MonEngineVideoEncode" xml:space="preserve"><value>Κωδικοποίηση βίντεο</value></data>
+  <data name="MonEngineOther" xml:space="preserve"><value>Άλλη</value></data>
+  <data name="MonDedicatedMemory" xml:space="preserve"><value>Αποκλειστική μνήμη</value></data>
+  <data name="MonSharedMemory" xml:space="preserve"><value>Κοινόχρηστη μνήμη</value></data>
+  <data name="MonPower" xml:space="preserve"><value>Ισχύς</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Η θερμοκρασία και η ισχύς απαιτούν τη βιβλιοθήκη του προγράμματος οδήγησης του κατασκευαστή (NVIDIA: εγκαθίσταται με τον οδηγό)· οι μετρητές GPU των Windows δεν τις παρέχουν.</value></data>
+  <data name="MonSensorsHint" xml:space="preserve"><value>Αισθητήρες που διαθέτει το λειτουργικό σύστημα χωρίς δικαιώματα διαχειριστή, μαζί με τις θερμοκρασίες των GPU.</value></data>
+  <data name="MonHottestSensor" xml:space="preserve"><value>Θερμότερος αισθητήρας</value></data>
+  <data name="MonNoSensors" xml:space="preserve"><value>Δεν υπάρχουν αισθητήρες θερμοκρασίας</value></data>
+  <data name="MonCritical" xml:space="preserve"><value>Κρίσιμη</value></data>
+  <data name="MonAcpiHint" xml:space="preserve"><value>Τα Windows αναφέρουν τις θερμικές ζώνες ACPI της μητρικής· δεν είναι απαραίτητα η θερμοκρασία των πυρήνων της CPU.</value></data>
+  <data name="MonContainerHint" xml:space="preserve"><value>Το ContextIndex εκτελείται σε ομάδα ελέγχου Linux (κοντέινερ). Τα όριά της εμφανίζονται δίπλα στις τιμές του κεντρικού υπολογιστή· οι άλλες ενότητες δείχνουν όλο τον κεντρικό υπολογιστή.</value></data>
+  <data name="MonContainerCpu" xml:space="preserve"><value>CPU που χρησιμοποιεί το κοντέινερ</value></data>
+  <data name="MonContainerPids" xml:space="preserve"><value>Διεργασίες και νήματα</value></data>
+  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (κεντρικός υπολογιστής: {1})</value></data>
+  <data name="MonContainerLimitations" xml:space="preserve"><value>Μέσα σε κοντέινερ συνήθως δεν είναι ορατές οι θερμοκρασίες, οι άλλες διεργασίες και οι δίσκοι του κεντρικού υπολογιστή.</value></data>
+  <data name="MonHandles" xml:space="preserve"><value>Δείκτες</value></data>
+  <data name="MonGcCollections" xml:space="preserve"><value>{0} γεν. 0 · {1} γεν. 1 · {2} γεν. 2</value></data>
+  <data name="MonGcPause" xml:space="preserve"><value>Χρόνος παύσης GC</value></data>
+  <data name="MonAllocations" xml:space="preserve"><value>εκχωρήσεις {0}</value></data>
+  <data name="MonProcessCpuChart" xml:space="preserve"><value>CPU του ContextIndex</value></data>
+  <data name="MonProcessMemoryChart" xml:space="preserve"><value>Μνήμη του ContextIndex</value></data>
+  <data name="MonCollectionCost" xml:space="preserve"><value>Κόστος παρακολούθησης</value></data>
+  <data name="MonCollectionCostValue" xml:space="preserve"><value>{0} ανά μέτρηση, κάθε {1} δευτ.</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>Η CPU του υπολογιστή είναι στο {0} (όριο {1})· το ContextIndex χρησιμοποιεί {2}.</value></data>
+  <data name="MonHighTemperatureText" xml:space="preserve"><value>Ο θερμότερος αισθητήρας αναφέρει {0} (όριο {1}).</value></data>
+  <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
+  <data name="MonIndicatorOwnName" xml:space="preserve"><value>Το ContextIndex χρησιμοποιεί {0} CPU.</value></data>
+  <data name="MonIndicatorNetworkName" xml:space="preserve"><value>Δίκτυο: ληφθέντα {0}, απεσταλμένα {1}.</value></data>
+  <data name="MonIndicatorDiskName" xml:space="preserve"><value>Ο πιο απασχολημένος δίσκος είναι ενεργός {0}.</value></data>
+  <data name="MonNaPlatform" xml:space="preserve"><value>Δεν είναι διαθέσιμο σε αυτό το λειτουργικό σύστημα.</value></data>
+  <data name="MonNaContainer" xml:space="preserve"><value>Δεν είναι ορατό μέσα σε αυτό το κοντέινερ.</value></data>
+  <data name="MonNaNone" xml:space="preserve"><value>Το λειτουργικό σύστημα δεν αναφέρει κανένα.</value></data>
+  <data name="MonNaDisabled" xml:space="preserve"><value>Απενεργοποιημένο στη διαμόρφωση.</value></data>
+  <data name="MonNaWarmup" xml:space="preserve"><value>Αναμονή για τη δεύτερη μέτρηση (οι ρυθμοί χρειάζονται δύο).</value></data>
+  <data name="MonNaError" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση.</value></data>
 </root>

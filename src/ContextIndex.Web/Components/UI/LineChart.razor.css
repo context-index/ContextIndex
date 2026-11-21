@@ -13,3 +13,10 @@
 .ci-linechart-threshold { stroke: var(--ci-warning); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .ci-linechart-xaxis { display: flex; justify-content: space-between; padding-left: 44px; font-family: var(--ci-font-mono); font-size: 10.5px; color: var(--ci-text-dim); gap: 8px; }
 .ci-linechart-xaxis span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-linechart-area { stroke: none; fill-opacity: 0.16; }
+.ci-linechart-a1 { fill: var(--ci-chart-1); }
+.ci-linechart-a2 { fill: var(--ci-chart-2); }
+.ci-linechart-a3 { fill: var(--ci-chart-3); }
+.ci-linechart-a4 { fill: var(--ci-chart-4); }
+.ci-linechart-table { max-height: 260px; overflow: auto; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); }
+.ci-linechart-table table { width: 100%; }

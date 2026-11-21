@@ -14,7 +14,12 @@ public sealed record GenerationRequest
     public required ChatModelRef Model { get; init; }
     public required IReadOnlyList<ChatPromptMessage> Messages { get; init; }
     public double Temperature { get; init; } = 0.2;
-    public int MaxOutputTokens { get; init; } = 768;
+    public int MaxOutputTokens { get; init; } = 1024;
+    /// <summary>Model-specific sampling (catalog models); null keeps the backend's defaults.</summary>
+    public double? TopP { get; init; }
+    public int? TopK { get; init; }
+    public double? MinP { get; init; }
+    public double? RepeatPenalty { get; init; }
     /// <summary>The settings at request time (context length, threads, GPU layers, endpoints, timeouts).</summary>
     public required ChatSettings Settings { get; init; }
     /// <summary>For log correlation only (never sent to a provider).</summary>

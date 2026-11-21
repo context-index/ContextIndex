@@ -1,0 +1,113 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* CPU: whole computer vs ContextIndex vs other programs (now and over time), per logical processor, clock, CPU time by mode
+   and the host's process/thread counts and load. *@
+<Section Title="@L["MonCpu"]" Description="@Description" Id="cpu" data-testid="monitor-cpu">
+    <div class="ci-mon-split">
+        <div class="ci-mon-figures">
+            <div class="ci-mon-figure" data-testid="cpu-host">
+                <span class="ci-mon-figure-label">@L["MonWholeComputer"]</span>
+                <span class="ci-mon-figure-value ci-num">@MonitoringUi.Percent(cpu.HostPercent)</span>
+            </div>
+            <div class="ci-mon-figure" data-testid="cpu-process">
+                <span class="ci-mon-figure-label">@L["MonContextIndex"]</span>
+                <span class="ci-mon-figure-value ci-num">@MonitoringUi.Percent(cpu.ProcessPercent)</span>
+            </div>
+            <div class="ci-mon-figure" data-testid="cpu-others">
+                <span class="ci-mon-figure-label">@L["MonOtherPrograms"]</span>
+                <span class="ci-mon-figure-value ci-num">@MonitoringUi.Percent(Others)</span>
+            </div>
+            <div class="ci-mon-figure">
+                <span class="ci-mon-figure-label">@L["MonClock"]</span>
+                <span class="ci-mon-figure-value ci-num">@MonitoringUi.Frequency(cpu.FrequencyMhz)</span>
+                @if (cpu.BaseFrequencyMhz is { } baseMhz)
+                {
+                    <span class="ci-mon-figure-hint ci-num">@L["MonBaseClock", MonitoringUi.Frequency(baseMhz)]</span>
+                }
+            </div>
+        </div>
+        @if (cpu.HostPercent is { } host)
+        {
+            <StackedBar Label="@L["MonCpuShare"]" Total="100" TestId="cpu-share"
+                        Segments="@([new(L["MonContextIndex"], Process, MonitoringUi.Percent(Process), 1), new(L["MonOtherPrograms"], Others ?? 0, MonitoringUi.Percent(Others), 2), new(L["MonIdle"], Math.Max(0, 100 - host), MonitoringUi.Percent(Math.Max(0, 100 - host)), 0)])" />
+            <p class="ci-xs ci-muted">@L["MonCpuShareHint"]</p>
+        }
+    </div>
+
+    <LineChart Title="@L["MonCpuChart"]" Height="160" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" ValueFormat="v => MonitoringUi.Percent(v)"
+               Threshold="View.Settings.CpuWarningPercent" ThresholdLabel="@L["WarningThreshold"]" From="View.From" To="View.To" MaxGap="View.MaxGap"
+               EmptyText="@L["LiveUsageEmpty"]" TestId="cpu-chart"
+               Series="@([View.Series(L["MonWholeComputer"], s => s.Cpu.HostPercent, ResourceMetrics.HostCpuPercent), View.Series(L["MonContextIndex"], s => s.Cpu.ProcessPercent, ResourceMetrics.ProcessCpuPercent)])" />
+
+    <h3 class="ci-mon-subtitle">@L["MonLogicalProcessors"]</h3>
+    @if (cpu.Cores.Count > 0)
+    {
+        <CoreGrid Cores="cpu.Cores" />
+    }
+    else
+    {
+        <p class="ci-small ci-muted" data-testid="cores-unavailable">@MonitorText.Reason(L, View.Unavailable(MetricGroups.CpuCores))</p>
+    }
+
+    <dl class="ci-facts ci-mon-facts" data-testid="processor-facts">
+        <div><dt>@L["ProcessorModel"]</dt><dd>@(cpu.Model ?? "–")</dd></div>
+        <div><dt>@L["MonCores"]</dt><dd>@L["CoresSummary", cpu.PhysicalCores?.ToString() ?? "–", cpu.LogicalCores]</dd></div>
+        @if (cpu.MaxFrequencyMhz is { } max)
+        {
+            <div><dt>@L["MonMaxClock"]</dt><dd class="ci-num">@MonitoringUi.Frequency(max)</dd></div>
+        }
+        <div>
+            <dt>@L["MonCpuModes"]</dt>
+            <dd>
+                @if (cpu.UserPercent is null)
+                {
+                    @MonitorText.Reason(L, View.Unavailable(MetricGroups.CpuBreakdown))
+                }
+                else
+                {
+                    <span>@L["MonCpuModesValue", MonitoringUi.Percent(cpu.UserPercent), MonitoringUi.Percent(cpu.KernelPercent), MonitoringUi.Percent(cpu.InterruptPercent)]</span>
+                    @if (cpu.IoWaitPercent is not null)
+                    {
+                        <span> · @L["MonIoWaitSteal", MonitoringUi.Percent(cpu.IoWaitPercent), MonitoringUi.Percent(cpu.StealPercent)]</span>
+                    }
+                    <span class="ci-muted ci-xs"> (@L["MonTimeBased"])</span>
+                }
+            </dd>
+        </div>
+        <div><dt>@L["MonProcessesThreads"]</dt><dd class="ci-num">@L["MonProcessesThreadsValue", Count(system.Processes), Count(system.Threads), Count(system.Handles)]</dd></div>
+        <div>
+            <dt>@L["MonLoadAverage"]</dt>
+            <dd class="ci-num">
+                @if (system.LoadAverage1 is { } one)
+                {
+                    @L["MonLoadAverageValue", MonitoringUi.Number(one, "0.00"), MonitoringUi.Number(system.LoadAverage5, "0.00"), MonitoringUi.Number(system.LoadAverage15, "0.00")]
+                }
+                else
+                {
+                    @MonitorText.Reason(L, View.Unavailable(MetricGroups.LoadAverage))
+                }
+            </dd>
+        </div>
+        <div><dt>@L["MonSystemUptime"]</dt><dd>@(system.UptimeSeconds is { } up ? Ui.Duration(up) : "–")</dd></div>
+        <div><dt>@L["Architecture"]</dt><dd class="ci-mono">@View.Current.Architecture</dd></div>
+        <div><dt>@L["OperatingSystem"]</dt><dd>@View.Current.OperatingSystem</dd></div>
+        <div><dt>@L["Runtime"]</dt><dd>@View.Current.Runtime</dd></div>
+    </dl>
+</Section>
+
+@code {
+    [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
+
+    private CpuMetrics cpu => View.Current.Cpu;
+
+    private SystemMetrics system => View.Current.System;
+
+    private double Process => Math.Min(cpu.ProcessPercent ?? 0, cpu.HostPercent ?? 100);
+
+    /// <summary>Whole computer minus ContextIndex (never negative: the process share is time-based, the host share frequency-aware on Windows).</summary>
+    private double? Others => cpu.HostPercent is { } host ? Math.Round(Math.Max(0, host - Process), 1) : null;
+
+    private string Description => cpu.Model is null ? L["CoresSummary", cpu.PhysicalCores?.ToString() ?? "–", cpu.LogicalCores] : cpu.Model;
+
+    private static string Count(int? value) => value is { } v ? MonitoringUi.Number(v) : "–";
+}

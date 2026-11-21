@@ -17,7 +17,8 @@ public sealed class MonitoringSettings
 {
     /// <summary>Collect request analytics and resource history. Off: nothing new is recorded (existing data is kept until retention).</summary>
     public bool CollectionEnabled { get; set; } = true;
-    public int ResourceSampleIntervalSeconds { get; set; } = 10;
+    /// <summary>Seconds between resource samples (1 = per-second live charts, like netdata and Task Manager).</summary>
+    public int ResourceSampleIntervalSeconds { get; set; } = 1;
     /// <summary>Minute buckets of resource and request metrics.</summary>
     public int RawMetricsRetentionDays { get; set; } = 7;
     /// <summary>Hourly rollups of resource and request metrics (24 h / 7 d / 30 d views).</summary>
@@ -36,6 +37,16 @@ public sealed class MonitoringSettings
     public double CpuWarningPercent { get; set; } = 90;
     public double MemoryWarningPercent { get; set; } = 90;
     public double DiskFreeWarningPercent { get; set; } = 10;
+    /// <summary>Apply the free space threshold to every fixed volume, not only the data directory's volume.</summary>
+    public bool DiskFreeAllVolumes { get; set; }
+    /// <summary>Average active time of a physical disk over 5 minutes (percent); 0 = off.</summary>
+    public double DiskActiveWarningPercent { get; set; }
+    /// <summary>Network errors (receive + send) per minute, averaged over 5 minutes; 0 = off.</summary>
+    public double NetworkErrorsWarningPerMinute { get; set; }
+    /// <summary>Dedicated memory use of a GPU (percent); 0 = off. Local models often fill GPU memory on purpose.</summary>
+    public double GpuMemoryWarningPercent { get; set; }
+    /// <summary>Temperature of any sensor or GPU (°C), averaged over 5 minutes; 0 = off.</summary>
+    public double TemperatureWarningCelsius { get; set; }
     /// <summary>HTTP API error rate (5xx and timeouts) over 15 minutes.</summary>
     public double ApiErrorRateWarningPercent { get; set; } = 10;
     /// <summary>Minimum requests in 15 minutes before an error rate is evaluated.</summary>
@@ -56,7 +67,7 @@ public sealed class MonitoringSettings
         {
             if (!ok) throw new ArgumentException(message);
         }
-        Check(ResourceSampleIntervalSeconds is >= 2 and <= 300, "The resource sample interval must be between 2 and 300 seconds.");
+        Check(ResourceSampleIntervalSeconds is >= 1 and <= 300, "The resource sample interval must be between 1 and 300 seconds.");
         Check(RawMetricsRetentionDays is >= 1 and <= 90, "Raw metrics retention must be between 1 and 90 days.");
         Check(RollupRetentionDays >= RawMetricsRetentionDays && RollupRetentionDays <= 3650, "Rollup retention must be at least the raw retention and at most 3650 days.");
         Check(IndexRunRetentionDays is >= 7 and <= 3650, "Indexing run retention must be between 7 and 3650 days.");
@@ -64,6 +75,10 @@ public sealed class MonitoringSettings
         Check(QueryTextRetentionDays is >= 1 and <= 365, "Query text retention must be between 1 and 365 days.");
         Check(CpuWarningPercent is > 0 and <= 100 && MemoryWarningPercent is > 0 and <= 100, "CPU and memory thresholds must be between 1 and 100 percent.");
         Check(DiskFreeWarningPercent is >= 0 and < 100, "The free disk space threshold must be between 0 and 99 percent.");
+        Check(DiskActiveWarningPercent is >= 0 and <= 100, "The disk active time threshold must be between 0 (off) and 100 percent.");
+        Check(NetworkErrorsWarningPerMinute is >= 0 and <= 1_000_000, "The network error threshold must be between 0 (off) and 1,000,000 per minute.");
+        Check(GpuMemoryWarningPercent is >= 0 and <= 100, "The GPU memory threshold must be between 0 (off) and 100 percent.");
+        Check(TemperatureWarningCelsius is >= 0 and <= 150, "The temperature threshold must be between 0 (off) and 150 °C.");
         Check(ApiErrorRateWarningPercent is > 0 and <= 100 && ApiErrorMinimumRequests is >= 1 and <= 1_000_000, "The API error rate threshold must be between 1 and 100 percent.");
         Check(McpAuthFailureWarningCount is >= 1 and <= 1_000_000, "The MCP authentication failure threshold must be at least 1.");
         Check(SlowRequestWarningMs is >= 10 and <= 600_000, "The slow request threshold must be between 10 ms and 10 minutes.");

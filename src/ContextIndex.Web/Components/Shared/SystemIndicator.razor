@@ -14,13 +14,18 @@
        aria-label="@AccessibleName(value)" title="@AccessibleName(value)">
         <Icon Path="@(value.Status == "warning" ? Icons.Warning : Icons.Gauge)" Size="16" StrokeWidth="2" Class="ci-sysind-icon" />
         <span class="ci-sysind-text" aria-hidden="true">
-            <span class="ci-sysind-metric">@L["CpuShort"] <b>@MonitoringUi.Percent(value.CpuPercent)</b></span>
+            <span class="ci-sysind-metric">@L["CpuShort"] <b>@MonitoringUi.Percent(value.CpuPercent)</b><span class="ci-sysind-wide ci-sysind-own"> (@L["MonIndicatorOwn", MonitoringUi.Percent(value.ProcessCpuPercent)])</span></span>
             <span class="ci-sysind-sep">|</span>
             <span class="ci-sysind-metric">@L["RamShort"] <b>@MonitoringUi.Gigabytes(value.MemoryUsedBytes)</b></span>
             @if (value.GpuAvailable && value.GpuPercent is not null)
             {
                 <span class="ci-sysind-sep">|</span>
                 <span class="ci-sysind-metric">@L["GpuShort"] <b>@MonitoringUi.Percent(value.GpuPercent)</b></span>
+            }
+            @if (value.NetworkReceiveBytesPerSecond is not null || value.NetworkSendBytesPerSecond is not null)
+            {
+                <span class="ci-sysind-sep ci-sysind-wide">|</span>
+                <span class="ci-sysind-metric ci-sysind-wide" data-testid="indicator-network">@L["NetShort"] <b>↓@MonitoringUi.BitsPerSecond(value.NetworkReceiveBytesPerSecond)</b> <b>↑@MonitoringUi.BitsPerSecond(value.NetworkSendBytesPerSecond)</b></span>
             }
         </span>
     </a>
@@ -71,7 +76,11 @@
     {
         var text = L["ResourceIndicatorName", MonitoringUi.Percent(value.CpuPercent), MonitoringUi.Gigabytes(value.MemoryUsedBytes),
             MonitoringUi.Gigabytes(value.MemoryTotalBytes)].Value;
+        text += " " + L["MonIndicatorOwnName", MonitoringUi.Percent(value.ProcessCpuPercent)];
         if (value.GpuAvailable && value.GpuPercent is not null) text += " " + L["ResourceIndicatorGpu", MonitoringUi.Percent(value.GpuPercent)];
+        if (value.NetworkReceiveBytesPerSecond is not null || value.NetworkSendBytesPerSecond is not null)
+            text += " " + L["MonIndicatorNetworkName", MonitoringUi.BitsPerSecond(value.NetworkReceiveBytesPerSecond), MonitoringUi.BitsPerSecond(value.NetworkSendBytesPerSecond)];
+        if (value.DiskActivePercent is not null) text += " " + L["MonIndicatorDiskName", MonitoringUi.Percent(value.DiskActivePercent)];
         if (value.Status == "warning") text += " " + L["ResourceIndicatorWarning"];
         return text;
     }

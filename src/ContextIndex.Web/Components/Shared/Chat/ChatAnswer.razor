@@ -3,150 +3,223 @@
 @using ContextIndex.Modules.Chat.Conversations
 @using ContextIndex.Modules.Chat.Rag
 @inject IStringLocalizer<SharedResource> L
-@* One assistant answer: safe Markdown with highlighted code and citation links; every paragraph carries a compact, non-interactive origin
-   label (project, web, memory, model knowledge, mixed), a summary line says where the answer comes from, and the actions (copy, regenerate,
-   sources) are buttons. The sources open in the page's side sheet. *@
-<article class="ci-chat-answer @(Streaming ? "is-streaming" : null)" data-testid="chat-answer" data-status="@Message.Status" data-message-id="@Message.Id"
-         aria-busy="@(Streaming ? "true" : "false")" aria-label="@L["ChatAnswerLabel"]">
-    <div class="ci-chat-answer-head">
-        <span class="ci-chat-avatar" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="14" /></span>
-        <span class="ci-chat-who">@L["ChatAssistant"]</span>
-        @if (!string.IsNullOrEmpty(Message.Model))
+@inject IJSRuntime JS
+@* One assistant answer as a message row: avatar, name, model and time (on hover), the safe Markdown with highlighted code and citation links,
+   a summary line that says where the answer comes from (paragraph origin labels only when an answer mixes origins), the sources as compact
+   cards behind a "Sources (n)" disclosure (a card opens the excerpt in the page's side sheet) and the actions (copy, regenerate, feedback). *@
+<article class="ci-chat-msg ci-chat-answer @(Streaming ? "is-streaming" : null) @(IsLast ? "is-last" : null)" data-role="assistant" data-testid="chat-answer"
+         data-status="@Message.Status" data-message-id="@Message.Id" aria-busy="@(Streaming ? "true" : "false")" aria-label="@L["ChatAnswerLabel"]">
+    <span class="ci-chat-avatar is-assistant" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="15" StrokeWidth="2" /></span>
+    <div class="ci-chat-msg-main">
+        <div class="ci-chat-msg-head">
+            <span class="ci-chat-who">@L["ChatAssistant"]</span>
+            @if (!string.IsNullOrEmpty(Message.Model))
+            {
+                <span class="ci-chat-model" title="@Message.Model" data-testid="chat-answer-model">@(ModelName ?? Message.Model)</span>
+            }
+            @switch (Message.Status)
+            {
+                case ChatMessageStatus.Stopped:
+                    <StatusChip Kind="StatusKind.Cancelled" Label="@L["ChatStatusStopped"]" />
+                    break;
+                case ChatMessageStatus.Error:
+                    <StatusChip Kind="StatusKind.Failed" Label="@L["ChatStatusError"]" />
+                    break;
+                case ChatMessageStatus.NoEvidence:
+                    <StatusChip Kind="StatusKind.Warning" Label="@L["ChatStatusNoEvidence"]" />
+                    break;
+            }
+            @if (!Streaming && Message.CreatedAt != default)
+            {
+                <time class="ci-chat-time" datetime="@Message.CreatedAt.ToString("o")" title="@Ui.Date(Message.CreatedAt)">@Ui.Time(Message.CreatedAt)</time>
+            }
+        </div>
+
+        @if (Message.EvidenceHidden)
         {
-            <Badge Mono="true" Title="@L["ChatModel"]">@Message.Model</Badge>
+            <p class="ci-chat-note" data-testid="chat-answer-hidden"><Icon Path="@Icons.Lock" Size="14" />@L["ChatAnswerHidden"]</p>
         }
-        @switch (Message.Status)
+        else if (string.IsNullOrWhiteSpace(Text) && Streaming)
         {
-            case ChatMessageStatus.Stopped:
-                <StatusChip Kind="StatusKind.Cancelled" Label="@L["ChatStatusStopped"]" />
-                break;
-            case ChatMessageStatus.Error:
-                <StatusChip Kind="StatusKind.Failed" Label="@L["ChatStatusError"]" />
-                break;
-            case ChatMessageStatus.NoEvidence:
-                <StatusChip Kind="StatusKind.Warning" Label="@L["ChatStatusNoEvidence"]" />
-                break;
+            <p class="ci-chat-typing" role="status"><span class="ci-chat-pulse" aria-hidden="true"></span>@(StreamingPhase ?? L["ChatThinking"])</p>
+        }
+        else
+        {
+            <div class="ci-chat-markdown" data-testid="chat-answer-body">@((MarkupString)Html)</div>
+        }
+
+        @if (!Streaming && !Message.EvidenceHidden && Attribution is { } summary && summary.Origin != ChatOrigins.None && !string.IsNullOrWhiteSpace(Message.Content))
+        {
+            <p class="ci-chat-from" data-testid="chat-attribution-summary">
+                <span class="ci-chat-from-label">@L["ChatFrom"]</span>
+                @foreach (var project in summary.Projects)
+                {
+                    <span class="ci-origin ci-origin-project"><Icon Path="@Icons.Folder" Size="12" StrokeWidth="2" />@NameOf(project.Id, project.Name)</span>
+                }
+                @foreach (var domain in summary.Domains)
+                {
+                    <span class="ci-origin ci-origin-web"><Icon Path="@Icons.Globe" Size="12" StrokeWidth="2" />@domain</span>
+                }
+                @if (summary.Memory)
+                {
+                    <span class="ci-origin ci-origin-memory"><Icon Path="@Icons.Book" Size="12" StrokeWidth="2" />@L["ChatOriginMemory"]</span>
+                }
+                @if (summary.ModelKnowledge)
+                {
+                    <span class="ci-origin ci-origin-model" title="@L["ChatOriginModelHint"]"><Icon Path="@Icons.Sparkle" Size="12" StrokeWidth="2" />@L["ChatOriginModelLong"]</span>
+                }
+            </p>
+            @if (summary.NoProjectEvidence)
+            {
+                <p class="ci-chat-note" data-testid="chat-no-project-evidence"><Icon Path="@Icons.Info" Size="14" />@L["ChatNoProjectEvidenceNote"]</p>
+            }
+        }
+
+        @if (!string.IsNullOrEmpty(Message.Error))
+        {
+            <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" Dense="true" data-testid="chat-answer-error">@L.Localize(Message.Error)</Callout>
+        }
+        @if (Message.InvalidCitations.Count > 0)
+        {
+            <p class="ci-chat-note is-warning" data-testid="chat-invalid-citations">
+                <Icon Path="@Icons.Warning" Size="14" />@L["ChatInvalidCitations", string.Join(", ", Message.InvalidCitations)]
+            </p>
+        }
+        @if (!Streaming && !string.IsNullOrEmpty(Message.MemoryProposal))
+        {
+            <div class="ci-chat-proposal" role="group" aria-label="@L["ChatMemoryProposalTitle"]" data-testid="chat-memory-proposal">
+                <Icon Path="@Icons.Book" Size="16" />
+                <div class="ci-chat-proposal-text">
+                    <strong>@L["ChatMemoryProposalTitle"]</strong>
+                    <span>@Message.MemoryProposal</span>
+                </div>
+                <div class="ci-cluster">
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="() => OnAcceptMemory.InvokeAsync(Message.Id)" data-testid="chat-memory-accept">@L["ChatMemoryAccept"]</Button>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => OnDismissMemory.InvokeAsync(Message.Id)" data-testid="chat-memory-dismiss">@L["ChatMemoryDismiss"]</Button>
+                </div>
+            </div>
+        }
+
+        @if (!Streaming && SourceCount > 0 && !Message.EvidenceHidden)
+        {
+            <div class="ci-chat-source-cards" id="@sourcesId" role="list" aria-label="@L["ChatSourcesTitle"]" hidden="@(!sourcesExpanded)" data-testid="chat-source-cards">
+                @foreach (var evidence in Message.Evidence)
+                {
+                    var cited = Message.Citations.Any(c => c.Id == evidence.Id);
+                    <div role="listitem" @key="evidence.Id">
+                        <button type="button" class="ci-chat-source-card @(cited ? null : "is-uncited")" data-testid="chat-source-card" data-source="@evidence.Id"
+                                title="@($"{NameOf(evidence.ProjectId, evidence.ProjectName)} · {evidence.Source}/{evidence.Path}:{Ui.Lines(evidence.StartLine, evidence.EndLine)}")"
+                                @onclick="() => OnOpenSources.InvokeAsync(evidence.Id)">
+                            <span class="ci-chat-source-id">@evidence.Id</span>
+                            <Icon Path="@Icons.File" Size="13" />
+                            <span class="ci-chat-source-name ci-mono">@FileName(evidence.Path)</span>
+                            <span class="ci-chat-source-meta">@NameOf(evidence.ProjectId, evidence.ProjectName) · <span class="ci-mono">@Ui.Lines(evidence.StartLine, evidence.EndLine)</span></span>
+                        </button>
+                    </div>
+                }
+                @foreach (var web in Message.WebSources)
+                {
+                    <div role="listitem" @key="web.Id">
+                        <button type="button" class="ci-chat-source-card" data-testid="chat-source-card" data-source="@web.Id" title="@($"{web.Title} · {web.Url}")"
+                                @onclick="() => OnOpenSources.InvokeAsync(web.Id)">
+                            <span class="ci-chat-source-id is-web">@web.Id</span>
+                            <Icon Path="@Icons.Globe" Size="13" />
+                            <span class="ci-chat-source-name">@(string.IsNullOrWhiteSpace(web.Title) ? web.Domain : web.Title)</span>
+                            <span class="ci-chat-source-meta ci-mono">@web.Domain</span>
+                        </button>
+                    </div>
+                }
+                @foreach (var note in Message.Memory)
+                {
+                    <div role="listitem" @key="note.Id">
+                        <button type="button" class="ci-chat-source-card" data-testid="chat-source-card" data-source="@note.Id" @onclick="() => OnOpenSources.InvokeAsync(note.Id)">
+                            <span class="ci-chat-source-id is-memory">@note.Id</span>
+                            <Icon Path="@Icons.Book" Size="13" />
+                            <span class="ci-chat-source-name">@(note.Scope == ChatMemoryScopes.User ? L["ChatMemoryUserScope"] : L["ChatMemoryConversationScope"])</span>
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (!Streaming)
+        {
+            <div class="ci-chat-actions" data-testid="chat-answer-actions">
+                @if (SourceCount > 0 && !Message.EvidenceHidden)
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Layers" IconEnd="@(sourcesExpanded ? Icons.ChevronUp : Icons.ChevronDown)"
+                            OnClick="ToggleSources" aria-expanded="@(sourcesExpanded ? "true" : "false")" aria-controls="@sourcesId"
+                            data-testid="chat-sources-button">@L["ChatSourcesButton", SourceCount]</Button>
+                }
+                @if (!string.IsNullOrWhiteSpace(Message.Content) && !Message.EvidenceHidden)
+                {
+                    <CopyButton Text="@Message.Content" Label="@L["ChatCopyAnswer"]" Variant="ButtonVariant.Ghost" TestId="chat-copy-answer" />
+                }
+                @if (CanRegenerate)
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="() => OnRegenerate.InvokeAsync()" data-testid="chat-regenerate">@L["ChatRegenerate"]</Button>
+                }
+                @if (OnFeedback.HasDelegate && Message.Id > 0 && Message.Status != ChatMessageStatus.Error && !string.IsNullOrWhiteSpace(Message.Content))
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.ThumbUp" AriaLabel="@L["ChatFeedbackUp"]" Title="@L["ChatFeedbackUp"]"
+                            Pressed="@(Message.Feedback == ChatFeedback.Up)" OnClick="() => OnFeedback.InvokeAsync(Message.Feedback == ChatFeedback.Up ? null : ChatFeedback.Up)"
+                            Class="ci-chat-feedback" data-testid="chat-feedback-up" />
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.ThumbDown" AriaLabel="@L["ChatFeedbackDown"]" Title="@L["ChatFeedbackDown"]"
+                            Pressed="@(Message.Feedback == ChatFeedback.Down)" OnClick="() => OnFeedback.InvokeAsync(Message.Feedback == ChatFeedback.Down ? null : ChatFeedback.Down)"
+                            Class="ci-chat-feedback" data-testid="chat-feedback-down" />
+                }
+                <span class="ci-chat-metrics ci-mono" data-testid="chat-metrics">
+                    @if (Message.DurationMs > 0)
+                    {
+                        @Ui.Duration(Message.DurationMs / 1000.0)
+                    }
+                    @if (Message.CompletionTokens > 0)
+                    {
+                        @($" · {L["ChatTokens", Message.PromptTokens, Message.CompletionTokens]}")
+                    }
+                    @if (Message.TokensPerSecond > 0)
+                    {
+                        @($" · {Message.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)} {L["ChatTokensPerSecond"]}")
+                    }
+                </span>
+                @if (Message.Warnings.Count > 0)
+                {
+                    <details class="ci-chat-warnings" data-testid="chat-warnings">
+                        <summary><Icon Path="@Icons.Warning" Size="13" />@L["ChatWarningsCount", Message.Warnings.Count]</summary>
+                        <ul>
+                            @foreach (var warning in Message.Warnings)
+                            {
+                                <li>@L.Localize(warning)</li>
+                            }
+                        </ul>
+                    </details>
+                }
+            </div>
         }
     </div>
-
-    @if (Message.EvidenceHidden)
-    {
-        <Callout Tone="Tone.Neutral" Icon="@Icons.Lock" Dense="true" data-testid="chat-answer-hidden">@L["ChatAnswerHidden"]</Callout>
-    }
-    else
-    {
-        <div class="ci-chat-markdown" data-testid="chat-answer-body">
-            @if (string.IsNullOrWhiteSpace(Text) && Streaming)
-            {
-                <span class="ci-chat-typing" role="status">@(StreamingPhase ?? L["ChatThinking"])</span>
-            }
-            else
-            {
-                @((MarkupString)Html)
-            }
-        </div>
-    }
-
-    @if (!Streaming && !Message.EvidenceHidden && Attribution is { } summary && summary.Origin != ChatOrigins.None && !string.IsNullOrWhiteSpace(Message.Content))
-    {
-        <p class="ci-chat-from" data-testid="chat-attribution-summary">
-            <span class="ci-chat-from-label">@L["ChatFrom"]</span>
-            @foreach (var project in summary.Projects)
-            {
-                <span class="ci-origin ci-origin-project"><Icon Path="@Icons.Folder" Size="12" StrokeWidth="2" />@NameOf(project.Id, project.Name)</span>
-            }
-            @foreach (var domain in summary.Domains)
-            {
-                <span class="ci-origin ci-origin-web"><Icon Path="@Icons.Globe" Size="12" StrokeWidth="2" />@domain</span>
-            }
-            @if (summary.Memory)
-            {
-                <span class="ci-origin ci-origin-memory"><Icon Path="@Icons.Book" Size="12" StrokeWidth="2" />@L["ChatOriginMemory"]</span>
-            }
-            @if (summary.ModelKnowledge)
-            {
-                <span class="ci-origin ci-origin-model" title="@L["ChatOriginModelHint"]"><Icon Path="@Icons.Sparkle" Size="12" StrokeWidth="2" />@L["ChatOriginModelLong"]</span>
-            }
-        </p>
-        @if (summary.NoProjectEvidence)
-        {
-            <Callout Tone="Tone.Info" Icon="@Icons.Info" Dense="true" data-testid="chat-no-project-evidence">@L["ChatNoProjectEvidenceNote"]</Callout>
-        }
-    }
-
-    @if (!string.IsNullOrEmpty(Message.Error))
-    {
-        <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" Dense="true" data-testid="chat-answer-error">@L.Localize(Message.Error)</Callout>
-    }
-    @if (Message.InvalidCitations.Count > 0)
-    {
-        <Callout Tone="Tone.Warning" Icon="@Icons.Warning" Dense="true" data-testid="chat-invalid-citations">
-            @L["ChatInvalidCitations", string.Join(", ", Message.InvalidCitations)]
-        </Callout>
-    }
-    @if (!Streaming && !string.IsNullOrEmpty(Message.MemoryProposal))
-    {
-        <div class="ci-chat-proposal" role="group" aria-label="@L["ChatMemoryProposalTitle"]" data-testid="chat-memory-proposal">
-            <Icon Path="@Icons.Book" Size="16" />
-            <div class="ci-chat-proposal-text">
-                <strong>@L["ChatMemoryProposalTitle"]</strong>
-                <span>@Message.MemoryProposal</span>
-            </div>
-            <div class="ci-cluster">
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="() => OnAcceptMemory.InvokeAsync(Message.Id)" data-testid="chat-memory-accept">@L["ChatMemoryAccept"]</Button>
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => OnDismissMemory.InvokeAsync(Message.Id)" data-testid="chat-memory-dismiss">@L["ChatMemoryDismiss"]</Button>
-            </div>
-        </div>
-    }
-
-    @if (!Streaming)
-    {
-        <div class="ci-chat-answer-foot">
-            @if (!string.IsNullOrWhiteSpace(Message.Content) && !Message.EvidenceHidden)
-            {
-                <CopyButton Text="@Message.Content" Label="@L["ChatCopyAnswer"]" Variant="ButtonVariant.Ghost" TestId="chat-copy-answer" />
-            }
-            @if (CanRegenerate)
-            {
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="() => OnRegenerate.InvokeAsync()" data-testid="chat-regenerate">@L["ChatRegenerate"]</Button>
-            }
-            @if (SourceCount > 0 && !Message.EvidenceHidden)
-            {
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Layers" OnClick="() => OnOpenSources.InvokeAsync(null)" data-testid="chat-sources-button">
-                    @L["ChatSourcesButton", SourceCount]
-                </Button>
-            }
-            <span class="ci-chat-metrics ci-mono" data-testid="chat-metrics">
-                @if (Message.DurationMs > 0)
-                {
-                    @Ui.Duration(Message.DurationMs / 1000.0)
-                }
-                @if (Message.CompletionTokens > 0)
-                {
-                    @($" · {L["ChatTokens", Message.PromptTokens, Message.CompletionTokens]}")
-                }
-                @if (Message.TokensPerSecond > 0)
-                {
-                    @($" · {Message.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)} {L["ChatTokensPerSecond"]}")
-                }
-            </span>
-            @if (Message.Warnings.Count > 0)
-            {
-                <details class="ci-chat-warnings" data-testid="chat-warnings">
-                    <summary>@L["ChatWarningsCount", Message.Warnings.Count]</summary>
-                    <ul>
-                        @foreach (var warning in Message.Warnings)
-                        {
-                            <li>@L.Localize(warning)</li>
-                        }
-                    </ul>
-                </details>
-            }
-        </div>
-    }
 </article>
 
 @code {
+    private readonly string sourcesId = UiIds.Next("chat-src");
+    private bool sourcesExpanded;
+    private bool reveal;
+
+    private void ToggleSources()
+    {
+        sourcesExpanded = !sourcesExpanded;
+        reveal = sourcesExpanded;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!reveal) return;
+        reveal = false;
+        try { await JS.InvokeVoidAsync("ci.chat.reveal", sourcesId); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+    }
+
     [Parameter, EditorRequired] public ChatMessageView Message { get; set; } = default!;
     /// <summary>Text while the answer is being generated (replaces <see cref="ChatMessageView.Content"/>).</summary>
     [Parameter] public string? StreamingText { get; set; }
@@ -156,11 +229,17 @@
     [Parameter] public string BasePath { get; set; } = "/chat";
     /// <summary>Display names of projects (id → name) for the origin labels.</summary>
     [Parameter] public IReadOnlyDictionary<string, string>? ProjectNames { get; set; }
+    /// <summary>Display name of the model that wrote the answer (the reference is shown as its tooltip).</summary>
+    [Parameter] public string? ModelName { get; set; }
     /// <summary>The last answer of the conversation can be regenerated.</summary>
     [Parameter] public bool CanRegenerate { get; set; }
+    /// <summary>The newest answer: its actions stay visible (older answers show them on hover or focus).</summary>
+    [Parameter] public bool IsLast { get; set; }
     /// <summary>Opens the sources side sheet (a source id to show its excerpt, or null for the list).</summary>
     [Parameter] public EventCallback<string?> OnOpenSources { get; set; }
     [Parameter] public EventCallback OnRegenerate { get; set; }
+    /// <summary>Rates the answer (<c>up</c>, <c>down</c>; null removes the rating).</summary>
+    [Parameter] public EventCallback<string?> OnFeedback { get; set; }
     [Parameter] public EventCallback<long> OnAcceptMemory { get; set; }
     [Parameter] public EventCallback<long> OnDismissMemory { get; set; }
 
@@ -178,30 +257,36 @@
     private string NameOf(string id, string? name) =>
         ProjectNames?.TryGetValue(id, out var known) == true ? known : string.IsNullOrWhiteSpace(name) ? id : name;
 
-    private string Html
+    private static string FileName(string path) => path.Split('/', '\\').LastOrDefault(p => p.Length > 0) ?? path;
+
+    private const string Cursor = "<span class=\"ci-chat-cursor\" aria-hidden=\"true\"></span>";
+
+    private string Html => Streaming ? ChatMarkdown.AppendToBlock(Render(), Cursor) : Render();
+
+    private string Render()
     {
-        get
+        var sources = Message.Evidence.ToDictionary(e => e.Id, e => $"{e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}", StringComparer.OrdinalIgnoreCase);
+        foreach (var web in Message.WebSources) sources[web.Id] = web.Url;
+        foreach (var note in Message.Memory) sources[note.Id] = L["ChatOriginMemory"];
+        var labels = new ChatMarkdownLabels(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
+        var prefix = $"{BasePath}#src-{Message.Id}-";
+        var blocks = AnswerAttribution.Split(Text);
+        var attribution = Attribution;
+        if (attribution is null || attribution.Paragraphs.Count != blocks.Count)
+            return ChatMarkdown.ToHtml(Text, prefix, sources, labels);
+        // Paragraph labels only when the answer mixes origins; a single origin is said once by the summary line.
+        var mixed = attribution.Paragraphs.Select(p => p.Origin).Where(o => o != ChatOrigins.None).Distinct(StringComparer.Ordinal).Count() > 1
+                    || attribution.Paragraphs.Any(p => p.Origin == ChatOrigins.Mixed);
+        var html = new System.Text.StringBuilder();
+        for (var i = 0; i < blocks.Count; i++)
         {
-            var sources = Message.Evidence.ToDictionary(e => e.Id, e => $"{e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}", StringComparer.OrdinalIgnoreCase);
-            foreach (var web in Message.WebSources) sources[web.Id] = web.Url;
-            foreach (var note in Message.Memory) sources[note.Id] = L["ChatOriginMemory"];
-            var labels = new ChatMarkdownLabels(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
-            var prefix = $"{BasePath}#src-{Message.Id}-";
-            var blocks = AnswerAttribution.Split(Text);
-            var attribution = Attribution;
-            if (attribution is null || attribution.Paragraphs.Count != blocks.Count)
-                return ChatMarkdown.ToHtml(Text, prefix, sources, labels);
-            var html = new System.Text.StringBuilder();
-            for (var i = 0; i < blocks.Count; i++)
-            {
-                var paragraph = attribution.Paragraphs[i];
-                var block = ChatMarkdown.ToHtml(blocks[i].Text, prefix, sources, labels);
-                html.Append("<div class=\"ci-chat-block\" data-origin=\"").Append(paragraph.Origin).Append("\">");
-                html.Append(paragraph.Origin == ChatOrigins.None ? block : ChatMarkdown.AppendToBlock(block, Chip(paragraph)));
-                html.Append("</div>");
-            }
-            return html.ToString();
+            var paragraph = attribution.Paragraphs[i];
+            var block = ChatMarkdown.ToHtml(blocks[i].Text, prefix, sources, labels);
+            html.Append("<div class=\"ci-chat-block\" data-origin=\"").Append(paragraph.Origin).Append("\">");
+            html.Append(!mixed || paragraph.Origin == ChatOrigins.None ? block : ChatMarkdown.AppendToBlock(block, Chip(paragraph)));
+            html.Append("</div>");
         }
+        return html.ToString();
     }
 
     /// <summary>The compact, non-interactive origin label of a paragraph (escaped text only).</summary>

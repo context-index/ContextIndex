@@ -30,7 +30,7 @@
                 <div class="ci-form-grid" style="--ci-min:240px">
                     <Checkbox Switch="true" Label="@L["CollectionEnabled"]" Description="@L["CollectionEnabledHint"]" @bind-Value="edit.CollectionEnabled" />
                     <Checkbox Switch="true" Label="@L["StoreMcpClientLabels"]" Description="@L["StoreMcpClientLabelsHint"]" @bind-Value="edit.StoreMcpClientLabels" />
-                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="2" Max="300" Suffix="s" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
+                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="s" HelperText="@L["SampleIntervalHint"]" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
                 </div>
             </Section>
             <Section Title="@L["Retention"]" Description="@L["RetentionHint"]">
@@ -48,6 +48,11 @@
                     <NumberField TValue="double" Label="@L["CpuWarning"]" @bind-Value="edit.CpuWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.CpuWarningPercent))" />
                     <NumberField TValue="double" Label="@L["MemoryWarning"]" @bind-Value="edit.MemoryWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.MemoryWarningPercent))" />
                     <NumberField TValue="double" Label="@L["DiskFreeWarning"]" @bind-Value="edit.DiskFreeWarningPercent" Min="0" Max="99" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.DiskFreeWarningPercent))" />
+                    <Checkbox Switch="true" Label="@L["DiskFreeAllVolumes"]" Description="@L["DiskFreeAllVolumesHint"]" @bind-Value="edit.DiskFreeAllVolumes" />
+                    <NumberField TValue="double" Label="@L["DiskActiveWarning"]" @bind-Value="edit.DiskActiveWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.DiskActiveWarningPercent))" data-testid="disk-active-warning" />
+                    <NumberField TValue="double" Label="@L["NetworkErrorsWarning"]" @bind-Value="edit.NetworkErrorsWarningPerMinute" Min="0" Max="1000000" Suffix="@L["PerMinuteUnit"]" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.NetworkErrorsWarningPerMinute))" />
+                    <NumberField TValue="double" Label="@L["GpuMemoryWarning"]" @bind-Value="edit.GpuMemoryWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.GpuMemoryWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["TemperatureWarning"]" @bind-Value="edit.TemperatureWarningCelsius" Min="0" Max="150" Suffix="°C" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.TemperatureWarningCelsius))" />
                     <NumberField TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
                     <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
                     <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
@@ -144,7 +149,11 @@
         {
             if (!ok) FieldErrors[field] = [message];
         }
-        Check(s.ResourceSampleIntervalSeconds is >= 2 and <= 300, nameof(s.ResourceSampleIntervalSeconds), L["RangeError", 2, 300]);
+        Check(s.ResourceSampleIntervalSeconds is >= 1 and <= 300, nameof(s.ResourceSampleIntervalSeconds), L["RangeError", 1, 300]);
+        Check(s.DiskActiveWarningPercent is >= 0 and <= 100, nameof(s.DiskActiveWarningPercent), L["RangeError", 0, 100]);
+        Check(s.NetworkErrorsWarningPerMinute is >= 0 and <= 1_000_000, nameof(s.NetworkErrorsWarningPerMinute), L["RangeError", 0, 1000000]);
+        Check(s.GpuMemoryWarningPercent is >= 0 and <= 100, nameof(s.GpuMemoryWarningPercent), L["RangeError", 0, 100]);
+        Check(s.TemperatureWarningCelsius is >= 0 and <= 150, nameof(s.TemperatureWarningCelsius), L["RangeError", 0, 150]);
         Check(s.RawMetricsRetentionDays is >= 1 and <= 90, nameof(s.RawMetricsRetentionDays), L["RangeError", 1, 90]);
         Check(s.RollupRetentionDays >= s.RawMetricsRetentionDays && s.RollupRetentionDays <= 3650, nameof(s.RollupRetentionDays), L["RollupRetentionError"]);
         Check(s.IndexRunRetentionDays is >= 7 and <= 3650, nameof(s.IndexRunRetentionDays), L["RangeError", 7, 3650]);

@@ -120,7 +120,11 @@ public static class MonitoringEndpoints
             .WithSummary("Compact live resource indicator (CPU, RAM, GPU when available) for the navigation bar.").Produces<ResourceIndicator>();
         admin.MapGet("/resources", (OperationsService operations) =>
                 operations.Current() is { } snapshot ? Results.Ok(snapshot) : Results.Problem("Monitoring is disabled by configuration.", statusCode: StatusCodes.Status404NotFound))
-            .WithSummary("Current host, process, container, GPU and disk resources.").Produces<ResourceSnapshot>();
+            .WithSummary("Current host, process, container, GPU, disk, network and sensor resources.").Produces<ResourceSnapshot>();
+        admin.MapGet("/resources/live", (ResourceMonitor monitor, int? seconds) =>
+                Results.Ok(monitor.Recent(TimeSpan.FromSeconds(Math.Clamp(seconds ?? 300, 1, 900)))))
+            .WithSummary("The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).")
+            .Produces<IReadOnlyList<ResourceSnapshot>>();
         admin.MapGet("/resources/history", async (HttpContext http, ResourceHistoryService history, [FromQuery] string[]? metric, string? range, DateTimeOffset? from,
                 DateTimeOffset? to, string? instance) =>
                 Results.Ok(await history.GetAsync(metric, range, from, to, instance, http.RequestAborted)))

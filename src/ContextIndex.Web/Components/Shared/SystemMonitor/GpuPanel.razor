@@ -1,0 +1,85 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* GPUs (and NPUs): utilization over time, per adapter the busiest engine, every engine type, dedicated and shared memory,
+   temperature and power where the driver reports them; "unavailable" with the reason otherwise. *@
+<Section Title="@L["Gpu"]" Description="@(View.Current.Gpus.Count == 0 ? null : L["MonGpuHint"].Value)" Id="gpu" data-testid="gpu-facts">
+    @if (View.Current.Gpus.Count == 0)
+    {
+        <EmptyState Compact="true" Icon="@Icons.Info" Title="@L["GpuUnavailable"]" Description="@GpuReason" data-testid="gpu-unavailable" />
+    }
+    else
+    {
+        <LineChart Title="@L["GpuUsage"]" Height="140" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+                   ValueFormat="v => MonitoringUi.Percent(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="gpu-chart" Series="@ChartSeries" />
+        <div class="ci-grid" style="--ci-min:280px">
+            @foreach (var gpu in View.Current.Gpus)
+            {
+                <article class="ci-mon-card" data-testid="gpu-card" aria-label="@gpu.Name">
+                    <header class="ci-mon-card-head">
+                        <h3 class="ci-mon-card-title">@gpu.Name</h3>
+                        @if (gpu.Kind == "npu")
+                        {
+                            <Badge Tone="Tone.Violet" Title="@L["MonNpuHint"]">@L["MonNpu"]</Badge>
+                        }
+                        <Badge Variant="BadgeVariant.Outline" Mono="true" Title="@L["Source"]">@gpu.Source</Badge>
+                    </header>
+                    <div class="ci-mon-figure">
+                        <span class="ci-mon-figure-label">@L["GpuUtilization"]</span>
+                        <span class="ci-mon-figure-value ci-num">@MonitoringUi.Percent(gpu.UtilizationPercent)</span>
+                    </div>
+                    @if (gpu.Engines.Count > 0)
+                    {
+                        <ul class="ci-mon-bars" role="list" aria-label="@L["MonEngines"]">
+                            @foreach (var engine in gpu.Engines)
+                            {
+                                <li>
+                                    <MeterRow Value="engine.Percent" Label="@MonitorText.EngineType(L, engine.Type)"
+                                                 ValueText="@MonitoringUi.Percent(engine.Percent)" Tone="Tone.Accent" />
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <dl class="ci-facts ci-mon-facts">
+                        <div>
+                            <dt>@L["MonDedicatedMemory"]</dt>
+                            <dd>
+                                @if (gpu.MemoryTotalBytes is > 0)
+                                {
+                                    <MeterRow Value="gpu.MemoryUsedPercent" Inline="true" Label="@L["MonDedicatedMemory"]"
+                                                 Tone="@MonitoringUi.UsageTone(gpu.MemoryUsedPercent, View.Settings.GpuMemoryWarningPercent > 0 ? View.Settings.GpuMemoryWarningPercent : 95)"
+                                                 ValueText="@L["UsedOfTotal", MonitoringUi.Bytes(gpu.MemoryUsedBytes), MonitoringUi.Bytes(gpu.MemoryTotalBytes)]" />
+                                }
+                                else
+                                {
+                                    @MonitoringUi.Bytes(gpu.MemoryUsedBytes)
+                                }
+                            </dd>
+                        </div>
+                        @if (gpu.SharedMemoryUsedBytes is not null)
+                        {
+                            <div><dt>@L["MonSharedMemory"]</dt><dd class="ci-num">@(gpu.SharedMemoryTotalBytes is { } shared ? L["UsedOfTotal", MonitoringUi.Bytes(gpu.SharedMemoryUsedBytes), MonitoringUi.Bytes(shared)].Value : MonitoringUi.Bytes(gpu.SharedMemoryUsedBytes))</dd></div>
+                        }
+                        <div><dt>@L["Temperature"]</dt><dd class="ci-num">@MonitoringUi.Celsius(gpu.TemperatureCelsius)</dd></div>
+                        <div><dt>@L["MonPower"]</dt><dd class="ci-num">@MonitoringUi.Watts(gpu.PowerWatts)</dd></div>
+                    </dl>
+                </article>
+            }
+        </div>
+        @if (View.Current.Platform == "windows" && View.Current.Gpus.All(g => !g.Source.Contains("nvml", StringComparison.Ordinal)))
+        {
+            <p class="ci-xs ci-muted">@L["MonGpuCounterHint"]</p>
+        }
+    }
+</Section>
+
+@code {
+    [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
+
+    private string GpuReason => View.Current.GpuStatus == "available" ? L["GpuNoDevices"] : L["GpuUnavailableReason", View.Current.GpuStatus];
+
+    /// <summary>Live: one line per adapter (up to four); history: the stored busiest-GPU series.</summary>
+    private IReadOnlyList<ChartSeries> ChartSeries =>
+        View.IsLive
+            ? View.Current.Gpus.Take(4).Select(gpu => View.Series(gpu.Name, s => s.Gpus.FirstOrDefault(g => g.Name == gpu.Name)?.UtilizationPercent, null)).ToList()
+            : [View.Series(L["GpuUtilization"], s => s.GpuUtilizationPercent, ResourceMetrics.GpuUtilizationPercent)];
+}

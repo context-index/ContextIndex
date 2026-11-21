@@ -1,0 +1,54 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* Linux control group of the process (Docker, Podman, Kubernetes, systemd): its limits next to what the host has. The host
+   figures elsewhere on the page are the whole machine as the kernel reports them inside the container. *@
+<Section Title="@L["ContainerLimits"]" Description="@L["MonContainerHint"]" Id="container" data-testid="container-facts">
+    <dl class="ci-facts ci-mon-facts">
+        <div><dt>@L["CgroupVersion"]</dt><dd>@(Container.CgroupVersion?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? "–")</dd></div>
+        <div>
+            <dt>@L["CpuLimit"]</dt>
+            <dd>@L["MonLimitVersusHost", Container.CpuLimitCores is { } cores ? L["CoresCount", cores.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture)].Value : L["Unlimited"].Value, L["CoresCount", Container.HostLogicalCores].Value]</dd>
+        </div>
+        <div>
+            <dt>@L["MonContainerCpu"]</dt>
+            <dd>
+                @if (Container.CpuUsageCores is { } used)
+                {
+                    <MeterRow Value="@(100 * used / (Container.CpuLimitCores ?? Container.HostLogicalCores))" Inline="true" Label="@L["MonContainerCpu"]"
+                                 ValueText="@L["CoresCount", used.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture)]" />
+                }
+                else
+                {
+                    @MonitorText.Reason(L, UnavailableReasons.Warmup)
+                }
+            </dd>
+        </div>
+        <div>
+            <dt>@L["MemoryLimit"]</dt>
+            <dd>@L["MonLimitVersusHost", Container.MemoryLimitBytes is { } limit ? Ui.Bytes(limit) : L["Unlimited"].Value, MonitoringUi.Bytes(Container.HostMemoryBytes)]</dd>
+        </div>
+        <div>
+            <dt>@L["ContainerMemory"]</dt>
+            <dd>
+                @if (Container.MemoryLimitBytes is > 0 && Container.MemoryUsageBytes is { } usage)
+                {
+                    <MeterRow Value="@(100.0 * usage / Container.MemoryLimitBytes.Value)" Inline="true" Label="@L["ContainerMemory"]"
+                                 ValueText="@L["UsedOfTotal", Ui.Bytes(usage), Ui.Bytes(Container.MemoryLimitBytes.Value)]" />
+                }
+                else
+                {
+                    @MonitoringUi.Bytes(Container.MemoryUsageBytes)
+                }
+            </dd>
+        </div>
+        @if (Container.PidsCurrent is { } pids)
+        {
+            <div><dt>@L["MonContainerPids"]</dt><dd class="ci-num">@(Container.PidsLimit is { } max ? L["UsedOfTotal", pids, max].Value : pids.ToString(System.Globalization.CultureInfo.CurrentCulture))</dd></div>
+        }
+    </dl>
+    <p class="ci-xs ci-muted">@L["MonContainerLimitations"]</p>
+</Section>
+
+@code {
+    [Parameter, EditorRequired] public ContainerMetrics Container { get; set; } = default!;
+}

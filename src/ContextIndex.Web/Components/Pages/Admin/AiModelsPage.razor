@@ -325,7 +325,7 @@
                 <fieldset class="ci-fieldset" data-testid="ai-chat-defaults">
                     <legend>@L["AiChatDefaults"]</legend>
                     <p class="ci-help">@L["AiChatDefaultsHint"]</p>
-                    <Checkbox Switch="true" Label="@L["AiDefaultProjectSearch"]" Description="@L["AiDefaultProjectSearchHint"]" Value="draft.DefaultProjectSearch"
+                    <Checkbox Switch="true" Label="@L["AiDefaultProjectsMode"]" Description="@L["AiDefaultProjectsModeHint"]" Value="draft.DefaultProjectSearch"
                               ValueChanged="v => draft = draft with { DefaultProjectSearch = v }" data-testid="ai-default-project-search" />
                     <div class="ci-form-grid" style="--ci-min:200px">
                         <NumberField TValue="int" Label="@L["AiLimitOutput"]" Value="draft.Limits.MaxOutputTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxOutputTokens = v } }" Min="16" Max="8192" Error="@ErrorFor("Limits.MaxOutputTokens")" />

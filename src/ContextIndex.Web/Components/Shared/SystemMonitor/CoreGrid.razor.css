@@ -1,0 +1,18 @@
+.ci-cores { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.ci-core {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
+    min-block-size: 58px; padding: 6px 8px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border); background: var(--ci-surface-2);
+}
+.ci-core-fill {
+    position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--ci-core-load); pointer-events: none;
+    background: color-mix(in srgb, var(--ci-chart-1) 28%, transparent); transition: block-size var(--ci-duration) var(--ci-ease);
+}
+.ci-core-mid .ci-core-fill { background: color-mix(in srgb, var(--ci-chart-1) 42%, transparent); }
+.ci-core-high .ci-core-fill { background: color-mix(in srgb, var(--ci-warning) 40%, transparent); }
+.ci-core-hot { border-color: var(--ci-error-border); }
+.ci-core-hot .ci-core-fill { background: color-mix(in srgb, var(--ci-error) 42%, transparent); }
+.ci-core > span:not(.ci-core-fill) { position: relative; }
+.ci-core-index { font-size: 10.5px; color: var(--ci-text-dim); font-family: var(--ci-font-mono); }
+.ci-core-value { font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-strong); }
+.ci-core-clock { font-size: 10px; white-space: nowrap; color: var(--ci-text-muted); font-family: var(--ci-font-mono); }
+@media (prefers-reduced-motion: reduce) { .ci-core-fill { transition: none; } }

@@ -25,7 +25,7 @@ public static class MonitoringModule
         services.TryAddSingleton<MetricAggregator>();
         services.TryAddSingleton<TelemetryFlushService>();
         services.AddHostedService(sp => sp.GetRequiredService<TelemetryFlushService>());
-        services.TryAddSingleton<IResourceProbe>(_ => new ResourceProbe());
+        services.TryAddSingleton<IResourceProbe>(_ => new ResourceProbe(options.SystemMonitor));
         services.TryAddSingleton<ResourceMonitor>();
         services.TryAddSingleton<IndexingThrottle>();
         // The pipeline only waits on a throttle when a budget is configured (otherwise no per-file call at all).

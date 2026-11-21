@@ -359,6 +359,11 @@ const chat = {
         try { localStorage.setItem("ci-chat-" + name, value); } catch { /* ignored */ }
     },
     focus(id) { document.getElementById(id)?.focus(); },
+    /** Scrolls an element (e.g. the opened source cards of an answer) into view inside the log, as little as needed. */
+    reveal(id) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById(id)?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    },
 };
 
 window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility, chat };

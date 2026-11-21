@@ -27,23 +27,138 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
         var kpis = Page.GetByTestId("resource-kpis");
-        await Expect(kpis).ToContainTextAsync("Host CPU");
-        await Expect(kpis).ToContainTextAsync("ContextIndex memory");
-        await Expect(Page.GetByTestId("processor-facts")).ToContainTextAsync("Logical cores");
+        await Expect(kpis).ToContainTextAsync("CPU");
+        await Expect(kpis).ToContainTextAsync("Memory");
+        await Expect(kpis).ToContainTextAsync("Network");
+        await Expect(Page.GetByTestId("processor-facts")).ToContainTextAsync("Cores");
         await Expect(Page.GetByTestId("disk-facts")).ToContainTextAsync("Database and index size");
         // GPU: either measured values or "unavailable" with the reason, never invented numbers.
         await Expect(Page.GetByTestId("gpu-facts")).ToContainTextAsync(new Regex("Utilization|Unavailable|No GPU"));
+        // Whole computer vs ContextIndex vs other programs, so users see who uses the CPU.
+        var cpu = Page.GetByTestId("monitor-cpu");
+        await Expect(cpu.GetByTestId("cpu-host")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
+        await Expect(cpu.GetByTestId("cpu-process")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
+        await Expect(cpu.GetByTestId("cpu-others")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
 
-        // History ranges (minute buckets for 1 h, hourly rollups for 24 h).
-        var history = Page.GetByTestId("resource-history");
-        await Expect(history).ToContainTextAsync("One point per minute");
-        await history.GetByRole(AriaRole.Radio, new() { Name = "24 h" }).ClickAsync();
-        await Expect(history).ToContainTextAsync("One point per hour");
+        // History ranges (minute buckets for 1 h, hourly rollups for 24 h and 7 d).
+        var range = Page.GetByTestId("time-range");
+        await range.GetByRole(AriaRole.Radio, new() { Name = "1 h" }).ClickAsync();
+        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("One point per minute");
+        await range.GetByRole(AriaRole.Radio, new() { Name = "24 h" }).ClickAsync();
+        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("One point per hour");
+        await range.GetByRole(AriaRole.Radio, new() { Name = "7 days" }).ClickAsync();
+        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("One point per hour");
+        await Expect(Page.GetByTestId("sample-time")).ToContainTextAsync("stored history");
 
-        // The refresh interval is configurable; pausing stops the automatic refresh.
-        await SelectAsync("Refresh interval", "Paused");
-        await Expect(Page.GetByTestId("sample-time")).ToContainTextAsync("auto refresh paused");
+        // Back to live; pausing stops the updates.
+        await range.GetByRole(AriaRole.Radio, new() { Name = "Live (5 min)" }).ClickAsync();
+        await Expect(Page.GetByTestId("resource-history")).ToHaveCountAsync(0);
+        await Page.GetByTestId("pause-live").ClickAsync();
+        await Expect(Page.GetByTestId("sample-time")).ToContainTextAsync("live view paused");
+        await Expect(Page.GetByTestId("pause-live")).ToHaveAttributeAsync("aria-pressed", "true");
         await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task System_monitor_is_pushed_every_second_and_shows_devices()
+    {
+        await GotoAsync("/monitoring/system");
+        await WaitForLoadedAsync();
+        var status = Page.GetByTestId("sample-time");
+        await Expect(status).ToContainTextAsync("one sample every 1 s");
+        // Samples arrive without any user action (pushed by the monitor through the circuit).
+        var first = await status.TextContentAsync();
+        await EventuallyAsync(() => status.TextContentAsync(), text => text != first, "a newer sample");
+        var cpuChart = Page.GetByTestId("cpu-chart");
+        // The chart moves with every sample (its summary names the time window up to the latest sample, in seconds).
+        var firstSummary = await cpuChart.Locator("svg[role=img]").GetAttributeAsync("aria-label");
+        await EventuallyAsync(() => cpuChart.Locator("svg[role=img]").GetAttributeAsync("aria-label"), summary => summary != firstSummary, "a newer live chart");
+
+        // Per logical processor, volumes with the data directory, collection cost.
+        await Expect(Page.GetByTestId("core-grid").Locator("li")).Not.ToHaveCountAsync(0);
+        await Expect(Page.GetByTestId("volume-table")).ToContainTextAsync("Data directory");
+        await Expect(Page.GetByTestId("collection-cost")).ToContainTextAsync(new Regex(@"ms per sample, every 1 s"));
+        // Disks, network and sensors: real rows, or the reason why they are unavailable.
+        await Expect(Page.GetByTestId("monitor-disks")).ToContainTextAsync(new Regex("Active time|Not available|reports none"));
+        await Expect(Page.GetByTestId("monitor-network")).ToContainTextAsync(new Regex("Received|reports none"));
+        await Expect(Page.GetByTestId("monitor-sensors")).ToContainTextAsync(new Regex("Hottest sensor|No temperature sensors"));
+
+        // Network unit: bits (default) or bytes.
+        await Page.GetByTestId("network-unit").GetByRole(AriaRole.Radio, new() { Name = "byte/s" }).ClickAsync();
+        await Expect(Page.GetByTestId("network-unit").GetByRole(AriaRole.Radio, new() { Name = "byte/s" })).ToHaveAttributeAsync("aria-checked", "true");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task System_monitor_offers_tables_instead_of_charts_and_works_in_both_themes()
+    {
+        await GotoAsync("/monitoring/system");
+        await WaitForLoadedAsync();
+        await Expect(Page.GetByTestId("cpu-chart").Locator("svg[role=img]")).ToHaveCountAsync(1);
+        await Page.GetByTestId("view-mode").GetByRole(AriaRole.Radio, new() { Name = "Tables" }).ClickAsync();
+        await Expect(Page.GetByTestId("cpu-chart").Locator("svg[role=img]")).ToHaveCountAsync(0);
+        var table = Page.GetByTestId("cpu-chart").Locator(".ci-linechart-table");
+        await Expect(table).ToBeVisibleAsync();
+        await Expect(table.Locator("thead")).ToContainTextAsync("Whole computer");
+        await Expect(table.Locator("thead")).ToContainTextAsync("ContextIndex");
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+            await Expect(Page.GetByTestId("monitor-memory")).ToBeVisibleAsync();
+        }
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task System_monitor_in_arabic_is_right_to_left_and_fits_a_phone()
+    {
+        await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fmonitoring%2Fsystem");
+        await WaitForInteractiveAsync();
+        await WaitForLoadedAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await Expect(Page.GetByTestId("monitor-cpu")).ToContainTextAsync("الحاسوب بأكمله");
+        // Pushed samples keep the UI language (they are taken on the sampler thread).
+        await Page.WaitForTimeoutAsync(3000);
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("مراقب النظام");
+        await Expect(Page.GetByTestId("monitor-cpu")).ToContainTextAsync("الحاسوب بأكمله");
+        // Numbers stay left-to-right inside the right-to-left layout.
+        Assert.Equal("ltr", await Page.GetByTestId("cpu-host").Locator(".ci-num").EvaluateAsync<string>("el => getComputedStyle(el).direction"));
+        await Page.SetViewportSizeAsync(390, 844);
+        var overflow = await Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - window.innerWidth");
+        Assert.True(overflow <= 0, $"/monitoring/system (Arabic, 390 px) scrolls horizontally by {overflow}px");
+        await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
+        await WaitForInteractiveAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Screenshots_of_the_system_monitor()
+    {
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
+        Directory.CreateDirectory(directory!);
+        foreach (var (name, width, height) in new[] { ("desktop", 1600, 1000), ("phone", 390, 844) })
+        {
+            await Page.SetViewportSizeAsync(width, height);
+            await GotoAsync("/monitoring/system");
+            await WaitForLoadedAsync();
+            // Let the live window fill a little.
+            await Page.WaitForTimeoutAsync(6000);
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                await Page.WaitForTimeoutAsync(400);
+                await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"system-monitor-{name}-{theme}.png"), FullPage = true });
+            }
+        }
+        await Page.SetViewportSizeAsync(1600, 1000);
+        await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fmonitoring%2Fsystem");
+        await WaitForInteractiveAsync();
+        await Page.WaitForTimeoutAsync(3000);
+        await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, "system-monitor-desktop-arabic.png"), FullPage = true });
+        await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
+        await WaitForInteractiveAsync();
     }
 
     [Fact]

@@ -1,0 +1,76 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* Memory: in use / cache / free as one stacked bar and a stacked area over time, commit charge, swap (page files) and the
+   share of ContextIndex. *@
+<Section Title="@L["MonMemory"]" Description="@L["UsedOfTotal", MonitoringUi.Bytes(memory.HostUsedBytes), MonitoringUi.Bytes(memory.HostTotalBytes)]" Id="memory"
+         data-testid="monitor-memory">
+    @if (memory.HostTotalBytes is { } total)
+    {
+        <StackedBar Label="@L["MonMemory"]" Total="total" TestId="memory-breakdown" Segments="@Breakdown(total)" />
+    }
+    <LineChart Title="@L["MonMemoryChart"]" Height="160" Stacked="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+               MaxValue="@(memory.HostTotalBytes is { } t ? t / Gb : null)" ValueFormat="v => MonitoringUi.Gigabytes((long)(v * Gb))" EmptyText="@L["LiveUsageEmpty"]"
+               TestId="memory-chart"
+               Series="@([View.Series(L["MonInUse"], s => s.Memory.HostUsedBytes, ResourceMetrics.HostMemoryUsedBytes, ToGb), View.Series(L["MonCacheAvailable"], s => s.Memory.HostReclaimableBytes ?? s.Memory.HostCachedBytes, ResourceMetrics.HostMemoryCachedBytes, ToGb)])" />
+    <dl class="ci-facts ci-mon-facts" data-testid="memory-facts">
+        <div><dt>@L["HostTotal"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostTotalBytes)</dd></div>
+        <div><dt>@L["MonInUse"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostUsedBytes) (@MonitoringUi.Percent(memory.HostUsedPercent))</dd></div>
+        <div><dt>@L["HostAvailable"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostAvailableBytes)</dd></div>
+        <div><dt>@L["MonCachedOs"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostCachedBytes)</dd></div>
+        <div><dt>@L["MonFree"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostFreeBytes)</dd></div>
+        <div>
+            <dt>@L["MonCommitted"]</dt>
+            <dd class="ci-num">
+                @(memory.CommittedBytes is null ? MonitorText.Reason(L, View.Unavailable(MetricGroups.Commit)) : L["UsedOfTotal", MonitoringUi.Bytes(memory.CommittedBytes), MonitoringUi.Bytes(memory.CommitLimitBytes)].Value)
+            </dd>
+        </div>
+        <div>
+            <dt>@L["MonSwap"]</dt>
+            <dd>
+                @if (memory.SwapTotalBytes is > 0)
+                {
+                    <MeterRow Value="memory.SwapUsedPercent" Inline="true" Label="@L["MonSwap"]"
+                                 ValueText="@L["UsedOfTotal", MonitoringUi.Bytes(memory.SwapUsedBytes), MonitoringUi.Bytes(memory.SwapTotalBytes)]" />
+                }
+                else if (memory.SwapTotalBytes == 0)
+                {
+                    @L["MonSwapNone"]
+                }
+                else
+                {
+                    @MonitorText.Reason(L, View.Unavailable(MetricGroups.Swap))
+                }
+            </dd>
+        </div>
+        <div>
+            <dt>@L["MonContextIndex"]</dt>
+            <dd class="ci-num">@L["MonProcessMemoryValue", Ui.Bytes(memory.ProcessWorkingSetBytes), MonitoringUi.Bytes(memory.ProcessPrivateBytes), Ui.Bytes(memory.GcHeapBytes)]</dd>
+        </div>
+    </dl>
+</Section>
+
+@code {
+    private const double Gb = 1L << 30;
+
+    [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
+
+    private MemoryMetrics memory => View.Current.Memory;
+
+    private static double ToGb(double bytes) => bytes / Gb;
+
+    /// <summary>In use (ContextIndex shown separately), cache that is available at once, and free memory: together the total.</summary>
+    private IReadOnlyList<StackSegment> Breakdown(long total)
+    {
+        var used = memory.HostUsedBytes ?? 0;
+        var process = Math.Min(memory.ProcessWorkingSetBytes, used);
+        var cache = memory.HostReclaimableBytes ?? 0;
+        var free = memory.HostFreeBytes ?? Math.Max(0, total - used - cache);
+        return
+        [
+            new(L["MonContextIndex"], process, Ui.Bytes(process), 1),
+            new(L["MonOtherPrograms"], used - process, Ui.Bytes(used - process), 2),
+            new(L["MonCacheAvailable"], cache, Ui.Bytes(cache), 3),
+            new(L["MonFree"], free, Ui.Bytes(free), 0),
+        ];
+    }
+}

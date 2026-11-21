@@ -2956,8 +2956,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>Los usuarios pueden elegir el modelo predeterminado y los modelos activados aquí. Los modelos desactivados nunca se ofrecen; las conversaciones que usaban uno continúan con el modelo predeterminado y muestran un aviso.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>Modos de respuesta y límites para los usuarios</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>Valores predeterminados para las conversaciones nuevas y límites máximos que los usuarios pueden elegir en cada conversación (los valores predeterminados anteriores deben estar dentro de ellos).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Buscar en los proyectos de forma predeterminada</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>Las conversaciones nuevas recuperan pasajes de los proyectos de su ámbito. Los usuarios pueden desactivarlo para preguntas generales.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>Búsqueda web activada de forma predeterminada</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>Las conversaciones nuevas empiezan con la búsqueda web activada (los usuarios pueden desactivarla).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>Longitud máxima de respuesta que pueden elegir los usuarios</value></data>
@@ -2992,8 +2990,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>Con la búsqueda web, las preguntas de los usuarios que la activan se envían al proveedor de búsqueda configurado y las páginas de resultados se descargan de Internet. El contenido de los proyectos nunca se envía. Los usuarios ven un aviso siempre que la búsqueda web está activada.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>Entiendo que las preguntas salen de este servidor cuando los usuarios activan la búsqueda web.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>Habilitar la búsqueda web</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>Fuentes de la respuesta</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>Las respuestas pueden ser incorrectas. Los párrafos marcados como conocimiento del modelo no están verificados - compruebe las fuentes.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>De:</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>Ocultar conversaciones</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>Mostrar conversaciones</value></data>
@@ -3045,8 +3041,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Pregunte lo que quiera</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Regenerar</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} proyectos</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>Buscar en proyectos</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>Búsqueda web</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>La búsqueda web está activada: su pregunta se envía a {0} ({1}). El contenido de los proyectos nunca se envía.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Fuentes ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Fuentes</value></data>
@@ -3065,10 +3059,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>Conocimiento general</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Con búsqueda web</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>¿En qué puedo ayudarle?</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Pregunte sobre su código y su documentación - o sobre cualquier otra cosa. Cada párrafo muestra de dónde procede.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>Las respuestas usan sus proyectos, la web y el conocimiento del modelo. Cada párrafo muestra de dónde procede.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Las respuestas usan la búsqueda web y el conocimiento del modelo. Cada párrafo muestra de dónde procede.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Chat general con el modelo local. Active «Buscar en proyectos» para preguntar sobre su código.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Los límites de las conversaciones no pueden ser inferiores a los valores predeterminados.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Proveedor de búsqueda web desconocido.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>La URL de búsqueda web debe ser una URL http(s) absoluta sin credenciales, consulta ni fragmento.</value></data>
@@ -3092,6 +3082,38 @@
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>No hay ninguna respuesta que regenerar en esta conversación.</value></data>
   <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Límite de CPU para la indexación</value></data>
   <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Proporción de todos los hilos del procesador que la indexación puede usar en conjunto (todos los proyectos). La búsqueda, el chat y la interfaz no están limitados. Predeterminado: 50 %.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>Responder desde</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>Un asistente normal: responde con el conocimiento propio del modelo, sin buscar en sus proyectos.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>Mis proyectos</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>Busca en su código y su documentación indexados y responde con citas; el conocimiento general cubre lo que falte.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>Todavía no hay proyectos indexados que pueda leer.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>También busca en la web con {0}; solo se envía su pregunta, nunca el contenido de los proyectos.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>Respondiendo desde: {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>conocimiento del modelo</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>proyectos ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>web</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>Converse con el modelo local como con cualquier asistente. Cambie a «Mis proyectos» para preguntar sobre su propio código y documentación.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>Las respuestas proceden de su código y su documentación indexados, con citas; el conocimiento general cubre lo que falte.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>Las respuestas usan resultados de búsqueda web y el conocimiento del modelo, con citas.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>Las respuestas usan sus proyectos, la web y el conocimiento del modelo, con citas.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>Buscar chats</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>Ningún chat coincide con su búsqueda.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>Hoy</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>Ayer</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>Últimos 7 días</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>Anteriores</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>Exportar el chat como Markdown</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>Útil</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>No útil</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>Gracias por sus comentarios.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>¿Cómo leo un archivo línea por línea en C#?</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>Iniciar las conversaciones nuevas en el modo «Mis proyectos»</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Desactivado (predeterminado): las conversaciones nuevas empiezan como chat general y los usuarios cambian a Mis proyectos con un clic. Activado: las conversaciones nuevas buscan en los proyectos de su ámbito.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>La respuesta alcanzó la longitud máxima y puede estar cortada; pida que continúe o aumente la longitud de respuesta en las opciones del chat.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>La valoración debe ser 'up', 'down' o vacía.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Seguir el valor predeterminado del sistema</value></data>
   <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Actualmente: {0}</value></data>
   <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Cambia automáticamente cuando un administrador cambia el valor predeterminado del sistema.</value></data>
@@ -3112,4 +3134,158 @@
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Guarde el servidor una vez en Conexiones de base de datos para seleccionarlo aquí sin volver a introducir la contraseña, o introduzca una cadena de conexión a continuación.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Crear una conexión guardada</value></data>
   <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>En este servidor: {0} de {1} hilos del procesador.</value></data>
+  <data name="DiskActiveWarning" xml:space="preserve"><value>Aviso de tiempo activo del disco</value></data>
+  <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Comprobar el espacio libre de todos los volúmenes</value></data>
+  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Aplica el umbral de espacio libre a cada volumen fijo, no solo al que contiene el directorio de datos.</value></data>
+  <data name="GpuMemoryWarning" xml:space="preserve"><value>Aviso de memoria de GPU</value></data>
+  <data name="NetworkErrorsWarning" xml:space="preserve"><value>Aviso de errores de red</value></data>
+  <data name="TemperatureWarning" xml:space="preserve"><value>Aviso de temperatura</value></data>
+  <data name="PerMinuteUnit" xml:space="preserve"><value>/min</value></data>
+  <data name="ZeroIsOff" xml:space="preserve"><value>0 desactiva este aviso.</value></data>
+  <data name="SampleIntervalHint" xml:space="preserve"><value>1 s ofrece gráficos en directo por segundo (como el Administrador de tareas); el monitor del sistema muestra lo que cuesta medir.</value></data>
+  <data name="NotifyDiskBusy" xml:space="preserve"><value>Disco ocupado</value></data>
+  <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>Memoria de GPU casi llena</value></data>
+  <data name="NotifyNetworkErrors" xml:space="preserve"><value>Errores de red</value></data>
+  <data name="NotifyTemperatureHigh" xml:space="preserve"><value>Temperatura alta</value></data>
+  <data name="RangeLive5m" xml:space="preserve"><value>En directo (5 min)</value></data>
+  <data name="NetShort" xml:space="preserve"><value>RED</value></data>
+  <data name="MonSubtitle" xml:space="preserve"><value>Uso en directo y guardado de CPU, memoria, discos, red, GPU y sensores, para todo el ordenador y para ContextIndex.</value></data>
+  <data name="MonViewMode" xml:space="preserve"><value>Vista</value></data>
+  <data name="MonViewCharts" xml:space="preserve"><value>Gráficos</value></data>
+  <data name="MonViewTables" xml:space="preserve"><value>Tablas</value></data>
+  <data name="MonPause" xml:space="preserve"><value>Pausar</value></data>
+  <data name="MonResume" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="MonSettingsLink" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="MonStatusLive" xml:space="preserve"><value>en directo, una medición cada {0} s (en pausa mientras esta pestaña está oculta)</value></data>
+  <data name="MonStatusPaused" xml:space="preserve"><value>vista en directo en pausa</value></data>
+  <data name="MonStatusHistory" xml:space="preserve"><value>historial guardado</value></data>
+  <data name="MonCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="MonMemory" xml:space="preserve"><value>Memoria</value></data>
+  <data name="MonDisks" xml:space="preserve"><value>Discos</value></data>
+  <data name="MonNetwork" xml:space="preserve"><value>Red</value></data>
+  <data name="MonSensors" xml:space="preserve"><value>Temperaturas</value></data>
+  <data name="MonSections" xml:space="preserve"><value>Secciones</value></data>
+  <data name="MonProcessTitle" xml:space="preserve"><value>Proceso de ContextIndex</value></data>
+  <data name="MonProcessHint" xml:space="preserve"><value>Lo que usa el propio ContextIndex (las demás secciones muestran todo el ordenador).</value></data>
+  <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
+  <data name="MonDiskTileHint" xml:space="preserve"><value>Disco más ocupado · lectura {0} · escritura {1}</value></data>
+  <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU, motor más ocupado</value></data>
+  <data name="MonSeeReason" xml:space="preserve"><value>La sección de abajo explica el motivo</value></data>
+  <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: tendencia del último minuto</value></data>
+  <data name="MonWholeComputer" xml:space="preserve"><value>Todo el ordenador</value></data>
+  <data name="MonContextIndex" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="MonOtherPrograms" xml:space="preserve"><value>Otros programas</value></data>
+  <data name="MonIdle" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="MonClock" xml:space="preserve"><value>Frecuencia</value></data>
+  <data name="MonBaseClock" xml:space="preserve"><value>base {0}</value></data>
+  <data name="MonMaxClock" xml:space="preserve"><value>Frecuencia máxima</value></data>
+  <data name="MonCpuShare" xml:space="preserve"><value>Uso de CPU</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Otros programas = todo el ordenador menos ContextIndex. En Windows, el valor de todo el ordenador es «% de utilidad del procesador» del Administrador de tareas (cuenta el turbo).</value></data>
+  <data name="MonCpuChart" xml:space="preserve"><value>Uso de CPU: todo el ordenador y ContextIndex</value></data>
+  <data name="MonLogicalProcessors" xml:space="preserve"><value>Procesadores lógicos</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>Carga de {0} procesadores lógicos</value></data>
+  <data name="MonCoreName" xml:space="preserve"><value>Procesador {0}: {1}</value></data>
+  <data name="MonCoreNameClock" xml:space="preserve"><value>Procesador {0}: {1} a {2}</value></data>
+  <data name="MonCores" xml:space="preserve"><value>Núcleos</value></data>
+  <data name="MonCpuModes" xml:space="preserve"><value>Tiempo de CPU por modo</value></data>
+  <data name="MonCpuModesValue" xml:space="preserve"><value>usuario {0} · núcleo {1} · interrupciones {2}</value></data>
+  <data name="MonIoWaitSteal" xml:space="preserve"><value>espera de E/S {0} · robo {1}</value></data>
+  <data name="MonTimeBased" xml:space="preserve"><value>basado en tiempo</value></data>
+  <data name="MonProcessesThreads" xml:space="preserve"><value>Procesos · hilos · identificadores</value></data>
+  <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonLoadAverage" xml:space="preserve"><value>Carga media (1 · 5 · 15 min)</value></data>
+  <data name="MonLoadAverageValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonSystemUptime" xml:space="preserve"><value>Tiempo de actividad del sistema</value></data>
+  <data name="MonMemoryChart" xml:space="preserve"><value>Memoria: en uso y caché disponible</value></data>
+  <data name="MonInUse" xml:space="preserve"><value>En uso</value></data>
+  <data name="MonCacheAvailable" xml:space="preserve"><value>Caché (disponible)</value></data>
+  <data name="MonCachedOs" xml:space="preserve"><value>En caché (según el sistema)</value></data>
+  <data name="MonFree" xml:space="preserve"><value>Libre</value></data>
+  <data name="MonCommitted" xml:space="preserve"><value>Confirmada</value></data>
+  <data name="MonSwap" xml:space="preserve"><value>Swap / archivo de paginación</value></data>
+  <data name="MonSwapNone" xml:space="preserve"><value>No hay espacio de intercambio configurado</value></data>
+  <data name="MonProcessMemoryValue" xml:space="preserve"><value>espacio de trabajo {0} · privada {1} · montón GC {2}</value></data>
+  <data name="MonDisksHint" xml:space="preserve"><value>Discos físicos (con el tiempo activo del Administrador de tareas) y volúmenes; el directorio de datos está marcado.</value></data>
+  <data name="MonDiskActiveChart" xml:space="preserve"><value>Tiempo activo del disco más ocupado</value></data>
+  <data name="MonBusiestDisk" xml:space="preserve"><value>Disco más ocupado</value></data>
+  <data name="MonPhysicalDisks" xml:space="preserve"><value>Discos físicos</value></data>
+  <data name="MonDisk" xml:space="preserve"><value>Disco</value></data>
+  <data name="MonActiveTime" xml:space="preserve"><value>Tiempo activo</value></data>
+  <data name="MonIops" xml:space="preserve"><value>Operaciones/s (lectura / escritura)</value></data>
+  <data name="MonQueue" xml:space="preserve"><value>Cola</value></data>
+  <data name="MonLatency" xml:space="preserve"><value>Latencia</value></data>
+  <data name="MonLastMinute" xml:space="preserve"><value>Último minuto</value></data>
+  <data name="MonReadWriteShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonDataDirectory" xml:space="preserve"><value>Directorio de datos</value></data>
+  <data name="MonTrendActive" xml:space="preserve"><value>{0}: tiempo activo del último minuto, como máximo {1}</value></data>
+  <data name="MonVolumes" xml:space="preserve"><value>Volúmenes</value></data>
+  <data name="MonVolume" xml:space="preserve"><value>Volumen</value></data>
+  <data name="MonUsedSpace" xml:space="preserve"><value>Usado</value></data>
+  <data name="MonUsedOf" xml:space="preserve"><value>Espacio usado en {0}</value></data>
+  <data name="MonFileSystem" xml:space="preserve"><value>Sistema de archivos</value></data>
+  <data name="MonNetworkHint" xml:space="preserve"><value>Interfaces activas; loopback, túneles y adaptadores virtuales se ocultan salvo que se configure lo contrario.</value></data>
+  <data name="MonNetworkUnit" xml:space="preserve"><value>Unidad</value></data>
+  <data name="MonUnitBits" xml:space="preserve"><value>bit/s</value></data>
+  <data name="MonUnitBytes" xml:space="preserve"><value>byte/s</value></data>
+  <data name="MonNetworkChart" xml:space="preserve"><value>Tráfico de red (todas las interfaces mostradas)</value></data>
+  <data name="MonReceived" xml:space="preserve"><value>Recibido</value></data>
+  <data name="MonSent" xml:space="preserve"><value>Enviado</value></data>
+  <data name="MonInterfaces" xml:space="preserve"><value>Interfaces de red</value></data>
+  <data name="MonInterface" xml:space="preserve"><value>Interfaz</value></data>
+  <data name="MonPackets" xml:space="preserve"><value>Paquetes/s (entrada / salida)</value></data>
+  <data name="MonErrorsDrops" xml:space="preserve"><value>Errores/s · descartes/s</value></data>
+  <data name="MonErrorsDropsValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MonInOutShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonLinkSpeed" xml:space="preserve"><value>Velocidad del enlace</value></data>
+  <data name="MonTrendTraffic" xml:space="preserve"><value>{0}: tráfico del último minuto, como máximo {1}</value></data>
+  <data name="MonNicEthernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="MonNicWifi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="MonNicCellular" xml:space="preserve"><value>Móvil</value></data>
+  <data name="MonNicVirtual" xml:space="preserve"><value>Virtual</value></data>
+  <data name="MonNicOther" xml:space="preserve"><value>Otra</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>El uso es el del motor más ocupado (como en el Administrador de tareas); la memoria es la memoria de vídeo dedicada en uso.</value></data>
+  <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="MonNpuHint" xml:space="preserve"><value>Unidad de procesamiento neuronal: un acelerador para tareas de IA sin salida de pantalla.</value></data>
+  <data name="MonEngines" xml:space="preserve"><value>Motores</value></data>
+  <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
+  <data name="MonEngineCompute" xml:space="preserve"><value>Cálculo</value></data>
+  <data name="MonEngineCopy" xml:space="preserve"><value>Copia</value></data>
+  <data name="MonEngineVideoDecode" xml:space="preserve"><value>Descodificación de vídeo</value></data>
+  <data name="MonEngineVideoEncode" xml:space="preserve"><value>Codificación de vídeo</value></data>
+  <data name="MonEngineOther" xml:space="preserve"><value>Otro</value></data>
+  <data name="MonDedicatedMemory" xml:space="preserve"><value>Memoria dedicada</value></data>
+  <data name="MonSharedMemory" xml:space="preserve"><value>Memoria compartida</value></data>
+  <data name="MonPower" xml:space="preserve"><value>Potencia</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>La temperatura y la potencia requieren la biblioteca del controlador del fabricante (NVIDIA: se instala con el controlador); los contadores de GPU de Windows no las ofrecen.</value></data>
+  <data name="MonSensorsHint" xml:space="preserve"><value>Sensores que el sistema operativo ofrece sin derechos de administrador, además de las temperaturas de las GPU.</value></data>
+  <data name="MonHottestSensor" xml:space="preserve"><value>Sensor más caliente</value></data>
+  <data name="MonNoSensors" xml:space="preserve"><value>No hay sensores de temperatura</value></data>
+  <data name="MonCritical" xml:space="preserve"><value>Crítica</value></data>
+  <data name="MonAcpiHint" xml:space="preserve"><value>Windows informa de las zonas térmicas ACPI de la placa base; no son necesariamente la temperatura de los núcleos de la CPU.</value></data>
+  <data name="MonContainerHint" xml:space="preserve"><value>ContextIndex se ejecuta en un grupo de control de Linux (contenedor). Sus límites se muestran junto a los del host; las demás secciones muestran todo el host.</value></data>
+  <data name="MonContainerCpu" xml:space="preserve"><value>CPU usada por el contenedor</value></data>
+  <data name="MonContainerPids" xml:space="preserve"><value>Procesos e hilos</value></data>
+  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (host: {1})</value></data>
+  <data name="MonContainerLimitations" xml:space="preserve"><value>Dentro de un contenedor no suelen verse las temperaturas, los demás procesos ni los discos del host.</value></data>
+  <data name="MonHandles" xml:space="preserve"><value>Identificadores</value></data>
+  <data name="MonGcCollections" xml:space="preserve"><value>{0} gen. 0 · {1} gen. 1 · {2} gen. 2</value></data>
+  <data name="MonGcPause" xml:space="preserve"><value>Tiempo de pausa del GC</value></data>
+  <data name="MonAllocations" xml:space="preserve"><value>asignaciones {0}</value></data>
+  <data name="MonProcessCpuChart" xml:space="preserve"><value>CPU de ContextIndex</value></data>
+  <data name="MonProcessMemoryChart" xml:space="preserve"><value>Memoria de ContextIndex</value></data>
+  <data name="MonCollectionCost" xml:space="preserve"><value>Coste de la supervisión</value></data>
+  <data name="MonCollectionCostValue" xml:space="preserve"><value>{0} por medición, cada {1} s</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>La CPU del ordenador está al {0} (umbral {1}); ContextIndex usa {2}.</value></data>
+  <data name="MonHighTemperatureText" xml:space="preserve"><value>El sensor más caliente indica {0} (umbral {1}).</value></data>
+  <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
+  <data name="MonIndicatorOwnName" xml:space="preserve"><value>ContextIndex usa {0} de CPU.</value></data>
+  <data name="MonIndicatorNetworkName" xml:space="preserve"><value>Red: recibido {0}, enviado {1}.</value></data>
+  <data name="MonIndicatorDiskName" xml:space="preserve"><value>Disco más ocupado activo al {0}.</value></data>
+  <data name="MonNaPlatform" xml:space="preserve"><value>No disponible en este sistema operativo.</value></data>
+  <data name="MonNaContainer" xml:space="preserve"><value>No visible dentro de este contenedor.</value></data>
+  <data name="MonNaNone" xml:space="preserve"><value>El sistema operativo no informa de ninguno.</value></data>
+  <data name="MonNaDisabled" xml:space="preserve"><value>Desactivado en la configuración.</value></data>
+  <data name="MonNaWarmup" xml:space="preserve"><value>Esperando la segunda medición (las tasas necesitan dos).</value></data>
+  <data name="MonNaError" xml:space="preserve"><value>No se pudo leer.</value></data>
 </root>

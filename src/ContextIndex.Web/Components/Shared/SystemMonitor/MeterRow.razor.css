@@ -1,0 +1,6 @@
+.ci-mon-meter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ci-mon-meter-text { display: flex; justify-content: space-between; gap: 8px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }
+.ci-mon-meter-text .ci-num { color: var(--ci-text-strong); font-weight: 600; }
+.ci-mon-meter-inline { flex-direction: row; align-items: center; gap: 8px; }
+.ci-mon-meter-inline ::deep .ci-mon-meter-bar { flex: 1 1 80px; min-width: 60px; }
+.ci-mon-meter-value { font-size: var(--ci-text-xs); color: var(--ci-text-strong); white-space: nowrap; }

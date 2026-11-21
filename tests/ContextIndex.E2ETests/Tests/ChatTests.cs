@@ -74,6 +74,25 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
     private async Task AnsweredAsync(string status = "complete") =>
         await Expect(Answer).ToHaveAttributeAsync("data-status", status, new() { Timeout = 30_000 });
 
+    /// <summary>Switches the "My projects" mode on (new conversations start as a general chat).</summary>
+    private async Task UseProjectsAsync()
+    {
+        var toggle = Page.GetByTestId("chat-toggle-projects");
+        await Expect(toggle).ToHaveAttributeAsync("aria-pressed", "false");
+        await toggle.ClickAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-pressed", "true");
+    }
+
+    /// <summary>Opens the compact source cards under the answer and a card's excerpt in the side sheet.</summary>
+    private async Task OpenSourceCardAsync(string? source = null)
+    {
+        await Answer.GetByTestId("chat-sources-button").ClickAsync();
+        await Expect(Answer.GetByTestId("chat-sources-button")).ToHaveAttributeAsync("aria-expanded", "true");
+        var cards = Answer.GetByTestId("chat-source-card");
+        await (source is null ? cards.First : cards.And(Page.Locator($"[data-source='{source}']"))).ClickAsync();
+        await Expect(Page.GetByTestId("chat-evidence")).ToBeVisibleAsync();
+    }
+
     [Fact]
     public async Task A_question_streams_an_answer_with_paragraph_origins_and_the_sources_open_only_on_request()
     {
@@ -81,6 +100,15 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await GotoAsync("/chat");
         await Expect(Page.GetByTestId("chat-welcome")).ToContainTextAsync("What can I help with?");
         await Expect(Page.GetByTestId("chat-suggestion").First).ToBeVisibleAsync();
+        // The modes are obvious: cards on the welcome screen, toggles in the composer and a summary in the header and under the input.
+        await Expect(Page.GetByTestId("chat-mode-card")).ToHaveCountAsync(2);
+        await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: model knowledge");
+        await Page.GetByTestId("chat-mode-card").And(Page.Locator("[data-mode=projects]")).ClickAsync();
+        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: projects (All my projects) + model knowledge");
+        await Expect(Page.GetByTestId("chat-composer-summary")).ToContainTextAsync("projects (All my projects)");
         await AskAsync("How is an order closed?");
         await Expect(Page).ToHaveURLAsync(new Regex("/chat/[0-9a-f-]{36}$"));
         await Expect(Page.GetByTestId("chat-question").Last).ToHaveTextAsync(new Regex("How is an order closed\\?"));
@@ -115,10 +143,14 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Expect(open).ToHaveAttributeAsync("href", new Regex("^/documents/\\d+\\?line=\\d+$"));
         await Page.Keyboard.PressAsync("Escape");
         await Expect(sheet).ToBeHiddenAsync();
-        // ... and so does the "Sources" button (an action, so a button).
-        await Answer.GetByTestId("chat-sources-button").ClickAsync();
-        await Expect(sheet.GetByTestId("chat-evidence-item").First).ToBeVisibleAsync();
+        // ... and so does a compact source card behind "Sources (n)" (collapsed by default).
+        await Expect(Answer.GetByTestId("chat-source-cards")).ToBeHiddenAsync();
+        await OpenSourceCardAsync("P2");
+        await Expect(sheet.GetByTestId("chat-evidence-item").And(Page.Locator("[data-source=P2]")).GetByTestId("chat-evidence-text")).ToBeVisibleAsync();
         await Page.Keyboard.PressAsync("Escape");
+        // Answers can be rated.
+        await Answer.GetByTestId("chat-feedback-up").ClickAsync();
+        await Expect(Answer.GetByTestId("chat-feedback-up")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(Answer.GetByTestId("chat-metrics")).ToContainTextAsync("tokens");
 
         // The conversation is listed under its question.
@@ -173,32 +205,36 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
     }
 
     [Fact]
-    public async Task General_chat_without_project_search_is_labelled_model_knowledge()
+    public async Task New_chats_are_general_chats_and_my_projects_is_one_click_away()
     {
         await GotoAsync("/chat");
-        var toggle = Page.GetByTestId("chat-toggle-projects");
-        await Expect(toggle).ToHaveAttributeAsync("aria-pressed", "true");
-        await toggle.ClickAsync();
-        await Expect(toggle).ToHaveAttributeAsync("aria-pressed", "false");
+        var general = Page.GetByTestId("chat-mode-general");
+        var projects = Page.GetByTestId("chat-toggle-projects");
+        await Expect(general).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(projects).ToHaveAttributeAsync("aria-pressed", "false");
         await Expect(Page.GetByTestId("chat-scope-toggle")).ToHaveCountAsync(0);
         await AskAsync("Explain async and await in C#");
         await AnsweredAsync();
-        var origin = Answer.GetByTestId("chat-origin");
-        await Expect(origin).ToHaveCountAsync(1);
-        await Expect(origin).ToHaveAttributeAsync("data-origin", "model");
+        // A single origin is said once by the summary line (no label on every paragraph); no sources.
+        await Expect(Answer.GetByTestId("chat-origin")).ToHaveCountAsync(0);
         await Expect(Answer.GetByTestId("chat-attribution-summary")).ToContainTextAsync("Model knowledge (not verified)");
         await Expect(Answer.GetByTestId("chat-sources-button")).ToHaveCountAsync(0);
         // Persisted per conversation.
         await Page.ReloadAsync();
         await WaitForInteractiveAsync();
-        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "true");
 
-        // Switched on again in the same conversation: the next answer cites the projects.
-        await Page.GetByTestId("chat-toggle-projects").ClickAsync();
+        // Switched to "My projects" in the same conversation: the next answer cites the projects; "General" switches back in one click.
+        await UseProjectsAsync();
+        await Expect(Page.GetByTestId("chat-scope-toggle")).ToBeVisibleAsync();
         await AskAsync("How is an order closed?");
         await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(2, new() { Timeout = 30_000 });
         await AnsweredAsync();
-        await Expect(Answer.GetByTestId("chat-origin").And(Page.Locator("[data-origin=project]")).First).ToBeVisibleAsync();
+        await Expect(Answer.GetByTestId("chat-attribution-summary")).ToContainTextAsync("Shop");
+        await Expect(Answer.GetByTestId("chat-sources-button")).ToBeVisibleAsync();
+        await Page.GetByTestId("chat-mode-general").ClickAsync();
+        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: model knowledge");
         await AssertHealthyAsync();
     }
 
@@ -223,6 +259,8 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
             await Expect(web).ToHaveAttributeAsync("aria-pressed", "true");
             await Expect(Page.GetByTestId("chat-web-notice")).ToContainTextAsync("SearXNG");
             await Expect(Page.GetByTestId("chat-web-notice")).ToContainTextAsync("Project content is never sent");
+            await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: web + model knowledge");
+            await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "false");
             var before = Fixture.Searxng.Queries.Count;
             await AskAsync("How do async methods work? note");
             await AnsweredAsync();
@@ -231,7 +269,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
             Assert.Contains("web", kinds);
             Assert.Contains("model", kinds);
             await Expect(Answer.GetByTestId("chat-attribution-summary")).ToContainTextAsync("learn.example.test");
-            await Answer.GetByTestId("chat-sources-button").ClickAsync();
+            await OpenSourceCardAsync("W1");
             var group = Page.GetByTestId("chat-evidence").GetByTestId("chat-source-group-web");
             await Expect(group).ToContainTextAsync("learn.example.test");
             await Expect(group).ToContainTextAsync("Snippet only");
@@ -256,7 +294,8 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await picker.SelectOptionAsync(FakeChatBackend.Second);
         await AskAsync("Which model answers?");
         await AnsweredAsync();
-        await Expect(Answer).ToContainTextAsync(FakeChatBackend.Second);
+        await Expect(Answer.GetByTestId("chat-answer-model")).ToHaveTextAsync("Second test model");
+        await Expect(Answer.GetByTestId("chat-answer-model")).ToHaveAttributeAsync("title", FakeChatBackend.Second);
         await Page.GetByTestId("chat-new").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/chat$"));
         await Expect(Page.GetByTestId("chat-model")).ToHaveValueAsync(FakeChatBackend.Second);
@@ -271,7 +310,6 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
     public async Task Memory_notes_are_proposed_accepted_edited_and_exported_by_the_user()
     {
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-toggle-projects").ClickAsync();
         await AskAsync("Remember that I prefer answers with tables.");
         await AnsweredAsync();
         var proposal = Answer.GetByTestId("chat-memory-proposal");
@@ -298,11 +336,12 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
     {
         await SwitchUserAsync(SeededServerFixture.ReaderUser, SeededServerFixture.ReaderPassword);
         await GotoAsync("/chat");
+        await UseProjectsAsync();
         await AskAsync("What documentation exists about orders and invoices?");
         await AnsweredAsync();
         if (await Answer.GetByTestId("chat-sources-button").CountAsync() > 0)
         {
-            await Answer.GetByTestId("chat-sources-button").ClickAsync();
+            await OpenSourceCardAsync();
             var items = Page.GetByTestId("chat-evidence").GetByTestId("chat-evidence-item");
             await Expect(items.First).ToBeVisibleAsync();
             foreach (var item in await items.AllAsync())
@@ -316,6 +355,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
     public async Task Citations_of_sources_that_were_not_retrieved_are_flagged()
     {
         await GotoAsync("/chat");
+        await UseProjectsAsync();
         await AskAsync("Please fabricate how orders are closed");
         await AnsweredAsync();
         await Expect(Answer.GetByTestId("chat-invalid-citations")).ToContainTextAsync("P42");
@@ -421,20 +461,52 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
         Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
         Directory.CreateDirectory(directory!);
-        await Page.SetViewportSizeAsync(1440, 900);
-        await GotoAsync("/chat");
-        await Expect(Page.GetByTestId("chat-welcome")).ToBeVisibleAsync();
-        await ShootAsync(directory!, "chat-welcome");
-        await AskAsync("How is an order closed and which procedure does it? note");
-        await AnsweredAsync();
-        await ShootAsync(directory!, "chat-answer");
-        await Answer.Locator("a.ci-cite").First.ClickAsync();
-        await Expect(Page.GetByTestId("chat-evidence-text")).ToBeVisibleAsync();
-        await ShootAsync(directory!, "chat-sources");
-        await Page.Keyboard.PressAsync("Escape");
-        await Page.SetViewportSizeAsync(390, 844);
-        await Page.WaitForTimeoutAsync(300);
-        await ShootAsync(directory!, "chat-phone");
+        foreach (var (width, height, suffix) in new[] { (1440, 900, ""), (390, 844, "-phone") })
+        {
+            await Page.SetViewportSizeAsync(width, height);
+            await GotoAsync("/chat");
+            await Expect(Page.GetByTestId("chat-welcome")).ToBeVisibleAsync();
+            await ShootAsync(directory!, "chat-empty" + suffix);
+            await AskAsync("Explain async and await in C#");
+            await AnsweredAsync();
+            await ShootAsync(directory!, "chat-general" + suffix);
+
+            await Page.GetByTestId(width > 800 ? "chat-new" : "chat-new-header").ClickAsync();
+            await UseProjectsAsync();
+            await AskAsync("How is an order closed and which procedure does it? note");
+            await AnsweredAsync();
+            await Answer.GetByTestId("chat-sources-button").ClickAsync();
+            await Expect(Answer.GetByTestId("chat-source-cards")).ToBeVisibleAsync();
+            await ShootAsync(directory!, "chat-project" + suffix);
+            await Answer.Locator("a.ci-cite").First.ClickAsync();
+            await Expect(Page.GetByTestId("chat-evidence-text")).ToBeVisibleAsync();
+            await ShootAsync(directory!, "chat-sources" + suffix);
+            await Page.Keyboard.PressAsync("Escape");
+        }
+
+        await ChatServerFixture.EnableAsync(Server, true, s => s with
+        {
+            WebSearch = new WebSearchSettings { Enabled = true, Endpoint = Fixture.Searxng.BaseUrl, FetchPages = 0 },
+        });
+        try
+        {
+            foreach (var (width, height, suffix) in new[] { (1440, 900, ""), (390, 844, "-phone") })
+            {
+                await Page.SetViewportSizeAsync(width, height);
+                await GotoAsync("/chat");
+                await Page.GetByTestId("chat-toggle-web").ClickAsync();
+                await Expect(Page.GetByTestId("chat-web-notice")).ToBeVisibleAsync();
+                await ShootAsync(directory!, "chat-web-empty" + suffix);
+                await AskAsync("How do async methods work? note");
+                await AnsweredAsync();
+                await Answer.GetByTestId("chat-sources-button").ClickAsync();
+                await ShootAsync(directory!, "chat-web" + suffix);
+            }
+        }
+        finally
+        {
+            await ChatServerFixture.EnableAsync(Server, true);
+        }
     }
 
     private async Task ShootAsync(string directory, string name)
