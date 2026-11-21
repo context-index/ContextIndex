@@ -174,7 +174,8 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
         var prompt = Factory.Fake.Requests.Last().Messages;
         // The rules stay the first (system) message, unchanged by any document.
         Assert.Equal(ChatPromptMessage.System, prompt[0].Role);
-        Assert.Equal(ContextIndex.Modules.Chat.Rag.PromptBuilder.SystemPrompt("en"), prompt[0].Content);
+        // The projects in scope are always given as project data with project search.
+        Assert.Equal(ContextIndex.Modules.Chat.Rag.PromptBuilder.SystemPrompt("en", projectData: true), prompt[0].Content);
         Assert.Single(prompt, m => m.Role == ChatPromptMessage.System);
         var turn = prompt[^1].Content;
         // The injected text is inside a source element; its fake delimiters and chat-template tokens are defused.
@@ -186,7 +187,7 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
         Assert.True(closing > injected);
         Assert.DoesNotContain("<|im_start|>", turn, StringComparison.Ordinal);
         Assert.DoesNotContain("</source-0000000000000000>", turn, StringComparison.Ordinal);
-        Assert.Equal(done.Message.Evidence.Count, CountOf(turn, "<source id=\""));
+        Assert.Equal(done.Message.Evidence.Count + done.Message.ProjectData.Count, CountOf(turn, "<source id=\""));
         // Secrets in the document are redacted before the model sees them.
         Assert.DoesNotContain("SuperSecret12345", turn, StringComparison.Ordinal);
         Assert.DoesNotContain("cix_abcdefghijklmnopqrstuvwx", turn, StringComparison.Ordinal);

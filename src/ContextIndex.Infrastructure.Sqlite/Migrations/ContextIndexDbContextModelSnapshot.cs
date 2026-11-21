@@ -118,7 +118,11 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
 
                     b.HasIndex("Timestamp");
 
-                    b.HasIndex("Operation", "Timestamp");
+                    b.HasIndex("Channel", "Operation", "Timestamp", "ProjectId", "UserId")
+                        .HasDatabaseName("IX_ci_usage_events_channel_operation");
+
+                    b.HasIndex("Operation", "DurationMs", "Timestamp", "ProjectId", "UserId")
+                        .HasDatabaseName("IX_ci_usage_events_operation_duration");
 
                     b.ToTable("ci_usage_events", (string)null);
                 });
@@ -1049,6 +1053,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("ShowReasoning")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1130,10 +1137,19 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ProjectDataJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ProjectIdsJson")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("PromptTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Reasoning")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReasoningMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Role")
@@ -1157,6 +1173,86 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.HasIndex("ConversationId", "Id");
 
                     b.ToTable("ci_chat_messages", (string)null);
+                });
+
+            modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatUsageRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CompletionTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FirstTokenMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("NewConversation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ProjectSearch")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PromptTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Reasoning")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Regenerated")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Timestamp")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToolCalls")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WebSearches")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("Timestamp");
+
+                    b.HasIndex("UserId", "Timestamp");
+
+                    b.ToTable("ci_chat_usage", (string)null);
                 });
 
             modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatUserSettings", b =>

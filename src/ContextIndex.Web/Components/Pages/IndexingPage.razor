@@ -250,10 +250,9 @@
         await TryAsync(async () =>
         {
             var scope = await GetScopeAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            var statusService = services.ServiceProvider.Get<IndexStatusService>();
-            status = await statusService.GetAsync(scope, null, 0, Aborted);
-            var page = await services.ServiceProvider.Get<IndexingLogService>().ListRunsAsync(scope, RunQuery(), Aborted);
+            var query = RunQuery();
+            status = await WithServicesAsync((sp, ct) => sp.Get<IndexStatusService>().GetAsync(scope, null, 0, ct));
+            var page = await WithServicesAsync((sp, ct) => sp.Get<IndexingLogService>().ListRunsAsync(scope, query, ct));
             runs = page.Items;
             runsTotal = page.Total;
         });
@@ -354,7 +353,7 @@
         {
             var scope = await GetScopeAsync();
             if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
-            await Coordinator.EnqueueAsync(projectId, IndexTrigger.Manual, false, scope.DisplayName, Aborted);
+            await InBackgroundAsync(ct => Coordinator.EnqueueAsync(projectId, IndexTrigger.Manual, false, scope.DisplayName, ct));
         }, L["IndexingQueued", projectId]);
         if (ok) await RefreshAsync();
     }
@@ -366,7 +365,7 @@
         {
             var scope = await GetScopeAsync();
             if (projectId is null || !scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
-            if (!await Coordinator.CancelAsync(runId, Aborted)) throw new InvalidOperationException(L["RunNotCancellable"]);
+            if (!await InBackgroundAsync(ct => Coordinator.CancelAsync(runId, ct))) throw new InvalidOperationException(L["RunNotCancellable"]);
         }, L["RunCancelRequested"]);
         if (ok) await RefreshAsync();
     }

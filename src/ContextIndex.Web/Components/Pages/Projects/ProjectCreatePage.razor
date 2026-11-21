@@ -357,13 +357,15 @@
         await TryAsync(async () =>
         {
             var scope = await RequireAdministratorAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            var sp = services.ServiceProvider;
-            settings = await sp.Get<ISettingsStore>().GetAsync(Aborted);
-            choices = await sp.Get<ProjectEmbeddingService>().GetChoicesAsync(includeCatalogModels: true, Aborted);
-            policy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
-            storage = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(Aborted)).DefaultProvider;
-            var connector = await sp.Get<DatabaseConnectorService>().GetAsync(scope, ConnectorTypes.PostgreSql, Aborted);
+            var (loadedSettings, loadedChoices, loadedPolicy, defaults, connector) = await WithServicesAsync(async (sp, ct) =>
+            (
+                await sp.Get<ISettingsStore>().GetAsync(ct),
+                await sp.Get<ProjectEmbeddingService>().GetChoicesAsync(includeCatalogModels: true, ct),
+                await sp.Get<SourcePolicyService>().GetReportAsync(scope, ct),
+                await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(ct),
+                await sp.Get<DatabaseConnectorService>().GetAsync(scope, ConnectorTypes.PostgreSql, ct)
+            ));
+            (settings, choices, policy, storage) = (loadedSettings, loadedChoices, loadedPolicy, defaults.DefaultProvider);
             postgresConfigured = connector is not null;
             postgresReady = connector?.LastTestSucceeded == true;
         });
@@ -569,7 +571,7 @@
             if (startIndexing && created.Folders.Count > 0)
             {
                 var scope = await GetScopeAsync();
-                await Coordinator.EnqueueAsync(created.Id, IndexTrigger.Manual, false, scope.DisplayName, Aborted);
+                await InBackgroundAsync(ct => Coordinator.EnqueueAsync(created.Id, IndexTrigger.Manual, false, scope.DisplayName, ct));
             }
         }, startIndexing ? L["ProjectCreatedIndexing"] : created?.Folders.Count > 0 || TotalFolders > 0 ? L["ProjectCreatedWithFolders"] : L["ProjectCreated"]);
         creating = false;

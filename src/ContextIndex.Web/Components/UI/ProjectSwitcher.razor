@@ -51,8 +51,13 @@
         try
         {
             var scope = await Session.GetScopeAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            projects = (await services.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(scope)).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            // Off the circuit's dispatcher: a slow database must not hold back navigation (see CircuitWork).
+            var loaded = await ContextIndex.Web.Components.Shared.CircuitWork.RunAsync(async ct =>
+            {
+                await using var services = ScopeFactory.CreateAsyncScope();
+                return await services.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(scope, ct);
+            }, CancellationToken.None);
+            projects = loaded.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             Resolve();
             StateHasChanged();
         }

@@ -58,6 +58,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IDisposable
         {
             Ref = m.Ref, DisplayName = m.DisplayName, Provider = ProviderName, Available = true,
             ContextLength = Catalog(m)?.ContextLength, ResourceWarning = ResourceWarning(m, settings),
+            Reasoning = CapabilitiesOf(m).Reasoning, Tools = CapabilitiesOf(m).Tools,
             Message = m.Source == ChatModelSources.Manual && !m.Verified ? "Installed manually and not verified." : null,
         }).ToList();
         return Task.FromResult(models);
@@ -74,6 +75,13 @@ public sealed class LlamaCppChatBackend : IChatBackend, IDisposable
                 "Choose a smaller model or a shorter context length."));
         return Task.FromResult(ModelAvailability.Yes);
     }
+
+    public ChatModelCapabilities Capabilities(ChatModelRef model) =>
+        store.Find(model.Name) is { } installed ? CapabilitiesOf(installed) : ChatModelCapabilities.FromName(model.Name);
+
+    /// <summary>Catalog models declare their capabilities; downloaded and manual models are recognized by repository and file name.</summary>
+    private ChatModelCapabilities CapabilitiesOf(InstalledChatModel model) =>
+        Catalog(model)?.Capabilities ?? ChatModelCapabilities.FromName($"{model.Repository} {model.FileName} {model.DisplayName}");
 
     public int CountTokens(ChatModelRef model, string text)
     {

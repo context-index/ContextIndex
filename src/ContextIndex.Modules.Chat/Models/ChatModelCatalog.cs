@@ -36,8 +36,19 @@ public sealed record ChatCatalogModel
     /// <summary>Sliding-window attention: window size and share of layers that use it (Gemma 3: 5 of 6 layers, 1024 tokens).</summary>
     public int SlidingWindow { get; init; }
     public double SlidingWindowLayerShare { get; init; }
-    /// <summary>Appended to the user turn to switch off a "thinking" phase (Qwen3: <c>/no_think</c>).</summary>
+    /// <summary>Appended to the user turn (models without a reasoning switch; Qwen3 is switched by <see cref="ReasoningSwitch"/>).</summary>
     public string? PromptSuffix { get; init; }
+    /// <summary>The model reasons before answering (its thinking can be shown).</summary>
+    public bool Reasoning { get; init; }
+    /// <summary>Reasoning is switched per request in the prompt (<c>/think</c>, <c>/no_think</c>: Qwen3).</summary>
+    public bool ReasoningSwitch { get; init; }
+    /// <summary>Function calling in the Hermes/Qwen format (the read-only project tools).</summary>
+    public bool Tools { get; init; }
+    /// <summary>Sampling while reasoning (Qwen3 thinking mode: temperature 0.6, top-p 0.95, top-k 20).</summary>
+    public double? ReasoningTemperature { get; init; }
+    public double? ReasoningTopP { get; init; }
+
+    public Runtime.ChatModelCapabilities Capabilities => new(Reasoning, ReasoningSwitch, Tools);
     /// <summary>Repeat the citation rule after the question (<see cref="Rag.PromptBuilder.CitationReminder"/>).</summary>
     public bool CitationReminder { get; init; } = true;
     /// <summary>
@@ -110,10 +121,10 @@ public static class ChatModelCatalog
             FileName = "Qwen3-4B-Q4_K_M.gguf", Sha256 = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", SizeBytes = 2_497_280_256,
             ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE",
-            Layers = 36, KeyValueHeads = 8, HeadDimension = 128, PromptSuffix = " /no_think", Recommended = true,
-            // Qwen3 model card, non-thinking mode: temperature 0.7, top-p 0.8, top-k 20, min-p 0.
-            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05,
-            Notes = "Hybrid thinking model: ContextIndex switches the thinking phase off (/no_think) and hides any thinking output.",
+            Layers = 36, KeyValueHeads = 8, HeadDimension = 128, Recommended = true, Reasoning = true, ReasoningSwitch = true, Tools = true,
+            // Qwen3 model card, non-thinking mode: temperature 0.7, top-p 0.8, top-k 20, min-p 0; thinking mode: 0.6, 0.95, 20, 0.
+            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05, ReasoningTemperature = 0.6, ReasoningTopP = 0.95,
+            Notes = "Hybrid thinking model: thinking stays off (/no_think) unless a conversation turns on \"Show reasoning\"; then the thinking is shown in its own panel, never in the answer. Calls the read-only project tools itself.",
         },
         new()
         {
@@ -173,7 +184,7 @@ public static class ChatModelCatalog
             FileName = "qwen2.5-0.5b-instruct-q4_k_m.gguf", Sha256 = "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db", SizeBytes = 491_400_032,
             ContextLength = 32768, Languages = "over 29 languages (incl. English and German)",
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/LICENSE",
-            Layers = 24, KeyValueHeads = 2, HeadDimension = 64,
+            Layers = 24, KeyValueHeads = 2, HeadDimension = 64, Tools = true,
             // Qwen2.5 generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.05. The tiny model drifts easily: cooler, and a
             // stronger repetition penalty (with 1.05 it repeated whole list items at low temperatures - measured).
             ChatTemperature = 0.5, TopP = 0.8, TopK = 20, MinP = 0.05, RepeatPenalty = 1.1,

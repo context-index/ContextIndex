@@ -53,6 +53,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ChatUserSettings> ChatUserSettings => Set<ChatUserSettings>();
+    public DbSet<ChatUsageRecord> ChatUsage => Set<ChatUsageRecord>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -194,8 +195,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             // the scope filter (project, user), is in the index, so 1M events are counted without a table lookup per event.
             // Requests by channel and operation: read in index order (no sort of the period's events).
             e.HasIndex(u => new { u.Channel, u.Operation, u.Timestamp, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_channel_operation");
-            // Searches of a period (latency histogram, per day; also the search-quality page): a range of this index.
-            e.HasIndex(u => new { u.Operation, u.Timestamp, u.DurationMs, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_operation_timestamp");
+            // Search latency histogram: GROUP BY DurationMs in index order (no sort of the period's searches; SQLite has no hash
+            // aggregation). Also serves searches per day and the search-quality page (Operation = 'search').
+            e.HasIndex(u => new { u.Operation, u.DurationMs, u.Timestamp, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_operation_duration");
         });
         builder.Entity<MetricSample>(e =>
         {
@@ -338,6 +340,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(c => c.ProjectSearch).IsRequired();
             e.Property(c => c.WebSearch).IsRequired();
             e.Property(c => c.MemoryEnabled).IsRequired();
+            e.Property(c => c.ShowReasoning).IsRequired();
             e.HasMany(c => c.Messages).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(c => new { c.UserId, c.UpdatedAt });
             e.HasIndex(c => c.UpdatedAt);
@@ -354,6 +357,19 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(m => m.MemoryProposal).HasMaxLength(4000);
             e.Property(m => m.Feedback).HasMaxLength(16);
             e.HasIndex(m => new { m.ConversationId, m.Id });
+        });
+        builder.Entity<ChatUsageRecord>(e =>
+        {
+            e.ToTable("ci_chat_usage");
+            e.HasKey(u => u.Id);
+            e.Property(u => u.UserId).HasMaxLength(450).IsRequired();
+            e.Property(u => u.Model).HasMaxLength(300).IsRequired();
+            e.Property(u => u.Channel).HasMaxLength(16).IsRequired();
+            e.Property(u => u.Status).HasMaxLength(16).IsRequired();
+            e.Property(u => u.Feedback).HasMaxLength(16);
+            e.HasIndex(u => u.Timestamp);
+            e.HasIndex(u => new { u.UserId, u.Timestamp });
+            e.HasIndex(u => u.MessageId);
         });
         builder.Entity<ChatUserSettings>(e =>
         {

@@ -18,7 +18,37 @@ internal static class UsageDbFunctionTranslations
     {
         var method = typeof(UsageDbFunctions).GetMethod(nameof(UsageDbFunctions.UtcDayNumber))!;
         builder.HasDbFunction(method).HasTranslation(args => sqlite ? SqliteUtcDayNumber(args[0]) : PostgresUtcDayNumber(args[0]));
+        var startsWith = typeof(UsageDbFunctions).GetMethod(nameof(UsageDbFunctions.StartsWithOrdinal))!;
+        builder.HasDbFunction(startsWith).HasTranslation(args => sqlite ? SqliteStartsWith(args[0], args[1]) : PostgresStartsWith(args[0], args[1]));
     }
+
+    /// <summary>
+    /// SQLite: a constant prefix becomes the key range <c>value &gt;= 'tool:' AND value &lt; 'tool;'</c> (BINARY collation compares
+    /// UTF-8 bytes, so exactly the strings with that prefix); otherwise <c>substr(value, 1, length(prefix)) = prefix</c>.
+    /// </summary>
+    private static SqlExpression SqliteStartsWith(SqlExpression value, SqlExpression prefix)
+    {
+        var boolean = new BoolTypeMapping("INTEGER");
+        if (prefix is SqlConstantExpression { Value: string { Length: > 0 } text } && text[^1] < char.MaxValue && !char.IsSurrogate(text[^1]))
+        {
+            var upper = text[..^1] + (char)(text[^1] + 1);
+            var mapping = value.TypeMapping;
+            return new SqlBinaryExpression(ExpressionType.AndAlso,
+                new SqlBinaryExpression(ExpressionType.GreaterThanOrEqual, value, new SqlConstantExpression(text, typeof(string), mapping), typeof(bool), boolean),
+                new SqlBinaryExpression(ExpressionType.LessThan, value, new SqlConstantExpression(upper, typeof(string), mapping), typeof(bool), boolean),
+                typeof(bool), boolean);
+        }
+        var integer = new LongTypeMapping("INTEGER");
+        var length = new SqlFunctionExpression("length", [prefix], nullable: true, argumentsPropagateNullability: [true], typeof(long), integer);
+        var head = new SqlFunctionExpression("substr", [value, new SqlConstantExpression(1L, typeof(long), integer), length],
+            nullable: true, argumentsPropagateNullability: [true, false, true], typeof(string), value.TypeMapping);
+        return new SqlBinaryExpression(ExpressionType.Equal, head, prefix, typeof(bool), boolean);
+    }
+
+    /// <summary>PostgreSQL: <c>starts_with(value, prefix)</c> (byte-wise, whatever the column's collation).</summary>
+    private static SqlExpression PostgresStartsWith(SqlExpression value, SqlExpression prefix) =>
+        new SqlFunctionExpression("starts_with", [value, prefix], nullable: true, argumentsPropagateNullability: [true, true], typeof(bool),
+            new BoolTypeMapping("boolean"));
 
     /// <summary>
     /// SQLite stores DateTimeOffset with EF's <c>DateTimeOffsetToBinaryConverter</c>: <c>((ticks / 1000) &lt;&lt; 11) | (offset minutes &amp; 0x7FF)</c>

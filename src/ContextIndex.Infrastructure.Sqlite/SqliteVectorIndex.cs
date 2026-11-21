@@ -42,10 +42,17 @@ public sealed class SqliteVectorIndex
 
     private readonly ConcurrentDictionary<string, ModelState> models = new(StringComparer.Ordinal);
     private readonly TimeProvider time;
+    private readonly Func<CancellationToken, Task<SqliteConnection>>? open;
 
-    public SqliteVectorIndex(TimeProvider? time = null)
+    /// <param name="time">Clock for idle eviction (tests).</param>
+    /// <param name="open">
+    /// Opens a connection to the database. With it, loading the vectors runs on its own connection and to its end even when
+    /// the query that started it is cancelled; without it (tests), loads use the query's connection and token.
+    /// </param>
+    public SqliteVectorIndex(TimeProvider? time = null, Func<CancellationToken, Task<SqliteConnection>>? open = null)
     {
         this.time = time ?? TimeProvider.System;
+        this.open = open;
         lock (Instances)
         {
             Instances.RemoveAll(w => !w.TryGetTarget(out _));
@@ -185,41 +192,74 @@ public sealed class SqliteVectorIndex
             if (!await state.Refresh.WaitAsync(0, cancellationToken)) return current;
         }
         else await state.Refresh.WaitAsync(cancellationToken);
+        if (open is null)
+        {
+            try
+            {
+                return await RefreshAsync(connection, state, modelKey, maxId);
+            }
+            finally
+            {
+                state.Refresh.Release();
+            }
+        }
+        // The (re)load serves every later query, so it is not abandoned when the request that started it is cancelled (a user
+        // leaving the search page, a federated query timeout): it runs to its end on its own connection, and the request only
+        // stops waiting. Otherwise the next search would load the vectors of a large project from scratch again.
+        var refresh = Task.Run(async () =>
+        {
+            try
+            {
+                await using var own = await open(CancellationToken.None);
+                return await RefreshAsync(own, state, modelKey, maxId);
+            }
+            finally
+            {
+                state.Refresh.Release();
+            }
+        }, CancellationToken.None);
         try
         {
-            current = state.Snapshot;
-            if (current.Loaded && maxId <= current.MaxId && !state.CountDue(time)) return current;
-            if (current.Loaded) maxId = Math.Max(maxId, current.MaxId);
-            var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
-                "SELECT COUNT(*) FROM kn_embeddings WHERE model_key = @modelKey AND id <= @maxId", new { modelKey, maxId }, cancellationToken: cancellationToken));
-            state.MarkCountChecked(time);
-            if (current.Loaded && maxId == current.MaxId && count == current.Count) return current;
-            // Rows were only appended (ids are monotonic): load just the new ones. Otherwise something was deleted: reload.
-            var incremental = current.Loaded && maxId >= current.MaxId && count >= current.Count && current.Quantized == QuantizeInt8;
-            var fromId = incremental ? current.MaxId : 0;
-            var rows = (await connection.QueryAsync<(long Id, string TextHash, int Dimensions, byte[] Vector)>(new CommandDefinition(
-                "SELECT id, text_hash, dimensions, vector FROM kn_embeddings WHERE model_key = @modelKey AND id > @fromId AND id <= @maxId ORDER BY id",
-                new { modelKey, fromId, maxId }, cancellationToken: cancellationToken))).ToList();
-            var next = incremental ? current.Append(rows, maxId, state.KnownHashes) : null;
-            if (next is null)
-            {
-                if (incremental)
-                {
-                    // A hash re-appeared (deleted and re-embedded elsewhere): rebuild from scratch.
-                    rows = (await connection.QueryAsync<(long Id, string TextHash, int Dimensions, byte[] Vector)>(new CommandDefinition(
-                        "SELECT id, text_hash, dimensions, vector FROM kn_embeddings WHERE model_key = @modelKey AND id <= @maxId ORDER BY id",
-                        new { modelKey, maxId }, cancellationToken: cancellationToken))).ToList();
-                }
-                state.KnownHashes.Clear();
-                next = VectorSnapshot.Create(QuantizeInt8).Append(rows, maxId, state.KnownHashes)!;
-            }
-            state.Snapshot = next;
-            return next;
+            return await refresh.WaitAsync(cancellationToken);
         }
-        finally
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested && !refresh.IsCompleted)
         {
-            state.Refresh.Release();
+            _ = refresh.ContinueWith(static t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+            throw;
         }
+    }
+
+    /// <summary>Loads new (or, after deletions, all) vectors of a model; the caller holds <see cref="ModelState.Refresh"/>.</summary>
+    private async Task<VectorSnapshot> RefreshAsync(SqliteConnection connection, ModelState state, string modelKey, long maxId)
+    {
+        var current = state.Snapshot;
+        if (current.Loaded && maxId <= current.MaxId && !state.CountDue(time)) return current;
+        if (current.Loaded) maxId = Math.Max(maxId, current.MaxId);
+        var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+            "SELECT COUNT(*) FROM kn_embeddings WHERE model_key = @modelKey AND id <= @maxId", new { modelKey, maxId }));
+        state.MarkCountChecked(time);
+        if (current.Loaded && maxId == current.MaxId && count == current.Count) return current;
+        // Rows were only appended (ids are monotonic): load just the new ones. Otherwise something was deleted: reload.
+        var incremental = current.Loaded && maxId >= current.MaxId && count >= current.Count && current.Quantized == QuantizeInt8;
+        var fromId = incremental ? current.MaxId : 0;
+        var rows = (await connection.QueryAsync<(long Id, string TextHash, int Dimensions, byte[] Vector)>(new CommandDefinition(
+            "SELECT id, text_hash, dimensions, vector FROM kn_embeddings WHERE model_key = @modelKey AND id > @fromId AND id <= @maxId ORDER BY id",
+            new { modelKey, fromId, maxId }))).ToList();
+        var next = incremental ? current.Append(rows, maxId, state.KnownHashes) : null;
+        if (next is null)
+        {
+            if (incremental)
+            {
+                // A hash re-appeared (deleted and re-embedded elsewhere): rebuild from scratch.
+                rows = (await connection.QueryAsync<(long Id, string TextHash, int Dimensions, byte[] Vector)>(new CommandDefinition(
+                    "SELECT id, text_hash, dimensions, vector FROM kn_embeddings WHERE model_key = @modelKey AND id <= @maxId ORDER BY id",
+                    new { modelKey, maxId }))).ToList();
+            }
+            state.KnownHashes.Clear();
+            next = VectorSnapshot.Create(QuantizeInt8).Append(rows, maxId, state.KnownHashes)!;
+        }
+        state.Snapshot = next;
+        return next;
     }
 
     private sealed class ModelState

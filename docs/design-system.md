@@ -71,7 +71,7 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 | Graph | `DependencyGraph` — node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom/fit/pan, a list fallback below 720 px |
 | Overlays and feedback | `Dialog` (native `<dialog>`), `ConfirmService` + `ConfirmHost`, `ToastService` + `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
 | Validation | `ErrorSummary` (`ValidationIssue`, `ValidationField`), `Section ErrorCount`, `Stepper Invalid`, field `Error` + `Id` |
-| AI chat (`Components/Shared/Chat`) | `ChatAnswer` (message row with avatar, model and time, summary line, paragraph origin labels when origins are mixed, compact source cards behind "Sources (n)", copy/regenerate/feedback actions), `ChatSources` (sources grouped by project/web/memory for the side sheet), `ChatMemoryEditor`, `DownloadRow` |
+| AI chat (`Components/Shared/Chat`) | `ChatAnswer` (message row with avatar, model and time, project data lookups as quiet buttons, a collapsible reasoning panel, summary line, paragraph origin labels when origins are mixed, compact source cards behind "Sources (n)", copy/regenerate/feedback actions), `ChatSources` (sources grouped by project data/project/web/memory for the side sheet), `ChatOptionRow` (an option with its effective value, Default/Custom badge, default, limit and reset), `ChatUsageView` (chat usage figures, charts and tables), `ChatMemoryEditor`, `DownloadRow` |
 | States | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Live data | `PageVisibility` (Page Visibility API through `ci.visibility`) and `Poller` (interval refresh that pauses while the tab is hidden and refreshes once when it becomes visible again) |
 

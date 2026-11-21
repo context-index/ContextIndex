@@ -324,7 +324,7 @@ else
     protected override async Task OnParametersSetAsync()
     {
         if (loadedId == Id) return;
-        await TryAsync(async () => mixingBlocked = await MixingGuard.GetEffectivePolicyAsync(Aborted) == WorktreeMixingPolicy.Block);
+        await TryAsync(async () => mixingBlocked = await InBackgroundAsync(ct => MixingGuard.GetEffectivePolicyAsync(ct)) == WorktreeMixingPolicy.Block);
         loadedId = Id;
         original = edit = null;
         git.Clear();
@@ -348,9 +348,9 @@ else
             var scope = await GetScopeAsync();
             canManage = scope.CanManage(Id);
             isAdministrator = scope.IsAdministrator;
-            await using var services = ScopeFactory.CreateAsyncScope();
-            var sp = services.ServiceProvider;
-            var project = await sp.Get<ProjectService>().GetAsync(scope, Id, Aborted);
+            var id = Id;
+            var manage = canManage;
+            var project = await WithServicesAsync((sp, ct) => sp.Get<ProjectService>().GetAsync(scope, id, ct));
             if (project is null)
             {
                 original = edit = null;
@@ -358,33 +358,33 @@ else
             }
             // Paths, remote URLs and include/exclude lists are only shown to callers who can manage the project.
             SetProject(ProjectService.ForCaller(scope, project));
-            allProjects = (await sp.Get<ProjectService>().ListAsync(scope, Aborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList();
-            profiles = await sp.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
-            await LoadChoicesAsync(sp, scope);
-            await LoadStatusAsync(sp, scope);
+            // The form is shown even when the model choices or the index status fail to load (reported as a toast).
+            var (all, profileList, loadedChoices) = await WithServicesAsync(async (sp, ct) =>
+                (await sp.Get<ProjectService>().ListAsync(scope, ct), await sp.Get<IEmbeddingProfileStore>().ListAsync(ct), await LoadChoicesAsync(sp, scope, id, manage, ct)));
+            allProjects = all.Select(p => ProjectService.ForCaller(scope, p)).ToList();
+            profiles = profileList;
+            (choices, pendingByChoice) = loadedChoices;
+            (info, runs) = await WithServicesAsync((sp, ct) => LoadStatusAsync(sp, scope, id, ct));
         });
         loading = false;
     }
 
     /// <summary>The embedding model choices (catalog models only for administrators) and, for managers, the chunks each one would have to embed.</summary>
-    private async Task LoadChoicesAsync(IServiceProvider sp, AccessScope scope)
+    private static async Task<(IReadOnlyList<EmbeddingModelChoice> Choices, IReadOnlyDictionary<string, long>? Pending)> LoadChoicesAsync(IServiceProvider sp,
+        AccessScope scope, string id, bool manage, CancellationToken cancellationToken)
     {
-        choices = await sp.Get<ProjectEmbeddingService>().GetChoicesAsync(includeCatalogModels: scope.IsAdministrator, Aborted);
-        if (!canManage)
-        {
-            pendingByChoice = null;
-            return;
-        }
+        var loaded = await sp.Get<ProjectEmbeddingService>().GetChoicesAsync(includeCatalogModels: scope.IsAdministrator, cancellationToken);
+        if (!manage) return (loaded, null);
         var usage = sp.Get<EmbeddingModelUsageService>();
         var byModel = new Dictionary<string, long>(StringComparer.Ordinal);
         var pending = new Dictionary<string, long>(StringComparer.Ordinal);
-        foreach (var choice in choices.Where(c => c.ModelKey.Length > 0 && c.Enabled))
+        foreach (var choice in loaded.Where(c => c.ModelKey.Length > 0 && c.Enabled))
         {
             if (!byModel.TryGetValue(choice.ModelKey, out var count))
-                byModel[choice.ModelKey] = count = await usage.CountPendingAsync(choice.ModelKey, [Id], Aborted);
+                byModel[choice.ModelKey] = count = await usage.CountPendingAsync(choice.ModelKey, [id], cancellationToken);
             pending[choice.Key] = count;
         }
-        pendingByChoice = pending;
+        return (loaded, pending);
     }
 
     private async Task ReloadChoicesAsync()
@@ -392,9 +392,11 @@ else
         await TryAsync(async () =>
         {
             var scope = await GetScopeAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            profiles = await services.ServiceProvider.Get<IEmbeddingProfileStore>().ListAsync(Aborted);
-            await LoadChoicesAsync(services.ServiceProvider, scope);
+            var (id, manage) = (Id, canManage);
+            var (profileList, loaded) = await WithServicesAsync(async (sp, ct) =>
+                (await sp.Get<IEmbeddingProfileStore>().ListAsync(ct), await LoadChoicesAsync(sp, scope, id, manage, ct)));
+            profiles = profileList;
+            (choices, pendingByChoice) = loaded;
         });
     }
 
@@ -403,16 +405,14 @@ else
         await TryAsync(async () =>
         {
             var scope = await GetScopeAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            await LoadStatusAsync(services.ServiceProvider, scope);
+            var id = Id;
+            (info, runs) = await WithServicesAsync((sp, ct) => LoadStatusAsync(sp, scope, id, ct));
         });
     }
 
-    private async Task LoadStatusAsync(IServiceProvider sp, AccessScope scope)
-    {
-        info = await sp.Get<ProjectInfoService>().GetAsync(scope, Id, Aborted);
-        runs = await sp.Get<IndexStatusService>().GetRunsAsync(scope, Id, 15, Aborted);
-    }
+    private static async Task<(ProjectInformation Info, IReadOnlyList<IndexRunSummary> Runs)> LoadStatusAsync(IServiceProvider sp, AccessScope scope, string id,
+        CancellationToken cancellationToken) =>
+        (await sp.Get<ProjectInfoService>().GetAsync(scope, id, cancellationToken), await sp.Get<IndexStatusService>().GetRunsAsync(scope, id, 15, cancellationToken));
 
     private void SetProject(Project project)
     {
@@ -517,8 +517,8 @@ else
         if (target is null || !target.Enabled) return;
         await TryAsync(async () =>
         {
-            await using var services = ScopeFactory.CreateAsyncScope();
-            profileSwitch = await services.ServiceProvider.Get<EmbeddingModelUsageService>().CountAsync(target, [Id], Aborted);
+            var id = Id;
+            profileSwitch = await WithServicesAsync((sp, ct) => sp.Get<EmbeddingModelUsageService>().CountAsync(target, [id], ct));
         });
     }
 
@@ -598,7 +598,7 @@ else
         {
             var scope = await GetScopeAsync();
             if (!scope.CanManage(original.Id)) throw new AccessDeniedException(L["CannotManageProject"]);
-            await Coordinator.EnqueueAsync(original.Id, IndexTrigger.Manual, fullRebuild, scope.DisplayName, Aborted);
+            await InBackgroundAsync(ct => Coordinator.EnqueueAsync(original.Id, IndexTrigger.Manual, fullRebuild, scope.DisplayName, ct));
         }, L["IndexingQueued", original.Name]);
         if (ok) await ReloadStatusAsync();
     }
@@ -609,7 +609,7 @@ else
         {
             var scope = await GetScopeAsync();
             if (!scope.CanManage(Id)) throw new AccessDeniedException(L["CannotManageProject"]);
-            if (!await Coordinator.CancelAsync(runId, Aborted)) throw new InvalidOperationException(L["RunNotCancellable"]);
+            if (!await InBackgroundAsync(ct => Coordinator.CancelAsync(runId, ct))) throw new InvalidOperationException(L["RunNotCancellable"]);
         }, L["RunCancelRequested"]);
         if (ok) await ReloadStatusAsync();
     }
@@ -654,7 +654,7 @@ else
     {
         try
         {
-            var info = await GitInspector.InspectAsync(folder.Path, Aborted);
+            var info = await InBackgroundAsync(ct => GitInspector.InspectAsync(folder.Path, ct));
             await InvokeAsync(() => git[folder.Id] = info);
         }
         catch (OperationCanceledException)

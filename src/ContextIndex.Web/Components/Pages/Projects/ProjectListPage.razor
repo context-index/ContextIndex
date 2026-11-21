@@ -171,7 +171,7 @@ else if (projects is not null)
         {
             var scope = await GetScopeAsync();
             if (!scope.CanManage(project.Id)) throw new AccessDeniedException(L["CannotManageProject"]);
-            await Coordinator.EnqueueAsync(project.Id, IndexTrigger.Manual, false, scope.DisplayName, Aborted);
+            await InBackgroundAsync(ct => Coordinator.EnqueueAsync(project.Id, IndexTrigger.Manual, false, scope.DisplayName, ct));
         }, L["IndexingQueued", project.Name]);
     }
 

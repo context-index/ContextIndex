@@ -71,6 +71,12 @@ public sealed record ChatMessageView
     public IReadOnlyList<ChatWebSource> WebSources { get; init; } = [];
     /// <summary>Memory notes given to the model (<c>M1</c> conversation, <c>M2</c> all conversations).</summary>
     public IReadOnlyList<ChatMemorySource> Memory { get; init; } = [];
+    /// <summary>Project data looked up by the read-only project tools (<c>D1</c>, <c>D2</c>, ...): projects in scope, statistics, entities, files, excerpts.</summary>
+    public IReadOnlyList<ChatProjectData> ProjectData { get; init; } = [];
+    /// <summary>The model's visible reasoning ("thinking"), when the conversation shows it; never a source and never given to the model again.</summary>
+    public string? Reasoning { get; init; }
+    /// <summary>How long the model reasoned before it wrote the answer (0 when it did not).</summary>
+    public int ReasoningMs { get; init; }
     /// <summary>Where each paragraph of the answer comes from (projects, web, memory, model knowledge); null for questions and older answers.</summary>
     public ChatAttribution? Attribution { get; init; }
     /// <summary>A note the user asked to remember, waiting to be accepted into the conversation's memory or dismissed.</summary>
@@ -98,6 +104,8 @@ public sealed record ChatConversationSummary(Guid Id, string Title, string? Mode
     public bool WebSearch { get; init; }
     /// <summary>The conversation's memory notes are given to the model.</summary>
     public bool MemoryEnabled { get; init; }
+    /// <summary>Models that can reason show their thinking in a collapsible panel (otherwise thinking stays off for speed).</summary>
+    public bool ShowReasoning { get; init; }
 }
 
 public sealed record ChatConversationDetails
@@ -123,6 +131,8 @@ public sealed record CreateConversationRequest
     public bool? ProjectSearch { get; init; }
     /// <summary>Use web search (null = the administrator's default; refused while web search is not enabled).</summary>
     public bool? WebSearch { get; init; }
+    /// <summary>Show the reasoning of models that can reason (null = the administrator's default).</summary>
+    public bool? ShowReasoning { get; init; }
 }
 
 /// <summary>Rates an answer: <c>up</c> (helpful), <c>down</c> (not helpful) or null/empty to remove the rating.</summary>
@@ -142,6 +152,7 @@ public sealed record UpdateConversationRequest
     public ChatGenerationOptions? Options { get; init; }
     public bool? ProjectSearch { get; init; }
     public bool? WebSearch { get; init; }
+    public bool? ShowReasoning { get; init; }
 }
 
 public sealed record AskRequest
@@ -150,6 +161,11 @@ public sealed record AskRequest
     public string Question { get; init; } = "";
     /// <summary>Replace the last answer of the conversation with a new answer to the same question.</summary>
     public bool Regenerate { get; init; }
+    /// <summary>
+    /// The user's current UI language (two-letter code). Short or ambiguous questions ("hi", "ok") are answered in it; null = the culture of the
+    /// request.
+    /// </summary>
+    public string? UiLanguage { get; init; }
 }
 
 /// <summary>A model that can be selected for a conversation.</summary>
@@ -167,6 +183,10 @@ public sealed record ChatModelOption
     public bool Remote { get; init; }
     /// <summary>Estimated memory need exceeds the available memory.</summary>
     public string? ResourceWarning { get; init; }
+    /// <summary>The model can reason before answering (its thinking can be shown).</summary>
+    public bool Reasoning { get; init; }
+    /// <summary>The model can call the read-only project tools itself (function calling); other models get the project data looked up beforehand.</summary>
+    public bool Tools { get; init; }
 }
 
 /// <summary>What the chat page needs to know before the first question.</summary>
@@ -197,6 +217,15 @@ public sealed record ChatStatus
     public ChatUserLimits Limits { get; init; } = new();
     public bool ConversationMemoryAllowed { get; init; }
     public bool UserMemoryAllowed { get; init; }
+    /// <summary>Default of "Show reasoning" for new conversations.</summary>
+    public bool DefaultShowReasoning { get; init; }
+    /// <summary>
+    /// Web search is not enabled but may be (the server configuration allows it): administrators see the disabled toggle with a link to the
+    /// chat settings; other users see nothing.
+    /// </summary>
+    public bool WebSearchCanBeEnabled { get; init; }
+    /// <summary>The read-only project tools (statistics, entities, files, excerpts) are available to answers with project search.</summary>
+    public bool ProjectTools { get; init; }
 }
 
 /// <summary>Event types of the answer stream (also the SSE <c>event:</c> names).</summary>
@@ -206,6 +235,10 @@ public static class ChatStreamEventTypes
     public const string Evidence = "evidence";
     /// <summary>Web search results (only when web search is on for the conversation).</summary>
     public const string Web = "web";
+    /// <summary>A read-only project tool was called (<see cref="ChatStreamEvent.ProjectData"/>): before the answer or by the model itself.</summary>
+    public const string Tool = "tool";
+    /// <summary>The model is reasoning; <see cref="ChatStreamEvent.Text"/> carries the thinking text when the conversation shows it.</summary>
+    public const string Reasoning = "reasoning";
     public const string Queued = "queued";
     public const string Generating = "generating";
     public const string Token = "token";
@@ -213,7 +246,7 @@ public static class ChatStreamEventTypes
     public const string Error = "error";
 }
 
-/// <summary>One event of an answer stream: started → evidence → (web) → (queued) → generating → token* → done | error.</summary>
+/// <summary>One event of an answer stream: started → (tool*) → evidence → (web) → (queued) → generating → (reasoning*) → (token | tool)* → done | error.</summary>
 public sealed record ChatStreamEvent
 {
     public required string Type { get; init; }
@@ -223,6 +256,8 @@ public sealed record ChatStreamEvent
     public IReadOnlyList<ChatEvidence>? Evidence { get; init; }
     /// <summary>Web search results (<see cref="ChatStreamEventTypes.Web"/>).</summary>
     public IReadOnlyList<ChatWebSource>? WebSources { get; init; }
+    /// <summary>The project data of a tool call (<see cref="ChatStreamEventTypes.Tool"/>).</summary>
+    public ChatProjectData? ProjectData { get; init; }
     /// <summary>Requests ahead in the queue (<see cref="ChatStreamEventTypes.Queued"/>).</summary>
     public int? QueuePosition { get; init; }
     public string? Model { get; init; }

@@ -76,14 +76,17 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
     private static readonly HashSet<string> CodeKinds = new(StringComparer.Ordinal) { "csharp", "sql", "dart" };
 
     public Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken) =>
-        GetAsync(scope, projectId, periodDays, includeDailySeries: true, cancellationToken);
+        GetAsync(scope, projectId, periodDays, includeUsageBreakdown: true, cancellationToken);
 
-    /// <param name="includeDailySeries">Compute <see cref="DashboardStatistics.SearchesPerDay"/> (the overview does not show it and skips the query).</param>
+    /// <param name="includeUsageBreakdown">
+    /// Compute <see cref="DashboardStatistics.RequestsByChannel"/>, <see cref="DashboardStatistics.McpByOperation"/> and
+    /// <see cref="DashboardStatistics.SearchesPerDay"/> (reports). The overview does not show them and skips those queries (they stay empty).
+    /// </param>
     /// <remarks>
     /// Every figure is aggregated in the database (GROUP BY / MAX / COUNT): the rows read depend on the number of projects,
     /// statuses, channels, operations, distinct durations and days, not on the length of the usage or indexing history.
     /// </remarks>
-    public async Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, bool includeDailySeries, CancellationToken cancellationToken)
+    public async Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, bool includeUsageBreakdown, CancellationToken cancellationToken)
     {
         periodDays = Math.Clamp(periodDays, 1, 365);
         var since = DateTimeOffset.UtcNow.AddDays(-periodDays);
@@ -142,7 +145,7 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
             var userId = scope.UserId;
             usageQuery = usageQuery.Where(u => (u.ProjectId != null && ids.Contains(u.ProjectId)) || (userId != null && u.UserId == userId));
         }
-        var usage = await UsageAggregation.ComputeAsync(usageQuery, includeDailySeries, cancellationToken);
+        var usage = await UsageAggregation.ComputeAsync(usageQuery, includeUsageBreakdown, cancellationToken);
         var storage = await reader.GetStorageInfoAsync(cancellationToken);
 
         return new DashboardStatistics

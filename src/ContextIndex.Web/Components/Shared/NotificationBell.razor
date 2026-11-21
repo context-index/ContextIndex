@@ -137,8 +137,13 @@
         try
         {
             scope = await Session.GetScopeAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            var latest = await services.ServiceProvider.GetRequiredService<NotificationService>().ListAsync(scope, includeResolved, null, 50, CancellationToken.None);
+            var (caller, resolved) = (scope, includeResolved);
+            // Off the circuit's dispatcher: a slow database must not hold back navigation (see CircuitWork).
+            var latest = await CircuitWork.RunAsync(async ct =>
+            {
+                await using var services = ScopeFactory.CreateAsyncScope();
+                return await services.ServiceProvider.GetRequiredService<NotificationService>().ListAsync(caller, resolved, null, 50, ct);
+            }, CancellationToken.None);
             Announce(latest);
             list = latest;
             loadFailed = false;

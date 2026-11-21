@@ -154,7 +154,7 @@ public sealed class PluginSdkTests : IDisposable
         foreach (var type in contracts) Assert.True(forwarded.Contains(type.FullName), $"{type.FullName} is not forwarded from ContextIndex.Core");
     }
 
-    private static string Manifest(string id = "acme.lines", string min = "1.0.0", string? max = null, int api = PluginSdk.ApiVersion,
+    private static string Manifest(string id = "acme.lines", string min = "0.9.0", string? max = null, int api = PluginSdk.ApiVersion,
         string capabilities = "\"content-analyzer\"", string? files = null) => $$"""
         {
           "schemaVersion": 1, "id": "{{id}}", "name": "Line counter", "version": "1.0.0", "publisher": { "name": "Acme" }, "license": "MIT",
@@ -182,7 +182,7 @@ public sealed class PluginSdkTests : IDisposable
     [Theory]
     [InlineData("99.0.0", null, PluginSdk.ApiVersion, "requires ContextIndex 99.0.0")]
     [InlineData("0.1.0", "0.2.0", PluginSdk.ApiVersion, "below 0.2.0")]
-    [InlineData("1.0.0", null, PluginSdk.ApiVersion + 1, "plugin API")]
+    [InlineData("0.9.0", null, PluginSdk.ApiVersion + 1, "plugin API")]
     public void Incompatible_plugins_are_refused_before_any_plugin_code_runs(string min, string? max, int api, string expected)
     {
         var package = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(min: min, max: max, api: api));
@@ -275,5 +275,32 @@ public sealed class PluginSdkTests : IDisposable
             PluginSdk.ApiVersion));
         _ = JsonSerializer.Serialize(manifest);
         _ = Encoding.UTF8;
+    }
+
+    /// <summary>The sample plugins declare host.minVersion 0.9.0 and must load on the first release (0.9.0-beta.1) and on 0.9.0 dev builds.</summary>
+    [Theory]
+    [InlineData("ContextIndex.Samples.ProtoAnalyzer", "0.9.0-beta.1", false)]
+    [InlineData("ContextIndex.Samples.ProtoAnalyzer", "0.9.0-dev+0123456789ab", true)]
+    [InlineData("ContextIndex.Samples.LicensedAnalyzer", "0.9.0-beta.1", false)]
+    [InlineData("ContextIndex.Samples.LicensedAnalyzer", "0.9.0-dev+0123456789ab", true)]
+    public void The_sample_plugins_load_on_the_beta_and_on_development_builds(string sample, string host, bool development)
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        var manifest = PluginManifestReader.Parse(File.ReadAllBytes(Path.Combine(root, "samples", sample, PluginSdk.ManifestFileName)), out var error);
+        Assert.Null(error);
+        Assert.Empty(PluginManifestReader.Validate(manifest!));
+        Assert.Equal("0.9.0", manifest!.Host!.MinVersion);
+        Assert.Null(PluginManifestReader.CheckCompatibility(manifest, Core.Versioning.SemanticVersion.Parse(host), development, PluginSdk.ApiVersion));
+    }
+
+    [Fact]
+    public void A_plugin_with_minVersion_0_9_0_loads_on_this_development_build()
+    {
+        var package = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(min: "0.9.0"));
+        Assert.Empty(package.ManifestErrors);
+        Assert.True(Core.Versioning.ProductInfo.Current.Semantic.IsPrerelease);
+        var loaded = Load(package);
+        Assert.Single(loaded.ContentAnalyzers);
+        loaded.Unload();
     }
 }

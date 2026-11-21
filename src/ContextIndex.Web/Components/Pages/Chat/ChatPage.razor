@@ -138,6 +138,16 @@
                                                 <span class="ci-chat-mode-card-text">@L["ChatModeWebHint", status.WebSearchProvider ?? ""]</span>
                                             </button>
                                         }
+                                        else if (WebSetupVisible)
+                                        {
+                                            <div class="ci-chat-mode-card is-setup" data-testid="chat-web-setup-mode">
+                                                <span class="ci-chat-mode-card-icon"><Icon Path="@Icons.Globe" Size="18" /></span>
+                                                <span class="ci-chat-mode-card-title">@L["ChatModeWeb"]</span>
+                                                <span class="ci-chat-mode-card-text">@L["ChatWebSetupHint"]</span>
+                                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Sliders" Href="/admin/ai-models#web-search"
+                                                        data-testid="chat-web-setup-card">@L["ChatWebSetup"]</Button>
+                                            </div>
+                                        }
                                     </div>
                                     <div class="ci-chat-suggestions" role="list" aria-label="@L["ChatSuggestions"]">
                                         @foreach (var suggestion in Suggestions)
@@ -173,7 +183,7 @@
                                 }
                                 else
                                 {
-                                    <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames" ModelName="@ModelNameOf(message.Model)"
+                                    <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames" ModelName="@ModelNameOf(message.Model)" IsAdministrator="@IsAdministrator"
                                                 CanRegenerate="@(!generating && message.Id == LastAnswerId && status.Enabled)" IsLast="@(message.Id == LastAnswerId && !generating)"
                                                 OnOpenSources="id => OpenSources(message.Id, id)" OnRegenerate="RegenerateAsync" OnFeedback="value => FeedbackAsync(message.Id, value)"
                                                 OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
@@ -182,7 +192,8 @@
                             @if (generating && pending is not null)
                             {
                                 <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" BasePath="@AnswerPath" ProjectNames="projectNames"
-                                            ModelName="@ModelNameOf(pending.Model)" />
+                                            ModelName="@ModelNameOf(pending.Model)" StreamingReasoning="@streamingReasoning" ReasoningActive="@reasoningActive" IsAdministrator="@IsAdministrator"
+                                            OnOpenSources="id => OpenSources(0, id)" />
                             }
                         </div>
                     }
@@ -245,6 +256,24 @@
                                     <button type="button" class="ci-chat-mode" aria-pressed="@(webSearch ? "true" : "false")" title="@L["ChatModeWebHint", status.WebSearchProvider ?? ""]"
                                             @onclick="ToggleWebSearchAsync" disabled="@(generating || !status.Enabled)" data-testid="chat-toggle-web">
                                         <Icon Path="@(webSearch ? Icons.Check : Icons.Globe)" Size="14" StrokeWidth="2" /><span>@L["ChatModeWeb"]</span>
+                                    </button>
+                                }
+                                else if (WebSetupVisible)
+                                {
+                                    @* Administrators see that web search exists and where to set it up; other users see nothing. *@
+                                    <button type="button" class="ci-chat-mode" aria-pressed="false" disabled aria-describedby="chat-web-setup-hint" title="@L["ChatWebSetupHint"]"
+                                            data-testid="chat-toggle-web-disabled">
+                                        <Icon Path="@Icons.Globe" Size="14" StrokeWidth="2" /><span>@L["ChatModeWeb"]</span>
+                                    </button>
+                                    <span id="chat-web-setup-hint" class="visually-hidden">@L["ChatWebSetupHint"]</span>
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders" Href="/admin/ai-models#web-search" Class="ci-chat-web-setup"
+                                            data-testid="chat-web-setup">@L["ChatWebSetup"]</Button>
+                                }
+                                @if (SelectedOption is { Reasoning: true })
+                                {
+                                    <button type="button" class="ci-chat-mode" aria-pressed="@(showReasoning ? "true" : "false")" title="@L["ChatShowReasoningHint"]"
+                                            @onclick="ToggleReasoningAsync" disabled="@(generating || !status.Enabled)" data-testid="chat-toggle-reasoning">
+                                        <Icon Path="@(showReasoning ? Icons.Check : Icons.Lightbulb)" Size="14" StrokeWidth="2" /><span>@L["ChatShowReasoning"]</span>
                                     </button>
                                 }
                             </div>
@@ -317,24 +346,49 @@
 </Drawer>
 
 <Drawer @bind-Open="optionsOpen" Title="@L["ChatOptions"]" TestId="chat-options">
-    <p class="ci-help ci-m0">@L["ChatOptionsHint"]</p>
-    <div class="ci-stack">
-        <NumberField TValue="double?" Label="@L["ChatTemperature"]" @bind-Value="temperature" Min="0" Max="2" Step="0.1" HelperText="@L["ChatTemperatureHint"]" />
-        <NumberField TValue="int?" Label="@L["ChatMaxOutputTokens"]" @bind-Value="maxOutputTokens" Min="16" Max="@Limit(status?.Limits.MaxOutputTokens, 8192)" Step="16"
-                     HelperText="@L["ChatLimitHint", status?.Limits.MaxOutputTokens ?? 0]" />
-        <NumberField TValue="int?" Label="@L["ChatContextBudget"]" @bind-Value="contextBudget" Min="256" Max="@Limit(status?.Limits.MaxContextBudgetTokens, 65536)" Step="256"
-                     HelperText="@L["ChatContextBudgetHint"]" />
-        <NumberField TValue="int?" Label="@L["ChatMaxEvidence"]" @bind-Value="maxEvidence" Min="1" Max="@Limit(status?.Limits.MaxEvidence, 30)" />
-        <NumberField TValue="int?" Label="@L["ChatHistoryTurns"]" @bind-Value="historyTurns" Min="0" Max="@Limit(status?.Limits.MaxHistoryTurns, 20)" HelperText="@L["ChatHistoryTurnsHint"]" />
-        @if (status is not null)
-        {
-            <p class="ci-help">@L["ChatDefaultsHint", Format(status.Defaults.Temperature), status.Defaults.MaxOutputTokens ?? 0, status.Defaults.ContextBudgetTokens ?? 0, status.ContextLength]</p>
-        }
-        <div class="ci-cluster">
-            <Button Variant="ButtonVariant.Ghost" OnClick="ResetOptions">@L["ChatUseDefaults"]</Button>
-            <Button Variant="ButtonVariant.Primary" OnClick="SaveOptionsAsync" data-testid="chat-options-save">@L["Save"]</Button>
+    <p class="ci-help ci-m0">@L["ChatOptionsEffectiveHint"]</p>
+    @if (status is not null)
+    {
+        <div class="ci-stack ci-chat-options">
+            <ChatOptionRow Key="temperature" Label="@L["ChatTemperature"]" Hint="@L["ChatTemperatureHint"]" Custom="@(temperature is not null)" Current="@Format(Effective.Temperature)"
+                           DefaultValue="@Format(status.Defaults.Temperature)" OnReset="() => temperature = null">
+                <NumberField TValue="double?" Label="@L["ChatTemperature"]" HideLabel="true" @bind-Value="temperature" Min="0" Max="2" Step="0.1" Placeholder="@Format(status.Defaults.Temperature)" />
+            </ChatOptionRow>
+            <ChatOptionRow Key="max-output" Label="@L["ChatMaxOutputTokens"]" Custom="@(maxOutputTokens is not null)" Current="@Number(Effective.MaxOutputTokens)"
+                           DefaultValue="@Number(status.Defaults.MaxOutputTokens)" Limit="@Number(status.Limits.MaxOutputTokens)" OnReset="() => maxOutputTokens = null">
+                <NumberField TValue="int?" Label="@L["ChatMaxOutputTokens"]" HideLabel="true" @bind-Value="maxOutputTokens" Min="16" Max="@Limit(status.Limits.MaxOutputTokens, 8192)" Step="16"
+                             Placeholder="@Number(status.Defaults.MaxOutputTokens)" />
+            </ChatOptionRow>
+            <ChatOptionRow Key="context-budget" Label="@L["ChatContextBudget"]" Hint="@L["ChatContextBudgetHint"]" Custom="@(contextBudget is not null)" Current="@Number(Effective.ContextBudgetTokens)"
+                           DefaultValue="@Number(status.Defaults.ContextBudgetTokens)" Limit="@Number(status.Limits.MaxContextBudgetTokens)" OnReset="() => contextBudget = null">
+                <NumberField TValue="int?" Label="@L["ChatContextBudget"]" HideLabel="true" @bind-Value="contextBudget" Min="256" Max="@Limit(status.Limits.MaxContextBudgetTokens, 65536)" Step="256"
+                             Placeholder="@Number(status.Defaults.ContextBudgetTokens)" />
+            </ChatOptionRow>
+            <ChatOptionRow Key="max-evidence" Label="@L["ChatMaxEvidence"]" Custom="@(maxEvidence is not null)" Current="@Number(Effective.MaxEvidence)"
+                           DefaultValue="@Number(status.Defaults.MaxEvidence)" Limit="@Number(status.Limits.MaxEvidence)" OnReset="() => maxEvidence = null">
+                <NumberField TValue="int?" Label="@L["ChatMaxEvidence"]" HideLabel="true" @bind-Value="maxEvidence" Min="1" Max="@Limit(status.Limits.MaxEvidence, 30)"
+                             Placeholder="@Number(status.Defaults.MaxEvidence)" />
+            </ChatOptionRow>
+            <ChatOptionRow Key="history" Label="@L["ChatHistoryTurns"]" Hint="@L["ChatHistoryTurnsHint"]" Custom="@(historyTurns is not null)" Current="@Number(Effective.HistoryTurns)"
+                           DefaultValue="@Number(status.Defaults.HistoryTurns)" Limit="@Number(status.Limits.MaxHistoryTurns)" OnReset="() => historyTurns = null">
+                <NumberField TValue="int?" Label="@L["ChatHistoryTurns"]" HideLabel="true" @bind-Value="historyTurns" Min="0" Max="@Limit(status.Limits.MaxHistoryTurns, 20)"
+                             Placeholder="@Number(status.Defaults.HistoryTurns)" />
+            </ChatOptionRow>
+            @if (SelectedOption is { Reasoning: true })
+            {
+                <ChatOptionRow Key="reasoning" Label="@L["ChatShowReasoning"]" Hint="@L["ChatShowReasoningHint"]" Custom="@(showReasoning != status.DefaultShowReasoning)"
+                               Current="@(showReasoning ? L["ChatOptionOn"] : L["ChatOptionOff"])" DefaultValue="@(status.DefaultShowReasoning ? L["ChatOptionOn"] : L["ChatOptionOff"])"
+                               OnReset="() => showReasoning = status.DefaultShowReasoning">
+                    <Checkbox Switch="true" Label="@L["ChatShowReasoning"]" @bind-Value="showReasoning" data-testid="chat-option-reasoning-switch" />
+                </ChatOptionRow>
+            }
+            <p class="ci-help">@L["ChatOptionsContext", Number(status.ContextLength)]</p>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="ResetOptions" data-testid="chat-options-reset">@L["ChatOptionsResetAll"]</Button>
+                <Button Variant="ButtonVariant.Primary" OnClick="SaveOptionsAsync" data-testid="chat-options-save">@L["Save"]</Button>
+            </div>
         </div>
-    </div>
+    }
 </Drawer>
 
 @code {
@@ -352,6 +406,7 @@
     private string model = "";
     private bool projectSearch;
     private bool webSearch;
+    private bool showReasoning;
     private string? question;
     private double? temperature;
     private int? maxOutputTokens;
@@ -381,6 +436,8 @@
     private bool regenerating;
     private ChatMessageView? pending;
     private string streamingText = "";
+    private string streamingReasoning = "";
+    private bool reasoningActive;
     private string? phase;
     private int? queuePosition;
     private CancellationTokenSource? stop;
@@ -394,6 +451,31 @@
                             && (!projectSearch || scopeMode == ChatScopeModes.All || selectedProjects.Count > 0);
 
     private bool MemoryAvailable => status is not null && (status.ConversationMemoryAllowed || status.UserMemoryAllowed);
+
+    private bool IsAdministrator => CurrentScope?.IsAdministrator == true;
+
+    /// <summary>Web search is not set up but could be: administrators see the disabled toggle and the way to the settings.</summary>
+    private bool WebSetupVisible => status is { WebSearchAvailable: false, WebSearchCanBeEnabled: true } && IsAdministrator;
+
+    /// <summary>The values that apply to the conversation now (its own values within the limits, else the administrator's defaults).</summary>
+    private ChatGenerationOptions Effective
+    {
+        get
+        {
+            var defaults = status?.Defaults ?? new ChatGenerationOptions();
+            var limits = status?.Limits ?? new ChatUserLimits();
+            return new ChatGenerationOptions
+            {
+                Temperature = temperature ?? defaults.Temperature,
+                MaxOutputTokens = Math.Min(maxOutputTokens ?? defaults.MaxOutputTokens ?? 0, limits.MaxOutputTokens),
+                ContextBudgetTokens = Math.Min(contextBudget ?? defaults.ContextBudgetTokens ?? 0, limits.MaxContextBudgetTokens),
+                MaxEvidence = Math.Min(maxEvidence ?? defaults.MaxEvidence ?? 0, limits.MaxEvidence),
+                HistoryTurns = Math.Min(historyTurns ?? defaults.HistoryTurns ?? 0, limits.MaxHistoryTurns),
+            };
+        }
+    }
+
+    private static string Number(int? value) => value?.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) ?? "–";
 
     private ChatModelOption? SelectedOption => status?.Models.FirstOrDefault(m => m.Ref == (string.IsNullOrEmpty(model) ? status.DefaultModel : model));
 
@@ -460,6 +542,9 @@
 
     private string? PhaseText => phase switch
     {
+        "tools" => L["ChatPhaseTools"].Value,
+        "reading" => L["ChatPhaseReading", pending is null ? 0 : pending.Evidence.Count + pending.WebSources.Count + pending.ProjectData.Count].Value,
+        "thinking" => L["ChatPhaseThinking"].Value,
         "retrieving" => L["ChatPhaseRetrieving"].Value,
         "web" => L["ChatPhaseWeb"].Value,
         "queued" => L["ChatPhaseQueued", queuePosition ?? 1].Value,
@@ -584,6 +669,7 @@
         {
             await JS.InvokeVoidAsync("ci.chat.bindComposer");
             await JS.InvokeVoidAsync("ci.chat.register", self);
+            await RestoreDraftAsync();
             if (await JS.InvokeAsync<string?>("ci.chat.getPref", "sidebar") == "collapsed")
             {
                 sidebarCollapsed = true;
@@ -624,6 +710,7 @@
         model = preferredModel;
         projectSearch = status?.DefaultProjectSearch == true && projects.Count > 0;
         webSearch = status?.DefaultWebSearch == true && status.WebSearchAvailable;
+        showReasoning = status?.DefaultShowReasoning == true;
         temperature = null;
         maxOutputTokens = contextBudget = maxEvidence = historyTurns = null;
         if (Shell.CurrentProjectId is { } current && projects.Any(p => p.Id == current))
@@ -660,6 +747,7 @@
             model = details.ModelUnavailable ? "" : details.Conversation.Model ?? "";
             projectSearch = details.Conversation.ProjectSearch;
             webSearch = details.Conversation.WebSearch && status?.WebSearchAvailable == true;
+            showReasoning = details.Conversation.ShowReasoning;
             temperature = details.Options.Temperature;
             maxOutputTokens = details.Options.MaxOutputTokens;
             contextBudget = details.Options.ContextBudgetTokens;
@@ -669,6 +757,22 @@
         });
         if (details is null) Navigation.NavigateTo("/chat");
         await ScrollToEndAsync(force: true);
+    }
+
+    /// <summary>An unsent question saved before a language switch (the page reloads in the new language) is put back into the composer.</summary>
+    private async Task RestoreDraftAsync()
+    {
+        try
+        {
+            if (await JS.InvokeAsync<string?>("ci.chat.takeDraft") is { Length: > 0 } draft && string.IsNullOrEmpty(question))
+            {
+                question = draft;
+                StateHasChanged();
+            }
+        }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
     }
 
     private void NewConversation()
@@ -714,7 +818,7 @@
         {
             details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().CreateAsync(scope, new CreateConversationRequest
             {
-                Model = model, ScopeMode = scopeMode, ProjectIds = selectedProjects, ProjectSearch = projectSearch, WebSearch = webSearch,
+                Model = model, ScopeMode = scopeMode, ProjectIds = selectedProjects, ProjectSearch = projectSearch, WebSearch = webSearch, ShowReasoning = showReasoning,
                 Options = temperature is null && maxOutputTokens is null && contextBudget is null && maxEvidence is null && historyTurns is null ? null : CurrentOptions(),
             }, ct));
             loadedConversation = details.Conversation.Id;
@@ -743,6 +847,8 @@
         regenerating = regenerate;
         phase = projectSearch ? "retrieving" : webSearch ? "web" : null;
         streamingText = "";
+        streamingReasoning = "";
+        reasoningActive = false;
         queuePosition = null;
         pending = new ChatMessageView { Id = 0, Role = ChatRoles.Assistant, Content = "", Status = "streaming", Model = SelectedOption?.Ref };
         scopeOpen = false;
@@ -764,11 +870,14 @@
             Navigation.NavigateTo($"/chat/{id}", new NavigationOptions { ReplaceHistoryEntry = true });
         var ok = await TryAsync(async () =>
         {
+            // Read on the circuit: the page's UI language, before the work moves to the thread pool.
+            var ui = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
             await ExecuteAsync(async (sp, scope, ct) =>
             {
                 var service = sp.Get<ChatService>();
-                await foreach (var item in service.AskAsync(scope, id, new AskRequest { Question = text, Regenerate = regenerate }, stop.Token))
-                    await HandleAsync(item);
+                await foreach (var item in service.AskAsync(scope, id, new AskRequest { Question = text, Regenerate = regenerate, UiLanguage = ui }, stop.Token))
+                    // The stream runs off the circuit's dispatcher (ExecuteAsync); each event updates the page on it.
+                    await InvokeAsync(() => HandleAsync(item));
             });
         });
         if (!ok)
@@ -799,22 +908,34 @@
                 if (optimistic >= 0) messages[optimistic] = stored;
                 else if (!regenerating) messages.Add(stored);
                 break;
+            case ChatStreamEventTypes.Tool when item.ProjectData is { } data:
+                pending = pending! with { ProjectData = [.. pending.ProjectData, data] };
+                if (string.IsNullOrEmpty(streamingText)) phase = "tools";
+                break;
             case ChatStreamEventTypes.Evidence:
                 pending = pending! with { Evidence = item.Evidence ?? [], Warnings = item.Warnings ?? [] };
-                phase = webSearch ? "web" : "generating";
+                phase = webSearch ? "web" : pending.Evidence.Count + pending.ProjectData.Count > 0 ? "reading" : "generating";
                 break;
             case ChatStreamEventTypes.Web:
                 pending = pending! with { WebSources = item.WebSources ?? [] };
-                phase = "generating";
+                phase = pending.Evidence.Count + pending.WebSources.Count + pending.ProjectData.Count > 0 ? "reading" : "generating";
+                break;
+            case ChatStreamEventTypes.Reasoning:
+                phase = "thinking";
+                reasoningActive = true;
+                if (item.Text is { } thought) streamingReasoning += thought;
+                if ((DateTime.UtcNow - lastRender).TotalMilliseconds < 120) return;
                 break;
             case ChatStreamEventTypes.Queued:
                 phase = "queued";
                 queuePosition = item.QueuePosition;
                 break;
             case ChatStreamEventTypes.Generating:
-                phase = "generating";
+                if (!reasoningActive) phase = "generating";
                 break;
             case ChatStreamEventTypes.Token:
+                reasoningActive = false;
+                phase = "generating";
                 streamingText += item.Text;
                 if ((DateTime.UtcNow - lastRender).TotalMilliseconds < 80) return;
                 break;
@@ -934,6 +1055,12 @@
         catch (JSDisconnectedException) { }
     }
 
+    private async Task ToggleReasoningAsync()
+    {
+        showReasoning = !showReasoning;
+        await UpdateConversationAsync(new UpdateConversationRequest { ShowReasoning = showReasoning });
+    }
+
     private async Task ToggleWebSearchAsync()
     {
         webSearch = !webSearch;
@@ -965,7 +1092,7 @@
     {
         if (details is not null)
         {
-            await UpdateConversationAsync(new UpdateConversationRequest { Options = CurrentOptions() });
+            await UpdateConversationAsync(new UpdateConversationRequest { Options = CurrentOptions(), ShowReasoning = showReasoning });
             temperature = details.Options.Temperature;
             maxOutputTokens = details.Options.MaxOutputTokens;
             contextBudget = details.Options.ContextBudgetTokens;
@@ -983,6 +1110,7 @@
         contextBudget = null;
         maxEvidence = null;
         historyTurns = null;
+        showReasoning = status?.DefaultShowReasoning == true;
     }
 
     private void StartRename()

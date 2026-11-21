@@ -147,31 +147,40 @@
         await TryAsync(async () =>
         {
             var scope = await RequireAdministratorAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            var sp = services.ServiceProvider;
-            var stopwatch = Stopwatch.StartNew();
-            var identity = sp.Get<IIdentityDb>();
-            try
+            var loaded = await WithServicesAsync(async (sp, ct) =>
             {
-                var users = await identity.Users.CountAsync(Aborted);
-                databaseOk = true;
-                databaseLatency = $"{stopwatch.ElapsedMilliseconds} ms";
-                var now = DateTimeOffset.UtcNow;
-                var keys = (await identity.ApiKeys.AsNoTracking().Where(k => k.RevokedAt == null).ToListAsync(Aborted)).Count(k => k.IsActive(now));
-                var projectsDb = sp.Get<IProjectsDb>();
-                var projects = await projectsDb.Projects.CountAsync(Aborted);
-                var folders = await projectsDb.Projects.SelectMany(p => p.Folders).CountAsync(Aborted);
-                var audit = await identity.AuditEvents.CountAsync(Aborted);
-                counts = new Counts(users, keys, projects, folders, audit);
-            }
-            catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
-            {
-                databaseOk = false;
-                databaseLatency = ex.Message;
-            }
-            var (items, _) = await sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, null, null, "error", 0, 25, Aborted);
-            errors = items;
-            sourcePolicy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
+                var stopwatch = Stopwatch.StartNew();
+                var identity = sp.Get<IIdentityDb>();
+                Counts? loadedCounts = null;
+                bool ok;
+                string latency;
+                try
+                {
+                    var users = await identity.Users.CountAsync(ct);
+                    ok = true;
+                    latency = $"{stopwatch.ElapsedMilliseconds} ms";
+                    var now = DateTimeOffset.UtcNow;
+                    var keys = (await identity.ApiKeys.AsNoTracking().Where(k => k.RevokedAt == null).ToListAsync(ct)).Count(k => k.IsActive(now));
+                    var projectsDb = sp.Get<IProjectsDb>();
+                    var projects = await projectsDb.Projects.CountAsync(ct);
+                    var folders = await projectsDb.Projects.SelectMany(p => p.Folders).CountAsync(ct);
+                    var audit = await identity.AuditEvents.CountAsync(ct);
+                    loadedCounts = new Counts(users, keys, projects, folders, audit);
+                }
+                catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
+                {
+                    ok = false;
+                    latency = ex.Message;
+                }
+                var (items, _) = await sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, null, null, "error", 0, 25, ct);
+                var policy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, ct);
+                return (Counts: loadedCounts, Ok: ok, Latency: latency, Errors: items, Policy: policy);
+            });
+            databaseOk = loaded.Ok;
+            databaseLatency = loaded.Latency;
+            if (loaded.Counts is not null) counts = loaded.Counts;
+            errors = loaded.Errors;
+            sourcePolicy = loaded.Policy;
         });
         loading = false;
     }

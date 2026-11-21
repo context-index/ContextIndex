@@ -137,6 +137,13 @@ public sealed class ChatWebSearchTests
                 case "forbidden":
                     context.Response.StatusCode = 403;
                     break;
+                case "limited":
+                    context.Response.StatusCode = 429;
+                    break;
+                case "html":
+                    context.Response.ContentType = "text/html";
+                    await context.Response.WriteAsync("<html>SearXNG</html>");
+                    break;
                 case "redirect":
                     context.Response.Redirect("http://169.254.169.254/");
                     break;
@@ -167,11 +174,34 @@ public sealed class ChatWebSearchTests
         Assert.False(request.Headers.ContainsKey("Authorization"));
 
         mode = "forbidden";
-        Assert.Contains("JSON format", (await Assert.ThrowsAsync<WebFetchException>(() => provider.SearchAsync("q", settings, CancellationToken.None))).Message, StringComparison.Ordinal);
+        var forbidden = await Assert.ThrowsAsync<WebSearchConfigurationException>(() => provider.SearchAsync("q", settings, CancellationToken.None));
+        Assert.Contains("JSON format", forbidden.Message, StringComparison.Ordinal);
+        Assert.Contains("Most public instances block it", forbidden.Message, StringComparison.Ordinal);
+        Assert.Equal(WebSearchTestStatus.JsonDisabled, forbidden.Status);
         mode = "redirect";
         Assert.Contains("not followed", (await Assert.ThrowsAsync<WebFetchException>(() => provider.SearchAsync("q", settings, CancellationToken.None))).Message, StringComparison.Ordinal);
         mode = "garbage";
         Assert.Contains("no valid JSON", (await Assert.ThrowsAsync<WebFetchException>(() => provider.SearchAsync("q", settings, CancellationToken.None))).Message, StringComparison.Ordinal);
+
+        // "Test SearXNG" in the chat settings says clearly what is wrong.
+        var service = new WebSearchService([provider], new NoFetcher(), Microsoft.Extensions.Logging.Abstractions.NullLogger<WebSearchService>.Instance);
+        mode = null;
+        var ok = await service.TestAsync(settings, CancellationToken.None);
+        Assert.Equal((WebSearchTestStatus.Ok, 1), (ok.Status, ok.Results));
+        Assert.True(ok.Success);
+        Assert.Equal("test", searxng.Requests.Last().Query);
+        foreach (var (serverMode, status) in new[] { ("forbidden", WebSearchTestStatus.JsonDisabled), ("html", WebSearchTestStatus.JsonDisabled),
+                     ("limited", WebSearchTestStatus.RateLimited), ("garbage", WebSearchTestStatus.Failed) })
+        {
+            mode = serverMode;
+            var result = await service.TestAsync(settings, CancellationToken.None);
+            Assert.Equal(status, result.Status);
+            Assert.False(result.Success);
+        }
+        var unreachable = await service.TestAsync(settings with { Endpoint = "http://127.0.0.1:9" }, CancellationToken.None);
+        Assert.Equal(WebSearchTestStatus.Unreachable, unreachable.Status);
+        Assert.Contains("127.0.0.1:9", unreachable.Message, StringComparison.Ordinal);
+        Assert.Equal(WebSearchTestStatus.Invalid, (await service.TestAsync(settings with { Endpoint = "ftp://x" }, CancellationToken.None)).Status);
     }
 
     [Fact]

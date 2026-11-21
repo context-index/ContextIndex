@@ -269,6 +269,23 @@ document.addEventListener("focusin", (event) => {
     }
 });
 
+// Switching the language keeps the current page: the link returns to the address the page has now (an interactive page may have changed it
+// after the picker was rendered, e.g. a new chat that became /chat/{id}), and an unsent chat question survives the reload.
+document.addEventListener("click", (event) => {
+    const element = event.target instanceof Element ? event.target : null;
+    const link = element?.closest("a[data-ci-langpick-item]");
+    if (!link) return;
+    try {
+        const url = new URL(link.href, location.href);
+        url.searchParams.set("returnUrl", location.pathname + location.search + location.hash);
+        link.href = url.pathname + url.search;
+    } catch { /* keep the rendered link */ }
+    const draft = document.getElementById("chat-question");
+    try {
+        if (draft instanceof HTMLTextAreaElement && draft.value.trim().length > 0) sessionStorage.setItem("ci-chat-draft", JSON.stringify({ path: location.pathname, text: draft.value }));
+    } catch { /* storage unavailable */ }
+}, true);
+
 /** Size of an element (for "fit to view"). */
 function measure(element) {
     if (!element) return { width: 0, height: 0 };
@@ -445,6 +462,16 @@ const chat = {
         try { localStorage.setItem("ci-chat-" + name, value); } catch { /* ignored */ }
     },
     focus(id) { document.getElementById(id)?.focus(); },
+    /** The unsent question saved before a language switch on this page (removed once read). */
+    takeDraft() {
+        try {
+            const value = sessionStorage.getItem("ci-chat-draft");
+            if (!value) return null;
+            sessionStorage.removeItem("ci-chat-draft");
+            const draft = JSON.parse(value);
+            return draft && draft.path === location.pathname && typeof draft.text === "string" ? draft.text.slice(0, 4000) : null;
+        } catch { return null; }
+    },
     /** Scrolls an element (e.g. the opened source cards of an answer) into view inside the log, as little as needed. */
     reveal(id) {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

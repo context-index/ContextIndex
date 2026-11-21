@@ -51,18 +51,21 @@ public sealed class OverviewQueryTests
             {
                 var statistics = sp.GetRequiredService<StatisticsService>();
                 var indexStatus = sp.GetRequiredService<IndexStatusService>();
-                return (await statistics.GetAsync(scope, null, 30, includeDailySeries: false, Ct),
+                return (await statistics.GetAsync(scope, null, 30, includeUsageBreakdown: false, Ct),
                         await statistics.GetAsync(scope, null, 30, Ct),
                         await indexStatus.GetAsync(scope, null, 0, Ct),
                         await indexStatus.GetRunsAsync(scope, null, 24, Ct));
             });
             var commands = log.Stop();
 
-            // Shape: few commands, and none reads more than a few dozen rows of the usage or run history.
+            // Shape: few commands; usage is only ever read as aggregates (GROUP BY / COUNT), and no command reads more than a few
+            // dozen rows of the usage or run history.
             Assert.True(commands.Count <= 40, $"{commands.Count} commands");
-            foreach (var command in commands.Where(c => c.Sql.Contains("ci_usage_events", StringComparison.Ordinal)))
+            var usageCommands = commands.Where(c => c.Sql.Contains("ci_usage_events", StringComparison.Ordinal)).ToList();
+            Assert.Equal(2 + 3, usageCommands.Count); // overview: latency histogram + MCP count; reports: histogram + channel/operation + days
+            foreach (var command in usageCommands)
             {
-                Assert.Contains("GROUP BY", command.Sql, StringComparison.OrdinalIgnoreCase);
+                Assert.True(command.Sql.Contains("GROUP BY", StringComparison.OrdinalIgnoreCase) || command.Sql.Contains("COUNT(*)", StringComparison.OrdinalIgnoreCase), command.Sql);
                 Assert.True(command.Rows <= 100, $"{command.Rows} rows: {command.Sql}");
             }
             foreach (var command in commands.Where(c => c.Sql.Contains("ci_index_runs", StringComparison.Ordinal)))
@@ -83,9 +86,6 @@ public sealed class OverviewQueryTests
                 Assert.Equal(Math.Round(searches.Average(s => s.DurationMs), 1), stats.SearchAverageMs);
                 Assert.Equal(durations[Math.Min(durations.Length - 1, (int)Math.Ceiling(durations.Length * 0.95) - 1)], stats.SearchP95Ms);
                 Assert.Equal(mcp.Count, stats.McpRequests);
-                Assert.Equal(mcp.GroupBy(e => e.Operation[5..]).ToDictionary(g => g.Key, g => (long)g.Count()), stats.McpByOperation.ToDictionary(c => c.Name, c => c.Count));
-                Assert.Equal(period.GroupBy(e => e.Channel).ToDictionary(g => g.Key, g => (long)g.Count()), stats.RequestsByChannel.ToDictionary(c => c.Name, c => c.Count));
-                Assert.True(stats.RequestsByChannel.Zip(stats.RequestsByChannel.Skip(1)).All(p => p.First.Count >= p.Second.Count));
 
                 var readable = Projects.Where(scope.CanRead).ToList();
                 var visibleRuns = runs.Where(r => readable.Contains(r.ProjectId)).ToList();
@@ -104,7 +104,13 @@ public sealed class OverviewQueryTests
                 }
                 Assert.Equal(readable.Count, stats.PerProject.Count);
             }
+            // The breakdown is computed for reports only (the overview does not show it).
             Assert.Empty(overview.SearchesPerDay);
+            Assert.Empty(overview.McpByOperation);
+            Assert.Empty(overview.RequestsByChannel);
+            Assert.Equal(mcp.GroupBy(e => e.Operation[5..]).ToDictionary(g => g.Key, g => (long)g.Count()), reports.McpByOperation.ToDictionary(c => c.Name, c => c.Count));
+            Assert.Equal(period.GroupBy(e => e.Channel).ToDictionary(g => g.Key, g => (long)g.Count()), reports.RequestsByChannel.ToDictionary(c => c.Name, c => c.Count));
+            Assert.True(reports.RequestsByChannel.Zip(reports.RequestsByChannel.Skip(1)).All(p => p.First.Count >= p.Second.Count));
             var expectedDays = searches.GroupBy(s => DateOnly.FromDateTime(s.Timestamp.UtcDateTime)).OrderBy(g => g.Key)
                 .Select(g => new DailyPoint(g.Key, g.Count(), Math.Round(g.Average(x => x.DurationMs), 1))).ToList();
             Assert.Equal(expectedDays, reports.SearchesPerDay);
@@ -144,6 +150,28 @@ public sealed class OverviewQueryTests
                 .Select(u => UsageDbFunctions.UtcDayNumber(u.Timestamp)).ToListAsync(Ct);
         });
         Assert.Equal(instants.Select(t => DateOnly.FromDateTime(t.UtcDateTime).DayNumber), days);
+    }
+
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Ordinal_prefix_test_is_case_sensitive_and_exact(TestDatabase database)
+    {
+        await using var env = await TestEnvironment.CreateAsync(database: database);
+        string[] operations = ["tool:search_knowledge", "tool:", "TOOL:get_entity", "Tool:x", "tool", "toolbox", "tool;x", "tool9", "search", "xtool:a", "tool:ü"];
+        var (constant, parameter) = await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IReportsDb>();
+            db.UsageEvents.AddRange(operations.Select(o => new UsageEvent { Channel = "prefix", Operation = o }));
+            await db.SaveChangesAsync(Ct);
+            var rows = db.UsageEvents.AsNoTracking().Where(u => u.Channel == "prefix");
+            var prefix = "tool:";
+            return (await rows.Where(u => UsageDbFunctions.StartsWithOrdinal(u.Operation, "tool:")).Select(u => u.Operation).OrderBy(o => o).ToListAsync(Ct),
+                    await rows.Where(u => UsageDbFunctions.StartsWithOrdinal(u.Operation, prefix)).Select(u => u.Operation).OrderBy(o => o).ToListAsync(Ct));
+        });
+        var expected = operations.Where(o => o.StartsWith("tool:", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(expected, constant.Order(StringComparer.Ordinal));
+        Assert.Equal(expected, parameter.Order(StringComparer.Ordinal));
     }
 
     private static async Task<(List<UsageEvent> Events, List<IndexRun> Runs)> SeedAsync(TestEnvironment env)

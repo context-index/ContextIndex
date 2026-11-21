@@ -123,6 +123,33 @@ public sealed class UpdateCheckTests
         Assert.Contains(UpdateWarnings.MajorUpgrade, major.Warnings);
     }
 
+    /// <summary>The first release is the prerelease 0.9.0-beta.1 (docs/VERSIONING.md, "Version plan").</summary>
+    [Fact]
+    public void The_first_beta_is_offered_later_betas_on_the_prerelease_channel_and_the_stable_release_on_both()
+    {
+        var installed = ProductInfo.Parse("0.9.0-beta.1+abcdef1", "prerelease", null, null, null);
+        var betas = new UpdateCheckState
+        {
+            Success = true,
+            Releases = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(ReleasesJson(("v0.9.0-beta.2", true, false, ""), ("v0.9.0-beta.1", true, false, ""))), ["github.com"]).Releases,
+        };
+        Assert.False(UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Stable }, betas, true, Repository, DeploymentKind.Direct).UpdateAvailable);
+        var prerelease = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Prerelease }, betas, true, Repository, DeploymentKind.Direct);
+        Assert.True(prerelease.UpdateAvailable);
+        Assert.Equal("0.9.0-beta.2", prerelease.Latest!.Version);
+        Assert.DoesNotContain(UpdateWarnings.InstalledNotPublished, prerelease.Warnings);
+
+        var stable = new UpdateCheckState
+        {
+            Success = true,
+            Releases = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(ReleasesJson(("v0.9.0", false, false, ""), ("v0.9.0-beta.1", true, false, ""))), ["github.com"]).Releases,
+        };
+        var final = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Stable }, stable, true, Repository, DeploymentKind.Direct);
+        Assert.True(final.UpdateAvailable);
+        Assert.Equal("0.9.0", final.Latest!.Version);
+        Assert.DoesNotContain(UpdateWarnings.MajorUpgrade, final.Warnings);
+    }
+
     [Fact]
     public async Task Conditional_requests_reuse_the_cached_releases()
     {

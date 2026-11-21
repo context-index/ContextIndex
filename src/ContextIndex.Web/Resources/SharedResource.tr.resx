@@ -3296,4 +3296,146 @@
   <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>Sistemin varsayılan modeli</value></data>
   <data name="SupportScanQr" xml:space="preserve"><value>Telefonunuzla tarayın</value></data>
   <data name="SupportQrAlt" xml:space="preserve"><value>{0} için QR kodu</value></data>
+  <data name="ChatPhaseTools" xml:space="preserve"><value>Proje verileri aranıyor</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>{0} kaynak okunuyor</value></data>
+  <data name="ChatPhaseThinking" xml:space="preserve"><value>Düşünüyor</value></data>
+  <data name="ChatReasoning" xml:space="preserve"><value>Düşünme</value></data>
+  <data name="ChatReasoningThinking" xml:space="preserve"><value>Düşünüyor…</value></data>
+  <data name="ChatReasoningDone" xml:space="preserve"><value>{0} düşündü</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Düşünmeyi göster</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Düşünebilen modeller yanıt vermeden önce görünür şekilde düşünür (daha yavaş); düşünme ayrı bir panelde gösterilir, asla yanıtın içinde değil. Kapalı: hız için düşünme kapalı kalır.</value></data>
+  <data name="ChatToolCalls" xml:space="preserve"><value>Aranan proje verileri</value></data>
+  <data name="ChatToolListProjects" xml:space="preserve"><value>Projelerin listelendi ({0})</value></data>
+  <data name="ChatToolStatistics" xml:space="preserve"><value>{0} için istatistikler arandı</value></data>
+  <data name="ChatToolEntities" xml:space="preserve"><value>{1} içinde {0} arandı</value></data>
+  <data name="ChatToolEntitiesAll" xml:space="preserve"><value>Tüm projelerde {0} arandı</value></data>
+  <data name="ChatToolFiles" xml:space="preserve"><value>{1} içinde “{0}” dosyaları arandı</value></data>
+  <data name="ChatToolFilesAll" xml:space="preserve"><value>Tüm projelerde “{0}” dosyaları arandı</value></data>
+  <data name="ChatToolRead" xml:space="preserve"><value>{1} içinde {0} okundu</value></data>
+  <data name="ChatToolReadAll" xml:space="preserve"><value>{0} okundu</value></data>
+  <data name="ChatToolUnknown" xml:space="preserve"><value>{0} çağrıldı</value></data>
+  <data name="ChatToolFailed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="ChatToolByQuestion" xml:space="preserve"><value>Sorunuz için arandı</value></data>
+  <data name="ChatToolByModel" xml:space="preserve"><value>Model tarafından istendi</value></data>
+  <data name="ChatToolContext" xml:space="preserve"><value>Kapsamdaki projeler</value></data>
+  <data name="ChatSourcesProjectData" xml:space="preserve"><value>Proje verileri ({0})</value></data>
+  <data name="ChatOriginData" xml:space="preserve"><value>Proje verileri</value></data>
+  <data name="ChatOriginDataHint" xml:space="preserve"><value>Salt okunur araçların projelerinizin dizininde bulduğu kesin sayılar ve listeler</value></data>
+  <data name="ChatWebSetup" xml:space="preserve"><value>Web aramasını kur</value></data>
+  <data name="ChatWebSetupHint" xml:space="preserve"><value>Web araması henüz kurulmadı. Yöneticiler sohbet ayarlarında bir SearXNG örneğiyle etkinleştirir.</value></data>
+  <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>SearXNG örneği JSON biçimini engelliyor.</value></data>
+  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>Çoğu genel örnek bunu engeller. search.formats: [html, json] ile yerel bir SearXNG çalıştırın (sohbet ayarlarındaki kurulum kılavuzuna bakın) ve adresini girin.</value></data>
+  <data name="ChatWebAskAdmin" xml:space="preserve"><value>Bir yöneticiden web araması ayarlarını kontrol etmesini isteyin.</value></data>
+  <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Bu değerler şu anda bu sohbet için geçerlidir. “Varsayılan” değerler yöneticinin ayarlarını izler; yöneticinin sınırları içinde kendi değerinizi kullanmak için bir değeri değiştirin.</value></data>
+  <data name="ChatOptionDefault" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="ChatOptionCustom" xml:space="preserve"><value>Özel</value></data>
+  <data name="ChatOptionDefaultValue" xml:space="preserve"><value>Varsayılan: {0}</value></data>
+  <data name="ChatOptionLimit" xml:space="preserve"><value>sınır: {0}</value></data>
+  <data name="ChatOptionReset" xml:space="preserve"><value>Varsayılana sıfırla</value></data>
+  <data name="ChatOptionsResetAll" xml:space="preserve"><value>Tümünü varsayılana sıfırla</value></data>
+  <data name="ChatOptionsContext" xml:space="preserve"><value>Modelin bağlam penceresi: {0} token (istem ve yanıt).</value></data>
+  <data name="ChatOptionOn" xml:space="preserve"><value>Açık</value></data>
+  <data name="ChatOptionOff" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="ChatRange365d" xml:space="preserve"><value>365 gün</value></data>
+  <data name="NavChatAnalytics" xml:space="preserve"><value>Yapay zekâ sohbet analizi</value></data>
+  <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>Tüm kullanıcıların model ve güne göre sohbetleri, soruları ve tokenları - soru veya yanıt metni olmadan.</value></data>
+  <data name="NavMyUsage" xml:space="preserve"><value>Kullanımım</value></data>
+  <data name="MyUsageSubtitle" xml:space="preserve"><value>Kendi yapay zekâ sohbeti ve MCP kullanımınız. Burada başkalarının verileri gösterilmez.</value></data>
+  <data name="MyUsageChat" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
+  <data name="MyUsageMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="MyUsageMcpHint" xml:space="preserve"><value>API anahtarlarınızın, OAuth istemcilerinizin ve oturumlarınızın MCP araç çağrıları (döndürülen metnin tahmini tokenları).</value></data>
+  <data name="MyUsageMcpTokens" xml:space="preserve"><value>Token (tahmini)</value></data>
+  <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>MCP istemcilerine döndürülen metin, token başına yaklaşık 4 karakter</value></data>
+  <data name="MyUsageMcpByClient" xml:space="preserve"><value>API anahtarı ve OAuth istemcisine göre</value></data>
+  <data name="MyUsageMcpClient" xml:space="preserve"><value>Anahtar veya istemci</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>Oturum açılmış oturum</value></data>
+  <data name="ChatUsageConversations" xml:space="preserve"><value>Sohbetler</value></data>
+  <data name="ChatUsageQuestions" xml:space="preserve"><value>Sorular</value></data>
+  <data name="ChatUsageTokens" xml:space="preserve"><value>Token</value></data>
+  <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} istem · {1} yanıt</value></data>
+  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>İstem tokenları</value></data>
+  <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>Yanıt tokenları</value></data>
+  <data name="ChatUsageSpeed" xml:space="preserve"><value>Hız</value></data>
+  <data name="ChatUsageLatency" xml:space="preserve"><value>Yanıt süresi</value></data>
+  <data name="ChatUsageLatencyHint" xml:space="preserve"><value>p95 {0} · ilk token {1}</value></data>
+  <data name="ChatUsageErrors" xml:space="preserve"><value>Hatalar</value></data>
+  <data name="ChatUsageStopped" xml:space="preserve"><value>{0} durduruldu</value></data>
+  <data name="ChatUsageFeedback" xml:space="preserve"><value>Yararlı / yararsız</value></data>
+  <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>Yanıtların değerlendirmeleri</value></data>
+  <data name="ChatUsageTools" xml:space="preserve"><value>Araç çağrıları</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} web araması</value></data>
+  <data name="ChatUsageUsers" xml:space="preserve"><value>Etkin kullanıcılar</value></data>
+  <data name="ChatUsageEmpty" xml:space="preserve"><value>Bu dönemde sohbet kullanımı yok</value></data>
+  <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Yapay zekâ sohbetinin her yanıtı burada sayılır (token, süre, değerlendirme), metni olmadan.</value></data>
+  <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Zaman içinde tokenlar</value></data>
+  <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Zaman içinde sorular ve hatalar</value></data>
+  <data name="ChatUsageByModel" xml:space="preserve"><value>Modele göre</value></data>
+  <data name="ChatUsageByUser" xml:space="preserve"><value>Kullanıcıya göre</value></data>
+  <data name="ChatUsageAllModels" xml:space="preserve"><value>Tüm modeller</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>{0} ile {1} arası. Kullanım verileri {2} gün saklanır (kullanım saklama süresi).</value></data>
+  <data name="AiContextWindow" xml:space="preserve"><value>Bağlam penceresi</value></data>
+  <data name="AiHfFilters" xml:space="preserve"><value>Filtreler</value></data>
+  <data name="AiHfSort" xml:space="preserve"><value>Sırala</value></data>
+  <data name="AiHfSortDownloads" xml:space="preserve"><value>İndirmeler</value></data>
+  <data name="AiHfSortLikes" xml:space="preserve"><value>Beğeniler</value></data>
+  <data name="AiHfSortUpdated" xml:space="preserve"><value>Son güncellenen</value></data>
+  <data name="AiHfSortTrending" xml:space="preserve"><value>Trend olan</value></data>
+  <data name="AiHfMinParams" xml:space="preserve"><value>Parametre en az</value></data>
+  <data name="AiHfMaxParams" xml:space="preserve"><value>Parametre en çok</value></data>
+  <data name="AiHfQuantization" xml:space="preserve"><value>Nicemleme</value></data>
+  <data name="AiHfAnyQuantization" xml:space="preserve"><value>Herhangi bir nicemleme</value></data>
+  <data name="AiHfMaxFileSize" xml:space="preserve"><value>Dosya boyutu en çok</value></data>
+  <data name="AiHfLanguage" xml:space="preserve"><value>Dil</value></data>
+  <data name="AiHfAnyLanguage" xml:space="preserve"><value>Herhangi bir dil</value></data>
+  <data name="AiHfTask" xml:space="preserve"><value>Görev</value></data>
+  <data name="AiHfTaskChat" xml:space="preserve"><value>Sohbet ve talimat modelleri</value></data>
+  <data name="AiHfTaskAny" xml:space="preserve"><value>Herhangi bir GGUF modeli</value></data>
+  <data name="AiHfFitsMemory" xml:space="preserve"><value>Bu makinenin belleğine sığar</value></data>
+  <data name="AiHfMemoryAvailable" xml:space="preserve"><value>Sunucu için {0} bellek kullanılabilir</value></data>
+  <data name="AiHfPermissive" xml:space="preserve"><value>Yalnızca serbest lisanslar</value></data>
+  <data name="AiHfPermissiveHint" xml:space="preserve"><value>Kullanım kısıtlaması olmayan Apache-2.0, MIT, BSD ve benzeri lisanslar</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{1} sonuçtan {0} tanesi filtrelere uyuyor</value></data>
+  <data name="AiHfChatBadge" xml:space="preserve"><value>Sohbet</value></data>
+  <data name="AiHfPermissiveBadge" xml:space="preserve"><value>Serbest · {0}</value></data>
+  <data name="AiHfRestrictedHint" xml:space="preserve"><value>Lisansı okuyun: ticari kullanımı kısıtlayabilir veya koşulların kabulünü gerektirebilir.</value></data>
+  <data name="AiHfArchitecture" xml:space="preserve"><value>Mimari</value></data>
+  <data name="AiHfContext" xml:space="preserve"><value>{0} token</value></data>
+  <data name="AiHfDownloadsLikes" xml:space="preserve"><value>İndirme · beğeni</value></data>
+  <data name="AiHfDownloadsLikesValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="AiHfUpdated" xml:space="preserve"><value>Güncellendi</value></data>
+  <data name="AiHfEstimate" xml:space="preserve"><value>Bu makinede ({0})</value></data>
+  <data name="AiHfEstimatedRam" xml:space="preserve"><value>≈ {0} dosya, {1} bellek</value></data>
+  <data name="AiHfEstimatedSpeed" xml:space="preserve"><value>≈ {0} token/s</value></data>
+  <data name="AiHfSpeedMeasured" xml:space="preserve"><value>Bu makinedeki yerel modelin ölçülen hızından tahmin edildi</value></data>
+  <data name="AiHfSpeedHeuristic" xml:space="preserve"><value>Bir CPU için kaba tahmin (bu makinede henüz yanıt ölçülmedi)</value></data>
+  <data name="AiHfTooLarge" xml:space="preserve"><value>Çok büyük</value></data>
+  <data name="AiHfVariants" xml:space="preserve"><value>Nicemlemeler</value></data>
+  <data name="AiHfLanguages" xml:space="preserve"><value>Diller: {0}</value></data>
+  <data name="AiHfDetails" xml:space="preserve"><value>Dosyalar ve ayrıntılar</value></data>
+  <data name="AiHfOpenOnHub" xml:space="preserve"><value>Hugging Face'te aç</value></data>
+  <data name="AiHfModelCard" xml:space="preserve"><value>Model kartı</value></data>
+  <data name="AiHfBaseModel" xml:space="preserve"><value>Temel model</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Yeni sohbetlerde düşünmeyi göster</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Düşünebilen modeller (Qwen3) katlanabilir bir panelde görünür şekilde düşünür; daha yavaş. Kullanıcılar sohbet başına değiştirir.</value></data>
+  <data name="AiProjectTools" xml:space="preserve"><value>Proje araçları</value></data>
+  <data name="AiProjectToolsHint" xml:space="preserve"><value>“Projelerim” ile yanıtlar salt okunur proje verilerine bakabilir: kapsamdaki projeler, istatistikler (türe göre dosyalar, sınıflar, tablolar, ...), varlıklar, dosya listeleri ve dosya alıntıları. Her çağrı proje bazında yetkilendirilir.</value></data>
+  <data name="AiProjectToolsDisk" xml:space="preserve"><value>Diskteki kaynak klasörlerini de oku</value></data>
+  <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Tüm türlerdeki dosyaları sayar ve dizinlenmemiş dosyalardan alıntılar gösterir: salt okunur, yalnızca kayıtlı yerel klasörlerde, yol politikası uygulanır, gizli dosyalar reddedilir, dosya başına en çok 1 MB.</value></data>
+  <data name="AiReasoningBudget" xml:space="preserve"><value>Düşünme bütçesi (token)</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Bir sohbet düşünmeyi gösterdiğinde modelin düşünebileceği ek tokenlar</value></data>
+  <data name="AiWebTest" xml:space="preserve"><value>SearXNG'yi test et</value></data>
+  <data name="AiWebTestJsonHint" xml:space="preserve"><value>Çoğu genel örnek JSON biçimini engeller; yerel bir örnek çalıştırın (yukarıdaki kılavuza bakın).</value></data>
+  <data name="AiWebGuideTitle" xml:space="preserve"><value>Yerel bir SearXNG örneği kur</value></data>
+  <data name="AiWebGuidePublic" xml:space="preserve"><value>Genel SearXNG örnekleri genellikle JSON API'sini engeller (HTTP 403) ve otomatik istekleri sınırlar. Bu makinedeki özel bir örnek güvenilir çalışır ve SearXNG bunları arama motorlarına iletene kadar soruları yerel tutar.</value></data>
+  <data name="AiWebGuideStep1" xml:space="preserve"><value>JSON biçimi açık, sınırlayıcı kapalı ve kendi gizli anahtarınızla searxng/settings.yml oluşturun:</value></data>
+  <data name="AiWebGuideStep2" xml:space="preserve"><value>SearXNG'yi yalnızca bu makineye bağlı başlatın (Docker; başka herhangi bir kurulum da olur):</value></data>
+  <data name="AiWebGuideStep3" xml:space="preserve"><value>JSON API'sinin yanıt verdiğini kontrol edin:</value></data>
+  <data name="AiWebGuideStep4" xml:space="preserve"><value>Aşağıya URL olarak http://127.0.0.1:8888 girin, “SearXNG'yi test et”e basın, ardından web aramasını etkinleştirip kaydedin.</value></data>
+  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>SearXNG örneği JSON biçimini reddetti (HTTP 403). Çoğu genel örnek bunu engeller: search.formats: [html, json] ile yerel bir örnek çalıştırın (sohbet ayarlarındaki web araması kurulumuna bakın).</value></data>
+  <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>SearXNG örneği isteği reddetti (HTTP 429, sınırlayıcı). Özel bir örnek için server.limiter: false ayarlayın.</value></data>
+  <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>SearXNG JSON biçiminde yanıt veriyor: test sorgusu için {0} sonuç.</value></data>
+  <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>SearXNG JSON biçiminde yanıt veriyor ancak test sorgusu için sonuç döndürmedi; arama motorlarını kontrol edin.</value></data>
+  <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>{0} adresindeki SearXNG'ye ulaşılamıyor: {1}</value></data>
+  <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>SearXNG testi başarısız oldu: {0}</value></data>
+  <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>Model bir yanıtın izin verdiğinden fazla proje verisi istedi; yanıt şimdiye kadar aranan verileri kullanıyor.</value></data>
 </root>

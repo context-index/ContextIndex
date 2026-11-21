@@ -6,7 +6,7 @@ namespace ContextIndex.Modules.Chat.Rag;
 public sealed record QuestionAnalysis(string Language, string RetrievalQuery, IReadOnlyList<string> Identifiers);
 
 /// <summary>
-/// Light-weight question analysis: language (English, German or other; the model answers in the question's language either way),
+/// Light-weight question analysis: language (<see cref="ReplyLanguage.Detect"/>; "other" when it is not clearly identifiable),
 /// a retrieval query without question words, and identifiers (CamelCase, snake_case, dotted names, file names) for the relationship
 /// expansion.
 /// </summary>
@@ -28,14 +28,8 @@ public static partial class QuestionAnalyzer
     public static QuestionAnalysis Analyze(string question)
     {
         var words = Word().Matches(question).Select(m => m.Value).ToList();
-        int de = 0, en = 0;
-        foreach (var word in words)
-        {
-            if (German.Contains(word)) de++;
-            if (English.Contains(word)) en++;
-        }
-        if (question.Any(c => c is 'ä' or 'ö' or 'ü' or 'ß' or 'Ä' or 'Ö' or 'Ü')) de += 2;
-        var language = de == 0 && en == 0 ? "other" : de > en ? "de" : "en";
+        // The language of the question when it is clearly identifiable (any language, ReplyLanguage); "other" when it is not.
+        var language = ReplyLanguage.Detect(question) ?? "other";
 
         var kept = words.Where(w => !German.Contains(w) && !English.Contains(w)).ToList();
         var retrieval = kept.Count >= 1 ? string.Join(' ', kept) : question;

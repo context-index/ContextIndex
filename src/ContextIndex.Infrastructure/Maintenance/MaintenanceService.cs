@@ -43,6 +43,9 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
             usage, audit, diagnostics, vectors);
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.Chat.Conversations.ChatRetentionService>() is { } chat)
             await chat.PurgeAsync(now, cancellationToken);
+        // Chat analytics follow the usage retention (they hold no text).
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.Chat.Analytics.ChatAnalyticsService>() is { } chatAnalytics)
+            await chatAnalytics.PurgeAsync(usageCutoff, cancellationToken);
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.Monitoring.MonitoringMaintenance>() is { } monitoring)
         {
             var cleaned = await monitoring.RunAsync(cancellationToken);

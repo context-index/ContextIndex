@@ -234,7 +234,7 @@
         directions = [new("both", L["DirectionBoth"]), new("outgoing", L["GxOutgoing"]), new("incoming", L["GxIncoming"])];
         await TryAsync(async () =>
         {
-            var settings = await SettingsStore.GetAsync(Aborted);
+            var settings = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
             maxDepth = settings.GraphMaxDepth;
             defaultDepth = Math.Clamp(Math.Min(2, settings.GraphDefaultDepth), 1, maxDepth);
             maxNodeLimit = settings.GraphMaxNodeLimit;

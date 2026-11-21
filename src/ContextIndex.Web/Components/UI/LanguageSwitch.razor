@@ -1,5 +1,6 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<SharedResource> L
+@implements IDisposable
 @* Language picker: a disclosure (<details>) with the flag and short code of the current language; the list shows flag and
    native name of every UI language as links to /culture/set (sets the culture cookie and returns to the current page), so it
    also works on static pages and without script. ci.js adds arrow keys, Home/End, Escape and closing on outside clicks.
@@ -33,6 +34,13 @@
 
 @code {
     [Parameter] public string? Class { get; set; }
+
+    // The links return to the current address: re-render when an interactive page changes it (a new chat becomes /chat/{id}).
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 
     private static UiLanguage Current => UiLanguages.Current;
 

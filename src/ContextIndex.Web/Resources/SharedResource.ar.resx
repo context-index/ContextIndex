@@ -3296,4 +3296,146 @@
   <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>النموذج الافتراضي للنظام</value></data>
   <data name="SupportScanQr" xml:space="preserve"><value>امسح الرمز بهاتفك</value></data>
   <data name="SupportQrAlt" xml:space="preserve"><value>رمز QR لـ {0}</value></data>
+  <data name="ChatPhaseTools" xml:space="preserve"><value>جارٍ البحث في بيانات المشروع</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>جارٍ قراءة {0} مصادر</value></data>
+  <data name="ChatPhaseThinking" xml:space="preserve"><value>جارٍ التفكير</value></data>
+  <data name="ChatReasoning" xml:space="preserve"><value>التفكير</value></data>
+  <data name="ChatReasoningThinking" xml:space="preserve"><value>يفكّر…</value></data>
+  <data name="ChatReasoningDone" xml:space="preserve"><value>فكّر لمدة {0}</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>إظهار التفكير</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>النماذج القادرة على التفكير تفكر بشكل مرئي قبل الإجابة (أبطأ)؛ يظهر التفكير في لوحة منفصلة ولا يدخل في الإجابة أبدًا. عند الإيقاف: يبقى التفكير متوقفًا لزيادة السرعة.</value></data>
+  <data name="ChatToolCalls" xml:space="preserve"><value>بيانات المشروع التي تم البحث عنها</value></data>
+  <data name="ChatToolListProjects" xml:space="preserve"><value>تم عرض مشاريعك ({0})</value></data>
+  <data name="ChatToolStatistics" xml:space="preserve"><value>تم البحث عن إحصائيات {0}</value></data>
+  <data name="ChatToolEntities" xml:space="preserve"><value>تم البحث عن {0} في {1}</value></data>
+  <data name="ChatToolEntitiesAll" xml:space="preserve"><value>تم البحث عن {0} في كل المشاريع</value></data>
+  <data name="ChatToolFiles" xml:space="preserve"><value>تم البحث عن الملفات «{0}» في {1}</value></data>
+  <data name="ChatToolFilesAll" xml:space="preserve"><value>تم البحث عن الملفات «{0}» في كل المشاريع</value></data>
+  <data name="ChatToolRead" xml:space="preserve"><value>تمت قراءة {0} في {1}</value></data>
+  <data name="ChatToolReadAll" xml:space="preserve"><value>تمت قراءة {0}</value></data>
+  <data name="ChatToolUnknown" xml:space="preserve"><value>تم استدعاء {0}</value></data>
+  <data name="ChatToolFailed" xml:space="preserve"><value>فشل</value></data>
+  <data name="ChatToolByQuestion" xml:space="preserve"><value>تم البحث من أجل سؤالك</value></data>
+  <data name="ChatToolByModel" xml:space="preserve"><value>طلبه النموذج</value></data>
+  <data name="ChatToolContext" xml:space="preserve"><value>المشاريع ضمن النطاق</value></data>
+  <data name="ChatSourcesProjectData" xml:space="preserve"><value>بيانات المشروع ({0})</value></data>
+  <data name="ChatOriginData" xml:space="preserve"><value>بيانات المشروع</value></data>
+  <data name="ChatOriginDataHint" xml:space="preserve"><value>أرقام وقوائم دقيقة بحثت عنها أدوات للقراءة فقط في فهرس مشاريعك</value></data>
+  <data name="ChatWebSetup" xml:space="preserve"><value>إعداد البحث على الويب</value></data>
+  <data name="ChatWebSetupHint" xml:space="preserve"><value>لم يتم إعداد البحث على الويب بعد. يفعّله المسؤولون باستخدام مثيل SearXNG في إعدادات الدردشة.</value></data>
+  <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>مثيل SearXNG يحظر تنسيق JSON.</value></data>
+  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>معظم المثيلات العامة تحظره. شغّل SearXNG محليًا مع search.formats: [html, json] (راجع دليل الإعداد في إعدادات الدردشة) وأدخل عنوانه.</value></data>
+  <data name="ChatWebAskAdmin" xml:space="preserve"><value>اطلب من المسؤول التحقق من إعدادات البحث على الويب.</value></data>
+  <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>تنطبق هذه القيم على هذه المحادثة الآن. القيم «الافتراضية» تتبع إعدادات المسؤول؛ غيّر قيمة لاستخدام قيمتك الخاصة ضمن حدود المسؤول.</value></data>
+  <data name="ChatOptionDefault" xml:space="preserve"><value>افتراضي</value></data>
+  <data name="ChatOptionCustom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="ChatOptionDefaultValue" xml:space="preserve"><value>الافتراضي: {0}</value></data>
+  <data name="ChatOptionLimit" xml:space="preserve"><value>الحد: {0}</value></data>
+  <data name="ChatOptionReset" xml:space="preserve"><value>إعادة إلى الافتراضي</value></data>
+  <data name="ChatOptionsResetAll" xml:space="preserve"><value>إعادة الكل إلى الافتراضي</value></data>
+  <data name="ChatOptionsContext" xml:space="preserve"><value>نافذة سياق النموذج: {0} رمز (الطلب والإجابة).</value></data>
+  <data name="ChatOptionOn" xml:space="preserve"><value>مُفعّل</value></data>
+  <data name="ChatOptionOff" xml:space="preserve"><value>مُعطّل</value></data>
+  <data name="ChatRange365d" xml:space="preserve"><value>365 يومًا</value></data>
+  <data name="NavChatAnalytics" xml:space="preserve"><value>تحليلات دردشة الذكاء الاصطناعي</value></data>
+  <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>المحادثات والأسئلة والرموز لجميع المستخدمين لكل نموذج ويوم - دون أي نص للأسئلة أو الإجابات.</value></data>
+  <data name="NavMyUsage" xml:space="preserve"><value>استخدامي</value></data>
+  <data name="MyUsageSubtitle" xml:space="preserve"><value>استخدامك الخاص لدردشة الذكاء الاصطناعي وMCP. لا تُعرض هنا بيانات أي شخص آخر.</value></data>
+  <data name="MyUsageChat" xml:space="preserve"><value>دردشة الذكاء الاصطناعي</value></data>
+  <data name="MyUsageMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="MyUsageMcpHint" xml:space="preserve"><value>استدعاءات أدوات MCP لمفاتيح API وعملاء OAuth والجلسات الخاصة بك (الرموز المقدّرة للنص المُعاد).</value></data>
+  <data name="MyUsageMcpTokens" xml:space="preserve"><value>الرموز (تقديريًا)</value></data>
+  <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>النص المُعاد إلى عملاء MCP، نحو 4 أحرف لكل رمز</value></data>
+  <data name="MyUsageMcpByClient" xml:space="preserve"><value>حسب مفتاح API وعميل OAuth</value></data>
+  <data name="MyUsageMcpClient" xml:space="preserve"><value>المفتاح أو العميل</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>جلسة مسجّلة الدخول</value></data>
+  <data name="ChatUsageConversations" xml:space="preserve"><value>المحادثات</value></data>
+  <data name="ChatUsageQuestions" xml:space="preserve"><value>الأسئلة</value></data>
+  <data name="ChatUsageTokens" xml:space="preserve"><value>الرموز</value></data>
+  <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} طلب · {1} إجابة</value></data>
+  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>رموز الطلب</value></data>
+  <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>رموز الإجابة</value></data>
+  <data name="ChatUsageSpeed" xml:space="preserve"><value>السرعة</value></data>
+  <data name="ChatUsageLatency" xml:space="preserve"><value>زمن الإجابة</value></data>
+  <data name="ChatUsageLatencyHint" xml:space="preserve"><value>p95 {0} · أول رمز {1}</value></data>
+  <data name="ChatUsageErrors" xml:space="preserve"><value>الأخطاء</value></data>
+  <data name="ChatUsageStopped" xml:space="preserve"><value>{0} أُوقفت</value></data>
+  <data name="ChatUsageFeedback" xml:space="preserve"><value>مفيد / غير مفيد</value></data>
+  <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>تقييمات الإجابات</value></data>
+  <data name="ChatUsageTools" xml:space="preserve"><value>استدعاءات الأدوات</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} عمليات بحث على الويب</value></data>
+  <data name="ChatUsageUsers" xml:space="preserve"><value>المستخدمون النشطون</value></data>
+  <data name="ChatUsageEmpty" xml:space="preserve"><value>لا يوجد استخدام للدردشة في هذه الفترة</value></data>
+  <data name="ChatUsageEmptyHint" xml:space="preserve"><value>تُحتسب هنا كل إجابة من دردشة الذكاء الاصطناعي (الرموز والوقت والتقييمات) دون نصها.</value></data>
+  <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>الرموز عبر الزمن</value></data>
+  <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>الأسئلة والأخطاء عبر الزمن</value></data>
+  <data name="ChatUsageByModel" xml:space="preserve"><value>حسب النموذج</value></data>
+  <data name="ChatUsageByUser" xml:space="preserve"><value>حسب المستخدم</value></data>
+  <data name="ChatUsageAllModels" xml:space="preserve"><value>كل النماذج</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>من {0} إلى {1}. تُحفظ بيانات الاستخدام لمدة {2} يومًا (مدة الاحتفاظ بالاستخدام).</value></data>
+  <data name="AiContextWindow" xml:space="preserve"><value>نافذة السياق</value></data>
+  <data name="AiHfFilters" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="AiHfSort" xml:space="preserve"><value>الترتيب حسب</value></data>
+  <data name="AiHfSortDownloads" xml:space="preserve"><value>التنزيلات</value></data>
+  <data name="AiHfSortLikes" xml:space="preserve"><value>الإعجابات</value></data>
+  <data name="AiHfSortUpdated" xml:space="preserve"><value>المحدّثة مؤخرًا</value></data>
+  <data name="AiHfSortTrending" xml:space="preserve"><value>الرائجة</value></data>
+  <data name="AiHfMinParams" xml:space="preserve"><value>المعاملات من</value></data>
+  <data name="AiHfMaxParams" xml:space="preserve"><value>المعاملات حتى</value></data>
+  <data name="AiHfQuantization" xml:space="preserve"><value>التكميم</value></data>
+  <data name="AiHfAnyQuantization" xml:space="preserve"><value>أي تكميم</value></data>
+  <data name="AiHfMaxFileSize" xml:space="preserve"><value>حجم الملف حتى</value></data>
+  <data name="AiHfLanguage" xml:space="preserve"><value>اللغة</value></data>
+  <data name="AiHfAnyLanguage" xml:space="preserve"><value>أي لغة</value></data>
+  <data name="AiHfTask" xml:space="preserve"><value>المهمة</value></data>
+  <data name="AiHfTaskChat" xml:space="preserve"><value>نماذج الدردشة والتعليمات</value></data>
+  <data name="AiHfTaskAny" xml:space="preserve"><value>أي نموذج GGUF</value></data>
+  <data name="AiHfFitsMemory" xml:space="preserve"><value>يتسع في ذاكرة هذا الجهاز</value></data>
+  <data name="AiHfMemoryAvailable" xml:space="preserve"><value>{0} من الذاكرة متاحة للخادم</value></data>
+  <data name="AiHfPermissive" xml:space="preserve"><value>التراخيص المتساهلة فقط</value></data>
+  <data name="AiHfPermissiveHint" xml:space="preserve"><value>Apache-2.0 وMIT وBSD وتراخيص مماثلة دون قيود على الاستخدام</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{0} من {1} نتيجة تطابق عوامل التصفية</value></data>
+  <data name="AiHfChatBadge" xml:space="preserve"><value>دردشة</value></data>
+  <data name="AiHfPermissiveBadge" xml:space="preserve"><value>متساهل · {0}</value></data>
+  <data name="AiHfRestrictedHint" xml:space="preserve"><value>اقرأ الترخيص: قد يقيّد الاستخدام التجاري أو يتطلب قبول شروط.</value></data>
+  <data name="AiHfArchitecture" xml:space="preserve"><value>البنية</value></data>
+  <data name="AiHfContext" xml:space="preserve"><value>{0} رمز</value></data>
+  <data name="AiHfDownloadsLikes" xml:space="preserve"><value>التنزيلات · الإعجابات</value></data>
+  <data name="AiHfDownloadsLikesValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="AiHfUpdated" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="AiHfEstimate" xml:space="preserve"><value>على هذا الجهاز ({0})</value></data>
+  <data name="AiHfEstimatedRam" xml:space="preserve"><value>≈ ملف {0}، ذاكرة {1}</value></data>
+  <data name="AiHfEstimatedSpeed" xml:space="preserve"><value>≈ {0} رمز/ث</value></data>
+  <data name="AiHfSpeedMeasured" xml:space="preserve"><value>تقدير من السرعة المقاسة للنموذج المحلي على هذا الجهاز</value></data>
+  <data name="AiHfSpeedHeuristic" xml:space="preserve"><value>تقدير تقريبي لمعالج (لم تُقَس أي إجابة على هذا الجهاز بعد)</value></data>
+  <data name="AiHfTooLarge" xml:space="preserve"><value>كبير جدًا</value></data>
+  <data name="AiHfVariants" xml:space="preserve"><value>التكميمات</value></data>
+  <data name="AiHfLanguages" xml:space="preserve"><value>اللغات: {0}</value></data>
+  <data name="AiHfDetails" xml:space="preserve"><value>الملفات والتفاصيل</value></data>
+  <data name="AiHfOpenOnHub" xml:space="preserve"><value>فتح على Hugging Face</value></data>
+  <data name="AiHfModelCard" xml:space="preserve"><value>بطاقة النموذج</value></data>
+  <data name="AiHfBaseModel" xml:space="preserve"><value>النموذج الأساسي</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>إظهار التفكير في المحادثات الجديدة</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>النماذج القادرة على التفكير (Qwen3) تفكر بشكل مرئي في لوحة قابلة للطي؛ أبطأ. يغيّره المستخدمون لكل محادثة.</value></data>
+  <data name="AiProjectTools" xml:space="preserve"><value>أدوات المشروع</value></data>
+  <data name="AiProjectToolsHint" xml:space="preserve"><value>مع «مشاريعي» يمكن للإجابات البحث في بيانات المشروع للقراءة فقط: المشاريع ضمن النطاق والإحصائيات (الملفات حسب النوع، الأصناف، الجداول، ...) والكيانات وقوائم الملفات ومقتطفات الملفات. يُفوَّض كل استدعاء لكل مشروع.</value></data>
+  <data name="AiProjectToolsDisk" xml:space="preserve"><value>قراءة مجلدات المصدر على القرص أيضًا</value></data>
+  <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>يعدّ الملفات من جميع الأنواع ويعرض مقتطفات من الملفات غير المفهرسة: للقراءة فقط، وداخل المجلدات المحلية المسجلة فقط، مع تطبيق سياسة المسارات، ورفض الملفات السرية، وبحد أقصى 1 ميغابايت لكل ملف.</value></data>
+  <data name="AiReasoningBudget" xml:space="preserve"><value>ميزانية التفكير (رموز)</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>رموز إضافية يمكن للنموذج التفكير بها عندما تُظهر المحادثة التفكير</value></data>
+  <data name="AiWebTest" xml:space="preserve"><value>اختبار SearXNG</value></data>
+  <data name="AiWebTestJsonHint" xml:space="preserve"><value>معظم المثيلات العامة تحظر تنسيق JSON؛ شغّل مثيلًا محليًا (راجع الدليل أعلاه).</value></data>
+  <data name="AiWebGuideTitle" xml:space="preserve"><value>إعداد مثيل SearXNG محلي</value></data>
+  <data name="AiWebGuidePublic" xml:space="preserve"><value>عادةً ما تحظر مثيلات SearXNG العامة واجهة JSON (HTTP 403) وتحدّ من الطلبات الآلية. المثيل الخاص على هذا الجهاز يعمل بشكل موثوق ويُبقي الأسئلة محلية حتى يمررها SearXNG إلى محركات البحث.</value></data>
+  <data name="AiWebGuideStep1" xml:space="preserve"><value>أنشئ searxng/settings.yml مع تفعيل تنسيق JSON وإيقاف المحدِّد ومفتاح سري خاص بك:</value></data>
+  <data name="AiWebGuideStep2" xml:space="preserve"><value>شغّل SearXNG مربوطًا بهذا الجهاز فقط (Docker؛ أي تثبيت آخر يعمل أيضًا):</value></data>
+  <data name="AiWebGuideStep3" xml:space="preserve"><value>تحقّق من أن واجهة JSON تستجيب:</value></data>
+  <data name="AiWebGuideStep4" xml:space="preserve"><value>أدخل http://127.0.0.1:8888 كعنوان أدناه، واضغط «اختبار SearXNG»، ثم فعّل البحث على الويب واحفظ.</value></data>
+  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>رفض مثيل SearXNG تنسيق JSON (HTTP 403). معظم المثيلات العامة تحظره: شغّل مثيلًا محليًا مع search.formats: [html, json] (راجع إعداد البحث على الويب في إعدادات الدردشة).</value></data>
+  <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>رفض مثيل SearXNG الطلب (HTTP 429، المحدِّد). لمثيل خاص اضبط server.limiter: false.</value></data>
+  <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>يستجيب SearXNG بتنسيق JSON: {0} نتيجة لاستعلام الاختبار.</value></data>
+  <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>يستجيب SearXNG بتنسيق JSON لكنه لم يُرجع نتائج لاستعلام الاختبار؛ تحقّق من محركات البحث فيه.</value></data>
+  <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>لا يمكن الوصول إلى SearXNG على {0}: {1}</value></data>
+  <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>فشل اختبار SearXNG: {0}</value></data>
+  <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>طلب النموذج بيانات مشروع أكثر مما تسمح به إجابة واحدة؛ تستخدم الإجابة البيانات التي تم البحث عنها حتى الآن.</value></data>
 </root>

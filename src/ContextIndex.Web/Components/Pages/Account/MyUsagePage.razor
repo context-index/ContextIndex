@@ -1,0 +1,138 @@
+@page "/account/usage"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Chat.Analytics
+@using ContextIndex.Modules.Identity
+@using ContextIndex.Modules.Monitoring
+@using ContextIndex.Modules.Monitoring.Analytics
+@using ContextIndex.Web.Components.Shared.Chat
+@* "My usage" for every signed-in user: the user's own AI chat usage (tokens, questions, speed, ratings, tool calls) and own MCP usage (tool calls
+   through the user's API keys and OAuth clients). Only the caller's own data is ever loaded: the user id comes from the session, never from
+   the page. *@
+
+<PageTitle>@L["NavMyUsage"] · ContextIndex</PageTitle>
+
+<div class="ci-page" data-testid="my-usage-page">
+    <PageHeader Title="@L["NavMyUsage"]" Subtitle="@L["MyUsageSubtitle"]">
+        @if (tab == ChatTab)
+        {
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@($"/api/v1/chat/usage.csv?range={range}")" Download="" data-testid="my-usage-export">@L["ExportCsv"]</Button>
+        }
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
+
+    <Card>
+        <div class="ci-analytics-filters" data-testid="my-usage-filters">
+            <div class="ci-analytics-range">
+                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="ChatUsageRanges.Options(L)" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+            </div>
+        </div>
+    </Card>
+
+    <Tabs Label="@L["NavMyUsage"]" Active="@tab" ActiveChanged="t => tab = t">
+        <TabPanel Key="@ChatTab" Title="@L["MyUsageChat"]" Icon="@Icons.Chat">
+            @if (chat is null)
+            {
+                <Card><Skeleton Lines="5" /></Card>
+            }
+            else
+            {
+                <p class="ci-xs ci-muted" data-testid="my-usage-period">@L["ChatUsagePeriod", Ui.Date(chat.From), Ui.Date(chat.To), retentionDays]</p>
+                <ChatUsageView Report="chat" />
+            }
+        </TabPanel>
+        <TabPanel Key="@McpTab" Title="@L["MyUsageMcp"]" Icon="@Icons.Terminal">
+            @if (mcp is null)
+            {
+                <Card><Skeleton Lines="5" /></Card>
+            }
+            else
+            {
+                <div class="ci-stack" data-testid="my-mcp-usage">
+                    <p class="ci-help ci-m0">@L["MyUsageMcpHint"]</p>
+                    <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px">
+                        <StatTile Label="@L["Requests"]" Value="@MonitoringUi.Number(mcp.Tools.Totals.Requests)" Icon="@Icons.Terminal" data-testid="my-mcp-requests" />
+                        <StatTile Label="@L["ErrorRate"]" Value="@MonitoringUi.Percent(mcp.Tools.Totals.ErrorRatePercent)" Icon="@Icons.Warning" />
+                        <StatTile Label="@L["LatencyP95"]" Value="@MonitoringUi.Ms(mcp.Tools.Totals.P95Ms)" Icon="@Icons.Timer" />
+                        <StatTile Label="@L["MyUsageMcpTokens"]" Value="@MonitoringUi.Number(mcp.Tools.Totals.EstimatedTokens)" Icon="@Icons.Layers" Hint="@L["MyUsageMcpTokensHint"]" />
+                    </div>
+                    <RequestAnalyticsView Analytics="mcp.Tools" GroupTitle="@L["GroupBy_operation"]" ShowTokens="true" ShowCallers="false" />
+                    <Section Title="@L["MyUsageMcpByClient"]" Level="3" Flush="true" data-testid="my-mcp-by-client">
+                        <DataTable Items="mcp.ByClient" Caption="@L["MyUsageMcpByClient"]" Dense="true" MinWidth="520px" PageSize="10" PageSizeOptions="@([10, 25])">
+                            <HeaderContent>
+                                <SortHeader Title="@L["MyUsageMcpClient"]" SortBy="g => g.Key" />
+                                <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
+                                <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" />
+                                <SortHeader Title="@L["MyUsageMcpTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" />
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td><span class="ci-mono ci-small ci-break">@CallerLabel(context.Key)</span></td>
+                                <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
+                                <td class="ci-num">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
+                                <td class="ci-num">@MonitoringUi.Number(context.Stats.EstimatedTokens)</td>
+                            </RowTemplate>
+                            <EmptyContent><span class="ci-muted ci-small">@L["NoData"]</span></EmptyContent>
+                        </DataTable>
+                    </Section>
+                </div>
+            }
+        </TabPanel>
+    </Tabs>
+</div>
+
+@code {
+    private const string ChatTab = "chat";
+    private const string McpTab = "mcp";
+    private const string DefaultRange = "30d";
+    private string tab = ChatTab;
+    private string range = DefaultRange;
+    private ChatUsageReport? chat;
+    private McpAnalytics? mcp;
+    private Dictionary<string, string> keyNames = new(StringComparer.OrdinalIgnoreCase);
+    private bool loading;
+    private int retentionDays;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await TryAsync(async () =>
+        {
+            retentionDays = (await QueryAsync((sp, _, ct) => sp.Get<ISettingsStore>().GetAsync(ct))).UsageRetentionDays;
+            // The caller's own keys only (ListAsync without "all").
+            keyNames = (await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().ListAsync(scope, false, ct)))
+                .ToDictionary(k => k.Id.ToString("D"), k => $"{k.Name} ({k.Prefix}…)", StringComparer.OrdinalIgnoreCase);
+        });
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var period = range;
+        await TryAsync(async () =>
+        {
+            chat = await QueryAsync((sp, scope, ct) => sp.Get<ChatAnalyticsService>().GetAsync(scope, new ChatUsageQuery { Range = period, OwnOnly = true }, ct));
+            // MCP: the request buckets of this user (API keys and OAuth tokens carry the owner's user id); the range of the MCP analytics.
+            mcp = await QueryAsync(async (sp, scope, ct) =>
+            {
+                var requests = sp.Get<RequestAnalyticsService>();
+                await requests.FlushPendingAsync(ct);
+                return await requests.GetMcpAsync(new RequestQuery { Range = period == "365d" ? "90d" : period, UserId = scope.UserId ?? "-", MaxGroups = 100 }, ct);
+            });
+        });
+        loading = false;
+    }
+
+    private async Task SetAsync(Action apply)
+    {
+        apply();
+        await LoadAsync();
+    }
+
+    private string CallerLabel(string key) =>
+        key.StartsWith("api-key:", StringComparison.Ordinal) ? L["CallerApiKey", keyNames.GetValueOrDefault(key["api-key:".Length..]) ?? key["api-key:".Length..]]
+        : key.StartsWith("oauth-client:", StringComparison.Ordinal) ? L["CallerOAuthClient", key["oauth-client:".Length..]]
+        : key.StartsWith("user:", StringComparison.Ordinal) ? L["MyUsageMcpSession"]
+        : key;
+}

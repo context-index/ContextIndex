@@ -226,10 +226,17 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
             Assert.Equal(ids.Order(), response.Results.Select(r => r.ProjectId).Distinct().Order());
             Assert.InRange(pool.Snapshot().Count(d => d.Provider == StorageProviderKind.PostgreSql && d.Connected), 0, 2);
         }
-        var databases = (await Task.WhenAll(ids.Select(id => DatabasesAsync(env, id)))).SelectMany(d => d).Select(d => d.Location).ToList();
+        var projectDatabases = (await Task.WhenAll(ids.Select(id => DatabasesAsync(env, id)))).SelectMany(d => d).ToList();
+        var databases = projectDatabases.Select(d => d.Location).ToList();
+        // Every project database pool is bounded by PostgresMaxPoolSizePerDatabase (default 5).
+        var poolSize = new Infrastructure.Configuration.ProjectStorageOptions().PostgresMaxPoolSizePerDatabase;
+        Assert.Equal(5, poolSize);
+        using (var lease = await pool.AcquireAsync(projectDatabases.First(d => d.Provider == StorageProviderKind.PostgreSql), Ct))
+            Assert.Equal(poolSize, new NpgsqlConnectionStringBuilder(((Infrastructure.PostgreSql.PostgresKnowledgeStore)lease.Store).DataSource.ConnectionString).MaxPoolSize);
         var connections = await server.ScalarAsync<long>(
             $"SELECT COUNT(*) FROM pg_stat_activity WHERE datname IN ({string.Join(",", databases.Select(d => "'" + d + "'"))})");
-        Assert.InRange(connections, 0, 2 * (4 + 1));
+        // Connection budget (docs/DATABASE.md): PostgresMaxOpenDatabases × (pool size + 1 schema owner connection).
+        Assert.InRange(connections, 0, 2 * (poolSize + 1));
     }
 
     private const Core.Indexing.IndexRunStatus IndexRunStatusSucceeded = Core.Indexing.IndexRunStatus.Succeeded;

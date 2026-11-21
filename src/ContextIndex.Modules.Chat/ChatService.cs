@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -10,6 +13,7 @@ using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Rag;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Chat.Tools;
 using ContextIndex.Modules.Chat.Web;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Projects;
@@ -29,8 +33,11 @@ namespace ContextIndex.Modules.Chat;
 /// All sources are delimited untrusted data in the prompt; the shared model runtime (queue, timeout, stop) streams the answer; citations are
 /// validated and every paragraph is attributed to its origin (project, web, memory, model knowledge); the message is stored with its sources,
 /// attribution and metrics. Nothing relevant in the projects is not a refusal: the answer comes from the model and is labelled as such.
-/// Sources are only read; no tools are offered to the model; a conversation model that is no longer active falls back to the default model
-/// with a visible notice (never silently).
+/// read-only project tools (projects in scope, statistics, entities, files, excerpts): looked up before the answer when the question asks for
+/// project data, and offered to models that call tools themselves; every call is authorized per project and its result is untrusted data;
+/// reasoning models think visibly only when the conversation shows it (never mixed into the answer, never a source).
+/// The answer language follows <see cref="ReplyLanguage"/>. Sources are only read; a conversation model that is no longer active falls back to
+/// the default model with a visible notice (never silently).
 /// </summary>
 public sealed class ChatService(
     IChatDb db,
@@ -43,7 +50,8 @@ public sealed class ChatService(
     IUsageRecorder usage,
     ILogger<ChatService> logger,
     IChatModelStore? modelStore = null,
-    WebSearchService? webSearch = null)
+    WebSearchService? webSearch = null,
+    ProjectKnowledgeTools? tools = null)
 {
     public const int MaxQuestionLength = 4000;
     public const int MaxTitleLength = 200;
@@ -86,6 +94,9 @@ public sealed class ChatService(
             WebSearchHost = web && Uri.TryCreate(settings.WebSearch.Endpoint, UriKind.Absolute, out var endpoint) ? endpoint.Authority : null,
             PreferredModel = preferred, Limits = settings.Limits,
             ConversationMemoryAllowed = settings.ConversationMemoryAllowed, UserMemoryAllowed = settings.UserMemoryAllowed,
+            DefaultShowReasoning = settings.DefaultShowReasoning,
+            WebSearchCanBeEnabled = !web && options.WebSearchAllowed && webSearch is not null,
+            ProjectTools = settings.ProjectTools && tools is not null,
         };
     }
 
@@ -116,6 +127,7 @@ public sealed class ChatService(
             UserId = userId, Title = title, Model = NullIfEmpty(request.Model), ScopeMode = mode, ProjectIdsJson = JsonSerializer.Serialize(projects, Json),
             OptionsJson = request.Options is null ? null : JsonSerializer.Serialize(Clamp(request.Options, settings), Json),
             ProjectSearch = request.ProjectSearch ?? (mode != ChatScopeModes.All || settings.DefaultProjectSearch), WebSearch = web,
+            ShowReasoning = request.ShowReasoning ?? settings.DefaultShowReasoning,
         };
         db.ChatConversations.Add(conversation);
         if (request.Model is not null) await RememberModelAsync(userId, conversation.Model, cancellationToken);
@@ -162,6 +174,7 @@ public sealed class ChatService(
             conversation.WebSearch = web;
         }
         if (request.Options is not null) conversation.OptionsJson = JsonSerializer.Serialize(Clamp(request.Options, settings), Json);
+        if (request.ShowReasoning is { } showReasoning) conversation.ShowReasoning = showReasoning;
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return await GetAsync(scope, id, cancellationToken);
@@ -257,6 +270,8 @@ public sealed class ChatService(
         var message = await db.ChatMessages.FirstOrDefaultAsync(m => m.ConversationId == id && m.Id == messageId && m.Role == ChatRoles.Assistant, cancellationToken)
                       ?? throw new NotFoundException(ServiceMessages.ChatConversationNotFound);
         message.Feedback = value;
+        // The analytics keep the rating (without any text).
+        foreach (var record in await db.ChatUsage.Where(u => u.MessageId == messageId).ToListAsync(cancellationToken)) record.Feedback = value;
         await db.SaveChangesAsync(cancellationToken);
         return View(message, scope);
     }
@@ -339,6 +354,8 @@ public sealed class ChatService(
     public async IAsyncEnumerable<ChatStreamEvent> AskAsync(AccessScope scope, Guid conversationId, AskRequest request,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        // The caller's UI culture (Blazor circuit or HTTP request): short or ambiguous questions are answered in it.
+        var uiLanguage = ReplyLanguage.Normalize(request.UiLanguage) ?? ReplyLanguage.Normalize(CultureInfo.CurrentUICulture.Name);
         var question = (request.Question ?? "").Trim();
         if (!request.Regenerate && question.Length is 0 or > MaxQuestionLength)
             throw ValidationException.For(nameof(AskRequest.Question), ServiceMessages.ChatQuestionLength);
@@ -384,6 +401,7 @@ public sealed class ChatService(
             var effective = settings.Effective(Options(conversation));
             var history = await HistoryAsync(scope, conversationId, effective.HistoryTurns!.Value, regenerated?.Id, cancellationToken);
             var questionMessage = regenerated;
+            var firstAnswer = !await db.ChatMessages.AnyAsync(m => m.ConversationId == conversationId && m.Role == ChatRoles.Assistant, cancellationToken);
             if (questionMessage is null)
             {
                 questionMessage = new ChatMessage { ConversationId = conversationId, Role = ChatRoles.User, Content = question, Status = ChatMessageStatus.Complete };
@@ -398,12 +416,59 @@ public sealed class ChatService(
             };
 
             var analysis = QuestionAnalyzer.Analyze(question);
+            // Language rule: an explicit request of this or an earlier question, else the question's clear language, else the UI language.
+            var questionId = questionMessage.Id;
+            var earlier = await db.ChatMessages.AsNoTracking()
+                .Where(m => m.ConversationId == conversationId && m.Role == ChatRoles.User && m.Id < questionId)
+                .OrderByDescending(m => m.Id).Select(m => m.Content).Take(50).ToListAsync(cancellationToken);
+            string language;
+            try { language = ReplyLanguage.Resolve(question, earlier, uiLanguage).Language; }
+            catch (RegexMatchTimeoutException) { language = uiLanguage ?? "en"; }
             var catalogEntry = model.Provider == "local" && modelStore?.Find(model.Name) is { CatalogId: { } catalogId }
                 ? ChatModelCatalog.Find(catalogId, options.AdditionalCatalog) : null;
+            var capabilities = backend.Capabilities(model);
+            var showReasoning = capabilities.Reasoning && conversation.ShowReasoning;
             Func<string, int> count = text => backend.CountTokens(model, text);
 
             // Memory notes the user saved (conversation, and optionally all conversations).
             var memory = await MemoryForPromptAsync(conversation, settings, count, warnings, cancellationToken);
+
+            // Read-only project tools: the projects in scope (always with project search), and the project data the question asks for.
+            var projectData = new List<ChatProjectData>();
+            IReadOnlyList<ProjectInScope> inScope = [];
+            var plan = ToolPlan.None;
+            var toolsEnabled = projectSearch && settings.ProjectTools && tools is not null && projects.Count > 0;
+            if (toolsEnabled)
+            {
+                try
+                {
+                    inScope = await tools!.DescribeScopeAsync(scope, projects, generation.Token);
+                    plan = ProjectQuestionRouter.Plan(question, inScope);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "The project tools for conversation {Conversation} are unavailable", conversationId);
+                    inScope = [];
+                }
+            }
+            if (inScope.Count > 0)
+            {
+                var listed = new ToolResult(ChatTools.ListProjects, ProjectKnowledgeTools.ScopeText(inScope))
+                {
+                    ResultCount = inScope.Count, ProjectIds = inScope.Select(p => p.Id).ToList(), Arguments = "{}",
+                };
+                var scopeData = ToData(listed, projectData.Count + 1, plan.AsksForProjects ? ChatToolTriggers.Question : ChatToolTriggers.Context, count);
+                projectData.Add(scopeData);
+                if (plan.AsksForProjects)
+                    yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = scopeData };
+                foreach (var call in plan.Calls)
+                {
+                    var result = await tools!.ExecuteAsync(scope, inScope, call.Tool, call.Arguments, settings.ProjectToolsReadDisk, generation.Token);
+                    var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Question, count);
+                    projectData.Add(data);
+                    yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = data };
+                }
+            }
 
             // Project search: nothing found (or a failed search) is not a refusal - the model answers and the answer is labelled.
             var evidence = new List<ChatEvidence>();
@@ -413,7 +478,10 @@ public sealed class ChatService(
                 try
                 {
                     var retrieval = await retriever.RetrieveAsync(scope, question, analysis, projects,
-                        new RetrievalLimits(effective.MaxEvidence!.Value, effective.ContextBudgetTokens!.Value, settings.RelationshipExpansion, count), generation.Token);
+                        new RetrievalLimits(effective.MaxEvidence!.Value, effective.ContextBudgetTokens!.Value, settings.RelationshipExpansion, count)
+                        {
+                            Broad = plan.AsksForProjects,
+                        }, generation.Token);
                     evidence.AddRange(retrieval.Evidence);
                     warnings.AddRange(retrieval.Warnings);
                 }
@@ -422,7 +490,7 @@ public sealed class ChatService(
                     logger.LogWarning(ex, "Retrieval for conversation {Conversation} failed", conversationId);
                     warnings.Add(ServiceMessages.Format(ServiceMessages.ChatRetrievalFailed, SafeErrors.MessageFor(ex)));
                 }
-                if (evidence.Count == 0)
+                if (evidence.Count == 0 && projectData.Count(d => d.Trigger != ChatToolTriggers.Context) == 0)
                 {
                     noProjectEvidence = true;
                     warnings.Add(ServiceMessages.ChatNoProjectEvidence);
@@ -447,54 +515,85 @@ public sealed class ChatService(
             }
 
             var anySources = evidence.Count > 0 || webSources.Count > 0;
+            var offerTools = toolsEnabled && inScope.Count > 0 && capabilities.Tools;
             var suffix = (anySources && catalogEntry?.CitationReminder == true ? PromptBuilder.CitationReminder(evidence.Count > 0, webSources.Count > 0) : "")
-                         + (catalogEntry?.PromptSuffix ?? "");
-            var messages = FitPrompt(question, analysis.Language, evidence, webSources, memory, projectSearch, web, history, suffix, settings, effective,
-                count, warnings);
+                         + (catalogEntry?.PromptSuffix ?? "")
+                         // Hybrid reasoning models (Qwen3): thinking only when the conversation shows it; otherwise off for speed.
+                         + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
+            var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
+            var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offerTools ? ProjectKnowledgeTools.Definitions : null, projectSearch,
+                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
-            // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models.
-            var temperature = !anySources && Options(conversation).Temperature is null && catalogEntry?.ChatTemperature is { } chatTemperature
-                ? chatTemperature : effective.Temperature!.Value;
+            // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
+            var ownTemperature = Options(conversation).Temperature is not null;
+            var temperature = !ownTemperature && showReasoning && catalogEntry?.ReasoningTemperature is { } reasoningTemperature ? reasoningTemperature
+                : !anySources && !ownTemperature && catalogEntry?.ChatTemperature is { } chatTemperature ? chatTemperature : effective.Temperature!.Value;
+            var topP = showReasoning ? catalogEntry?.ReasoningTopP ?? catalogEntry?.TopP : catalogEntry?.TopP;
             var stats = new GenerationStats();
             var channel = Channel.CreateUnbounded<ChatStreamEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
             var answer = new StringBuilder();
+            var reasoning = new StringBuilder();
             var firstTokenMs = 0;
+            long reasoningStartMs = -1, reasoningEndMs = -1;
+            var reasoningAnnounced = false;
+            var toolRoundsExhausted = false;
             Exception? failure = null;
             var producer = Task.Run(async () =>
             {
-                var filter = new ThinkFilter();
                 try
                 {
                     var generating = false;
-                    await foreach (var token in runtime.GenerateAsync(new GenerationRequest
-                                       {
-                                           Model = model, Messages = messages, Temperature = temperature, MaxOutputTokens = effective.MaxOutputTokens!.Value,
-                                           TopP = catalogEntry?.TopP, TopK = catalogEntry?.TopK, MinP = catalogEntry?.MinP, RepeatPenalty = catalogEntry?.RepeatPenalty,
-                                           Settings = settings, CorrelationId = conversationId.ToString("N"),
-                                       }, stats,
-                                       position => channel.Writer.WriteAsync(new ChatStreamEvent
-                                           { Type = ChatStreamEventTypes.Queued, ConversationId = conversationId, QueuePosition = position }, generation.Token).AsTask(),
-                                       generation.Token))
+                    var turn = messages.ToList();
+                    for (var round = 0; ; round++)
                     {
-                        if (!generating)
+                        var splitter = new ModelOutputSplitter();
+                        var roundStats = new GenerationStats();
+                        await foreach (var token in runtime.GenerateAsync(new GenerationRequest
+                                           {
+                                               Model = model, Messages = turn, Temperature = temperature, MaxOutputTokens = effective.MaxOutputTokens!.Value + reasoningTokens,
+                                               TopP = topP, TopK = catalogEntry?.TopK, MinP = catalogEntry?.MinP, RepeatPenalty = catalogEntry?.RepeatPenalty,
+                                               Settings = settings, CorrelationId = conversationId.ToString("N"), Thinking = capabilities.Reasoning ? showReasoning : null,
+                                           }, roundStats,
+                                           position => channel.Writer.WriteAsync(new ChatStreamEvent
+                                               { Type = ChatStreamEventTypes.Queued, ConversationId = conversationId, QueuePosition = position }, generation.Token).AsTask(),
+                                           generation.Token))
                         {
-                            generating = true;
-                            await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Generating, ConversationId = conversationId, Model = modelText },
+                            if (!generating)
+                            {
+                                generating = true;
+                                await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Generating, ConversationId = conversationId, Model = modelText },
+                                    CancellationToken.None);
+                            }
+                            await EmitAsync(splitter.Push(token), splitter.Reasoning);
+                        }
+                        await EmitAsync(splitter.Flush(), false);
+                        stats.PromptTokens += roundStats.PromptTokens;
+                        stats.CompletionTokens += roundStats.CompletionTokens;
+                        stats.LoadMs += roundStats.LoadMs;
+                        if (splitter.ToolCalls.Count == 0 || !offerTools) break;
+                        if (round >= MaxToolRounds)
+                        {
+                            toolRoundsExhausted = true;
+                            break;
+                        }
+                        // The model called tools: run them (read-only, authorized), give the results back and let it continue.
+                        var results = new List<ChatProjectData>();
+                        var calls = new StringBuilder();
+                        foreach (var raw in splitter.ToolCalls.Take(MaxToolCallsPerRound))
+                        {
+                            var (name, arguments) = ParseToolCall(raw);
+                            var result = name is null
+                                ? new ToolResult("invalid", "Error: the tool call is not valid JSON of the form {\"name\": ..., \"arguments\": {...}}.") { Error = "invalid tool call" }
+                                : await tools!.ExecuteAsync(scope, inScope, name, arguments, settings.ProjectToolsReadDisk, generation.Token);
+                            var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Model, count);
+                            projectData.Add(data);
+                            results.Add(data);
+                            calls.Append("<tool_call>\n").Append(raw.Length > 2000 ? raw[..2000] : raw).Append("\n</tool_call>\n");
+                            await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = data },
                                 CancellationToken.None);
                         }
-                        var visible = filter.Push(token);
-                        if (visible.Length == 0) continue;
-                        if (answer.Length == 0) firstTokenMs = (int)stopwatch.ElapsedMilliseconds;
-                        answer.Append(visible);
-                        await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Token, ConversationId = conversationId, Text = visible },
-                            CancellationToken.None);
-                    }
-                    var rest = filter.Flush();
-                    if (rest.Length > 0)
-                    {
-                        answer.Append(rest);
-                        await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Token, ConversationId = conversationId, Text = rest },
-                            CancellationToken.None);
+                        turn.Add(new ChatPromptMessage(ChatPromptMessage.Assistant, (answer.Length > 0 ? answer + "\n" : "") + calls.ToString().TrimEnd()));
+                        turn.Add(new ChatPromptMessage(ChatPromptMessage.User, PromptBuilder.ToolResponse(results, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8)))));
                     }
                 }
                 catch (Exception ex)
@@ -503,9 +602,39 @@ public sealed class ChatService(
                 }
                 finally
                 {
+                    if (reasoningStartMs >= 0 && reasoningEndMs < 0) reasoningEndMs = stopwatch.ElapsedMilliseconds;
                     channel.Writer.TryComplete();
                 }
             }, CancellationToken.None);
+
+            async Task EmitAsync(OutputPiece piece, bool insideReasoning)
+            {
+                if (piece.Reasoning.Length > 0)
+                {
+                    if (reasoningStartMs < 0 && !string.IsNullOrWhiteSpace(piece.Reasoning)) reasoningStartMs = stopwatch.ElapsedMilliseconds;
+                    if (reasoningStartMs >= 0)
+                    {
+                        if (showReasoning)
+                        {
+                            if (reasoning.Length < MaxReasoningLength) reasoning.Append(piece.Reasoning);
+                            await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Reasoning, ConversationId = conversationId, Text = piece.Reasoning },
+                                CancellationToken.None);
+                        }
+                        else if (!reasoningAnnounced)
+                        {
+                            // The model thinks although it was not asked to show it: the phase is still visible ("Thinking ..."), the text is not.
+                            reasoningAnnounced = true;
+                            await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Reasoning, ConversationId = conversationId }, CancellationToken.None);
+                        }
+                    }
+                }
+                if (!insideReasoning && reasoningStartMs >= 0 && reasoningEndMs < 0 && piece.Visible.Length > 0) reasoningEndMs = stopwatch.ElapsedMilliseconds;
+                if (piece.Visible.Length == 0) return;
+                if (answer.Length == 0) firstTokenMs = (int)stopwatch.ElapsedMilliseconds;
+                answer.Append(piece.Visible);
+                await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Token, ConversationId = conversationId, Text = piece.Visible },
+                    CancellationToken.None);
+            }
 
             await foreach (var item in channel.Reader.ReadAllAsync(CancellationToken.None))
             {
@@ -516,13 +645,15 @@ public sealed class ChatService(
 
             var stopped = failure is OperationCanceledException && generation.IsCancellationRequested;
             var content = answer.ToString().Trim();
-            var check = CitationValidator.Validate(content, evidence, webSources, memory);
+            if (toolRoundsExhausted) warnings.Add(ServiceMessages.ChatToolRoundsExhausted);
+            var check = CitationValidator.Validate(content, evidence, webSources, memory, projectData);
             if (check.Invalid.Count > 0) warnings.Add(ServiceMessages.Format(ServiceMessages.ChatInvalidCitationsWarning, string.Join(", ", check.Invalid)));
-            if (failure is null && content.Length > 0 && anySources && check.Valid.Count == 0 && !check.WebCited.Any(id => id.StartsWith('W')))
+            var attribution = AnswerAttribution.Analyze(content, evidence, webSources, projectSearch, web, noProjectEvidence, web && webSources.Count == 0, memory, projectData);
+            // An answer based on project data (cited or by its numbers) is not "without sources".
+            if (failure is null && content.Length > 0 && anySources && check.Valid.Count == 0 && !check.WebCited.Any(id => id[0] is 'W' or 'D') && !attribution.ProjectData)
                 warnings.Add(ServiceMessages.ChatNoCitationsWarning);
-            if (failure is null && stats.CompletionTokens >= effective.MaxOutputTokens!.Value) warnings.Add(ServiceMessages.ChatAnswerTruncated);
+            if (failure is null && stats.CompletionTokens >= effective.MaxOutputTokens!.Value + reasoningTokens) warnings.Add(ServiceMessages.ChatAnswerTruncated);
             if (check.UnknownFiles.Count > 0) warnings.Add(ServiceMessages.Format(ServiceMessages.ChatUnknownFilesWarning, string.Join(", ", check.UnknownFiles)));
-            var attribution = AnswerAttribution.Analyze(content, evidence, webSources, projectSearch, web, noProjectEvidence, web && webSources.Count == 0, memory);
             string status;
             string? error = null;
             string? code = null;
@@ -542,20 +673,30 @@ public sealed class ChatService(
                     logger.LogError(failure, "Generation for conversation {Conversation} with {Model} failed", conversationId, modelText);
             }
             var finalWarnings = warnings.Distinct(StringComparer.Ordinal).ToList();
+            var reasoningText = showReasoning && reasoning.Length > 0 ? reasoning.ToString().Trim() : null;
             var message = new ChatMessage
             {
                 ConversationId = conversationId, Role = ChatRoles.Assistant, Model = modelText, Content = content, Status = status, Error = error,
                 EvidenceJson = JsonSerializer.Serialize(evidence, Json), CitationsJson = JsonSerializer.Serialize(check.Valid, Json),
                 InvalidCitationsJson = JsonSerializer.Serialize(check.Invalid, Json), WarningsJson = JsonSerializer.Serialize(finalWarnings, Json),
-                ProjectIdsJson = JsonSerializer.Serialize(evidence.Select(e => e.ProjectId).Distinct(StringComparer.Ordinal).ToList(), Json),
+                ProjectIdsJson = JsonSerializer.Serialize(evidence.Select(e => e.ProjectId).Concat(projectData.SelectMany(d => d.ProjectIds))
+                    .Distinct(StringComparer.Ordinal).ToList(), Json),
                 WebSourcesJson = JsonSerializer.Serialize(webSources, Json), MemoryJson = JsonSerializer.Serialize(memory, Json),
-                AttributionJson = JsonSerializer.Serialize(attribution, Json),
+                AttributionJson = JsonSerializer.Serialize(attribution, Json), ProjectDataJson = projectData.Count == 0 ? null : JsonSerializer.Serialize(projectData, Json),
+                Reasoning = reasoningText is { Length: > MaxReasoningLength } longText ? longText[..MaxReasoningLength] : reasoningText,
+                ReasoningMs = reasoningStartMs >= 0 && reasoningEndMs >= reasoningStartMs ? (int)(reasoningEndMs - reasoningStartMs) : 0,
                 MemoryProposal = settings.ConversationMemoryAllowed && status != ChatMessageStatus.Error ? MemoryNotes.DetectProposal(question) : null,
                 PromptTokens = stats.PromptTokens, CompletionTokens = stats.CompletionTokens > 0 ? stats.CompletionTokens : TokenEstimator.Estimate(content),
                 DurationMs = (int)stopwatch.ElapsedMilliseconds, FirstTokenMs = firstTokenMs,
             };
             // A regenerated answer replaces the previous one unless the new attempt failed.
-            await SaveAnswerAsync(conversation, message, status == ChatMessageStatus.Error ? [] : replaced);
+            await SaveAnswerAsync(conversation, message, status == ChatMessageStatus.Error ? [] : replaced, new ChatUsageRecord
+            {
+                UserId = conversation.UserId, ConversationId = conversationId, Model = modelText, Channel = scope.Channel is { Length: > 0 and <= 16 } channelName ? channelName : "ui",
+                Status = status, NewConversation = firstAnswer, Regenerated = request.Regenerate, ProjectSearch = projectSearch, Reasoning = showReasoning,
+                PromptTokens = message.PromptTokens, CompletionTokens = message.CompletionTokens, DurationMs = message.DurationMs, FirstTokenMs = firstTokenMs,
+                ToolCalls = projectData.Count(d => d.Trigger != ChatToolTriggers.Context), WebSearches = web ? 1 : 0,
+            });
             Record(scope, projects, stopwatch, evidence.Count + webSources.Count, success: status != ChatMessageStatus.Error);
             yield return status == ChatMessageStatus.Error
                 ? new ChatStreamEvent { Type = ChatStreamEventTypes.Error, ConversationId = conversationId, Error = error, Code = code, Message = View(message, scope) }
@@ -567,6 +708,60 @@ public sealed class ChatService(
             try { generation.Cancel(); }
             catch (ObjectDisposedException) { }
             registry.End(conversationId, generation);
+        }
+    }
+
+    /// <summary>Rounds of tool calls a model may make for one answer (each round runs the model again).</summary>
+    public const int MaxToolRounds = 3;
+    public const int MaxToolCallsPerRound = 3;
+    /// <summary>Characters of reasoning that are stored with an answer.</summary>
+    public const int MaxReasoningLength = 32_000;
+    /// <summary>Tokens of one tool result in the prompt (file excerpts may use twice as much).</summary>
+    public const int MaxToolResultTokens = 1500;
+
+    /// <summary>A tool result as a delimited project data source (redacted, shortened to the tool budget).</summary>
+    private static ChatProjectData ToData(ToolResult result, int number, string trigger, Func<string, int> count)
+    {
+        var text = SecretRedactor.Redact(result.Text, out var redacted);
+        var budget = result.Tool == ChatTools.ReadFile ? MaxToolResultTokens * 2 : MaxToolResultTokens;
+        var truncated = false;
+        if (count(text) > budget)
+        {
+            var lines = text.Split('\n');
+            var keep = lines.Length;
+            while (keep > 1 && count(string.Join('\n', lines[..keep])) > budget) keep = Math.Max(1, keep * 3 / 4);
+            text = string.Join('\n', lines[..keep]) + "\n(shortened)";
+            truncated = true;
+        }
+        return new ChatProjectData
+        {
+            Id = "D" + number, Tool = result.Tool, Trigger = trigger, ProjectId = result.ProjectId, ProjectName = result.ProjectName,
+            ProjectIds = result.ProjectIds.Count > 0 ? result.ProjectIds : result.ProjectId is { } id ? [id] : [],
+            Arguments = result.Arguments, Subject = result.Subject, Text = text, ResultCount = result.ResultCount, Error = result.Error, DurationMs = result.DurationMs,
+            EstimatedTokens = count(text), Truncated = truncated, Redacted = redacted,
+        };
+    }
+
+    /// <summary>The name and arguments of a <c>&lt;tool_call&gt;</c> (<c>{"name": ..., "arguments": {...}}</c>); null name when it is not valid.</summary>
+    internal static (string? Name, System.Text.Json.Nodes.JsonObject? Arguments) ParseToolCall(string raw)
+    {
+        try
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(raw.Trim().Trim('`'), documentOptions: new JsonDocumentOptions { MaxDepth = 8 });
+            if (node is not System.Text.Json.Nodes.JsonObject call || call["name"] is not System.Text.Json.Nodes.JsonValue nameValue
+                || !nameValue.TryGetValue<string>(out var name)) return (null, null);
+            var arguments = call["arguments"] switch
+            {
+                System.Text.Json.Nodes.JsonObject value => (System.Text.Json.Nodes.JsonObject)value.DeepClone(),
+                // Some models send the arguments as a JSON string.
+                System.Text.Json.Nodes.JsonValue text when text.TryGetValue<string>(out var json) => System.Text.Json.Nodes.JsonNode.Parse(json) as System.Text.Json.Nodes.JsonObject,
+                _ => null,
+            };
+            return (name.Trim(), arguments ?? new System.Text.Json.Nodes.JsonObject());
+        }
+        catch (JsonException)
+        {
+            return (null, null);
         }
     }
 
@@ -590,13 +785,14 @@ public sealed class ChatService(
     /// then web results and project passages from the end, until it fits.
     /// </summary>
     private static IReadOnlyList<ChatPromptMessage> FitPrompt(string question, string language, List<ChatEvidence> evidence, List<ChatWebSource> web,
-        List<ChatMemorySource> memory, bool projectSearch, bool webSearch, List<HistoryTurn> history, string? suffix, ChatSettings settings,
-        ChatGenerationOptions effective, Func<string, int> count, List<string> warnings)
+        List<ChatMemorySource> memory, IReadOnlyList<ChatProjectData> projectData, IReadOnlyList<ChatToolDefinition>? tools, bool projectSearch, bool webSearch,
+        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings)
     {
-        var limit = settings.ContextLength - effective.MaxOutputTokens!.Value - 64;
+        var limit = settings.ContextLength - outputTokens - 64;
         while (true)
         {
-            var messages = PromptBuilder.Build(question, language, new PromptSources(evidence, web, projectSearch, webSearch) { Memory = memory }, history, suffix);
+            var messages = PromptBuilder.Build(question, language,
+                new PromptSources(evidence, web, projectSearch, webSearch) { Memory = memory, Data = projectData, Tools = tools }, history, suffix);
             var tokens = messages.Sum(m => count(m.Content) + 8);
             if (tokens <= limit || (evidence.Count + web.Count <= 1 && history.Count == 0)) return messages;
             if (history.Count > 0) history.RemoveAt(0);
@@ -628,13 +824,26 @@ public sealed class ChatService(
         return result.TakeLast(turns).ToList();
     }
 
-    private async Task SaveAnswerAsync(ChatConversation conversation, ChatMessage message, IReadOnlyList<ChatMessage> replaced)
+    private async Task SaveAnswerAsync(ChatConversation conversation, ChatMessage message, IReadOnlyList<ChatMessage> replaced, ChatUsageRecord usageRecord)
     {
         // Saved even when the caller went away (stop, closed page): CancellationToken.None.
         db.ChatMessages.Add(message);
         if (replaced.Count > 0) db.ChatMessages.RemoveRange(replaced);
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(CancellationToken.None);
+        try
+        {
+            usageRecord.MessageId = message.Id;
+            usageRecord.Timestamp = DateTimeOffset.UtcNow;
+            db.ChatUsage.Add(usageRecord);
+            await db.SaveChangesAsync(CancellationToken.None);
+        }
+        catch (DbUpdateException ex)
+        {
+            // Analytics must never cost an answer.
+            logger.LogWarning(ex, "Recording the chat usage failed");
+            db.ChatUsage.Remove(usageRecord);
+        }
     }
 
     private void Record(AccessScope scope, IReadOnlyList<string> projects, Stopwatch stopwatch, int evidence, bool success) =>
@@ -718,7 +927,7 @@ public sealed class ChatService(
     private static ChatConversationSummary Summary(ChatConversation c, int count) => new(c.Id, c.Title, c.Model, c.ScopeMode,
         JsonSerializer.Deserialize<List<string>>(c.ProjectIdsJson, Json) ?? [], c.CreatedAt, c.UpdatedAt, count)
     {
-        ProjectSearch = c.ProjectSearch, WebSearch = c.WebSearch, MemoryEnabled = c.MemoryEnabled,
+        ProjectSearch = c.ProjectSearch, WebSearch = c.WebSearch, MemoryEnabled = c.MemoryEnabled, ShowReasoning = c.ShowReasoning,
     };
 
     /// <summary>
@@ -730,7 +939,9 @@ public sealed class ChatService(
         var evidence = Deserialize<ChatEvidence>(m.EvidenceJson);
         var citations = Deserialize<ChatCitation>(m.CitationsJson);
         var projects = Deserialize<string>(m.ProjectIdsJson);
-        var hidden = evidence.Any(e => !scope.CanRead(e.ProjectId)) || (m.Role == ChatRoles.Assistant && projects.Any(p => !scope.CanRead(p)));
+        var projectData = Deserialize<ChatProjectData>(m.ProjectDataJson);
+        var hidden = evidence.Any(e => !scope.CanRead(e.ProjectId)) || (m.Role == ChatRoles.Assistant && projects.Any(p => !scope.CanRead(p)))
+                     || projectData.Any(d => d.ProjectIds.Any(p => !scope.CanRead(p)) || (d.ProjectId is { } p2 && !scope.CanRead(p2)));
         ChatAttribution? attribution = null;
         if (!hidden && !string.IsNullOrEmpty(m.AttributionJson))
         {
@@ -745,6 +956,7 @@ public sealed class ChatService(
             WebSources = hidden ? [] : Deserialize<ChatWebSource>(m.WebSourcesJson), Memory = hidden ? [] : Deserialize<ChatMemorySource>(m.MemoryJson),
             Attribution = attribution, MemoryProposal = hidden ? null : m.MemoryProposal, Feedback = m.Feedback, PromptTokens = m.PromptTokens,
             CompletionTokens = m.CompletionTokens, DurationMs = m.DurationMs, FirstTokenMs = m.FirstTokenMs, CreatedAt = m.CreatedAt, EvidenceHidden = hidden,
+            ProjectData = hidden ? [] : projectData, Reasoning = hidden ? null : m.Reasoning, ReasoningMs = m.ReasoningMs,
         };
     }
 

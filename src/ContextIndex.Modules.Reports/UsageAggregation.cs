@@ -12,6 +12,13 @@ public static class UsageDbFunctions
     /// <summary>The UTC calendar day of <paramref name="timestamp"/> as a <see cref="DateOnly.DayNumber"/> (SQL only).</summary>
     public static int UtcDayNumber(DateTimeOffset timestamp) =>
         throw new NotSupportedException($"{nameof(UtcDayNumber)} can only be used in database queries.");
+
+    /// <summary>
+    /// Case-sensitive ordinal prefix test that an index can serve (SQL only): SQLite compares a constant prefix as a key range
+    /// (its <c>LIKE</c> is case-insensitive and never uses an index), PostgreSQL uses <c>starts_with</c> (independent of the collation).
+    /// </summary>
+    public static bool StartsWithOrdinal(string value, string prefix) =>
+        throw new NotSupportedException($"{nameof(StartsWithOrdinal)} can only be used in database queries.");
 }
 
 /// <summary>Usage figures of a period, aggregated in the database.</summary>
@@ -38,26 +45,34 @@ internal static class UsageAggregation
     private const string ToolPrefix = "tool:";
 
     /// <param name="events">The events of the period, already filtered by time and access scope.</param>
-    /// <param name="includeDaily">Also compute the searches-per-day series (reports; the overview does not show it).</param>
-    public static async Task<UsageAggregate> ComputeAsync(IQueryable<UsageEvent> events, bool includeDaily, CancellationToken cancellationToken)
+    /// <param name="includeBreakdown">
+    /// Also compute requests by channel, MCP calls by tool and searches per day (reports). Without it (the overview) only the
+    /// search count/latency and the number of MCP tool calls are computed, which reads the MCP part of an index instead of all of it.
+    /// </param>
+    public static async Task<UsageAggregate> ComputeAsync(IQueryable<UsageEvent> events, bool includeBreakdown, CancellationToken cancellationToken)
     {
-        // Requests per channel and operation: a few dozen rows.
-        var byOperation = await events.GroupBy(u => new { u.Channel, u.Operation })
-            .Select(g => new { g.Key.Channel, g.Key.Operation, Count = g.LongCount() })
-            .ToListAsync(cancellationToken);
         var searches = events.Where(u => u.Operation == SearchOperation);
         // Search latency histogram (one row per distinct duration in ms): exact average and p95 without loading the searches.
         var histogram = await searches.GroupBy(u => u.DurationMs)
             .Select(g => new LatencyBucket(g.Key, g.LongCount()))
             .ToListAsync(cancellationToken);
-        List<DayBucket> perDay = includeDaily
-            ? await searches.GroupBy(u => UsageDbFunctions.UtcDayNumber(u.Timestamp))
-                .Select(g => new DayBucket(g.Key, g.LongCount(), g.Sum(u => (long)u.DurationMs)))
-                .ToListAsync(cancellationToken)
-            : [];
+        var (count, average, p95) = Latency(histogram);
+        if (!includeBreakdown)
+        {
+            var mcpCalls = await events.Where(u => u.Channel == McpChannel && UsageDbFunctions.StartsWithOrdinal(u.Operation, ToolPrefix))
+                .LongCountAsync(cancellationToken);
+            return new UsageAggregate { SearchRequests = count, SearchAverageMs = average, SearchP95Ms = p95, McpRequests = mcpCalls };
+        }
+
+        // Requests per channel and operation: a few dozen rows.
+        var byOperation = await events.GroupBy(u => new { u.Channel, u.Operation })
+            .Select(g => new { g.Key.Channel, g.Key.Operation, Count = g.LongCount() })
+            .ToListAsync(cancellationToken);
+        var perDay = await searches.GroupBy(u => UsageDbFunctions.UtcDayNumber(u.Timestamp))
+            .Select(g => new DayBucket(g.Key, g.LongCount(), g.Sum(u => (long)u.DurationMs)))
+            .ToListAsync(cancellationToken);
 
         var mcp = byOperation.Where(o => o.Channel == McpChannel && o.Operation.StartsWith(ToolPrefix, StringComparison.Ordinal)).ToList();
-        var (count, average, p95) = Latency(histogram);
         return new UsageAggregate
         {
             SearchRequests = count,

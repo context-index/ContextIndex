@@ -117,14 +117,18 @@ public sealed class ProjectStorageOptions
     public int LargeSqliteProjectChunks { get; set; } = 50_000;
     /// <summary>A SQLite project database of at least this size (MB) is "large" (0: off).</summary>
     public int LargeSqliteProjectSizeMb { get; set; } = 1024;
-    /// <summary>Maximum pooled PostgreSQL connections per project database.</summary>
-    public int PostgresMaxPoolSizePerDatabase { get; set; } = 2;
+    /// <summary>
+    /// Maximum pooled PostgreSQL connections per project database (default 5: a hybrid search uses three connections, so one search
+    /// runs without waiting and a second one overlaps; idle connections close after 15 seconds).
+    /// </summary>
+    public int PostgresMaxPoolSizePerDatabase { get; set; } = 5;
     /// <summary>
     /// PostgreSQL project databases connected (in use, or with idle pooled connections) at the same time; the idle connections of
     /// further databases are closed. Together with the pool size this bounds the server connections ContextIndex uses: at most
-    /// this × (pool size + 1). Keep that below the server's max_connections.
+    /// this × (pool size + 1) per process (14 × 6 = 84 with the defaults, below PostgreSQL's default max_connections of 100 together
+    /// with the management database). Keep the sum of all processes below the server's max_connections.
     /// </summary>
-    public int PostgresMaxOpenDatabases { get; set; } = 24;
+    public int PostgresMaxOpenDatabases { get; set; } = 14;
     /// <summary>Project databases queried in parallel by one federated (cross-project) read.</summary>
     public int FederatedQueryConcurrency { get; set; } = 32;
     /// <summary>Time limit for one project database within a federated search; slower projects are reported as partial failures.</summary>

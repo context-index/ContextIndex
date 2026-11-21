@@ -270,7 +270,7 @@ public sealed class ChatModesTests(ChatModesFixture fixture) : IClassFixture<Cha
             // Web content is delimited, defused untrusted data; the rules stay the only system message.
             var prompt = Factory.Fake.Requests.Last().Messages;
             Assert.Single(prompt, m => m.Role == "system");
-            Assert.Equal(ContextIndex.Modules.Chat.Rag.PromptBuilder.SystemPrompt("en", true, true), prompt[0].Content);
+            Assert.Equal(ContextIndex.Modules.Chat.Rag.PromptBuilder.SystemPrompt("en", true, true, projectData: true), prompt[0].Content);
             var turn = prompt[^1].Content;
             Assert.Contains("<source id=\"W1\" site=\"127.0.0.1\"", turn, StringComparison.Ordinal);
             Assert.DoesNotContain("<|im_start|>", turn, StringComparison.Ordinal);

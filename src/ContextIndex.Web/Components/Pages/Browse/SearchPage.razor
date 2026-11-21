@@ -356,7 +356,7 @@
         ];
         await TryAsync(async () =>
         {
-            var settings = await SettingsStore.GetAsync(Aborted);
+            var settings = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
             defaultMode = SearchModes.IsValid(settings.DefaultSearchMode) ? settings.DefaultSearchMode : SearchModes.Hybrid;
             defaultPageSize = Math.Clamp(settings.SearchDefaultPageSize, 1, 50);
             pageSizes = StandardPageSizes.Append(defaultPageSize).Distinct().Order().ToList();
@@ -364,7 +364,7 @@
         await TryAsync(async () =>
         {
             projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct));
-            storage = await StorageDirectory.GetManyAsync(projects.Select(p => p.Id).ToList(), Aborted);
+            storage = await InBackgroundAsync(ct => StorageDirectory.GetManyAsync(projects.Select(p => p.Id).ToList(), ct));
         });
     }
 
