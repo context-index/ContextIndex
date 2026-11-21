@@ -434,6 +434,119 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         }
     }
 
+    /// <summary>
+    /// The state of the empty composer: its value, whether the placeholder shows, a direction set on the element, its direction and the page's,
+    /// and the elements that cover the field after the placeholder text (sampled with elementFromPoint along the first line).
+    /// </summary>
+    private const string EmptyComposerProbe = """
+        () => {
+          const ta = document.getElementById('chat-question');
+          const cs = getComputedStyle(ta), ph = getComputedStyle(ta, '::placeholder');
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = `${ph.fontStyle} ${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`;
+          const width = ctx.measureText(ta.placeholder).width;
+          const r = ta.getBoundingClientRect();
+          const rtl = cs.direction === 'rtl';
+          const y = r.top + parseFloat(cs.paddingTop) + parseFloat(cs.lineHeight) / 2;
+          const from = rtl ? r.right - parseFloat(cs.paddingRight) - width - 2 : r.left + parseFloat(cs.paddingLeft) + width + 2;
+          const to = rtl ? r.left + 1 : r.right - 1;
+          const covering = new Set();
+          for (let i = 0; i <= 16; i++) {
+            const top = document.elementFromPoint(from + (to - from) * i / 16, y);
+            if (top !== ta) covering.add(top ? `${top.tagName.toLowerCase()}.${top.className}` : 'nothing');
+          }
+          return `value=${JSON.stringify(ta.value)} placeholder=${ta.matches(':placeholder-shown')} dir=${ta.getAttribute('dir') ?? ''} `
+            + `direction=${cs.direction} page=${document.documentElement.dir || 'ltr'} covering=${[...covering].join(',')}`;
+        }
+        """;
+
+    /// <summary>
+    /// What the Windows text-direction shortcut (Ctrl+Shift with a right-to-left keyboard layout installed) does in Chromium browsers: the focused
+    /// field gets a dir attribute and a plain input event (observed in Edge with real key presses).
+    /// </summary>
+    private Task ChooseDirectionAsync(string direction) =>
+        Page.Locator("#chat-question").EvaluateAsync("(e, d) => { e.setAttribute('dir', d); e.dispatchEvent(new Event('input', { bubbles: true })); }", direction);
+
+    private async Task ExpectEmptyComposerAsync(string state, string page = "ltr")
+    {
+        var expected = $"value=\"\" placeholder=true dir= direction={page} page={page} covering=";
+        await EventuallyAsync(() => Page.EvaluateAsync<string>(EmptyComposerProbe), s => s == expected, $"the empty composer ({state}); expected {expected}");
+    }
+
+    [Fact]
+    public async Task Nothing_is_drawn_after_the_placeholder_of_the_empty_composer()
+    {
+        await Page.SetViewportSizeAsync(1440, 900);
+        await GotoAsync("/chat");
+        var input = Page.GetByTestId("chat-input");
+        await ExpectEmptyComposerAsync("after the page loaded");
+        await input.FocusAsync();
+        await ExpectEmptyComposerAsync("focused after the page loaded");
+
+        // Sending empties the composer; while the answer streams and after it.
+        await AskAsync("First question about orders");
+        await AnsweredAsync();
+        await ExpectEmptyComposerAsync("after the answer");
+        await AskAsync("A slow question about orders");
+        await Expect(Page.GetByTestId("chat-stop")).ToBeVisibleAsync();
+        await ExpectEmptyComposerAsync("while the answer streams");
+        await AnsweredAsync();
+        await ExpectEmptyComposerAsync("after the stream ended");
+
+        // Switching conversations.
+        await Page.GetByTestId("chat-new").ClickAsync();
+        await Expect(Page.GetByTestId("chat-welcome")).ToBeVisibleAsync();
+        await ExpectEmptyComposerAsync("in a new conversation");
+        await Page.GetByTestId("chat-conversation").First.Locator("a").ClickAsync();
+        await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(2);
+        await input.FocusAsync();
+        await ExpectEmptyComposerAsync("after switching the conversation");
+
+        // The cause: a text direction chosen with Ctrl+Shift stayed on the element after the question was sent, so the placeholder moved to the
+        // other side and the caret blinked right after it. The choice applies while writing; the empty composer returns to the page's direction.
+        await ChooseDirectionAsync("rtl");
+        Assert.Equal("rtl", await input.GetAttributeAsync("dir"));
+        await Page.Keyboard.TypeAsync("Hello there");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page.GetByTestId("chat-question").Last).ToContainTextAsync("Hello there");
+        await ExpectEmptyComposerAsync("after sending a question written right-to-left");
+        await AnsweredAsync();
+        await ChooseDirectionAsync("rtl");
+        await input.BlurAsync();
+        await ExpectEmptyComposerAsync("after leaving the empty composer with a chosen direction");
+
+        // Ctrl+K opens the global search and Escape closes it.
+        await input.FocusAsync();
+        await Page.Keyboard.PressAsync("Control+K");
+        await Expect(Page.GetByRole(AriaRole.Combobox, new() { Name = "Search everything" })).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await input.FocusAsync();
+        await ExpectEmptyComposerAsync("after the global search");
+
+        // Arabic (right-to-left page, dark theme): the language switch keeps a draft; cleared, the composer is empty again.
+        await input.FillAsync("A draft question");
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-ar").ClickAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await WaitForInteractiveAsync();
+        await Page.EvaluateAsync("t => window.ci.theme.set(t)", "dark");
+        await Expect(input).ToHaveValueAsync("A draft question");
+        await input.FocusAsync();
+        await Page.Keyboard.PressAsync("Control+A");
+        await Page.Keyboard.PressAsync("Backspace");
+        await ExpectEmptyComposerAsync("after the language switch with a draft, cleared", "rtl");
+        await ChooseDirectionAsync("ltr");
+        await Page.Keyboard.TypeAsync("Hello again");
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectEmptyComposerAsync("after sending a question written left-to-right on the Arabic page", "rtl");
+        await AnsweredAsync();
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-en").ClickAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "ltr");
+        await WaitForInteractiveAsync();
+        await AssertHealthyAsync();
+    }
+
     [Fact]
     public async Task The_chat_fits_a_phone_screen_with_the_conversations_in_a_side_sheet()
     {

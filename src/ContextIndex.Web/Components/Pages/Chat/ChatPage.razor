@@ -901,7 +901,7 @@
         else if (regenerate) RemoveAnswersAfterLastQuestion();
         StateHasChanged();
         await ScrollToEndAsync(force: true);
-        try { await JS.InvokeVoidAsync("ci.chat.autosize", "chat-question"); }
+        try { await JS.InvokeVoidAsync("ci.chat.cleared", "chat-question"); }
         catch (JSException) { }
         catch (JSDisconnectedException) { }
         if (!Navigation.Uri.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase))

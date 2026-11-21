@@ -426,6 +426,11 @@ const chat = {
             const target = event.target;
             if (target instanceof HTMLTextAreaElement && target.hasAttribute("data-ci-autosize")) chat.autosize(target);
         });
+        // Leaving an empty composer drops a text direction chosen while it had the focus (see resetDirection).
+        document.addEventListener("focusout", (event) => {
+            const target = event.target;
+            if (target instanceof HTMLTextAreaElement && target.hasAttribute("data-ci-autosize")) chat.resetDirection(target);
+        });
         // Capture phase: a citation opens the sources side sheet instead of the fragment link (before Blazor's link navigation sees the click).
         document.addEventListener("click", (event) => {
             const element = event.target instanceof Element ? event.target : null;
@@ -459,6 +464,21 @@ const chat = {
         if (!textarea) return;
         textarea.style.height = "auto";
         textarea.style.height = Math.min(textarea.scrollHeight + 2, 320) + "px";
+    },
+    /**
+     * On Windows, Chromium browsers switch the text direction of the focused field with Ctrl+Shift (right keys: right-to-left, left keys:
+     * left-to-right) when a right-to-left keyboard layout is installed, and record it as a dir attribute on the element. The attribute
+     * outlives the text: after sending, the empty composer kept it, so the placeholder moved to the other side and the caret blinked
+     * right after it. An empty composer therefore returns to the page's direction (the direction belongs to the text being written).
+     */
+    resetDirection(textarea) {
+        if (typeof textarea === "string") textarea = document.getElementById(textarea);
+        if (textarea instanceof HTMLTextAreaElement && textarea.value === "" && textarea.hasAttribute("dir")) textarea.removeAttribute("dir");
+    },
+    /** The page emptied the composer (question sent): shrink it and drop the direction of the sent text. */
+    cleared(id) {
+        chat.autosize(id);
+        chat.resetDirection(id);
     },
     /** Keeps the end of the log in view: always when forced, otherwise only while the reader is (nearly) at the end. */
     scrollToEnd(id, force) {
