@@ -11,9 +11,11 @@
     </PageHeader>
 
     <div class="ci-page-grid ci-keys-grid">
-        <Section Title="@L["CreateApiKey"]" Description="@L["ApiKeyReadOnlyHint"]" Class="ci-keys-create" data-testid="create-api-key">
-            <TextField @bind-Value="name" Label="@L["Name"]" MaxLength="100" Required="true" Immediate="true" Placeholder="@L["ApiKeyNamePlaceholder"]" Error="@ErrorFor("name")" />
-            <fieldset class="ci-fieldset">
+        <Section Title="@L["CreateApiKey"]" Description="@L["ApiKeyReadOnlyHint"]" Class="ci-keys-create" data-testid="create-api-key" ErrorCount="@Issues.Count">
+            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <TextField @bind-Value="name" Label="@L["Name"]" MaxLength="100" Required="true" Immediate="true" Placeholder="@L["ApiKeyNamePlaceholder"]" Id="key-name" Error="@ErrorFor("name")" />
+            <fieldset class="ci-fieldset @(HasError("projectIds") ? "ci-fieldset-invalid" : null)" id="key-project-ids"
+                      aria-describedby="@(HasError("projectIds") ? "key-project-ids-error" : null)">
                 <legend>@L["Projects"] <span class="ci-muted">· @L["ApiKeyProjectsHint"]</span></legend>
                 <div class="ci-stack ci-stack-sm">
                     @foreach (var project in projects)
@@ -23,10 +25,10 @@
                 </div>
                 @if (ErrorFor("projectIds") is { } projectError)
                 {
-                    <div class="ci-field-error">@projectError</div>
+                    <div class="ci-field-error" id="key-project-ids-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@projectError</div>
                 }
             </fieldset>
-            <Select TValue="int" @bind-Value="expiryDays" Label="@L["Expiry"]" Error="@ErrorFor("expiresInDays")">
+            <Select TValue="int" @bind-Value="expiryDays" Label="@L["Expiry"]" Id="key-expires-in-days" Error="@ErrorFor("expiresInDays")">
                 <SelectOption Value="30">@L["ExpiresInDays", 30]</SelectOption>
                 <SelectOption Value="90">@L["ExpiresInDays", 90]</SelectOption>
                 <SelectOption Value="180">@L["ExpiresInDays", 180]</SelectOption>
@@ -124,6 +126,11 @@
 </Dialog>
 
 @code {
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("name", L["Name"], "key-name"),
+        new("projectIds", L["Projects"], "key-project-ids"),
+        new("expiresInDays", L["Expiry"], "key-expires-in-days"));
+
     private IReadOnlyList<Project> projects = [];
     private IReadOnlyList<ApiKey> keys = [];
     private Dictionary<string, string> userNames = [];

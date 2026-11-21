@@ -66,6 +66,7 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
 | Graph | `DependencyGraph` — node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom/fit/pan, a list fallback below 720 px |
 | Overlays and feedback | `Dialog` (native `<dialog>`), `ConfirmService` + `ConfirmHost`, `ToastService` + `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
+| Validation | `ErrorSummary` (`ValidationIssue`, `ValidationField`), `Section ErrorCount`, `Stepper Invalid`, field `Error` + `Id` |
 | AI chat (`Components/Shared/Chat`) | `ChatAnswer` (message row with avatar, model and time, summary line, paragraph origin labels when origins are mixed, compact source cards behind "Sources (n)", copy/regenerate/feedback actions), `ChatSources` (sources grouped by project/web/memory for the side sheet), `ChatMemoryEditor`, `DownloadRow` |
 | States | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Live data | `PageVisibility` (Page Visibility API through `ci.visibility`) and `Poller` (interval refresh that pauses while the tab is hidden and refreshes once when it becomes visible again) |
@@ -102,6 +103,27 @@ Actions and information must never look alike:
   remove button (`OnRemove`). A chip without either throws - use a `Button` for actions. Do not style links or buttons as pills or tags.
 - The AI chat's paragraph origin labels (`.ci-origin`) are information: small, square-cornered labels with an icon, never focusable; the
   citation markers in the text (`P1`, `W1`) are the links that open the sources.
+
+## Validation
+
+Every validation problem is shown where it is, and nothing relies on color alone:
+
+- **Field:** `TextField`, `NumberField`, `Select` and `PathInput` take `Error` (or an error `State`): error border, the message under
+  the field with an icon, `aria-invalid="true"` and `aria-describedby` pointing at the message. Give validated fields a stable `Id`.
+- **Section:** `Section ErrorCount="n"` draws the error border and a marker on the start edge (right in Arabic) and adds an "n problems"
+  label to the heading. Folder rows (`SourceFolderRow`, `FolderEditor`) are marked the same way.
+- **Wizard:** `Stepper Invalid` marks steps with problems (error marker, "!" and "Needs attention" instead of the check mark).
+- **Summary:** `ErrorSummary Issues=… Attempt=…` is an alert callout listing each problem as a button "Label: message" that scrolls to
+  the field and focuses it (`ci.form.focusField`, a container focuses its first invalid control). When `Attempt` changes (a submit
+  failed) the first problem's field receives the focus once; problems without a field are listed without a link.
+- **Pages** derived from `AppComponentBase` get `ValidationAttempt` (incremented by `TryAsync` on validation errors, or by
+  `ValidationFailed()` after client-side checks) and `IssuesFor(new ValidationField(key, label, id), …)`, which turns the service's
+  validation keys into summary entries in form order (`IssuesOnlyFor` ignores keys of other forms on the page); `ErrorCountFor(keys)`
+  gives a section's count.
+- **Submit buttons stay enabled.** Instead of a disabled button with a reason somewhere else, the submit lists what is missing, marks
+  it and moves the focus there. Required values are flagged after the first attempt; invalid values while typing.
+- Error colors: `error` for borders and markers (non-text 3:1: 8.3 dark, 4.7 light on `surface`), `error-text` for messages (9.4 dark,
+  5.9 light on `error-soft`).
 
 ## Rules
 

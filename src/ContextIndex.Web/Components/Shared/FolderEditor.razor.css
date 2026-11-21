@@ -18,3 +18,16 @@
 .ci-mini-table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
 .ci-mini-table th { text-align: start; font-weight: 500; color: var(--ci-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--ci-border); }
 .ci-mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--ci-border-subtle); }
+/* A folder with validation errors: error border and a marker on the start edge (the fields say what is wrong). */
+.ci-folder-invalid { position: relative; border-color: var(--ci-error); box-shadow: inset 0 0 0 1px var(--ci-error); scroll-margin-top: calc(var(--ci-topbar-h) + 12px); }
+.ci-folder-invalid::after {
+    content: "";
+    position: absolute;
+    inset-block: -1px;
+    inset-inline-start: -1px;
+    width: 4px;
+    border-start-start-radius: var(--ci-radius-lg);
+    border-end-start-radius: var(--ci-radius-lg);
+    background: var(--ci-error);
+    pointer-events: none;
+}

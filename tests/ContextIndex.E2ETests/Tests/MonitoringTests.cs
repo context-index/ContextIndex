@@ -341,7 +341,11 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         var stale = Page.GetByLabel("Index is stale after");
         await stale.FillAsync("0");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
-        await Expect(Page.GetByText("Enter a value between 1 and 87600.")).ToBeVisibleAsync();
+        // The message is shown at the field (which receives the focus) and listed in the summary with a link to it.
+        await Expect(stale).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(stale).ToHaveAccessibleDescriptionAsync(new System.Text.RegularExpressions.Regex(@"Enter a value between 1 and 87600\."));
+        await Expect(stale).ToBeFocusedAsync();
+        await Expect(Page.GetByTestId("validation-summary").GetByTestId("validation-link")).ToContainTextAsync("Enter a value between 1 and 87600.");
 
         await stale.FillAsync("48");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();

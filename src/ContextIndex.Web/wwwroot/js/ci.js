@@ -99,6 +99,36 @@ function scrollToId(id) {
     return true;
 }
 
+// Validation summaries (Components/UI/ErrorSummary.razor): move to an invalid field. The target is the control itself
+// or a container (a section, a fieldset); a container focuses its first invalid, else its first enabled control.
+const FOCUSABLE = "input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
+function focusTarget(element) {
+    if (!element) return null;
+    if (element.matches(FOCUSABLE) || element.getAttribute("tabindex") === "-1") return element;
+    return element.querySelector("[aria-invalid='true']") || element.querySelector(FOCUSABLE);
+}
+
+const form = {
+    /** Scrolls a field (by id) into view and focuses it; false when it is not on the page. */
+    focusField(id) {
+        const element = id ? document.getElementById(id) : null;
+        const target = focusTarget(element);
+        if (!target) return false;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        (element.closest("[data-ci-field]") || target).scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+        target.focus({ preventScroll: true });
+        return true;
+    },
+    /** Focuses the first field marked aria-invalid inside a container (by id; the document when it is missing). */
+    focusFirstInvalid(containerId) {
+        const scope = (containerId && document.getElementById(containerId)) || document;
+        const target = scope.querySelector("[aria-invalid='true']");
+        if (!target || !target.id) return target ? (target.focus(), true) : false;
+        return form.focusField(target.id);
+    },
+};
+
 /** Downloads text content as a file (used for exports that are generated in the circuit). */
 function downloadText(fileName, mime, content) {
     const blob = new Blob([content], { type: mime || "text/plain" });
@@ -366,6 +396,6 @@ const chat = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility, chat };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility, chat, form };
 
-export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility, chat };
+export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility, chat, form };

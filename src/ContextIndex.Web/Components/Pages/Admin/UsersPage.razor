@@ -100,7 +100,7 @@
                 @switch (grantType)
                 {
                     case PrincipalType.User:
-                        <Select TValue="string" @bind-Value="grantPrincipal" Label="@L["PrincipalUser"]">
+                        <Select TValue="string" @bind-Value="grantPrincipal" Label="@L["PrincipalUser"]" Id="grant-principal" Error="@ErrorFor("principalId")">
                             <SelectOption Value="@((string?)null)">–</SelectOption>
                             @foreach (var user in users)
                             {
@@ -109,7 +109,7 @@
                         </Select>
                         break;
                     case PrincipalType.Role:
-                        <Select TValue="string" @bind-Value="grantPrincipal" Label="@L["PrincipalRole"]">
+                        <Select TValue="string" @bind-Value="grantPrincipal" Label="@L["PrincipalRole"]" Id="grant-principal" Error="@ErrorFor("principalId")">
                             <SelectOption Value="@((string?)null)">–</SelectOption>
                             @foreach (var role in Roles.All.Where(r => r != Roles.Administrator))
                             {
@@ -118,19 +118,19 @@
                         </Select>
                         break;
                     default:
-                        <TextField @bind-Value="grantPrincipal" Label="@L["PrincipalGroup"]" MaxLength="256" HelperText="@L["GroupHint"]" Immediate="true" />
+                        <TextField @bind-Value="grantPrincipal" Label="@L["PrincipalGroup"]" MaxLength="256" HelperText="@L["GroupHint"]" Immediate="true" Id="grant-principal" Error="@ErrorFor("principalId")" />
                         break;
                 }
-                <Select TValue="AccessLevel" @bind-Value="grantLevel" Label="@L["AccessLevel"]">
+                <Select TValue="AccessLevel" @bind-Value="grantLevel" Label="@L["AccessLevel"]" Id="grant-level" Error="@ErrorFor("level")">
                     <SelectOption Value="AccessLevel.Read">@L["AccessRead"]</SelectOption>
                     <SelectOption Value="AccessLevel.Manage">@L["AccessManage"]</SelectOption>
                 </Select>
                 <Button Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="GrantAsync"
                         Disabled="@(string.IsNullOrWhiteSpace(grantPrincipal) || string.IsNullOrWhiteSpace(grantProject))">@L["Grant"]</Button>
             </div>
-            @if (ErrorFor("principalId") is { } principalError)
+            @if (!userDialogOpen && !resetDialogOpen)
             {
-                <Callout Tone="Tone.Error" Dense="true" Class="ci-grant-error">@principalError</Callout>
+                <ErrorSummary Issues="GrantIssues" Attempt="ValidationAttempt" Class="ci-grant-error" />
             }
             <DataTable Items="permissions" Caption="@L["ProjectPermissions"]" MinWidth="760px">
                 <HeaderContent>
@@ -160,10 +160,12 @@
 
 <Dialog @bind-Open="userDialogOpen" Title="@(editingUserId is null ? L["NewUser"] : L["EditUser"])" Icon="@Icons.User" TestId="user-dialog">
     <ChildContent>
-        <TextField @bind-Value="formUserName" Label="@L["UserName"]" MaxLength="64" Required="true" Mono="true" ReadOnly="@(editingUserId is not null)" Immediate="true" />
+        <ErrorSummary Issues="UserIssues" Attempt="ValidationAttempt" />
+        <TextField @bind-Value="formUserName" Label="@L["UserName"]" MaxLength="64" Required="true" Mono="true" ReadOnly="@(editingUserId is not null)" Immediate="true"
+                   Id="user-name" Error="@ErrorFor("userName")" />
         <TextField Immediate="true" @bind-Value="formDisplayName" Label="@L["DisplayName"]" MaxLength="120" />
-        <TextField Immediate="true" @bind-Value="formEmail" Label="@L["Email"]" MaxLength="256" Type="email" />
-        <Select TValue="string" @bind-Value="formRole" Label="@L["Role"]" HelperText="@RoleHint(formRole)">
+        <TextField Immediate="true" @bind-Value="formEmail" Label="@L["Email"]" MaxLength="256" Type="email" Id="user-email" Error="@ErrorFor("email")" />
+        <Select TValue="string" @bind-Value="formRole" Label="@L["Role"]" HelperText="@RoleHint(formRole)" Id="user-role" Error="@ErrorFor("role")">
             @foreach (var role in Roles.All)
             {
                 <SelectOption Value="@role">@RoleLabel(role)</SelectOption>
@@ -171,15 +173,12 @@
         </Select>
         @if (editingUserId is null)
         {
-            <TextField Type="password" @bind-Value="formPassword" Label="@L["Password"]" MaxLength="256" Immediate="true" HelperText="@L["PasswordRules"]" AutoComplete="new-password" />
+            <TextField Type="password" @bind-Value="formPassword" Label="@L["Password"]" MaxLength="256" Immediate="true" HelperText="@L["PasswordRules"]" AutoComplete="new-password"
+                       Id="user-password" Error="@ErrorFor("password")" />
         }
         else
         {
             <Checkbox Switch="true" @bind-Value="formEnabled" Label="@L["Enabled"]" />
-        }
-        @foreach (var error in FieldErrors.Where(e => e.Key is "user" or "role").SelectMany(e => e.Value))
-        {
-            <Callout Tone="Tone.Error" Dense="true">@error</Callout>
         }
     </ChildContent>
     <Footer>
@@ -191,8 +190,9 @@
 
 <Dialog @bind-Open="resetDialogOpen" Title="@L["ResetPasswordFor", resetUserName ?? ""]" Size="DialogSize.Small" Icon="@Icons.Key" TestId="reset-dialog">
     <ChildContent>
+        <ErrorSummary Issues="ResetIssues" Attempt="ValidationAttempt" />
         <TextField Type="password" @bind-Value="resetPassword" Label="@L["NewPassword"]" MaxLength="256" Immediate="true" HelperText="@L["PasswordRules"]"
-                   Error="@ErrorFor("password")" AutoComplete="new-password" />
+                   Id="reset-password" Error="@ErrorFor("password")" AutoComplete="new-password" />
         <TextField Type="password" @bind-Value="resetConfirm" Label="@L["ConfirmPassword"]" MaxLength="256" Immediate="true"
                    Error="@(ResetMismatch ? L["PasswordMismatch"].Value : null)" AutoComplete="new-password" />
     </ChildContent>
@@ -204,6 +204,15 @@
 </Dialog>
 
 @code {
+    private IReadOnlyList<ValidationIssue> UserIssues => IssuesFor(
+        new("userName", L["UserName"], "user-name"), new("email", L["Email"], "user-email"), new("role", L["Role"], "user-role"),
+        new("password", L["Password"], "user-password"));
+
+    private IReadOnlyList<ValidationIssue> ResetIssues => IssuesOnlyFor(new ValidationField("password", L["NewPassword"], "reset-password"));
+
+    private IReadOnlyList<ValidationIssue> GrantIssues => IssuesOnlyFor(
+        new("principalId", L["Principal"], "grant-principal"), new("level", L["AccessLevel"], "grant-level"));
+
     private IReadOnlyList<UserSummary> users = [];
     private IReadOnlyList<PermissionSummary> permissions = [];
     private IReadOnlyList<Project> projects = [];

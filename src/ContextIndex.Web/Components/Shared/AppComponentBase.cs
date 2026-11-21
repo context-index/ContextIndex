@@ -43,6 +43,15 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     /// <summary>Per-field validation messages of the last failed operation (keys as reported by the services).</summary>
     protected Dictionary<string, string[]> FieldErrors { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Incremented whenever an operation failed with validation errors (<see cref="TryAsync"/> or <see cref="ValidationFailed"/>):
+    /// a <see cref="ErrorSummary"/> bound to it then moves the focus to the first invalid field.
+    /// </summary>
+    protected int ValidationAttempt { get; private set; }
+
+    /// <summary>Marks a failed submit after the page filled <see cref="FieldErrors"/> itself (client-side checks).</summary>
+    protected void ValidationFailed() => ValidationAttempt++;
+
     protected async Task<AccessScope> GetScopeAsync()
     {
         var gate = SessionGates.GetValue(Session, _ => new SemaphoreSlim(1, 1));
@@ -129,6 +138,7 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         {
             // Service messages are English; show them in the UI culture (see ServiceMessageLocalizer).
             foreach (var (key, messages) in ex.Errors) FieldErrors[key] = messages.Select(m => L.Localize(m)).ToArray();
+            ValidationAttempt++;
             Toast.Error(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()));
         }
         catch (OperationCanceledException) when (disposed || Aborted.IsCancellationRequested)
@@ -158,6 +168,39 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     }
 
     protected bool HasError(string key) => ErrorFor(key) is not null;
+
+    /// <summary>
+    /// The current validation errors as summary entries, in the order of <paramref name="fields"/> (the form's order): each
+    /// field's message with its label and element id. Errors of keys that no field shows (e.g. a whole-form rule) follow
+    /// without a link. Key matching is the same as <see cref="ErrorFor"/>.
+    /// </summary>
+    protected IReadOnlyList<ValidationIssue> IssuesFor(params ValidationField[] fields) => Issues(fields, includeOther: true);
+
+    /// <summary><see cref="IssuesFor"/> without the errors of other keys (one of several forms on a page).</summary>
+    protected IReadOnlyList<ValidationIssue> IssuesOnlyFor(params ValidationField[] fields) => Issues(fields, includeOther: false);
+
+    private List<ValidationIssue> Issues(ValidationField[] fields, bool includeOther)
+    {
+        if (FieldErrors.Count == 0) return [];
+        var issues = new List<ValidationIssue>();
+        var shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var field in fields)
+        {
+            var key = FieldErrors.Keys.FirstOrDefault(k => string.Equals(k, field.Key, StringComparison.OrdinalIgnoreCase))
+                ?? FieldErrors.Keys.FirstOrDefault(k => k.EndsWith("." + field.Key, StringComparison.OrdinalIgnoreCase) && !k.Contains('['));
+            if (key is null || !shown.Add(key) || FieldErrors[key] is not { Length: > 0 } messages) continue;
+            issues.Add(new ValidationIssue(string.Join(" ", messages), field.Label, field.TargetId, field.Group));
+        }
+        foreach (var (key, messages) in FieldErrors)
+        {
+            if (!includeOther || shown.Contains(key) || messages.Length == 0) continue;
+            issues.Add(new ValidationIssue(string.Join(" ", messages)));
+        }
+        return issues;
+    }
+
+    /// <summary>Number of current validation errors among the given keys (a section's error count).</summary>
+    protected int ErrorCountFor(params string[] keys) => keys.Count(HasError);
 
     /// <summary>Validation messages whose keys start with a prefix (e.g. a folder's "Folders[docs]").</summary>
     protected IReadOnlyDictionary<string, string> ErrorsWithPrefix(string prefix) =>

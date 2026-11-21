@@ -18,12 +18,13 @@
     {
         <div class="ci-page-grid ci-oauth-grid">
             <div class="ci-stack">
-                <Section Title="@(editingId is null ? L["OAuthNewClient"] : L["OAuthEditClient"])" data-testid="oauth-client-form">
-                    <TextField @bind-Value="displayName" Label="@L["DisplayName"]" MaxLength="100" Required="true" Immediate="true" Error="@ErrorFor("displayName")" />
+                <Section Title="@(editingId is null ? L["OAuthNewClient"] : L["OAuthEditClient"])" data-testid="oauth-client-form" ErrorCount="@Issues.Count">
+                    <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+                    <TextField @bind-Value="displayName" Label="@L["DisplayName"]" MaxLength="100" Required="true" Immediate="true" Id="oauth-display-name" Error="@ErrorFor("displayName")" />
                     <TextField @bind-Value="clientId" Label="@L["OAuthClientId"]" MaxLength="100" Disabled="@(editingId is not null)" Mono="true"
-                               HelperText="@L["OAuthClientIdHint"]" Error="@ErrorFor("clientId")" />
+                               HelperText="@L["OAuthClientIdHint"]" Id="oauth-client-id" Error="@ErrorFor("clientId")" />
                     <TextField @bind-Value="redirectUris" Label="@L["OAuthRedirectUris"]" Lines="4" Immediate="true" Mono="true"
-                               HelperText="@L["OAuthRedirectUrisHint"]" Error="@ErrorFor("redirectUris")" />
+                               HelperText="@L["OAuthRedirectUrisHint"]" Id="oauth-redirect-uris" Error="@ErrorFor("redirectUris")" />
                     <div class="ci-cluster">
                         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving"
                                 Disabled="@(string.IsNullOrWhiteSpace(displayName) || string.IsNullOrWhiteSpace(redirectUris))">@L["Save"]</Button>
@@ -83,6 +84,11 @@
 </div>
 
 @code {
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("displayName", L["DisplayName"], "oauth-display-name"),
+        new("clientId", L["OAuthClientId"], "oauth-client-id"),
+        new("redirectUris", L["OAuthRedirectUris"], "oauth-redirect-uris"));
+
     private IReadOnlyList<OAuthClientSummary> clients = [];
     private string? editingId;
     private string? displayName;

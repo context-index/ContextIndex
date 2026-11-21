@@ -33,6 +33,9 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByLabel("Maximum page size").FillAsync("20");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await Expect(Page.Locator(".ci-callout").Filter(new() { HasText = "Search page sizes must be between 1 and 50 (default ≤ maximum)." })).ToBeVisibleAsync();
+        // The setting that breaks the rule is marked and receives the focus.
+        await Expect(defaultPageSize).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(defaultPageSize).ToBeFocusedAsync();
 
         await defaultPageSize.FillAsync("20");
         await Page.GetByLabel("Maximum page size").FillAsync("30");
@@ -85,6 +88,9 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await dialog.GetByLabel("Password").FillAsync("short");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await Expect(dialog.Locator(".ci-callout").First).ToContainTextAsync("at least 12 characters");
+        // Password rules are reported on the password field.
+        await Expect(dialog.GetByLabel("Password")).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(dialog.GetByLabel("Password")).ToBeFocusedAsync();
         await dialog.GetByLabel("Password").FillAsync("Carol-Password-1");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await ExpectSnackbarAsync("User carol created.");

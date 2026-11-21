@@ -33,7 +33,6 @@
   <data name="YourCredentialsHint" xml:space="preserve"><value>Chaves de API ativas que pode utilizar para o MCP remoto e a API HTTP.</value></data>
   <data name="YourCredentials" xml:space="preserve"><value>As suas credenciais</value></data>
   <data name="WizardSummaryHint" xml:space="preserve"><value>Cada pasta é verificada em relação à política de origens do servidor à medida que escreve.</value></data>
-  <data name="WaitingForValidation" xml:space="preserve"><value>A aguardar que o servidor verifique as pastas…</value></data>
   <data name="UncommittedHint" xml:space="preserve"><value>De uma cópia de trabalho com alterações sem commit.</value></data>
   <data name="TryHybrid" xml:space="preserve"><value>Experimentar a pesquisa híbrida</value></data>
   <data name="TargetEntityPlaceholder" xml:space="preserve"><value>table:dbo.orders ou Orders</value></data>
@@ -154,7 +153,6 @@
   <data name="FoldersRejected" xml:space="preserve"><value>rejeitadas</value></data>
   <data name="FoldersAccepted" xml:space="preserve"><value>aceites</value></data>
   <data name="FolderNamesUnique" xml:space="preserve"><value>Os nomes das pastas têm de ser únicos dentro do projeto.</value></data>
-  <data name="FixRejectedFolders" xml:space="preserve"><value>Corrija {0} pastas rejeitadas para continuar.</value></data>
   <data name="FixFolderNames" xml:space="preserve"><value>Corrija os nomes das pastas (letras minúsculas, dígitos, - ou _).</value></data>
   <data name="FitToView" xml:space="preserve"><value>Ajustar à vista</value></data>
   <data name="FileTypesExclusionsHint" xml:space="preserve"><value>As pastas indexam os tipos de ficheiro predefinidos do seu tipo; pode restringi-los por pasta na página do projeto depois de o criar.</value></data>
@@ -165,8 +163,6 @@
   <data name="EveryNMinutes" xml:space="preserve"><value>A cada {0} min</value></data>
   <data name="EntityViews" xml:space="preserve"><value>Vistas de entidade</value></data>
   <data name="EntityNamePlaceholder" xml:space="preserve"><value>Orders, OrderService, dbo.Orders</value></data>
-  <data name="EnterNameAndId" xml:space="preserve"><value>Introduza um nome e um id de projeto válido.</value></data>
-  <data name="EnterFolderPaths" xml:space="preserve"><value>Introduza um caminho para cada pasta ou remova as pastas vazias.</value></data>
   <data name="EmbeddingModelOverride" xml:space="preserve"><value>Modelo de embedding para este projeto</value></data>
   <data name="DownloadMermaid" xml:space="preserve"><value>Transferir Mermaid</value></data>
   <data name="DownloadFailed" xml:space="preserve"><value>Não foi possível iniciar a transferência.</value></data>
@@ -3115,10 +3111,9 @@
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>A resposta atingiu o comprimento máximo e pode estar cortada; peça para continuar ou aumente o comprimento da resposta nas opções do chat.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>O feedback tem de ser 'up', 'down' ou vazio.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Seguir a predefinição do sistema</value></data>
-  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Atualmente: {0}</value></data>
-  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Muda automaticamente quando um administrador altera a predefinição do sistema.</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Muda quando o administrador altera o modelo predefinido.</value></data>
   <data name="EmbeddingChoicePin" xml:space="preserve"><value>Fixar {0}</value></data>
-  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Fixado – não acompanha futuras alterações da predefinição.</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Mantém-se neste modelo.</value></data>
   <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Apenas GPU</value></data>
   <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Recomendados</value></data>
   <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Não instalados – transfira-os primeiro</value></data>
@@ -3291,4 +3286,12 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>O projeto {0} é grande para SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Projeto grande em SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Este projeto tem {0} fragmentos numa base de dados SQLite de {1}. Para projetos desta dimensão recomenda-se PostgreSQL com pgvector: os vetores ficam na base de dados com um índice HNSW em vez de serem carregados na memória para a pesquisa semântica.</value></data>
+  <data name="ValidationProblemsOne" xml:space="preserve"><value>1 problema a corrigir</value></data>
+  <data name="ValidationProblemsMany" xml:space="preserve"><value>{0} problemas a corrigir</value></data>
+  <data name="ProblemCountOne" xml:space="preserve"><value>1 problema</value></data>
+  <data name="ProblemCountMany" xml:space="preserve"><value>{0} problemas</value></data>
+  <data name="StepHasProblems" xml:space="preserve"><value>Requer atenção</value></data>
+  <data name="RemoveEmptyFolder" xml:space="preserve"><value>Remover pasta vazia</value></data>
+  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>Introduza um caminho para esta pasta ou remova-a.</value></data>
+  <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>Modelo predefinido do sistema</value></data>
 </root>

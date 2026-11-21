@@ -33,7 +33,6 @@
   <data name="YourCredentialsHint" xml:space="preserve"><value>مفاتيح API النشطة التي يمكنك استخدامها لـ MCP البعيد وواجهة HTTP API.</value></data>
   <data name="YourCredentials" xml:space="preserve"><value>بيانات الاعتماد الخاصة بك</value></data>
   <data name="WizardSummaryHint" xml:space="preserve"><value>يُفحص كل مجلد وفق سياسة المصادر على الخادم أثناء الكتابة.</value></data>
-  <data name="WaitingForValidation" xml:space="preserve"><value>في انتظار فحص الخادم للمجلدات…</value></data>
   <data name="UncommittedHint" xml:space="preserve"><value>من نسخة عمل تحتوي على تغييرات غير مودَعة.</value></data>
   <data name="TryHybrid" xml:space="preserve"><value>جرّب البحث الهجين</value></data>
   <data name="TargetEntityPlaceholder" xml:space="preserve"><value>table:dbo.orders أو Orders</value></data>
@@ -154,7 +153,6 @@
   <data name="FoldersRejected" xml:space="preserve"><value>مرفوض</value></data>
   <data name="FoldersAccepted" xml:space="preserve"><value>مقبول</value></data>
   <data name="FolderNamesUnique" xml:space="preserve"><value>يجب أن تكون أسماء المجلدات فريدة داخل المشروع.</value></data>
-  <data name="FixRejectedFolders" xml:space="preserve"><value>أصلح المجلدات المرفوضة ({0}) للمتابعة.</value></data>
   <data name="FixFolderNames" xml:space="preserve"><value>أصلح أسماء المجلدات (أحرف لاتينية صغيرة أو أرقام أو - أو _).</value></data>
   <data name="FitToView" xml:space="preserve"><value>ملاءمة للعرض</value></data>
   <data name="FileTypesExclusionsHint" xml:space="preserve"><value>تفهرس المجلدات أنواع الملفات الافتراضية لنوعها؛ ويمكنك تضييقها لكل مجلد في صفحة المشروع بعد إنشائه.</value></data>
@@ -165,8 +163,6 @@
   <data name="EveryNMinutes" xml:space="preserve"><value>كل {0} دقيقة</value></data>
   <data name="EntityViews" xml:space="preserve"><value>طرق عرض الكيانات</value></data>
   <data name="EntityNamePlaceholder" xml:space="preserve"><value>Orders, OrderService, dbo.Orders</value></data>
-  <data name="EnterNameAndId" xml:space="preserve"><value>أدخل اسمًا ومعرّف مشروع صالحًا.</value></data>
-  <data name="EnterFolderPaths" xml:space="preserve"><value>أدخل مسارًا لكل مجلد أو أزل المجلدات الفارغة.</value></data>
   <data name="EmbeddingModelOverride" xml:space="preserve"><value>نموذج التضمين لهذا المشروع</value></data>
   <data name="DownloadMermaid" xml:space="preserve"><value>تنزيل Mermaid</value></data>
   <data name="DownloadFailed" xml:space="preserve"><value>تعذّر بدء التنزيل.</value></data>
@@ -3115,10 +3111,9 @@
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>بلغت الإجابة الحد الأقصى لطولها وقد تكون مقتطعة؛ اطلب المتابعة أو ارفع طول الإجابة في خيارات المحادثة.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>يجب أن تكون الملاحظات 'up' أو 'down' أو فارغة.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>اتباع الإعداد الافتراضي للنظام</value></data>
-  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>حاليًا: {0}</value></data>
-  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>يتغيّر تلقائيًا عندما يغيّر المسؤول الإعداد الافتراضي للنظام.</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>يتغيّر عندما يغيّر المسؤول النموذج الافتراضي.</value></data>
   <data name="EmbeddingChoicePin" xml:space="preserve"><value>تثبيت {0}</value></data>
-  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>مثبَّت – لا يتبع التغييرات المستقبلية على الإعداد الافتراضي.</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>يبقى على هذا النموذج.</value></data>
   <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>GPU فقط</value></data>
   <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>موصى بها</value></data>
   <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>غير مثبَّتة – يلزم تنزيلها أولًا</value></data>
@@ -3291,4 +3286,12 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>المشروع {0} كبير بالنسبة إلى SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>مشروع كبير على SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>يحتوي هذا المشروع على {0} من المقاطع في قاعدة بيانات SQLite بحجم {1}. لمشاريع بهذا الحجم يُنصح باستخدام PostgreSQL مع pgvector: تبقى المتجهات في قاعدة البيانات مع فهرس HNSW بدلاً من تحميلها في الذاكرة للبحث الدلالي.</value></data>
+  <data name="ValidationProblemsOne" xml:space="preserve"><value>مشكلة واحدة تحتاج إلى انتباهك</value></data>
+  <data name="ValidationProblemsMany" xml:space="preserve"><value>{0} مشكلات تحتاج إلى انتباهك</value></data>
+  <data name="ProblemCountOne" xml:space="preserve"><value>مشكلة واحدة</value></data>
+  <data name="ProblemCountMany" xml:space="preserve"><value>{0} مشكلات</value></data>
+  <data name="StepHasProblems" xml:space="preserve"><value>يحتاج إلى مراجعة</value></data>
+  <data name="RemoveEmptyFolder" xml:space="preserve"><value>إزالة المجلد الفارغ</value></data>
+  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>أدخل مسارًا لهذا المجلد أو أزله.</value></data>
+  <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>النموذج الافتراضي للنظام</value></data>
 </root>

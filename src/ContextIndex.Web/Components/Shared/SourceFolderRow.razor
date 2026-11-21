@@ -2,11 +2,16 @@
 @implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 
-@* A folder of the project wizard: server path with live source-policy validation, overlap check and the folder slug. *@
-<div class="ci-folder-row" data-testid="source-folder-row">
+@* A folder of the project wizard: server path with live source-policy validation, overlap check and the folder slug.
+   After a failed "Next" the page passes RequiredMessage: an empty path is then marked invalid and offers "Remove empty folder". *@
+<div class="ci-folder-row @(HasProblem ? "ci-folder-row-invalid" : null)" data-testid="source-folder-row" data-invalid="@(HasProblem ? "true" : null)">
     <PathInput Label="@PathLabel" Value="@Folder.Path" ValueChanged="PathChangedAsync" OnBlur="CheckNowAsync" State="State" Message="@Message"
-               Placeholder="@Placeholder" Detail="@(State == PathState.Ok ? Folder.Name : null)">
+               Placeholder="@Placeholder" Detail="@(State == PathState.Ok ? Folder.Name : null)" Id="@PathId">
         <Actions>
+            @if (MissingPath)
+            {
+                <Button Variant="ButtonVariant.Link" Icon="@Icons.Trash" OnClick="() => OnRemove.InvokeAsync()" data-testid="remove-empty-folder">@L["RemoveEmptyFolder"]</Button>
+            }
             @if (violation?.SuggestedEnvironmentVariable is { } env && checkedPath == Folder.Path)
             {
                 <CopyButton Text="@env" Label="@L["CopySettingsSnippet"]" Variant="ButtonVariant.Link" />
@@ -21,7 +26,7 @@
         </Trailing>
     </PathInput>
     <TextField Value="@Folder.Name" ValueChanged="NameChanged" Immediate="true" Label="@L["FolderName"]" Mono="true" MaxLength="63" HelperText="@L["FolderNameHint"]"
-               Error="@NameError" Class="ci-folder-row-name" />
+               Error="@NameError" Class="ci-folder-row-name" Id="@NameId" />
 </div>
 
 @code {
@@ -39,6 +44,26 @@
     /// <summary>Raised after the path, the validation result or the name changed (the page recomputes its state).</summary>
     [Parameter] public EventCallback Changed { get; set; }
     [Parameter] public string PathLabel { get; set; } = "";
+    /// <summary>Message for an empty path (set after the page tried to continue; null: an empty path is not flagged yet).</summary>
+    [Parameter] public string? RequiredMessage { get; set; }
+    /// <summary>Problem with the folder name found by the page (invalid or duplicate slug); server errors take precedence.</summary>
+    [Parameter] public string? NameProblem { get; set; }
+
+    /// <summary>Element id of the path input (validation summary links).</summary>
+    public string PathId => $"folder-{Folder.Id:N}-path";
+    /// <summary>Element id of the folder name input.</summary>
+    public string NameId => $"folder-{Folder.Id:N}-name";
+
+    /// <summary>The path's problem as shown under the field (empty path, rejected, duplicate, server error), or null.</summary>
+    public string? PathProblem => IsError(State) ? Message : null;
+
+    /// <summary>The row shows a problem (path or name).</summary>
+    public bool HasProblem => PathProblem is not null || NameError is not null;
+
+    private bool MissingPath => RequiredMessage is not null && string.IsNullOrWhiteSpace(Folder.Path);
+
+    private static bool IsError(PathState state) =>
+        state is PathState.OutsideRoots or PathState.Unreadable or PathState.Missing or PathState.Invalid or PathState.Duplicate;
 
     /// <summary>The location has been checked and the server accepts it.</summary>
     public bool Accepted => checkedPath == Folder.Path && violation is null && !string.IsNullOrWhiteSpace(Folder.Path);
@@ -52,6 +77,7 @@
     {
         get
         {
+            if (MissingPath) return PathState.Invalid;
             if (Errors.ContainsKey("Path") && checkedPath != Folder.Path) return PathState.Invalid;
             if (checkedPath == Folder.Path && violation is { } v) return FolderEditor.StateOf(v);
             if (Overlap is { } overlap) return overlap.State;
@@ -60,10 +86,11 @@
         }
     }
 
-    private string? Message => checkedPath == Folder.Path && violation is { } v ? SourcePolicyText.Describe(L, v)
+    private string? Message => MissingPath ? RequiredMessage
+        : checkedPath == Folder.Path && violation is { } v ? SourcePolicyText.Describe(L, v)
         : Errors.TryGetValue("Path", out var error) ? error : Overlap?.Message;
 
-    private string? NameError => Errors.TryGetValue("Name", out var error) ? error : null;
+    private string? NameError => Errors.TryGetValue("Name", out var error) ? error : NameProblem;
 
     private async Task PathChangedAsync(string? value)
     {
@@ -83,6 +110,10 @@
         }
         await CheckAsync(cancellation.Token);
     }
+
+    /// <summary>Checks a typed path now unless it has been checked already (the page awaits this before continuing).</summary>
+    public Task EnsureCheckedAsync() =>
+        string.IsNullOrWhiteSpace(Folder.Path) || (checkedPath == Folder.Path && !checking) ? Task.CompletedTask : CheckNowAsync();
 
     private async Task CheckNowAsync()
     {

@@ -90,10 +90,11 @@
         <AccessDenied ShowHome="false" />
     </Section>
 
-    <Section Title="@L["KitInputs"]">
+    <Section Title="@L["KitInputs"]" ErrorCount="1">
+        <ErrorSummary Issues="@([new ValidationIssue(L["FixFolderNames"], L["ProjectId"], invalidId)])" />
         <div class="ci-form-grid" style="--ci-min:200px">
             <TextField Label="@L["Name"]" @bind-Value="text" HelperText="@L["ProjectIdHint"]" />
-            <TextField Label="@L["ProjectId"]" Value="bad id" Error="@L["FixFolderNames"]" Mono="true" />
+            <TextField Label="@L["ProjectId"]" Value="bad id" Error="@L["FixFolderNames"]" Mono="true" Id="@invalidId" />
             <TextField Label="@L["Description"]" Disabled="true" Value="–" />
             <NumberField TValue="int" Label="@L["MaxDepth"]" @bind-Value="number" Min="1" Max="20" />
             <Select TValue="string" Label="@L["Mode"]" @bind-Value="mode">
@@ -119,6 +120,7 @@
             <TabPanel Key="three" Title="@L["Schema"]"><p class="ci-small">@L["Schema"]</p></TabPanel>
         </Tabs>
         <Stepper Label="@L["ProjectSetupSteps"]" Steps="steps" Current="1" MaxReachable="2" />
+        <Stepper Label="@L["ProjectSetupSteps"]" Steps="steps" Current="2" MaxReachable="3" Invalid="@(new HashSet<int> { 1 })" />
         @foreach (var state in Enum.GetValues<PathState>())
         {
             <PathInput Label="@state.ToString()" Value="/srv/repos/example" State="state" Message="@(state is PathState.Ok or PathState.Unknown or PathState.Checking ? null : L["KitPathMessage"].Value)" />
@@ -180,6 +182,7 @@
 <Drawer @bind-Open="drawerOpen" Title="@L["KitDrawer"]"><p class="ci-small">@L["EvidenceEmpty"]</p></Drawer>
 
 @code {
+    private readonly string invalidId = UiIds.Next("kit-id");
     private sealed record Row(string Name, int Count, StatusKind Kind);
 
     private string? text = "example";

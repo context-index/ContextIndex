@@ -6,7 +6,6 @@
     padding-top: 20px;
     border-top: 1px solid var(--ci-border);
 }
-.ci-wizard-reason { color: var(--ci-error-text); font-size: var(--ci-text-sm); text-align: end; }
 .ci-page ::deep .ci-wizard-summary { display: flex; flex-direction: column; gap: 10px; }
 .ci-wizard-summary-title { font-size: var(--ci-text-xl); font-family: var(--ci-font-display); overflow-wrap: anywhere; }
 .ci-mini-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border); background: var(--ci-inset); }
