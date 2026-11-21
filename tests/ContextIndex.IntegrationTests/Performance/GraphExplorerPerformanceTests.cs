@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using ContextIndex.IntegrationTests.Explorer;
 using ContextIndex.Modules.Knowledge.Explorer;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests.Performance;
@@ -37,22 +38,46 @@ public sealed class GraphExplorerPerformanceTests
         write.Stop();
 
         var results = new List<string>();
+        var cache = env.Services.GetRequiredService<IMemoryCache>();
+        Task<ExplorerGraph> GetAsync(string view, ExplorerRequest request) =>
+            env.WithScopeAsync(sp => sp.GetRequiredService<GraphExplorerService>().GetAsync(TestEnvironment.Admin, view, request, CancellationToken.None));
         async Task<ExplorerGraph> MeasureAsync(string name, string view, ExplorerRequest request, int maxMilliseconds)
         {
-            // First call (cold), then the same request again (served from the cache).
-            var stopwatch = Stopwatch.StartNew();
-            var graph = await env.WithScopeAsync(sp => sp.GetRequiredService<GraphExplorerService>().GetAsync(TestEnvironment.Admin, view, request, CancellationToken.None));
-            var cold = stopwatch.ElapsedMilliseconds;
-            stopwatch.Restart();
-            await env.WithScopeAsync(sp => sp.GetRequiredService<GraphExplorerService>().GetAsync(TestEnvironment.Admin, view, request, CancellationToken.None));
-            var warm = stopwatch.ElapsedMilliseconds;
+            // The sizes are deterministic and checked strictly. The times are not: in the full test run the machine is shared with
+            // other test collections, and a single sample caught a garbage collection or a starved thread pool now and then (a cached
+            // call over 200 ms, a cold one over its budget). Each time is therefore the median of several samples - the cold ones with
+            // the explorer's cache emptied before each call, the cached ones repeated - so one stalled sample does not fail the test,
+            // while a view that really scans the whole repository is slow in every sample and still fails it.
+            // When the whole machine is busy for the whole test (every suite at once: one view took 10x its idle time), the budgets
+            // grow with the measured slowdown of a fixed reference workload (never below the budgets of an idle machine).
+            var factor = LoadFactor();
+            var cold = new List<long>();
+            ExplorerGraph? graph = null;
+            for (var i = 0; i < Samples; i++)
+            {
+                if (cache is MemoryCache memory) memory.Clear();
+                var stopwatch = Stopwatch.StartNew();
+                graph = await GetAsync(view, request);
+                cold.Add(stopwatch.ElapsedMilliseconds);
+            }
+            var warm = new List<long>();
+            for (var i = 0; i < Samples; i++)
+            {
+                var stopwatch = Stopwatch.StartNew();
+                await GetAsync(view, request);
+                warm.Add(stopwatch.ElapsedMilliseconds);
+            }
+            var coldMedian = Median(cold);
+            var warmMedian = Median(warm);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(graph, new JsonSerializerOptions(JsonSerializerDefaults.Web)).Length;
-            results.Add($"{name}: {graph.Nodes.Count} nodes, {graph.Edges.Count} edges, {bytes / 1024} KiB, {cold} ms (cached {warm} ms), truncated={graph.Completeness.Truncated}, scanLimit={graph.Completeness.ScanLimitReached}");
+            results.Add($"{name}: {graph!.Nodes.Count} nodes, {graph.Edges.Count} edges, {bytes / 1024} KiB, median {coldMedian} ms [{string.Join(", ", cold)}] " +
+                        $"(cached median {warmMedian} ms [{string.Join(", ", warm)}]), load factor {factor:0.0}, truncated={graph.Completeness.Truncated}, " +
+                        $"scanLimit={graph.Completeness.ScanLimitReached}");
             Assert.True(graph.Nodes.Count <= graph.Completeness.NodeLimit, name);
             Assert.True(graph.Edges.Count <= graph.Completeness.EdgeLimit, name);
             Assert.True(bytes < 3 * 1024 * 1024, $"{name}: {bytes} bytes");
-            Assert.True(cold < maxMilliseconds, $"{name}: {cold} ms");
-            Assert.True(warm < 200, $"{name} (cached): {warm} ms");
+            Assert.True(coldMedian < maxMilliseconds * factor, $"{name}: median {coldMedian} ms of [{string.Join(", ", cold)}], budget {maxMilliseconds} ms x load {factor:0.0}");
+            Assert.True(warmMedian < 200 * factor, $"{name} (cached): median {warmMedian} ms of [{string.Join(", ", warm)}], budget 200 ms x load {factor:0.0}");
             return graph;
         }
 
@@ -80,6 +105,44 @@ public sealed class GraphExplorerPerformanceTests
         var report = $"write {Files} files: {write.ElapsedMilliseconds} ms{Environment.NewLine}{string.Join(Environment.NewLine, results)}";
         TestContext.Current.SendDiagnosticMessage(report);
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_PERF_REPORT") is { Length: > 0 } path) await File.WriteAllTextAsync(path, report);
+    }
+
+    /// <summary>Samples per measured time (odd, so the median is one of them).</summary>
+    private const int Samples = 3;
+
+    private static long Median(List<long> values) => values.Order().ElementAt(values.Count / 2);
+
+    /// <summary>Time of <see cref="ReferenceWork"/> on the idle developer machine the budgets were set on (median 120-130 ms), in milliseconds.</summary>
+    private const double ReferenceIdleMilliseconds = 120;
+
+    /// <summary>
+    /// How much slower than an idle machine this machine is right now: the median time of a fixed CPU and memory workload divided by
+    /// its idle time, at least 1. It is measured right before each view, so it follows the load of the other test collections; a
+    /// slower machine gets proportionally more time as well (the test checks that no view loads the whole repository, not the speed
+    /// of the hardware).
+    /// </summary>
+    private static double LoadFactor()
+    {
+        var samples = new List<long>();
+        for (var i = 0; i < Samples; i++)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            ReferenceWork();
+            samples.Add(stopwatch.ElapsedMilliseconds);
+        }
+        return Math.Max(1, Median(samples) / ReferenceIdleMilliseconds);
+    }
+
+    /// <summary>Sorting and hashing a fixed amount of data (allocations included, like building a graph).</summary>
+    private static int ReferenceWork()
+    {
+        var random = new Random(4000);
+        var keys = new string[200_000];
+        for (var i = 0; i < keys.Length; i++) keys[i] = "area" + random.Next(20) + "/module" + random.Next(7) + "/Order" + random.Next(Files) + "Handler.cs";
+        Array.Sort(keys, StringComparer.Ordinal);
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var key in keys) counts[key] = counts.GetValueOrDefault(key) + 1;
+        return counts.Count;
     }
 
     private static string TypeName(int i) => i % 10 == 0 ? $"Order{i}Service" : $"Order{i}Handler2";

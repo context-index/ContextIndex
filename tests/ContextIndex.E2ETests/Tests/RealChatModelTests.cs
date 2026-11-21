@@ -131,7 +131,9 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
                 await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(modelsDirectory, $"models-installed-{theme}.png") });
             }
         }
-        await Expect(Page.GetByTestId("ai-loaded-model")).ToHaveTextAsync(new Regex(Regex.Escape(model.Id)));
+        // The model's card in the Loaded models panel (the runtime panel) shows it loaded.
+        var card = Page.GetByTestId("runtime-model").And(Page.Locator($"[data-model='{model.Ref}']"));
+        await Expect(card).ToHaveAttributeAsync("data-state", new Regex("^(ready|generating)$"));
         await AssertHealthyAsync();
     }
 

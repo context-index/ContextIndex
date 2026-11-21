@@ -36,6 +36,28 @@ internal static class McpTestSupport
 
     public static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    /// <summary>
+    /// An MCP client over Streamable HTTP against the in-memory test server (<paramref name="http"/> from the web application factory).
+    /// <para>
+    /// The SDK first probes with <c>server/discover</c> under its own 5-second timeout and falls back to <c>initialize</c> when the probe
+    /// is cancelled. Under the load of the full test run the first request of a fresh host sometimes took longer than that. Over a real
+    /// socket the cancelled probe throws <see cref="OperationCanceledException"/> and the client falls back, but the in-memory test server
+    /// answers an aborted request with status 499, which the SDK reports as a failed connection ("HTTP 499 during connect"). The probe is
+    /// therefore bounded only by the handshake timeout (60 seconds) here; the server itself answers correctly, only later.
+    /// </para>
+    /// </summary>
+    public static Task<McpClient> ConnectHttpAsync(HttpClient http, IDictionary<string, string> headers, string name)
+    {
+        var transport = new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(http.BaseAddress!, "/mcp"),
+            TransportMode = HttpTransportMode.StreamableHttp,
+            AdditionalHeaders = headers,
+            Name = name,
+        }, http, ownsHttpClient: true);
+        return McpClient.CreateAsync(transport, new McpClientOptions { DiscoverProbeTimeout = Timeout.InfiniteTimeSpan }, cancellationToken: Ct);
+    }
+
     /// <summary>tools/list: all tools are present, annotated read-only/non-destructive/idempotent/closed-world and have object schemas.</summary>
     public static async Task AssertToolListAsync(McpClient client)
     {
