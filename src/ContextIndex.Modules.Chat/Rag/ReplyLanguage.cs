@@ -142,7 +142,10 @@ public static partial class ReplyLanguage
         if (value.Length > 400) value = value[..400];
         foreach (var (pattern, names) in Requests)
         {
-            var match = pattern.Match(value);
+            Match match;
+            // A timeout (very long input on a busy machine) means "no request recognized", never a failed answer.
+            try { match = pattern.Match(value); }
+            catch (RegexMatchTimeoutException) { continue; }
             if (!match.Success) continue;
             var name = match.Groups["lang"].Value.ToLower(CultureInfo.InvariantCulture);
             if (names.TryGetValue(name, out var code)) return code;
@@ -244,7 +247,7 @@ public static partial class ReplyLanguage
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
     private static partial Regex PortugueseRequest();
 
-    [GeneratedRegex(@"(?:(?<lang>\p{L}+)\s+(?:cevap\s+ver|cevapla|yanıtla|yanıt\s+ver|yaz|konuş)|^(?<lang>\p{L}+)\s+lütfen[.!]?$)",
+    [GeneratedRegex(@"(?:\b(?<lang>ingilizce|almanca|arapça|yunanca|ispanyolca|fransızca|italyanca|portekizce|türkçe)\s+(?:cevap\s+ver|cevapla|yanıtla|yanıt\s+ver|yaz|konuş)|^(?<lang>ingilizce|almanca|arapça|yunanca|ispanyolca|fransızca|italyanca|portekizce|türkçe)\s+lütfen[.!]?$)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
     private static partial Regex TurkishRequest();
 

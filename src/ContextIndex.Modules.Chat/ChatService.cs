@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -420,7 +421,9 @@ public sealed class ChatService(
             var earlier = await db.ChatMessages.AsNoTracking()
                 .Where(m => m.ConversationId == conversationId && m.Role == ChatRoles.User && m.Id < questionId)
                 .OrderByDescending(m => m.Id).Select(m => m.Content).Take(50).ToListAsync(cancellationToken);
-            var language = ReplyLanguage.Resolve(question, earlier, uiLanguage).Language;
+            string language;
+            try { language = ReplyLanguage.Resolve(question, earlier, uiLanguage).Language; }
+            catch (RegexMatchTimeoutException) { language = uiLanguage ?? "en"; }
             var catalogEntry = model.Provider == "local" && modelStore?.Find(model.Name) is { CatalogId: { } catalogId }
                 ? ChatModelCatalog.Find(catalogId, options.AdditionalCatalog) : null;
             var capabilities = backend.Capabilities(model);

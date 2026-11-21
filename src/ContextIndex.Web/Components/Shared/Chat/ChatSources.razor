@@ -29,6 +29,10 @@
                                 <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
                             }
                         </div>
+                        @if (data.ProjectIds.Count > 0)
+                        {
+                            <p class="ci-help ci-mono ci-m0 ci-break" data-testid="chat-data-projects">@string.Join(", ", data.ProjectIds)</p>
+                        }
                         @if (active)
                         {
                             <CodeBlock Code="@data.Text" Copy="true" Wrap="true" MaxHeight="360px" AriaLabel="@data.Id" TestId="chat-evidence-text" />
