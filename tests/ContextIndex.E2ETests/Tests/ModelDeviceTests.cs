@@ -179,13 +179,14 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
         await ShootAsync("two-models-two-gpus", Page.GetByTestId("runtime-panel"));
 
         // The pinned GPU refuses the model at load (the integrated GPU is capped by the free system memory): never silent.
-        Fixture.Backend.RunElsewhere["alpha"] = (TwoGpuProbe.Nvidia, GpuFallbackReasons.NoMemory,
+        Fixture.Backend.RunElsewhere["alpha"] = (TwoGpuProbe.Nvidia, GpuFallbackReasons.NoSystemMemory,
             "The integrated GPU shares the system memory: 2.1 GB of 32 GB are free (86 % used), the model needs about 3.0 GB.");
         await Expect(alpha.GetByTestId("runtime-reload")).ToBeEnabledAsync(new() { Timeout = 20_000 });
         await alpha.GetByTestId("runtime-reload").ClickAsync();
         var warning = alpha.GetByTestId("model-device-mismatch");
         await Expect(warning).ToContainTextAsync("Pinned to Radeon 890M, running on RTX 5080", new() { Timeout = 20_000 });
         await Expect(alpha.GetByTestId("runtime-pin-fallback")).ToContainTextAsync("86 % used");
+        await Expect(alpha.GetByTestId("runtime-pin-fallback")).ToContainTextAsync("Integrated GPU: too little free system memory");
         await ShootAsync("card-device-mismatch", alpha);
         await ResetAsync();
         await AssertHealthyAsync();

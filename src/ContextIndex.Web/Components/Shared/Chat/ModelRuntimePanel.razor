@@ -116,6 +116,12 @@
                         </div>
                     </div>
 
+                    @if (model.LoadProgress is { Phase: not ModelLoadPhases.Ready } load)
+                    {
+                        @* The load in progress (all instances): percent, phase, estimated or measured, remaining time - live. *@
+                        <ModelLoadProgressBar Progress="load" ModelName="@(model.DisplayName ?? model.Ref)" TestId="runtime-load-progress" />
+                    }
+
                     @if (model.LastError is { } error)
                     {
                         <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="runtime-error">@L.Localize(error)</Callout>
@@ -281,6 +287,11 @@
                                         <ModelStateChip State="@instance.State" Running="instance.Running" Queued="0" MaxParallel="instance.MaxParallel" Compact="true"
                                                         TestId="runtime-instance-state" />
                                         <span class="ci-rt-instance-device" dir="auto" data-testid="runtime-instance-device">@InstanceDevice(instance)</span>
+                                        @if (model.Instances.Count > 1 && instance.LoadProgress is { Phase: not ModelLoadPhases.Ready } instanceLoad)
+                                        {
+                                            <ModelLoadProgressBar Progress="instanceLoad" Compact="true" Announce="false" ModelName="@($"{model.DisplayName ?? model.Ref} #{instance.Id}")"
+                                                                  TestId="runtime-instance-load-progress" />
+                                        }
                                         <span class="ci-rt-num ci-xs">@L["AiPlInstanceChats", instance.Running, Math.Max(1, instance.MaxParallel)]</span>
                                         @if (model.Instances.Count > 1)
                                         {

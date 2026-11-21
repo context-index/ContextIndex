@@ -71,6 +71,13 @@ public interface ILlamaRuntime
     IReadOnlyList<LlamaDevice> Devices();
 
     Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Loads with llama.cpp's <c>progress_callback</c> forwarded to <paramref name="progress"/> (0..1 while the tensors are read and copied to
+    /// their devices). The callback returns false once the load is cancelled, which makes llama.cpp stop loading. The default ignores the progress.
+    /// </summary>
+    Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken) =>
+        LoadAsync(options, logger, cancellationToken);
 }
 
 /// <summary>The real native layer (LLamaSharp). Its methods touch LLamaSharp only through <see cref="LlamaSession"/>, and only when called.</summary>
@@ -113,5 +120,9 @@ public sealed class LlamaNativeRuntime : ILlamaRuntime
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken) =>
-        await LlamaSession.LoadAsync(options, logger, cancellationToken);
+        await LlamaSession.LoadAsync(options, null, logger, cancellationToken);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken) =>
+        await LlamaSession.LoadAsync(options, progress, logger, cancellationToken);
 }

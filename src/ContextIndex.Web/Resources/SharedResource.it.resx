@@ -4276,6 +4276,22 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Strategia di posizionamento sconosciuta: scegli Automatico o una strategia di un plugin model-placement attivo.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Le impostazioni di posizionamento non sono valide: al massimo 16 valori fino a 500 caratteri con chiavi di a-z, 0-9, '.', '_' o '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Valore non valido: {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>In attesa del caricamento</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Lettura del file del modello</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Caricamento dei pesi sulla GPU</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Preparazione del contesto</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>Test della GPU (solo al primo caricamento)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>stimato</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>llama.cpp non ha segnalato alcun avanzamento: stima basata sull'ultima durata di caricamento o sulla dimensione del file.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>ancora circa {0} s</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>ancora circa {0} min</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>Caricamento del modello</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>Caricamento di {0}</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>Caricamento del modello: {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>Il modello è caricato.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Caricamento… {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 anno</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Personalizzato</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Scegli un inizio e una fine (data e ora)</value></data>
@@ -4433,4 +4449,5 @@
   <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Per usare un'altra GPU per un modello, sceglila sulla scheda di quel modello.</value></data>
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>La GPU «{0}» non è rilevata su questo server: scegli Automatico, Solo CPU o una GPU rilevata.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>La GPU «{0}» non può eseguire modelli ({1}): scegli un altro dispositivo.</value></data>
+  <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>GPU integrata: troppo poca memoria di sistema libera (usa la memoria di sistema; il limite è la memoria di sistema libera, non quella visibile alla GPU).</value></data>
 </root>

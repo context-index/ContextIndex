@@ -200,6 +200,11 @@ public static class GpuFallbackReasons
     public const string DeviceMissing = "device-missing";
     /// <summary>Not a single layer fits into the free memory of the GPU.</summary>
     public const string NoMemory = "no-memory";
+    /// <summary>
+    /// An integrated GPU (it shares the system memory) has too little free SYSTEM memory for a single layer, although the GPU itself would
+    /// report enough: its usable memory is capped by the free system memory minus a reserve for the operating system.
+    /// </summary>
+    public const string NoSystemMemory = "no-system-memory";
     /// <summary>The Vulkan build of llama.cpp could not be loaded; the CPU build was loaded instead.</summary>
     public const string LibraryFailed = "library-failed";
     /// <summary>llama.cpp's Vulkan backend did not offer the selected GPU (device initialization failed).</summary>
@@ -225,7 +230,7 @@ public static class GpuFallbackReasons
 
     public static readonly IReadOnlyList<string> All =
     [
-        Off, NoBackend, NoLoader, ProbeFailed, NoDevice, DeviceMissing, NoMemory, LibraryFailed, DeviceInitFailed, LoadFailed, RestartRequired, PreviousAttemptFailed,
+        Off, NoBackend, NoLoader, ProbeFailed, NoDevice, DeviceMissing, NoMemory, NoSystemMemory, LibraryFailed, DeviceInitFailed, LoadFailed, RestartRequired, PreviousAttemptFailed,
         ProbeTimeout, FewLayers, SelfTestFailed, SlowerThanCpu, DeviceLost, PinnedCpu,
     ];
 }
@@ -453,6 +458,12 @@ public static class GpuPlanner
         var fit = LayersThatFit(shape, usable);
         // An explicit number of layers is the administrator's decision (a failing load still falls back to the CPU).
         var layers = settings.GpuLayers > 0 ? Math.Min(settings.GpuLayers, shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue) : fit;
+        // An integrated GPU capped by the free system memory (it would fit into what the GPU reports): say that the limit is the system memory.
+        if (layers <= 0 && SharesSystemMemory(device.Kind) && system is not null && LayersThatFit(shape, Usable(device, freeBytes)) > 0)
+            return Cpu(GpuFallbackReasons.NoSystemMemory,
+                $"{device.Name} (integrated GPU, shares the system memory): {Gb(usable)} usable of the free system memory ({Gb(system.FreeBytes)} free of " +
+                $"{Gb(system.TotalBytes)}, {Gb(system.ReserveBytes)} kept for the system; {Gb(freeBytes ?? Free(device))} GPU-visible); about " +
+                $"{Gb(shape.LayerBytes)} needed for one layer.") with { Device = device };
         if (layers <= 0)
             return Cpu(GpuFallbackReasons.NoMemory,
                 $"{device.Name}: about {Gb(shape.LayerBytes)} needed for one layer, {Gb(usable)} usable of {Gb(freeBytes ?? Free(device))} free.") with { Device = device };

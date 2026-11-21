@@ -105,9 +105,13 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
     public Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken) =>
         LoadInstanceAsync(new ModelInstanceLoad(model, ModelInstances.Default, settings, slots, InstanceTarget.Automatic), cancellationToken);
 
+    /// <summary>Replaces the load's delay: reports phases and native progress ticks like the llama.cpp backend (null: just <see cref="LoadDelay"/>).</summary>
+    public Func<ModelInstanceLoad, CancellationToken, Task>? LoadScript { get; set; }
+
     public async Task<ModelPlacement> LoadInstanceAsync(ModelInstanceLoad load, CancellationToken cancellationToken)
     {
-        await Task.Delay(LoadDelay, cancellationToken);
+        if (LoadScript is { } script) await script(load, cancellationToken);
+        else await Task.Delay(LoadDelay, cancellationToken);
         var model = load.Model;
         if (Failures.TryGetValue(model.Name, out var reason) || Failures.TryGetValue(load.Target.Key, out reason))
             throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model, reason));

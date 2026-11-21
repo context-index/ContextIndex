@@ -83,6 +83,38 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
         return Task.FromResult<ILlamaModel>(new FakeModel(this, options));
     }
 
+    /// <summary>Progress ticks of llama.cpp's callback per load (0: the callback never fires), each after <see cref="TickDelay"/>.</summary>
+    public int ProgressTicks { get; set; }
+    public TimeSpan TickDelay { get; set; } = TimeSpan.FromMilliseconds(1);
+    /// <summary>Ticks delivered (all loads) and loads the callback stopped (it returned false: cancelled).</summary>
+    public int TicksDelivered;
+    public int StoppedByCallback;
+
+    /// <summary>
+    /// Like llama.cpp: the callback is called synchronously on the loading thread (0..1 in <see cref="ProgressTicks"/> steps); when it returns
+    /// false the load is aborted (LLamaSharp then throws a cancellation).
+    /// </summary>
+    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken)
+    {
+        if (progress is null || ProgressTicks <= 0) return await LoadAsync(options, logger, cancellationToken);
+        lock (Loads) Loads.Add(options);
+        if (LoadFailure(options) is { } failure) throw failure;
+        await Task.Factory.StartNew(() =>
+        {
+            for (var i = 1; i <= ProgressTicks; i++)
+            {
+                Thread.Sleep(TickDelay);
+                Interlocked.Increment(ref TicksDelivered);
+                if (!progress.Report(i / (double)ProgressTicks))
+                {
+                    Interlocked.Increment(ref StoppedByCallback);
+                    throw new OperationCanceledException("llama.cpp stopped loading: the progress callback returned false.");
+                }
+            }
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        return new FakeModel(this, options);
+    }
+
     private sealed class FakeModel(FakeLlamaRuntime runtime, LlamaLoadOptions options) : ILlamaModel
     {
         public string Path => options.Path;
@@ -236,8 +268,14 @@ public sealed class ChatGpuUnitTests : IDisposable
         var plan = GpuPlanner.Plan(Auto, Probe(igpu), Qwen4B, 12, system: tight);
         Assert.True(plan.UsesGpu);
         Assert.False(plan.AllLayers);
-        // Little free system memory: the CPU.
-        Assert.False(GpuPlanner.Plan(Auto, Probe(igpu), Qwen4B, 12, system: new SystemMemory(16 * Gb, 3 * Gb)).UsesGpu);
+        // Little free system memory: the CPU, and the reason says the limit is the free system memory, not the GPU-visible memory.
+        var starved = GpuPlanner.Plan(Auto, Probe(igpu), Qwen4B, 12, system: new SystemMemory(16 * Gb, 3 * Gb));
+        Assert.Equal((false, GpuFallbackReasons.NoSystemMemory), (starved.UsesGpu, starved.Reason));
+        Assert.Contains("Shared iGPU (integrated GPU, shares the system memory): 0.0 GB usable of the free system memory (3.0 GB free of 16.0 GB", starved.Detail,
+            StringComparison.Ordinal);
+        Assert.Contains("16.0 GB GPU-visible", starved.Detail, StringComparison.Ordinal);
+        // Without the system figures the GPU's own memory is the limit (as for a discrete GPU).
+        Assert.Equal(GpuFallbackReasons.NoMemory, GpuPlanner.Plan(Auto, Probe(Integrated(0, "Tiny iGPU", Gb, 768L << 20)), Qwen4B, 12).Reason);
         // A discrete GPU is never capped by system memory.
         Assert.True(GpuPlanner.Plan(Auto, Probe(Discrete(0, "dGPU", 16 * Gb, 12 * Gb)), Qwen4B, 12, system: new SystemMemory(16 * Gb, 3 * Gb)).AllLayers);
     }
