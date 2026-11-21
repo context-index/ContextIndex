@@ -215,6 +215,8 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton(sp => ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource(
             sp.GetRequiredService<ILoggerFactory>().CreateLogger<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>()));
         builder.Services.AddScoped<ContextIndex.Web.ReleaseNotes.WhatsNewState>();
+        // The chat answers "what's new in this version?" from the same catalog (public to every signed-in user).
+        builder.Services.AddSingleton<ContextIndex.Modules.Chat.Tools.IReleaseNotesSource>(sp => sp.GetRequiredService<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>());
         builder.Services.AddSingleton<ContextIndex.Web.ReleaseNotes.INewerReleaseSource, ContextIndex.Web.ReleaseNotes.UpdateServiceNewerReleaseSource>();
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
