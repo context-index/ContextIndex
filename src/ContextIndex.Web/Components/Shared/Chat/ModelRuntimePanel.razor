@@ -33,10 +33,17 @@
             @if (!Status.EnergySaving)
             {
                 <strong>@L["AiRtEnergyOff"]</strong>
+                <span class="ci-help" data-testid="runtime-energy-hint">
+                    @L["AiRtEnergyOffHint"]
+                    <a href="@SettingsLink(RuntimeSettingAnchors.EnergySwitch)" class="ci-rt-link" data-testid="runtime-energy-link">@L["AiRtEnergySettingsLink"]</a>
+                </span>
             }
             else
             {
-                <strong>@L["AiRtEnergyOn", Status.IdleUnloadMinutes]</strong>
+                <span class="ci-rt-rule">
+                    <strong data-testid="runtime-energy-rule">@L["AiRtEnergyOnRule", Status.IdleUnloadMinutes, SchedulesText]</strong>
+                    <a href="@SettingsLink(RuntimeSettingAnchors.EnergySwitch)" class="ci-rt-link" aria-label="@L["AiRtEnergyEditLabel"]" data-testid="runtime-energy-link">@L["Edit"]</a>
+                </span>
                 @if (Status.ActiveSchedule is { } active)
                 {
                     <span class="ci-help" data-testid="runtime-schedule-active">@L["AiRtScheduleActive", active, Ui.Time(Status.ActiveScheduleEndsAt)]</span>
@@ -102,6 +109,22 @@
                     @if (model.LastError is { } error)
                     {
                         <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="runtime-error">@L.Localize(error)</Callout>
+                    }
+
+                    @if (model.MaxParallel <= 1)
+                    {
+                        @* One slot: everyone else waits. The link goes to the field that sets it now (this model's own value, else the default). *@
+                        <p class="ci-rt-hint" data-testid="runtime-one-slot">
+                            <Icon Path="@Icons.Info" Size="14" StrokeWidth="2" />
+                            <span>
+                                @L["AiRtOneSlotHint"]
+                                <a href="@SettingsLink(ParallelField(model))" class="ci-rt-link" data-testid="runtime-one-slot-link">@L["AiRtIncreaseParallel"]</a>
+                                @if (model.Memory is { SlotBytes: > 0 } cost)
+                                {
+                                    <span class="ci-help" data-testid="runtime-one-slot-cost"> · @L["AiRtOneMoreSlotCost", Ui.Bytes(cost.SlotBytes)]</span>
+                                }
+                            </span>
+                        </p>
                     }
 
                     <div class="ci-rt-slots" data-testid="runtime-slots" aria-hidden="true">
@@ -185,6 +208,14 @@
                                 <dt>@L["AiRtUnload"]</dt>
                                 <dd data-testid="runtime-unload">@UnloadText(model)</dd>
                             </div>
+                            <div class="ci-rt-metric-wide">
+                                <dt>@L["AiRtEnergyRuleLabel"]</dt>
+                                <dd data-testid="runtime-energy-model">
+                                    <span data-testid="runtime-energy-model-rule">@EnergyRuleOf(model)</span>
+                                    <a href="@SettingsLink(EnergyField(model))" class="ci-rt-link" aria-label="@L["AiRtEnergyModelEditLabel", model.DisplayName ?? model.Ref]"
+                                       data-testid="runtime-energy-model-link">@L["AiRtEnergyModelEdit"]</a>
+                                </dd>
+                            </div>
                         }
                     </dl>
 
@@ -264,6 +295,39 @@
     /// <summary>Reload a loaded model, or load one that is not loaded.</summary>
     [Parameter] public EventCallback<string> OnReload { get; set; }
     [Parameter] public EventCallback<string> OnSetDefault { get; set; }
+    /// <summary>
+    /// The models listed in the per-model runtime settings (null: all): links to a model's own field only for these, else to the setting for
+    /// all models.
+    /// </summary>
+    [Parameter] public IReadOnlyCollection<string>? ConfigurableModels { get; set; }
+    /// <summary>The settings form is on this page (in-page links, <c>#id</c>); false: links open <c>/admin/ai-models#id</c>.</summary>
+    [Parameter] public bool SettingsOnPage { get; set; } = true;
+
+    private string SettingsLink(string id) => SettingsOnPage ? RuntimeSettingAnchors.InPage(id) : RuntimeSettingAnchors.FromElsewhere(id);
+
+    private bool Configurable(ModelRuntimeStatus model) => ConfigurableModels is null || ConfigurableModels.Contains(model.Ref);
+
+    /// <summary>The field that sets the model's parallel chats now: its own (when it has one and is listed) or the default for all models.</summary>
+    private string ParallelField(ModelRuntimeStatus model) => RuntimeSettingAnchors.Parallel(model.Ref, model.OwnParallelChats && Configurable(model));
+
+    /// <summary>The model's own energy-saving field (never unload, else its idle timeout); the global switch when it is not listed.</summary>
+    private string EnergyField(ModelRuntimeStatus model) =>
+        !Configurable(model) ? RuntimeSettingAnchors.EnergySwitch
+        : model.NeverUnload ? RuntimeSettingAnchors.ModelNever(model.Ref) : RuntimeSettingAnchors.ModelIdle(model.Ref);
+
+    /// <summary>"; Nightly (20:00–06:00), Weekend (00:00–00:00)" or "".</summary>
+    private string SchedulesText => Status.Schedules.Count == 0 ? "" : "; " + string.Join(", ", Status.Schedules);
+
+    /// <summary>The model's effective energy-saving rule: never unloaded, its own timeout, or what it inherits.</summary>
+    private string EnergyRuleOf(ModelRuntimeStatus model)
+    {
+        if (model.NeverUnload) return L["AiRtRuleNever"];
+        if (model.OwnIdleUnload && model.IdleUnloadMinutes is { } own) return L["AiRtRuleOwn", own];
+        if (!Status.EnergySaving) return L["AiRtRuleInheritsOff"];
+        return model.IgnoresSchedules || Status.Schedules.Count == 0
+            ? L["AiRtRuleInherits", model.IdleUnloadMinutes ?? Status.IdleUnloadMinutes]
+            : L["AiRtRuleInheritsSchedules", model.IdleUnloadMinutes ?? Status.IdleUnloadMinutes];
+    }
 
     private double? MemoryPercent => Status.MemoryBudgetBytes > 0 ? Math.Min(100, Status.MemoryReservedBytes * 100.0 / Status.MemoryBudgetBytes) : null;
 

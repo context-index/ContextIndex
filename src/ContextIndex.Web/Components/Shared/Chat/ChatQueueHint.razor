@@ -1,0 +1,35 @@
+@inject IStringLocalizer<SharedResource> L
+@* Under "Waiting for a free chat slot on <model> (position N)" while a question waits in the model's queue: a model with one parallel chat says
+   so; administrators get "Increase parallel chats" (the exact field on Local AI models: this model's own value when it has one, else the
+   default for all models), other users the hint to ask their administrator. Not shown when the server's limit of all generations is the
+   reason (more parallel chats for this model would not help). *@
+<div class="ci-chat-queue" data-testid="chat-queue-hint" data-parallel="@ParallelChats">
+    @if (ParallelChats <= 1)
+    {
+        <span data-testid="chat-queue-one">@L["ChatQueueOneAtATime"]</span>
+    }
+    @if (!ServerLimit)
+    {
+        @if (IsAdministrator)
+        {
+            <a class="ci-chat-queue-link" href="@Href" data-testid="chat-queue-increase">@L["ChatQueueIncrease"]</a>
+        }
+        else
+        {
+            <span class="ci-help" data-testid="chat-queue-ask-admin">@L["ChatQueueAskAdmin"]</span>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>The model's reference (<c>local:qwen3-4b</c>).</summary>
+    [Parameter, EditorRequired] public string Model { get; set; } = "";
+    [Parameter] public int ParallelChats { get; set; } = 1;
+    /// <summary>The model has its own parallel-chats setting.</summary>
+    [Parameter] public bool OwnParallelChats { get; set; }
+    /// <summary>The server's limit of generations (all models) is the reason, not the model's slots.</summary>
+    [Parameter] public bool ServerLimit { get; set; }
+    [Parameter] public bool IsAdministrator { get; set; }
+
+    private string Href => RuntimeSettingAnchors.FromElsewhere(RuntimeSettingAnchors.Parallel(Model, OwnParallelChats));
+}

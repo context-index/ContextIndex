@@ -6,7 +6,7 @@
     @if (Message.ProjectData.Count > 0)
     {
         <section class="ci-chat-source-group" aria-labelledby="@($"{id}-d")" data-testid="chat-source-group-data">
-            <h3 id="@($"{id}-d")" class="ci-chat-source-group-title"><Icon Path="@Icons.Database" Size="14" />@L["ChatSourcesProjectData", Message.ProjectData.Count]</h3>
+            <h3 id="@($"{id}-d")" class="ci-chat-source-group-title"><Icon Path="@(Message.ProjectData.All(d => d.Tool == ChatTools.ReleaseNotes) ? Icons.Megaphone : Icons.Database)" Size="14" />@(Message.ProjectData.All(d => d.Tool == ChatTools.ReleaseNotes) ? L["ChatSourcesReleaseNotes", Message.ProjectData.Count] : L["ChatSourcesProjectData", Message.ProjectData.Count])</h3>
             <ol class="ci-chat-source-list" role="list">
                 @foreach (var data in Message.ProjectData)
                 {
