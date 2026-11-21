@@ -100,6 +100,22 @@ public static class ChatModelResources
     /// <summary>Estimate for a model without architecture data (custom downloads): weights + 15 % per 8k context + overhead.</summary>
     public static long EstimateBytes(long fileBytes, int contextLength) =>
         fileBytes + (long)(fileBytes * 0.15 * contextLength / 8192.0) + RuntimeOverheadBytes;
+
+    /// <summary>
+    /// The part of <see cref="RuntimeOverheadBytes"/> that every parallel generation needs again: each one creates its own context with its own
+    /// compute buffers (and its own key/value cache).
+    /// </summary>
+    public const long PerContextBufferBytes = 300L * 1024 * 1024;
+
+    /// <summary>The part of <see cref="RuntimeOverheadBytes"/> needed once per loaded model.</summary>
+    public const long BaseOverheadBytes = RuntimeOverheadBytes - PerContextBufferBytes;
+
+    /// <summary>Memory of one parallel chat: its key/value cache for the context length and its compute buffers.</summary>
+    public static long SlotBytes(long keyValueCacheBytes) => keyValueCacheBytes + PerContextBufferBytes;
+
+    /// <summary>Weights once, plus <paramref name="slots"/> × (cache + buffers); one slot equals <see cref="EstimateBytes(ChatCatalogModel, int)"/>.</summary>
+    public static long EstimateBytes(long weightBytes, long keyValueCacheBytes, int slots) =>
+        weightBytes + BaseOverheadBytes + Math.Max(1, slots) * SlotBytes(keyValueCacheBytes);
 }
 
 /// <summary>

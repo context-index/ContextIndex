@@ -3647,4 +3647,153 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>يعمل التسريع بكرت الشاشة (Vulkan) على Windows و Linux في أجهزة x64 مع تعريف حديث لكرت الشاشة. على macOS وأجهزة ARM وصورة الحاوية تعمل النماذج على المعالج.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>التسريع بكرت الشاشة غير متاح على هذا النظام: تعمل النماذج على المعالج. وهو متاح على Windows و Linux في أجهزة x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>امسح الرمز بتطبيق PayPal على هاتفك</value></data>
+  <data name="AiStateGenerating" xml:space="preserve"><value>يجيب</value></data>
+  <data name="AiStateLoading" xml:space="preserve"><value>جارٍ التحميل</value></data>
+  <data name="AiStateReady" xml:space="preserve"><value>محمَّل</value></data>
+  <data name="AiStateUnloading" xml:space="preserve"><value>جارٍ الإزالة من الذاكرة</value></data>
+  <data name="AiStateFailed" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="AiStateExternal" xml:space="preserve"><value>نقطة اتصال خارجية</value></data>
+  <data name="AiStateNotLoaded" xml:space="preserve"><value>غير محمَّل</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>مشغول: {0} محادثة</value></data>
+  <data name="AiIdle" xml:space="preserve"><value>خامل</value></data>
+  <data name="AiWaitingCount" xml:space="preserve"><value>{0} في الانتظار</value></data>
+  <data name="AiStateTitle" xml:space="preserve"><value>{0}: تعمل {1} من {2} محادثات متوازية، و{3} في الانتظار</value></data>
+  <data name="AiRtTitle" xml:space="preserve"><value>النماذج المحمَّلة</value></data>
+  <data name="AiRtUpdated" xml:space="preserve"><value>مباشر · حُدِّث {0}</value></data>
+  <data name="AiRtGenerations" xml:space="preserve"><value>الإجابات (كل النماذج)</value></data>
+  <data name="AiRtOfValue" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="AiRtNoneWaiting" xml:space="preserve"><value>لا أحد في الانتظار</value></data>
+  <data name="AiRtLoadedModels" xml:space="preserve"><value>النماذج المحمَّلة</value></data>
+  <data name="AiRtAutoLoadOn" xml:space="preserve"><value>تُحمَّل النماذج تلقائيًا عند الحاجة</value></data>
+  <data name="AiRtAutoLoadOff" xml:space="preserve"><value>التحميل التلقائي متوقف</value></data>
+  <data name="AiRtMemory" xml:space="preserve"><value>الذاكرة المخصصة للنماذج</value></data>
+  <data name="AiRtMemoryValue" xml:space="preserve"><value>{0} محجوزة من {1}</value></data>
+  <data name="AiRtMemoryOf" xml:space="preserve"><value>ميزانية من ذاكرة حجمها {0}</value></data>
+  <data name="AiRtEnergy" xml:space="preserve"><value>توفير الطاقة</value></data>
+  <data name="AiRtEnergyOff" xml:space="preserve"><value>متوقف: تبقى النماذج محمَّلة حتى تُزال</value></data>
+  <data name="AiRtEnergyOn" xml:space="preserve"><value>مفعَّل: تُزال النماذج الخاملة بعد {0} دقيقة</value></data>
+  <data name="AiRtScheduleActive" xml:space="preserve"><value>الجدول {0} نشط حتى {1}</value></data>
+  <data name="AiRtScheduleNext" xml:space="preserve"><value>الجدول التالي: {0} في {1}</value></data>
+  <data name="AiRtTimeZone" xml:space="preserve"><value>المنطقة الزمنية للخادم: {0} ({1})</value></data>
+  <data name="AiRtSystem" xml:space="preserve"><value>حِمل الجهاز</value></data>
+  <data name="AiRtProcessCpu" xml:space="preserve"><value>معالج ContextIndex {0}</value></data>
+  <data name="AiRtSystemCpu" xml:space="preserve"><value>معالج النظام {0}</value></data>
+  <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
+  <data name="AiRtSystemHint" xml:space="preserve"><value>إجماليات هذا الجهاز: تعمل كل النماذج داخل عملية ContextIndex، لذلك لا يمكن نسبة استهلاك المعالج وGPU إلى نموذج واحد.</value></data>
+  <data name="AiRtEmptyAuto" xml:space="preserve"><value>لا يوجد نموذج محمَّل. يُحمَّل النموذج تلقائيًا لأول سؤال يحتاج إليه.</value></data>
+  <data name="AiRtEmptyManual" xml:space="preserve"><value>لا يوجد نموذج محمَّل. التحميل التلقائي متوقف: حمِّل نموذجًا هنا أو في الفهرس.</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>يُزال بعد انتهاء {0} إجابة جارية</value></data>
+  <data name="AiRtReloadPending" xml:space="preserve"><value>إعادة التحميل معلّقة</value></data>
+  <data name="AiRtReloadPendingHint" xml:space="preserve"><value>حُمِّل بإعدادات أخرى (السياق أو GPU أو المحادثات المتوازية) وسيُعاد تحميله عندما يصبح خاملًا ويُستخدم مجددًا.</value></data>
+  <data name="AiRtChats" xml:space="preserve"><value>المحادثات</value></data>
+  <data name="AiRtChatsValue" xml:space="preserve"><value>{0} من {1} قيد التشغيل · {2} في الانتظار</value></data>
+  <data name="AiRtDevice" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="AiRtLayers" xml:space="preserve"><value>{0}/{1} طبقة</value></data>
+  <data name="AiRtRamVram" xml:space="preserve"><value>الذاكرة</value></data>
+  <data name="AiRtRamValue" xml:space="preserve"><value>RAM ≈ {0}</value></data>
+  <data name="AiRtVramMeasured" xml:space="preserve"><value>VRAM {0} (مقيسة)</value></data>
+  <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
+  <data name="AiRtPerChat" xml:space="preserve"><value>لكل محادثة متوازية</value></data>
+  <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} عند {1} رمز</value></data>
+  <data name="AiRtSpeed" xml:space="preserve"><value>رموز في الثانية</value></data>
+  <data name="AiRtSpeedValue" xml:space="preserve"><value>الآن {0} · الأخيرة {1}</value></data>
+  <data name="AiRtUptime" xml:space="preserve"><value>محمَّل منذ</value></data>
+  <data name="AiRtIdleFor" xml:space="preserve"><value>خامل {0}</value></data>
+  <data name="AiRtUnload" xml:space="preserve"><value>توفير الطاقة</value></data>
+  <data name="AiRtEvents" xml:space="preserve"><value>الأحداث الأخيرة ({0})</value></data>
+  <data name="AiRtNoEvents" xml:space="preserve"><value>لا توجد أحداث بعد.</value></data>
+  <data name="AiRtEjectWait" xml:space="preserve"><value>أزِله عند الانتهاء</value></data>
+  <data name="AiRtEjectWaitHint" xml:space="preserve"><value>ينتظر الإجابات الجارية؛ تنتظر الأسئلة الجديدة وتعيد تحميل النموذج إذا سمح التحميل التلقائي بذلك.</value></data>
+  <data name="AiRtEjectNow" xml:space="preserve"><value>أوقِف وأزِل</value></data>
+  <data name="AiRtEject" xml:space="preserve"><value>إزالة</value></data>
+  <data name="AiRtReload" xml:space="preserve"><value>إعادة التحميل</value></data>
+  <data name="AiRtLoad" xml:space="preserve"><value>تحميل</value></data>
+  <data name="AiRtNeverUnload" xml:space="preserve"><value>لا يُزال تلقائيًا أبدًا</value></data>
+  <data name="AiRtUnloadIn" xml:space="preserve"><value>يُزال خلال {0} إن بقي خاملًا (بعد {1} دقيقة)</value></data>
+  <data name="AiRtUnloadAfterIdle" xml:space="preserve"><value>يُزال بعد {0} دقيقة من الخمول</value></data>
+  <data name="AiRtUnloadManual" xml:space="preserve"><value>فقط عند إزالته يدويًا</value></data>
+  <data name="AiRtUnloadSchedulesOnly" xml:space="preserve"><value>فقط بواسطة الجداول</value></data>
+  <data name="AiRtSystemActor" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="AiEvtLoaded" xml:space="preserve"><value>حمَّله {0}</value></data>
+  <data name="AiEvtAutoLoaded" xml:space="preserve"><value>حُمِّل تلقائيًا لسؤال</value></data>
+  <data name="AiEvtReloaded" xml:space="preserve"><value>أُعيد تحميله ({0})</value></data>
+  <data name="AiEvtLoadFailed" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="AiEvtEjectRequested" xml:space="preserve"><value>طلب {0} إزالته: بانتظار الإجابات الجارية</value></data>
+  <data name="AiEvtEjected" xml:space="preserve"><value>أزاله {0}</value></data>
+  <data name="AiEvtEjectedForced" xml:space="preserve"><value>أزاله {0}؛ وأُوقفت الإجابات الجارية</value></data>
+  <data name="AiEvtUnloadedIdle" xml:space="preserve"><value>أُزيل بعد {0} دقيقة دون استخدام (توفير الطاقة)</value></data>
+  <data name="AiEvtUnloadedSchedule" xml:space="preserve"><value>أُزيل بواسطة الجدول {0}</value></data>
+  <data name="AiEvtUnloadedForRoom" xml:space="preserve"><value>أُزيل لإفساح المجال لـ {0}</value></data>
+  <data name="AiEvtRefused" xml:space="preserve"><value>تعذّرت الإجابة عن سؤال</value></data>
+  <data name="AiRtSettings" xml:space="preserve"><value>تشغيل النماذج</value></data>
+  <data name="AiRtSettingsHint" xml:space="preserve"><value>كم إجابة تعمل في الوقت نفسه وكم نموذجًا يبقى محمَّلًا. تحتاج كل محادثة متوازية في النموذج إلى ذاكرة تخزين مؤقت خاصة بها للمفاتيح والقيم بطول السياق: المزيد من المحادثات المتوازية يخدم عددًا أكبر من الأشخاص معًا لكنه يحتاج إلى ذاكرة أكبر.</value></data>
+  <data name="AiMaxConcurrentHint" xml:space="preserve"><value>كل النماذج معًا.</value></data>
+  <data name="AiMaxQueueHint" xml:space="preserve"><value>لكل نموذج؛ تُرفض الأسئلة الإضافية بسبب الانشغال.</value></data>
+  <data name="AiRtDefaultParallel" xml:space="preserve"><value>المحادثات المتوازية لكل نموذج</value></data>
+  <data name="AiRtDefaultParallelHint" xml:space="preserve"><value>تحتاج كل محادثة متوازية إلى ذاكرة تخزين مؤقت خاصة بها بطول السياق.</value></data>
+  <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>تحتاج كل محادثة متوازية إضافية إلى نحو {0} من الذاكرة الإضافية عند {1} رمز (النموذج الافتراضي).</value></data>
+  <data name="AiRtMaxLoaded" xml:space="preserve"><value>أقصى عدد للنماذج المحمَّلة</value></data>
+  <data name="AiRtBudget" xml:space="preserve"><value>ميزانية الذاكرة للنماذج</value></data>
+  <data name="AiRtBudgetHint" xml:space="preserve"><value>{0} من {1}: تحجز النماذج المحمَّلة ذاكرتها المقدَّرة ضمنها.</value></data>
+  <data name="AiRtAutoLoad" xml:space="preserve"><value>حمِّل النماذج تلقائيًا عند الحاجة</value></data>
+  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>يُحمَّل النموذج غير المحمَّل للسؤال الذي يحتاج إليه. عند الإيقاف: يُطلب من المستخدمين التواصل مع المسؤول.</value></data>
+  <data name="AiRtMakeRoom" xml:space="preserve"><value>أزِل النماذج الخاملة لإفساح المجال</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>إذا لم يتسع نموذج آخر، يُزال النموذج الخامل الأقدم استخدامًا. لا يُزال أبدًا نموذج يجيب أو لديه أسئلة في الانتظار.</value></data>
+  <data name="AiRtEnergySettings" xml:space="preserve"><value>توفير الطاقة</value></data>
+  <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>تُزال النماذج الخاملة لتحرير الذاكرة والطاقة؛ ولا يُزال أبدًا نموذج يجيب. تستخدم الجداول المنطقة الزمنية للخادم: {0}.</value></data>
+  <data name="AiRtEnergyEnable" xml:space="preserve"><value>أزِل النماذج الخاملة</value></data>
+  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>تسري مدة الخمول أدناه والجداول. تُزال النماذج ذات المدة الخاصة بعدها حتى عند إيقاف هذا الخيار.</value></data>
+  <data name="AiRtSchedules" xml:space="preserve"><value>الجداول</value></data>
+  <data name="AiRtNoSchedules" xml:space="preserve"><value>لا يوجد جدول. أضف جدولًا لإزالة النماذج الخاملة في أوقات معينة، مثلًا كل ليلة.</value></data>
+  <data name="AiRtFrom" xml:space="preserve"><value>من</value></data>
+  <data name="AiRtTo" xml:space="preserve"><value>حتى</value></data>
+  <data name="AiRtMinIdle" xml:space="preserve"><value>خامل على الأقل</value></data>
+  <data name="AiRtDays" xml:space="preserve"><value>أيام الأسبوع</value></data>
+  <data name="AiRtScheduleEnabled" xml:space="preserve"><value>نشط</value></data>
+  <data name="AiRtAddNightly" xml:space="preserve"><value>أضف الليالي 20:00–06:00</value></data>
+  <data name="AiRtAddWeekend" xml:space="preserve"><value>أضف عطلات نهاية الأسبوع</value></data>
+  <data name="AiRtNightly" xml:space="preserve"><value>كل ليلة</value></data>
+  <data name="AiRtWeekend" xml:space="preserve"><value>عطلات نهاية الأسبوع</value></data>
+  <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}، {1}–{2}: تُزال النماذج الخاملة بعد {3} دقيقة.</value></data>
+  <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>اختر يومًا واحدًا على الأقل وأدخل الأوقات بصيغة HH:mm.</value></data>
+  <data name="AiRtPerModel" xml:space="preserve"><value>لكل نموذج</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>القيم الفارغة تستخدم القيم الافتراضية أعلاه. تُظهر الذاكرة ما يحتاج إليه النموذج مع محادثاته المتوازية.</value></data>
+  <data name="AiRtPerModelNone" xml:space="preserve"><value>لم يُثبَّت أو يُفعَّل أي نموذج بعد.</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} مع {1} محادثة متوازية، {2} لكل محادثة</value></data>
+  <data name="AiRtParallel" xml:space="preserve"><value>المحادثات المتوازية</value></data>
+  <data name="AiRtModelAutoLoad" xml:space="preserve"><value>التحميل التلقائي</value></data>
+  <data name="AiRtDefaultOn" xml:space="preserve"><value>الافتراضي (مفعَّل)</value></data>
+  <data name="AiRtDefaultOff" xml:space="preserve"><value>الافتراضي (متوقف)</value></data>
+  <data name="AiRtOn" xml:space="preserve"><value>مفعَّل</value></data>
+  <data name="AiRtOff" xml:space="preserve"><value>متوقف</value></data>
+  <data name="AiRtModelIdle" xml:space="preserve"><value>مدة خمول خاصة</value></data>
+  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>لا تُزِله أبدًا</value></data>
+  <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>لا تُزِله الجداول</value></data>
+  <data name="ChatIssueSwitch" xml:space="preserve"><value>النماذج التي يمكنك استخدامها الآن</value></data>
+  <data name="ChatIssueUse" xml:space="preserve"><value>استخدم {0}</value></data>
+  <data name="ChatIssueNoAlternative" xml:space="preserve"><value>لا يتوفر نموذج آخر حاليًا. حاول لاحقًا.</value></data>
+  <data name="ChatIssueOpenModels" xml:space="preserve"><value>افتح نماذج الذكاء الاصطناعي المحلية</value></data>
+  <data name="ChatIssueNotLoadedTitle" xml:space="preserve"><value>هذا النموذج غير محمَّل</value></data>
+  <data name="ChatIssueNoRoomTitle" xml:space="preserve"><value>الذاكرة لا تكفي لهذا النموذج</value></data>
+  <data name="ChatIssueLoadFailedTitle" xml:space="preserve"><value>تعذّر تحميل النموذج</value></data>
+  <data name="ChatIssueNotLoadedAdmin" xml:space="preserve"><value>التحميل التلقائي متوقف لهذا النموذج. حمِّله من نماذج الذكاء الاصطناعي المحلية أو انتقل إلى نموذج آخر.</value></data>
+  <data name="ChatIssueNotLoaded" xml:space="preserve"><value>هذا النموذج غير محمَّل والتحميل التلقائي متوقف. يُرجى التواصل مع المسؤول أو الانتقال إلى نموذج آخر.</value></data>
+  <data name="ChatIssueNoRoom" xml:space="preserve"><value>تشغل النماذج المحمَّلة الذاكرة المخصصة للنماذج. انتقل إلى نموذج محمَّل أو حاول مجددًا عندما يتوفر أحدها.</value></data>
+  <data name="ChatIssueLoadFailedAdmin" xml:space="preserve"><value>السبب معروض أعلاه وفي أحداث النموذج ضمن نماذج الذكاء الاصطناعي المحلية. انتقل إلى نموذج آخر للمتابعة.</value></data>
+  <data name="ChatIssueLoadFailed" xml:space="preserve"><value>السبب معروض أعلاه. انتقل إلى نموذج آخر للمتابعة أو تواصل مع المسؤول.</value></data>
+  <data name="AiRtEjectAll" xml:space="preserve"><value>أزِل الكل</value></data>
+  <data name="AiRtEjectNowTitle" xml:space="preserve"><value>إيقاف الإجابات الجارية؟</value></data>
+  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} يجيب الآن. ستتوقف إجاباته الجارية فورًا مع رسالة تفيد بأن المسؤول أزال النموذج.</value></data>
+  <data name="AiRtEjected" xml:space="preserve"><value>أُزيل {0}.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>سيُزال {0} عند انتهاء إجاباته الجارية وعددها {1}.</value></data>
+  <data name="AiRtReloaded" xml:space="preserve"><value>أُعيد تحميل {0}.</value></data>
+  <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>جارٍ تحميل النموذج …</value></data>
+  <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>النموذج '{0}' غير محمَّل والتحميل التلقائي متوقف. يُرجى التواصل مع المسؤول.</value></data>
+  <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>الذاكرة لا تكفي لتحميل النموذج '{0}': يحتاج إلى نحو {1}، لكن المتاح من ميزانية الذاكرة للنماذج {2} فقط. اختر نموذجًا آخر أو حاول لاحقًا.</value></data>
+  <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>لا يمكن تحميل النموذج '{0}' الآن: هناك {1} نماذج محمَّلة (الحد الأقصى) ولا يوجد بينها نموذج خامل. اختر نموذجًا آخر أو حاول لاحقًا.</value></data>
+  <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>تعذّر تحميل النموذج '{0}': {1}</value></data>
+  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>أزال المسؤول النموذج '{0}' أثناء هذه الإجابة.</value></data>
+  <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>النموذج '{0}' غير محمَّل.</value></data>
+  <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>يحتاج الجدول إلى اسم من 1 إلى 60 حرفًا، ويوم واحد على الأقل، وأوقات بصيغة HH:mm، ومدة خمول دنيا من 0 إلى 1440 دقيقة.</value></data>
+  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>يحتاج النموذج '{0}' إلى نحو {1} مع {2} محادثة متوازية بسياق طوله {3} رمز، لكن ميزانية الذاكرة للنماذج {4}. قلّل محادثاته المتوازية أو طول السياق.</value></data>
 </root>

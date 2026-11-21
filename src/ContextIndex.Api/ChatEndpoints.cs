@@ -34,8 +34,14 @@ public static class ChatEndpoints
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Chat").WithProblemResponses();
 
         chat.MapGet("/status", async (HttpContext http, ChatService service) => Results.Ok(await service.GetStatusAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("Whether the chat is enabled, the selectable models (with availability and resource warnings), defaults and retention.")
+            .WithSummary("Whether the chat is enabled, the selectable models (with availability, resource warnings and load state), defaults and retention.")
             .Produces<ChatStatus>();
+
+        chat.MapGet("/models/states", async (HttpContext http, ChatService service) =>
+                Results.Ok(await service.GetModelStatesAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Live state of the selectable models: loaded, loading or not, running and waiting answers, parallel chats (models the runtime has " +
+                         "not seen yet are not loaded).")
+            .Produces<IReadOnlyDictionary<string, ModelLoadState>>();
 
         chat.MapGet("/conversations", async (HttpContext http, ChatService service) =>
                 Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
@@ -271,16 +277,36 @@ public static class ChatEndpoints
             })
             .WithSummary("Compute the SHA-256 of an installed model; a manually copied catalog file becomes a verified installation.").Produces<VerifyResult>();
 
+        admin.MapGet("/runtime", async (HttpContext http, ChatAdministrationService service) =>
+                Results.Ok(await service.GetRuntimeStatusAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Live state of the shared runtime: generations and queue (all models and per model), loaded models with state, device and layers, " +
+                         "memory (reserved, budget, video memory), parallel chats, tokens per second now and last, uptime and idle time, the idle unload " +
+                         "time, energy saving with the server time zone and the next schedule, the machine's CPU and GPU load, and each model's recent events.")
+            .Produces<ChatRuntimeStatus>();
+
         admin.MapPost("/runtime/load", async (HttpContext http, ChatAdministrationService service, LoadModelRequest request) =>
                 Results.Ok(await service.LoadAsync(await http.GetAccessScopeAsync(), request.Model, http.RequestAborted)))
-            .WithSummary("Load a model into memory ahead of the first question.").Produces<BackendStatus>();
+            .WithSummary("Load a model into memory ahead of the first question, next to the models already loaded (within the number of loaded models and the " +
+                         "memory budget; idle models may be unloaded to make room). Audited.").Produces<BackendStatus>();
+
+        admin.MapPost("/runtime/reload", async (HttpContext http, ChatAdministrationService service, LoadModelRequest request) =>
+            {
+                await service.ReloadAsync(await http.GetAccessScopeAsync(), request.Model, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Load a model again (new settings, a fresh GPU plan); refused with 409 while it generates. Audited.").Produces(StatusCodes.Status204NoContent);
+
+        admin.MapPost("/runtime/eject", async (HttpContext http, ChatAdministrationService service, EjectModelRequest request) =>
+                Results.Ok(await service.EjectAsync(await http.GetAccessScopeAsync(), request)))
+            .WithSummary("Unload one model. It waits for the model's running answers (new questions wait and load it again when automatic loading allows it); " +
+                         "force=true stops them at once with a clear message. Audited.").Produces<EjectResult>();
 
         admin.MapPost("/runtime/unload", async (HttpContext http, ChatAdministrationService service) =>
             {
                 await service.UnloadAsync(await http.GetAccessScopeAsync());
                 return Results.NoContent();
             })
-            .WithSummary("Release the loaded model (waits for running generations).").Produces(StatusCodes.Status204NoContent);
+            .WithSummary("Unload every loaded model (each waits for its running answers).").Produces(StatusCodes.Status204NoContent);
 
         admin.MapGet("/huggingface/search", async (HttpContext http, ChatAdministrationService service, [FromQuery] string q) =>
                 Results.Ok(await service.SearchAsync(await http.GetAccessScopeAsync(), q, http.RequestAborted)))

@@ -8,6 +8,7 @@
 @using ContextIndex.Modules.Chat.Conversations
 @using ContextIndex.Web.Components.Shared.Chat
 @inject IJSRuntime JS
+@inject PageVisibility Visibility
 @* AI chat in a ChatGPT-like layout: a collapsible conversation sidebar (a side sheet on phones), a centered conversation column, a sticky
    composer with the answer-source toggles (Search projects with its scope, Web search when an administrator enabled it), the model picker
    in the header, and the sources/memory/settings in side sheets that open only on request. Answers come from the server-side pipeline
@@ -194,6 +195,11 @@
                                                 CanRegenerate="@(!generating && message.Id == LastAnswerId && status.Enabled)" IsLast="@(message.Id == LastAnswerId && !generating)"
                                                 OnOpenSources="id => OpenSources(message.Id, id)" OnRegenerate="RegenerateAsync" OnFeedback="value => FeedbackAsync(message.Id, value)"
                                                 OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
+                                    @if (modelIssue is { } issue && issue.MessageId == message.Id && message.Id == LastAnswerId)
+                                    {
+                                        <ChatModelIssue Code="@issue.Code" Alternatives="issue.Alternatives" IsAdministrator="IsAdministrator" Disabled="generating"
+                                                        OnUseModel="UseAlternativeAsync" />
+                                    }
                                 }
                             }
                             @if (generating && pending is not null)
@@ -318,6 +324,8 @@
                             @if (SelectedOption is { } current)
                             {
                                 <ChatModelChip Model="current" ThinkOn="ThinkOn" />
+                                var load = LoadOf(current);
+                                <ModelStateChip State="@load?.State" Running="@(load?.Running ?? 0)" Queued="@(load?.Queued ?? 0)" MaxParallel="@(load?.MaxParallel ?? 1)" Compact="true" />
                             }
                             <span id="chat-composer-hint" class="ci-chat-composer-hint">@L["ChatComposerHint"]</span>
                         </div>
@@ -582,6 +590,7 @@
         "retrieving" => L["ChatPhaseRetrieving"].Value,
         "web" => L["ChatPhaseWeb"].Value,
         "queued" => L["ChatPhaseQueued", queuePosition ?? 1].Value,
+        "loading" => L["ChatPhaseLoadingModel"].Value,
         "generating" => L["ChatPhaseGenerating"].Value,
         _ => null,
     };
@@ -699,6 +708,9 @@
     {
         if (!firstRender) return;
         self = DotNetObjectReference.Create(this);
+        // Live model states (loaded, loading, busy) for the picker and the chip under the input, while the tab is visible.
+        statePoller = new Poller(() => InvokeAsync(RefreshModelStatesAsync), Visibility);
+        statePoller.Start(TimeSpan.FromSeconds(5));
         try
         {
             await JS.InvokeVoidAsync("ci.chat.bindComposer");
@@ -887,6 +899,7 @@
         generating = true;
         regenerating = regenerate;
         deferredConsent = null;
+        modelIssue = null;
         phase = projectSearch ? "retrieving" : webSearch ? "web" : null;
         streamingText = "";
         streamingReasoning = "";
@@ -973,6 +986,9 @@
                 phase = "queued";
                 queuePosition = item.QueuePosition;
                 break;
+            case ChatStreamEventTypes.Loading:
+                phase = "loading";
+                break;
             case ChatStreamEventTypes.Generating:
                 if (!reasoningActive) phase = "generating";
                 break;
@@ -995,6 +1011,9 @@
                         deferredConsent = null;
                     }
                     if (sourcesOpen && sourcesMessage == 0 && answer.Consent is null) sourcesMessage = answer.Id;
+                    // The model cannot answer now (not loaded and no automatic loading, no room, load failed): offer the models that can.
+                    if (item.Code is "model-not-loaded" or "model-no-room" or "model-load-failed")
+                        modelIssue = new ModelIssue(answer.Id, item.Code, item.Alternatives ?? []);
                 }
                 else if (item.Error is { } error) Toast.Error(L.Localize(error));
                 generating = false;
@@ -1372,9 +1391,59 @@
         catch (InvalidOperationException) { }
     }
 
-    /// <summary>A model in the picker with what it can do (a native option cannot hold badges: the capability is part of the text).</summary>
+    /// <summary>
+    /// A model in the picker with what it can do and its state now (a native option cannot hold badges: capability and state are part of the
+    /// text; the selected model's state is a chip under the input).
+    /// </summary>
     private string OptionLabel(ChatModelOption option) =>
-        option.Available ? $"{option.DisplayName} · {CapabilityText(option)}" : $"{option.DisplayName} · {L["ChatUnavailable"]}";
+        option.Available ? $"{option.DisplayName} · {CapabilityText(option)} · {StateText(LoadOf(option))}" : $"{option.DisplayName} · {L["ChatUnavailable"]}";
+
+    /// <summary>"Loaded · idle", "Generating · 3 chats", "Not loaded" (the option text of the picker).</summary>
+    private string StateText(ContextIndex.Modules.Chat.Runtime.ModelLoadState? load) => load?.State switch
+    {
+        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Generating => $"{L["AiStateGenerating"]} ({L["AiBusyChats", load.Running]})",
+        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Ready => $"{L["AiStateReady"]} ({L["AiIdle"]})",
+        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Loading => L["AiStateLoading"],
+        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Unloading => L["AiStateUnloading"],
+        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Failed => L["AiStateFailed"],
+        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.External => L["AiStateExternal"],
+        _ => L["AiStateNotLoaded"],
+    };
+
+    // ------------------------------------------------------------------ live model states
+
+    /// <summary>The live states of the selectable models (refreshed every few seconds while the tab is visible).</summary>
+    private IReadOnlyDictionary<string, ContextIndex.Modules.Chat.Runtime.ModelLoadState>? modelStates;
+    private Poller? statePoller;
+
+    /// <summary>A failed answer whose model cannot answer now, with the models to switch to.</summary>
+    private sealed record ModelIssue(long MessageId, string Code, IReadOnlyList<ContextIndex.Modules.Chat.Runtime.ChatModelAlternative> Alternatives);
+    private ModelIssue? modelIssue;
+
+    private ContextIndex.Modules.Chat.Runtime.ModelLoadState? LoadOf(ChatModelOption option) =>
+        modelStates is { } live ? live.GetValueOrDefault(option.Ref) : option.Load;
+
+    private async Task RefreshModelStatesAsync()
+    {
+        if (status?.Enabled != true) return;
+        try
+        {
+            modelStates = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().GetModelStatesAsync(scope, ct));
+            StateHasChanged();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // A failed refresh keeps the last states.
+        }
+    }
+
+    /// <summary>"Use <model>": the conversation switches to it and the question is answered again.</summary>
+    private async Task UseAlternativeAsync(string reference)
+    {
+        modelIssue = null;
+        await ModelChangedAsync(reference);
+        await RegenerateAsync();
+    }
 
     private string CapabilityText(ChatModelOption option) =>
         !option.Reasoning ? L["ModelNoReasoning"] : option.ReasoningSwitch ? L["ModelCanThinkSwitchable"] : L["ModelThinks"];
@@ -1385,6 +1454,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        statePoller?.Dispose();
         if (stop is not null) await stop.CancelAsync();
         try { await JS.InvokeVoidAsync("ci.chat.unregister"); }
         catch (JSException) { }

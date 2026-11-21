@@ -49,7 +49,7 @@ public sealed class ChatGpuRealTests : IAsyncLifetime
 
     private static ChatSettings Settings() => new()
     {
-        Enabled = true, DefaultModel = "local:" + ModelId, ContextLength = 4096, GenerationTimeoutSeconds = 900, IdleUnloadMinutes = 0,
+        Enabled = true, DefaultModel = "local:" + ModelId, ContextLength = 4096, GenerationTimeoutSeconds = 900, Runtime = new ChatRuntimeSettings { EnergySaving = false },
         GpuAcceleration = Mode == "off" ? GpuAccelerationModes.Off : GpuAccelerationModes.Auto,
         GpuDevice = Mode is "off" or "auto" ? null : Mode, GpuLayers = Layers,
     };

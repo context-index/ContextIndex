@@ -18,6 +18,7 @@ public static class ChatModule
     public static IServiceCollection AddChatModule(this IServiceCollection services, ChatOptions options)
     {
         services.TryAddSingleton(options);
+        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<ChatModelRuntime>();
         services.TryAddSingleton<ChatGenerationRegistry>();
         services.TryAddScoped<EvidenceRetriever>();

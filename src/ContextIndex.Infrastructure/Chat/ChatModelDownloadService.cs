@@ -460,8 +460,8 @@ public sealed class ChatModelDownloadService(
         await File.WriteAllTextAsync(Path.Combine(install, ChatModelStore.ManifestFileName), JsonSerializer.Serialize(manifest, ChatModelStore.Json));
         if (Directory.Exists(target))
         {
-            // Re-installation: the runtime must release the old file first.
-            await runtime.UnloadAllAsync();
+            // Re-installation: the runtime must release the old file first (its running answers may finish, at most a minute).
+            await ReleaseAsync(new ContextIndex.Modules.Chat.ChatModelRef("local", resolved.ModelId), "re-installation");
             var old = target + ".old-" + Guid.NewGuid().ToString("N")[..8];
             Directory.Move(target, old);
             Directory.Move(install, target);
@@ -476,11 +476,9 @@ public sealed class ChatModelDownloadService(
     {
         var model = store.Find(modelId);
         if (model is null) return false;
-        if (runtime.FindBackend("local")?.GetStatus() is { LoadedModel: { } loaded } && loaded == model.Id)
-        {
-            if (runtime.Load.Active > 0) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, model.DisplayName));
-            await runtime.UnloadAllAsync();
-        }
+        var reference = new ContextIndex.Modules.Chat.ChatModelRef("local", model.Id);
+        if (runtime.IsBusy(reference)) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, model.DisplayName));
+        if (runtime.IsLoaded(reference)) await ReleaseAsync(reference, actor);
         // The model's own folder (manual installations may use any plain folder name).
         var directory = Path.GetDirectoryName(model.FilePath)!;
         if (!string.Equals(Path.GetDirectoryName(directory), Path.GetFullPath(store.ModelsDirectory).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
@@ -490,6 +488,22 @@ public sealed class ChatModelDownloadService(
         progress.TryRemove(model.Id, out _);
         await AuditAsync(actor, actorId, "chat.model-deleted", model.Id, model.FileName, true);
         return true;
+    }
+
+    /// <summary>Unloads a model whose file is replaced or removed: its running answers may finish (at most a minute), then they are stopped.</summary>
+    private async Task ReleaseAsync(ContextIndex.Modules.Chat.ChatModelRef model, string actor)
+    {
+        if (!runtime.IsLoaded(model)) return;
+        try
+        {
+            var result = await runtime.EjectAsync(model, force: false, actor, null);
+            for (var i = 0; i < 600 && !result.Unloaded && runtime.IsLoaded(model); i++) await Task.Delay(100);
+            if (runtime.IsLoaded(model)) await runtime.EjectAsync(model, force: true, actor, null);
+        }
+        catch (InvalidOperationException)
+        {
+            // Not loaded (any more).
+        }
     }
 
     /// <summary>

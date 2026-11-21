@@ -292,6 +292,14 @@ public static class ServiceMessages
     public const string ChatNoGenerationRunning = "No answer is being generated in this conversation.";
     public const string ChatModelUnknown = "Unknown model '{0}'.";
     public const string ChatModelInUse = "The model '{0}' is generating an answer; try again when it has finished.";
+    public const string ChatModelNotLoaded = "The model '{0}' is not loaded and automatic loading is off. Please contact your administrator.";
+    public const string ChatModelNoRoom = "There is not enough memory to load the model '{0}': it needs about {1}, but only {2} of the memory budget for models are free. Choose another model or try again later.";
+    public const string ChatModelTooManyLoaded = "The model '{0}' cannot be loaded now: {1} models are loaded (the limit) and none of them is idle. Choose another model or try again later.";
+    public const string ChatModelLoadFailed = "The model '{0}' could not be loaded: {1}";
+    public const string ChatModelEjected = "An administrator unloaded the model '{0}' during this answer.";
+    public const string ChatModelNotLoadedNow = "The model '{0}' is not loaded.";
+    public const string ChatScheduleInvalid = "A schedule needs a name of 1-60 characters, at least one weekday, times as HH:mm and a minimum idle time of 0-1440 minutes.";
+    public const string ChatParallelTooMuchMemory = "The model '{0}' needs about {1} with {2} parallel chat(s) at a context of {3} tokens, but the memory budget for models is {4}. Lower its parallel chats or the context length.";
     public const string ChatModelLicenseNotAccepted = "Downloading '{0}' requires accepting its license ({1}).";
     public const string ChatDownloadRunning = "A download of '{0}' is already running.";
     public const string ChatDownloadNotFound = "No download with this id exists.";

@@ -3647,4 +3647,153 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα container τα μοντέλα εκτελούνται στη CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Η επιτάχυνση GPU δεν είναι διαθέσιμη σε αυτό το σύστημα: τα μοντέλα εκτελούνται στη CPU. Είναι διαθέσιμη σε Windows και Linux σε υπολογιστές x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Σαρώστε με την εφαρμογή PayPal στο κινητό σας</value></data>
+  <data name="AiStateGenerating" xml:space="preserve"><value>Απαντά</value></data>
+  <data name="AiStateLoading" xml:space="preserve"><value>Φόρτωση</value></data>
+  <data name="AiStateReady" xml:space="preserve"><value>Φορτωμένο</value></data>
+  <data name="AiStateUnloading" xml:space="preserve"><value>Αποφόρτωση</value></data>
+  <data name="AiStateFailed" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
+  <data name="AiStateExternal" xml:space="preserve"><value>Εξωτερικό endpoint</value></data>
+  <data name="AiStateNotLoaded" xml:space="preserve"><value>Μη φορτωμένο</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>απασχολημένο: {0} συνομιλίες</value></data>
+  <data name="AiIdle" xml:space="preserve"><value>αδρανές</value></data>
+  <data name="AiWaitingCount" xml:space="preserve"><value>{0} σε αναμονή</value></data>
+  <data name="AiStateTitle" xml:space="preserve"><value>{0}: {1} από {2} παράλληλες συνομιλίες σε εξέλιξη, {3} σε αναμονή</value></data>
+  <data name="AiRtTitle" xml:space="preserve"><value>Φορτωμένα μοντέλα</value></data>
+  <data name="AiRtUpdated" xml:space="preserve"><value>Ζωντανά · ενημέρωση {0}</value></data>
+  <data name="AiRtGenerations" xml:space="preserve"><value>Απαντήσεις (όλα τα μοντέλα)</value></data>
+  <data name="AiRtOfValue" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="AiRtNoneWaiting" xml:space="preserve"><value>κανείς σε αναμονή</value></data>
+  <data name="AiRtLoadedModels" xml:space="preserve"><value>Φορτωμένα μοντέλα</value></data>
+  <data name="AiRtAutoLoadOn" xml:space="preserve"><value>Τα μοντέλα φορτώνονται αυτόματα όταν χρειάζονται</value></data>
+  <data name="AiRtAutoLoadOff" xml:space="preserve"><value>Η αυτόματη φόρτωση είναι ανενεργή</value></data>
+  <data name="AiRtMemory" xml:space="preserve"><value>Μνήμη για μοντέλα</value></data>
+  <data name="AiRtMemoryValue" xml:space="preserve"><value>{0} δεσμευμένα από {1}</value></data>
+  <data name="AiRtMemoryOf" xml:space="preserve"><value>προϋπολογισμός από {0} μνήμης</value></data>
+  <data name="AiRtEnergy" xml:space="preserve"><value>Εξοικονόμηση ενέργειας</value></data>
+  <data name="AiRtEnergyOff" xml:space="preserve"><value>Ανενεργή: τα μοντέλα μένουν φορτωμένα μέχρι να αφαιρεθούν</value></data>
+  <data name="AiRtEnergyOn" xml:space="preserve"><value>Ενεργή: τα αδρανή μοντέλα αποφορτώνονται μετά από {0} λεπτά</value></data>
+  <data name="AiRtScheduleActive" xml:space="preserve"><value>Το πρόγραμμα {0} είναι ενεργό έως {1}</value></data>
+  <data name="AiRtScheduleNext" xml:space="preserve"><value>Επόμενο πρόγραμμα: {0} στις {1}</value></data>
+  <data name="AiRtTimeZone" xml:space="preserve"><value>Ζώνη ώρας του διακομιστή: {0} ({1})</value></data>
+  <data name="AiRtSystem" xml:space="preserve"><value>Φόρτος του μηχανήματος</value></data>
+  <data name="AiRtProcessCpu" xml:space="preserve"><value>CPU του ContextIndex {0}</value></data>
+  <data name="AiRtSystemCpu" xml:space="preserve"><value>CPU συστήματος {0}</value></data>
+  <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
+  <data name="AiRtSystemHint" xml:space="preserve"><value>Σύνολα αυτού του μηχανήματος: όλα τα μοντέλα εκτελούνται στη διεργασία του ContextIndex, γι' αυτό η CPU και η GPU δεν αποδίδονται σε ένα μόνο μοντέλο.</value></data>
+  <data name="AiRtEmptyAuto" xml:space="preserve"><value>Κανένα μοντέλο δεν είναι φορτωμένο. Ένα μοντέλο φορτώνεται αυτόματα για την πρώτη ερώτηση που το χρειάζεται.</value></data>
+  <data name="AiRtEmptyManual" xml:space="preserve"><value>Κανένα μοντέλο δεν είναι φορτωμένο. Η αυτόματη φόρτωση είναι ανενεργή: φορτώστε ένα μοντέλο εδώ ή στον κατάλογο.</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>Αποφορτώνεται μετά από {0} τρέχουσες απαντήσεις</value></data>
+  <data name="AiRtReloadPending" xml:space="preserve"><value>Εκκρεμεί επαναφόρτωση</value></data>
+  <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Φορτώθηκε με άλλες ρυθμίσεις (περιβάλλον, GPU ή παράλληλες συνομιλίες) και φορτώνεται ξανά μόλις μείνει αδρανές και χρησιμοποιηθεί πάλι.</value></data>
+  <data name="AiRtChats" xml:space="preserve"><value>Συνομιλίες</value></data>
+  <data name="AiRtChatsValue" xml:space="preserve"><value>{0} από {1} σε εξέλιξη · {2} σε αναμονή</value></data>
+  <data name="AiRtDevice" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="AiRtLayers" xml:space="preserve"><value>{0}/{1} επίπεδα</value></data>
+  <data name="AiRtRamVram" xml:space="preserve"><value>Μνήμη</value></data>
+  <data name="AiRtRamValue" xml:space="preserve"><value>RAM ≈ {0}</value></data>
+  <data name="AiRtVramMeasured" xml:space="preserve"><value>VRAM {0} (μετρημένη)</value></data>
+  <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
+  <data name="AiRtPerChat" xml:space="preserve"><value>Ανά παράλληλη συνομιλία</value></data>
+  <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} για {1} tokens</value></data>
+  <data name="AiRtSpeed" xml:space="preserve"><value>Tokens ανά δευτερόλεπτο</value></data>
+  <data name="AiRtSpeedValue" xml:space="preserve"><value>τώρα {0} · τελευταία {1}</value></data>
+  <data name="AiRtUptime" xml:space="preserve"><value>Φορτωμένο εδώ και</value></data>
+  <data name="AiRtIdleFor" xml:space="preserve"><value>αδρανές {0}</value></data>
+  <data name="AiRtUnload" xml:space="preserve"><value>Εξοικονόμηση ενέργειας</value></data>
+  <data name="AiRtEvents" xml:space="preserve"><value>Πρόσφατα συμβάντα ({0})</value></data>
+  <data name="AiRtNoEvents" xml:space="preserve"><value>Δεν υπάρχουν ακόμη συμβάντα.</value></data>
+  <data name="AiRtEjectWait" xml:space="preserve"><value>Αφαίρεση όταν τελειώσει</value></data>
+  <data name="AiRtEjectWaitHint" xml:space="preserve"><value>Περιμένει τις τρέχουσες απαντήσεις· οι νέες ερωτήσεις περιμένουν και φορτώνουν ξανά το μοντέλο αν το επιτρέπει η αυτόματη φόρτωση.</value></data>
+  <data name="AiRtEjectNow" xml:space="preserve"><value>Διακοπή και αφαίρεση</value></data>
+  <data name="AiRtEject" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="AiRtReload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="AiRtLoad" xml:space="preserve"><value>Φόρτωση</value></data>
+  <data name="AiRtNeverUnload" xml:space="preserve"><value>Δεν αποφορτώνεται ποτέ αυτόματα</value></data>
+  <data name="AiRtUnloadIn" xml:space="preserve"><value>Αποφορτώνεται σε {0} αν μείνει αδρανές (μετά από {1} λεπτά)</value></data>
+  <data name="AiRtUnloadAfterIdle" xml:space="preserve"><value>Αποφορτώνεται μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="AiRtUnloadManual" xml:space="preserve"><value>Μόνο με αφαίρεση</value></data>
+  <data name="AiRtUnloadSchedulesOnly" xml:space="preserve"><value>Μόνο από τα προγράμματα</value></data>
+  <data name="AiRtSystemActor" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="AiEvtLoaded" xml:space="preserve"><value>Φορτώθηκε από {0}</value></data>
+  <data name="AiEvtAutoLoaded" xml:space="preserve"><value>Φορτώθηκε αυτόματα για μια ερώτηση</value></data>
+  <data name="AiEvtReloaded" xml:space="preserve"><value>Φορτώθηκε ξανά ({0})</value></data>
+  <data name="AiEvtLoadFailed" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
+  <data name="AiEvtEjectRequested" xml:space="preserve"><value>{0} ζήτησε αποφόρτωση: αναμονή για τις τρέχουσες απαντήσεις</value></data>
+  <data name="AiEvtEjected" xml:space="preserve"><value>Αποφορτώθηκε από {0}</value></data>
+  <data name="AiEvtEjectedForced" xml:space="preserve"><value>Αποφορτώθηκε από {0}· οι τρέχουσες απαντήσεις διακόπηκαν</value></data>
+  <data name="AiEvtUnloadedIdle" xml:space="preserve"><value>Αποφορτώθηκε μετά από {0} λεπτά χωρίς χρήση (εξοικονόμηση ενέργειας)</value></data>
+  <data name="AiEvtUnloadedSchedule" xml:space="preserve"><value>Αποφορτώθηκε από το πρόγραμμα {0}</value></data>
+  <data name="AiEvtUnloadedForRoom" xml:space="preserve"><value>Αποφορτώθηκε για να γίνει χώρος για {0}</value></data>
+  <data name="AiEvtRefused" xml:space="preserve"><value>Μια ερώτηση δεν μπόρεσε να απαντηθεί</value></data>
+  <data name="AiRtSettings" xml:space="preserve"><value>Εκτέλεση μοντέλων</value></data>
+  <data name="AiRtSettingsHint" xml:space="preserve"><value>Πόσες απαντήσεις εκτελούνται ταυτόχρονα και πόσα μοντέλα μένουν φορτωμένα. Κάθε παράλληλη συνομιλία ενός μοντέλου χρειάζεται τη δική της cache κλειδιού/τιμής για το μήκος περιβάλλοντος: περισσότερες παράλληλες συνομιλίες εξυπηρετούν περισσότερα άτομα μαζί, αλλά χρειάζονται περισσότερη μνήμη.</value></data>
+  <data name="AiMaxConcurrentHint" xml:space="preserve"><value>Όλα τα μοντέλα μαζί.</value></data>
+  <data name="AiMaxQueueHint" xml:space="preserve"><value>Ανά μοντέλο· οι επόμενες ερωτήσεις απορρίπτονται ως απασχολημένο.</value></data>
+  <data name="AiRtDefaultParallel" xml:space="preserve"><value>Παράλληλες συνομιλίες ανά μοντέλο</value></data>
+  <data name="AiRtDefaultParallelHint" xml:space="preserve"><value>Κάθε παράλληλη συνομιλία χρειάζεται τη δική της cache για το μήκος περιβάλλοντος.</value></data>
+  <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>Κάθε επιπλέον παράλληλη συνομιλία χρειάζεται περίπου {0} επιπλέον μνήμη για {1} tokens (προεπιλεγμένο μοντέλο).</value></data>
+  <data name="AiRtMaxLoaded" xml:space="preserve"><value>Μέγιστος αριθμός φορτωμένων μοντέλων</value></data>
+  <data name="AiRtBudget" xml:space="preserve"><value>Προϋπολογισμός μνήμης για μοντέλα</value></data>
+  <data name="AiRtBudgetHint" xml:space="preserve"><value>{0} από {1}: τα φορτωμένα μοντέλα δεσμεύουν εκεί την εκτιμώμενη μνήμη τους.</value></data>
+  <data name="AiRtAutoLoad" xml:space="preserve"><value>Αυτόματη φόρτωση μοντέλων όταν χρειάζονται</value></data>
+  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Ένα μη φορτωμένο μοντέλο φορτώνεται για την ερώτηση που το χρειάζεται. Ανενεργό: ζητείται από τα άτομα να επικοινωνήσουν με έναν διαχειριστή.</value></data>
+  <data name="AiRtMakeRoom" xml:space="preserve"><value>Αποφόρτωση αδρανών μοντέλων για χώρο</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Αν ένα ακόμη μοντέλο δεν χωράει, αποφορτώνεται το αδρανές μοντέλο που χρησιμοποιήθηκε λιγότερο πρόσφατα. Ένα μοντέλο που απαντά ή έχει ερωτήσεις σε αναμονή δεν αποφορτώνεται ποτέ.</value></data>
+  <data name="AiRtEnergySettings" xml:space="preserve"><value>Εξοικονόμηση ενέργειας</value></data>
+  <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Τα αδρανή μοντέλα αποφορτώνονται για να ελευθερωθεί μνήμη και ενέργεια· ένα μοντέλο που απαντά δεν αποφορτώνεται ποτέ. Τα προγράμματα χρησιμοποιούν τη ζώνη ώρας του διακομιστή: {0}.</value></data>
+  <data name="AiRtEnergyEnable" xml:space="preserve"><value>Αποφόρτωση αδρανών μοντέλων</value></data>
+  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>Ισχύουν ο χρόνος αδράνειας παρακάτω και τα προγράμματα. Τα μοντέλα με δικό τους χρόνο αποφορτώνονται μετά από αυτόν ακόμη κι όταν αυτό είναι ανενεργό.</value></data>
+  <data name="AiRtSchedules" xml:space="preserve"><value>Προγράμματα</value></data>
+  <data name="AiRtNoSchedules" xml:space="preserve"><value>Κανένα πρόγραμμα. Προσθέστε ένα για να αποφορτώνονται τα αδρανή μοντέλα σε ορισμένες ώρες, για παράδειγμα κάθε νύχτα.</value></data>
+  <data name="AiRtFrom" xml:space="preserve"><value>Από</value></data>
+  <data name="AiRtTo" xml:space="preserve"><value>Έως</value></data>
+  <data name="AiRtMinIdle" xml:space="preserve"><value>Αδρανές τουλάχιστον</value></data>
+  <data name="AiRtDays" xml:space="preserve"><value>Ημέρες της εβδομάδας</value></data>
+  <data name="AiRtScheduleEnabled" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="AiRtAddNightly" xml:space="preserve"><value>Προσθήκη νύχτας 20:00–06:00</value></data>
+  <data name="AiRtAddWeekend" xml:space="preserve"><value>Προσθήκη Σαββατοκύριακων</value></data>
+  <data name="AiRtNightly" xml:space="preserve"><value>Κάθε νύχτα</value></data>
+  <data name="AiRtWeekend" xml:space="preserve"><value>Σαββατοκύριακα</value></data>
+  <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: τα αδρανή μοντέλα αποφορτώνονται μετά από {3} λεπτά.</value></data>
+  <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία ημέρα και εισαγάγετε τις ώρες ως HH:mm.</value></data>
+  <data name="AiRtPerModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Οι κενές τιμές χρησιμοποιούν τις προεπιλογές παραπάνω. Η μνήμη δείχνει τι χρειάζεται το μοντέλο με τις παράλληλες συνομιλίες του.</value></data>
+  <data name="AiRtPerModelNone" xml:space="preserve"><value>Δεν έχει εγκατασταθεί ή ενεργοποιηθεί ακόμη κανένα μοντέλο.</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} με {1} παράλληλες συνομιλίες, {2} ανά συνομιλία</value></data>
+  <data name="AiRtParallel" xml:space="preserve"><value>Παράλληλες συνομιλίες</value></data>
+  <data name="AiRtModelAutoLoad" xml:space="preserve"><value>Αυτόματη φόρτωση</value></data>
+  <data name="AiRtDefaultOn" xml:space="preserve"><value>Προεπιλογή (ενεργό)</value></data>
+  <data name="AiRtDefaultOff" xml:space="preserve"><value>Προεπιλογή (ανενεργό)</value></data>
+  <data name="AiRtOn" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="AiRtOff" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="AiRtModelIdle" xml:space="preserve"><value>Δικός του χρόνος αδράνειας</value></data>
+  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>Ποτέ αποφόρτωση</value></data>
+  <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>Χωρίς αποφόρτωση από προγράμματα</value></data>
+  <data name="ChatIssueSwitch" xml:space="preserve"><value>Μοντέλα που μπορείτε να χρησιμοποιήσετε τώρα</value></data>
+  <data name="ChatIssueUse" xml:space="preserve"><value>Χρήση {0}</value></data>
+  <data name="ChatIssueNoAlternative" xml:space="preserve"><value>Αυτή τη στιγμή δεν υπάρχει άλλο διαθέσιμο μοντέλο. Δοκιμάστε αργότερα.</value></data>
+  <data name="ChatIssueOpenModels" xml:space="preserve"><value>Άνοιγμα Τοπικά μοντέλα AI</value></data>
+  <data name="ChatIssueNotLoadedTitle" xml:space="preserve"><value>Αυτό το μοντέλο δεν είναι φορτωμένο</value></data>
+  <data name="ChatIssueNoRoomTitle" xml:space="preserve"><value>Δεν υπάρχει αρκετή μνήμη για αυτό το μοντέλο</value></data>
+  <data name="ChatIssueLoadFailedTitle" xml:space="preserve"><value>Το μοντέλο δεν μπόρεσε να φορτωθεί</value></data>
+  <data name="ChatIssueNotLoadedAdmin" xml:space="preserve"><value>Η αυτόματη φόρτωση είναι ανενεργή για αυτό το μοντέλο. Φορτώστε το στα Τοπικά μοντέλα AI ή αλλάξτε σε άλλο μοντέλο.</value></data>
+  <data name="ChatIssueNotLoaded" xml:space="preserve"><value>Αυτό το μοντέλο δεν είναι φορτωμένο και η αυτόματη φόρτωση είναι ανενεργή. Επικοινωνήστε με τον διαχειριστή σας ή αλλάξτε σε άλλο μοντέλο.</value></data>
+  <data name="ChatIssueNoRoom" xml:space="preserve"><value>Τα φορτωμένα μοντέλα καταλαμβάνουν τη μνήμη για μοντέλα. Αλλάξτε σε ένα φορτωμένο μοντέλο ή δοκιμάστε ξανά όταν ελευθερωθεί κάποιο.</value></data>
+  <data name="ChatIssueLoadFailedAdmin" xml:space="preserve"><value>Ο λόγος φαίνεται παραπάνω και στα συμβάντα του μοντέλου στα Τοπικά μοντέλα AI. Αλλάξτε σε άλλο μοντέλο για να συνεχίσετε.</value></data>
+  <data name="ChatIssueLoadFailed" xml:space="preserve"><value>Ο λόγος φαίνεται παραπάνω. Αλλάξτε σε άλλο μοντέλο για να συνεχίσετε ή επικοινωνήστε με τον διαχειριστή σας.</value></data>
+  <data name="AiRtEjectAll" xml:space="preserve"><value>Αφαίρεση όλων</value></data>
+  <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Διακοπή των τρεχουσών απαντήσεων;</value></data>
+  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>Το {0} απαντά αυτή τη στιγμή. Οι τρέχουσες απαντήσεις του διακόπτονται τώρα με μήνυμα ότι ένας διαχειριστής αποφόρτωσε το μοντέλο.</value></data>
+  <data name="AiRtEjected" xml:space="preserve"><value>Το {0} αποφορτώθηκε.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>Το {0} αποφορτώνεται όταν τελειώσουν οι {1} τρέχουσες απαντήσεις του.</value></data>
+  <data name="AiRtReloaded" xml:space="preserve"><value>Το {0} φορτώθηκε ξανά.</value></data>
+  <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>Φόρτωση του μοντέλου …</value></data>
+  <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>Το μοντέλο '{0}' δεν είναι φορτωμένο και η αυτόματη φόρτωση είναι ανενεργή. Επικοινωνήστε με τον διαχειριστή σας.</value></data>
+  <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>Δεν υπάρχει αρκετή μνήμη για τη φόρτωση του μοντέλου '{0}': χρειάζεται περίπου {1}, αλλά από τον προϋπολογισμό μνήμης για μοντέλα είναι ελεύθερα μόνο {2}. Επιλέξτε άλλο μοντέλο ή δοκιμάστε αργότερα.</value></data>
+  <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>Το μοντέλο '{0}' δεν μπορεί να φορτωθεί τώρα: είναι φορτωμένα {1} μοντέλα (το όριο) και κανένα δεν είναι αδρανές. Επιλέξτε άλλο μοντέλο ή δοκιμάστε αργότερα.</value></data>
+  <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>Το μοντέλο '{0}' δεν μπόρεσε να φορτωθεί: {1}</value></data>
+  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>Ένας διαχειριστής αποφόρτωσε το μοντέλο '{0}' κατά τη διάρκεια αυτής της απάντησης.</value></data>
+  <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>Το μοντέλο '{0}' δεν είναι φορτωμένο.</value></data>
+  <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Ένα πρόγραμμα χρειάζεται όνομα 1-60 χαρακτήρων, τουλάχιστον μία ημέρα, ώρες ως HH:mm και ελάχιστη αδράνεια 0-1440 λεπτών.</value></data>
+  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>Το μοντέλο '{0}' χρειάζεται περίπου {1} με {2} παράλληλες συνομιλίες σε περιβάλλον {3} tokens, αλλά ο προϋπολογισμός μνήμης για μοντέλα είναι {4}. Μειώστε τις παράλληλες συνομιλίες του ή το μήκος περιβάλλοντος.</value></data>
 </root>

@@ -1,0 +1,24 @@
+.ci-rts-schedules { display: flex; flex-direction: column; gap: 10px; }
+.ci-rts-subtitle { margin: 4px 0 0; font-size: var(--ci-text-sm); color: var(--ci-text-strong); }
+.ci-rts-schedule {
+    display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; min-width: 0;
+    border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); background: var(--ci-surface-2);
+}
+.ci-rts-schedule-row { display: grid; grid-template-columns: minmax(min(100%, 180px), 2fr) repeat(3, minmax(min(100%, 110px), 1fr)); gap: 8px; align-items: end; }
+.ci-rts-days { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+.ci-rts-models { display: flex; flex-direction: column; gap: 8px; }
+.ci-rts-model {
+    display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 8px 16px; padding: 10px 12px; min-width: 0;
+    border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md);
+}
+.ci-rts-model > .ci-cluster { grid-column: 2; }
+.ci-rts-model-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ci-rts-model-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; align-items: end; }
+
+@media (max-width: 719.98px) {
+    .ci-rts-schedule-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ci-rts-schedule-row ::deep .ci-rts-name { grid-column: 1 / -1; }
+    .ci-rts-model { grid-template-columns: minmax(0, 1fr); }
+    .ci-rts-model > .ci-cluster { grid-column: 1; }
+}

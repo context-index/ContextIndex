@@ -1,0 +1,323 @@
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* The live "Loaded models" panel of Local AI models: the runtime's totals (generations of all models, loaded models, the memory budget, energy
+   saving with the next schedule in the server's time zone, the machine's CPU and GPU load - totals, not per model) and one card per model with
+   its state, device and layers, memory, running and waiting chats, tokens per second, uptime and idle time, when energy saving unloads it, the
+   recent events and the actions Eject, Reload and Set as default. The page refreshes it every few seconds and on every runtime change; the
+   same data is GET /api/v1/admin/chat/runtime. *@
+<section class="ci-rt" data-testid="runtime-panel" aria-labelledby="ci-rt-title">
+    <div class="ci-rt-head">
+        <h3 id="ci-rt-title" class="ci-rt-title">@L["AiRtTitle"]</h3>
+        <span class="ci-help" data-testid="runtime-updated">@L["AiRtUpdated", Ui.Time(Status.GeneratedAt)]</span>
+    </div>
+
+    <div class="ci-rt-totals" data-testid="runtime-totals">
+        <div class="ci-rt-total">
+            <span class="ci-rt-label">@L["AiRtGenerations"]</span>
+            <strong class="ci-num" data-testid="runtime-running">@L["AiRtOfValue", Status.Running, Status.MaxConcurrent]</strong>
+            <span class="ci-help" data-testid="runtime-queued">@(Status.Queued > 0 ? L["AiWaitingCount", Status.Queued].Value : L["AiRtNoneWaiting"].Value)</span>
+        </div>
+        <div class="ci-rt-total">
+            <span class="ci-rt-label">@L["AiRtLoadedModels"]</span>
+            <strong class="ci-num" data-testid="runtime-loaded">@L["AiRtOfValue", Status.LoadedModels, Status.MaxLoadedModels]</strong>
+            <span class="ci-help">@(Status.AutoLoad ? L["AiRtAutoLoadOn"].Value : L["AiRtAutoLoadOff"].Value)</span>
+        </div>
+        <div class="ci-rt-total ci-rt-total-wide">
+            <span class="ci-rt-label">@L["AiRtMemory"]</span>
+            <ProgressBar Value="@MemoryPercent" Size="ControlSize.Small" Animated="false" Tone="@(MemoryPercent > 90 ? Tone.Warning : Tone.Accent)"
+                         Label="@L["AiRtMemory"]" ValueText="@L["AiRtMemoryValue", Ui.Bytes(Status.MemoryReservedBytes), Ui.Bytes(Status.MemoryBudgetBytes)]" />
+            <span class="ci-help" data-testid="runtime-memory">@L["AiRtMemoryValue", Ui.Bytes(Status.MemoryReservedBytes), Ui.Bytes(Status.MemoryBudgetBytes)] · @L["AiRtMemoryOf", Ui.Bytes(Status.MemoryTotalBytes)]</span>
+        </div>
+        <div class="ci-rt-total ci-rt-total-wide" data-testid="runtime-energy">
+            <span class="ci-rt-label">@L["AiRtEnergy"]</span>
+            @if (!Status.EnergySaving)
+            {
+                <strong>@L["AiRtEnergyOff"]</strong>
+            }
+            else
+            {
+                <strong>@L["AiRtEnergyOn", Status.IdleUnloadMinutes]</strong>
+                @if (Status.ActiveSchedule is { } active)
+                {
+                    <span class="ci-help" data-testid="runtime-schedule-active">@L["AiRtScheduleActive", active, Ui.Time(Status.ActiveScheduleEndsAt)]</span>
+                }
+                else if (Status.NextSchedule is { } next)
+                {
+                    <span class="ci-help" data-testid="runtime-schedule-next">@L["AiRtScheduleNext", next, Ui.Date(Status.NextScheduleAt)]</span>
+                }
+            }
+            <span class="ci-help" data-testid="runtime-timezone">@L["AiRtTimeZone", Status.TimeZoneName, Offset]</span>
+        </div>
+        @if (Status.System is { } system)
+        {
+            <div class="ci-rt-total ci-rt-total-wide" data-testid="runtime-system">
+                <span class="ci-rt-label">@L["AiRtSystem"]</span>
+                <span class="ci-rt-system">
+                    <span>@L["AiRtProcessCpu", Percent(system.ProcessCpuPercent)]</span>
+                    <span>@L["AiRtSystemCpu", Percent(system.SystemCpuPercent)]</span>
+                    @if (system.GpuPercent is not null)
+                    {
+                        <span>@L["AiRtGpu", Percent(system.GpuPercent)]</span>
+                    }
+                </span>
+                <span class="ci-help">@L["AiRtSystemHint"]</span>
+            </div>
+        }
+    </div>
+
+    @if (Status.Models.Count == 0)
+    {
+        <p class="ci-help ci-rt-empty" data-testid="runtime-empty">@(Status.AutoLoad ? L["AiRtEmptyAuto"].Value : L["AiRtEmptyManual"].Value)</p>
+    }
+    else
+    {
+        <ul class="ci-rt-models" role="list">
+            @foreach (var model in Status.Models)
+            {
+                var busy = BusyModel == model.Ref;
+                var loaded = model.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
+                <li @key="model.Ref" class="ci-rt-card ci-rt-card-@model.State" data-testid="runtime-model" data-model="@model.Ref" data-state="@model.State">
+                    <div class="ci-rt-card-head">
+                        <div class="ci-rt-name">
+                            <h4 class="ci-rt-model-name" dir="auto">@(model.DisplayName ?? model.Ref)</h4>
+                            <span class="ci-mono ci-xs ci-muted">@model.Ref</span>
+                        </div>
+                        <div class="ci-cluster ci-rt-badges">
+                            <ModelStateChip State="@model.State" Running="model.Running" Queued="model.Queued" MaxParallel="model.MaxParallel" />
+                            @if (model.IsDefault)
+                            {
+                                <Badge Tone="Tone.Accent" data-testid="runtime-default-badge">@L["AiIsDefault"]</Badge>
+                            }
+                            @if (model.EjectPending)
+                            {
+                                <Badge Tone="Tone.Warning" Icon="@Icons.Clock" data-testid="runtime-eject-pending">@L["AiRtEjectPending", model.Running]</Badge>
+                            }
+                            @if (model.ReloadPending)
+                            {
+                                <Badge Tone="Tone.Info" Variant="BadgeVariant.Outline" Title="@L["AiRtReloadPendingHint"]">@L["AiRtReloadPending"]</Badge>
+                            }
+                        </div>
+                    </div>
+
+                    @if (model.LastError is { } error)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="runtime-error">@L.Localize(error)</Callout>
+                    }
+
+                    <div class="ci-rt-slots" data-testid="runtime-slots" aria-hidden="true">
+                        @for (var i = 0; i < Math.Max(1, model.MaxParallel); i++)
+                        {
+                            <span class="ci-rt-slot @(i < model.Running ? "ci-rt-slot-on" : null)"></span>
+                        }
+                        @if (model.Queued > 0)
+                        {
+                            <span class="ci-rt-queue">+@model.Queued</span>
+                        }
+                    </div>
+
+                    <dl class="ci-rt-metrics">
+                        <div>
+                            <dt>@L["AiRtChats"]</dt>
+                            <dd class="ci-num" data-testid="runtime-chats">@L["AiRtChatsValue", model.Running, Math.Max(1, model.MaxParallel), model.Queued]</dd>
+                        </div>
+                        @if (model.Resident)
+                        {
+                            <div>
+                                <dt>@L["AiRtDevice"]</dt>
+                                <dd data-testid="runtime-device">
+                                    @if (model.Placement is { } placement)
+                                    {
+                                        @if (placement.UsesGpu)
+                                        {
+                                            <span dir="auto">@placement.DeviceName</span><span class="ci-num"> · @L["AiRtLayers", placement.LayersOffloaded, placement.TotalLayers]</span>
+                                        }
+                                        else
+                                        {
+                                            @L["AiGpuBackendCpu"]
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @("–")
+                                    }
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>@L["AiRtRamVram"]</dt>
+                                <dd class="ci-num" data-testid="runtime-memory-model">
+                                    @if (model.Memory is { } memory)
+                                    {
+                                        @L["AiRtRamValue", Ui.Bytes(memory.RamBytes)]
+                                        @if (VramOf(model) is { } vram)
+                                        {
+                                            <span> · @(model.Placement?.VramMeasured == true ? L["AiRtVramMeasured", Ui.Bytes(vram)].Value : L["AiRtVramEstimated", Ui.Bytes(vram)].Value)</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @("–")
+                                    }
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>@L["AiRtPerChat"]</dt>
+                                <dd class="ci-num" data-testid="runtime-per-chat">@(model.Memory is { SlotBytes: > 0 } slot ? L["AiRtPerChatValue", Ui.Bytes(slot.SlotBytes), model.Placement?.ContextLength ?? 0].Value : "–")</dd>
+                            </div>
+                        }
+                        <div>
+                            <dt>@L["AiRtSpeed"]</dt>
+                            <dd class="ci-num" data-testid="runtime-speed">@L["AiRtSpeedValue", Speed(model.TokensPerSecondNow), Speed(model.LastTokensPerSecond)]</dd>
+                        </div>
+                        @if (loaded)
+                        {
+                            <div>
+                                <dt>@L["AiRtUptime"]</dt>
+                                <dd class="ci-num" data-testid="runtime-uptime">@Ui.Duration(model.UptimeSeconds)@(model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Ui.Duration(idle)] : "")</dd>
+                            </div>
+                        }
+                        @if (model.Resident)
+                        {
+                            <div>
+                                <dt>@L["AiRtUnload"]</dt>
+                                <dd data-testid="runtime-unload">@UnloadText(model)</dd>
+                            </div>
+                        }
+                    </dl>
+
+                    <details class="ci-rt-log" data-testid="runtime-events">
+                        <summary>@L["AiRtEvents", model.Events.Count]</summary>
+                        @if (model.Events.Count == 0)
+                        {
+                            <p class="ci-help ci-m0">@L["AiRtNoEvents"]</p>
+                        }
+                        else
+                        {
+                            <ol class="ci-rt-events" role="list">
+                                @foreach (var entry in model.Events)
+                                {
+                                    <li class="ci-rt-event ci-rt-event-@EventTone(entry.Kind)" data-testid="runtime-event" data-kind="@entry.Kind">
+                                        <time class="ci-num ci-xs ci-muted" datetime="@entry.At.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@Ui.Time(entry.At)</time>
+                                        <span class="ci-rt-event-text">@EventText(entry)</span>
+                                        @if (entry.Detail is { } detail)
+                                        {
+                                            <span class="ci-rt-event-detail ci-xs">@L.Localize(detail)</span>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    </details>
+
+                    @if (model.Resident)
+                    {
+                        <div class="ci-cluster ci-rt-actions">
+                            @if (loaded && !model.EjectPending)
+                            {
+                                @if (model.Running > 0)
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Clock" Disabled="busy" OnClick="() => OnEject.InvokeAsync((model.Ref, false))"
+                                            Title="@L["AiRtEjectWaitHint"]" data-testid="runtime-eject">@L["AiRtEjectWait"]</Button>
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" Disabled="busy" OnClick="() => OnEject.InvokeAsync((model.Ref, true))"
+                                            data-testid="runtime-eject-force">@L["AiRtEjectNow"]</Button>
+                                }
+                                else
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" Disabled="busy" OnClick="() => OnEject.InvokeAsync((model.Ref, false))"
+                                            data-testid="runtime-eject">@L["AiRtEject"]</Button>
+                                }
+                            }
+                            else if (model.EjectPending)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" Disabled="busy" OnClick="() => OnEject.InvokeAsync((model.Ref, true))"
+                                        data-testid="runtime-eject-force">@L["AiRtEjectNow"]</Button>
+                            }
+                            @if (model.State is ModelRuntimeStates.Ready or ModelRuntimeStates.NotLoaded or ModelRuntimeStates.Failed)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@(model.State == ModelRuntimeStates.Ready ? Icons.Refresh : Icons.Play)" Disabled="busy"
+                                        Loading="busy" OnClick="() => OnReload.InvokeAsync(model.Ref)" data-testid="runtime-reload">
+                                    @(model.State == ModelRuntimeStates.Ready ? L["AiRtReload"].Value : L["AiRtLoad"].Value)
+                                </Button>
+                            }
+                            @if (!model.IsDefault)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Disabled="busy" OnClick="() => OnSetDefault.InvokeAsync(model.Ref)"
+                                        data-testid="runtime-set-default">@L["AiSetAsDefault"]</Button>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ChatRuntimeStatus Status { get; set; } = default!;
+    /// <summary>A model whose action is running (its buttons are disabled).</summary>
+    [Parameter] public string? BusyModel { get; set; }
+    /// <summary>Eject a model: (reference, force).</summary>
+    [Parameter] public EventCallback<(string Ref, bool Force)> OnEject { get; set; }
+    /// <summary>Reload a loaded model, or load one that is not loaded.</summary>
+    [Parameter] public EventCallback<string> OnReload { get; set; }
+    [Parameter] public EventCallback<string> OnSetDefault { get; set; }
+
+    private double? MemoryPercent => Status.MemoryBudgetBytes > 0 ? Math.Min(100, Status.MemoryReservedBytes * 100.0 / Status.MemoryBudgetBytes) : null;
+
+    private string Offset
+    {
+        get
+        {
+            var offset = TimeSpan.FromMinutes(Status.UtcOffsetMinutes);
+            return "UTC" + (offset < TimeSpan.Zero ? "-" : "+") + offset.Duration().ToString(@"hh\:mm", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    private static string Percent(double? value) => value is { } v ? v.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " %" : "–";
+
+    private static string Speed(double? value) => value is { } v ? v.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) : "–";
+
+    private static long? VramOf(ModelRuntimeStatus model) =>
+        model.Placement is { UsesGpu: true, VramBytes: > 0 } placement ? placement.VramBytes : model.Memory is { VramBytes: > 0 } memory ? memory.VramBytes : null;
+
+    /// <summary>When energy saving unloads the model: in N min (idle timeout), never, or not while it is busy.</summary>
+    private string UnloadText(ModelRuntimeStatus model)
+    {
+        if (model.NeverUnload) return L["AiRtNeverUnload"];
+        if (model.State is ModelRuntimeStates.NotLoaded or ModelRuntimeStates.Failed) return "–";
+        if (model.UnloadAt is { } at)
+        {
+            var remaining = Math.Max(0, (at - Status.GeneratedAt).TotalSeconds);
+            return L["AiRtUnloadIn", Ui.Duration(remaining), model.IdleUnloadMinutes ?? 0];
+        }
+        if (model.IdleUnloadMinutes is { } minutes) return L["AiRtUnloadAfterIdle", minutes];
+        return model.IgnoresSchedules ? L["AiRtUnloadManual"] : L["AiRtUnloadSchedulesOnly"];
+    }
+
+    private string EventText(ModelRuntimeEvent entry)
+    {
+        var who = entry.Actor ?? L["AiRtSystemActor"].Value;
+        return entry.Kind switch
+        {
+            ModelRuntimeEventKinds.Loaded => L["AiEvtLoaded", who],
+            ModelRuntimeEventKinds.AutoLoaded => L["AiEvtAutoLoaded"],
+            ModelRuntimeEventKinds.Reloaded => L["AiEvtReloaded", who],
+            ModelRuntimeEventKinds.LoadFailed => L["AiEvtLoadFailed"],
+            ModelRuntimeEventKinds.EjectRequested => L["AiEvtEjectRequested", who],
+            ModelRuntimeEventKinds.Ejected => L["AiEvtEjected", who],
+            ModelRuntimeEventKinds.EjectedForced => L["AiEvtEjectedForced", who],
+            ModelRuntimeEventKinds.UnloadedIdle => L["AiEvtUnloadedIdle", entry.Minutes ?? 0],
+            ModelRuntimeEventKinds.UnloadedSchedule => L["AiEvtUnloadedSchedule", entry.Schedule ?? ""],
+            ModelRuntimeEventKinds.UnloadedForRoom => L["AiEvtUnloadedForRoom", entry.ForModel ?? ""],
+            ModelRuntimeEventKinds.Refused => L["AiEvtRefused"],
+            _ => entry.Kind,
+        };
+    }
+
+    private static string EventTone(string kind) => kind switch
+    {
+        ModelRuntimeEventKinds.LoadFailed or ModelRuntimeEventKinds.Refused or ModelRuntimeEventKinds.EjectedForced => "error",
+        ModelRuntimeEventKinds.Loaded or ModelRuntimeEventKinds.AutoLoaded or ModelRuntimeEventKinds.Reloaded => "success",
+        ModelRuntimeEventKinds.EjectRequested => "warning",
+        _ => "neutral",
+    };
+}

@@ -77,6 +77,8 @@ public sealed class ChatService(
                     logger.LogWarning(ex, "Listing the models of {Provider} failed", backend.Provider);
                 }
             }
+            var states = runtime.ModelStates();
+            models = models.Select(m => m with { Load = states.GetValueOrDefault(m.Ref) }).ToList();
             if (settings.DefaultModel is null) warnings.Add(ServiceMessages.ChatNoModel);
             else if (models.FirstOrDefault(m => m.Ref == settings.DefaultModel) is not { Available: true })
                 warnings.Add(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, settings.DefaultModel,
@@ -100,6 +102,56 @@ public sealed class ChatService(
             WebSearchCanBeEnabled = !web && options.WebSearchAllowed && webSearch is not null,
             ProjectTools = settings.ProjectTools && tools is not null,
         };
+    }
+
+    /// <summary>
+    /// The live state of the models a user may choose (loaded, loading or not, running and waiting answers) for the model picker; models that
+    /// are not activated are never listed. Cheap: no backend is contacted.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, ModelLoadState>> GetModelStatesAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        RequireUser(scope);
+        var settings = await settingsStore.GetAsync(cancellationToken);
+        if (!options.Allowed || !settings.Enabled) return new Dictionary<string, ModelLoadState>();
+        return runtime.ModelStates().Where(s => settings.IsActive(s.Key)).ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Models a user can switch to when <paramref name="failed"/> cannot answer now: activated models that are loaded (idle ones first), then those
+    /// that load automatically and fit next to the loaded ones.
+    /// </summary>
+    private async Task<IReadOnlyList<ChatModelAlternative>> AlternativesAsync(ChatSettings settings, string failed, CancellationToken cancellationToken)
+    {
+        var states = runtime.ModelStates();
+        var candidates = new List<ChatModelOption>();
+        foreach (var backend in runtime.Backends)
+        {
+            try { candidates.AddRange((await backend.ListModelsAsync(settings, cancellationToken)).Where(m => m.Available && settings.IsActive(m.Ref) && m.Ref != failed)); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogDebug(ex, "Listing the models of {Provider} failed", backend.Provider); }
+        }
+        var status = runtime.GetStatus(settings);
+        var free = status.MemoryBudgetBytes - status.MemoryReservedBytes;
+        var list = new List<(ChatModelAlternative Model, int Rank)>();
+        foreach (var option in candidates.DistinctBy(o => o.Ref))
+        {
+            var state = states.GetValueOrDefault(option.Ref);
+            var name = state?.State ?? ModelRuntimeStates.NotLoaded;
+            var loaded = name is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.External
+                         || (state is null && runtime.FindBackend(ChatModelRef.Parse(option.Ref).Provider) is not IResidentModelBackend);
+            if (!loaded)
+            {
+                if (!settings.Runtime.AutoLoadAllowed(option.Ref) || name is ModelRuntimeStates.Unloading or ModelRuntimeStates.Failed) continue;
+                var estimate = runtime.EstimateMemory(ChatModelRef.Parse(option.Ref), settings);
+                var roomForOne = status.LoadedModels < settings.Runtime.MaxLoadedModels || settings.Runtime.UnloadIdleForRoom;
+                if (!roomForOne || (estimate is not null && estimate.RamBytes > free && !settings.Runtime.UnloadIdleForRoom)) continue;
+            }
+            var rank = loaded ? (state?.Running ?? 0) < (state?.MaxParallel ?? 1) ? 0 : 1 : 2;
+            list.Add((new ChatModelAlternative
+            {
+                Ref = option.Ref, DisplayName = option.DisplayName, State = state is null && loaded ? ModelRuntimeStates.External : name, Running = state?.Running ?? 0,
+            }, rank));
+        }
+        return list.OrderBy(a => a.Rank).ThenBy(a => a.Model.DisplayName, StringComparer.CurrentCulture).Select(a => a.Model).Take(5).ToList();
     }
 
     private bool WebSearchAvailable(ChatSettings settings) =>
@@ -642,9 +694,11 @@ public sealed class ChatService(
                                                Model = model, Messages = turn, Temperature = temperature, MaxOutputTokens = effective.MaxOutputTokens!.Value + reasoningTokens,
                                                TopP = topP, TopK = catalogEntry?.TopK, MinP = catalogEntry?.MinP, RepeatPenalty = catalogEntry?.RepeatPenalty,
                                                Settings = settings, CorrelationId = conversationId.ToString("N"), Thinking = capabilities.Reasoning ? showReasoning : null,
-                                           }, roundStats,
-                                           position => channel.Writer.WriteAsync(new ChatStreamEvent
-                                               { Type = ChatStreamEventTypes.Queued, ConversationId = conversationId, QueuePosition = position }, generation.Token).AsTask(),
+                                           }, roundStats, new GenerationProgress(
+                                               position => channel.Writer.WriteAsync(new ChatStreamEvent
+                                                   { Type = ChatStreamEventTypes.Queued, ConversationId = conversationId, QueuePosition = position }, generation.Token).AsTask(),
+                                               () => channel.Writer.WriteAsync(new ChatStreamEvent
+                                                   { Type = ChatStreamEventTypes.Loading, ConversationId = conversationId, Model = modelText }, generation.Token).AsTask()),
                                            generation.Token))
                         {
                             if (!generating)
@@ -757,10 +811,23 @@ public sealed class ChatService(
                     ChatBusyException busy => (busy.Message, "busy"),
                     ChatTimeoutException timeout => (timeout.Message, "timeout"),
                     ChatModelUnavailableException unavailable => (unavailable.Message, "model-unavailable"),
+                    ChatModelNotLoadedException notLoaded => (notLoaded.Message, "model-not-loaded"),
+                    ChatModelNoRoomException noRoom => (noRoom.Message, "model-no-room"),
+                    ChatModelLoadFailedException loadFailed => (loadFailed.Message, "model-load-failed"),
+                    ChatModelEjectedException ejected => (ejected.Message, "model-ejected"),
                     _ => (SafeErrors.MessageFor(failure), "failed"),
                 };
-                if (failure is not (ChatBusyException or ChatTimeoutException or ChatModelUnavailableException))
+                // The runtime logged load failures, refusals and ejects already (application log, audit, the model's event log).
+                if (failure is not (ChatBusyException or ChatTimeoutException or ChatModelUnavailableException or ChatModelNotLoadedException or ChatModelNoRoomException
+                    or ChatModelLoadFailedException or ChatModelEjectedException))
                     logger.LogError(failure, "Generation for conversation {Conversation} with {Model} failed", conversationId, modelText);
+            }
+            // A model that cannot answer now: offer the models the user can switch to.
+            IReadOnlyList<ChatModelAlternative>? alternatives = null;
+            if (code is "model-not-loaded" or "model-no-room" or "model-load-failed")
+            {
+                try { alternatives = await AlternativesAsync(settings, modelText, CancellationToken.None); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogWarning(ex, "Listing alternative models failed"); }
             }
             var finalWarnings = warnings.Distinct(StringComparer.Ordinal).ToList();
             var reasoningText = showReasoning && reasoning.Length > 0 ? reasoning.ToString().Trim() : null;
@@ -812,7 +879,7 @@ public sealed class ChatService(
             if (followUp is not null)
                 yield return new ChatStreamEvent { Type = ChatStreamEventTypes.ConsentRequired, ConversationId = conversationId, Consent = followUp.Consent, Message = followUp };
             yield return status == ChatMessageStatus.Error
-                ? new ChatStreamEvent { Type = ChatStreamEventTypes.Error, ConversationId = conversationId, Error = error, Code = code, Message = View(message, scope) }
+                ? new ChatStreamEvent { Type = ChatStreamEventTypes.Error, ConversationId = conversationId, Error = error, Code = code, Message = View(message, scope), Alternatives = alternatives }
                 : new ChatStreamEvent { Type = ChatStreamEventTypes.Done, ConversationId = conversationId, Message = View(message, scope), Warnings = finalWarnings };
         }
         finally
