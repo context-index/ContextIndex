@@ -124,6 +124,9 @@ public sealed class RealAssistantModelTests(RealAssistantFixture fixture, Playwr
         // 2. Counting classes and files: the project data is looked up first (statistics of the index and the files on disk).
         var counts = await AskAsync("how many classes i have in advanced-calculator project? and how many files in general (all types of files)", "counts");
         await Expect(Answer.GetByTestId("chat-tool-call")).ToContainTextAsync("Looked up statistics for Advanced Calculator");
+        await Answer.GetByTestId("chat-tool-call").ClickAsync();
+        Console.WriteLine("Project data given to the model:\n" + await Page.GetByTestId("chat-evidence").GetByTestId("chat-evidence-text").TextContentAsync());
+        await Page.Keyboard.PressAsync("Escape");
         Assert.Contains(classes.ToString(System.Globalization.CultureInfo.InvariantCulture), counts, StringComparison.Ordinal);
         await ShootAsync("real-counts");
 
