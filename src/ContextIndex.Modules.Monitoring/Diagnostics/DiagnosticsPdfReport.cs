@@ -375,6 +375,13 @@ public static class DiagnosticsPdfReport
             var points = DiagnosticsHtmlReport.Points(series);
             if (points.Count == 0) return;
             SubHeading(DiagnosticsHtmlReport.MetricLabel(text, metric));
+            var summary = $"{text["Average"]} {points.Average(x => x.Average).ToString("0.#", text.Culture)} · {text["Maximum"]} {points.Max(x => x.Max).ToString("0.#", text.Culture)}";
+            // A line needs two points (a fresh installation has one hour of history).
+            if (points.Count < 2)
+            {
+                Note(summary);
+                return;
+            }
             var chart = new Chart(ChartType.Line)
             {
                 Width = Unit.FromPoint(ContentWidth),
@@ -407,7 +414,6 @@ public static class DiagnosticsPdfReport
             chart.PlotArea.LineFormat.Color = Line;
             chart.RightArea.AddLegend();
             section.Add(chart);
-            var summary = $"{text["Average"]} {points.Average(x => x.Average).ToString("0.#", text.Culture)} · {text["Maximum"]} {points.Max(x => x.Max).ToString("0.#", text.Culture)}";
             Note(summary);
         }
     }
