@@ -4399,4 +4399,18 @@
   <data name="DiagRptTemperature" xml:space="preserve"><value>En sıcak sensör</value></data>
   <data name="DiagRptAverage" xml:space="preserve"><value>Ortalama</value></data>
   <data name="DiagRptMaximum" xml:space="preserve"><value>En yüksek</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Yanıtlıyor…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>Boş bir yer bekleniyor (sıra {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Yeni yanıt</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>Yanıt başarısız</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Yanıt kesildi</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Durduruldu</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>{0} içinde yanıt hazır</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>{0} içinde yanıt başarısız</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Kesildi</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} yeni</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Kullanıcı başına aynı anda yanıt</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Bir kullanıcının aynı anda kaç yanıtının yazılabileceği. Kullanıcı başka bir konuşmayı açarken, yeni bir konuşma başlatırken veya sayfadan ayrılırken arka planda devam ederler; her biri yine de modelinde boş bir sohbet yeri bekler.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Şu anda yazılan {0} yanıtınız zaten var. Biri bitene kadar bekleyin veya birini durdurun, ardından yeniden sorun.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Bu yanıt yazılırken sunucu yeniden başlatıldı. O ana kadar yazılan kısım korunur; tam bir yanıt almak için yanıtı yeniden oluşturun.</value></data>
 </root>

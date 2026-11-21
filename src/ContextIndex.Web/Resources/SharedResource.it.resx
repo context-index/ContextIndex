@@ -4399,4 +4399,18 @@
   <data name="DiagRptTemperature" xml:space="preserve"><value>Sensore più caldo</value></data>
   <data name="DiagRptAverage" xml:space="preserve"><value>Media</value></data>
   <data name="DiagRptMaximum" xml:space="preserve"><value>Massimo</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Sta rispondendo…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>In attesa di un posto libero (posizione {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Nuova risposta</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>Risposta non riuscita</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Risposta interrotta</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Interrotta</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Risposta pronta in {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>Risposta non riuscita in {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Interrotta</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} nuove</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Risposte contemporanee per utente</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Quante risposte un utente può far scrivere contemporaneamente. Continuano in background mentre l&apos;utente apre un&apos;altra conversazione, ne inizia una nuova o lascia la pagina; ognuna attende comunque un posto libero per la chat sul proprio modello.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Hai già {0} risposta/e in fase di scrittura. Attendi che una finisca o interrompine una, poi chiedi di nuovo.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Il server è stato riavviato mentre questa risposta veniva scritta. La parte scritta fino ad allora viene mantenuta; rigenera la risposta per ottenerne una completa.</value></data>
 </root>

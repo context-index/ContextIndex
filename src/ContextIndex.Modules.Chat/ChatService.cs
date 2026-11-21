@@ -52,7 +52,8 @@ public sealed class ChatService(
     IChatModelStore? modelStore = null,
     WebSearchService? webSearch = null,
     ProjectKnowledgeTools? tools = null,
-    IReleaseNotesSource? releaseNotes = null)
+    IReleaseNotesSource? releaseNotes = null,
+    ChatAnswerManager? answers = null)
 {
     public const int MaxQuestionLength = 4000;
     public const int MaxTitleLength = 200;
@@ -207,7 +208,29 @@ public sealed class ChatService(
         var userId = RequireUser(scope);
         var rows = await db.ChatConversations.AsNoTracking().Where(c => c.UserId == userId)
             .Select(c => new { Conversation = c, Count = c.Messages.Count }).ToListAsync(cancellationToken);
-        return rows.OrderByDescending(r => r.Conversation.UpdatedAt).Select(r => Summary(r.Conversation, r.Count)).ToList();
+        return rows.OrderByDescending(r => r.Conversation.UpdatedAt).Select(r => Summary(r.Conversation, r.Count) with { Generating = registry.IsRunning(r.Conversation.Id) })
+            .ToList();
+    }
+
+    /// <summary>
+    /// The owner opened the conversation (or watched its answer arrive): its last answer is seen - the "new answer" mark disappears, also on
+    /// the owner's other pages.
+    /// </summary>
+    public async Task MarkViewedAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
+    {
+        var userId = RequireUser(scope);
+        var now = DateTimeOffset.UtcNow;
+        var updated = await db.ChatConversations.Where(c => c.Id == id && c.UserId == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.LastViewedAt, now), cancellationToken);
+        if (updated == 0) throw new NotFoundException(ServiceMessages.ChatConversationNotFound);
+        answers?.NotifySeen(userId, id);
+    }
+
+    /// <summary>Conversations of the caller whose last answer arrived after the caller last opened them (the badge of the navigation).</summary>
+    public async Task<int> CountUnseenAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        var userId = RequireUser(scope);
+        return await db.ChatConversations.UnseenBy(userId).CountAsync(cancellationToken);
     }
 
     /// <summary>
@@ -580,7 +603,12 @@ public sealed class ChatService(
             }
             if (string.IsNullOrWhiteSpace(conversation.Title)) conversation.Title = TitleFrom(question);
             conversation.UpdatedAt = DateTimeOffset.UtcNow;
+            // "Being written" from now on, with the question: a process that ends before the answer is stored leaves the mark, and the next
+            // start stores the answer as interrupted (ChatAnswerRecovery). The checkpoint of an earlier answer is discarded.
+            conversation.AnswerStartedAt = DateTimeOffset.UtcNow;
+            conversation.PartialProjectIdsJson = JsonSerializer.Serialize(projects, Json);
             await db.SaveChangesAsync(cancellationToken);
+            await ClearCheckpointAsync(conversationId);
             yield return new ChatStreamEvent
             {
                 Type = ChatStreamEventTypes.Started, ConversationId = conversationId, Model = modelText, ProjectIds = projects, Message = View(questionMessage, scope),
@@ -1090,8 +1118,9 @@ public sealed class ChatService(
         // Saved even when the caller went away (stop, closed page): CancellationToken.None.
         db.ChatMessages.Add(message);
         if (replaced.Count > 0) db.ChatMessages.RemoveRange(replaced);
-        conversation.UpdatedAt = DateTimeOffset.UtcNow;
+        AnswerStored(conversation, message.Status);
         await db.SaveChangesAsync(CancellationToken.None);
+        await ClearCheckpointAsync(conversation.Id);
         try
         {
             usageRecord.MessageId = message.Id;
@@ -1171,8 +1200,37 @@ public sealed class ChatService(
     {
         db.ChatMessages.Add(card);
         if (replaced.Count > 0) db.ChatMessages.RemoveRange(replaced);
-        conversation.UpdatedAt = DateTimeOffset.UtcNow;
+        AnswerStored(conversation, card.Status);
         await db.SaveChangesAsync(CancellationToken.None);
+        await ClearCheckpointAsync(conversation.Id);
+    }
+
+    /// <summary>The answer (or access request) is stored: no longer "being written"; it is the conversation's last answer (unseen until opened).</summary>
+    private static void AnswerStored(ChatConversation conversation, string status)
+    {
+        var now = DateTimeOffset.UtcNow;
+        conversation.UpdatedAt = now;
+        conversation.AnswerStartedAt = null;
+        conversation.PartialProjectIdsJson = null;
+        conversation.LastAnswerAt = now;
+        conversation.LastAnswerStatus = status;
+    }
+
+    /// <summary>
+    /// Removes the checkpoint of a running answer. Written by the background answers outside this context, so it is cleared with an update
+    /// of its own (best effort: without the "being written" mark a leftover checkpoint is never read).
+    /// </summary>
+    private async Task ClearCheckpointAsync(Guid conversationId)
+    {
+        try
+        {
+            await db.ChatConversations.Where(c => c.Id == conversationId && c.PartialAnswer != null)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.PartialAnswer, (string?)null), CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException)
+        {
+            logger.LogDebug(ex, "The answer checkpoint of conversation {Conversation} could not be cleared", conversationId);
+        }
     }
 
     /// <summary>Open access requests of the conversation become "not answered" (the user asked something else).</summary>
@@ -1273,6 +1331,8 @@ public sealed class ChatService(
         JsonSerializer.Deserialize<List<string>>(c.ProjectIdsJson, Json) ?? [], c.CreatedAt, c.UpdatedAt, count)
     {
         ProjectSearch = c.ProjectSearch, WebSearch = c.WebSearch, MemoryEnabled = c.MemoryEnabled, ShowReasoning = c.ShowReasoning,
+        LastAnswerStatus = c.LastAnswerStatus, LastAnswerAt = c.LastAnswerAt,
+        Unseen = c.LastAnswerAt is { } answered && (c.LastViewedAt is null || c.LastViewedAt < answered),
     };
 
     /// <summary>

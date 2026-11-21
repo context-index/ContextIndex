@@ -4399,4 +4399,18 @@
   <data name="DiagRptTemperature" xml:space="preserve"><value>أكثر المستشعرات سخونة</value></data>
   <data name="DiagRptAverage" xml:space="preserve"><value>المتوسط</value></data>
   <data name="DiagRptMaximum" xml:space="preserve"><value>الحد الأقصى</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>يجيب…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>بانتظار مكان شاغر (الترتيب {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>إجابة جديدة</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>فشلت الإجابة</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>انقطعت الإجابة</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>متوقف</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>الإجابة جاهزة في {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>فشلت الإجابة في {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>منقطعة</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} جديدة</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>الإجابات المتزامنة لكل مستخدم</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>عدد الإجابات التي يمكن أن تكون قيد الكتابة لمستخدم واحد في الوقت نفسه. تستمر في الخلفية بينما يفتح المستخدم محادثة أخرى أو يبدأ محادثة جديدة أو يغادر الصفحة؛ وتنتظر كل منها مكان محادثة شاغرًا على نموذجها.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>لديك بالفعل {0} إجابة قيد الكتابة. انتظر حتى تنتهي إحداها أو أوقف إحداها، ثم اسأل مرة أخرى.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>أُعيد تشغيل الخادم أثناء كتابة هذه الإجابة. يُحتفظ بالجزء الذي كُتب حتى ذلك الحين؛ أعد توليد الإجابة للحصول على إجابة كاملة.</value></data>
 </root>

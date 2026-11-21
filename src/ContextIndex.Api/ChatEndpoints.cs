@@ -135,6 +135,14 @@ public static class ChatEndpoints
             .WithSummary("Stop the answer that is being generated (the partial answer is stored with status stopped).")
             .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status409Conflict);
 
+        chat.MapPost("/conversations/{id:guid}/viewed", async (HttpContext http, ChatService service, Guid id) =>
+            {
+                await service.MarkViewedAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .WithSummary("Mark the conversation as seen: its last answer is no longer unseen (the conversation list and the chat badge follow).")
+            .Produces(StatusCodes.Status204NoContent);
+
         chat.MapGet("/conversations/{id:guid}/memory", async (HttpContext http, ChatService service, Guid id) =>
                 Results.Ok(await service.GetMemoryAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
             .WithSummary("The conversation's memory notes (Markdown) and whether they are given to the model.").Produces<ChatMemoryView>();

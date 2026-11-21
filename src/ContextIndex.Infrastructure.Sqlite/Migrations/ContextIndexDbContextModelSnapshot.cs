@@ -1025,7 +1025,20 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("AnswerStartedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("LastAnswerAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastAnswerStatus")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastViewedAt")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Memory")
@@ -1042,6 +1055,12 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OptionsJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PartialAnswer")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PartialProjectIdsJson")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProjectIdsJson")

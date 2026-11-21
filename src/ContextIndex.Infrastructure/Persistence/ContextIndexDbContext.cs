@@ -353,6 +353,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(c => c.WebSearch).IsRequired();
             e.Property(c => c.MemoryEnabled).IsRequired();
             e.Property(c => c.ShowReasoning).IsRequired();
+            e.Property(c => c.LastAnswerStatus).HasMaxLength(16);
             e.HasMany(c => c.Messages).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(c => new { c.UserId, c.UpdatedAt });
             e.HasIndex(c => c.UpdatedAt);

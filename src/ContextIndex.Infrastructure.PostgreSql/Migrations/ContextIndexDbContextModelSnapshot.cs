@@ -1037,7 +1037,20 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("AnswerStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastAnswerAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastAnswerStatus")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset?>("LastViewedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Memory")
@@ -1054,6 +1067,12 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                         .HasColumnType("character varying(300)");
 
                     b.Property<string>("OptionsJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PartialAnswer")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PartialProjectIdsJson")
                         .HasColumnType("text");
 
                     b.Property<string>("ProjectIdsJson")

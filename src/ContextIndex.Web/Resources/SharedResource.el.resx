@@ -4399,4 +4399,18 @@
   <data name="DiagRptTemperature" xml:space="preserve"><value>Θερμότερος αισθητήρας</value></data>
   <data name="DiagRptAverage" xml:space="preserve"><value>Μέσος όρος</value></data>
   <data name="DiagRptMaximum" xml:space="preserve"><value>Μέγιστο</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Απαντά…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>Αναμονή για ελεύθερη θέση (θέση {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Νέα απάντηση</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>Η απάντηση απέτυχε</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Η απάντηση διακόπηκε</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Διακόπηκε</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Η απάντηση είναι έτοιμη στο {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>Η απάντηση απέτυχε στο {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Διακόπηκε</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} νέες</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Ταυτόχρονες απαντήσεις ανά χρήστη</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Πόσες απαντήσεις μπορεί να γράφονται ταυτόχρονα για έναν χρήστη. Συνεχίζουν στο παρασκήνιο ενώ ο χρήστης ανοίγει άλλη συνομιλία, ξεκινά νέα ή φεύγει από τη σελίδα· η καθεμία περιμένει πάντως ελεύθερη θέση συνομιλίας στο μοντέλο της.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Έχετε ήδη {0} απαντήσεις που γράφονται. Περιμένετε να ολοκληρωθεί μία ή διακόψτε μία και ρωτήστε ξανά.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Ο διακομιστής επανεκκινήθηκε ενώ γραφόταν αυτή η απάντηση. Το μέρος που είχε γραφτεί διατηρείται· αναδημιουργήστε την απάντηση για να πάρετε μια πλήρη.</value></data>
 </root>
