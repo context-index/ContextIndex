@@ -290,6 +290,8 @@ public static class ServiceMessages
     public const string ChatScopeProjectsRequired = "Choose at least one project for this scope.";
     public const string ChatGenerationRunning = "An answer is already being generated in this conversation.";
     public const string ChatNoGenerationRunning = "No answer is being generated in this conversation.";
+    public const string ChatTooManyAnswers = "You already have {0} answer(s) being written. Wait until one has finished or stop one, then ask again.";
+    public const string ChatAnswerInterrupted = "The server was restarted while this answer was being written. The part written until then is kept; regenerate the answer to get a complete one.";
     public const string ChatModelUnknown = "Unknown model '{0}'.";
     public const string ChatModelInUse = "The model '{0}' is generating an answer; try again when it has finished.";
     public const string ChatModelNotLoaded = "The model '{0}' is not loaded and automatic loading is off. Please contact your administrator.";

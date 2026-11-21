@@ -4233,4 +4233,18 @@
   <data name="ModelIconThinkOn" xml:space="preserve"><value>Piensa paso a paso — Pensar está activado</value></data>
   <data name="ModelIconThinkOff" xml:space="preserve"><value>Puede pensar paso a paso — Pensar está desactivado</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>No piensa paso a paso</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Respondiendo…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>Esperando un hueco libre (posición {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Respuesta nueva</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>La respuesta falló</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Respuesta interrumpida</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Detenido</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Respuesta lista en {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>La respuesta falló en {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Interrumpida</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} nueva(s)</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Respuestas simultáneas por usuario</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Cuántas respuestas puede tener un usuario escribiéndose a la vez. Continúan en segundo plano mientras el usuario abre otra conversación, empieza una nueva o sale de la página; cada una sigue esperando un hueco de chat libre en su modelo.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Ya tienes {0} respuesta(s) escribiéndose. Espera a que termine una o detén una y vuelve a preguntar.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>El servidor se reinició mientras se escribía esta respuesta. Se conserva la parte escrita hasta entonces; regenera la respuesta para obtener una completa.</value></data>
 </root>

@@ -4246,4 +4246,18 @@
   <data name="ModelIconThinkOn" xml:space="preserve"><value>Thinks step by step — Think is on</value></data>
   <data name="ModelIconThinkOff" xml:space="preserve"><value>Can think step by step — Think is off</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>Doesn't think step by step</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Answering…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>Waiting for a free slot (position {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>New answer</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>Answer failed</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Answer interrupted</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Answer ready in {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>Answer failed in {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Interrupted</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} new</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Answers per user at a time</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>How many answers one user can have running at once. They continue in the background while the user opens another conversation, starts a new one or leaves the page; each still waits for a free chat slot of its model.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>You already have {0} answer(s) being written. Wait until one has finished or stop one, then ask again.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>The server was restarted while this answer was being written. The part written until then is kept; regenerate the answer to get a complete one.</value></data>
 </root>

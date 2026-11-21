@@ -80,6 +80,11 @@ public sealed record ChatSettings
     public int MaxConcurrentGenerations { get; init; } = 4;
     /// <summary>Questions per model that may wait for a free slot; further questions are rejected as busy.</summary>
     public int MaxQueueLength { get; init; } = 8;
+    /// <summary>
+    /// Answers one user may have running at the same time in the chat page (they continue in the background while the user opens another
+    /// conversation, starts a new one or leaves the page). Each one still waits for a free slot of its model like every other question.
+    /// </summary>
+    public int MaxBackgroundAnswersPerUser { get; init; } = 3;
     public int GenerationTimeoutSeconds { get; init; } = 300;
     /// <summary>Parallel chats per model, loaded models, memory budget, automatic loading and energy saving.</summary>
     public ChatRuntimeSettings Runtime { get; init; } = new();
@@ -99,6 +104,7 @@ public sealed record ChatSettings
     public string? RemoteEndpointsConsentBy { get; init; }
     public DateTimeOffset? RemoteEndpointsConsentAt { get; init; }
 
+    public const int MaxBackgroundAnswersLimit = 20;
     public const int MinContextLength = 1024;
     public const int MaxContextLength = 131072;
 
@@ -146,6 +152,8 @@ public sealed record ChatSettings
             ServiceMessages.ChatGpuDeviceInvalid);
         Check(MaxConcurrentGenerations is >= 1 and <= 64, nameof(MaxConcurrentGenerations), ServiceMessages.Format(ServiceMessages.ChatRange, 1, 64));
         Check(MaxQueueLength is >= 0 and <= 256, nameof(MaxQueueLength), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 256));
+        Check(MaxBackgroundAnswersPerUser is >= 1 and <= MaxBackgroundAnswersLimit, nameof(MaxBackgroundAnswersPerUser),
+            ServiceMessages.Format(ServiceMessages.ChatRange, 1, MaxBackgroundAnswersLimit));
         Check(GenerationTimeoutSeconds is >= 10 and <= 3600, nameof(GenerationTimeoutSeconds), ServiceMessages.Format(ServiceMessages.ChatRange, 10, 3600));
         Runtime.Validate(Check);
         Check(RetentionDays is >= 0 and <= 3650, nameof(RetentionDays), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 3650));

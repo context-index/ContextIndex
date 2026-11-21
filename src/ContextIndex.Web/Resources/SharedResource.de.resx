@@ -4233,4 +4233,18 @@
   <data name="ModelIconThinkOn" xml:space="preserve"><value>Denkt Schritt für Schritt – Denken ist an</value></data>
   <data name="ModelIconThinkOff" xml:space="preserve"><value>Kann Schritt für Schritt denken – Denken ist aus</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>Denkt nicht Schritt für Schritt</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Antwortet…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>Wartet auf einen freien Platz (Position {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Neue Antwort</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>Antwort fehlgeschlagen</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Antwort unterbrochen</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Gestoppt</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Antwort bereit in {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>Antwort fehlgeschlagen in {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Unterbrochen</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} neu</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Antworten pro Benutzer gleichzeitig</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Wie viele Antworten ein Benutzer gleichzeitig laufen lassen kann. Diese laufen im Hintergrund weiter, während er eine andere Unterhaltung öffnet, eine neue beginnt oder die Seite verlässt; jede wartet trotzdem auf einen freien Chat-Platz ihres Modells.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Du hast bereits {0} Antwort(en), die gerade geschrieben werden. Warte, bis eine fertig ist, oder stoppe eine, und frag dann nochmals.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Der Server wurde neu gestartet, während diese Antwort geschrieben wurde. Der bis dahin geschriebene Teil bleibt erhalten; erzeuge die Antwort neu, um eine vollständige zu erhalten.</value></data>
 </root>
