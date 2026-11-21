@@ -1,0 +1,29 @@
+@* A labelled usage bar with its value as visible text (Inline: bar and value on one line, the label only for screen readers,
+   e.g. in a table cell or next to a <dt>). The bar is the accessible progress bar (name and value text), so the visible
+   texts are hidden from screen readers and nothing is read twice. *@
+@if (Inline)
+{
+    <div class="ci-mon-meter ci-mon-meter-inline @Class">
+        <ProgressBar Value="Value" Size="ControlSize.Small" Animated="false" Label="@Label" ValueText="@ValueText" Tone="Tone" Class="ci-mon-meter-bar" />
+        <span class="ci-num ci-mon-meter-value" aria-hidden="true">@ValueText</span>
+    </div>
+}
+else
+{
+    <div class="ci-mon-meter @Class">
+        <div class="ci-mon-meter-text" aria-hidden="true">
+            <span>@Label</span>
+            <span class="ci-num">@ValueText</span>
+        </div>
+        <ProgressBar Value="Value" Size="ControlSize.Small" Animated="false" Label="@Label" ValueText="@ValueText" Tone="Tone" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public double? Value { get; set; }
+    [Parameter] public string? ValueText { get; set; }
+    [Parameter] public Tone Tone { get; set; } = Tone.Accent;
+    [Parameter] public bool Inline { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

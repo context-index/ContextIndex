@@ -1,0 +1,44 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* Temperatures the operating system exposes without elevated rights (Windows ACPI thermal zones, Linux hwmon / thermal zones)
+   plus GPU temperatures; the hottest value over time. Unavailable (with the reason) on macOS and in most containers. *@
+<Section Title="@L["MonSensors"]" Description="@L["MonSensorsHint"]" Id="sensors" data-testid="monitor-sensors">
+    @if (Rows.Count == 0)
+    {
+        <EmptyState Compact="true" Icon="@Icons.Info" Title="@L["MonNoSensors"]" Description="@MonitorText.Reason(L, View.Unavailable(MetricGroups.Sensors))"
+                    data-testid="sensors-unavailable" />
+    }
+    else
+    {
+        <LineChart Title="@L["MonHottestSensor"]" Height="120" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+                   ValueFormat="v => MonitoringUi.Celsius(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="sensor-chart"
+                   Threshold="@(View.Settings.TemperatureWarningCelsius > 0 ? View.Settings.TemperatureWarningCelsius : null)" ThresholdLabel="@L["WarningThreshold"]"
+                   Series="@([View.Series(L["MonHottestSensor"], s => s.TemperatureMaxCelsius, ResourceMetrics.TemperatureMaxCelsius)])" />
+        <DataTable Items="Rows" Caption="@L["MonSensors"]" Dense="true" Paginate="false" MinWidth="480px" TestId="sensor-table">
+            <HeaderContent>
+                <th scope="col">@L["Name"]</th>
+                <th scope="col">@L["Source"]</th>
+                <th scope="col" class="ci-num">@L["Temperature"]</th>
+                <th scope="col" class="ci-num">@L["MonCritical"]</th>
+            </HeaderContent>
+            <RowTemplate Context="row">
+                <td class="ci-mono ci-break">@row.Name</td>
+                <td class="ci-mono">@row.Source</td>
+                <td class="ci-num @(row.CriticalCelsius is { } c && row.Celsius >= c - 5 ? "ci-mon-warn" : null)">@MonitoringUi.Celsius(row.Celsius)</td>
+                <td class="ci-num">@MonitoringUi.Celsius(row.CriticalCelsius)</td>
+            </RowTemplate>
+        </DataTable>
+        @if (View.Current.Platform == "windows")
+        {
+            <p class="ci-xs ci-muted">@L["MonAcpiHint"]</p>
+        }
+    }
+</Section>
+
+@code {
+    [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
+
+    private IReadOnlyList<TemperatureMetrics> Rows =>
+        View.Current.Temperatures.Concat(View.Current.Gpus.Where(g => g.TemperatureCelsius is not null)
+            .Select(g => new TemperatureMetrics { Name = g.Name, Source = g.Source, Celsius = g.TemperatureCelsius!.Value })).ToList();
+}

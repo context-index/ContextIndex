@@ -1,0 +1,12 @@
+.ci-stackbar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ci-stackbar-track { display: flex; gap: 2px; block-size: 14px; border-radius: var(--ci-radius-pill); overflow: hidden; background: var(--ci-surface-3); }
+.ci-stackbar-seg { display: block; block-size: 100%; min-inline-size: 2px; }
+.ci-stackbar-t0 { background: var(--ci-surface-3); }
+.ci-stackbar-t1 { background: var(--ci-chart-1); }
+.ci-stackbar-t2 { background: repeating-linear-gradient(135deg, var(--ci-chart-2) 0 4px, color-mix(in srgb, var(--ci-chart-2) 70%, transparent) 4px 6px); }
+.ci-stackbar-t3 { background: var(--ci-chart-3); }
+.ci-stackbar-t4 { background: repeating-linear-gradient(45deg, var(--ci-chart-4) 0 4px, color-mix(in srgb, var(--ci-chart-4) 70%, transparent) 4px 6px); }
+.ci-stackbar-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }
+.ci-stackbar-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ci-stackbar-legend b { color: var(--ci-text-strong); font-weight: 600; }
+.ci-stackbar-swatch { inline-size: 10px; block-size: 10px; border-radius: 3px; border: 1px solid var(--ci-border-strong); }

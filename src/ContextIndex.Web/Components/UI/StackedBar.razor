@@ -1,0 +1,48 @@
+@* Parts of a whole on one horizontal bar (e.g. memory in use, cache and free; CPU used by ContextIndex, by other programs
+   and idle). The legend repeats every part as text with its share (never color alone; tones 2 and 4 are also hatched) and
+   the bar has a role="img" summary. Widths use logical layout, so the bar fills from the start side in right-to-left too. *@
+<div class="ci-stackbar @Class" data-testid="@TestId">
+    <div class="ci-stackbar-track" role="img" aria-label="@Summary">
+        @foreach (var segment in Segments.Where(s => s.Value > 0))
+        {
+            <span class="ci-stackbar-seg ci-stackbar-t@(segment.Tone)" style="inline-size:@Width(segment.Value)"></span>
+        }
+    </div>
+    @if (ShowLegend)
+    {
+        <ul class="ci-stackbar-legend" role="list">
+            @foreach (var segment in Segments)
+            {
+                <li>
+                    <span class="ci-stackbar-swatch ci-stackbar-t@(segment.Tone)" aria-hidden="true"></span>
+                    <span>@segment.Label</span>
+                    <b class="ci-num">@segment.Text</b>
+                    @if (Share(segment.Value) != segment.Text)
+                    {
+                        <span class="ci-muted ci-num">@Share(segment.Value)</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<StackSegment> Segments { get; set; } = [];
+    /// <summary>What the bar shows (start of the summary), e.g. "Memory".</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>The whole (default: the sum of the parts).</summary>
+    [Parameter] public double? Total { get; set; }
+    [Parameter] public bool ShowLegend { get; set; } = true;
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private double Whole => Math.Max(Total ?? Segments.Sum(s => Math.Max(0, s.Value)), 1e-9);
+
+    private string Width(double value) =>
+        (Math.Clamp(value / Whole, 0, 1) * 100).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private string Share(double value) => (Math.Clamp(value / Whole, 0, 1) * 100).ToString(value / Whole >= 0.1 ? "0" : "0.#", System.Globalization.CultureInfo.CurrentCulture) + " %";
+
+    private string Summary => Label + ": " + string.Join(", ", Segments.Select(s => $"{s.Label} {s.Text} ({Share(s.Value)})"));
+}

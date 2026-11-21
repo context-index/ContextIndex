@@ -3131,4 +3131,158 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Kayıtlı PostgreSQL bağlantısı yok</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Sunucuyu burada parolayı yeniden girmeden seçmek için bir kez Veritabanı bağlantıları altında kaydedin ya da aşağıya bir bağlantı dizesi girin.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Kayıtlı bağlantı oluştur</value></data>
+  <data name="DiskActiveWarning" xml:space="preserve"><value>Disk etkin süresi uyarısı</value></data>
+  <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Tüm birimlerde boş alanı denetle</value></data>
+  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Boş alan eşiğini yalnızca veri dizinini içeren birime değil, her sabit birime uygula.</value></data>
+  <data name="GpuMemoryWarning" xml:space="preserve"><value>GPU belleği uyarısı</value></data>
+  <data name="NetworkErrorsWarning" xml:space="preserve"><value>Ağ hatası uyarısı</value></data>
+  <data name="TemperatureWarning" xml:space="preserve"><value>Sıcaklık uyarısı</value></data>
+  <data name="PerMinuteUnit" xml:space="preserve"><value>/dk</value></data>
+  <data name="ZeroIsOff" xml:space="preserve"><value>0 bu uyarıyı kapatır.</value></data>
+  <data name="SampleIntervalHint" xml:space="preserve"><value>1 sn, saniyelik canlı grafikler sağlar (Görev Yöneticisi gibi); sistem izleyicisi ölçümün maliyetini gösterir.</value></data>
+  <data name="NotifyDiskBusy" xml:space="preserve"><value>Disk meşgul</value></data>
+  <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>GPU belleği neredeyse dolu</value></data>
+  <data name="NotifyNetworkErrors" xml:space="preserve"><value>Ağ hataları</value></data>
+  <data name="NotifyTemperatureHigh" xml:space="preserve"><value>Yüksek sıcaklık</value></data>
+  <data name="RangeLive5m" xml:space="preserve"><value>Canlı (5 dk)</value></data>
+  <data name="NetShort" xml:space="preserve"><value>AĞ</value></data>
+  <data name="MonSubtitle" xml:space="preserve"><value>CPU, bellek, diskler, ağ, GPU ve sensörlerin canlı ve kayıtlı kullanımı – tüm bilgisayar ve ContextIndex için.</value></data>
+  <data name="MonViewMode" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="MonViewCharts" xml:space="preserve"><value>Grafikler</value></data>
+  <data name="MonViewTables" xml:space="preserve"><value>Tablolar</value></data>
+  <data name="MonPause" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="MonResume" xml:space="preserve"><value>Sürdür</value></data>
+  <data name="MonSettingsLink" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="MonStatusLive" xml:space="preserve"><value>canlı, her {0} sn'de bir ölçüm (bu sekme gizliyken duraklatılır)</value></data>
+  <data name="MonStatusPaused" xml:space="preserve"><value>canlı görünüm duraklatıldı</value></data>
+  <data name="MonStatusHistory" xml:space="preserve"><value>kayıtlı geçmiş</value></data>
+  <data name="MonCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="MonMemory" xml:space="preserve"><value>Bellek</value></data>
+  <data name="MonDisks" xml:space="preserve"><value>Diskler</value></data>
+  <data name="MonNetwork" xml:space="preserve"><value>Ağ</value></data>
+  <data name="MonSensors" xml:space="preserve"><value>Sıcaklıklar</value></data>
+  <data name="MonSections" xml:space="preserve"><value>Bölümler</value></data>
+  <data name="MonProcessTitle" xml:space="preserve"><value>ContextIndex işlemi</value></data>
+  <data name="MonProcessHint" xml:space="preserve"><value>ContextIndex'in kendisinin kullandıkları (diğer bölümler tüm bilgisayarı gösterir).</value></data>
+  <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
+  <data name="MonDiskTileHint" xml:space="preserve"><value>En meşgul disk · okuma {0} · yazma {1}</value></data>
+  <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU, en meşgul motor</value></data>
+  <data name="MonSeeReason" xml:space="preserve"><value>Nedeni aşağıdaki bölümde açıklanıyor</value></data>
+  <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: son bir dakikanın eğilimi</value></data>
+  <data name="MonWholeComputer" xml:space="preserve"><value>Tüm bilgisayar</value></data>
+  <data name="MonContextIndex" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="MonOtherPrograms" xml:space="preserve"><value>Diğer programlar</value></data>
+  <data name="MonIdle" xml:space="preserve"><value>Boşta</value></data>
+  <data name="MonClock" xml:space="preserve"><value>Saat hızı</value></data>
+  <data name="MonBaseClock" xml:space="preserve"><value>temel {0}</value></data>
+  <data name="MonMaxClock" xml:space="preserve"><value>En yüksek saat hızı</value></data>
+  <data name="MonCpuShare" xml:space="preserve"><value>CPU kullanımı</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Diğer programlar = tüm bilgisayar eksi ContextIndex. Windows'ta tüm bilgisayar değeri, Görev Yöneticisi'nin “% İşlemci Yardımcı Programı” sayacıdır (turbo dahil).</value></data>
+  <data name="MonCpuChart" xml:space="preserve"><value>CPU kullanımı: tüm bilgisayar ve ContextIndex</value></data>
+  <data name="MonLogicalProcessors" xml:space="preserve"><value>Mantıksal işlemciler</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>{0} mantıksal işlemcinin yükü</value></data>
+  <data name="MonCoreName" xml:space="preserve"><value>İşlemci {0}: {1}</value></data>
+  <data name="MonCoreNameClock" xml:space="preserve"><value>İşlemci {0}: {1}, {2}</value></data>
+  <data name="MonCores" xml:space="preserve"><value>Çekirdekler</value></data>
+  <data name="MonCpuModes" xml:space="preserve"><value>Moda göre CPU süresi</value></data>
+  <data name="MonCpuModesValue" xml:space="preserve"><value>kullanıcı {0} · çekirdek {1} · kesmeler {2}</value></data>
+  <data name="MonIoWaitSteal" xml:space="preserve"><value>G/Ç bekleme {0} · steal {1}</value></data>
+  <data name="MonTimeBased" xml:space="preserve"><value>zamana dayalı</value></data>
+  <data name="MonProcessesThreads" xml:space="preserve"><value>İşlemler · iş parçacıkları · tanıtıcılar</value></data>
+  <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonLoadAverage" xml:space="preserve"><value>Ortalama yük (1 · 5 · 15 dk)</value></data>
+  <data name="MonLoadAverageValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="MonSystemUptime" xml:space="preserve"><value>Sistem çalışma süresi</value></data>
+  <data name="MonMemoryChart" xml:space="preserve"><value>Bellek: kullanımda ve kullanılabilir önbellek</value></data>
+  <data name="MonInUse" xml:space="preserve"><value>Kullanımda</value></data>
+  <data name="MonCacheAvailable" xml:space="preserve"><value>Önbellek (kullanılabilir)</value></data>
+  <data name="MonCachedOs" xml:space="preserve"><value>Önbellekte (işletim sistemine göre)</value></data>
+  <data name="MonFree" xml:space="preserve"><value>Boş</value></data>
+  <data name="MonCommitted" xml:space="preserve"><value>Kaydedilmiş</value></data>
+  <data name="MonSwap" xml:space="preserve"><value>Takas / disk belleği dosyası</value></data>
+  <data name="MonSwapNone" xml:space="preserve"><value>Takas alanı yapılandırılmamış</value></data>
+  <data name="MonProcessMemoryValue" xml:space="preserve"><value>çalışma kümesi {0} · özel {1} · GC yığını {2}</value></data>
+  <data name="MonDisksHint" xml:space="preserve"><value>Fiziksel diskler (Görev Yöneticisi'nin etkin süresiyle) ve birimler; veri dizini işaretlidir.</value></data>
+  <data name="MonDiskActiveChart" xml:space="preserve"><value>En meşgul diskin etkin süresi</value></data>
+  <data name="MonBusiestDisk" xml:space="preserve"><value>En meşgul disk</value></data>
+  <data name="MonPhysicalDisks" xml:space="preserve"><value>Fiziksel diskler</value></data>
+  <data name="MonDisk" xml:space="preserve"><value>Disk</value></data>
+  <data name="MonActiveTime" xml:space="preserve"><value>Etkin süre</value></data>
+  <data name="MonIops" xml:space="preserve"><value>İşlem/sn (okuma / yazma)</value></data>
+  <data name="MonQueue" xml:space="preserve"><value>Kuyruk</value></data>
+  <data name="MonLatency" xml:space="preserve"><value>Gecikme</value></data>
+  <data name="MonLastMinute" xml:space="preserve"><value>Son dakika</value></data>
+  <data name="MonReadWriteShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonDataDirectory" xml:space="preserve"><value>Veri dizini</value></data>
+  <data name="MonTrendActive" xml:space="preserve"><value>{0}: son dakikadaki etkin süre, en fazla {1}</value></data>
+  <data name="MonVolumes" xml:space="preserve"><value>Birimler</value></data>
+  <data name="MonVolume" xml:space="preserve"><value>Birim</value></data>
+  <data name="MonUsedSpace" xml:space="preserve"><value>Kullanılan</value></data>
+  <data name="MonUsedOf" xml:space="preserve"><value>{0} üzerinde kullanılan alan</value></data>
+  <data name="MonFileSystem" xml:space="preserve"><value>Dosya sistemi</value></data>
+  <data name="MonNetworkHint" xml:space="preserve"><value>Etkin arabirimler; aksi yapılandırılmadıkça loopback, tüneller ve sanal bağdaştırıcılar gizlenir.</value></data>
+  <data name="MonNetworkUnit" xml:space="preserve"><value>Birim</value></data>
+  <data name="MonUnitBits" xml:space="preserve"><value>bit/sn</value></data>
+  <data name="MonUnitBytes" xml:space="preserve"><value>bayt/sn</value></data>
+  <data name="MonNetworkChart" xml:space="preserve"><value>Ağ trafiği (gösterilen tüm arabirimler)</value></data>
+  <data name="MonReceived" xml:space="preserve"><value>Alınan</value></data>
+  <data name="MonSent" xml:space="preserve"><value>Gönderilen</value></data>
+  <data name="MonInterfaces" xml:space="preserve"><value>Ağ arabirimleri</value></data>
+  <data name="MonInterface" xml:space="preserve"><value>Arabirim</value></data>
+  <data name="MonPackets" xml:space="preserve"><value>Paket/sn (giriş / çıkış)</value></data>
+  <data name="MonErrorsDrops" xml:space="preserve"><value>Hata/sn · atılan/sn</value></data>
+  <data name="MonErrorsDropsValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MonInOutShort" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="MonLinkSpeed" xml:space="preserve"><value>Bağlantı hızı</value></data>
+  <data name="MonTrendTraffic" xml:space="preserve"><value>{0}: son dakikadaki trafik, en fazla {1}</value></data>
+  <data name="MonNicEthernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="MonNicWifi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="MonNicCellular" xml:space="preserve"><value>Mobil</value></data>
+  <data name="MonNicVirtual" xml:space="preserve"><value>Sanal</value></data>
+  <data name="MonNicOther" xml:space="preserve"><value>Diğer</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); bellek, kullanımdaki ayrılmış video belleğidir.</value></data>
+  <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="MonNpuHint" xml:space="preserve"><value>Sinirsel işlem birimi: ekran çıkışı olmayan, yapay zekâ işleri için bir hızlandırıcı.</value></data>
+  <data name="MonEngines" xml:space="preserve"><value>Motorlar</value></data>
+  <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
+  <data name="MonEngineCompute" xml:space="preserve"><value>Hesaplama</value></data>
+  <data name="MonEngineCopy" xml:space="preserve"><value>Kopyalama</value></data>
+  <data name="MonEngineVideoDecode" xml:space="preserve"><value>Video kod çözme</value></data>
+  <data name="MonEngineVideoEncode" xml:space="preserve"><value>Video kodlama</value></data>
+  <data name="MonEngineOther" xml:space="preserve"><value>Diğer</value></data>
+  <data name="MonDedicatedMemory" xml:space="preserve"><value>Ayrılmış bellek</value></data>
+  <data name="MonSharedMemory" xml:space="preserve"><value>Paylaşılan bellek</value></data>
+  <data name="MonPower" xml:space="preserve"><value>Güç</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Sıcaklık ve güç için üreticinin sürücü kitaplığı gerekir (NVIDIA: sürücüyle kurulur); Windows GPU sayaçları bunları bildirmez.</value></data>
+  <data name="MonSensorsHint" xml:space="preserve"><value>İşletim sisteminin yönetici hakları olmadan sunduğu sensörler ve GPU sıcaklıkları.</value></data>
+  <data name="MonHottestSensor" xml:space="preserve"><value>En sıcak sensör</value></data>
+  <data name="MonNoSensors" xml:space="preserve"><value>Sıcaklık sensörü yok</value></data>
+  <data name="MonCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="MonAcpiHint" xml:space="preserve"><value>Windows anakartın ACPI termal bölgelerini bildirir; bunlar CPU çekirdek sıcaklığı olmak zorunda değildir.</value></data>
+  <data name="MonContainerHint" xml:space="preserve"><value>ContextIndex bir Linux denetim grubunda (kapsayıcı) çalışıyor. Sınırları ana makinenin değerlerinin yanında gösterilir; diğer bölümler tüm ana makineyi gösterir.</value></data>
+  <data name="MonContainerCpu" xml:space="preserve"><value>Kapsayıcının kullandığı CPU</value></data>
+  <data name="MonContainerPids" xml:space="preserve"><value>İşlemler ve iş parçacıkları</value></data>
+  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (ana makine: {1})</value></data>
+  <data name="MonContainerLimitations" xml:space="preserve"><value>Bir kapsayıcının içinde sıcaklıklar, diğer işlemler ve ana makinenin diskleri genellikle görünmez.</value></data>
+  <data name="MonHandles" xml:space="preserve"><value>Tanıtıcılar</value></data>
+  <data name="MonGcCollections" xml:space="preserve"><value>{0} nesil 0 · {1} nesil 1 · {2} nesil 2</value></data>
+  <data name="MonGcPause" xml:space="preserve"><value>GC duraklama süresi</value></data>
+  <data name="MonAllocations" xml:space="preserve"><value>ayırmalar {0}</value></data>
+  <data name="MonProcessCpuChart" xml:space="preserve"><value>ContextIndex CPU'su</value></data>
+  <data name="MonProcessMemoryChart" xml:space="preserve"><value>ContextIndex belleği</value></data>
+  <data name="MonCollectionCost" xml:space="preserve"><value>İzleme maliyeti</value></data>
+  <data name="MonCollectionCostValue" xml:space="preserve"><value>ölçüm başına {0}, her {1} sn'de</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>Bilgisayarın CPU'su {0} düzeyinde (eşik {1}); bunun {2} kadarını ContextIndex kullanıyor.</value></data>
+  <data name="MonHighTemperatureText" xml:space="preserve"><value>En sıcak sensör {0} bildiriyor (eşik {1}).</value></data>
+  <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
+  <data name="MonIndicatorOwnName" xml:space="preserve"><value>ContextIndex {0} CPU kullanıyor.</value></data>
+  <data name="MonIndicatorNetworkName" xml:space="preserve"><value>Ağ: alınan {0}, gönderilen {1}.</value></data>
+  <data name="MonIndicatorDiskName" xml:space="preserve"><value>En meşgul disk {0} etkin.</value></data>
+  <data name="MonNaPlatform" xml:space="preserve"><value>Bu işletim sisteminde kullanılamıyor.</value></data>
+  <data name="MonNaContainer" xml:space="preserve"><value>Bu kapsayıcının içinden görünmüyor.</value></data>
+  <data name="MonNaNone" xml:space="preserve"><value>İşletim sistemi hiçbir şey bildirmiyor.</value></data>
+  <data name="MonNaDisabled" xml:space="preserve"><value>Yapılandırmada kapatılmış.</value></data>
+  <data name="MonNaWarmup" xml:space="preserve"><value>İkinci ölçüm bekleniyor (hızlar için iki ölçüm gerekir).</value></data>
+  <data name="MonNaError" xml:space="preserve"><value>Okunamadı.</value></data>
 </root>

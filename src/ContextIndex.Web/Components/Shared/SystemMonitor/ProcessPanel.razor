@@ -1,0 +1,56 @@
+@using ContextIndex.Modules.Indexing.Coordination
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* The ContextIndex process itself: CPU and memory over time, threads, handles, thread pool, garbage collector, I/O,
+   uptime, active indexing runs and what the monitor's own sampling costs. *@
+<Section Title="@L["MonProcessTitle"]" Description="@L["MonProcessHint"]" Id="process" data-testid="process-facts">
+    <div class="ci-grid-2">
+        <LineChart Title="@L["MonProcessCpuChart"]" Height="130" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+                   ValueFormat="v => MonitoringUi.Percent(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="process-cpu-chart"
+                   Series="@([View.Series(L["MonContextIndex"], s => s.Cpu.ProcessPercent, ResourceMetrics.ProcessCpuPercent)])" />
+        <LineChart Title="@L["MonProcessMemoryChart"]" Height="130" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+                   ValueFormat="v => MonitoringUi.Bytes(v)" EmptyText="@L["LiveUsageEmpty"]"
+                   Series="@([View.Series(L["ProcessWorkingSet"], s => s.Memory.ProcessWorkingSetBytes, ResourceMetrics.ProcessWorkingSetBytes), View.Series(L["ProcessPrivateBytes"], s => s.Memory.ProcessPrivateBytes, ResourceMetrics.ProcessPrivateBytes), View.Series(L["GcHeap"], s => s.Memory.GcHeapBytes, ResourceMetrics.ProcessGcHeapBytes)])" />
+    </div>
+    <dl class="ci-facts ci-mon-facts">
+        <div><dt>@L["ProcessCpu"]</dt><dd class="ci-num">@MonitoringUi.Percent(p.Cpu.ProcessPercent)</dd></div>
+        <div><dt>@L["ProcessWorkingSet"]</dt><dd class="ci-num">@Ui.Bytes(p.Memory.ProcessWorkingSetBytes)</dd></div>
+        <div><dt>@L["ProcessPrivateBytes"]</dt><dd class="ci-num">@MonitoringUi.Bytes(p.Memory.ProcessPrivateBytes)</dd></div>
+        <div><dt>@L["GcHeap"]</dt><dd class="ci-num">@Ui.Bytes(p.Memory.GcHeapBytes) · @L["GcCommitted", Ui.Bytes(p.Memory.GcCommittedBytes)]</dd></div>
+        <div><dt>@L["Threads"]</dt><dd class="ci-num">@p.Process.Threads</dd></div>
+        <div><dt>@L["MonHandles"]</dt><dd class="ci-num">@(p.Process.Handles?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? "–")</dd></div>
+        <div><dt>@L["ThreadPool"]</dt><dd class="ci-num">@L["ThreadPoolSummary", p.Process.ThreadPoolThreads, p.Process.ThreadPoolPendingWorkItems]</dd></div>
+        <div><dt>@L["GarbageCollections"]</dt><dd class="ci-num">@L["MonGcCollections", p.Process.Gen0Collections, p.Process.Gen1Collections, p.Process.Gen2Collections]</dd></div>
+        <div><dt>@L["MonGcPause"]</dt><dd class="ci-num">@MonitoringUi.Percent(p.Process.GcPausePercent) · @L["MonAllocations", MonitoringUi.BytesPerSecond(p.Process.AllocatedBytesPerSecond)]</dd></div>
+        <div><dt>@L["ProcessDiskIo"]</dt><dd class="ci-num">@L["ReadWrite", MonitoringUi.BytesPerSecond(p.Disk?.ProcessReadBytesPerSecond), MonitoringUi.BytesPerSecond(p.Disk?.ProcessWriteBytesPerSecond)]</dd></div>
+        <div><dt>@L["ProcessUptime"]</dt><dd>@Ui.Duration(p.Process.UptimeSeconds) · @L["StartedAt", Ui.Date(p.Process.StartedAt)]</dd></div>
+        <div><dt>@L["ProcessId"]</dt><dd class="ci-mono">@p.Process.Id</dd></div>
+        <div><dt>@L["Version"]</dt><dd class="ci-mono">@(string.IsNullOrEmpty(p.Process.Version) ? "–" : p.Process.Version)</dd></div>
+        <div>
+            <dt>@L["ActiveIndexingRuns"]</dt>
+            <dd>
+                @if (Runs.Count == 0)
+                {
+                    <span>0</span>
+                }
+                else
+                {
+                    <ul class="ci-plain-list">
+                        @foreach (var run in Runs.OrderBy(r => r.ProjectId, StringComparer.Ordinal))
+                        {
+                            <li><a href="@MonitoringUi.RunUrl(run.RunId)" class="ci-mono">@run.ProjectId</a> · @run.Percent.ToString("0", System.Globalization.CultureInfo.CurrentCulture) %</li>
+                        }
+                    </ul>
+                }
+            </dd>
+        </div>
+        <div><dt>@L["MonCollectionCost"]</dt><dd class="ci-num" data-testid="collection-cost">@L["MonCollectionCostValue", MonitoringUi.Ms(p.CollectionMilliseconds), View.IntervalSeconds]</dd></div>
+    </dl>
+</Section>
+
+@code {
+    [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
+    [Parameter] public IReadOnlyCollection<ContextIndex.Core.Indexing.IndexProgress> Runs { get; set; } = [];
+
+    private ResourceSnapshot p => View.Current;
+}

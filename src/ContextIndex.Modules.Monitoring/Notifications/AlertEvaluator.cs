@@ -105,8 +105,86 @@ public sealed class AlertEvaluator(
                 string.Create(CultureInfo.InvariantCulture, $"Only {free:0.#}% ({(latest.Disk.FreeBytes ?? 0) / 1_073_741_824.0:0.#} GB) is free on the volume of the data directory (threshold {settings.DiskFreeWarningPercent:0}%)."),
                 null, cancellationToken);
         }
-        foreach (var kind in new[] { NotificationKinds.CpuHigh, NotificationKinds.MemoryHigh, NotificationKinds.DiskLow })
+        if (settings.DiskFreeAllVolumes && latest is not null)
+        {
+            foreach (var volume in latest.Volumes.Where(v => !v.IsDataVolume && v.TotalBytes > 0))
+            {
+                var freePercent = 100.0 * volume.FreeBytes / volume.TotalBytes;
+                if (freePercent > settings.DiskFreeWarningPercent) continue;
+                var key = "system:" + NotificationKinds.DiskLow + ":" + volume.Name;
+                active.Add(key);
+                await notifications.RaiseAsync(key, NotificationKinds.DiskLow, freePercent < settings.DiskFreeWarningPercent / 2 ? "critical" : "warning", "Low disk space",
+                    string.Create(CultureInfo.InvariantCulture, $"Only {freePercent:0.#}% ({volume.FreeBytes / 1_073_741_824.0:0.#} GB) is free on {volume.Name} (threshold {settings.DiskFreeWarningPercent:0}%)."),
+                    null, cancellationToken);
+            }
+        }
+        await EvaluateDevicesAsync(notifications, settings, recent, latest, active, cancellationToken);
+        foreach (var kind in new[]
+                 {
+                     NotificationKinds.CpuHigh, NotificationKinds.MemoryHigh, NotificationKinds.DiskLow, NotificationKinds.DiskBusy, NotificationKinds.NetworkErrors,
+                     NotificationKinds.GpuMemoryHigh, NotificationKinds.TemperatureHigh,
+                 })
             await notifications.ResolveAsync("system:" + kind, active, cancellationToken);
+    }
+
+    /// <summary>Optional device thresholds (0 = off): disk active time, network errors and temperature over 5 minutes; GPU memory now.</summary>
+    internal static async Task EvaluateDevicesAsync(NotificationService notifications, MonitoringSettings settings, IReadOnlyList<ResourceSnapshot> recent,
+        ResourceSnapshot? latest, HashSet<string> active, CancellationToken cancellationToken)
+    {
+        if (settings.DiskActiveWarningPercent > 0)
+        {
+            foreach (var disk in recent.SelectMany(s => s.Disks).Where(d => d.ActivePercent is not null).GroupBy(d => d.Name, StringComparer.Ordinal))
+            {
+                var values = disk.Select(d => d.ActivePercent!.Value).ToList();
+                if (values.Count < 3 || values.Average() < settings.DiskActiveWarningPercent) continue;
+                var key = "system:" + NotificationKinds.DiskBusy + ":" + disk.Key;
+                active.Add(key);
+                await notifications.RaiseAsync(key, NotificationKinds.DiskBusy, "warning", "Disk busy",
+                    string.Create(CultureInfo.InvariantCulture, $"Disk {disk.Key} was active {values.Average():0}% of the time over 5 minutes (threshold {settings.DiskActiveWarningPercent:0}%)."),
+                    null, cancellationToken);
+            }
+        }
+        if (settings.NetworkErrorsWarningPerMinute > 0)
+        {
+            foreach (var nic in recent.SelectMany(s => s.Network).Where(n => n.ErrorsPerSecond is not null).GroupBy(n => n.Name, StringComparer.Ordinal))
+            {
+                var perMinute = nic.Average(n => n.ErrorsPerSecond!.Value) * 60;
+                if (nic.Count() < 3 || perMinute < settings.NetworkErrorsWarningPerMinute) continue;
+                var key = "system:" + NotificationKinds.NetworkErrors + ":" + nic.Key;
+                active.Add(key);
+                await notifications.RaiseAsync(key, NotificationKinds.NetworkErrors, "warning", "Network errors",
+                    string.Create(CultureInfo.InvariantCulture, $"Interface {nic.Key} reported {perMinute:0.#} errors per minute over 5 minutes (threshold {settings.NetworkErrorsWarningPerMinute:0.#})."),
+                    null, cancellationToken);
+            }
+        }
+        if (settings.GpuMemoryWarningPercent > 0 && latest is not null)
+        {
+            foreach (var gpu in latest.Gpus.Where(g => g.MemoryUsedPercent is not null && g.MemoryUsedPercent >= settings.GpuMemoryWarningPercent))
+            {
+                var key = "system:" + NotificationKinds.GpuMemoryHigh + ":" + gpu.Name;
+                active.Add(key);
+                await notifications.RaiseAsync(key, NotificationKinds.GpuMemoryHigh, "warning", "GPU memory almost full",
+                    string.Create(CultureInfo.InvariantCulture, $"{gpu.Name} uses {gpu.MemoryUsedPercent:0}% of its dedicated memory ({(gpu.MemoryUsedBytes ?? 0) / 1_073_741_824.0:0.#} of {(gpu.MemoryTotalBytes ?? 0) / 1_073_741_824.0:0.#} GB; threshold {settings.GpuMemoryWarningPercent:0}%)."),
+                    null, cancellationToken);
+            }
+        }
+        if (settings.TemperatureWarningCelsius > 0)
+        {
+            var sensors = recent.SelectMany(s => s.Temperatures.Select(t => (t.Name, t.Celsius))
+                    .Concat(s.Gpus.Where(g => g.TemperatureCelsius is not null).Select(g => (g.Name, g.TemperatureCelsius!.Value))))
+                .GroupBy(t => t.Name, StringComparer.Ordinal);
+            foreach (var sensor in sensors)
+            {
+                var values = sensor.Select(t => t.Item2).ToList();
+                if (values.Count < 3 || values.Average() < settings.TemperatureWarningCelsius) continue;
+                var key = "system:" + NotificationKinds.TemperatureHigh + ":" + sensor.Key;
+                active.Add(key);
+                await notifications.RaiseAsync(key, NotificationKinds.TemperatureHigh, values.Average() >= settings.TemperatureWarningCelsius + 10 ? "critical" : "warning",
+                    "High temperature",
+                    string.Create(CultureInfo.InvariantCulture, $"{sensor.Key} averaged {values.Average():0} °C over 5 minutes (threshold {settings.TemperatureWarningCelsius:0} °C)."),
+                    null, cancellationToken);
+            }
+        }
     }
 
     private static async Task EvaluateIndexingAsync(IServiceProvider services, NotificationService notifications, CancellationToken cancellationToken)

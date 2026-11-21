@@ -51,6 +51,55 @@ internal static partial class WindowsNative
     [LibraryImport("kernel32.dll")]
     internal static partial IntPtr GetCurrentProcess();
 
+    /// <summary>PERFORMANCE_INFORMATION (psapi.h); sizes are in pages of <see cref="PageSize"/> bytes.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct PerformanceInformation
+    {
+        public uint Size;
+        public nuint CommitTotal;
+        public nuint CommitLimit;
+        public nuint CommitPeak;
+        public nuint PhysicalTotal;
+        public nuint PhysicalAvailable;
+        public nuint SystemCache;
+        public nuint KernelTotal;
+        public nuint KernelPaged;
+        public nuint KernelNonpaged;
+        public nuint PageSize;
+        public uint HandleCount;
+        public uint ProcessCount;
+        public uint ThreadCount;
+    }
+
+    /// <summary>PROCESS_MEMORY_COUNTERS_EX (psapi.h).</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct ProcessMemoryCounters
+    {
+        public uint Size;
+        public uint PageFaultCount;
+        public nuint PeakWorkingSetSize;
+        public nuint WorkingSetSize;
+        public nuint QuotaPeakPagedPoolUsage;
+        public nuint QuotaPagedPoolUsage;
+        public nuint QuotaPeakNonPagedPoolUsage;
+        public nuint QuotaNonPagedPoolUsage;
+        public nuint PagefileUsage;
+        public nuint PeakPagefileUsage;
+        public nuint PrivateUsage;
+    }
+
+    [LibraryImport("kernel32.dll", EntryPoint = "K32GetProcessMemoryInfo", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetProcessMemoryInfo(IntPtr process, ref ProcessMemoryCounters counters, uint size);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetProcessHandleCount(IntPtr process, out uint count);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "K32GetPerformanceInfo", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetPerformanceInfo(ref PerformanceInformation information, uint size);
+
     // ---------------------------------------------------------------- PDH (performance counters)
     internal const uint PdhFmtDouble = 0x00000200;
     internal const uint PdhFmtNoCap100 = 0x00008000;
@@ -78,8 +127,31 @@ internal static partial class WindowsNative
     [LibraryImport("pdh.dll", EntryPoint = "PdhGetFormattedCounterArrayW")]
     internal static partial uint PdhGetFormattedCounterArray(IntPtr counter, uint format, ref uint bufferSize, out uint itemCount, IntPtr itemBuffer);
 
+    /// <summary>PDH_RAW_COUNTER: status, time stamp, first and second raw value (e.g. used and total pages of a paging file).</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct PdhRawCounter
+    {
+        public uint CStatus;
+        public uint TimeStampLow;
+        public uint TimeStampHigh;
+        public long FirstValue;
+        public long SecondValue;
+        public uint MultiCount;
+    }
+
+    [LibraryImport("pdh.dll")]
+    internal static partial uint PdhGetRawCounterValue(IntPtr counter, out uint type, out PdhRawCounter value);
+
     [LibraryImport("pdh.dll")]
     internal static partial uint PdhCloseQuery(IntPtr query);
+}
+
+/// <summary>libc functions of Linux.</summary>
+[SupportedOSPlatform("linux")]
+internal static partial class LinuxNative
+{
+    [LibraryImport("libc", EntryPoint = "getloadavg")]
+    internal static partial int GetLoadAverage([Out] double[] loads, int count);
 }
 
 /// <summary>macOS platform APIs (libSystem: sysctl and Mach host statistics).</summary>
@@ -103,6 +175,25 @@ internal static partial class MacNative
 
     [LibraryImport(LibSystem)]
     internal static partial int host_statistics64(uint host, int flavor, [Out] int[] info, ref uint count);
+
+    internal const int ProcessorCpuLoadInfo = 2;
+
+    /// <summary>Per-processor tick counters (user, system, idle, nice per CPU); the buffer must be released with vm_deallocate.</summary>
+    [LibraryImport(LibSystem)]
+    internal static partial int host_processor_info(uint host, int flavor, out uint processorCount, out IntPtr info, out uint infoCount);
+
+    [LibraryImport(LibSystem)]
+    internal static partial int vm_deallocate(uint task, IntPtr address, nuint size);
+
+    [LibraryImport(LibSystem)]
+    internal static partial int getloadavg([Out] double[] loads, int count);
+
+    /// <summary>mach_task_self() is a macro over the exported variable mach_task_self_ (0 when it cannot be resolved).</summary>
+    internal static uint TaskSelf()
+    {
+        if (!NativeLibrary.TryLoad(LibSystem, out var library) || !NativeLibrary.TryGetExport(library, "mach_task_self_", out var variable)) return 0;
+        return (uint)Marshal.ReadInt32(variable);
+    }
 
     internal static byte[]? SysctlBytes(string name)
     {
@@ -146,6 +237,9 @@ internal sealed class Nvml
     private readonly UtilizationFn utilization;
     private readonly MemoryFn memory;
     private readonly TemperatureFn temperature;
+    private readonly PowerFn? power;
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PowerFn(IntPtr device, out uint milliwatts);
 
     private Nvml(IntPtr library)
     {
@@ -155,6 +249,8 @@ internal sealed class Nvml
         utilization = Get<UtilizationFn>(library, "nvmlDeviceGetUtilizationRates");
         memory = Get<MemoryFn>(library, "nvmlDeviceGetMemoryInfo");
         temperature = Get<TemperatureFn>(library, "nvmlDeviceGetTemperature");
+        // Optional (not every driver/board reports power).
+        power = NativeLibrary.TryGetExport(library, "nvmlDeviceGetPowerUsage", out var powerExport) ? Marshal.GetDelegateForFunctionPointer<PowerFn>(powerExport) : null;
     }
 
     /// <summary>Loads and initializes NVML, or returns null (no NVIDIA driver, unsupported platform or initialization error).</summary>
@@ -194,9 +290,10 @@ internal sealed class Nvml
             Memory m = default;
             var hasMemory = memory(device, out m) == 0;
             double? celsius = temperature(device, 0, out var t) == 0 ? t : null;
+            double? watts = power is not null && power(device, out var mw) == 0 ? Math.Round(mw / 1000.0, 1) : null;
             list.Add(new GpuMetrics
             {
-                Name = deviceName, Source = "nvml", UtilizationPercent = load, TemperatureCelsius = celsius,
+                Name = deviceName, Source = "nvml", UtilizationPercent = load, TemperatureCelsius = celsius, PowerWatts = watts,
                 MemoryUsedBytes = hasMemory ? (long)m.Used : null, MemoryTotalBytes = hasMemory ? (long)m.Total : null,
             });
         }

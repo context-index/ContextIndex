@@ -14,6 +14,10 @@ public static class NotificationKinds
     public const string CpuHigh = "resource.cpu";
     public const string MemoryHigh = "resource.memory";
     public const string DiskLow = "resource.disk";
+    public const string DiskBusy = "resource.disk_active";
+    public const string NetworkErrors = "resource.network_errors";
+    public const string GpuMemoryHigh = "resource.gpu_memory";
+    public const string TemperatureHigh = "resource.temperature";
     public const string ApiErrorSpike = "api.error_spike";
     public const string McpAuthFailures = "mcp.auth_failures";
 }

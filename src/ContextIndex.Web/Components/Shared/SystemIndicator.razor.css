@@ -24,3 +24,8 @@
     .ci-sysind { width: var(--ci-control-h); padding: 0; justify-content: center; }
     .ci-sysind-text { display: none; }
 }
+.ci-sysind-own { color: var(--ci-text-muted); }
+/* Network and the ContextIndex share only where the top bar has room. */
+@media (max-width: 1599.98px) {
+    .ci-sysind-wide { display: none; }
+}

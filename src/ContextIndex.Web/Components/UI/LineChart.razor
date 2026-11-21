@@ -33,6 +33,8 @@
                 }
             </ul>
         }
+        @if (!ShowTable)
+        {
         <div class="ci-linechart-plot">
             <div class="ci-linechart-axis" aria-hidden="true">
                 @foreach (var tick in Ticks)
@@ -49,9 +51,20 @@
                 {
                     <line x1="0" x2="@Width" y1="@N(Y(threshold))" y2="@N(Y(threshold))" class="ci-linechart-threshold" vector-effect="non-scaling-stroke" />
                 }
+                @if (Fill || Stacked)
+                {
+                    @* Areas first (behind every line); stacked areas start at the series below. *@
+                    @for (var i = 0; i < Series.Count; i++)
+                    {
+                        foreach (var area in Areas(i))
+                        {
+                            <polygon points="@area" class="@AreaClass(i)" />
+                        }
+                    }
+                }
                 @for (var i = 0; i < Series.Count; i++)
                 {
-                    foreach (var segment in Segments(Series[i].Points))
+                    foreach (var segment in Segments(i))
                     {
                         <polyline points="@segment" fill="none" class="@SeriesClass(i)" vector-effect="non-scaling-stroke" />
                     }
@@ -63,9 +76,11 @@
             <span>@TimeLabel(Start + (End - Start) / 2)</span>
             <span>@TimeLabel(End)</span>
         </div>
-        @* A table ignores width/overflow; the hidden wrapper keeps it from widening the page. *@
-        <div class="visually-hidden">
-        <table>
+        }
+        @* A table ignores width/overflow; the hidden wrapper keeps it from widening the page (visible as the table alternative). *@
+        <div class="@(ShowTable ? "ci-linechart-table ci-table-scroll" : "visually-hidden")" tabindex="@(ShowTable ? "0" : null)" role="@(ShowTable ? "region" : null)"
+             aria-label="@(ShowTable ? Title : null)">
+        <table class="@(ShowTable ? "ci-table ci-table-dense" : null)">
             <caption>@Title</caption>
             <thead>
                 <tr>
@@ -77,14 +92,14 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var time in TableTimes)
+                @foreach (var time in ShowTable ? TableTimes.Reverse() : TableTimes)
                 {
                     <tr>
-                        <th scope="row">@TimeLabel(time)</th>
+                        <th scope="row" class="ci-num">@TimeLabel(time, seconds: ShowTable)</th>
                         @foreach (var series in Series)
                         {
                             var point = series.Points.FirstOrDefault(p => p.Time == time);
-                            <td>@(point is null ? "–" : Format(point.Value))</td>
+                            <td class="ci-num">@(point is null ? "–" : Format(point.Value))</td>
                         }
                     </tr>
                 }
@@ -118,8 +133,36 @@
     [Parameter] public string? EmptyText { get; set; }
     [Parameter] public string? TestId { get; set; }
     [Parameter] public string? Class { get; set; }
+    /// <summary>Fill the area below each line (translucent; the lines keep their dash patterns).</summary>
+    [Parameter] public bool Fill { get; set; }
+    /// <summary>Stack the series (each one is drawn on top of the ones before it, e.g. memory used + cache); implies <see cref="Fill"/>.</summary>
+    [Parameter] public bool Stacked { get; set; }
+    /// <summary>Show the data as a visible table instead of the plot (table alternative; newest row first).</summary>
+    [Parameter] public bool ShowTable { get; set; }
 
     private bool HasData => Series.Any(s => s.Points.Count > 0);
+
+    /// <summary>Per series: the plotted points with the bottom of their area (0, or the stacked series below).</summary>
+    private List<List<(DateTimeOffset Time, double Bottom, double Top)>> plotted = [];
+
+    protected override void OnParametersSet()
+    {
+        plotted = [];
+        Dictionary<DateTimeOffset, double>? below = null;
+        foreach (var series in Series)
+        {
+            var points = new List<(DateTimeOffset, double, double)>(series.Points.Count);
+            var cumulative = Stacked ? new Dictionary<DateTimeOffset, double>(series.Points.Count) : null;
+            foreach (var point in series.Points.OrderBy(p => p.Time))
+            {
+                var bottom = Stacked && below is not null && below.TryGetValue(point.Time, out var b) ? b : 0;
+                points.Add((point.Time, bottom, bottom + point.Value));
+                if (cumulative is not null) cumulative[point.Time] = bottom + point.Value;
+            }
+            plotted.Add(points);
+            if (Stacked) below = cumulative;
+        }
+    }
 
     private IEnumerable<ChartPoint> AllPoints => Series.SelectMany(s => s.Points);
 
@@ -134,7 +177,7 @@
         }
     }
 
-    private double Top => MaxValue ?? NiceMax(AllPoints.Select(p => p.Value).DefaultIfEmpty(0).Max());
+    private double Top => MaxValue ?? NiceMax(plotted.SelectMany(p => p).Select(p => p.Top).DefaultIfEmpty(0).Max());
 
     private IEnumerable<double> Ticks => new[] { Top, Top * 2 / 3, Top / 3, 0 }.Select(v => Math.Round(v, Top < 10 ? 1 : 0)).Distinct();
 
@@ -144,33 +187,46 @@
 
     private double Y(double value) => Height - Height * Math.Clamp(value / Math.Max(Top, 1e-9), 0, 1);
 
-    private IEnumerable<string> Segments(IReadOnlyList<ChartPoint> points)
+    /// <summary>Connected runs of samples of series <paramref name="index"/> (a gap longer than MaxGap starts a new run).</summary>
+    private IEnumerable<List<(DateTimeOffset Time, double Bottom, double Top)>> Runs(int index)
     {
-        var ordered = points.Where(p => p.Time >= Start && p.Time <= End).OrderBy(p => p.Time).ToList();
-        var segment = new List<ChartPoint>();
-        foreach (var point in ordered)
+        if (index >= plotted.Count) yield break;
+        var start = Start;
+        var end = End;
+        var run = new List<(DateTimeOffset Time, double Bottom, double Top)>();
+        foreach (var point in plotted[index])
         {
-            if (segment.Count > 0 && MaxGap is { } gap && point.Time - segment[^1].Time > gap)
+            if (point.Time < start || point.Time > end) continue;
+            if (run.Count > 0 && MaxGap is { } gap && point.Time - run[^1].Time > gap)
             {
-                yield return Points(segment);
-                segment.Clear();
+                yield return run;
+                run = [];
             }
-            segment.Add(point);
+            run.Add(point);
         }
-        if (segment.Count > 0) yield return Points(segment);
+        if (run.Count > 0) yield return run;
     }
 
-    private string Points(List<ChartPoint> segment)
+    private IEnumerable<string> Segments(int index) => Runs(index).Select(Line);
+
+    private string Line(List<(DateTimeOffset Time, double Bottom, double Top)> run)
     {
         // A single sample is drawn as a short horizontal mark so it stays visible.
-        if (segment.Count == 1)
+        if (run.Count == 1)
         {
-            var x = X(segment[0].Time);
-            var y = Y(segment[0].Value);
+            var x = X(run[0].Time);
+            var y = Y(run[0].Top);
             return $"{N(Math.Max(0, x - 3))},{N(y)} {N(Math.Min(Width, x + 3))},{N(y)}";
         }
-        return string.Join(" ", segment.Select(p => $"{N(X(p.Time))},{N(Y(p.Value))}"));
+        return string.Join(" ", run.Select(p => $"{N(X(p.Time))},{N(Y(p.Top))}"));
     }
+
+    /// <summary>Closed polygons below the line of series <paramref name="index"/>: along the tops, back along the bottoms.</summary>
+    private IEnumerable<string> Areas(int index) =>
+        Runs(index).Where(r => r.Count > 1).Select(run =>
+            string.Join(" ", run.Select(p => $"{N(X(p.Time))},{N(Y(p.Top))}").Concat(Enumerable.Reverse(run).Select(p => $"{N(X(p.Time))},{N(Y(p.Bottom))}"))));
+
+    private static string AreaClass(int index) => "ci-linechart-area ci-linechart-a" + (index % 4 + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private string Summary
     {
@@ -194,8 +250,16 @@
         }
     }
 
-    private string TimeLabel(DateTimeOffset time) =>
-        (End - Start) > TimeSpan.FromHours(24) ? time.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) : time.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+    private string TimeLabel(DateTimeOffset time) => TimeLabel(time, seconds: false);
+
+    /// <summary>Date and time beyond 24 h, otherwise the time; with seconds for live windows of a few minutes (and the visible table).</summary>
+    private string TimeLabel(DateTimeOffset time, bool seconds)
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var span = End - Start;
+        if (span > TimeSpan.FromHours(24)) return time.ToLocalTime().ToString("g", culture);
+        return (seconds || span <= TimeSpan.FromMinutes(10)) ? time.ToLocalTime().ToString("T", culture) : time.ToLocalTime().ToString("t", culture);
+    }
 
     private static string SeriesClass(int index) => "ci-linechart-line ci-linechart-s" + (index % 4 + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 

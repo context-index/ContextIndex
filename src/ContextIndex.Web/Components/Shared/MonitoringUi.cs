@@ -39,6 +39,42 @@ public static class MonitoringUi
 
     public static string BytesPerSecond(double? value) => value is { } v ? Ui.Bytes((long)Math.Round(v)) + "/s" : "–";
 
+    /// <summary>A transfer rate given in bytes per second as bits ("840 kbit/s", "1.2 Gbit/s": decimal prefixes, as network links are rated).</summary>
+    public static string BitsPerSecond(double? bytesPerSecond)
+    {
+        if (bytesPerSecond is not { } bytes) return "–";
+        var bits = bytes * 8;
+        var culture = CultureInfo.CurrentCulture;
+        return bits switch
+        {
+            >= 1e9 => (bits / 1e9).ToString(bits >= 1e10 ? "0" : "0.0#", culture) + " Gbit/s",
+            >= 1e6 => (bits / 1e6).ToString(bits >= 1e8 ? "0" : "0.0", culture) + " Mbit/s",
+            >= 1e3 => (bits / 1e3).ToString(bits >= 1e5 ? "0" : "0.0", culture) + " kbit/s",
+            _ => bits.ToString("0", culture) + " bit/s",
+        };
+    }
+
+    /// <summary>Network rate in the unit chosen on the page (bits like netdata and link speeds, or bytes like file sizes).</summary>
+    public static string NetworkRate(double? bytesPerSecond, bool bits) => bits ? BitsPerSecond(bytesPerSecond) : BytesPerSecond(bytesPerSecond);
+
+    /// <summary>Link speed in bits per second ("1 Gbit/s").</summary>
+    public static string LinkSpeed(long? bitsPerSecond) => bitsPerSecond is { } bits ? BitsPerSecond(bits / 8.0).Replace(".0 ", " ", StringComparison.Ordinal) : "–";
+
+    /// <summary>Clock: "3.73 GHz" (from 1 GHz) or "800 MHz".</summary>
+    public static string Frequency(double? mhz) => mhz switch
+    {
+        null => "–",
+        >= 1000 => (mhz.Value / 1000).ToString("0.00", CultureInfo.CurrentCulture) + " GHz",
+        _ => mhz.Value.ToString("0", CultureInfo.CurrentCulture) + " MHz",
+    };
+
+    public static string Celsius(double? value) => value is { } v ? v.ToString("0", CultureInfo.CurrentCulture) + " °C" : "–";
+
+    public static string Watts(double? value) => value is { } v ? v.ToString(v >= 100 ? "0" : "0.#", CultureInfo.CurrentCulture) + " W" : "–";
+
+    /// <summary>Operations, packets or errors per second ("1,234/s", "0.5/s").</summary>
+    public static string PerSecond(double? value) => value is { } v ? Rate(v) + "/s" : "–";
+
     /// <summary>Requests (or files) per second with sensible precision.</summary>
     public static string Rate(double? value) => value switch
     {
@@ -70,6 +106,12 @@ public static class MonitoringUi
     public static IReadOnlyList<UiOption<string>> HistoryRanges(IStringLocalizer localizer) =>
     [
         new("1h", localizer["Range1h"]), new("24h", localizer["Range24h"]), new("7d", localizer["Range7d"]), new("30d", localizer["Range30d"]),
+    ];
+
+    /// <summary>Time ranges of the system monitor: the live window (samples in memory) and the stored history.</summary>
+    public static IReadOnlyList<UiOption<string>> MonitorRanges(IStringLocalizer localizer) =>
+    [
+        new("live", localizer["RangeLive5m"]), new("1h", localizer["Range1h"]), new("24h", localizer["Range24h"]), new("7d", localizer["Range7d"]),
     ];
 
     /// <summary>Time ranges offered by the request analytics.</summary>
@@ -118,6 +160,10 @@ public static class MonitoringUi
         "resource.cpu" => localizer["NotifyCpuHigh"],
         "resource.memory" => localizer["NotifyMemoryHigh"],
         "resource.disk" => localizer["NotifyDiskLow"],
+        "resource.disk_active" => localizer["NotifyDiskBusy"],
+        "resource.network_errors" => localizer["NotifyNetworkErrors"],
+        "resource.gpu_memory" => localizer["NotifyGpuMemoryHigh"],
+        "resource.temperature" => localizer["NotifyTemperatureHigh"],
         "api.error_spike" => localizer["NotifyApiErrorSpike"],
         "mcp.auth_failures" => localizer["NotifyMcpAuthFailures"],
         _ => fallback,

@@ -5,3 +5,9 @@ public sealed record ChartPoint(DateTimeOffset Time, double Value);
 
 /// <summary>A named series of <see cref="LineChart"/> (series 1–4 use the chart colors and distinct dash patterns).</summary>
 public sealed record ChartSeries(string Name, IReadOnlyList<ChartPoint> Points);
+
+/// <summary>
+/// One part of a <see cref="StackedBar"/>: name, value (in any unit, parts are compared with each other and the total),
+/// the value as text for the legend and a tone (1–4: chart colors, 0: neutral for "free"/"idle").
+/// </summary>
+public sealed record StackSegment(string Label, double Value, string Text, int Tone);

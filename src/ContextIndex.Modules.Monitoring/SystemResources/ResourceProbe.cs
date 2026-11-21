@@ -1,56 +1,98 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
 
 namespace ContextIndex.Modules.Monitoring.SystemResources;
 
-/// <summary>Takes resource samples. Rates (CPU %, disk throughput) are computed between consecutive samples.</summary>
+/// <summary>Takes resource samples. Rates (CPU %, disk and network throughput) are computed between consecutive samples.</summary>
 public interface IResourceProbe : IDisposable
 {
     ResourceSnapshot Sample(string dataDirectory);
 }
 
 /// <summary>
-/// Cross-platform probe: process statistics from .NET; host statistics from platform APIs that ship with the operating
-/// system (Windows: kernel32 and performance counters; Linux: /proc, /sys and cgroups; macOS: sysctl and Mach host
-/// statistics); GPUs from the NVIDIA driver library when present, Windows GPU performance counters or Linux DRM sysfs.
-/// Every platform call is guarded: what cannot be read is reported as null/unavailable.
+/// Cross-platform probe built only on interfaces that ship with the operating system, read without elevation:
+/// <list type="bullet">
+/// <item>Windows: performance counters (PDH: the counters Task Manager uses), kernel32 (memory, commit, processes) and the
+/// interface statistics of iphlpapi; GPU names from the DirectX adapter registry.</item>
+/// <item>Linux: <c>/proc</c> (stat, meminfo, diskstats, net/dev, loadavg, uptime), <c>/sys</c> (cpufreq, hwmon, thermal, DRM,
+/// net) and cgroup v1/v2 files for container limits.</item>
+/// <item>macOS: sysctl, Mach host statistics (per-processor ticks, VM statistics), getloadavg and interface statistics.</item>
+/// <item>NVIDIA GPUs: the driver's management library (NVML) when the driver is installed.</item>
+/// </list>
+/// Every platform call is guarded: what cannot be read is reported as null/unavailable with a reason code. No process command
+/// lines, environments or details of other users' processes are read.
 /// </summary>
 public sealed partial class ResourceProbe : IResourceProbe
 {
+    private static readonly TimeSpan SlowRefresh = TimeSpan.FromSeconds(5);
     private readonly object gate = new();
+    private readonly SystemMonitorOptions options;
     private readonly string platform;
     private readonly Lazy<(string? Model, int? PhysicalCores)> cpuInfo;
     private readonly Nvml? nvml;
     private readonly object? pdh; // PdhCounters on Windows
     private readonly string gpuUnavailableReason;
+    private readonly NetworkCollector network;
+    private readonly VolumeCollector volumes = new();
+    private readonly LinuxDiskCollector? linuxDisks;
+    private readonly string linuxRoot = "/";
+    private readonly DateTimeOffset processStarted;
     private uint macHost;
+    private uint macTask;
 
     private long lastTimestamp;
     private TimeSpan lastProcessCpu;
+    private long lastAllocated;
     private (ulong Busy, ulong Total)? lastHostCpu;
+    private LinuxSources.CpuTicks? lastLinuxTotal;
+    private Dictionary<int, LinuxSources.CpuTicks> lastLinuxCores = [];
+    private Dictionary<int, (ulong Busy, ulong Total)> lastMacCores = [];
     private (long Read, long Write)? lastProcessIo;
-    private (long Read, long Write)? lastHostIo;
+    private (ulong Usage, long Timestamp)? lastCgroupCpu;
+    private (int Threads, int? Handles, DateTime At) processCounts;
+    private (int? Processes, DateTime At) linuxProcesses;
+    private (IReadOnlyList<GpuMetrics> Gpus, DateTime At) nvmlCache = ([], DateTime.MinValue);
+    private (Dictionary<string, WindowsGpu.AdapterInfo> Adapters, DateTime At) adapterNames = (new(StringComparer.Ordinal), DateTime.MinValue);
+    private (string? Disk, DateTime At) linuxDataDisk;
+    private (WindowsNative.PerformanceInformation? Info, DateTime At) performanceInfo;
 
-    public ResourceProbe(bool collectGpu = true)
+    public ResourceProbe(bool collectGpu = true) : this(new SystemMonitorOptions { CollectGpu = collectGpu })
     {
+    }
+
+    public ResourceProbe(SystemMonitorOptions options)
+    {
+        this.options = options;
         platform = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsMacOS() ? "macos" : "other";
         cpuInfo = new Lazy<(string?, int?)>(ReadCpuInfo);
-        gpuUnavailableReason = "GPU metrics are not collected on this platform.";
-        if (collectGpu && (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())) nvml = Safe(Nvml.TryLoad);
+        network = new NetworkCollector(options);
+        if (OperatingSystem.IsLinux()) linuxDisks = new LinuxDiskCollector(linuxRoot);
+        var collectGpu = options.CollectGpu;
+        if (collectGpu && (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) && (OperatingSystem.IsLinux() || options.NvidiaQueryIntervalSeconds > 0))
+            nvml = Safe(Nvml.TryLoad);
         if (OperatingSystem.IsWindows())
         {
-            try { pdh = PdhCounters.TryCreate(includeGpu: collectGpu && nvml is null); }
+            try { pdh = PdhCounters.TryCreate(includeGpu: collectGpu, includeSensors: options.CollectSensors); }
             catch (Exception ex) when (IsPlatformFailure(ex)) { pdh = null; }
         }
-        if (OperatingSystem.IsMacOS()) macHost = Safe(MacNative.mach_host_self);
-        if (!collectGpu) gpuUnavailableReason = "GPU metrics are disabled.";
-        else if (OperatingSystem.IsMacOS()) gpuUnavailableReason = "GPU metrics are unavailable on macOS (they require IOKit/Metal performance APIs).";
-        else if (OperatingSystem.IsWindows()) gpuUnavailableReason = "No GPU reported by the NVIDIA driver library or the Windows GPU performance counters.";
-        else if (OperatingSystem.IsLinux()) gpuUnavailableReason = "No GPU reported by the NVIDIA driver library or /sys/class/drm.";
+        if (OperatingSystem.IsMacOS())
+        {
+            macHost = Safe(MacNative.mach_host_self);
+            macTask = Safe(MacNative.TaskSelf);
+        }
+        gpuUnavailableReason = !collectGpu ? "GPU metrics are disabled."
+            : OperatingSystem.IsMacOS() ? "GPU metrics are unavailable on macOS (they require IOKit/Metal performance APIs)."
+            : OperatingSystem.IsWindows() ? "No GPU reported by the NVIDIA driver library or the Windows GPU performance counters."
+            : OperatingSystem.IsLinux() ? "No GPU reported by the NVIDIA driver library or /sys/class/drm."
+            : "GPU metrics are not collected on this platform.";
+        using (var process = Process.GetCurrentProcess())
+            processStarted = Safe(() => (DateTimeOffset?)new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero)) ?? DateTimeOffset.UtcNow;
         lastTimestamp = Stopwatch.GetTimestamp();
         lastProcessCpu = Environment.CpuUsage.TotalTime;
+        lastAllocated = GC.GetTotalAllocatedBytes();
         lastHostCpu = HostCpuTicks();
     }
 
@@ -58,71 +100,183 @@ public sealed partial class ResourceProbe : IResourceProbe
     {
         lock (gate)
         {
-            var now = Stopwatch.GetTimestamp();
-            var elapsed = Stopwatch.GetElapsedTime(lastTimestamp, now).TotalSeconds;
-            lastTimestamp = now;
+            var started = Stopwatch.GetTimestamp();
+            var elapsed = Stopwatch.GetElapsedTime(lastTimestamp, started).TotalSeconds;
+            lastTimestamp = started;
+            var unavailable = new Dictionary<string, string>(StringComparer.Ordinal);
 
             var processCpu = Environment.CpuUsage.TotalTime;
-            double? processPercent = elapsed > 0.05
+            double? processPercent = elapsed > CounterRates.MinimumSeconds
                 ? Math.Round(Math.Clamp((processCpu - lastProcessCpu).TotalSeconds / elapsed / Environment.ProcessorCount * 100, 0, 100), 1) : null;
             lastProcessCpu = processCpu;
+            var allocated = GC.GetTotalAllocatedBytes();
+            double? allocationRate = elapsed > CounterRates.MinimumSeconds ? Math.Round(Math.Max(0, allocated - lastAllocated) / elapsed) : null;
+            lastAllocated = allocated;
 
-            var hostTicks = HostCpuTicks();
-            double? hostPercent = null;
-            if (hostTicks is { } current && lastHostCpu is { } previous && current.Total > previous.Total)
-                hostPercent = Math.Round(Math.Clamp(100.0 * (current.Busy - previous.Busy) / (current.Total - previous.Total), 0, 100), 1);
-            lastHostCpu = hostTicks ?? lastHostCpu;
+            if (OperatingSystem.IsWindows() && pdh is PdhCounters counters) Safe(counters.Collect);
 
-            if (OperatingSystem.IsWindows() && pdh is PdhCounters counters)
-            {
-                Safe(counters.Collect);
-                // Prefer the frequency-aware utility counter (matches Task Manager); GetSystemTimes is the fallback.
-                if (Safe(counters.CpuUtilityPercent) is { } utility) hostPercent = Math.Round(utility, 1);
-            }
-
-            var (hostTotal, hostAvailable) = HostMemory();
-            using var process = Process.GetCurrentProcess();
-            var gcInfo = GC.GetGCMemoryInfo();
+            var cpu = Cpu(processPercent, unavailable);
+            var memory = Memory(unavailable);
+            var system = SystemFacts(unavailable);
+            var container = OperatingSystem.IsLinux() ? Safe(() => LinuxContainer(started, memory.HostTotalBytes)) : null;
             var (gpus, gpuStatus) = Gpus();
-            var (model, physical) = cpuInfo.Value;
-            return new ResourceSnapshot
+            var (volumeList, dataVolume) = Safe(() => volumes.Sample(dataDirectory));
+            var disks = Disks(started, dataVolume, unavailable, elapsed);
+            var interfaces = Safe(() => network.Sample(started)) ?? [];
+            if (interfaces.Count == 0) unavailable[MetricGroups.Network] = UnavailableReasons.None;
+            var temperatures = Temperatures(container, unavailable);
+            var (processRead, processWrite) = ProcessIoRates(elapsed);
+            var (hostRead, hostWrite) = HostDiskRates(disks);
+            var counts = ProcessCounts();
+
+            var snapshot = new ResourceSnapshot
             {
                 Timestamp = DateTimeOffset.UtcNow,
                 Platform = platform,
                 Architecture = RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant(),
                 OperatingSystem = RuntimeInformation.OSDescription,
                 Runtime = RuntimeInformation.FrameworkDescription,
-                Cpu = new CpuMetrics
+                Cpu = cpu,
+                Memory = memory with
                 {
-                    Model = model, PhysicalCores = physical, LogicalCores = Environment.ProcessorCount, HostPercent = hostPercent, ProcessPercent = processPercent,
+                    ProcessWorkingSetBytes = Environment.WorkingSet, ProcessPrivateBytes = ProcessPrivateBytes(), GcHeapBytes = GC.GetTotalMemory(false),
+                    GcCommittedBytes = GC.GetGCMemoryInfo().TotalCommittedBytes,
                 },
-                Memory = new MemoryMetrics
-                {
-                    HostTotalBytes = hostTotal, HostAvailableBytes = hostAvailable, ProcessWorkingSetBytes = process.WorkingSet64,
-                    ProcessPrivateBytes = Safe(() => (long?)process.PrivateMemorySize64), GcHeapBytes = GC.GetTotalMemory(false),
-                    GcCommittedBytes = gcInfo.TotalCommittedBytes,
-                },
-                Container = OperatingSystem.IsLinux() ? Safe(LinuxContainer) : null,
+                System = system,
+                Container = container,
                 Gpus = gpus,
                 GpuStatus = gpuStatus,
-                Disk = Disk(dataDirectory, elapsed),
+                Disk = dataVolume is null && volumeList is null ? null : new DiskMetrics
+                {
+                    Volume = dataVolume?.Name ?? Path.GetPathRoot(Path.GetFullPath(dataDirectory)) ?? "",
+                    TotalBytes = dataVolume?.TotalBytes, FreeBytes = dataVolume?.FreeBytes,
+                    ReadBytesPerSecond = hostRead, WriteBytesPerSecond = hostWrite, ProcessReadBytesPerSecond = processRead, ProcessWriteBytesPerSecond = processWrite,
+                },
+                Disks = disks,
+                Volumes = volumeList ?? [],
+                Network = interfaces,
+                Temperatures = temperatures,
                 Process = new ProcessMetrics
                 {
                     Id = Environment.ProcessId,
-                    StartedAt = Safe(() => (DateTimeOffset?)new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero)) ?? DateTimeOffset.UtcNow,
-                    UptimeSeconds = Math.Round(Safe(() => (double?)(DateTime.Now - process.StartTime).TotalSeconds) ?? Environment.TickCount64 / 1000.0, 0),
-                    Threads = Safe(() => (int?)process.Threads.Count) ?? 0,
+                    StartedAt = processStarted,
+                    UptimeSeconds = Math.Round((DateTimeOffset.UtcNow - processStarted).TotalSeconds, 0),
+                    Threads = counts.Threads,
+                    Handles = counts.Handles,
                     ThreadPoolThreads = ThreadPool.ThreadCount,
                     ThreadPoolPendingWorkItems = ThreadPool.PendingWorkItemCount,
                     Gen0Collections = GC.CollectionCount(0),
+                    Gen1Collections = GC.CollectionCount(1),
                     Gen2Collections = GC.CollectionCount(2),
+                    GcPausePercent = GcPausePercent(),
+                    AllocatedBytesPerSecond = allocationRate,
                     Version = ContextIndex.Core.Versioning.ProductInfo.Current.Version,
                 },
+                Unavailable = unavailable,
             };
+            return snapshot with { CollectionMilliseconds = Math.Round(Stopwatch.GetElapsedTime(started).TotalMilliseconds, 2) };
         }
     }
 
     // ---------------------------------------------------------------- CPU
+
+    private CpuMetrics Cpu(double? processPercent, Dictionary<string, string> unavailable)
+    {
+        var (model, physical) = cpuInfo.Value;
+        var cpu = new CpuMetrics { Model = model, PhysicalCores = physical, LogicalCores = Environment.ProcessorCount, ProcessPercent = processPercent };
+        try
+        {
+            if (OperatingSystem.IsWindows()) cpu = WindowsCpu(cpu);
+            else if (OperatingSystem.IsLinux()) cpu = LinuxCpu(cpu);
+            else if (OperatingSystem.IsMacOS()) cpu = MacCpu(cpu);
+        }
+        catch (Exception ex) when (IsPlatformFailure(ex))
+        {
+        }
+        if (cpu.Cores.Count == 0) unavailable[MetricGroups.CpuCores] = cpu.HostPercent is null ? UnavailableReasons.Warmup : OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() ? UnavailableReasons.Error : UnavailableReasons.Platform;
+        if (cpu.FrequencyMhz is null) unavailable[MetricGroups.CpuFrequency] = OperatingSystem.IsMacOS() ? UnavailableReasons.Platform : UnavailableReasons.None;
+        if (cpu.UserPercent is null) unavailable[MetricGroups.CpuBreakdown] = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows() ? UnavailableReasons.Warmup : UnavailableReasons.Platform;
+        return cpu;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private CpuMetrics WindowsCpu(CpuMetrics cpu)
+    {
+        var ticks = HostCpuTicks();
+        double? fallback = ticks is { } current && lastHostCpu is { } previous && current.Total > previous.Total
+            ? Math.Round(Math.Clamp(100.0 * (current.Busy - previous.Busy) / (current.Total - previous.Total), 0, 100), 1) : null;
+        lastHostCpu = ticks ?? lastHostCpu;
+        if (pdh is not PdhCounters counters) return cpu with { HostPercent = fallback };
+        // Prefer the frequency-aware utility counter (matches Task Manager); GetSystemTimes is the fallback.
+        var host = Safe(counters.CpuUtilityPercent) is { } utility ? Math.Round(utility, 1) : fallback;
+        var (user, kernel, interrupt) = Safe(counters.CpuTimes);
+        var (frequency, baseFrequency) = Safe(counters.Frequency);
+        return cpu with
+        {
+            HostPercent = host, Cores = Safe(counters.Cores) ?? [], UserPercent = user, KernelPercent = kernel, InterruptPercent = interrupt,
+            FrequencyMhz = frequency, BaseFrequencyMhz = baseFrequency,
+        };
+    }
+
+    private CpuMetrics LinuxCpu(CpuMetrics cpu)
+    {
+        var text = LinuxSources.ReadText(Path.Combine(linuxRoot, "proc", "stat"));
+        if (text is null) return cpu;
+        var (total, cores) = LinuxSources.ParseProcStat(text);
+        var shares = total is { } now && lastLinuxTotal is { } before ? LinuxSources.Shares(before, now) : null;
+        lastLinuxTotal = total ?? lastLinuxTotal;
+        var coreList = new List<CoreMetrics>();
+        var next = new Dictionary<int, LinuxSources.CpuTicks>();
+        foreach (var (index, ticks) in cores)
+        {
+            next[index] = ticks;
+            if (lastLinuxCores.TryGetValue(index, out var previous) && LinuxSources.Shares(previous, ticks) is { } share)
+                coreList.Add(new CoreMetrics(index, share.Busy, LinuxSources.CoreFrequencyMhz(linuxRoot, index)));
+        }
+        lastLinuxCores = next;
+        var (baseMhz, maxMhz) = LinuxSources.FrequencyLimits(linuxRoot);
+        var frequencies = coreList.Where(c => c.FrequencyMhz is not null).Select(c => c.FrequencyMhz!.Value).ToList();
+        return cpu with
+        {
+            HostPercent = shares?.Busy, Cores = coreList.OrderBy(c => c.Index).ToList(), UserPercent = shares?.User, KernelPercent = shares?.System,
+            InterruptPercent = shares?.Interrupt, IoWaitPercent = shares?.IoWait, StealPercent = shares?.Steal,
+            FrequencyMhz = frequencies.Count > 0 ? Math.Round(frequencies.Average()) : null, BaseFrequencyMhz = baseMhz, MaxFrequencyMhz = maxMhz,
+        };
+    }
+
+    [SupportedOSPlatform("macos")]
+    private CpuMetrics MacCpu(CpuMetrics cpu)
+    {
+        var ticks = HostCpuTicks();
+        double? host = ticks is { } current && lastHostCpu is { } previous && current.Total > previous.Total
+            ? Math.Round(Math.Clamp(100.0 * (current.Busy - previous.Busy) / (current.Total - previous.Total), 0, 100), 1) : null;
+        lastHostCpu = ticks ?? lastHostCpu;
+        var cores = new List<CoreMetrics>();
+        if (macHost != 0 && macTask != 0 && MacNative.host_processor_info(macHost, MacNative.ProcessorCpuLoadInfo, out var count, out var info, out var infoCount) == 0)
+        {
+            try
+            {
+                var next = new Dictionary<int, (ulong, ulong)>();
+                for (var i = 0; i < count; i++)
+                {
+                    // CPU_STATE_USER, SYSTEM, IDLE, NICE (natural_t each).
+                    ulong user = (uint)Marshal.ReadInt32(info, (i * 4 + 0) * 4), system = (uint)Marshal.ReadInt32(info, (i * 4 + 1) * 4);
+                    ulong idle = (uint)Marshal.ReadInt32(info, (i * 4 + 2) * 4), nice = (uint)Marshal.ReadInt32(info, (i * 4 + 3) * 4);
+                    var core = (Busy: user + system + nice, Total: user + system + nice + idle);
+                    next[i] = core;
+                    if (lastMacCores.TryGetValue(i, out var before) && core.Total > before.Item2)
+                        cores.Add(new CoreMetrics(i, Math.Round(Math.Clamp(100.0 * (core.Busy - before.Item1) / (core.Total - before.Item2), 0, 100), 1)));
+                }
+                lastMacCores = next;
+            }
+            finally
+            {
+                MacNative.vm_deallocate(macTask, info, infoCount * sizeof(int));
+            }
+        }
+        var frequency = MacNative.SysctlInteger("hw.cpufrequency") is > 0 and var hz ? Math.Round(hz / 1_000_000.0) : (double?)null;
+        return cpu with { HostPercent = host, Cores = cores, BaseFrequencyMhz = frequency };
+    }
 
     private (ulong Busy, ulong Total)? HostCpuTicks()
     {
@@ -133,17 +287,6 @@ public sealed partial class ResourceProbe : IResourceProbe
                 if (!WindowsNative.GetSystemTimes(out var idle, out var kernel, out var user)) return null;
                 var total = (ulong)(kernel + user); // kernel time includes idle time
                 return (total - (ulong)idle, total);
-            }
-            if (OperatingSystem.IsLinux())
-            {
-                var line = File.ReadLines("/proc/stat").FirstOrDefault(l => l.StartsWith("cpu ", StringComparison.Ordinal));
-                if (line is null) return null;
-                var values = line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).Take(8)
-                    .Select(v => ulong.Parse(v, CultureInfo.InvariantCulture)).ToArray();
-                if (values.Length < 5) return null;
-                var total = values.Aggregate(0UL, (a, b) => a + b);
-                var idle = values[3] + values[4]; // idle + iowait
-                return (total - idle, total);
             }
             if (OperatingSystem.IsMacOS() && macHost != 0)
             {
@@ -175,14 +318,14 @@ public sealed partial class ResourceProbe : IResourceProbe
         return (null, null);
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    [SupportedOSPlatform("windows")]
     private static string? WindowsCpuModel()
     {
         using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
         return (key?.GetValue("ProcessorNameString") as string)?.Trim();
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    [SupportedOSPlatform("windows")]
     private static int? WindowsPhysicalCores()
     {
         const int relationProcessorCore = 0;
@@ -237,9 +380,9 @@ public sealed partial class ResourceProbe : IResourceProbe
             // ARM and some virtual machines: topology from sysfs.
             foreach (var cpu in Directory.EnumerateDirectories("/sys/devices/system/cpu", "cpu*").Where(d => CpuDirectory().IsMatch(Path.GetFileName(d))))
             {
-                var core = ReadText(Path.Combine(cpu, "topology", "core_id"));
-                var package = ReadText(Path.Combine(cpu, "topology", "physical_package_id")) ?? "0";
-                var cluster = ReadText(Path.Combine(cpu, "topology", "cluster_id")) ?? "";
+                var core = LinuxSources.ReadText(Path.Combine(cpu, "topology", "core_id"));
+                var package = LinuxSources.ReadText(Path.Combine(cpu, "topology", "physical_package_id")) ?? "0";
+                var cluster = LinuxSources.ReadText(Path.Combine(cpu, "topology", "cluster_id")) ?? "";
                 if (core is not null) cores.Add((package + "/" + cluster, core));
             }
         }
@@ -248,230 +391,248 @@ public sealed partial class ResourceProbe : IResourceProbe
 
     // ---------------------------------------------------------------- memory
 
-    private (long? Total, long? Available) HostMemory()
+    private MemoryMetrics Memory(Dictionary<string, string> unavailable)
+    {
+        var memory = new MemoryMetrics();
+        try
+        {
+            if (OperatingSystem.IsWindows()) memory = WindowsMemory();
+            else if (OperatingSystem.IsLinux() && LinuxSources.ReadText(Path.Combine(linuxRoot, "proc", "meminfo")) is { } meminfo)
+                memory = LinuxSources.MemoryFrom(LinuxSources.ParseMeminfo(meminfo));
+            else if (OperatingSystem.IsMacOS()) memory = MacMemory();
+        }
+        catch (Exception ex) when (IsPlatformFailure(ex))
+        {
+        }
+        if (memory.SwapTotalBytes is null) unavailable[MetricGroups.Swap] = OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() ? UnavailableReasons.None : UnavailableReasons.Platform;
+        if (memory.CommittedBytes is null) unavailable[MetricGroups.Commit] = UnavailableReasons.Platform;
+        return memory;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private MemoryMetrics WindowsMemory()
+    {
+        var status = new WindowsNative.MemoryStatusEx { Length = (uint)Marshal.SizeOf<WindowsNative.MemoryStatusEx>() };
+        var memory = WindowsNative.GlobalMemoryStatusEx(ref status) ? new MemoryMetrics { HostTotalBytes = (long)status.TotalPhys, HostAvailableBytes = (long)status.AvailPhys } : new MemoryMetrics();
+        var info = PerformanceInfo();
+        if (pdh is PdhCounters counters)
+        {
+            var (free, cached) = Safe(counters.Memory);
+            var page = info is { } i ? (long)i.PageSize : Environment.SystemPageSize;
+            var paging = Safe(counters.PagingFilePages);
+            memory = memory with
+            {
+                HostFreeBytes = free, HostCachedBytes = cached,
+                SwapTotalBytes = paging?.Total * page, SwapUsedBytes = paging?.Used * page,
+            };
+        }
+        if (info is { } perf)
+        {
+            var page = (long)perf.PageSize;
+            memory = memory with { CommittedBytes = (long)perf.CommitTotal * page, CommitLimitBytes = (long)perf.CommitLimit * page };
+        }
+        return memory;
+    }
+
+    /// <summary>
+    /// Commit charge, process, thread and handle counts (GetPerformanceInfo walks all processes, so it is refreshed every
+    /// 5 seconds instead of with every sample).
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    private WindowsNative.PerformanceInformation? PerformanceInfo()
+    {
+        if (DateTime.UtcNow - performanceInfo.At < SlowRefresh) return performanceInfo.Info;
+        var info = new WindowsNative.PerformanceInformation { Size = (uint)Marshal.SizeOf<WindowsNative.PerformanceInformation>() };
+        performanceInfo = (WindowsNative.GetPerformanceInfo(ref info, info.Size) ? info : null, DateTime.UtcNow);
+        return performanceInfo.Info;
+    }
+
+    [SupportedOSPlatform("macos")]
+    private MemoryMetrics MacMemory()
+    {
+        var total = MacNative.SysctlInteger("hw.memsize");
+        var pageSize = MacNative.SysctlInteger("hw.pagesize") ?? 4096;
+        var memory = new MemoryMetrics { HostTotalBytes = total };
+        if (macHost != 0)
+        {
+            var info = new int[MacNative.HostVmInfo64Count];
+            var count = (uint)MacNative.HostVmInfo64Count;
+            if (MacNative.host_statistics64(macHost, MacNative.HostVmInfo64, info, ref count) == 0)
+            {
+                // vm_statistics64: free (0), active (1), inactive (2), wire (3), ..., purgeable (22), speculative (23).
+                var cachedPages = (long)(uint)info[2] + (uint)info[22] + (uint)info[23];
+                var availablePages = (uint)info[0] + cachedPages;
+                memory = memory with
+                {
+                    HostAvailableBytes = total is null ? null : Math.Min(total.Value, availablePages * pageSize),
+                    HostFreeBytes = (uint)info[0] * pageSize, HostCachedBytes = cachedPages * pageSize,
+                };
+            }
+        }
+        // xsw_usage { u64 total; u64 avail; u64 used; u32 pagesize; bool encrypted; }
+        if (MacNative.SysctlBytes("vm.swapusage") is { Length: >= 24 } swap)
+            memory = memory with { SwapTotalBytes = BitConverter.ToInt64(swap, 0), SwapUsedBytes = BitConverter.ToInt64(swap, 16) };
+        return memory;
+    }
+
+    // ---------------------------------------------------------------- system facts
+
+    private SystemMetrics SystemFacts(Dictionary<string, string> unavailable)
+    {
+        var system = new SystemMetrics();
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var info = PerformanceInfo();
+                system = new SystemMetrics
+                {
+                    UptimeSeconds = Math.Round(Environment.TickCount64 / 1000.0), BootTime = DateTimeOffset.UtcNow.AddMilliseconds(-Environment.TickCount64),
+                    Processes = info is { } i ? (int)i.ProcessCount : null, Threads = info is { } t ? (int)t.ThreadCount : null, Handles = info is { } h ? (int)h.HandleCount : null,
+                };
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                var load = LinuxSources.ReadText(Path.Combine(linuxRoot, "proc", "loadavg")) is { } text ? LinuxSources.ParseLoadAvg(text) : null;
+                var uptime = LinuxSources.ReadText(Path.Combine(linuxRoot, "proc", "uptime")) is { } u ? LinuxSources.ParseUptime(u) : null;
+                if (DateTime.UtcNow - linuxProcesses.At > SlowRefresh) linuxProcesses = (Safe(() => (int?)LinuxSources.CountProcesses(linuxRoot)), DateTime.UtcNow);
+                system = new SystemMetrics
+                {
+                    UptimeSeconds = uptime is { } seconds ? Math.Round(seconds) : null, BootTime = uptime is { } s ? DateTimeOffset.UtcNow.AddSeconds(-s) : null,
+                    Processes = linuxProcesses.Processes, Threads = load?.Threads,
+                    LoadAverage1 = load?.One, LoadAverage5 = load?.Five, LoadAverage15 = load?.Fifteen,
+                };
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                var loads = new double[3];
+                var hasLoad = MacNative.getloadavg(loads, 3) == 3;
+                DateTimeOffset? boot = MacNative.SysctlBytes("kern.boottime") is { Length: >= 8 } tv ? DateTimeOffset.FromUnixTimeSeconds(BitConverter.ToInt64(tv, 0)) : null;
+                system = new SystemMetrics
+                {
+                    BootTime = boot, UptimeSeconds = boot is { } b ? Math.Round((DateTimeOffset.UtcNow - b).TotalSeconds) : null,
+                    LoadAverage1 = hasLoad ? Math.Round(loads[0], 2) : null, LoadAverage5 = hasLoad ? Math.Round(loads[1], 2) : null, LoadAverage15 = hasLoad ? Math.Round(loads[2], 2) : null,
+                };
+            }
+        }
+        catch (Exception ex) when (IsPlatformFailure(ex))
+        {
+        }
+        if (system.LoadAverage1 is null) unavailable[MetricGroups.LoadAverage] = OperatingSystem.IsWindows() ? UnavailableReasons.Platform : UnavailableReasons.Error;
+        if (system.Processes is null) unavailable[MetricGroups.Processes] = OperatingSystem.IsMacOS() ? UnavailableReasons.Platform : UnavailableReasons.Error;
+        return system;
+    }
+
+    // ---------------------------------------------------------------- process
+
+    private long? ProcessPrivateBytes()
     {
         try
         {
             if (OperatingSystem.IsWindows())
             {
-                var status = new WindowsNative.MemoryStatusEx { Length = (uint)Marshal.SizeOf<WindowsNative.MemoryStatusEx>() };
-                return WindowsNative.GlobalMemoryStatusEx(ref status) ? ((long)status.TotalPhys, (long)status.AvailPhys) : (null, null);
+                var counters = new WindowsNative.ProcessMemoryCounters { Size = (uint)Marshal.SizeOf<WindowsNative.ProcessMemoryCounters>() };
+                return WindowsNative.GetProcessMemoryInfo(WindowsNative.GetCurrentProcess(), ref counters, counters.Size) ? (long)counters.PrivateUsage : null;
             }
-            if (OperatingSystem.IsLinux())
-            {
-                long? total = null, available = null;
-                foreach (var line in File.ReadLines("/proc/meminfo"))
-                {
-                    if (line.StartsWith("MemTotal:", StringComparison.Ordinal)) total = KiloBytes(line);
-                    else if (line.StartsWith("MemAvailable:", StringComparison.Ordinal)) available = KiloBytes(line);
-                    if (total is not null && available is not null) break;
-                }
-                return (total, available);
-            }
-            if (OperatingSystem.IsMacOS() && macHost != 0)
-            {
-                var total = MacNative.SysctlInteger("hw.memsize");
-                var pageSize = MacNative.SysctlInteger("hw.pagesize") ?? 4096;
-                var info = new int[MacNative.HostVmInfo64Count];
-                var count = (uint)MacNative.HostVmInfo64Count;
-                if (MacNative.host_statistics64(macHost, MacNative.HostVmInfo64, info, ref count) != 0) return (total, null);
-                // vm_statistics64: free (0), active (1), inactive (2), wire (3), ..., purgeable (22), speculative (23).
-                var availablePages = (long)(uint)info[0] + (uint)info[2] + (uint)info[22] + (uint)info[23];
-                return (total, total is null ? null : Math.Min(total.Value, availablePages * pageSize));
-            }
-        }
-        catch (Exception ex) when (IsPlatformFailure(ex))
-        {
-        }
-        return (null, null);
-    }
-
-    // ---------------------------------------------------------------- containers (Linux cgroups)
-
-    private static ContainerMetrics? LinuxContainer()
-    {
-        var inContainer = File.Exists("/.dockerenv") || File.Exists("/run/.containerenv")
-                          || string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase)
-                          || (ReadText("/proc/1/cgroup") is { } cgroup && ContainerCgroup().IsMatch(cgroup));
-        if (File.Exists("/sys/fs/cgroup/cgroup.controllers"))
-        {
-            double? cpu = null;
-            if (ReadText("/sys/fs/cgroup/cpu.max")?.Split(' ') is [var quota, var period] && quota != "max"
-                && double.TryParse(quota, CultureInfo.InvariantCulture, out var q) && double.TryParse(period, CultureInfo.InvariantCulture, out var p) && p > 0)
-                cpu = Math.Round(q / p, 2);
-            return new ContainerMetrics
-            {
-                InContainer = inContainer, CgroupVersion = 2, CpuLimitCores = cpu,
-                MemoryLimitBytes = Limit(ReadText("/sys/fs/cgroup/memory.max")), MemoryUsageBytes = Number(ReadText("/sys/fs/cgroup/memory.current")),
-            };
-        }
-        if (Directory.Exists("/sys/fs/cgroup/memory") || Directory.Exists("/sys/fs/cgroup/cpu"))
-        {
-            double? cpu = null;
-            if (Number(ReadText("/sys/fs/cgroup/cpu/cpu.cfs_quota_us")) is > 0 and var quota && Number(ReadText("/sys/fs/cgroup/cpu/cpu.cfs_period_us")) is > 0 and var period)
-                cpu = Math.Round((double)quota / period, 2);
-            return new ContainerMetrics
-            {
-                InContainer = inContainer, CgroupVersion = 1, CpuLimitCores = cpu,
-                MemoryLimitBytes = Limit(ReadText("/sys/fs/cgroup/memory/memory.limit_in_bytes")),
-                MemoryUsageBytes = Number(ReadText("/sys/fs/cgroup/memory/memory.usage_in_bytes")),
-            };
-        }
-        return inContainer ? new ContainerMetrics { InContainer = true } : null;
-
-        // Values close to long.MaxValue (page-aligned) mean "no limit" in cgroup v1.
-        static long? Limit(string? text) => text is null or "max" ? null : Number(text) is { } value && value < long.MaxValue / 2 ? value : null;
-    }
-
-    // ---------------------------------------------------------------- GPU
-
-    private (IReadOnlyList<GpuMetrics> Gpus, string Status) Gpus()
-    {
-        try
-        {
-            if (nvml is not null && nvml.Sample() is { Count: > 0 } nvidia) return (nvidia, "available");
-            if (OperatingSystem.IsWindows() && pdh is PdhCounters { HasGpuCounters: true } counters && counters.Gpus() is { Count: > 0 } windows)
-                return (windows, "available (Windows performance counters: utilization and dedicated memory in use; no temperature or total memory)");
-            if (OperatingSystem.IsLinux() && LinuxDrmGpus() is { Count: > 0 } drm) return (drm, "available");
-        }
-        catch (Exception ex) when (IsPlatformFailure(ex))
-        {
-        }
-        return ([], gpuUnavailableReason);
-    }
-
-    private static List<GpuMetrics> LinuxDrmGpus()
-    {
-        var list = new List<GpuMetrics>();
-        if (!Directory.Exists("/sys/class/drm")) return list;
-        foreach (var card in Directory.EnumerateDirectories("/sys/class/drm", "card*").Where(d => CardDirectory().IsMatch(Path.GetFileName(d))).Order(StringComparer.Ordinal))
-        {
-            var device = Path.Combine(card, "device");
-            var busy = Number(ReadText(Path.Combine(device, "gpu_busy_percent")));
-            var used = Number(ReadText(Path.Combine(device, "mem_info_vram_used")));
-            var total = Number(ReadText(Path.Combine(device, "mem_info_vram_total")));
-            if (busy is null && used is null) continue;
-            double? temperature = null;
-            var hwmon = Path.Combine(device, "hwmon");
-            if (Directory.Exists(hwmon))
-                foreach (var sensor in Directory.EnumerateDirectories(hwmon))
-                    if (Number(ReadText(Path.Combine(sensor, "temp1_input"))) is { } milli) { temperature = milli / 1000.0; break; }
-            var vendor = ReadText(Path.Combine(device, "vendor")) switch
-            {
-                "0x1002" => "AMD",
-                "0x8086" => "Intel",
-                "0x10de" => "NVIDIA",
-                _ => "GPU",
-            };
-            list.Add(new GpuMetrics
-            {
-                Name = $"{vendor} ({Path.GetFileName(card)})", Source = "sysfs", UtilizationPercent = busy, MemoryUsedBytes = used, MemoryTotalBytes = total,
-                TemperatureCelsius = temperature,
-            });
-        }
-        return list;
-    }
-
-    // ---------------------------------------------------------------- disk
-
-    private DiskMetrics? Disk(string dataDirectory, double elapsedSeconds)
-    {
-        try
-        {
-            var full = Path.GetFullPath(dataDirectory);
-            var drive = DriveInfo.GetDrives()
-                .Where(d => SafeIsReady(d) && full.StartsWith(d.RootDirectory.FullName, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                .OrderByDescending(d => d.RootDirectory.FullName.Length).FirstOrDefault();
-            var (hostRead, hostWrite) = HostDiskRates(elapsedSeconds);
-            var (processRead, processWrite) = ProcessIoRates(elapsedSeconds);
-            return new DiskMetrics
-            {
-                Volume = drive?.RootDirectory.FullName ?? Path.GetPathRoot(full) ?? "",
-                TotalBytes = drive?.TotalSize, FreeBytes = drive?.AvailableFreeSpace,
-                ReadBytesPerSecond = hostRead, WriteBytesPerSecond = hostWrite, ProcessReadBytesPerSecond = processRead, ProcessWriteBytesPerSecond = processWrite,
-            };
+            using var process = Process.GetCurrentProcess();
+            return process.PrivateMemorySize64;
         }
         catch (Exception ex) when (IsPlatformFailure(ex))
         {
             return null;
         }
-
-        static bool SafeIsReady(DriveInfo drive)
-        {
-            try { return drive.IsReady && drive.TotalSize > 0; }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
-        }
     }
 
-    private (double? Read, double? Write) HostDiskRates(double elapsedSeconds)
+    /// <summary>
+    /// Thread and handle counts of this process. Windows reports the handle count cheaply with every sample; the thread count
+    /// needs a snapshot of all processes (tens of milliseconds on a busy machine), so it — like the Linux/macOS handle count,
+    /// which lists /proc/self/fd — is refreshed every 30 seconds.
+    /// </summary>
+    private (int Threads, int? Handles) ProcessCounts()
     {
-        if (OperatingSystem.IsWindows() && pdh is PdhCounters counters)
+        int? handles = OperatingSystem.IsWindows() && WindowsNative.GetProcessHandleCount(WindowsNative.GetCurrentProcess(), out var count) ? (int)count : processCounts.Handles;
+        if (DateTime.UtcNow - processCounts.At < TimeSpan.FromSeconds(30)) return (processCounts.Threads, handles);
+        try
         {
-            var (read, write) = counters.DiskBytesPerSecond();
-            return (Round(read), Round(write));
+            using var process = Process.GetCurrentProcess();
+            if (!OperatingSystem.IsWindows()) handles = Safe(() => (int?)process.HandleCount);
+            processCounts = (Safe(() => (int?)process.Threads.Count) ?? 0, handles, DateTime.UtcNow);
         }
-        if (!OperatingSystem.IsLinux() || !File.Exists("/proc/diskstats")) return (null, null);
-        long read512 = 0, write512 = 0;
-        foreach (var line in File.ReadLines("/proc/diskstats"))
+        catch (Exception ex) when (IsPlatformFailure(ex))
         {
-            var fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (fields.Length < 10 || !WholeDisk().IsMatch(fields[2])) continue;
-            read512 += long.Parse(fields[5], CultureInfo.InvariantCulture);
-            write512 += long.Parse(fields[9], CultureInfo.InvariantCulture);
+            processCounts = (processCounts.Threads, handles, DateTime.UtcNow);
         }
-        var current = (read512 * 512, write512 * 512);
-        var rates = Rates(lastHostIo, current, elapsedSeconds);
-        lastHostIo = current;
-        return rates;
+        return (processCounts.Threads, handles);
+    }
+
+    private double? GcPausePercent()
+    {
+        var uptime = (DateTimeOffset.UtcNow - processStarted).TotalMilliseconds;
+        return uptime > 0 ? Math.Round(100.0 * GC.GetTotalPauseDuration().TotalMilliseconds / uptime, 3) : null;
     }
 
     private (double? Read, double? Write) ProcessIoRates(double elapsedSeconds)
     {
         (long Read, long Write)? current = null;
-        if (OperatingSystem.IsWindows())
+        try
         {
-            if (WindowsNative.GetProcessIoCounters(WindowsNative.GetCurrentProcess(), out var io)) current = ((long)io.ReadTransferCount, (long)io.WriteTransferCount);
-        }
-        else if (OperatingSystem.IsLinux() && ReadText("/proc/self/io") is { } text)
-        {
-            long read = 0, write = 0;
-            foreach (var line in text.Split('\n'))
+            if (OperatingSystem.IsWindows())
             {
-                if (line.StartsWith("read_bytes:", StringComparison.Ordinal)) read = Number(line[11..]) ?? 0;
-                else if (line.StartsWith("write_bytes:", StringComparison.Ordinal)) write = Number(line[12..]) ?? 0;
+                if (WindowsNative.GetProcessIoCounters(WindowsNative.GetCurrentProcess(), out var io)) current = ((long)io.ReadTransferCount, (long)io.WriteTransferCount);
             }
-            current = (read, write);
+            else if (OperatingSystem.IsLinux() && LinuxSources.ReadText("/proc/self/io") is { } text)
+            {
+                long read = 0, write = 0;
+                foreach (var line in text.Split('\n'))
+                {
+                    if (line.StartsWith("read_bytes:", StringComparison.Ordinal)) read = LinuxSources.Number(line[11..]) ?? 0;
+                    else if (line.StartsWith("write_bytes:", StringComparison.Ordinal)) write = LinuxSources.Number(line[12..]) ?? 0;
+                }
+                current = (read, write);
+            }
+        }
+        catch (Exception ex) when (IsPlatformFailure(ex))
+        {
         }
         if (current is null) return (null, null);
-        var rates = Rates(lastProcessIo, current.Value, elapsedSeconds);
+        var previous = lastProcessIo;
         lastProcessIo = current;
-        return rates;
+        return previous is { } p && elapsedSeconds > CounterRates.MinimumSeconds
+            ? (Math.Round(Math.Max(0, current.Value.Read - p.Read) / elapsedSeconds), Math.Round(Math.Max(0, current.Value.Write - p.Write) / elapsedSeconds))
+            : (null, null);
     }
 
-    private static (double?, double?) Rates((long Read, long Write)? previous, (long Read, long Write) current, double elapsedSeconds) =>
-        previous is { } p && elapsedSeconds > 0.05
-            ? (Round(Math.Max(0, current.Read - p.Read) / elapsedSeconds), Round(Math.Max(0, current.Write - p.Write) / elapsedSeconds))
-            : (null, null);
+    // ---------------------------------------------------------------- containers (Linux cgroups)
+
+    private ContainerMetrics? LinuxContainer(long timestamp, long? hostMemory)
+    {
+        var inContainer = LinuxSources.InContainer(linuxRoot);
+        var reading = LinuxSources.ReadCgroup(linuxRoot);
+        if (reading is null) return inContainer ? new ContainerMetrics { InContainer = true, HostLogicalCores = Environment.ProcessorCount, HostMemoryBytes = hostMemory } : null;
+        double? usageCores = null;
+        if (reading.CpuUsageMicroseconds is { } usage)
+        {
+            if (lastCgroupCpu is { } previous)
+            {
+                var seconds = (timestamp - previous.Timestamp) / (double)Stopwatch.Frequency;
+                if (seconds >= CounterRates.MinimumSeconds && CounterRates.Delta(previous.Usage, usage) is { } delta) usageCores = Math.Round(delta / 1_000_000.0 / seconds, 2);
+            }
+            lastCgroupCpu = (usage, timestamp);
+        }
+        return new ContainerMetrics
+        {
+            InContainer = inContainer, CgroupVersion = reading.Version, CpuLimitCores = reading.CpuLimitCores, CpuUsageCores = usageCores,
+            MemoryLimitBytes = reading.MemoryLimitBytes, MemoryUsageBytes = reading.MemoryUsageBytes, PidsCurrent = reading.PidsCurrent, PidsLimit = reading.PidsLimit,
+            HostLogicalCores = Environment.ProcessorCount, HostMemoryBytes = hostMemory,
+        };
+    }
 
     // ---------------------------------------------------------------- helpers
 
-    private static double? Round(double? value) => value is { } v ? Math.Round(v, 0) : null;
-
-    private static long? KiloBytes(string line) =>
-        line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [_, var value, ..] && long.TryParse(value, CultureInfo.InvariantCulture, out var kb) ? kb * 1024 : null;
-
-    private static long? Number(string? text) =>
-        text is not null && long.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
-
-    private static string? ReadText(string path)
-    {
-        try { return File.Exists(path) ? File.ReadAllText(path).Trim() : null; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
-    }
-
     private static bool IsPlatformFailure(Exception ex) =>
         ex is IOException or UnauthorizedAccessException or DllNotFoundException or EntryPointNotFoundException or FormatException or OverflowException
-            or InvalidOperationException or PlatformNotSupportedException or NotSupportedException or System.ComponentModel.Win32Exception or System.Security.SecurityException;
+            or InvalidOperationException or PlatformNotSupportedException or NotSupportedException or System.ComponentModel.Win32Exception or System.Security.SecurityException
+            or ArgumentException or KeyNotFoundException or MarshalDirectiveException;
 
     private static T? Safe<T>(Func<T?> action)
     {
@@ -490,12 +651,6 @@ public sealed partial class ResourceProbe : IResourceProbe
 
     [GeneratedRegex(@"^card\d+$")]
     private static partial Regex CardDirectory();
-
-    [GeneratedRegex(@"^(sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$")]
-    private static partial Regex WholeDisk();
-
-    [GeneratedRegex("docker|kubepods|containerd|libpod|lxc")]
-    private static partial Regex ContainerCgroup();
 
     public void Dispose()
     {

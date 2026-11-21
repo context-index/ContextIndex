@@ -208,7 +208,10 @@ public sealed class MonitoringSettingsTests
     public void Defaults_are_valid_and_out_of_range_values_are_rejected()
     {
         new MonitoringSettings().Validate();
-        Assert.Throws<ArgumentException>(() => new MonitoringSettings { ResourceSampleIntervalSeconds = 1 }.Validate());
+        Assert.Throws<ArgumentException>(() => new MonitoringSettings { ResourceSampleIntervalSeconds = 0 }.Validate());
+        Assert.Throws<ArgumentException>(() => new MonitoringSettings { TemperatureWarningCelsius = -1 }.Validate());
+        Assert.Throws<ArgumentException>(() => new MonitoringSettings { GpuMemoryWarningPercent = 101 }.Validate());
+        new MonitoringSettings { ResourceSampleIntervalSeconds = 1, DiskActiveWarningPercent = 95, NetworkErrorsWarningPerMinute = 60 }.Validate();
         Assert.Throws<ArgumentException>(() => new MonitoringSettings { RawMetricsRetentionDays = 30, RollupRetentionDays = 10 }.Validate());
         Assert.Throws<ArgumentException>(() => new MonitoringSettings { CpuWarningPercent = 0 }.Validate());
         Assert.Throws<ArgumentException>(() => new MonitoringSettings { QueryTextRetentionDays = 0 }.Validate());
