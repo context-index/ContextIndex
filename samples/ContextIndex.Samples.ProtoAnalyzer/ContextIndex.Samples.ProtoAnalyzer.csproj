@@ -3,6 +3,10 @@
     <RootNamespace>ContextIndex.Samples.ProtoAnalyzer</RootNamespace>
     <Description>Sample ContextIndex plugin: analyzes Protocol Buffers (.proto) files.</Description>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- A plugin may target the host's framework or the previous .NET major (docs/PLUGIN-SDK.md, "Target frameworks"); the sample builds
+         both, and PluginLoaderTests loads the net10.0 build into the net11.0 host. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>$(ContextIndexPluginTargetFrameworks)</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
     <!-- Plugins reference the plugin SDK only; the host provides it at runtime (never ship it with the plugin). Outside this

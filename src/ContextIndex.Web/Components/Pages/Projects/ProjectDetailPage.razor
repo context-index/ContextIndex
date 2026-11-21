@@ -647,7 +647,10 @@ else
         if (edit is null || !canManage || !GitInspector.IsGitAvailable) return;
         var folders = edit.Folders.Where(f => f.GitMode != GitMode.RemoteMirror && !string.IsNullOrWhiteSpace(f.Path)).ToList();
         foreach (var folder in folders) gitLoading.Add(folder.Id);
+        // Also called from OnAfterRenderAsync and after saving, where no event handler renders the loading state.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
         // Folders are inspected concurrently; each one shows its result as soon as it is ready.
         await Task.WhenAll(folders.Select(LoadGitAsync));
     }

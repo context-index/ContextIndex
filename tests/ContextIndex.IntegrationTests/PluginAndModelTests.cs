@@ -67,6 +67,41 @@ public sealed class PluginLoaderTests
     }
 
     [Fact]
+    public void A_plugin_built_for_the_previous_dotnet_major_loads_in_the_host()
+    {
+        // The plugin SDK also targets net10.0 (docs/PLUGIN-SDK.md, "Target frameworks"); the sample builds for both frameworks.
+        var root = FindRepositoryRoot();
+        Assert.SkipWhen(root is null, "Repository not found.");
+        var sample = Directory.EnumerateFiles(Path.Combine(root!, "samples", "ContextIndex.Samples.ProtoAnalyzer", "bin"),
+                "ContextIndex.Samples.ProtoAnalyzer.dll", SearchOption.AllDirectories)
+            .Where(p => Path.GetFileName(Path.GetDirectoryName(p)) == "net10.0").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+        Assert.SkipWhen(sample is null, "The net10.0 build of the sample plugin is missing (build the solution or the integration tests).");
+        using (var stream = File.OpenRead(sample!))
+        using (var pe = new System.Reflection.PortableExecutable.PEReader(stream))
+        {
+            var reader = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            var runtime = reader.AssemblyReferences.Select(reader.GetAssemblyReference).Single(r => reader.GetString(r.Name) == "System.Runtime");
+            Assert.Equal(10, runtime.Version.Major);
+        }
+        var plugins = Path.Combine(Path.GetTempPath(), "ci-plugins-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(Path.Combine(plugins, "proto"));
+        File.Copy(sample!, Path.Combine(plugins, "proto", Path.GetFileName(sample!)));
+        try
+        {
+            var runtime = Runtime(plugins, enabled: true, PluginLoader.Hash(sample!));
+            runtime.LoadAtStartup(() => []);
+            var status = Assert.Single(runtime.Describe());
+            Assert.Equal(PluginRuntimeState.Active, status.State);
+            var analyzer = Assert.Single(Assert.Single(runtime.Current.Plugins).ContentAnalyzers);
+            Assert.True(analyzer.CanAnalyze(new SourceFileDescriptor("api/orders.proto", ".proto", 10, Core.Projects.SourceKind.Code)));
+        }
+        finally
+        {
+            try { Directory.Delete(plugins, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Fact]
     public void Plugin_metadata_is_read_without_running_plugin_code()
     {
         var sample = SampleAssembly();

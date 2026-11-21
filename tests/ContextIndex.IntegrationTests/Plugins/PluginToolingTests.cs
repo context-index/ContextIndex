@@ -19,19 +19,24 @@ public sealed class PluginToolingTests : IDisposable
         try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
-    private static string DevTool()
+    /// <summary>The built publisher tool (same configuration as the test assembly; by default also the same target framework).</summary>
+    private static string DevTool(string? framework = null)
     {
         var root = PluginLoaderTests.FindRepositoryRoot()!;
-        var configuration = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)).Parent!.Name;
-        var path = Path.Combine(root, "tools", "ContextIndex.PluginDevTool", "bin", configuration, "net10.0", "contextindex-plugin-dev.dll");
+        var output = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var path = Path.Combine(root, "tools", "ContextIndex.PluginDevTool", "bin", output.Parent!.Name, framework ?? output.Name, "contextindex-plugin-dev.dll");
         Assert.True(File.Exists(path), $"The publisher tool was not built: {path}");
         return path;
     }
 
-    private static async Task<CliRunner.Result> RunToolAsync(params string[] arguments)
+    private static Task<CliRunner.Result> RunToolAsync(params string[] arguments) => RunToolOnAsync(null, arguments);
+
+    private static async Task<CliRunner.Result> RunToolOnAsync(string? framework, params string[] arguments)
     {
         var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
-        start.ArgumentList.Add(DevTool());
+        // Another framework's build runs on that runtime when it is installed, otherwise on the next higher major (machines with SDK 11 only).
+        if (framework is not null) start.Environment["DOTNET_ROLL_FORWARD"] = "Major";
+        start.ArgumentList.Add(DevTool(framework));
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync(Ct);
@@ -95,6 +100,22 @@ public sealed class PluginToolingTests : IDisposable
         Assert.Contains("export, import", inspect.Output, StringComparison.Ordinal);
         Assert.Equal(3, (await RunToolAsync("inspect-license", license, "--public-key", publicKey, "--instance", Guid.NewGuid().ToString())).ExitCode);
         Assert.Equal(2, (await RunToolAsync("issue-license", "--key", privateKey, "--plugin", "acme.tool", "--licensee", "X", "--out", license)).ExitCode);
+    }
+
+    [Fact]
+    public async Task The_publisher_tool_built_for_the_previous_dotnet_major_signs_packages_the_current_build_verifies()
+    {
+        // The tool also targets net10.0 so that publishers of net10.0 plugins can run it (docs/PLUGIN-SDK.md, "Target frameworks").
+        var keys = Path.Combine(work, "keys-net10");
+        var keygen = await RunToolOnAsync("net10.0", "keygen", "--out", keys, "--allow-inside-repository");
+        Assert.True(keygen.ExitCode == 0, keygen.Error);
+        var package = Path.Combine(work, "acme-net10.cipkg");
+        var pack = await RunToolOnAsync("net10.0", "pack", PluginFolder("acme.tool", "1.0.0"), "--out", package,
+            "--key", Path.Combine(keys, "publisher.private.pem"), "--publisher", "Acme Ltd");
+        Assert.True(pack.ExitCode == 0, pack.Error);
+        var trusted = await RunToolAsync("verify", package, "--trust", Path.Combine(keys, "publisher.public.txt"));
+        Assert.Equal(0, trusted.ExitCode);
+        Assert.Contains("Signature: Trusted", trusted.Output, StringComparison.Ordinal);
     }
 
     [Fact]

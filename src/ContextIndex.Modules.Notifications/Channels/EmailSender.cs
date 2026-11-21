@@ -44,6 +44,11 @@ public sealed class EmailSender
         {
             return DeliveryResult.Fatal(DeliveryErrors.Sanitize("SMTP authentication failed: " + ex.Message, password));
         }
+        catch (ServiceNotAuthenticatedException ex)
+        {
+            // MailKit 5: "530 Authentication required" (before 5.0 an SmtpCommandException with status 530).
+            return DeliveryResult.Fatal(DeliveryErrors.Sanitize("SMTP 530: the server requires authentication (set a user name and password): " + ex.Message, password));
+        }
         catch (SmtpCommandException ex)
         {
             var text = DeliveryErrors.Sanitize($"SMTP {(int)ex.StatusCode}: {ex.Message}", password);

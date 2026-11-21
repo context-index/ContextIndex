@@ -23,7 +23,6 @@
          AVX folder, so the CPU backend is always shipped and stays the fallback. -->
     <PackageReference Include="LLamaSharp.Backend.Vulkan.Windows" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
     <PackageReference Include="LLamaSharp.Backend.Vulkan.Linux" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
   <PropertyGroup>
     <_ContextIndexLlamaRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_ContextIndexLlamaRid>

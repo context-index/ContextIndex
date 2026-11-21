@@ -11,10 +11,12 @@ namespace ContextIndex.Web.ReleaseNotes;
 /// Loaded once per circuit (one row of the management database), written when the page is opened or the notice dismissed.
 /// </summary>
 public sealed class WhatsNewState(AuthenticationStateProvider authentication, IServiceScopeFactory scopes, ReleaseNotesCatalog catalog, ILogger<WhatsNewState> logger)
+    : IDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private string? userId;
     private bool loaded;
+    private bool watchingAuthentication;
 
     /// <summary>Raised when <see cref="HasUnseen"/> or <see cref="ShowNotice"/> changed.</summary>
     public event Action? Changed;
@@ -34,6 +36,12 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
         try
         {
             if (loaded) return;
+            if (!watchingAuthentication)
+            {
+                // A circuit signed out by the revalidating provider must not keep the previous user's id.
+                authentication.AuthenticationStateChanged += OnAuthenticationStateChanged;
+                watchingAuthentication = true;
+            }
             userId = await UserIdAsync();
             if (userId is null)
             {
@@ -106,10 +114,40 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
         Changed?.Invoke();
     }
 
-    private async Task<string?> UserIdAsync()
+    private async Task<string?> UserIdAsync() => IdOf((await authentication.GetAuthenticationStateAsync()).User);
+
+    private static string? IdOf(ClaimsPrincipal user) =>
+        user.Identity?.IsAuthenticated != true ? null : user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = ResetForChangedUserAsync(state);
+
+    /// <summary>Another user (or none) on this circuit: the indicator is hidden and the next <see cref="LoadAsync"/> reads the state again.</summary>
+    private async Task ResetForChangedUserAsync(Task<AuthenticationState> state)
     {
-        var user = (await authentication.GetAuthenticationStateAsync()).User;
-        if (user.Identity?.IsAuthenticated != true) return null;
-        return user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+        try
+        {
+            if (IdOf((await state).User) == userId) return;
+            await gate.WaitAsync();
+            try
+            {
+                userId = null;
+                loaded = false;
+                Apply(unseen: false, notice: false);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Resetting the release notes state after an authentication change failed");
+        }
+    }
+
+    public void Dispose()
+    {
+        if (watchingAuthentication) authentication.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        gate.Dispose();
     }
 }

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- net10.0 and net11.0 (Directory.Build.props): plugins targeting either compile against the package; the host always supplies its
+         own net11.0 copy at run time (same assembly identity). The empty TargetFramework clears the repository default. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>$(ContextIndexPluginTargetFrameworks)</TargetFrameworks>
     <!-- The plugin contract types keep their ContextIndex.Core.* namespaces: ContextIndex.Core forwards them here, so plugins
          compiled against ContextIndex.Core before the SDK existed keep loading (see docs/PLUGIN-SDK.md). -->
     <RootNamespace>ContextIndex.Core</RootNamespace>

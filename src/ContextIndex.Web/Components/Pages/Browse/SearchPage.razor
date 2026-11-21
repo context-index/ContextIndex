@@ -437,7 +437,10 @@
     {
         searching = true;
         failed = false;
+        // Also awaited by OnParametersSetAsync and the search form's handler, which may already have awaited: show the progress at once.
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
         var request = new SearchRequest
         {
             Query = query!.Trim(),

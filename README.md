@@ -57,7 +57,7 @@ change the Orders table?"* and get a grouped answer with dependency paths, certa
 
 ## Quick start (Visual Studio, F5)
 
-Prerequisites: **.NET 10 SDK** (included in Visual Studio 2026 with the "ASP.NET and web development" workload; VS Code or Rider work too), Git (optional but recommended).
+Prerequisites: **.NET 11 SDK** (11.0.100 or a later 11.0 feature band, pinned by `global.json`; Visual Studio 2026 with the "ASP.NET and web development" workload, VS Code or Rider), Git (optional but recommended).
 No Docker, database server, GPU or cloud service is required.
 
 1. Extract the ZIP (or clone) and open `ContextIndex.sln`.
