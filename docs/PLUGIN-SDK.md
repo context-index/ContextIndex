@@ -1,7 +1,7 @@
 # Plugin SDK and manifest
 
 `ContextIndex.Plugins.Sdk` is the package plugins compile against. It contains **only** the public plugin contracts - no host code, no
-dependencies besides .NET 10:
+dependencies besides .NET (target frameworks `net10.0` and `net11.0`, [below](#target-frameworks)):
 
 | Namespace | Contents |
 |---|---|
@@ -65,7 +65,7 @@ plugin API version are independent of this range.
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
@@ -79,6 +79,23 @@ plugin API version are independent of this range.
 `Version="0.9.0-beta.1"` is a minimum: NuGet uses the lowest available package at or above it (the one downloaded from the release).
 Do not use a floating `1.*` yet - it matches only stable 1.x packages and does not resolve while the SDK exists only as 0.9.0
 prereleases.
+
+### Target frameworks
+
+The host runs on **.NET 11** (`net11.0`). The SDK package, `ContextIndex.Plugins.Licensing` and the `contextindex-plugin-dev` tool
+are built for **`net10.0` and `net11.0`**:
+
+- A plugin may target `net11.0` or `net10.0`. A `net10.0` plugin compiles against the `net10.0` reference of the SDK and loads
+  unchanged in the .NET 11 host: the host supplies its own copy of the contract assembly (same identity
+  `ContextIndex.Plugins.Sdk, Version=1.0.0.0`), and .NET 11 runs assemblies built for .NET 10. Tests:
+  `PluginLoaderTests.A_plugin_built_for_the_previous_dotnet_major_loads_in_the_host` (the sample below builds for both frameworks)
+  and `PluginToolingTests` (the `net10.0` build of the tool signs a package that the current build verifies).
+- Do not target a framework newer than the host's (a `net12.0` assembly cannot load in the .NET 11 runtime), and do not ship the
+  SDK assembly with the plugin (`ExcludeAssets="runtime"`).
+- Why both: plugin publishers can keep a .NET 10 (LTS) toolchain while ContextIndex moves to .NET 11, and the switch does not force
+  a plugin release. .NET 10 and .NET 11 are both supported until November 2028
+  ([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). Removing `net10.0` from the packages
+  later is a breaking change for plugin publishers and is listed in the changelog.
 
 The repository's example is `samples/ContextIndex.Samples.ProtoAnalyzer` (a content analyzer for `.proto` files) with its manifest. Deploy the
 build output folder as `<data>/plugins/<plugin>/` and approve it under *Administration → Plugins* ([PLUGINS.md](PLUGINS.md)).
@@ -253,7 +270,7 @@ status rows, licensed with a key generated per test run) is exercised end to end
 ## Packaging and signing
 
 Distribute plugins as `.cipkg` packages ([PLUGINS.md](PLUGINS.md#plugin-packages-install-update-and-remove-without-a-restart)):
-`contextindex-plugin-dev pack bin/Release/net10.0 --out my-plugin.cipkg --key publisher.private.pem --publisher "Acme Ltd"`. Keep only the
+`contextindex-plugin-dev pack bin/Release/net11.0 --out my-plugin.cipkg --key publisher.private.pem --publisher "Acme Ltd"`. Keep only the
 files the plugin needs in the build output (allowed: `.dll`, `.so`, `.dylib`, `.pdb`, `.json`, `.xml`, `.txt`, `.md`, `LICENSE`, `NOTICE`);
 the plugin assembly must be at the package root and its `Id` getter must return a constant equal to the manifest id. Give administrators
 your public key and its fingerprint through a second channel so that they can add you as a trusted publisher.

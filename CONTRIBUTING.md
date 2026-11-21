@@ -20,7 +20,7 @@
 
 ## Setup and tests
 
-1. Install the .NET 10 SDK and Git. Optional: Node.js (Playwright browser tests), PostgreSQL with pgvector, Docker.
+1. Install the .NET 11 SDK (`global.json` pins 11.0.100 and accepts later 11.0 feature bands) and Git. Optional: Node.js (Playwright browser tests), PostgreSQL with pgvector, Docker.
 2. `dotnet tool restore && dotnet build ContextIndex.sln` (warnings are errors).
 3. Run the tests: `dotnet test --project tests/ContextIndex.UnitTests`, `dotnet test --project tests/ContextIndex.IntegrationTests`,
    `dotnet test --project tests/ContextIndex.Web.Tests`, `dotnet test --project tests/ContextIndex.E2ETests` — or
@@ -53,7 +53,7 @@ deterministic test embeddings unless the test needs the real model) and every te
 
 1. Build once, then install the browser that matches the pinned Playwright version (skip if it is already installed in
    `%LOCALAPPDATA%\ms-playwright` / `~/.cache/ms-playwright`):
-   `dotnet build tests/ContextIndex.E2ETests` and `pwsh tests/ContextIndex.E2ETests/bin/Debug/net10.0/playwright.ps1 install chromium`
+   `dotnet build tests/ContextIndex.E2ETests` and `pwsh tests/ContextIndex.E2ETests/bin/Debug/net11.0/playwright.ps1 install chromium`
    (on Linux add `--with-deps`).
 2. Run: `dotnet test --project tests/ContextIndex.E2ETests`. A single class or test:
    `dotnet test --project tests/ContextIndex.E2ETests -- --filter-class "*SearchTests"` / `--filter-method "*Folders*"`.
@@ -64,7 +64,7 @@ deterministic test embeddings unless the test needs the real model) and every te
      enables the model download test (served from a local mirror via `ContextIndex:Models:DownloadBaseUrl`, no internet).
    - `CONTEXTINDEX_E2E_HEADED=1` – show the browser.
 4. Failures: a full-page screenshot and a Playwright trace are written to
-   `tests/ContextIndex.E2ETests/bin/<Configuration>/net10.0/playwright-artifacts/`; open a trace with
+   `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; open a trace with
    `pwsh .../playwright.ps1 show-trace <file>.trace.zip`.
 
 Conventions: prefer role/label selectors and add `data-testid` attributes for structural elements; wait for Blazor

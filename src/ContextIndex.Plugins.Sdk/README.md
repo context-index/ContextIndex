@@ -4,7 +4,7 @@ The public contracts for ContextIndex plugins: content analyzers, corpus analyze
 fragment analyzers, source connectors, embedding providers and model-placement strategies (plugin API 1.1: where local chat models run -
 a layer split across GPUs or replicas), the analysis model they return, and the plugin manifest.
 
-- No dependencies besides .NET 10.
+- No dependencies besides .NET. The package targets `net10.0` and `net11.0`: plugins may target either; the host runs on .NET 11.
 - `PluginSdk.ApiVersion` is the plugin API version a host supports (currently `1`); the assembly's binding identity follows it,
   so a plugin built against any SDK package with plugin API 1 (0.9.x, 1.x) loads in every host that supports plugin API 1.
   `PluginSdk.ApiMinorVersion` (currently `1`) is the additive revision; a manifest declares the revision it needs
@@ -17,7 +17,7 @@ a layer split across GPUs or replicas), the analysis model they return, and the 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>

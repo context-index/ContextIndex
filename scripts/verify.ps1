@@ -21,7 +21,7 @@ $e2e = 'tests/ContextIndex.E2ETests'
 if ($env:CONTEXTINDEX_SKIP_E2E -eq '1') {
     Write-Host 'Skipping end-to-end browser tests (CONTEXTINDEX_SKIP_E2E=1).'
 } elseif (Test-Path $e2e) {
-    $playwright = Join-Path $e2e 'bin/Release/net10.0/playwright.ps1'
+    $playwright = Join-Path $e2e 'bin/Release/net11.0/playwright.ps1'
     $browsers = if ($env:PLAYWRIGHT_BROWSERS_PATH) { $env:PLAYWRIGHT_BROWSERS_PATH }
                 elseif ($IsLinux) { Join-Path $HOME '.cache/ms-playwright' }
                 elseif ($IsMacOS) { Join-Path $HOME 'Library/Caches/ms-playwright' }
@@ -31,6 +31,6 @@ if ($env:CONTEXTINDEX_SKIP_E2E -eq '1') {
         throw 'End-to-end tests need Chromium for Playwright (or set CONTEXTINDEX_SKIP_E2E=1).'
     }
     dotnet test --project $e2e -c Release --no-build
-    if ($LASTEXITCODE -ne 0) { throw "Tests failed: $e2e (screenshots and traces: $e2e/bin/Release/net10.0/playwright-artifacts)" }
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed: $e2e (screenshots and traces: $e2e/bin/Release/net11.0/playwright-artifacts)" }
 }
 Write-Host 'All automated checks passed.'

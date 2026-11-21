@@ -194,7 +194,7 @@ plugin, publisher or license administration rights. Details in
 
 ## Writing a plugin
 
-1. Create a class library targeting `net10.0` that references the plugin SDK `ContextIndex.Plugins.Sdk` (compile-time only,
+1. Create a class library targeting `net11.0` (or `net10.0`, see [PLUGIN-SDK.md](PLUGIN-SDK.md#target-frameworks)) that references the plugin SDK `ContextIndex.Plugins.Sdk` (compile-time only,
    `ExcludeAssets="runtime"`), sets `<EnableDynamicLoading>true</EnableDynamicLoading>` and ships a `contextindex-plugin.json` manifest -
    see [PLUGIN-SDK.md](PLUGIN-SDK.md) for the package, the manifest specification, compatibility rules and limits. Plugins built against
    `ContextIndex.Core` before the SDK existed keep loading (the contract types are forwarded).
