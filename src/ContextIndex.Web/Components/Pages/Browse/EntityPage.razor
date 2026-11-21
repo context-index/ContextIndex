@@ -279,7 +279,7 @@ else
     {
         await TryAsync(async () =>
         {
-            var settings = await SettingsStore.GetAsync(Aborted);
+            var settings = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
             maxDepth = settings.GraphMaxDepth;
             traceDepth = impactDepth = Math.Min(settings.GraphDefaultDepth, maxDepth);
             diagramDepth = Math.Min(2, maxDepth);

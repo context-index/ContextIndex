@@ -74,37 +74,69 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     protected async Task<T> QueryAdminAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
     {
         var scope = await RequireAdministratorAsync();
-        await using var services = ScopeFactory.CreateAsyncScope();
-        return await action(services.ServiceProvider, scope, Aborted);
+        return await WithServicesAsync((sp, ct) => action(sp, scope, ct));
     }
 
     /// <summary><see cref="ExecuteAsync"/> for administrative pages (checks administrator permission first).</summary>
     protected async Task ExecuteAdminAsync(Func<IServiceProvider, AccessScope, CancellationToken, Task> action)
     {
         var scope = await RequireAdministratorAsync();
-        await using var services = ScopeFactory.CreateAsyncScope();
-        await action(services.ServiceProvider, scope, Aborted);
+        await WithServicesAsync((sp, ct) => action(sp, scope, ct));
     }
 
     /// <summary>
-    /// Runs a query with services from a fresh DI scope and the caller's access scope. Queries (search, impact analysis,
-    /// reports) are limited per user by <see cref="InteractiveOperationLimiter"/>.
+    /// Runs a query with services from a fresh DI scope and the caller's access scope, off the circuit's dispatcher (see
+    /// <see cref="CircuitWork"/>). Queries (search, impact analysis, reports) are limited per user by
+    /// <see cref="InteractiveOperationLimiter"/>; the slot is held until the work has ended, also when the page was left before.
     /// </summary>
     protected async Task<T> QueryAsync<T>(Func<IServiceProvider, AccessScope, CancellationToken, Task<T>> action)
     {
         var scope = await GetScopeAsync();
-        using var lease = await Limiter.AcquireAsync(scope.UserId ?? "anonymous", Aborted);
-        await using var services = ScopeFactory.CreateAsyncScope();
-        return await action(services.ServiceProvider, scope, Aborted);
+        var lease = await Limiter.AcquireAsync(scope.UserId ?? "anonymous", Aborted);
+        return await CircuitWork.RunAsync(async ct =>
+        {
+            using (lease)
+            {
+                ct.ThrowIfCancellationRequested();
+                await using var services = ScopeFactory.CreateAsyncScope();
+                return await action(services.ServiceProvider, scope, ct);
+            }
+        }, Aborted);
     }
 
-    /// <summary>Runs a command with services from a fresh DI scope and the caller's access scope.</summary>
+    /// <summary>Runs a command with services from a fresh DI scope and the caller's access scope, off the circuit's dispatcher.</summary>
     protected async Task ExecuteAsync(Func<IServiceProvider, AccessScope, CancellationToken, Task> action)
     {
         var scope = await GetScopeAsync();
-        await using var services = ScopeFactory.CreateAsyncScope();
-        await action(services.ServiceProvider, scope, Aborted);
+        await WithServicesAsync((sp, ct) => action(sp, scope, ct));
     }
+
+    /// <summary>
+    /// Runs service work with a fresh DI scope off the circuit's dispatcher (see <see cref="CircuitWork"/>): the page stays
+    /// responsive (navigation, clicks, live updates) while it runs, and stops waiting for it when it is disposed. The work must
+    /// not touch the component (no StateHasChanged, toasts or JS interop); assign its result after the await.
+    /// </summary>
+    protected Task<T> WithServicesAsync<T>(Func<IServiceProvider, CancellationToken, Task<T>> work) =>
+        CircuitWork.RunAsync(async ct =>
+        {
+            ct.ThrowIfCancellationRequested();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            return await work(services.ServiceProvider, ct);
+        }, Aborted);
+
+    /// <inheritdoc cref="WithServicesAsync{T}(Func{IServiceProvider, CancellationToken, Task{T}})"/>
+    protected Task WithServicesAsync(Func<IServiceProvider, CancellationToken, Task> work) =>
+        CircuitWork.RunAsync(async ct =>
+        {
+            ct.ThrowIfCancellationRequested();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            await work(services.ServiceProvider, ct);
+        }, Aborted);
+
+    /// <summary>
+    /// Runs work with injected (singleton) services off the circuit's dispatcher, like <see cref="WithServicesAsync{T}"/>.
+    /// </summary>
+    protected Task<T> InBackgroundAsync<T>(Func<CancellationToken, Task<T>> work) => CircuitWork.RunAsync(work, Aborted);
 
     /// <summary>
     /// Executes <paramref name="action"/> and reports failures as toasts. Validation errors are also stored per field

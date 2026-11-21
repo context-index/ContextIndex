@@ -14,9 +14,15 @@ public sealed class HashEmbeddingProviderFactory : IEmbeddingProviderFactory
     public const string Id = "hash-test";
     public string ProviderId => Id;
     public string DisplayName => "Hash embeddings (tests)";
-    public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) => new Provider(profile);
+    public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) => new Provider(profile, this);
 
-    private sealed class Provider(EmbeddingProfile profile) : IEmbeddingProvider
+    /// <summary>
+    /// Blocks every query embedding synchronously for this long (like loading and running a local ONNX model, or a SQLite
+    /// statement that cannot be interrupted): tests of a slow search. Zero by default.
+    /// </summary>
+    public TimeSpan QueryDelay { get; set; }
+
+    private sealed class Provider(EmbeddingProfile profile, HashEmbeddingProviderFactory factory) : IEmbeddingProvider
     {
         public string ModelKey => profile.ModelKey;
         public int Dimensions => 64;
@@ -24,6 +30,7 @@ public sealed class HashEmbeddingProviderFactory : IEmbeddingProviderFactory
 
         public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
         {
+            if (purpose == EmbeddingPurpose.Query && factory.QueryDelay > TimeSpan.Zero) Thread.Sleep(factory.QueryDelay);
             var result = inputs.Select(text =>
             {
                 var vector = new float[64];

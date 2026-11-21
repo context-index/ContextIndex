@@ -125,7 +125,7 @@
         await TryAsync(async () =>
         {
             await RequireAdministratorAsync();
-            Bind(await SettingsStore.GetAsync(Aborted));
+            Bind(await InBackgroundAsync(ct => SettingsStore.GetAsync(ct)));
         });
     }
 

@@ -130,7 +130,7 @@
         ];
         await TryAsync(async () =>
         {
-            var settings = await SettingsStore.GetAsync(Aborted);
+            var settings = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
             maxDepth = settings.GraphMaxDepth;
             defaultDepth = Math.Min(settings.GraphDefaultDepth, maxDepth);
         });

@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Projects;
 using ContextIndex.E2ETests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using static Microsoft.Playwright.Assertions;
 
 namespace ContextIndex.E2ETests.Tests;
@@ -164,5 +165,34 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
         await Expect(SelectedOption("Per page")).ToHaveTextAsync("20");
         await Expect(Results).ToHaveCountAsync(SearchServerFixture.NoteCount - 20);
         await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// A slow search (query embedding blocked synchronously, like a cold local model or a large project's vector load) must
+    /// neither hold back the page's loading state nor navigation away from it: the circuit stays responsive.
+    /// </summary>
+    [Fact]
+    public async Task Navigating_away_from_a_slow_search_is_immediate()
+    {
+        var embeddings = Server.Services.GetServices<ContextIndex.Core.Plugins.IEmbeddingProviderFactory>().OfType<HashEmbeddingProviderFactory>().Single();
+        embeddings.QueryDelay = TimeSpan.FromSeconds(10);
+        try
+        {
+            await GotoAsync("/search");
+            await Page.GetByLabel("Query").FillAsync("archived invoice remarks");
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
+            await Expect(Page.GetByTestId("search-loading")).ToBeVisibleAsync(new() { Timeout = 5_000 });
+
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            await Page.Locator("a.ci-nav-link[href='/projects']").ClickAsync();
+            await Expect(Page.GetByTestId("project-list")).ToBeVisibleAsync(new() { Timeout = 8_000 });
+            // Generous threshold (CI machines are slow); before the fix this waited for the whole search (10 s here).
+            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"Navigation took {stopwatch.ElapsedMilliseconds} ms.");
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            embeddings.QueryDelay = TimeSpan.Zero;
+        }
     }
 }

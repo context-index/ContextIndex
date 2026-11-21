@@ -355,7 +355,7 @@
         {
             var scope = await GetScopeAsync();
             if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
-            if (!await Coordinator.CancelAsync(RunId, Aborted)) throw new InvalidOperationException(L["RunNotCancellable"]);
+            if (!await InBackgroundAsync(ct => Coordinator.CancelAsync(RunId, ct))) throw new InvalidOperationException(L["RunNotCancellable"]);
         }, L["RunCancelRequested"]);
         if (ok) await LoadAsync();
     }

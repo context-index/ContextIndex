@@ -585,7 +585,7 @@
         await TryAsync(async () =>
         {
             await RequireAdministratorAsync();
-            verification[modelId] = await Downloads.VerifyAsync(modelId, Aborted);
+            verification[modelId] = await InBackgroundAsync(ct => Downloads.VerifyAsync(modelId, ct));
         });
         verifying.Remove(modelId);
     }

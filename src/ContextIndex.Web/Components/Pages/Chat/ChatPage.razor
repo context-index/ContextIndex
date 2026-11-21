@@ -768,7 +768,8 @@
             {
                 var service = sp.Get<ChatService>();
                 await foreach (var item in service.AskAsync(scope, id, new AskRequest { Question = text, Regenerate = regenerate }, stop.Token))
-                    await HandleAsync(item);
+                    // The stream runs off the circuit's dispatcher (ExecuteAsync); each event updates the page on it.
+                    await InvokeAsync(() => HandleAsync(item));
             });
         });
         if (!ok)
