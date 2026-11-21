@@ -163,7 +163,7 @@ public sealed partial class GraphExplorerService
                 || !components.TryGetValue(EntityId(relation.ResolvedProjectId!, relation.TargetKey), out var server)) continue;
             builder.AddRelation(DisplayId(client), DisplayId(server), relation, Certainty.Inferred, aggregated: collapsed.Contains(client.Module) || collapsed.Contains(server.Module));
         }
-        if (components.Count == 0) builder.Notes.Add("No architecture components were found: index code (C#, Dart, SQL) or documentation with front matter to populate the map.");
+        if (components.Count == 0) builder.Notes.Add("No architecture components were found: index code (C#, Dart, SQL, TypeScript, Python, Java, Go, ...) or documentation with front matter to populate the map.");
         builder.Notes.Add("Modules are derived from top-level folders (inferred boundaries); roles are verified (resolved base type), documented or inferred (naming convention) as labelled.");
         context.Projects = await DescribeProjectsAsync(context, context.ProjectIds, cancellationToken);
         var graph = builder.Build(context);

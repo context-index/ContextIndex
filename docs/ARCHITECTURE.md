@@ -8,7 +8,7 @@ communicate through in-process domain events, so the system deploys as one proce
 src/
   ContextIndex.Plugins.Sdk          Plugin contracts (analyzers, diagram parsers, connectors, embeddings), analysis model, manifest, SemVer
   ContextIndex.Core                 Domain model, ports, product version (forwards the plugin contracts to the SDK)
-  ContextIndex.Analyzers            Built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart
+  ContextIndex.Analyzers            Built-in analyzers: Markdown, text, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, generic code (25+ languages), configuration
   ContextIndex.Modules.Projects     Projects, source folders, links (validation, audit, events)
   ContextIndex.Modules.Indexing     Pipeline, change detection, analyzer host, linker, embeddings, scheduler/queue
   ContextIndex.Modules.Knowledge    Search, documents, hierarchy, graph traversal, impact analysis, tables, graph explorer (GRAPH.md)
@@ -35,7 +35,9 @@ src/
    only after a complete scan; renames are detected by content hash (embeddings are reused).
 3. **Analysis** — applicable analyzers run in isolation (timeouts, circuit breaker); fenced code blocks and HTML blocks are routed to
    fragment analyzers (SQL, Mermaid, HTML). Corpus analyzers (Roslyn) re-run over a folder when any of its files changed.
-   Each analyzer reports entities, relations (with certainty), sections and chunks with exact line ranges.
+   Each analyzer reports entities, relations (with certainty), sections and chunks with exact line ranges. Languages without a
+   dedicated analyzer (TypeScript, Python, Java, Go, Rust, ...) are handled by the structural `code` analyzer and configuration
+   formats by the `config` analyzer; the supported languages and the depth of each are listed in [ANALYZERS.md](ANALYZERS.md).
    The C# corpus analyzer is incremental (`IIncrementalCorpusAnalyzer`): it still compiles every file of the folder, but after a
    change it extracts facts again only for the changed files and the files that name a changed declaration. It compares the
    previous and current *declaration surface* (signatures, attributes, field initializers; no bodies, comments or whitespace):

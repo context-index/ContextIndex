@@ -415,17 +415,40 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
             var boundaries = new List<ChunkSegment>();
             var fileName = System.IO.Path.GetFileName(path);
             if (declarations.All(d => d.LeadingLine > 1)) boundaries.Add(new ChunkSegment(1, 0, fileName, StartsNewChunk: true));
+            var starts = declarations.Select(d => Math.Max(1, d.LeadingLine)).Order().ToArray();
+            var first = true;
+            var afterContainer = false;
             foreach (var declaration in declarations)
             {
                 var top = declaration.Parent is null;
-                var startsNew = top && (declaration.IsTypeLike || declaration.IsNamespace || declaration.IsBlock);
+                var container = declaration.IsTypeLike || declaration.IsNamespace || declaration.IsBlock;
+                // Types, namespaces and blocks start a chunk; small functions merge, but neither into the import header nor into the
+                // closing lines of a type (they would get the wrong heading path).
+                var startsNew = top && (container || first || afterContainer);
+                if (top)
+                {
+                    first = false;
+                    afterContainer = container;
+                }
                 boundaries.Add(new ChunkSegment(Math.Max(1, declaration.LeadingLine), 0, HeadingPath(declaration), StartsNewChunk: startsNew));
-                // Code after a declaration (top-level statements, the rest of the enclosing type) is not part of it.
+                // Code after a declaration (top-level statements, the rest of the enclosing type) is not part of it; blank lines up to
+                // the next declaration are.
                 var after = declaration.EndLine + 1;
-                if (after <= lastLine)
+                var next = Array.Find(starts, s => s > declaration.EndLine);
+                var gapEnd = next > 0 ? next - 1 : lastLine;
+                if (after <= lastLine && HasCode(after, gapEnd))
                     boundaries.Add(new ChunkSegment(after, 0, declaration.Parent is { } parent ? HeadingPath(parent) : fileName));
             }
             return ChunkBuilder.Build(lines, ToSegments(boundaries), context.ChunkTargetCharacters, context.ChunkMaxCharacters);
+        }
+
+        private bool HasCode(int from, int to)
+        {
+            for (var line = from; line <= to && line <= lines.Length; line++)
+            {
+                if (!string.IsNullOrWhiteSpace(lines[line - 1])) return true;
+            }
+            return false;
         }
 
         /// <summary>Boundary start lines → contiguous segments covering the file (a later boundary at the same line wins).</summary>

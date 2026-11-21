@@ -38,7 +38,7 @@ public sealed partial class ConfigurationAuditTests
         var settings = await store.GetAsync(Ct);
         settings.DefaultIntervalMinutes = 45;
         settings.RecordQueryText = true;
-        settings.CodeExtensions.Add(".rs");
+        settings.CodeExtensions.Add(".zig");
         settings.GlobalExcludePatterns.Remove("dist/");
         await store.SaveAsync(settings, "Alice Admin", Ct);
 
@@ -48,7 +48,7 @@ public sealed partial class ConfigurationAuditTests
         Assert.True(entry.Success);
         Assert.Contains("DefaultIntervalMinutes: 30 → 45", entry.Details);
         Assert.Contains("RecordQueryText: false → true", entry.Details);
-        Assert.Contains("CodeExtensions: +.rs", entry.Details);
+        Assert.Contains("CodeExtensions: +.zig", entry.Details);
         Assert.Contains("GlobalExcludePatterns: -dist/", entry.Details);
         Assert.DoesNotContain("WatchDebounceSeconds", entry.Details);
 
