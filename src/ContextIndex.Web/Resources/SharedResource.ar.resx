@@ -3946,13 +3946,11 @@
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>غيّره {1}: {2}</value></data>
   <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>يجب أن يكون العنوان العام عنوان URL مطلقًا من نوع http أو https بدون استعلام.</value></data>
   <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>اختر بلا أو STARTTLS أو TLS لأمان الاتصال.</value></data>
-  <data name="Svc_NtfPortRange" xml:space="preserve"><value>يجب أن يكون المنفذ بين 1 و65535.</value></data>
   <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>اسم خادم SMTP غير صالح.</value></data>
   <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>يلزم خادم SMTP عند تفعيل البريد الإلكتروني.</value></data>
   <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>يلزم عنوان مرسل عند تفعيل البريد الإلكتروني.</value></data>
   <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>أدخل عنوان بريد إلكتروني صالحًا.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>يُسمح بـ {0} حرف كحد أقصى.</value></data>
-  <data name="Svc_NtfRange" xml:space="preserve"><value>يجب أن تكون القيمة بين {0} و{1}.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>يمكن أن يحتوي اسم البوت على أحرف وأرقام و'_' فقط.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>رمز وصول البوت بتنسيق غير متوقع (المتوقع 123456789:AA...).</value></data>
   <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>يلزم رمز وصول البوت عند تفعيل Telegram.</value></data>
@@ -3968,7 +3966,6 @@
   <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>لا يُسمح بعناوين URL لـ Webhook من نوع http غير المشفّر؛ استخدم https أو اطلب من أحد المسؤولين السماح بـ http.</value></data>
   <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>تعذّر تحليل اسم المضيف {0}.</value></data>
   <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>يُحلَّل المضيف {0} إلى عنوان داخلي، ووجهات Webhook الداخلية غير مسموح بها.</value></data>
-  <data name="Svc_NtfWebhookNameRequired" xml:space="preserve"><value>يلزم اسم من 1-100 حرف.</value></data>
   <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>اختر JSON عام أو Microsoft Teams أو Slack أو Discord كتنسيق.</value></data>
   <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>لم يُعثر على Webhook.</value></data>
   <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>لم يُهيَّأ أي Webhook شخصي.</value></data>

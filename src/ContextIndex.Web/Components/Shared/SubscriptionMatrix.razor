@@ -1,0 +1,71 @@
+@using ContextIndex.Modules.Notifications
+@inject IStringLocalizer<SharedResource> L
+@* The subscription matrix of My notifications: one row per event type the user may receive (grouped), one column per channel.
+   Locked cells: "Required" (mandatory default channel, disabled checkbox) and "Not available to you" (channel reserved for
+   administrators, no checkbox). Pending changes override the stored value until saved. *@
+<div class="ci-myntf">
+<div class="ci-myntf-scroll" data-testid="myntf-matrix-region" tabindex="0" role="region" aria-label="@L["NtfSubscriptions"]">
+    <table class="ci-myntf-matrix" data-testid="myntf-matrix">
+        <thead>
+            <tr>
+                <th scope="col">@L["NtfEventType"]</th>
+                @foreach (var channel in View.Channels)
+                {
+                    <th scope="col">
+                        <span class="ci-cluster ci-myntf-col"><Icon Path="@NotificationUi.ChannelIcon(channel.Channel)" /> @NotificationUi.ChannelName(L, channel.Channel)</span>
+                        @if (channel.MinSeverity != ContextIndex.Core.Notifications.NotificationSeverities.Info)
+                        {
+                            <span class="ci-myntf-min">@L["NtfFromSeverity", MonitoringUi.SeverityName(L, channel.MinSeverity)]</span>
+                        }
+                        @if (channel.Allowed && (!channel.Configured || !channel.HasTarget))
+                        {
+                            <span class="ci-myntf-min">@(channel.Configured ? L["NtfNoTarget"] : L["NtfChannelOff"])</span>
+                        }
+                    </th>
+                }
+            </tr>
+        </thead>
+        @foreach (var group in NotificationGroups.All.Where(g => View.Types.Any(t => t.Group == g)))
+        {
+            <tbody>
+                <tr class="ci-myntf-group"><th scope="rowgroup" colspan="@(1 + View.Channels.Count)">@NotificationUi.GroupName(L, group)</th></tr>
+                @foreach (var row in View.Types.Where(t => t.Group == group))
+                {
+                    var name = NotificationUi.TypeName(L, row.Type);
+                    <tr data-testid="myntf-row" data-type="@row.Type">
+                        <th scope="row">@name</th>
+                        @foreach (var cell in row.Cells)
+                        {
+                            var key = (row.Type, cell.Channel);
+                            <td>
+                                @if (cell.Lock == SubscriptionLocks.ChannelNotAllowed)
+                                {
+                                    <span class="ci-myntf-na" title="@NotificationUi.LockText(L, cell.Lock)">–<span class="visually-hidden">@NotificationUi.LockText(L, cell.Lock)</span></span>
+                                }
+                                else
+                                {
+                                    <Checkbox Value="@(Pending.TryGetValue(key, out var chosen) ? chosen : cell.Subscribed)" ValueChanged="v => OnChange.InvokeAsync((row.Type, cell.Channel, v))"
+                                              Disabled="@(cell.Lock == SubscriptionLocks.Mandatory)" HideLabel="true"
+                                              Label="@L["NtfSubscribeNamed", name, NotificationUi.ChannelName(L, cell.Channel)]"
+                                              data-testid="@($"myntf-cell-{cell.Channel}")" />
+                                    @if (cell.Lock == SubscriptionLocks.Mandatory)
+                                    {
+                                        <span class="ci-myntf-lock">@L["NtfLockMandatory"]</span>
+                                    }
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        }
+    </table>
+</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MyNotificationsView View { get; set; } = default!;
+    /// <summary>Unsaved changes (type, channel) → subscribed.</summary>
+    [Parameter] public IReadOnlyDictionary<(string Type, string Channel), bool> Pending { get; set; } = new Dictionary<(string, string), bool>();
+    [Parameter] public EventCallback<(string Type, string Channel, bool Value)> OnChange { get; set; }
+}

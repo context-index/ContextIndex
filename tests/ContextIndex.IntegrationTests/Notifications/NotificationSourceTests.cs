@@ -1,0 +1,80 @@
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Notifications;
+using ContextIndex.Infrastructure.Notifications;
+using ContextIndex.Modules.Notifications;
+
+namespace ContextIndex.IntegrationTests.Notifications;
+
+/// <summary>Where events come from: security audit events and the AI model notifications for the model runtime.</summary>
+public sealed class NotificationSourceTests
+{
+    private sealed class Capture : INotificationPublisher
+    {
+        public List<NotificationEvent> Events { get; } = [];
+
+        public Task PublishAsync(NotificationEvent notification, CancellationToken cancellationToken = default)
+        {
+            Events.Add(notification);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public void Security_audit_events_become_notifications_without_audit_details()
+    {
+        var lockout = NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "alice", ActorId = "u1", Action = "login.locked-out", Success = false, Details = "secret details" })!;
+        Assert.Equal(NotificationEventTypes.SignInLockout, lockout.Type);
+        Assert.Equal(NotificationSeverity.Warning, lockout.Severity);
+        Assert.Equal("u1", lockout.UserId);
+        Assert.Equal(["alice"], lockout.Arguments);
+
+        var key = NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "bob", ActorId = "u2", Action = "apikey.created", Target = "cix_ab12 (ci)", Details = "projects: shop" })!;
+        Assert.Equal(NotificationEventTypes.ApiKeyCreated, key.Type);
+        Assert.Equal("u2", key.UserId);
+        Assert.DoesNotContain("shop", key.Body, StringComparison.Ordinal);
+
+        var change = NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "admin", Action = "user.updated", Target = "carol", Details = "enabled=False; role=Reader" })!;
+        Assert.Equal(NotificationEventTypes.AdminChange, change.Type);
+        Assert.Equal(["user.updated", "admin", "carol"], change.Arguments);
+        Assert.DoesNotContain("role=", change.Body, StringComparison.Ordinal);
+
+        var storage = NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "admin", Action = "project.storage.change-failed", Target = "shop", Success = false })!;
+        Assert.Equal(NotificationEventTypes.StorageChangeFailed, storage.Type);
+        Assert.Equal("shop", storage.ProjectId);
+
+        Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "alice", Action = "login.succeeded" }));
+        Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "admin", Action = "user.updated", Success = false }));
+        // Every mapped type exists in the catalog.
+        foreach (var type in new[] { lockout, key, change, storage }.Select(e => e.Type)) Assert.NotNull(NotificationCatalog.Find(type));
+    }
+
+    [Fact]
+    public async Task Ai_model_notifications_build_catalog_events_with_short_safe_texts()
+    {
+        var capture = new Capture();
+        IAiModelNotifications models = new AiModelNotifications(capture);
+        await models.ModelLoadedAsync("qwen3-4b-q4km", "Vulkan: NVIDIA RTX 4060", TestContext.Current.CancellationToken);
+        await models.ModelUnloadedAsync("qwen3-4b-q4km", "Replaced by gemma-3-4b", TestContext.Current.CancellationToken);
+        await models.ModelLoadFailedAsync("qwen3-4b-q4km", "unsupported architecture\nline two", TestContext.Current.CancellationToken);
+        await models.OutOfMemoryAsync("qwen3-8b-q4km", "CUDA0", 6_442_450_944, 4_294_967_296, TestContext.Current.CancellationToken);
+        await models.EnergySaveUnloadAsync("qwen3-4b-q4km", TimeSpan.FromMinutes(15), TestContext.Current.CancellationToken);
+        await models.DownloadFinishedAsync("qwen3-4b-q4km", 2_497_280_256, "u1", TestContext.Current.CancellationToken);
+        await models.DownloadFailedAsync("qwen3-4b-q4km", new string('x', 500), "u1", TestContext.Current.CancellationToken);
+        Assert.Equal(
+        [
+            NotificationEventTypes.AiModelLoaded, NotificationEventTypes.AiModelUnloaded, NotificationEventTypes.AiModelLoadFailed, NotificationEventTypes.AiModelOutOfMemory,
+            NotificationEventTypes.AiModelEnergySaveUnload, NotificationEventTypes.AiModelDownloadFinished, NotificationEventTypes.AiModelDownloadFailed,
+        ], capture.Events.Select(e => e.Type));
+        Assert.All(capture.Events, e =>
+        {
+            Assert.NotNull(NotificationCatalog.Find(e.Type));
+            Assert.Equal("/admin/ai-models", e.Link);
+            Assert.DoesNotContain('\n', e.Body);
+            Assert.True(e.Body.Length <= 200, e.Body);
+        });
+        Assert.Equal(NotificationSeverity.Critical, capture.Events[3].Severity);
+        Assert.Equal("6 GB needed, 4 GB free", capture.Events[3].Arguments[2]);
+        Assert.Equal("15", capture.Events[4].Arguments[1]);
+        Assert.Equal("u1", capture.Events[5].UserId);
+    }
+}

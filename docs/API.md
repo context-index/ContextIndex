@@ -343,6 +343,44 @@ manage the project, and always in exports):
 | `POST /api/v1/admin/monitoring/alerts/evaluate` | Evaluates the alert thresholds now; `NotificationList` (409 when monitoring is disabled) |
 | `POST /api/v1/admin/monitoring/retention/run` | Applies the monitoring retention now: `{minuteBuckets, hourlyBuckets, requestMinuteBuckets, requestHourlyBuckets, notifications, indexRuns, queryTexts}` (audited) |
 
+## Notifications
+
+Browser session only (API keys and OAuth tokens never); changes need `X-Requested-With: ContextIndex`. Channels, event types, permissions
+and security: [NOTIFICATIONS.md](NOTIFICATIONS.md). Secrets are **write-only**: requests may set them (`null` keeps, `""` removes), responses
+only say whether they are set; webhook URLs are never returned (only `display`: scheme, host and port).
+
+**Administrators** (`/api/v1/admin/notifications`; the role is re-checked on every request):
+
+| Endpoint | Response |
+|---|---|
+| `GET /api/v1/admin/notifications` | `NotificationAdminView` `{settings {enabled, publicBaseUrl, email {enabled, host, port, security (none, starttls, tls), userName, fromAddress, fromName}, telegram {enabled, botUsername}, webhooks {allowInternalTargets, allowHttp, allowPersonalWebhooks, timeoutSeconds}, delivery {dedupWindowMinutes, maxPerRecipientPerHour, maxAttempts, retentionDays}, channels {inapp/email/telegram/webhook: {allowUsers, minSeverity}}, types {typeId: {administratorsOnly, mandatory, channels}}}, hasSmtpPassword, hasTelegramToken, configuredBaseUrl, types [{id, group, typicalSeverity, administratorsOnly, administratorsOnlyByDefault, mandatory, defaultChannels, catalogDefaultChannels, scope}], webhooks [WebhookView], pendingDeliveries, failedDeliveries24h}` |
+| `PUT /api/v1/admin/notifications/settings` | body `{settings, smtpPassword?, telegramBotToken?}` → `NotificationAdminView` (validated: 400 with field keys such as `email.host`; audited as `notifications.settings-updated` / `notifications.secret-stored` without values) |
+| `POST /api/v1/admin/notifications/test/email` | body `{to?}` → `NotificationTestResult` `{success, error, deliveryId, detail}` (default recipient: the caller's own address) |
+| `POST /api/v1/admin/notifications/test/telegram` | body `{to?}` (chat id) → `NotificationTestResult` (`getMe` first; without a chat only the bot is checked, `detail` = `@bot`) |
+| `GET/POST /api/v1/admin/notifications/webhooks` | `[WebhookView]` / body `WebhookRequest` `{name, url, format (generic, teams, slack, discord), secretHeaderName, secretHeaderValue, signingKey, eventTypes ([] = all), minSeverity, language, enabled}` → 201 `WebhookView` `{id, name, display, format, secretHeaderName, hasSecretHeader, hasSigningKey, eventTypes, minSeverity, language, enabled, personal, createdAt, lastSuccessAt, lastFailureAt, lastError}`; 400 when the URL is not https (unless allowed), has user info, or resolves to an internal address (unless allowed) |
+| `PUT/DELETE /api/v1/admin/notifications/webhooks/{id}` | `WebhookView` (`url: null` keeps the stored URL) / 204 |
+| `POST /api/v1/admin/notifications/webhooks/{id}/test` | `NotificationTestResult` |
+| `GET /api/v1/admin/notifications/deliveries?status=&channel=&type=&userId=&limit=100&before=` | `DeliveryPage` `{items [{id, eventId, eventType, severity, channel, userId, userName, target, title, status (pending, sending, retrying, sent, failed, suppressed), attempts, lastError, createdAt, updatedAt, sentAt, nextAttemptAt, culture}], nextBeforeId, statusCounts (24 h)}` |
+| `POST /api/v1/admin/notifications/deliveries/{id}/retry` | `DeliveryView` (failed, suppressed or retrying rows; audited) |
+| `GET /api/v1/admin/notifications/telegram` | `[{userId, userName, chatId, verifiedAt, verifiedBy}]` |
+| `PUT /api/v1/admin/notifications/users/{userId}/telegram` | body `{chatId}` (`null` removes) → 204 (audited) |
+
+**Every signed-in user, for themselves only** (`/api/v1/account/notifications`):
+
+| Endpoint | Response |
+|---|---|
+| `GET /api/v1/account/notifications` | `MyNotificationsView` `{userId, email, isAdministrator, telegram {available, botUsername, connected, chatId, verifiedAt, verifiedBy, codeExpiresAt}, personalWebhooksAllowed, webhook, quietHoursStart, quietHoursEnd, timeZoneId, language, channels [{channel, allowed, configured, hasTarget, minSeverity}], types [{type, group, typicalSeverity, scope, cells [{channel, subscribed, default, lock (mandatory, channel-not-allowed)}]}]}` - only the types the caller may receive |
+| `PUT /api/v1/account/notifications/preferences` | body `[{type, channel, enabled}]` → `MyNotificationsView`; 403 for types reserved for administrators, 400 for unknown types, unavailable channels or turning off a mandatory channel |
+| `DELETE /api/v1/account/notifications/preferences` | back to the defaults → `MyNotificationsView` |
+| `PUT /api/v1/account/notifications/settings` | body `{quietHoursStart, quietHoursEnd (minutes after midnight), timeZoneId, language}` → `MyNotificationsView` |
+| `POST /api/v1/account/notifications/telegram/code` | `{code, botUsername, link, expiresAt}` (one-time code, 15 minutes) |
+| `POST /api/v1/account/notifications/telegram/verify` | `{view, error}` (looks for the code among the bot's recent messages now) |
+| `DELETE /api/v1/account/notifications/telegram` | `MyNotificationsView` |
+| `PUT/DELETE /api/v1/account/notifications/webhook` | personal webhook (`WebhookRequest`; 403 unless personal webhooks are allowed) → `MyNotificationsView` |
+| `POST /api/v1/account/notifications/test` | body `{channel}` → `NotificationTestResult` (to the caller's own target) |
+
+Personal in-app messages appear in `GET /api/v1/monitoring/notifications` for their recipient only (`personal: true`, `link`).
+
 ## OAuth 2.1 / OpenID Connect endpoints
 
 | Endpoint | Purpose |

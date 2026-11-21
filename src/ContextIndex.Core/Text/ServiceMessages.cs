@@ -350,13 +350,11 @@ public static class ServiceMessages
     // ------------------------------------------------------------------ notifications
     public const string NtfBaseUrlInvalid = "The public address must be an absolute http or https URL without a query.";
     public const string NtfSmtpSecurityInvalid = "Choose none, STARTTLS or TLS as the connection security.";
-    public const string NtfPortRange = "The port must be between 1 and 65535.";
     public const string NtfSmtpHostInvalid = "The SMTP server name is invalid.";
     public const string NtfSmtpHostRequired = "An SMTP server is required when e-mail is turned on.";
     public const string NtfSenderRequired = "A sender address is required when e-mail is turned on.";
     public const string NtfEmailAddressInvalid = "Enter a valid e-mail address.";
     public const string NtfTooLong = "At most {0} characters are allowed.";
-    public const string NtfRange = "The value must be between {0} and {1}.";
     public const string NtfTelegramBotNameInvalid = "The bot name may contain letters, digits and '_' only.";
     public const string NtfTelegramTokenInvalid = "The bot token has an unexpected format (expected 123456789:AA...).";
     public const string NtfTelegramTokenRequired = "A bot token is required when Telegram is turned on.";
@@ -372,7 +370,6 @@ public static class ServiceMessages
     public const string NtfWebhookHttpNotAllowed = "Plain http webhook URLs are not allowed; use https or ask an administrator to allow http.";
     public const string NtfWebhookUnresolvable = "The host {0} could not be resolved.";
     public const string NtfWebhookTargetBlocked = "The host {0} resolves to an internal address, and internal webhook targets are not allowed.";
-    public const string NtfWebhookNameRequired = "A name of 1-100 characters is required.";
     public const string NtfWebhookFormatInvalid = "Choose generic JSON, Microsoft Teams, Slack or Discord as the format.";
     public const string NtfWebhookNotFound = "The webhook was not found.";
     public const string NtfWebhookNotConfigured = "No personal webhook is configured.";

@@ -1,0 +1,29 @@
+@using ContextIndex.Modules.Notifications
+@* A "Send test" button of a notification channel with its result below (success or the sanitized error). The callback sends the
+   message and returns the result, or null when it failed before sending (the page reports that itself). *@
+<Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icon" OnClick="RunAsync" Loading="running" Disabled="Disabled" data-testid="@TestId">@ChildContent</Button>
+<TestOutcome Result="result" TestId="@(TestId + "-result")" />
+
+@code {
+    [Parameter, EditorRequired] public Func<Task<NotificationTestResult?>> OnTest { get; set; } = default!;
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private NotificationTestResult? result;
+    private bool running;
+
+    private async Task RunAsync()
+    {
+        running = true;
+        try
+        {
+            result = await OnTest();
+        }
+        finally
+        {
+            running = false;
+        }
+    }
+}

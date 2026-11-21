@@ -34,7 +34,7 @@ public sealed class WebhookManager(INotificationsDb db, INotificationSecretProte
         }
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
         var name = request.Name?.Trim() ?? "";
-        if (name.Length is < 1 or > 100 || name.Any(char.IsControl)) errors["name"] = [ServiceMessages.NtfWebhookNameRequired];
+        if (name.Length is < 1 or > 100 || name.Any(char.IsControl)) errors["name"] = [ServiceMessages.ApiKeyNameRequired];
         if (!WebhookFormats.IsValid(request.Format)) errors["format"] = [ServiceMessages.NtfWebhookFormatInvalid];
         if (!NotificationSeverities.IsValid(request.MinSeverity)) errors["minSeverity"] = [ServiceMessages.NtfSeverityInvalid];
         if (string.IsNullOrWhiteSpace(request.Language) || request.Language.Length > 8 || !request.Language.All(c => char.IsAsciiLetter(c) || c == '-'))

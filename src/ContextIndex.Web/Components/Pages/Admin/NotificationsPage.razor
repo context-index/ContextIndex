@@ -258,48 +258,7 @@
                     </div>
                 </Section>
                 <Section Title="@L["NtfTypeMatrix"]" Description="@L["NtfTypeMatrixHint"]">
-                    <div class="ci-ntf-scroll" tabindex="0" role="region" aria-label="@L["NtfTypeMatrix"]">
-                        <table class="ci-ntf-matrix" data-testid="ntf-type-matrix">
-                            <thead>
-                                <tr>
-                                    <th scope="col">@L["NtfEventType"]</th>
-                                    <th scope="col">@L["NtfAdminsOnly"]</th>
-                                    <th scope="col">@L["NtfMandatory"]</th>
-                                    @foreach (var channel in NotificationChannels.All)
-                                    {
-                                        <th scope="col"><span class="ci-cluster ci-ntf-col"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel)</span></th>
-                                    }
-                                </tr>
-                            </thead>
-                            @foreach (var group in NotificationGroups.All)
-                            {
-                                <tbody>
-                                    <tr class="ci-ntf-group"><th scope="rowgroup" colspan="@(3 + NotificationChannels.All.Count)">@NotificationUi.GroupName(L, group)</th></tr>
-                                    @foreach (var type in view.Types.Where(t => t.Group == group))
-                                    {
-                                        var row = rows[type.Id];
-                                        var name = NotificationUi.TypeName(L, type.Id);
-                                        <tr data-testid="ntf-type-row" data-type="@type.Id">
-                                            <th scope="row">
-                                                <span class="ci-ntf-type">@name</span>
-                                                <span class="ci-ntf-type-id ci-mono">@type.Id</span>
-                                            </th>
-                                            <td><Checkbox Switch="true" @bind-Value="row.AdministratorsOnly" Label="@L["NtfAdminsOnlyNamed", name]" HideLabel="true" data-testid="ntf-admin-only" /></td>
-                                            <td><Checkbox @bind-Value="row.Mandatory" Label="@L["NtfMandatoryNamed", name]" HideLabel="true" data-testid="ntf-mandatory" /></td>
-                                            @foreach (var channel in NotificationChannels.All)
-                                            {
-                                                <td>
-                                                    <Checkbox Value="@row.Channels.Contains(channel)" ValueChanged="v => Toggle(row.Channels, channel, v)"
-                                                              Label="@L["NtfDefaultNamed", name, NotificationUi.ChannelName(L, channel)]" HideLabel="true"
-                                                              data-testid="@($"ntf-default-{channel}")" />
-                                                </td>
-                                            }
-                                        </tr>
-                                    }
-                                </tbody>
-                            }
-                        </table>
-                    </div>
+                    <NotificationTypeMatrix Types="view.Types" Rows="rows" />
                 </Section>
                 <div class="ci-cluster">
                     <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveMatrixAsync" Loading="saving" data-testid="ntf-save-matrix">@L["Save"]</Button>
@@ -472,16 +431,9 @@
 </div>
 
 @code {
-    private sealed class TypeRow
-    {
-        public bool AdministratorsOnly { get; set; }
-        public bool Mandatory { get; set; }
-        public HashSet<string> Channels { get; set; } = new(StringComparer.Ordinal);
-    }
-
     private NotificationAdminView? view;
     private NotificationSettings? form;
-    private readonly Dictionary<string, TypeRow> rows = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, NotificationTypeRow> rows = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ChannelPolicy> channels = new(StringComparer.Ordinal);
     private readonly Dictionary<string, NotificationTestResult> results = new(StringComparer.Ordinal);
     private IReadOnlyList<TelegramRecipientView> recipients = [];
@@ -554,7 +506,7 @@
         removeSmtpPassword = removeTelegramToken = false;
         rows.Clear();
         foreach (var type in loaded.Types)
-            rows[type.Id] = new TypeRow { AdministratorsOnly = type.AdministratorsOnly, Mandatory = type.Mandatory, Channels = new HashSet<string>(type.DefaultChannels, StringComparer.Ordinal) };
+            rows[type.Id] = new NotificationTypeRow { AdministratorsOnly = type.AdministratorsOnly, Mandatory = type.Mandatory, Channels = new HashSet<string>(type.DefaultChannels, StringComparer.Ordinal) };
         channels.Clear();
         foreach (var channel in NotificationChannels.All)
         {
@@ -649,7 +601,7 @@
     private void ResetMatrix()
     {
         foreach (var type in NotificationCatalog.All)
-            rows[type.Id] = new TypeRow { AdministratorsOnly = type.AdministratorsOnly, Channels = new HashSet<string>(type.DefaultChannels, StringComparer.Ordinal) };
+            rows[type.Id] = new NotificationTypeRow { AdministratorsOnly = type.AdministratorsOnly, Channels = new HashSet<string>(type.DefaultChannels, StringComparer.Ordinal) };
         foreach (var channel in NotificationChannels.All) channels[channel] = NotificationSettings.DefaultChannelPolicy(channel);
     }
 

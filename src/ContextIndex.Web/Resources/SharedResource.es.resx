@@ -3946,13 +3946,11 @@
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Cambiado por {1}: {2}</value></data>
   <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>La dirección pública debe ser una URL http o https absoluta sin cadena de consulta.</value></data>
   <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Elija ninguna, STARTTLS o TLS como seguridad de la conexión.</value></data>
-  <data name="Svc_NtfPortRange" xml:space="preserve"><value>El puerto debe estar entre 1 y 65535.</value></data>
   <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>El nombre del servidor SMTP no es válido.</value></data>
   <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>Se requiere un servidor SMTP cuando el correo electrónico está activado.</value></data>
   <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>Se requiere una dirección de remitente cuando el correo electrónico está activado.</value></data>
   <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Introduzca una dirección de correo electrónico válida.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>Se permiten como máximo {0} caracteres.</value></data>
-  <data name="Svc_NtfRange" xml:space="preserve"><value>El valor debe estar entre {0} y {1}.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>El nombre del bot solo puede contener letras, dígitos y '_'.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>El token del bot tiene un formato inesperado (se esperaba 123456789:AA...).</value></data>
   <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Se requiere un token de bot cuando Telegram está activado.</value></data>
@@ -3968,7 +3966,6 @@
   <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>No se permiten URL de webhook con http sin cifrar; use https o pida a un administrador que permita http.</value></data>
   <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>No se pudo resolver el host {0}.</value></data>
   <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>El host {0} se resuelve en una dirección interna y no se permiten destinos de webhook internos.</value></data>
-  <data name="Svc_NtfWebhookNameRequired" xml:space="preserve"><value>Se requiere un nombre de 1 a 100 caracteres.</value></data>
   <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>Elija JSON genérico, Microsoft Teams, Slack o Discord como formato.</value></data>
   <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>No se encontró el webhook.</value></data>
   <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>No hay ningún webhook personal configurado.</value></data>

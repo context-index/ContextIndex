@@ -47,10 +47,9 @@
                     {
                         <p class="ci-mono ci-break">@view.Email</p>
                         <p class="ci-help">@L["NtfEmailFromProfile"]</p>
-                        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Mail" OnClick="@(() => TestAsync("email"))" Loading="@(testing == "email")"
-                                Disabled="@(!Channel("email").Allowed)" data-testid="myntf-test-email">@L["NtfSendTest"]</Button>
+                        <NotificationTestButton Icon="@Icons.Mail" OnTest="@(() => TestAsync("email"))" Disabled="@(!Channel("email").Allowed)" TestId="myntf-test-email">@L["NtfSendTest"]</NotificationTestButton>
                     }
-                    <TestOutcome Result="@(results.GetValueOrDefault("email"))" TestId="myntf-test-email-result" />
+                    
                 </Card>
 
                 <Card Class="ci-myntf-target" data-testid="myntf-telegram">
@@ -63,11 +62,10 @@
                     {
                         <p><StatusChip Kind="StatusKind.Success" Label="@L["NtfTelegramConnected"]" /> <span class="ci-mono ci-small">@view.Telegram.ChatId</span></p>
                         <div class="ci-cluster">
-                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Send" OnClick="@(() => TestAsync("telegram"))" Loading="@(testing == "telegram")"
-                                    data-testid="myntf-test-telegram">@L["NtfSendTest"]</Button>
+                            <NotificationTestButton Icon="@Icons.Send" OnTest="@(() => TestAsync("telegram"))" TestId="myntf-test-telegram">@L["NtfSendTest"]</NotificationTestButton>
                             <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Close" OnClick="DisconnectTelegramAsync">@L["NtfDisconnect"]</Button>
                         </div>
-                        <TestOutcome Result="@(results.GetValueOrDefault("telegram"))" TestId="myntf-test-telegram-result" />
+                        
                     }
                     else if (pendingCode is not null)
                     {
@@ -99,12 +97,11 @@
                         {
                             <p class="ci-mono ci-small ci-break">@hook.Name · @hook.Display · @NotificationUi.FormatName(L, hook.Format)</p>
                             <div class="ci-cluster">
-                                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Send" OnClick="@(() => TestAsync("webhook"))" Loading="@(testing == "webhook")"
-                                        data-testid="myntf-test-webhook">@L["NtfSendTest"]</Button>
+                                <NotificationTestButton Icon="@Icons.Send" OnTest="@(() => TestAsync("webhook"))" TestId="myntf-test-webhook">@L["NtfSendTest"]</NotificationTestButton>
                                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Edit" OnClick="EditWebhook">@L["Edit"]</Button>
                                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="DeleteWebhookAsync">@L["Delete"]</Button>
                             </div>
-                            <TestOutcome Result="@(results.GetValueOrDefault("webhook"))" TestId="myntf-test-webhook-result" />
+                            
                         }
                         else
                         {
@@ -134,9 +131,8 @@
                 <Card Class="ci-myntf-target" data-testid="myntf-inapp">
                     <div class="ci-cluster"><Icon Path="@Icons.Bell" /> <strong>@L["NtfChannel_inapp"]</strong></div>
                     <p class="ci-small">@L["NtfInAppHint"]</p>
-                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Bell" OnClick="@(() => TestAsync("inapp"))" Loading="@(testing == "inapp")"
-                            data-testid="myntf-test-inapp">@L["NtfSendTest"]</Button>
-                    <TestOutcome Result="@(results.GetValueOrDefault("inapp"))" TestId="myntf-test-inapp-result" />
+                    <NotificationTestButton Icon="@Icons.Bell" OnTest="@(() => TestAsync("inapp"))" TestId="myntf-test-inapp">@L["NtfSendTest"]</NotificationTestButton>
+                    
                 </Card>
             </div>
         </Section>
@@ -147,63 +143,7 @@
             </Actions>
             <ChildContent>
                 <ErrorSummary Issues="PreferenceIssues" Attempt="ValidationAttempt" />
-                <div class="ci-myntf-scroll" tabindex="0" role="region" aria-label="@L["NtfSubscriptions"]">
-                    <table class="ci-myntf-matrix" data-testid="myntf-matrix">
-                        <thead>
-                            <tr>
-                                <th scope="col">@L["NtfEventType"]</th>
-                                @foreach (var channel in view.Channels)
-                                {
-                                    <th scope="col">
-                                        <span class="ci-cluster ci-myntf-col"><Icon Path="@NotificationUi.ChannelIcon(channel.Channel)" /> @NotificationUi.ChannelName(L, channel.Channel)</span>
-                                        @if (channel.MinSeverity != ContextIndex.Core.Notifications.NotificationSeverities.Info)
-                                        {
-                                            <span class="ci-myntf-min">@L["NtfFromSeverity", MonitoringUi.SeverityName(L, channel.MinSeverity)]</span>
-                                        }
-                                        @if (channel.Allowed && (!channel.Configured || !channel.HasTarget))
-                                        {
-                                            <span class="ci-myntf-min">@(channel.Configured ? L["NtfNoTarget"] : L["NtfChannelOff"])</span>
-                                        }
-                                    </th>
-                                }
-                            </tr>
-                        </thead>
-                        @foreach (var group in NotificationGroups.All.Where(g => view.Types.Any(t => t.Group == g)))
-                        {
-                            <tbody>
-                                <tr class="ci-myntf-group"><th scope="rowgroup" colspan="@(1 + view.Channels.Count)">@NotificationUi.GroupName(L, group)</th></tr>
-                                @foreach (var row in view.Types.Where(t => t.Group == group))
-                                {
-                                    var name = NotificationUi.TypeName(L, row.Type);
-                                    <tr data-testid="myntf-row" data-type="@row.Type">
-                                        <th scope="row">@name</th>
-                                        @foreach (var cell in row.Cells)
-                                        {
-                                            var key = (row.Type, cell.Channel);
-                                            <td>
-                                                @if (cell.Lock == SubscriptionLocks.ChannelNotAllowed)
-                                                {
-                                                    <span class="ci-myntf-na" title="@NotificationUi.LockText(L, cell.Lock)">–<span class="visually-hidden">@NotificationUi.LockText(L, cell.Lock)</span></span>
-                                                }
-                                                else
-                                                {
-                                                    <Checkbox Value="@(pending.TryGetValue(key, out var chosen) ? chosen : cell.Subscribed)" ValueChanged="v => Change(row.Type, cell.Channel, v)"
-                                                              Disabled="@(cell.Lock == SubscriptionLocks.Mandatory)" HideLabel="true"
-                                                              Label="@L["NtfSubscribeNamed", name, NotificationUi.ChannelName(L, cell.Channel)]"
-                                                              data-testid="@($"myntf-cell-{cell.Channel}")" />
-                                                    @if (cell.Lock == SubscriptionLocks.Mandatory)
-                                                    {
-                                                        <span class="ci-myntf-lock">@L["NtfLockMandatory"]</span>
-                                                    }
-                                                }
-                                            </td>
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                        }
-                    </table>
-                </div>
+                <SubscriptionMatrix View="view" Pending="pending" OnChange="Change" />
                 <div class="ci-cluster">
                     <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SavePreferencesAsync" Loading="saving" data-testid="myntf-save">@L["Save"]</Button>
                     @if (pending.Count > 0)
@@ -244,7 +184,6 @@
     private MyNotificationsView? view;
     private TelegramCode? pendingCode;
     private readonly Dictionary<(string Type, string Channel), bool> pending = new();
-    private readonly Dictionary<string, NotificationTestResult> results = new(StringComparer.Ordinal);
     private bool loadFailed;
     private bool saving;
     private string? testing;
@@ -306,8 +245,9 @@
         new ValidationField("url", L["NtfWebhookUrl"], "myntf-hook-url"),
         new ValidationField("secret", L["NtfSigningKey"], "myntf-hook-key"));
 
-    private void Change(string type, string channel, bool value)
+    private void Change((string Type, string Channel, bool Value) change)
     {
+        var (type, channel, value) = change;
         var cell = view!.Types.First(t => t.Type == type).Cells.First(c => c.Channel == channel);
         if (value == cell.Subscribed) pending.Remove((type, channel));
         else pending[(type, channel)] = value;
@@ -352,18 +292,17 @@
         testing = null;
     }
 
-    private async Task TestAsync(string channel)
+    private async Task<NotificationTestResult?> TestAsync(string channel)
     {
-        testing = channel;
+        NotificationTestResult? result = null;
         await TryAsync(async () =>
         {
-            var result = await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SendTestAsync(scope, channel, ct));
-            results[channel] = result;
+            result = await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SendTestAsync(scope, channel, ct));
             announcement = result.Success ? L["NtfTestSent"] : L["NtfTestFailedMessage", result.Error ?? "–"];
             if (result.Success) Toast.Success(L["NtfTestSent"]);
             else Toast.Error(L["NtfTestFailedMessage", result.Error ?? "–"]);
         });
-        testing = null;
+        return result;
     }
 
     private async Task CreateCodeAsync()

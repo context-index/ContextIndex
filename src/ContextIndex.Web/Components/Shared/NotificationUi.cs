@@ -4,6 +4,14 @@ using Microsoft.Extensions.Localization;
 
 namespace ContextIndex.Web.Components.Shared;
 
+/// <summary>An editable row of the event type matrix (Administration → Notifications).</summary>
+public sealed class NotificationTypeRow
+{
+    public bool AdministratorsOnly { get; set; }
+    public bool Mandatory { get; set; }
+    public HashSet<string> Channels { get; set; } = new(StringComparer.Ordinal);
+}
+
 /// <summary>Localized names and icons of the notification pages (Administration → Notifications, My notifications).</summary>
 public static class NotificationUi
 {

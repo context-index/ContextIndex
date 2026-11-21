@@ -97,7 +97,7 @@ public sealed class MyNotificationsService(
     public async Task<MyNotificationsView> SavePreferencesAsync(AccessScope scope, IReadOnlyList<PreferenceChange> changes, CancellationToken cancellationToken)
     {
         var userId = RequireUser(scope);
-        if (changes.Count > 1000) throw new ValidationException(new Dictionary<string, string[]> { ["preferences"] = [ServiceMessages.Format(ServiceMessages.NtfRange, 0, 1000)] });
+        if (changes.Count > 1000) throw new ValidationException(new Dictionary<string, string[]> { ["preferences"] = [ServiceMessages.Format(ServiceMessages.ChatRange, 0, 1000)] });
         var settings = await settingsStore.GetAsync(cancellationToken);
         var recipient = NotificationRecipient.From(scope);
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);

@@ -257,6 +257,13 @@ Runtime settings (administrators, `GET/PUT /api/v1/admin/monitoring/settings`, s
 | `slowRequestWarningMs` | `3000` | P95 latency warning in the analytics responses. |
 | `staleIndexHours` | `72` | Scheduled/watched projects without a successful run for this long are reported as stale. |
 
+## Notifications
+
+`ContextIndex:Notifications`: `Enabled` (default `true`; `false` drops all events), `TelegramApiBaseUrl` (a self-hosted Telegram Bot API
+server; default `https://api.telegram.org`), `DispatchIntervalSeconds` (default 5). Channels, defaults and the delivery rules are set in
+the UI (Administration → Notifications) and stored in the database; links in messages use `ContextIndex:PublicBaseUrl` unless the settings
+name another address. See [NOTIFICATIONS.md](NOTIFICATIONS.md).
+
 ## Embeddings
 
 The default profile uses the built-in ONNX model `multilingual-e5-small` (download once under **Administration → Embedding

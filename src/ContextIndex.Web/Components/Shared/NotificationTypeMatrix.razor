@@ -1,0 +1,59 @@
+@using ContextIndex.Modules.Notifications
+@inject IStringLocalizer<SharedResource> L
+@* The event type matrix of Administration → Notifications: per type (grouped) the audience (administrators only), mandatory and
+   the default channels. Edits the given rows in place; the page saves them. *@
+<div class="ci-ntf">
+<div class="ci-ntf-scroll" tabindex="0" role="region" aria-label="@L["NtfTypeMatrix"]">
+    <table class="ci-ntf-matrix" data-testid="ntf-type-matrix">
+        <thead>
+            <tr>
+                <th scope="col">@L["NtfEventType"]</th>
+                <th scope="col">@L["NtfAdminsOnly"]</th>
+                <th scope="col">@L["NtfMandatory"]</th>
+                @foreach (var channel in NotificationChannels.All)
+                {
+                    <th scope="col"><span class="ci-cluster ci-ntf-col"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel)</span></th>
+                }
+            </tr>
+        </thead>
+        @foreach (var group in NotificationGroups.All)
+        {
+            <tbody>
+                <tr class="ci-ntf-group"><th scope="rowgroup" colspan="@(3 + NotificationChannels.All.Count)">@NotificationUi.GroupName(L, group)</th></tr>
+                @foreach (var type in Types.Where(t => t.Group == group))
+                {
+                    var row = Rows[type.Id];
+                    var name = NotificationUi.TypeName(L, type.Id);
+                    <tr data-testid="ntf-type-row" data-type="@type.Id">
+                        <th scope="row">
+                            <span class="ci-ntf-type">@name</span>
+                            <span class="ci-ntf-type-id ci-mono">@type.Id</span>
+                        </th>
+                        <td><Checkbox Switch="true" @bind-Value="row.AdministratorsOnly" Label="@L["NtfAdminsOnlyNamed", name]" HideLabel="true" data-testid="ntf-admin-only" /></td>
+                        <td><Checkbox @bind-Value="row.Mandatory" Label="@L["NtfMandatoryNamed", name]" HideLabel="true" data-testid="ntf-mandatory" /></td>
+                        @foreach (var channel in NotificationChannels.All)
+                        {
+                            <td>
+                                <Checkbox Value="@row.Channels.Contains(channel)" ValueChanged="v => Toggle(row.Channels, channel, v)"
+                                          Label="@L["NtfDefaultNamed", name, NotificationUi.ChannelName(L, channel)]" HideLabel="true"
+                                          data-testid="@($"ntf-default-{channel}")" />
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        }
+    </table>
+</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<NotificationTypeView> Types { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, NotificationTypeRow> Rows { get; set; } = new Dictionary<string, NotificationTypeRow>();
+
+    private static void Toggle(HashSet<string> set, string value, bool on)
+    {
+        if (on) set.Add(value);
+        else set.Remove(value);
+    }
+}

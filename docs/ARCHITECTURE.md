@@ -16,6 +16,7 @@ src/
   ContextIndex.Modules.Reports      Usage metrics, statistics, HTML/PDF reports
   ContextIndex.Modules.Monitoring   Resource monitor, request/MCP analytics, indexing logs, quality, alerts (OBSERVABILITY.md)
   ContextIndex.Modules.Chat         AI chat: conversations, RAG pipeline (retrieval via search, citations), shared model runtime, catalog (CHAT.md)
+  ContextIndex.Modules.Notifications  Notifications: event catalog, subscriptions and permissions, outbox dispatcher, e-mail/Telegram/webhook/in-app (NOTIFICATIONS.md)
   ContextIndex.Infrastructure       EF Core context, settings, events, Git, connectors, embedding providers, plugins
   ContextIndex.Infrastructure.Sqlite      SQLite knowledge store (FTS5, SIMD vectors) + migrations
   ContextIndex.Infrastructure.PostgreSql  PostgreSQL knowledge store (tsvector, pgvector HNSW) + migrations
@@ -86,7 +87,7 @@ index in parallel (two runs by default).
 
 ## Hosts and background work
 
-The web host runs the indexing coordinator (durable queue persisted as runs, coalescing, interval scheduler, debounced file-system
+The web host also runs the notification dispatcher (durable outbox `ci_notification_deliveries`, retries with backoff; [NOTIFICATIONS.md](NOTIFICATIONS.md)). The web host runs the indexing coordinator (durable queue persisted as runs, coalescing, interval scheduler, debounced file-system
 watchers, startup recovery of interrupted runs), the usage-metrics flusher and daily retention maintenance. The CLI and stdio
 MCP server compose the same modules without background scheduling.
 

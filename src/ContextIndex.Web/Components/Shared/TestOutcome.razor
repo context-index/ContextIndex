@@ -4,23 +4,21 @@
 @if (Result is { } result)
 {
     <div role="status" data-testid="@TestId" data-success="@(result.Success ? "true" : "false")">
-        @if (result.Success)
-        {
-            <Callout Tone="Tone.Success" Dense="true" Icon="@Icons.Check">
-                @(Label is null ? "" : Label + ": ")@(result.DeliveryId is null ? L["NtfTestBotOk", result.Detail ?? "–"] : L["NtfTestSent"])
-            </Callout>
-        }
-        else
-        {
-            <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle">
-                @(Label is null ? "" : Label + ": ")@L["NtfTestFailedMessage", result.Error ?? "–"]
-            </Callout>
-        }
+        <Callout Tone="@(result.Success ? Tone.Success : Tone.Error)" Dense="true" Icon="@(result.Success ? Icons.Check : Icons.ErrorCircle)">@Text(result)</Callout>
     </div>
 }
 
 @code {
     [Parameter] public NotificationTestResult? Result { get; set; }
+    /// <summary>Optional name of the target (shown before the result).</summary>
     [Parameter] public string? Label { get; set; }
     [Parameter] public string? TestId { get; set; }
+
+    private string Text(NotificationTestResult result)
+    {
+        string text = result.Success
+            ? result.DeliveryId is null ? L["NtfTestBotOk", result.Detail ?? "–"] : L["NtfTestSent"]
+            : L["NtfTestFailedMessage", result.Error ?? "–"];
+        return Label is null ? text : Label + ": " + text;
+    }
 }

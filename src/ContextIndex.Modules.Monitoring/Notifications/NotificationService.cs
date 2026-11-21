@@ -104,7 +104,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
             await publisher.PublishAsync(new NotificationEvent
             {
                 Type = kind, Severity = NotificationSeverities.Parse(severity), Title = title, Body = message, Arguments = arguments ?? [], ProjectId = projectId,
-                Link = LinkFor(kind, projectId), DedupKey = key, ShownInBell = true,
+                Link = LinkFor(kind, projectId), DedupKey = key + "|" + severity, ShownInBell = true,
             }, cancellationToken);
     }
 

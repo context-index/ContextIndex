@@ -137,7 +137,7 @@ public sealed class NotificationSettings
         Email.FromName = string.IsNullOrWhiteSpace(Email.FromName) ? "ContextIndex" : Email.FromName.Trim();
         Email.Security = (Email.Security ?? "").Trim().ToLowerInvariant();
         if (!SmtpSecurityModes.IsValid(Email.Security)) Fail("email.security", ServiceMessages.NtfSmtpSecurityInvalid);
-        if (Email.Port is < 1 or > 65535) Fail("email.port", ServiceMessages.NtfPortRange);
+        if (Email.Port is < 1 or > 65535) Fail("email.port", ServiceMessages.ConnectorPortRange);
         if (Email.Host is { Length: > 255 } || (Email.Host is not null && Email.Host.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))))
             Fail("email.host", ServiceMessages.NtfSmtpHostInvalid);
         if (Email.UserName is { Length: > 256 }) Fail("email.userName", ServiceMessages.Format(ServiceMessages.NtfTooLong, 256));
@@ -155,13 +155,13 @@ public sealed class NotificationSettings
             Fail("telegram.botUsername", ServiceMessages.NtfTelegramBotNameInvalid);
 
         Webhooks ??= new WebhookPolicySettings();
-        if (Webhooks.TimeoutSeconds is < 2 or > 60) Fail("webhooks.timeoutSeconds", ServiceMessages.Format(ServiceMessages.NtfRange, 2, 60));
+        if (Webhooks.TimeoutSeconds is < 2 or > 60) Fail("webhooks.timeoutSeconds", ServiceMessages.Format(ServiceMessages.ChatRange, 2, 60));
 
         Delivery ??= new DeliverySettings();
-        if (Delivery.DedupWindowMinutes is < 0 or > 10080) Fail("delivery.dedupWindowMinutes", ServiceMessages.Format(ServiceMessages.NtfRange, 0, 10080));
-        if (Delivery.MaxPerRecipientPerHour is < 1 or > 1000) Fail("delivery.maxPerRecipientPerHour", ServiceMessages.Format(ServiceMessages.NtfRange, 1, 1000));
-        if (Delivery.MaxAttempts is < 1 or > 12) Fail("delivery.maxAttempts", ServiceMessages.Format(ServiceMessages.NtfRange, 1, 12));
-        if (Delivery.RetentionDays is < 1 or > 365) Fail("delivery.retentionDays", ServiceMessages.Format(ServiceMessages.NtfRange, 1, 365));
+        if (Delivery.DedupWindowMinutes is < 0 or > 10080) Fail("delivery.dedupWindowMinutes", ServiceMessages.Format(ServiceMessages.ChatRange, 0, 10080));
+        if (Delivery.MaxPerRecipientPerHour is < 1 or > 1000) Fail("delivery.maxPerRecipientPerHour", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 1000));
+        if (Delivery.MaxAttempts is < 1 or > 12) Fail("delivery.maxAttempts", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 12));
+        if (Delivery.RetentionDays is < 1 or > 365) Fail("delivery.retentionDays", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 365));
 
         Channels = new Dictionary<string, ChannelPolicy>(Channels ?? [], StringComparer.Ordinal);
         foreach (var (channel, policy) in Channels)

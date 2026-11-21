@@ -3946,13 +3946,11 @@
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Değiştiren: {1} – {2}</value></data>
   <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>Genel adres, sorgu içermeyen mutlak bir http veya https URL'si olmalıdır.</value></data>
   <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Bağlantı güvenliği olarak yok, STARTTLS veya TLS seçin.</value></data>
-  <data name="Svc_NtfPortRange" xml:space="preserve"><value>Bağlantı noktası 1 ile 65535 arasında olmalıdır.</value></data>
   <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>SMTP sunucu adı geçersiz.</value></data>
   <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>E-posta açıkken bir SMTP sunucusu gereklidir.</value></data>
   <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>E-posta açıkken bir gönderen adresi gereklidir.</value></data>
   <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Geçerli bir e-posta adresi girin.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>En fazla {0} karaktere izin verilir.</value></data>
-  <data name="Svc_NtfRange" xml:space="preserve"><value>Değer {0} ile {1} arasında olmalıdır.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Bot adı yalnızca harf, rakam ve '_' içerebilir.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Bot belirteci beklenmeyen bir biçimde (beklenen: 123456789:AA...).</value></data>
   <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Telegram açıkken bir bot belirteci gereklidir.</value></data>
@@ -3968,7 +3966,6 @@
   <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>Düz http webhook URL'lerine izin verilmez; https kullanın veya bir yöneticiden http'ye izin vermesini isteyin.</value></data>
   <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>Ana bilgisayar çözümlenemedi: {0}.</value></data>
   <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>Ana bilgisayar {0} dahili bir adrese çözümleniyor ve dahili webhook hedeflerine izin verilmiyor.</value></data>
-  <data name="Svc_NtfWebhookNameRequired" xml:space="preserve"><value>1-100 karakter uzunluğunda bir ad gereklidir.</value></data>
   <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>Biçim olarak genel JSON, Microsoft Teams, Slack veya Discord seçin.</value></data>
   <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>Webhook bulunamadı.</value></data>
   <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>Yapılandırılmış kişisel webhook yok.</value></data>

@@ -3946,13 +3946,11 @@
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Αλλαγή από {1}: {2}</value></data>
   <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>Η δημόσια διεύθυνση πρέπει να είναι απόλυτη διεύθυνση URL http ή https χωρίς παραμέτρους ερωτήματος.</value></data>
   <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Επιλέξτε καμία, STARTTLS ή TLS ως ασφάλεια σύνδεσης.</value></data>
-  <data name="Svc_NtfPortRange" xml:space="preserve"><value>Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</value></data>
   <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>Το όνομα του διακομιστή SMTP δεν είναι έγκυρο.</value></data>
   <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>Απαιτείται διακομιστής SMTP όταν το e-mail είναι ενεργοποιημένο.</value></data>
   <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>Απαιτείται διεύθυνση αποστολέα όταν το e-mail είναι ενεργοποιημένο.</value></data>
   <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Εισαγάγετε μια έγκυρη διεύθυνση e-mail.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>Επιτρέπονται το πολύ {0} χαρακτήρες.</value></data>
-  <data name="Svc_NtfRange" xml:space="preserve"><value>Η τιμή πρέπει να είναι μεταξύ {0} και {1}.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Το όνομα του bot μπορεί να περιέχει μόνο γράμματα, ψηφία και '_'.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Το token του bot έχει μη αναμενόμενη μορφή (αναμενόταν 123456789:AA...).</value></data>
   <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Απαιτείται token του bot όταν το Telegram είναι ενεργοποιημένο.</value></data>
@@ -3968,7 +3966,6 @@
   <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποιήστε https ή ζητήστε από έναν διαχειριστή να επιτρέψει το http.</value></data>
   <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>Δεν ήταν δυνατή η επίλυση του host {0}.</value></data>
   <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>Ο host {0} αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</value></data>
-  <data name="Svc_NtfWebhookNameRequired" xml:space="preserve"><value>Απαιτείται όνομα 1-100 χαρακτήρων.</value></data>
   <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>Επιλέξτε γενικό JSON, Microsoft Teams, Slack ή Discord ως μορφή.</value></data>
   <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>Το webhook δεν βρέθηκε.</value></data>
   <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>Δεν έχει ρυθμιστεί προσωπικό webhook.</value></data>

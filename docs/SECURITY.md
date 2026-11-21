@@ -238,6 +238,19 @@ administrator approves one exact package, either in the configuration (`Approved
 - **Source attribution:** every answer paragraph shows whether it is supported by project passages, web results or memory notes - or only
   by the model's knowledge ("not verified"); citations of sources that were not given to the model are flagged and never count.
 
+## Notifications
+
+Details: [NOTIFICATIONS.md](NOTIFICATIONS.md#security).
+
+- Webhook targets are checked against an SSRF guard (https only by default; no loopback, private, link-local, CGNAT or documentation
+  addresses unless an administrator allows internal targets; never unspecified, multicast or broadcast) when saved, before every request
+  and on the connected address itself; no redirects, no proxy, a timeout and a 64 KiB response limit.
+- SMTP password, Telegram bot token, webhook URLs, secret headers and signing keys are encrypted with the Data Protection key ring,
+  write-only in UI and API, never logged, stripped from delivery errors, and changed with an audit entry without the value.
+- Who receives what is decided on the server: users only get types an administrator opened to them, and only events about projects they
+  can read or about themselves; reserved channels and mandatory types are enforced in the service. Messages never contain project
+  content or secrets. Webhook receivers can verify the `X-ContextIndex-Signature` HMAC-SHA256.
+
 ## Security test coverage
 
 Regression tests per area (integration tests in `tests/ContextIndex.IntegrationTests` unless noted):
