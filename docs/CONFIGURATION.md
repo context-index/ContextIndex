@@ -27,7 +27,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `Database:ConnectionString` | SQLite file in data dir | Management database; required for PostgreSQL. Keep it in environment variables or a secret store. |
 | `Database:Migrations:AutomaticUpgrade` | `Safe` | Who upgrades an existing database: `Safe` (web host upgrades SQLite after a verified backup, refuses PostgreSQL until `contextindex migrate --confirm-backup`), `Always` (also PostgreSQL; backups are the operator's responsibility), `Never` (only `contextindex migrate`). Also `BackupDirectory` (`<data>/backups`) and `LockTimeoutSeconds` (`120`). See [UPGRADING.md](UPGRADING.md#migration-policy). |
 | `Updates:*` | check off until enabled in the UI | Optional update check against GitHub Releases: `Allowed` (`true`; `false` disables checks and downloads), `Repository`, `ApiBaseUrl`, `AllowedDownloadHosts`, `MaxDownloadBytes`, `DownloadDirectory`. See [UPDATES.md](UPDATES.md). |
-| `Storage:*` | see [DATABASE.md](DATABASE.md#configuration) | Per-project databases: `AllowSharedStorage` (compatibility mode), `SqliteDirectory`, `MaxOpenDatabases`, `IdleCloseMinutes`, `PostgresMaxPoolSizePerDatabase`, `FederatedQueryConcurrency`, `ProjectQueryTimeoutSeconds`, `CatalogRefreshSeconds`. The PostgreSQL connection of project databases is configured in the UI (*Administration → Database connections*), not in settings files. |
+| `Storage:*` | see [DATABASE.md](DATABASE.md#configuration) | Per-project databases: `AllowSharedStorage` (compatibility mode), `SqliteDirectory`, `MaxOpenDatabases`, `IdleCloseMinutes`, `VectorCacheIdleMinutes` (15: in-memory SQLite vectors dropped after this many minutes without semantic search), `LargeSqliteProjectChunks` (50000) and `LargeSqliteProjectSizeMb` (1024: PostgreSQL + pgvector recommended above, 0 = off), `PostgresMaxPoolSizePerDatabase`, `FederatedQueryConcurrency`, `ProjectQueryTimeoutSeconds`, `CatalogRefreshSeconds`. The PostgreSQL connection of project databases is configured in the UI (*Administration → Database connections*), not in settings files. |
 | `Plugins:Enabled` | `false` | Master switch for external plugins (deployment decision; not switchable in the UI). See [PLUGINS.md](PLUGINS.md). |
 | `Plugins:Directory` | `<data>/plugins` | Where plugins are discovered (relative paths are resolved against the data directory). Symbolic links and junctions are not followed. |
 | `Plugins:MaxPackageSizeMegabytes` | `64` | Largest plugin package (`.cipkg`) accepted for upload (1-512). |
@@ -101,6 +101,31 @@ Indexing defaults (mode, interval, startup indexing, watch debounce, retries), d
 exclusion patterns (gitignore syntax), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
 retention (usage metrics, audit, diagnostics). Query text is **not** recorded in usage metrics unless enabled (then it is cleared
 after the monitoring setting `queryTextRetentionDays`). Monitoring has its own runtime settings, see [Monitoring](#monitoring).
+
+### Indexing CPU limit
+
+**Settings → Indexing CPU limit** (`indexingMaxCpuPercent`, 10–100 %, default **50 %**) is the share of all logical processors
+that background indexing may keep busy — together, for all projects and runs of the process. The field shows what the share
+means on the server ("12 of 24 processor threads"). It covers the CPU-heavy indexing stages: decoding, analyzing, chunking and
+storing changed files (including the full-text index), linking, corpus (code) analysis with Roslyn, hashing Git working trees,
+tokenizing and embedding passages. Each stage takes slots of one process-wide budget, so two runs in parallel
+(`Monitoring:Budgets:MaxConcurrentIndexingRuns` > 1) share the limit instead of doubling it, and a change applies to running
+jobs at once. Parallel indexing work runs on dedicated threads with below-normal priority; search, chat, the HTTP API, MCP and
+the web UI are **not** limited and are scheduled first by the operating system.
+
+The limit is a number of busy threads, not a measured percentage: indexing stays close to it (plus a small margin for a run's
+coordinating thread and the database writer) and does not use idle processors beyond it. The reactive throttle
+`Monitoring:Budgets:IndexingCpuLimitPercent` (off by default, see [Monitoring](#monitoring)) can additionally pause between files
+while the *whole process* (including interactive load) is above a threshold.
+
+Recommended for very large repositories (tens of thousands of files, 100 000+ chunks, multi-GB project databases):
+
+- keep the default 50 % on a workstation you work on at the same time (30 % on a laptop on battery or a busy machine); use
+  75–100 % on a dedicated server or for a one-time initial index overnight;
+- keep `MaxConcurrentIndexingRuns` at 1 with SQLite (one writer per database file anyway);
+- prefer the **Interval** or **Manual** indexing mode over **Watch** when build output is not excluded by `.gitignore` (every
+  build would otherwise queue a run);
+- run Release builds, see [DEPLOYMENT.md](DEPLOYMENT.md#performance-release-builds-and-large-repositories).
 
 ## Source folders (per project)
 

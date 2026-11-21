@@ -252,6 +252,8 @@ all authorized projects through the same router, so they work across SQLite and 
 | `SqliteDirectory` | `<data>/projects` | Directory of managed SQLite project databases. |
 | `MaxOpenDatabases` | `64` | Project databases open at the same time. |
 | `IdleCloseMinutes` | `10` | Close project databases unused for this long. |
+| `VectorCacheIdleMinutes` | `15` | SQLite: the in-memory vectors of a project (int8, loaded on its first semantic search) are dropped after this many minutes without a semantic search, and after one minute under memory pressure. `0`: kept while the database is open. |
+| `LargeSqliteProjectChunks` / `LargeSqliteProjectSizeMb` | `50000` / `1024` | A SQLite project above either value is shown as large on its database panel (PostgreSQL + pgvector recommended, with a *Change database* button); administrators get one notification per project when it crosses the value and again at four times it. `0`: off. |
 | `PostgresMaxPoolSizePerDatabase` | `2` | Connection pool limit per PostgreSQL project database. |
 | `PostgresMaxOpenDatabases` | `24` | PostgreSQL project databases connected at the same time (in use, or with idle pooled connections); idle connections of further databases are closed. ContextIndex uses at most this × (pool size + 1) server connections (72 by default, usually far fewer) — keep it below `max_connections` minus the management database's connections, or put PgBouncer in front and raise it for many projects. |
 | `FederatedQueryConcurrency` | `32` | Databases queried in parallel by one cross-project search. |

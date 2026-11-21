@@ -231,3 +231,35 @@ search after a write (indexing run, branch switch) rebuilds the filter cache (�
 Measure with your own corpus before sizing a team server. Start the host from its own folder or keep the logging levels of
 `appsettings.json` (also the built-in defaults); logging every database command at `Information` level makes requests queue
 behind the console logger.
+
+## Performance: Release builds and large repositories
+
+**Run Release builds for daily use** (`dotnet publish -c Release`, the release archives or the container image). A Debug build
+started from Visual Studio with the debugger attached is much slower: every first-chance exception and every module load
+notifies the debugger, the Diagnostic Tools window samples the process, and the JIT does not optimize. The CPU-heavy parts of
+indexing (ONNX inference, SQLite, Roslyn) run in native or optimized code in both configurations, so the *indexing* CPU limit
+applies equally; interactive pages are what feels slower under a debugger. Measured on a copy of a 1.4 GB SQLite project
+(16,000 documents, 117,000 chunks, EmbeddingGemma vectors) while the project was being re-embedded on a 24-thread laptop:
+
+| | Release | Debug (Development, HTTPS, no debugger) |
+|---|---|---|
+| Process CPU while embedding, limit 50 % (average / 95th percentile / maximum) | 47 % / 52 % / 56 % | 47 % / 53 % / 59 % |
+| Sign-in until the dashboard is interactive | 1.3–1.6 s | 1.6 s |
+| First search after a start (page shown / results) | 30 ms / 1.9 s | 30 ms / 1.8 s |
+| Dashboard, projects, chat (server render) | 10–70 ms | 10–50 ms |
+| Project page (first / again) | 0.5–0.9 s / 20–40 ms | 0.6 s / 25–30 ms |
+
+With the limit at 30 % the process averaged 27 % (95th percentile 33 %). Idle (no indexing) the web host uses about 1 % CPU.
+
+**Very large repositories** (tens of thousands of files, more than ~50,000 chunks or a project database above ~1 GB):
+
+- Keep the **indexing CPU limit** at 50 % or lower on a machine you work on ([CONFIGURATION.md](CONFIGURATION.md#indexing-cpu-limit)).
+- Consider **PostgreSQL + pgvector** for the project (project page → *Knowledge database* → *Change database*): the vectors stay
+  in the database with an HNSW index, while SQLite loads a model's vectors into memory on the first semantic search of the project
+  (int8, about a quarter of float32: ≈ 90 MB instead of ≈ 360 MB for 117,000 768-dimensional vectors) and scores them exactly.
+  The project page shows this recommendation and administrators get one notification when a SQLite project grows past
+  `ContextIndex:Storage:LargeSqliteProjectChunks` (default 50,000) or `LargeSqliteProjectSizeMb` (default 1024).
+- The first semantic search after a start loads the embedding model and the project's vectors (a few seconds on such a
+  project); the search page appears at once and shows the search in progress. The vectors are dropped again after
+  `ContextIndex:Storage:VectorCacheIdleMinutes` (default 15) without semantic searches, or after one minute under memory pressure.
+- Prefer the *Interval* or *Manual* indexing mode if builds write into the working tree without `.gitignore` rules.
