@@ -2956,8 +2956,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>Kullanıcılar varsayılan modeli ve burada etkinleştirilen modelleri seçebilir. Devre dışı bırakılan modeller asla sunulmaz; bunlardan birini kullanan konuşmalar varsayılan modelle devam eder ve bir uyarı gösterir.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>Kullanıcılar için yanıt modları ve sınırlar</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>Yeni konuşmalar için varsayılanlar ve kullanıcıların konuşma başına seçebileceği üst sınırlar (yukarıdaki varsayılan değerler bu sınırların içinde olmalıdır).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Varsayılan olarak projelerde ara</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>Yeni konuşmalar, kapsamlarındaki projelerden pasajlar getirir. Kullanıcılar genel sorular için bunu kapatabilir.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>Web araması varsayılan olarak açık</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>Yeni konuşmalar web araması açık olarak başlar (kullanıcılar kapatabilir).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>Kullanıcıların seçebileceği maksimum yanıt uzunluğu</value></data>
@@ -2992,8 +2990,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>Web aramasında, bunu açan kullanıcıların soruları yapılandırılan arama sağlayıcısına gönderilir ve sonuç sayfaları internetten indirilir. Proje içeriği asla gönderilmez. Web araması açık olduğu sürece kullanıcılar bir uyarı görür.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>Kullanıcılar web aramasını açtığında soruların bu sunucudan dışarı çıktığını anlıyorum.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>Web aramasını etkinleştir</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>Yanıt kaynakları</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>Yanıtlar hatalı olabilir. Model bilgisi olarak işaretlenen paragraflar doğrulanmamıştır; kaynakları kontrol edin.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>Kaynak:</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>Konuşmaları gizle</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>Konuşmaları göster</value></data>
@@ -3045,8 +3041,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Herhangi bir şey sorun</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Yeniden oluştur</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} proje</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>Projelerde ara</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>Web araması</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>Web araması açık: sorunuz {0} ({1}) hizmetine gönderilir. Proje içeriği asla gönderilmez.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Kaynaklar ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Kaynaklar</value></data>
@@ -3065,10 +3059,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>Genel bilgi</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Web aramasıyla</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>Size nasıl yardımcı olabilirim?</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Kodunuz ve dokümantasyonunuz ya da başka herhangi bir konu hakkında soru sorun. Her paragraf nereden geldiğini gösterir.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>Yanıtlar projelerinizi, web'i ve modelin bilgisini kullanır. Her paragraf nereden geldiğini gösterir.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Yanıtlar web aramasını ve modelin bilgisini kullanır. Her paragraf nereden geldiğini gösterir.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Yerel modelle genel sohbet. Kodunuz hakkında soru sormak için "Projelerde ara" seçeneğini açın.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Konuşma sınırları varsayılan değerlerden düşük olamaz.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Bilinmeyen web araması sağlayıcısı.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Web araması URL'si; kimlik bilgisi, sorgu veya parça içermeyen mutlak bir http(s) URL'si olmalıdır.</value></data>
@@ -3090,6 +3080,38 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Gizli bilgiye benzeyen değerler, hafıza kaydedilmeden önce değiştirildi.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Hafıza notları hafıza bütçesine sığmadı ve bu yanıt için kısaltıldı.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Bu konuşmada yeniden oluşturulacak bir yanıt yok.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>Yanıt kaynağı</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>Genel</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>Normal bir asistan: projelerinizde arama yapmadan modelin kendi bilgisiyle yanıt verir.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>Projelerim</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>Dizinlenmiş kodunuzda ve belgelerinizde arama yapar ve kaynak göstererek yanıt verir; genel bilgi boşlukları doldurur.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>Henüz okuyabileceğiniz dizinlenmiş bir proje yok.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>Ayrıca şu araçla web'de arama yapar: {0}. Yalnızca sorunuz gönderilir, proje içeriği asla gönderilmez.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>Yanıt kaynağı: {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>model bilgisi</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>projeler ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>web</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>Yerel modelle herhangi bir asistanla olduğu gibi sohbet edin. Kendi kodunuz ve belgeleriniz hakkında soru sormak için “Projelerim” moduna geçin.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>Yanıtlar, kaynak gösterilerek dizinlenmiş kodunuzdan ve belgelerinizden gelir; genel bilgi boşlukları doldurur.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>Yanıtlar, kaynak gösterilerek web arama sonuçlarını ve model bilgisini kullanır.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>Yanıtlar, kaynak gösterilerek projelerinizi, web'i ve model bilgisini kullanır.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>Sohbetlerde ara</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>Aramanızla eşleşen sohbet yok.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>Bugün</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>Dün</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>Son 7 gün</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>Daha eski</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>Sohbeti Markdown olarak dışa aktar</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>Yararlı</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>Yararlı değil</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>Geri bildiriminiz için teşekkürler.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>C#'ta bir dosyayı satır satır nasıl okurum?</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>Yeni sohbetleri “Projelerim” modunda başlat</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Kapalı (varsayılan): yeni sohbetler genel sohbet olarak başlar ve kullanıcılar tek tıklamayla Projelerim moduna geçer. Açık: yeni sohbetler kapsamlarındaki projelerde arama yapar.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>Yanıt azami yanıt uzunluğuna ulaştı ve kesilmiş olabilir; devam etmesini isteyin veya sohbet seçeneklerinde yanıt uzunluğunu artırın.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Geri bildirim 'up', 'down' veya boş olmalıdır.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Sistem varsayılanını izle</value></data>
   <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Şu anda: {0}</value></data>
   <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Bir yönetici sistem varsayılanını değiştirdiğinde otomatik olarak değişir.</value></data>

@@ -83,7 +83,7 @@ internal sealed class LlamaSession : IDisposable
         return Encoding.UTF8.GetString(template.Apply());
     }
 
-    public async IAsyncEnumerable<string> GenerateAsync(string prompt, int contextLength, int threads, double temperature, int maxTokens, GenerationStats stats,
+    public async IAsyncEnumerable<string> GenerateAsync(string prompt, int contextLength, int threads, GenerationRequest request, GenerationStats stats,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var parameters = new ModelParams(Path)
@@ -93,10 +93,11 @@ internal sealed class LlamaSession : IDisposable
         var executor = new StatelessExecutor(weights, parameters, logger) { ApplyTemplate = false };
         var inference = new InferenceParams
         {
-            MaxTokens = maxTokens,
+            MaxTokens = request.MaxOutputTokens,
             SamplingPipeline = new DefaultSamplingPipeline
             {
-                Temperature = (float)temperature, TopP = 0.9f, MinP = 0.05f, RepeatPenalty = 1.1f, Seed = (uint)Random.Shared.Next(),
+                Temperature = (float)request.Temperature, TopP = (float)(request.TopP ?? 0.9), TopK = request.TopK ?? 40, MinP = (float)(request.MinP ?? 0.05),
+                RepeatPenalty = (float)(request.RepeatPenalty ?? 1.1), Seed = (uint)Random.Shared.Next(),
             },
         };
         stats.PromptTokens = CountTokens(prompt);

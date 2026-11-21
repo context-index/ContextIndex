@@ -106,13 +106,25 @@ public sealed class ChatUiTests : IAsyncDisposable
         Assert.Equal("S1", link.GetAttribute("data-source"));
         Assert.Equal("5", One(cut, "[data-testid=chat-answer]").GetAttribute("data-message-id"));
         Assert.Contains("S7", One(cut, "[data-testid=chat-invalid-citations]").TextContent, StringComparison.Ordinal);
-        // The sources are not listed inline: a button opens the side sheet.
+        // The sources are compact cards behind a "Sources (n)" disclosure (collapsed by default); a card opens its excerpt in the side sheet.
         Assert.Empty(All(cut, "[data-testid=chat-evidence-item]"));
+        Assert.True(One(cut, "[data-testid=chat-source-cards]").HasAttribute("hidden"));
         var sources = One(cut, "[data-testid=chat-sources-button]");
         Assert.Equal("BUTTON", sources.TagName);
+        Assert.Equal("false", sources.GetAttribute("aria-expanded"));
+        Assert.Equal(One(cut, "[data-testid=chat-source-cards]").Id, sources.GetAttribute("aria-controls"));
         Assert.Contains("Sources (2)", sources.TextContent, StringComparison.Ordinal);
         sources.Click();
-        Assert.Null(opened);
+        Assert.Equal("true", One(cut, "[data-testid=chat-sources-button]").GetAttribute("aria-expanded"));
+        Assert.False(One(cut, "[data-testid=chat-source-cards]").HasAttribute("hidden"));
+        var cards = All(cut, "[data-testid=chat-source-card]");
+        Assert.Equal(["S1", "S2"], cards.Select(c => c.GetAttribute("data-source")));
+        Assert.All(cards, c => Assert.Equal("BUTTON", c.TagName));
+        // Long paths are shortened to the file name; the full location is the tooltip.
+        Assert.Contains("/", cards[0].GetAttribute("title"), StringComparison.Ordinal);
+        Assert.Equal("none", opened);
+        cards[1].Click();
+        Assert.Equal("S2", opened);
         Assert.Contains("120 answer tokens", One(cut, "[data-testid=chat-metrics]").TextContent, StringComparison.Ordinal);
         Assert.Contains("60.0 tokens/s", One(cut, "[data-testid=chat-metrics]").TextContent, StringComparison.Ordinal);
     }
@@ -165,13 +177,40 @@ public sealed class ChatUiTests : IAsyncDisposable
         var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, message).Add(a => a.CanRegenerate, true)
             .Add(a => a.OnRegenerate, () => regenerated = true).Add(a => a.OnAcceptMemory, (long id) => accepted = id));
         Assert.Contains("Nothing relevant was found", One(cut, "[data-testid=chat-no-project-evidence]").TextContent, StringComparison.Ordinal);
-        Assert.Equal("model", One(cut, "[data-testid=chat-origin]").GetAttribute("data-origin"));
+        // A single origin is said once by the summary line instead of a label on every paragraph.
+        Assert.Empty(All(cut, "[data-testid=chat-origin]"));
+        Assert.Contains("Model knowledge (not verified)", One(cut, "[data-testid=chat-attribution-summary]").TextContent, StringComparison.Ordinal);
         Assert.Empty(All(cut, "[data-testid=chat-sources-button]"));
         One(cut, "[data-testid=chat-regenerate]").Click();
         Assert.True(regenerated);
         Assert.Contains("I prefer short answers", One(cut, "[data-testid=chat-memory-proposal]").TextContent, StringComparison.Ordinal);
         One(cut, "[data-testid=chat-memory-accept]").Click();
         Assert.Equal(5, accepted);
+    }
+
+    [Fact]
+    public void Answers_can_be_rated_and_streaming_answers_show_a_cursor()
+    {
+        string? rated = "none";
+        var cut = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("Fine.") with { Feedback = "up" })
+            .Add(a => a.OnFeedback, (string? value) => rated = value));
+        var up = One(cut, "[data-testid=chat-feedback-up]");
+        Assert.Equal("true", up.GetAttribute("aria-pressed"));
+        Assert.Equal("Helpful", up.GetAttribute("aria-label"));
+        Assert.Equal("false", One(cut, "[data-testid=chat-feedback-down]").GetAttribute("aria-pressed"));
+        up.Click();
+        Assert.Null(rated);
+        One(cut, "[data-testid=chat-feedback-down]").Click();
+        Assert.Equal("down", rated);
+        // The model's display name is shown, its reference is the tooltip; the time of the answer is in the header.
+        var named = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("Fine.") with { Model = "local:qwen3-4b-q4km", CreatedAt = DateTimeOffset.UtcNow }).Add(a => a.ModelName, "Qwen3 4B"));
+        Assert.Equal("Qwen3 4B", One(named, "[data-testid=chat-answer-model]").TextContent);
+        Assert.Equal("local:qwen3-4b-q4km", One(named, "[data-testid=chat-answer-model]").GetAttribute("title"));
+        Assert.NotNull(One(named, "time.ci-chat-time"));
+        var streaming = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("") with { Id = 0, Status = "streaming" })
+            .Add(a => a.Streaming, true).Add(a => a.StreamingText, "Partial answer"));
+        Assert.NotNull(One(streaming, "[data-testid=chat-answer-body] .ci-chat-cursor"));
+        Assert.Empty(All(streaming, "[data-testid=chat-feedback-up]"));
     }
 
     [Fact]

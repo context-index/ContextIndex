@@ -152,6 +152,49 @@ public sealed class ChatModesTests(ChatModesFixture fixture) : IClassFixture<Cha
         await fixture.WithChatAsync(c => c.CreateAsync(user, request, CancellationToken.None));
 
     [Fact]
+    public async Task New_conversations_start_as_a_general_chat_unless_projects_are_named_or_the_administrator_says_otherwise()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        Assert.False((await CreateAsync(alice, new CreateConversationRequest())).Conversation.ProjectSearch);
+        Assert.False((await fixture.WithChatAsync(c => c.GetStatusAsync(alice, CancellationToken.None))).DefaultProjectSearch);
+        // Naming a project means "ask my projects".
+        Assert.True((await CreateAsync(alice, new CreateConversationRequest { ScopeMode = ChatScopeModes.Project, ProjectIds = ["orders"] })).Conversation.ProjectSearch);
+        await Factory.ConfigureChatAsync(s => s with { DefaultProjectSearch = true });
+        try
+        {
+            Assert.True((await CreateAsync(alice, new CreateConversationRequest())).Conversation.ProjectSearch);
+            Assert.True((await fixture.WithChatAsync(c => c.GetStatusAsync(alice, CancellationToken.None))).DefaultProjectSearch);
+        }
+        finally
+        {
+            await Factory.ConfigureChatAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Answers_can_be_rated_by_their_owner_only()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var conversation = await CreateAsync(alice, new CreateConversationRequest());
+        var answer = Final(await fixture.AskAsync(alice, conversation.Conversation.Id, "hello")).Message!;
+        Assert.Null(answer.Feedback);
+        var id = conversation.Conversation.Id;
+        Assert.Equal(ChatFeedback.Up, (await fixture.WithChatAsync(c => c.SetFeedbackAsync(alice, id, answer.Id, new ChatFeedbackRequest { Feedback = "up" }, CancellationToken.None))).Feedback);
+        await fixture.WithChatAsync(c => c.SetFeedbackAsync(alice, id, answer.Id, new ChatFeedbackRequest { Feedback = "DOWN" }, CancellationToken.None));
+        Assert.Equal(ChatFeedback.Down, (await fixture.WithChatAsync(c => c.GetAsync(alice, id, CancellationToken.None))).Messages.Last().Feedback);
+        Assert.Null((await fixture.WithChatAsync(c => c.SetFeedbackAsync(alice, id, answer.Id, new ChatFeedbackRequest { Feedback = "" }, CancellationToken.None))).Feedback);
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            fixture.WithChatAsync(c => c.SetFeedbackAsync(alice, id, answer.Id, new ChatFeedbackRequest { Feedback = "meh" }, CancellationToken.None)));
+        // Questions cannot be rated; other users do not see the conversation at all.
+        var question = (await fixture.WithChatAsync(c => c.GetAsync(alice, id, CancellationToken.None))).Messages.First();
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            fixture.WithChatAsync(c => c.SetFeedbackAsync(alice, id, question.Id, new ChatFeedbackRequest { Feedback = "up" }, CancellationToken.None)));
+        var bob = await fixture.ScopeAsync(fixture.BobId);
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            fixture.WithChatAsync(c => c.SetFeedbackAsync(bob, id, answer.Id, new ChatFeedbackRequest { Feedback = "up" }, CancellationToken.None)));
+    }
+
+    [Fact]
     public async Task General_chat_answers_from_model_knowledge_with_the_earlier_turns()
     {
         var alice = await fixture.ScopeAsync(fixture.AliceId);

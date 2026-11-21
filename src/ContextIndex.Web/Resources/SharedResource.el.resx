@@ -2956,8 +2956,6 @@
   <data name="AiActiveModelsHint" xml:space="preserve"><value>Οι χρήστες μπορούν να επιλέξουν το προεπιλεγμένο μοντέλο και τα μοντέλα που ενεργοποιούνται εδώ. Τα απενεργοποιημένα μοντέλα δεν προσφέρονται ποτέ· οι συνομιλίες που χρησιμοποιούσαν κάποιο από αυτά συνεχίζουν με το προεπιλεγμένο μοντέλο και εμφανίζουν σχετική ειδοποίηση.</value></data>
   <data name="AiChatDefaults" xml:space="preserve"><value>Λειτουργίες απάντησης και όρια για τους χρήστες</value></data>
   <data name="AiChatDefaultsHint" xml:space="preserve"><value>Προεπιλογές για νέες συνομιλίες και τα ανώτατα όρια που μπορούν να επιλέξουν οι χρήστες ανά συνομιλία (οι παραπάνω προεπιλογές πρέπει να βρίσκονται εντός αυτών).</value></data>
-  <data name="AiDefaultProjectSearch" xml:space="preserve"><value>Αναζήτηση στα έργα από προεπιλογή</value></data>
-  <data name="AiDefaultProjectSearchHint" xml:space="preserve"><value>Οι νέες συνομιλίες ανακτούν αποσπάσματα από τα έργα του εύρους τους. Οι χρήστες μπορούν να απενεργοποιήσουν την αναζήτηση για γενικές ερωτήσεις.</value></data>
   <data name="AiDefaultWebSearch" xml:space="preserve"><value>Αναζήτηση στον ιστό ενεργή από προεπιλογή</value></data>
   <data name="AiDefaultWebSearchHint" xml:space="preserve"><value>Οι νέες συνομιλίες ξεκινούν με ενεργοποιημένη την αναζήτηση στον ιστό (οι χρήστες μπορούν να την απενεργοποιήσουν).</value></data>
   <data name="AiLimitOutput" xml:space="preserve"><value>Μέγιστο μήκος απάντησης που μπορούν να επιλέξουν οι χρήστες</value></data>
@@ -2992,8 +2990,6 @@
   <data name="AiWebConsentText" xml:space="preserve"><value>Με την αναζήτηση στον ιστό, οι ερωτήσεις των χρηστών που την ενεργοποιούν αποστέλλονται στον διαμορφωμένο πάροχο αναζήτησης και οι σελίδες αποτελεσμάτων λαμβάνονται από το διαδίκτυο. Το περιεχόμενο των έργων δεν αποστέλλεται ποτέ. Οι χρήστες βλέπουν ειδοποίηση όσο η αναζήτηση στον ιστό είναι ενεργή.</value></data>
   <data name="AiWebConsentCheck" xml:space="preserve"><value>Κατανοώ ότι οι ερωτήσεις φεύγουν από αυτόν τον διακομιστή όταν οι χρήστες ενεργοποιούν την αναζήτηση στον ιστό.</value></data>
   <data name="AiWebConsentConfirm" xml:space="preserve"><value>Ενεργοποίηση αναζήτησης στον ιστό</value></data>
-  <data name="ChatAnswerSources" xml:space="preserve"><value>Πηγές απάντησης</value></data>
-  <data name="ChatDisclaimer" xml:space="preserve"><value>Οι απαντήσεις μπορεί να είναι λανθασμένες. Οι παράγραφοι που επισημαίνονται ως γνώση του μοντέλου δεν είναι επαληθευμένες - ελέγξτε τις πηγές.</value></data>
   <data name="ChatFrom" xml:space="preserve"><value>Από:</value></data>
   <data name="ChatHideSidebar" xml:space="preserve"><value>Απόκρυψη συνομιλιών</value></data>
   <data name="ChatShowSidebar" xml:space="preserve"><value>Εμφάνιση συνομιλιών</value></data>
@@ -3045,8 +3041,6 @@
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Ρωτήστε οτιδήποτε</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Αναδημιουργία</value></data>
   <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} έργα</value></data>
-  <data name="ChatSearchProjects" xml:space="preserve"><value>Αναζήτηση στα έργα</value></data>
-  <data name="ChatWebSearch" xml:space="preserve"><value>Αναζήτηση στον ιστό</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>Η αναζήτηση στον ιστό είναι ενεργή: η ερώτησή σας αποστέλλεται στο {0} ({1}). Το περιεχόμενο των έργων δεν αποστέλλεται ποτέ.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Πηγές ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Πηγές</value></data>
@@ -3065,10 +3059,6 @@
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>Γενική γνώση</value></data>
   <data name="ChatSuggestFromWeb" xml:space="preserve"><value>Με αναζήτηση στον ιστό</value></data>
   <data name="ChatWelcomeTitle" xml:space="preserve"><value>Πώς μπορώ να βοηθήσω;</value></data>
-  <data name="ChatWelcomeProjects" xml:space="preserve"><value>Ρωτήστε για τον κώδικα και την τεκμηρίωσή σας - ή για οτιδήποτε άλλο. Κάθε παράγραφος δείχνει από πού προέρχεται.</value></data>
-  <data name="ChatWelcomeAll" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν τα έργα σας, τον ιστό και τη γνώση του μοντέλου. Κάθε παράγραφος δείχνει από πού προέρχεται.</value></data>
-  <data name="ChatWelcomeWeb" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν την αναζήτηση στον ιστό και τη γνώση του μοντέλου. Κάθε παράγραφος δείχνει από πού προέρχεται.</value></data>
-  <data name="ChatWelcomeGeneral" xml:space="preserve"><value>Γενική συνομιλία με το τοπικό μοντέλο. Ενεργοποιήστε την «Αναζήτηση στα έργα» για να κάνετε ερωτήσεις σχετικά με τον κώδικά σας.</value></data>
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Τα όρια για τις συνομιλίες δεν επιτρέπεται να είναι χαμηλότερα από τις προεπιλογές.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος αναζήτησης στον ιστό.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Το URL της αναζήτησης στον ιστό πρέπει να είναι απόλυτο URL http(s) χωρίς διαπιστευτήρια, query ή fragment.</value></data>
@@ -3090,6 +3080,38 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Τιμές που μοιάζουν με μυστικά αντικαταστάθηκαν στη μνήμη πριν από την αποθήκευσή της.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Οι σημειώσεις μνήμης δεν χωρούσαν στον προϋπολογισμό μνήμης και συντομεύτηκαν για αυτήν την απάντηση.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Δεν υπάρχει απάντηση προς αναδημιουργία σε αυτήν τη συνομιλία.</value></data>
+  <!-- AI chat redesign -->
+  <data name="ChatModeGroup" xml:space="preserve"><value>Απάντηση από</value></data>
+  <data name="ChatModeGeneral" xml:space="preserve"><value>Γενικά</value></data>
+  <data name="ChatModeGeneralHint" xml:space="preserve"><value>Ένας κανονικός βοηθός: απαντά από τη γνώση του ίδιου του μοντέλου, χωρίς αναζήτηση στα έργα σας.</value></data>
+  <data name="ChatModeProjects" xml:space="preserve"><value>Τα έργα μου</value></data>
+  <data name="ChatModeProjectsHint" xml:space="preserve"><value>Αναζητά στον ευρετηριασμένο κώδικα και την τεκμηρίωσή σας και απαντά με παραπομπές· η γενική γνώση καλύπτει τα κενά.</value></data>
+  <data name="ChatModeProjectsEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη ευρετηριασμένα έργα που μπορείτε να διαβάσετε.</value></data>
+  <data name="ChatModeWeb" xml:space="preserve"><value>Ιστός</value></data>
+  <data name="ChatModeWebHint" xml:space="preserve"><value>Αναζητά επίσης στον ιστό με το {0}· αποστέλλεται μόνο η ερώτησή σας, ποτέ περιεχόμενο των έργων.</value></data>
+  <data name="ChatAnsweringFrom" xml:space="preserve"><value>Απάντηση από: {0}</value></data>
+  <data name="ChatAnswerFromModel" xml:space="preserve"><value>γνώση του μοντέλου</value></data>
+  <data name="ChatAnswerFromProjects" xml:space="preserve"><value>έργα ({0})</value></data>
+  <data name="ChatAnswerFromWeb" xml:space="preserve"><value>ιστός</value></data>
+  <data name="ChatIntroGeneral" xml:space="preserve"><value>Συνομιλήστε με το τοπικό μοντέλο όπως με οποιονδήποτε βοηθό. Μεταβείτε στο «Τα έργα μου» για ερωτήσεις σχετικά με τον δικό σας κώδικα και την τεκμηρίωση.</value></data>
+  <data name="ChatIntroProjects" xml:space="preserve"><value>Οι απαντήσεις προέρχονται από τον ευρετηριασμένο κώδικα και την τεκμηρίωσή σας, με παραπομπές· η γενική γνώση καλύπτει τα κενά.</value></data>
+  <data name="ChatIntroWeb" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν αποτελέσματα αναζήτησης στον ιστό και τη γνώση του μοντέλου, με παραπομπές.</value></data>
+  <data name="ChatIntroAll" xml:space="preserve"><value>Οι απαντήσεις χρησιμοποιούν τα έργα σας, τον ιστό και τη γνώση του μοντέλου, με παραπομπές.</value></data>
+  <data name="ChatSearchConversations" xml:space="preserve"><value>Αναζήτηση συνομιλιών</value></data>
+  <data name="ChatNoMatches" xml:space="preserve"><value>Καμία συνομιλία δεν ταιριάζει με την αναζήτησή σας.</value></data>
+  <data name="ChatToday" xml:space="preserve"><value>Σήμερα</value></data>
+  <data name="ChatYesterday" xml:space="preserve"><value>Χθες</value></data>
+  <data name="ChatLast7Days" xml:space="preserve"><value>Τελευταίες 7 ημέρες</value></data>
+  <data name="ChatOlder" xml:space="preserve"><value>Παλαιότερες</value></data>
+  <data name="ChatExport" xml:space="preserve"><value>Εξαγωγή συνομιλίας ως Markdown</value></data>
+  <data name="ChatFeedbackUp" xml:space="preserve"><value>Χρήσιμη</value></data>
+  <data name="ChatFeedbackDown" xml:space="preserve"><value>Μη χρήσιμη</value></data>
+  <data name="ChatFeedbackThanks" xml:space="preserve"><value>Ευχαριστούμε για τα σχόλιά σας.</value></data>
+  <data name="ChatSuggestReadFile" xml:space="preserve"><value>Πώς διαβάζω ένα αρχείο γραμμή προς γραμμή σε C#;</value></data>
+  <data name="AiDefaultProjectsMode" xml:space="preserve"><value>Έναρξη νέων συνομιλιών στη λειτουργία «Τα έργα μου»</value></data>
+  <data name="AiDefaultProjectsModeHint" xml:space="preserve"><value>Ανενεργό (προεπιλογή): οι νέες συνομιλίες ξεκινούν ως γενική συνομιλία και οι χρήστες μεταβαίνουν στο «Τα έργα μου» με ένα κλικ. Ενεργό: οι νέες συνομιλίες αναζητούν στα έργα του εύρους τους.</value></data>
+  <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>Η απάντηση έφτασε το μέγιστο μήκος και ίσως είναι κομμένη· ζητήστε τη συνέχεια ή αυξήστε το μήκος απάντησης στις επιλογές της συνομιλίας.</value></data>
+  <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Τα σχόλια πρέπει να είναι 'up', 'down' ή κενά.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Ακολούθηση της προεπιλογής συστήματος</value></data>
   <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Τρέχον: {0}</value></data>
   <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Αλλάζει αυτόματα όταν ένας διαχειριστής αλλάζει την προεπιλογή συστήματος.</value></data>
