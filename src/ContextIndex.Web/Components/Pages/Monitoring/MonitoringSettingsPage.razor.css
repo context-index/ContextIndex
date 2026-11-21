@@ -12,3 +12,9 @@
     background: var(--ci-surface);
 }
 .ci-pad { padding: 16px 20px; }
+/* Split button: the ZIP download and a menu with the other formats, joined at the inner edge (logical properties for RTL). */
+.ci-split { display: inline-flex; align-items: stretch; max-width: 100%; }
+.ci-split ::deep > .ci-btn { border-start-end-radius: 0; border-end-end-radius: 0; min-width: 0; }
+.ci-split ::deep .ci-split-toggle { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; height: 100%; }
+.ci-subheading { font-size: var(--ci-text-sm, 14px); margin: 12px 0 4px; }
+.ci-subheading:first-child { margin-block-start: 0; }

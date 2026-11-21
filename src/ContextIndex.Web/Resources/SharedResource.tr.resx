@@ -4175,4 +4175,127 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Sürüm notlarına bakıldı</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Sürüm notlarına bakıldı: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Sürüm notları ({0})</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1 yıl</value></data>
+  <data name="RangeCustom" xml:space="preserve"><value>Özel</value></data>
+  <data name="RangeCustomDescription" xml:space="preserve"><value>Başlangıç ve bitiş seçin (tarih ve saat)</value></data>
+  <data name="RangeEditCustom" xml:space="preserve"><value>Özel aralığı değiştir ({0})</value></data>
+  <data name="RangeFrom" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="RangeUntil" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="RangeApply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Saatler {0} saat diliminde. En fazla {1} gün geriye (bu verilerin saklama süresi).</value></data>
+  <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>{0} günlük saklama süresinden uzun</value></data>
+  <data name="RangeErrorDate" xml:space="preserve"><value>Tarih ve saat girin.</value></data>
+  <data name="RangeErrorOrder" xml:space="preserve"><value>Bitiş başlangıçtan sonra olmalıdır.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>Aralık en fazla {0} gün olabilir.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Bu veriler {0} gün saklanır: daha geç bir başlangıç seçin.</value></data>
+  <data name="RangeErrorFuture" xml:space="preserve"><value>Başlangıç gelecekte olamaz.</value></data>
+  <data name="ResolutionRawSamples" xml:space="preserve"><value>Ham örnekler ({0} sn'de bir)</value></data>
+  <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Dakikalık ortalamalar</value></data>
+  <data name="ResolutionHourlyAverages" xml:space="preserve"><value>Saatlik ortalamalar</value></data>
+  <data name="ResolutionDailyAverages" xml:space="preserve"><value>Günlük ortalamalar</value></data>
+  <data name="ResolutionDailyTotals" xml:space="preserve"><value>Günlük toplamlar</value></data>
+  <data name="ResolutionDay" xml:space="preserve"><value>gün</value></data>
+  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · örnek {3}</value></data>
+  <data name="ChartPointRange" xml:space="preserve"><value>en az {0} · en çok {1}</value></data>
+  <data name="ChartPointP95" xml:space="preserve"><value>p95 {0}</value></data>
+  <data name="DiagnosticsOtherFormats" xml:space="preserve"><value>Diğer biçimler</value></data>
+  <data name="DiagnosticsZip" xml:space="preserve"><value>ZIP paketi</value></data>
+  <data name="DiagnosticsZipHint" xml:space="preserve"><value>Destek için diagnostics.json ve CSV dosyaları</value></data>
+  <data name="DiagnosticsHtml" xml:space="preserve"><value>HTML raporu</value></data>
+  <data name="DiagnosticsHtmlHint" xml:space="preserve"><value>Her tarayıcı için tek, bağımsız bir sayfa</value></data>
+  <data name="DiagnosticsPdf" xml:space="preserve"><value>PDF raporu</value></data>
+  <data name="DiagnosticsPdfHint" xml:space="preserve"><value>Yazdırmak veya eklemek için aynı rapor</value></data>
+  <data name="RetentionResourceHistory" xml:space="preserve"><value>Kaynak geçmişi</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>Örnekler (varsayılan olarak her saniye) bir saat bellekte tutulur ve dakikalık kovalar olarak saklanır; saatlik ve günlük özetler ortalama, en düşük, en yüksek ve 95. yüzdelik değeri daha uzun tutar. Uzun aralıklar özetlerden okunur.</value></data>
+  <data name="DayRollupRetention" xml:space="preserve"><value>Günlük özetler</value></data>
+  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>API ve MCP analizleri</value></data>
+  <data name="RetentionRecords" xml:space="preserve"><value>Kayıtlar</value></data>
+  <data name="DayRollupRetentionError" xml:space="preserve"><value>En az saatlik özetlerin saklama süresini, en fazla 3650 gün girin.</value></data>
+  <data name="StorageEstimateTitle" xml:space="preserve"><value>Tahmini depolama</value></data>
+  <data name="StorageData" xml:space="preserve"><value>Veri</value></data>
+  <data name="StorageRowsPerDay" xml:space="preserve"><value>Günlük satır</value></data>
+  <data name="StorageKept" xml:space="preserve"><value>Saklama</value></data>
+  <data name="StorageEstimated" xml:space="preserve"><value>Tahmini boyut</value></data>
+  <data name="StorageEditElsewhere" xml:space="preserve"><value>Kendi ayarlarında değiştirin</value></data>
+  <data name="StorageKeptForever" xml:space="preserve"><value>silinene kadar</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="StorageUnbounded" xml:space="preserve"><value>sınırsız büyür</value></data>
+  <data name="StorageEstimateHint" xml:space="preserve"><value>Günde yaklaşık {1} satırla {0}</value></data>
+  <data name="StorageTotal" xml:space="preserve"><value>Toplam yaklaşık {0} ({1}). Tahminler dizinleri içerir; silme sonrasında veritabanı dosyası yalnızca sıkıştırıldığında küçülür.</value></data>
+  <data name="StorageItem_resource_minute" xml:space="preserve"><value>Kaynak geçmişi · dakikalık kovalar</value></data>
+  <data name="StorageItem_resource_hour" xml:space="preserve"><value>Kaynak geçmişi · saatlik özetler</value></data>
+  <data name="StorageItem_resource_day" xml:space="preserve"><value>Kaynak geçmişi · günlük özetler</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>API ve MCP analizleri · dakikalık kovalar</value></data>
+  <data name="StorageItem_requests_hour" xml:space="preserve"><value>API ve MCP analizleri · saatlik özetler</value></data>
+  <data name="StorageItem_requests_day" xml:space="preserve"><value>API ve MCP analizleri · günlük özetler</value></data>
+  <data name="StorageItem_usage" xml:space="preserve"><value>Kullanım olayları (aramalar, API ve MCP çağrıları)</value></data>
+  <data name="StorageItem_indexRuns" xml:space="preserve"><value>Tanılarıyla birlikte dizinleme çalıştırmaları</value></data>
+  <data name="StorageItem_notifications" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="StorageItem_audit" xml:space="preserve"><value>Denetim günlüğü</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>Yapay zekâ sohbeti kullanım kayıtları</value></data>
+  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Yapay zekâ sohbetleri</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>{0} dakikalık kova, {1} saatlik ve {2} günlük özet, {3} bildirim ve {4} dizinleme çalıştırması kaldırıldı; {5} sorgu metni temizlendi.</value></data>
+  <data name="DiagRptTitle" xml:space="preserve"><value>ContextIndex tanılama raporu</value></data>
+  <data name="DiagRptGenerated" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Gizli bilgi, belirteç, bağlantı dizesi, gömme uç noktası, belge içeriği veya sorgu metni içermez. Sunucu yolları &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; ve &lt;path&gt; gibi yer tutucularla değiştirilir.</value></data>
+  <data name="DiagRptContents" xml:space="preserve"><value>İçindekiler</value></data>
+  <data name="DiagRptSummary" xml:space="preserve"><value>Özet</value></data>
+  <data name="DiagRptSystem" xml:space="preserve"><value>Sistem</value></data>
+  <data name="DiagRptConfiguration" xml:space="preserve"><value>Yapılandırma</value></data>
+  <data name="DiagRptDatabaseStorage" xml:space="preserve"><value>Veritabanı ve depolama</value></data>
+  <data name="DiagRptIndexing" xml:space="preserve"><value>Dizinleme</value></data>
+  <data name="DiagRptAlerts" xml:space="preserve"><value>Uyarılar</value></data>
+  <data name="DiagRptResources" xml:space="preserve"><value>Kaynaklar</value></data>
+  <data name="DiagRptAiRuntime" xml:space="preserve"><value>Yapay zekâ çalışma ortamı ve GPU</value></data>
+  <data name="DiagRptPlugins" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="DiagRptRecentErrors" xml:space="preserve"><value>Son hatalar</value></data>
+  <data name="DiagRptVersion" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="DiagRptHost" xml:space="preserve"><value>Ana bilgisayar</value></data>
+  <data name="DiagRptDeployment" xml:space="preserve"><value>Dağıtım modu</value></data>
+  <data name="DiagRptOperatingSystem" xml:space="preserve"><value>İşletim sistemi</value></data>
+  <data name="DiagRptArchitecture" xml:space="preserve"><value>Mimari</value></data>
+  <data name="DiagRptRuntime" xml:space="preserve"><value>Çalışma zamanı</value></data>
+  <data name="DiagRptProcessors" xml:space="preserve"><value>Mantıksal işlemciler</value></data>
+  <data name="DiagRptModules" xml:space="preserve"><value>Modüller</value></data>
+  <data name="DiagRptFeatures" xml:space="preserve"><value>Özellikler</value></data>
+  <data name="DiagRptFindings" xml:space="preserve"><value>Yapılandırma bulguları</value></data>
+  <data name="DiagRptNoFindings" xml:space="preserve"><value>Yapılandırma sorunu bulunamadı.</value></data>
+  <data name="DiagRptSystemSettings" xml:space="preserve"><value>Sistem ayarları</value></data>
+  <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>İzleme ayarları</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Gömme profilleri</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Gömme sağlayıcıları</value></data>
+  <data name="DiagRptDatabase" xml:space="preserve"><value>Veritabanı</value></data>
+  <data name="DiagRptReachable" xml:space="preserve"><value>Erişilebilir</value></data>
+  <data name="DiagRptDatabaseSize" xml:space="preserve"><value>Veritabanı boyutu</value></data>
+  <data name="DiagRptStorage" xml:space="preserve"><value>Depolama</value></data>
+  <data name="DiagRptDataVolume" xml:space="preserve"><value>Veri birimi (boş / toplam)</value></data>
+  <data name="DiagRptProjects" xml:space="preserve"><value>Projeler</value></data>
+  <data name="DiagRptNoProjects" xml:space="preserve"><value>Proje yok.</value></data>
+  <data name="DiagRptRecentRuns" xml:space="preserve"><value>Son dizinleme çalıştırmaları</value></data>
+  <data name="DiagRptNoRuns" xml:space="preserve"><value>Son 30 günde dizinleme çalıştırması yok.</value></data>
+  <data name="DiagRptOpenAlerts" xml:space="preserve"><value>Açık uyarılar</value></data>
+  <data name="DiagRptNoAlerts" xml:space="preserve"><value>Açık uyarı yok.</value></data>
+  <data name="DiagRptCurrent" xml:space="preserve"><value>Güncel değerler</value></data>
+  <data name="DiagRptChartsHint" xml:space="preserve"><value>Son 7 günün saatlik ortalamaları (çizgi) ve en yüksek değerleri (gölgeli).</value></data>
+  <data name="DiagRptNoHistory" xml:space="preserve"><value>Henüz kaynak geçmişi kaydedilmedi.</value></data>
+  <data name="DiagRptGpus" xml:space="preserve"><value>GPU'lar</value></data>
+  <data name="DiagRptNoGpus" xml:space="preserve"><value>Bildirilen GPU yok.</value></data>
+  <data name="DiagRptModels" xml:space="preserve"><value>Modeller</value></data>
+  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>Bu ana bilgisayarda kullanılamıyor.</value></data>
+  <data name="DiagRptNoPlugins" xml:space="preserve"><value>Eklenti bulunamadı.</value></data>
+  <data name="DiagRptNoErrors" xml:space="preserve"><value>Yakın zamanda hata yok.</value></data>
+  <data name="DiagRptErrorsShown" xml:space="preserve"><value>{1} hatadan en yeni {0} tanesi gösteriliyor; ZIP paketi hepsini içerir.</value></data>
+  <data name="DiagRptYes" xml:space="preserve"><value>Evet</value></data>
+  <data name="DiagRptNo" xml:space="preserve"><value>Hayır</value></data>
+  <data name="DiagRptName" xml:space="preserve"><value>Ad</value></data>
+  <data name="DiagRptValue" xml:space="preserve"><value>Değer</value></data>
+  <data name="DiagRptCpu" xml:space="preserve"><value>CPU (tüm bilgisayar)</value></data>
+  <data name="DiagRptProcessCpu" xml:space="preserve"><value>CPU (ContextIndex)</value></data>
+  <data name="DiagRptMemory" xml:space="preserve"><value>Kullanılan bellek</value></data>
+  <data name="DiagRptDiskActive" xml:space="preserve"><value>Disk etkin süresi</value></data>
+  <data name="DiagRptGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DiagRptTemperature" xml:space="preserve"><value>En sıcak sensör</value></data>
+  <data name="DiagRptAverage" xml:space="preserve"><value>Ortalama</value></data>
+  <data name="DiagRptMaximum" xml:space="preserve"><value>En yüksek</value></data>
 </root>

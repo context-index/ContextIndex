@@ -18,7 +18,7 @@
     <Card>
         <form class="ci-analytics-filters" role="search" aria-label="@L["AnalyticsFilters"]" data-testid="chat-analytics-filters" @onsubmit="LoadAsync" @onsubmit:preventDefault>
             <div class="ci-analytics-range">
-                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="Ranges" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+                <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" MaxDays="@(retentionDays > 0 ? retentionDays : 365)" />
             </div>
             <Select TValue="string" Value="userId" ValueChanged="v => SetAsync(() => userId = v)" Label="@L["User"]" data-testid="chat-analytics-user">
                 <SelectOption Value="@((string?)null)">@L["AllUsers"]</SelectOption>
@@ -59,14 +59,39 @@
     private const string DefaultRange = "30d";
     private ChatUsageReport? report;
     private AnalyticsDirectory directory = AnalyticsDirectory.Empty;
-    private string range = DefaultRange;
+    private TimeRangeSelection selection = new(DefaultRange);
     private string? userId;
+
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    private TimeRangeSelection FromUrl() =>
+        TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, TimeRangeSelection.Presets, retentionDays > 0 ? retentionDays : 365);
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(value.QueryParameters), replace: true);
+        await LoadAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (report is null) return;
+        var wanted = FromUrl();
+        if (wanted == selection) return;
+        selection = wanted;
+        await LoadAsync();
+    }
+
+    /// <summary>The service's name of a preset (it calls a year 365d).</summary>
+    private string? ServiceRange => selection.IsCustom ? null : selection.Range == "1y" ? "365d" : selection.Range;
     private string? model;
     private bool loading;
     private string? loadError;
     private int retentionDays;
 
-    private IReadOnlyList<UiOption<string>> Ranges => ChatUsageRanges.Options(L);
 
     protected override async Task OnInitializedAsync()
     {
@@ -76,6 +101,7 @@
             directory = await QueryAdminAsync((sp, scope, ct) => AnalyticsDirectory.LoadAsync(sp, scope, ct));
             retentionDays = (await QueryAdminAsync((sp, _, ct) => sp.Get<ISettingsStore>().GetAsync(ct))).UsageRetentionDays;
         });
+        selection = FromUrl();
         await LoadAsync();
     }
 
@@ -83,7 +109,7 @@
     {
         loading = true;
         loadError = null;
-        var query = new ChatUsageQuery { Range = range, UserId = userId, Model = model };
+        var query = new ChatUsageQuery { Range = ServiceRange, From = selection.Query.From, To = selection.Query.To, UserId = userId, Model = model };
         var ok = await TryAsync(async () => report = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAnalyticsService>().GetAsync(scope, query, ct)));
         if (!ok && report is null) loadError = L["AnalyticsLoadFailed"];
         loading = false;
@@ -99,7 +125,7 @@
     {
         get
         {
-            var parameters = new List<string> { "range=" + range };
+            var parameters = MonitoringUi.RangeParameters(selection.IsCustom ? selection : selection with { Range = ServiceRange ?? DefaultRange }).ToList();
             if (!string.IsNullOrWhiteSpace(userId)) parameters.Add("userId=" + Uri.EscapeDataString(userId));
             if (!string.IsNullOrWhiteSpace(model)) parameters.Add("model=" + Uri.EscapeDataString(model));
             return "/api/v1/admin/chat/analytics.csv?" + string.Join("&", parameters);
