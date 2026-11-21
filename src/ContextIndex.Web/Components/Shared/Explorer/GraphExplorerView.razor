@@ -296,11 +296,11 @@
 
     private void ModeChanged(string value) => mode = value;
 
+    // Selection handlers run as event callbacks (canvas, table, evidence panel, find form): the component renders afterwards.
     private Task SelectNodeAsync(string id)
     {
         selectedNode = id;
         selectedEdge = null;
-        StateHasChanged();
         return Task.CompletedTask;
     }
 
@@ -308,7 +308,6 @@
     {
         selectedEdge = id;
         selectedNode = null;
-        StateHasChanged();
         return Task.CompletedTask;
     }
 
@@ -316,7 +315,6 @@
     {
         selectedNode = null;
         selectedEdge = null;
-        StateHasChanged();
     }
 
     /// <summary>Double-click or Enter on the canvas: open a collapsed group (client side) or load more (server side).</summary>

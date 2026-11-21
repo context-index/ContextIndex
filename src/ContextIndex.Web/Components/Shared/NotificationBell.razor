@@ -159,7 +159,10 @@
             loadFailed = list is null;
         }
         loading = false;
+        // Also called by the poller (InvokeAsync), where no event handler renders afterwards.
+#pragma warning disable BL0012
         if (!disposed) StateHasChanged();
+#pragma warning restore BL0012
     }
 
     /// <summary>Announces alerts that appeared since the last refresh (not the ones present when the page loaded).</summary>

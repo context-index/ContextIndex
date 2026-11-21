@@ -331,6 +331,22 @@ public sealed class NotificationDeliveryTests
         Assert.Equal(NotificationEventTypes.Test, logged.EventType);
     }
 
+    [Fact]
+    public async Task A_server_that_requires_authentication_fails_permanently_with_a_clear_reason()
+    {
+        await using var kit = await CreateAsync(TestDatabase.Sqlite);
+        await using var smtp = new FakeSmtpServer { RequireAuthentication = true };
+        await kit.ConfigureAsync(s => s.Email = new EmailChannelSettings
+        {
+            Enabled = true, Host = "127.0.0.1", Port = smtp.Port, Security = SmtpSecurityModes.None, FromAddress = "contextindex@example.com",
+        });
+        var result = await kit.WithAsync(sp => sp.GetRequiredService<NotificationAdminService>().TestEmailAsync(kit.AdminScope, "admin@example.com", CancellationToken.None));
+        Assert.False(result.Success);
+        Assert.Contains("530", result.Error, StringComparison.Ordinal);
+        Assert.Equal(DeliveryStatus.Failed, (await kit.DeliveriesAsync()).Single(d => d.Id == result.DeliveryId).Status);
+        Assert.Empty(smtp.Messages);
+    }
+
     [Theory]
     [InlineData(TestDatabase.Sqlite)]
     [InlineData(TestDatabase.PostgreSql)]

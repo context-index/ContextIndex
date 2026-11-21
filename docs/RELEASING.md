@@ -398,7 +398,7 @@ runners are fresh virtual machines that are discarded after every job.
 | image `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 + linux/arm64; tag `X.Y.Z-PRE` for prereleases; `X.Y.Z`, and for the newest versions `X.Y` and `latest`, for stable releases; BuildKit SBOM and provenance in the image index; GitHub provenance attestation; cosign signature |
 
 Archives are **self-contained** (no .NET installation needed) and not single-file (plugins and the ONNX Runtime native libraries load
-from disk). The container image is framework-dependent on `mcr.microsoft.com/dotnet/aspnet:10.0` (pinned digest).
+from disk). The container image is framework-dependent on `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04, pinned digest).
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing

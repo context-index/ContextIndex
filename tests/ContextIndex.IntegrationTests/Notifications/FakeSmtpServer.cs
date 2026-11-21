@@ -28,6 +28,8 @@ public sealed class FakeSmtpServer : IAsyncDisposable
     public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
     public ConcurrentQueue<Received> Messages { get; } = new();
     public bool RejectRecipients { get; set; }
+    /// <summary>Answers MAIL with "530 Authentication required" until the client authenticated.</summary>
+    public bool RequireAuthentication { get; set; }
     public int TemporaryFailures { get => temporaryFailures; set => temporaryFailures = value; }
 
     private async Task AcceptAsync()
@@ -82,6 +84,11 @@ public sealed class FakeSmtpServer : IAsyncDisposable
                         await writer.WriteLineAsync("235 2.7.0 Authentication successful");
                         break;
                     case "MAIL":
+                        if (RequireAuthentication && user is null)
+                        {
+                            await writer.WriteLineAsync("530 5.7.0 Authentication required");
+                            break;
+                        }
                         from = line[(line.IndexOf(':') + 1)..].Trim();
                         to.Clear();
                         await writer.WriteLineAsync("250 OK");

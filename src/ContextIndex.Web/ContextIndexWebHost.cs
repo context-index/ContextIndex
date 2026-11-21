@@ -222,14 +222,20 @@ public static class ContextIndexWebHost
         // The chat answers "what's new in this version?" from the same catalog (public to every signed-in user).
         builder.Services.AddSingleton<ContextIndex.Modules.Chat.Tools.IReleaseNotesSource>(sp => sp.GetRequiredService<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>());
         builder.Services.AddSingleton<ContextIndex.Web.ReleaseNotes.INewerReleaseSource, ContextIndex.Web.ReleaseNotes.UpdateServiceNewerReleaseSource>();
-        builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
+        builder.Services.AddOpenApi(o =>
         {
-            document.Info.Title = "ContextIndex API";
-            document.Info.Version = "v1";
-            document.Info.Description = "Read-only knowledge retrieval (search, documents, hierarchy, graph, impact, tables) and authenticated management. " +
-                                        "Authenticate with the browser session cookie or an API key (header X-Api-Key or Authorization: Bearer cix_...). API keys are read-only.";
-            return Task.CompletedTask;
-        }).AddContextIndexSecurity());
+            // ASP.NET Core 11 defaults to OpenAPI 3.2; the published document stays OpenAPI 3.1 so that existing clients and code
+            // generators keep working (docs/API.md).
+            o.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
+            o.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = "ContextIndex API";
+                document.Info.Version = "v1";
+                document.Info.Description = "Read-only knowledge retrieval (search, documents, hierarchy, graph, impact, tables) and authenticated management. " +
+                                            "Authenticate with the browser session cookie or an API key (header X-Api-Key or Authorization: Bearer cix_...). API keys are read-only.";
+                return Task.CompletedTask;
+            }).AddContextIndexSecurity();
+        });
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {

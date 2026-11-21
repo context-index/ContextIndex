@@ -18,7 +18,7 @@ namespace ContextIndex.IntegrationTests.Upgrades;
 /// hashes recorded in <c>TestData/migration-history.json</c>. A new migration adds an entry (run with
 /// <c>CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1</c> once and commit the file); an existing entry must never change.
 /// </summary>
-public sealed class MigrationHistoryTests
+public sealed partial class MigrationHistoryTests
 {
     // SHA-256 of the version-1 knowledge DDL as released in commit f75f9a4 (line endings normalized to \n).
     private const string SqliteV1Hash = "aae8fff53bb842063c5be714883120b5db06dbdc878e3749b870a80fbb6ba2d4";
@@ -26,7 +26,61 @@ public sealed class MigrationHistoryTests
     private const string PostgresDropV1Hash = "8c13bb21d3d7eed97c306a6967aa05812e1c815421e6518642003764aecbc051";
     private const string RecordVariable = "CONTEXTINDEX_RECORD_MIGRATION_HISTORY";
 
+    /// <summary>
+    /// The EF Core version in the migration history row (<c>VALUES ('&lt;id&gt;', '&lt;ProductVersion&gt;');</c>, the line after the
+    /// history <c>INSERT</c>) is not part of the schema: it is normalized to the version the recorded hashes were taken with, so that an
+    /// EF Core update does not invalidate them. Every other line of the script, including the migration id, is compared as generated.
+    /// </summary>
+    private const string RecordedProductVersion = "10.0.15";
+
+    /// <summary>
+    /// The script that creates the history table belongs to EF Core's migrations infrastructure (<see cref="IHistoryRepository"/>), not to
+    /// a migration, and is written into the first migration's script. It is replaced with the text the hashes were recorded with
+    /// (EF Core / Npgsql 10): Npgsql 11 guards the statement with a <c>DO</c> block; the SQL of the migrations themselves is unchanged.
+    /// </summary>
+    private static readonly Dictionary<string, string> RecordedHistoryTableScripts = new(StringComparer.Ordinal)
+    {
+        ["sqlite"] = """
+            CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+                "MigrationId" TEXT NOT NULL CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY,
+                "ProductVersion" TEXT NOT NULL
+            );
+            """,
+        ["postgresql"] = """
+            CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+                "MigrationId" character varying(150) NOT NULL,
+                "ProductVersion" character varying(32) NOT NULL,
+                CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+            );
+            """,
+    };
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(VALUES \('[^']+', ')[^']+('\);)$", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex HistoryRowVersion();
+
     private static string Normalize(string sql) => sql.Replace("\r\n", "\n", StringComparison.Ordinal);
+
+    /// <summary>The script without the history table statements' own lines and with the history row's EF Core version normalized.</summary>
+    private static IEnumerable<string> SchemaLines(string script)
+    {
+        var afterHistoryInsert = false;
+        foreach (var raw in Normalize(script).Split('\n'))
+        {
+            var line = raw.TrimEnd();
+            if (line.Contains("__EFMigrationsHistory", StringComparison.Ordinal))
+            {
+                afterHistoryInsert = line.StartsWith("INSERT INTO ", StringComparison.Ordinal);
+                continue;
+            }
+            if (afterHistoryInsert)
+            {
+                Assert.Matches(HistoryRowVersion(), line);
+                line = HistoryRowVersion().Replace(line, "${1}" + RecordedProductVersion + "${2}");
+                afterHistoryInsert = false;
+            }
+            yield return line;
+        }
+    }
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Normalize(text))));
 
@@ -71,13 +125,19 @@ public sealed class MigrationHistoryTests
         {
             using var db = Context(provider);
             var migrator = db.GetService<IMigrator>();
+            var historyTable = Normalize(db.GetService<IHistoryRepository>().GetCreateIfNotExistsScript()).TrimEnd('\n');
             var previous = Migration.InitialDatabase;
             foreach (var id in db.Database.GetMigrations())
             {
-                var script = migrator.GenerateScript(previous, id, MigrationsSqlGenerationOptions.Default);
-                // The history row carries the EF Core version that applied it: not part of the schema.
-                var lines = Normalize(script).Split('\n').Where(l => !l.Contains("__EFMigrationsHistory", StringComparison.Ordinal)).Select(l => l.TrimEnd());
-                recorded[$"{provider}/{id}"] = Hash(string.Join('\n', lines));
+                var script = Normalize(migrator.GenerateScript(previous, id, MigrationsSqlGenerationOptions.Default));
+                if (previous == Migration.InitialDatabase)
+                {
+                    var at = script.IndexOf(historyTable, StringComparison.Ordinal);
+                    Assert.True(at >= 0, $"The first migration's script of {provider} does not contain the history table script.");
+                    script = string.Concat(script.AsSpan(0, at), Normalize(RecordedHistoryTableScripts[provider]), script.AsSpan(at + historyTable.Length));
+                }
+                // The history row carries the EF Core version that applied it: not part of the schema (SchemaLines).
+                recorded[$"{provider}/{id}"] = Hash(string.Join('\n', SchemaLines(script)));
                 previous = id;
             }
         }

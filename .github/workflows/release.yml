@@ -260,7 +260,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
       - name: Build the self-contained archive (checks that the binaries report the release version)
         env:
           VERSION: ${{ needs.plan.outputs.version }}
@@ -287,7 +287,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
       - name: Pack
         env:
           VERSION: ${{ needs.plan.outputs.version }}
@@ -297,10 +297,15 @@ jobs:
           dotnet pack src/ContextIndex.Plugins.Sdk -c Release -o dist
           -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"
           -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContinuousIntegrationBuild=true
-      - name: Package version equals the release version
+      - name: Package version equals the release version; both plugin target frameworks are included
         env:
           VERSION: ${{ needs.plan.outputs.version }}
-        run: test -f "dist/ContextIndex.Plugins.Sdk.$VERSION.nupkg"
+        run: |
+          package="dist/ContextIndex.Plugins.Sdk.$VERSION.nupkg"
+          test -f "$package"
+          for framework in net10.0 net11.0; do
+            unzip -l "$package" | grep -q "lib/$framework/ContextIndex.Plugins.Sdk.dll" || { echo "lib/$framework missing in $package"; exit 1; }
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-sdk
