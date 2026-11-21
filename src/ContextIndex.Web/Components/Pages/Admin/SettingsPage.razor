@@ -42,6 +42,8 @@
                     <NumberField TValue="int" @bind-Value="settings.WatchDebounceSeconds" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
                     <NumberField TValue="int" @bind-Value="settings.MaxRetryAttempts" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
                     <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
+                    <NumberField TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
+                                 Suffix="%" HelperText="@CpuLimitHint" Id="indexing-max-cpu" />
                     <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" />
                 </div>
                 <Checkbox Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"
@@ -109,6 +111,11 @@
     private string excludePatterns = "";
     private string? validationMessage;
     private bool saving;
+
+    /// <summary>The hint plus what the share means on this server ("12 of 24 processor threads").</summary>
+    private string CpuLimitHint => settings is null ? L["IndexingMaxCpuPercentHint"] :
+        L["IndexingMaxCpuPercentHint"] + " " + L["IndexingMaxCpuThreads",
+            ContextIndex.Core.Indexing.IndexingCpuBudget.ThreadsFor(settings.IndexingMaxCpuPercent, Environment.ProcessorCount), Environment.ProcessorCount];
 
     protected override Task OnInitializedAsync() => LoadAsync();
 

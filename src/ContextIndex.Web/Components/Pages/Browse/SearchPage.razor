@@ -422,6 +422,13 @@
             return;
         }
         if (current == lastExecuted) return;
+        if (!RendererInfo.IsInteractive && AssignedRenderMode is not null)
+        {
+            // Prerendering: the page is sent at once with the search in progress and the interactive circuit runs the search.
+            // The first semantic search of a large SQLite project loads its vectors (seconds); that must never hold back the page.
+            searching = true;
+            return;
+        }
         lastExecuted = current;
         await RunSearchAsync();
     }

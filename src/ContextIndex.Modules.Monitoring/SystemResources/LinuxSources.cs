@@ -61,7 +61,8 @@ internal static partial class LinuxSources
         {
             var separator = line.IndexOf(':');
             if (separator <= 0) continue;
-            var parts = line[(separator + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            // Lines may end with "\r\n" (fixtures checked out on Windows); /proc itself uses "\n".
+            var parts = line[(separator + 1)..].Split([' ', '\t', '\r'], StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0 || !long.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)) continue;
             values[line[..separator].Trim()] = parts.Length > 1 && parts[1].Equals("kB", StringComparison.OrdinalIgnoreCase) ? value * 1024 : value;
         }

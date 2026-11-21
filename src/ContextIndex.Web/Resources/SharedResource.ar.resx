@@ -3080,6 +3080,8 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>استُبدلت القيم التي تشبه الأسرار في الذاكرة قبل حفظها.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>لم تتسع ملاحظات الذاكرة ضمن ميزانية الذاكرة، فاختُصرت لهذه الإجابة.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>لا توجد في هذه المحادثة إجابة يمكن إعادة توليدها.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>حد استخدام المعالج للفهرسة</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>النسبة من كل خيوط المعالج التي يمكن للفهرسة استخدامها مجتمعة (كل المشاريع). البحث والمحادثة والواجهة غير محدودة. الافتراضي 50 %.</value></data>
   <!-- AI chat redesign -->
   <data name="ChatModeGroup" xml:space="preserve"><value>الإجابة من</value></data>
   <data name="ChatModeGeneral" xml:space="preserve"><value>عام</value></data>
@@ -3131,6 +3133,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>لا يوجد اتصال PostgreSQL محفوظ</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>احفظ الخادم مرة واحدة ضمن اتصالات قواعد البيانات لتختاره هنا دون إدخال كلمة المرور مجددًا، أو أدخل سلسلة اتصال أدناه.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>إنشاء اتصال محفوظ</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>على هذا الخادم: {0} من أصل {1} من خيوط المعالج.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>تحذير زمن نشاط القرص</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>فحص المساحة الحرة على جميع وحدات التخزين</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>تطبيق حد المساحة الحرة على كل وحدة تخزين ثابتة، وليس فقط على الوحدة التي تحتوي دليل البيانات.</value></data>
@@ -3285,4 +3288,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>معطَّل في الإعدادات.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>بانتظار القياس الثاني (تحتاج المعدلات إلى قياسين).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>تعذرت القراءة.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>المشروع {0} كبير بالنسبة إلى SQLite</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>مشروع كبير على SQLite</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>يحتوي هذا المشروع على {0} من المقاطع في قاعدة بيانات SQLite بحجم {1}. لمشاريع بهذا الحجم يُنصح باستخدام PostgreSQL مع pgvector: تبقى المتجهات في قاعدة البيانات مع فهرس HNSW بدلاً من تحميلها في الذاكرة للبحث الدلالي.</value></data>
 </root>

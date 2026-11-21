@@ -108,6 +108,15 @@ public sealed class ProjectStorageOptions
     public int MaxOpenDatabases { get; set; } = 64;
     /// <summary>Project databases unused for this long are closed (connections, caches and vector snapshots are released).</summary>
     public int IdleCloseMinutes { get; set; } = 10;
+    /// <summary>
+    /// In-memory vectors of a SQLite project (loaded on its first semantic search) are dropped after this many minutes without
+    /// a semantic search, and after one minute under memory pressure. 0: kept while the database is open.
+    /// </summary>
+    public int VectorCacheIdleMinutes { get; set; } = 15;
+    /// <summary>A SQLite project with at least this many chunks is "large": PostgreSQL + pgvector is recommended (0: off).</summary>
+    public int LargeSqliteProjectChunks { get; set; } = 50_000;
+    /// <summary>A SQLite project database of at least this size (MB) is "large" (0: off).</summary>
+    public int LargeSqliteProjectSizeMb { get; set; } = 1024;
     /// <summary>Maximum pooled PostgreSQL connections per project database.</summary>
     public int PostgresMaxPoolSizePerDatabase { get; set; } = 2;
     /// <summary>

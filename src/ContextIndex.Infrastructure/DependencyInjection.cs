@@ -120,6 +120,8 @@ public static class DependencyInjection
         services.AddScoped<IProjectStorageProvisioner>(sp => sp.GetRequiredService<ProjectStorageProvisioner>());
         services.AddScoped<StorageJobService>();
         services.AddScoped<ProjectStorageStatusService>();
+        services.AddSingleton<LargeSqliteProjectMonitor>();
+        services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>>(sp => sp.GetRequiredService<LargeSqliteProjectMonitor>());
         services.AddSingleton<StorageJobRunner>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<StorageJobRunner>());
         services.AddSingleton<InstallationBackupService>();
@@ -173,6 +175,7 @@ public static class DependencyInjection
         services.AddScoped<ProjectEmbeddingService>();
 
         // Modules
+        VectorCacheSettings.IdleEviction = TimeSpan.FromMinutes(Math.Max(0, options.Storage.VectorCacheIdleMinutes));
         services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions
         {
             DeploymentMode = options.DeploymentMode,

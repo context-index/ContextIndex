@@ -3092,6 +3092,8 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Secret-like values were replaced in the memory before it was saved.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>The memory notes did not fit into the memory budget and were shortened for this answer.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>There is no answer to regenerate in this conversation.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Indexing CPU limit</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Share of all processor threads that indexing may use together (all projects). Search, chat and the UI are not limited. Default 50 %.</value></data>
   <!-- AI chat redesign -->
   <data name="ChatModeGroup" xml:space="preserve"><value>Answer from</value></data>
   <data name="ChatModeGeneral" xml:space="preserve"><value>General</value></data>
@@ -3143,6 +3145,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>No saved PostgreSQL connection</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Save the server once under Database connections to select it here without entering the password again – or enter a connection string below.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Create a saved connection</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>On this server: {0} of {1} processor threads.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Disk active time warning</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Check free space on all volumes</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Apply the free space threshold to every fixed volume, not only to the one holding the data directory.</value></data>
@@ -3297,4 +3300,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>Switched off in the configuration.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>Waiting for the second sample (rates need two).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>Could not be read.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Project {0} is large for SQLite</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Large project on SQLite</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>This project has {0} chunks in a {1} SQLite database. For projects of this size PostgreSQL with pgvector is recommended: the vectors stay in the database with an HNSW index instead of being loaded into memory for semantic search.</value></data>
 </root>

@@ -79,12 +79,12 @@ public sealed class VectorSnapshotTests
     }
 
     [Fact]
-    public void Search_returns_the_exact_top_k_among_allowed_vectors_across_segments_and_merges()
+    public void Float32_search_returns_the_exact_top_k_among_allowed_vectors_across_segments_and_merges()
     {
         var random = new Random(42);
         var known = new HashSet<string>(StringComparer.Ordinal);
         var all = new List<(string Hash, float[] Vector)>();
-        var snapshot = VectorSnapshot.Empty;
+        var snapshot = VectorSnapshot.Create(quantized: false);
         long id = 0;
         // More appends than MaxSegments, so the segments are merged at least once.
         for (var batch = 0; batch < SqliteVectorIndex.MaxSegments + 5; batch++)
@@ -130,5 +130,59 @@ public sealed class VectorSnapshotTests
         Assert.Empty(snapshot.Search([1, 0, 0], new HashSet<string> { "a" }, 5));
         Assert.Empty(snapshot.Search([1, 0], new HashSet<string>(), 5));
         Assert.Single(snapshot.Search([1, 0], new HashSet<string> { "a" }, 5));
+    }
+
+    [Fact]
+    public void Int8_snapshots_use_a_quarter_of_the_memory_and_keep_the_exact_top_k_among_their_candidates()
+    {
+        var random = new Random(7);
+        const int dimensions = 768;
+        var all = Enumerable.Range(0, 3000).Select(i => ($"h{i:D5}", Normalized(random, dimensions))).ToList();
+        var rows = all.Select((a, i) => Row(i + 1, a.Item1, a.Item2)).ToList();
+        var exact = VectorSnapshot.Create(quantized: false).Append(rows, rows.Count, new HashSet<string>(StringComparer.Ordinal))!;
+        var int8 = VectorSnapshot.Create(quantized: true).Append(rows, rows.Count, new HashSet<string>(StringComparer.Ordinal))!;
+        Assert.True(int8.Quantized);
+        Assert.InRange((double)int8.ApproximateBytes / exact.ApproximateBytes, 0.2, 0.4);
+
+        var allowed = all.Select(a => a.Item1).ToHashSet(StringComparer.Ordinal);
+        for (var q = 0; q < 20; q++)
+        {
+            // A query close to a stored vector, as real queries are close to their relevant chunks.
+            var target = all[random.Next(all.Count)].Item2;
+            var query = target.Select(v => v + (float)(random.NextDouble() - 0.5) * 0.05f).ToArray();
+            var norm = MathF.Sqrt(query.Sum(x => x * x));
+            for (var i = 0; i < query.Length; i++) query[i] /= norm;
+
+            var expected = exact.Search(query, allowed, 10);
+            // The int8 pre-selection (4× candidates, re-ranked with float32 by the index) contains the exact top 10.
+            var candidates = int8.Search(query, allowed, 40).Select(c => c.TextHash).ToHashSet(StringComparer.Ordinal);
+            Assert.All(expected, e => Assert.Contains(e.TextHash, candidates));
+            var approximate = int8.Search(query, allowed, 1)[0];
+            Assert.Equal(expected[0].Similarity, approximate.Similarity, 1);
+        }
+    }
+
+    [Theory]
+    [InlineData(new float[] { 0.5f, -0.25f, 0.125f, -1f })]
+    [InlineData(new float[] { 0f, 0f, 0f })]
+    public void Quantization_is_symmetric_and_bounded(float[] vector)
+    {
+        var target = new sbyte[vector.Length];
+        var scale = VectorSnapshot.Quantize(vector, target);
+        Assert.All(target, v => Assert.InRange(v, (sbyte)-127, (sbyte)127));
+        // The rounding error is at most half a step.
+        for (var i = 0; i < vector.Length; i++) Assert.True(Math.Abs(vector[i] - target[i] * scale) <= scale / 2 + 1e-6f, $"{vector[i]} vs {target[i] * scale}");
+    }
+
+    [Fact]
+    public void Int8_dot_product_matches_the_scalar_result_for_every_length()
+    {
+        var random = new Random(3);
+        foreach (var length in new[] { 1, 7, 31, 32, 33, 64, 384, 768, 1024 })
+        {
+            var a = Enumerable.Range(0, length).Select(_ => (sbyte)random.Next(-127, 128)).ToArray();
+            var b = Enumerable.Range(0, length).Select(_ => (sbyte)random.Next(-127, 128)).ToArray();
+            Assert.Equal(a.Zip(b, (x, y) => x * y).Sum(), VectorSnapshot.DotInt8(a, b));
+        }
     }
 }

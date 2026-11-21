@@ -1,3 +1,4 @@
+using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
@@ -32,6 +33,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
             cached = row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings();
             cachedAt = DateTimeOffset.UtcNow;
+            IndexingCpuBudget.Configure(cached.IndexingMaxCpuPercent);
             return cached.Clone();
         }
         finally
@@ -42,6 +44,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
 
     public async Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default)
     {
+        settings.IndexingMaxCpuPercent = Math.Clamp(settings.IndexingMaxCpuPercent, IndexingCpuBudget.MinPercent, IndexingCpuBudget.MaxPercent);
         Validate(settings);
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
@@ -53,6 +56,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         await db.SaveChangesAsync(cancellationToken);
         cached = settings.Clone();
         cachedAt = DateTimeOffset.UtcNow;
+        IndexingCpuBudget.Configure(settings.IndexingMaxCpuPercent);
         // Every change path (UI, HTTP API) goes through this method, so the audit entry is written here.
         if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit && ConfigurationAudit.DescribeChanges(previous, settings) is { } changes)
         {

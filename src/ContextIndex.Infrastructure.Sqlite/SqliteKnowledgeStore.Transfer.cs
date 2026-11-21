@@ -145,7 +145,7 @@ public sealed partial class SqliteKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
         if (batch.Embeddings.Count > 0) vectors.Invalidate();
     }

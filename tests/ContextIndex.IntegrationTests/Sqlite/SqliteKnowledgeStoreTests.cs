@@ -354,6 +354,141 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
     }
 
     [Fact]
+    public async Task Vectors_are_loaded_lazily_as_int8_scored_exactly_and_dropped_when_idle()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var model = NewModel();
+        var random = new Random(11);
+        var chunks = Enumerable.Range(0, 300).Select(i => ($"text {i}", $"{project}-v{i}")).ToArray();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "vectors.md", chunks), Ct);
+        var vectors = chunks.Select(c => (c.Item2, Normalize(Enumerable.Range(0, Dimensions).Select(_ => (float)(random.NextDouble() * 2 - 1)).ToArray()))).ToList();
+        await store.StoreEmbeddingsAsync(project, model, Dimensions, vectors, Ct);
+
+        // Writes, statistics and other reads never load vectors.
+        await store.GetStatisticsAsync([project], Ct);
+        Assert.Equal(0, store.Vectors.CachedCount(model));
+        Assert.Equal(0, store.Vectors.CachedBytes);
+
+        var query = vectors[17].Item2;
+        var results = await store.VectorSearchAsync(new VectorSearchRequest(model, query, Filter(project), 10), Ct);
+        Assert.Equal(300, store.Vectors.CachedCount(model));
+        Assert.True(store.Vectors.CachedBytes > 0);
+        // Re-ranked with the float32 vectors: the exact order and similarities.
+        var expected = vectors.Select(v => (v.Item1, Score: (double)v.Item2.Zip(query, (x, y) => x * y).Sum()))
+            .OrderByDescending(v => v.Score).Take(10).ToList();
+        Assert.Equal(1.0, results[0].Score, 4);
+        Assert.Equal(expected.Select(e => e.Score), results.Select(r => r.Score), new ToleranceComparer(1e-5));
+
+        Assert.Equal(0, store.Vectors.EvictIdle(TimeSpan.FromHours(1)));
+        Assert.Equal(1, store.Vectors.EvictIdle(TimeSpan.Zero));
+        Assert.Equal(0, store.Vectors.CachedCount(model));
+        Assert.Equal(results.Select(r => r.ChunkId), (await store.VectorSearchAsync(new VectorSearchRequest(model, query, Filter(project), 10), Ct)).Select(r => r.ChunkId));
+        Assert.Equal(300, store.Vectors.CachedCount(model));
+    }
+
+    private sealed class ToleranceComparer(double tolerance) : IEqualityComparer<double>
+    {
+        public bool Equals(double x, double y) => Math.Abs(x - y) <= tolerance;
+        public int GetHashCode(double obj) => 0;
+    }
+
+    [Fact]
+    public async Task Statistics_are_computed_once_between_writes_and_refreshed_by_every_write()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var model = NewModel();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "cache.md", [("one", "c1"), ("two", "c2")]), Ct);
+
+        var computed = store.StatisticsComputations;
+        // Dashboards ask several times per page and from several circuits at once: one computation serves them all.
+        var concurrent = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => store.GetStatisticsAsync([project], Ct)));
+        Assert.All(concurrent, s => Assert.Equal(2, s[0].Chunks));
+        Assert.Equal(computed + 1, store.StatisticsComputations);
+        Assert.Equal(0, (await store.GetStatisticsAsync([project], Ct))[0].EmbeddedChunks);
+        Assert.Equal(computed + 1, store.StatisticsComputations);
+
+        // Embedding writes do not bump the generation, yet the counts are current.
+        await store.StoreEmbeddingsAsync(project, model, Dimensions, [("c1", Unit(0))], Ct);
+        Assert.Equal(1, (await store.GetStatisticsAsync([project], Ct))[0].EmbeddedChunks);
+        await store.PruneEmbeddingsAsync(["other-model"], Ct);
+        Assert.Equal(0, (await store.GetStatisticsAsync([project], Ct))[0].EmbeddedChunks);
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "more.md", [("three", "c3")]), Ct);
+        Assert.Equal(3, (await store.GetStatisticsAsync([project], Ct))[0].Chunks);
+
+        // A second store on the same file (another component of this process) sees the first store's writes.
+        var other = await database.CreateStoreAsync();
+        Assert.Equal(3, (await other.GetStatisticsAsync([project], Ct))[0].Chunks);
+        await store.StoreEmbeddingsAsync(project, model, Dimensions, [("c2", Unit(1)), ("c3", Unit(2))], Ct);
+        Assert.Equal(2, (await other.GetStatisticsAsync([project], Ct))[0].EmbeddedChunks);
+    }
+
+    [Fact]
+    public async Task Embedding_statistics_use_the_unique_index_instead_of_scanning_all_embeddings_per_chunk()
+    {
+        // Regression: joining kn_embeddings on text_hash alone made SQLite scan every embedding for every chunk of the project
+        // (100 000 chunks: hours of CPU on a thread-pool thread per dashboard visit, not cancellable).
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var model = NewModel();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "large.md", [("seed", "large-seed")]), Ct);
+        const int rows = 30_000;
+        await using (var connection = Open())
+        {
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(Ct);
+            await using var chunk = connection.CreateCommand();
+            chunk.Transaction = tx;
+            chunk.CommandText = """
+                INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, text, search_text, text_hash, token_estimate)
+                SELECT (SELECT id FROM kn_documents WHERE project_id = $p), $p, value, 1, 1, 'x', 'x', $p || '-' || value, 1 FROM generate_series(1, $n)
+                """;
+            chunk.Parameters.AddWithValue("$p", project);
+            chunk.Parameters.AddWithValue("$n", rows);
+            try
+            {
+                await chunk.ExecuteNonQueryAsync(Ct);
+            }
+            catch (SqliteException)
+            {
+                // SQLite builds without generate_series: a recursive CTE produces the same rows.
+                chunk.CommandText = """
+                    WITH RECURSIVE n(value) AS (SELECT 1 UNION ALL SELECT value + 1 FROM n WHERE value < $n)
+                    INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, text, search_text, text_hash, token_estimate)
+                    SELECT (SELECT id FROM kn_documents WHERE project_id = $p), $p, value, 1, 1, 'x', 'x', $p || '-' || value, 1 FROM n
+                    """;
+                await chunk.ExecuteNonQueryAsync(Ct);
+            }
+            await using var embedding = connection.CreateCommand();
+            embedding.Transaction = tx;
+            embedding.CommandText = """
+                INSERT INTO kn_embeddings (model_key, text_hash, dimensions, vector, created_at)
+                SELECT $m, text_hash, 1, x'00000000', 0 FROM kn_chunks WHERE project_id = $p AND text_hash <> 'large-seed'
+                """;
+            embedding.Parameters.AddWithValue("$m", model);
+            embedding.Parameters.AddWithValue("$p", project);
+            await embedding.ExecuteNonQueryAsync(Ct);
+            await tx.CommitAsync(Ct);
+
+            await using var plan = connection.CreateCommand();
+            plan.CommandText = "EXPLAIN QUERY PLAN " + SqliteKnowledgeStore.EmbeddedChunksByModelSql.Replace("IN @projectIds", "IN ($p)", StringComparison.Ordinal);
+            plan.Parameters.AddWithValue("$p", project);
+            var steps = new List<string>();
+            await using (var reader = await plan.ExecuteReaderAsync(Ct))
+                while (await reader.ReadAsync(Ct)) steps.Add(reader.GetString(3));
+            Assert.Contains(steps, s => s.Contains("SEARCH e USING COVERING INDEX sqlite_autoindex_kn_embeddings_1 (model_key=? AND text_hash=?)", StringComparison.Ordinal));
+            Assert.DoesNotContain(steps, s => s.StartsWith("SCAN e", StringComparison.Ordinal));
+        }
+
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var statistics = (await store.GetStatisticsAsync([project], Ct))[0];
+        stopwatch.Stop();
+        Assert.Equal((rows + 1L, (long)rows), (statistics.Chunks, statistics.EmbeddedChunks));
+        // Index lookups take milliseconds here; the nested-loop scan (9·10⁸ row visits) took minutes.
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(10), $"Statistics took {stopwatch.Elapsed.TotalSeconds:0.0} s.");
+    }
+
+    [Fact]
     public async Task Pending_embeddings_are_distinct_per_model_and_prune_removes_stale_vectors()
     {
         var store = await database.CreateStoreAsync();

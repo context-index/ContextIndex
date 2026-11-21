@@ -3080,6 +3080,8 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Des valeurs ressemblant à des secrets ont été remplacées dans la mémoire avant son enregistrement.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>Les notes de mémoire dépassaient le budget de mémoire et ont été raccourcies pour cette réponse.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Cette conversation ne contient aucune réponse à régénérer.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Limite CPU de l’indexation</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Part de tous les threads du processeur que l’indexation peut utiliser au total (tous les projets). La recherche, le chat et l’interface ne sont pas limités. Par défaut : 50 %.</value></data>
   <!-- AI chat redesign -->
   <data name="ChatModeGroup" xml:space="preserve"><value>Répondre à partir de</value></data>
   <data name="ChatModeGeneral" xml:space="preserve"><value>Général</value></data>
@@ -3131,6 +3133,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Aucune connexion PostgreSQL enregistrée</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Enregistrez le serveur une fois sous Connexions aux bases de données pour le sélectionner ici sans ressaisir le mot de passe – ou saisissez une chaîne de connexion ci-dessous.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Créer une connexion enregistrée</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Sur ce serveur : {0} threads de processeur sur {1}.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Alerte de temps d'activité du disque</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Vérifier l'espace libre de tous les volumes</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Appliquer le seuil d'espace libre à chaque volume fixe, pas seulement à celui du répertoire de données.</value></data>
@@ -3285,4 +3288,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>Désactivé dans la configuration.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>En attente de la deuxième mesure (les débits en nécessitent deux).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>Lecture impossible.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Le projet {0} est volumineux pour SQLite</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Projet volumineux sur SQLite</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>Ce projet compte {0} fragments dans une base SQLite de {1}. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d’être chargés en mémoire pour la recherche sémantique.</value></data>
 </root>

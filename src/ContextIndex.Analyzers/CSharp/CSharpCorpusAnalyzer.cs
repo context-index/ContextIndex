@@ -242,31 +242,15 @@ public sealed class CSharpCorpusAnalyzer : IIncrementalCorpusAnalyzer
             OutputKind.DynamicallyLinkedLibrary,
             nullableContextOptions: NullableContextOptions.Enable,
             allowUnsafe: true,
-            concurrentBuild: true);
+            // Roslyn's concurrent build would use every processor regardless of the indexing CPU budget.
+            concurrentBuild: ContextIndex.Core.Indexing.IndexingCpuBudget.Percent >= ContextIndex.Core.Indexing.IndexingCpuBudget.MaxPercent);
         return CSharpCompilation.Create("ContextIndex.AnalyzedCorpus", allTrees, CSharpMetadataReferences.References, options);
     }
 
-    /// <summary>Runs work items in parallel; per-item cancellation is swallowed and rethrown once by the caller.</summary>
-    internal static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body)
-    {
-        var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount), CancellationToken = cancellationToken };
-        try
-        {
-            Parallel.For(0, count, options, i =>
-            {
-                if (cancellationToken.IsCancellationRequested) return;
-                try
-                {
-                    body(i);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                }
-            });
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-        }
-        cancellationToken.ThrowIfCancellationRequested();
-    }
+    /// <summary>
+    /// Runs work items in parallel within the indexing CPU budget (shared with every other indexing run and the embedding
+    /// workers; dedicated below-normal-priority threads, not the thread pool). Cancellation is rethrown once.
+    /// </summary>
+    internal static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body) =>
+        ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(count, body, cancellationToken, "ContextIndex C# analysis");
 }

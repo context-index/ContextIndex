@@ -82,7 +82,7 @@ public sealed class GitClient(ILogger<GitClient> logger, Configuration.GitOption
         }
         catch (OperationCanceledException)
         {
-            TryKill(process);
+            TryKill(process, entireTree: remote);
             if (cancellationToken.IsCancellationRequested) throw;
             throw new TimeoutException($"git {string.Join(' ', arguments.Take(3))} exceeded {timeout.TotalSeconds:0} s.");
         }
@@ -134,9 +134,15 @@ public sealed class GitClient(ILogger<GitClient> logger, Configuration.GitOption
         return start;
     }
 
-    private static void TryKill(Process process)
+    /// <summary>
+    /// Stops a cancelled or timed-out Git process. Local commands (status, ls-files, cat-file, rev-parse) start no children: only
+    /// remote operations (credential helpers, ssh, http) kill the process tree, because a tree kill walks every process of the
+    /// system and throws and catches "access denied" for each protected one (hundreds of first-chance exceptions per call,
+    /// each one slow under a debugger) whenever a page with Git information is left early.
+    /// </summary>
+    private static void TryKill(Process process, bool entireTree)
     {
-        try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+        try { if (!process.HasExited) process.Kill(entireTree); }
         catch (InvalidOperationException) { }
         catch (System.ComponentModel.Win32Exception) { }
     }

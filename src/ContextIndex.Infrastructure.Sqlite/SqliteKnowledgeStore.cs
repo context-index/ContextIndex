@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -45,13 +46,25 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     private readonly string connectionString;
     private readonly SemaphoreSlim writeGate = new(1, 1);
     private readonly SqliteVectorIndex vectors = new();
+
+    /// <summary>The in-memory vector cache (tests, diagnostics).</summary>
+    internal SqliteVectorIndex Vectors => vectors;
     private readonly GenerationCache<IReadOnlySet<string>> allowedHashes = new(capacity: 64);
+    private readonly ConcurrentDictionary<string, CachedStatistics> statistics = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim statisticsGate = new(1, 1);
+    private readonly ConcurrentDictionary<string, CachedCount> pendingCounts = new(StringComparer.Ordinal);
+    private readonly StrongBox<long> writeCounter;
+    private int statisticsComputations;
+
+    /// <summary>Writes per database (connection string) in this process: stores opened on the same file share the counter.</summary>
+    private static readonly ConcurrentDictionary<string, StrongBox<long>> WriteCounters = new(StringComparer.Ordinal);
 
     public SqliteKnowledgeStore(string connectionString)
     {
         var builder = new SqliteConnectionStringBuilder(connectionString) { ForeignKeys = true, Pooling = true };
         if (builder.DefaultTimeout < 60) builder.DefaultTimeout = 60;
         this.connectionString = builder.ToString();
+        writeCounter = WriteCounters.GetOrAdd(this.connectionString, _ => new StrongBox<long>());
         if (!string.IsNullOrEmpty(builder.DataSource) && builder.DataSource != ":memory:")
         {
             var directory = Path.GetDirectoryName(Path.GetFullPath(builder.DataSource));
@@ -68,6 +81,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     /// </summary>
     internal const long MmapSizeBytes = 2L * 1024 * 1024 * 1024;
 
+    /// <summary>
+    /// The write-ahead log is truncated to this size after a checkpoint has reset it. Without a limit it keeps its high-water
+    /// mark: a long read transaction during a large indexing run (it blocks checkpoints) used to leave a WAL of 500 MB behind.
+    /// </summary>
+    internal const long WalSizeLimitBytes = 64L * 1024 * 1024;
+
     /// <summary>Native connections that already carry the session settings (pooled connections keep them).</summary>
     private static readonly ConditionalWeakTable<SQLitePCL.sqlite3, object> Configured = new();
     private static readonly object ConfiguredMarker = new();
@@ -80,16 +99,26 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
         await using var pragma = connection.CreateCommand();
         pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
-            $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)};";
+            $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)}; " +
+            $"PRAGMA journal_size_limit={WalSizeLimitBytes.ToString(CultureInfo.InvariantCulture)};";
         await pragma.ExecuteNonQueryAsync(cancellationToken);
         if (connection.Handle is { } opened) Configured.AddOrUpdate(opened, ConfiguredMarker);
         return connection;
+    }
+
+    /// <summary>Ends a write (taken with <c>writeGate</c>): counts it, so cached statistics of the database are recomputed.</summary>
+    private void ReleaseWrite()
+    {
+        Interlocked.Increment(ref writeCounter.Value);
+        writeGate.Release();
     }
 
     /// <summary>Releases pooled connections (the file can then be moved or deleted) and the in-memory vector snapshots.</summary>
     public ValueTask DisposeAsync()
     {
         vectors.Invalidate();
+        statistics.Clear();
+        pendingCounts.Clear();
         using (var connection = new SqliteConnection(connectionString)) SqliteConnection.ClearPool(connection);
         return ValueTask.CompletedTask;
     }
@@ -201,7 +230,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -227,7 +256,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -254,7 +283,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -303,7 +332,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -333,7 +362,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -359,15 +388,31 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         return rows.Select(r => new EmbeddingWorkItem(r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
     }
 
+    /// <remarks>
+    /// The project page and the model administration ask for one count per model on every load (each visits every chunk of
+    /// the projects: ≈0.1 s per model on 100 000 chunks); counts are cached like the statistics until the next write.
+    /// </remarks>
     public async Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+        await using var tx = connection.BeginTransaction(deferred: true);
+        var version = await ReadStatisticsVersionAsync(connection, tx, cancellationToken);
+        var key = modelKey + "\n" + string.Join("\n", projectIds.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        if (pendingCounts.TryGetValue(key, out var cached) && cached.Version == version
+            && Environment.TickCount64 - cached.ComputedAt <= (long)StatisticsMaxAge.TotalMilliseconds)
+            return cached.Count;
+        var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
             SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
             WHERE c.project_id IN @projectIds
               AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
-            """, new { modelKey, projectIds }, cancellationToken: cancellationToken));
+            """, new { modelKey, projectIds }, tx, cancellationToken: cancellationToken));
+        await tx.CommitAsync(cancellationToken);
+        if (pendingCounts.Count >= 256) pendingCounts.Clear();
+        pendingCounts[key] = new CachedCount(version, Environment.TickCount64, count);
+        return count;
     }
+
+    private sealed record CachedCount(StatisticsVersion Version, long ComputedAt, long Count);
 
     public async Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
     {
@@ -391,7 +436,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -411,7 +456,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -451,7 +496,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -501,7 +546,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         }
         finally
         {
-            writeGate.Release();
+            ReleaseWrite();
         }
     }
 
@@ -785,55 +830,138 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         return rows.Select(r => r.ToRecord()).ToList();
     }
 
+    /// <remarks>
+    /// Dashboards, project pages, reports and the alert evaluator all ask for these counts, often several times per page and
+    /// from several circuits at once. Results are cached per project for one <see cref="StatisticsVersion"/> (knowledge
+    /// generation, newest embedding id and this process's write counter), so repeated requests between writes cost one
+    /// version query; concurrent misses are computed once (single flight). SQLite commands are not cancellable once
+    /// running, so every query here must stay index-driven: on a large project a nested-loop scan never finishes.
+    /// </remarks>
     public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         if (projectIds.Count == 0) return [];
+        var ids = projectIds.Distinct(StringComparer.Ordinal).ToList();
         await using var connection = await OpenAsync(cancellationToken);
+        var version = await ReadStatisticsVersionAsync(connection, null, cancellationToken);
+        if (TryGetCachedStatistics(ids, version) is { } hit) return Ordered(projectIds, hit);
+        await statisticsGate.WaitAsync(cancellationToken);
+        try
+        {
+            // One read transaction: the counts and the version they are cached under come from the same snapshot.
+            await using var tx = connection.BeginTransaction(deferred: true);
+            version = await ReadStatisticsVersionAsync(connection, tx, cancellationToken);
+            if (TryGetCachedStatistics(ids, version) is { } waited) return Ordered(projectIds, waited);
+            var computed = await ComputeStatisticsAsync(connection, tx, ids, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            var now = Environment.TickCount64;
+            foreach (var item in computed) statistics[item.ProjectId] = new CachedStatistics(version, now, item);
+            return Ordered(projectIds, computed.ToDictionary(s => s.ProjectId, StringComparer.Ordinal));
+        }
+        finally
+        {
+            statisticsGate.Release();
+        }
+
+        static List<ProjectKnowledgeStatistics> Ordered(IReadOnlyCollection<string> requested, IReadOnlyDictionary<string, ProjectKnowledgeStatistics> byId) =>
+            requested.Select(p => byId[p]).ToList();
+    }
+
+    /// <summary>Longest time a cached statistics entry is served without recomputing (bounds staleness after external writes that bump no version).</summary>
+    internal static readonly TimeSpan StatisticsMaxAge = TimeSpan.FromMinutes(5);
+
+    /// <summary>Number of statistics computations (tests: repeated requests between writes must hit the cache).</summary>
+    internal int StatisticsComputations => Volatile.Read(ref statisticsComputations);
+
+    private Dictionary<string, ProjectKnowledgeStatistics>? TryGetCachedStatistics(IReadOnlyList<string> ids, StatisticsVersion version)
+    {
+        var now = Environment.TickCount64;
+        var result = new Dictionary<string, ProjectKnowledgeStatistics>(ids.Count, StringComparer.Ordinal);
+        foreach (var id in ids)
+        {
+            if (!statistics.TryGetValue(id, out var cached) || cached.Version != version || now - cached.ComputedAt > (long)StatisticsMaxAge.TotalMilliseconds) return null;
+            result[id] = cached.Value;
+        }
+        return result;
+    }
+
+    private async Task<StatisticsVersion> ReadStatisticsVersionAsync(SqliteConnection connection, SqliteTransaction? tx, CancellationToken cancellationToken)
+    {
+        // Embedding writes do not bump the generation: the newest embedding id (rowid, O(log n)) covers them across processes,
+        // the write counter covers every write of this process (pruned embeddings included).
+        var writes = Volatile.Read(ref writeCounter.Value);
+        var generation = await ReadGenerationAsync(connection, tx, cancellationToken);
+        var embedding = await connection.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT MAX(id) FROM kn_embeddings",
+            transaction: tx, cancellationToken: cancellationToken)) ?? 0;
+        return new StatisticsVersion(generation, embedding, writes);
+    }
+
+    private async Task<List<ProjectKnowledgeStatistics>> ComputeStatisticsAsync(SqliteConnection connection, SqliteTransaction tx, IReadOnlyList<string> projectIds,
+        CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref statisticsComputations);
         var args = new { projectIds };
         async Task<ILookup<string, CountByKey>> Grouped(string sql) =>
-            (await connection.QueryAsync<(string ProjectId, string Key, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
+            (await connection.QueryAsync<(string ProjectId, string Key, long Count)>(new CommandDefinition(sql, args, tx, cancellationToken: cancellationToken)))
             .ToLookup(r => r.ProjectId, r => new CountByKey(r.Key, r.Count));
         async Task<Dictionary<string, long>> Counts(string sql) =>
-            (await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
+            (await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition(sql, args, tx, cancellationToken: cancellationToken)))
             .ToDictionary(r => r.ProjectId, r => r.Count);
 
-        var docsByKind = await Grouped("SELECT project_id, kind, COUNT(*) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id, kind");
+        // Documents: counts per kind, content size and the last indexing time in one pass.
+        var documents = (await connection.QueryAsync<(string ProjectId, string Kind, long Count, long Bytes, long LastIndexed)>(new CommandDefinition(
+            "SELECT project_id, kind, COUNT(*), COALESCE(SUM(size_bytes),0), MAX(indexed_at) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id, kind",
+            args, tx, cancellationToken: cancellationToken))).ToLookup(r => r.ProjectId);
         var entitiesByKind = await Grouped("SELECT project_id, kind, COUNT(*) FROM kn_entities WHERE project_id IN @projectIds GROUP BY project_id, kind");
         var relationsByCertainty = await Grouped("SELECT project_id, CAST(certainty AS TEXT), COUNT(*) FROM kn_relations WHERE project_id IN @projectIds AND kind <> 'contains' GROUP BY project_id, certainty");
-        var embeddingsByModel = await Grouped("""
-            SELECT c.project_id, e.model_key, COUNT(*) FROM kn_chunks c JOIN kn_embeddings e ON e.text_hash = c.text_hash
-            WHERE c.project_id IN @projectIds GROUP BY c.project_id, e.model_key
-            """);
+        var embeddingsByModel = await Grouped(EmbeddedChunksByModelSql);
         var chunks = await Counts("SELECT project_id, COUNT(*) FROM kn_chunks WHERE project_id IN @projectIds GROUP BY project_id");
         var sections = await Counts("SELECT project_id, COUNT(*) FROM kn_sections WHERE project_id IN @projectIds GROUP BY project_id");
         var unresolved = await Counts("SELECT project_id, COUNT(*) FROM kn_relations WHERE project_id IN @projectIds AND resolution IN ('unresolved','ambiguous') GROUP BY project_id");
-        var bytes = await Counts("SELECT project_id, COALESCE(SUM(size_bytes),0) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id");
-        var last = (await connection.QueryAsync<(string ProjectId, long At)>(new CommandDefinition(
-            "SELECT project_id, MAX(indexed_at) FROM kn_documents WHERE project_id IN @projectIds GROUP BY project_id", args, cancellationToken: cancellationToken)))
-            .ToDictionary(r => r.ProjectId, r => r.At);
         return projectIds.Select(p =>
         {
+            var docs = documents[p].ToList();
             var byCertainty = relationsByCertainty[p].Select(c => new CountByKey(((Certainty)int.Parse(c.Key, CultureInfo.InvariantCulture)).ToWire(), c.Count)).ToList();
             var embeddings = embeddingsByModel[p].ToList();
             return new ProjectKnowledgeStatistics
             {
                 ProjectId = p,
-                Documents = docsByKind[p].Sum(c => c.Count),
+                Documents = docs.Sum(d => d.Count),
                 Chunks = chunks.GetValueOrDefault(p),
                 Entities = entitiesByKind[p].Sum(c => c.Count),
                 Relations = byCertainty.Sum(c => c.Count),
                 UnresolvedRelations = unresolved.GetValueOrDefault(p),
                 Sections = sections.GetValueOrDefault(p),
                 EmbeddedChunks = embeddings.Count == 0 ? 0 : embeddings.Max(e => e.Count),
-                ContentBytes = bytes.GetValueOrDefault(p),
-                DocumentsByKind = docsByKind[p].OrderByDescending(c => c.Count).ToList(),
+                ContentBytes = docs.Sum(d => d.Bytes),
+                DocumentsByKind = docs.Select(d => new CountByKey(d.Kind, d.Count)).OrderByDescending(c => c.Count).ToList(),
                 EntitiesByKind = entitiesByKind[p].OrderByDescending(c => c.Count).ToList(),
                 RelationsByCertainty = byCertainty,
                 EmbeddingsByModel = embeddings,
-                LastIndexedAt = last.TryGetValue(p, out var at) ? KnowledgeRows.FromUnixMs(at) : null,
+                LastIndexedAt = docs.Count == 0 ? null : KnowledgeRows.FromUnixMs(docs.Max(d => d.LastIndexed)),
             };
         }).ToList();
     }
+
+    /// <summary>
+    /// Embedded chunks per model: the models (a loose index scan over <c>ix_kn_embeddings_model_id</c>), then one unique-index
+    /// lookup (model_key, text_hash) per chunk. Joining on text_hash alone cannot use that index and scans every embedding for
+    /// every chunk (chunks × embeddings rows: hours of CPU on a project with 100 000 chunks). CROSS JOIN fixes the join order.
+    /// </summary>
+    internal const string EmbeddedChunksByModelSql = """
+        WITH RECURSIVE models(model_key) AS (
+            SELECT MIN(model_key) FROM kn_embeddings
+            UNION ALL
+            SELECT (SELECT MIN(e.model_key) FROM kn_embeddings e WHERE e.model_key > models.model_key) FROM models WHERE models.model_key IS NOT NULL)
+        SELECT c.project_id, m.model_key, COUNT(*)
+        FROM models m CROSS JOIN kn_chunks c CROSS JOIN kn_embeddings e
+        WHERE m.model_key IS NOT NULL AND c.project_id IN @projectIds AND e.model_key = m.model_key AND e.text_hash = c.text_hash
+        GROUP BY c.project_id, m.model_key
+        """;
+
+    /// <summary>Cache key of the statistics: any write in between changes at least one component.</summary>
+    private readonly record struct StatisticsVersion(long Generation, long MaxEmbeddingId, long Writes);
+
+    private sealed record CachedStatistics(StatisticsVersion Version, long ComputedAt, ProjectKnowledgeStatistics Value);
 
     public async Task<StorageInfo> GetStorageInfoAsync(CancellationToken cancellationToken)
     {

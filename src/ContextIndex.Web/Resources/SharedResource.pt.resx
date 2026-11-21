@@ -3080,6 +3080,8 @@
   <data name="Svc_ChatMemoryRedacted" xml:space="preserve"><value>Os valores semelhantes a segredos foram substituídos na memória antes de ser guardada.</value></data>
   <data name="Svc_ChatMemoryShortened" xml:space="preserve"><value>As notas de memória não cabiam no orçamento de memória e foram abreviadas para esta resposta.</value></data>
   <data name="Svc_ChatNothingToRegenerate" xml:space="preserve"><value>Não existe nenhuma resposta para regenerar nesta conversa.</value></data>
+  <data name="IndexingMaxCpuPercent" xml:space="preserve"><value>Limite de CPU da indexação</value></data>
+  <data name="IndexingMaxCpuPercentHint" xml:space="preserve"><value>Fração de todos os threads do processador que a indexação pode usar em conjunto (todos os projetos). A pesquisa, o chat e a interface não são limitados. Predefinição: 50 %.</value></data>
   <!-- AI chat redesign -->
   <data name="ChatModeGroup" xml:space="preserve"><value>Responder a partir de</value></data>
   <data name="ChatModeGeneral" xml:space="preserve"><value>Geral</value></data>
@@ -3131,6 +3133,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Nenhuma ligação PostgreSQL guardada</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Guarde o servidor uma vez em Ligações de base de dados para o selecionar aqui sem voltar a introduzir a palavra-passe – ou introduza uma cadeia de ligação abaixo.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Criar uma ligação guardada</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Neste servidor: {0} de {1} threads do processador.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Aviso de tempo ativo do disco</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Verificar o espaço livre em todos os volumes</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Aplica o limite de espaço livre a cada volume fixo, não só ao que contém o diretório de dados.</value></data>
@@ -3285,4 +3288,7 @@
   <data name="MonNaDisabled" xml:space="preserve"><value>Desativado na configuração.</value></data>
   <data name="MonNaWarmup" xml:space="preserve"><value>A aguardar a segunda medição (as taxas precisam de duas).</value></data>
   <data name="MonNaError" xml:space="preserve"><value>Não foi possível ler.</value></data>
+  <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>O projeto {0} é grande para SQLite</value></data>
+  <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Projeto grande em SQLite</value></data>
+  <data name="LargeSqliteHint" xml:space="preserve"><value>Este projeto tem {0} fragmentos numa base de dados SQLite de {1}. Para projetos desta dimensão recomenda-se PostgreSQL com pgvector: os vetores ficam na base de dados com um índice HNSW em vez de serem carregados na memória para a pesquisa semântica.</value></data>
 </root>

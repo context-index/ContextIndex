@@ -215,6 +215,7 @@
         "api.error_spike" when scope?.IsAdministrator == true => (MonitoringUi.ApiAnalyticsUrl, L["NavApiAnalytics"]),
         "mcp.auth_failures" when scope?.IsAdministrator == true => (MonitoringUi.McpAnalyticsUrl, L["NavMcpAnalytics"]),
         "embedding.unavailable" when scope?.IsAdministrator == true => (MonitoringUi.ModelPerformanceUrl, L["NavModelPerformance"]),
+        "storage.large_sqlite" when scope?.IsAdministrator == true && item.ProjectId is not null => (Ui.ProjectUrl(item.ProjectId) + "#project-database", L["ChangeDatabase"]),
         ContextIndex.Infrastructure.Updates.UpdateService.NotificationKind when scope?.IsAdministrator == true => ("/admin/updates", L["NavUpdates"]),
         _ => null,
     };

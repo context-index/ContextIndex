@@ -16,6 +16,12 @@ public sealed class SystemSettings
     /// </summary>
     public bool AutoIndexAfterModelDownload { get; set; } = true;
 
+    /// <summary>
+    /// Share of the logical processors background indexing may use (10–100 %, default 50), shared by all indexing runs
+    /// (embedding, code analysis, hashing). Search, chat and the UI are not limited.
+    /// </summary>
+    public int IndexingMaxCpuPercent { get; set; } = Indexing.IndexingCpuBudget.DefaultPercent;
+
     /// <summary>Indexed in documentation folders (plus <c>.sql</c>, treated as documented DDL).</summary>
     public List<string> DocumentationExtensions { get; set; } = [".md", ".markdown", ".txt", ".html", ".htm", ".mmd", ".mermaid", ".svg"];
     /// <summary>Indexed in code folders (plus Markdown/TXT read-me files).</summary>
