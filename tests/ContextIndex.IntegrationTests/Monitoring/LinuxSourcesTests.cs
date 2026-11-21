@@ -2,7 +2,7 @@ using System.Diagnostics;
 using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Monitoring.SystemResources;
 
-namespace ContextIndex.UnitTests.Monitoring;
+namespace ContextIndex.IntegrationTests.Monitoring;
 
 /// <summary>Parsers of the Linux kernel interfaces, fed with fixture text / fixture directory trees (run on every platform).</summary>
 public sealed class LinuxSourcesTests : IDisposable

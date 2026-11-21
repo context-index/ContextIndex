@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using ContextIndex.Modules.Monitoring.SystemResources;
 
-namespace ContextIndex.UnitTests.Monitoring;
+namespace ContextIndex.IntegrationTests.Monitoring;
 
 public sealed class CounterRatesTests
 {
