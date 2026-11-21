@@ -11,6 +11,7 @@ using ContextIndex.Web.Components.UI;
 using ContextIndex.Web.ReleaseNotes;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Web.Tests;
@@ -99,6 +100,12 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         return context.Render<ReleaseNotesPage>(p => p.AddCascadingValue(state));
     }
 
+    // The interactions are awaited: bUnit's synchronous Click() and Input() only queue the event when the renderer's dispatcher is busy
+    // (here with the page's "mark as seen" after its first render), so under load the assertions read the markup before the event ran.
+    private static Task ClickAsync(AngleSharp.Dom.IElement element) => element.ClickAsync(new MouseEventArgs());
+
+    private static Task TypeAsync(AngleSharp.Dom.IElement element, string text) => element.InputAsync(new ChangeEventArgs { Value = text });
+
     private static IReadOnlyList<string> Versions(IRenderedComponent<ReleaseNotesPage> cut) =>
         All(cut, "[data-testid=rn-release]").Select(r => r.GetAttribute("data-version")!).ToList();
 
@@ -143,7 +150,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void Highlights_come_first_and_the_technical_sections_are_collapsible()
+    public async Task Highlights_come_first_and_the_technical_sections_are_collapsible()
     {
         UseCatalog(Development);
         var cut = RenderPage();
@@ -158,7 +165,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Equal("false", toggle.GetAttribute("aria-expanded"));
         Assert.Contains("All changes (4)", toggle.TextContent, StringComparison.Ordinal);
 
-        toggle.Click();
+        await ClickAsync(toggle);
         toggle = One(cut, "[data-testid=rn-release][data-version=Unreleased] [data-testid=rn-all-changes]");
         Assert.Equal("true", toggle.GetAttribute("aria-expanded"));
         var changes = One(cut, "[data-testid=rn-release][data-version=Unreleased] [data-testid=rn-changes]");
@@ -174,12 +181,12 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void Search_keeps_matching_entries_marks_the_matches_and_says_how_many()
+    public async Task Search_keeps_matching_entries_marks_the_matches_and_says_how_many()
     {
         UseCatalog(Development);
         var cut = RenderPage();
 
-        One(cut, "input[data-testid=rn-search]").Input("think");
+        await TypeAsync(One(cut, "input[data-testid=rn-search]"), "think");
 
         // Matches in highlights and in the (now expanded) technical sections; other entries and versions are hidden.
         Assert.Equal(["Unreleased", "0.9.0-beta.1"], Versions(cut));
@@ -195,29 +202,29 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=rn-all-changes]"));
 
         // Several words must all occur; the version name matches the whole version.
-        One(cut, "input[data-testid=rn-search]").Input("monitor cpu");
+        await TypeAsync(One(cut, "input[data-testid=rn-search]"), "monitor cpu");
         Assert.Equal(["The System monitor CPU matches Task Manager."], All(cut, "[data-testid=rn-entry]").Select(e => e.TextContent.Trim()));
-        One(cut, "input[data-testid=rn-search]").Input("0.8.0");
+        await TypeAsync(One(cut, "input[data-testid=rn-search]"), "0.8.0");
         Assert.Equal(["0.8.0"], Versions(cut));
         Assert.Equal(["Older change."], All(cut, "[data-testid=rn-entry]").Select(e => e.TextContent.Trim()));
 
-        One(cut, "input[data-testid=rn-search]").Input("no such words here");
+        await TypeAsync(One(cut, "input[data-testid=rn-search]"), "no such words here");
         Assert.NotNull(One(cut, "[data-testid=rn-no-match]"));
         Assert.Equal("No matching entries", One(cut, "[data-testid=rn-count]").TextContent.Trim());
-        One(cut, "[data-testid=rn-clear]").Click();
+        await ClickAsync(One(cut, "[data-testid=rn-clear]"));
         Assert.Equal(["Unreleased", "0.9.0-beta.1", "0.8.0"], Versions(cut));
         Assert.Empty(All(cut, "mark"));
     }
 
     [Fact]
-    public void The_section_filter_shows_only_the_chosen_sections()
+    public async Task The_section_filter_shows_only_the_chosen_sections()
     {
         UseCatalog(Development);
         var cut = RenderPage();
         Assert.Equal(["Highlights", "Added", "Changed", "Fixed", "Security"], All(cut, "[data-testid=rn-filter]").Select(f => f.GetAttribute("data-kind")));
         Assert.All(All(cut, "[data-testid=rn-filter]"), f => Assert.Equal("false", f.GetAttribute("aria-pressed")));
 
-        One(cut, "[data-testid=rn-filter][data-kind=Fixed]").Click();
+        await ClickAsync(One(cut, "[data-testid=rn-filter][data-kind=Fixed]"));
 
         Assert.Equal("true", One(cut, "[data-testid=rn-filter][data-kind=Fixed]").GetAttribute("aria-pressed"));
         Assert.Equal(["Unreleased", "0.9.0-beta.1"], Versions(cut));
@@ -226,18 +233,18 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Equal(["The System monitor CPU matches Task Manager.", "Beta fix."], All(cut, "[data-testid=rn-entry]").Select(e => e.TextContent.Trim()));
 
         // Two sections, together with a search.
-        One(cut, "[data-testid=rn-filter][data-kind=Highlights]").Click();
+        await ClickAsync(One(cut, "[data-testid=rn-filter][data-kind=Highlights]"));
         Assert.NotEmpty(All(cut, "[data-testid=rn-highlights]"));
-        One(cut, "input[data-testid=rn-search]").Input("ctrl");
+        await TypeAsync(One(cut, "input[data-testid=rn-search]"), "ctrl");
         Assert.Equal(["Find anything with Ctrl+K."], All(cut, "[data-testid=rn-entry]").Select(e => e.TextContent.Trim()));
     }
 
     [Fact]
-    public void Entries_are_rendered_without_html_scripts_images_or_unsafe_links()
+    public async Task Entries_are_rendered_without_html_scripts_images_or_unsafe_links()
     {
         UseCatalog(Development);
         var cut = RenderPage();
-        One(cut, "[data-testid=rn-filter][data-kind=Security]").Click();
+        await ClickAsync(One(cut, "[data-testid=rn-filter][data-kind=Security]"));
         var entry = One(cut, "[data-testid=rn-section][data-kind=Security] [data-testid=rn-entry]");
 
         Assert.Empty(entry.QuerySelectorAll("script"));
@@ -250,8 +257,8 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Contains("noopener noreferrer", link.GetAttribute("rel"), StringComparison.Ordinal);
 
         // Inline code stays code (kept left-to-right in Arabic by css/rtl.css).
-        One(cut, "[data-testid=rn-filter][data-kind=Security]").Click();
-        One(cut, "[data-testid=rn-filter][data-kind=Added]").Click();
+        await ClickAsync(One(cut, "[data-testid=rn-filter][data-kind=Security]"));
+        await ClickAsync(One(cut, "[data-testid=rn-filter][data-kind=Added]"));
         Assert.Contains("<code>aria-pressed</code>", cut.Markup, StringComparison.Ordinal);
     }
 
@@ -340,7 +347,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         RenderPage();
         notice.WaitForAssertion(() => Assert.Empty(All(notice, "[data-testid=whatsnew-notice]")), Wait);
         Assert.False(state.HasUnseen);
-        notice.WaitForAssertion(() => Assert.Equal("0.9.0-beta.1", store.Rows["user-1"].SeenVersion), Wait);
+        await StoredAsync(r => r.SeenVersion == "0.9.0-beta.1");
 
         var after = context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice").Add(c => c.HasNews, state.HasUnseen));
         Assert.Empty(All(after, "[data-testid=whatsnew-dot]"));
@@ -362,7 +369,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         notice.WaitForAssertion(() => Assert.Empty(All(notice, "[data-testid=whatsnew-notice]")), Wait);
         Assert.True(state.HasUnseen);
         Assert.False(state.ShowNotice);
-        notice.WaitForAssertion(() => Assert.Equal("0.9.0-beta.1", store.Rows["user-1"].NoticeDismissedVersion), Wait);
+        await StoredAsync(r => r.NoticeDismissedVersion == "0.9.0-beta.1");
         Assert.Equal("0.8.0", store.Rows["user-1"].SeenVersion);
 
         // A new circuit: the badge again, the notice not.
@@ -422,6 +429,21 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Equal("NavReleaseNotes", match.Value.Entry.LabelKey);
         Assert.Equal("NavWorkspace", match.Value.Section.LabelKey);
         Assert.False(match.Value.Entry.AdminOnly);
+    }
+
+    /// <summary>
+    /// Waits until user-1's stored row satisfies <paramref name="condition"/>. The write runs on the thread pool after the page or the
+    /// notice rendered; a bUnit WaitForAssertion re-checks only when its component renders, so a write that landed after the last render
+    /// was seen only when the wait timed out (the test was reported "canceled" after 10 s under load). This checks the store itself.
+    /// </summary>
+    private async Task StoredAsync(Func<ReleaseNotesSeen, bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (!(store.Rows.TryGetValue("user-1", out var row) && condition(row)))
+        {
+            Assert.True(DateTime.UtcNow < deadline, $"The release notes state was not stored: {(store.Rows.TryGetValue("user-1", out var last) ? last : null)}");
+            await Task.Delay(20, Xunit.TestContext.Current.CancellationToken);
+        }
     }
 
     private sealed class FakeStore : IReleaseNotesSeenStore

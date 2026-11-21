@@ -72,13 +72,7 @@ public sealed class McpCancellationFixture : ContextIndexWebFactory, IAsyncLifet
 
     public async Task<McpClient> ConnectAsync()
     {
-        var http = CreateClient();
-        var transport = new HttpClientTransport(new HttpClientTransportOptions
-        {
-            Endpoint = new Uri(http.BaseAddress!, "/mcp"), TransportMode = HttpTransportMode.StreamableHttp,
-            AdditionalHeaders = new Dictionary<string, string> { ["X-Api-Key"] = Key }, Name = "contextindex-cancel-test",
-        }, http, ownsHttpClient: true);
-        return await McpClient.CreateAsync(transport, cancellationToken: TestContext.Current.CancellationToken);
+        return await McpTestSupport.ConnectHttpAsync(CreateClient(), new Dictionary<string, string> { ["X-Api-Key"] = Key }, "contextindex-cancel-test");
     }
 }
 

@@ -67,7 +67,13 @@ public sealed class FormValidationUiTests : IAsyncDisposable
         // The page loads its settings from services that are not registered here; that failure is reported as a toast and
         // the wizard starts with its defaults (one empty code and one empty documentation folder).
         var cut = context.Render<ProjectCreatePage>();
-        cut.WaitForAssertion(() => Assert.Single(All(cut, "#project-name")));
+        // The loading runs on the thread pool and re-renders the page when it ends. Interacting before that raced with the re-render
+        // under load (a button found before it and clicked after it carried a stale event handler, and the late re-render replaced the
+        // markup the assertions read), so the tests wait for the end of the loading - the toast of the failed load and the render that
+        // follows it (the first render shows the page while it loads, the second one ends the initialization) - not only for the first render.
+        var toasts = context.Services.GetRequiredService<ToastService>();
+        cut.WaitForState(() => toasts.Items.Count > 0 && cut.RenderCount >= 2, TimeSpan.FromSeconds(30));
+        cut.WaitForAssertion(() => Assert.Single(All(cut, "#project-name")), TimeSpan.FromSeconds(30));
         return cut;
     }
 
