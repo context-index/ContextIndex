@@ -4233,4 +4233,18 @@
   <data name="ModelIconThinkOn" xml:space="preserve"><value>Réfléchit étape par étape — Réfléchir est activé</value></data>
   <data name="ModelIconThinkOff" xml:space="preserve"><value>Peut réfléchir étape par étape — Réfléchir est désactivé</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>Ne réfléchit pas étape par étape</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>Réponse en cours…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>En attente d&apos;une place libre (position {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Nouvelle réponse</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>Échec de la réponse</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Réponse interrompue</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Arrêtée</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Réponse prête dans {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>Échec de la réponse dans {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Interrompue</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} nouvelle(s)</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Réponses simultanées par utilisateur</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Nombre de réponses qu&apos;un utilisateur peut faire écrire en même temps. Elles continuent en arrière-plan pendant qu&apos;il ouvre une autre conversation, en commence une nouvelle ou quitte la page ; chacune attend tout de même une place de discussion libre sur son modèle.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Vous avez déjà {0} réponse(s) en cours d&apos;écriture. Attendez qu&apos;une soit terminée ou arrêtez-en une, puis reposez la question.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Le serveur a été redémarré pendant l&apos;écriture de cette réponse. La partie écrite jusque-là est conservée ; régénérez la réponse pour en obtenir une complète.</value></data>
 </root>

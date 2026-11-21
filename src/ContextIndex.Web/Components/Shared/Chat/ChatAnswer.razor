@@ -27,6 +27,9 @@
                 case ChatMessageStatus.Error:
                     <StatusChip Kind="StatusKind.Failed" Label="@L["ChatStatusError"]" />
                     break;
+                case ChatMessageStatus.Interrupted:
+                    <StatusChip Kind="StatusKind.Failed" Label="@L["ChatStatusInterrupted"]" />
+                    break;
                 case ChatMessageStatus.NoEvidence:
                     <StatusChip Kind="StatusKind.Warning" Label="@L["ChatStatusNoEvidence"]" />
                     break;

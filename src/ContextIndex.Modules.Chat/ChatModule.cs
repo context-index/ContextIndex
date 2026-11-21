@@ -21,6 +21,9 @@ public static class ChatModule
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<ChatModelRuntime>();
         services.TryAddSingleton<ChatGenerationRegistry>();
+        // Answers of the chat page that continue without the page (one per conversation, a few per user) and the restart recovery.
+        services.TryAddSingleton<ChatAnswerManager>();
+        services.TryAddScoped<ChatAnswerRecovery>();
         services.TryAddScoped<EvidenceRetriever>();
         services.TryAddScoped<ChatService>();
         services.TryAddScoped<ChatRetentionService>();

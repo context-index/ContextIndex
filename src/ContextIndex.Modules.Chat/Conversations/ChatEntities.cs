@@ -44,6 +44,11 @@ public static class ChatMessageStatus
     /// turn of the history.
     /// </summary>
     public const string Consent = "consent";
+    /// <summary>
+    /// The server stopped (restart, crash) while the answer was being written: the part written until the last checkpoint is kept and the
+    /// answer says so (<see cref="ChatMessage.Error"/>). Never given to the model as a turn of the history.
+    /// </summary>
+    public const string Interrupted = "interrupted";
 }
 
 /// <summary>
@@ -75,6 +80,24 @@ public sealed class ChatConversation
     public DateTimeOffset? MemoryUpdatedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    /// <summary>When the owner last opened the conversation (or watched its answer finish): answers stored later are unseen.</summary>
+    public DateTimeOffset? LastViewedAt { get; set; }
+    /// <summary>When the conversation's last answer (or access request) was stored.</summary>
+    public DateTimeOffset? LastAnswerAt { get; set; }
+    /// <summary>The <see cref="ChatMessageStatus"/> of the last stored answer.</summary>
+    public string? LastAnswerStatus { get; set; }
+    /// <summary>
+    /// An answer is being written since then: set together with the question, cleared together with the stored answer. A process that ends
+    /// during an answer leaves it set; the next start stores the answer as <see cref="ChatMessageStatus.Interrupted"/>.
+    /// </summary>
+    public DateTimeOffset? AnswerStartedAt { get; set; }
+    /// <summary>The text of the running answer at its last checkpoint (written every few seconds by the background answers; restart recovery).</summary>
+    public string? PartialAnswer { get; set; }
+    /// <summary>
+    /// JSON array of the projects the running answer may use (its scope when it started): an interrupted answer is hidden like any other once
+    /// the owner can no longer read one of them.
+    /// </summary>
+    public string? PartialProjectIdsJson { get; set; }
     public List<ChatMessage> Messages { get; set; } = [];
 }
 
@@ -174,6 +197,13 @@ public sealed class ChatUsageRecord
     public int WebSearches { get; set; }
     /// <summary>The owner's rating of the answer (<see cref="ChatFeedback"/>).</summary>
     public string? Feedback { get; set; }
+}
+
+public static class ChatConversationQueries
+{
+    /// <summary>The user's conversations whose last answer was stored after the user last opened them.</summary>
+    public static IQueryable<ChatConversation> UnseenBy(this IQueryable<ChatConversation> conversations, string userId) =>
+        conversations.Where(c => c.UserId == userId && c.LastAnswerAt != null && (c.LastViewedAt == null || c.LastViewedAt < c.LastAnswerAt));
 }
 
 /// <summary>Persistence port of the chat module (implemented by the management database context).</summary>

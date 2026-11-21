@@ -11,6 +11,7 @@
 @inject PageVisibility Visibility
 @inject ContextIndex.Infrastructure.Updates.UpdateService Updates
 @inject ContextIndex.Web.ReleaseNotes.WhatsNewState WhatsNew
+@inject ContextIndex.Web.Chat.ChatActivityState ChatActivity
 
 <AuthorizeView>
     <Authorized>
@@ -90,6 +91,7 @@
         Progress.Completed += OnProgressCompleted;
         Updates.Changed += OnUpdatesChanged;
         WhatsNew.Changed += OnWhatsNewChanged;
+        ChatActivity.Changed += OnBadgesChanged;
         UpdateBadges();
     }
 
@@ -130,6 +132,8 @@
         await Visibility.StartAsync();
         // The "What's new" indicator: one read of the user's release notes state per circuit (no network).
         await WhatsNew.LoadAsync(CancellationToken.None);
+        // Answers that arrived in conversations the user has not opened since (a count on "AI chat"; updated by events, no polling).
+        await ChatActivity.StartAsync(CancellationToken.None);
     }
 
     private void UpdateBadges()
@@ -140,6 +144,7 @@
         if (Updates.Cached is { UpdateAvailable: true }) badges["/admin/updates"] = L["UpdBadge"];
         // Release notes of the installed version not opened yet (after an upgrade).
         if (WhatsNew.HasUnseen) badges["/release-notes"] = L["UpdBadge"];
+        if (ChatActivity.UnseenCount > 0) badges["/chat"] = L["ChatUnseenBadge", ChatActivity.UnseenCount];
     }
 
     private void OnProgress(IndexProgress _) => InvokeAsync(() =>
@@ -169,6 +174,8 @@
         StateHasChanged();
     });
 
+    private void OnBadgesChanged() => OnWhatsNewChanged();
+
     private void OnWhatsNewChanged() => InvokeAsync(() =>
     {
         UpdateBadges();
@@ -183,5 +190,6 @@
         Progress.Completed -= OnProgressCompleted;
         Updates.Changed -= OnUpdatesChanged;
         WhatsNew.Changed -= OnWhatsNewChanged;
+        ChatActivity.Changed -= OnBadgesChanged;
     }
 }
