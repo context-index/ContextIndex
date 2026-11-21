@@ -3,6 +3,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Chat.Models;
@@ -102,7 +103,8 @@ public sealed class ChatModelDownloadService(
     ContextIndexOptions options,
     ChatModelRuntime runtime,
     IServiceScopeFactory scopes,
-    ILogger<ChatModelDownloadService> logger)
+    ILogger<ChatModelDownloadService> logger,
+    IAiModelNotifications? notifications = null)
 {
     public const string MirrorHttpClientName = "chat-mirror";
     private const int MaxRedirects = 5;
@@ -287,6 +289,7 @@ public sealed class ChatModelDownloadService(
             Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.SizeBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
             await AuditAsync(actor, actorId, "chat.model-installed", resolved.ModelId, $"{resolved.FileName} sha256 {hash}", true);
             logger.LogInformation("Chat model {Model} installed ({Bytes} bytes, sha256 {Hash})", resolved.ModelId, resolved.SizeBytes, hash);
+            await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.SizeBytes, actorId, CancellationToken.None), resolved.ModelId);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -303,6 +306,10 @@ public sealed class ChatModelDownloadService(
                 State = ChatDownloadStates.Failed, Error = ex.Message, BytesReceived = bytes, Resumable = bytes > 0, UpdatedAt = DateTimeOffset.UtcNow,
             });
             await AuditAsync(actor, actorId, "chat.model-download-failed", resolved.ModelId, ex.Message, false);
+            // Our own messages (HTTP status, checksum, not a GGUF file) are safe to send; file system errors may name local paths.
+            var reason = ex is HttpRequestException or InvalidDataException or TimeoutException or TaskCanceledException ? ex.Message
+                : "The file could not be written or moved into place; see the server log.";
+            await NotifyAsync(n => n.DownloadFailedAsync(resolved.DisplayName, ChatModelRuntime.UserSafe(reason), actorId, CancellationToken.None), resolved.ModelId);
         }
         finally
         {
@@ -627,6 +634,17 @@ public sealed class ChatModelDownloadService(
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogWarning(ex, "Could not audit {Action}", action);
+        }
+    }
+
+    /// <summary>A download notification (finished, failed); a failing notification never fails the download (it is logged).</summary>
+    private async Task NotifyAsync(Func<IAiModelNotifications, Task> send, string modelId)
+    {
+        if (notifications is null) return;
+        try { await send(notifications); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The download notification for {Model} failed", modelId);
         }
     }
 }

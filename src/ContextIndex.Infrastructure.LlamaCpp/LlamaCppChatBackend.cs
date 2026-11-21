@@ -50,13 +50,18 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// <summary>A GPU failure during an answer: the CPU is used until an administrator retries.</summary>
     private (string Reason, string Detail)? gpuFailure;
 
-    public LlamaCppChatBackend(IChatModelStore store, ChatOptions options, ILogger<LlamaCppChatBackend> logger, ILlamaRuntime runtime, IGpuProbe probe)
+    /// <summary>The clock of the GPU self-test's speed measurement (the system clock; tests pass one that the fake native layer advances per token).</summary>
+    private readonly TimeProvider time;
+
+    public LlamaCppChatBackend(IChatModelStore store, ChatOptions options, ILogger<LlamaCppChatBackend> logger, ILlamaRuntime runtime, IGpuProbe probe,
+        TimeProvider? time = null)
     {
         this.store = store;
         this.options = options;
         this.logger = logger;
         this.runtime = runtime;
         this.probe = probe;
+        this.time = time ?? TimeProvider.System;
         guard = new GpuInitGuard(store.ModelsDirectory);
         selfTests = new GpuSelfTestStore(store.ModelsDirectory);
     }
@@ -474,21 +479,21 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         return result;
     }
 
-    /// <summary>Generated tokens per second after the first token (the first one includes the prompt).</summary>
-    private static async Task<double> MeasureAsync(ILlamaModel model, IReadOnlyList<ChatPromptMessage> messages, GenerationRequest request, LlamaGenerateOptions generate,
+    /// <summary>Generated tokens per second after the first token (the first one includes the prompt), measured with <see cref="time"/>.</summary>
+    private async Task<double> MeasureAsync(ILlamaModel model, IReadOnlyList<ChatPromptMessage> messages, GenerationRequest request, LlamaGenerateOptions generate,
         CancellationToken cancellationToken)
     {
         var prompt = model.ApplyTemplate(messages);
         var stats = new GenerationStats();
-        var watch = Stopwatch.StartNew();
+        var started = time.GetTimestamp();
         double first = -1;
         var count = 0;
         await foreach (var _ in model.GenerateAsync(prompt, generate, request, stats, cancellationToken))
         {
             count++;
-            if (first < 0) first = watch.Elapsed.TotalSeconds;
+            if (first < 0) first = time.GetElapsedTime(started).TotalSeconds;
         }
-        var elapsed = watch.Elapsed.TotalSeconds;
+        var elapsed = time.GetElapsedTime(started).TotalSeconds;
         if (count >= 3 && elapsed - first > 0) return (count - 1) / (elapsed - first);
         return elapsed > 0 ? count / elapsed : 0;
     }

@@ -292,6 +292,30 @@
                 </DataTable>
             </ChildContent>
         </Section>
+        <Section Flush="true" data-testid="supported-languages">
+            <TitleContent>@L["SupportedLanguages"] <Badge>@ContextIndex.Core.Text.SourceLanguages.All.Count</Badge></TitleContent>
+            <ChildContent>
+                <p class="ci-help ci-m0 ci-supported-languages-hint">
+                    @L["SupportedLanguagesHint"]
+                    <a href="admin/settings#settings-code-extensions" class="ci-link" data-testid="supported-languages-settings">@L["SupportedLanguagesSettingsLink"]</a>
+                </p>
+                <DataTable Items="ContextIndex.Core.Text.SourceLanguages.All" Caption="@L["SupportedLanguages"]" MinWidth="640px" Paginate="false" Dense="true">
+                    <HeaderContent>
+                        <SortHeader Title="@L["Language"]" SortBy="l => l.DisplayName" />
+                        <SortHeader Title="@L["AnalysisDepth"]" SortBy="l => (int)l.Depth" />
+                        <th scope="col">@L["FileExtensionsAndNames"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-testid="supported-language" data-language="@context.Id">
+                            <span class="ci-cell-title">@context.DisplayName</span>
+                            <div class="ci-cell-sub ci-mono">@context.Id</div>
+                        </td>
+                        <td><Badge Tone="@DepthTone(context.Depth)" Title="@L["LanguageDepthHint_" + context.Depth]">@L["LanguageDepth_" + context.Depth]</Badge></td>
+                        <td><span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Extensions.Concat(context.FileNames))</span></td>
+                    </RowTemplate>
+                </DataTable>
+            </ChildContent>
+        </Section>
         <Section Title="@L["EmbeddingProviders"]">
             <ul class="ci-providers" role="list">
                 @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
@@ -377,6 +401,13 @@
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
     private IReadOnlyList<string> warnings = [];
     private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
+
+    private static Tone DepthTone(ContextIndex.Core.Text.LanguageDepth depth) => depth switch
+    {
+        ContextIndex.Core.Text.LanguageDepth.Semantic => Tone.Success,
+        ContextIndex.Core.Text.LanguageDepth.Structural => Tone.Info,
+        _ => Tone.Neutral,
+    };
     private bool enabled;
     private string directory = "";
     private int configurationApprovals;

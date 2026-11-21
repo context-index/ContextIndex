@@ -2,8 +2,9 @@
 
 How a ContextIndex release is built, tested, approved and published. Releases are made by one GitHub Actions workflow, the
 **Release pipeline** (`.github/workflows/release.yml`), in three stages with approval buttons, like a release pipeline in Azure DevOps.
-Every change reaches `main` through a pull request ([CONTRIBUTING.md](../CONTRIBUTING.md)); a release never comes from a branch push or
-a pull request.
+Every change reaches `main` through a pull request; releases are tags on `main` (or a `release/X.Y` hotfix branch), never merges of a
+release branch ([CONTRIBUTING.md](../CONTRIBUTING.md#workflow-pull-requests-into-main-releases-are-tags)). A release never comes from a
+branch push or a pull request, and nothing is merged for a release.
 
 - A version is first published as a **beta** (or release candidate) `vX.Y.Z-beta.N`.
 - When the beta has proven itself, it is **promoted** to the stable `vX.Y.Z`: the stable release is built from the **same commit** as

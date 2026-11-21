@@ -206,6 +206,7 @@
                             {
                                 <ChatAnswer Message="pending" Streaming="true" StreamingText="@streamingText" StreamingPhase="@PhaseText" BasePath="@AnswerPath" ProjectNames="projectNames"
                                             ModelName="@ModelNameOf(pending.Model)" StreamingReasoning="@streamingReasoning" ReasoningActive="@reasoningActive" IsAdministrator="@IsAdministrator"
+                                            StreamingDetail="@QueueDetail"
                                             OnOpenSources="id => OpenSources(0, id)" />
                             }
                         </div>
@@ -459,6 +460,13 @@
     private bool reasoningActive;
     private string? phase;
     private int? queuePosition;
+    /// <summary>The waiting question's model, its parallel chats and whether the model has its own setting (live queue updates).</summary>
+    private string? queueModel;
+    private int? queueParallel;
+    private bool queueOwn;
+    private bool queueServerLimit;
+    /// <summary>Why the model is loaded for this question (energy saving unloaded it).</summary>
+    private ChatLoadReason? loadReason;
     private CancellationTokenSource? stop;
     private Guid? loadedConversation;
     private DateTime lastRender;
@@ -589,11 +597,26 @@
         "thinking" => L["ChatPhaseThinking"].Value,
         "retrieving" => L["ChatPhaseRetrieving"].Value,
         "web" => L["ChatPhaseWeb"].Value,
-        "queued" => L["ChatPhaseQueued", queuePosition ?? 1].Value,
-        "loading" => L["ChatPhaseLoadingModel"].Value,
+        "queued" => queueModel is null ? L["ChatPhaseQueued", queuePosition ?? 1].Value
+            : L["ChatPhaseQueuedSlot", ModelNameOf(queueModel) ?? queueModel, queuePosition ?? 1].Value,
+        "loading" => loadReason switch
+        {
+            { Kind: ChatLoadReason.EnergyIdle, IdleMinutes: { } minutes } => L["ChatPhaseLoadingEnergyIdle", minutes].Value,
+            { Kind: ChatLoadReason.EnergySchedule } schedule => L["ChatPhaseLoadingEnergySchedule", schedule.Schedule ?? ""].Value,
+            _ => L["ChatPhaseLoadingModel"].Value,
+        },
         "generating" => L["ChatPhaseGenerating"].Value,
         _ => null,
     };
+
+    /// <summary>
+    /// While the question waits for a free chat slot: "This model answers one chat at a time" and, for administrators, the link to the exact
+    /// parallel-chats field (others are told to ask their administrator). Updated live with every queue event.
+    /// </summary>
+    private RenderFragment? QueueDetail =>
+        phase == "queued" && queueModel is { } model && queueParallel is { } parallel && (parallel <= 1 || !queueServerLimit)
+            ? @<ChatQueueHint Model="@model" ParallelChats="parallel" OwnParallelChats="queueOwn" ServerLimit="queueServerLimit" IsAdministrator="IsAdministrator" />
+            : null;
 
     private IReadOnlyList<UiOption<string>> ScopeOptions =>
     [
@@ -905,6 +928,10 @@
         streamingReasoning = "";
         reasoningActive = false;
         queuePosition = null;
+        queueModel = null;
+        queueParallel = null;
+        queueOwn = queueServerLimit = false;
+        loadReason = null;
         pending = new ChatMessageView { Id = 0, Role = ChatRoles.Assistant, Content = "", Status = "streaming", Model = SelectedOption?.Ref };
         scopeOpen = false;
         stop = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
@@ -985,9 +1012,14 @@
             case ChatStreamEventTypes.Queued:
                 phase = "queued";
                 queuePosition = item.QueuePosition;
+                queueModel = item.Model ?? queueModel;
+                queueParallel = item.ParallelChats;
+                queueOwn = item.OwnParallelChats == true;
+                queueServerLimit = item.ServerLimit == true;
                 break;
             case ChatStreamEventTypes.Loading:
                 phase = "loading";
+                loadReason = item.LoadReason;
                 break;
             case ChatStreamEventTypes.Generating:
                 if (!reasoningActive) phase = "generating";
