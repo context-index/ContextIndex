@@ -4276,4 +4276,20 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Unbekannte Platzierungsstrategie: Wähle Automatisch oder eine Strategie eines aktiven model-placement-Plugins.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Die Platzierungseinstellungen sind ungültig: höchstens 16 Werte mit bis zu 500 Zeichen und Schlüsseln aus a-z, 0-9, '.', '_' oder '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Ungültiger Wert: {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>Wartet aufs Laden</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Modelldatei wird gelesen</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Gewichte werden auf die GPU geladen</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Kontext wird vorbereitet</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>GPU wird getestet (nur beim ersten Laden)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>geschätzt</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>llama.cpp hat keinen Fortschritt gemeldet: geschätzt aus der letzten Ladezeit oder der Dateigrösse.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>noch etwa {0} s</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>noch etwa {0} min</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>Modell wird geladen</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>{0} wird geladen</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>Modell wird geladen: {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>Das Modell ist geladen.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Wird geladen… {0}</value></data>
 </root>

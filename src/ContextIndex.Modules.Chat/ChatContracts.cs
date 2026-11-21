@@ -343,6 +343,11 @@ public static class ChatStreamEventTypes
     public const string Queued = "queued";
     /// <summary>The model is loaded for this question (it was not loaded and automatic loading is on).</summary>
     public const string Loading = "loading";
+    /// <summary>
+    /// The model's load moved (<see cref="ChatStreamEvent.LoadProgress"/>: phase, percent, estimated, elapsed and remaining time); sent a few
+    /// times a second while it loads and once with the phase <c>ready</c>.
+    /// </summary>
+    public const string LoadProgress = "load-progress";
     public const string Generating = "generating";
     public const string Token = "token";
     /// <summary>
@@ -387,6 +392,8 @@ public sealed record ChatStreamEvent
     public bool? ServerLimit { get; init; }
     /// <summary>Why the model is loaded for this question (<see cref="ChatStreamEventTypes.Loading"/>): energy saving had unloaded it.</summary>
     public ChatLoadReason? LoadReason { get; init; }
+    /// <summary>How far the model's load is (<see cref="ChatStreamEventTypes.LoadProgress"/>).</summary>
+    public Runtime.ModelLoadProgress? LoadProgress { get; init; }
     public string? Model { get; init; }
     public IReadOnlyList<string>? ProjectIds { get; init; }
     public IReadOnlyList<string>? Warnings { get; init; }

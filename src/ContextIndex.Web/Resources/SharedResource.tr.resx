@@ -4276,4 +4276,20 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Bilinmeyen yerleşim stratejisi: Otomatik'i veya etkin bir model-placement eklentisinin stratejisini seçin.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Yerleşim ayarları geçersiz: a-z, 0-9, '.', '_' veya '-' anahtarlarıyla en fazla 500 karakterlik en çok 16 değer.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Geçersiz değer: {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>Yüklenmeyi bekliyor</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Model dosyası okunuyor</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Ağırlıklar GPU'ya yükleniyor</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Bağlam hazırlanıyor</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>GPU test ediliyor (yalnızca ilk yüklemede)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Hazır</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>%{0}</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>tahmini</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>llama.cpp ilerleme bildirmedi: son yükleme süresinden veya dosya boyutundan tahmin edildi.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>yaklaşık {0} sn kaldı</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>yaklaşık {0} dk kaldı</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>Model yükleniyor</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>{0} yükleniyor</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>Model yükleniyor: {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>Model yüklendi.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Yükleniyor… {0}</value></data>
 </root>

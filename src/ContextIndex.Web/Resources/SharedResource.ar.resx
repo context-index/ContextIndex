@@ -4276,4 +4276,20 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>استراتيجية توزيع غير معروفة: اختر تلقائي أو استراتيجية من إضافة model-placement نشطة.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>إعدادات التوزيع غير صالحة: 16 قيمة كحد أقصى بطول يصل إلى 500 حرف ومفاتيح من a-z و0-9 و'.' و'_' و'-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>قيمة غير صالحة: {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>بانتظار التحميل</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>قراءة ملف النموذج</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>تحميل الأوزان إلى GPU</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>تجهيز السياق</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>اختبار GPU (عند التحميل الأول فقط)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>تقديري</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>لم يُبلغ llama.cpp عن أي تقدّم: التقدير من مدة التحميل الأخيرة أو من حجم الملف.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>يتبقى نحو {0} ث</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>يتبقى نحو {0} دقيقة</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>جارٍ تحميل النموذج</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>جارٍ تحميل {0}</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>جارٍ تحميل النموذج: {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>تم تحميل النموذج.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>جارٍ التحميل… {0}</value></data>
 </root>

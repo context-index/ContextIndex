@@ -46,6 +46,28 @@ public sealed record ModelPickerInfo
     /// <summary>Muted second line: device and memory, the expected memory of a model that is not loaded, or why it cannot be chosen.</summary>
     public string? Secondary { get; init; }
     public bool Selectable { get; init; }
+    /// <summary>The percent of a load in progress (null: not loading).</summary>
+    public int? LoadPercent { get; init; }
+    /// <summary>"42 %" next to the dot of a loading model (localized; null: not loading).</summary>
+    public string? LoadPercentText { get; init; }
+
+    /// <summary>
+    /// The page's model states with a live load progress of one model (the answer stream's "load-progress"): the picker shows the percent at
+    /// once instead of at its next refresh; a finished load clears it.
+    /// </summary>
+    /// <remarks>Before the page's first refresh (<paramref name="states"/> null) the options' own states are the base.</remarks>
+    public static IReadOnlyDictionary<string, ModelLoadState>? WithProgress(IReadOnlyDictionary<string, ModelLoadState>? states, IEnumerable<ChatModelOption>? options,
+        string model, ModelLoadProgress progress)
+    {
+        var known = states?.GetValueOrDefault(model) ?? options?.FirstOrDefault(o => o.Ref == model)?.Load;
+        if (known is null) return states;
+        var ready = progress.Phase == ModelLoadPhases.Ready;
+        var next = states is null
+            ? (options ?? []).Where(o => o.Load is not null).DistinctBy(o => o.Ref).ToDictionary(o => o.Ref, o => o.Load!, StringComparer.Ordinal)
+            : new Dictionary<string, ModelLoadState>(states, StringComparer.Ordinal);
+        next[model] = known with { State = ready ? known.State : ModelRuntimeStates.Loading, LoadProgress = ready ? null : progress };
+        return next;
+    }
 
     /// <summary>A question asked now starts at once.</summary>
     public bool StartsNow => Slots is ModelSlots.Free or ModelSlots.Last;
@@ -72,6 +94,10 @@ public sealed record ModelPickerInfo
     public static ModelPickerInfo Describe(IStringLocalizer localizer, ChatModelOption option, ModelLoadState? load, bool thinkOn = false)
     {
         var state = load?.State ?? ModelRuntimeStates.NotLoaded;
+        // A load in progress (also while it waits for room) shows as loading, with its percent.
+        var progress = load?.LoadProgress is { Phase: not ModelLoadPhases.Ready } running ? running : null;
+        if (progress is not null && state is ModelRuntimeStates.NotLoaded or ModelRuntimeStates.Failed) state = ModelRuntimeStates.Loading;
+        var percentText = progress is null ? null : localizer["ModelLoadPercent", progress.Percent].Value;
         var total = Math.Max(1, load?.MaxParallel ?? 1);
         var queued = Math.Max(0, load?.Queued ?? 0);
         // Waiting questions mean every chat of the model is taken (or the server is full; then the server's count says so).
@@ -106,7 +132,9 @@ public sealed record ModelPickerInfo
             ModelRuntimeStates.Ready or ModelRuntimeStates.Generating => Join(
                 load?.Device is { Length: > 0 } device ? localizer["ModelPickerLoadedOn", Isolated(device)].Value
                 : load?.OnCpu == true ? localizer["ModelPickerLoadedCpu"].Value : localizer["ModelPickerLoaded"].Value, size),
-            ModelRuntimeStates.Loading => localizer["ModelPickerLoading"].Value,
+            ModelRuntimeStates.Loading => percentText is null ? localizer["ModelPickerLoading"].Value
+                : progress!.Phase == ModelLoadPhases.Queued ? localizer["ModelLoadPhase_queued"].Value
+                : localizer["ModelPickerLoadingPercent", percentText].Value,
             ModelRuntimeStates.Unloading => localizer["ModelPickerUnloading"].Value,
             ModelRuntimeStates.Failed => load?.Error is { Length: > 0 } error ? localizer["ModelPickerFailed", error].Value : localizer["ModelPickerFailedNoReason"].Value,
             ModelRuntimeStates.External => localizer["ModelPickerEndpoint", option.Provider].Value,
@@ -175,6 +203,7 @@ public sealed record ModelPickerInfo
         {
             Dot = dot, State = state, StateText = stateText ?? "", Slots = slots, SlotsText = slotsText, SlotsShort = slotsShort, Total = total, Busy = busy, Free = free,
             Queued = queued, Position = position, ThinkText = think, Think = thinkKey, ToolsText = tools, Secondary = secondary, Selectable = true,
+            LoadPercent = progress?.Percent, LoadPercentText = percentText,
         };
     }
 

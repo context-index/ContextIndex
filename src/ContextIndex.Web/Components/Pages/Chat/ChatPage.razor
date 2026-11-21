@@ -608,7 +608,12 @@
     private RenderFragment? QueueDetail =>
         phase == "queued" && queueModel is { } model && queueParallel is { } parallel && (parallel <= 1 || !queueServerLimit)
             ? @<ChatQueueHint Model="@model" ParallelChats="parallel" OwnParallelChats="queueOwn" ServerLimit="queueServerLimit" IsAdministrator="IsAdministrator" />
-            : null;
+            : phase == "loading" && loadProgress is { } load
+                ? @<ModelLoadProgressBar Progress="load" ModelName="@ModelNameOf(pending?.Model)" TestId="chat-load-progress" />
+                : null;
+
+    /// <summary>The model's load while this answer waits for it (live "load-progress" events); also shown by the model picker.</summary>
+    private ContextIndex.Modules.Chat.Runtime.ModelLoadProgress? loadProgress;
 
     private IReadOnlyList<UiOption<string>> ScopeOptions =>
     [
@@ -924,6 +929,7 @@
         queueParallel = null;
         queueOwn = queueServerLimit = false;
         loadReason = null;
+        loadProgress = null;
         pending = new ChatMessageView { Id = 0, Role = ChatRoles.Assistant, Content = "", Status = "streaming", Model = SelectedOption?.Ref };
         scopeOpen = false;
         stop = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
@@ -1012,6 +1018,12 @@
             case ChatStreamEventTypes.Loading:
                 phase = "loading";
                 loadReason = item.LoadReason;
+                break;
+            case ChatStreamEventTypes.LoadProgress when item.LoadProgress is { } load:
+                phase = "loading";
+                loadProgress = load;
+                // The picker shows the same percent at once (its own refresh comes every 5 seconds).
+                if (item.Model is { } loading) modelStates = ModelPickerInfo.WithProgress(modelStates, status?.Models, loading, load);
                 break;
             case ChatStreamEventTypes.Generating:
                 if (!reasoningActive) phase = "generating";
