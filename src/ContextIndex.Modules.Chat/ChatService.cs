@@ -79,7 +79,8 @@ public sealed class ChatService(
                 }
             }
             var states = runtime.ModelStates();
-            models = models.Select(m => m with { Load = LoadStateOf(m.Ref, states) }).ToList();
+            var details = PickerDetails(settings);
+            models = models.Select(m => m with { Load = LoadStateOf(m.Ref, states, settings, details, scope) }).ToList();
             if (settings.DefaultModel is null) warnings.Add(ServiceMessages.ChatNoModel);
             else if (models.FirstOrDefault(m => m.Ref == settings.DefaultModel) is not { Available: true })
                 warnings.Add(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, settings.DefaultModel,
@@ -116,14 +117,47 @@ public sealed class ChatService(
         if (!options.Allowed || !settings.Enabled) return new Dictionary<string, ModelLoadState>();
         var states = runtime.ModelStates();
         var active = new[] { settings.DefaultModel }.Concat(settings.ActiveModels).Concat(settings.ProjectModels.Values).OfType<string>().Distinct(StringComparer.Ordinal);
-        return active.ToDictionary(m => m, m => LoadStateOf(m, states), StringComparer.Ordinal);
+        var details = PickerDetails(settings);
+        return active.ToDictionary(m => m, m => LoadStateOf(m, states, settings, details, scope), StringComparer.Ordinal);
     }
 
-    /// <summary>The runtime's state of a model; a model it has not seen is not loaded (local models) or an external endpoint.</summary>
-    private ModelLoadState LoadStateOf(string model, IReadOnlyDictionary<string, ModelLoadState> states) =>
-        states.GetValueOrDefault(model) ?? new ModelLoadState(
-            ChatModelRef.TryParse(model, out var parsed) && runtime.FindBackend(parsed.Provider) is not IResidentModelBackend
-                ? ModelRuntimeStates.External : ModelRuntimeStates.NotLoaded, 0, 0, 1);
+    /// <summary>What the model picker says beyond the state: the runtime's per-model details and the server-wide load (counts only).</summary>
+    private sealed record ModelPickerDetails(IReadOnlyDictionary<string, ModelRuntimeStatus> Models, RuntimeLoad Load);
+
+    private ModelPickerDetails PickerDetails(ChatSettings settings)
+    {
+        var status = runtime.GetStatus(settings);
+        return new ModelPickerDetails(status.Models.DistinctBy(m => m.Ref).ToDictionary(m => m.Ref, StringComparer.Ordinal), runtime.Load);
+    }
+
+    /// <summary>
+    /// The runtime's state of a model; a model it has not seen is not loaded (local models, with the parallel chats it will have) or an external
+    /// endpoint. With what the picker explains: the device and memory, automatic loading, the last load time, why a load failed (without server
+    /// paths for users who are not administrators) and the server-wide answers - counts only, never other users' questions.
+    /// </summary>
+    private ModelLoadState LoadStateOf(string model, IReadOnlyDictionary<string, ModelLoadState> states, ChatSettings settings, ModelPickerDetails details, AccessScope scope)
+    {
+        var known = ChatModelRef.TryParse(model, out var reference);
+        var resident = known && runtime.FindBackend(reference.Provider) is IResidentModelBackend;
+        var basic = states.GetValueOrDefault(model) ?? new ModelLoadState(
+            known && !resident ? ModelRuntimeStates.External : ModelRuntimeStates.NotLoaded, 0, 0, settings.Runtime.ParallelChats(model));
+        var detail = details.Models.GetValueOrDefault(model);
+        var placement = detail?.Placement;
+        long? memory = placement is { } p ? p.RamBytes + p.VramBytes
+            : resident ? (detail?.Memory ?? runtime.EstimateMemory(reference, settings, basic.MaxParallel))?.TotalBytes : null;
+        var error = basic.State == ModelRuntimeStates.Failed ? detail?.LastError : null;
+        return basic with
+        {
+            Device = placement is { UsesGpu: true } ? placement.DeviceName : null,
+            OnCpu = placement is { UsesGpu: false },
+            MemoryBytes = memory is > 0 ? memory : null,
+            AutoLoad = resident ? settings.Runtime.AutoLoadAllowed(model) : null,
+            LastLoadMs = detail?.LastLoadMs,
+            Error = error is null ? null : scope.IsAdministrator ? error : ChatModelRuntime.UserSafe(error),
+            ServerRunning = details.Load.Active,
+            ServerMaxConcurrent = details.Load.MaxConcurrent,
+        };
+    }
 
     /// <summary>
     /// Models a user can switch to when <paramref name="failed"/> cannot answer now: activated models that are loaded (idle ones first), then those

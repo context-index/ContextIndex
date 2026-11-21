@@ -4175,4 +4175,40 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Επιλέξτε μοντέλο</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Ακολουθεί το προεπιλεγμένο μοντέλο</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Φορτωμένο σε {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Φορτωμένο στη CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Φορτωμένο</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Αποφόρτωση…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Απέτυχε: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Εκτελείται σε εξωτερικό endpoint ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Μη φορτωμένο — φορτώνεται αυτόματα όταν στείλετε</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Μη φορτωμένο — η αυτόματη φόρτωση είναι απενεργοποιημένη</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>περίπου {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 συνομιλία τη φορά</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} συνομιλίες ταυτόχρονα μόλις φορτωθεί</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Φορτώνεται πρώτα (περίπου {0} δ) και μετά απαντά</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Φορτώνεται πρώτα και μετά απαντά</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Πρέπει πρώτα να το φορτώσει ένας διαχειριστής</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Οι απαντήσεις ξεκινούν μόλις ολοκληρωθεί η φόρτωση</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Αποφορτώνεται — μια ερώτηση θα περίμενε</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Απασχολημένο (1 συνομιλία τη φορά) — θα περιμένατε (θέση {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Απασχολημένο (1 συνομιλία τη φορά) — θα περιμένατε ({0} σε αναμονή, θέση {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>Και οι {0} συνομιλίες απασχολημένες — θα περιμένατε (θέση {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>Και οι {0} συνομιλίες απασχολημένες — θα περιμένατε ({1} σε αναμονή, θέση {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>Το όριο του διακομιστή των {0} ταυτόχρονων απαντήσεων συμπληρώθηκε — θα περιμένατε</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 από {0} συνομιλίες ελεύθερη — η τελευταία, οι απαντήσεις ξεκινούν αμέσως</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Ελεύθερο — οι απαντήσεις ξεκινούν αμέσως (1 συνομιλία τη φορά)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} από {1} συνομιλίες ελεύθερες — οι απαντήσεις ξεκινούν αμέσως</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Σκέφτεται πάντα</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Μπορεί να χρησιμοποιεί δεδομένα του έργου</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Μη διαθέσιμο</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Ελεύθερο τώρα: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Αυτό το μοντέλο απαντά αμέσως — μεταβείτε σε αυτό</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Σκέφτεται βήμα προς βήμα — η Σκέψη είναι ενεργή</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Μπορεί να σκεφτεί βήμα προς βήμα — η Σκέψη είναι ανενεργή</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Δεν σκέφτεται βήμα προς βήμα</value></data>
 </root>

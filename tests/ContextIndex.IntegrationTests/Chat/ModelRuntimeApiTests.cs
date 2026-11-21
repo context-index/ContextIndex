@@ -89,6 +89,12 @@ public sealed class ModelRuntimeApiTests(ChatFixture fixture) : IClassFixture<Ch
         Assert.Equal(HttpStatusCode.Forbidden, (await reader.PostAsJsonAsync("/api/v1/admin/chat/runtime/eject", new { model = Alpha })).StatusCode);
         var userStates = await reader.GetFromJsonAsync<Dictionary<string, ModelLoadState>>("/api/v1/chat/models/states", ChatTestFactory.JsonOptions);
         Assert.Equal(ModelRuntimeStates.Generating, userStates![Alpha].State);
+        // What the model picker explains: memory, automatic loading and the server-wide answers (counts only).
+        Assert.True(userStates[Alpha].MemoryBytes > 0);
+        Assert.True(userStates[Alpha].AutoLoad);
+        Assert.Equal(2, userStates[Alpha].ServerRunning);
+        Assert.True(userStates[Alpha].ServerMaxConcurrent >= 2);
+        Assert.Null(userStates[Alpha].Error);
 
         Factory.Resident.Release();
         Assert.All(await Task.WhenAll(first, second), events => Assert.Equal(ChatStreamEventTypes.Done, Assert.Single(events, e => e.IsTerminal).Type));

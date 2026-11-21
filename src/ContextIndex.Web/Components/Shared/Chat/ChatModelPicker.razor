@@ -1,0 +1,423 @@
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Runtime
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
+@* The chat composer's model picker: a compact button with the selected model (state dot, thinking icon, live chat slots) that opens a listbox
+   (ARIA listbox pattern: ↑/↓, Home/End, PageUp/PageDown, Enter or Space chooses, Escape closes, type-ahead, aria-activedescendant; the focus
+   moves into the list and back to the button). Each model is one row: the state dot, the name with a "Default" badge on the default model
+   (choosing it follows the default, as before; never a second entry), icons for what it can do and its live slots, each with a tooltip,
+   and a muted line with device and memory. The active row spells everything out, and the same text is the row's accessible description,
+   so nothing is conveyed by color or icon alone. When the selected model is full, "Free now: …" offers a model that answers at once.
+   A full-width sheet on phones. The states come from the page's refresh (5 s, paused while the tab is hidden); nothing here polls. *@
+<div @ref="root" class="ci-mp @(open ? "is-open" : null) @Class" data-testid="chat-model-picker">
+    @* The button: name and icons only (no capability text); hovering an icon shows its own tooltip, keyboard focus shows the summary. *@
+    <Tooltip Text="@(string.IsNullOrEmpty(TriggerDescription) ? SelectedName : TriggerDescription)" Placement="top" Class="ci-mp-trigger-tip">
+        <button @ref="trigger" type="button" class="ci-mp-trigger" aria-haspopup="listbox" aria-expanded="@(open ? "true" : "false")"
+                aria-controls="@(open ? listId : null)" aria-describedby="@triggerDescriptionId" disabled="@Disabled" @onclick="ToggleAsync"
+                @onkeydown="TriggerKeyAsync" data-ci-listbox-trigger data-testid="@TestId" data-value="@Value" data-state="@SelectedInfo?.State"
+                data-slots="@SelectedInfo?.SlotsKey">
+            <span class="visually-hidden">@L["ChatModel"]: </span>
+            @if (SelectedInfo is { } info)
+            {
+                <Tooltip Text="@info.StateText" Placement="top" Class="ci-mp-tip ci-mp-tip-start">
+                    <span class="ci-mp-dot" data-dot="@info.DotKey" data-testid="chat-model-trigger-dot"></span>
+                </Tooltip>
+            }
+            <span class="ci-mp-trigger-name" dir="auto">@SelectedName</span>
+            @if (SelectedOption is { } option)
+            {
+                <ModelCapabilityIcons Reasoning="option.Reasoning" ReasoningSwitch="option.ReasoningSwitch" Tools="option.Tools" ThinkOn="ThinkOn" Size="13" />
+            }
+            @if (SelectedInfo is { } slots)
+            {
+                <Tooltip Text="@slots.SlotsText" Placement="top" Class="ci-mp-tip">@Meter(slots, true)</Tooltip>
+            }
+            <Icon Path="@Icons.ChevronDown" Size="13" StrokeWidth="2" Class="ci-mp-chevron" />
+        </button>
+    </Tooltip>
+    <span id="@triggerDescriptionId" class="visually-hidden" data-testid="chat-model-description">@TriggerDescription</span>
+    @if (open)
+    {
+        <div class="ci-mp-popover" data-testid="chat-model-popover">
+            <div class="ci-mp-head">
+                <span id="@headingId" class="ci-mp-heading">@L["ModelPickerChoose"]</span>
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Close" AriaLabel="@L["Close"]" OnClick="CloseAndReturnAsync"
+                        Class="ci-mp-close" data-testid="chat-model-close" />
+            </div>
+            <div @ref="listbox" id="@listId" class="ci-mp-list" role="listbox" tabindex="0" aria-labelledby="@headingId"
+                 aria-activedescendant="@ActiveRow?.Id" @onkeydown="ListKeyAsync" data-ci-listbox data-testid="chat-model-list">
+                @for (var i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    var selected = IsSelected(row);
+                    var active = ReferenceEquals(row, ActiveRow);
+                    var info = row.Info;
+                    var place = i == 0 ? "bottom" : "top";
+                    <div id="@row.Id" role="option" class="ci-mp-option @(active ? "is-active" : null) @(selected ? "is-selected" : null)"
+                         aria-selected="@(selected ? "true" : "false")" aria-disabled="@(row.Selectable ? null : "true")"
+                         aria-labelledby="@(row.IsDefault ? $"{row.Id}-name {row.Id}-default" : $"{row.Id}-name")" aria-describedby="@($"{row.Id}-detail")"
+                         @onclick="() => ChooseAsync(row)" data-testid="chat-model-option" data-ref="@row.Ref" data-value="@row.Value"
+                         data-default="@(row.IsDefault ? "true" : "false")" data-state="@info?.State" data-slots="@info?.SlotsKey">
+                        <span class="ci-mp-check" aria-hidden="true">
+                            @if (selected)
+                            {
+                                <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.4" />
+                            }
+                        </span>
+                        @if (info is not null)
+                        {
+                            <Tooltip Text="@info.StateText" Placement="@place" Class="ci-mp-tip ci-mp-tip-start">
+                                <span class="ci-mp-dot" data-dot="@info.DotKey" data-testid="chat-model-dot"></span>
+                            </Tooltip>
+                        }
+                        <span class="ci-mp-main">
+                            <span class="ci-mp-title">
+                                <span id="@($"{row.Id}-name")" class="ci-mp-name" dir="auto">@row.Name</span>
+                                @if (row.IsDefault)
+                                {
+                                    <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline" id="@($"{row.Id}-default")" Class="ci-mp-default"
+                                           data-testid="chat-model-default-badge">@L["Default"]</Badge>
+                                }
+                            </span>
+                            @if (SecondaryOf(row, selected) is { Length: > 0 } secondary)
+                            {
+                                <span class="ci-mp-secondary" dir="auto" data-testid="chat-model-secondary">@secondary</span>
+                            }
+                            <span id="@($"{row.Id}-detail")" class="ci-mp-detail" data-testid="chat-model-detail">@DetailOf(row, selected)</span>
+                        </span>
+                        @if (info is not null)
+                        {
+                            <span class="ci-mp-icons">
+                                @if (row.Option is { } model)
+                                {
+                                    <ModelCapabilityIcons Reasoning="model.Reasoning" ReasoningSwitch="model.ReasoningSwitch" Tools="model.Tools" ThinkOn="ThinkOn"
+                                                          AnnounceNone="false" Placement="@place" />
+                                }
+                                <Tooltip Text="@info.SlotsText" Placement="@place" Class="ci-mp-tip">@Meter(info, false)</Tooltip>
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+            @if (Suggestion is { } free)
+            {
+                <button type="button" class="ci-mp-suggest" title="@L["ModelPickerFreeNowHint"]" @onclick="() => ChooseAsync(free)" data-testid="chat-model-suggestion"
+                        data-ref="@free.Ref">
+                    @if (free.Info is { } freeInfo)
+                    {
+                        <span class="ci-mp-dot" data-dot="@freeInfo.DotKey" aria-hidden="true"></span>
+                    }
+                    <span>@L["ModelPickerFreeNow", free.Name]</span>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string baseId = UiIds.Next("mp");
+    private readonly string triggerDescriptionId = UiIds.Next("mp-desc");
+    private readonly string listId = UiIds.Next("mp-list");
+    private readonly string headingId = UiIds.Next("mp-head");
+    private ElementReference root;
+    private ElementReference trigger;
+    private ElementReference listbox;
+    private DotNetObjectReference<ChatModelPicker>? reference;
+    private List<Row> rows = [];
+    private bool open;
+    private bool focusList;
+    private bool focusTrigger;
+    private bool bound;
+    /// <summary>The active row's value (the default row has "").</summary>
+    private string? activeValue;
+    private string typed = "";
+    private DateTime typedAt;
+
+    /// <summary>The selectable models in the administrator's order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ChatModelOption> Models { get; set; } = [];
+    [Parameter] public string? DefaultModel { get; set; }
+    /// <summary>The conversation's model; empty: it follows the default model.</summary>
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    /// <summary>The live states (the page's refresh); null: each option's own <see cref="ChatModelOption.Load"/>.</summary>
+    [Parameter] public IReadOnlyDictionary<string, ModelLoadState>? States { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>The conversation's Think: a switchable model shows the filled lightbulb while it is on, the outline while it is off.</summary>
+    [Parameter] public bool ThinkOn { get; set; }
+    [Parameter] public string TestId { get; set; } = "chat-model";
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>A model row: <see cref="Value"/> is what choosing it sets ("" for the default model: the conversation follows the default).</summary>
+    private sealed record Row(string Id, string Value, string? Ref, string Name, bool IsDefault, ChatModelOption? Option, ModelPickerInfo? Info)
+    {
+        public bool Selectable => Info?.Selectable ?? true;
+    }
+
+    protected override void OnParametersSet()
+    {
+        var list = new List<Row>();
+        if (Models.All(m => m.Ref != DefaultModel))
+        {
+            // No listed default model (none set, or not available here): the "follow the default" entry stays reachable.
+            var label = DefaultModel is { } name ? L["ChatDefaultModelNamed", name].Value : L["ChatDefaultModelNone"].Value;
+            list.Add(new Row($"{baseId}-d", "", null, label, true, null, null));
+        }
+        for (var i = 0; i < Models.Count; i++)
+        {
+            var model = Models[i];
+            var isDefault = model.Ref == DefaultModel;
+            list.Add(new Row($"{baseId}-{i}", isDefault ? "" : model.Ref, model.Ref, model.DisplayName, isDefault, model,
+                ModelPickerInfo.Describe(L, model, States is { } live ? live.GetValueOrDefault(model.Ref) ?? model.Load : model.Load, ThinkOn)));
+        }
+        rows = list;
+        if (open && ActiveRow is null) activeValue = (SelectedRow ?? rows.FirstOrDefault())?.Value;
+    }
+
+    private Row? SelectedRow => rows.FirstOrDefault(IsSelected);
+
+    private Row? ActiveRow => activeValue is null ? null : rows.FirstOrDefault(r => r.Value == activeValue);
+
+    /// <summary>Following the default selects the default model; a conversation pinned to the default model's reference does too.</summary>
+    private bool IsSelected(Row row) => string.IsNullOrEmpty(Value) ? row.IsDefault : row.Ref == Value;
+
+    private bool FollowsDefault => string.IsNullOrEmpty(Value);
+
+    private ModelPickerInfo? SelectedInfo => SelectedRow?.Info;
+
+    private ChatModelOption? SelectedOption => SelectedRow?.Option;
+
+    private string SelectedName => SelectedRow?.Name ?? (string.IsNullOrEmpty(Value) ? L["ChatDefaultModelNone"].Value : Value);
+
+    /// <summary>The button's description and focus tooltip: following the default, the state and the slots (the capabilities are in its name).</summary>
+    private string TriggerDescription
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (FollowsDefault && SelectedRow is { Info: not null }) parts.Add(L["ModelPickerFollowsDefault"]);
+            if (SelectedInfo is { } info)
+            {
+                parts.Add(info.StateText);
+                parts.Add(info.SlotsText);
+            }
+            return string.Join(". ", parts);
+        }
+    }
+
+    /// <summary>The selected model is full: the first model in the list that would answer at once.</summary>
+    private Row? Suggestion => SelectedInfo is { Slots: ModelSlots.Full }
+        ? rows.FirstOrDefault(r => !IsSelected(r) && r.Info is { StartsNow: true, Selectable: true })
+        : null;
+
+    private string? SecondaryOf(Row row, bool selected)
+    {
+        var hint = selected && row.IsDefault && FollowsDefault && row.Info is not null ? L["ModelPickerFollowsDefault"].Value : null;
+        var secondary = row.Info?.Secondary;
+        return string.IsNullOrEmpty(hint) ? secondary : string.IsNullOrEmpty(secondary) ? hint : $"{hint} · {secondary}";
+    }
+
+    private string DetailOf(Row row, bool selected)
+    {
+        var parts = new List<string>();
+        if (selected && row.IsDefault && FollowsDefault && row.Info is not null) parts.Add(L["ModelPickerFollowsDefault"]);
+        if (row.Info is { } info)
+        {
+            parts.Add(info.Description);
+            if (info.Secondary is { Length: > 0 } secondary && info.Selectable && !info.StateText.Contains(secondary, StringComparison.Ordinal)) parts.Add(secondary);
+        }
+        return string.Join(". ", parts);
+    }
+
+    /// <summary>The live chat slots: pips (busy filled, free hollow) with "free/total", a clock with the queue, or the server when it is full.</summary>
+    private static RenderFragment Meter(ModelPickerInfo info, bool hidden) => __builder =>
+    {
+        <span class="ci-mp-slots" data-slots="@info.SlotsKey" data-testid="chat-model-slots" aria-hidden="@(hidden ? "true" : null)">
+            @if (info.Slots == ModelSlots.ServerFull)
+            {
+                <Icon Path="@Icons.Server" Size="12" StrokeWidth="2" />
+            }
+            else if (info.Slots == ModelSlots.Full)
+            {
+                <Icon Path="@Icons.Clock" Size="12" StrokeWidth="2" />
+            }
+            @if (info.SlotsShort is not null)
+            {
+                <span class="ci-mp-pips" aria-hidden="true">
+                    @for (var i = 0; i < Math.Min(info.Total, 4); i++)
+                    {
+                        <span class="ci-mp-pip @(i < (info.Total <= 4 ? info.Busy : (int)Math.Round(info.Busy * 4.0 / info.Total)) ? "is-busy" : null)"></span>
+                    }
+                </span>
+                <span class="ci-mp-count">@info.SlotsShort</span>
+                @if (info.Queued > 0)
+                {
+                    <span class="ci-mp-queue">+@info.Queued</span>
+                }
+            }
+        </span>
+    };
+
+    // ------------------------------------------------------------------ open, close, choose
+
+    private Task ToggleAsync() => open ? CloseAndReturnAsync() : OpenAsync(null);
+
+    private Task OpenAsync(int? edge)
+    {
+        if (Disabled) return Task.CompletedTask;
+        open = true;
+        focusList = true;
+        var start = edge switch
+        {
+            1 => rows.FirstOrDefault(),
+            -1 => rows.LastOrDefault(),
+            _ => SelectedRow ?? rows.FirstOrDefault(),
+        };
+        activeValue = start?.Value;
+        typed = "";
+        return Task.CompletedTask;
+    }
+
+    private async Task CloseAsync(bool returnFocus)
+    {
+        if (!open) return;
+        open = false;
+        focusTrigger = returnFocus;
+        await UnbindAsync();
+        StateHasChanged();
+    }
+
+    private Task CloseAndReturnAsync() => CloseAsync(true);
+
+    /// <summary>A click or focus outside the picker (js/ci.js, <c>ci.listbox</c>).</summary>
+    [JSInvokable]
+    public Task CloseFromOutside() => InvokeAsync(async () =>
+    {
+        bound = false;
+        await CloseAsync(false);
+    });
+
+    private async Task ChooseAsync(Row row)
+    {
+        if (!row.Selectable) return;
+        await CloseAsync(true);
+        if (row.Value != Value) await ValueChanged.InvokeAsync(row.Value);
+    }
+
+    // ------------------------------------------------------------------ keyboard
+
+    private Task TriggerKeyAsync(KeyboardEventArgs args)
+    {
+        if (open || args.AltKey && args.Key != "ArrowDown") return Task.CompletedTask;
+        return args.Key switch
+        {
+            "ArrowDown" => OpenAsync(null),
+            "ArrowUp" => OpenAsync(null),
+            _ => Task.CompletedTask,
+        };
+    }
+
+    private async Task ListKeyAsync(KeyboardEventArgs args)
+    {
+        if (rows.Count == 0) return;
+        var index = ActiveRow is { } current ? rows.IndexOf(current) : -1;
+        switch (args.Key)
+        {
+            case "ArrowDown": Move(index < 0 ? 0 : Math.Min(rows.Count - 1, index + 1)); break;
+            case "ArrowUp": Move(index < 0 ? rows.Count - 1 : Math.Max(0, index - 1)); break;
+            case "Home": Move(0); break;
+            case "End": Move(rows.Count - 1); break;
+            case "PageDown": Move(Math.Min(rows.Count - 1, Math.Max(0, index) + 5)); break;
+            case "PageUp": Move(Math.Max(0, index - 5)); break;
+            case "Enter" or " ":
+                if (ActiveRow is { } row) await ChooseAsync(row);
+                break;
+            case "Escape": await CloseAsync(true); break;
+            default:
+                if (args.Key.Length == 1 && !args.CtrlKey && !args.MetaKey && !args.AltKey && !char.IsWhiteSpace(args.Key[0])) TypeAhead(args.Key, index);
+                break;
+        }
+    }
+
+    private void Move(int index)
+    {
+        activeValue = rows[index].Value;
+        revealActive = true;
+        typed = "";
+    }
+
+    /// <summary>Type-ahead: the next model whose name starts with the typed letters (typed within a second); one letter repeated cycles.</summary>
+    private void TypeAhead(string key, int index)
+    {
+        var now = DateTime.UtcNow;
+        typed = now - typedAt > TimeSpan.FromSeconds(1) ? key : typed + key;
+        typedAt = now;
+        var search = typed.Distinct().Count() == 1 ? key : typed;
+        var start = search.Length == 1 ? index + 1 : Math.Max(0, index);
+        for (var step = 0; step < rows.Count; step++)
+        {
+            var row = rows[(start + step) % rows.Count];
+            if (!row.Name.StartsWith(search, StringComparison.CurrentCultureIgnoreCase)) continue;
+            activeValue = row.Value;
+            revealActive = true;
+            return;
+        }
+    }
+
+    private bool revealActive;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (open && focusList)
+            {
+                focusList = false;
+                revealActive = true;
+                await listbox.FocusAsync();
+                reference ??= DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("ci.listbox.bind", root, reference);
+                bound = true;
+            }
+            if (open && revealActive && ActiveRow is { } active)
+            {
+                revealActive = false;
+                await JS.InvokeVoidAsync("ci.listbox.reveal", active.Id);
+            }
+            if (!open && focusTrigger)
+            {
+                focusTrigger = false;
+                await trigger.FocusAsync();
+            }
+        }
+        catch (JSException)
+        {
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private async Task UnbindAsync()
+    {
+        if (!bound) return;
+        bound = false;
+        try { await JS.InvokeVoidAsync("ci.listbox.unbind", root); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await UnbindAsync();
+        reference?.Dispose();
+    }
+}
