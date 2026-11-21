@@ -4289,6 +4289,22 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Unknown placement strategy: choose Automatic or a strategy of an active model-placement plugin.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>The placement settings are invalid: at most 16 values of up to 500 characters with keys of a-z, 0-9, '.', '_' or '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Invalid value: {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>Waiting to load</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Reading the model file</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Loading the weights onto the GPU</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Preparing the context</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>Testing the GPU (first load only)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>estimated</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>llama.cpp reported no progress: estimated from the last load time or the file size.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>about {0} s left</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>about {0} min left</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>Loading the model</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>Loading {0}</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>Loading the model: {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>The model is loaded.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Loading… {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 year</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Custom</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Choose a start and an end (date and time)</value></data>

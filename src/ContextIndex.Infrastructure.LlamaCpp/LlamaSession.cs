@@ -37,7 +37,12 @@ internal sealed class LlamaSession : ILlamaModel
     public int LayerCount => weights.NativeHandle.LayerCount;
     public static LlamaNativeInfo? Native => native;
 
-    public static async Task<LlamaSession> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken)
+    /// <summary>
+    /// Loads the weights. With <paramref name="progress"/>, llama.cpp's <c>progress_callback</c> (called on the loading thread for every tensor
+    /// batch, 0..1) is forwarded to it; LLamaSharp's callback returns false once <paramref name="cancellationToken"/> is cancelled, and llama.cpp
+    /// then stops loading (the load fails with a cancellation).
+    /// </summary>
+    public static async Task<LlamaSession> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken)
     {
         if (native is null) throw new InvalidOperationException("The native runtime is not initialized.");
         var parameters = new ModelParams(options.Path) { GpuLayerCount = options.GpuLayers == int.MaxValue ? -1 : options.GpuLayers };
@@ -52,8 +57,14 @@ internal sealed class LlamaSession : ILlamaModel
         }
         // Always name the device: without a list llama.cpp spreads the layers over every GPU it sees (a discrete GPU and the integrated one).
         else if (options.Device is { } device && options.GpuLayers > 0) parameters.Devices.Add(device);
-        var weights = await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken);
+        var weights = await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken, progress is null ? null : new NativeProgress(progress));
         return new LlamaSession(weights, options, logger);
+    }
+
+    /// <summary>llama.cpp's progress (through LLamaSharp, on the native loading thread) to the load's progress: a few atomic operations, never blocking.</summary>
+    private sealed class NativeProgress(IModelLoadProgress progress) : IProgress<float>
+    {
+        public void Report(float value) => progress.Report(value);
     }
 
     /// <summary>

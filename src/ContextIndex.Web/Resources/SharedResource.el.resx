@@ -4276,6 +4276,22 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Άγνωστη στρατηγική τοποθέτησης: επιλέξτε Αυτόματα ή μια στρατηγική ενεργού πρόσθετου model-placement.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Οι ρυθμίσεις τοποθέτησης δεν είναι έγκυρες: έως 16 τιμές έως 500 χαρακτήρων με κλειδιά a-z, 0-9, '.', '_' ή '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Μη έγκυρη τιμή: {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>Αναμονή για φόρτωση</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Ανάγνωση του αρχείου του μοντέλου</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Φόρτωση των βαρών στη GPU</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Προετοιμασία του πλαισίου</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>Δοκιμή της GPU (μόνο στην πρώτη φόρτωση)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Έτοιμο</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>εκτίμηση</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>Το llama.cpp δεν ανέφερε πρόοδο: εκτίμηση από τη διάρκεια της τελευταίας φόρτωσης ή το μέγεθος του αρχείου.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>απομένουν περίπου {0} δ</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>απομένουν περίπου {0} λεπτά</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>Φόρτωση του μοντέλου</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>Φόρτωση του {0}</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>Φόρτωση του μοντέλου: {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>Το μοντέλο φορτώθηκε.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Φόρτωση… {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 έτος</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Προσαρμοσμένο</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</value></data>

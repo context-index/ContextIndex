@@ -69,6 +69,9 @@
 .ci-mp-pip { width: 4px; height: 10px; border-radius: 1.5px; box-sizing: border-box; border: 1px solid currentColor; }
 .ci-mp-pip.is-busy { background: currentColor; }
 .ci-mp-queue { font-weight: 600; }
+/* A model that loads: its percent in amber, like its dot. */
+.ci-mp-slots[data-slots="loading"] { color: var(--ci-warning-text); }
+.ci-mp-load { min-width: 3ch; text-align: end; }
 
 /* The popup: above the button, aligned to its end. */
 .ci-mp-popover {

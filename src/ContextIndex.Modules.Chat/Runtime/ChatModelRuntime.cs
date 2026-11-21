@@ -445,15 +445,25 @@ public sealed partial class ChatModelRuntime
                 await unloaded.WaitAsync(cancellationToken);
                 continue;
             }
-            await state.Lifecycle.WaitAsync(cancellationToken);
+            var entered = state.Lifecycle.WaitAsync(cancellationToken);
+            // Another question loads the model now: this one sees the same progress while it waits for the load.
+            ModelLoadProgress? watched = null;
+            if (!entered.IsCompleted && progress.LoadProgressChanged is { } watch) watched = await WatchLoadAsync(state, entered, watch, done: false);
+            await entered;
             try
             {
-                bool reload;
+                bool reload, began;
                 lock (sync)
                 {
-                    if (TryBeginStreamingLocked(state, key)) return;
-                    if (state.Unloading) unloaded = (state.UnloadDone ??= NewSignal()).Task;
+                    began = TryBeginStreamingLocked(state, key);
+                    if (!began && state.Unloading) unloaded = (state.UnloadDone ??= NewSignal()).Task;
                     reload = state.Loaded;
+                }
+                if (began)
+                {
+                    if (watched is not null && progress.LoadProgressChanged is { } finished)
+                        await TryReportAsync(finished, ModelLoadProgress.Done(watched, watched.ElapsedSeconds));
+                    return;
                 }
                 if (unloaded is not null) continue;
                 if (!reload && !current.Runtime.AutoLoadAllowed(state.Key))
@@ -470,8 +480,10 @@ public sealed partial class ChatModelRuntime
                     await because(reload ? new ModelLoadInfo(ModelLoadInfo.SettingsChanged)
                         : new ModelLoadInfo(last?.Kind, last?.Kind == ModelRuntimeEventKinds.UnloadedIdle ? last.Minutes : null, last?.Schedule));
                 }
-                await LoadCoreAsync(state, resident, current, reload ? ModelRuntimeEventKinds.Reloaded : ModelRuntimeEventKinds.AutoLoaded, null, null,
+                var load = LoadCoreAsync(state, resident, current, reload ? ModelRuntimeEventKinds.Reloaded : ModelRuntimeEventKinds.AutoLoaded, null, null,
                     reload ? "settings changed" : "a question needs it", cancellationToken);
+                if (progress.LoadProgressChanged is { } changed) await WatchLoadAsync(state, load, changed, done: true);
+                await load;
                 lock (sync) state.Streaming++;
                 return;
             }
@@ -489,9 +501,28 @@ public sealed partial class ChatModelRuntime
     private async Task LoadCoreAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, string kind, string? actor, string? actorId, string reason,
         CancellationToken cancellationToken)
     {
+        // The load's progress exists from the start (phase "queued" while room is made), per instance; it ends with the load.
+        var weights = SafeShape(resident, state.Model, current)?.WeightBytes;
+        lock (sync) TrackLocked(state, ModelInstances.Default, weights, cancellationToken);
+        ProgressMoved(state);
+        try
+        {
+            await LoadPlannedAsync(state, resident, current, kind, actor, actorId, reason, weights, cancellationToken);
+        }
+        finally
+        {
+            lock (sync) state.Progress.Clear();
+            ProgressMoved(state);
+        }
+    }
+
+    private async Task LoadPlannedAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, string kind, string? actor, string? actorId, string reason,
+        long? weights, CancellationToken cancellationToken)
+    {
         int slots;
         lock (sync) slots = state.MaxParallel;
         var resolved = await ResolvePlacementAsync(state, resident, current, slots, forceAutomatic: false, cancellationToken);
+        lock (sync) TrackPlanLocked(state, resolved, weights, cancellationToken);
         await ReportPlacementAsync(state, resolved, actor, actorId);
         for (var attempt = 0; ; attempt++)
         {
@@ -516,8 +547,14 @@ public sealed partial class ChatModelRuntime
                 try
                 {
                     foreach (var instance in resolved.Instances)
-                        loadedPlacements.Add(await resident.LoadInstanceAsync(new ModelInstanceLoad(state.Model, instance.Id, current, slots, instance.Target), cancellationToken)
-                                             with { InstanceId = instance.Id });
+                    {
+                        ModelLoadTracker tracker;
+                        lock (sync) tracker = TrackLocked(state, instance.Id, weights, cancellationToken);
+                        tracker.Begin();
+                        loadedPlacements.Add(await resident.LoadInstanceAsync(new ModelInstanceLoad(state.Model, instance.Id, current, slots, instance.Target) { Progress = tracker },
+                                                 cancellationToken) with { InstanceId = instance.Id });
+                        tracker.Complete();
+                    }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException && resolved.FromPlugin && attempt == 0)
                 {
@@ -529,6 +566,7 @@ public sealed partial class ChatModelRuntime
                     {
                         Fallback = new PlacementFallback(PlacementFallbackReasons.LoadFailed, resolved.StrategyId, resolved.PluginName, UserSafe(text)),
                     };
+                    lock (sync) TrackPlanLocked(state, resolved, weights, cancellationToken);
                     await ReportPlacementAsync(state, resolved, actor, actorId);
                     lock (sync)
                     {
@@ -628,6 +666,120 @@ public sealed partial class ChatModelRuntime
                 throw new ChatModelLoadFailedException(ex is ChatModelUnavailableException ? ex.Message : ServiceMessages.Format(ServiceMessages.ChatModelLoadFailed, state.Key, text), ex);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ load progress
+
+    /// <summary>How often a waiting question hears an estimated progress move although nothing was reported (the estimate moves with time).</summary>
+    private static readonly TimeSpan ProgressTick = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>Assumed reading speed for the first load of a model (no load time known yet): conservative for SSDs and network drives.</summary>
+    private const double AssumedBytesPerSecond = 400.0 * 1024 * 1024;
+
+    /// <summary>The instance's progress of this load (created in phase "queued"), with the expected duration: its last load, the model's, else the file size.</summary>
+    private ModelLoadTracker TrackLocked(ModelState state, string instanceId, long? weights, CancellationToken cancellationToken)
+    {
+        var known = state.Instances.FirstOrDefault(i => i.Id == instanceId)?.LastLoadMs ?? state.LastLoadMs;
+        TimeSpan? expected = known is > 0 ? TimeSpan.FromMilliseconds(known.Value)
+            : weights is > 0 ? TimeSpan.FromSeconds(Math.Clamp(1 + weights.Value / AssumedBytesPerSecond, 1, 600)) : null;
+        if (state.Progress.TryGetValue(instanceId, out var tracker))
+        {
+            tracker.Expected ??= expected;
+            return tracker;
+        }
+        tracker = new ModelLoadTracker(instanceId, time, expected, cancellationToken, () => ProgressMoved(state));
+        state.Progress[instanceId] = tracker;
+        return tracker;
+    }
+
+    /// <summary>One progress per planned instance (each waits until its turn); instances of an earlier plan are dropped.</summary>
+    private void TrackPlanLocked(ModelState state, ResolvedPlacement resolved, long? weights, CancellationToken cancellationToken)
+    {
+        var ids = resolved.Instances.Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var stale in state.Progress.Keys.Where(k => !ids.Contains(k)).ToList()) state.Progress.Remove(stale);
+        foreach (var id in ids)
+        {
+            var tracker = TrackLocked(state, id, weights, cancellationToken);
+            // A plan loaded again (a plugin's plan failed): its instances wait for their turn again.
+            if (tracker.CurrentPhase == ModelLoadPhases.Ready) tracker.Phase(ModelLoadPhases.Queued);
+        }
+    }
+
+    /// <summary>The progress of the model's load (all instances), null when it is not loading.</summary>
+    private static ModelLoadProgress? ProgressOfLocked(ModelState state) =>
+        state.Progress.Count == 0 ? null : ModelLoadProgress.Combine(state.Progress.Values.Select(t => t.Snapshot()).ToList());
+
+    /// <summary>The load's progress moved (published by a tracker on the thread pool, or a phase/end of the load): wake the watchers, refresh the views.</summary>
+    private void ProgressMoved(ModelState state)
+    {
+        TaskCompletionSource signal;
+        lock (sync)
+        {
+            signal = state.ProgressSignal;
+            state.ProgressSignal = NewSignal();
+        }
+        signal.TrySetResult();
+        Notify();
+    }
+
+    /// <summary>
+    /// Tells a waiting question how the model's load moves until <paramref name="until"/> completes (the load, or the lock another question's
+    /// load holds): on every published change of phase, percent, estimate or remaining second, and every <see cref="ProgressTick"/> for an
+    /// estimate; never backwards. With <paramref name="done"/> a successful load ends with "ready". A failing listener is not called again;
+    /// it never fails or delays the load. Returns the last progress told.
+    /// </summary>
+    private async Task<ModelLoadProgress?> WatchLoadAsync(ModelState state, Task until, Func<ModelLoadProgress, Task> report, bool done)
+    {
+        ModelLoadProgress? last = null;
+        var started = time.GetTimestamp();
+        var listening = true;
+        while (!until.IsCompleted && listening)
+        {
+            Task signal;
+            ModelLoadProgress? now;
+            lock (sync)
+            {
+                signal = state.ProgressSignal.Task;
+                now = ProgressOfLocked(state);
+            }
+            if (now is not null && now.Phase != ModelLoadPhases.Ready)
+            {
+                now = now.AtLeast(last);
+                if (Moved(last, now))
+                {
+                    listening = await TryReportAsync(report, now);
+                    last = now;
+                }
+            }
+            await Task.WhenAny(until, signal, Task.Delay(ProgressTick));
+        }
+        if (done && listening && until.IsCompletedSuccessfully)
+            await TryReportAsync(report, ModelLoadProgress.Done(last, time.GetElapsedTime(started).TotalSeconds));
+        return last;
+    }
+
+    private static bool Moved(ModelLoadProgress? last, ModelLoadProgress now) =>
+        last is null || last.Phase != now.Phase || last.Percent != now.Percent || last.Estimated != now.Estimated
+        || Math.Ceiling(last.RemainingSeconds ?? -1) != Math.Ceiling(now.RemainingSeconds ?? -1);
+
+    private async Task<bool> TryReportAsync(Func<ModelLoadProgress, Task> report, ModelLoadProgress progress)
+    {
+        try
+        {
+            await report(progress);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "A load progress listener failed");
+            return false;
+        }
+    }
+
+    private ModelShape? SafeShape(IResidentModelBackend backend, ChatModelRef model, ChatSettings current)
+    {
+        try { return backend.ShapeOf(model, current); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the shape of {Model} failed", model); return null; }
     }
 
     /// <summary>The model's placement for this load: the devices with their budgets, the shape, the other models' instances; never throws (but for cancellation).</summary>
@@ -1195,7 +1347,10 @@ public sealed partial class ChatModelRuntime
     public IReadOnlyDictionary<string, ModelLoadState> ModelStates()
     {
         lock (sync)
-            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, CapacityLocked(m)), StringComparer.Ordinal);
+            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, CapacityLocked(m))
+            {
+                LoadProgress = ProgressOfLocked(m),
+            }, StringComparer.Ordinal);
     }
 
     /// <summary>The live status: totals, energy saving, and every model that is loaded, busy or had events in the last 24 hours, with its instances.</summary>
@@ -1215,16 +1370,18 @@ public sealed partial class ChatModelRuntime
             var stamp = time.GetTimestamp();
             snapshots = models.Values
                 .Where(m => m.Resident is not null
-                    ? m.Loaded || m.Loading || m.Unloading || m.Failed || m.Admitted > 0 || m.Queue.Count > 0 || m.Events.Count > 0
+                    ? m.Loaded || m.Loading || m.Unloading || m.Failed || m.Admitted > 0 || m.Queue.Count > 0 || m.Events.Count > 0 || m.Progress.Count > 0
                     : m.Admitted > 0 || m.Queue.Count > 0)
                 .Select(m =>
                 {
+                    var progress = m.Progress.Values.Select(t => t.Snapshot()).ToList();
                     var instances = m.Instances.Select(i => new InstanceSnapshot(i.Id, InstanceStateOfLocked(m, i), i.Active, i.Weight, i.Target, i.Memory, i.LoadedAt,
                         i.Generations.Select(g => g.TokensPerSecond(stamp, time.TimestampFrequency)).OfType<double>().ToList(), i.LastTokensPerSecond, i.LastLoadMs, i.LastError,
-                        i.Events.ToList(), LoadOfLocked(m, i))).ToList();
+                        i.Events.ToList(), LoadOfLocked(m, i), progress.FirstOrDefault(p => p.InstanceId == i.Id))).ToList();
                     return new Snapshot(m, StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel, m.LoadedAt, m.LastUsedAt, m.Memory, m.LastTokensPerSecond,
                         m.LastLoadMs, instances.SelectMany(i => i.Speeds).ToList(), m.Unloading && m.Streaming > 0,
-                        m.Loaded && m.LoadKey != LoadKey(current, m.Key, m.MaxParallel), m.LastError, m.Events.ToList(), instances, m.Loaded ? m.Placement : m.PendingPlacement);
+                        m.Loaded && m.LoadKey != LoadKey(current, m.Key, m.MaxParallel), m.LastError, m.Events.ToList(), instances, m.Loaded ? m.Placement : m.PendingPlacement,
+                        ModelLoadProgress.Combine(progress));
                 })
                 .ToList();
             running = models.Values.Sum(m => m.Streaming);
@@ -1250,7 +1407,7 @@ public sealed partial class ChatModelRuntime
                     ? i.Id == ModelInstances.Default && placement is not null ? placement : SafeInstancePlacement(ir, s.Model.Model, i.Id)
                     : null,
                 Memory = i.Memory, LoadedAt = i.LoadedAt, TokensPerSecondNow = i.Speeds.Count > 0 ? Math.Round(i.Speeds.Sum(), 1) : null,
-                LastTokensPerSecond = i.LastTokensPerSecond, LastLoadMs = i.LastLoadMs, LastError = i.LastError, Events = i.Events,
+                LastTokensPerSecond = i.LastTokensPerSecond, LastLoadMs = i.LastLoadMs, LastError = i.LastError, Events = i.Events, LoadProgress = i.Progress,
                 PluginRows = rows.Where(row => row.InstanceId == i.Id).Select(row => new PlacementStatusItem(row.Label, row.Value)).ToList(),
             }).ToList();
             return new ModelRuntimeStatus
@@ -1266,6 +1423,7 @@ public sealed partial class ChatModelRuntime
                 UnloadAt = idle && idleMinutes is { } m ? s.LastUsedAt + TimeSpan.FromMinutes(m) : null,
                 EjectPending = s.EjectPending, ReloadPending = s.ReloadPending, IsDefault = string.Equals(current.DefaultModel, key, StringComparison.Ordinal),
                 LastError = s.State == ModelRuntimeStates.Failed ? s.LastError : null,
+                LoadProgress = s.Progress,
                 Events = s.Events,
                 DevicePin = own.Device, DevicePinName = own.DeviceName, PinNotice = s.Placement?.PinNotice,
                 PlacementStrategy = s.Placement?.StrategyId ?? own.PlacementStrategy, PlacementStrategyName = s.Placement?.StrategyName,
@@ -1456,10 +1614,10 @@ public sealed partial class ChatModelRuntime
 
     private sealed record Snapshot(ModelState Model, string State, int Running, int Queued, int MaxParallel, DateTimeOffset? LoadedAt, DateTimeOffset LastUsedAt,
         ModelMemoryEstimate? Memory, double? LastTokensPerSecond, int? LastLoadMs, List<double> Speeds, bool EjectPending, bool ReloadPending, string? LastError,
-        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement);
+        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement, ModelLoadProgress? Progress);
 
     private sealed record InstanceSnapshot(string Id, string State, int Running, double Weight, InstanceTarget Target, ModelMemoryEstimate? Memory, DateTimeOffset? LoadedAt,
-        List<double> Speeds, double? LastTokensPerSecond, int? LastLoadMs, string? LastError, List<ModelRuntimeEvent> Events, InstanceLoad Load);
+        List<double> Speeds, double? LastTokensPerSecond, int? LastLoadMs, string? LastError, List<ModelRuntimeEvent> Events, InstanceLoad Load, ModelLoadProgress? Progress);
 
     /// <summary>A question waiting for a slot.</summary>
     private sealed class Waiter(long sequence, ModelState state)
@@ -1557,5 +1715,9 @@ public sealed partial class ChatModelRuntime
         public string? LastError { get; set; }
         /// <summary>Why the model was unloaded last (energy saving, an eject, making room); null before the first unload.</summary>
         public ModelRuntimeEvent? LastUnload { get; set; }
+        /// <summary>The progress of the load in progress per instance id (empty when it is not loading).</summary>
+        public Dictionary<string, ModelLoadTracker> Progress { get; } = new(StringComparer.Ordinal);
+        /// <summary>Completed (and replaced) whenever the load's progress moved.</summary>
+        public TaskCompletionSource ProgressSignal { get; set; } = NewSignal();
     }
 }

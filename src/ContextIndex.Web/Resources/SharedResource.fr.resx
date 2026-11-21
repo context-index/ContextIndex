@@ -4276,6 +4276,22 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Stratégie de placement inconnue : choisissez Automatique ou une stratégie d'un plugin model-placement actif.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Les réglages de placement ne sont pas valides : 16 valeurs au plus, de 500 caractères au plus, avec des clés en a-z, 0-9, '.', '_' ou '-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Valeur non valide : {0}</value></data>
+  <data name="ModelLoadPhase_queued" xml:space="preserve"><value>En attente de chargement</value></data>
+  <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Lecture du fichier du modèle</value></data>
+  <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Chargement des poids sur le GPU</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Préparation du contexte</value></data>
+  <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>Test du GPU (premier chargement uniquement)</value></data>
+  <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Prêt</value></data>
+  <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="ModelLoadEstimated" xml:space="preserve"><value>estimé</value></data>
+  <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>llama.cpp n'a signalé aucune progression : estimation d'après la dernière durée de chargement ou la taille du fichier.</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>encore environ {0} s</value></data>
+  <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>encore environ {0} min</value></data>
+  <data name="ModelLoadLabel" xml:space="preserve"><value>Chargement du modèle</value></data>
+  <data name="ModelLoadLabelNamed" xml:space="preserve"><value>Chargement de {0}</value></data>
+  <data name="ModelLoadAnnounce" xml:space="preserve"><value>Chargement du modèle : {0}</value></data>
+  <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>Le modèle est chargé.</value></data>
+  <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Chargement… {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 an</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Personnalisé</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Choisir un début et une fin (date et heure)</value></data>
