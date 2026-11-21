@@ -299,8 +299,11 @@
                         </div>
                         <div class="ci-chat-composer-box">
                             <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
+                            @* Read-only until the page is interactive: the prerendered composer is replaced when the circuit takes over, so text typed
+                               into it (for example right after a language switch reloads the page) was silently discarded and Send stayed disabled. *@
                             <textarea id="chat-question" class="ci-chat-input" rows="1" maxlength="4000" placeholder="@Placeholder" @bind="question" @bind:event="oninput"
-                                      disabled="@(!status.Enabled)" data-testid="chat-input" data-ci-submit-on-enter data-ci-autosize aria-describedby="chat-composer-hint chat-composer-summary"></textarea>
+                                      disabled="@(!status.Enabled)" readonly="@(!RendererInfo.IsInteractive)"
+                                      data-testid="chat-input" data-ci-submit-on-enter data-ci-autosize aria-describedby="chat-composer-hint chat-composer-summary"></textarea>
                             @if (generating)
                             {
                                 <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="StopAsync" Class="ci-chat-send" data-testid="chat-stop">@L["ChatStop"]</Button>

@@ -155,4 +155,45 @@ public sealed class ChatConsentTests(AssistantServerFixture fixture, PlaywrightF
         await ShootAsync("consent-allowed-arabic");
         await AssertHealthyAsync();
     }
+
+    /// <summary>
+    /// Regression: a language switch reloads the page, and the prerendered composer was editable before the circuit took over. Text typed
+    /// in that moment was discarded when the interactive page replaced the prerendered one, so the composer was empty and Send stayed
+    /// disabled. The script that starts the circuit is held back here, so the prerendered page is reliably observable: the composer is
+    /// read-only until the page is interactive, and the question typed then can be sent.
+    /// </summary>
+    [Fact]
+    public async Task A_question_typed_right_after_a_language_switch_can_be_sent()
+    {
+        await Page.SetViewportSizeAsync(1280, 900);
+        await StartGeneralAsync();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Routing also turns off the HTTP cache, so the reload requests the script again.
+        await Page.RouteAsync("**/_framework/blazor.web.js", async route =>
+        {
+            await release.Task;
+            await route.ContinueAsync();
+        });
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-ar").ClickAsync();
+
+        // The new page is prerendered (right to left) but not interactive yet: its composer does not take input that would be lost.
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await Expect(Page.Locator("#ci-interactive")).ToHaveAttributeAsync("data-interactive", "false");
+        var input = Page.GetByTestId("chat-input");
+        await Expect(input).Not.ToBeEditableAsync();
+
+        // Typing starts while the page is still loading: the text goes into the interactive composer and Send is enabled.
+        var typing = input.FillAsync("أعطني قائمة بمشاريعي");
+        release.TrySetResult();
+        await typing;
+        await WaitForInteractiveAsync();
+        await Expect(input).ToHaveValueAsync("أعطني قائمة بمشاريعي");
+        await Expect(Page.GetByTestId("chat-send")).ToBeEnabledAsync();
+        await Page.GetByTestId("chat-send").ClickAsync();
+        await Expect(Card).ToHaveAttributeAsync("data-state", "pending");
+        await Expect(Page.GetByTestId("chat-question")).ToHaveCountAsync(1);
+        await Page.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
+        await AssertHealthyAsync();
+    }
 }

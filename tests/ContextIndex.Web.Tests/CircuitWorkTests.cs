@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Security.Claims;
 using ContextIndex.Core.Security;
@@ -18,7 +17,12 @@ namespace ContextIndex.Web.Tests;
 /// </summary>
 public sealed class CircuitWorkTests : IAsyncDisposable
 {
-    private static readonly TimeSpan Responsive = TimeSpan.FromSeconds(2);
+    /// <summary>
+    /// Upper bound for waits that only guard against a hang. The proof that nothing waited for the work is not a wall-clock budget (which
+    /// failed under the load of the full test run) but that it happened while the work was still blocked: <see cref="BlockingWork"/> only
+    /// finishes when the test releases it.
+    /// </summary>
+    private static readonly TimeSpan Generous = TimeSpan.FromSeconds(30);
     private readonly BunitContext context = TestHost.Create();
     private readonly InteractiveOperationLimiter limiter = new(new RateLimiting.Settings(10, TimeSpan.FromMinutes(1), 60, 10, 10, InteractiveConcurrency: 1));
 
@@ -49,7 +53,8 @@ public sealed class CircuitWorkTests : IAsyncDisposable
             ThreadId = Environment.CurrentManagedThreadId;
             OnThreadPool = Thread.CurrentThread.IsThreadPoolThread;
             started.TrySetResult();
-            release.Wait(TimeSpan.FromSeconds(30));
+            // Far beyond every wait of the tests: the work never finishes on its own while a test still relies on it being blocked.
+            release.Wait(TimeSpan.FromMinutes(5));
             finished.TrySetResult();
             return 42;
         }
@@ -106,19 +111,18 @@ public sealed class CircuitWorkTests : IAsyncDisposable
     {
         using var work = new BlockingWork();
         var render = Task.Run(() => context.Render<LoadingPage>(p => p.Add(c => c.Work, work)));
-        // The first render (loading state) is not held back by the blocked query.
-        Assert.Same(render, await Task.WhenAny(render, Task.Delay(Responsive, Xunit.TestContext.Current.CancellationToken)));
-        var cut = await render;
-        await work.Started.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
+        // The first render (loading state) is not held back by the blocked query: it completes while the work is still blocked.
+        var cut = await render.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
+        await work.Started.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
         Assert.Contains(">loading<", cut.Markup, StringComparison.Ordinal);
+        Assert.False(work.Finished.IsCompleted);
 
         // Other circuit events (clicks, navigation, live updates) are processed while the query runs.
-        var stopwatch = Stopwatch.StartNew();
-        await cut.InvokeAsync(() => { }).WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
-        Assert.True(stopwatch.Elapsed < Responsive, $"The dispatcher was blocked for {stopwatch.ElapsedMilliseconds} ms.");
+        await cut.InvokeAsync(() => { }).WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
+        Assert.False(work.Finished.IsCompleted, "The dispatcher event ran only after the work had finished.");
 
         work.Release();
-        cut.WaitForAssertion(() => Assert.Contains(">value 42<", cut.Markup, StringComparison.Ordinal), Responsive);
+        cut.WaitForAssertion(() => Assert.Contains(">value 42<", cut.Markup, StringComparison.Ordinal), Generous);
     }
 
     [Fact]
@@ -126,26 +130,25 @@ public sealed class CircuitWorkTests : IAsyncDisposable
     {
         using var work = new BlockingWork();
         var render = Task.Run(() => context.Render<LoadingPage>(p => p.Add(c => c.Work, work)));
-        Assert.Same(render, await Task.WhenAny(render, Task.Delay(Responsive, Xunit.TestContext.Current.CancellationToken)));
-        await work.Started.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
+        await render.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
+        await work.Started.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
 
-        // Navigation away disposes the page: that completes at once, the abandoned query is no error.
-        var stopwatch = Stopwatch.StartNew();
-        await context.DisposeComponentsAsync().WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
-        Assert.True(stopwatch.Elapsed < Responsive, $"Disposing the page took {stopwatch.ElapsedMilliseconds} ms.");
+        // Navigation away disposes the page without waiting for the query (it completes while the work is still blocked); the abandoned
+        // query is no error.
+        await context.DisposeComponentsAsync().WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
+        Assert.False(work.Finished.IsCompleted, "Disposing the page waited for the work.");
 
         // The next page's query waits for the user's slot (concurrency 1 here) without blocking, and runs once the
         // abandoned work has finished in the background.
         using var next = new BlockingWork();
         next.Release();
         var nextRender = Task.Run(() => context.Render<LoadingPage>(p => p.Add(c => c.Work, next)));
-        Assert.Same(nextRender, await Task.WhenAny(nextRender, Task.Delay(Responsive, Xunit.TestContext.Current.CancellationToken)));
-        var cut = await nextRender;
+        var cut = await nextRender.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
         Assert.Contains(">loading<", cut.Markup, StringComparison.Ordinal);
         Assert.False(next.Started.IsCompleted);
         work.Release();
-        await work.Finished.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
-        cut.WaitForAssertion(() => Assert.Contains(">value 42<", cut.Markup, StringComparison.Ordinal), Responsive);
+        await work.Finished.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
+        cut.WaitForAssertion(() => Assert.Contains(">value 42<", cut.Markup, StringComparison.Ordinal), Generous);
     }
 
     [Fact]
@@ -156,15 +159,15 @@ public sealed class CircuitWorkTests : IAsyncDisposable
         var running = CircuitWork.RunAsync(_ => Task.FromResult(work.Run()), aborted.Token);
         // RunAsync returned while the work is still blocked, so the work did not run inline on the caller; it runs on the thread pool. (Comparing
         // thread ids is not reliable: the test itself runs on the pool, and its thread may pick up the work item after the test awaits.)
-        await work.Started.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
+        await work.Started.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
         Assert.True(work.OnThreadPool);
         Assert.False(running.IsCompleted);
 
         await aborted.CancelAsync();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken));
         Assert.False(work.Finished.IsCompleted);
         work.Release();
-        await work.Finished.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
+        await work.Finished.WaitAsync(Generous, Xunit.TestContext.Current.CancellationToken);
     }
 
     [Fact]
