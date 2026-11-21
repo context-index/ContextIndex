@@ -39,7 +39,7 @@ public sealed class SystemSettings
     public int DefaultsRevision { get; set; }
 
     /// <summary>Current revision of the built-in defaults.</summary>
-    public const int CurrentDefaultsRevision = 1;
+    public const int CurrentDefaultsRevision = 2;
 
     private static readonly string[] LegacyCodeExtensions = [".cs", ".sql", ".dart"];
 
@@ -61,7 +61,7 @@ public sealed class SystemSettings
 
     /// <summary>
     /// Brings settings stored by an earlier version up to the current built-in defaults. Revision 1 (language support) adds
-    /// the new code extensions and exclusion patterns to the stored lists. Values an administrator chose are kept and nothing
+    /// the new code extensions and exclusion patterns to the stored lists, revision 2 (project structure) the build manifests. Values an administrator chose are kept and nothing
     /// is removed; idempotent.
     /// </summary>
     public SystemSettings UpgradeDefaults()
@@ -71,6 +71,8 @@ public sealed class SystemSettings
             AddMissing(CodeExtensions, Text.SourceLanguages.GenericCodeExtensions);
             AddMissing(GlobalExcludePatterns, LanguageSupportExcludePatterns);
         }
+        // Revision 2 (project structure): build manifests (.csproj, .sln, .slnx, .props, ...) are indexed in code folders.
+        if (DefaultsRevision < 2) AddMissing(CodeExtensions, Text.SourceLanguages.BuildManifestExtensions);
         DefaultsRevision = Math.Max(DefaultsRevision, CurrentDefaultsRevision);
         return this;
 

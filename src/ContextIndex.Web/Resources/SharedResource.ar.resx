@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>لم يُعثر على المستخدم.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>إدارة الإشعارات مقصورة على المسؤولين.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>سجّل الدخول بحساب المستخدم الخاص بك لإدارة إشعاراتك.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>تم البحث عن بنية {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>البنية</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>المشاريع الفرعية الموجودة في ملفات البناء المفهرسة (الحلول وملفات المشاريع والحزم) وكيف يعتمد بعضها على بعض.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>تعذّر تحميل البنية.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>لم يتم العثور على مشاريع فرعية: لا توجد ملفات حلول أو مشاريع أو حزم مفهرسة لهذا المشروع.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} مشاريع فرعية · {1} نقاط دخول · {2} مشاريع اختبار</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>خريطة البنية المعمارية</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>حل</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>مساحة عمل</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} أعضاء</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} ملفات</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>يعتمد على</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>عرض الكل ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>عرض أقل</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>ويب</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>عامل خلفية</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>وحدة تحكم</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>سطح المكتب</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>مضيف التطبيق</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>اختبارات</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>مكتبة</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>اللغات المدعومة</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>كل اللغات التي يتعرّف عليها ContextIndex ومدى عمق تحليلها. أنواع الملفات التي تُفهرس تُحدَّد في الإعدادات:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>أنواع الملفات في الإعدادات</value></data>

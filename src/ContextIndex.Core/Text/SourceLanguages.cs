@@ -73,6 +73,11 @@ public static class SourceLanguages
         new("toml", "TOML", LanguageDepth.Configuration, [".toml"], None, None),
         new("ini", "INI / properties", LanguageDepth.Configuration, [".ini", ".cfg", ".conf", ".properties"], [".editorconfig"], None),
         new("dotenv", ".env template", LanguageDepth.Configuration, None, [".env.example", ".env.sample", ".env.template", ".env.dist"], None),
+        // Build manifests: chunked as configuration; the manifest analyzer extracts sub-projects and their dependencies.
+        new("msbuild", "MSBuild project", LanguageDepth.Configuration, [".csproj", ".fsproj", ".vbproj", ".props", ".targets"], None, None),
+        new("solution", "Visual Studio solution", LanguageDepth.Configuration, [".sln", ".slnx"], None, None),
+        new("gomod", "Go module / workspace", LanguageDepth.Configuration, None, ["go.mod", "go.work"], None),
+        new("maven", "Maven POM", LanguageDepth.Configuration, None, ["pom.xml"], None),
     ];
 
     private static readonly Dictionary<string, SourceLanguage> ById = All.ToDictionary(l => l.Id, StringComparer.Ordinal);
@@ -99,6 +104,10 @@ public static class SourceLanguages
     public static IReadOnlyList<string> GenericCodeExtensions { get; } = All
         .Where(l => l.Depth is not LanguageDepth.Semantic)
         .SelectMany(l => l.Extensions).ToArray();
+
+    /// <summary>Extensions of the build manifests added in defaults revision 2 (MSBuild projects and props, solutions).</summary>
+    public static IReadOnlyList<string> BuildManifestExtensions { get; } = All
+        .Where(l => l.Id is "msbuild" or "solution").SelectMany(l => l.Extensions).ToArray();
 
     /// <summary>Document kinds of programming, script and build languages (for statistics and the "code" search tab).</summary>
     public static IReadOnlySet<string> CodeKinds { get; } = new HashSet<string>(All.Where(l => l.IsCode).Select(l => l.Id), StringComparer.Ordinal);

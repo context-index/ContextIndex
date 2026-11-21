@@ -1,0 +1,124 @@
+@* Structure of a project: the sub-projects found in its build manifests with type badges and dependencies (read-only). *@
+@inherits AppComponentBase
+@using ContextIndex.Modules.Knowledge.Projects
+
+<Section Title="@L["ProjectStructure"]" Description="@L["ProjectStructureHint"]" data-testid="project-structure" Id="project-structure">
+    <Actions>
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Graph" Href="@($"/graph/architecture?project={Uri.EscapeDataString(ProjectId)}")">@L["StructureArchitectureMap"]</Button>
+    </Actions>
+    <ChildContent>
+        @if (structure is null && !failed)
+        {
+            <Skeleton Lines="3" />
+        }
+        else if (structure is null)
+        {
+            <p class="ci-muted ci-small">@L["ProjectStructureUnavailable"]</p>
+        }
+        else if (structure.SubProjects.Count == 0)
+        {
+            <EmptyState Compact="true" Icon="@Icons.Tree" Title="@L["ProjectStructureEmpty"]" data-testid="project-structure-empty" />
+        }
+        else
+        {
+            <p class="ci-small ci-text-2" data-testid="project-structure-summary">
+                @L["ProjectStructureSummary", structure.SubProjectCount, structure.EntryPoints.Count, structure.TestProjects.Count]
+            </p>
+            @foreach (var container in structure.Solutions.Take(MaxContainers))
+            {
+                <div class="ci-structure-container" data-testid="structure-container">
+                    <Badge Tone="Tone.Info" Icon="@Icons.Layers">@(container.Kind == "solution" ? L["StructureSolution"] : L["StructureWorkspace"])</Badge>
+                    <span class="ci-mono ci-structure-name">@container.Name</span>
+                    <span class="ci-muted ci-small ci-mono ci-break">@container.Manifest</span>
+                    <span class="ci-muted ci-small">@L["StructureMembers", container.Members.Count]</span>
+                </div>
+            }
+            <ul class="ci-structure-list" role="list" data-testid="structure-subprojects">
+                @foreach (var sub in structure.SubProjects.Take(expanded ? structure.SubProjects.Count : MaxShown))
+                {
+                    <li data-testid="structure-subproject" data-name="@sub.Name">
+                        <div class="ci-structure-head">
+                            <span class="ci-mono ci-structure-name">@sub.Name</span>
+                            <Badge Tone="@ToneOf(sub.Type)" Icon="@IconOf(sub.Type)" data-testid="structure-type">@TypeLabel(sub.Type)</Badge>
+                            @if (!string.IsNullOrEmpty(sub.Frameworks))
+                            {
+                                <Badge Variant="BadgeVariant.Outline" Mono="true">@sub.Frameworks</Badge>
+                            }
+                            <span class="ci-muted ci-small ci-push">@L["StructureFiles", sub.Files]</span>
+                        </div>
+                        <div class="ci-small ci-muted ci-mono ci-break">@sub.Path</div>
+                        @if (sub.DependsOn.Count > 0)
+                        {
+                            <div class="ci-small ci-text-2" data-testid="structure-depends-on">
+                                <span>@L["StructureDependsOn"]:</span> <span class="ci-mono ci-break">@string.Join(", ", sub.DependsOn)</span>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (structure.SubProjects.Count > MaxShown)
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => expanded = !expanded" data-testid="structure-toggle">
+                    @(expanded ? L["StructureShowLess"] : L["StructureShowAll", structure.SubProjects.Count])
+                </Button>
+            }
+        }
+    </ChildContent>
+</Section>
+
+@code {
+    private const int MaxShown = 12;
+    private const int MaxContainers = 4;
+
+    [Parameter, EditorRequired] public string ProjectId { get; set; } = "";
+
+    private ProjectStructure? structure;
+    private bool failed;
+    private bool expanded;
+    private string? loadedId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedId == ProjectId) return;
+        loadedId = ProjectId;
+        structure = null;
+        failed = false;
+        var id = ProjectId;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            var response = await WithServicesAsync((sp, ct) => sp.Get<ProjectStructureService>().GetAsync(scope, new ProjectStructureRequest { ProjectId = id, Depth = 0, MaxNodes = 300 }, ct));
+            structure = response.Projects.FirstOrDefault();
+        });
+        failed = !ok || structure is null;
+    }
+
+    private string TypeLabel(string type) => type switch
+    {
+        "web" => L["StructureTypeWeb"],
+        "worker" => L["StructureTypeWorker"],
+        "console" => L["StructureTypeConsole"],
+        "desktop" => L["StructureTypeDesktop"],
+        "app" => L["StructureTypeApp"],
+        "apphost" => L["StructureTypeAppHost"],
+        "test" => L["StructureTypeTest"],
+        "workspace" => L["StructureWorkspace"],
+        _ => L["StructureTypeLibrary"],
+    };
+
+    private static Tone ToneOf(string type) => type switch
+    {
+        "web" or "worker" or "console" or "desktop" or "app" or "apphost" => Tone.Accent,
+        "test" => Tone.Violet,
+        "workspace" => Tone.Info,
+        _ => Tone.Neutral,
+    };
+
+    private static string IconOf(string type) => type switch
+    {
+        "web" or "worker" or "console" or "desktop" or "app" or "apphost" => Icons.Play,
+        "test" => Icons.Check,
+        "workspace" => Icons.Layers,
+        _ => Icons.Cube,
+    };
+}

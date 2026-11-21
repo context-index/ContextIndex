@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>No se encontró el usuario.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Solo los administradores pueden administrar las notificaciones.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Inicie sesión con su cuenta de usuario para administrar sus notificaciones.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Se consultó la estructura de {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Estructura</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Subproyectos encontrados en los archivos de compilación indexados (soluciones, archivos de proyecto y de paquete) y sus dependencias.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>No se pudo cargar la estructura.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>No se encontraron subproyectos: no hay archivos de solución, de proyecto ni de paquete indexados para este proyecto.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} subproyectos · {1} puntos de entrada · {2} proyectos de prueba</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Mapa de arquitectura</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Solución</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Espacio de trabajo</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} miembros</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} archivos</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Depende de</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Mostrar los {0}</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Mostrar menos</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Consola</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Escritorio</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Aplicación</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Host de aplicación</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Pruebas</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Biblioteca</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Lenguajes compatibles</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Todos los lenguajes que reconoce ContextIndex y la profundidad de su análisis. Los tipos de archivo que se indexan se configuran en los ajustes:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Tipos de archivo en los ajustes</value></data>

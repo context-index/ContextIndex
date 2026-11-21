@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>L'utilisateur est introuvable.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Seuls les administrateurs peuvent gérer les notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Connectez-vous avec votre compte utilisateur pour gérer vos notifications.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Structure de {0} consultée</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Structure</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Sous-projets trouvés dans les fichiers de build indexés (solutions, fichiers de projet et de paquet) et leurs dépendances.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>La structure n'a pas pu être chargée.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Aucun sous-projet trouvé : aucun fichier de solution, de projet ou de paquet n'est indexé pour ce projet.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} sous-projets · {1} points d'entrée · {2} projets de test</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Carte d'architecture</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Solution</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Espace de travail</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} membres</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} fichiers</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Dépend de</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Tout afficher ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Afficher moins</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Console</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Bureau</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Application</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Hôte d'application</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Tests</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Bibliothèque</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Langages pris en charge</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Tous les langages reconnus par ContextIndex et la profondeur de leur analyse. Les types de fichiers indexés se règlent dans les paramètres :</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Types de fichiers dans les paramètres</value></data>
