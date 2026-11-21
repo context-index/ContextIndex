@@ -1,0 +1,44 @@
+@implements IDisposable
+@using ContextIndex.Web.ReleaseNotes
+@inject WhatsNewState WhatsNew
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+@* One-time notice after an upgrade, above the toasts: "ContextIndex was updated to vX - see what's new". Gone for good once the
+   release notes are opened or the notice is dismissed (the user menu keeps its dot until the notes are opened). *@
+@if (WhatsNew.ShowNotice && !OnReleaseNotes)
+{
+    <div class="ci-whatsnew" role="status" data-testid="whatsnew-notice">
+        <span class="ci-whatsnew-icon" aria-hidden="true"><Icon Path="@Icons.Megaphone" Size="18" /></span>
+        <div class="ci-whatsnew-text">
+            <span class="ci-whatsnew-title">@L["RnNoticeTitle", "v" + WhatsNew.InstalledVersion]</span>
+            <a href="/release-notes" class="ci-whatsnew-link" data-testid="whatsnew-open">@L["RnNoticeOpen"]</a>
+        </div>
+        <button type="button" class="ci-whatsnew-close" aria-label="@L["RnNoticeDismiss"]" title="@L["RnNoticeDismiss"]" @onclick="DismissAsync"
+                data-testid="whatsnew-dismiss">
+            <Icon Path="@Icons.Close" Size="14" StrokeWidth="2" />
+        </button>
+    </div>
+}
+
+@code {
+    private bool OnReleaseNotes => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/')
+        .Equals("release-notes", StringComparison.OrdinalIgnoreCase);
+
+    protected override void OnInitialized()
+    {
+        WhatsNew.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private Task DismissAsync() => WhatsNew.DismissNoticeAsync(CancellationToken.None);
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        WhatsNew.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

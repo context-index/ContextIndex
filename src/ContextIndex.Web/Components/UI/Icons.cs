@@ -114,6 +114,11 @@ public static class Icons
     public const string Gauge = "M4.5 17a8 8 0 1 1 15 0M12 13l3.5-4M12 13h.01";
     public const string Activity = "M3 12h3l2-5 3 10 3-7 2 2h5";
     public const string Timer = "M12 6a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM12 9.5v3.5l2 1.5M10 3h4";
+    // Release notes
+    /// <summary>Announcement (release notes, "What's new").</summary>
+    public const string Megaphone = "M4 10v4h3l9 4.5V5.5L7 10zM7 14l1.5 5.5h3L10 15M19 9.5a3.5 3.5 0 0 1 0 5";
+    /// <summary>Bug (bug fixes).</summary>
+    public const string Bug = "M9 7.5a3 3 0 0 1 6 0M8 9h8v5a4 4 0 0 1-8 0zM12 10v8M4 10.5l4 .5M20 10.5l-4 .5M4 18l4.2-2M20 18l-4.2-2M3.5 14H8M16 14h4.5M9.5 4.5L10.5 6M14.5 4.5L13.5 6";
 
     /// <summary>
     /// Icons that point in the reading direction (arrows, chevrons, collapse/expand, send, sign-out): <see cref="Icon"/> marks

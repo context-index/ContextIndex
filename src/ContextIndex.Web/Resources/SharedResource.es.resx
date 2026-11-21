@@ -3591,4 +3591,56 @@
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>La autoprueba de la GPU falló en este dispositivo.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>La GPU fue claramente más lenta que la CPU en la autoprueba.</value></data>
   <data name="AiGpuReason_device_lost" xml:space="preserve"><value>La GPU falló durante una respuesta (reinicio del controlador o dispositivo retirado); se usa la CPU hasta que lo vuelvas a intentar.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>Notas de la versión</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>Menú de cuenta de {0}, nuevas notas de la versión</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>Notas de la versión</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>Las novedades de ContextIndex, versión a versión.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>Estás usando {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>Las notas de todas las versiones hasta la instalada aquí. Forman parte de esta compilación: no se descarga nada.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>Una compilación de desarrollo: «En desarrollo» muestra lo que ha cambiado desde la última versión publicada. Las notas forman parte de esta compilación: no se descarga nada.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>Hay una versión más reciente: v{0}. Sus notas y los pasos para actualizar están en la página Actualizaciones.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>Abrir Actualizaciones</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>Las notas de la versión están escritas en inglés.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>No hay notas de la versión</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>Todavía no hay notas para la versión de esta compilación.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>Esta compilación no incluye las notas de la versión.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>Buscar en las notas de la versión</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>Buscar en las notas de la versión…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>Filtrar por sección</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>Entradas que coinciden: {0} (versiones: {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>Borrar búsqueda y filtros</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>Ninguna entrada coincide</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>Prueba con otras palabras u otra sección.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>En desarrollo</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>Instalada aquí</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>Aún no publicada</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>Sin fecha</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>Lo más destacado</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>Todos los cambios ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>Desarrollo</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>Estable</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>Versión candidata</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>Versión preliminar</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>Añadido</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>Cambiado</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>Obsoleto</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>Eliminado</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>Corregido</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>Seguridad</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>Otros cambios</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>Nuevo</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>Mejora</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>Se retirará</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>Ya no disponible</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>Corrección de errores</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>Seguridad</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex se actualizó a {0}</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>Ver las novedades</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>Cerrar el aviso de actualización</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>Notas de esta versión</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>Versión {0}, abrir las notas de la versión</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>Notas de la versión instalada</value></data>
 </root>

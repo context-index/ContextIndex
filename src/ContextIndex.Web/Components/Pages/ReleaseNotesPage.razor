@@ -1,0 +1,380 @@
+@page "/release-notes"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@implements IDisposable
+@using System.Globalization
+@using ContextIndex.Core.Versioning
+@using ContextIndex.Web.QuickSearch
+@using ContextIndex.Web.ReleaseNotes
+@inject ILogger<ReleaseNotesPage> Logger
+@inject IStringLocalizer<SharedResource> L
+@inject ReleaseNotesCatalog Catalog
+@inject WhatsNewState WhatsNew
+@inject INewerReleaseSource NewerReleases
+@* Release notes / What's new (docs/UPDATES.md): the CHANGELOG.md compiled into this build, versions up to the installed one, newest
+   first. Highlights (plain language) first, the technical sections behind "All changes"; search with marked matches and a filter by
+   section. The text is untrusted Markdown rendered by SafeMarkdown (no raw HTML, no images, http(s) links only) and stays English.
+   No network: administrators see a newer release only from the cached result of the optional update check. *@
+
+<PageTitle>@L["RnTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-page ci-rn" data-testid="release-notes-page">
+    <PageHeader Title="@L["RnTitle"]" Subtitle="@L["RnSubtitle"]" />
+
+    <Card Class="ci-rn-installed" data-testid="rn-installed">
+        <div class="ci-rn-installed-body">
+            <span class="ci-rn-installed-icon" aria-hidden="true"><Icon Path="@Icons.Megaphone" Size="20" /></span>
+            <div class="ci-stack ci-stack-xs ci-grow">
+                <div class="ci-cluster">
+                    <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid" Icon="@Icons.Check" data-testid="rn-installed-badge">@L["RnYouAreOn", "v" + Catalog.Installed.Version]</Badge>
+                    <Badge Tone="@KindTone(InstalledKind)" Variant="BadgeVariant.Outline">@KindLabel(InstalledKind)</Badge>
+                </div>
+                <p class="ci-m0 ci-text-2 ci-small">@(Catalog.Installed.IsDevelopmentBuild ? L["RnInstalledHintDevelopment"] : L["RnInstalledHint"])</p>
+            </div>
+        </div>
+    </Card>
+
+    @if (newerVersion is not null)
+    {
+        <Callout Tone="Tone.Info" Icon="@Icons.Download" data-testid="rn-newer">
+            <ChildContent>@L["RnNewerAvailable", newerVersion]</ChildContent>
+            <Actions><Button Href="/admin/updates" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowRight" data-testid="rn-open-updates">@L["RnOpenUpdates"]</Button></Actions>
+        </Callout>
+    }
+    @if (!IsEnglishUi)
+    {
+        <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Language" data-testid="rn-english-note">@L["RnEnglishOnly"]</Callout>
+    }
+
+    @if (Catalog.Releases.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Book" Title="@L["RnEmptyTitle"]" Description="@(Catalog.Available ? L["RnEmptyText"] : L["RnNotEmbedded"])" data-testid="rn-empty" />
+    }
+    else
+    {
+        var visible = Visible();
+        <div class="ci-rn-toolbar" role="search" aria-label="@L["RnSearchLabel"]">
+            <SearchField Label="@L["RnSearchLabel"]" Placeholder="@L["RnSearchPlaceholder"]" Value="@query" ValueChanged="OnQueryChanged" Large="false"
+                         Class="ci-rn-search" data-testid="rn-search" />
+            <div class="ci-rn-filters" role="group" aria-label="@L["RnFilterLabel"]" data-testid="rn-filters">
+                @foreach (var kind in AvailableKinds)
+                {
+                    var current = kind;
+                    <FilterChip Label="@SectionLabel(current, null)" Icon="@SectionIcon(current)" Pressed="@filter.Contains(current)" OnClick="() => ToggleFilter(current)"
+                                data-testid="rn-filter" data-kind="@current.ToString()" />
+                }
+            </div>
+        </div>
+        <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="rn-announcer">@(Filtering ? MatchText(visible) : "")</div>
+        @if (Filtering)
+        {
+            <div class="ci-cluster ci-rn-result" data-testid="rn-result">
+                <span class="ci-small ci-text-2" data-testid="rn-count">@MatchText(visible)</span>
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Close" OnClick="ClearFilters" data-testid="rn-clear">@L["RnClearFilters"]</Button>
+            </div>
+        }
+
+        @if (visible.Count == 0)
+        {
+            <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["RnNoMatchTitle"]" Description="@L["RnNoMatchText"]" data-testid="rn-no-match">
+                <Actions><Button Variant="ButtonVariant.Secondary" OnClick="ClearFilters">@L["RnClearFilters"]</Button></Actions>
+            </EmptyState>
+        }
+        else
+        {
+            <ol class="ci-rn-list" role="list">
+                @for (var index = 0; index < visible.Count; index++)
+                {
+                    var view = visible[index];
+                    var release = view.Release;
+                    var headingId = $"rn-release-{index}";
+                    var changesId = $"rn-changes-{index}";
+                    var installed = Catalog.IsInstalled(release);
+                    var collapsible = view.Highlights.Count > 0 && view.Sections.Count > 0 && !Filtering;
+                    var open = !collapsible || expanded.Contains(release.Label);
+                    <li>
+                        <article class="ci-rn-release @(installed ? "ci-rn-release-installed" : "")" aria-labelledby="@headingId" data-testid="rn-release"
+                                 data-version="@release.Label" data-kind="@release.Kind.ToString()">
+                            <header class="ci-rn-release-head">
+                                <h2 id="@headingId" class="ci-rn-version">
+                                    @if (release.IsUnreleased)
+                                    {
+                                        <Highlight Text="@L["RnInDevelopment"]" Query="@query" />
+                                    }
+                                    else
+                                    {
+                                        <span class="ci-mono"><Highlight Text="@("v" + release.Label)" Query="@query" /></span>
+                                    }
+                                </h2>
+                                <div class="ci-cluster ci-rn-release-badges">
+                                    <Badge Tone="@KindTone(release.Kind)" data-testid="rn-kind">@KindLabel(release.Kind)</Badge>
+                                    @if (installed)
+                                    {
+                                        <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline" Icon="@Icons.Check" data-testid="rn-this-version">@L["RnThisVersion"]</Badge>
+                                    }
+                                </div>
+                                <div class="ci-rn-date ci-xs ci-muted">
+                                    @if (release.Date is { } date)
+                                    {
+                                        <time datetime="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-testid="rn-date">@date.ToString("d", CultureInfo.CurrentCulture)</time>
+                                    }
+                                    else
+                                    {
+                                        <span data-testid="rn-date">@(release.IsUnreleased ? L["RnNotReleased"] : L["RnNoDate"])</span>
+                                    }
+                                </div>
+                            </header>
+
+                            @if (view.Highlights.Count > 0)
+                            {
+                                <section class="ci-rn-highlights" aria-labelledby="@(headingId + "-hl")" data-testid="rn-highlights">
+                                    <h3 id="@(headingId + "-hl")" class="ci-rn-highlights-title">
+                                        <Icon Path="@Icons.Sparkle" Size="16" />
+                                        <span>@L["RnSectionHighlights"]</span>
+                                    </h3>
+                                    <ul class="ci-rn-highlight-list" role="list" lang="en" dir="ltr">
+                                        @foreach (var entry in view.Highlights)
+                                        {
+                                            <li class="ci-rn-entry" data-testid="rn-entry">@Markup(entry)</li>
+                                        }
+                                    </ul>
+                                </section>
+                            }
+
+                            @if (view.Sections.Count > 0)
+                            {
+                                @if (collapsible)
+                                {
+                                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconEnd="@(open ? Icons.ChevronUp : Icons.ChevronDown)" Class="ci-rn-toggle"
+                                            OnClick="() => ToggleExpanded(release.Label)" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? changesId : null)"
+                                            data-testid="rn-all-changes">
+                                        @L["RnAllChanges", view.Sections.Sum(s => s.Entries.Count)]
+                                    </Button>
+                                }
+                                @if (open)
+                                {
+                                    <div id="@changesId" class="ci-rn-changes" data-testid="rn-changes">
+                                        @foreach (var (section, entries) in view.Sections)
+                                        {
+                                            <section class="ci-rn-section ci-rn-tone-@KindTone(section.Kind).ToString().ToLowerInvariant()" data-testid="rn-section" data-kind="@section.Kind.ToString()">
+                                                <h3 class="ci-rn-section-head">
+                                                    <span class="ci-rn-section-icon" aria-hidden="true"><Icon Path="@SectionIcon(section.Kind)" Size="15" /></span>
+                                                    <span class="ci-rn-section-title">@SectionLabel(section.Kind, section.Title)</span>
+                                                    @if (SectionBadge(section.Kind) is { } badge)
+                                                    {
+                                                        <Badge Tone="@KindTone(section.Kind)" Variant="BadgeVariant.Outline" data-testid="rn-section-badge">@badge</Badge>
+                                                    }
+                                                    <span class="ci-rn-section-count ci-xs ci-muted">@L["RnEntryCount", entries.Count]</span>
+                                                </h3>
+                                                <ul class="ci-rn-entries" role="list" lang="en" dir="ltr">
+                                                    @foreach (var entry in entries)
+                                                    {
+                                                        <li class="ci-rn-entry" data-testid="rn-entry">@Markup(entry)</li>
+                                                    }
+                                                </ul>
+                                            </section>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </article>
+                    </li>
+                }
+            </ol>
+        }
+    }
+</div>
+
+@code {
+    private readonly CancellationTokenSource disposal = new();
+    private readonly HashSet<ChangelogSectionKind> filter = [];
+    private readonly HashSet<string> expanded = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MarkupString> plainHtml = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> normalized = new(StringComparer.Ordinal);
+    private string? query;
+    private string? newerVersion;
+
+    [CascadingParameter] private Task<AuthenticationState>? Authentication { get; set; }
+
+    private static readonly ChangelogSectionKind[] KindOrder =
+    [
+        ChangelogSectionKind.Highlights, ChangelogSectionKind.Added, ChangelogSectionKind.Changed, ChangelogSectionKind.Fixed,
+        ChangelogSectionKind.Security, ChangelogSectionKind.Deprecated, ChangelogSectionKind.Removed, ChangelogSectionKind.Other,
+    ];
+
+    /// <summary>A release as shown: its highlights and sections after the search and the section filter.</summary>
+    private sealed record ReleaseView(ChangelogRelease Release, IReadOnlyList<string> Highlights, IReadOnlyList<(ChangelogSection Section, IReadOnlyList<string> Entries)> Sections)
+    {
+        public int Count => Highlights.Count + Sections.Sum(s => s.Entries.Count);
+    }
+
+    private static bool IsEnglishUi => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    private bool Filtering => QuickMatch.Tokens(query).Count > 0 || filter.Count > 0;
+
+    private ChangelogReleaseKind InstalledKind => Catalog.Installed.IsDevelopmentBuild
+        ? ChangelogReleaseKind.Development
+        : new ChangelogRelease(Catalog.InstalledKey, Catalog.Installed.Semantic, null, []).Kind;
+
+    private IEnumerable<ChangelogSectionKind> AvailableKinds
+    {
+        get
+        {
+            var present = Catalog.Releases.SelectMany(r => r.Sections).Where(s => s.Entries.Count > 0).Select(s => s.Kind).ToHashSet();
+            return KindOrder.Where(present.Contains);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Authentication is null) return;
+        var user = (await Authentication).User;
+        if (!user.IsInRole(Roles.Administrator)) return;
+        try
+        {
+            // The cached result of the optional update check (database only, off the circuit's dispatcher).
+            newerVersion = await CircuitWork.RunAsync(ct => NewerReleases.GetAsync(ct), disposal.Token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogWarning(ex, "Could not read the update check result");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Opening the page marks the installed version's notes as seen (badge and notice disappear); not cancelled when the
+        // page is left right away.
+        if (firstRender && RendererInfo.IsInteractive) await WhatsNew.MarkSeenAsync(CancellationToken.None);
+    }
+
+    private IReadOnlyList<ReleaseView> Visible()
+    {
+        var tokens = QuickMatch.Tokens(query).Select(QuickMatch.Normalize).Where(t => t.Length > 0).ToList();
+        var views = new List<ReleaseView>();
+        foreach (var release in Catalog.Releases)
+        {
+            // A query that names the version ("0.9.0-beta.1", "development") shows the whole version.
+            var title = release.IsUnreleased ? L["RnInDevelopment"].Value + " Unreleased" : "v" + release.Label;
+            var releaseMatches = tokens.Count > 0 && tokens.All(t => QuickMatch.Normalize(title).Contains(t, StringComparison.Ordinal));
+            bool Keep(string entry) => tokens.Count == 0 || releaseMatches || tokens.All(t => Normalized(entry).Contains(t, StringComparison.Ordinal));
+            var highlights = filter.Count == 0 || filter.Contains(ChangelogSectionKind.Highlights)
+                ? (IReadOnlyList<string>)(release.Highlights?.Entries.Where(Keep).ToList() ?? [])
+                : [];
+            var sections = release.Changes
+                .Where(s => filter.Count == 0 || filter.Contains(s.Kind))
+                .Select(s => (Section: s, Entries: (IReadOnlyList<string>)s.Entries.Where(Keep).ToList()))
+                .Where(s => s.Entries.Count > 0)
+                .ToList();
+            if (highlights.Count == 0 && sections.Count == 0) continue;
+            views.Add(new ReleaseView(release, highlights, sections));
+        }
+        return views;
+    }
+
+    private string Normalized(string entry)
+    {
+        if (!normalized.TryGetValue(entry, out var value)) normalized[entry] = value = QuickMatch.Normalize(entry);
+        return value;
+    }
+
+    private MarkupString Markup(string entry)
+    {
+        if (QuickMatch.Tokens(query).Count > 0) return (MarkupString)SafeMarkdown.ToHtml(entry, headingOffset: 3, highlight: query);
+        if (!plainHtml.TryGetValue(entry, out var html)) plainHtml[entry] = html = (MarkupString)SafeMarkdown.ToHtml(entry, headingOffset: 3);
+        return html;
+    }
+
+    private string MatchText(IReadOnlyList<ReleaseView> visible)
+    {
+        var entries = visible.Sum(v => v.Count);
+        return entries == 0 ? L["RnNoMatchTitle"] : L["RnMatchCount", entries, visible.Count];
+    }
+
+    private void OnQueryChanged(string? value) => query = value;
+
+    private void ToggleFilter(ChangelogSectionKind kind)
+    {
+        if (!filter.Remove(kind)) filter.Add(kind);
+    }
+
+    private void ToggleExpanded(string label)
+    {
+        if (!expanded.Remove(label)) expanded.Add(label);
+    }
+
+    private void ClearFilters()
+    {
+        query = null;
+        filter.Clear();
+    }
+
+    private string KindLabel(ChangelogReleaseKind kind) => kind switch
+    {
+        ChangelogReleaseKind.Development => L["RnKindDevelopment"],
+        ChangelogReleaseKind.Stable => L["RnKindStable"],
+        ChangelogReleaseKind.Beta => L["RnKindBeta"],
+        ChangelogReleaseKind.ReleaseCandidate => L["RnKindRc"],
+        _ => L["RnKindPrerelease"],
+    };
+
+    private static Tone KindTone(ChangelogReleaseKind kind) => kind switch
+    {
+        ChangelogReleaseKind.Development => Tone.Violet,
+        ChangelogReleaseKind.Stable => Tone.Success,
+        ChangelogReleaseKind.ReleaseCandidate => Tone.Info,
+        _ => Tone.Warning,
+    };
+
+    private string SectionLabel(ChangelogSectionKind kind, string? title) => kind switch
+    {
+        ChangelogSectionKind.Highlights => L["RnSectionHighlights"],
+        ChangelogSectionKind.Added => L["RnSectionAdded"],
+        ChangelogSectionKind.Changed => L["RnSectionChanged"],
+        ChangelogSectionKind.Deprecated => L["RnSectionDeprecated"],
+        ChangelogSectionKind.Removed => L["RnSectionRemoved"],
+        ChangelogSectionKind.Fixed => L["RnSectionFixed"],
+        ChangelogSectionKind.Security => L["RnSectionSecurity"],
+        // Other headings are shown as written (English, like the notes).
+        _ => string.IsNullOrWhiteSpace(title) ? L["RnSectionOther"].Value : title,
+    };
+
+    private string? SectionBadge(ChangelogSectionKind kind) => kind switch
+    {
+        ChangelogSectionKind.Added => L["RnBadgeNew"].Value,
+        ChangelogSectionKind.Changed => L["RnBadgeImproved"].Value,
+        ChangelogSectionKind.Deprecated => L["RnBadgeDeprecated"].Value,
+        ChangelogSectionKind.Removed => L["RnBadgeRemoved"].Value,
+        ChangelogSectionKind.Fixed => L["RnBadgeFix"].Value,
+        ChangelogSectionKind.Security => L["RnBadgeSecurity"].Value,
+        _ => null,
+    };
+
+    private static Tone KindTone(ChangelogSectionKind kind) => kind switch
+    {
+        ChangelogSectionKind.Highlights => Tone.Accent,
+        ChangelogSectionKind.Added => Tone.Success,
+        ChangelogSectionKind.Changed => Tone.Info,
+        ChangelogSectionKind.Fixed => Tone.Violet,
+        ChangelogSectionKind.Security => Tone.Error,
+        ChangelogSectionKind.Deprecated => Tone.Warning,
+        _ => Tone.Neutral,
+    };
+
+    private static string SectionIcon(ChangelogSectionKind kind) => kind switch
+    {
+        ChangelogSectionKind.Highlights => Icons.Sparkle,
+        ChangelogSectionKind.Added => Icons.Plus,
+        ChangelogSectionKind.Changed => Icons.Refresh,
+        ChangelogSectionKind.Fixed => Icons.Bug,
+        ChangelogSectionKind.Security => Icons.ShieldCheck,
+        ChangelogSectionKind.Deprecated => Icons.Clock,
+        ChangelogSectionKind.Removed => Icons.Minus,
+        _ => Icons.Info,
+    };
+
+    public void Dispose()
+    {
+        disposal.Cancel();
+        disposal.Dispose();
+    }
+}

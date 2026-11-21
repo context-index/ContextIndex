@@ -23,7 +23,21 @@ NOTES=$(scripts/release/changelog-notes.sh 1.2.0 "$TMP/CHANGELOG.md")
 grep -q feature <<<"$NOTES" || fail "notes of 1.2.0"
 if grep -q old <<<"$NOTES"; then fail "notes leak into the next section"; fi
 if scripts/release/changelog-notes.sh 9.9.9 "$TMP/CHANGELOG.md" >/dev/null 2>&1; then fail "missing section accepted"; fi
+# User-facing highlights (docs/RELEASING.md, "Release notes and highlights"): part of the GitHub release body, before the technical sections.
+printf '# Changelog\n\n## [1.3.0] - 2030-03-01\n\n### Highlights\n\n- Plain words for users\n\n### Fixed\n\n- technical fix\n\n## [1.2.0] - 2030-01-02\n\n### Highlights\n\n- older highlight\n' > "$TMP/HIGHLIGHTS.md"
+HL=$(scripts/release/changelog-notes.sh 1.3.0 "$TMP/HIGHLIGHTS.md")
+[ "$(printf '%s\n' "$HL" | grep -m1 '^### ')" = "### Highlights" ] || fail "highlights are not the first section of the notes"
+grep -q "Plain words for users" <<<"$HL" || fail "highlights missing from the notes"
+grep -q "technical fix" <<<"$HL" || fail "technical sections missing next to the highlights"
+if grep -q "older highlight" <<<"$HL"; then fail "highlights of another version leak into the notes"; fi
+HLONLY=$(printf '# Changelog\n\n## [2.0.0] - 2031-01-01\n\n### Highlights\n\n- only highlights\n' > "$TMP/ONLY.md"; scripts/release/changelog-notes.sh 2.0.0 "$TMP/ONLY.md")
+grep -q "only highlights" <<<"$HLONLY" || fail "a section with only highlights is rejected"
 scripts/release/changelog-notes.sh Unreleased CHANGELOG.md >/dev/null || fail "repository CHANGELOG.md has no Unreleased section"
+# A version's highlights come first (directly below the version heading), so they lead the GitHub release body.
+FIRST=$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md | grep -m1 '^### ' || true)
+if grep -q '^### Highlights' <<<"$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md)" && [ "$FIRST" != "### Highlights" ]; then
+  fail "the Unreleased highlights of CHANGELOG.md are not its first section"
+fi
 mkdir "$TMP/dist"; printf 'a' > "$TMP/dist/one.zip"; printf 'b' > "$TMP/dist/two.tar.gz"
 scripts/release/checksums.sh "$TMP/dist" >/dev/null
 [ "$(wc -l < "$TMP/dist/SHA256SUMS")" -eq 2 ] || fail "checksum count"

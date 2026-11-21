@@ -3,6 +3,7 @@
 @inject IStringLocalizer<SharedResource> L
 @* Live regions for notifications: polite (info/success/warning) and assertive (errors). Errors stay until dismissed. *@
 <div class="ci-toast-region" aria-label="@L["Notifications"]">
+    @ChildContent
     <div role="status" aria-live="polite" aria-atomic="false" class="ci-toast-stack">
         @foreach (var toast in items.Where(t => t.Level != ToastLevel.Error))
         {
@@ -20,6 +21,9 @@
 @code {
     private IReadOnlyList<Toast> items = [];
     private readonly Dictionary<long, CancellationTokenSource> timers = [];
+
+    /// <summary>A lasting notice above the toasts (the "What's new" notice); it manages its own visibility.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>How long non-error toasts stay visible.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(6);

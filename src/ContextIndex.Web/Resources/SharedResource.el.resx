@@ -3591,4 +3591,56 @@
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>Ο αυτοέλεγχος GPU απέτυχε σε αυτή τη συσκευή.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Στον αυτοέλεγχο η GPU ήταν σαφώς πιο αργή από τη CPU.</value></data>
   <data name="AiGpuReason_device_lost" xml:space="preserve"><value>Η GPU απέτυχε κατά τη διάρκεια μιας απάντησης (επαναφορά οδηγού ή αφαίρεση συσκευής)· χρησιμοποιείται η CPU μέχρι να δοκιμάσετε ξανά.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>Μενού λογαριασμού για {0}, νέες σημειώσεις έκδοσης</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>Τι νέο υπάρχει στο ContextIndex, έκδοση προς έκδοση.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>Χρησιμοποιείτε την {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>Οι σημειώσεις όλων των εκδόσεων έως αυτήν που είναι εγκατεστημένη εδώ. Είναι μέρος αυτής της έκδοσης: δεν γίνεται καμία λήψη.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>Έκδοση ανάπτυξης: το «Υπό ανάπτυξη» δείχνει τι άλλαξε από την τελευταία δημοσιευμένη έκδοση. Οι σημειώσεις είναι μέρος αυτής της έκδοσης: δεν γίνεται καμία λήψη.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>Υπάρχει νεότερη έκδοση: v{0}. Οι σημειώσεις της και τα βήματα αναβάθμισης βρίσκονται στη σελίδα Ενημερώσεις.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>Άνοιγμα Ενημερώσεων</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>Οι σημειώσεις έκδοσης είναι γραμμένες στα αγγλικά.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>Δεν υπάρχουν σημειώσεις έκδοσης</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>Δεν υπάρχουν ακόμη σημειώσεις για την έκδοση αυτού του build.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>Αυτό το build δεν περιλαμβάνει τις σημειώσεις έκδοσης.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>Αναζήτηση στις σημειώσεις έκδοσης</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>Αναζήτηση στις σημειώσεις έκδοσης…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>Φιλτράρισμα ανά ενότητα</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>Εγγραφές που ταιριάζουν: {0} (εκδόσεις: {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>Καθαρισμός αναζήτησης και φίλτρων</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>Καμία εγγραφή δεν ταιριάζει</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>Δοκιμάστε άλλες λέξεις ή άλλη ενότητα.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>Υπό ανάπτυξη</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>Εγκατεστημένη εδώ</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>Δεν έχει κυκλοφορήσει ακόμη</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>Χωρίς ημερομηνία</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>Τα σημαντικότερα</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>Όλες οι αλλαγές ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>Ανάπτυξη</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>Σταθερή</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>Υποψήφια έκδοση</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>Προέκδοση</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>Προστέθηκαν</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>Άλλαξαν</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>Παρωχημένα</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>Αφαιρέθηκαν</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>Διορθώθηκαν</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>Άλλες αλλαγές</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>Νέο</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>Βελτίωση</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>Θα αποσυρθεί</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>Δεν είναι πια διαθέσιμο</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>Διόρθωση σφάλματος</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>Το ContextIndex ενημερώθηκε στην {0}</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>Δείτε τι νέο υπάρχει</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>Κλείσιμο της ειδοποίησης ενημέρωσης</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>Σημειώσεις αυτής της έκδοσης</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>Έκδοση {0}, άνοιγμα των σημειώσεων έκδοσης</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>Σημειώσεις της εγκατεστημένης έκδοσης</value></data>
 </root>

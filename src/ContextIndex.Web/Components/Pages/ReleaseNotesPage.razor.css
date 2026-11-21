@@ -1,0 +1,72 @@
+/* Release notes: the installed version on top, then one card per version (newest first) with its highlights and sections. */
+.ci-rn ::deep .ci-rn-installed-body { display: flex; align-items: flex-start; gap: var(--ci-space-3); min-width: 0; }
+.ci-rn-installed-icon {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--ci-radius-md);
+    background: var(--ci-accent-soft); color: var(--ci-accent-text); border: 1px solid var(--ci-accent-soft-border);
+}
+
+.ci-rn-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ci-space-3); }
+.ci-rn-toolbar ::deep .ci-rn-search { flex: 1 1 280px; min-width: 0; max-width: 520px; }
+.ci-rn-filters { display: flex; flex-wrap: wrap; gap: var(--ci-space-2); }
+.ci-rn-result { margin-top: calc(-1 * var(--ci-space-2)); }
+
+.ci-rn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ci-space-5); }
+.ci-rn-release {
+    border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-lg); background: var(--ci-surface);
+    padding: var(--ci-space-5); display: flex; flex-direction: column; gap: var(--ci-space-4); min-width: 0;
+}
+.ci-rn-release-installed { border-color: var(--ci-accent-soft-border); }
+.ci-rn-release-head { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "title badges" "date date"; align-items: center; gap: var(--ci-space-1) var(--ci-space-3); }
+.ci-rn-version { grid-area: title; margin: 0; font-family: var(--ci-font-display); font-size: var(--ci-text-xl); font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-rn-release-badges { grid-area: badges; }
+.ci-rn-date { grid-area: date; }
+
+/* Highlights: plain-language bullets, shown first and prominently. */
+.ci-rn-highlights {
+    border-radius: var(--ci-radius-md); padding: var(--ci-space-4); background: var(--ci-accent-soft);
+    border: 1px solid var(--ci-accent-soft-border);
+}
+.ci-rn-highlights-title { display: flex; align-items: center; gap: var(--ci-space-2); margin: 0 0 var(--ci-space-3); font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); }
+.ci-rn-highlights-title ::deep .ci-icon { color: var(--ci-accent-text); }
+.ci-rn-highlight-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ci-space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.ci-rn-highlight-list > .ci-rn-entry {
+    position: relative; padding-inline-start: var(--ci-space-5); color: var(--ci-text); font-size: var(--ci-text-md); line-height: 1.5;
+}
+.ci-rn-highlight-list > .ci-rn-entry::before {
+    content: ""; position: absolute; inset-inline-start: 4px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--ci-accent);
+}
+
+.ci-rn ::deep .ci-rn-toggle { align-self: flex-start; }
+.ci-rn-changes { display: flex; flex-direction: column; gap: var(--ci-space-5); }
+.ci-rn-section { --rn-tone: var(--ci-neutral-text); --rn-soft: var(--ci-neutral-soft); min-width: 0; }
+.ci-rn-tone-success { --rn-tone: var(--ci-success-text); --rn-soft: var(--ci-success-soft); }
+.ci-rn-tone-info { --rn-tone: var(--ci-info-text); --rn-soft: var(--ci-info-soft); }
+.ci-rn-tone-warning { --rn-tone: var(--ci-warning-text); --rn-soft: var(--ci-warning-soft); }
+.ci-rn-tone-error { --rn-tone: var(--ci-error-text); --rn-soft: var(--ci-error-soft); }
+.ci-rn-tone-violet { --rn-tone: var(--ci-accent-2-text); --rn-soft: var(--ci-accent-2-soft); }
+.ci-rn-tone-accent { --rn-tone: var(--ci-accent-text); --rn-soft: var(--ci-accent-soft); }
+.ci-rn-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ci-space-2); margin: 0 0 var(--ci-space-2); font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); }
+.ci-rn-section-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--ci-radius-sm); background: var(--rn-soft); color: var(--rn-tone); }
+.ci-rn-section-count { font-weight: 400; }
+
+.ci-rn-entries { margin: 0; padding: 0; padding-inline-start: var(--ci-space-5); display: flex; flex-direction: column; gap: var(--ci-space-2); }
+.ci-rn-entries > .ci-rn-entry { color: var(--ci-text-2); font-size: var(--ci-text-sm); line-height: 1.55; }
+.ci-rn-entries > .ci-rn-entry::marker { color: var(--rn-tone); }
+
+/* Entry Markdown (SafeMarkdown): compact paragraphs, inline code, nested lists. English text, left-to-right also in Arabic. */
+.ci-rn-entry { min-width: 0; overflow-wrap: anywhere; text-align: start; }
+.ci-rn-entry ::deep p { margin: 0; }
+.ci-rn-entry ::deep p + p, .ci-rn-entry ::deep p + ul, .ci-rn-entry ::deep p + ol { margin-top: var(--ci-space-1); }
+.ci-rn-entry ::deep ul, .ci-rn-entry ::deep ol { padding-inline-start: var(--ci-space-5); margin: var(--ci-space-1) 0 0; }
+.ci-rn-entry ::deep strong { color: var(--ci-text-strong); font-weight: 600; }
+.ci-rn-entry ::deep code { font-family: var(--ci-font-mono); font-size: 0.9em; background: var(--ci-code-bg); color: var(--ci-code-text); padding: 0 4px; border-radius: var(--ci-radius-sm); direction: ltr; unicode-bidi: isolate; }
+.ci-rn-entry ::deep pre { background: var(--ci-code-bg); color: var(--ci-code-text); padding: var(--ci-space-3); border-radius: var(--ci-radius-sm); overflow-x: auto; direction: ltr; text-align: left; }
+.ci-rn-entry ::deep a { color: var(--ci-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 640px) {
+    .ci-rn-release { padding: var(--ci-space-4); gap: var(--ci-space-3); }
+    .ci-rn-release-head { grid-template-columns: 1fr; grid-template-areas: "title" "badges" "date"; }
+    .ci-rn-version { font-size: var(--ci-text-lg); }
+    .ci-rn-highlights { padding: var(--ci-space-3); }
+    .ci-rn-entries { padding-inline-start: var(--ci-space-4); }
+}

@@ -89,6 +89,10 @@
                     <div><dt>@L["UpdDeployment"]</dt><dd data-testid="update-deployment">@(status.Deployment == DeploymentKind.Container ? L["UpdDeploymentContainer"] : L["UpdDeploymentDirect"])</dd></div>
                     <div><dt>@L["UpdPluginApi"]</dt><dd>@ContextIndex.Core.Plugins.PluginSdk.ApiVersion</dd></div>
                 </dl>
+                @* The installed version's own notes (embedded in the build, no network). *@
+                <div class="ci-cluster">
+                    <Button Href="/release-notes" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Megaphone" data-testid="update-release-notes-link">@L["RnInstalledNotesLink"]</Button>
+                </div>
             </Section>
             <Section Title="@L["UpdCheckSection"]">
                 <dl class="ci-facts" data-testid="update-check">
