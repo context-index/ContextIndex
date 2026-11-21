@@ -42,10 +42,12 @@ public sealed class CircuitWorkTests : IAsyncDisposable
         public Task Started => started.Task;
         public Task Finished => finished.Task;
         public int? ThreadId { get; private set; }
+        public bool OnThreadPool { get; private set; }
 
         public int Run()
         {
             ThreadId = Environment.CurrentManagedThreadId;
+            OnThreadPool = Thread.CurrentThread.IsThreadPoolThread;
             started.TrySetResult();
             release.Wait(TimeSpan.FromSeconds(30));
             finished.TrySetResult();
@@ -151,10 +153,12 @@ public sealed class CircuitWorkTests : IAsyncDisposable
     {
         using var work = new BlockingWork();
         using var aborted = new CancellationTokenSource();
-        var caller = Environment.CurrentManagedThreadId;
         var running = CircuitWork.RunAsync(_ => Task.FromResult(work.Run()), aborted.Token);
+        // RunAsync returned while the work is still blocked, so the work did not run inline on the caller; it runs on the thread pool. (Comparing
+        // thread ids is not reliable: the test itself runs on the pool, and its thread may pick up the work item after the test awaits.)
         await work.Started.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken);
-        Assert.NotEqual(caller, work.ThreadId);
+        Assert.True(work.OnThreadPool);
+        Assert.False(running.IsCompleted);
 
         await aborted.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running.WaitAsync(Responsive, Xunit.TestContext.Current.CancellationToken));
