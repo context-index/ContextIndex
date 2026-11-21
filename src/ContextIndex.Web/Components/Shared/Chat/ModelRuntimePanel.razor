@@ -14,12 +14,12 @@
     <div class="ci-rt-totals" data-testid="runtime-totals">
         <div class="ci-rt-total">
             <span class="ci-rt-label">@L["AiRtGenerations"]</span>
-            <strong class="ci-num" data-testid="runtime-running">@L["AiRtOfValue", Status.Running, Status.MaxConcurrent]</strong>
+            <strong class="ci-rt-num" data-testid="runtime-running">@L["AiRtOfValue", Status.Running, Status.MaxConcurrent]</strong>
             <span class="ci-help" data-testid="runtime-queued">@(Status.Queued > 0 ? L["AiWaitingCount", Status.Queued].Value : L["AiRtNoneWaiting"].Value)</span>
         </div>
         <div class="ci-rt-total">
             <span class="ci-rt-label">@L["AiRtLoadedModels"]</span>
-            <strong class="ci-num" data-testid="runtime-loaded">@L["AiRtOfValue", Status.LoadedModels, Status.MaxLoadedModels]</strong>
+            <strong class="ci-rt-num" data-testid="runtime-loaded">@L["AiRtOfValue", Status.LoadedModels, Status.MaxLoadedModels]</strong>
             <span class="ci-help">@(Status.AutoLoad ? L["AiRtAutoLoadOn"].Value : L["AiRtAutoLoadOff"].Value)</span>
         </div>
         <div class="ci-rt-total ci-rt-total-wide">
@@ -118,7 +118,7 @@
                     <dl class="ci-rt-metrics">
                         <div>
                             <dt>@L["AiRtChats"]</dt>
-                            <dd class="ci-num" data-testid="runtime-chats">@L["AiRtChatsValue", model.Running, Math.Max(1, model.MaxParallel), model.Queued]</dd>
+                            <dd class="ci-rt-num" data-testid="runtime-chats">@L["AiRtChatsValue", model.Running, Math.Max(1, model.MaxParallel), model.Queued]</dd>
                         </div>
                         @if (model.Resident)
                         {
@@ -129,11 +129,15 @@
                                     {
                                         @if (placement.UsesGpu)
                                         {
-                                            <span dir="auto">@placement.DeviceName</span><span class="ci-num"> · @L["AiRtLayers", placement.LayersOffloaded, placement.TotalLayers]</span>
+                                            <span dir="auto">@placement.DeviceName</span><span class="ci-rt-num"> · @L["AiRtLayers", placement.LayersOffloaded, placement.TotalLayers]</span>
                                         }
                                         else
                                         {
                                             @L["AiGpuBackendCpu"]
+                                            @if (placement.Reason is { } reason)
+                                            {
+                                                <span class="ci-rt-reason"> · @ReasonText(reason)</span>
+                                            }
                                         }
                                     }
                                     else
@@ -144,7 +148,7 @@
                             </div>
                             <div>
                                 <dt>@L["AiRtRamVram"]</dt>
-                                <dd class="ci-num" data-testid="runtime-memory-model">
+                                <dd class="ci-rt-num" data-testid="runtime-memory-model">
                                     @if (model.Memory is { } memory)
                                     {
                                         @L["AiRtRamValue", Ui.Bytes(memory.RamBytes)]
@@ -161,18 +165,18 @@
                             </div>
                             <div>
                                 <dt>@L["AiRtPerChat"]</dt>
-                                <dd class="ci-num" data-testid="runtime-per-chat">@(model.Memory is { SlotBytes: > 0 } slot ? L["AiRtPerChatValue", Ui.Bytes(slot.SlotBytes), model.Placement?.ContextLength ?? 0].Value : "–")</dd>
+                                <dd class="ci-rt-num" data-testid="runtime-per-chat">@(model.Memory is { SlotBytes: > 0 } slot ? L["AiRtPerChatValue", Ui.Bytes(slot.SlotBytes), model.Placement?.ContextLength ?? 0].Value : "–")</dd>
                             </div>
                         }
                         <div>
                             <dt>@L["AiRtSpeed"]</dt>
-                            <dd class="ci-num" data-testid="runtime-speed">@L["AiRtSpeedValue", Speed(model.TokensPerSecondNow), Speed(model.LastTokensPerSecond)]</dd>
+                            <dd class="ci-rt-num" data-testid="runtime-speed">@L["AiRtSpeedValue", Speed(model.TokensPerSecondNow), Speed(model.LastTokensPerSecond)]</dd>
                         </div>
                         @if (loaded)
                         {
                             <div>
                                 <dt>@L["AiRtUptime"]</dt>
-                                <dd class="ci-num" data-testid="runtime-uptime">@Ui.Duration(model.UptimeSeconds)@(model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Ui.Duration(idle)] : "")</dd>
+                                <dd class="ci-rt-num" data-testid="runtime-uptime">@Ui.Duration(model.UptimeSeconds)@(model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Ui.Duration(idle)] : "")</dd>
                             </div>
                         }
                         @if (model.Resident)
@@ -196,7 +200,7 @@
                                 @foreach (var entry in model.Events)
                                 {
                                     <li class="ci-rt-event ci-rt-event-@EventTone(entry.Kind)" data-testid="runtime-event" data-kind="@entry.Kind">
-                                        <time class="ci-num ci-xs ci-muted" datetime="@entry.At.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@Ui.Time(entry.At)</time>
+                                        <time class="ci-rt-num ci-xs ci-muted" datetime="@entry.At.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@Ui.Time(entry.At)</time>
                                         <span class="ci-rt-event-text">@EventText(entry)</span>
                                         @if (entry.Detail is { } detail)
                                         {
@@ -271,6 +275,10 @@
             return "UTC" + (offset < TimeSpan.Zero ? "-" : "+") + offset.Duration().ToString(@"hh\:mm", System.Globalization.CultureInfo.InvariantCulture);
         }
     }
+
+    /// <summary>Why the model runs on the CPU, in the UI language (the GPU status's texts).</summary>
+    private string ReasonText(string reason) =>
+        L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;
 
     private static string Percent(double? value) => value is { } v ? v.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " %" : "–";
 
