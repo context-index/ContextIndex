@@ -122,25 +122,37 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId.Trim().ToLowerInvariant()).ToList();
         if (projectId is not null && ids.Count == 0) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
         var stats = (await reader.GetStatisticsAsync(ids, cancellationToken)).ToDictionary(s => s.ProjectId);
-        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
+        // Only what is shown is read (the run history can hold a year of runs per project): queued/running counts, and per
+        // project the latest completed and the latest successful run (one row each, picked in the database).
+        var runs = db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId));
+        var active = await runs.Where(r => r.Status == IndexRunStatus.Queued || r.Status == IndexRunStatus.Running)
+            .GroupBy(r => new { r.ProjectId, r.Status }).Select(g => new { g.Key.ProjectId, g.Key.Status, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+        var lastRuns = (await runs.Where(r => r.Status != IndexRunStatus.Queued && r.Status != IndexRunStatus.Running)
+            .GroupBy(r => r.ProjectId).Select(g => g.OrderByDescending(r => r.QueuedAt).First())
+            .ToListAsync(cancellationToken)).ToDictionary(r => r.ProjectId);
+        var lastOkRuns = (await runs.Where(r => r.Status == IndexRunStatus.Succeeded || r.Status == IndexRunStatus.CompletedWithErrors)
+            .GroupBy(r => r.ProjectId).Select(g => g.OrderByDescending(r => r.QueuedAt).First())
+            .ToListAsync(cancellationToken)).ToDictionary(r => r.ProjectId);
+        var take = Math.Clamp(recentRuns, 0, 200);
+        List<IndexRun> recent = take == 0 ? [] : await runs.OrderByDescending(r => r.QueuedAt).Take(take).ToListAsync(cancellationToken);
         var since = DateTimeOffset.UtcNow.AddDays(-7);
         var problems = await db.IndexDiagnostics.AsNoTracking()
             .Where(d => ids.Contains(d.ProjectId) && WarningOrWorse.Contains(d.Severity))
             .OrderByDescending(d => d.Id).Take(200).ToListAsync(cancellationToken);
         var projects = ids.Select(id =>
         {
-            var projectRuns = runs.Where(r => r.ProjectId == id).OrderByDescending(r => r.QueuedAt).ToList();
-            var last = projectRuns.FirstOrDefault(r => r.Status is not (IndexRunStatus.Queued or IndexRunStatus.Running));
-            var lastOk = projectRuns.FirstOrDefault(r => r.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors);
+            var last = lastRuns.GetValueOrDefault(id);
+            var lastOk = lastOkRuns.GetValueOrDefault(id);
             stats.TryGetValue(id, out var s);
             return new ProjectIndexingStatus
             {
                 ProjectId = id,
-                Running = coordinator?.IsRunning(id) ?? projectRuns.Any(r => r.Status == IndexRunStatus.Running),
+                Running = coordinator?.IsRunning(id) ?? active.Any(r => r.ProjectId == id && r.Status == IndexRunStatus.Running),
                 Progress = progress.Get(id),
                 LastRun = last is null ? null : IndexRunSummary.From(last),
                 LastSuccessfulRun = lastOk is null ? null : IndexRunSummary.From(lastOk),
-                QueuedRuns = projectRuns.Count(r => r.Status == IndexRunStatus.Queued),
+                QueuedRuns = active.Where(r => r.ProjectId == id && r.Status == IndexRunStatus.Queued).Sum(r => r.Count),
                 Documents = s?.Documents ?? 0, Chunks = s?.Chunks ?? 0, EmbeddedChunks = s?.EmbeddedChunks ?? 0,
                 UnresolvedRelations = s?.UnresolvedRelations ?? 0,
                 RecentProblems = problems.Where(p => p.ProjectId == id && (last is null || p.RunId == last.Id || p.CreatedAt > since)).Take(20).Select(ToSummary).ToList(),
@@ -149,7 +161,7 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         return new IndexingStatus
         {
             Projects = projects,
-            RecentRuns = runs.OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(recentRuns, 0, 200)).Select(IndexRunSummary.From).ToList(),
+            RecentRuns = recent.Select(IndexRunSummary.From).ToList(),
         };
     }
 
@@ -174,8 +186,9 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
     {
         var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
         var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
-        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
-        return runs.OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).Select(IndexRunSummary.From).ToList();
+        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId))
+            .OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
+        return runs.Select(IndexRunSummary.From).ToList();
     }
 
     // Severity is stored as text, so ">=" in SQL would compare names alphabetically ("Error" < "Info" < "Warning").

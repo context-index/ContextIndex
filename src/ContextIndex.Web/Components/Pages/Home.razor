@@ -244,7 +244,7 @@ else
             var scope = await GetScopeAsync();
             await using var services = ScopeFactory.CreateAsyncScope();
             var sp = services.ServiceProvider;
-            stats = await sp.Get<StatisticsService>().GetAsync(scope, null, 30, Aborted);
+            stats = await sp.Get<StatisticsService>().GetAsync(scope, null, 30, includeDailySeries: false, Aborted);
             var projects = await sp.Get<ProjectService>().ListAsync(scope, Aborted);
             var status = await sp.Get<IndexStatusService>().GetAsync(scope, null, 0, Aborted);
             var runs = await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 24, Aborted);

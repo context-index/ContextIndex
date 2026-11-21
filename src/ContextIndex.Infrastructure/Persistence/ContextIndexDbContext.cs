@@ -190,7 +190,12 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(u => u.Detail).HasMaxLength(500);
             e.Property(u => u.Mode).HasMaxLength(16);
             e.HasIndex(u => u.Timestamp);
-            e.HasIndex(u => new { u.Operation, u.Timestamp });
+            // Covering indexes for the dashboard aggregation (UsageAggregation): every column the GROUP BY queries read, including
+            // the scope filter (project, user), is in the index, so 1M events are counted without a table lookup per event.
+            // Requests by channel and operation: read in index order (no sort of the period's events).
+            e.HasIndex(u => new { u.Channel, u.Operation, u.Timestamp, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_channel_operation");
+            // Searches of a period (latency histogram, per day; also the search-quality page): a range of this index.
+            e.HasIndex(u => new { u.Operation, u.Timestamp, u.DurationMs, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_operation_timestamp");
         });
         builder.Entity<MetricSample>(e =>
         {
@@ -415,6 +420,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(v => v.Key).HasMaxLength(64);
             e.Property(v => v.Value).IsRequired();
         });
+        UsageDbFunctionTranslations.Register(builder, IsSqlite);
     }
 }
 
