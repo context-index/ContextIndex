@@ -4197,4 +4197,40 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>تم البحث في ملاحظات الإصدار: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>اختر نموذجًا</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>يتبع النموذج الافتراضي</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>محمَّل على {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>محمَّل على المعالج (CPU)</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>محمَّل</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>جارٍ إلغاء التحميل…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>فشل: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>يعمل على نقطة اتصال خارجية ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>غير محمَّل — يُحمَّل تلقائيًا عند الإرسال</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>غير محمَّل — التحميل التلقائي متوقف</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>نحو {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>محادثة واحدة في كل مرة</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} محادثات في الوقت نفسه بعد التحميل</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>يُحمَّل أولًا (نحو {0} ث)، ثم يجيب</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>يُحمَّل أولًا، ثم يجيب</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>يجب أن يحمّله مسؤول أولًا</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>تبدأ الإجابات بعد اكتمال التحميل</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>يجري إلغاء تحميله — سينتظر السؤال</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>مشغول (محادثة واحدة في كل مرة) — ستنتظر (الترتيب {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>مشغول (محادثة واحدة في كل مرة) — ستنتظر ({0} في قائمة الانتظار، الترتيب {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>كل المحادثات الـ{0} مشغولة — ستنتظر (الترتيب {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>كل المحادثات الـ{0} مشغولة — ستنتظر ({1} في قائمة الانتظار، الترتيب {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>بلغ الخادم حدَّه من الإجابات المتزامنة ({0}) — ستنتظر</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>محادثة واحدة حرة من {0} — الأخيرة، تبدأ الإجابات فورًا</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>متاح — تبدأ الإجابات فورًا (محادثة واحدة في كل مرة)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} من {1} محادثات حرة — تبدأ الإجابات فورًا</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>يفكّر دائمًا</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>يمكنه استخدام بيانات المشروع</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>متاح الآن: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>هذا النموذج يجيب فورًا — انتقل إليه</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>يفكّر خطوة بخطوة — التفكير مفعّل</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>يمكنه التفكير خطوة بخطوة — التفكير متوقف</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>لا يفكّر خطوة بخطوة</value></data>
 </root>

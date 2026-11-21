@@ -1,0 +1,14 @@
+.ci-model-icons { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.ci-model-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    color: var(--ci-text-muted);
+}
+/* Thinks (Think on, or always): filled lightbulb on a soft violet square; Think off: outline only. */
+.ci-model-icon-think[data-think="on"], .ci-model-icon-think[data-think="always"] { color: var(--ci-accent-2-text); background: var(--ci-accent-2-soft); }
+.ci-model-icon-think[data-think="on"] ::deep svg path, .ci-model-icon-think[data-think="always"] ::deep svg path { fill: currentColor; fill-opacity: .35; }
+.ci-model-icon-think[data-think="off"] { color: var(--ci-text-muted); box-shadow: inset 0 0 0 1px var(--ci-border); }
+.ci-model-icon-tools { color: var(--ci-info-text); }

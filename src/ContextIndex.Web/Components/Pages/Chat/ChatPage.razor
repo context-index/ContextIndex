@@ -287,14 +287,9 @@
                             @* Think sits outside the mode group: it stays visible on phones, where the modes scroll sideways. *@
                             <ChatThinkToggle Model="SelectedOption" On="showReasoning" Disabled="@(generating || !status.Enabled)" OnToggle="ThinkToggledAsync"
                                              OnExplain="() => thinkHintOpen = !thinkHintOpen" />
-                            <Select TValue="string" Label="@L["ChatModel"]" HideLabel="true" Value="@model" ValueChanged="ModelChangedAsync" Disabled="@(status.Enabled != true || generating)"
-                                    Class="ci-chat-model-select" data-testid="chat-model">
-                                <SelectOption Value="@("")">@DefaultModelLabel</SelectOption>
-                                @foreach (var option in status.Models)
-                                {
-                                    <SelectOption Value="@option.Ref" Disabled="@(!option.Available)">@OptionLabel(option)</SelectOption>
-                                }
-                            </Select>
+                            <ChatModelPicker Models="status.Models" DefaultModel="@status.DefaultModel" Value="@model" ValueChanged="ModelChangedAsync" States="modelStates"
+                                             ThinkOn="ThinkOn" Disabled="@(status.Enabled != true || generating)" Class="ci-chat-model-select" />
+
                         </div>
                         <div class="ci-chat-composer-box">
                             <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
@@ -530,10 +525,6 @@
     private long focusConsentId;
     /// <summary>An access request that arrived after an answer: shown with the answer when the stream ends.</summary>
     private ChatMessageView? deferredConsent;
-
-    private string DefaultModelLabel => status?.DefaultModel is { } name
-        ? L["ChatDefaultModelNamed", status.Models.FirstOrDefault(m => m.Ref == name)?.DisplayName ?? name]
-        : L["ChatDefaultModelNone"];
 
     private ChatMessageView? SourcesMessage => messages.FirstOrDefault(m => m.Id == sourcesMessage) ?? (generating && sourcesMessage == 0 ? pending : null);
 
@@ -1423,31 +1414,12 @@
         catch (InvalidOperationException) { }
     }
 
-    /// <summary>
-    /// A model in the picker with what it can do and its state now (a native option cannot hold badges: capability and state are part of the
-    /// text; the selected model's state is a chip under the input).
-    /// </summary>
-    private string OptionLabel(ChatModelOption option) =>
-        !option.Available ? $"{option.DisplayName} · {L["ChatUnavailable"]}"
-        // An idle endpoint model has no load state worth naming; local models always say whether they are loaded.
-        : LoadOf(option) is { State: ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.External, Running: 0 } ? $"{option.DisplayName} · {CapabilityText(option)}"
-        : $"{option.DisplayName} · {CapabilityText(option)} · {StateText(LoadOf(option))}";
-
-    /// <summary>"Loaded · idle", "Generating · 3 chats", "Not loaded" (the option text of the picker).</summary>
-    private string StateText(ContextIndex.Modules.Chat.Runtime.ModelLoadState? load) => load?.State switch
-    {
-        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Generating => $"{L["AiStateGenerating"]} ({L["AiBusyChats", load.Running]})",
-        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Ready => $"{L["AiStateReady"]} ({L["AiIdle"]})",
-        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Loading => L["AiStateLoading"],
-        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Unloading => L["AiStateUnloading"],
-        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Failed => L["AiStateFailed"],
-        ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.External => L["AiStateExternal"],
-        _ => L["AiStateNotLoaded"],
-    };
-
     // ------------------------------------------------------------------ live model states
 
-    /// <summary>The live states of the selectable models (refreshed every few seconds while the tab is visible).</summary>
+    /// <summary>
+    /// The live states of the selectable models (refreshed every few seconds while the tab is visible): the model picker (ChatModelPicker:
+    /// state dot, chat slots, queue) and the chip under the input.
+    /// </summary>
     private IReadOnlyDictionary<string, ContextIndex.Modules.Chat.Runtime.ModelLoadState>? modelStates;
     private Poller? statePoller;
 
@@ -1479,9 +1451,6 @@
         await ModelChangedAsync(reference);
         await RegenerateAsync();
     }
-
-    private string CapabilityText(ChatModelOption option) =>
-        !option.Reasoning ? L["ModelNoReasoning"] : option.ReasoningSwitch ? L["ModelCanThinkSwitchable"] : L["ModelThinks"];
 
     private static string Limit(int? value, int fallback) => (value ?? fallback).ToString(System.Globalization.CultureInfo.InvariantCulture);
 

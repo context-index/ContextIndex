@@ -147,7 +147,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
     {
         await Page.SetViewportSizeAsync(1440, 1000);
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Thinker);
+        await ChooseModelAsync(FakeChatBackend.Thinker);
         await UseProjectsAsync();
         var reasoning = Page.GetByTestId("chat-toggle-reasoning");
         await Expect(reasoning).ToHaveAttributeAsync("data-supported", "true");
@@ -196,18 +196,29 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
     {
         await Page.SetViewportSizeAsync(1280, 900);
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Model);
+        await ChooseModelAsync(FakeChatBackend.Model);
         var think = Page.GetByTestId("chat-toggle-reasoning");
         var chip = Page.GetByTestId("chat-model-chip");
-        // A model that cannot think: Think is visible but disabled (still focusable), the chip says "No reasoning", the picker says it too.
+        // A model that cannot think: Think is visible but disabled (still focusable); the chip and the picker show no lightbulb (icons, no
+        // capability text) and screen readers hear "Doesn't think step by step"; a model that always thinks shows the filled lightbulb.
         await Expect(think).ToHaveAttributeAsync("data-supported", "false");
         await Expect(think).ToHaveAttributeAsync("aria-disabled", "true");
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
         await Expect(think).ToHaveAttributeAsync("title", "This model doesn't think step by step — choose a model that can think.");
         await Expect(chip).ToContainTextAsync("Deterministic test model");
-        await Expect(chip.GetByTestId("model-capability")).ToHaveAttributeAsync("data-capability", "none");
-        await Expect(Page.GetByTestId("chat-model").Locator($"option[value='{FakeChatBackend.Model}']")).ToHaveTextAsync("Deterministic test model · No reasoning");
-        await Expect(Page.GetByTestId("chat-model").Locator($"option[value='{FakeChatBackend.Thinker}']")).ToHaveTextAsync("Reasoning test model · Thinks");
+        await Expect(chip).Not.ToContainTextAsync("No reasoning");
+        await Expect(chip.GetByTestId("model-capability-icons")).ToHaveAttributeAsync("data-think", "none");
+        await Expect(chip.GetByTestId("model-capability-think")).ToHaveCountAsync(0);
+        await Expect(chip.GetByTestId("model-capability-none")).ToHaveTextAsync("Doesn't think step by step");
+        var picker = Page.GetByTestId("chat-model");
+        await Expect(picker).ToHaveAccessibleNameAsync(new Regex("^Model: Deterministic test model\\s*Doesn't think step by step"));
+        await picker.ClickAsync();
+        var thinkerRow = Page.GetByTestId("chat-model-list").Locator($"[role=option][data-ref='{FakeChatBackend.Thinker}']");
+        await Expect(thinkerRow.GetByTestId("model-capability-think")).ToHaveAttributeAsync("data-think", "always");
+        await Expect(thinkerRow.GetByRole(AriaRole.Img, new() { Name = "Thinks always" })).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("chat-model-list").Locator($"[role=option][data-ref='{FakeChatBackend.Model}'] [data-testid=model-capability-think]")).ToHaveCountAsync(0);
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(Page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
         await Expect(Page.GetByTestId("chat-think-hint")).ToHaveCountAsync(0);
         // The welcome shows the assistant's mark.
         await Expect(Page.GetByTestId("chat-welcome-mark").Locator("svg.ci-assistant-mark")).ToBeVisibleAsync();
@@ -226,11 +237,12 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
 
         // The hint offers an activated model that can think.
         await hint.GetByTestId("chat-think-use-model").ClickAsync();
-        await Expect(Page.GetByTestId("chat-model")).ToHaveValueAsync(FakeChatBackend.Thinker);
+        await Expect(Page.GetByTestId("chat-model")).ToHaveAttributeAsync("data-value", FakeChatBackend.Thinker);
         await Expect(hint).ToHaveCountAsync(0);
         await Expect(think).ToHaveAttributeAsync("data-supported", "true");
         await Expect(think).Not.ToHaveAttributeAsync("aria-disabled", "true");
-        await Expect(chip.GetByTestId("model-capability")).ToHaveAttributeAsync("data-capability", "thinks");
+        await Expect(chip.GetByTestId("model-capability-think")).ToHaveAttributeAsync("data-think", "always");
+        await Expect(chip.GetByRole(AriaRole.Img, new() { Name = "Thinks always" })).ToBeVisibleAsync();
         if (await think.GetAttributeAsync("aria-pressed") == "true") await think.ClickAsync();
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
         await think.ClickAsync();
@@ -246,7 +258,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Page.GetByTestId("chat-new").ClickAsync();
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "true");
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Thinker);
+        await ChooseModelAsync(FakeChatBackend.Thinker);
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "true");
         if (Screenshots is not null)
         {
@@ -267,9 +279,9 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await GotoAsync(conversation);
         await think.ClickAsync();
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
-        await Page.GetByTestId("chat-model").SelectOptionAsync("");
+        await ChooseModelAsync("");
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Thinker);
+        await ChooseModelAsync(FakeChatBackend.Thinker);
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
         await AssertHealthyAsync();
     }

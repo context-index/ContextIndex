@@ -81,10 +81,10 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
     {
         await ResetAsync();
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(FakeResidentChatBackend.Alpha);
         await AskAsync(Page, "hold: first question on the default model");
         var second = await OpenAsync("/chat");
-        await second.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Beta);
+        await ChooseModelAsync(second, FakeResidentChatBackend.Beta);
         await AskAsync(second, "hold: second question on the other model");
 
         var admin = await OpenAsync("/admin/ai-models");
@@ -147,7 +147,7 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
         await option.GetByTestId("chat-use-model").ClickAsync();
         await Expect(Page.GetByTestId("chat-answer").Last).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 20_000 });
         await Expect(Page.GetByTestId("chat-answer").Last).ToContainTextAsync("an answer from beta");
-        await Expect(Page.GetByTestId("chat-model")).ToHaveValueAsync(FakeResidentChatBackend.Beta);
+        await Expect(Page.GetByTestId("chat-model")).ToHaveAttributeAsync("data-value", FakeResidentChatBackend.Beta);
         await Expect(Page.GetByTestId("chat-model-issue")).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }
@@ -165,13 +165,13 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
             Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Beta] = new() { MaxParallelChats = 1, IdleUnloadMinutes = 90 } },
         });
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(FakeResidentChatBackend.Alpha);
         await AskAsync(Page, "hold: explain the order service");
         var second = await OpenAsync("/chat");
-        await second.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(second, FakeResidentChatBackend.Alpha);
         await AskAsync(second, "hold: and the refunds");
         var third = await OpenAsync("/chat");
-        await third.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Beta);
+        await ChooseModelAsync(third, FakeResidentChatBackend.Beta);
         await AskAsync(third, "short question");
         await Expect(third.GetByTestId("chat-answer").Last).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 20_000 });
 
@@ -217,7 +217,7 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
         await Fixture.Runtime.LoadAsync(ChatModelRef.Parse(FakeResidentChatBackend.Beta), await Fixture.SettingsAsync(), "admin", null, CancellationToken.None);
         await Page.SetViewportSizeAsync(1280, 900);
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await ChooseModelAsync(FakeResidentChatBackend.Alpha);
         await AskAsync(Page, "hello");
         await Expect(Page.GetByTestId("chat-model-issue")).ToBeVisibleAsync(new() { Timeout = 20_000 });
         await Page.WaitForTimeoutAsync(400);
