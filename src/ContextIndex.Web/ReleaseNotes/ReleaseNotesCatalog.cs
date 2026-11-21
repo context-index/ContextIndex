@@ -8,7 +8,7 @@ namespace ContextIndex.Web.ReleaseNotes;
 /// The release notes of this build: the repository's <c>CHANGELOG.md</c>, embedded at compile time (<c>ContextIndex.Web.csproj</c>) and
 /// parsed once. Works without any network; the text is English in every UI language.
 /// </summary>
-public sealed class ReleaseNotesCatalog
+public sealed class ReleaseNotesCatalog : ContextIndex.Modules.Chat.Tools.IReleaseNotesSource
 {
     public const string ResourceName = "ContextIndex.Web.CHANGELOG.md";
 
@@ -41,6 +41,9 @@ public sealed class ReleaseNotesCatalog
 
     /// <summary>The installed version without build metadata: what "seen" is recorded and compared as (<c>0.9.0-beta.1</c>, <c>0.9.0-dev</c>).</summary>
     public string InstalledKey => Installed.Semantic.Core;
+
+    /// <summary>The installed version for the chat's release-notes source (<see cref="InstalledKey"/>).</summary>
+    public string InstalledVersion => InstalledKey;
 
     public ChangelogDocument Document { get; }
 

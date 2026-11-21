@@ -51,10 +51,10 @@ users in the event type matrix). *Scope*: which events a user (not an administra
 | Usage | `api.error_spike`, `mcp.auth_failures` | warning | in-app | yes | system | alerts: HTTP API error rate, rejected MCP requests (unusual usage) |
 | | `usage.rate_limited` | warning | in-app | yes | system | alert: requests rejected by the rate limits (the request quota) in 15 minutes ≥ *Rate-limited requests* (Administration → Monitoring, default 100, 0 = off) |
 | AI models | `embedding.unavailable` | warning | in-app | yes | system | alert: an embedding model does not answer |
-| | `ai.model.loaded`, `ai.model.unloaded`, `ai.model.energy_save_unload` | info | – | yes | system | model runtime ([for developers](#for-developers)) |
-| | `ai.model.load_failed` | warning | in-app | yes | system | model runtime |
-| | `ai.model.out_of_memory` | critical | in-app, e-mail | yes | system | model runtime |
-| | `ai.model.download_finished`, `ai.model.download_failed` | info/warning | in-app | yes | user | model downloads (built-in embedding models today; chat models through the runtime) |
+| | `ai.model.loaded`, `ai.model.unloaded`, `ai.model.energy_save_unload` | info | – | yes | system | the chat model runtime: a local model was loaded (device: CPU or GPU with partial layers), unloaded by an administrator's eject (forced: the running answers were stopped) or to make room for another model, or unloaded by energy saving (idle timeout or schedule, with the idle time) |
+| | `ai.model.load_failed` | warning | in-app | yes | system | the chat model runtime: loading failed (the reason, file paths removed), or no room because too many models are loaded and none can be unloaded |
+| | `ai.model.out_of_memory` | critical | in-app, e-mail | yes | system | the chat model runtime: a model does not fit into the memory budget for AI models (needed and free memory) |
+| | `ai.model.download_finished`, `ai.model.download_failed` | info/warning | in-app | yes | user | model downloads: built-in embedding models and chat models (*Local AI models*; the administrator who started it is the user) |
 | Updates | `update.available` | info | in-app, e-mail | yes | system | the opt-in update check found a newer release (once per version) |
 | Security | `security.lockout` | warning | in-app, e-mail | yes | user | an account was locked after failed sign-ins |
 | | `security.api_key_created` | info | in-app | yes | user | a new API key |
@@ -255,3 +255,21 @@ Raise an event through `INotificationPublisher` (Core, `ContextIndex.Core.Notifi
 
 Pass model ids or display names, device names and short reasons without file paths, prompts or secrets (texts are cut to one line of
 120 characters). The deduplication key is type + model, so a model that fails repeatedly is reported once per window.
+
+These events are wired. The shared chat model runtime (`ChatModelRuntime`) notifies:
+
+| Moment | Event | Model / device / reason |
+|---|---|---|
+| a local model was loaded (by an administrator, automatically for a question, or again with new settings) | `ai.model.loaded` | model name; `CPU`, `GPU <device>` or `GPU <device> (20/37 layers)` |
+| an administrator ejected it | `ai.model.unloaded` | "Ejected by an administrator." (forced: "…; the running answers were stopped.") |
+| the least recently used idle model made room for another one | `ai.model.unloaded` | "Unloaded to make room for <model>." |
+| energy saving unloaded it (idle timeout or a schedule's window) | `ai.model.energy_save_unload` | the minutes it was idle |
+| loading failed | `ai.model.load_failed` | the reason, file system paths replaced by `[path]` |
+| no room: too many loaded models and none can be unloaded | `ai.model.load_failed` | "No room: N models are loaded (at most M) …" |
+| no room: the memory budget is too small | `ai.model.out_of_memory` | device "Memory budget for AI models", needed and free memory |
+
+The chat model downloads (`ChatModelDownloadService`) notify `ai.model.download_finished` (display name, size, the administrator who
+started it) and `ai.model.download_failed` (HTTP, checksum and file-type messages; other errors as "see the server log", never a local
+path); the embedding model downloads notify the same types. The runtime sends its notifications in the background: a slow or failing
+notification never delays or fails a load, an unload or an answer (failures are logged). Endpoint models (Ollama, OpenAI-compatible) hold
+no memory on the server and are not notified.

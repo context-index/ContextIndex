@@ -4135,4 +4135,44 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Ο χρήστης δεν βρέθηκε.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να διαχειρίζονται τις ειδοποιήσεις.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Υποστηριζόμενες γλώσσες</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Όλες οι γλώσσες που αναγνωρίζει το ContextIndex και πόσο βαθιά τις αναλύει. Ποιοι τύποι αρχείων ευρετηριάζονται ορίζεται στις ρυθμίσεις:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Ανάλυση</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Επεκτάσεις και ονόματα αρχείων</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Πλήρης (σημασιολογική)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Δομική</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Ανάλυση επιπέδου μεταγλωττιστή: τύποι, μέλη, αναφορές και κλήσεις.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Δηλώσεις με ακριβείς γραμμές, εισαγωγές και κληρονομικότητα· τμήματα κατά τις δηλώσεις.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Τμήματα κατά τις διαδρομές κλειδιών (π.χ. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Τμήματα κατά παραγράφους και επικεφαλίδες.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Η εξοικονόμηση ενέργειας αφαιρεί από τη μνήμη τα μοντέλα που δεν χρησιμοποίησε κανείς για λίγο, ώστε να ελευθερωθούν μνήμη και ενέργεια· φορτώνονται ξανά αυτόματα όταν χρειαστούν.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Ρυθμίσεις εξοικονόμησης ενέργειας</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Ενεργή: τα αδρανή μοντέλα αφαιρούνται μετά από {0} λεπτά{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Επεξεργασία των ρυθμίσεων εξοικονόμησης ενέργειας</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Μόνο 1 συνομιλία κάθε φορά: τα άλλα αιτήματα, δικά σας ή άλλων χρηστών, περιμένουν στην ουρά.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Αύξηση παράλληλων συνομιλιών</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>μία ακόμη παράλληλη συνομιλία χρειάζεται περίπου {0} επιπλέον μνήμη</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Εξοικονόμηση ενέργειας για αυτό το μοντέλο</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Αλλαγή για αυτό το μοντέλο</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Αλλαγή εξοικονόμησης ενέργειας για {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Δεν αφαιρείται ποτέ (δική του ρύθμιση)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Δικός του χρόνος: αφαιρείται μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: αφαιρείται μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: αφαιρείται μετά από {0} λεπτά αδράνειας και στα χρονοδιαγράμματα</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: η εξοικονόμηση ενέργειας είναι ανενεργή, το μοντέλο μένει φορτωμένο</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>Αναμονή για ελεύθερη θέση συνομιλίας στο {0} (θέση {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Αυτό το μοντέλο απαντά σε μία συνομιλία κάθε φορά.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Αύξηση παράλληλων συνομιλιών</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Ζητήστε από τον διαχειριστή σας να επιτρέψει περισσότερες παράλληλες συνομιλίες.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Φόρτωση του μοντέλου … είχε αφαιρεθεί για εξοικονόμηση ενέργειας μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Φόρτωση του μοντέλου … είχε αφαιρεθεί για εξοικονόμηση ενέργειας ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Οι σημειώσεις έκδοσης της εγκατεστημένης έκδοσης του ContextIndex</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης ({0})</value></data>
 </root>

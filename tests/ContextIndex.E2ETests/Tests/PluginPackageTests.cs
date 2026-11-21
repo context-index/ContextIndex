@@ -133,6 +133,19 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     }
 
     [Fact]
+    public async Task The_supported_languages_show_their_analysis_depth_and_link_to_the_file_types()
+    {
+        await GotoAsync("/admin/plugins");
+        var languages = Page.Locator("[data-testid=supported-languages]");
+        var python = languages.Locator("tbody tr").Filter(new() { Has = Page.Locator("[data-language=python]") });
+        await Expect(python).ToContainTextAsync("Python");
+        await Expect(python).ToContainTextAsync("Structural");
+        await Expect(python).ToContainTextAsync(".py");
+        await Expect(languages.Locator("tbody tr").Filter(new() { Has = Page.Locator("[data-language=csharp]") })).ToContainTextAsync("Full (semantic)");
+        await Expect(Page.GetByTestId("supported-languages-settings")).ToHaveAttributeAsync("href", "admin/settings#settings-code-extensions");
+    }
+
+    [Fact]
     public async Task A_package_is_uploaded_approved_updated_and_removed_without_a_restart()
     {
         Directory.CreateDirectory(work);
