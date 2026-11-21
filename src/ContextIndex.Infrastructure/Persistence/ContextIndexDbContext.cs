@@ -191,7 +191,13 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(u => u.Detail).HasMaxLength(500);
             e.Property(u => u.Mode).HasMaxLength(16);
             e.HasIndex(u => u.Timestamp);
-            e.HasIndex(u => new { u.Operation, u.Timestamp });
+            // Covering indexes for the dashboard aggregation (UsageAggregation): every column the GROUP BY queries read, including
+            // the scope filter (project, user), is in the index, so 1M events are counted without a table lookup per event.
+            // Requests by channel and operation: read in index order (no sort of the period's events).
+            e.HasIndex(u => new { u.Channel, u.Operation, u.Timestamp, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_channel_operation");
+            // Search latency histogram: GROUP BY DurationMs in index order (no sort of the period's searches; SQLite has no hash
+            // aggregation). Also serves searches per day and the search-quality page (Operation = 'search').
+            e.HasIndex(u => new { u.Operation, u.DurationMs, u.Timestamp, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_operation_duration");
         });
         builder.Entity<MetricSample>(e =>
         {
@@ -430,6 +436,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(v => v.Key).HasMaxLength(64);
             e.Property(v => v.Value).IsRequired();
         });
+        UsageDbFunctionTranslations.Register(builder, IsSqlite);
     }
 }
 

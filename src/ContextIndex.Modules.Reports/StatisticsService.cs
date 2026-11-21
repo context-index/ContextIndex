@@ -75,7 +75,18 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
 {
     private static readonly HashSet<string> CodeKinds = new(StringComparer.Ordinal) { "csharp", "sql", "dart" };
 
-    public async Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken)
+    public Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken) =>
+        GetAsync(scope, projectId, periodDays, includeUsageBreakdown: true, cancellationToken);
+
+    /// <param name="includeUsageBreakdown">
+    /// Compute <see cref="DashboardStatistics.RequestsByChannel"/>, <see cref="DashboardStatistics.McpByOperation"/> and
+    /// <see cref="DashboardStatistics.SearchesPerDay"/> (reports). The overview does not show them and skips those queries (they stay empty).
+    /// </param>
+    /// <remarks>
+    /// Every figure is aggregated in the database (GROUP BY / MAX / COUNT): the rows read depend on the number of projects,
+    /// statuses, channels, operations, distinct durations and days, not on the length of the usage or indexing history.
+    /// </remarks>
+    public async Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, bool includeUsageBreakdown, CancellationToken cancellationToken)
     {
         periodDays = Math.Clamp(periodDays, 1, 365);
         var since = DateTimeOffset.UtcNow.AddDays(-periodDays);
@@ -84,7 +95,19 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
         if (projectId is not null && readable.Count == 0) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
         var ids = readable.Select(p => p.Id).ToList();
         var stats = (await reader.GetStatisticsAsync(ids, cancellationToken)).ToDictionary(s => s.ProjectId);
-        var runs = await indexingDb.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
+        // Runs of the period by project and status, and per project the latest finished run's status and last success.
+        var periodRuns = await indexingDb.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId) && r.QueuedAt >= since)
+            .GroupBy(r => new { r.ProjectId, r.Status }).Select(g => new { g.Key.ProjectId, g.Key.Status, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+        var latest = (await indexingDb.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId) && r.FinishedAt != null)
+            .GroupBy(r => r.ProjectId)
+            .Select(g => new
+            {
+                ProjectId = g.Key,
+                LastStatus = g.OrderByDescending(r => r.FinishedAt).Select(r => r.Status).First(),
+                LastSuccess = g.Where(r => r.Status == IndexRunStatus.Succeeded || r.Status == IndexRunStatus.CompletedWithErrors).Max(r => r.FinishedAt),
+            })
+            .ToListAsync(cancellationToken)).ToDictionary(l => l.ProjectId);
         var errorCounts = await indexingDb.IndexDiagnostics.AsNoTracking()
             .Where(d => ids.Contains(d.ProjectId) && d.Severity == DiagnosticSeverity.Error && d.CreatedAt >= since)
             .GroupBy(d => d.ProjectId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
@@ -92,10 +115,7 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
         var rows = readable.Select(p =>
         {
             stats.TryGetValue(p.Id, out var s);
-            var projectRuns = runs.Where(r => r.ProjectId == p.Id).ToList();
-            var lastOk = projectRuns.Where(r => r.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors)
-                .OrderByDescending(r => r.FinishedAt).FirstOrDefault();
-            var last = projectRuns.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).FirstOrDefault();
+            latest.TryGetValue(p.Id, out var last);
             var byKind = s?.DocumentsByKind ?? [];
             return new ProjectStatisticsRow
             {
@@ -107,9 +127,9 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
                 UnresolvedRelations = s?.UnresolvedRelations ?? 0, EmbeddedChunks = s?.EmbeddedChunks ?? 0,
                 EmbeddingCoverage = s is { Chunks: > 0 } ? Math.Round(100.0 * s.EmbeddedChunks / s.Chunks, 1) : 0,
                 ContentBytes = s?.ContentBytes ?? 0,
-                LastSuccessfulIndex = lastOk?.FinishedAt,
-                LastRunStatus = last?.Status.ToString(),
-                FailedRuns = projectRuns.Count(r => r.Status == IndexRunStatus.Failed && r.QueuedAt >= since),
+                LastSuccessfulIndex = last?.LastSuccess,
+                LastRunStatus = last?.LastStatus.ToString(),
+                FailedRuns = periodRuns.Where(r => r.ProjectId == p.Id && r.Status == IndexRunStatus.Failed).Sum(r => r.Count),
                 FileErrors = errorCounts.FirstOrDefault(e => e.Key == p.Id)?.Count ?? 0,
             };
         }).ToList();
@@ -125,12 +145,8 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
             var userId = scope.UserId;
             usageQuery = usageQuery.Where(u => (u.ProjectId != null && ids.Contains(u.ProjectId)) || (userId != null && u.UserId == userId));
         }
-        var usage = await usageQuery.OrderByDescending(u => u.Id).Take(200_000)
-            .Select(u => new { u.Timestamp, u.Channel, u.Operation, u.DurationMs }).ToListAsync(cancellationToken);
-        var searches = usage.Where(u => u.Operation == "search").ToList();
-        var durations = searches.Select(s => s.DurationMs).Order().ToArray();
+        var usage = await UsageAggregation.ComputeAsync(usageQuery, includeUsageBreakdown, cancellationToken);
         var storage = await reader.GetStorageInfoAsync(cancellationToken);
-        var periodRuns = runs.Where(r => r.QueuedAt >= since).ToList();
 
         return new DashboardStatistics
         {
@@ -151,19 +167,19 @@ public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb 
             RelationsByCertainty = Merge(stats.Values.Select(s => s.RelationsByCertainty)),
             EmbeddingsByModel = Merge(stats.Values.Select(s => s.EmbeddingsByModel)),
             PerProject = rows,
-            RunsInPeriod = periodRuns.Count,
-            FailedRunsInPeriod = periodRuns.Count(r => r.Status == IndexRunStatus.Failed),
+            RunsInPeriod = periodRuns.Sum(r => r.Count),
+            FailedRunsInPeriod = periodRuns.Where(r => r.Status == IndexRunStatus.Failed).Sum(r => r.Count),
             FileErrorsInPeriod = rows.Sum(r => r.FileErrors),
-            RunsByStatus = periodRuns.GroupBy(r => r.Status.ToString()).Select(g => new CountItem(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList(),
+            RunsByStatus = periodRuns.GroupBy(r => r.Status.ToString()).Select(g => new CountItem(g.Key, g.Sum(r => r.Count)))
+                .OrderByDescending(c => c.Count).ThenBy(c => c.Name, StringComparer.Ordinal).ToList(),
             LastSuccessfulIndex = rows.Max(r => r.LastSuccessfulIndex),
-            SearchRequests = searches.Count,
-            SearchAverageMs = searches.Count == 0 ? 0 : Math.Round(searches.Average(s => s.DurationMs), 1),
-            SearchP95Ms = durations.Length == 0 ? 0 : durations[Math.Min(durations.Length - 1, (int)Math.Ceiling(durations.Length * 0.95) - 1)],
-            McpRequests = usage.Count(u => u.Channel == "mcp" && u.Operation.StartsWith("tool:", StringComparison.Ordinal)),
-            McpByOperation = usage.Where(u => u.Channel == "mcp" && u.Operation.StartsWith("tool:", StringComparison.Ordinal)).GroupBy(u => u.Operation[5..]).Select(g => new CountItem(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList(),
-            RequestsByChannel = usage.GroupBy(u => u.Channel).Select(g => new CountItem(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList(),
-            SearchesPerDay = searches.GroupBy(s => DateOnly.FromDateTime(s.Timestamp.UtcDateTime))
-                .Select(g => new DailyPoint(g.Key, g.Count(), Math.Round(g.Average(x => x.DurationMs), 1))).OrderBy(p => p.Day).ToList(),
+            SearchRequests = usage.SearchRequests,
+            SearchAverageMs = usage.SearchAverageMs,
+            SearchP95Ms = usage.SearchP95Ms,
+            McpRequests = usage.McpRequests,
+            McpByOperation = usage.McpByOperation,
+            RequestsByChannel = usage.RequestsByChannel,
+            SearchesPerDay = usage.SearchesPerDay,
             DatabaseSizeBytes = storage.DatabaseSizeBytes,
             StorageProvider = storage.Provider,
             // The description names the database file/server; it is only shown to administrators.
