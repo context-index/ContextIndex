@@ -382,6 +382,8 @@ public sealed class ModelPlacementTests
         Assert.All(status.Instances, i => Assert.Equal((ModelRuntimeStates.Generating, 1, 0.5), (i.State, i.Running, i.QueueShare)));
         Assert.Equal((strategy.Id, "Test acme.replicas", (PlacementFallback?)null), (status.PlacementStrategy, status.PlacementStrategyName, status.PlacementFallback));
         Assert.Equal([("Replicas", "2")], status.PluginRows.Select(r => (r.Label, r.Value)));
+        // The model lists (chat picker) see the slots of both instances.
+        Assert.Equal(new ModelLoadState(ModelRuntimeStates.Generating, 2, 1, 2), runtime.ModelStates()[Alpha.ToString()]);
         Assert.All(status.Instances, i => Assert.Equal("Busy", Assert.Single(i.PluginRows).Label));
         await DrainAsync(first, second, third);
         Assert.Equal(1, backend.MaxRunningInstance["alpha"]);

@@ -192,6 +192,10 @@ public sealed class PlacementPluginTests : IAsyncLifetime
         // No license yet: the plugin refuses, the model loads with automatic placement and the card says why.
         var devices = $"{PlacementPluginFactory.First.StableId},{PlacementPluginFactory.Second.StableId}";
         await UseAsync(Split, new Dictionary<string, string> { ["main-share"] = "70", ["devices"] = devices });
+        // The host asks the plugin for its license first (as the Plugins page does): it reports "missing", so the core does not call it.
+        // (Without this the plugin's first check runs inside PlanAsync, which may exceed the 5 s limit on a loaded test machine: "timed-out".)
+        var reported = await plugins.RunLicenseCheckAsync(PluginId, Ct);
+        Assert.Equal(PluginLicenseStates.Missing, reported?.State);
         var unlicensed = await ReloadAsync();
         Assert.Equal(PlacementFallbackReasons.Unlicensed, unlicensed.PlacementFallback!.Reason);
         Assert.Equal("Test placement strategies", unlicensed.PlacementFallback.PluginName);

@@ -949,7 +949,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             LayersOffloaded = a?.LayersOffloaded ?? 0, TotalLayers = a?.TotalLayers ?? 0, RamBytes = entry.Estimate?.RamBytes ?? 0,
             VramBytes = a?.VramUsedBytes ?? a?.EstimatedVramBytes ?? 0, VramMeasured = a?.VramUsedBytes is not null, Threads = a?.Threads ?? DefaultThreads(),
             ContextLength = entry.ContextLength, Slots = entry.Slots, Reason = a?.UsesGpu == true ? null : a?.Reason,
-            InstanceId = entry.InstanceId, DeviceId = a?.UsesGpu == true ? entry.DeviceId : null, Pinned = entry.Target.Pinned,
+            // "Pinned" only when the model runs where it was pinned: after a fallback the device is the automatic choice.
+            InstanceId = entry.InstanceId, DeviceId = a?.UsesGpu == true ? entry.DeviceId : null, Pinned = entry.Target.Pinned && entry.Notice is null,
             Notice = entry.Notice?.Reason, NoticeDetail = entry.Notice?.Detail,
             Split = entry.Split.Select(p => new PlacementShare(p.Device.StableId, p.Device.Name, p.Ratio, (long)((a?.EstimatedVramBytes ?? 0) * p.Ratio))).ToList(),
         };

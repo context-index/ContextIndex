@@ -93,6 +93,8 @@ public sealed class LlamaCppPlacementTests : IDisposable
         var placement = await backend.LoadInstanceAsync(Load(Small, InstanceTarget.OnDevice(Igpu, pinned: true)), CancellationToken.None);
         Assert.True(placement.UsesGpu, placement.Reason);
         Assert.Equal((Rtx.Name, GpuFallbackReasons.DeviceInitFailed), (placement.DeviceName, placement.Notice));
+        // It does not run where it was pinned: not shown as pinned on the RTX.
+        Assert.False(placement.Pinned);
         Assert.Contains("890M", placement.NoticeDetail, StringComparison.Ordinal);
         Assert.Contains("automatic placement", placement.NoticeDetail, StringComparison.Ordinal);
         Assert.Equal(["Vulkan0"], runtime.Loads.Where(l => l.GpuLayers > 0).Select(l => l.Device));
