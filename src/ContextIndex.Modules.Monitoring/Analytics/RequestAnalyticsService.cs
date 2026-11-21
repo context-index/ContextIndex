@@ -97,7 +97,10 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
     /// <summary>Dimensions a project reader may group by (no per-user or per-key data).</summary>
     public static readonly IReadOnlyList<string> ProjectGroupByOptions = ["operation", "status", "statusClass", "channel", "transport"];
 
-    public async Task<RequestAnalytics> GetAsync(RequestQuery query, CancellationToken cancellationToken)
+    public async Task<RequestAnalytics> GetAsync(RequestQuery query, CancellationToken cancellationToken) =>
+        (await GetCoreAsync(query, cancellationToken)).Analytics;
+
+    private async Task<(RequestAnalytics Analytics, List<Row> Rows)> GetCoreAsync(RequestQuery query, CancellationToken cancellationToken)
     {
         var groupBy = string.IsNullOrWhiteSpace(query.GroupBy) ? "operation" : query.GroupBy.Trim();
         if (!GroupByOptions.Contains(groupBy, StringComparer.Ordinal))
@@ -106,7 +109,19 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         if (channels.Any(x => !RequestChannels.All.Contains(x))) throw new ArgumentException("channel must be one of: " + string.Join(", ", RequestChannels.All) + ".");
         var current = await settings.GetAsync(cancellationToken);
         var range = await ResolveRangeAsync(query, channels, current, cancellationToken);
-        var (rows, truncated) = await LoadAsync(range, channels, query, cancellationToken);
+        List<Row> rows;
+        var truncated = false;
+        int distinctCallers;
+        if (await IsLargeAsync(range, channels, query, cancellationToken))
+        {
+            rows = await CollapsedAsync(range, channels, query, groupBy, cancellationToken);
+            distinctCallers = await DistinctCallersAsync(range, channels, query, cancellationToken);
+        }
+        else
+        {
+            (rows, truncated) = await LoadAsync(range, channels, query, cancellationToken);
+            distinctCallers = rows.Select(r => Caller(r.Metric)).Where(k => k is not null).Distinct(StringComparer.Ordinal).Count();
+        }
         var totals = Stats(rows, range);
         var warnings = new List<string>();
         if (totals.Requests >= current.ApiErrorMinimumRequests && totals.ErrorRatePercent >= current.ApiErrorRateWarningPercent)
@@ -114,27 +129,41 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         if (totals.Requests > 0 && totals.P95Ms >= current.SlowRequestWarningMs)
             warnings.Add($"P95 latency {totals.P95Ms:0} ms is above the threshold of {current.SlowRequestWarningMs:0} ms.");
         if (truncated) warnings.Add($"More than {MaxRows} buckets matched; narrow the time range or filters for complete results.");
-        return new RequestAnalytics
+        var analytics = new RequestAnalytics
         {
             Channels = channels, Range = range.Name, From = range.From, To = range.To, ResolutionMinutes = range.ResolutionMinutes, GroupBy = groupBy,
             Totals = totals,
-            StatusCodes = rows.GroupBy(r => r.StatusCode).Select(g => new NamedCount(g.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), g.Sum(r => r.Count)))
+            StatusCodes = rows.GroupBy(r => r.Metric.StatusCode)
+                .Select(g => new NamedCount(g.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), g.Sum(r => r.Metric.Count)))
                 .OrderByDescending(s => s.Count).ToList(),
             Groups = Group(rows, groupBy, range, query.MaxGroups),
             Series = Series(rows),
-            DistinctCallers = rows.Select(Caller).Where(k => k is not null).Distinct(StringComparer.Ordinal).Count(),
+            DistinctCallers = distinctCallers,
             Warnings = warnings,
             Truncated = truncated,
         };
+        return (analytics, rows);
     }
 
     public async Task<McpAnalytics> GetMcpAsync(RequestQuery query, CancellationToken cancellationToken)
     {
-        var tools = await GetAsync(query with { Channels = [RequestChannels.Mcp], GroupBy = query.GroupBy ?? "operation" }, cancellationToken);
-        // The breakdowns read the same tier as the tool analytics.
+        // The breakdowns reuse the tool rows, so they read the same tier as the tool analytics.
+        var (tools, toolRows) = await GetCoreAsync(query with { Channels = [RequestChannels.Mcp], GroupBy = query.GroupBy ?? "operation" }, cancellationToken);
         var range = new TimeRange(tools.From, tools.To, tools.ResolutionMinutes, tools.Range);
-        var (toolRows, _) = await LoadAsync(range, [RequestChannels.Mcp], query, cancellationToken);
-        var (endpointRows, _) = await LoadAsync(range, [RequestChannels.McpHttp], query with { ProjectId = null }, cancellationToken);
+        var endpointQuery = query with { ProjectId = null };
+        var (endpointRows, _) = await IsLargeAsync(range, [RequestChannels.McpHttp], endpointQuery, cancellationToken)
+            ? (await CollapsedAsync(range, [RequestChannels.McpHttp], endpointQuery, "status", cancellationToken), false)
+            : await LoadAsync(range, [RequestChannels.McpHttp], endpointQuery, cancellationToken);
+        // A large tier was collapsed by the tool analytics' dimension: each breakdown is aggregated in the database by its own one.
+        var collapsed = toolRows.Count > 0 && toolRows[0].Collapsed;
+        async Task<List<Row>> By(string dimension) => collapsed
+            ? (await CollapsedAsync(range, [RequestChannels.Mcp], query, dimension, cancellationToken)).Where(r => r.Key is not null).ToList()
+            : toolRows;
+        var byTransport = await By("transport");
+        var byCaller = (await By("caller")).Where(r => collapsed ? !r.Key!.StartsWith("user:", StringComparison.Ordinal) : r.Metric.ClientId is not null || r.Metric.ApiKeyId is not null).ToList();
+        var byLabel = (await By("clientLabel")).Where(r => collapsed || r.Metric.ClientLabel is not null).ToList();
+        var byUser = (await By("user")).Where(r => collapsed || r.Metric.UserId is not null).ToList();
+        var byProject = (await By("project")).Where(r => collapsed || r.Metric.ProjectId is not null).ToList();
         var recentFrom = Resolution.Floor(DateTimeOffset.UtcNow.AddMinutes(-5), Resolution.Minute);
         var recent = await db.RequestMetrics.AsNoTracking()
             .Where(r => r.ResolutionMinutes == Resolution.Minute && r.BucketStart >= recentFrom
@@ -145,11 +174,11 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         {
             Tools = tools,
             Endpoint = Stats(endpointRows, range),
-            ByTransport = Group(toolRows, "transport", range, 10),
-            ByClient = Group(toolRows.Where(r => r.ClientId is not null || r.ApiKeyId is not null).ToList(), "caller", range, query.MaxGroups),
-            ByClientLabel = Group(toolRows.Where(r => r.ClientLabel is not null).ToList(), "clientLabel", range, query.MaxGroups),
-            ByUser = Group(toolRows.Where(r => r.UserId is not null).ToList(), "user", range, query.MaxGroups),
-            ByProject = Group(toolRows.Where(r => r.ProjectId is not null).ToList(), "project", range, query.MaxGroups),
+            ByTransport = Group(byTransport, "transport", range, 10),
+            ByClient = Group(byCaller, "caller", range, query.MaxGroups),
+            ByClientLabel = Group(byLabel, "clientLabel", range, query.MaxGroups),
+            ByUser = Group(byUser, "user", range, query.MaxGroups),
+            ByProject = Group(byProject, "project", range, query.MaxGroups),
             ActiveStdioSessions = recent.Where(r => r.Channel == RequestChannels.Mcp && r.Transport == "stdio").Select(r => r.Instance).Distinct().Count(),
             ActiveHttpClients = recent.Where(r => r.Transport == "http" && r.StatusCode is < 400)
                 .Select(r => r.ClientId != null ? "client:" + r.ClientId : r.ApiKeyId != null ? "key:" + r.ApiKeyId : r.UserId != null ? "user:" + r.UserId : null)
@@ -207,9 +236,11 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         return range.WithResolution(tiers[^1]);
     }
 
-    private IQueryable<RequestMetric> Filter(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query)
+    private IQueryable<RequestMetric> Filter(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query) => Filter(db, range, channels, query);
+
+    private static IQueryable<RequestMetric> Filter(IMonitoringDb source, TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query)
     {
-        var rows = db.RequestMetrics.AsNoTracking()
+        var rows = source.RequestMetrics.AsNoTracking()
             .Where(r => r.ResolutionMinutes == range.ResolutionMinutes && r.BucketStart >= range.From && r.BucketStart < range.To && channels.Contains(r.Channel));
         if (query.ProjectId is { } project) rows = rows.Where(r => r.ProjectId == project);
         if (query.UserId is { } user) rows = rows.Where(r => r.UserId == user);
@@ -222,21 +253,99 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         return rows;
     }
 
-    private async Task<(List<RequestMetric> Rows, bool Truncated)> LoadAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query,
+    /// <summary>
+    /// A stored bucket with its latency histogram parsed once (totals, groups and series merge it without parsing again); or, for a
+    /// large tier, the database aggregate of one bucket, status code and group key (<see cref="Collapsed"/>, key in <see cref="Key"/>).
+    /// </summary>
+    internal sealed record Row(RequestMetric Metric, long[] Histogram, string? Key = null, bool Collapsed = false);
+
+    /// <summary>More matching rows than <see cref="RowBudget"/>: aggregated in the database instead of loaded one by one.</summary>
+    private async Task<bool> IsLargeAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query, CancellationToken cancellationToken) =>
+        range.ResolutionMinutes >= Resolution.Hour && await Filter(range, channels, query).Take(RowBudget + 1).CountAsync(cancellationToken) > RowBudget;
+
+    /// <summary>
+    /// A large tier (many dimension combinations over a long range) aggregated in the database by bucket, status code and the one
+    /// dimension the answer is grouped by: counts and bytes are summed, the latency histograms of each aggregate are concatenated
+    /// (<c>group_concat</c> / <c>string_agg</c>) and merged here. Only a few rows per bucket reach the process, whatever the number
+    /// of callers, keys and operations; the results are the same as from the individual rows.
+    /// </summary>
+    private async Task<List<Row>> CollapsedAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query, string groupBy,
         CancellationToken cancellationToken)
     {
-        var list = await Filter(range, channels, query).OrderBy(r => r.Id).Take(MaxRows + 1).ToListAsync(cancellationToken);
-        var truncated = list.Count > MaxRows;
-        if (truncated) list.RemoveAt(list.Count - 1);
-        return (list, truncated);
+        var g = groupBy;
+        var aggregates = await Filter(range, channels, query)
+            .GroupBy(r => new
+            {
+                r.BucketStart,
+                r.StatusCode,
+                Key = g == "operation" ? r.Operation
+                    : g == "channel" ? r.Channel
+                    : g == "transport" ? r.Transport
+                    : g == "user" ? r.UserId
+                    : g == "apiKey" ? r.ApiKeyId
+                    : g == "client" ? r.ClientId
+                    : g == "clientLabel" ? r.ClientLabel
+                    : g == "caller" ? (r.ClientId != null ? "oauth-client:" + r.ClientId : r.ApiKeyId != null ? "api-key:" + r.ApiKeyId : r.UserId != null ? "user:" + r.UserId : null)
+                    : g == "project" ? r.ProjectId
+                    : g == "authMethod" ? r.AuthMethod
+                    : g == "instance" ? r.Instance
+                    : null,
+            })
+            .Select(x => new
+            {
+                x.Key.BucketStart, x.Key.StatusCode, x.Key.Key,
+                Count = x.Sum(r => r.Count), Failures = x.Sum(r => r.Failures), Timeouts = x.Sum(r => r.Timeouts), Cancellations = x.Sum(r => r.Cancellations),
+                RateLimited = x.Sum(r => r.RateLimited), AuthFailures = x.Sum(r => r.AuthFailures), DurationSumMs = x.Sum(r => r.DurationSumMs),
+                DurationMaxMs = x.Max(r => r.DurationMaxMs), RequestBytes = x.Sum(r => r.RequestBytes), ResponseBytes = x.Sum(r => r.ResponseBytes),
+                EstimatedTokens = x.Sum(r => r.EstimatedTokens), Histograms = string.Join(";", x.Select(r => r.Histogram)),
+            })
+            .ToListAsync(cancellationToken);
+        var rows = new List<Row>(aggregates.Count);
+        foreach (var a in aggregates)
+        {
+            var merged = new long[LatencyHistogram.BoundsMs.Length + 1];
+            foreach (var part in (a.Histograms ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var parsed = LatencyHistogram.Parse(part);
+                for (var i = 0; i < merged.Length; i++) merged[i] += parsed[i];
+            }
+            rows.Add(new Row(new RequestMetric
+            {
+                BucketStart = a.BucketStart, StatusCode = a.StatusCode, Count = a.Count, Failures = a.Failures, Timeouts = a.Timeouts, Cancellations = a.Cancellations,
+                RateLimited = a.RateLimited, AuthFailures = a.AuthFailures, DurationSumMs = a.DurationSumMs, DurationMaxMs = a.DurationMaxMs,
+                RequestBytes = a.RequestBytes, ResponseBytes = a.ResponseBytes, EstimatedTokens = a.EstimatedTokens,
+            }, merged, a.Key, Collapsed: true));
+        }
+        return rows;
     }
 
-    internal static RequestStats Stats(IReadOnlyCollection<RequestMetric> rows, TimeRange range)
+    /// <summary>Distinct callers (OAuth client, API key or user) of a large tier, counted in the database.</summary>
+    private Task<int> DistinctCallersAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query, CancellationToken cancellationToken) =>
+        Filter(range, channels, query)
+            .Select(r => r.ClientId != null ? "oauth-client:" + r.ClientId : r.ApiKeyId != null ? "api-key:" + r.ApiKeyId : r.UserId != null ? "user:" + r.UserId : null)
+            .Where(k => k != null).Distinct().CountAsync(cancellationToken);
+
+    /// <summary>The matching rows in index order (no sort by id), each histogram parsed once.</summary>
+    private async Task<(List<Row> Rows, bool Truncated)> LoadAsync(TimeRange range, IReadOnlyCollection<string> channels, RequestQuery query,
+        CancellationToken cancellationToken)
+    {
+        var list = await Filter(range, channels, query).Take(MaxRows + 1).ToListAsync(cancellationToken);
+        var truncated = list.Count > MaxRows;
+        if (truncated) list.RemoveAt(list.Count - 1);
+        var rows = new List<Row>(list.Count);
+        foreach (var metric in list) rows.Add(new Row(metric, LatencyHistogram.Parse(metric.Histogram)));
+        return (rows, truncated);
+    }
+
+    internal static RequestStats Stats(IReadOnlyCollection<RequestMetric> rows, TimeRange range) =>
+        Stats(rows.Select(r => new Row(r, LatencyHistogram.Parse(r.Histogram))).ToList(), range);
+
+    internal static RequestStats Stats(IReadOnlyCollection<Row> parsed, TimeRange range)
     {
         var histogram = new LatencyHistogram();
         long count = 0, failures = 0, timeouts = 0, cancellations = 0, rateLimited = 0, authFailures = 0, requestBytes = 0, responseBytes = 0, tokens = 0;
         double durationSum = 0;
-        foreach (var r in rows)
+        foreach (var (r, buckets, _, _) in parsed)
         {
             count += r.Count;
             failures += r.Failures;
@@ -248,7 +357,7 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
             responseBytes += r.ResponseBytes;
             tokens += r.EstimatedTokens;
             durationSum += r.DurationSumMs;
-            histogram.Merge(r.Histogram, r.DurationMaxMs);
+            histogram.Merge(buckets, r.DurationMaxMs);
         }
         return new RequestStats
         {
@@ -273,20 +382,28 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         };
     }
 
-    private static IReadOnlyList<RequestGroup> Group(List<RequestMetric> rows, string groupBy, TimeRange range, int maxGroups) =>
-        rows.GroupBy(r => KeyOf(r, groupBy) ?? "(none)", StringComparer.Ordinal)
+    private static IReadOnlyList<RequestGroup> Group(List<Row> rows, string groupBy, TimeRange range, int maxGroups) =>
+        rows.GroupBy(r => (r.Collapsed && groupBy is not ("status" or "statusClass") ? r.Key : KeyOf(r.Metric, groupBy)) ?? "(none)", StringComparer.Ordinal)
             .Select(g => new RequestGroup(g.Key, Stats(g.ToList(), range)))
             .OrderByDescending(g => g.Stats.Requests).ThenBy(g => g.Key, StringComparer.Ordinal)
             .Take(Math.Clamp(maxGroups, 1, 1000)).ToList();
 
-    private static IReadOnlyList<RequestTimePoint> Series(List<RequestMetric> rows) =>
-        rows.GroupBy(r => r.BucketStart).OrderBy(g => g.Key).Select(g =>
+    private static IReadOnlyList<RequestTimePoint> Series(List<Row> rows) =>
+        rows.GroupBy(r => r.Metric.BucketStart).OrderBy(g => g.Key).Select(g =>
         {
             var histogram = new LatencyHistogram();
-            foreach (var r in g) histogram.Merge(r.Histogram, r.DurationMaxMs);
-            var count = g.Sum(r => r.Count);
-            return new RequestTimePoint(g.Key, count, g.Sum(r => r.Failures), g.Sum(r => r.RateLimited), g.Sum(r => r.AuthFailures),
-                count == 0 ? 0 : Math.Round(g.Sum(r => r.DurationSumMs) / count, 1), histogram.Percentile(95));
+            long count = 0, failures = 0, rateLimited = 0, authFailures = 0;
+            double duration = 0;
+            foreach (var (r, buckets, _, _) in g)
+            {
+                histogram.Merge(buckets, r.DurationMaxMs);
+                count += r.Count;
+                failures += r.Failures;
+                rateLimited += r.RateLimited;
+                authFailures += r.AuthFailures;
+                duration += r.DurationSumMs;
+            }
+            return new RequestTimePoint(g.Key, count, failures, rateLimited, authFailures, count == 0 ? 0 : Math.Round(duration / count, 1), histogram.Percentile(95));
         }).ToList();
 
     private static string? KeyOf(RequestMetric r, string groupBy) => groupBy switch

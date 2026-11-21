@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace ContextIndex.Infrastructure.PostgreSql.Migrations
+namespace ContextIndex.Infrastructure.Sqlite.Migrations
 {
     /// <inheritdoc />
     public partial class MonitoringRollups : Migration
@@ -13,13 +13,22 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
             migrationBuilder.AddColumn<double>(
                 name: "P95",
                 table: "ci_metric_samples",
-                type: "double precision",
+                type: "REAL",
                 nullable: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ci_usage_events_search_quality",
+                table: "ci_usage_events",
+                columns: new[] { "Operation", "Timestamp", "Channel", "Mode", "Success", "ResultCount", "LowConfidence", "Degraded", "DurationMs" });
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropIndex(
+                name: "IX_ci_usage_events_search_quality",
+                table: "ci_usage_events");
+
             migrationBuilder.DropColumn(
                 name: "P95",
                 table: "ci_metric_samples");

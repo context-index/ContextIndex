@@ -21,7 +21,7 @@ public sealed record RetentionItem
     public bool Measured { get; init; }
     /// <summary>Where the retention is edited when it is not a monitoring setting (application-relative URL).</summary>
     public string? SettingsUrl { get; init; }
-    /// <summary>Rows currently stored.</summary>
+    /// <summary>Rows written in the last 7 days (the basis of <see cref="RowsPerDay"/>).</summary>
     public long Rows { get; init; }
 
     /// <summary>Estimated size when <paramref name="days"/> days are kept (0 or less: unlimited, null).</summary>
@@ -108,7 +108,8 @@ public sealed class StorageEstimateService(IMonitoringDb db, IMonitoringSettings
         });
 
         var runs = await RateAsync(db.IndexRuns.Select(r => r.QueuedAt), at, 0, cancellationToken);
-        var diagnostics = await db.IndexDiagnostics.LongCountAsync(cancellationToken);
+        var diagnosticsSince = at - Window;
+        var diagnostics = await db.IndexDiagnostics.Where(d => d.CreatedAt >= diagnosticsSince).LongCountAsync(cancellationToken);
         var perRun = runs.Rows == 0 ? 0 : Math.Min(diagnostics / (double)runs.Rows, 10_000);
         items.Add(new RetentionItem
         {
@@ -141,11 +142,11 @@ public sealed class StorageEstimateService(IMonitoringDb db, IMonitoringSettings
     public static async Task<(double Rate, long Rows, bool Measured)> RateAsync(IQueryable<DateTimeOffset> timestamps, DateTimeOffset now, int bucketMinutes,
         CancellationToken cancellationToken)
     {
+        // Only the last 7 days are counted (an index range): counting a table of years would make the settings page slow.
         var since = now - Window;
-        var total = await timestamps.LongCountAsync(cancellationToken);
-        if (total == 0) return (0, 0, false);
         var recent = await timestamps.Where(t => t >= since).LongCountAsync(cancellationToken);
-        if (recent == 0) return (0, total, true);
+        if (recent == 0) return (0, 0, await timestamps.AnyAsync(cancellationToken));
+        var total = recent;
         var oldest = await timestamps.Where(t => t >= since).MinAsync(cancellationToken);
         // A day bucket counts for a whole day (its rows describe it); a fresh install spans at least one hour.
         var span = now - oldest;
