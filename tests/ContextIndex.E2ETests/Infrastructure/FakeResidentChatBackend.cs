@@ -46,10 +46,27 @@ public sealed class FakeResidentChatBackend : IChatBackend, IResidentModelBacken
     public Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken) =>
         LoadInstanceAsync(new ModelInstanceLoad(model, ModelInstances.Default, settings, slots, InstanceTarget.Automatic), cancellationToken);
 
+    /// <summary>How long a load takes (150 ms by default).</summary>
+    public TimeSpan LoadDuration { get; set; } = TimeSpan.FromMilliseconds(150);
+    /// <summary>The load reports llama.cpp-like progress: alpha offloads to its "GPU", beta reads on the "CPU" (ticks every 40 ms); false: none.</summary>
+    public bool ReportProgress { get; set; }
+
     /// <summary>A model pinned to the CPU runs there (the placement says it is the pin); other targets use the model's usual device.</summary>
     public async Task<ModelPlacement> LoadInstanceAsync(ModelInstanceLoad load, CancellationToken cancellationToken)
     {
-        await Task.Delay(150, cancellationToken);
+        if (ReportProgress && load.Progress is { } progress)
+        {
+            progress.Phase(load.Model.Name == "alpha" ? ModelLoadPhases.Offloading : ModelLoadPhases.Reading);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (watch.Elapsed < LoadDuration)
+            {
+                await Task.Delay(40, cancellationToken);
+                if (!progress.Report(Math.Min(1, watch.Elapsed / LoadDuration))) throw new OperationCanceledException(cancellationToken);
+            }
+            progress.Phase(ModelLoadPhases.CreatingContext);
+            await Task.Delay(100, cancellationToken);
+        }
+        else await Task.Delay(LoadDuration, cancellationToken);
         lock (sync)
         {
             loaded.Add(load.Model.Name);

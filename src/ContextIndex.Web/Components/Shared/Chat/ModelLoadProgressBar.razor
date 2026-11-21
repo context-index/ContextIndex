@@ -1,0 +1,67 @@
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* The progress of a model load (chat answer, "Loaded models" panel): the percent, the phase, "estimated" when llama.cpp reported no progress,
+   the remaining time, and the design system's ProgressBar (role progressbar, aria-valuenow, aria-valuetext with the same words). Screen
+   readers hear the load only at 25, 50, 75 and 100 % (a polite live region), not at every update. The bar's width eases; reduced motion
+   removes the easing and the stripes of an estimate. Numbers stay left to right in Arabic. *@
+<div class="ci-load @(Compact ? "ci-load-compact" : null) @Class" data-testid="@TestId" data-phase="@Progress.Phase" data-percent="@Progress.Percent"
+     data-estimated="@(Progress.Estimated ? "true" : "false")">
+    <div class="ci-load-head">
+        <span class="ci-load-percent" data-testid="@($"{TestId}-percent")"><bdi>@PercentText(Progress.Percent)</bdi></span>
+        @if (!Compact)
+        {
+            <span class="ci-load-phase" data-testid="@($"{TestId}-phase")">@PhaseText</span>
+        }
+        @if (Progress.Estimated)
+        {
+            <span class="ci-load-estimated" title="@L["ModelLoadEstimatedHint"]" data-testid="@($"{TestId}-estimated")">@L["ModelLoadEstimated"]</span>
+        }
+        @if (!Compact && RemainingText is { } remaining)
+        {
+            <span class="ci-load-remaining" data-testid="@($"{TestId}-remaining")">@remaining</span>
+        }
+    </div>
+    <ProgressBar Value="@Progress.Percent" Label="@Label" ValueText="@ValueText" Size="ControlSize.Small" Animated="@(Progress.Estimated)" TestId="@($"{TestId}-bar")" />
+    @if (Announce)
+    {
+        <span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="@($"{TestId}-announce")">@announcement</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ModelLoadProgress Progress { get; set; } = null!;
+    /// <summary>The model's name for the bar's accessible label ("Loading Qwen3 1.7B").</summary>
+    [Parameter] public string? ModelName { get; set; }
+    /// <summary>Percent and bar only (an instance row).</summary>
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>Announce 25, 50, 75 and 100 % to screen readers.</summary>
+    [Parameter] public bool Announce { get; set; } = true;
+    [Parameter] public string TestId { get; set; } = "model-load-progress";
+    [Parameter] public string? Class { get; set; }
+
+    private int milestone;
+    private string? announcement;
+
+    protected override void OnParametersSet()
+    {
+        var reached = Progress.Phase == ModelLoadPhases.Ready || Progress.Percent >= 100 ? 100 : Progress.Percent / 25 * 25;
+        if (reached <= milestone) return;
+        milestone = reached;
+        announcement = reached == 100 ? L["ModelLoadAnnounceDone"].Value : L["ModelLoadAnnounce", PercentText(reached)].Value;
+    }
+
+    private string PercentText(int percent) => L["ModelLoadPercent", percent].Value;
+
+    private string PhaseText => L["ModelLoadPhase_" + Progress.Phase.Replace('-', '_')].Value;
+
+    private string Label => string.IsNullOrEmpty(ModelName) ? L["ModelLoadLabel"].Value : L["ModelLoadLabelNamed", ModelName].Value;
+
+    private string? RemainingText => Progress.Phase is ModelLoadPhases.Ready or ModelLoadPhases.Queued || Progress.RemainingSeconds is not { } seconds ? null
+        : seconds < 60 ? L["ModelLoadRemainingSeconds", Math.Max(1, (int)Math.Ceiling(seconds))].Value
+        : L["ModelLoadRemainingMinutes", (int)Math.Ceiling(seconds / 60)].Value;
+
+    private string ValueText => string.Join(", ", new[]
+    {
+        PercentText(Progress.Percent), PhaseText, Progress.Estimated ? L["ModelLoadEstimated"].Value : null, RemainingText,
+    }.Where(t => !string.IsNullOrEmpty(t)));
+}

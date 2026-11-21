@@ -1,0 +1,11 @@
+/* A model load: "42 %  Reading the model file  estimated  about 3 s left" over a small bar; wraps on phones, mirrors in Arabic. */
+.ci-load { display: grid; gap: 4px; max-width: 32rem; margin: 6px 0 2px; }
+.ci-load-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: var(--ci-text-sm); color: var(--ci-text-2); }
+.ci-load-percent { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ci-text); min-width: 3.2em; }
+.ci-load-estimated { font-size: var(--ci-text-xs); padding: 0 6px; border: 1px dashed var(--ci-border-strong, var(--ci-border)); border-radius: 99px; color: var(--ci-text-muted); }
+.ci-load-remaining { color: var(--ci-text-muted); font-variant-numeric: tabular-nums; }
+.ci-load-compact { margin: 0; gap: 2px; min-width: 7rem; max-width: 12rem; }
+.ci-load-compact .ci-load-head { font-size: var(--ci-text-xs); }
+@media (max-width: 640px) {
+    .ci-load { max-width: none; }
+}

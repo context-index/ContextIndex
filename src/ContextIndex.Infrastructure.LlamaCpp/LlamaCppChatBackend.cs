@@ -237,7 +237,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// target, else automatic).
     /// </remarks>
     private async Task<Entry> AcquireAsync(InstalledChatModel model, ChatSettings settings, int? slots, GenerationStats stats, CancellationToken cancellationToken,
-        string instanceId = ModelInstances.Default, InstanceTarget? target = null)
+        string instanceId = ModelInstances.Default, InstanceTarget? target = null, IModelLoadProgress? progress = null)
     {
         var key = LoadKey(settings);
         var id = EntryKey(model.Id, instanceId);
@@ -251,6 +251,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 return fast;
             }
         }
+        // Loads run one at a time: a load that waits for another model's says so.
+        if (progress is not null && loadLock.CurrentCount == 0) progress.Phase(ModelLoadPhases.Queued);
         await loadLock.WaitAsync(cancellationToken);
         try
         {
@@ -264,6 +266,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 }
                 if (existing is not null) RemoveLocked(existing);
             }
+            progress?.Phase(ModelLoadPhases.Reading);
             existing?.Session.Dispose();
             var count = Math.Max(1, slots ?? existing?.Slots ?? 1);
             var estimate = EstimateBytes(model, settings.ContextLength, count);
@@ -271,7 +274,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
                     $"about {Gb(estimate)} of memory needed, {Gb(AvailableMemoryBytes)} available"));
             var stopwatch = Stopwatch.StartNew();
-            var entry = await LoadCoreAsync(model, settings, count, target ?? existing?.Target ?? InstanceTarget.Automatic, instanceId, cancellationToken);
+            var entry = await LoadCoreAsync(model, settings, count, target ?? existing?.Target ?? InstanceTarget.Automatic, instanceId, progress, cancellationToken);
             entry.LastLoadMs = lastLoadMs = (int)stopwatch.ElapsedMilliseconds;
             stats.LoadMs = entry.LastLoadMs.Value;
             logger.LogInformation("Chat model {Model} (instance {Instance}, {Target}) loaded in {Ms} ms ({Native}; {Backend}{Device}, {Layers} of {Total} layers on the GPU, {Threads} threads, {Slots} parallel{Reason}{Notice})",
@@ -307,11 +310,12 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// without memory, failing its load or self-test - falls back to the automatic placement with the reason (<see cref="Entry.Notice"/>).
     /// A layer split loads on all its GPUs or fails (the shared runtime then loads the automatic placement).
     /// </summary>
-    private async Task<Entry> LoadCoreAsync(InstalledChatModel model, ChatSettings settings, int slots, InstanceTarget target, string instanceId, CancellationToken cancellationToken)
+    private async Task<Entry> LoadCoreAsync(InstalledChatModel model, ChatSettings settings, int slots, InstanceTarget target, string instanceId, IModelLoadProgress? progress,
+        CancellationToken cancellationToken)
     {
         // Every parallel chat has its own key/value cache: the GPU must hold the cache of all of them.
         var shape = WithSlots(Shape(model, settings.ContextLength), slots);
-        if (target.IsSplit) return await LoadSplitAsync(model, settings, slots, target, instanceId, shape, cancellationToken);
+        if (target.IsSplit) return await LoadSplitAsync(model, settings, slots, target, instanceId, shape, progress, cancellationToken);
         var choice = target.Choice;
         var wanted = choice?.Device;
         (string Reason, string Detail)? notice = null;
@@ -324,16 +328,18 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             (next, probed) = await PlanAsync(settings, shape, null, excluded, model.Id, cancellationToken);
         }
         var native = EnsureNative(model, next, probed);
-        var attempt = await TryGpuAsync(model, settings, shape, next, probed, native, cancellationToken);
+        var attempt = await TryGpuAsync(model, settings, shape, next, probed, native, progress, cancellationToken);
         if (wanted is not null && notice is null && attempt.Session is null)
         {
             // The pinned GPU failed after planning (llama.cpp did not initialize it, its load or self-test failed): automatic placement instead.
             notice = (attempt.Plan.Reason ?? GpuFallbackReasons.LoadFailed, PinDetail(wanted, attempt.Plan));
             excluded.Add(wanted.StableId);
             (next, probed) = await PlanAsync(settings, shape, null, excluded, model.Id, cancellationToken);
-            attempt = await TryGpuAsync(model, settings, shape, next, probed, native, cancellationToken);
+            attempt = await TryGpuAsync(model, settings, shape, next, probed, native, progress, cancellationToken);
         }
-        var session = attempt.Session ?? await LoadOnCpuAsync(model, cancellationToken);
+        var session = attempt.Session ?? await LoadOnCpuAsync(model, progress, cancellationToken);
+        // The weights are in: the placement is completed (video memory measured) before the first answer creates its context.
+        progress?.Phase(ModelLoadPhases.CreatingContext);
         var entry = new Entry
         {
             Model = model, InstanceId = instanceId, Target = target, Session = session, SettingsKey = LoadKey(settings), Slots = slots, LoadedAt = DateTimeOffset.UtcNow,
@@ -376,7 +382,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
 
     /// <summary>The GPU part of a load: the ggml device, the refined plan, the load and the self-test; a failure returns no session and the CPU plan with the reason.</summary>
     private async Task<GpuAttempt> TryGpuAsync(InstalledChatModel model, ChatSettings settings, ModelShape shape, GpuPlan next, GpuProbeResult? probed, LlamaNativeInfo native,
-        CancellationToken cancellationToken)
+        IModelLoadProgress? progress, CancellationToken cancellationToken)
     {
         LlamaDevice? target = null;
         long? free = null;
@@ -417,10 +423,13 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             else
             {
                 ILlamaModel? onGpu = null;
+                // The first load on this device runs the self-test after the weights: the bar leaves room for it.
+                if (known is null) progress?.ExpectSelfTest();
+                progress?.Phase(ModelLoadPhases.Offloading);
                 guard.Begin("load");
                 try
                 {
-                    onGpu = await runtime.LoadAsync(new LlamaLoadOptions(model.FilePath, next.GpuLayers, target.Name), logger, cancellationToken);
+                    onGpu = await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, next.GpuLayers, target.Name), progress, cancellationToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -442,7 +451,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 }
                 if (onGpu is not null)
                 {
-                    selfTest = known ?? await SelfTestAsync(onGpu, model, next, settings, cancellationToken);
+                    selfTest = known ?? await SelfTestAsync(onGpu, model, next, settings, progress, cancellationToken);
                     if (known is null) selfTests.Save(key, selfTest);
                     if (!selfTest.Passed)
                     {
@@ -468,7 +477,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// between the GPUs goes through host memory - so a split only pays off when the model does not fit one GPU.
     /// </summary>
     private async Task<Entry> LoadSplitAsync(InstalledChatModel model, ChatSettings settings, int slots, InstanceTarget target, string instanceId, ModelShape shape,
-        CancellationToken cancellationToken)
+        IModelLoadProgress? progress, CancellationToken cancellationToken)
     {
         if (ShortCircuit(settings) is { } reason)
             throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
@@ -495,11 +504,12 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
         var main = Math.Max(0, parts.FindIndex(p => p.Device.StableId == target.Main?.StableId));
         ILlamaModel session;
+        progress?.Phase(ModelLoadPhases.Offloading);
         guard.Begin("load");
         try
         {
-            session = await runtime.LoadAsync(new LlamaLoadOptions(model.FilePath, plan.GpuLayers, parts[main].Ggml.Name, parts.Select(p => p.Ggml.Name).ToList(), main,
-                parts.Select(p => (float)p.Ratio).ToList()), logger, cancellationToken);
+            session = await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, plan.GpuLayers, parts[main].Ggml.Name, parts.Select(p => p.Ggml.Name).ToList(), main,
+                parts.Select(p => (float)p.Ratio).ToList()), progress, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -510,6 +520,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         {
             guard.Complete();
         }
+        progress?.Phase(ModelLoadPhases.CreatingContext);
         var entry = new Entry
         {
             Model = model, InstanceId = instanceId, Target = target, Session = session, SettingsKey = LoadKey(settings), Slots = slots, LoadedAt = DateTimeOffset.UtcNow,
@@ -607,8 +618,12 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// A short greedy generation on the GPU and then on the CPU (the same weights loaded a second time, memory-mapped): the GPU is kept unless
     /// it failed or generated clearly slower (<see cref="GpuSelfTest.Tolerance"/>). A CPU measurement that fails keeps the working GPU.
     /// </summary>
-    private async Task<GpuSelfTest> SelfTestAsync(ILlamaModel onGpu, InstalledChatModel model, GpuPlan next, ChatSettings settings, CancellationToken cancellationToken)
+    private async Task<GpuSelfTest> SelfTestAsync(ILlamaModel onGpu, InstalledChatModel model, GpuPlan next, ChatSettings settings, IModelLoadProgress? progress,
+        CancellationToken cancellationToken)
     {
+        // Its own phase of the load: the GPU answer (0-45 %), the CPU copy of the weights (45-70 %) and the CPU answer (70-100 %).
+        progress?.ExpectSelfTest();
+        progress?.Phase(ModelLoadPhases.SelfTest);
         var device = next.Device?.Name ?? "GPU";
         var messages = new List<ChatPromptMessage> { new(ChatPromptMessage.User, SelfTestQuestion) };
         var request = new GenerationRequest
@@ -620,7 +635,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         guard.Begin("self-test");
         try
         {
-            gpuSpeed = await MeasureAsync(onGpu, messages, request, new LlamaGenerateOptions(1024, next.Threads, true), cancellationToken);
+            gpuSpeed = await MeasureAsync(onGpu, messages, request, new LlamaGenerateOptions(1024, next.Threads, true), cancellationToken,
+                count => progress?.Report(0.45 * Math.Min(1, count / (double)SelfTestTokens)));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -637,8 +653,10 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         double cpuSpeed = 0;
         try
         {
-            using var onCpu = await runtime.LoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), logger, cancellationToken);
-            cpuSpeed = await MeasureAsync(onCpu, messages, request, new LlamaGenerateOptions(1024, GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), false), cancellationToken);
+            using var onCpu = await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), progress is null ? null : new ScaledLoadProgress(progress, 0.45, 0.25),
+                cancellationToken);
+            cpuSpeed = await MeasureAsync(onCpu, messages, request, new LlamaGenerateOptions(1024, GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), false), cancellationToken,
+                count => progress?.Report(0.7 + 0.3 * Math.Min(1, count / (double)SelfTestTokens)));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -652,7 +670,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
 
     /// <summary>Generated tokens per second after the first token (the first one includes the prompt), measured with <see cref="time"/>.</summary>
     private async Task<double> MeasureAsync(ILlamaModel model, IReadOnlyList<ChatPromptMessage> messages, GenerationRequest request, LlamaGenerateOptions generate,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, Action<int>? onToken = null)
     {
         var prompt = model.ApplyTemplate(messages);
         var stats = new GenerationStats();
@@ -662,6 +680,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         await foreach (var _ in model.GenerateAsync(prompt, generate, request, stats, cancellationToken))
         {
             count++;
+            onToken?.Invoke(count);
             if (first < 0) first = time.GetElapsedTime(started).TotalSeconds;
         }
         var elapsed = time.GetElapsedTime(started).TotalSeconds;
@@ -669,11 +688,28 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         return elapsed > 0 ? count / elapsed : 0;
     }
 
-    private async Task<ILlamaModel> LoadOnCpuAsync(InstalledChatModel model, CancellationToken cancellationToken)
+    /// <summary>
+    /// A native load with llama.cpp's progress. A load the progress callback stopped (it returns false once the load is cancelled) fails in
+    /// LLamaSharp with a load error: it is reported as the cancellation it is, never as a failing GPU or a damaged file.
+    /// </summary>
+    private async Task<ILlamaModel> NativeLoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, CancellationToken cancellationToken)
     {
         try
         {
-            return await runtime.LoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), logger, cancellationToken);
+            return await runtime.LoadAsync(options, progress, logger, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException && (cancellationToken.IsCancellationRequested || progress?.CancellationToken.IsCancellationRequested == true))
+        {
+            throw new OperationCanceledException("Loading the model was cancelled.", ex, cancellationToken);
+        }
+    }
+
+    private async Task<ILlamaModel> LoadOnCpuAsync(InstalledChatModel model, IModelLoadProgress? progress, CancellationToken cancellationToken)
+    {
+        progress?.Phase(ModelLoadPhases.Reading);
+        try
+        {
+            return await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), progress, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -838,7 +874,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             entry.Session.Dispose();
             var native = runtime.Native!;
             var cpu = Cpu(entry.Plan ?? new GpuPlan { Backend = GpuBackends.Cpu }, settings, reason, detail);
-            var session = await LoadOnCpuAsync(model, cancellationToken);
+            var session = await LoadOnCpuAsync(model, null, cancellationToken);
             entry.Session = session;
             entry.SettingsKey = LoadKey(settings);
             entry.LoadedAt = DateTimeOffset.UtcNow;
@@ -864,7 +900,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     {
         var installed = store.Find(load.Model.Name)
                         ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelNotInstalled, load.Model));
-        var entry = await AcquireAsync(installed, load.Settings, Math.Max(1, load.Slots), new GenerationStats(), cancellationToken, load.InstanceId, load.Target);
+        var entry = await AcquireAsync(installed, load.Settings, Math.Max(1, load.Slots), new GenerationStats(), cancellationToken, load.InstanceId, load.Target, load.Progress);
         Release(entry);
         return PlacementOf(entry);
     }

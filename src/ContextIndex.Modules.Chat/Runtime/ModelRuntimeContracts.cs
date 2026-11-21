@@ -60,7 +60,11 @@ public interface IResidentModelBackend
 }
 
 /// <summary>One instance to load: the model, its id, the settings, its parallel chats and its target.</summary>
-public sealed record ModelInstanceLoad(ChatModelRef Model, string InstanceId, ChatSettings Settings, int Slots, InstanceTarget Target);
+public sealed record ModelInstanceLoad(ChatModelRef Model, string InstanceId, ChatSettings Settings, int Slots, InstanceTarget Target)
+{
+    /// <summary>Where the backend reports the load's phases and llama.cpp's progress (null: nobody listens).</summary>
+    public IModelLoadProgress? Progress { get; init; }
+}
 
 /// <summary>Estimated memory of a model: system memory, video memory, and the share of one parallel chat (cache + buffers).</summary>
 public sealed record ModelMemoryEstimate(long RamBytes, long VramBytes, long SlotBytes, int Slots)
@@ -196,6 +200,8 @@ public sealed record ModelInstanceStatus
     public double? LastTokensPerSecond { get; init; }
     public int? LastLoadMs { get; init; }
     public string? LastError { get; init; }
+    /// <summary>The load in progress (phase, percent, estimated, elapsed and remaining time); null when the instance is not loading.</summary>
+    public ModelLoadProgress? LoadProgress { get; init; }
     /// <summary>Rows a placement plugin adds for this instance.</summary>
     public IReadOnlyList<PlacementStatusItem> PluginRows { get; init; } = [];
     public IReadOnlyList<ModelRuntimeEvent> Events { get; init; } = [];
@@ -249,6 +255,8 @@ public sealed record ModelRuntimeStatus
     public bool ReloadPending { get; init; }
     public bool IsDefault { get; init; }
     public string? LastError { get; init; }
+    /// <summary>The load in progress, all instances together (also while it waits for room: phase <c>queued</c>); null when it is not loading.</summary>
+    public ModelLoadProgress? LoadProgress { get; init; }
     public IReadOnlyList<ModelRuntimeEvent> Events { get; init; } = [];
     /// <summary>The model's own device setting (<see cref="ModelRuntimeOverride.Device"/>): null (automatic), <c>cpu</c> or <c>gpu:&lt;id&gt;</c>.</summary>
     public string? DevicePin { get; init; }
@@ -336,6 +344,8 @@ public sealed record ModelLoadState(string State, int Running, int Queued, int M
     public int ServerRunning { get; init; }
     /// <summary>Answers at the same time on the whole server (<see cref="ChatSettings.MaxConcurrentGenerations"/>).</summary>
     public int ServerMaxConcurrent { get; init; }
+    /// <summary>The load in progress (phase, percent, estimated, elapsed and remaining time; no names or questions); null when it is not loading.</summary>
+    public ModelLoadProgress? LoadProgress { get; init; }
 }
 
 /// <summary>A model the user can switch to when the chosen one cannot answer now.</summary>
@@ -362,6 +372,12 @@ public sealed record GenerationProgress(Func<int, Task>? Queued = null, Func<Tas
     public Func<QueueStatus, Task>? QueueChanged { get; init; }
     /// <summary>Called when the model is loaded for this question, with the reason it was not loaded (unloaded by energy saving, ...).</summary>
     public Func<ModelLoadInfo, Task>? LoadingBecause { get; init; }
+    /// <summary>
+    /// Called while the model this question needs is loaded (by this question or another one): whenever the phase, the percent or the
+    /// remaining time change (at most a few times a second), and once with <see cref="ModelLoadPhases.Ready"/> when this question's load is
+    /// done. Never called concurrently.
+    /// </summary>
+    public Func<ModelLoadProgress, Task>? LoadProgressChanged { get; init; }
 }
 
 /// <summary>A question waiting for a free chat slot.</summary>

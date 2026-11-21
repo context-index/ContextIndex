@@ -771,6 +771,10 @@ public sealed class ChatService(
                                                        _ => null,
                                                    },
                                                }, generation.Token).AsTask(),
+                                               LoadProgressChanged = load => channel.Writer.WriteAsync(new ChatStreamEvent
+                                               {
+                                                   Type = ChatStreamEventTypes.LoadProgress, ConversationId = conversationId, Model = modelText, LoadProgress = load,
+                                               }, generation.Token).AsTask(),
                                            },
                                            generation.Token))
                         {
