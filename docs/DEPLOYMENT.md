@@ -94,9 +94,11 @@ Start `src/ContextIndex.AppHost`:
 - **Aspire (SQLite)** — web host + Aspire dashboard (traces, logs, metrics). No Docker required.
 - **Aspire (PostgreSQL + pgvector, requires Docker)** — additionally starts a `pgvector/pgvector:pg17` container and wires the connection.
 
-The AppHost uses the Aspire CLI bundle (orchestrator + dashboard) pinned to the AppHost SDK version
-(`AspireUseCliBundle=true`, `AspireCliInvocationMode=DnxPinned`): on first run `dotnet dnx` fetches the matching
-`aspire.cli` package from NuGet and caches it under `~/.aspire`. No global Aspire CLI installation is required.
+The AppHost is a plain `Microsoft.NET.Sdk` project (Aspire 17; the `Aspire.AppHost.Sdk` is obsolete) that registers the web
+host by path (`AddDotnetProject`, package `Aspire.Hosting.Dotnet`) and builds it when it starts. It uses the Aspire CLI bundle
+(orchestrator + dashboard) pinned to the `Aspire.Hosting.AppHost` package version (`AspireUseCliBundle=true`,
+`AspireCliInvocationMode=DnxPinned`): on first run `dotnet dnx` fetches the matching `aspire.cli` package from NuGet and caches it
+under `~/.aspire`. No global Aspire CLI installation is required.
 
 ## Central team server
 

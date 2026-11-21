@@ -3,7 +3,8 @@
 //  - "postgres" profile (ContextIndex:UsePostgres=true): adds a PostgreSQL + pgvector container (requires Docker/Podman).
 var builder = DistributedApplication.CreateBuilder(args);
 
-var web = builder.AddProject<Projects.ContextIndex_Web>("contextindex")
+// Registered by path (Aspire 17, Aspire.Hosting.Dotnet); the AppHost builds the web host when it starts.
+var web = builder.AddDotnetProject("contextindex", Path.Combine(builder.AppHostDirectory, "..", "ContextIndex.Web", "ContextIndex.Web.csproj"))
     .WithEnvironment("ContextIndex__DataDirectory", Path.Combine(builder.AppHostDirectory, ".data"));
 
 if (string.Equals(builder.Configuration["ContextIndex:UsePostgres"], "true", StringComparison.OrdinalIgnoreCase))
