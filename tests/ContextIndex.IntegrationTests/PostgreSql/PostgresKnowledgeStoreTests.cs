@@ -421,6 +421,51 @@ public sealed class PostgresKnowledgeStoreTests(PostgresTestDatabase database) :
     }
 
     [PostgresFact]
+    public async Task Statistics_are_cached_until_the_knowledge_or_its_embeddings_change()
+    {
+        await using var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var model = NewModel();
+        var source = Guid.NewGuid();
+        await store.UpsertDocumentAsync(Document(project, source, "a.md", [("cached one", "c1"), ("cached two", "c2")]), Ct);
+        var first = (await store.GetStatisticsAsync([project], Ct))[0];
+        var computed = store.StatisticsComputations;
+        // Repeated page loads are served from the cache.
+        for (var i = 0; i < 3; i++) Assert.Equal(first, (await store.GetStatisticsAsync([project], Ct))[0]);
+        Assert.Equal(computed, store.StatisticsComputations);
+        // A new embedding (no generation bump) and a document write both invalidate it.
+        await store.StoreEmbeddingsAsync(project, model, Dimensions, [("c1", Unit(0))], Ct);
+        Assert.Equal(1, (await store.GetStatisticsAsync([project], Ct))[0].EmbeddedChunks);
+        await store.UpsertDocumentAsync(Document(project, source, "b.md", [("cached three", "c3")]), Ct);
+        Assert.Equal(3, (await store.GetStatisticsAsync([project], Ct))[0].Chunks);
+        Assert.Equal(computed + 2, store.StatisticsComputations);
+    }
+
+    /// <summary>
+    /// IDF-weighted keyword ranking: a chunk with the rare query terms beats chunks that repeat a frequent one. Plain
+    /// ts_rank_cd over the OR of all terms ranked the "the"-heavy chunks first.
+    /// </summary>
+    [PostgresFact]
+    public async Task Keyword_search_weights_rare_terms_above_frequent_ones()
+    {
+        await using var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var source = Guid.NewGuid();
+        for (var i = 0; i < 30; i++)
+            await store.UpsertDocumentAsync(Document(project, source, $"filler{i:D2}.md",
+                [($"the the the the the of the of the check {i} the of the", $"f{i}")]), Ct);
+        var target = await store.UpsertDocumentAsync(Document(project, source, "mrz.md",
+            [("the passport mrz check digits are validated here", "target")]), Ct);
+        var hits = await store.KeywordSearchAsync(new KeywordSearchRequest("where are the check digits of a passport MRZ validated", Filter(project), 10), Ct);
+        Assert.Equal(target, hits[0].DocumentId);
+        Assert.True(hits[0].Score > 2 * hits[1].Score, $"{hits[0].Score} vs {hits[1].Score}");
+        Assert.Equal(hits.OrderByDescending(h => h.Score).ThenBy(h => h.ChunkId).Select(h => h.ChunkId), hits.Select(h => h.ChunkId));
+        // A query of only frequent words still finds its chunks.
+        Assert.Equal(10, (await store.KeywordSearchAsync(new KeywordSearchRequest("the of", Filter(project), 10), Ct)).Count);
+    }
+
+
+    [PostgresFact]
     public async Task Pending_embeddings_are_distinct_per_model_and_prune_removes_stale_vectors()
     {
         await using var store = await database.CreateStoreAsync();

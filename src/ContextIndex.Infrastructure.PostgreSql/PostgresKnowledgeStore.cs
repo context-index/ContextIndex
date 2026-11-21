@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Storage;
@@ -356,6 +357,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
             WHERE NOT (e.model_key = ANY(@active))
                OR NOT EXISTS (SELECT 1 FROM kn_chunks c WHERE c.text_hash = e.text_hash)
             """, new { active }, commandTimeout: 0, cancellationToken: cancellationToken));
+        Interlocked.Increment(ref localWrites);
         await using (var schema = await schemaSource.OpenConnectionAsync(cancellationToken))
             await DropStaleVectorIndexesAsync(schema, active, cancellationToken);
         modelStats.Clear();
@@ -451,43 +453,142 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
 
     // ------------------------------------------------------------------ reads
 
+    /// <summary>
+    /// Keyword search ranked like BM25: every query term is weighted with its inverse document frequency (FTS5's formula, from
+    /// the rows of this database) and contributes <c>idf · ts_rank(tsv, term, 1)</c> — a term-frequency factor that saturates
+    /// with repeated occurrences and is normalized by the chunk length. Plain <c>ts_rank_cd</c> over the OR of all terms weighted
+    /// every term alike, so frequent words ("the", "of", "wird") decided the order, and it had to rank every chunk that
+    /// contains any of them (seconds on large projects). Candidates are the chunks that contain one of the rarer terms (rarest
+    /// first, up to <see cref="KeywordCandidateBudget"/> rows, always enough for the limit); chunks that only contain very
+    /// common terms would score lowest anyway.
+    /// </summary>
     public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
     {
-        var query = BuildTsQuery(request.Query);
-        if (query is null || request.Filter.ProjectIds.Count == 0) return [];
+        var terms = BuildTsQueryTerms(request.Query);
+        if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
+        var limit = Math.Clamp(request.Limit, 1, 2000);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var (rows, termRows) = await EstimateTermRowsAsync(connection, terms, cancellationToken);
+        var candidates = CandidateTerms(termRows, rows, limit);
         await using var command = new NpgsqlCommand { Connection = connection };
-        var sql = new StringBuilder("""
-            SELECT c.id, c.document_id, ts_rank_cd(c.tsv, q.query) AS score
+        var score = new StringBuilder();
+        for (var t = 0; t < terms.Count; t++)
+        {
+            if (t > 0) score.Append(" + ");
+            score.Append(CultureInfo.InvariantCulture, $"@w{t} * ts_rank(c.tsv, to_tsquery('simple'::regconfig, @t{t}), 1)");
+            Add(command, Name("w", t), KeywordCorpusResult.Bm25Idf(rows, termRows[t]));
+            Add(command, Name("t", t), terms[t]);
+        }
+        var sql = new StringBuilder("SELECT c.id, c.document_id, (").Append(score).Append("""
+            ) AS score
             FROM kn_chunks c
             JOIN kn_documents d ON d.id = c.document_id
-            CROSS JOIN to_tsquery('simple'::regconfig, @query) AS q(query)
-            WHERE c.tsv @@ q.query
+            WHERE c.tsv @@ to_tsquery('simple'::regconfig, @candidates)
             """);
-        Add(command, "query", query);
+        Add(command, "candidates", string.Join(" | ", candidates.Select(i => terms[i])));
         AppendFilter(sql, command, request.Filter);
         sql.Append(" ORDER BY score DESC, c.id LIMIT @limit");
-        Add(command, "limit", Math.Clamp(request.Limit, 1, 2000));
+        Add(command, "limit", limit);
         command.CommandText = sql.ToString();
         var results = new List<ChunkScore>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
-            results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetFloat(2)));
+            results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetDouble(2)));
         return results;
     }
 
+    /// <summary>Rows of the chunk table above which term frequencies come from the planner statistics instead of an exact count.</summary>
+    internal const int ExactTermStatisticsRows = 20_000;
+
     /// <summary>
-    /// Builds a <c>to_tsquery('simple', …)</c> expression from <see cref="KnowledgeRows.QueryTerms"/>: terms are OR-ed, quoted, reduced to
+    /// Chunks in the full-text index and, per term, the chunks that contain it. Small tables are counted exactly (one scan);
+    /// larger ones use the planner's estimates from the column statistics (most common elements of the tsvector column, kept
+    /// current by autovacuum's ANALYZE): about 0.1 ms per term instead of a scan of every chunk that contains a frequent word.
+    /// The estimates are accurate for frequent terms, which matter for the weighting, and rough only for rare ones.
+    /// </summary>
+    private static async Task<(long Rows, long[] TermRows)> EstimateTermRowsAsync(NpgsqlConnection connection, IReadOnlyList<string> terms,
+        CancellationToken cancellationToken)
+    {
+        var estimated = await connection.ExecuteScalarAsync<double?>(new CommandDefinition(
+            "SELECT reltuples::float8 FROM pg_class WHERE oid = 'kn_chunks'::regclass", cancellationToken: cancellationToken));
+        var termRows = new long[terms.Count];
+        if (estimated is not { } reltuples || reltuples < ExactTermStatisticsRows)
+        {
+            await using var count = new NpgsqlCommand { Connection = connection };
+            var columns = new StringBuilder("count(*)");
+            for (var t = 0; t < terms.Count; t++)
+            {
+                columns.Append(CultureInfo.InvariantCulture, $", count(*) FILTER (WHERE tsv @@ to_tsquery('simple'::regconfig, @t{t}))");
+                Add(count, Name("t", t), terms[t]);
+            }
+            count.CommandText = $"SELECT {columns} FROM kn_chunks";
+            await using var reader = await count.ExecuteReaderAsync(cancellationToken);
+            await reader.ReadAsync(cancellationToken);
+            for (var t = 0; t < terms.Count; t++) termRows[t] = reader.GetInt64(t + 1);
+            return (reader.GetInt64(0), termRows);
+        }
+        await using var batch = new NpgsqlBatch(connection);
+        foreach (var term in terms)
+        {
+            // EXPLAIN plans with the literal (parameters would get a generic estimate); terms are letters, digits and underscores.
+            batch.BatchCommands.Add(new NpgsqlBatchCommand(
+                $"EXPLAIN (FORMAT JSON) SELECT 1 FROM kn_chunks WHERE tsv @@ to_tsquery('simple'::regconfig, {Literal(term)})"));
+        }
+        await using (var reader = await batch.ExecuteReaderAsync(cancellationToken))
+        {
+            for (var t = 0; t < terms.Count; t++)
+            {
+                if (t > 0) await reader.NextResultAsync(cancellationToken);
+                await reader.ReadAsync(cancellationToken);
+                using var plan = JsonDocument.Parse(reader.GetString(0));
+                termRows[t] = (long)Math.Round(plan.RootElement[0].GetProperty("Plan").GetProperty("Plan Rows").GetDouble());
+            }
+        }
+        var rows = (long)Math.Round(reltuples);
+        for (var t = 0; t < terms.Count; t++) termRows[t] = Math.Clamp(termRows[t], 0, rows);
+        return (rows, termRows);
+    }
+
+    private static string Name(string prefix, int index) => prefix + index.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Upper bound of candidate chunks a keyword search ranks: 5 % of the chunks, at least 2,000 and at most 10,000.</summary>
+    internal static long KeywordCandidateBudget(long rows) => Math.Clamp(rows / 20, 2_000, 10_000);
+
+    /// <summary>
+    /// The terms whose chunks are ranked: rarest first while their chunks fit into <see cref="KeywordCandidateBudget"/>, and
+    /// always until the candidates can fill <paramref name="limit"/> (a query of only frequent words still finds results).
+    /// </summary>
+    internal static List<int> CandidateTerms(IReadOnlyList<long> termRows, long rows, int limit)
+    {
+        var budget = KeywordCandidateBudget(rows);
+        var selected = new List<int>();
+        long covered = 0;
+        foreach (var t in Enumerable.Range(0, termRows.Count).OrderBy(t => termRows[t]).ThenBy(t => t))
+        {
+            if (selected.Count > 0 && covered >= limit && covered + termRows[t] > budget) break;
+            selected.Add(t);
+            covered += termRows[t];
+        }
+        return selected;
+    }
+
+    /// <summary>
+    /// The query terms of <see cref="KnowledgeRows.QueryTerms"/> as <c>to_tsquery('simple', …)</c> operands: quoted, reduced to
     /// letters, digits and underscores (no tsquery syntax injection) and prefix-matched from four characters on (German compounds).
     /// </summary>
-    internal static string? BuildTsQuery(string query)
-    {
-        var terms = KnowledgeRows.QueryTerms(query)
+    internal static List<string> BuildTsQueryTerms(string query) =>
+        KnowledgeRows.QueryTerms(query)
             .Select(t => new string(t.Where(ch => char.IsLetterOrDigit(ch) || ch == '_').ToArray()))
             .Where(t => t.Any(char.IsLetterOrDigit))
             .Distinct(StringComparer.Ordinal)
+            .Select(t => "'" + t + "'" + (t.Length >= 4 ? ":*" : ""))
             .ToList();
-        return terms.Count == 0 ? null : string.Join(" | ", terms.Select(t => "'" + t + "'" + (t.Length >= 4 ? ":*" : "")));
+
+    /// <summary>All query terms OR-ed as one <c>to_tsquery('simple', …)</c> expression (null without terms).</summary>
+    internal static string? BuildTsQuery(string query)
+    {
+        var terms = BuildTsQueryTerms(query);
+        return terms.Count == 0 ? null : string.Join(" | ", terms);
     }
 
     public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
@@ -711,10 +812,77 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
         return rows.Select(r => r.ToRecord()).ToList();
     }
 
+    /// <summary>
+    /// Project statistics (dashboard, project list and page, reports, monitoring): nine aggregate queries over the project's
+    /// tables (about 120 ms on 70,000 chunks), cached per project until the knowledge changes — the generation counter and the
+    /// newest embedding id (embedding writes do not bump the generation), plus writes of this process (pruned embeddings) — or
+    /// for at most <see cref="StatisticsMaxAge"/>. Same contract as the SQLite store's cache.
+    /// </summary>
     public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         if (projectIds.Count == 0) return [];
+        var ids = projectIds.Distinct(StringComparer.Ordinal).ToList();
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var version = await ReadStatisticsVersionAsync(connection, cancellationToken);
+        if (TryGetCachedStatistics(ids, version) is { } hit) return projectIds.Select(p => hit[p]).ToList();
+        await statisticsGate.WaitAsync(cancellationToken);
+        try
+        {
+            version = await ReadStatisticsVersionAsync(connection, cancellationToken);
+            if (TryGetCachedStatistics(ids, version) is { } waited) return projectIds.Select(p => waited[p]).ToList();
+            // Counted after the version was read: a concurrent write changes the version, so the next call recomputes.
+            var computed = await ComputeStatisticsAsync(connection, ids, cancellationToken);
+            var now = Environment.TickCount64;
+            foreach (var item in computed) statistics[item.ProjectId] = new CachedStatistics(version, now, item);
+            var byId = computed.ToDictionary(c => c.ProjectId, StringComparer.Ordinal);
+            return projectIds.Select(p => byId[p]).ToList();
+        }
+        finally
+        {
+            statisticsGate.Release();
+        }
+    }
+
+    /// <summary>Longest time cached statistics are served without recomputing (bounds staleness after writes of other processes that bump no version).</summary>
+    internal static readonly TimeSpan StatisticsMaxAge = TimeSpan.FromMinutes(5);
+
+    private readonly ConcurrentDictionary<string, CachedStatistics> statistics = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim statisticsGate = new(1, 1);
+    private int statisticsComputations;
+    private long localWrites;
+
+    /// <summary>Statistics computed so far (tests).</summary>
+    internal int StatisticsComputations => Volatile.Read(ref statisticsComputations);
+
+    private sealed record StatisticsVersion(long Generation, long NewestEmbedding, long LocalWrites);
+
+    private sealed record CachedStatistics(StatisticsVersion Version, long ComputedAt, ProjectKnowledgeStatistics Value);
+
+    private async Task<StatisticsVersion> ReadStatisticsVersionAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
+    {
+        var writes = Interlocked.Read(ref localWrites);
+        var (generation, embedding) = await connection.QuerySingleAsync<(string? Generation, long Embedding)>(new CommandDefinition(
+            "SELECT (SELECT value FROM kn_meta WHERE key = 'generation'), COALESCE((SELECT MAX(id) FROM kn_embeddings), 0)",
+            cancellationToken: cancellationToken));
+        return new StatisticsVersion(long.TryParse(generation, CultureInfo.InvariantCulture, out var g) ? g : 0, embedding, writes);
+    }
+
+    private Dictionary<string, ProjectKnowledgeStatistics>? TryGetCachedStatistics(IReadOnlyList<string> ids, StatisticsVersion version)
+    {
+        var now = Environment.TickCount64;
+        var result = new Dictionary<string, ProjectKnowledgeStatistics>(ids.Count, StringComparer.Ordinal);
+        foreach (var id in ids)
+        {
+            if (!statistics.TryGetValue(id, out var cached) || cached.Version != version || now - cached.ComputedAt > (long)StatisticsMaxAge.TotalMilliseconds) return null;
+            result[id] = cached.Value;
+        }
+        return result;
+    }
+
+    private async Task<List<ProjectKnowledgeStatistics>> ComputeStatisticsAsync(NpgsqlConnection connection, IReadOnlyList<string> projectIds,
+        CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref statisticsComputations);
         var args = new { projectIds = projectIds.ToArray() };
         async Task<ILookup<string, CountByKey>> Grouped(string sql) =>
             (await connection.QueryAsync<(string ProjectId, string Key, long Count)>(new CommandDefinition(sql, args, cancellationToken: cancellationToken)))
