@@ -19,7 +19,7 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// SQLite knowledge store: WAL journaling for concurrent readers, a single in-process writer, transactional
 /// per-document updates, FTS5 (BM25) keyword search and exact in-process vector search.
 /// </summary>
-public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
+public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring
 {
     private const string DocumentColumns = """
         d.id AS Id, d.project_id AS ProjectId, d.source_id AS SourceId, d.source_name AS SourceName, d.path AS Path,
@@ -556,8 +556,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     {
         var terms = KnowledgeRows.QueryTerms(request.Query);
         if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
-        // Quoted terms (no FTS syntax injection) with prefix matching for longer words (helps German compounds).
-        var match = string.Join(" OR ", terms.Select(t => "\"" + t.Replace("\"", "", StringComparison.Ordinal) + "\"" + (t.Length >= 4 ? "*" : "")));
+        var match = string.Join(" OR ", terms.Select(Phrase));
         var limit = Math.Clamp(request.Limit, 1, 2000);
         await using var connection = await OpenAsync(cancellationToken);
         // Common terms and prefixes match tens of thousands of chunks on large indexes. Ranking inside FTS5 first and joining
@@ -567,6 +566,105 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         var window = Math.Min(limit * KeywordWindowFactor, MaxKeywordWindow);
         var windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, window, cancellationToken);
         return windowed.Count >= limit ? windowed : await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
+    }
+
+    /// <summary>A query term as an FTS5 phrase: quoted (no FTS syntax injection), prefix-matched from four characters on (German compounds).</summary>
+    private static string Phrase(string term) => "\"" + term.Replace("\"", "", StringComparison.Ordinal) + "\"" + (term.Length >= 4 ? "*" : "");
+
+    /// <summary>
+    /// The keyword hits of <see cref="KeywordSearchAsync"/> with the corpus statistics their BM25 scores are built from, so that a
+    /// search over several databases can re-score them with the statistics of all of them. FTS5's BM25 is a sum over the query
+    /// phrases (<c>idf(term) · tf-factor(term, row)</c>, the IDF from the rows of this database: <c>ln((N − n + 0.5) / (n + 0.5))</c>,
+    /// at least 1e-6); one query per term yields the number of rows containing it (n) and, for the hits, the term's contribution,
+    /// which divided by the term's IDF here is its term-frequency factor.
+    /// </summary>
+    public async Task<KeywordCorpusResult> KeywordSearchWithCorpusStatisticsAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
+    {
+        var hits = await KeywordSearchAsync(request, cancellationToken);
+        var terms = KnowledgeRows.QueryTerms(request.Query);
+        if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return KeywordCorpusResult.Empty;
+        await using var connection = await OpenAsync(cancellationToken);
+        // FTS5's own totals (the "averages" record, id 1 of the %_data table: varint row count, varint token count per column):
+        // the row count of its IDF and the total length of its average document length.
+        var (rows, totalLength) = await ReadFtsTotalsAsync(connection, cancellationToken);
+        var position = new Dictionary<long, int>(hits.Count);
+        for (var i = 0; i < hits.Count; i++) position[hits[i].ChunkId] = i;
+        var weights = hits.Select(_ => new double[terms.Count]).ToArray();
+        var termRows = new long[terms.Count];
+        var ids = JsonSerializer.Serialize(hits.Select(h => h.ChunkId));
+        // Token count of every hit (the %_docsize table: one varint per column), BM25's document length.
+        var lengths = new double[hits.Count];
+        if (hits.Count > 0)
+        {
+            await using var sizes = connection.CreateCommand();
+            sizes.CommandText = "SELECT id, sz FROM kn_chunks_fts_docsize WHERE id IN (SELECT value FROM json_each($ids))";
+            sizes.Parameters.AddWithValue("$ids", ids);
+            await using var reader = await sizes.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                if (position.TryGetValue(reader.GetInt64(0), out var hit) && !reader.IsDBNull(1)) lengths[hit] = ReadVarint((byte[])reader[1], 0).Value;
+        }
+        for (var t = 0; t < terms.Count; t++)
+        {
+            var phrase = Phrase(terms[t]);
+            await using (var count = connection.CreateCommand())
+            {
+                count.CommandText = "SELECT count(*) FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $phrase";
+                count.Parameters.AddWithValue("$phrase", phrase);
+                termRows[t] = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+            }
+            if (termRows[t] == 0 || hits.Count == 0) continue;
+            var idf = KeywordCorpusResult.Bm25Idf(rows, termRows[t]);
+            await using var command = connection.CreateCommand();
+            // BM25 of the hits only, in one statement over the term's matches: FTS5 counts the term's rows for its IDF once per
+            // statement (a rowid lookup per hit would count them again for every hit: about ten times slower on 70,000 chunks).
+            command.CommandText = """
+                SELECT id, score FROM (
+                    SELECT rowid AS id, CASE WHEN rowid IN (SELECT value FROM json_each($ids)) THEN bm25(kn_chunks_fts) END AS score
+                    FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $phrase)
+                WHERE score IS NOT NULL
+                """;
+            command.Parameters.AddWithValue("$phrase", phrase);
+            command.Parameters.AddWithValue("$ids", ids);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                if (position.TryGetValue(reader.GetInt64(0), out var hit)) weights[hit][t] = -reader.GetDouble(1) / idf;
+        }
+        return new KeywordCorpusResult(rows, termRows, hits.Select((h, i) => new KeywordTermHit(h, weights[i]) { Length = lengths[i] }).ToList())
+        {
+            TotalLength = totalLength, Normalization = totalLength > 0 ? KeywordLengthNormalization.Bm25 : KeywordLengthNormalization.None,
+        };
+    }
+
+    /// <summary>Row count and total token count of the full-text index (FTS5 averages record); the chunk count and 0 when unreadable.</summary>
+    private static async Task<(long Rows, double TotalLength)> ReadFtsTotalsAsync(SqliteConnection connection, CancellationToken cancellationToken)
+    {
+        await using (var totals = connection.CreateCommand())
+        {
+            totals.CommandText = "SELECT block FROM kn_chunks_fts_data WHERE id = 1";
+            if (await totals.ExecuteScalarAsync(cancellationToken) is byte[] { Length: > 0 } block)
+            {
+                var (rows, next) = ReadVarint(block, 0);
+                if (next < block.Length) return ((long)rows, ReadVarint(block, next).Value);
+            }
+        }
+        await using var count = connection.CreateCommand();
+        // Every chunk is in the full-text index (insert/update/delete triggers): the row count FTS5 uses for its IDF.
+        count.CommandText = "SELECT count(*) FROM kn_chunks";
+        return (Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture), 0);
+    }
+
+    /// <summary>SQLite's variable-length integer (big-endian, 7 bits per byte, the ninth byte with all 8 bits) at <paramref name="offset"/>.</summary>
+    internal static (ulong Value, int Next) ReadVarint(byte[] data, int offset)
+    {
+        ulong value = 0;
+        for (var i = 0; i < 9 && offset + i < data.Length; i++)
+        {
+            var b = data[offset + i];
+            if (i == 8) return ((value << 8) | b, offset + 9);
+            value = (value << 7) | (uint)(b & 0x7F);
+            if ((b & 0x80) == 0) return (value, offset + i + 1);
+        }
+        return (value, data.Length);
     }
 
     internal const int KeywordWindowFactor = 4;

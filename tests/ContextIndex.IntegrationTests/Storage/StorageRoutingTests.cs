@@ -1,9 +1,10 @@
 using ContextIndex.Core.Storage;
+using ContextIndex.Infrastructure.PostgreSql;
 using ContextIndex.Infrastructure.Storage;
 
 namespace ContextIndex.IntegrationTests.Storage;
 
-/// <summary>Knowledge id encoding, cross-database ranking merge and database names (no database needed).</summary>
+/// <summary>Knowledge id encoding, cross-database ranking merge, keyword candidate selection and database names (no database needed).</summary>
 public sealed class StorageRoutingTests
 {
     [Theory]
@@ -34,6 +35,22 @@ public sealed class StorageRoutingTests
         var mixed = KnowledgeStoreRouter.Merge([("sqlite", a), ("postgresql", pg)], 10).Select(h => h.ChunkId).ToList();
         Assert.Equal([1L, 5, 2, 6], mixed);
         Assert.Equal(2, KnowledgeStoreRouter.Merge([("sqlite", a), ("postgresql", pg)], 2).Count);
+    }
+
+    [Fact]
+    public void Keyword_candidates_are_the_rarest_terms_within_the_budget_and_always_enough_for_the_limit()
+    {
+        // 100,000 chunks: budget 5,000; rarest first while they fit, the frequent ones are only scored.
+        Assert.Equal([3, 1, 2], PostgresKnowledgeStore.CandidateTerms([40_000, 300, 1_200, 5, 30_000], 100_000, 60));
+        // Only frequent terms: the rarest one alone is enough for the limit.
+        Assert.Equal([1], PostgresKnowledgeStore.CandidateTerms([40_000, 20_000], 100_000, 60));
+        // Rare terms that cannot fill the limit pull in more terms, even beyond the budget.
+        Assert.Equal([0, 1, 2], PostgresKnowledgeStore.CandidateTerms([10, 20, 9_000], 100_000, 60));
+        // Small databases: at least 2,000 candidates, so every term of a small project is ranked.
+        Assert.Equal([2, 0, 1], PostgresKnowledgeStore.CandidateTerms([300, 900, 150], 3_000, 60));
+        Assert.Equal(2_000, PostgresKnowledgeStore.KeywordCandidateBudget(10));
+        Assert.Equal(10_000, PostgresKnowledgeStore.KeywordCandidateBudget(10_000_000));
+        Assert.Equal(["'orders':*", "'xy'"], PostgresKnowledgeStore.BuildTsQueryTerms("orders' & !(xy:*) <-> '"));
     }
 
     [Theory]
