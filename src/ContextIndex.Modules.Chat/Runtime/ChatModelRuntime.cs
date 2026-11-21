@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Notifications;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,23 +19,29 @@ public sealed record RuntimeLoad(int Active, int Waiting, int MaxConcurrent, int
 /// The one shared model runtime of the process. Every generation of every user goes through it, and it keeps the state of each model
 /// separately:
 /// <list type="bullet">
-/// <item><b>Slots.</b> A model runs at most <see cref="ChatRuntimeSettings.ParallelChats"/> generations at the same time, the server at most
-/// <see cref="ChatSettings.MaxConcurrentGenerations"/> (all models). Further questions wait in the model's queue (at most
+/// <item><b>Slots.</b> A model runs at most <see cref="ChatRuntimeSettings.ParallelChats"/> generations at the same time per instance, the
+/// server at most <see cref="ChatSettings.MaxConcurrentGenerations"/> (all models). Further questions wait in the model's queue (at most
 /// <see cref="ChatSettings.MaxQueueLength"/>, in arrival order across models); beyond it they are rejected as busy.</item>
 /// <item><b>Residency</b> (<see cref="IResidentModelBackend"/>). Local models are loaded per model - several at once, within
 /// <see cref="ChatRuntimeSettings.MaxLoadedModels"/> and the memory budget - automatically for the question that needs them when
 /// <see cref="ChatRuntimeSettings.AutoLoadAllowed"/>. Without room the least recently used idle model is unloaded when
 /// <see cref="ChatRuntimeSettings.UnloadIdleForRoom"/> allows it; a model that generates or has waiting questions never is.</item>
+/// <item><b>Placement and instances.</b> Before every load the model's placement is resolved (<see cref="ModelPlacementResolver"/>): its
+/// pinned GPU or the CPU, else the automatic choice; a <c>model-placement</c> plugin may plan a layer split or several replicas. Each model
+/// has a list of instances with their own target, slots, memory and event log - the core always creates exactly one. A question is routed
+/// to an instance with a free slot (the plugin's <see cref="IInstanceRouter"/>, else the least loaded one). Loading, eject, energy saving and
+/// automatic loading work per model across all its instances. A pinned GPU must fit next to the models on the same GPU: idle models there are
+/// unloaded to make room when that helps.</item>
 /// <item><b>Lifecycle per model.</b> Loading, reloading and unloading a model hold that model's own lock; a model is never unloaded while
 /// one of its generations streams. An administrator's eject waits for the running answers (new questions wait) or, forced, stops them
 /// with a clear message.</item>
 /// <item><b>Energy saving</b> (<see cref="RunMaintenanceAsync"/>): idle models are unloaded after their idle timeout or inside a schedule's
 /// window (server time zone), never while they generate.</item>
 /// </list>
-/// Every load, unload and failure is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>), the application log
-/// and the audit log, and notified (<see cref="IAiModelNotifications"/>: loaded, unloaded, load failed, out of memory / no room, energy-saving
-/// unload) in the background - a notification never delays or fails the runtime. Every generation has a timeout and stops promptly when its
-/// caller cancels.
+/// Every load, unload, failure and placement fallback is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>),
+/// the application log and the audit log, and notified per instance (<see cref="IAiModelNotifications"/>: loaded, unloaded, load failed, out
+/// of memory / no room, energy-saving unload) in the background - a notification never delays or fails the runtime, and neither does a
+/// placement plugin (time-bound, exception-guarded calls). Every generation has a timeout and stops promptly when its caller cancels.
 /// </summary>
 public sealed partial class ChatModelRuntime
 {
@@ -47,6 +54,7 @@ public sealed partial class ChatModelRuntime
     private readonly TimeProvider time;
     private readonly IServiceScopeFactory? scopes;
     private readonly IAiModelNotifications? notifications;
+    private readonly ModelPlacementResolver placements;
     private readonly Lock sync = new();
     private readonly Dictionary<string, ModelState> models = new(StringComparer.Ordinal);
     private ChatSettings settings = new();
@@ -56,13 +64,14 @@ public sealed partial class ChatModelRuntime
     private int maxQueue = new ChatSettings().MaxQueueLength;
 
     public ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger, TimeProvider? time = null, IServiceScopeFactory? scopes = null,
-        IAiModelNotifications? notifications = null)
+        IAiModelNotifications? notifications = null, IModelPlacementStrategySource? strategies = null)
     {
         this.backends = backends.ToList();
         this.logger = logger;
         this.time = time ?? TimeProvider.System;
         this.scopes = scopes;
         this.notifications = notifications;
+        placements = new ModelPlacementResolver(strategies, logger, this.time);
     }
 
     /// <summary>Raised (outside of any lock) when a model's state, slots or queue change.</summary>
@@ -71,6 +80,9 @@ public sealed partial class ChatModelRuntime
     public IReadOnlyList<IChatBackend> Backends => backends;
 
     public TimeProvider Time => time;
+
+    /// <summary>The placement strategies of the active <c>model-placement</c> plugins (for the per-model settings).</summary>
+    public IReadOnlyList<PlacementStrategyRegistration> PlacementStrategies => placements.Available;
 
     public IChatBackend? FindBackend(string provider) =>
         backends.FirstOrDefault(b => string.Equals(b.Provider, provider, StringComparison.Ordinal));
@@ -133,6 +145,7 @@ public sealed partial class ChatModelRuntime
         var streaming = false;
         var completed = false;
         ActiveGeneration? generation = null;
+        InstanceState? instance = null;
         try
         {
             if (state.Resident is { } resident) await EnsureLoadedAsync(state, resident, request.Settings, progress, cancellationToken);
@@ -141,17 +154,21 @@ public sealed partial class ChatModelRuntime
                 lock (sync) state.Streaming++;
             }
             streaming = true;
+            var routed = await RouteAsync(state);
             CancellationToken ejected;
             lock (sync)
             {
                 ejected = state.Eject.Token;
+                instance = AssignLocked(state, routed);
+                instance.Active++;
                 generation = new ActiveGeneration(time.GetTimestamp());
-                state.Generations.Add(generation);
+                instance.Generations.Add(generation);
             }
             Notify();
+            var routedRequest = instance.Id == request.InstanceId ? request : request with { InstanceId = instance.Id };
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, ejected);
             timeout.CancelAfter(TimeSpan.FromSeconds(request.Settings.GenerationTimeoutSeconds));
-            await using var tokens = backend.GenerateAsync(request, stats, timeout.Token).GetAsyncEnumerator(timeout.Token);
+            await using var tokens = backend.GenerateAsync(routedRequest, stats, timeout.Token).GetAsyncEnumerator(timeout.Token);
             while (true)
             {
                 bool next;
@@ -183,7 +200,7 @@ public sealed partial class ChatModelRuntime
         }
         finally
         {
-            Finish(state, streaming, generation, completed);
+            Finish(state, streaming, generation, instance, completed);
         }
     }
 
@@ -256,23 +273,28 @@ public sealed partial class ChatModelRuntime
                 }
             }
             // The slot was granted while the caller gave up: release it.
-            if (granted) Finish(state, false, null, false);
+            if (granted) Finish(state, false, null, null, false);
             else Notify();
             throw;
         }
     }
 
     /// <summary>Releases the slot; completes a pending eject when the model's last answer ended.</summary>
-    private void Finish(ModelState state, bool streaming, ActiveGeneration? generation, bool completed)
+    private void Finish(ModelState state, bool streaming, ActiveGeneration? generation, InstanceState? instance, bool completed)
     {
         bool completeEject;
         lock (sync)
         {
             if (streaming) state.Streaming--;
+            if (instance is not null) instance.Active--;
             if (generation is not null)
             {
-                state.Generations.Remove(generation);
-                if (completed && generation.TokensPerSecond(time.GetTimestamp(), time.TimestampFrequency) is { } speed) state.LastTokensPerSecond = speed;
+                instance?.Generations.Remove(generation);
+                if (completed && generation.TokensPerSecond(time.GetTimestamp(), time.TimestampFrequency) is { } speed)
+                {
+                    state.LastTokensPerSecond = speed;
+                    if (instance is not null) instance.LastTokensPerSecond = speed;
+                }
             }
             state.Admitted--;
             admitted--;
@@ -284,7 +306,10 @@ public sealed partial class ChatModelRuntime
         Notify();
     }
 
-    private bool CanRunLocked(ModelState state) => !state.Unloading && state.Admitted < state.MaxParallel && admitted < maxConcurrent;
+    /// <summary>Slots of the model: its parallel chats on every instance.</summary>
+    private static int CapacityLocked(ModelState state) => state.MaxParallel * Math.Max(1, state.Instances.Count);
+
+    private bool CanRunLocked(ModelState state) => !state.Unloading && state.Admitted < CapacityLocked(state) && admitted < maxConcurrent;
 
     private void GrantLocked(ModelState state)
     {
@@ -320,7 +345,7 @@ public sealed partial class ChatModelRuntime
         var position = 1;
         for (var node = state.Queue.First; node is not null && !ReferenceEquals(node.Value, waiter); node = node.Next) position++;
         return new QueueStatus(position, state.MaxParallel, settings.Runtime.For(state.Key).MaxParallelChats is not null,
-            ServerLimit: state.Admitted < state.MaxParallel && admitted >= maxConcurrent);
+            ServerLimit: state.Admitted < CapacityLocked(state) && admitted >= maxConcurrent);
     }
 
     private ModelState StateLocked(ChatModelRef model, IChatBackend backend)
@@ -334,11 +359,64 @@ public sealed partial class ChatModelRuntime
         return state;
     }
 
+    // ------------------------------------------------------------------ routing
+
+    /// <summary>
+    /// The plugin's choice of instance (only with several instances and an <see cref="IInstanceRouter"/>), time-bound and exception-guarded;
+    /// null leaves the choice to <see cref="AssignLocked"/>.
+    /// </summary>
+    private async Task<string?> RouteAsync(ModelState state)
+    {
+        IInstanceRouter? router;
+        InstanceRoutingRequest request;
+        lock (sync)
+        {
+            router = state.Placement?.Router;
+            var ready = ReadyLocked(state).Where(i => i.Active < state.MaxParallel).ToList();
+            if (router is null || ready.Count < 2) return null;
+            request = new InstanceRoutingRequest(state.Key, ready.Select(i => LoadOfLocked(state, i)).ToList(), state.Queue.Count);
+        }
+        try
+        {
+            return await Task.Run(() => router.Route(request)).WaitAsync(ModelPlacementApi.CallTimeout);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The instance router of {Model} failed; the least loaded instance answers", state.Key);
+            return null;
+        }
+    }
+
+    /// <summary>The instance that answers: the routed one when it has a free slot, else the least loaded (by weight), else the first.</summary>
+    private static InstanceState AssignLocked(ModelState state, string? routed)
+    {
+        var ready = ReadyLocked(state);
+        if (routed is not null && ready.FirstOrDefault(i => i.Id == routed && i.Active < state.MaxParallel) is { } chosen) return chosen;
+        return ready.Where(i => i.Active < state.MaxParallel).OrderBy(i => i.Active / Math.Max(0.001, i.Weight)).FirstOrDefault()
+               ?? ready.OrderBy(i => i.Active).First();
+    }
+
+    /// <summary>The instances that can answer (endpoint models: the one instance).</summary>
+    private static List<InstanceState> ReadyLocked(ModelState state)
+    {
+        var ready = state.Instances.Where(i => state.Resident is null || i.Loaded).ToList();
+        return ready.Count > 0 ? ready : [state.Instances[0]];
+    }
+
+    private static InstanceLoad LoadOfLocked(ModelState state, InstanceState instance) =>
+        new(instance.Id, instance.Target.ToSdk(), instance.Active, state.MaxParallel, instance.Weight, instance.LastTokensPerSecond);
+
     // ------------------------------------------------------------------ loading
 
-    /// <summary>The settings a load depends on (context, GPU, parallel chats): another value needs a new load.</summary>
-    internal static string LoadKey(ChatSettings settings, int slots) =>
-        string.Join('|', settings.ContextLength, settings.GpuAcceleration, settings.GpuDevice, settings.GpuLayers, slots);
+    /// <summary>The settings a load depends on (context, GPU, parallel chats, the model's device and placement): another value needs a new load.</summary>
+    internal static string LoadKey(ChatSettings settings, string model, int slots)
+    {
+        var own = settings.Runtime.For(model);
+        var placement = own.PlacementSettings is { Count: > 0 } values
+            ? string.Join(',', values.OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => v.Key + "=" + v.Value))
+            : "";
+        return string.Join('|', settings.ContextLength, settings.GpuAcceleration, settings.GpuDevice, settings.GpuLayers, slots, own.Device, own.PlacementStrategy, placement);
+    }
 
     private static bool TryBeginStreamingLocked(ModelState state, string key)
     {
@@ -357,7 +435,7 @@ public sealed partial class ChatModelRuntime
             string key;
             lock (sync)
             {
-                key = LoadKey(current, state.MaxParallel);
+                key = LoadKey(current, state.Key, state.MaxParallel);
                 if (TryBeginStreamingLocked(state, key)) return;
                 if (state.Unloading) unloaded = (state.UnloadDone ??= NewSignal()).Task;
             }
@@ -404,87 +482,274 @@ public sealed partial class ChatModelRuntime
         }
     }
 
-    /// <summary>Loads (or reloads) the model; the caller holds the model's lifecycle lock. Makes room first.</summary>
+    /// <summary>
+    /// Loads (or reloads) the model with all its instances; the caller holds the model's lifecycle lock. Resolves the placement, makes room
+    /// first, loads instance after instance; when a plugin's plan cannot be loaded, the automatic placement is loaded instead.
+    /// </summary>
     private async Task LoadCoreAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, string kind, string? actor, string? actorId, string reason,
         CancellationToken cancellationToken)
     {
         int slots;
         lock (sync) slots = state.MaxParallel;
-        var estimate = resident.EstimateMemory(state.Model, current, slots) ?? new ModelMemoryEstimate(0, 0, 0, slots);
-        await MakeRoomAsync(state, resident, estimate, current, cancellationToken);
-        bool wasLoaded;
+        var resolved = await ResolvePlacementAsync(state, resident, current, slots, forceAutomatic: false, cancellationToken);
+        await ReportPlacementAsync(state, resolved, actor, actorId);
+        for (var attempt = 0; ; attempt++)
+        {
+            var estimates = resolved.Instances.Select(i => Estimate(resident, state.Model, current, slots, i.Target) ?? new ModelMemoryEstimate(0, 0, 0, slots)).ToList();
+            var estimate = Sum(estimates, slots);
+            await MakeRoomAsync(state, resident, estimate, current, resolved, cancellationToken);
+            bool wasLoaded;
+            lock (sync)
+            {
+                wasLoaded = state.Loaded;
+                if (wasLoaded && state.Streaming > 0) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, state.Key));
+                state.Loaded = false;
+                state.Loading = true;
+                state.LastError = null;
+            }
+            Notify();
+            var watch = Stopwatch.StartNew();
+            var loadedPlacements = new List<ModelPlacement>();
+            try
+            {
+                if (wasLoaded) await UnloadInstancesAsync(state, resident);
+                try
+                {
+                    foreach (var instance in resolved.Instances)
+                        loadedPlacements.Add(await resident.LoadInstanceAsync(new ModelInstanceLoad(state.Model, instance.Id, current, slots, instance.Target), cancellationToken)
+                                             with { InstanceId = instance.Id });
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException && resolved.FromPlugin && attempt == 0)
+                {
+                    // A plugin's plan that cannot be loaded never leaves the model unusable: the automatic placement is loaded instead.
+                    await UnloadPartialAsync(state, resident, loadedPlacements);
+                    var text = ex is ChatModelUnavailableException ? ex.Message : SafeErrors.MessageFor(ex);
+                    logger.LogWarning(ex, "Loading {Model} with the placement of {Plugin} failed; loading the automatic placement", state.Key, resolved.PluginId);
+                    resolved = (await ResolvePlacementAsync(state, resident, current, slots, forceAutomatic: true, cancellationToken)) with
+                    {
+                        Fallback = new PlacementFallback(PlacementFallbackReasons.LoadFailed, resolved.StrategyId, resolved.PluginName, UserSafe(text)),
+                    };
+                    await ReportPlacementAsync(state, resolved, actor, actorId);
+                    lock (sync)
+                    {
+                        state.Loading = false;
+                        ResetInstancesLocked(state);
+                    }
+                    continue;
+                }
+                var ms = (int)watch.ElapsedMilliseconds;
+                var detail = (loadedPlacements.Count == 1 ? Describe(loadedPlacements[0])
+                                 : string.Join("; ", loadedPlacements.Select(p => $"instance {p.InstanceId}: {Describe(p)}")))
+                             + (resolved.FromPlugin ? $"; placement {resolved.StrategyName ?? resolved.StrategyId}" : "") + $"; load {ms} ms";
+                lock (sync)
+                {
+                    var now = time.GetUtcNow();
+                    state.Loaded = true;
+                    state.Loading = false;
+                    state.Failed = false;
+                    state.LoadKey = LoadKey(current, state.Key, slots);
+                    state.Slots = slots;
+                    state.LoadedAt = now;
+                    state.LastUsedAt = now;
+                    state.Placement = resolved;
+                    var instances = new List<InstanceState>();
+                    for (var i = 0; i < resolved.Instances.Count; i++)
+                    {
+                        var plan = resolved.Instances[i];
+                        var instance = state.Instances.FirstOrDefault(x => x.Id == plan.Id) ?? new InstanceState(plan.Id);
+                        var placement = loadedPlacements[i];
+                        instance.Target = plan.Target;
+                        instance.Weight = plan.Weight;
+                        instance.Loaded = true;
+                        instance.LoadedAt = now;
+                        instance.LastLoadMs = ms;
+                        instance.LastError = null;
+                        instance.AtLoad = placement;
+                        instance.Memory = estimates[i] with { RamBytes = placement.RamBytes > 0 ? placement.RamBytes : estimates[i].RamBytes };
+                        instances.Add(instance);
+                    }
+                    state.Instances.Clear();
+                    state.Instances.AddRange(instances);
+                    state.Memory = Sum(state.Instances.Select(i => i.Memory!).ToList(), slots) with { SlotBytes = estimate.SlotBytes };
+                    state.LastLoadMs = ms;
+                    RecordLocked(state, new ModelRuntimeEvent { At = now, Kind = kind, Actor = actor, Reason = reason, Detail = detail, LoadMs = ms });
+                    if (state.Instances.Count > 1)
+                        foreach (var instance in state.Instances)
+                            RecordInstanceLocked(instance, new ModelRuntimeEvent
+                            {
+                                At = now, Kind = kind, Actor = actor, Reason = reason, Detail = Describe(instance.AtLoad!), LoadMs = ms, InstanceId = instance.Id,
+                            });
+                    DispatchLocked();
+                }
+                logger.LogInformation("Chat model {Model} {Kind} ({Reason}): {Detail}", state.Key, kind, reason, detail);
+                foreach (var placement in loadedPlacements)
+                {
+                    var id = placement.InstanceId;
+                    var device = DeviceOf(placement);
+                    Publish(state, n => n.InstanceLoadedAsync(state.Model.Name, id, device));
+                }
+                await ReportBackendNoticesAsync(state, loadedPlacements, actor, actorId);
+                await AuditAsync(actor, actorId, kind switch
+                {
+                    ModelRuntimeEventKinds.AutoLoaded => "chat.model-auto-loaded",
+                    ModelRuntimeEventKinds.Reloaded => "chat.model-reloaded",
+                    _ => "chat.model-loaded",
+                }, state.Key, $"{reason}; {detail}");
+                return;
+            }
+            catch (OperationCanceledException)
+            {
+                await UnloadPartialAsync(state, resident, loadedPlacements);
+                lock (sync)
+                {
+                    state.Loading = false;
+                    ResetInstancesLocked(state);
+                }
+                Notify();
+                throw;
+            }
+            catch (Exception ex)
+            {
+                await UnloadPartialAsync(state, resident, loadedPlacements);
+                var text = ex is ChatModelUnavailableException ? ex.Message : SafeErrors.MessageFor(ex);
+                lock (sync)
+                {
+                    state.Loading = false;
+                    state.Failed = true;
+                    state.LastError = text;
+                    ResetInstancesLocked(state);
+                    state.Instances[0].LastError = text;
+                    RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.LoadFailed, Actor = actor, Reason = reason, Detail = text });
+                }
+                logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", state.Key, reason);
+                Publish(state, n => n.InstanceLoadFailedAsync(state.Model.Name, ModelInstances.Default, UserSafe(text)));
+                await AuditAsync(actor, actorId, "chat.model-load-failed", state.Key, text);
+                Notify();
+                throw new ChatModelLoadFailedException(ex is ChatModelUnavailableException ? ex.Message : ServiceMessages.Format(ServiceMessages.ChatModelLoadFailed, state.Key, text), ex);
+            }
+        }
+    }
+
+    /// <summary>The model's placement for this load: the devices with their budgets, the shape, the other models' instances; never throws (but for cancellation).</summary>
+    private async Task<ResolvedPlacement> ResolvePlacementAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, int slots, bool forceAutomatic,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<DeviceBudget> devices;
+        try { devices = await resident.DeviceBudgetsAsync(current, cancellationToken); }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Listing the devices for {Model} failed", state.Key);
+            devices = [];
+        }
+        ModelShape? shape = null;
+        try { shape = resident.ShapeOf(state.Model, current); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the shape of {Model} failed", state.Key); }
+        List<PlacementCurrentInstance> others;
         lock (sync)
+            others = models.Values.Where(m => !ReferenceEquals(m, state) && m.Resident is not null && m.Loaded)
+                .SelectMany(m => m.Instances.Where(i => i.Loaded).Select(i => new PlacementCurrentInstance(m.Key, i.Id, i.Target.ToSdk(), i.Memory?.RamBytes ?? 0, VramOf(i))))
+                .ToList();
+        return await placements.ResolveAsync(new PlacementInput
         {
-            wasLoaded = state.Loaded;
-            if (wasLoaded && state.Streaming > 0) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, state.Key));
-            state.Loaded = false;
-            state.Loading = true;
-            state.LastError = null;
+            Model = state.Model, Settings = current, Shape = shape, Slots = slots, Devices = devices, Current = others, ForceAutomatic = forceAutomatic,
+        }, cancellationToken);
+    }
+
+    /// <summary>A plugin fallback or an unusable pinned GPU: in the model's events, the log and the audit log (the card shows the reason).</summary>
+    private async Task ReportPlacementAsync(ModelState state, ResolvedPlacement resolved, string? actor, string? actorId)
+    {
+        lock (sync) state.PendingPlacement = resolved;
+        if (resolved.Fallback is { } fallback)
+        {
+            var text = fallback.Describe();
+            lock (sync) RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.PlacementFallback, Reason = fallback.Reason, Detail = text });
+            logger.LogWarning("Placement of {Model}: {Fallback}", state.Key, text);
+            await AuditAsync(actor, actorId, "chat.model-placement-fallback", state.Key, text);
         }
-        Notify();
-        var watch = Stopwatch.StartNew();
-        try
+        if (resolved.PinNotice is { } pin)
         {
-            if (wasLoaded) await resident.UnloadModelAsync(state.Model);
-            var placement = await resident.LoadModelAsync(state.Model, current, slots, cancellationToken);
-            var ms = (int)watch.ElapsedMilliseconds;
-            var detail = Describe(placement) + $"; load {ms} ms";
             lock (sync)
-            {
-                var now = time.GetUtcNow();
-                state.Loaded = true;
-                state.Loading = false;
-                state.Failed = false;
-                state.LoadKey = LoadKey(current, slots);
-                state.Slots = slots;
-                state.LoadedAt = now;
-                state.LastUsedAt = now;
-                state.Memory = estimate with { RamBytes = placement.RamBytes > 0 ? placement.RamBytes : estimate.RamBytes };
-                state.LastLoadMs = ms;
-                RecordLocked(state, new ModelRuntimeEvent { At = now, Kind = kind, Actor = actor, Reason = reason, Detail = detail, LoadMs = ms });
-                DispatchLocked();
-            }
-            logger.LogInformation("Chat model {Model} {Kind} ({Reason}): {Detail}", state.Key, kind, reason, detail);
-            Publish(state, n => n.ModelLoadedAsync(state.Model.Name, DeviceOf(placement)));
-            await AuditAsync(actor, actorId, kind switch
-            {
-                ModelRuntimeEventKinds.AutoLoaded => "chat.model-auto-loaded",
-                ModelRuntimeEventKinds.Reloaded => "chat.model-reloaded",
-                _ => "chat.model-loaded",
-            }, state.Key, $"{reason}; {detail}");
+                RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.DevicePinFallback, Reason = pin.Reason, Detail = pin.Detail });
+            logger.LogWarning("Placement of {Model}: {Detail} Using automatic placement.", state.Key, pin.Detail);
+            await AuditAsync(actor, actorId, "chat.model-device-pin-fallback", state.Key, pin.Detail);
         }
-        catch (OperationCanceledException)
+    }
+
+    /// <summary>The backend could not use a pinned GPU (initialization failed, no memory, a remembered failure): recorded like a missing pin.</summary>
+    private async Task ReportBackendNoticesAsync(ModelState state, IReadOnlyList<ModelPlacement> loaded, string? actor, string? actorId)
+    {
+        foreach (var placement in loaded.Where(p => p.Notice is not null && p.NoticeDetail is not null))
         {
-            lock (sync) state.Loading = false;
-            Notify();
-            throw;
-        }
-        catch (Exception ex)
-        {
-            var text = ex is ChatModelUnavailableException ? ex.Message : SafeErrors.MessageFor(ex);
             lock (sync)
-            {
-                state.Loading = false;
-                state.Failed = true;
-                state.LastError = text;
-                RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.LoadFailed, Actor = actor, Reason = reason, Detail = text });
-            }
-            logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", state.Key, reason);
-            Publish(state, n => n.ModelLoadFailedAsync(state.Model.Name, UserSafe(text)));
-            await AuditAsync(actor, actorId, "chat.model-load-failed", state.Key, text);
-            Notify();
-            throw new ChatModelLoadFailedException(ex is ChatModelUnavailableException ? ex.Message : ServiceMessages.Format(ServiceMessages.ChatModelLoadFailed, state.Key, text), ex);
+                RecordLocked(state, new ModelRuntimeEvent
+                {
+                    At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.DevicePinFallback, Reason = placement.Notice, Detail = placement.NoticeDetail, InstanceId = placement.InstanceId,
+                });
+            logger.LogWarning("Placement of {Model} (instance {Instance}): {Detail}", state.Key, placement.InstanceId, placement.NoticeDetail);
+            await AuditAsync(actor, actorId, "chat.model-device-pin-fallback", state.Key, placement.NoticeDetail);
+        }
+    }
+
+    private static ModelMemoryEstimate? Estimate(IResidentModelBackend resident, ChatModelRef model, ChatSettings current, int slots, InstanceTarget target) =>
+        target.Kind == PlacementKinds.Automatic ? resident.EstimateMemory(model, current, slots) : resident.EstimateInstance(model, current, slots, target);
+
+    private static ModelMemoryEstimate Sum(IReadOnlyList<ModelMemoryEstimate> estimates, int slots) =>
+        estimates.Count == 1 ? estimates[0]
+            : new ModelMemoryEstimate(estimates.Sum(e => e.RamBytes), estimates.Sum(e => e.VramBytes), estimates.FirstOrDefault()?.SlotBytes ?? 0, slots * estimates.Count);
+
+    /// <summary>Video memory an instance reserves per device (from its placement at load).</summary>
+    private static IReadOnlyList<DeviceBytes> VramOf(InstanceState instance)
+    {
+        if (instance.AtLoad is not { UsesGpu: true } placement) return [];
+        if (placement.Split.Count > 0) return placement.Split.Select(s => new DeviceBytes(s.DeviceId, s.VramBytes)).ToList();
+        return placement.DeviceId is { } id ? [new DeviceBytes(id, placement.VramBytes)] : [];
+    }
+
+    /// <summary>Unloads the instances an interrupted load had loaded already (none for a single instance).</summary>
+    private async Task UnloadPartialAsync(ModelState state, IResidentModelBackend resident, IReadOnlyList<ModelPlacement> loaded)
+    {
+        foreach (var placement in loaded)
+        {
+            try { await resident.UnloadInstanceAsync(state.Model, placement.InstanceId); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "Unloading instance {Instance} of {Model} failed", placement.InstanceId, state.Key); }
+        }
+    }
+
+    /// <summary>Unloads every instance of the model (nothing streams on it).</summary>
+    private async Task UnloadInstancesAsync(ModelState state, IResidentModelBackend resident)
+    {
+        List<string> ids;
+        lock (sync) ids = state.Instances.Select(i => i.Id).ToList();
+        foreach (var id in ids) await resident.UnloadInstanceAsync(state.Model, id);
+    }
+
+    /// <summary>Back to the one default instance (not loaded): until the next plan the model has the slots of one instance.</summary>
+    private static void ResetInstancesLocked(ModelState state)
+    {
+        state.Instances.RemoveAll(i => i.Id != ModelInstances.Default);
+        if (state.Instances.Count == 0) state.Instances.Add(new InstanceState(ModelInstances.Default));
+        foreach (var instance in state.Instances)
+        {
+            instance.Loaded = false;
+            instance.Memory = null;
+            instance.LoadedAt = null;
+            instance.AtLoad = null;
+            instance.Target = InstanceTarget.Automatic;
+            instance.Weight = 1;
         }
     }
 
     /// <summary>
     /// Room for <paramref name="estimate"/> next to the other loaded models: within <see cref="ChatRuntimeSettings.MaxLoadedModels"/> and the
     /// memory budget. Without room, idle models are unloaded (least recently used first) when allowed; otherwise, or when that cannot help,
-    /// <see cref="ChatModelNoRoomException"/>.
+    /// <see cref="ChatModelNoRoomException"/>. A pinned GPU (or a plugin's device) also needs room on that GPU: idle models on it are unloaded
+    /// when that lets the whole model fit there (otherwise the backend offloads what fits).
     /// </summary>
-    private async Task MakeRoomAsync(ModelState state, IResidentModelBackend resident, ModelMemoryEstimate estimate, ChatSettings current, CancellationToken cancellationToken)
+    private async Task MakeRoomAsync(ModelState state, IResidentModelBackend resident, ModelMemoryEstimate estimate, ChatSettings current, ResolvedPlacement resolved,
+        CancellationToken cancellationToken)
     {
-        for (var attempt = 0; attempt < 64; attempt++)
+        var room = false;
+        for (var attempt = 0; attempt < 64 && !room; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var memory = resident.Memory();
@@ -498,31 +763,35 @@ public sealed partial class ChatModelRuntime
                 var reserved = others.Sum(m => m.Memory?.RamBytes ?? 0);
                 var tooMany = others.Count >= current.Runtime.MaxLoadedModels;
                 var noMemory = reserved + estimate.RamBytes > budget;
-                if (!tooMany && !noMemory) return;
-                var idle = current.Runtime.UnloadIdleForRoom
-                    ? others.Where(m => IsIdleLocked(m) && !current.Runtime.For(m.Key).NeverUnload).OrderBy(m => m.LastUsedAt).ToList()
-                    : [];
-                // Unload only when it helps: enough idle models to free the memory (or one slot when only the number is the limit).
-                var helps = idle.Count > 0 && estimate.RamBytes <= budget && (!noMemory || reserved - idle.Sum(m => m.Memory?.RamBytes ?? 0) + estimate.RamBytes <= budget);
-                if (helps) victim = idle[0];
+                if (!tooMany && !noMemory) room = true;
                 else
                 {
-                    refusal = tooMany && !noMemory
-                        ? ServiceMessages.Format(ServiceMessages.ChatModelTooManyLoaded, state.Key, others.Count)
-                        : ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(Math.Max(0, budget - reserved)));
-                    RecordLocked(state, new ModelRuntimeEvent
+                    var idle = current.Runtime.UnloadIdleForRoom
+                        ? others.Where(m => IsIdleLocked(m) && !current.Runtime.For(m.Key).NeverUnload).OrderBy(m => m.LastUsedAt).ToList()
+                        : [];
+                    // Unload only when it helps: enough idle models to free the memory (or one slot when only the number is the limit).
+                    var helps = idle.Count > 0 && estimate.RamBytes <= budget && (!noMemory || reserved - idle.Sum(m => m.Memory?.RamBytes ?? 0) + estimate.RamBytes <= budget);
+                    if (helps) victim = idle[0];
+                    else
                     {
-                        At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = tooMany && !noMemory ? "too many loaded models" : "not enough memory", Detail = refusal,
-                    });
-                    var name = state.Model.Name;
-                    var loadedCount = others.Count;
-                    var free = Math.Max(0, budget - reserved);
-                    notice = tooMany && !noMemory
-                        ? n => n.ModelLoadFailedAsync(name, string.Create(CultureInfo.InvariantCulture,
-                            $"No room: {loadedCount} models are loaded (at most {current.Runtime.MaxLoadedModels}) and none of them can be unloaded now."))
-                        : n => n.OutOfMemoryAsync(name, "Memory budget for AI models", estimate.RamBytes, free);
+                        refusal = tooMany && !noMemory
+                            ? ServiceMessages.Format(ServiceMessages.ChatModelTooManyLoaded, state.Key, others.Count)
+                            : ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(Math.Max(0, budget - reserved)));
+                        RecordLocked(state, new ModelRuntimeEvent
+                        {
+                            At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = tooMany && !noMemory ? "too many loaded models" : "not enough memory", Detail = refusal,
+                        });
+                        var name = state.Model.Name;
+                        var loadedCount = others.Count;
+                        var free = Math.Max(0, budget - reserved);
+                        notice = tooMany && !noMemory
+                            ? n => n.ModelLoadFailedAsync(name, string.Create(CultureInfo.InvariantCulture,
+                                $"No room: {loadedCount} models are loaded (at most {current.Runtime.MaxLoadedModels}) and none of them can be unloaded now."))
+                            : n => n.OutOfMemoryAsync(name, "Memory budget for AI models", estimate.RamBytes, free);
+                    }
                 }
             }
+            if (room) break;
             if (refusal is not null)
             {
                 logger.LogWarning("No room for the chat model {Model}: {Reason}", state.Key, refusal);
@@ -535,7 +804,66 @@ public sealed partial class ChatModelRuntime
                 At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.UnloadedForRoom, Reason = "make room for " + state.Key, ForModel = state.Key,
             });
         }
-        throw new ChatModelNoRoomException(ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(0)));
+        if (!room) throw new ChatModelNoRoomException(ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(0)));
+        await MakeDeviceRoomAsync(state, resident, current, resolved, cancellationToken);
+    }
+
+    /// <summary>
+    /// The model's GPUs (pinned or planned by a plugin) share their video memory with the models already on them: when the whole model does
+    /// not fit next to them but would after unloading idle ones there (least recently used first, when allowed), those are unloaded. Never
+    /// refuses - without room the backend offloads the layers that fit or uses the CPU, with the reason in the status.
+    /// </summary>
+    private async Task MakeDeviceRoomAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, ResolvedPlacement resolved, CancellationToken cancellationToken)
+    {
+        var targets = resolved.Instances.Where(i => i.Target.Kind is PlacementKinds.Device or PlacementKinds.Split).ToList();
+        if (targets.Count == 0 || !current.Runtime.UnloadIdleForRoom) return;
+        ModelShape? shape;
+        try { shape = resident.ShapeOf(state.Model, current); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return; }
+        if (shape is null || shape.WeightBytes <= 0) return;
+        int slots;
+        lock (sync) slots = state.MaxParallel;
+        var full = (slots <= 1 ? shape : shape with { KeyValueCacheBytes = shape.KeyValueCacheBytes * slots }).AllBytes + GpuPlanner.ComputeBytes;
+        var needed = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var target in targets.Select(t => t.Target))
+        {
+            if (target.IsSplit)
+                foreach (var share in target.Shares) needed[share.Device.StableId] = needed.GetValueOrDefault(share.Device.StableId) + (long)(full * share.Ratio);
+            else if (target.Device is { } device) needed[device.StableId] = needed.GetValueOrDefault(device.StableId) + full;
+        }
+        for (var attempt = 0; attempt < 16; attempt++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            IReadOnlyList<DeviceBudget> budgets;
+            try { budgets = await resident.DeviceBudgetsAsync(current, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { return; }
+            ModelState? victim = null;
+            lock (sync)
+            {
+                foreach (var (id, bytes) in needed)
+                {
+                    if (budgets.FirstOrDefault(b => b.Device.StableId == id) is not { } budget) continue;
+                    // This model's own (old) instances on the device are released by the load itself.
+                    var own = state.Loaded ? state.Instances.SelectMany(VramOf).Where(v => v.DeviceId == id).Sum(v => v.Bytes) : 0;
+                    if (bytes <= GpuPlanner.Usable(budget.Device, budget.FreeBytes + own)) continue;
+                    var idle = models.Values
+                        .Where(m => !ReferenceEquals(m, state) && m.Resident is not null && IsIdleLocked(m) && !current.Runtime.For(m.Key).NeverUnload
+                                    && m.Instances.SelectMany(VramOf).Any(v => v.DeviceId == id))
+                        .OrderBy(m => m.LastUsedAt).ToList();
+                    var freeable = idle.Sum(m => m.Instances.SelectMany(VramOf).Where(v => v.DeviceId == id).Sum(v => v.Bytes));
+                    if (idle.Count > 0 && bytes <= GpuPlanner.Usable(budget.Device, budget.FreeBytes + own + freeable))
+                    {
+                        victim = idle[0];
+                        break;
+                    }
+                }
+            }
+            if (victim is null) return;
+            await TryUnloadIdleAsync(victim, new ModelRuntimeEvent
+            {
+                At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.UnloadedForRoom, Reason = "make room on the GPU for " + state.Key, ForModel = state.Key,
+            });
+        }
     }
 
     /// <summary>The memory the loaded local models may reserve together.</summary>
@@ -565,7 +893,7 @@ public sealed partial class ChatModelRuntime
             lock (sync)
             {
                 if (state.Unloading) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, state.Key));
-                if (state.Loaded && state.LoadKey == LoadKey(current, state.MaxParallel)) return;
+                if (state.Loaded && state.LoadKey == LoadKey(current, state.Key, state.MaxParallel)) return;
             }
             await LoadCoreAsync(state, resident, current, state.Loaded ? ModelRuntimeEventKinds.Reloaded : ModelRuntimeEventKinds.Loaded, actor, actorId,
                 "loaded by an administrator", cancellationToken);
@@ -605,9 +933,9 @@ public sealed partial class ChatModelRuntime
     // ------------------------------------------------------------------ unloading
 
     /// <summary>
-    /// Ejects a loaded model. Without <paramref name="force"/> it waits for the model's running answers (new questions for it wait and load it
-    /// again afterwards when automatic loading allows it) and unloads when the last one ends; with <paramref name="force"/> the running answers
-    /// stop at once with "An administrator unloaded the model ...".
+    /// Ejects a loaded model with all its instances. Without <paramref name="force"/> it waits for the model's running answers (new questions
+    /// for it wait and load it again afterwards when automatic loading allows it) and unloads when the last one ends; with <paramref name="force"/>
+    /// the running answers stop at once with "An administrator unloaded the model ...".
     /// </summary>
     public async Task<EjectResult> EjectAsync(ChatModelRef model, bool force, string? actor, string? actorId)
     {
@@ -721,17 +1049,22 @@ public sealed partial class ChatModelRuntime
         }
     }
 
-    /// <summary>Releases the model's memory; the caller holds its lifecycle lock and nothing streams on it.</summary>
+    /// <summary>Releases the memory of all the model's instances; the caller holds its lifecycle lock and nothing streams on it.</summary>
     private async Task UnloadCoreAsync(ModelState state, ModelRuntimeEvent reason, string? actorId)
     {
         Notify();
-        try
+        List<string> ids;
+        lock (sync) ids = state.Instances.Select(i => i.Id).ToList();
+        foreach (var id in ids)
         {
-            await state.Resident!.UnloadModelAsync(state.Model);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            logger.LogWarning(ex, "Unloading the chat model {Model} failed", state.Key);
+            try
+            {
+                await state.Resident!.UnloadInstanceAsync(state.Model, id);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "Unloading the chat model {Model} failed", state.Key);
+            }
         }
         TaskCompletionSource? done;
         TimeSpan idle;
@@ -747,6 +1080,10 @@ public sealed partial class ChatModelRuntime
             state.LoadKey = null;
             state.Memory = null;
             state.LoadedAt = null;
+            if (ids.Count > 1)
+                foreach (var instance in state.Instances)
+                    RecordInstanceLocked(instance, reason with { At = time.GetUtcNow(), InstanceId = instance.Id });
+            ResetInstancesLocked(state);
             if (state.Eject.IsCancellationRequested) state.Eject = new CancellationTokenSource();
             done = state.UnloadDone;
             state.UnloadDone = null;
@@ -756,20 +1093,23 @@ public sealed partial class ChatModelRuntime
         done?.TrySetResult();
         logger.LogInformation("Chat model {Model} unloaded: {Reason}", state.Key, reason.Reason);
         var name = state.Model.Name;
-        if (reason.Kind is ModelRuntimeEventKinds.UnloadedIdle or ModelRuntimeEventKinds.UnloadedSchedule)
-            Publish(state, n => n.EnergySaveUnloadAsync(name, idle < TimeSpan.Zero ? TimeSpan.Zero : idle));
-        else
+        foreach (var id in ids)
         {
-            var text = reason.Kind switch
+            if (reason.Kind is ModelRuntimeEventKinds.UnloadedIdle or ModelRuntimeEventKinds.UnloadedSchedule)
+                Publish(state, n => n.InstanceEnergySaveUnloadAsync(name, id, idle < TimeSpan.Zero ? TimeSpan.Zero : idle));
+            else
             {
-                ModelRuntimeEventKinds.Ejected => "Ejected by an administrator.",
-                ModelRuntimeEventKinds.EjectedForced => "Ejected by an administrator; the running answers were stopped.",
-                ModelRuntimeEventKinds.UnloadedForRoom => "Unloaded to make room for " + (ChatModelRef.TryParse(reason.ForModel, out var other) ? other.Name : "another model") + ".",
-                _ => null,
-            };
-            Publish(state, n => n.ModelUnloadedAsync(name, text));
+                var text = reason.Kind switch
+                {
+                    ModelRuntimeEventKinds.Ejected => "Ejected by an administrator.",
+                    ModelRuntimeEventKinds.EjectedForced => "Ejected by an administrator; the running answers were stopped.",
+                    ModelRuntimeEventKinds.UnloadedForRoom => "Unloaded to make room for " + (ChatModelRef.TryParse(reason.ForModel, out var other) ? other.Name : "another model") + ".",
+                    _ => null,
+                };
+                Publish(state, n => n.InstanceUnloadedAsync(name, id, text));
+            }
         }
-        await AuditAsync(reason.Actor, actorId, "chat.model-unloaded", state.Key, reason.Reason);
+        await AuditAsync(reason.Actor, actorId, "chat.model-unloaded", state.Key, reason.Reason + (ids.Count > 1 ? $" ({ids.Count} instances)" : ""));
         Notify();
     }
 
@@ -805,9 +1145,9 @@ public sealed partial class ChatModelRuntime
     // ------------------------------------------------------------------ energy saving
 
     /// <summary>
-    /// Energy saving, run periodically: unloads idle models after their idle timeout (per model, else the global one), and inside an open
-    /// schedule window after the schedule's minimum idle time. Models that generate or have waiting questions are skipped (they are unloaded
-    /// on a later run when idle); "never unload" models never. Returns the number of unloaded models.
+    /// Energy saving, run periodically: unloads idle models (all their instances) after their idle timeout (per model, else the global one),
+    /// and inside an open schedule window after the schedule's minimum idle time. Models that generate or have waiting questions are skipped
+    /// (they are unloaded on a later run when idle); "never unload" models never. Returns the number of unloaded models.
     /// </summary>
     public async Task<int> RunMaintenanceAsync(ChatSettings current, CancellationToken cancellationToken)
     {
@@ -848,14 +1188,17 @@ public sealed partial class ChatModelRuntime
 
     // ------------------------------------------------------------------ status
 
-    /// <summary>The state of every model the model lists show (chat picker, catalog): loaded, loading or not, and its load.</summary>
+    /// <summary>
+    /// The state of every model the model lists show (chat picker, catalog): loaded, loading or not, and its load. The parallel chats are the
+    /// model's slots on all its instances (the parallel chats of one instance in the core).
+    /// </summary>
     public IReadOnlyDictionary<string, ModelLoadState> ModelStates()
     {
         lock (sync)
-            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel), StringComparer.Ordinal);
+            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, CapacityLocked(m)), StringComparer.Ordinal);
     }
 
-    /// <summary>The live status: totals, energy saving, and every model that is loaded, busy or had events in the last 24 hours.</summary>
+    /// <summary>The live status: totals, energy saving, and every model that is loaded, busy or had events in the last 24 hours, with its instances.</summary>
     public ChatRuntimeStatus GetStatus(ChatSettings current)
     {
         var now = time.GetUtcNow();
@@ -869,13 +1212,20 @@ public sealed partial class ChatModelRuntime
         lock (sync)
         {
             if (!ReferenceEquals(settings, current)) ApplyLocked(current);
+            var stamp = time.GetTimestamp();
             snapshots = models.Values
                 .Where(m => m.Resident is not null
                     ? m.Loaded || m.Loading || m.Unloading || m.Failed || m.Admitted > 0 || m.Queue.Count > 0 || m.Events.Count > 0
                     : m.Admitted > 0 || m.Queue.Count > 0)
-                .Select(m => new Snapshot(m, StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel, m.LoadedAt, m.LastUsedAt, m.Memory, m.LastTokensPerSecond,
-                    m.LastLoadMs, m.Generations.Select(g => g.TokensPerSecond(time.GetTimestamp(), time.TimestampFrequency)).OfType<double>().ToList(),
-                    m.Unloading && m.Streaming > 0, m.Loaded && m.LoadKey != LoadKey(current, m.MaxParallel), m.LastError, m.Events.ToList()))
+                .Select(m =>
+                {
+                    var instances = m.Instances.Select(i => new InstanceSnapshot(i.Id, InstanceStateOfLocked(m, i), i.Active, i.Weight, i.Target, i.Memory, i.LoadedAt,
+                        i.Generations.Select(g => g.TokensPerSecond(stamp, time.TimestampFrequency)).OfType<double>().ToList(), i.LastTokensPerSecond, i.LastLoadMs, i.LastError,
+                        i.Events.ToList(), LoadOfLocked(m, i))).ToList();
+                    return new Snapshot(m, StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel, m.LoadedAt, m.LastUsedAt, m.Memory, m.LastTokensPerSecond,
+                        m.LastLoadMs, instances.SelectMany(i => i.Speeds).ToList(), m.Unloading && m.Streaming > 0,
+                        m.Loaded && m.LoadKey != LoadKey(current, m.Key, m.MaxParallel), m.LastError, m.Events.ToList(), instances, m.Loaded ? m.Placement : m.PendingPlacement);
+                })
                 .ToList();
             running = models.Values.Sum(m => m.Streaming);
             queued = models.Values.Sum(m => m.Queue.Count);
@@ -890,6 +1240,19 @@ public sealed partial class ChatModelRuntime
             var estimate = s.Memory ?? (s.Model.Resident is { } e ? SafeEstimate(e, s.Model.Model, current, s.MaxParallel) : null);
             var idleMinutes = s.Model.Resident is null ? null : rt.IdleMinutes(key);
             var idle = s.State == ModelRuntimeStates.Ready && s.Queued == 0;
+            var own = rt.For(key);
+            var totalWeight = Math.Max(0.001, s.Instances.Sum(i => i.Weight));
+            var rows = PluginRows(s);
+            var instances = s.Instances.Select(i => new ModelInstanceStatus
+            {
+                Id = i.Id, State = i.State, Running = i.Running, MaxParallel = s.MaxParallel, QueueShare = Math.Round(i.Weight / totalWeight, 3), Target = i.Target.Describe(),
+                Placement = s.Model.Resident is { } ir && i.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Unloading
+                    ? i.Id == ModelInstances.Default && placement is not null ? placement : SafeInstancePlacement(ir, s.Model.Model, i.Id)
+                    : null,
+                Memory = i.Memory, LoadedAt = i.LoadedAt, TokensPerSecondNow = i.Speeds.Count > 0 ? Math.Round(i.Speeds.Sum(), 1) : null,
+                LastTokensPerSecond = i.LastTokensPerSecond, LastLoadMs = i.LastLoadMs, LastError = i.LastError, Events = i.Events,
+                PluginRows = rows.Where(row => row.InstanceId == i.Id).Select(row => new PlacementStatusItem(row.Label, row.Value)).ToList(),
+            }).ToList();
             return new ModelRuntimeStatus
             {
                 Ref = key, Provider = s.Model.Model.Provider, Resident = s.Model.Resident is not null, State = s.State, Running = s.Running, Queued = s.Queued,
@@ -897,13 +1260,17 @@ public sealed partial class ChatModelRuntime
                 UptimeSeconds = s.LoadedAt is { } at ? Math.Max(0, (now - at).TotalSeconds) : null,
                 IdleSeconds = idle ? Math.Max(0, (now - s.LastUsedAt).TotalSeconds) : null,
                 TokensPerSecondNow = s.Speeds.Count > 0 ? Math.Round(s.Speeds.Sum(), 1) : null, LastTokensPerSecond = s.LastTokensPerSecond, LastLoadMs = s.LastLoadMs,
-                Placement = placement, Memory = estimate, AutoLoad = rt.AutoLoadAllowed(key), NeverUnload = rt.For(key).NeverUnload,
+                Placement = placement, Memory = estimate, AutoLoad = rt.AutoLoadAllowed(key), NeverUnload = own.NeverUnload,
                 IgnoresSchedules = !rt.SchedulesApply(key), IdleUnloadMinutes = idleMinutes,
-                OwnParallelChats = rt.For(key).MaxParallelChats is not null, OwnIdleUnload = rt.For(key).IdleUnloadMinutes is not null,
+                OwnParallelChats = own.MaxParallelChats is not null, OwnIdleUnload = own.IdleUnloadMinutes is not null,
                 UnloadAt = idle && idleMinutes is { } m ? s.LastUsedAt + TimeSpan.FromMinutes(m) : null,
                 EjectPending = s.EjectPending, ReloadPending = s.ReloadPending, IsDefault = string.Equals(current.DefaultModel, key, StringComparison.Ordinal),
                 LastError = s.State == ModelRuntimeStates.Failed ? s.LastError : null,
                 Events = s.Events,
+                DevicePin = own.Device, DevicePinName = own.DeviceName, PinNotice = s.Placement?.PinNotice,
+                PlacementStrategy = s.Placement?.StrategyId ?? own.PlacementStrategy, PlacementStrategyName = s.Placement?.StrategyName,
+                PlacementFallback = s.Placement?.Fallback, PlacementNote = s.Placement?.Note, Instances = instances,
+                PluginRows = rows.Where(row => row.InstanceId is null).Select(row => new PlacementStatusItem(row.Label, row.Value)).ToList(),
             };
         })
             .OrderBy(s => s.State switch
@@ -929,6 +1296,31 @@ public sealed partial class ChatModelRuntime
         };
     }
 
+    /// <summary>The status rows of the model's placement plugin (time-bound and exception-guarded; at most <see cref="ModelPlacementApi.MaxStatusRows"/>).</summary>
+    private IReadOnlyList<PlacementStatusRow> PluginRows(Snapshot snapshot)
+    {
+        if (snapshot.Placement?.StatusProvider is not { } provider || snapshot.State is not (ModelRuntimeStates.Ready or ModelRuntimeStates.Generating)) return [];
+        var request = new PlacementStatusRequest(snapshot.Model.Key, snapshot.Instances.Select(i => i.Load).ToList(), snapshot.Placement.Settings);
+        try
+        {
+            var call = Task.Run(() => provider.DescribeStatus(request));
+            if (!call.Wait(ModelPlacementApi.CallTimeout)) return [];
+            return (call.Result ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Label)).Take(ModelPlacementApi.MaxStatusRows)
+                .Select(r => r with { Label = Clip(r.Label, 60), Value = Clip(r.Value, 200) }).ToList();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The status rows of the placement plugin of {Model} failed", snapshot.Model.Key);
+            return [];
+        }
+    }
+
+    private static string Clip(string? text, int max)
+    {
+        var line = (text ?? "").ReplaceLineEndings(" ").Trim();
+        return line.Length <= max ? line : line[..(max - 1)] + "…";
+    }
+
     /// <summary>The estimated memory of a model with its parallel chats under the settings (null: unknown or not a local model).</summary>
     public ModelMemoryEstimate? EstimateMemory(ChatModelRef model, ChatSettings current, int? slots = null) =>
         FindBackend(model.Provider) is IResidentModelBackend resident ? SafeEstimate(resident, model, current, slots ?? current.Runtime.ParallelChats(model.ToString())) : null;
@@ -945,6 +1337,12 @@ public sealed partial class ChatModelRuntime
         catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the placement of {Model} failed", model); return null; }
     }
 
+    private ModelPlacement? SafeInstancePlacement(IResidentModelBackend backend, ChatModelRef model, string instance)
+    {
+        try { return backend.InstancePlacement(model, instance) is { } placement ? placement with { InstanceId = instance } : null; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the placement of {Model} instance {Instance} failed", model, instance); return null; }
+    }
+
     private static DateTimeOffset ToOffset(DateTime local, TimeZoneInfo zone) => new(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), zone.GetUtcOffset(local));
 
     private static string StateOfLocked(ModelState model)
@@ -956,12 +1354,27 @@ public sealed partial class ChatModelRuntime
         return model.Failed ? ModelRuntimeStates.Failed : ModelRuntimeStates.NotLoaded;
     }
 
+    private static string InstanceStateOfLocked(ModelState model, InstanceState instance)
+    {
+        if (model.Resident is null) return instance.Active > 0 ? ModelRuntimeStates.Generating : ModelRuntimeStates.External;
+        if (model.Unloading) return ModelRuntimeStates.Unloading;
+        if (instance.Loaded) return instance.Active > 0 ? ModelRuntimeStates.Generating : ModelRuntimeStates.Ready;
+        if (model.Loading) return ModelRuntimeStates.Loading;
+        return instance.LastError is not null || model.Failed ? ModelRuntimeStates.Failed : ModelRuntimeStates.NotLoaded;
+    }
+
     // ------------------------------------------------------------------ helpers
 
-    private void RecordLocked(ModelState state, ModelRuntimeEvent entry)
+    private static void RecordLocked(ModelState state, ModelRuntimeEvent entry)
     {
         state.Events.AddFirst(entry);
         while (state.Events.Count > MaxEventsPerModel) state.Events.RemoveLast();
+    }
+
+    private static void RecordInstanceLocked(InstanceState instance, ModelRuntimeEvent entry)
+    {
+        instance.Events.AddFirst(entry);
+        while (instance.Events.Count > MaxEventsPerModel) instance.Events.RemoveLast();
     }
 
     private void Notify()
@@ -1009,9 +1422,10 @@ public sealed partial class ChatModelRuntime
         });
     }
 
-    /// <summary>"GPU NVIDIA RTX 4060" (with the layers when partly offloaded) or "CPU": the device in a notification.</summary>
+    /// <summary>"GPU NVIDIA RTX 4060" (with the layers when partly offloaded), "GPU split A + B" or "CPU": the device in a notification.</summary>
     internal static string DeviceOf(ModelPlacement placement) =>
         !placement.UsesGpu ? "CPU"
+        : placement.Split.Count > 1 ? "GPU split " + string.Join(" + ", placement.Split.Select(s => s.DeviceName))
         : "GPU " + (placement.DeviceName ?? "") + (placement.TotalLayers > 0 && placement.LayersOffloaded < placement.TotalLayers
             ? string.Create(CultureInfo.InvariantCulture, $" ({placement.LayersOffloaded}/{placement.TotalLayers} layers)") : "");
 
@@ -1029,16 +1443,23 @@ public sealed partial class ChatModelRuntime
     [GeneratedRegex(@"(?:\b[A-Za-z]:[\\/]|\\\\|(?<![\w.:/])/)(?:[^\s\\/:*?""<>|']+[\\/])+[^\s\\/:*?""<>|']*", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex FileSystemPath();
 
-    /// <summary>"GPU NVIDIA RTX 5080, 37/37 layers, 2 parallel" or "CPU (no-device), 1 parallel".</summary>
+    /// <summary>"GPU NVIDIA RTX 5080, 37/37 layers, 2 parallel", "GPU split A 60 % + B 40 %, 37/37 layers, 1 parallel" or "CPU (no-device), 1 parallel".</summary>
     public static string Describe(ModelPlacement placement) =>
-        (placement.UsesGpu ? $"GPU {placement.DeviceName}, {placement.LayersOffloaded}/{placement.TotalLayers} layers"
+        (placement.UsesGpu
+            ? placement.Split.Count > 1
+                ? "GPU split " + string.Join(" + ", placement.Split.Select(s => string.Create(CultureInfo.InvariantCulture, $"{s.DeviceName} {s.Ratio * 100:0} %"))) +
+                  $", {placement.LayersOffloaded}/{placement.TotalLayers} layers"
+                : $"GPU {placement.DeviceName}, {placement.LayersOffloaded}/{placement.TotalLayers} layers"
             : "CPU" + (placement.Reason is { } reason ? $" ({reason})" : "")) + $", {placement.Slots} parallel";
 
     private static string Gb(long bytes) => (bytes / 1024.0 / 1024 / 1024).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
 
     private sealed record Snapshot(ModelState Model, string State, int Running, int Queued, int MaxParallel, DateTimeOffset? LoadedAt, DateTimeOffset LastUsedAt,
         ModelMemoryEstimate? Memory, double? LastTokensPerSecond, int? LastLoadMs, List<double> Speeds, bool EjectPending, bool ReloadPending, string? LastError,
-        List<ModelRuntimeEvent> Events);
+        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement);
+
+    private sealed record InstanceSnapshot(string Id, string State, int Running, double Weight, InstanceTarget Target, ModelMemoryEstimate? Memory, DateTimeOffset? LoadedAt,
+        List<double> Speeds, double? LastTokensPerSecond, int? LastLoadMs, string? LastError, List<ModelRuntimeEvent> Events, InstanceLoad Load);
 
     /// <summary>A question waiting for a slot.</summary>
     private sealed class Waiter(long sequence, ModelState state)
@@ -1073,6 +1494,26 @@ public sealed partial class ChatModelRuntime
         }
     }
 
+    /// <summary>One instance of a model: its target, generations, memory and events (guarded by the runtime's lock).</summary>
+    private sealed class InstanceState(string id)
+    {
+        public string Id { get; } = id;
+        public InstanceTarget Target { get; set; } = InstanceTarget.Automatic;
+        public double Weight { get; set; } = 1;
+        /// <summary>Generations streaming on this instance.</summary>
+        public int Active { get; set; }
+        public List<ActiveGeneration> Generations { get; } = [];
+        public bool Loaded { get; set; }
+        public ModelMemoryEstimate? Memory { get; set; }
+        public DateTimeOffset? LoadedAt { get; set; }
+        public int? LastLoadMs { get; set; }
+        public double? LastTokensPerSecond { get; set; }
+        public string? LastError { get; set; }
+        /// <summary>Where the instance runs, as the backend reported it at load.</summary>
+        public ModelPlacement? AtLoad { get; set; }
+        public LinkedList<ModelRuntimeEvent> Events { get; } = new();
+    }
+
     /// <summary>One model's state. Counters and flags are guarded by the runtime's lock; <see cref="Lifecycle"/> serializes its loads and unloads.</summary>
     private sealed class ModelState(string key, ChatModelRef model, IChatBackend backend)
     {
@@ -1082,12 +1523,18 @@ public sealed partial class ChatModelRuntime
         public IResidentModelBackend? Resident { get; } = backend as IResidentModelBackend;
         public SemaphoreSlim Lifecycle { get; } = new(1, 1);
         public LinkedList<Waiter> Queue { get; } = new();
-        public List<ActiveGeneration> Generations { get; } = [];
         public LinkedList<ModelRuntimeEvent> Events { get; } = new();
+        /// <summary>The instances (always at least the default one; several when a placement plugin planned replicas and they are loaded).</summary>
+        public List<InstanceState> Instances { get; } = [new InstanceState(ModelInstances.Default)];
+        /// <summary>The placement of the loaded instances (null before the first load).</summary>
+        public ResolvedPlacement? Placement { get; set; }
+        /// <summary>The placement of the load in progress or the last attempt (shows fallbacks before a load succeeds).</summary>
+        public ResolvedPlacement? PendingPlacement { get; set; }
         /// <summary>Questions holding a slot (loading the model or streaming).</summary>
         public int Admitted { get; set; }
-        /// <summary>Questions streaming (inside the backend): the model is never unloaded while this is above zero.</summary>
+        /// <summary>Questions streaming (inside the backend, all instances): the model is never unloaded while this is above zero.</summary>
         public int Streaming { get; set; }
+        /// <summary>Parallel chats per instance.</summary>
         public int MaxParallel { get; set; } = 1;
         public bool Loaded { get; set; }
         public bool Loading { get; set; }
@@ -1103,6 +1550,7 @@ public sealed partial class ChatModelRuntime
         public int Slots { get; set; }
         public DateTimeOffset? LoadedAt { get; set; }
         public DateTimeOffset LastUsedAt { get; set; }
+        /// <summary>The memory of all instances together.</summary>
         public ModelMemoryEstimate? Memory { get; set; }
         public int? LastLoadMs { get; set; }
         public double? LastTokensPerSecond { get; set; }

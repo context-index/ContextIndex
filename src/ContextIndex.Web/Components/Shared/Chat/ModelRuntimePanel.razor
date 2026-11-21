@@ -103,12 +103,40 @@
                             {
                                 <Badge Tone="Tone.Info" Variant="BadgeVariant.Outline" Title="@L["AiRtReloadPendingHint"]">@L["AiRtReloadPending"]</Badge>
                             }
+                            @if (model.DevicePin is { } pin)
+                            {
+                                <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" Title="@L["AiPlPinnedHint"]" data-testid="runtime-pinned">
+                                    @(pin == ModelDevicePins.Cpu ? L["AiPlPinnedCpu"].Value : L["AiPlPinnedGpu", GpuNames.Short(model.DevicePinName ?? ModelDevicePins.DeviceIdOf(pin))].Value)
+                                </Badge>
+                            }
+                            @if (model.PlacementStrategy is { } strategy && strategy != ResolvedPlacement.CoreStrategyId && model.PlacementFallback is null)
+                            {
+                                <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline" data-testid="runtime-strategy">@L["AiPlStrategyBadge", model.PlacementStrategyName ?? strategy]</Badge>
+                            }
                         </div>
                     </div>
 
                     @if (model.LastError is { } error)
                     {
                         <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="runtime-error">@L.Localize(error)</Callout>
+                    }
+
+                    @if (model.PlacementFallback is { } fallback)
+                    {
+                        @* A placement plugin is missing, disabled, unlicensed, slow, failing or returned an invalid plan: the model runs with automatic placement. *@
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="runtime-placement-fallback" data-reason="@fallback.Reason">
+                            @FallbackText(fallback)
+                            <a href="@SettingsLink(RuntimeSettingAnchors.ModelStrategy(model.Ref))" class="ci-rt-link">@L["AiPlChangePlacement"]</a>
+                        </Callout>
+                    }
+                    @if (PinNoticeOf(model) is { } notice)
+                    {
+                        @* The pinned GPU is missing or failed: the model runs with automatic placement; the reason says why. *@
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="runtime-pin-fallback" data-reason="@notice.Reason">
+                            @L["AiPlPinFallback", GpuNames.Short(notice.Device), ReasonText(notice.Reason)]
+                            <span class="ci-rt-event-detail ci-xs">@notice.Detail</span>
+                            <a href="@SettingsLink(RuntimeSettingAnchors.ModelDevice(model.Ref))" class="ci-rt-link" data-testid="runtime-pin-link">@L["AiPlChangeDevice"]</a>
+                        </Callout>
                     }
 
                     @if (model.MaxParallel <= 1)
@@ -128,7 +156,7 @@
                     }
 
                     <div class="ci-rt-slots" data-testid="runtime-slots" aria-hidden="true">
-                        @for (var i = 0; i < Math.Max(1, model.MaxParallel); i++)
+                        @for (var i = 0; i < Capacity(model); i++)
                         {
                             <span class="ci-rt-slot @(i < model.Running ? "ci-rt-slot-on" : null)"></span>
                         }
@@ -141,7 +169,7 @@
                     <dl class="ci-rt-metrics">
                         <div>
                             <dt>@L["AiRtChats"]</dt>
-                            <dd class="ci-rt-num" data-testid="runtime-chats">@L["AiRtChatsValue", model.Running, Math.Max(1, model.MaxParallel), model.Queued]</dd>
+                            <dd class="ci-rt-num" data-testid="runtime-chats">@L["AiRtChatsValue", model.Running, Capacity(model), model.Queued]</dd>
                         </div>
                         @if (model.Resident)
                         {
@@ -150,9 +178,17 @@
                                 <dd data-testid="runtime-device">
                                     @if (model.Placement is { } placement)
                                     {
-                                        @if (placement.UsesGpu)
+                                        @if (placement.UsesGpu && placement.Split.Count > 1)
+                                        {
+                                            <span dir="auto">@SplitText(placement)</span><span class="ci-rt-num"> · @L["AiRtLayers", placement.LayersOffloaded, placement.TotalLayers]</span>
+                                        }
+                                        else if (placement.UsesGpu)
                                         {
                                             <span dir="auto">@placement.DeviceName</span><span class="ci-rt-num"> · @L["AiRtLayers", placement.LayersOffloaded, placement.TotalLayers]</span>
+                                            @if (placement.Pinned)
+                                            {
+                                                <span class="ci-rt-reason"> · @L["AiPlPinnedShort"]</span>
+                                            }
                                         }
                                         else
                                         {
@@ -217,7 +253,47 @@
                                 </dd>
                             </div>
                         }
+                        @foreach (var row in model.PluginRows)
+                        {
+                            @* Rows of the model's placement plugin (plain text, rendered by the core). *@
+                            <div data-testid="runtime-plugin-row">
+                                <dt dir="auto">@row.Label</dt>
+                                <dd dir="auto">@row.Value</dd>
+                            </div>
+                        }
                     </dl>
+
+                    @if (model.Resident && model.Instances.Count > 0)
+                    {
+                        @* The instances of the model: one in the core; several when a placement plugin created replicas (each with its device, slots and speed). *@
+                        <div class="ci-rt-instances" data-testid="runtime-instances" data-count="@model.Instances.Count">
+                            <span class="ci-rt-label">@L["AiPlInstances", model.Instances.Count]</span>
+                            <ul class="ci-rt-instance-list" role="list">
+                                @foreach (var instance in model.Instances)
+                                {
+                                    <li @key="instance.Id" class="ci-rt-instance" data-testid="runtime-instance" data-instance="@instance.Id" data-state="@instance.State">
+                                        <span class="ci-mono ci-xs">#@instance.Id</span>
+                                        <ModelStateChip State="@instance.State" Running="instance.Running" Queued="0" MaxParallel="instance.MaxParallel" Compact="true"
+                                                        TestId="runtime-instance-state" />
+                                        <span class="ci-rt-instance-device" dir="auto" data-testid="runtime-instance-device">@InstanceDevice(instance)</span>
+                                        <span class="ci-rt-num ci-xs">@L["AiPlInstanceChats", instance.Running, Math.Max(1, instance.MaxParallel)]</span>
+                                        @if (model.Instances.Count > 1)
+                                        {
+                                            <span class="ci-rt-num ci-xs" data-testid="runtime-instance-share">@L["AiPlInstanceShare", Math.Round(instance.QueueShare * 100)]</span>
+                                        }
+                                        @if ((instance.TokensPerSecondNow ?? instance.LastTokensPerSecond) is { } speed)
+                                        {
+                                            <span class="ci-rt-num ci-xs">@L["AiPlInstanceSpeed", Speed(speed)]</span>
+                                        }
+                                        @foreach (var row in instance.PluginRows)
+                                        {
+                                            <span class="ci-xs ci-text-2" data-testid="runtime-instance-plugin-row">@row.Label: @row.Value</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
 
                     <details class="ci-rt-log" data-testid="runtime-events">
                         <summary>@L["AiRtEvents", model.Events.Count]</summary>
@@ -344,6 +420,37 @@
     private string ReasonText(string reason) =>
         L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;
 
+    /// <summary>Slots of the model: its parallel chats on every instance.</summary>
+    private static int Capacity(ModelRuntimeStatus model) => Math.Max(1, model.MaxParallel) * Math.Max(1, model.Instances.Count);
+
+    /// <summary>"Plugin X unavailable: using automatic placement" (and the other reasons), localized; the detail is technical (English).</summary>
+    private string FallbackText(PlacementFallback fallback) =>
+        L["AiPlFallback_" + fallback.Reason.Replace('-', '_'), fallback.PluginName ?? fallback.StrategyId] is { ResourceNotFound: false } text
+            ? text.Value + (fallback.Detail is { } detail ? $" ({detail})" : "")
+            : fallback.Describe();
+
+    /// <summary>The pinned GPU could not be used: the runtime's notice (missing, unusable) or the backend's (initialization or load failed).</summary>
+    private static (string Reason, string Device, string Detail)? PinNoticeOf(ModelRuntimeStatus model)
+    {
+        if (model.PinNotice is { } notice) return (notice.Reason, notice.DeviceName, notice.Detail);
+        if (model.DevicePin is not null && model.Instances.Select(i => i.Placement).Prepend(model.Placement).FirstOrDefault(p => p?.Notice is not null) is { } placement)
+            return (placement.Notice!, model.DevicePinName ?? ModelDevicePins.DeviceIdOf(model.DevicePin) ?? "", placement.NoticeDetail ?? "");
+        return null;
+    }
+
+    /// <summary>"RTX 5080 60 % + RTX 4070 40 %".</summary>
+    private static string SplitText(ModelPlacement placement) =>
+        string.Join(" + ", placement.Split.Select(s => $"{GpuNames.Short(s.DeviceName)} {(s.Ratio * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)} %"));
+
+    /// <summary>Where an instance runs: its device (CPU, a GPU, a split) or the plan's target before it is loaded.</summary>
+    private string InstanceDevice(ModelInstanceStatus instance) => instance.Placement switch
+    {
+        { UsesGpu: true, Split.Count: > 1 } split => SplitText(split),
+        { UsesGpu: true } gpu => GpuNames.Short(gpu.DeviceName) + (gpu.Pinned ? " · " + L["AiPlPinnedShort"].Value : ""),
+        { } cpu => L["AiGpuBackendCpu"].Value + (cpu.Reason is { } reason ? " · " + ReasonText(reason) : ""),
+        null => "–",
+    };
+
     private static string Percent(double? value) => value is { } v ? v.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " %" : "–";
 
     private static string Speed(double? value) => value is { } v ? v.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) : "–";
@@ -381,6 +488,8 @@
             ModelRuntimeEventKinds.UnloadedSchedule => L["AiEvtUnloadedSchedule", entry.Schedule ?? ""],
             ModelRuntimeEventKinds.UnloadedForRoom => L["AiEvtUnloadedForRoom", entry.ForModel ?? ""],
             ModelRuntimeEventKinds.Refused => L["AiEvtRefused"],
+            ModelRuntimeEventKinds.PlacementFallback => L["AiEvtPlacementFallback"],
+            ModelRuntimeEventKinds.DevicePinFallback => L["AiEvtDevicePinFallback"] + (entry.InstanceId is { } instance and not ModelInstances.Default ? $" (#{instance})" : ""),
             _ => entry.Kind,
         };
     }
@@ -389,7 +498,7 @@
     {
         ModelRuntimeEventKinds.LoadFailed or ModelRuntimeEventKinds.Refused or ModelRuntimeEventKinds.EjectedForced => "error",
         ModelRuntimeEventKinds.Loaded or ModelRuntimeEventKinds.AutoLoaded or ModelRuntimeEventKinds.Reloaded => "success",
-        ModelRuntimeEventKinds.EjectRequested => "warning",
+        ModelRuntimeEventKinds.EjectRequested or ModelRuntimeEventKinds.PlacementFallback or ModelRuntimeEventKinds.DevicePinFallback => "warning",
         _ => "neutral",
     };
 }

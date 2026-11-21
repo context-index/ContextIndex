@@ -137,6 +137,11 @@ await guard.EnsureLicensedAsync(cancellationToken: cancellationToken); // throws
 - `PluginWorkRefusedException` is recorded by the indexer as a warning (not a failure, no circuit breaker). Documents that were indexed
   before stay as they are; new files are re-analyzed by the next run after a valid license is installed. A full rebuild while the
   license is not usable indexes the files without the plugin's results.
+- **Model-placement plugins** (multi-GPU splits and replicas, [PLUGIN-SDK.md](PLUGIN-SDK.md#model-placement-plugin-api-11)) work the same
+  way: call `EnsureLicensedAsync` at the start of `PlanAsync`. The host passes the latest status the plugin reported
+  (`PlacementContext.License`) and does not call a licensed plugin whose reported license is not usable. Without a usable license the
+  model is loaded with ContextIndex's automatic placement and the model card says *Plugin X is not licensed: using automatic placement*;
+  nothing stops, and the plugin's placement applies again at the next load after a valid license is installed.
 
 ## Developer tooling: `contextindex-plugin-dev`
 

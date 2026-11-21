@@ -5,7 +5,7 @@ dependencies besides .NET 10:
 
 | Namespace | Contents |
 |---|---|
-| `ContextIndex.Core.Plugins` | `IContextIndexPlugin`, `IPluginRegistration` (with `Host`: `IPluginHost`, `IPluginProtectedStore`, `PluginLicenseStatus`/`PluginLicenseStates`), `PluginWorkRefusedException`, `IContentAnalyzer`, `ICorpusAnalyzer`/`IIncrementalCorpusAnalyzer`, `IDiagramParser`, `IFragmentLanguageAnalyzer`, `ISourceConnector`, `IEmbeddingProviderFactory`/`IEmbeddingProvider` and their argument types; `PluginSdk` (versions); `PluginManifest`, `PluginManifestReader`, `PluginCapabilities` |
+| `ContextIndex.Core.Plugins` | `IContextIndexPlugin`, `IPluginRegistration` (with `Host`: `IPluginHost`, `IPluginProtectedStore`, `PluginLicenseStatus`/`PluginLicenseStates`), `PluginWorkRefusedException`, `IContentAnalyzer`, `ICorpusAnalyzer`/`IIncrementalCorpusAnalyzer`, `IDiagramParser`, `IFragmentLanguageAnalyzer`, `ISourceConnector`, `IEmbeddingProviderFactory`/`IEmbeddingProvider` and their argument types; the model placement contracts (`IModelPlacementStrategy`, `IInstanceRouter`, `IPlacementStatusProvider`, `PlacementRequest`, `PlacementPlan`, `PlacementTarget`, `PlacementSettingField`, `PlacementPlanValidator`, `ModelPlacementApi`); `PluginSdk` (versions); `PluginManifest`, `PluginManifestReader`, `PluginCapabilities` |
 | `ContextIndex.Core.Knowledge` | the analysis model (`DocumentAnalysis`, `ExtractedEntity`, `ExtractedRelation`, ...), `EntityKey`, `EntityKinds`, `RelationKinds`, `Certainty` |
 | `ContextIndex.Core.Text` | `ChunkBuilder`, `LineIndex`, `TextUtilities` |
 | `ContextIndex.Core.Projects` | `SourceFolder`, `SourceKind`, `GitMode`, `KnowledgeScope` (what source connectors receive) |
@@ -25,6 +25,10 @@ a public feed. Use it from a local folder or a private feed (`dotnet nuget add s
   change; additions keep it. The host loads plugins whose manifest declares the same API version. The binding identity
   (`AssemblyVersion`) of `ContextIndex.Plugins.Sdk` and `ContextIndex.Core` is `<api>.0.0.0`, so a plugin built against any SDK package
   with plugin API 1 (`0.9.0-beta.1`, `0.9.x`, `1.x`) binds to every host with plugin API 1.
+- **Plugin API revision** (`PluginSdk.ApiMinorVersion`, currently `1`; `PluginSdk.ApiVersionText` = `1.1`): additive revisions within the
+  API version. `1.0` is the original contract; **`1.1` adds the `model-placement` capability**. A manifest declares the revision it needs
+  (`pluginApiMinorVersion`, default `0`); a host that offers an older revision refuses the plugin ("needs plugin API 1.1"), and a manifest
+  that declares `model-placement` must say `pluginApiMinorVersion: 1` or higher. Plugins built for `1.0` load unchanged on `1.1` hosts.
 - **SDK version** (`PluginSdk.Version`, the package version): the ContextIndex release it was built with; informational.
 - **Host version range** (manifest `host.minVersion`, inclusive; optional `host.maxVersion`, exclusive): the ContextIndex versions the
   plugin supports, see the rule below.
@@ -115,9 +119,10 @@ trailing commas allowed, at most 64 KB; **unknown properties are rejected**.
 | `license` | yes | SPDX license expression (`MIT`, `Apache-2.0 OR MIT`, `GPL-2.0-only WITH Classpath-exception-2.0`) |
 | `url` | no | https |
 | `pluginApiVersion` | yes | must equal the host's plugin API version |
+| `pluginApiMinorVersion` | conditional | the API revision the plugin needs (default `0`); at most the host's revision; `1` or higher for `model-placement` |
 | `sdkVersion` | no | SemVer |
 | `host.minVersion` | yes | SemVer, inclusive; `host.maxVersion` optional, exclusive, greater than the minimum |
-| `capabilities` | yes | any of `content-analyzer`, `corpus-analyzer`, `diagram-parser`, `fragment-analyzer`, `source-connector`, `embedding-provider`; registering anything not declared fails activation |
+| `capabilities` | yes | any of `content-analyzer`, `corpus-analyzer`, `diagram-parser`, `fragment-analyzer`, `source-connector`, `embedding-provider`, `model-placement` (API 1.1); registering anything not declared fails activation |
 | `activation.requiresRestart` | conditional | must be `true` when declaring `source-connector` or `embedding-provider` (they become services at startup) |
 | `dependencies` | no | other plugin ids with an optional SemVer minimum (informational) |
 | `files` | no | publisher-declared SHA-256 of every package file (except the manifest); when present it must match the folder exactly |
@@ -145,6 +150,105 @@ interface member) is additive - plugin API 1 is unchanged. A plugin that deliber
 throws `PluginWorkRefusedException`: the indexer records a warning (no circuit breaker) and keeps what was indexed before.
 
 `ContextIndex.Plugins.Licensing` (separate package, ship it with the plugin) builds on these services: see [LICENSING.md](LICENSING.md).
+
+## Model placement (plugin API 1.1)
+
+Capability **`model-placement`**: a plugin decides where local chat models run - a **layer split** of one model across several GPUs, or
+**replicas** of a model on several GPUs - while ContextIndex keeps the runtime (queues, slots, memory budget, loading, eject, energy saving,
+notifications, audit). The core ships the built-in strategy (`core.automatic`: the model's pinned GPU or the CPU, else the automatic choice,
+one instance) and always falls back to it. Background and when a split or replicas pay off: [CHAT.md](CHAT.md#several-gpus-placement-plugins).
+
+### Contracts
+
+All in `ContextIndex.Core.Plugins` (`ModelPlacement.cs`), small and immutable (records with `init`):
+
+| Type | Purpose |
+|---|---|
+| `ModelPlacementApi` | `Version` (the placement contract, currently `1`), limits (`MaxInstances` 8, `MaxSplitDevices` 8, `MaxSettingFields` 16, `MaxStatusRows` 24), `PlanTimeout` (5 s), `CallTimeout` (250 ms), id rules |
+| `IModelPlacementStrategy` | `Id` (`acme.gpu/layer-split`: lower-case, `.`/`-`/`/`), `DisplayName`, `ContractVersion` (return `ModelPlacementApi.Version` of your SDK), `SettingsSchema`, `PlanAsync(PlacementRequest, PlacementContext, CancellationToken)` |
+| `IInstanceRouter` (optional, on the strategy) | `Route(InstanceRoutingRequest)`: the instance id that answers the next question (null: the host's choice, the least loaded instance by weight) |
+| `IPlacementStatusProvider` (optional) | `DescribeStatus(PlacementStatusRequest)`: rows (label, value; with an instance id they belong to that instance's line) for the model card |
+| `PlacementRequest` | `ApiVersion`, `Model` (`PlacementModel`: reference, size, layers, key/value cache per slot, parallel slots, context), `Devices` (`PlacementDevice`: stable id, name, kind, vendor, total, **free after the models already loaded there**, reserved, usable, note), `GpuEnabled`, `PinnedDeviceId` (the model's pin: an id, `cpu` or null), `Settings` (the values of your fields), `Current` (the other models' instances: target, RAM, VRAM per device) |
+| `PlacementContext` | `License` (the latest `PluginLicenseStatus` your plugin reported to the host), `Host` (your `IPluginHost`), `Time` |
+| `PlacementPlan` | `Instances` (`PlacementInstance`: `PlacementTarget` and a routing `Weight`) and a `Note`; `PlacementPlan.Single(target)`, `PlacementPlan.Replicas(targets)` |
+| `PlacementTarget` | `Kind` = `automatic`, `cpu`, `device` (`DeviceId`) or `split` (`MainDeviceId` and `Shares`: `DeviceShare(DeviceId, Ratio)`, relative ratios) |
+| `PlacementSettingField` | a typed field the host renders and validates: `text`, `number` (`Min`, `Max`), `boolean`, `choice` (`Choices`), `device`, `devices`; `Label`, `Description`, `DefaultValue`, `Required` |
+| `PlacementPlanValidator` | `Validate(plan, request)`, `ValidateSchema(fields)`, `ValidateSettings(fields, values, deviceIds)` - the host's own rules, for your tests |
+
+Register in `Register`: `registration.AddModelPlacementStrategy(strategy)` (a default interface member: hosts before API 1.1 throw
+`NotSupportedException`, and they refuse the manifest anyway). Manifest:
+
+```json
+{ "pluginApiVersion": 1, "pluginApiMinorVersion": 1, "capabilities": ["model-placement"], "activation": { "requiresRestart": false } }
+```
+
+### Lifecycle
+
+1. **Registration** (activation, no restart): the host checks `ContractVersion` (1 to the host's `ModelPlacementApi.Version`; a newer one
+   fails the activation with "implements placement contract N"), the id and the settings schema. The strategy appears in every local
+   model's *Placement* field with its fields; ids must be unique among the active plugins.
+2. **Selection** per model (*Local AI models → Model runtime → per model → Placement*): stored as `placementStrategy` and
+   `placementSettings` with the model's runtime settings, validated against your schema, audited (`chat.model-placement-strategy`).
+3. **Planning**, before every load of the model (first question, *Load*, *Reload*, a reload after changed settings): the host builds the
+   `PlacementRequest`, calls `PlanAsync` on the thread pool with the time limit, and validates the plan (known and usable devices, 2-8
+   distinct devices with positive ratios and the main device among them for a split, 1-8 instances, no GPU targets while GPU acceleration is
+   off). Your plan's devices are the request's `Id`s (stable ids: `uuid:`, `pci:`, `name:` - never a loader index).
+4. **Loading**: instance after instance through the backend (`IResidentModelBackend.LoadInstanceAsync`). The llama.cpp backend loads a split
+   with `SplitMode = Layer`, `MainGpu`, `TensorSplits` and only the split's devices visible to the load (Vulkan: layer split only, no row
+   split; no self-test for splits); a device target like a pin; replicas as separate loads of the same weights. If an instance cannot be
+   loaded, the loaded ones are released and the automatic placement is loaded instead.
+5. **Answering**: a question takes one of the model's slots (`parallel chats` per instance × instances), then your `Route` (with
+   `CallTimeout`) or the least loaded instance answers; `GenerationRequest.InstanceId` names it.
+6. **Status**: the live panel shows the strategy, the note, your rows (`DescribeStatus`, with `CallTimeout`) and every instance (device,
+   chats, share, speed). Eject, *Reload*, energy saving and automatic loading act on all instances; notifications carry the instance id.
+
+### Licensing and fallback
+
+Use `ContextIndex.Plugins.Licensing` as in the licensed sample ([LICENSING.md](LICENSING.md)): create a `LicenseGuard` in `Register` and call
+`EnsureLicensedAsync` at the start of `PlanAsync` (it throws `PluginWorkRefusedException` without a usable license). The host passes the
+latest status your plugin reported (`PlacementContext.License`) and does not call a plugin that registered a license check and reports an
+unusable license. In every one of these cases the model is loaded with the **automatic placement**, the reason is logged, audited
+(`chat.model-placement-fallback`), recorded in the model's events and shown on the model card - *Plugin X unavailable / is not licensed /
+failed / did not answer in time / returned an invalid placement / its placement could not be loaded: using automatic placement*:
+
+| Case | Reason code |
+|---|---|
+| plugin missing, disabled, revoked, not approved | `unavailable` |
+| license not usable (reported), or `PluginWorkRefusedException` | `unlicensed` |
+| `PlanAsync` throws | `failed` |
+| `PlanAsync` takes longer than 5 s (it is abandoned, not awaited) | `timed-out` |
+| the plan does not pass `PlacementPlanValidator` | `invalid` |
+| an instance of the plan cannot be loaded | `load-failed` |
+
+A faulty plugin never stops the runtime: every call is time-bound and exception-guarded (a router or status provider that throws or hangs is
+ignored). Like all plugin code it runs in-process ([limits](#integrity-trust-and-limits)).
+
+### Example
+
+```csharp
+public sealed class SplitStrategy(LicenseGuard guard) : IModelPlacementStrategy
+{
+    public string Id => "acme.gpu/layer-split";
+    public string DisplayName => "Layer split";
+    public int ContractVersion => ModelPlacementApi.Version;
+    public IReadOnlyList<PlacementSettingField> SettingsSchema { get; } =
+        [new() { Key = "main-share", Label = "Main GPU share (%)", Type = PlacementSettingTypes.Number, Min = 10, Max = 90, DefaultValue = "60" }];
+
+    public async Task<PlacementPlan> PlanAsync(PlacementRequest request, PlacementContext context, CancellationToken cancellationToken)
+    {
+        await guard.EnsureLicensedAsync(cancellationToken: cancellationToken);
+        var gpus = request.Devices.Where(d => d.Usable).OrderByDescending(d => d.FreeMemoryBytes).Take(2).ToList();
+        // Only worthwhile when the model does not fit the largest GPU (Vulkan: no peer-to-peer, data goes through host memory).
+        if (gpus.Count < 2 || request.Model.FullOffloadBytes <= gpus[0].FreeMemoryBytes) return PlacementPlan.Single(PlacementTarget.Automatic());
+        var main = double.Parse(request.Settings.GetValueOrDefault("main-share", "60"), CultureInfo.InvariantCulture);
+        return PlacementPlan.Single(PlacementTarget.LayerSplit(gpus[0].Id, new DeviceShare(gpus[0].Id, main), new DeviceShare(gpus[1].Id, 100 - main)));
+    }
+}
+```
+
+Replicas: `PlacementPlan.Replicas(gpus.Select(g => PlacementTarget.Device(g.Id)))`, optionally with `IInstanceRouter`. The repository's
+test-only plugin `tests/ContextIndex.IntegrationTests/TestData/PlacementPlugin` (a fake split and a two-replica strategy with a router and
+status rows, licensed with a key generated per test run) is exercised end to end by `PlacementPluginTests`; it is not shipped.
 
 ## Packaging and signing
 

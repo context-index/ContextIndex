@@ -23,6 +23,12 @@ public static class RuntimeSettingAnchors
     /// <summary>A model's "never unload".</summary>
     public static string ModelNever(string model) => "ai-rt-model-never-" + Slug(model);
 
+    /// <summary>A model's own device (automatic, CPU only, a GPU).</summary>
+    public static string ModelDevice(string model) => "ai-rt-model-device-" + Slug(model);
+
+    /// <summary>A model's placement strategy (built-in or a plugin's).</summary>
+    public static string ModelStrategy(string model) => "ai-rt-model-strategy-" + Slug(model);
+
     /// <summary>The field that sets a model's parallel chats now: its own value when it has one, else the default for all models.</summary>
     public static string Parallel(string model, bool own) => own ? ModelParallel(model) : DefaultParallel;
 

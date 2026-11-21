@@ -29,6 +29,25 @@ public interface IAiModelNotifications
 
     /// <summary>A model download failed (warning). <paramref name="userId"/>: who started it (also notified when allowed).</summary>
     Task DownloadFailedAsync(string model, string reason, string? userId = null, CancellationToken cancellationToken = default);
+
+    // Instance-aware variants: the model runtime notifies per instance of a model ("0" is the only instance in the core; placement plugins
+    // may create replicas). The event carries the instance id (NotificationEvent.Data["instance"]). The defaults send the model-level event.
+
+    /// <summary>An instance of a model was loaded (info).</summary>
+    Task InstanceLoadedAsync(string model, string instanceId, string device, CancellationToken cancellationToken = default) =>
+        ModelLoadedAsync(model, device, cancellationToken);
+
+    /// <summary>An instance of a model was unloaded (info).</summary>
+    Task InstanceUnloadedAsync(string model, string instanceId, string? reason, CancellationToken cancellationToken = default) =>
+        ModelUnloadedAsync(model, reason, cancellationToken);
+
+    /// <summary>Loading an instance of a model failed (warning).</summary>
+    Task InstanceLoadFailedAsync(string model, string instanceId, string reason, CancellationToken cancellationToken = default) =>
+        ModelLoadFailedAsync(model, reason, cancellationToken);
+
+    /// <summary>Energy saving unloaded an instance of an idle model (info).</summary>
+    Task InstanceEnergySaveUnloadAsync(string model, string instanceId, TimeSpan idle, CancellationToken cancellationToken = default) =>
+        EnergySaveUnloadAsync(model, idle, cancellationToken);
 }
 
 /// <summary>Builds the AI model events (docs/NOTIFICATIONS.md#ai-models).</summary>
@@ -37,16 +56,38 @@ public sealed class AiModelNotifications(INotificationPublisher publisher) : IAi
     private const string Link = "/admin/ai-models";
 
     public Task ModelLoadedAsync(string model, string device, CancellationToken cancellationToken = default) =>
-        PublishAsync(NotificationEventTypes.AiModelLoaded, NotificationSeverity.Info, $"AI model {Short(model)} loaded",
-            $"The model runs on {Short(device)}.", [Short(model), Short(device)], model, null, cancellationToken);
+        InstanceLoadedCoreAsync(model, null, device, cancellationToken);
 
     public Task ModelUnloadedAsync(string model, string? reason = null, CancellationToken cancellationToken = default) =>
-        PublishAsync(NotificationEventTypes.AiModelUnloaded, NotificationSeverity.Info, $"AI model {Short(model)} unloaded",
-            string.IsNullOrWhiteSpace(reason) ? "The model was removed from memory." : Short(reason), [Short(model), Short(reason ?? "")], model, null, cancellationToken);
+        InstanceUnloadedCoreAsync(model, null, reason, cancellationToken);
 
     public Task ModelLoadFailedAsync(string model, string reason, CancellationToken cancellationToken = default) =>
+        InstanceLoadFailedCoreAsync(model, null, reason, cancellationToken);
+
+    public Task InstanceLoadedAsync(string model, string instanceId, string device, CancellationToken cancellationToken = default) =>
+        InstanceLoadedCoreAsync(model, instanceId, device, cancellationToken);
+
+    public Task InstanceUnloadedAsync(string model, string instanceId, string? reason, CancellationToken cancellationToken = default) =>
+        InstanceUnloadedCoreAsync(model, instanceId, reason, cancellationToken);
+
+    public Task InstanceLoadFailedAsync(string model, string instanceId, string reason, CancellationToken cancellationToken = default) =>
+        InstanceLoadFailedCoreAsync(model, instanceId, reason, cancellationToken);
+
+    public Task InstanceEnergySaveUnloadAsync(string model, string instanceId, TimeSpan idle, CancellationToken cancellationToken = default) =>
+        EnergySaveCoreAsync(model, instanceId, idle, cancellationToken);
+
+    private Task InstanceLoadedCoreAsync(string model, string? instance, string device, CancellationToken cancellationToken) =>
+        PublishAsync(NotificationEventTypes.AiModelLoaded, NotificationSeverity.Info, $"AI model {Short(model)} loaded",
+            $"The model runs on {Short(device)}{Of(instance)}.", [Short(model), Short(device)], model, null, cancellationToken, instance);
+
+    private Task InstanceUnloadedCoreAsync(string model, string? instance, string? reason, CancellationToken cancellationToken) =>
+        PublishAsync(NotificationEventTypes.AiModelUnloaded, NotificationSeverity.Info, $"AI model {Short(model)} unloaded",
+            (string.IsNullOrWhiteSpace(reason) ? "The model was removed from memory." : Short(reason)) + Suffix(instance), [Short(model), Short(reason ?? "")], model, null,
+            cancellationToken, instance);
+
+    private Task InstanceLoadFailedCoreAsync(string model, string? instance, string reason, CancellationToken cancellationToken) =>
         PublishAsync(NotificationEventTypes.AiModelLoadFailed, NotificationSeverity.Warning, $"AI model {Short(model)} could not be loaded",
-            Short(reason), [Short(model), Short(reason)], model, null, cancellationToken);
+            Short(reason) + Suffix(instance), [Short(model), Short(reason)], model, null, cancellationToken, instance);
 
     public Task OutOfMemoryAsync(string model, string device, long? requiredBytes = null, long? availableBytes = null, CancellationToken cancellationToken = default)
     {
@@ -57,11 +98,13 @@ public sealed class AiModelNotifications(INotificationPublisher publisher) : IAi
             $"{Short(device)} has not enough free memory for the model. {detail}".Trim(), [Short(model), Short(device), detail], model, null, cancellationToken);
     }
 
-    public Task EnergySaveUnloadAsync(string model, TimeSpan idle, CancellationToken cancellationToken = default)
+    public Task EnergySaveUnloadAsync(string model, TimeSpan idle, CancellationToken cancellationToken = default) => EnergySaveCoreAsync(model, null, idle, cancellationToken);
+
+    private Task EnergySaveCoreAsync(string model, string? instance, TimeSpan idle, CancellationToken cancellationToken)
     {
         var minutes = ((int)Math.Round(idle.TotalMinutes)).ToString(CultureInfo.InvariantCulture);
         return PublishAsync(NotificationEventTypes.AiModelEnergySaveUnload, NotificationSeverity.Info, $"AI model {Short(model)} unloaded to save energy",
-            $"The model was idle for {minutes} minutes; it is loaded again for the next answer.", [Short(model), minutes], model, null, cancellationToken);
+            $"The model was idle for {minutes} minutes; it is loaded again for the next answer.{Suffix(instance)}", [Short(model), minutes], model, null, cancellationToken, instance);
     }
 
     public Task DownloadFinishedAsync(string model, long bytes, string? userId = null, CancellationToken cancellationToken = default)
@@ -76,12 +119,19 @@ public sealed class AiModelNotifications(INotificationPublisher publisher) : IAi
             Short(reason), [Short(model), Short(reason)], model, userId, cancellationToken);
 
     private Task PublishAsync(string type, NotificationSeverity severity, string title, string body, string[] arguments, string model, string? userId,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken, string? instance = null) =>
         publisher.PublishAsync(new NotificationEvent
         {
             Type = type, Severity = severity, Title = title, Body = body, Arguments = arguments, Link = Link, UserId = userId,
-            DedupKey = $"{type}|{model}",
+            // The default instance keeps the model's key: one model, one event; replicas of a model are notified each.
+            DedupKey = instance is null or "0" ? $"{type}|{model}" : $"{type}|{model}#{instance}",
+            Data = instance is null ? null : new Dictionary<string, string>(StringComparer.Ordinal) { ["model"] = Short(model), ["instance"] = Short(instance) },
         }, cancellationToken);
+
+    /// <summary>" (instance 1)" for replicas; nothing for the only (default) instance, so the core's texts stay as they are.</summary>
+    private static string Of(string? instance) => instance is null or "0" ? "" : $" (instance {Short(instance)})";
+
+    private static string Suffix(string? instance) => instance is null or "0" ? "" : $" Instance {Short(instance)}.";
 
     /// <summary>Single line, at most 120 characters.</summary>
     private static string Short(string value)

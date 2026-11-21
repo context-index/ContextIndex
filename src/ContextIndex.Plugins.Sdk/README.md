@@ -1,11 +1,14 @@
 # ContextIndex.Plugins.Sdk
 
 The public contracts for ContextIndex plugins: content analyzers, corpus analyzers, diagram parsers,
-fragment analyzers, source connectors and embedding providers, the analysis model they return, and the plugin manifest.
+fragment analyzers, source connectors, embedding providers and model-placement strategies (plugin API 1.1: where local chat models run -
+a layer split across GPUs or replicas), the analysis model they return, and the plugin manifest.
 
 - No dependencies besides .NET 10.
 - `PluginSdk.ApiVersion` is the plugin API version a host supports (currently `1`); the assembly's binding identity follows it,
   so a plugin built against any SDK package with plugin API 1 (0.9.x, 1.x) loads in every host that supports plugin API 1.
+  `PluginSdk.ApiMinorVersion` (currently `1`) is the additive revision; a manifest declares the revision it needs
+  (`pluginApiMinorVersion`, `1` for `model-placement`).
 - The manifest's `host.minVersion` names a release line: `"0.9.0"` accepts the `0.9.0-beta.N` and `0.9.0-rc.N` prereleases and
   development builds of 0.9.0 (see docs/PLUGIN-SDK.md, "Host version range").
 - Plugins run **in-process with the permissions of ContextIndex** after an administrator approved the exact package files

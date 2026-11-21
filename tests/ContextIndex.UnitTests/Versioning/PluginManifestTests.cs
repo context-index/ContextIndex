@@ -34,6 +34,31 @@ public sealed class PluginManifestTests
     }
 
     [Fact]
+    public void The_model_placement_capability_needs_plugin_api_1_1_and_older_plugins_keep_loading()
+    {
+        Assert.Equal((1, 1), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion));
+        Assert.Contains(PluginCapabilities.ModelPlacement, PluginCapabilities.All);
+        Assert.False(PluginCapabilities.RequiresRestart(PluginCapabilities.ModelPlacement));
+        var host = SemanticVersion.Parse("1.5.0");
+        // Without the revision: invalid (the capability is newer than API 1.0).
+        var old = Parse(Valid.Replace("[\"content-analyzer\", \"source-connector\"]", "[\"model-placement\"]", StringComparison.Ordinal));
+        Assert.Contains(PluginManifestReader.Validate(old), e => e.Contains("pluginApiMinorVersion", StringComparison.Ordinal));
+        // With it: valid, loads on a 1.1 host, refused by a 1.0 host.
+        var placement = Parse(Valid.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": 1,", StringComparison.Ordinal)
+            .Replace("[\"content-analyzer\", \"source-connector\"]", "[\"model-placement\"]", StringComparison.Ordinal));
+        Assert.Empty(PluginManifestReader.Validate(placement));
+        Assert.Null(PluginManifestReader.CheckCompatibility(placement, host, false, PluginSdk.ApiVersion));
+        Assert.Equal("The plugin needs plugin API 1.1; this ContextIndex supports plugin API 1.0.",
+            PluginManifestReader.CheckCompatibility(placement, host, false, PluginSdk.ApiVersion, 0));
+        // A plugin built for API 1.0 (no revision) loads on the 1.1 host.
+        Assert.Null(PluginManifestReader.CheckCompatibility(Parse(Valid), host, false, PluginSdk.ApiVersion));
+        Assert.Equal(0, Parse(Valid).PluginApiMinorVersion);
+        Assert.Contains(PluginManifestReader.Validate(Parse(Valid.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": -1,",
+            StringComparison.Ordinal))), e => e.Contains("negative", StringComparison.Ordinal));
+        Assert.Equal(1, ModelPlacementApi.Version);
+    }
+
+    [Fact]
     public void A_complete_manifest_is_valid()
     {
         var manifest = Parse(Valid);

@@ -35,7 +35,7 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
                 : GpuProbeResult.Unavailable(GpuFallbackReasons.ProbeTimeout, $"The Vulkan driver did not answer within {TimeLimit.TotalSeconds:0} s.");
             if (result.Devices.Count > 0)
                 logger.LogInformation("Vulkan {Version}: {Devices}", result.InstanceVersion,
-                    string.Join("; ", result.Devices.Select(d => $"#{d.Index} {d.Name} ({d.Kind}, Vulkan {d.ApiVersion}, {d.MemoryBytes / 1048576} MB" +
+                    string.Join("; ", result.Devices.Select(d => $"#{d.Index} {d.Name} ({d.Kind}, Vulkan {d.ApiVersion}, {d.StableId}, {d.MemoryBytes / 1048576} MB" +
                                                                  (d.FreeMemoryBytes is { } free ? $", {free / 1048576} MB free" : "") + (d.Supported ? ")" : ", not usable)"))));
             else logger.LogInformation("No Vulkan GPU: {Reason} {Detail}", result.Reason, result.Detail);
             last = result;
@@ -68,6 +68,9 @@ internal static class VulkanNative
     private const int StructureTypeInstanceCreateInfo = 1;
     private const int StructureTypeMemoryProperties2 = 1000059006;
     private const int StructureTypeMemoryBudget = 1000237000;
+    private const int StructureTypeProperties2 = 1000059001;
+    private const int StructureTypeIdProperties = 1000071004;
+    private const int StructureTypePciBusInfo = 1000212000;
     private const uint MemoryHeapDeviceLocal = 0x1;
     private const int MaxHeaps = 16;
 
@@ -140,11 +143,14 @@ internal static class VulkanNative
             var getProcAddr = Get<GetInstanceProcAddrFn>("vkGetInstanceProcAddr");
             var memory2Pointer = requested >= ((1u << 22) | (1u << 12)) ? getProcAddr(instance, "vkGetPhysicalDeviceMemoryProperties2") : IntPtr.Zero;
             var memory2 = memory2Pointer != IntPtr.Zero ? Marshal.GetDelegateForFunctionPointer<GetPropertiesFn>(memory2Pointer) : null;
+            var properties2Pointer = requested >= ((1u << 22) | (1u << 12)) ? getProcAddr(instance, "vkGetPhysicalDeviceProperties2") : IntPtr.Zero;
+            var properties2 = properties2Pointer != IntPtr.Zero ? Marshal.GetDelegateForFunctionPointer<GetPropertiesFn>(properties2Pointer) : null;
             var devices = new List<GpuDevice>();
             for (var i = 0; i < (int)count; i++)
                 devices.Add(Describe(i, handles[i], Get<GetPropertiesFn>("vkGetPhysicalDeviceProperties"), Get<GetPropertiesFn>("vkGetPhysicalDeviceMemoryProperties"),
-                    memory2, Get<EnumerateDeviceExtensionsFn>("vkEnumerateDeviceExtensionProperties")));
-            var probe = new GpuProbeResult { LoaderFound = true, InstanceVersion = Version(instanceVersion), Devices = devices };
+                    memory2, Get<EnumerateDeviceExtensionsFn>("vkEnumerateDeviceExtensionProperties"), properties2));
+            // Identical cards without a UUID or PCI address are told apart by their order among themselves (never by the loader index alone).
+            var probe = new GpuProbeResult { LoaderFound = true, InstanceVersion = Version(instanceVersion), Devices = DeviceIdentity.Number(devices) };
             return devices.Any(d => d.Supported) ? probe
                 : probe with { Reason = GpuFallbackReasons.NoDevice, Detail = "No device can run llama.cpp's Vulkan backend (it needs a GPU with Vulkan 1.2 or later)." };
         }
@@ -161,7 +167,7 @@ internal static class VulkanNative
     }
 
     private static GpuDevice Describe(int index, IntPtr device, GetPropertiesFn properties, GetPropertiesFn memoryProperties, GetPropertiesFn? memoryProperties2,
-        EnumerateDeviceExtensionsFn extensions)
+        EnumerateDeviceExtensionsFn extensions, GetPropertiesFn? properties2)
     {
         // VkPhysicalDeviceProperties: apiVersion, driverVersion, vendorID, deviceID, deviceType (uint32 each), char deviceName[256], ...
         var props = Marshal.AllocHGlobal(4096);
@@ -203,10 +209,13 @@ internal static class VulkanNative
             long? free = null;
             if (best >= 0 && memoryProperties2 is not null && apiVersion >= ((1u << 22) | (1u << 12)) && HasExtension(device, extensions, "VK_EXT_memory_budget"))
                 free = Budget(device, memoryProperties2, best);
+            var (uuid, driverUuid, pci) = properties2 is not null && apiVersion >= ((1u << 22) | (1u << 12))
+                ? Identity(device, properties2, HasExtension(device, extensions, "VK_EXT_pci_bus_info"))
+                : (null, null, null);
             return new GpuDevice
             {
                 Index = index, Name = name.Length == 0 ? $"Vulkan device {index}" : name, Kind = kind, VendorId = vendor, DeviceId = deviceId, DriverVersion = driverVersion, ApiVersion = Version(apiVersion),
-                MemoryBytes = bestSize, FreeMemoryBytes = free,
+                MemoryBytes = bestSize, FreeMemoryBytes = free, Uuid = uuid, DriverUuid = driverUuid, PciAddress = pci,
                 // ggml's Vulkan backend requires Vulkan 1.2; software renderers (llvmpipe, SwiftShader) report the CPU type.
                 Supported = apiVersion >= ((1u << 22) | (2u << 12)) && kind != GpuDeviceKind.Cpu,
             };
@@ -240,6 +249,58 @@ internal static class VulkanNative
         {
             Marshal.FreeHGlobal(properties);
             Marshal.FreeHGlobal(budget);
+        }
+    }
+
+    /// <summary>
+    /// VkPhysicalDeviceProperties2 with VkPhysicalDeviceIDProperties chained (and VkPhysicalDevicePCIBusInfoPropertiesEXT when the extension is
+    /// present): the device and driver UUIDs and the PCI address. Never throws (a driver without them reports nulls).
+    /// </summary>
+    private static (string? Uuid, string? DriverUuid, string? Pci) Identity(IntPtr device, GetPropertiesFn properties2, bool pciBusInfo)
+    {
+        var properties = Marshal.AllocHGlobal(4096);
+        var id = Marshal.AllocHGlobal(256);
+        var pci = Marshal.AllocHGlobal(256);
+        try
+        {
+            Clear(properties, 4096);
+            Clear(id, 256);
+            Clear(pci, 256);
+            Marshal.WriteInt32(properties, 0, StructureTypeProperties2);
+            Marshal.WriteIntPtr(properties, 8, id);
+            Marshal.WriteInt32(id, 0, StructureTypeIdProperties);
+            if (pciBusInfo)
+            {
+                Marshal.WriteIntPtr(id, 8, pci);
+                Marshal.WriteInt32(pci, 0, StructureTypePciBusInfo);
+            }
+            properties2(device, properties);
+            // VkPhysicalDeviceIDProperties: deviceUUID[16] at 16, driverUUID[16] at 32.
+            var bytes = new byte[32];
+            Marshal.Copy(id + 16, bytes, 0, 32);
+            var uuid = DeviceIdentity.Hex(bytes.AsSpan(0, 16));
+            var driver = DeviceIdentity.Hex(bytes.AsSpan(16, 16));
+            string? address = null;
+            if (pciBusInfo)
+            {
+                // VkPhysicalDevicePCIBusInfoPropertiesEXT: pciDomain, pciBus, pciDevice, pciFunction (uint32 each) at 16.
+                var domain = (uint)Marshal.ReadInt32(pci, 16);
+                var bus = (uint)Marshal.ReadInt32(pci, 20);
+                var slot = (uint)Marshal.ReadInt32(pci, 24);
+                var function = (uint)Marshal.ReadInt32(pci, 28);
+                if (domain != 0 || bus != 0 || slot != 0 || function != 0) address = DeviceIdentity.Pci(domain, bus, slot, function);
+            }
+            return (uuid, driver, address);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return (null, null, null);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(properties);
+            Marshal.FreeHGlobal(id);
+            Marshal.FreeHGlobal(pci);
         }
     }
 

@@ -22,7 +22,8 @@ public sealed class ManualTimeProvider(DateTimeOffset start, TimeZoneInfo? zone 
 /// A provider whose models occupy memory (<c>mem:&lt;name&gt;</c>), like the local llama.cpp runtime: models are loaded and unloaded by the shared
 /// runtime, each needs <see cref="WeightBytes"/> plus <see cref="SlotBytes"/> per parallel chat. A question containing "hold" streams until
 /// <see cref="Release"/>; the backend records how many generations of each model ran at the same time and fails if one ever runs on a model that
-/// is not loaded.
+/// is not loaded. Instances (replicas of a placement plugin) are loaded under <c>name#id</c>; with <see cref="Gpus"/> an instance placed on a
+/// GPU reserves <see cref="VramBytes"/> there (<see cref="IResidentModelBackend.DeviceBudgetsAsync"/>).
 /// </summary>
 public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
 {
@@ -30,7 +31,27 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
     private readonly Lock sync = new();
     private readonly HashSet<string> loaded = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> running = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> instanceRunning = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, InstanceTarget> targets = new(StringComparer.Ordinal);
     private TaskCompletionSource hold = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>GPUs the placement may use (none by default: the fake runs on the "CPU").</summary>
+    public List<GpuDevice> Gpus { get; } = [];
+    /// <summary>Video memory an instance on a GPU reserves there.</summary>
+    public long VramBytes { get; set; } = 6L << 30;
+    /// <summary>The model's shape (for the GPU room check; null: unknown).</summary>
+    public ModelShape? Shape { get; set; }
+    /// <summary>Instance key (<c>name</c> or <c>name#id</c>) → the most generations it ran at the same time.</summary>
+    public ConcurrentDictionary<string, int> MaxRunningInstance { get; } = new(StringComparer.Ordinal);
+    /// <summary>Instance key → generations it answered.</summary>
+    public ConcurrentDictionary<string, int> Answered { get; } = new(StringComparer.Ordinal);
+
+    private static string Key(string model, string instance) => instance == ModelInstances.Default ? model : model + "#" + instance;
+
+    public InstanceTarget? TargetOf(string model, string instance = ModelInstances.Default)
+    {
+        lock (sync) return targets.TryGetValue(Key(model, instance), out var target) ? target : null;
+    }
 
     public string Provider => ProviderName;
     public long WeightBytes { get; set; } = 2L << 30;
@@ -81,37 +102,96 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
     public ModelMemoryEstimate? EstimateMemory(ChatModelRef model, ChatSettings settings, int slots) =>
         new(WeightBytes + Math.Max(1, slots) * SlotBytes, 0, SlotBytes, Math.Max(1, slots));
 
-    public async Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken)
+    public Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken) =>
+        LoadInstanceAsync(new ModelInstanceLoad(model, ModelInstances.Default, settings, slots, InstanceTarget.Automatic), cancellationToken);
+
+    public async Task<ModelPlacement> LoadInstanceAsync(ModelInstanceLoad load, CancellationToken cancellationToken)
     {
         await Task.Delay(LoadDelay, cancellationToken);
-        if (Failures.TryGetValue(model.Name, out var reason))
+        var model = load.Model;
+        if (Failures.TryGetValue(model.Name, out var reason) || Failures.TryGetValue(load.Target.Key, out reason))
             throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model, reason));
+        var key = Key(model.Name, load.InstanceId);
         lock (sync)
         {
-            if (running.GetValueOrDefault(model.Name) > 0) Interlocked.Increment(ref Violations);
-            loaded.Add(model.Name);
+            if (instanceRunning.GetValueOrDefault(key) > 0) Interlocked.Increment(ref Violations);
+            loaded.Add(key);
+            targets[key] = load.Target;
         }
-        Loads.Enqueue((model.Name, slots));
-        return Placement(model)! with { Slots = slots, RamBytes = WeightBytes + slots * SlotBytes };
+        Loads.Enqueue((key, load.Slots));
+        return InstancePlacement(model, load.InstanceId)! with { Slots = load.Slots, RamBytes = WeightBytes + load.Slots * SlotBytes };
     }
 
     public Task UnloadModelAsync(ChatModelRef model)
     {
-        lock (sync)
-        {
-            if (running.GetValueOrDefault(model.Name) > 0) Interlocked.Increment(ref Violations);
-            loaded.Remove(model.Name);
-        }
-        Unloads.Enqueue(model.Name);
+        List<string> keys;
+        lock (sync) keys = loaded.Where(k => k == model.Name || k.StartsWith(model.Name + "#", StringComparison.Ordinal)).ToList();
+        foreach (var key in keys) UnloadKey(key);
+        if (keys.Count == 0) Unloads.Enqueue(model.Name);
         return Task.CompletedTask;
     }
 
-    public ModelPlacement? Placement(ChatModelRef model)
+    public Task UnloadInstanceAsync(ChatModelRef model, string instanceId)
+    {
+        UnloadKey(Key(model.Name, instanceId));
+        return Task.CompletedTask;
+    }
+
+    private void UnloadKey(string key)
     {
         lock (sync)
-            return loaded.Contains(model.Name)
-                ? new ModelPlacement { Backend = GpuBackends.Cpu, RamBytes = WeightBytes + SlotBytes, ContextLength = 4096, Threads = 4 }
-                : null;
+        {
+            if (instanceRunning.GetValueOrDefault(key) > 0) Interlocked.Increment(ref Violations);
+            loaded.Remove(key);
+            targets.Remove(key);
+        }
+        Unloads.Enqueue(key);
+    }
+
+    public ModelPlacement? Placement(ChatModelRef model) => InstancePlacement(model, ModelInstances.Default);
+
+    public ModelPlacement? InstancePlacement(ChatModelRef model, string instanceId)
+    {
+        lock (sync)
+        {
+            var key = Key(model.Name, instanceId);
+            if (!loaded.Contains(key)) return null;
+            var target = targets.GetValueOrDefault(key) ?? InstanceTarget.Automatic;
+            if (target.Device is { } gpu)
+                return new ModelPlacement
+                {
+                    Backend = GpuBackends.Vulkan, DeviceName = gpu.Name, DeviceKind = gpu.Kind, DeviceId = gpu.StableId, LayersOffloaded = 37, TotalLayers = 37, VramBytes = VramBytes,
+                    RamBytes = WeightBytes / 10, ContextLength = 4096, Threads = 4, InstanceId = instanceId, Pinned = target.Pinned,
+                };
+            if (target.IsSplit)
+                return new ModelPlacement
+                {
+                    Backend = GpuBackends.Vulkan, DeviceName = target.Main?.Name, DeviceId = target.Main?.StableId, LayersOffloaded = 37, TotalLayers = 37, VramBytes = VramBytes,
+                    RamBytes = WeightBytes / 10, ContextLength = 4096, Threads = 4, InstanceId = instanceId,
+                    Split = target.Shares.Select(s => new PlacementShare(s.Device.StableId, s.Device.Name, s.Ratio, (long)(VramBytes * s.Ratio))).ToList(),
+                };
+            return new ModelPlacement
+            {
+                Backend = GpuBackends.Cpu, RamBytes = WeightBytes + SlotBytes, ContextLength = 4096, Threads = 4, InstanceId = instanceId, Pinned = target.Pinned,
+                Reason = target.Kind == ContextIndex.Core.Plugins.PlacementKinds.Cpu && target.Pinned ? GpuFallbackReasons.PinnedCpu : null,
+            };
+        }
+    }
+
+    public ModelShape? ShapeOf(ChatModelRef model, ChatSettings settings) => Shape;
+
+    public Task<IReadOnlyList<DeviceBudget>> DeviceBudgetsAsync(ChatSettings settings, CancellationToken cancellationToken)
+    {
+        lock (sync)
+        {
+            IReadOnlyList<DeviceBudget> budgets = Gpus.Select(gpu =>
+            {
+                var reserved = targets.Values.Sum(t => t.Device?.StableId == gpu.StableId ? VramBytes
+                    : t.Shares.Where(s => s.Device.StableId == gpu.StableId).Sum(s => (long)(VramBytes * s.Ratio)));
+                return new DeviceBudget(gpu, reserved, Math.Max(0, GpuPlanner.Free(gpu) - reserved), gpu.Supported);
+            }).ToList();
+            return Task.FromResult(budgets);
+        }
     }
 
     public SystemMemory Memory() => Machine;
@@ -119,12 +199,16 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
     public async IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var name = request.Model.Name;
+        var key = Key(name, request.InstanceId);
         Task wait;
         lock (sync)
         {
-            if (!loaded.Contains(name)) Interlocked.Increment(ref Violations);
+            if (!loaded.Contains(key)) Interlocked.Increment(ref Violations);
             var now = running[name] = running.GetValueOrDefault(name) + 1;
             MaxRunning.AddOrUpdate(name, now, (_, max) => Math.Max(max, now));
+            var own = instanceRunning[key] = instanceRunning.GetValueOrDefault(key) + 1;
+            MaxRunningInstance.AddOrUpdate(key, own, (_, max) => Math.Max(max, own));
+            Answered.AddOrUpdate(key, 1, (_, count) => count + 1);
             wait = hold.Task;
         }
         try
@@ -141,7 +225,11 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
         }
         finally
         {
-            lock (sync) running[name]--;
+            lock (sync)
+            {
+                running[name]--;
+                instanceRunning[key]--;
+            }
         }
     }
 }
