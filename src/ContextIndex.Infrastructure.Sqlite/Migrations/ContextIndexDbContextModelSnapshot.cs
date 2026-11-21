@@ -1261,6 +1261,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("LastShowReasoning")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Memory")
                         .HasColumnType("TEXT");
 

@@ -96,6 +96,50 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     }
 
     [Fact]
+    public async Task Every_catalog_model_says_whether_it_can_think_and_the_filter_shows_the_thinking_models()
+    {
+        await GotoAsync("/admin/ai-models");
+        var all = await Page.GetByTestId("ai-catalog-entry").CountAsync();
+        Assert.True(all >= 9);
+        // Every entry carries its reasoning capability (a badge with a tooltip, never a control).
+        await Expect(Page.GetByTestId("ai-catalog-entry").Locator("[data-testid=model-capability][data-capability=switchable], [data-testid=model-capability][data-capability=none]"))
+            .ToHaveCountAsync(all);
+        foreach (var id in new[] { "qwen3-4b-q4km", "qwen3-8b-q4km", "qwen3-1.7b-q8" })
+        {
+            var thinking = Entry(id).Locator("[data-capability=switchable]");
+            await Expect(thinking).ToContainTextAsync("Can think (switchable)");
+            await Expect(thinking).ToHaveAttributeAsync("title", new Regex("when Think is on"));
+            await Expect(Entry(id).Locator("[data-capability=tools]")).ToContainTextAsync("Uses project tools");
+        }
+        await Expect(Entry("gemma-3-4b-it-q4km").Locator("[data-capability=none]")).ToContainTextAsync("No reasoning");
+        // The new Qwen3 entries fit an ordinary machine and are pinned to the official repositories.
+        await Expect(Entry("qwen3-8b-q4km")).ToContainTextAsync("Qwen/Qwen3-8B-GGUF@7c41481f57");
+        await Expect(Entry("qwen3-1.7b-q8")).ToContainTextAsync("Qwen/Qwen3-1.7B-GGUF@90862c4b9d");
+
+        var filter = Page.GetByTestId("ai-filter-thinking");
+        await Expect(filter).ToHaveAttributeAsync("aria-pressed", "false");
+        await filter.ClickAsync();
+        await Expect(filter).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Page.GetByTestId("ai-catalog-entry")).ToHaveCountAsync(3);
+        await Expect(Page.GetByTestId("ai-catalog-count")).ToHaveTextAsync($"3 of {all} models");
+        await Expect(Entry("gemma-3-4b-it-q4km")).ToHaveCountAsync(0);
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory)
+        {
+            await Page.SetViewportSizeAsync(1280, 1000);
+            await Page.GetByTestId("ai-catalog").ScrollIntoViewIfNeededAsync();
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                await Page.WaitForTimeoutAsync(300);
+                await Page.GetByTestId("ai-catalog").ScreenshotAsync(new() { Path = Path.Combine(directory, $"models-can-think-{theme}.png") });
+            }
+        }
+        await filter.ClickAsync();
+        await Expect(Page.GetByTestId("ai-catalog-entry")).ToHaveCountAsync(all);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task A_model_is_downloaded_after_accepting_its_license_then_used_verified_and_deleted()
     {
         await GotoAsync("/admin/ai-models");

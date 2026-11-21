@@ -3438,4 +3438,35 @@
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>{0} adresindeki SearXNG'ye ulaşılamıyor: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>SearXNG testi başarısız oldu: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>Model bir yanıtın izin verdiğinden fazla proje verisi istedi; yanıt şimdiye kadar aranan verileri kullanıyor.</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>Yetenekler</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Düşünebilir (açılıp kapatılabilir)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Düşün açıkken adım adım düşünür (daha yavaş, ayrı bir panelde gösterilir); kapalıyken doğrudan yanıt verir.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>Düşünür</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>Yanıt vermeden önce her zaman adım adım düşünür; Düşün bu düşünmeyi gösterir.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Düşünmez</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>Adım adım düşünmeden doğrudan yanıt verir.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>Proje araçlarını kullanır</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>Yanıt verirken proje verilerini (istatistikler, dosyalar, varlıklar) kendisi arar.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>Düşün</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Yanıt vermeden önce adım adım düşün ve düşünmeyi göster (daha yavaş). Sonraki sohbetleriniz için hatırlanır.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Bu model her zaman önce düşünür; Düşün, düşünmesini gösterir. Sonraki sohbetleriniz için hatırlanır.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Bu model adım adım düşünmez — düşünebilen bir model seçin.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>{0} kullan</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Düşünen bir model edinin (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Bir yöneticiden bir tane eklemesini isteyin, örneğin Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>Önce düşünür – yanıtlar daha uzun sürer</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>Kataloğu filtrele</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>Düşünebilir</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} / {1} model</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>Bu modellerin hiçbiri düşünemez.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>Hugging Face'te model bul</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>{0} indir · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>GGUF dosyası yok — bu depo yerel olarak çalışamaz.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>“{0}” ara</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>{0} dosya (depodan), ≈ {1} bellek</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>Dosyalarını ve ayrıntılarını görmek için bir sonuç seçin.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>Sonuçlara dön</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>Depo yükleniyor…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>Deponun ayrıntıları yüklenemedi: {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Taslak, MTP (çoklu token tahmini) ve imatrix dosyaları bir modelin yardımcı dosyalarıdır, sohbet modeli değildir.</value></data>
 </root>

@@ -14,51 +14,29 @@
 ::deep .ci-ai-download { display: flex; flex-direction: column; gap: 6px; }
 
 .ci-ai-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-.ci-ai-search ::deep .ci-field { flex: 1 1 280px; }
-.ci-ai-hits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px; }
-.ci-ai-hit {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    padding: 8px 10px;
-    border-radius: var(--ci-radius-md);
-    border: 1px solid var(--ci-border);
-    background: var(--ci-inset);
-    color: var(--ci-text);
-    text-align: start;
-    cursor: pointer;
-    overflow-wrap: anywhere;
-}
-.ci-ai-hit:hover, .ci-ai-hit.is-active { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); }
+.ci-ai-search ::deep .ci-field { flex: 1 1 220px; min-width: 0; }
 .ci-ai-hf-form { display: flex; flex-direction: column; gap: 10px; }
-.ci-ai-hit-card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-    padding: 12px;
-    border-radius: var(--ci-radius-md);
-    border: 1px solid var(--ci-border);
-    background: var(--ci-inset);
+.ci-ai-hf-filters { padding: 6px 10px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); }
+.ci-ai-hf-filters[open] { padding-bottom: 12px; }
+.ci-ai-hf-filters summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ci-text-strong); margin-bottom: 2px; }
+.ci-ai-hf-filters[open] summary { margin-bottom: 10px; }
+
+/* The "Find a model" dialog: results (search, filters, link, result cards) on the start side, the selected repository on the other. Each pane
+   scrolls on its own; below 900 px the dialog is full screen and shows one pane at a time (data-view), the details with "Back". */
+.ci-hf-browser { display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); gap: 0; height: 100%; min-height: 0; margin-inline: -20px; border-top: 1px solid var(--ci-border); }
+.ci-hf-master, .ci-hf-detail { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 20px; }
+.ci-hf-master { display: flex; flex-direction: column; gap: 12px; border-inline-end: 1px solid var(--ci-border); background: var(--ci-surface); }
+.ci-hf-detail { background: var(--ci-bg); }
+.ci-hf-hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ci-hf-license-title { margin: 0; font-size: var(--ci-text-md); color: var(--ci-text-strong); }
+@media (max-width: 899.98px) {
+    .ci-hf-browser { grid-template-columns: minmax(0, 1fr); margin-inline: -12px; }
+    .ci-hf-master, .ci-hf-detail { padding: 12px; }
+    .ci-hf-master { border-inline-end: 0; }
+    .ci-hf-browser[data-view="list"] .ci-hf-detail, .ci-hf-browser[data-view="details"] .ci-hf-master { display: none; }
 }
-.ci-ai-hit-card.is-active { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); }
-.ci-ai-hit-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.ci-ai-hit-name { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
-.ci-ai-hit-badges { gap: 4px; }
-.ci-ai-hit-variants { display: flex; flex-wrap: wrap; gap: 4px; }
-.ci-ai-estimate { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ci-ai-card summary, .ci-ai-guide summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ci-text-strong); }
-.ci-ai-card-body { max-height: 420px; overflow-y: auto; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
-.ci-ai-card-body ::deep img { display: none; }
-.ci-ai-card-body ::deep table { display: block; overflow-x: auto; max-width: 100%; }
-.ci-ai-card-body ::deep pre { overflow-x: auto; }
 .ci-ai-guide { padding: 8px 12px; border: 1px dashed var(--ci-border-strong); border-radius: var(--ci-radius-md); }
 .ci-ai-guide-steps { margin: 0; padding-inline-start: 1.3em; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-.ci-ai-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ci-ai-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--ci-border-subtle); }
-.ci-ai-file-name { flex: 1 1 260px; overflow-wrap: anywhere; }
-.ci-ai-unsupported { color: var(--ci-text-muted); }
 .ci-ai-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .ci-ai-project-add { align-items: flex-end; }

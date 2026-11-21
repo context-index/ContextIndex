@@ -124,7 +124,34 @@ public static class ChatModelCatalog
             Layers = 36, KeyValueHeads = 8, HeadDimension = 128, Recommended = true, Reasoning = true, ReasoningSwitch = true, Tools = true,
             // Qwen3 model card, non-thinking mode: temperature 0.7, top-p 0.8, top-k 20, min-p 0; thinking mode: 0.6, 0.95, 20, 0.
             ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05, ReasoningTemperature = 0.6, ReasoningTopP = 0.95,
-            Notes = "Hybrid thinking model: thinking stays off (/no_think) unless a conversation turns on \"Show reasoning\"; then the thinking is shown in its own panel, never in the answer. Calls the read-only project tools itself.",
+            Notes = "Hybrid thinking model: thinking stays off (/no_think) unless a conversation turns on \"Think\"; then the thinking is shown in its own panel, never in the answer. Calls the read-only project tools itself.",
+        },
+        new()
+        {
+            Id = "qwen3-8b-q4km", DisplayName = "Qwen3 8B (Q4_K_M)", Provider = "Alibaba Qwen", Parameters = "8.2B", Quantization = "Q4_K_M",
+            Description = "The stronger thinking model: noticeably better reasoning, code and multilingual answers than the 4B model; for CPUs with 16 GB RAM or more (about half the speed of the 4B model).",
+            Repository = "https://huggingface.co/Qwen/Qwen3-8B-GGUF", Revision = "7c41481f57cb95916b40956ab2f0b139b296d974",
+            FileName = "Qwen3-8B-Q4_K_M.gguf", Sha256 = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785", SizeBytes = 5_027_783_488,
+            ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE",
+            // config.json: 36 layers, 8 key/value heads, head size 128.
+            Layers = 36, KeyValueHeads = 8, HeadDimension = 128, Reasoning = true, ReasoningSwitch = true, Tools = true,
+            // Qwen3 model card, non-thinking mode: temperature 0.7, top-p 0.8, top-k 20, min-p 0; thinking mode: 0.6, 0.95, 20, 0.
+            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05, ReasoningTemperature = 0.6, ReasoningTopP = 0.95,
+            Notes = "Hybrid thinking model like Qwen3 4B (thinking with \"Think\", otherwise /no_think). About 6.2 GB of memory at 8k context.",
+        },
+        new()
+        {
+            Id = "qwen3-1.7b-q8", DisplayName = "Qwen3 1.7B (Q8_0)", Provider = "Alibaba Qwen", Parameters = "1.7B", Quantization = "Q8_0",
+            Description = "The fast thinking model: small enough for modest CPUs and quick answers, with visible reasoning; weaker than the 4B and 8B models on hard questions.",
+            Repository = "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF", Revision = "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+            FileName = "Qwen3-1.7B-Q8_0.gguf", Sha256 = "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a", SizeBytes = 1_834_426_016,
+            ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/LICENSE",
+            // config.json: 28 layers, 8 key/value heads, head size 128.
+            Layers = 28, KeyValueHeads = 8, HeadDimension = 128, Reasoning = true, ReasoningSwitch = true, Tools = true,
+            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05, ReasoningTemperature = 0.6, ReasoningTopP = 0.95,
+            Notes = "Qwen publishes this size only as Q8_0 (no official Q4_K_M), so the file is larger than a 4-bit quantization of the same model. Hybrid thinking model like Qwen3 4B.",
         },
         new()
         {

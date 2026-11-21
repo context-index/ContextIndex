@@ -145,6 +145,9 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Thinker);
         await UseProjectsAsync();
         var reasoning = Page.GetByTestId("chat-toggle-reasoning");
+        await Expect(reasoning).ToHaveAttributeAsync("data-supported", "true");
+        // Think is remembered per user: another test may have left it on.
+        if (await reasoning.GetAttributeAsync("aria-pressed") == "true") await reasoning.ClickAsync();
         await Expect(reasoning).ToHaveAttributeAsync("aria-pressed", "false");
         await reasoning.ClickAsync();
         await Expect(reasoning).ToHaveAttributeAsync("aria-pressed", "true");
@@ -180,6 +183,89 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
             await Page.SetViewportSizeAsync(390, 844);
             await ShootAsync("assistant-thinking-tools-phone");
         }
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_composer_shows_Think_disabled_for_a_model_that_cannot_think_and_remembers_the_choice()
+    {
+        await Page.SetViewportSizeAsync(1280, 900);
+        await GotoAsync("/chat");
+        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Model);
+        var think = Page.GetByTestId("chat-toggle-reasoning");
+        var chip = Page.GetByTestId("chat-model-chip");
+        // A model that cannot think: Think is visible but disabled (still focusable), the chip says "No reasoning", the picker says it too.
+        await Expect(think).ToHaveAttributeAsync("data-supported", "false");
+        await Expect(think).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(think).ToHaveAttributeAsync("title", "This model doesn't think step by step — choose a model that can think.");
+        await Expect(chip).ToContainTextAsync("Deterministic test model");
+        await Expect(chip.GetByTestId("model-capability")).ToHaveAttributeAsync("data-capability", "none");
+        await Expect(Page.GetByTestId("chat-model").Locator($"option[value='{FakeChatBackend.Model}']")).ToHaveTextAsync("Deterministic test model · No reasoning");
+        await Expect(Page.GetByTestId("chat-model").Locator($"option[value='{FakeChatBackend.Thinker}']")).ToHaveTextAsync("Reasoning test model · Thinks");
+        await Expect(Page.GetByTestId("chat-think-hint")).ToHaveCountAsync(0);
+        // The welcome shows the assistant's mark.
+        await Expect(Page.GetByTestId("chat-welcome-mark").Locator("svg.ci-assistant-mark")).ToBeVisibleAsync();
+        await think.FocusAsync();
+        await Page.Keyboard.PressAsync("Enter");
+        var hint = Page.GetByTestId("chat-think-hint");
+        await Expect(hint).ToContainTextAsync("This model doesn't think step by step");
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
+        await ShootAsync("think-unsupported");
+        if (Screenshots is not null)
+        {
+            await Page.SetViewportSizeAsync(390, 844);
+            await ShootAsync("think-unsupported-phone");
+            await Page.SetViewportSizeAsync(1280, 900);
+        }
+
+        // The hint offers an activated model that can think.
+        await hint.GetByTestId("chat-think-use-model").ClickAsync();
+        await Expect(Page.GetByTestId("chat-model")).ToHaveValueAsync(FakeChatBackend.Thinker);
+        await Expect(hint).ToHaveCountAsync(0);
+        await Expect(think).ToHaveAttributeAsync("data-supported", "true");
+        await Expect(think).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(chip.GetByTestId("model-capability")).ToHaveAttributeAsync("data-capability", "thinks");
+        if (await think.GetAttributeAsync("aria-pressed") == "true") await think.ClickAsync();
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
+        await think.ClickAsync();
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "true");
+        await AskAsync("What is a monad?");
+        await AnsweredAsync();
+        await Expect(Answer.GetByTestId("chat-reasoning")).ToContainTextAsync("Thought for");
+        await Expect(Answer.GetByTestId("chat-assistant-avatar").Locator("svg.ci-assistant-mark")).ToBeVisibleAsync();
+        await ShootAsync("think-on");
+        var conversation = new Uri(Page.Url).AbsolutePath;
+
+        // The choice is remembered for the user's new conversations (also after a reload: it is stored on the server).
+        await Page.GetByTestId("chat-new").ClickAsync();
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "true");
+        await GotoAsync("/chat");
+        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Thinker);
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "true");
+        if (Screenshots is not null)
+        {
+            await Page.GetByTestId("language-picker-trigger").ClickAsync();
+            await Page.GetByTestId("language-option-ar").ClickAsync();
+            await WaitForInteractiveAsync();
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+            await ShootAsync("think-on-arabic");
+            await Page.SetViewportSizeAsync(390, 844);
+            await ShootAsync("think-on-arabic-phone");
+            await Page.SetViewportSizeAsync(1280, 900);
+            await Page.GetByTestId("language-picker-trigger").ClickAsync();
+            await Page.GetByTestId("language-option-en").ClickAsync();
+            await WaitForInteractiveAsync();
+        }
+
+        // Switched off in a conversation: new conversations start without it again; the default model is restored for the other tests.
+        await GotoAsync(conversation);
+        await think.ClickAsync();
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
+        await Page.GetByTestId("chat-model").SelectOptionAsync("");
+        await GotoAsync("/chat");
+        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Thinker);
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
         await AssertHealthyAsync();
     }
 
@@ -318,12 +404,17 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
     [Fact]
     public async Task The_hugging_face_search_filters_models_and_shows_professional_details()
     {
-        await Page.SetViewportSizeAsync(1440, 1400);
+        await Page.SetViewportSizeAsync(1440, 1000);
         await GotoAsync("/admin/ai-models");
-        var hub = Page.GetByTestId("ai-huggingface");
+        // The page keeps only the button; the search is one large dialog.
+        await Expect(Page.GetByTestId("ai-huggingface").GetByTestId("ai-hf-query")).ToBeHiddenAsync();
+        await Page.GetByTestId("ai-hf-open").ClickAsync();
+        var hub = Page.GetByTestId("ai-hf-dialog");
+        await Expect(hub).ToBeVisibleAsync();
         await hub.GetByTestId("ai-hf-query").FillAsync("qwen3");
         await hub.GetByTestId("ai-hf-search").ClickAsync();
         await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(2);
+        await hub.GetByTestId("ai-hf-filters").Locator("summary").ClickAsync();
         await hub.GetByTestId("ai-hf-max-params").FillAsync("8");
         await hub.GetByTestId("ai-hf-permissive").CheckAsync();
         await hub.GetByTestId("ai-hf-search").ClickAsync();
@@ -334,17 +425,88 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(hit.GetByTestId("ai-hf-params")).ToHaveTextAsync("4B");
         await Expect(hit.GetByTestId("ai-hf-estimate")).ToContainTextAsync("tokens/s");
         await Expect(hit).ToContainTextAsync("Q8_0");
+        // The card carries the one-click download of the recommended file (an estimate until the files are known) and the reasoning badge.
+        var download = hit.GetByTestId("ai-hf-download");
+        await Expect(download).ToHaveTextAsync(new Regex("^Download Q4_K_M · ≈ "));
+        await Expect(hit.Locator("[data-testid=model-capability][data-capability=switchable]")).ToContainTextAsync("Can think (switchable)");
+        var pane = hub.GetByTestId("ai-hf-details-pane");
+        await Expect(pane.GetByTestId("ai-hf-details-empty")).ToBeVisibleAsync();
+
+        // Details: the selected repository fills the pane next to the results (no page scroll, no second dialog), focus moves there.
         await hit.GetByTestId("ai-hf-details").ClickAsync();
-        var repository = hub.GetByTestId("ai-hf-repository");
+        await Expect(hit).ToHaveAttributeAsync("data-selected", "true");
+        var repository = pane.GetByTestId("ai-hf-repository");
         await Expect(repository.GetByTestId("ai-hf-file")).ToHaveCountAsync(2);
+        await Expect(Page.Locator("#ai-hf-pane-title")).ToBeFocusedAsync();
+        // The real file size replaces the estimate on the card.
+        await Expect(download).ToHaveTextAsync("Download Q4_K_M · 2.3 GB");
         var card = repository.GetByTestId("ai-hf-model-card");
         await card.Locator("summary").ClickAsync();
         await Expect(card).ToContainTextAsync("A compact reasoning model.");
         Assert.Equal(0, await card.Locator("script").CountAsync());
+        await ShootAsync("hf-dialog-details");
+
+        // Download on the card: the license step replaces the details in the same pane (never a dialog on the dialog).
+        await download.ClickAsync();
+        var step = pane.GetByTestId("ai-license-step");
+        await Expect(step.GetByTestId("ai-license-sha")).ToHaveTextAsync("7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5");
+        await Expect(Page.GetByTestId("ai-license-dialog")).Not.ToBeVisibleAsync();
+        var accept = step.GetByTestId("ai-license-download");
+        await Expect(accept).ToBeDisabledAsync();
+        await step.GetByTestId("ai-license-accept").CheckAsync();
+        await Expect(accept).ToBeEnabledAsync();
+        await ShootAsync("hf-dialog-license");
+        await step.GetByTestId("ai-license-cancel").ClickAsync();
+        await Expect(repository.GetByTestId("ai-hf-file")).ToHaveCountAsync(2);
+
+        // Arrow keys move between the results (selection follows focus); Escape closes the dialog.
+        await hub.GetByTestId("ai-hf-max-params").FillAsync("");
+        await hub.GetByTestId("ai-hf-permissive").UncheckAsync();
+        await hub.GetByTestId("ai-hf-search").ClickAsync();
+        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(2);
+        await hub.GetByTestId("ai-hf-select").First.FocusAsync();
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Expect(hub.GetByTestId("ai-hf-hit").Nth(1)).ToHaveAttributeAsync("data-selected", "true");
+        await Expect(pane.Locator("#ai-hf-pane-title")).ToHaveTextAsync("e2e/Giant-70B-GGUF");
+        // A repository that cannot be loaded says why in the pane (never silently), with Retry.
+        await Expect(pane.GetByTestId("ai-hf-details-error")).ToContainTextAsync("was not found");
+        await Expect(pane.GetByTestId("ai-hf-details-retry")).ToBeVisibleAsync();
+        await Expect(hub.GetByTestId("ai-hf-select").Nth(1)).ToBeFocusedAsync();
+
+        // Phone width: full screen, the details replace the list, "Back" returns to the selected result.
+        await Page.SetViewportSizeAsync(390, 844);
+        await Expect(hub.GetByTestId("ai-hf-hit").First).ToBeHiddenAsync();
+        await pane.GetByTestId("ai-hf-back").ClickAsync();
+        await Expect(hub.GetByTestId("ai-hf-browser")).ToHaveAttributeAsync("data-view", "list");
+        await Expect(hub.GetByTestId("ai-hf-select").Nth(1)).ToBeFocusedAsync();
+        await Expect(pane).ToBeHiddenAsync();
+        await ShootAsync("hf-dialog-phone-list");
+        await hub.GetByTestId("ai-hf-select").First.ClickAsync();
+        await Expect(hub.GetByTestId("ai-hf-browser")).ToHaveAttributeAsync("data-view", "details");
+        await Expect(hub.GetByTestId("ai-hf-hit").First).ToBeHiddenAsync();
+        await Expect(pane.GetByTestId("ai-hf-repository")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#ai-hf-pane-title")).ToBeFocusedAsync();
+        await ShootAsync("hf-dialog-phone-details");
+        await Page.SetViewportSizeAsync(1440, 1000);
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(hub).Not.ToBeVisibleAsync();
+
         if (Screenshots is not null)
         {
-            await hub.ScrollIntoViewIfNeededAsync();
-            await ShootAsync("assistant-hugging-face");
+            // Right-to-left: the results on the right, the details on the left.
+            await Page.GetByTestId("language-picker-trigger").ClickAsync();
+            await Page.GetByTestId("language-option-ar").ClickAsync();
+            await WaitForInteractiveAsync();
+            await Page.GetByTestId("ai-hf-open").ClickAsync();
+            await hub.GetByTestId("ai-hf-query").FillAsync("qwen3");
+            await hub.GetByTestId("ai-hf-search").ClickAsync();
+            await hub.GetByTestId("ai-hf-hit").First.GetByTestId("ai-hf-details").ClickAsync();
+            await Expect(pane.GetByTestId("ai-hf-repository")).ToBeVisibleAsync();
+            await ShootAsync("hf-dialog-arabic");
+            await Page.Keyboard.PressAsync("Escape");
+            await Page.GetByTestId("language-picker-trigger").ClickAsync();
+            await Page.GetByTestId("language-option-en").ClickAsync();
+            await WaitForInteractiveAsync();
         }
         await AssertHealthyAsync();
     }

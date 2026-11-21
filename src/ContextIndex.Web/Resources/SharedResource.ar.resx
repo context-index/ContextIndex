@@ -3438,4 +3438,35 @@
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>لا يمكن الوصول إلى SearXNG على {0}: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>فشل اختبار SearXNG: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>طلب النموذج بيانات مشروع أكثر مما تسمح به إجابة واحدة؛ تستخدم الإجابة البيانات التي تم البحث عنها حتى الآن.</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>القدرات</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>يمكنه التفكير (قابل للتبديل)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>يفكّر خطوة بخطوة عند تشغيل «فكّر» (أبطأ، ويظهر التفكير في لوحة منفصلة)؛ ويجيب مباشرة عند إيقافه.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>يفكّر</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>يفكّر دائمًا خطوة بخطوة قبل أن يجيب؛ يعرض «فكّر» هذا التفكير.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>بلا تفكير</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>يجيب مباشرة دون التفكير خطوة بخطوة.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>يستخدم أدوات المشروع</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>يبحث بنفسه عن بيانات المشروع (الإحصاءات والملفات والكيانات) أثناء الإجابة.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>فكّر</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>التفكير خطوة بخطوة قبل الإجابة وعرض التفكير (أبطأ). يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>هذا النموذج يفكّر دائمًا أولًا؛ يعرض «فكّر» تفكيره. يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>هذا النموذج لا يفكّر خطوة بخطوة — اختر نموذجًا قادرًا على التفكير.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>استخدم {0}</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>احصل على نموذج يفكّر (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>اطلب من المسؤول إضافة نموذج، مثل Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>يفكّر أولًا – تستغرق الإجابات وقتًا أطول</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>تصفية الكتالوج</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>يمكنه التفكير</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} من {1} نماذج</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>لا يستطيع أي من هذه النماذج التفكير.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>ابحث عن نموذج في Hugging Face</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>تنزيل {0} · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>لا يوجد ملف GGUF — لا يمكن تشغيل هذا المستودع محليًا.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>ابحث عن «{0}»</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>ملف بحجم {0} (من المستودع)، ذاكرة ≈ {1}</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>اختر نتيجة لعرض ملفاتها وتفاصيلها.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>العودة إلى النتائج</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>جارٍ تحميل المستودع…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>تعذّر تحميل تفاصيل المستودع: {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>ملفات المسودة وMTP (التنبؤ بعدة رموز) وimatrix ملفات مساعدة للنموذج، وليست نماذج محادثة.</value></data>
 </root>

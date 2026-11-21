@@ -479,6 +479,11 @@ const chat = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form };
+/** Media queries for layout decisions of components (e.g. a details pane that replaces its list on narrow screens). */
+const media = {
+    matches(query) { return window.matchMedia(query).matches; },
+};
+
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, media };
 
 export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form };

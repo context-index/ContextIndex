@@ -203,6 +203,39 @@ public sealed class ChatRagUnitTests
         Assert.Equal("a-b.c", ChatModelCatalog.SafeId("../A b.c/"));
     }
 
+    [Theory]
+    // Official Qwen repositories; file, size and SHA-256 (LFS object id) from the Hugging Face API at the pinned commit, figures from config.json.
+    [InlineData("qwen3-8b-q4km", "Qwen/Qwen3-8B-GGUF", "7c41481f57cb95916b40956ab2f0b139b296d974", "Qwen3-8B-Q4_K_M.gguf",
+        "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785", 5_027_783_488L, 36, "Q4_K_M")]
+    [InlineData("qwen3-1.7b-q8", "Qwen/Qwen3-1.7B-GGUF", "90862c4b9d2787eaed51d12237eafdfe7c5f6077", "Qwen3-1.7B-Q8_0.gguf",
+        "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a", 1_834_426_016L, 28, "Q8_0")]
+    public void The_catalog_has_the_fast_and_the_strong_Qwen3_thinking_models(string id, string repository, string revision, string file, string sha256,
+        long size, int layers, string quantization)
+    {
+        var model = ChatModelCatalog.Find(id)!;
+        Assert.Equal(repository, model.RepositoryId);
+        Assert.Equal(revision, model.Revision);
+        Assert.Equal(file, model.FileName);
+        Assert.Equal(sha256, model.Sha256);
+        Assert.Equal(size, model.SizeBytes);
+        Assert.Equal(quantization, model.Quantization);
+        Assert.Equal((layers, 8, 128), (model.Layers, model.KeyValueHeads, model.HeadDimension));
+        Assert.Equal(("Apache-2.0", false), (model.License, model.SpecialLicenseTerms));
+        Assert.Equal($"https://huggingface.co/{repository}/resolve/{revision}/{file}", model.DownloadUrl());
+        // A hybrid thinking model with the project tools and Qwen3's recommended sampling (like the 4B entry).
+        Assert.Equal(new ChatModelCapabilities(true, true, true), model.Capabilities);
+        Assert.Equal((0.7, 0.8, 20, 0.0, 0.6, 0.95), (model.ChatTemperature!.Value, model.TopP!.Value, model.TopK!.Value, model.MinP!.Value,
+            model.ReasoningTemperature!.Value, model.ReasoningTopP!.Value));
+        Assert.Equal(32768, model.ContextLength);
+        // The reference laptop (31 GB): both fit with plenty of room at 8k context (8B about 6.2 GB, 1.7B about 3.0 GB).
+        var estimate = ChatModelResources.EstimateBytes(model, 8192);
+        Assert.InRange(estimate, model.SizeBytes, 7L * 1024 * 1024 * 1024);
+        Assert.True(estimate < 31L * 1024 * 1024 * 1024 * 3 / 4);
+        // Ids are unique and directory-safe.
+        Assert.Equal(id, ChatModelCatalog.SafeId(id));
+        Assert.Single(ChatModelCatalog.Models, m => m.Id == id);
+    }
+
     private sealed class SlowBackend : IChatBackend
     {
         public string Provider => "slow";

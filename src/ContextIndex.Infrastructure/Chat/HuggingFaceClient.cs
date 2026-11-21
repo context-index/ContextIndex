@@ -162,7 +162,6 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
             if (gguf.TryGetProperty("architecture", out var arch) && arch.ValueKind == JsonValueKind.String) architecture = Clean(arch.GetString(), 40);
             if (gguf.TryGetProperty("context_length", out var ctx) && ctx.TryGetInt32(out var length) && length is > 0 and <= 10_000_000) context = length;
         }
-        parameters ??= ParametersFromName(id);
         var variants = new List<HfFileVariant>();
         if (item.TryGetProperty("siblings", out var siblings) && siblings.ValueKind == JsonValueKind.Array)
             foreach (var sibling in siblings.EnumerateArray())
@@ -172,6 +171,7 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
                 variants.Add(new HfFileVariant(name, Quantization(name), FileProblem(name) is null));
                 if (variants.Count >= 200) break;
             }
+        parameters = ReconcileParameters(parameters, ParametersFromName(id));
         var pipeline = item.TryGetProperty("pipeline_tag", out var pipelineValue) ? pipelineValue.GetString() : null;
         var lowerId = id.ToLowerInvariant();
         var chat = tags.Contains("conversational", StringComparer.Ordinal) || lowerId.Contains("instruct", StringComparison.Ordinal)
@@ -224,8 +224,36 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
         "IQ4_XS" => 4.3, "IQ4_NL" => 4.5, "Q4_0" => 4.5, "Q4_1" => 5.0, "Q4_K_S" => 4.6, "Q4_K_M" => 4.9, "Q4_K_L" => 5.1, "Q4_K_XL" => 5.1, "MXFP4" => 4.25,
         "Q5_0" => 5.5, "Q5_1" => 6.0, "Q5_K_S" => 5.5, "Q5_K_M" => 5.7, "Q5_K_L" => 5.9, "Q5_K_XL" => 5.9, "Q6_K" => 6.6, "Q6_K_L" => 6.8, "Q6_K_XL" => 6.8,
         "Q8_0" => 8.5, "Q8_K_XL" => 8.8, "F16" or "BF16" => 16, "F32" => 32,
+        // Other suffixes of the k-quants (Q4_K_P, Q6_K_P, ...): about the size of the medium variant.
+        { Length: > 4 } other when KQuantPattern().Match(other) is { Success: true } k => k.Groups["n"].Value switch
+        {
+            "2" => 3.0, "3" => 3.9, "4" => 4.9, "5" => 5.7, "6" => 6.6, "8" => 8.5, _ => null,
+        },
         _ => null,
     };
+
+    /// <summary>A draft, MTP (multi-token prediction), imatrix or projector file: a helper of the model, never the model itself.</summary>
+    public static bool IsAuxiliary(string path)
+    {
+        var name = System.IO.Path.GetFileNameWithoutExtension(path);
+        return name.Contains("mmproj", StringComparison.OrdinalIgnoreCase) || AuxiliaryPattern().IsMatch(name);
+    }
+
+    /// <summary>
+    /// The parameter count of a repository: the Hub's metadata (<c>gguf.total</c> / <c>safetensors.total</c>) unless it disagrees with the size
+    /// in the name ("27B") by more than a factor of two - the metadata then belongs to a helper file (a draft or MTP model, a projector) - else
+    /// the name.
+    /// </summary>
+    public static long? ReconcileParameters(long? metadata, long? fromName) =>
+        metadata is null ? fromName : fromName is null || Plausible(metadata, fromName.Value) ? metadata : fromName;
+
+    /// <summary>Parameters derived from the real size of a main GGUF file (the largest single-file quantization with known bits per weight).</summary>
+    public static long? ParametersFromFiles(IEnumerable<HfModelFile> files) =>
+        files.Where(f => f.SizeBytes > 0 && FileProblem(f.Path) is null && BitsPerWeight(f.Quantization) is not null).OrderByDescending(f => f.SizeBytes)
+            .Select(f => (long?)(f.SizeBytes * 8 / BitsPerWeight(f.Quantization)!.Value)).FirstOrDefault();
+
+    /// <summary>Two parameter counts agree within a factor of two.</summary>
+    private static bool Plausible(long? value, long reference) => value is { } v && v > 0 && reference > 0 && v <= reference * 2 && v * 2 >= reference;
 
     /// <summary>Estimated file size of a quantization of a model with <paramref name="parameters"/> parameters (null when unknown).</summary>
     public static long? EstimateFileBytes(long? parameters, string? quantization) =>
@@ -295,7 +323,7 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
         var modelCard = hasAccess ? await ModelCardAsync(id, commit, cancellationToken) : null;
         return new HfRepository(id, commit, license, gated, files.OrderBy(f => f.SizeBytes).ToList(), hasAccess)
         {
-            ModelCard = modelCard, Parameters = hit?.Parameters, Architecture = hit?.Architecture, ContextLength = hit?.ContextLength,
+            ModelCard = modelCard, Parameters = ParametersFromFiles(files) is { } fromFiles && !Plausible(hit?.Parameters, fromFiles) ? fromFiles : hit?.Parameters, Architecture = hit?.Architecture, ContextLength = hit?.ContextLength,
             Downloads = hit?.Downloads ?? 0, Likes = hit?.Likes ?? 0, LastModified = hit?.LastModified, Languages = hit?.Languages ?? [], BaseModel = hit?.BaseModel,
         };
     }
@@ -391,6 +419,7 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
         var name = System.IO.Path.GetFileName(path);
         if (SplitPattern().IsMatch(name)) return ServiceMessages.ChatDownloadSplitUnsupported;
         if (name.Contains("mmproj", StringComparison.OrdinalIgnoreCase)) return ServiceMessages.ChatDownloadProjectorUnsupported;
+        if (AuxiliaryPattern().IsMatch(System.IO.Path.GetFileNameWithoutExtension(name))) return ServiceMessages.ChatDownloadAuxiliaryUnsupported;
         try { ValidateRemotePath(path); }
         catch (ArgumentException ex) { return ex.Message; }
         return null;
@@ -454,6 +483,13 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$", RegexOptions.CultureInvariant)]
     internal static partial Regex RepositoryIdPattern();
+
+    /// <summary>Helper files by name: draft models, MTP (multi-token prediction, also "FastMTP") heads and imatrix data.</summary>
+    [GeneratedRegex(@"(?:^|[-_.])(?:draft|imatrix|(?:fast)?mtp)(?:[-_.]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AuxiliaryPattern();
+
+    [GeneratedRegex(@"^(?:UD-)?Q(?<n>[2-8])_K_[A-Z]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex KQuantPattern();
 
     [GeneratedRegex(@"^[a-z]{2,3}$", RegexOptions.CultureInvariant)]
     private static partial Regex LanguagePattern();

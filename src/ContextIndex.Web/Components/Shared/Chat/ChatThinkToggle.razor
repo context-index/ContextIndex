@@ -1,0 +1,35 @@
+@using ContextIndex.Modules.Chat
+@inject IStringLocalizer<SharedResource> L
+@* The composer's "Think" toggle (like ChatGPT's "Think" and Claude's extended thinking): the conversation's "Show reasoning", remembered per user.
+   Enabled only for models that can think; for any other model it is shown disabled (aria-disabled, still focusable so the explanation is
+   reachable) and pressing it asks the page to explain why and how to get a model that can think (ChatThinkHint). *@
+<button type="button" class="ci-chat-mode ci-chat-think @(CanThink ? null : "is-unsupported")" aria-pressed="@(Pressed ? "true" : "false")"
+        aria-disabled="@(CanThink ? null : "true")" aria-describedby="@descriptionId" title="@Title" @onclick="ClickAsync" disabled="@Disabled"
+        data-testid="chat-toggle-reasoning" data-supported="@(CanThink ? "true" : "false")">
+    <Icon Path="@(Pressed ? Icons.Check : Icons.Lightbulb)" Size="14" StrokeWidth="2" /><span>@L["ChatThink"]</span>
+</button>
+<span id="@descriptionId" class="visually-hidden">@Title</span>
+
+@code {
+    private readonly string descriptionId = UiIds.Next("chat-think");
+
+    /// <summary>The conversation's model (null: none available).</summary>
+    [Parameter] public ChatModelOption? Model { get; set; }
+    /// <summary>The conversation shows reasoning.</summary>
+    [Parameter] public bool On { get; set; }
+    /// <summary>No change possible right now (an answer is being written, the chat is disabled).</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Think was switched (the new value).</summary>
+    [Parameter] public EventCallback<bool> OnToggle { get; set; }
+    /// <summary>Think was pressed on a model that cannot think.</summary>
+    [Parameter] public EventCallback OnExplain { get; set; }
+
+    private bool CanThink => Model is { Reasoning: true };
+
+    /// <summary>A model that cannot think never shows Think pressed (the stored choice is kept for the next model).</summary>
+    private bool Pressed => CanThink && On;
+
+    private string Title => !CanThink ? L["ChatThinkUnsupported"] : Model is { ReasoningSwitch: true } ? L["ChatThinkHint"] : L["ChatThinkAlwaysHint"];
+
+    private Task ClickAsync() => CanThink ? OnToggle.InvokeAsync(!On) : OnExplain.InvokeAsync();
+}

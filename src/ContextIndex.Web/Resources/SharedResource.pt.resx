@@ -3438,4 +3438,35 @@
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>O SearXNG em {0} não está acessível: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>O teste do SearXNG falhou: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>O modelo pediu mais dados de projeto do que uma resposta permite; a resposta usa os dados consultados até agora.</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>Capacidades</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Pode pensar (alternável)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Pensa passo a passo quando Pensar está ligado (mais lento, num painel próprio); caso contrário, responde diretamente.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>Pensa</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>Sempre pensa passo a passo antes de responder; Pensar mostra esse raciocínio.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Sem raciocínio</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>Responde diretamente, sem pensar passo a passo.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>Usa ferramentas do projeto</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>Consulta sozinho os dados do projeto (estatísticas, ficheiros, entidades) enquanto responde.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>Pensar</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Pensar passo a passo antes de responder e mostrar o raciocínio (mais lento). Lembrado para as suas próximas conversas.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Este modelo sempre pensa primeiro; Pensar mostra o raciocínio dele. Lembrado para as suas próximas conversas.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Este modelo não pensa passo a passo — escolha um modelo que consiga pensar.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>Usar {0}</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Obter um modelo que pensa (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Peça a um administrador para adicionar um, por exemplo Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>Pensa primeiro – as respostas demoram mais</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>Filtrar o catálogo</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>Pode pensar</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} de {1} modelos</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>Nenhum destes modelos consegue pensar.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>Encontrar um modelo no Hugging Face</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>Transferir {0} · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>Nenhum ficheiro GGUF — este repositório não pode ser executado localmente.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Pesquisar “{0}”</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>Ficheiro de {0} (do repositório), ≈ {1} de memória</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>Selecione um resultado para ver os seus ficheiros e detalhes.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>Voltar aos resultados</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>A carregar o repositório…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>Não foi possível carregar os detalhes do repositório: {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Os ficheiros draft, MTP (previsão de vários tokens) e imatrix são auxiliares de um modelo, não modelos de chat.</value></data>
 </root>

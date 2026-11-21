@@ -11,15 +11,17 @@ using static Microsoft.Playwright.Assertions;
 namespace ContextIndex.E2ETests.Tests;
 
 /// <summary>
-/// Opt-in: <c>CONTEXTINDEX_TEST_REASONING_MODELS_DIR</c> points to a chat models folder that contains <c>qwen3-4b-q4km/</c> (the catalog GGUF file
-/// and its manifest, e.g. a hard link of an installed model). The seeded projects plus a small test corpus "Advanced Calculator" (C# classes, docs, build
-/// output and an image on disk) are answered by the real Qwen3 4B on the CPU.
+/// Opt-in: <c>CONTEXTINDEX_TEST_REASONING_MODELS_DIR</c> points to a chat models folder that contains <c>&lt;model id&gt;/</c> with the catalog GGUF
+/// file (e.g. a hard link of an installed model); <c>CONTEXTINDEX_TEST_REASONING_MODEL</c> chooses the catalog model (default <c>qwen3-4b-q4km</c>;
+/// also <c>qwen3-1.7b-q8</c>, <c>qwen3-8b-q4km</c>). The seeded projects plus a small test corpus "Advanced Calculator" (C# classes, docs, build output and an
+/// image on disk) are answered by the real model on the CPU.
 /// </summary>
 public sealed class RealAssistantFixture : SeededServerFixture
 {
-    public const string ModelId = "qwen3-4b-q4km";
+    public static string ModelId => Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_REASONING_MODEL") is { Length: > 0 } id ? id : "qwen3-4b-q4km";
     public static string? ModelsDirectory => Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_REASONING_MODELS_DIR") is { Length: > 0 } path
-                                             && File.Exists(Path.Combine(path, ModelId, "Qwen3-4B-Q4_K_M.gguf")) ? path : null;
+                                             && ContextIndex.Modules.Chat.Models.ChatModelCatalog.Find(ModelId) is { } model
+                                             && File.Exists(Path.Combine(path, ModelId, model.FileName)) ? path : null;
 
     protected override AppServerOptions Options => new()
     {
@@ -132,7 +134,7 @@ public sealed class RealAssistantModelTests(RealAssistantFixture fixture, Playwr
 
         // 3. Visible reasoning (Qwen3 thinking mode) in its own panel.
         await NewChatAsync(projects: true);
-        await Page.GetByTestId("chat-toggle-reasoning").ClickAsync();
+        if (await Page.GetByTestId("chat-toggle-reasoning").GetAttributeAsync("aria-pressed") != "true") await Page.GetByTestId("chat-toggle-reasoning").ClickAsync();
         await Expect(Page.GetByTestId("chat-toggle-reasoning")).ToHaveAttributeAsync("aria-pressed", "true");
         await AskAsync("Which of my projects has the most indexed files, and how many?", "reasoning");
         await Expect(Answer.GetByTestId("chat-reasoning")).ToBeVisibleAsync();
@@ -159,5 +161,46 @@ public sealed class RealAssistantModelTests(RealAssistantFixture fixture, Playwr
         await Page.GetByTestId("language-picker-trigger").ClickAsync();
         await Page.GetByTestId("language-option-en").ClickAsync();
         await WaitForInteractiveAsync();
+    }
+
+    /// <summary>
+    /// Think off and on with the same question: off, the answer comes directly and no thinking panel appears; on, the panel fills with the
+    /// model's thinking and the answer stays clean (no think tags). Prints the timings and tokens per second of both.
+    /// </summary>
+    [Fact]
+    public async Task Think_shows_the_models_thinking_in_its_panel_and_keeps_the_answer_clean()
+    {
+        Assert.SkipWhen(RealAssistantFixture.ModelsDirectory is null, "Set CONTEXTINDEX_TEST_REASONING_MODELS_DIR (and optionally CONTEXTINDEX_TEST_REASONING_MODEL).");
+        Page.SetDefaultTimeout(900_000);
+        await Page.SetViewportSizeAsync(1440, 1100);
+        const string question = "A train leaves at 9:40 and arrives at 11:05. How many minutes does the trip take? Answer in one sentence.";
+        var think = Page.GetByTestId("chat-toggle-reasoning");
+        foreach (var on in new[] { false, true })
+        {
+            await NewChatAsync(projects: false);
+            await Expect(think).ToHaveAttributeAsync("data-supported", "true");
+            if ((await think.GetAttributeAsync("aria-pressed") == "true") != on) await think.ClickAsync();
+            await Expect(think).ToHaveAttributeAsync("aria-pressed", on ? "true" : "false");
+            if (on) await Expect(Page.GetByTestId("chat-think-slower")).ToBeVisibleAsync();
+            var answer = await AskAsync(question, $"{RealAssistantFixture.ModelId} think {(on ? "on" : "off")}");
+            Assert.DoesNotContain("<think", answer, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("</think", answer, StringComparison.OrdinalIgnoreCase);
+            Assert.False(string.IsNullOrWhiteSpace(answer));
+            if (on)
+            {
+                var panel = Answer.GetByTestId("chat-reasoning");
+                await Expect(panel).ToBeVisibleAsync();
+                await Expect(panel).ToContainTextAsync("Thought for");
+                var thinking = await Answer.GetByTestId("chat-reasoning-text").TextContentAsync() ?? "";
+                Assert.True(thinking.Trim().Length > 20, thinking);
+                Assert.DoesNotContain(thinking.Trim()[..Math.Min(40, thinking.Trim().Length)], answer, StringComparison.Ordinal);
+            }
+            else await Expect(Answer.GetByTestId("chat-reasoning")).ToHaveCountAsync(0);
+            Console.WriteLine($"{(on ? "think on" : "think off")}: correct (85 minutes) = {answer.Contains("85", StringComparison.Ordinal)}");
+            await ShootAsync($"real-think-{(on ? "on" : "off")}");
+        }
+        // Leave Think off for the other tests of this user.
+        await think.ClickAsync();
+        await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
     }
 }

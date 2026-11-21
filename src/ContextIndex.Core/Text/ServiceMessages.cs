@@ -308,6 +308,7 @@ public static class ServiceMessages
     public const string ChatDownloadUrlInvalid = "Enter an HTTPS link to a .gguf file on huggingface.co (.../resolve/<revision>/<file>.gguf).";
     public const string ChatDownloadSplitUnsupported = "Split GGUF files (...-00001-of-0000N.gguf) are not supported; choose a single-file quantization.";
     public const string ChatDownloadProjectorUnsupported = "Multimodal projector files (mmproj) are not chat models.";
+    public const string ChatDownloadAuxiliaryUnsupported = "Draft, MTP (multi-token prediction) and imatrix files are helpers of a model, not chat models.";
     public const string ChatDownloadNotGgufContent = "The downloaded file is not a GGUF model (wrong file header). The file was discarded.";
     public const string ChatDownloadFailed = "The download failed: {0}";
     public const string ChatDownloadMirrorCatalogOnly = "A download mirror is configured: only catalog models can be downloaded (custom repositories need the Hugging Face API).";

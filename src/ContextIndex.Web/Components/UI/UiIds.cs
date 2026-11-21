@@ -19,7 +19,8 @@ public enum BadgeVariant { Soft, Outline, Dashed, Solid }
 /// <summary>Status shown by <see cref="StatusChip"/>; always rendered with an icon and text.</summary>
 public enum StatusKind { Indexed, Success, Running, Queued, Stale, Partial, Failed, Unsupported, Cancelled, Disabled, Warning, Info, Neutral }
 
-public enum DialogSize { Small, Medium, Large }
+/// <summary>Wide: a nearly full-viewport work dialog (master-detail); full screen below 900 px.</summary>
+public enum DialogSize { Small, Medium, Large, Wide }
 
 public enum ToastLevel { Info, Success, Warning, Error }
 
