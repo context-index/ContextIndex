@@ -1,5 +1,7 @@
 # Dependency update proposals (pull requests only; nothing is merged or published automatically). Review every update:
 # action updates change pinned commit SHAs, base-image updates change pinned digests (docs/RELEASING.md, "Supply chain").
+# Minor and patch updates are grouped into one weekly pull request per ecosystem; major updates arrive separately and need an explicit
+# decision. Every update is verified like any other change and reaches a stable release only through a beta (CONTRIBUTING.md).
 version: 2
 updates:
   - package-ecosystem: nuget
@@ -14,6 +16,9 @@ updates:
         update-types: [minor, patch]
       tests:
         patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "bunit", "Microsoft.Playwright"]
+        update-types: [minor, patch]
+      other-nuget:
+        patterns: ["*"]
         update-types: [minor, patch]
     ignore:
       # 6.2.x is the last MIT-licensed release line; 6.5+ is AGPL-3.0 (THIRD-PARTY-NOTICES.md).
@@ -36,6 +41,9 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    groups:
+      base-images:
+        update-types: [minor, patch]
 
   - package-ecosystem: docker-compose
     directory: "/"
@@ -43,3 +51,6 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    groups:
+      compose-images:
+        update-types: [minor, patch]
