@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,9 +32,11 @@ public sealed record RuntimeLoad(int Active, int Waiting, int MaxConcurrent, int
 /// window (server time zone), never while they generate.</item>
 /// </list>
 /// Every load, unload and failure is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>), the application log
-/// and the audit log. Every generation has a timeout and stops promptly when its caller cancels.
+/// and the audit log, and notified (<see cref="IAiModelNotifications"/>: loaded, unloaded, load failed, out of memory / no room, energy-saving
+/// unload) in the background - a notification never delays or fails the runtime. Every generation has a timeout and stops promptly when its
+/// caller cancels.
 /// </summary>
-public sealed class ChatModelRuntime
+public sealed partial class ChatModelRuntime
 {
     public const int MaxEventsPerModel = 40;
     /// <summary>Models without activity drop out of the status after this time.</summary>
@@ -42,6 +46,7 @@ public sealed class ChatModelRuntime
     private readonly ILogger<ChatModelRuntime> logger;
     private readonly TimeProvider time;
     private readonly IServiceScopeFactory? scopes;
+    private readonly IAiModelNotifications? notifications;
     private readonly Lock sync = new();
     private readonly Dictionary<string, ModelState> models = new(StringComparer.Ordinal);
     private ChatSettings settings = new();
@@ -50,12 +55,14 @@ public sealed class ChatModelRuntime
     private int maxConcurrent = new ChatSettings().MaxConcurrentGenerations;
     private int maxQueue = new ChatSettings().MaxQueueLength;
 
-    public ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger, TimeProvider? time = null, IServiceScopeFactory? scopes = null)
+    public ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger, TimeProvider? time = null, IServiceScopeFactory? scopes = null,
+        IAiModelNotifications? notifications = null)
     {
         this.backends = backends.ToList();
         this.logger = logger;
         this.time = time ?? TimeProvider.System;
         this.scopes = scopes;
+        this.notifications = notifications;
     }
 
     /// <summary>Raised (outside of any lock) when a model's state, slots or queue change.</summary>
@@ -88,7 +95,14 @@ public sealed class ChatModelRuntime
         settings = next;
         maxConcurrent = Math.Max(1, next.MaxConcurrentGenerations);
         maxQueue = Math.Max(0, next.MaxQueueLength);
-        foreach (var model in models.Values) model.MaxParallel = next.Runtime.ParallelChats(model.Key);
+        foreach (var model in models.Values)
+        {
+            var parallel = next.Runtime.ParallelChats(model.Key);
+            if (parallel == model.MaxParallel) continue;
+            model.MaxParallel = parallel;
+            // The waiting questions show the model's parallel chats: tell them.
+            MovedLocked(model);
+        }
         DispatchLocked();
     }
 
@@ -201,13 +215,33 @@ public sealed class ChatModelRuntime
         }
     }
 
+    /// <summary>
+    /// Waits in the model's queue. The caller hears its position when it starts waiting and again whenever it moves (a question ahead started or
+    /// gave up) or the model's parallel chats change (<see cref="GenerationProgress.QueueChanged"/>).
+    /// </summary>
     private async Task WaitForSlotAsync(ModelState state, Waiter waiter, int position, GenerationProgress progress, CancellationToken cancellationToken)
     {
         Notify();
         try
         {
             if (progress.Queued is { } queued) await queued(Math.Max(1, position));
-            await waiter.Completion.Task.WaitAsync(cancellationToken);
+            QueueStatus? reported = null;
+            while (true)
+            {
+                QueueStatus now;
+                Task moved;
+                lock (sync)
+                {
+                    if (waiter.Node!.List is null) break;
+                    if (waiter.Moved.Task.IsCompleted) waiter.Moved = NewSignal();
+                    moved = waiter.Moved.Task;
+                    now = QueueStatusLocked(state, waiter);
+                }
+                if (now != reported && progress.QueueChanged is { } changed) await changed(now);
+                reported = now;
+                await Task.WhenAny(waiter.Completion.Task, moved).WaitAsync(cancellationToken);
+                if (waiter.Completion.Task.IsCompleted) break;
+            }
         }
         catch
         {
@@ -215,7 +249,11 @@ public sealed class ChatModelRuntime
             lock (sync)
             {
                 granted = waiter.Node!.List is null;
-                if (!granted) state.Queue.Remove(waiter.Node);
+                if (!granted)
+                {
+                    state.Queue.Remove(waiter.Node);
+                    MovedLocked(state);
+                }
             }
             // The slot was granted while the caller gave up: release it.
             if (granted) Finish(state, false, null, false);
@@ -266,7 +304,23 @@ public sealed class ChatModelRuntime
             next.State.Queue.Remove(next.Node!);
             GrantLocked(next.State);
             next.Completion.TrySetResult();
+            MovedLocked(next.State);
         }
+    }
+
+    /// <summary>The questions still waiting for the model moved up (or its parallel chats changed): each reports its new position.</summary>
+    private static void MovedLocked(ModelState state)
+    {
+        foreach (var waiter in state.Queue) waiter.Moved.TrySetResult();
+    }
+
+    /// <summary>The position of a waiting question in its model's queue (1 = next) and why it waits.</summary>
+    private QueueStatus QueueStatusLocked(ModelState state, Waiter waiter)
+    {
+        var position = 1;
+        for (var node = state.Queue.First; node is not null && !ReferenceEquals(node.Value, waiter); node = node.Next) position++;
+        return new QueueStatus(position, state.MaxParallel, settings.Runtime.For(state.Key).MaxParallelChats is not null,
+            ServerLimit: state.Admitted < state.MaxParallel && admitted >= maxConcurrent);
     }
 
     private ModelState StateLocked(ChatModelRef model, IChatBackend backend)
@@ -331,6 +385,13 @@ public sealed class ChatModelRuntime
                     throw new ChatModelNotLoadedException(ServiceMessages.Format(ServiceMessages.ChatModelNotLoaded, state.Key));
                 }
                 if (progress.Loading is { } loading) await loading();
+                if (progress.LoadingBecause is { } because)
+                {
+                    ModelRuntimeEvent? last;
+                    lock (sync) last = state.LastUnload;
+                    await because(reload ? new ModelLoadInfo(ModelLoadInfo.SettingsChanged)
+                        : new ModelLoadInfo(last?.Kind, last?.Kind == ModelRuntimeEventKinds.UnloadedIdle ? last.Minutes : null, last?.Schedule));
+                }
                 await LoadCoreAsync(state, resident, current, reload ? ModelRuntimeEventKinds.Reloaded : ModelRuntimeEventKinds.AutoLoaded, null, null,
                     reload ? "settings changed" : "a question needs it", cancellationToken);
                 lock (sync) state.Streaming++;
@@ -384,6 +445,7 @@ public sealed class ChatModelRuntime
                 DispatchLocked();
             }
             logger.LogInformation("Chat model {Model} {Kind} ({Reason}): {Detail}", state.Key, kind, reason, detail);
+            Publish(state, n => n.ModelLoadedAsync(state.Model.Name, DeviceOf(placement)));
             await AuditAsync(actor, actorId, kind switch
             {
                 ModelRuntimeEventKinds.AutoLoaded => "chat.model-auto-loaded",
@@ -408,6 +470,7 @@ public sealed class ChatModelRuntime
                 RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.LoadFailed, Actor = actor, Reason = reason, Detail = text });
             }
             logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", state.Key, reason);
+            Publish(state, n => n.ModelLoadFailedAsync(state.Model.Name, UserSafe(text)));
             await AuditAsync(actor, actorId, "chat.model-load-failed", state.Key, text);
             Notify();
             throw new ChatModelLoadFailedException(ex is ChatModelUnavailableException ? ex.Message : ServiceMessages.Format(ServiceMessages.ChatModelLoadFailed, state.Key, text), ex);
@@ -428,6 +491,7 @@ public sealed class ChatModelRuntime
             var budget = Budget(memory, current);
             ModelState? victim = null;
             string? refusal = null;
+            Func<IAiModelNotifications, Task>? notice = null;
             lock (sync)
             {
                 var others = models.Values.Where(m => !ReferenceEquals(m, state) && m.Resident is not null && (m.Loaded || m.Loading)).ToList();
@@ -450,11 +514,19 @@ public sealed class ChatModelRuntime
                     {
                         At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = tooMany && !noMemory ? "too many loaded models" : "not enough memory", Detail = refusal,
                     });
+                    var name = state.Model.Name;
+                    var loadedCount = others.Count;
+                    var free = Math.Max(0, budget - reserved);
+                    notice = tooMany && !noMemory
+                        ? n => n.ModelLoadFailedAsync(name, string.Create(CultureInfo.InvariantCulture,
+                            $"No room: {loadedCount} models are loaded (at most {current.Runtime.MaxLoadedModels}) and none of them can be unloaded now."))
+                        : n => n.OutOfMemoryAsync(name, "Memory budget for AI models", estimate.RamBytes, free);
                 }
             }
             if (refusal is not null)
             {
                 logger.LogWarning("No room for the chat model {Model}: {Reason}", state.Key, refusal);
+                Publish(state, notice!);
                 Notify();
                 throw new ChatModelNoRoomException(refusal);
             }
@@ -662,8 +734,11 @@ public sealed class ChatModelRuntime
             logger.LogWarning(ex, "Unloading the chat model {Model} failed", state.Key);
         }
         TaskCompletionSource? done;
+        TimeSpan idle;
         lock (sync)
         {
+            idle = time.GetUtcNow() - state.LastUsedAt;
+            state.LastUnload = reason;
             state.Loaded = false;
             state.Loading = false;
             state.Unloading = false;
@@ -680,6 +755,20 @@ public sealed class ChatModelRuntime
         }
         done?.TrySetResult();
         logger.LogInformation("Chat model {Model} unloaded: {Reason}", state.Key, reason.Reason);
+        var name = state.Model.Name;
+        if (reason.Kind is ModelRuntimeEventKinds.UnloadedIdle or ModelRuntimeEventKinds.UnloadedSchedule)
+            Publish(state, n => n.EnergySaveUnloadAsync(name, idle < TimeSpan.Zero ? TimeSpan.Zero : idle));
+        else
+        {
+            var text = reason.Kind switch
+            {
+                ModelRuntimeEventKinds.Ejected => "Ejected by an administrator.",
+                ModelRuntimeEventKinds.EjectedForced => "Ejected by an administrator; the running answers were stopped.",
+                ModelRuntimeEventKinds.UnloadedForRoom => "Unloaded to make room for " + (ChatModelRef.TryParse(reason.ForModel, out var other) ? other.Name : "another model") + ".",
+                _ => null,
+            };
+            Publish(state, n => n.ModelUnloadedAsync(name, text));
+        }
         await AuditAsync(reason.Actor, actorId, "chat.model-unloaded", state.Key, reason.Reason);
         Notify();
     }
@@ -810,6 +899,7 @@ public sealed class ChatModelRuntime
                 TokensPerSecondNow = s.Speeds.Count > 0 ? Math.Round(s.Speeds.Sum(), 1) : null, LastTokensPerSecond = s.LastTokensPerSecond, LastLoadMs = s.LastLoadMs,
                 Placement = placement, Memory = estimate, AutoLoad = rt.AutoLoadAllowed(key), NeverUnload = rt.For(key).NeverUnload,
                 IgnoresSchedules = !rt.SchedulesApply(key), IdleUnloadMinutes = idleMinutes,
+                OwnParallelChats = rt.For(key).MaxParallelChats is not null, OwnIdleUnload = rt.For(key).IdleUnloadMinutes is not null,
                 UnloadAt = idle && idleMinutes is { } m ? s.LastUsedAt + TimeSpan.FromMinutes(m) : null,
                 EjectPending = s.EjectPending, ReloadPending = s.ReloadPending, IsDefault = string.Equals(current.DefaultModel, key, StringComparison.Ordinal),
                 LastError = s.State == ModelRuntimeStates.Failed ? s.LastError : null,
@@ -832,6 +922,7 @@ public sealed class ChatModelRuntime
             MaxQueue = current.MaxQueueLength, LoadedModels = loaded, MaxLoadedModels = rt.MaxLoadedModels, MemoryTotalBytes = memory.TotalBytes,
             MemoryBudgetBytes = Budget(memory, current), MemoryReservedBytes = reserved, AutoLoad = rt.AutoLoad, UnloadIdleForRoom = rt.UnloadIdleForRoom,
             EnergySaving = rt.EnergySaving, IdleUnloadMinutes = rt.IdleUnloadMinutes,
+            Schedules = rt.EnergySaving ? rt.Schedules.Where(s => s.Enabled && s.IsValid).Select(s => s.Label).ToList() : [],
             ActiveSchedule = active?.Label, ActiveScheduleEndsAt = active?.EndOf(local) is { } end ? ToOffset(end, zone) : null,
             NextSchedule = next?.Schedule.Label, NextScheduleAt = next is { } n ? ToOffset(n.Start, zone) : null,
             Models = statuses,
@@ -900,6 +991,44 @@ public sealed class ChatModelRuntime
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    /// <summary>
+    /// Hands an AI model notification to <see cref="IAiModelNotifications"/> in the background: a slow or failing notification never delays
+    /// or fails a load, an unload or an answer (failures are logged). Only resident models (memory of this server) notify.
+    /// </summary>
+    private void Publish(ModelState state, Func<IAiModelNotifications, Task> send)
+    {
+        if (notifications is null || state.Resident is null) return;
+        var target = notifications;
+        _ = Task.Run(async () =>
+        {
+            try { await send(target); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "The AI model notification for {Model} failed", state.Key);
+            }
+        });
+    }
+
+    /// <summary>"GPU NVIDIA RTX 4060" (with the layers when partly offloaded) or "CPU": the device in a notification.</summary>
+    internal static string DeviceOf(ModelPlacement placement) =>
+        !placement.UsesGpu ? "CPU"
+        : "GPU " + (placement.DeviceName ?? "") + (placement.TotalLayers > 0 && placement.LayersOffloaded < placement.TotalLayers
+            ? string.Create(CultureInfo.InvariantCulture, $" ({placement.LayersOffloaded}/{placement.TotalLayers} layers)") : "");
+
+    /// <summary>A reason for a notification: one line, without file system paths (they may name the user's folders).</summary>
+    public static string UserSafe(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "Unknown reason.";
+        var line = text.ReplaceLineEndings(" ").Trim();
+        try { line = FileSystemPath().Replace(line, "[path]"); }
+        catch (RegexMatchTimeoutException) { return "See the server log."; }
+        return line.Length <= 300 ? line : line[..299] + "…";
+    }
+
+    /// <summary>Absolute Windows, UNC and Unix paths with at least one folder (<c>C:\models\x.gguf</c>, <c>/home/a/m.gguf</c>).</summary>
+    [GeneratedRegex(@"(?:\b[A-Za-z]:[\\/]|\\\\|(?<![\w.:/])/)(?:[^\s\\/:*?""<>|']+[\\/])+[^\s\\/:*?""<>|']*", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex FileSystemPath();
+
     /// <summary>"GPU NVIDIA RTX 5080, 37/37 layers, 2 parallel" or "CPU (no-device), 1 parallel".</summary>
     public static string Describe(ModelPlacement placement) =>
         (placement.UsesGpu ? $"GPU {placement.DeviceName}, {placement.LayersOffloaded}/{placement.TotalLayers} layers"
@@ -918,6 +1047,8 @@ public sealed class ChatModelRuntime
         public ModelState State { get; } = state;
         public LinkedListNode<Waiter>? Node { get; set; }
         public TaskCompletionSource Completion { get; } = NewSignal();
+        /// <summary>Completed when the question moved up in the queue (replaced under the runtime's lock once observed).</summary>
+        public TaskCompletionSource Moved { get; set; } = NewSignal();
     }
 
     /// <summary>A streaming generation (for the tokens per second now).</summary>
@@ -976,5 +1107,7 @@ public sealed class ChatModelRuntime
         public int? LastLoadMs { get; set; }
         public double? LastTokensPerSecond { get; set; }
         public string? LastError { get; set; }
+        /// <summary>Why the model was unloaded last (energy saving, an eject, making room); null before the first unload.</summary>
+        public ModelRuntimeEvent? LastUnload { get; set; }
     }
 }

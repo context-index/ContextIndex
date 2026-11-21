@@ -54,7 +54,7 @@ internal static class CodeStructureParser
         "sizeof", "if", "while", "for", "foreach", "switch", "do", "static_assert", "assert", "import", "package", "break", "continue",
     };
 
-    private static readonly Regex Identifier = new(@"[A-Za-z_$][\w$]*", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));
+    private static readonly Regex Identifier = new(@"[A-Za-z_$][\w$]*", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     public static List<CodeDeclaration> Parse(ScannedSource source, LanguageProfile profile, int firstLine, int lastLine, CancellationToken cancellationToken)
     {
@@ -500,7 +500,7 @@ internal static class CodeStructureParser
         return (LastCodeLine(source, line, lastLine), opened);
     }
 
-    private static readonly Regex EndlessDef = new(@"^\s*def\s+[\w.?!\[\]+\-*/%<>~^&|]+(?:\s*\([^)]*\))?\s*=(?![=~>])", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));
+    private static readonly Regex EndlessDef = new(@"^\s*def\s+[\w.?!\[\]+\-*/%<>~^&|]+(?:\s*\([^)]*\))?\s*=(?![=~>])", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     private static readonly Dictionary<LanguageProfile, Regex> KeywordPatterns = new(ReferenceEqualityComparer.Instance);
     private static readonly Lock KeywordLock = new();
@@ -512,7 +512,7 @@ internal static class CodeStructureParser
             if (KeywordPatterns.TryGetValue(profile, out var cached)) return cached;
             var words = profile.OpenKeywords.Concat(profile.CloseKeywords).Distinct().OrderByDescending(w => w.Length).Select(Regex.Escape);
             var options = RegexOptions.CultureInvariant | (profile.Id == "cmake" ? RegexOptions.IgnoreCase : RegexOptions.None);
-            var regex = new Regex(@"\b(?:" + string.Join('|', words) + @")\b", options, TimeSpan.FromMilliseconds(250));
+            var regex = new Regex(@"\b(?:" + string.Join('|', words) + @")\b", options, TimeSpan.FromSeconds(2));
             KeywordPatterns[profile] = regex;
             return regex;
         }
