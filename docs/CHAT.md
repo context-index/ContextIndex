@@ -117,6 +117,7 @@ tools*) and disk access separately (*Also read the source folders on disk*).
 | `find_entities` | Exact counts and the first 25 entities by kind and/or name, with file and line. |
 | `find_files` | Indexed files by name, part of a name or glob (`*.cs`, `src/**/Order*`). |
 | `read_file` | Lines of a file (at most 200 lines / 12,000 characters): the indexed content, or a file of a local source folder that is not indexed. |
+| `get_project_structure` | The project's sub-projects from its build manifests (solution projects, workspace packages, modules, crates) with type, framework, path and files, which sub-project depends on which (optionally focused on one: `name`), entry points, test projects, solutions/workspaces with their members, the top folders and the configured source folders. The first line answers "does it have sub-projects?". Questions such as "has Advanced Calculator sub projects?", "which projects are in the solution?", "Hat Advanced Calculator Unterprojekte?" or "what depends on AdvancedCalculator.Core?" are recognized in the nine UI languages. |
 
 - **When:** questions that ask for project data ("how many classes are in Advanced Calculator and how many files?", "which projects do I have?", "list
   the tables of Shop", "where is OrderService.cs?", "show docs/setup.md") are recognized in the nine UI languages and looked up **before**

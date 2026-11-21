@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Kullanıcı bulunamadı.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Bildirimleri yalnızca yöneticiler yönetebilir.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Bildirimlerinizi yönetmek için kullanıcı hesabınızla oturum açın.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>{0} yapısı arandı</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Yapı</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine bağımlılıkları.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Yapı yüklenemedi.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Alt proje bulunamadı: Bu proje için çözüm, proje veya paket dosyası dizinlenmemiş.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} alt proje · {1} giriş noktası · {2} test projesi</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Mimari harita</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Çözüm</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Çalışma alanı</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} üye</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} dosya</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Bağımlı olduğu</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Tümünü göster ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Daha az göster</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Arka plan hizmeti</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Konsol</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Masaüstü</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Uygulama</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Uygulama sunucusu</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Testler</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Kütüphane</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Desteklenen diller</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>ContextIndex'in tanıdığı tüm diller ve ne kadar derin analiz ettiği. Hangi dosya türlerinin dizinleneceği ayarlarda belirlenir:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Ayarlardaki dosya türleri</value></data>

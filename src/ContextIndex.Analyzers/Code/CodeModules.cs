@@ -20,7 +20,7 @@ internal static class CodeModules
     public static readonly string[] ExternalPrefixes =
     [
         "package:npm/", "package:node/", "package:python/", "package:go/", "package:rust/", "package:swift/", "package:c/",
-        "package:jvm/", "package:docker/", "package:nuget/",
+        "package:jvm/", "package:docker/", "package:nuget/", "package:maven/", "package:pub/",
     ];
 
     private static readonly HashSet<string> NodeBuiltins = new(StringComparer.Ordinal)

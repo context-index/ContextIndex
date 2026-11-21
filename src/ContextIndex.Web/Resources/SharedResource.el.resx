@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Ο χρήστης δεν βρέθηκε.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να διαχειρίζονται τις ειδοποιήσεις.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Αναζητήθηκε η δομή του {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Δομή</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Υποέργα που βρέθηκαν στα ευρετηριασμένα αρχεία build (λύσεις, αρχεία έργων και πακέτων) και οι μεταξύ τους εξαρτήσεις.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της δομής.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Δεν βρέθηκαν υποέργα: δεν υπάρχουν ευρετηριασμένα αρχεία λύσης, έργου ή πακέτου για αυτό το έργο.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} υποέργα · {1} σημεία εισόδου · {2} έργα δοκιμών</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Χάρτης αρχιτεκτονικής</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Λύση</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Χώρος εργασίας</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} μέλη</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} αρχεία</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Εξαρτάται από</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Εμφάνιση όλων ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Κονσόλα</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Επιφάνεια εργασίας</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Κεντρικός υπολογιστής εφαρμογής</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Δοκιμές</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Βιβλιοθήκη</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Υποστηριζόμενες γλώσσες</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Όλες οι γλώσσες που αναγνωρίζει το ContextIndex και πόσο βαθιά τις αναλύει. Ποιοι τύποι αρχείων ευρετηριάζονται ορίζεται στις ρυθμίσεις:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
