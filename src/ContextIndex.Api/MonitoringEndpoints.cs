@@ -174,9 +174,11 @@ public static class MonitoringEndpoints
         admin.MapGet("/indexing", async (HttpContext http, IndexingAnalyticsService analytics, int? history) =>
                 Results.Ok(await analytics.GetManyAsync(await http.GetAccessScopeAsync(), null, history ?? 10, http.RequestAborted)))
             .WithSummary("Indexing statistics and performance of every project.").Produces<IReadOnlyList<ProjectIndexingAnalytics>>();
-        admin.MapGet("/search-quality", async (HttpContext http, SearchQualityService quality, int? days) =>
-                Results.Ok(await quality.GetAsync(await http.GetAccessScopeAsync(), days ?? 7, http.RequestAborted)))
-            .WithSummary("Search quality signals: zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results.")
+        admin.MapGet("/search-quality", async (HttpContext http, SearchQualityService quality, int? days, DateTimeOffset? from, DateTimeOffset? to) =>
+                Results.Ok(from is { } start && to is { } end
+                    ? await quality.GetAsync(await http.GetAccessScopeAsync(), start, end, http.RequestAborted)
+                    : await quality.GetAsync(await http.GetAccessScopeAsync(), days ?? 7, http.RequestAborted)))
+            .WithSummary("Search quality signals (last days, or from/to): zero-result, low-confidence and degraded searches, latency by mode, index freshness and reference query results.")
             .Produces<SearchQualityReport>();
         admin.MapGet("/reference-queries", async (HttpContext http, SearchQualityService quality) =>
                 Results.Ok(await quality.ListReferenceQueriesAsync(http.RequestAborted)))

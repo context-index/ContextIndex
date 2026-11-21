@@ -1,7 +1,10 @@
 namespace ContextIndex.Web.Components.UI;
 
-/// <summary>A measured value at a point in time (<see cref="LineChart"/>).</summary>
-public sealed record ChartPoint(DateTimeOffset Time, double Value);
+/// <summary>
+/// A measured value at a point in time (<see cref="LineChart"/>). The minimum, maximum and 95th percentile of an aggregated
+/// bucket (when known) and <paramref name="Detail"/> are shown in the point's tooltip.
+/// </summary>
+public sealed record ChartPoint(DateTimeOffset Time, double Value, double? Min = null, double? Max = null, double? P95 = null, string? Detail = null);
 
 /// <summary>A named series of <see cref="LineChart"/> (series 1–4 use the chart colors and distinct dash patterns).</summary>
 public sealed record ChartSeries(string Name, IReadOnlyList<ChartPoint> Points);

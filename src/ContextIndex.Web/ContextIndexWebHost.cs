@@ -184,6 +184,8 @@ public static class ContextIndexWebHost
         // ---------------------------------------------------------------- rate limiting
         builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
         builder.Services.AddSingleton<ContextIndex.Modules.Monitoring.IBudgetSource, RateLimitBudgetSource>();
+        // Labels of the HTML/PDF diagnostics reports in the request's UI language.
+        builder.Services.AddSingleton<ContextIndex.Modules.Monitoring.Diagnostics.IDiagnosticsReportLocalizer, DiagnosticsReportLocalizer>();
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();

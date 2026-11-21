@@ -4,7 +4,7 @@ namespace ContextIndex.Modules.Monitoring.Diagnostics;
 
 /// <summary>
 /// Labels of the HTML and PDF diagnostics reports in one UI language. The web host supplies the translations (resource keys
-/// <c>Diag</c> + key, see <see cref="Keys"/>); without them (API clients of other hosts, tests) the English defaults are used.
+/// <c>DiagRpt</c> + key, see <see cref="Keys"/>); without them (API clients of other hosts, tests) the English defaults are used.
 /// Technical values (setting names, codes, versions, paths placeholders) are never translated.
 /// </summary>
 public interface IDiagnosticsReportLocalizer

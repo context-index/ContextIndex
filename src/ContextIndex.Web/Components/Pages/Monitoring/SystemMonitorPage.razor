@@ -18,11 +18,10 @@
 
 <div class="ci-page ci-monitor">
     <PageHeader Title="@L["NavSystemMonitor"]" Subtitle="@L["MonSubtitle"]">
-        <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.MonitorRanges(L)" Value="range" ValueChanged="ChangeRangeAsync" Size="ControlSize.Small"
-                          data-testid="time-range" />
+        <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" AllowLive="true" MaxDays="settings.DayRollupRetentionDays" TestId="time-range" />
         <SegmentedControl TValue="string" Label="@L["MonViewMode"]" Size="ControlSize.Small" Value="@(tables ? "tables" : "charts")" ValueChanged="ChangeView"
                           Options="@([new("charts", L["MonViewCharts"], Icon: Icons.Chart), new("tables", L["MonViewTables"], Icon: Icons.Table)])" data-testid="view-mode" />
-        @if (range == "live")
+        @if (selection.IsLive)
         {
             <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@(paused ? Icons.Play : Icons.Stop)" Pressed="paused" OnClick="TogglePause"
                     data-testid="pause-live">@(paused ? L["MonResume"] : L["MonPause"])</Button>
@@ -99,7 +98,7 @@
         {
             <ErrorState Message="@historyError" OnRetry="LoadHistoryAsync" />
         }
-        else if (range != "live" && history is null)
+        else if (!selection.IsLive && history is null)
         {
             <Skeleton Lines="5" />
         }
@@ -147,8 +146,18 @@
     private ResourceHistory? history;
     private StorageInfo? storage;
     private MonitoringSettings settings = new();
-    private string range = "live";
+    private TimeRangeSelection selection = new(TimeRangeSelection.Live);
     private string? instance;
+
+    // The range is kept in the URL (?range=7d, ?range=custom&from=…&to=…): shareable and kept on reload.
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    private static readonly string[] AllowedRanges = [TimeRangeSelection.Live, .. TimeRangeSelection.Presets];
+
+    private TimeRangeSelection FromUrl() =>
+        TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, TimeRangeSelection.Live, AllowedRanges, settings.DayRollupRetentionDays);
     private bool tables;
     private bool bits = true;
     private bool paused;
@@ -168,27 +177,31 @@
     /// </summary>
     private static string SectionLink(string id) => "monitoring/system#" + id;
 
-    private bool LiveRunning => range == "live" && !paused && subscribed && !Visibility.Hidden;
+    private bool LiveRunning => selection.IsLive && !paused && subscribed && !Visibility.Hidden;
 
     private MonitorView View(ResourceSnapshot current) => new()
     {
-        Current = current, Live = live, History = range == "live" ? null : history, Settings = settings, Tables = tables, Bits = bits,
+        Current = current, Live = live, History = selection.IsLive ? null : history, Settings = settings, Tables = tables, Bits = bits,
         IntervalSeconds = Monitor.IntervalSeconds, LiveWindow = LiveWindow,
+        ResolutionLabel = selection.IsLive || history is null
+            ? TimeRangeSelection.ResolutionLabel(L, Resolution.Raw, Monitor.IntervalSeconds)
+            : TimeRangeSelection.ResolutionLabel(L, history.ResolutionMinutes, Monitor.IntervalSeconds),
     };
 
     private string StatusText
     {
         get
         {
-            var sampled = L["SampledAt", snapshot!.Timestamp.ToLocalTime().ToString(range == "live" ? "T" : "g", System.Globalization.CultureInfo.CurrentCulture)].Value;
-            if (range != "live") return sampled + " · " + L["MonStatusHistory"];
+            var sampled = L["SampledAt", snapshot!.Timestamp.ToLocalTime().ToString(selection.IsLive ? "T" : "g", System.Globalization.CultureInfo.CurrentCulture)].Value;
+            if (!selection.IsLive) return sampled + " · " + L["MonStatusHistory"];
             if (paused) return sampled + " · " + L["MonStatusPaused"];
             return sampled + " · " + L["MonStatusLive", Monitor.IntervalSeconds];
         }
     }
 
     private string HistoryDescription => history is null ? "" :
-        L["ResourceHistoryResolution", history.ResolutionMinutes == 1 ? L["ResolutionMinute"] : L["ResolutionHour"], history.Instance];
+        L["ResourceHistoryRange", DisplayTime.Format(history.From), DisplayTime.Format(history.To),
+            TimeRangeSelection.ResolutionLabel(L, history.ResolutionMinutes, Monitor.IntervalSeconds), history.Instance];
 
     private static double? Sum(double? a, double? b) => a is null && b is null ? null : (a ?? 0) + (b ?? 0);
 
@@ -197,6 +210,8 @@
         culture = (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture);
         Shell.SetCrumbs(null);
         await LoadAsync();
+        var wanted = FromUrl();
+        if (!wanted.IsLive && snapshot is not null) await ChangeRangeAsync(wanted);
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -269,7 +284,7 @@
         var oldest = sample.Timestamp - LiveWindow;
         var drop = live.FindIndex(s => s.Timestamp >= oldest);
         if (drop > 0) live.RemoveRange(0, drop);
-        if (range != "live" || paused || Visibility.Hidden) return;
+        if (!selection.IsLive || paused || Visibility.Hidden) return;
         if (DateTime.UtcNow - contextLoadedAt > TimeSpan.FromSeconds(30))
         {
             try
@@ -303,12 +318,27 @@
 
     private void ChangeBits(bool value) => bits = value;
 
-    private async Task ChangeRangeAsync(string? value)
+    /// <summary>The picker chose a range: the URL is updated (replace, no history entry per click) and the data loaded.</summary>
+    private async Task SelectRangeAsync(TimeRangeSelection value)
     {
-        range = value ?? "live";
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(value.QueryParameters), replace: true);
+        await ChangeRangeAsync(value);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Back/forward or an edited URL: follow the query (the first render reads it after the settings are loaded).
+        if (!loaded) return;
+        var wanted = FromUrl();
+        if (wanted != selection) await ChangeRangeAsync(wanted);
+    }
+
+    private async Task ChangeRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
         history = null;
         historyError = null;
-        if (range == "live")
+        if (selection.IsLive)
         {
             if (live.Count > 0) snapshot = live[^1];
             return;
@@ -324,7 +354,7 @@
 
     private async Task RefreshHistoryAsync()
     {
-        if (range == "live") return;
+        if (selection.IsLive) return;
         await LoadHistoryAsync();
         StateHasChanged();
     }
@@ -333,7 +363,8 @@
     {
         historyError = null;
         var ok = await TryAsync(async () =>
-            history = await QueryAdminAsync((sp, _, ct) => sp.Get<ResourceHistoryService>().GetAsync(HistoryMetrics, range, null, null, instance, ct)));
+            history = await QueryAdminAsync((sp, _, ct) =>
+                sp.Get<ResourceHistoryService>().GetAsync(HistoryMetrics, selection.Query.Range, selection.Query.From, selection.Query.To, instance, ct)));
         if (!ok) historyError = L["ResourceHistoryLoadFailed"];
         else instance = history?.Instance;
     }

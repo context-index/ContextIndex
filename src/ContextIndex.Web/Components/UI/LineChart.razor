@@ -69,6 +69,11 @@
                         <polyline points="@segment" fill="none" class="@SeriesClass(i)" vector-effect="non-scaling-stroke" />
                     }
                 }
+                @* Hover tooltips: a transparent column per time slice with the values (and bucket details) of that slice. *@
+                @foreach (var slice in Slices)
+                {
+                    <rect x="@N(slice.X)" y="0" width="@N(slice.Width)" height="@Height" class="ci-linechart-hit"><title>@slice.Text</title></rect>
+                }
             </svg>
         </div>
         <div class="ci-linechart-xaxis" aria-hidden="true">
@@ -76,6 +81,10 @@
             <span>@TimeLabel(Start + (End - Start) / 2)</span>
             <span>@TimeLabel(End)</span>
         </div>
+        }
+        @if (!string.IsNullOrEmpty(Resolution))
+        {
+            <figcaption class="ci-linechart-resolution ci-xs ci-muted" data-testid="chart-resolution">@Resolution</figcaption>
         }
         @* A table ignores width/overflow; the hidden wrapper keeps it from widening the page (visible as the table alternative). *@
         <div class="@(ShowTable ? "ci-linechart-table ci-table-scroll" : "visually-hidden")" tabindex="@(ShowTable ? "0" : null)" role="@(ShowTable ? "region" : null)"
@@ -139,8 +148,96 @@
     [Parameter] public bool Stacked { get; set; }
     /// <summary>Show the data as a visible table instead of the plot (table alternative; newest row first).</summary>
     [Parameter] public bool ShowTable { get; set; }
+    /// <summary>What one point is ("Hourly averages"), shown below the chart and in the summary.</summary>
+    [Parameter] public string? Resolution { get; set; }
+
+    /// <summary>Plotted points per series at most: beyond, every pixel column keeps its first, lowest, highest and last point.</summary>
+    private const int MaxPlotPoints = 1200;
+    private const int SliceCount = 60;
 
     private bool HasData => Series.Any(s => s.Points.Count > 0);
+
+    private sealed record Slice(double X, double Width, string Text);
+
+    /// <summary>Hover columns with the values of their time slice (the latest point of each series in the slice).</summary>
+    private IEnumerable<Slice> Slices
+    {
+        get
+        {
+            if (End <= Start) yield break;
+            var step = (End - Start) / SliceCount;
+            var width = Width / SliceCount;
+            for (var s = 0; s < SliceCount; s++)
+            {
+                var from = Start + step * s;
+                var to = s == SliceCount - 1 ? End.AddTicks(1) : from + step;
+                var parts = new List<string>();
+                DateTimeOffset? time = null;
+                for (var i = 0; i < Series.Count; i++)
+                {
+                    var point = LastIn(sorted.Count > i ? sorted[i] : [], from, to);
+                    if (point is null) continue;
+                    time ??= point.Time;
+                    parts.Add($"{Series[i].Name}: {Format(point.Value)}" + (PointDetail(point) is { Length: > 0 } detail ? $" ({detail})" : ""));
+                }
+                if (parts.Count == 0) continue;
+                yield return new Slice(width * s, width, TimeLabel(time!.Value, seconds: End - Start <= TimeSpan.FromHours(1)) + "\n" + string.Join("\n", parts));
+            }
+        }
+    }
+
+    /// <summary>Minimum, maximum and 95th percentile of an aggregated point (when they differ from its value), then its detail.</summary>
+    private string PointDetail(ChartPoint point)
+    {
+        var parts = new List<string>(4);
+        if (point.Min is { } min && point.Max is { } max && (min != point.Value || max != point.Value))
+            parts.Add(L["ChartPointRange", Format(min), Format(max)]);
+        if (point.P95 is { } p95) parts.Add(L["ChartPointP95", Format(p95)]);
+        if (!string.IsNullOrEmpty(point.Detail)) parts.Add(point.Detail);
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>The latest point in [from, to) of points sorted by time (binary search; series can hold thousands of samples).</summary>
+    private static ChartPoint? LastIn(IReadOnlyList<ChartPoint> points, DateTimeOffset from, DateTimeOffset to)
+    {
+        int lo = 0, hi = points.Count - 1, found = -1;
+        while (lo <= hi)
+        {
+            var mid = (lo + hi) / 2;
+            if (points[mid].Time < to) { found = mid; lo = mid + 1; }
+            else hi = mid - 1;
+        }
+        return found >= 0 && points[found].Time >= from ? points[found] : null;
+    }
+
+    /// <summary>Keeps the shape of a long series (peaks included) with at most about <see cref="MaxPlotPoints"/> points.</summary>
+    private static List<(DateTimeOffset Time, double Bottom, double Top)> Decimate(List<(DateTimeOffset Time, double Bottom, double Top)> points)
+    {
+        if (points.Count <= MaxPlotPoints) return points;
+        var start = points[0].Time;
+        var span = Math.Max(1, (points[^1].Time - start).Ticks);
+        const int columns = MaxPlotPoints / 4;
+        int ColumnOf(DateTimeOffset time) => (int)Math.Min(columns - 1, (time - start).Ticks * columns / span);
+        var result = new List<(DateTimeOffset, double, double)>(MaxPlotPoints + 4);
+        var i = 0;
+        while (i < points.Count)
+        {
+            var column = ColumnOf(points[i].Time);
+            var first = i;
+            int low = i, high = i;
+            while (i < points.Count && ColumnOf(points[i].Time) == column)
+            {
+                if (points[i].Top < points[low].Top) low = i;
+                if (points[i].Top > points[high].Top) high = i;
+                i++;
+            }
+            foreach (var index in new[] { first, low, high, i - 1 }.Distinct().Order()) result.Add(points[index]);
+        }
+        return result;
+    }
+
+    /// <summary>Each series' points ordered by time (tooltips).</summary>
+    private List<List<ChartPoint>> sorted = [];
 
     /// <summary>Per series: the plotted points with the bottom of their area (0, or the stacked series below).</summary>
     private List<List<(DateTimeOffset Time, double Bottom, double Top)>> plotted = [];
@@ -148,6 +245,7 @@
     protected override void OnParametersSet()
     {
         plotted = [];
+        sorted = Series.Select(s => s.Points.OrderBy(p => p.Time).ToList()).ToList();
         Dictionary<DateTimeOffset, double>? below = null;
         foreach (var series in Series)
         {
@@ -159,7 +257,7 @@
                 points.Add((point.Time, bottom, bottom + point.Value));
                 if (cumulative is not null) cumulative[point.Time] = bottom + point.Value;
             }
-            plotted.Add(points);
+            plotted.Add(Decimate(points));
             if (Stacked) below = cumulative;
         }
     }
@@ -234,7 +332,7 @@
         {
             var parts = Series.Where(s => s.Points.Count > 0).Select(s => L["LineChartSeriesSummary", s.Name, Format(s.Points.Min(p => p.Value)),
                 Format(s.Points.Average(p => p.Value)), Format(s.Points.Max(p => p.Value)), Format(s.Points.OrderBy(p => p.Time).Last().Value)].Value);
-            return L["LineChartSummary", Title, TimeLabel(Start), TimeLabel(End)] + " " + string.Join(" ", parts);
+            return L["LineChartSummary", Title, TimeLabel(Start), TimeLabel(End)] + (string.IsNullOrEmpty(Resolution) ? "" : " " + Resolution + ".") + " " + string.Join(" ", parts);
         }
     }
 
