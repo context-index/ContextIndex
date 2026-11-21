@@ -9,7 +9,7 @@ namespace ContextIndex.E2ETests.Infrastructure;
 /// Deterministic chat provider for browser tests (<c>fake:echo</c>, and <c>fake:second</c> for model selection): a Markdown answer whose lead-in
 /// introduces one list item per source (at most two project passages and two web results) that quotes the source's first line and cites it,
 /// a highlighted code block and - without sources - a general answer from "model knowledge". "fabricate" adds a citation of a source that was
-/// not retrieved, "note" a paragraph without a source, "slow" streams slowly; "my projects" with the projects in scope lists them (cited). <c>fake:thinker</c> can reason: with thinking requested it streams a
+/// not retrieved, "note" a paragraph without a source, "slow" streams slowly, "long" streams a long answer fast; "my projects" with the projects in scope lists them (cited). <c>fake:thinker</c> can reason: with thinking requested it streams a
 /// <c>&lt;think&gt;</c> block before the answer; it answers with the first line of the project data it was given (cited).
 /// </summary>
 public sealed partial class FakeChatBackend : IChatBackend
@@ -58,6 +58,18 @@ public sealed partial class FakeChatBackend : IChatBackend
         var cited = sources.Where(s => s.Id[0] == 'P').Take(2).Concat(sources.Where(s => s.Id[0] == 'W').Take(2)).ToList();
         var slow = question.Contains("slow", StringComparison.OrdinalIgnoreCase);
         var parts = new List<string>();
+        if (question.Contains("long", StringComparison.OrdinalIgnoreCase))
+        {
+            // A long answer streamed fast, like a local model on a GPU: many small tokens in quick succession.
+            foreach (var i in Enumerable.Range(1, 400)) parts.Add(i % 25 == 0 ? $"word{i}.\n\n" : $"word{i} ");
+            foreach (var part in parts)
+            {
+                await Task.Delay(4, cancellationToken);
+                stats.CompletionTokens++;
+                yield return part;
+            }
+            yield break;
+        }
         var projectList = ProjectListPattern().Match(turn);
         if (projectList.Success && (question.Contains("my projects", StringComparison.OrdinalIgnoreCase) || question.Contains("مشاريعي", StringComparison.Ordinal)))
         {
