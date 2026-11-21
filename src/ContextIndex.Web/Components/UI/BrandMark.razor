@@ -1,0 +1,28 @@
+@* ContextIndex brand mark ("Wrapped Index", docs/brand): the frame, three index lines and the dot on a 64-unit grid, geometry as in
+   docs/brand/contextindex-mark-*.svg. Auto follows the UI theme (brand colour tokens, css/tokens.css); the attributes carry the
+   colours of the forced variant (and of the dark variant for Auto, should the styles be missing). Decorative unless Label is set.
+   Never mirrored on right-to-left pages. At 32 px and below, use the simplified mark (favicon.svg) instead. *@
+<svg class="ci-brand-mark @Class" width="@Size" height="@Size" viewBox="0 0 64 64" fill="none" focusable="false"
+     data-brand-theme="@ThemeName" aria-hidden="@(string.IsNullOrEmpty(Label) ? "true" : null)"
+     role="@(string.IsNullOrEmpty(Label) ? null : "img")" aria-label="@Label">
+    <path class="ci-brand-frame" d="M46 12H23a11 11 0 0 0-11 11v18a11 11 0 0 0 11 11h23" stroke="@Colors.Frame" stroke-width="6" stroke-linecap="round" />
+    <path class="ci-brand-lines" d="M24 24h28M24 32h18M24 40h10" stroke="@Colors.Lines" stroke-width="4" stroke-linecap="round" />
+    <circle class="ci-brand-dot" cx="43" cy="40" r="3.6" fill="@Colors.Dot" />
+</svg>
+
+@code {
+    [Parameter] public int Size { get; set; } = 36;
+    [Parameter] public BrandTheme Theme { get; set; } = BrandTheme.Auto;
+    /// <summary>Accessible name; when empty the mark is hidden from assistive technology (e.g. next to the wordmark).</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string ThemeName => Theme.ToString().ToLowerInvariant();
+
+    private (string Frame, string Lines, string Dot) Colors => Theme switch
+    {
+        BrandTheme.Light => ("#0E8F7E", "#0F1420", "#6D4FD8"),
+        BrandTheme.Mono => ("currentColor", "currentColor", "currentColor"),
+        _ => ("#5EEAD4", "#E6E8EE", "#A78BFA"),
+    };
+}

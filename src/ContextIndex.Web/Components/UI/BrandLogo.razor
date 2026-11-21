@@ -1,0 +1,14 @@
+@* Horizontal lockup (docs/brand): the mark followed by the wordmark (sign-in, setup and error pages). The mark is decorative; the
+   wordmark text "ContextIndex" is the accessible name. On right-to-left pages the lockup starts on the right, the mark itself is
+   not mirrored and the wordmark stays Latin. *@
+<span class="ci-brand @Class" data-testid="brand-logo" data-brand-theme="@Theme.ToString().ToLowerInvariant()">
+    <BrandMark Size="MarkSize" Theme="Theme" />
+    <BrandWordmark Theme="Theme" Size="WordmarkSize" />
+</span>
+
+@code {
+    [Parameter] public BrandTheme Theme { get; set; } = BrandTheme.Auto;
+    [Parameter] public int MarkSize { get; set; } = 40;
+    [Parameter] public int WordmarkSize { get; set; } = 22;
+    [Parameter] public string? Class { get; set; }
+}

@@ -30,7 +30,7 @@ ARG CONTEXTINDEX_COMMIT=
 ARG CONTEXTINDEX_BUILD_TIMESTAMP=
 # OCI annotations (the release workflow adds source, revision, version and created from the GitHub context as well).
 LABEL org.opencontainers.image.title="ContextIndex" \
-      org.opencontainers.image.description="Offline-first knowledge engine for code and documentation with an MCP server" \
+      org.opencontainers.image.description="Project knowledge, ready for your AI agents." \
       org.opencontainers.image.licenses="LicenseRef-ContextIndex-SAL-1.0" \
       org.opencontainers.image.vendor="ContextIndex contributors" \
       org.opencontainers.image.version="${CONTEXTINDEX_RELEASE_VERSION:-dev}" \

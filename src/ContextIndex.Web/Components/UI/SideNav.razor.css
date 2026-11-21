@@ -1,12 +1,9 @@
 .ci-sidenav { display: flex; flex-direction: column; gap: 18px; min-height: 100%; padding: 20px 14px; }
-.ci-sidenav-brand { padding: 4px 8px; }
-.ci-sidenav-logo { display: flex; align-items: center; gap: 10px; color: var(--ci-text-strong); text-decoration: none; border-radius: var(--ci-radius-sm); }
+/* The mark's 64-unit box has 9 units of clear space: with this padding the visible mark lines up with the navigation icons. */
+.ci-sidenav-brand { padding: 2px 5px; }
+.ci-sidenav-logo { display: flex; align-items: center; gap: 4px; color: var(--ci-text-strong); text-decoration: none; border-radius: var(--ci-radius-sm); }
 .ci-sidenav-logo:hover { text-decoration: none; color: var(--ci-text-strong); }
-.ci-logo-box { fill: var(--ci-accent-soft); stroke: var(--ci-accent); stroke-opacity: .45; }
-.ci-logo-lines { stroke: var(--ci-accent); }
-.ci-logo-dot { fill: var(--ci-accent-2); }
-.ci-sidenav-brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ci-sidenav-name { font-family: var(--ci-font-display); font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+.ci-sidenav-brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ci-sidenav-instance { font-size: 11px; color: var(--ci-text-muted); }
 .ci-sidenav-nav { display: flex; flex-direction: column; gap: 6px; }
 .ci-sidenav-section ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -46,7 +43,8 @@
 .ci-sidenav ::deep .ci-sidenav-madein-alone { margin-top: auto; }
 
 .ci-sidenav-collapsed { padding: 20px 10px; align-items: stretch; }
-.ci-sidenav-collapsed .ci-sidenav-brand { padding: 4px; }
+.ci-sidenav-collapsed .ci-sidenav-brand { padding: 2px 0; }
+.ci-sidenav-collapsed .ci-sidenav-logo { justify-content: center; }
 .ci-sidenav-collapsed .ci-sidenav-brand-text,
 .ci-sidenav-collapsed .ci-sidenav-switcher,
 .ci-sidenav-collapsed .ci-sidenav-footer { display: none; }
@@ -65,6 +63,8 @@
     .ci-sidenav-collapsed { padding: 20px 14px; }
     .ci-sidenav-collapsed .ci-sidenav-brand-text, .ci-sidenav-collapsed .ci-sidenav-switcher, .ci-sidenav-collapsed .ci-sidenav-footer { display: revert; }
     .ci-sidenav-collapsed .ci-sidenav-brand-text { display: flex; }
+    .ci-sidenav-collapsed .ci-sidenav-brand { padding: 2px 5px; }
+    .ci-sidenav-collapsed .ci-sidenav-logo { justify-content: flex-start; }
     .ci-sidenav-collapsed .ci-sidenav-heading { height: auto; padding: 10px 10px 6px; margin: 0; color: var(--ci-text-dim); background: transparent; }
     .ci-sidenav-collapsed ::deep .ci-nav-link { justify-content: flex-start; padding: 7px 10px; }
     .ci-sidenav-collapsed ::deep .ci-nav-label, .ci-sidenav-collapsed ::deep .ci-nav-badge { position: static; width: auto; height: auto; overflow: visible; clip: auto; }

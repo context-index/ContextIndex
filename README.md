@@ -1,4 +1,11 @@
-# ContextIndex
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/contextindex-lockup-horizontal-dark.svg">
+    <img src="docs/brand/contextindex-lockup-horizontal-light.svg" alt="ContextIndex" width="376" height="80">
+  </picture>
+</h1>
+
+<p align="center"><em>Project knowledge, ready for your AI agents.</em></p>
 
 **ContextIndex is an open-source, offline-first knowledge and context engine for software developers and AI coding agents.**
 It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid) and source code (C#, SQL, Dart/Flutter) from any number

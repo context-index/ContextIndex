@@ -7,10 +7,17 @@
     <meta name="color-scheme" content="dark light" />
     <base href="/" />
     <title>ContextIndex</title>
+    @* Brand icons (docs/brand): the SVG favicon for current browsers, favicon.ico (16/32/48 px) for the others, the touch icon
+       and the web app manifest (192/512 px icons). sizes="32x32" keeps browsers from preferring the ICO over the SVG. *@
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
     @* Applies the stored (or system) theme before the first paint. *@
     <script src="@Assets["js/theme-init.js"]"></script>
     <link rel="preload" href="@Assets["fonts/inter-latin.woff2"]" as="font" type="font/woff2" crossorigin />
+    @* Space Grotesk: the wordmark in the sidebar and on the sign-in pages (and display headings). *@
+    <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link href="@Assets["css/tokens.css"]" rel="stylesheet" />
     <link href="@Assets["css/fonts.css"]" rel="stylesheet" />
     <link href="@Assets["css/base.css"]" rel="stylesheet" />

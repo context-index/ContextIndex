@@ -1,0 +1,5 @@
+.ci-brand-mark { display: block; flex: none; }
+/* Auto: the brand colours of the current theme (without the stylesheets, the attributes' dark variant applies). */
+.ci-brand-mark[data-brand-theme="auto"] .ci-brand-frame { stroke: var(--ci-brand-frame); }
+.ci-brand-mark[data-brand-theme="auto"] .ci-brand-lines { stroke: var(--ci-brand-lines); }
+.ci-brand-mark[data-brand-theme="auto"] .ci-brand-dot { fill: var(--ci-brand-dot); }

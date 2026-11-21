@@ -1,0 +1,15 @@
+.ci-wordmark {
+    font-family: "Space Grotesk", var(--ci-font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    white-space: nowrap;
+    unicode-bidi: isolate;
+    color: var(--ci-brand-word);
+}
+.ci-wordmark-accent { color: var(--ci-brand-word-accent); }
+.ci-wordmark[data-brand-theme="dark"] { color: var(--ci-brand-paper); }
+.ci-wordmark[data-brand-theme="dark"] .ci-wordmark-accent { color: var(--ci-brand-mint); }
+.ci-wordmark[data-brand-theme="light"] { color: var(--ci-brand-ink); }
+.ci-wordmark[data-brand-theme="light"] .ci-wordmark-accent { color: var(--ci-brand-teal); }
+.ci-wordmark[data-brand-theme="mono"], .ci-wordmark[data-brand-theme="mono"] .ci-wordmark-accent { color: inherit; }

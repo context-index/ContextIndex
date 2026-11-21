@@ -12,6 +12,8 @@
     <Authors>ContextIndex contributors</Authors>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Brand app icon (docs/brand). -->
+    <PackageIcon>contextindex-icon-128.png</PackageIcon>
     <PackageTags>contextindex;plugin;sdk;mcp;knowledge;analyzer</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -20,6 +22,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />

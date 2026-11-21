@@ -34,6 +34,9 @@ a subtree in the other theme (used by `/ui-kit`).
   (`border`, `border-subtle`, `border-strong`, `border-focus`) and `control-border` for form controls.
 - **Text:** `text`, `text-strong`, `text-2`, `text-muted`, `text-dim`.
 - **Accent:** `accent` (teal), `accent-2` (violet, used sparingly), `on-accent`, soft/border variants, `inverse-*`.
+- **Brand:** `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (themed: the dark or light variant of the mark
+  and wordmark) and the fixed brand palette `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`
+  ([docs/brand](brand/README.md)). Only the brand components use them.
 - **Status:** `success`, `info`, `warning`, `error`, each with `-text`, `-soft` and `-border`.
 - **Code and evidence:** `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*`.
 - **Charts:** `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis`.
@@ -60,6 +63,7 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 | Group | Components |
 |---|---|
 | Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar`, `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
+| Brand | `BrandMark` (the mark, variants `Auto`/`Dark`/`Light`/`Mono` via `BrandTheme`), `BrandWordmark`, `BrandLogo` (horizontal lockup) — see [docs/brand](brand/README.md) |
 | Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip` |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
 | Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
