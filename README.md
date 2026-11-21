@@ -140,6 +140,15 @@ comparison of [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md)), `CONTEXTINDEX_TEST_POST
 pgvector available) and `CONTEXTINDEX_TEST_POSTGRES_ADMIN` (superuser connection string of a password-authenticated PostgreSQL
 server for the connector tests; optional `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT`).
 
+## Support
+
+If ContextIndex saves you time, you can support its development:
+
+- [Buy me a coffee](https://buymeacoffee.com/Husam)
+- [Donate with PayPal](https://www.paypal.com/qrcodes/managed/c9462f34-9adb-4e0e-9cbc-aad45e41c016)
+
+The same links, with QR codes for your phone, are on the *Support ContextIndex* page in the app.
+
 ## License
 
 Source-available under the ContextIndex Source Available License (CISAL) 1.0 — see [LICENSE.md](LICENSE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

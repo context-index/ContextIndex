@@ -3291,4 +3291,6 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>El proyecto {0} es grande para SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Proyecto grande en SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Este proyecto tiene {0} fragmentos en una base de datos SQLite de {1}. Para proyectos de este tamaño se recomienda PostgreSQL con pgvector: los vectores permanecen en la base de datos con un índice HNSW en lugar de cargarse en memoria para la búsqueda semántica.</value></data>
+  <data name="SupportScanQr" xml:space="preserve"><value>Escanéalo con tu teléfono</value></data>
+  <data name="SupportQrAlt" xml:space="preserve"><value>Código QR de {0}</value></data>
 </root>

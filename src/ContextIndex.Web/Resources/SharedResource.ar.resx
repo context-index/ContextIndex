@@ -3291,4 +3291,6 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>المشروع {0} كبير بالنسبة إلى SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>مشروع كبير على SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>يحتوي هذا المشروع على {0} من المقاطع في قاعدة بيانات SQLite بحجم {1}. لمشاريع بهذا الحجم يُنصح باستخدام PostgreSQL مع pgvector: تبقى المتجهات في قاعدة البيانات مع فهرس HNSW بدلاً من تحميلها في الذاكرة للبحث الدلالي.</value></data>
+  <data name="SupportScanQr" xml:space="preserve"><value>امسح الرمز بهاتفك</value></data>
+  <data name="SupportQrAlt" xml:space="preserve"><value>رمز QR لـ {0}</value></data>
 </root>

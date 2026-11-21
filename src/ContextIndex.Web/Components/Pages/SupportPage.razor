@@ -27,6 +27,7 @@
                     @foreach (var link in links)
                     {
                         var name = L[NameKey(link.Kind)];
+                        var qr = QrCodeFor(link);
                         <Card Class="ci-support-card" data-testid="support-link" data-kind="@link.Kind.ToString()">
                             <div class="ci-support-card-body">
                                 <span class="ci-support-icon ci-support-icon-@link.Kind.ToString().ToLowerInvariant()" aria-hidden="true">
@@ -37,7 +38,14 @@
                                     <p class="ci-m0 ci-text-2 ci-small">@L[NameKey(link.Kind) + "Text"]</p>
                                 </div>
                             </div>
-                            <Button Variant="@(link.Kind == SupportLinkKind.GitHubSponsors ? ButtonVariant.Primary : ButtonVariant.Secondary)" Icon="@Icons.Heart"
+                            @if (qr is not null)
+                            {
+                                <figure class="ci-support-qr" data-testid="support-qr">
+                                    <img src="@qr" alt="@L["SupportQrAlt", name]" width="144" height="144" loading="lazy" decoding="async" />
+                                    <figcaption class="ci-muted ci-xs">@L["SupportScanQr"]</figcaption>
+                                </figure>
+                            }
+                            <Button Variant="@(link == links[0] ? ButtonVariant.Primary : ButtonVariant.Secondary)" Icon="@(link.Kind == SupportLinkKind.BuyMeACoffee ? Icons.Coffee : Icons.Heart)"
                                     IconEnd="@Icons.External" Href="@link.Url.AbsoluteUri" Target="_blank" FullWidth="true">
                                 @L["SupportOpen", name]
                             </Button>
@@ -97,6 +105,29 @@
     {
         links = SupportLinks.Resolve(Options.Support);
         sponsors = SupportLinks.Sponsors(Options.Support);
+    }
+
+    /// <summary>
+    /// The maintainers' own QR codes (bundled images). One is shown only when the configured link is the one the image encodes,
+    /// so a deployment that changes a link never shows a QR code that leads somewhere else.
+    /// </summary>
+    private static readonly (SupportLinkKind Kind, string Host, string Path, string Image)[] QrCodes =
+    [
+        (SupportLinkKind.BuyMeACoffee, "buymeacoffee.com", "/husam", "img/support/buymeacoffee-qr.png"),
+        (SupportLinkKind.PayPal, "paypal.com", "/qrcodes/managed/c9462f34-9adb-4e0e-9cbc-aad45e41c016", "img/support/paypal-qr.png"),
+    ];
+
+    internal static string? QrCodeFor(SupportLink link)
+    {
+        var host = link.Url.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? link.Url.Host[4..] : link.Url.Host;
+        var path = link.Url.AbsolutePath.TrimEnd('/');
+        foreach (var code in QrCodes)
+        {
+            if (code.Kind == link.Kind && string.Equals(code.Host, host, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(code.Path, path, StringComparison.OrdinalIgnoreCase))
+                return code.Image;
+        }
+        return null;
     }
 
     private static string NameKey(SupportLinkKind kind) => kind switch
