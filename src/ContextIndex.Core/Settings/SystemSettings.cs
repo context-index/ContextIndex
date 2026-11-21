@@ -24,15 +24,65 @@ public sealed class SystemSettings
 
     /// <summary>Indexed in documentation folders (plus <c>.sql</c>, treated as documented DDL).</summary>
     public List<string> DocumentationExtensions { get; set; } = [".md", ".markdown", ".txt", ".html", ".htm", ".mmd", ".mermaid", ".svg"];
-    /// <summary>Indexed in code folders (plus Markdown/TXT read-me files).</summary>
-    public List<string> CodeExtensions { get; set; } = [".cs", ".sql", ".dart"];
-    public List<string> GlobalExcludePatterns { get; set; } =
+    /// <summary>
+    /// Indexed in code folders (plus Markdown/TXT read-me files). Besides these extensions, code and mixed folders without
+    /// their own extension list index well-known build files (<c>Dockerfile</c>, <c>Makefile</c>, ...) and extensionless
+    /// scripts in <c>scripts/</c> directories (see <see cref="Text.SourceLanguages"/>).
+    /// </summary>
+    public List<string> CodeExtensions { get; set; } = [.. LegacyCodeExtensions, .. Text.SourceLanguages.GenericCodeExtensions];
+    public List<string> GlobalExcludePatterns { get; set; } = [.. LegacyExcludePatterns, .. LanguageSupportExcludePatterns];
+
+    /// <summary>
+    /// Revision of the built-in defaults the stored settings were last upgraded to (<see cref="UpgradeDefaults"/>); 0 for
+    /// settings saved by versions before the language support.
+    /// </summary>
+    public int DefaultsRevision { get; set; }
+
+    /// <summary>Current revision of the built-in defaults.</summary>
+    public const int CurrentDefaultsRevision = 1;
+
+    private static readonly string[] LegacyCodeExtensions = [".cs", ".sql", ".dart"];
+
+    private static readonly string[] LegacyExcludePatterns =
     [
         ".git/", ".vs/", ".idea/", ".vscode/", "bin/", "obj/", "node_modules/", "packages/", ".dart_tool/", "build/",
         "dist/", "out/", "target/", "coverage/", "TestResults/", "*.min.js", "*.min.css", "*.g.cs", "*.g.i.cs",
         "*.designer.cs", "*.Designer.cs", "*.generated.cs", "*.g.dart", "*.freezed.dart", "*.mocks.dart", "*.lock",
         "package-lock.json", "pubspec.lock", "*.map",
     ];
+
+    /// <summary>Dependency, cache and generated files of the languages added in defaults revision 1.</summary>
+    private static readonly string[] LanguageSupportExcludePatterns =
+    [
+        "__pycache__/", ".venv/", "venv/", ".tox/", ".mypy_cache/", ".pytest_cache/", "*.egg-info/", ".next/", ".nuxt/",
+        ".svelte-kit/", ".turbo/", ".parcel-cache/", ".gradle/", ".terraform/", "vendor/", "Pods/", "*.bundle.js",
+        "*.chunk.js", "*.pb.go", "*_pb2.py", "*_pb2_grpc.py", "pnpm-lock.yaml", "go.sum",
+    ];
+
+    /// <summary>
+    /// Brings settings stored by an earlier version up to the current built-in defaults. Revision 1 (language support) adds
+    /// the new code extensions and exclusion patterns to the stored lists. Values an administrator chose are kept and nothing
+    /// is removed; idempotent.
+    /// </summary>
+    public SystemSettings UpgradeDefaults()
+    {
+        if (DefaultsRevision < 1)
+        {
+            AddMissing(CodeExtensions, Text.SourceLanguages.GenericCodeExtensions);
+            AddMissing(GlobalExcludePatterns, LanguageSupportExcludePatterns);
+        }
+        DefaultsRevision = Math.Max(DefaultsRevision, CurrentDefaultsRevision);
+        return this;
+
+        static void AddMissing(List<string> target, IEnumerable<string> values)
+        {
+            var present = new HashSet<string>(target, StringComparer.OrdinalIgnoreCase);
+            foreach (var value in values)
+            {
+                if (present.Add(value)) target.Add(value);
+            }
+        }
+    }
     public int MaxFileSizeKb { get; set; } = 2048;
     public int ChunkTargetCharacters { get; set; } = 1200;
     public int ChunkMaxCharacters { get; set; } = 2400;

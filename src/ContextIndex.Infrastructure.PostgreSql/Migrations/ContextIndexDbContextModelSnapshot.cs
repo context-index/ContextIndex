@@ -128,7 +128,11 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
 
                     b.HasIndex("Timestamp");
 
-                    b.HasIndex("Operation", "Timestamp");
+                    b.HasIndex("Channel", "Operation", "Timestamp", "ProjectId", "UserId")
+                        .HasDatabaseName("IX_ci_usage_events_channel_operation");
+
+                    b.HasIndex("Operation", "DurationMs", "Timestamp", "ProjectId", "UserId")
+                        .HasDatabaseName("IX_ci_usage_events_operation_duration");
 
                     b.ToTable("ci_usage_events", (string)null);
                 });

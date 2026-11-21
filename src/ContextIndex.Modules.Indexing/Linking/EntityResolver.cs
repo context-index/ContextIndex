@@ -41,6 +41,9 @@ public sealed class EntityResolver
         "type:system.", "type:microsoft.", "type:windows.", "type:newtonsoft.", "type:xunit.", "type:nunit.",
         "type:dart:sdk", "library:dart:sdk/", "type:dart:#state", "type:dart:#statelesswidget", "type:dart:#statefulwidget",
         "method:system.", "method:microsoft.",
+        // Standard libraries and third-party packages imported by the generic code analyzer (CodeModules.ExternalPrefixes).
+        "package:npm/", "package:node/", "package:python/", "package:go/", "package:rust/", "package:swift/", "package:c/",
+        "package:jvm/", "package:docker/", "package:nuget/",
     ];
 
     private readonly string homeProject;

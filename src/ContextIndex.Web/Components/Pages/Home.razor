@@ -242,7 +242,8 @@ else
         var ok = await TryAsync(async () =>
         {
             var scope = await GetScopeAsync();
-            stats = await WithServicesAsync((sp, ct) => sp.Get<StatisticsService>().GetAsync(scope, null, 30, ct));
+            // The overview shows no usage breakdown (per day / channel / tool): those queries are skipped.
+            stats = await WithServicesAsync((sp, ct) => sp.Get<StatisticsService>().GetAsync(scope, null, 30, includeUsageBreakdown: false, ct));
             var (projects, status, runs, policy) = await WithServicesAsync(async (sp, ct) =>
             (
                 await sp.Get<ProjectService>().ListAsync(scope, ct),
