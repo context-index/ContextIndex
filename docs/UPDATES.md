@@ -19,7 +19,7 @@ whether a newer release exists, its release notes and how to upgrade. ContextInd
 | Installed build | Offered |
 |---|---|
 | stable release `X.Y.Z` | newer stable releases (channel *stable*), or also prereleases (channel *prerelease*) |
-| prerelease `X.Y.Z-rc.N` | the same; `X.Y.Z` is newer than `X.Y.Z-rc.N` (SemVer precedence) |
+| prerelease `X.Y.Z-rc.N` | the same; `X.Y.Z` is newer than `X.Y.Z-rc.N` (SemVer precedence). The beta `0.9.0-beta.1` on channel *stable* is offered `0.9.0`; `0.9.0-beta.2` only on channel *prerelease* |
 | development build `X.Y.Z-dev+sha` | releases newer than `X.Y.Z-dev` (so `X.Y.Z` itself), marked as approximate |
 
 - Versions are compared with SemVer 2.0.0 precedence (`SemanticVersion`). Drafts are ignored; tags that are not `vMAJOR.MINOR.PATCH[-PRE]`

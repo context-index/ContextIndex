@@ -73,7 +73,7 @@ internal static class TestPackages
         }
         """;
 
-    public static string Manifest(string id, string version, string min = "1.0.0") => $$"""
+    public static string Manifest(string id, string version, string min = "0.9.0") => $$"""
         {
           "schemaVersion": 1, "id": "{{id}}", "name": "Lines", "version": "{{version}}", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
           "pluginApiVersion": 1, "host": { "minVersion": "{{min}}" }, "capabilities": [ "content-analyzer" ], "activation": { "requiresRestart": false }

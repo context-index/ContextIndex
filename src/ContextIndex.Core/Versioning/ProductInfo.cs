@@ -17,7 +17,7 @@ public static class ReleaseChannels
 /// <summary>Facts about the running build, read once from the assembly attributes written by the build (docs/VERSIONING.md).</summary>
 /// <param name="Version">
 /// The product version shown everywhere (web UI, API, MCP serverInfo, CLI): <c>1.2.3</c> or <c>1.3.0-rc.1</c> for releases,
-/// <c>1.0.0-dev+&lt;short commit&gt;</c> for development builds.
+/// <c>0.9.0-dev+&lt;short commit&gt;</c> for development builds.
 /// </param>
 /// <param name="Semantic">Parsed <see cref="Version"/> (always valid SemVer for builds of this repository).</param>
 /// <param name="Commit">Full commit SHA of the source, when known.</param>

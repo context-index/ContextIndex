@@ -13,8 +13,10 @@ web UI, the HTTP API, both MCP transports, the CLI, the plugin SDK package and t
 
 - The single source of truth is `Directory.Build.props` (`ContextIndexVersionPrefix`, the version the next release is planned as) and,
   for releases, the tag. Only the release workflow sets `ContextIndexReleaseVersion`; a local build of a tagged commit is still a
-  development build. Development versions are SemVer prereleases (`1.0.0-dev+f75f9a4244c8` sorts before `1.0.0`), so they can never
-  be mistaken for, or compared as, a release.
+  development build. Development versions are SemVer prereleases (`0.9.0-dev+f75f9a4244c8` sorts before `0.9.0`), so they can never
+  be mistaken for, or compared as, a release. Plugin host ranges treat development and prerelease hosts as their release line
+  (`0.9.0-dev` and `0.9.0-beta.1` satisfy `host.minVersion "0.9.0"`, see
+  [PLUGIN-SDK.md](PLUGIN-SDK.md#host-version-range-prerelease-and-development-hosts)).
 - The commit comes from the .NET SDK's built-in Source Link support (`SourceRevisionId`, read from `.git`; no extra package). Builds
   without `.git` (the container build context excludes it) pass `-p:SourceRevisionId=<sha>`. Only the repository's own `.git`
   (next to `Directory.Build.props`) counts: a source ZIP extracted inside another Git repository (for example a home directory
@@ -42,6 +44,25 @@ At runtime `ContextIndex.Core.Versioning.ProductInfo.Current` exposes version, c
 
 `tests/ContextIndex.UnitTests/Versioning` and `tests/ContextIndex.IntegrationTests/Versioning` (plus the MCP protocol tests) check that
 all of these agree.
+
+## Version plan
+
+| Step | Tag | Version | `ContextIndexVersionPrefix` |
+|---|---|---|---|
+| Now (development builds) | - | `0.9.0-dev+<commit>` | `0.9.0` |
+| First public release (beta) | `v0.9.0-beta.1` | `0.9.0-beta.1` (channel `prerelease`) | stays `0.9.0` |
+| Further betas and release candidates | `v0.9.0-beta.2`, `v0.9.0-rc.1` | `0.9.0-beta.2`, `0.9.0-rc.1` | stays `0.9.0` |
+| Stable 0.9 | `v0.9.0` | `0.9.0` (channel `stable`) | raise to the next planned version afterwards (`0.9.1`, `0.10.0` or `1.0.0`) |
+| First stable major | `v1.0.0` (optionally after `v1.0.0-rc.N`) | `1.0.0` | `1.0.0` before its prereleases; `1.0.1`/`1.1.0` afterwards |
+
+- The tag decides the release version; the prefix only names development builds. Keep the prefix equal to the `MAJOR.MINOR.PATCH`
+  of the next tag (`0.9.0` for every `v0.9.0-*` prerelease and for `v0.9.0` itself) and raise it once that version is released.
+- Prereleases (`v0.9.0-beta.1`) become GitHub prereleases with the image tag `0.9.0-beta.1` only; the container tags `0.9` and
+  `latest` move only with a stable release ([RELEASING.md](RELEASING.md#cutting-a-release)).
+- While the major version is `0` (SemVer `0.y.z`) the product is a public beta: incompatible changes are still possible in a MINOR
+  release (`0.10.0`) and are called out in the CHANGELOG; `1.0.0` starts the rules below. The plugin API version (`1`) is independent
+  of the product version and keeps its own rules ([PLUGIN-SDK.md](PLUGIN-SDK.md)).
+- `0.9.x` → `1.0.0` is a major upgrade for the update check (it warns administrators to read the release notes first).
 
 ## Release numbering
 
