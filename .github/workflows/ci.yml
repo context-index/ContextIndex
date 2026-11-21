@@ -55,7 +55,7 @@ jobs:
           if [ -n "$bad" ]; then echo "Committed secrets/runtime data:"; echo "$bad"; exit 1; fi
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
       - name: Build
         run: dotnet build ContextIndex.sln -c Release
       - name: Show runtime
@@ -84,14 +84,14 @@ jobs:
         if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
         shell: pwsh
         run: |
-          ./tests/ContextIndex.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          ./tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
           dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
       - name: Upload Playwright screenshots and traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-artifacts-${{ matrix.os }}
-          path: tests/ContextIndex.E2ETests/bin/Release/net10.0/playwright-artifacts/
+          path: tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
       - name: Workflow policy (pinned actions, minimal permissions, gated publishing)
         run: python3 scripts/ci/check-workflows.py
       - name: Vulnerable NuGet packages (direct and transitive)
@@ -208,7 +208,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
       - name: Trust the ASP.NET Core development certificate (dashboard uses HTTPS)
         run: dotnet dev-certs https --trust || dotnet dev-certs https
       - name: Run AppHost with PostgreSQL + pgvector

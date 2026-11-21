@@ -4,6 +4,10 @@ ContextIndex is a **modular monolith** following Clean Architecture: a dependenc
 modules with clear boundaries, provider-specific infrastructure and thin hosts. Modules call each other directly and
 communicate through in-process domain events, so the system deploys as one process but can be split later.
 
+Every project targets **.NET 11** (`net11.0`, `Directory.Build.props`; SDK pinned by `global.json`). The plugin SDK, the licensing
+helpers and the publisher tool also build for `net10.0` so that plugins targeting .NET 10 still compile
+([PLUGIN-SDK.md](PLUGIN-SDK.md#target-frameworks)).
+
 ```
 src/
   ContextIndex.Plugins.Sdk          Plugin contracts (analyzers, diagram parsers, connectors, embeddings), analysis model, manifest, SemVer

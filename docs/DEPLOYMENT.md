@@ -9,7 +9,8 @@ application-data folder. Indexing runs in the background while the app is runnin
 platforms). Verified locally — full build and test suites — on **Windows x64** and **Linux x64 (Ubuntu 26.04)**; the CI matrix
 additionally builds and tests on macOS arm64 and Linux arm64 runners. Please report problems on other platforms.
 
-Publish a build from source (framework-dependent, needs the ASP.NET Core 10 runtime):
+Publish a build from source (framework-dependent, needs the ASP.NET Core 11 runtime; the release archives are self-contained and
+include it):
 
 ```bash
 dotnet publish src/ContextIndex.Web -c Release -o out/web

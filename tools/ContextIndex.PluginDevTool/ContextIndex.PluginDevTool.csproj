@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- Runs on the publisher's machine: on .NET 10 or .NET 11 (Directory.Build.props, docs/PLUGIN-SDK.md). -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>$(ContextIndexPluginTargetFrameworks)</TargetFrameworks>
     <RootNamespace>ContextIndex.PluginDevTool</RootNamespace>
     <!-- The command name publishers type: contextindex-plugin-dev keygen | pack | sign | verify | issue-license | inspect-license -->
     <AssemblyName>contextindex-plugin-dev</AssemblyName>

@@ -19,6 +19,7 @@ public sealed class ChatActivityState(AuthenticationStateProvider authentication
     private readonly SemaphoreSlim gate = new(1, 1);
     private IDisposable? subscription;
     private bool started;
+    private bool watchingAuthentication;
 
     /// <summary>The signed-in user (null until started, or without a user).</summary>
     public string? UserId { get; private set; }
@@ -41,6 +42,12 @@ public sealed class ChatActivityState(AuthenticationStateProvider authentication
         {
             if (started) return;
             started = true;
+            if (!watchingAuthentication)
+            {
+                // A circuit signed out by the revalidating provider must stop receiving this user's events.
+                authentication.AuthenticationStateChanged += OnAuthenticationStateChanged;
+                watchingAuthentication = true;
+            }
             var user = (await authentication.GetAuthenticationStateAsync()).User;
             if (user.Identity?.IsAuthenticated != true) return;
             UserId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
@@ -86,8 +93,41 @@ public sealed class ChatActivityState(AuthenticationStateProvider authentication
         }
     }
 
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = ResetForChangedUserAsync(state);
+
+    /// <summary>Another user (or none) on this circuit: drops the subscription and the badge; the next <see cref="StartAsync"/> starts over.</summary>
+    private async Task ResetForChangedUserAsync(Task<AuthenticationState> state)
+    {
+        try
+        {
+            var user = (await state).User;
+            var id = user.Identity?.IsAuthenticated == true ? user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub") : null;
+            if (id == UserId) return;
+            await gate.WaitAsync();
+            try
+            {
+                subscription?.Dispose();
+                subscription = null;
+                UserId = null;
+                started = false;
+            }
+            finally
+            {
+                gate.Release();
+            }
+            if (UnseenCount == 0) return;
+            UnseenCount = 0;
+            Changed?.Invoke();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Resetting the chat activity after an authentication change failed");
+        }
+    }
+
     public void Dispose()
     {
+        if (watchingAuthentication) authentication.AuthenticationStateChanged -= OnAuthenticationStateChanged;
         subscription?.Dispose();
         gate.Dispose();
     }
