@@ -9,6 +9,8 @@ public static class ChatOrigins
     public const string Web = "web";
     /// <summary>Supported by the memory notes the user saved (<c>[M1]</c> conversation, <c>[M2]</c> all conversations).</summary>
     public const string Memory = "memory";
+    /// <summary>Supported by project data that a read-only tool looked up in the index (<c>[D1]</c>: statistics, entity counts, file lists, excerpts).</summary>
+    public const string Data = "data";
     /// <summary>No valid source: the model's own knowledge, not verified.</summary>
     public const string Model = "model";
     /// <summary>Supported by more than one kind of source (paragraph: e.g. project and web; answer: paragraphs of different origins).</summary>
@@ -39,6 +41,61 @@ public sealed record ChatWebSource
     public bool Truncated { get; init; }
     public bool Redacted { get; init; }
     public DateTimeOffset RetrievedAt { get; init; }
+}
+
+/// <summary>The read-only project tools (names as offered to models that call them themselves).</summary>
+public static class ChatTools
+{
+    public const string ListProjects = "list_projects";
+    public const string ProjectStatistics = "get_project_statistics";
+    public const string FindEntities = "find_entities";
+    public const string FindFiles = "find_files";
+    public const string ReadFile = "read_file";
+
+    public static readonly IReadOnlyList<string> All = [ListProjects, ProjectStatistics, FindEntities, FindFiles, ReadFile];
+}
+
+/// <summary>Why a tool was called.</summary>
+public static class ChatToolTriggers
+{
+    /// <summary>Always given with project search: the projects in scope (not shown as a tool call).</summary>
+    public const string Context = "context";
+    /// <summary>The question asked for project data ("how many classes ..."): looked up before the model answered.</summary>
+    public const string Question = "question";
+    /// <summary>The model called the tool itself (function calling).</summary>
+    public const string Model = "model";
+}
+
+/// <summary>
+/// Project data that a read-only tool looked up in the index of an authorized project and gave to the model as <c>D1</c>, <c>D2</c>, ...
+/// (untrusted data like every other source). Shown as a tool call ("Looked up statistics for Shop") and attributed as "Project data".
+/// </summary>
+public sealed record ChatProjectData
+{
+    public required string Id { get; init; }
+    /// <summary><see cref="ChatTools"/>.</summary>
+    public required string Tool { get; init; }
+    /// <summary><see cref="ChatToolTriggers"/>.</summary>
+    public string Trigger { get; init; } = ChatToolTriggers.Question;
+    /// <summary>The project the data is about (null: several projects, e.g. the projects in scope).</summary>
+    public string? ProjectId { get; init; }
+    public string? ProjectName { get; init; }
+    /// <summary>Every project the data mentions (the data is hidden once the owner can no longer read one of them).</summary>
+    public IReadOnlyList<string> ProjectIds { get; init; } = [];
+    /// <summary>The tool's arguments as JSON (for the tooltip; validated, never trusted).</summary>
+    public string? Arguments { get; init; }
+    /// <summary>Short subject of the call: an entity kind, a file pattern or a path.</summary>
+    public string? Subject { get; init; }
+    /// <summary>The text given to the model (secrets redacted, shortened to the tool budget).</summary>
+    public required string Text { get; init; }
+    /// <summary>Items found (projects, entities, files; 0 for statistics).</summary>
+    public int ResultCount { get; init; }
+    /// <summary>The call failed or was refused (unknown project, path outside the source folders, ...): the reason, also given to the model.</summary>
+    public string? Error { get; init; }
+    public int DurationMs { get; init; }
+    public int EstimatedTokens { get; init; }
+    public bool Truncated { get; init; }
+    public bool Redacted { get; init; }
 }
 
 /// <summary>Scopes of memory notes.</summary>
@@ -85,6 +142,8 @@ public sealed record ChatParagraphAttribution
     public IReadOnlyList<string> Domains { get; init; } = [];
     /// <summary>The paragraph cites memory notes.</summary>
     public bool Memory { get; init; }
+    /// <summary>The paragraph is based on project data of the read-only tools (cited, or numbers taken from it).</summary>
+    public bool ProjectData { get; init; }
     /// <summary>The paragraph has no citation of its own and takes the origin of the paragraph it introduces or that introduces it.</summary>
     public bool Inherited { get; init; }
 }
@@ -101,6 +160,8 @@ public sealed record ChatAttribution
     public IReadOnlyList<string> Domains { get; init; } = [];
     /// <summary>Memory notes are cited.</summary>
     public bool Memory { get; init; }
+    /// <summary>Project data of the read-only tools supports at least one paragraph.</summary>
+    public bool ProjectData { get; init; }
     /// <summary>At least one paragraph is based on the model's own knowledge only.</summary>
     public bool ModelKnowledge { get; init; }
     /// <summary>Project search was on for this answer.</summary>

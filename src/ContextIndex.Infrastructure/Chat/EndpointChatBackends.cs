@@ -96,6 +96,7 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
     private ChatModelOption Option(string name, bool available, string? message, bool remote) => new()
     {
         Ref = Provider + ":" + name, DisplayName = $"{name} ({DisplayProvider})", Provider = Provider, Available = available, Message = message, Remote = remote,
+        Reasoning = ChatModelCapabilities.FromName(name).Reasoning, Tools = ChatModelCapabilities.FromName(name).Tools,
     };
 
     protected static Uri BaseUri(string endpoint) => new(endpoint.Trim().TrimEnd('/') + "/");

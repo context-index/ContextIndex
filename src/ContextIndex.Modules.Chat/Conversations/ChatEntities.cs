@@ -63,6 +63,8 @@ public sealed class ChatConversation
     public bool WebSearch { get; set; }
     /// <summary>The conversation's memory notes are given to the model.</summary>
     public bool MemoryEnabled { get; set; }
+    /// <summary>Models that can reason think visibly (shown in a collapsible panel); off: thinking stays off for speed.</summary>
+    public bool ShowReasoning { get; set; }
     /// <summary>Markdown memory of the conversation (written or accepted by the user; secrets are redacted on save).</summary>
     public string? Memory { get; set; }
     public DateTimeOffset? MemoryUpdatedAt { get; set; }
@@ -98,6 +100,11 @@ public sealed class ChatMessage
     public string? MemoryJson { get; set; }
     /// <summary>JSON of the source attribution of the answer (<see cref="ChatAttribution"/>).</summary>
     public string? AttributionJson { get; set; }
+    /// <summary>JSON array of the project data of the read-only tools given to the model (<see cref="ChatProjectData"/>).</summary>
+    public string? ProjectDataJson { get; set; }
+    /// <summary>The model's reasoning when the conversation showed it (never a source; never given to the model again).</summary>
+    public string? Reasoning { get; set; }
+    public int ReasoningMs { get; set; }
     /// <summary>A note the user asked to remember ("remember that ..."): offered for the memory until the user accepts or dismisses it.</summary>
     public string? MemoryProposal { get; set; }
     /// <summary>The owner's rating of an answer (<see cref="ChatFeedback"/>); null = not rated.</summary>
@@ -123,11 +130,44 @@ public sealed class ChatUserSettings
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+/// <summary>
+/// One answer for the chat analytics (per user, model and day). Contains no question or answer text and survives the deletion of its
+/// conversation; deleted after the usage retention (<c>UsageRetentionDays</c>, like the other usage events).
+/// </summary>
+public sealed class ChatUsageRecord
+{
+    public long Id { get; set; }
+    public DateTimeOffset Timestamp { get; set; } = DateTimeOffset.UtcNow;
+    public string UserId { get; set; } = "";
+    public Guid ConversationId { get; set; }
+    /// <summary>The stored answer (for its later rating); null when the conversation was deleted.</summary>
+    public long? MessageId { get; set; }
+    public string Model { get; set; } = "";
+    /// <summary>ui or api.</summary>
+    public string Channel { get; set; } = "ui";
+    /// <summary><see cref="ChatMessageStatus"/>.</summary>
+    public string Status { get; set; } = ChatMessageStatus.Complete;
+    /// <summary>The first answer of its conversation (counts the conversation).</summary>
+    public bool NewConversation { get; set; }
+    public bool Regenerated { get; set; }
+    public bool ProjectSearch { get; set; }
+    public bool Reasoning { get; set; }
+    public int PromptTokens { get; set; }
+    public int CompletionTokens { get; set; }
+    public int DurationMs { get; set; }
+    public int FirstTokenMs { get; set; }
+    public int ToolCalls { get; set; }
+    public int WebSearches { get; set; }
+    /// <summary>The owner's rating of the answer (<see cref="ChatFeedback"/>).</summary>
+    public string? Feedback { get; set; }
+}
+
 /// <summary>Persistence port of the chat module (implemented by the management database context).</summary>
 public interface IChatDb
 {
     DbSet<ChatConversation> ChatConversations { get; }
     DbSet<ChatMessage> ChatMessages { get; }
     DbSet<ChatUserSettings> ChatUserSettings { get; }
+    DbSet<ChatUsageRecord> ChatUsage { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -27,7 +27,32 @@ public sealed record WebFetchLimits(int MaxBytes, TimeSpan Timeout, bool AllowHt
 public sealed record WebPage(Uri FinalUrl, string? Title, string Text);
 
 /// <summary>A page was not fetched (blocked address or scheme, content type, size, status, timeout); the message is safe to show.</summary>
-public sealed class WebFetchException(string message, Exception? inner = null) : Exception(message, inner);
+public class WebFetchException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>The search provider refused the request in a way the administrator can fix (JSON format disabled, rate limiter).</summary>
+public sealed class WebSearchConfigurationException(string message, string status) : WebFetchException(message)
+{
+    /// <summary><see cref="WebSearchTestStatus"/>.</summary>
+    public string Status { get; } = status;
+}
+
+/// <summary>Outcomes of the "Test SearXNG" check.</summary>
+public static class WebSearchTestStatus
+{
+    public const string Ok = "ok";
+    public const string NoResults = "no-results";
+    public const string JsonDisabled = "json-disabled";
+    public const string RateLimited = "rate-limited";
+    public const string Unreachable = "unreachable";
+    public const string Invalid = "invalid";
+    public const string Failed = "failed";
+}
+
+/// <summary>The result of testing a web search provider with a fixed query (no user data is sent).</summary>
+public sealed record WebSearchTestResult(string Status, int Results, string Message, long ElapsedMs)
+{
+    public bool Success => Status is WebSearchTestStatus.Ok;
+}
 
 /// <summary>
 /// Fetches result pages from the public internet only: http(s) on the default ports, no credentials in URLs, connections to loopback,
@@ -60,6 +85,39 @@ public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, 
         text = new string(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
         text = string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         return text.Length <= MaxQueryLength ? text : text[..MaxQueryLength];
+    }
+
+    /// <summary>
+    /// Sends the fixed query "test" to the provider (endpoint from <paramref name="settings"/>, saved or not) and says clearly what is wrong:
+    /// JSON format disabled (HTTP 403, typical for public instances), rate limiter, unreachable, invalid response - or how many results came back.
+    /// </summary>
+    public async Task<WebSearchTestResult> TestAsync(WebSearchSettings settings, CancellationToken cancellationToken)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        if (WebSearchSettings.CheckEndpoint(settings.Endpoint) is { } invalid) return new WebSearchTestResult(WebSearchTestStatus.Invalid, 0, invalid, 0);
+        var provider = providers.FirstOrDefault(p => string.Equals(p.Id, settings.Provider, StringComparison.Ordinal));
+        if (provider is null) return new WebSearchTestResult(WebSearchTestStatus.Invalid, 0, ServiceMessages.ChatWebProviderUnknown, 0);
+        var host = Uri.TryCreate(settings.Endpoint, UriKind.Absolute, out var uri) ? uri.GetLeftPart(UriPartial.Authority) : settings.Endpoint;
+        try
+        {
+            var hits = await provider.SearchAsync("test", settings, cancellationToken);
+            return hits.Count > 0
+                ? new WebSearchTestResult(WebSearchTestStatus.Ok, hits.Count, ServiceMessages.Format(ServiceMessages.ChatWebTestOk, hits.Count), stopwatch.ElapsedMilliseconds)
+                : new WebSearchTestResult(WebSearchTestStatus.NoResults, 0, ServiceMessages.ChatWebTestNoResults, stopwatch.ElapsedMilliseconds);
+        }
+        catch (WebSearchConfigurationException ex)
+        {
+            return new WebSearchTestResult(ex.Status, 0, ex.Message, stopwatch.ElapsedMilliseconds);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            return new WebSearchTestResult(WebSearchTestStatus.Unreachable, 0,
+                ServiceMessages.Format(ServiceMessages.ChatWebTestUnreachable, host, ex.GetBaseException().Message), stopwatch.ElapsedMilliseconds);
+        }
+        catch (WebFetchException ex)
+        {
+            return new WebSearchTestResult(WebSearchTestStatus.Failed, 0, ServiceMessages.Format(ServiceMessages.ChatWebTestFailed, ex.Message), stopwatch.ElapsedMilliseconds);
+        }
     }
 
     public async Task<WebSearchOutcome> SearchAsync(string question, WebSearchSettings settings, Func<string, int>? countTokens, CancellationToken cancellationToken)

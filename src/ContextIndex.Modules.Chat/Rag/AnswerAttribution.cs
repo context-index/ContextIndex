@@ -8,8 +8,9 @@ public sealed record AnswerBlock(int Index, int Start, int Length, string Kind, 
 /// <summary>
 /// Source attribution of an answer, computed on the server after (and during) generation. The answer is split into Markdown blocks; every
 /// block's origin follows from the citation markers it contains: <c>[P#]</c> (or the older <c>[S#]</c>) of a retrieved project passage →
-/// project, <c>[W#]</c> of a web result → web, <c>[M#]</c> of a memory note → memory, several kinds → mixed, none → the model's own knowledge
-/// (not verified). Markers of ids that were not
+/// project, <c>[W#]</c> of a web result → web, <c>[M#]</c> of a memory note → memory, <c>[D#]</c> of project data looked up by a read-only tool →
+/// project data, several kinds → mixed, none → the model's own knowledge (not verified). A paragraph without markers that states numbers taken
+/// from the project data (small models often forget the marker) is attributed to the project data as well. Markers of ids that were not
 /// retrieved are invalid: they never count as a source and are flagged. Two conservative inheritance rules avoid noise: a code block or
 /// table without markers takes the origin of the cited paragraph that introduces it (ending with a colon), and a short lead-in paragraph
 /// ending with a colon takes the origin of the cited block it introduces. Headings and rules have no origin.
@@ -144,9 +145,12 @@ public static partial class AnswerAttribution
     /// <summary>Attribution of an answer against the sources that were given to the model.</summary>
     public static ChatAttribution Analyze(string? answer, IReadOnlyList<ChatEvidence> evidence, IReadOnlyList<ChatWebSource> web,
         bool projectSearch = true, bool webSearch = false, bool noProjectEvidence = false, bool noWebResults = false,
-        IReadOnlyList<ChatMemorySource>? memory = null)
+        IReadOnlyList<ChatMemorySource>? memory = null, IReadOnlyList<ChatProjectData>? projectData = null)
     {
         var memoryIds = (memory ?? []).Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var data = projectData ?? [];
+        var dataById = data.GroupBy(d => d.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var dataNumbers = data.Count == 0 ? [] : data.SelectMany(d => Numbers(d.Text)).ToHashSet(StringComparer.Ordinal);
         var projectById = evidence.GroupBy(e => e.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var webById = web.GroupBy(w => w.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var blocks = Split(answer);
@@ -164,7 +168,7 @@ public static partial class AnswerAttribution
             {
                 foreach (var id in MarkerIds(block.Text))
                 {
-                    if (projectById.ContainsKey(id) || webById.ContainsKey(id) || memoryIds.Contains(id))
+                    if (projectById.ContainsKey(id) || webById.ContainsKey(id) || memoryIds.Contains(id) || dataById.ContainsKey(id))
                     {
                         if (!valid.Contains(id, StringComparer.Ordinal)) valid.Add(id);
                     }
@@ -174,10 +178,18 @@ public static partial class AnswerAttribution
             var projects = valid.Where(projectById.ContainsKey).Select(id => projectById[id].ProjectId).Distinct(StringComparer.Ordinal).ToList();
             var domains = valid.Where(webById.ContainsKey).Select(id => webById[id].Domain).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var usesMemory = valid.Any(memoryIds.Contains);
+            var usesData = valid.Any(dataById.ContainsKey);
+            var inferred = false;
+            if (valid.Count == 0 && invalid.Count == 0 && dataNumbers.Count > 0 && block.Kind is not KindCode
+                && Numbers(ListMarker().Replace(block.Text, "")).Any(dataNumbers.Contains))
+                usesData = inferred = true;
+            var dataProjects = valid.Where(dataById.ContainsKey).Select(id => dataById[id].ProjectId).OfType<string>();
             paragraphs.Add(new ChatParagraphAttribution
             {
-                Index = block.Index, Start = block.Start, Length = block.Length, Kind = block.Kind, Origin = OriginOf(projects.Count > 0, domains.Count > 0, usesMemory),
-                Citations = valid, InvalidCitations = invalid, Projects = projects, Domains = domains, Memory = usesMemory,
+                Index = block.Index, Start = block.Start, Length = block.Length, Kind = block.Kind,
+                Origin = OriginOf(projects.Count > 0, domains.Count > 0, usesMemory, usesData),
+                Citations = valid, InvalidCitations = invalid, Projects = projects.Concat(dataProjects).Distinct(StringComparer.Ordinal).ToList(), Domains = domains,
+                Memory = usesMemory, ProjectData = usesData, Inherited = inferred,
             });
         }
 
@@ -208,8 +220,9 @@ public static partial class AnswerAttribution
             1 => origins[0],
             _ => ChatOrigins.Mixed,
         };
-        var projectNames = evidence.Where(e => !string.IsNullOrWhiteSpace(e.ProjectName)).GroupBy(e => e.ProjectId, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.First().ProjectName!, StringComparer.Ordinal);
+        var projectNames = evidence.Where(e => !string.IsNullOrWhiteSpace(e.ProjectName)).Select(e => (e.ProjectId, Name: e.ProjectName!))
+            .Concat(data.Where(d => d.ProjectId is not null && !string.IsNullOrWhiteSpace(d.ProjectName)).Select(d => (ProjectId: d.ProjectId!, Name: d.ProjectName!)))
+            .GroupBy(e => e.ProjectId, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
         return new ChatAttribution
         {
             Origin = overall,
@@ -218,6 +231,7 @@ public static partial class AnswerAttribution
                 .Select(id => new ChatOriginProject(id, projectNames.GetValueOrDefault(id, id))).ToList(),
             Domains = paragraphs.SelectMany(p => p.Domains).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             Memory = paragraphs.Any(p => p.Memory),
+            ProjectData = paragraphs.Any(p => p.ProjectData),
             ModelKnowledge = paragraphs.Any(p => p.Origin == ChatOrigins.Model),
             ProjectSearch = projectSearch,
             WebSearch = webSearch,
@@ -237,15 +251,20 @@ public static partial class AnswerAttribution
 
     private static ChatParagraphAttribution Inherit(ChatParagraphAttribution target, ChatParagraphAttribution source) => target with
     {
-        Origin = source.Origin, Projects = source.Projects, Domains = source.Domains, Memory = source.Memory, Inherited = true,
+        Origin = source.Origin, Projects = source.Projects, Domains = source.Domains, Memory = source.Memory, ProjectData = source.ProjectData, Inherited = true,
     };
 
-    private static string OriginOf(bool project, bool web, bool memory) => ((project ? 1 : 0) + (web ? 1 : 0) + (memory ? 1 : 0)) switch
-    {
-        0 => ChatOrigins.Model,
-        > 1 => ChatOrigins.Mixed,
-        _ => project ? ChatOrigins.Project : web ? ChatOrigins.Web : ChatOrigins.Memory,
-    };
+    private static string OriginOf(bool project, bool web, bool memory, bool data = false) =>
+        ((project ? 1 : 0) + (web ? 1 : 0) + (memory ? 1 : 0) + (data ? 1 : 0)) switch
+        {
+            0 => ChatOrigins.Model,
+            > 1 => ChatOrigins.Mixed,
+            _ => project ? ChatOrigins.Project : web ? ChatOrigins.Web : memory ? ChatOrigins.Memory : ChatOrigins.Data,
+        };
+
+    /// <summary>Numbers of a text without grouping separators ("1,204" and "1.204" become "1204").</summary>
+    internal static IEnumerable<string> Numbers(string text) =>
+        NumberPattern().Matches(text).Select(m => new string(m.Value.Where(char.IsDigit).ToArray())).Where(n => n.Length > 0 && n != "0");
 
     private static bool EndsWithColon(string text) => CitationValidator.Marker().Replace(text, "").TrimEnd().TrimEnd('*', '_').EndsWith(':');
 
@@ -272,4 +291,10 @@ public static partial class AnswerAttribution
 
     [GeneratedRegex(@"`[^`\n]*`", RegexOptions.CultureInvariant)]
     private static partial Regex InlineCode();
+
+    [GeneratedRegex(@"(?<![\w.,])\d{1,3}(?:[,.'\u00A0\u202F]\d{3})+(?!\w)|(?<![\w.,])\d+(?!\w|[.,]\d)", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberPattern();
+
+    [GeneratedRegex(@"^\s*(?:[-*+]|\d{1,9}[.)])\s+", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    private static partial Regex ListMarker();
 }

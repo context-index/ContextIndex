@@ -24,6 +24,38 @@ public sealed record GenerationRequest
     public required ChatSettings Settings { get; init; }
     /// <summary>For log correlation only (never sent to a provider).</summary>
     public string? CorrelationId { get; init; }
+    /// <summary>
+    /// The conversation wants the model's reasoning (true), wants it off for speed (false) or the model cannot reason (null). Local Qwen3-style
+    /// models are switched by the prompt (<c>/think</c>, <c>/no_think</c>); backends may use it for their own switch.
+    /// </summary>
+    public bool? Thinking { get; init; }
+}
+
+/// <summary>What a model can do beyond plain chat.</summary>
+/// <param name="Reasoning">It reasons ("thinks") before answering, in a <c>&lt;think&gt;</c> block.</param>
+/// <param name="ReasoningSwitch">The reasoning can be switched on and off in the prompt (<c>/think</c>, <c>/no_think</c>: Qwen3 hybrid models).</param>
+/// <param name="Tools">It was trained for function calling in the Hermes/Qwen format (<c>&lt;tool_call&gt;</c>).</param>
+public sealed record ChatModelCapabilities(bool Reasoning, bool ReasoningSwitch, bool Tools)
+{
+    public static ChatModelCapabilities None { get; } = new(false, false, false);
+
+    /// <summary>Capabilities from the model's name (Ollama tags, file names of downloaded models): conservative, known families only.</summary>
+    public static ChatModelCapabilities FromName(string? name)
+    {
+        var value = (name ?? "").ToLowerInvariant();
+        if (value.Length == 0) return None;
+        var qwen3 = value.Contains("qwen3", StringComparison.Ordinal) && !value.Contains("coder", StringComparison.Ordinal)
+                    && !value.Contains("embedding", StringComparison.Ordinal);
+        // Qwen3 "Instruct-2507" models never think; "Thinking-2507" models always do.
+        var instruct2507 = qwen3 && value.Contains("instruct-2507", StringComparison.Ordinal);
+        var thinking2507 = qwen3 && value.Contains("thinking", StringComparison.Ordinal);
+        var alwaysReasons = thinking2507 || value.Contains("deepseek-r1", StringComparison.Ordinal) || value.Contains("r1-distill", StringComparison.Ordinal)
+                            || value.Contains("qwq", StringComparison.Ordinal);
+        var reasoning = alwaysReasons || (qwen3 && !instruct2507);
+        var tools = qwen3 || value.Contains("qwen2.5", StringComparison.Ordinal) || value.Contains("qwen2_5", StringComparison.Ordinal)
+                    || value.Contains("hermes", StringComparison.Ordinal) || value.Contains("qwq", StringComparison.Ordinal);
+        return new ChatModelCapabilities(reasoning, reasoning && qwen3 && !thinking2507, tools);
+    }
 }
 
 /// <summary>Filled by the backend while generating.</summary>
@@ -72,6 +104,9 @@ public interface IChatBackend
     Task<IReadOnlyList<ChatModelOption>> ListModelsAsync(ChatSettings settings, CancellationToken cancellationToken);
 
     Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken);
+
+    /// <summary>What the model can do (reasoning, function calling); by default inferred from the model's name.</summary>
+    ChatModelCapabilities Capabilities(ChatModelRef model) => ChatModelCapabilities.FromName(model.Name);
 
     /// <summary>Token count of a text for budget decisions; backends without a tokenizer return an estimate.</summary>
     int CountTokens(ChatModelRef model, string text) => TokenEstimator.Estimate(text);

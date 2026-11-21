@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ContextIndex.Core.Text;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Web;
 
@@ -32,10 +33,12 @@ public sealed class SearxngSearchProvider(IHttpClientFactory factory) : IWebSear
         timeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(5, settings.PageTimeoutSeconds * 2)));
         using var response = await factory.CreateClient(HttpClientName).SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         if ((int)response.StatusCode is >= 300 and < 400) throw new WebFetchException("The search provider answered with a redirect (not followed).");
-        if (!response.IsSuccessStatusCode)
-            throw new WebFetchException((int)response.StatusCode == 403
-                ? "HTTP 403: enable the JSON format of the SearXNG instance (search.formats: [html, json])."
-                : $"HTTP {(int)response.StatusCode}.");
+        // 403: the JSON format is not enabled (search.formats) - the default of public instances; 429: the limiter (bot detection).
+        if ((int)response.StatusCode == 403) throw new WebSearchConfigurationException(ServiceMessages.ChatWebSearchJsonDisabled, WebSearchTestStatus.JsonDisabled);
+        if ((int)response.StatusCode == 429) throw new WebSearchConfigurationException(ServiceMessages.ChatWebSearchRateLimited, WebSearchTestStatus.RateLimited);
+        if (!response.IsSuccessStatusCode) throw new WebFetchException($"HTTP {(int)response.StatusCode}.");
+        if (response.Content.Headers.ContentType?.MediaType is { } mediaType && mediaType.Contains("html", StringComparison.OrdinalIgnoreCase))
+            throw new WebSearchConfigurationException(ServiceMessages.ChatWebSearchJsonDisabled, WebSearchTestStatus.JsonDisabled);
         if (response.Content.Headers.ContentLength > MaxResponseBytes) throw new WebFetchException("The search response is too large.");
         await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
         using var limited = new MemoryStream();
