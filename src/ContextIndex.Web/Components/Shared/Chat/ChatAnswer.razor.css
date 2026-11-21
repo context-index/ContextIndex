@@ -165,6 +165,7 @@
 .ci-chat-markdown ::deep .ci-origin-project, .ci-chat-from .ci-origin-project { color: var(--ci-accent-text); border-color: var(--ci-accent-soft-border); }
 .ci-chat-markdown ::deep .ci-origin-web, .ci-chat-from .ci-origin-web { color: var(--ci-info-text); border-color: var(--ci-info-border); }
 .ci-chat-markdown ::deep .ci-origin-memory, .ci-chat-from .ci-origin-memory { color: var(--ci-accent-2-text); border-color: var(--ci-accent-2-border); }
+.ci-chat-markdown ::deep .ci-origin-data, .ci-chat-from .ci-origin-data { color: var(--ci-success-text); border-color: var(--ci-success-border); }
 .ci-chat-markdown ::deep .ci-origin-mixed { color: var(--ci-text-2); border-color: var(--ci-border-strong); }
 .ci-chat-markdown ::deep .ci-origin-model, .ci-chat-from .ci-origin-model { color: var(--ci-text-muted); border-style: dashed; border-color: var(--ci-border-strong); }
 .ci-chat-markdown ::deep .ci-origin svg, .ci-chat-from .ci-origin ::deep svg { flex: none; }
@@ -212,6 +213,51 @@
 }
 .ci-chat-source-id.is-web { background: var(--ci-info-soft); color: var(--ci-info-text); }
 .ci-chat-source-id.is-memory { background: var(--ci-accent-2-soft); color: var(--ci-accent-2-text); }
+.ci-chat-source-id.is-data { background: var(--ci-success-soft); color: var(--ci-success-text); }
+
+/* Tool calls: one quiet button per lookup ("Looked up statistics for Shop") that opens the data in the side sheet. */
+.ci-chat-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ci-chat-tools ::deep .ci-chat-tool-call {
+    max-width: 100%;
+    border: 1px solid var(--ci-border-subtle);
+    background: var(--ci-surface);
+    color: var(--ci-text-2);
+    font-size: 12px;
+}
+.ci-chat-tools ::deep .ci-chat-tool-call .ci-icon { color: var(--ci-success-text); }
+.ci-chat-tools ::deep .ci-chat-tool-call.is-failed .ci-icon, .ci-chat-tool-state { color: var(--ci-warning-text); }
+.ci-chat-tool-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Reasoning: a collapsible panel above the answer, visually quieter than the answer; plain text (never rendered as Markdown). */
+.ci-chat-reasoning { border-inline-start: 2px solid var(--ci-border-strong); padding-inline-start: 10px; color: var(--ci-text-2); }
+.ci-chat-reasoning summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px 2px 4px;
+    border-radius: var(--ci-radius-sm);
+    cursor: pointer;
+    list-style: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ci-text-muted);
+}
+.ci-chat-reasoning summary::-webkit-details-marker { display: none; }
+.ci-chat-reasoning summary:hover { background: var(--ci-hover); color: var(--ci-text-2); }
+.ci-chat-reasoning summary:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
+.ci-chat-reasoning ::deep .ci-chat-reasoning-chevron { transition: transform var(--ci-duration) var(--ci-ease); }
+.ci-chat-reasoning[open] ::deep .ci-chat-reasoning-chevron { transform: rotate(180deg); }
+.ci-chat-reasoning-text {
+    margin-top: 6px;
+    max-height: 320px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ci-text-muted);
+}
+@media (prefers-reduced-motion: reduce) { .ci-chat-reasoning ::deep .ci-chat-reasoning-chevron { transition: none; } }
 .ci-chat-source-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; color: var(--ci-text-strong); }
 .ci-chat-source-meta { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ci-text-muted); }
 

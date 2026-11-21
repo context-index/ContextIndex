@@ -3291,4 +3291,146 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Le projet {0} est volumineux pour SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Projet volumineux sur SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Ce projet compte {0} fragments dans une base SQLite de {1}. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d’être chargés en mémoire pour la recherche sémantique.</value></data>
+  <data name="ChatPhaseTools" xml:space="preserve"><value>Consultation des données du projet</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>Lecture de {0} sources</value></data>
+  <data name="ChatPhaseThinking" xml:space="preserve"><value>Réflexion</value></data>
+  <data name="ChatReasoning" xml:space="preserve"><value>Raisonnement</value></data>
+  <data name="ChatReasoningThinking" xml:space="preserve"><value>Réflexion…</value></data>
+  <data name="ChatReasoningDone" xml:space="preserve"><value>A réfléchi pendant {0}</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Afficher le raisonnement</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Les modèles capables de raisonner réfléchissent visiblement avant de répondre (plus lent) ; le raisonnement apparaît dans son propre panneau, jamais dans la réponse. Désactivé : la réflexion reste coupée pour plus de rapidité.</value></data>
+  <data name="ChatToolCalls" xml:space="preserve"><value>Données du projet consultées</value></data>
+  <data name="ChatToolListProjects" xml:space="preserve"><value>Vos projets ont été listés ({0})</value></data>
+  <data name="ChatToolStatistics" xml:space="preserve"><value>Statistiques de {0} consultées</value></data>
+  <data name="ChatToolEntities" xml:space="preserve"><value>{0} consultés dans {1}</value></data>
+  <data name="ChatToolEntitiesAll" xml:space="preserve"><value>{0} consultés dans tous les projets</value></data>
+  <data name="ChatToolFiles" xml:space="preserve"><value>Fichiers « {0} » recherchés dans {1}</value></data>
+  <data name="ChatToolFilesAll" xml:space="preserve"><value>Fichiers « {0} » recherchés dans tous les projets</value></data>
+  <data name="ChatToolRead" xml:space="preserve"><value>{0} lu dans {1}</value></data>
+  <data name="ChatToolReadAll" xml:space="preserve"><value>{0} lu</value></data>
+  <data name="ChatToolUnknown" xml:space="preserve"><value>{0} appelé</value></data>
+  <data name="ChatToolFailed" xml:space="preserve"><value>échec</value></data>
+  <data name="ChatToolByQuestion" xml:space="preserve"><value>Consulté pour votre question</value></data>
+  <data name="ChatToolByModel" xml:space="preserve"><value>Demandé par le modèle</value></data>
+  <data name="ChatToolContext" xml:space="preserve"><value>Projets du périmètre</value></data>
+  <data name="ChatSourcesProjectData" xml:space="preserve"><value>Données du projet ({0})</value></data>
+  <data name="ChatOriginData" xml:space="preserve"><value>Données du projet</value></data>
+  <data name="ChatOriginDataHint" xml:space="preserve"><value>Chiffres et listes exacts consultés dans l'index de vos projets par des outils en lecture seule</value></data>
+  <data name="ChatWebSetup" xml:space="preserve"><value>Configurer la recherche web</value></data>
+  <data name="ChatWebSetupHint" xml:space="preserve"><value>La recherche web n'est pas encore configurée. Les administrateurs l'activent avec une instance SearXNG dans les paramètres du chat.</value></data>
+  <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>L'instance SearXNG bloque le format JSON.</value></data>
+  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>La plupart des instances publiques le bloquent. Lancez un SearXNG local avec search.formats: [html, json] (voir le guide d'installation dans les paramètres du chat) et saisissez son URL.</value></data>
+  <data name="ChatWebAskAdmin" xml:space="preserve"><value>Demandez à un administrateur de vérifier les paramètres de la recherche web.</value></data>
+  <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Ces valeurs s'appliquent maintenant à cette conversation. Les valeurs « Par défaut » suivent les paramètres de l'administrateur ; modifiez une valeur pour utiliser la vôtre, dans les limites de l'administrateur.</value></data>
+  <data name="ChatOptionDefault" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="ChatOptionCustom" xml:space="preserve"><value>Personnalisé</value></data>
+  <data name="ChatOptionDefaultValue" xml:space="preserve"><value>Par défaut : {0}</value></data>
+  <data name="ChatOptionLimit" xml:space="preserve"><value>limite : {0}</value></data>
+  <data name="ChatOptionReset" xml:space="preserve"><value>Rétablir la valeur par défaut</value></data>
+  <data name="ChatOptionsResetAll" xml:space="preserve"><value>Tout rétablir par défaut</value></data>
+  <data name="ChatOptionsContext" xml:space="preserve"><value>Fenêtre de contexte du modèle : {0} jetons (prompt et réponse).</value></data>
+  <data name="ChatOptionOn" xml:space="preserve"><value>Activé</value></data>
+  <data name="ChatOptionOff" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="ChatRange365d" xml:space="preserve"><value>365 jours</value></data>
+  <data name="NavChatAnalytics" xml:space="preserve"><value>Analyse du chat IA</value></data>
+  <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>Conversations, questions et jetons de tous les utilisateurs par modèle et par jour, sans aucun texte de question ni de réponse.</value></data>
+  <data name="NavMyUsage" xml:space="preserve"><value>Mon utilisation</value></data>
+  <data name="MyUsageSubtitle" xml:space="preserve"><value>Votre propre utilisation du chat IA et de MCP. Aucune donnée d'autres personnes n'est affichée ici.</value></data>
+  <data name="MyUsageChat" xml:space="preserve"><value>Chat IA</value></data>
+  <data name="MyUsageMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="MyUsageMcpHint" xml:space="preserve"><value>Appels d'outils MCP de vos clés d'API, clients OAuth et sessions (jetons estimés du texte renvoyé).</value></data>
+  <data name="MyUsageMcpTokens" xml:space="preserve"><value>Jetons (estimés)</value></data>
+  <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>Texte renvoyé aux clients MCP, environ 4 caractères par jeton</value></data>
+  <data name="MyUsageMcpByClient" xml:space="preserve"><value>Par clé d'API et client OAuth</value></data>
+  <data name="MyUsageMcpClient" xml:space="preserve"><value>Clé ou client</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>Session connectée</value></data>
+  <data name="ChatUsageConversations" xml:space="preserve"><value>Conversations</value></data>
+  <data name="ChatUsageQuestions" xml:space="preserve"><value>Questions</value></data>
+  <data name="ChatUsageTokens" xml:space="preserve"><value>Jetons</value></data>
+  <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} prompt · {1} réponse</value></data>
+  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>Jetons du prompt</value></data>
+  <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>Jetons de la réponse</value></data>
+  <data name="ChatUsageSpeed" xml:space="preserve"><value>Vitesse</value></data>
+  <data name="ChatUsageLatency" xml:space="preserve"><value>Temps de réponse</value></data>
+  <data name="ChatUsageLatencyHint" xml:space="preserve"><value>p95 {0} · premier jeton {1}</value></data>
+  <data name="ChatUsageErrors" xml:space="preserve"><value>Erreurs</value></data>
+  <data name="ChatUsageStopped" xml:space="preserve"><value>{0} arrêtées</value></data>
+  <data name="ChatUsageFeedback" xml:space="preserve"><value>Utile / pas utile</value></data>
+  <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>Évaluations des réponses</value></data>
+  <data name="ChatUsageTools" xml:space="preserve"><value>Appels d'outils</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} recherches web</value></data>
+  <data name="ChatUsageUsers" xml:space="preserve"><value>Utilisateurs actifs</value></data>
+  <data name="ChatUsageEmpty" xml:space="preserve"><value>Aucune utilisation du chat sur cette période</value></data>
+  <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Chaque réponse du chat IA est comptée ici (jetons, durée, évaluations), sans son texte.</value></data>
+  <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Jetons dans le temps</value></data>
+  <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Questions et erreurs dans le temps</value></data>
+  <data name="ChatUsageByModel" xml:space="preserve"><value>Par modèle</value></data>
+  <data name="ChatUsageByUser" xml:space="preserve"><value>Par utilisateur</value></data>
+  <data name="ChatUsageAllModels" xml:space="preserve"><value>Tous les modèles</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>Du {0} au {1}. Les données d'utilisation sont conservées {2} jours (conservation de l'utilisation).</value></data>
+  <data name="AiContextWindow" xml:space="preserve"><value>Fenêtre de contexte</value></data>
+  <data name="AiHfFilters" xml:space="preserve"><value>Filtres</value></data>
+  <data name="AiHfSort" xml:space="preserve"><value>Trier par</value></data>
+  <data name="AiHfSortDownloads" xml:space="preserve"><value>Téléchargements</value></data>
+  <data name="AiHfSortLikes" xml:space="preserve"><value>J'aime</value></data>
+  <data name="AiHfSortUpdated" xml:space="preserve"><value>Mis à jour récemment</value></data>
+  <data name="AiHfSortTrending" xml:space="preserve"><value>Tendances</value></data>
+  <data name="AiHfMinParams" xml:space="preserve"><value>Paramètres à partir de</value></data>
+  <data name="AiHfMaxParams" xml:space="preserve"><value>Paramètres jusqu'à</value></data>
+  <data name="AiHfQuantization" xml:space="preserve"><value>Quantification</value></data>
+  <data name="AiHfAnyQuantization" xml:space="preserve"><value>Toute quantification</value></data>
+  <data name="AiHfMaxFileSize" xml:space="preserve"><value>Taille du fichier jusqu'à</value></data>
+  <data name="AiHfLanguage" xml:space="preserve"><value>Langue</value></data>
+  <data name="AiHfAnyLanguage" xml:space="preserve"><value>Toute langue</value></data>
+  <data name="AiHfTask" xml:space="preserve"><value>Tâche</value></data>
+  <data name="AiHfTaskChat" xml:space="preserve"><value>Modèles de chat et d'instructions</value></data>
+  <data name="AiHfTaskAny" xml:space="preserve"><value>Tout modèle GGUF</value></data>
+  <data name="AiHfFitsMemory" xml:space="preserve"><value>Tient dans la mémoire de cette machine</value></data>
+  <data name="AiHfMemoryAvailable" xml:space="preserve"><value>{0} de mémoire disponibles pour le serveur</value></data>
+  <data name="AiHfPermissive" xml:space="preserve"><value>Licences permissives uniquement</value></data>
+  <data name="AiHfPermissiveHint" xml:space="preserve"><value>Apache-2.0, MIT, BSD et licences similaires sans restriction d'usage</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{0} résultats sur {1} correspondent aux filtres</value></data>
+  <data name="AiHfChatBadge" xml:space="preserve"><value>Chat</value></data>
+  <data name="AiHfPermissiveBadge" xml:space="preserve"><value>Permissive · {0}</value></data>
+  <data name="AiHfRestrictedHint" xml:space="preserve"><value>Lisez la licence : elle peut restreindre l'usage commercial ou exiger d'accepter des conditions.</value></data>
+  <data name="AiHfArchitecture" xml:space="preserve"><value>Architecture</value></data>
+  <data name="AiHfContext" xml:space="preserve"><value>{0} jetons</value></data>
+  <data name="AiHfDownloadsLikes" xml:space="preserve"><value>Téléchargements · j'aime</value></data>
+  <data name="AiHfDownloadsLikesValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="AiHfUpdated" xml:space="preserve"><value>Mis à jour</value></data>
+  <data name="AiHfEstimate" xml:space="preserve"><value>Sur cette machine ({0})</value></data>
+  <data name="AiHfEstimatedRam" xml:space="preserve"><value>≈ fichier de {0}, {1} de mémoire</value></data>
+  <data name="AiHfEstimatedSpeed" xml:space="preserve"><value>≈ {0} jetons/s</value></data>
+  <data name="AiHfSpeedMeasured" xml:space="preserve"><value>Estimé à partir de la vitesse mesurée du modèle local sur cette machine</value></data>
+  <data name="AiHfSpeedHeuristic" xml:space="preserve"><value>Estimation approximative pour un processeur (aucune réponse encore mesurée sur cette machine)</value></data>
+  <data name="AiHfTooLarge" xml:space="preserve"><value>Trop grand</value></data>
+  <data name="AiHfVariants" xml:space="preserve"><value>Quantifications</value></data>
+  <data name="AiHfLanguages" xml:space="preserve"><value>Langues : {0}</value></data>
+  <data name="AiHfDetails" xml:space="preserve"><value>Fichiers et détails</value></data>
+  <data name="AiHfOpenOnHub" xml:space="preserve"><value>Ouvrir sur Hugging Face</value></data>
+  <data name="AiHfModelCard" xml:space="preserve"><value>Fiche du modèle</value></data>
+  <data name="AiHfBaseModel" xml:space="preserve"><value>Modèle de base</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Afficher le raisonnement dans les nouvelles conversations</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Les modèles qui raisonnent (Qwen3) réfléchissent visiblement dans un panneau repliable ; plus lent. Les utilisateurs le changent par conversation.</value></data>
+  <data name="AiProjectTools" xml:space="preserve"><value>Outils de projet</value></data>
+  <data name="AiProjectToolsHint" xml:space="preserve"><value>Avec « Mes projets », les réponses peuvent consulter des données de projet en lecture seule : les projets du périmètre, des statistiques (fichiers par type, classes, tables, ...), des entités, des listes de fichiers et des extraits. Chaque appel est autorisé par projet.</value></data>
+  <data name="AiProjectToolsDisk" xml:space="preserve"><value>Lire aussi les dossiers sources sur le disque</value></data>
+  <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Compte les fichiers de tous types et affiche des extraits de fichiers non indexés : lecture seule, uniquement dans les dossiers locaux enregistrés, politique de chemins appliquée, fichiers secrets refusés, 1 Mo maximum par fichier.</value></data>
+  <data name="AiReasoningBudget" xml:space="preserve"><value>Budget de raisonnement (jetons)</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Jetons supplémentaires de réflexion quand une conversation affiche le raisonnement</value></data>
+  <data name="AiWebTest" xml:space="preserve"><value>Tester SearXNG</value></data>
+  <data name="AiWebTestJsonHint" xml:space="preserve"><value>La plupart des instances publiques bloquent le format JSON ; lancez une instance locale (voir le guide ci-dessus).</value></data>
+  <data name="AiWebGuideTitle" xml:space="preserve"><value>Installer une instance SearXNG locale</value></data>
+  <data name="AiWebGuidePublic" xml:space="preserve"><value>Les instances SearXNG publiques bloquent généralement l'API JSON (HTTP 403) et limitent les requêtes automatisées. Une instance privée sur cette machine fonctionne de manière fiable et garde les questions en local jusqu'à ce que SearXNG les transmette aux moteurs de recherche.</value></data>
+  <data name="AiWebGuideStep1" xml:space="preserve"><value>Créez searxng/settings.yml avec le format JSON activé, le limiteur désactivé et votre propre clé secrète :</value></data>
+  <data name="AiWebGuideStep2" xml:space="preserve"><value>Démarrez SearXNG lié uniquement à cette machine (Docker ; toute autre installation convient aussi) :</value></data>
+  <data name="AiWebGuideStep3" xml:space="preserve"><value>Vérifiez que l'API JSON répond :</value></data>
+  <data name="AiWebGuideStep4" xml:space="preserve"><value>Saisissez http://127.0.0.1:8888 comme URL ci-dessous, appuyez sur « Tester SearXNG », puis activez la recherche web et enregistrez.</value></data>
+  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>L'instance SearXNG a refusé le format JSON (HTTP 403). La plupart des instances publiques le bloquent : lancez une instance locale avec search.formats: [html, json] (voir la configuration de la recherche web dans les paramètres du chat).</value></data>
+  <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>L'instance SearXNG a refusé la requête (HTTP 429, limiteur). Pour une instance privée, définissez server.limiter: false.</value></data>
+  <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>SearXNG répond au format JSON : {0} résultats pour la requête de test.</value></data>
+  <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>SearXNG répond au format JSON mais n'a renvoyé aucun résultat pour la requête de test ; vérifiez ses moteurs de recherche.</value></data>
+  <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>SearXNG à l'adresse {0} est injoignable : {1}</value></data>
+  <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>Le test de SearXNG a échoué : {0}</value></data>
+  <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>Le modèle a demandé plus de données de projet qu'une réponse ne le permet ; la réponse utilise les données consultées jusqu'ici.</value></data>
 </root>

@@ -207,6 +207,10 @@
 .ci-chat-mode-card-title { font-weight: 600; font-size: 14px; color: var(--ci-text-strong); }
 .ci-chat-mode-card-text { font-size: 12.5px; line-height: 1.45; color: var(--ci-text-2); }
 .ci-chat-mode-card-check { position: absolute; top: 12px; inset-inline-end: 12px; color: var(--ci-accent-text); }
+.ci-chat-mode-card.is-setup { border-style: dashed; background: transparent; }
+
+/* Conversation options: every value with its state (default or custom), the default and the administrator's limit. */
+.ci-chat-options { margin-top: 12px; }
 .ci-chat-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; }
 .ci-chat-suggestion {
     display: inline-flex;

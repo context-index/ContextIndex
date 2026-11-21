@@ -212,12 +212,14 @@
                     <SortHeader Title="@L["Requests"]" SortBy="g => g.Stats.Requests" Numeric="true" />
                     <SortHeader Title="@L["ErrorRate"]" SortBy="g => g.Stats.ErrorRatePercent" Numeric="true" />
                     <SortHeader Title="@L["LatencyP95"]" SortBy="g => g.Stats.P95Ms" Numeric="true" />
+                    <SortHeader Title="@L["MyUsageMcpTokens"]" SortBy="g => g.Stats.EstimatedTokens" Numeric="true" />
                 </HeaderContent>
                 <RowTemplate>
                     <td><span class="ci-mono ci-small ci-break">@(context.Key == "(none)" ? L["GroupNone"].Value : directory.Label(L, dimension, context.Key))</span></td>
                     <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
                     <td class="ci-num">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
                     <td class="ci-num">@MonitoringUi.Ms(context.Stats.P95Ms)</td>
+                    <td class="ci-num">@MonitoringUi.Number(context.Stats.EstimatedTokens)</td>
                 </RowTemplate>
                 <EmptyContent><span class="ci-muted ci-small">@L["NoData"]</span></EmptyContent>
             </DataTable>

@@ -206,28 +206,122 @@
             else
             {
                 <div class="ci-stack">
-                    <form class="ci-ai-search" @onsubmit="SearchAsync">
-                        <TextField Label="@L["AiSearchHuggingFace"]" @bind-Value="searchQuery" Immediate="true" MaxLength="100" Placeholder="qwen3 4b gguf" data-testid="ai-hf-query" />
-                        <Button Type="submit" Icon="@Icons.Search" Loading="searching" Disabled="@string.IsNullOrWhiteSpace(searchQuery)">@L["Search"]</Button>
+                    <form class="ci-ai-hf-form" @onsubmit="SearchAsync" role="search" aria-label="@L["AiSearchHuggingFace"]" data-testid="ai-hf-form">
+                        <div class="ci-ai-search">
+                            <TextField Label="@L["AiSearchHuggingFace"]" @bind-Value="searchQuery" Immediate="true" MaxLength="100" Placeholder="qwen3 4b" data-testid="ai-hf-query" />
+                            <Select TValue="string" Label="@L["AiHfSort"]" @bind-Value="hfSort" data-testid="ai-hf-sort">
+                                <SelectOption Value="@("downloads")">@L["AiHfSortDownloads"]</SelectOption>
+                                <SelectOption Value="@("likes")">@L["AiHfSortLikes"]</SelectOption>
+                                <SelectOption Value="@("updated")">@L["AiHfSortUpdated"]</SelectOption>
+                                <SelectOption Value="@("trending")">@L["AiHfSortTrending"]</SelectOption>
+                            </Select>
+                            <Button Type="submit" Icon="@Icons.Search" Loading="searching" Disabled="@string.IsNullOrWhiteSpace(searchQuery)" data-testid="ai-hf-search">@L["Search"]</Button>
+                        </div>
+                        <fieldset class="ci-fieldset ci-ai-hf-filters" data-testid="ai-hf-filters">
+                            <legend>@L["AiHfFilters"]</legend>
+                            <div class="ci-form-grid" style="--ci-min:170px">
+                                <NumberField TValue="double?" Label="@L["AiHfMinParams"]" @bind-Value="hfMinParams" Min="0" Max="1000" Step="0.5" Suffix="B" data-testid="ai-hf-min-params" />
+                                <NumberField TValue="double?" Label="@L["AiHfMaxParams"]" @bind-Value="hfMaxParams" Min="0" Max="1000" Step="0.5" Suffix="B" data-testid="ai-hf-max-params" />
+                                <Select TValue="string" Label="@L["AiHfQuantization"]" @bind-Value="hfQuantization" data-testid="ai-hf-quantization">
+                                    <SelectOption Value="@("")">@L["AiHfAnyQuantization"]</SelectOption>
+                                    @foreach (var quantization in Quantizations)
+                                    {
+                                        <SelectOption Value="@quantization">@quantization</SelectOption>
+                                    }
+                                </Select>
+                                <NumberField TValue="double?" Label="@L["AiHfMaxFileSize"]" @bind-Value="hfMaxFileGb" Min="0.1" Max="500" Step="0.5" Suffix="GB" data-testid="ai-hf-max-size" />
+                                <Select TValue="string" Label="@L["AiHfLanguage"]" @bind-Value="hfLanguage" data-testid="ai-hf-language">
+                                    <SelectOption Value="@("")">@L["AiHfAnyLanguage"]</SelectOption>
+                                    @foreach (var language in UiLanguages.All)
+                                    {
+                                        <SelectOption Value="@language.Code">@language.NativeName</SelectOption>
+                                    }
+                                </Select>
+                                <Select TValue="string" Label="@L["AiHfTask"]" @bind-Value="hfTask" data-testid="ai-hf-task">
+                                    <SelectOption Value="@("chat")">@L["AiHfTaskChat"]</SelectOption>
+                                    <SelectOption Value="@("any")">@L["AiHfTaskAny"]</SelectOption>
+                                </Select>
+                            </div>
+                            <div class="ci-cluster">
+                                <Checkbox Switch="true" Label="@L["AiHfFitsMemory"]" Description="@L["AiHfMemoryAvailable", Ui.Bytes(hfMemory ?? GC.GetGCMemoryInfo().TotalAvailableMemoryBytes)]"
+                                          @bind-Value="hfFitsMemory" data-testid="ai-hf-fits" />
+                                <Checkbox Switch="true" Label="@L["AiHfPermissive"]" Description="@L["AiHfPermissiveHint"]" @bind-Value="hfPermissive" data-testid="ai-hf-permissive" />
+                            </div>
+                        </fieldset>
                     </form>
                     @if (hits is not null)
                     {
-                        @if (hits.Count == 0)
-                        {
-                            <p class="ci-help">@L["NoResults"]</p>
-                        }
+                        <p class="ci-help" role="status" data-testid="ai-hf-count">@L["AiHfFound", hits.Count, hfFound]</p>
                         <ul class="ci-ai-hits" role="list">
                             @foreach (var hit in hits)
                             {
-                                <li @key="hit.Id">
-                                    <button type="button" class="ci-ai-hit @(repository?.Id == hit.Id ? "is-active" : null)" @onclick="() => OpenRepositoryAsync(hit.Id, null)">
-                                        <span class="ci-mono">@hit.Id</span>
-                                        <span class="ci-help">@L["AiHitMeta", hit.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), hit.License ?? "?"]</span>
-                                        @if (hit.Gated)
-                                        {
-                                            <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
-                                        }
-                                    </button>
+                                var variant = PreferredVariant(hit);
+                                var fileBytes = HuggingFaceClient.EstimateFileBytes(hit.Parameters, variant?.Quantization);
+                                <li @key="hit.Id" class="ci-ai-hit-card @(repository?.Id == hit.Id ? "is-active" : null)" data-testid="ai-hf-hit" data-repo="@hit.Id">
+                                    <div class="ci-ai-hit-head">
+                                        <h3 class="ci-ai-hit-name ci-mono">@hit.Id</h3>
+                                        <div class="ci-cluster ci-ai-hit-badges">
+                                            @if (hit.Chat)
+                                            {
+                                                <Badge Tone="Tone.Accent" Icon="@Icons.Chat">@L["AiHfChatBadge"]</Badge>
+                                            }
+                                            @if (hit.Permissive)
+                                            {
+                                                <Badge Tone="Tone.Success" Icon="@Icons.Check" Title="@hit.License">@L["AiHfPermissiveBadge", hit.License ?? ""]</Badge>
+                                            }
+                                            else
+                                            {
+                                                <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Book" Title="@L["AiHfRestrictedHint"]">@L["AiLicenseValue", hit.License ?? "?"]</Badge>
+                                            }
+                                            @if (hit.Gated)
+                                            {
+                                                <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
+                                            }
+                                        </div>
+                                    </div>
+                                    <dl class="ci-ai-specs" data-testid="ai-hf-specs">
+                                        <div><dt>@L["AiParameters"]</dt><dd data-testid="ai-hf-params">@Params(hit.Parameters)</dd></div>
+                                        <div><dt>@L["AiHfArchitecture"]</dt><dd class="ci-mono">@(hit.Architecture ?? "–")</dd></div>
+                                        <div><dt>@L["AiContextWindow"]</dt><dd>@(hit.ContextLength is { } context ? L["AiHfContext", context.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)] : "–")</dd></div>
+                                        <div><dt>@L["AiHfDownloadsLikes"]</dt><dd>@L["AiHfDownloadsLikesValue", hit.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), hit.Likes.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+                                        <div><dt>@L["AiHfUpdated"]</dt><dd>@(hit.LastModified is { } modified ? Ui.Date(modified) : "–")</dd></div>
+                                        <div>
+                                            <dt>@L["AiHfEstimate", variant?.Quantization ?? "?"]</dt>
+                                            <dd data-testid="ai-hf-estimate">
+                                                @if (fileBytes is { } bytes)
+                                                {
+                                                    var memory = ChatModelResources.EstimateBytes(bytes, settings.ContextLength);
+                                                    <span>@L["AiHfEstimatedRam", Ui.Bytes(bytes), Ui.Bytes(memory)]</span>
+                                                    @if (memory > (hfMemory ?? long.MaxValue))
+                                                    {
+                                                        <Badge Tone="Tone.Error" Icon="@Icons.Warning">@L["AiHfTooLarge"]</Badge>
+                                                    }
+                                                    <span class="ci-help" title="@(measuredBytesPerSecond is null ? L["AiHfSpeedHeuristic"] : L["AiHfSpeedMeasured"])">@L["AiHfEstimatedSpeed", Speed(bytes)]</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>–</span>
+                                                }
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    @if (hit.Variants.Count > 0)
+                                    {
+                                        <div class="ci-ai-hit-variants" role="list" aria-label="@L["AiHfVariants"]">
+                                            @foreach (var file in hit.Variants.Where(v => v.Supported).DistinctBy(v => v.Quantization).Take(12))
+                                            {
+                                                <span role="listitem"><Badge Mono="true" Variant="@(file == variant ? BadgeVariant.Solid : BadgeVariant.Outline)">@(file.Quantization ?? System.IO.Path.GetFileName(file.Path))</Badge></span>
+                                            }
+                                        </div>
+                                    }
+                                    @if (hit.Languages.Count > 0)
+                                    {
+                                        <p class="ci-help ci-m0">@L["AiHfLanguages", string.Join(", ", hit.Languages.Take(12))]</p>
+                                    }
+                                    <div class="ci-cluster">
+                                        <Button Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => OpenRepositoryAsync(hit.Id, null)" data-testid="ai-hf-details">@L["AiHfDetails"]</Button>
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.External" Href="@($"https://huggingface.co/{hit.Id}")" Target="_blank">@L["AiHfOpenOnHub"]</Button>
+                                    </div>
                                 </li>
                             }
                         </ul>
@@ -250,6 +344,25 @@
                                         <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
                                     }
                                 </div>
+                                <dl class="ci-ai-specs" data-testid="ai-hf-repository-specs">
+                                    <div><dt>@L["AiParameters"]</dt><dd>@Params(repository.Parameters)</dd></div>
+                                    <div><dt>@L["AiHfArchitecture"]</dt><dd class="ci-mono">@(repository.Architecture ?? "–")</dd></div>
+                                    <div><dt>@L["AiContextWindow"]</dt><dd>@(repository.ContextLength is { } repositoryContext ? L["AiHfContext", repositoryContext.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)] : "–")</dd></div>
+                                    <div><dt>@L["AiHfDownloadsLikes"]</dt><dd>@L["AiHfDownloadsLikesValue", repository.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), repository.Likes.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+                                    <div><dt>@L["AiHfUpdated"]</dt><dd>@(repository.LastModified is { } repositoryModified ? Ui.Date(repositoryModified) : "–")</dd></div>
+                                    @if (repository.BaseModel is { } baseModel)
+                                    {
+                                        <div><dt>@L["AiHfBaseModel"]</dt><dd class="ci-mono">@baseModel</dd></div>
+                                    }
+                                </dl>
+                                @if (repository.ModelCard is { } card)
+                                {
+                                    <details class="ci-ai-card" data-testid="ai-hf-model-card">
+                                        <summary>@L["AiHfModelCard"]</summary>
+                                        <div class="ci-ai-card-body">@((MarkupString)ChatMarkdown.ToHtml(card, "#card-", EmptySources, CardLabels))</div>
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.External" Href="@($"https://huggingface.co/{repository.Id}")" Target="_blank">@L["AiHfOpenOnHub"]</Button>
+                                    </details>
+                                }
                                 @if (!repository.HasAccess)
                                 {
                                     <Callout Tone="Tone.Warning" Dense="true">@L.Localize(string.Format(System.Globalization.CultureInfo.InvariantCulture, ContextIndex.Core.Text.ServiceMessages.ChatDownloadGated, repository.Id))</Callout>
@@ -263,7 +376,7 @@
                                     {
                                         <li @key="file.Path" class="ci-ai-file" data-testid="ai-hf-file">
                                             <span class="ci-mono ci-ai-file-name">@file.Path</span>
-                                            <span class="ci-help">@Ui.Bytes(file.SizeBytes) · @(file.Quantization ?? "?") · @L["AiEstimatedMemoryShort", Ui.Bytes(ChatModelResources.EstimateBytes(file.SizeBytes, settings.ContextLength))]</span>
+                                            <span class="ci-help">@Ui.Bytes(file.SizeBytes) · @(file.Quantization ?? "?") · @L["AiEstimatedMemoryShort", Ui.Bytes(ChatModelResources.EstimateBytes(file.SizeBytes, settings.ContextLength))] · @L["AiHfEstimatedSpeed", Speed(file.SizeBytes)]</span>
                                             @if (file.Supported)
                                             {
                                                 <Button Size="ControlSize.Small" Icon="@Icons.Download" OnClick="() => OpenLicenseAsync(new ChatModelDownloadRequest { Repository = repository.Id, FileName = file.Path, Revision = repository.Commit })">@L["AiDownload"]</Button>
@@ -327,6 +440,14 @@
                     <p class="ci-help">@L["AiChatDefaultsHint"]</p>
                     <Checkbox Switch="true" Label="@L["AiDefaultProjectsMode"]" Description="@L["AiDefaultProjectsModeHint"]" Value="draft.DefaultProjectSearch"
                               ValueChanged="v => draft = draft with { DefaultProjectSearch = v }" data-testid="ai-default-project-search" />
+                    <Checkbox Switch="true" Label="@L["AiDefaultShowReasoning"]" Description="@L["AiDefaultShowReasoningHint"]" Value="draft.DefaultShowReasoning"
+                              ValueChanged="v => draft = draft with { DefaultShowReasoning = v }" data-testid="ai-default-show-reasoning" />
+                    <Checkbox Switch="true" Label="@L["AiProjectTools"]" Description="@L["AiProjectToolsHint"]" Value="draft.ProjectTools"
+                              ValueChanged="v => draft = draft with { ProjectTools = v }" data-testid="ai-project-tools" />
+                    <Checkbox Switch="true" Label="@L["AiProjectToolsDisk"]" Description="@L["AiProjectToolsDiskHint"]" Value="draft.ProjectToolsReadDisk" Disabled="@(!draft.ProjectTools)"
+                              ValueChanged="v => draft = draft with { ProjectToolsReadDisk = v }" data-testid="ai-project-tools-disk" />
+                    <NumberField TValue="int" Label="@L["AiReasoningBudget"]" Value="draft.ReasoningBudgetTokens" ValueChanged="v => draft = draft with { ReasoningBudgetTokens = v }" Min="0" Max="16384"
+                                 HelperText="@L["AiReasoningBudgetHint"]" Error="@ErrorFor("ReasoningBudgetTokens")" />
                     <div class="ci-form-grid" style="--ci-min:200px">
                         <NumberField TValue="int" Label="@L["AiLimitOutput"]" Value="draft.Limits.MaxOutputTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxOutputTokens = v } }" Min="16" Max="8192" Error="@ErrorFor("Limits.MaxOutputTokens")" />
                         <NumberField TValue="int" Label="@L["AiLimitBudget"]" Value="draft.Limits.MaxContextBudgetTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxContextBudgetTokens = v } }" Min="256" Max="65536" Error="@ErrorFor("Limits.MaxContextBudgetTokens")" />
@@ -348,9 +469,21 @@
                     <NumberField TValue="int" Label="@L["AiMemoryBudget"]" Value="draft.MemoryBudgetTokens" ValueChanged="v => draft = draft with { MemoryBudgetTokens = v }" Min="64" Max="8192" Error="@ErrorFor("MemoryBudgetTokens")" />
                 </fieldset>
 
-                <fieldset class="ci-fieldset" data-testid="ai-web-search">
+                <fieldset class="ci-fieldset" id="web-search" data-testid="ai-web-search">
                     <legend>@L["AiWebSearch"]</legend>
                     <p class="ci-help">@L["AiWebSearchHint"]</p>
+                    <details class="ci-ai-guide" open="@(!settings.WebSearch.Enabled)" data-testid="ai-web-guide">
+                        <summary>@L["AiWebGuideTitle"]</summary>
+                        <div class="ci-stack-sm">
+                            <p class="ci-help ci-m0">@L["AiWebGuidePublic"]</p>
+                            <ol class="ci-ai-guide-steps">
+                                <li>@L["AiWebGuideStep1"]<CodeBlock Code="@SearxngSettings" Language="yaml" Copy="true" AriaLabel="settings.yml" /></li>
+                                <li>@L["AiWebGuideStep2"]<CodeBlock Code="@SearxngRun" Language="bash" Copy="true" AriaLabel="docker run" /></li>
+                                <li>@L["AiWebGuideStep3"]<CodeBlock Code="http://127.0.0.1:8888/search?q=test&format=json" Copy="true" AriaLabel="URL" /></li>
+                                <li>@L["AiWebGuideStep4"]</li>
+                            </ol>
+                        </div>
+                    </details>
                     @if (!overview.WebSearchAllowedByConfiguration)
                     {
                         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Ban">@L["AiWebSearchDisabledByConfig"]</Callout>
@@ -376,6 +509,20 @@
                         <NumberField TValue="int" Label="@L["AiWebPageSize"]" Value="draft.WebSearch.MaxPageKilobytes" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxPageKilobytes = v } }" Min="16" Max="5120" Suffix="KB" Error="@ErrorFor("WebSearch.MaxPageKilobytes")" />
                         <NumberField TValue="int" Label="@L["AiWebBudget"]" Value="draft.WebSearch.BudgetTokens" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { BudgetTokens = v } }" Min="128" Max="16384" Error="@ErrorFor("WebSearch.BudgetTokens")" />
                     </div>
+                    <div class="ci-cluster">
+                        <Button Size="ControlSize.Small" Icon="@Icons.Pulse" Loading="webTesting" OnClick="TestWebSearchAsync" Disabled="@string.IsNullOrWhiteSpace(draft.WebSearch.Endpoint)"
+                                data-testid="ai-web-test">@L["AiWebTest"]</Button>
+                    </div>
+                    @if (webTest is { } test)
+                    {
+                        <Callout Tone="@(test.Success ? Tone.Success : Tone.Warning)" Icon="@(test.Success ? Icons.Check : Icons.Warning)" Dense="true" data-testid="ai-web-test-result" data-status="@test.Status">
+                            @L.Localize(test.Message)
+                            @if (test.Status == ContextIndex.Modules.Chat.Web.WebSearchTestStatus.JsonDisabled)
+                            {
+                                <span>@L["AiWebTestJsonHint"]</span>
+                            }
+                        </Callout>
+                    }
                     <Checkbox Switch="true" Label="@L["AiDefaultWebSearch"]" Description="@L["AiDefaultWebSearchHint"]" Value="draft.DefaultWebSearch"
                               ValueChanged="v => draft = draft with { DefaultWebSearch = v }" Disabled="@(!draft.WebSearch.Enabled)" />
                     <Checkbox Switch="true" Label="@L["AiWebSafeSearch"]" Value="draft.WebSearch.SafeSearch" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { SafeSearch = v } }" />
@@ -547,6 +694,73 @@
     private string? searchQuery;
     private bool searching;
     private IReadOnlyList<HfRepositoryHit>? hits;
+    private int hfFound;
+    private long? hfMemory;
+    private double? measuredBytesPerSecond;
+    private string hfSort = "downloads";
+    private double? hfMinParams;
+    private double? hfMaxParams;
+    private string hfQuantization = "";
+    private double? hfMaxFileGb;
+    private string hfLanguage = "";
+    private string hfTask = "chat";
+    private bool hfFitsMemory;
+    private bool hfPermissive;
+    private bool webTesting;
+    private ContextIndex.Modules.Chat.Web.WebSearchTestResult? webTest;
+
+    private static readonly string[] Quantizations = ["Q2_K", "Q3_K_M", "IQ4_XS", "Q4_K_S", "Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0", "F16"];
+    private static readonly IReadOnlyDictionary<string, string> EmptySources = new Dictionary<string, string>();
+    private ChatMarkdownLabels CardLabels => new(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
+
+    /// <summary>A minimal SearXNG configuration for a private instance (JSON on, limiter off), shown in the setup guide.</summary>
+    private const string SearxngSettings = """
+        # searxng/settings.yml
+        use_default_settings: true
+        server:
+          secret_key: "change-me-to-a-long-random-value"
+          limiter: false
+        search:
+          formats:
+            - html
+            - json
+        """;
+
+    private const string SearxngRun = """
+        docker run -d --name searxng -p 127.0.0.1:8888:8080 \
+          -v "$(pwd)/searxng:/etc/searxng" searxng/searxng:latest
+        """;
+
+    /// <summary>The quantization shown for a hit: the filter's, else Q4_K_M, else the smallest supported file.</summary>
+    private HfFileVariant? PreferredVariant(HfRepositoryHit hit)
+    {
+        var supported = hit.Variants.Where(v => v.Supported).ToList();
+        return supported.FirstOrDefault(v => string.Equals(v.Quantization, string.IsNullOrEmpty(hfQuantization) ? "Q4_K_M" : hfQuantization, StringComparison.OrdinalIgnoreCase))
+               ?? supported.OrderBy(v => HuggingFaceClient.EstimateFileBytes(hit.Parameters, v.Quantization) ?? long.MaxValue).FirstOrDefault();
+    }
+
+    private string Params(long? parameters) => parameters is { } p
+        ? p >= 1_000_000_000 ? (p / 1e9).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + "B" : (p / 1e6).ToString("0", System.Globalization.CultureInfo.CurrentCulture) + "M"
+        : "–";
+
+    /// <summary>
+    /// Tokens per second ≈ weight bytes streamed per second / file size: measured on this machine when a local model answered, else a
+    /// conservative CPU figure (about 12 GB/s of effective memory bandwidth).
+    /// </summary>
+    private string Speed(long fileBytes)
+    {
+        var perSecond = (measuredBytesPerSecond ?? 12e9) / Math.Max(1, fileBytes);
+        return perSecond.ToString(perSecond < 10 ? "0.0" : "0", System.Globalization.CultureInfo.CurrentCulture);
+    }
+
+    private async Task TestWebSearchAsync()
+    {
+        webTesting = true;
+        webTest = null;
+        var web = draft.WebSearch;
+        await TryAsync(async () => webTest = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().TestWebSearchAsync(scope, web, ct)));
+        webTesting = false;
+    }
     private HfRepository? repository;
     private string? link;
     private bool licenseOpen;
@@ -814,7 +1028,20 @@
     {
         if (string.IsNullOrWhiteSpace(searchQuery)) return;
         searching = true;
-        await TryAsync(async () => hits = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SearchAsync(scope, searchQuery!, ct)));
+        var request = new HfSearchRequest
+        {
+            Query = searchQuery!, Sort = hfSort, MinParametersB = hfMinParams, MaxParametersB = hfMaxParams,
+            Quantization = string.IsNullOrEmpty(hfQuantization) ? null : hfQuantization, MaxFileBytes = hfMaxFileGb is { } gb ? (long)(gb * 1024 * 1024 * 1024) : null,
+            FitsInMemory = hfFitsMemory, PermissiveOnly = hfPermissive, Language = string.IsNullOrEmpty(hfLanguage) ? null : hfLanguage, Task = hfTask,
+        };
+        await TryAsync(async () =>
+        {
+            var result = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SearchAsync(scope, request, ct));
+            hits = result.Hits;
+            hfFound = result.Found;
+            hfMemory = result.AvailableMemoryBytes;
+            measuredBytesPerSecond = await QueryAdminAsync((sp, _, _) => Task.FromResult(sp.Get<ChatAdministrationService>().MeasuredBytesPerSecond()));
+        });
         searching = false;
     }
 

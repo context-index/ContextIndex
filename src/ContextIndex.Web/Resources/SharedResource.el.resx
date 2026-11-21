@@ -3291,4 +3291,146 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Το έργο {0} είναι μεγάλο για SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Μεγάλο έργο σε SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Αυτό το έργο έχει {0} τμήματα σε βάση δεδομένων SQLite {1}. Για έργα αυτού του μεγέθους συνιστάται PostgreSQL με pgvector: τα διανύσματα παραμένουν στη βάση με ευρετήριο HNSW αντί να φορτώνονται στη μνήμη για τη σημασιολογική αναζήτηση.</value></data>
+  <data name="ChatPhaseTools" xml:space="preserve"><value>Αναζήτηση δεδομένων έργου</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>Ανάγνωση {0} πηγών</value></data>
+  <data name="ChatPhaseThinking" xml:space="preserve"><value>Σκέφτεται</value></data>
+  <data name="ChatReasoning" xml:space="preserve"><value>Συλλογισμός</value></data>
+  <data name="ChatReasoningThinking" xml:space="preserve"><value>Σκέφτεται…</value></data>
+  <data name="ChatReasoningDone" xml:space="preserve"><value>Σκέφτηκε για {0}</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Εμφάνιση συλλογισμού</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Τα μοντέλα που μπορούν να συλλογιστούν σκέφτονται ορατά πριν απαντήσουν (πιο αργά)· ο συλλογισμός εμφανίζεται σε δικό του πλαίσιο, ποτέ μέσα στην απάντηση. Απενεργοποιημένο: η σκέψη μένει κλειστή για ταχύτητα.</value></data>
+  <data name="ChatToolCalls" xml:space="preserve"><value>Δεδομένα έργου που αναζητήθηκαν</value></data>
+  <data name="ChatToolListProjects" xml:space="preserve"><value>Παρατέθηκαν τα έργα σας ({0})</value></data>
+  <data name="ChatToolStatistics" xml:space="preserve"><value>Αναζητήθηκαν στατιστικά για {0}</value></data>
+  <data name="ChatToolEntities" xml:space="preserve"><value>Αναζητήθηκαν {0} στο {1}</value></data>
+  <data name="ChatToolEntitiesAll" xml:space="preserve"><value>Αναζητήθηκαν {0} σε όλα τα έργα</value></data>
+  <data name="ChatToolFiles" xml:space="preserve"><value>Αναζητήθηκαν αρχεία «{0}» στο {1}</value></data>
+  <data name="ChatToolFilesAll" xml:space="preserve"><value>Αναζητήθηκαν αρχεία «{0}» σε όλα τα έργα</value></data>
+  <data name="ChatToolRead" xml:space="preserve"><value>Διαβάστηκε το {0} στο {1}</value></data>
+  <data name="ChatToolReadAll" xml:space="preserve"><value>Διαβάστηκε το {0}</value></data>
+  <data name="ChatToolUnknown" xml:space="preserve"><value>Κλήθηκε το {0}</value></data>
+  <data name="ChatToolFailed" xml:space="preserve"><value>απέτυχε</value></data>
+  <data name="ChatToolByQuestion" xml:space="preserve"><value>Αναζητήθηκε για την ερώτησή σας</value></data>
+  <data name="ChatToolByModel" xml:space="preserve"><value>Ζητήθηκε από το μοντέλο</value></data>
+  <data name="ChatToolContext" xml:space="preserve"><value>Έργα στο εύρος</value></data>
+  <data name="ChatSourcesProjectData" xml:space="preserve"><value>Δεδομένα έργου ({0})</value></data>
+  <data name="ChatOriginData" xml:space="preserve"><value>Δεδομένα έργου</value></data>
+  <data name="ChatOriginDataHint" xml:space="preserve"><value>Ακριβείς αριθμοί και λίστες που αναζήτησαν εργαλεία μόνο ανάγνωσης στο ευρετήριο των έργων σας</value></data>
+  <data name="ChatWebSetup" xml:space="preserve"><value>Ρύθμιση αναζήτησης στον ιστό</value></data>
+  <data name="ChatWebSetupHint" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ρυθμιστεί ακόμη. Οι διαχειριστές την ενεργοποιούν με ένα στιγμιότυπο SearXNG στις ρυθμίσεις συνομιλίας.</value></data>
+  <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>Το στιγμιότυπο SearXNG αποκλείει τη μορφή JSON.</value></data>
+  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν. Εκτελέστε ένα τοπικό SearXNG με search.formats: [html, json] (δείτε τον οδηγό ρύθμισης στις ρυθμίσεις συνομιλίας) και εισαγάγετε τη διεύθυνσή του.</value></data>
+  <data name="ChatWebAskAdmin" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να ελέγξει τις ρυθμίσεις αναζήτησης στον ιστό.</value></data>
+  <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Αυτές οι τιμές ισχύουν τώρα για αυτή τη συνομιλία. Οι τιμές «Προεπιλογή» ακολουθούν τις ρυθμίσεις του διαχειριστή· αλλάξτε μια τιμή για να χρησιμοποιήσετε τη δική σας, εντός των ορίων του διαχειριστή.</value></data>
+  <data name="ChatOptionDefault" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="ChatOptionCustom" xml:space="preserve"><value>Προσαρμοσμένο</value></data>
+  <data name="ChatOptionDefaultValue" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="ChatOptionLimit" xml:space="preserve"><value>όριο: {0}</value></data>
+  <data name="ChatOptionReset" xml:space="preserve"><value>Επαναφορά στην προεπιλογή</value></data>
+  <data name="ChatOptionsResetAll" xml:space="preserve"><value>Επαναφορά όλων στις προεπιλογές</value></data>
+  <data name="ChatOptionsContext" xml:space="preserve"><value>Παράθυρο συμφραζομένων του μοντέλου: {0} tokens (προτροπή και απάντηση).</value></data>
+  <data name="ChatOptionOn" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="ChatOptionOff" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="ChatRange365d" xml:space="preserve"><value>365 ημέρες</value></data>
+  <data name="NavChatAnalytics" xml:space="preserve"><value>Αναλυτικά συνομιλίας AI</value></data>
+  <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>Συνομιλίες, ερωτήσεις και tokens όλων των χρηστών ανά μοντέλο και ημέρα - χωρίς κείμενο ερωτήσεων ή απαντήσεων.</value></data>
+  <data name="NavMyUsage" xml:space="preserve"><value>Η χρήση μου</value></data>
+  <data name="MyUsageSubtitle" xml:space="preserve"><value>Η δική σας χρήση της συνομιλίας AI και του MCP. Δεν εμφανίζονται δεδομένα άλλων.</value></data>
+  <data name="MyUsageChat" xml:space="preserve"><value>Συνομιλία AI</value></data>
+  <data name="MyUsageMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="MyUsageMcpHint" xml:space="preserve"><value>Κλήσεις εργαλείων MCP των κλειδιών API, των πελατών OAuth και των συνεδριών σας (εκτιμώμενα tokens του επιστρεφόμενου κειμένου).</value></data>
+  <data name="MyUsageMcpTokens" xml:space="preserve"><value>Tokens (εκτίμηση)</value></data>
+  <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>Κείμενο που επιστράφηκε στους πελάτες MCP, περίπου 4 χαρακτήρες ανά token</value></data>
+  <data name="MyUsageMcpByClient" xml:space="preserve"><value>Ανά κλειδί API και πελάτη OAuth</value></data>
+  <data name="MyUsageMcpClient" xml:space="preserve"><value>Κλειδί ή πελάτης</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>Συνδεδεμένη συνεδρία</value></data>
+  <data name="ChatUsageConversations" xml:space="preserve"><value>Συνομιλίες</value></data>
+  <data name="ChatUsageQuestions" xml:space="preserve"><value>Ερωτήσεις</value></data>
+  <data name="ChatUsageTokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="ChatUsageTokensSplit" xml:space="preserve"><value>{0} προτροπή · {1} απάντηση</value></data>
+  <data name="ChatUsagePromptTokens" xml:space="preserve"><value>Tokens προτροπής</value></data>
+  <data name="ChatUsageAnswerTokens" xml:space="preserve"><value>Tokens απάντησης</value></data>
+  <data name="ChatUsageSpeed" xml:space="preserve"><value>Ταχύτητα</value></data>
+  <data name="ChatUsageLatency" xml:space="preserve"><value>Χρόνος απάντησης</value></data>
+  <data name="ChatUsageLatencyHint" xml:space="preserve"><value>p95 {0} · πρώτο token {1}</value></data>
+  <data name="ChatUsageErrors" xml:space="preserve"><value>Σφάλματα</value></data>
+  <data name="ChatUsageStopped" xml:space="preserve"><value>{0} διακόπηκαν</value></data>
+  <data name="ChatUsageFeedback" xml:space="preserve"><value>Χρήσιμο / όχι χρήσιμο</value></data>
+  <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>Αξιολογήσεις των απαντήσεων</value></data>
+  <data name="ChatUsageTools" xml:space="preserve"><value>Κλήσεις εργαλείων</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} αναζητήσεις στον ιστό</value></data>
+  <data name="ChatUsageUsers" xml:space="preserve"><value>Ενεργοί χρήστες</value></data>
+  <data name="ChatUsageEmpty" xml:space="preserve"><value>Καμία χρήση συνομιλίας σε αυτή την περίοδο</value></data>
+  <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Κάθε απάντηση της συνομιλίας AI μετριέται εδώ (tokens, χρόνος, αξιολογήσεις), χωρίς το κείμενό της.</value></data>
+  <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Tokens στον χρόνο</value></data>
+  <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Ερωτήσεις και σφάλματα στον χρόνο</value></data>
+  <data name="ChatUsageByModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
+  <data name="ChatUsageByUser" xml:space="preserve"><value>Ανά χρήστη</value></data>
+  <data name="ChatUsageAllModels" xml:space="preserve"><value>Όλα τα μοντέλα</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>Από {0} έως {1}. Τα δεδομένα χρήσης διατηρούνται για {2} ημέρες (διατήρηση χρήσης).</value></data>
+  <data name="AiContextWindow" xml:space="preserve"><value>Παράθυρο συμφραζομένων</value></data>
+  <data name="AiHfFilters" xml:space="preserve"><value>Φίλτρα</value></data>
+  <data name="AiHfSort" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
+  <data name="AiHfSortDownloads" xml:space="preserve"><value>Λήψεις</value></data>
+  <data name="AiHfSortLikes" xml:space="preserve"><value>Likes</value></data>
+  <data name="AiHfSortUpdated" xml:space="preserve"><value>Πρόσφατα ενημερωμένα</value></data>
+  <data name="AiHfSortTrending" xml:space="preserve"><value>Δημοφιλή τώρα</value></data>
+  <data name="AiHfMinParams" xml:space="preserve"><value>Παράμετροι από</value></data>
+  <data name="AiHfMaxParams" xml:space="preserve"><value>Παράμετροι έως</value></data>
+  <data name="AiHfQuantization" xml:space="preserve"><value>Κβαντισμός</value></data>
+  <data name="AiHfAnyQuantization" xml:space="preserve"><value>Οποιοσδήποτε κβαντισμός</value></data>
+  <data name="AiHfMaxFileSize" xml:space="preserve"><value>Μέγεθος αρχείου έως</value></data>
+  <data name="AiHfLanguage" xml:space="preserve"><value>Γλώσσα</value></data>
+  <data name="AiHfAnyLanguage" xml:space="preserve"><value>Οποιαδήποτε γλώσσα</value></data>
+  <data name="AiHfTask" xml:space="preserve"><value>Εργασία</value></data>
+  <data name="AiHfTaskChat" xml:space="preserve"><value>Μοντέλα συνομιλίας και οδηγιών</value></data>
+  <data name="AiHfTaskAny" xml:space="preserve"><value>Οποιοδήποτε μοντέλο GGUF</value></data>
+  <data name="AiHfFitsMemory" xml:space="preserve"><value>Χωράει στη μνήμη αυτού του μηχανήματος</value></data>
+  <data name="AiHfMemoryAvailable" xml:space="preserve"><value>{0} μνήμης διαθέσιμα στον διακομιστή</value></data>
+  <data name="AiHfPermissive" xml:space="preserve"><value>Μόνο ελαστικές άδειες</value></data>
+  <data name="AiHfPermissiveHint" xml:space="preserve"><value>Apache-2.0, MIT, BSD και παρόμοιες άδειες χωρίς περιορισμούς χρήσης</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{0} από {1} αποτελέσματα ταιριάζουν στα φίλτρα</value></data>
+  <data name="AiHfChatBadge" xml:space="preserve"><value>Συνομιλία</value></data>
+  <data name="AiHfPermissiveBadge" xml:space="preserve"><value>Ελαστική · {0}</value></data>
+  <data name="AiHfRestrictedHint" xml:space="preserve"><value>Διαβάστε την άδεια: μπορεί να περιορίζει την εμπορική χρήση ή να απαιτεί αποδοχή όρων.</value></data>
+  <data name="AiHfArchitecture" xml:space="preserve"><value>Αρχιτεκτονική</value></data>
+  <data name="AiHfContext" xml:space="preserve"><value>{0} tokens</value></data>
+  <data name="AiHfDownloadsLikes" xml:space="preserve"><value>Λήψεις · likes</value></data>
+  <data name="AiHfDownloadsLikesValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="AiHfUpdated" xml:space="preserve"><value>Ενημερώθηκε</value></data>
+  <data name="AiHfEstimate" xml:space="preserve"><value>Σε αυτό το μηχάνημα ({0})</value></data>
+  <data name="AiHfEstimatedRam" xml:space="preserve"><value>≈ αρχείο {0}, μνήμη {1}</value></data>
+  <data name="AiHfEstimatedSpeed" xml:space="preserve"><value>≈ {0} tokens/s</value></data>
+  <data name="AiHfSpeedMeasured" xml:space="preserve"><value>Εκτίμηση από τη μετρημένη ταχύτητα του τοπικού μοντέλου σε αυτό το μηχάνημα</value></data>
+  <data name="AiHfSpeedHeuristic" xml:space="preserve"><value>Πρόχειρη εκτίμηση για CPU (δεν έχει μετρηθεί ακόμη απάντηση σε αυτό το μηχάνημα)</value></data>
+  <data name="AiHfTooLarge" xml:space="preserve"><value>Πολύ μεγάλο</value></data>
+  <data name="AiHfVariants" xml:space="preserve"><value>Κβαντισμοί</value></data>
+  <data name="AiHfLanguages" xml:space="preserve"><value>Γλώσσες: {0}</value></data>
+  <data name="AiHfDetails" xml:space="preserve"><value>Αρχεία και λεπτομέρειες</value></data>
+  <data name="AiHfOpenOnHub" xml:space="preserve"><value>Άνοιγμα στο Hugging Face</value></data>
+  <data name="AiHfModelCard" xml:space="preserve"><value>Κάρτα μοντέλου</value></data>
+  <data name="AiHfBaseModel" xml:space="preserve"><value>Βασικό μοντέλο</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Εμφάνιση συλλογισμού σε νέες συνομιλίες</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Τα μοντέλα που συλλογίζονται (Qwen3) σκέφτονται ορατά σε πτυσσόμενο πλαίσιο· πιο αργά. Οι χρήστες το αλλάζουν ανά συνομιλία.</value></data>
+  <data name="AiProjectTools" xml:space="preserve"><value>Εργαλεία έργου</value></data>
+  <data name="AiProjectToolsHint" xml:space="preserve"><value>Με τα «Τα έργα μου», οι απαντήσεις μπορούν να αναζητούν δεδομένα έργου μόνο για ανάγνωση: τα έργα στο εύρος, στατιστικά (αρχεία ανά τύπο, κλάσεις, πίνακες, ...), οντότητες, λίστες αρχείων και αποσπάσματα. Κάθε κλήση εξουσιοδοτείται ανά έργο.</value></data>
+  <data name="AiProjectToolsDisk" xml:space="preserve"><value>Ανάγνωση και των φακέλων πηγής στον δίσκο</value></data>
+  <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Μετρά αρχεία όλων των τύπων και δείχνει αποσπάσματα μη ευρετηριασμένων αρχείων: μόνο ανάγνωση, μόνο μέσα στους καταχωρισμένους τοπικούς φακέλους, με πολιτική διαδρομών, άρνηση μυστικών αρχείων, έως 1 MB ανά αρχείο.</value></data>
+  <data name="AiReasoningBudget" xml:space="preserve"><value>Προϋπολογισμός συλλογισμού (tokens)</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Επιπλέον tokens για σκέψη όταν μια συνομιλία δείχνει συλλογισμό</value></data>
+  <data name="AiWebTest" xml:space="preserve"><value>Δοκιμή SearXNG</value></data>
+  <data name="AiWebTestJsonHint" xml:space="preserve"><value>Οι περισσότερες δημόσιες εγκαταστάσεις μπλοκάρουν τη μορφή JSON· εκτελέστε μια τοπική (δείτε τον οδηγό παραπάνω).</value></data>
+  <data name="AiWebGuideTitle" xml:space="preserve"><value>Ρύθμιση τοπικού SearXNG</value></data>
+  <data name="AiWebGuidePublic" xml:space="preserve"><value>Οι δημόσιες εγκαταστάσεις SearXNG συνήθως μπλοκάρουν το API JSON (HTTP 403) και περιορίζουν τα αυτόματα αιτήματα. Μια ιδιωτική εγκατάσταση σε αυτό το μηχάνημα λειτουργεί αξιόπιστα και κρατά τις ερωτήσεις τοπικά μέχρι το SearXNG να τις προωθήσει στις μηχανές αναζήτησης.</value></data>
+  <data name="AiWebGuideStep1" xml:space="preserve"><value>Δημιουργήστε το searxng/settings.yml με ενεργή μορφή JSON, απενεργοποιημένο limiter και δικό σας μυστικό κλειδί:</value></data>
+  <data name="AiWebGuideStep2" xml:space="preserve"><value>Εκκινήστε το SearXNG δεσμευμένο μόνο σε αυτό το μηχάνημα (Docker· λειτουργεί και κάθε άλλη εγκατάσταση):</value></data>
+  <data name="AiWebGuideStep3" xml:space="preserve"><value>Ελέγξτε ότι απαντά το API JSON:</value></data>
+  <data name="AiWebGuideStep4" xml:space="preserve"><value>Εισαγάγετε http://127.0.0.1:8888 ως διεύθυνση παρακάτω, πατήστε «Δοκιμή SearXNG», ενεργοποιήστε την αναζήτηση στον ιστό και αποθηκεύστε.</value></data>
+  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>Το στιγμιότυπο SearXNG απέρριψε τη μορφή JSON (HTTP 403). Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν: εκτελέστε μια τοπική με search.formats: [html, json] (δείτε τη ρύθμιση αναζήτησης στον ιστό στις ρυθμίσεις συνομιλίας).</value></data>
+  <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>Το στιγμιότυπο SearXNG απέρριψε το αίτημα (HTTP 429, limiter). Για ιδιωτική εγκατάσταση ορίστε server.limiter: false.</value></data>
+  <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>Το SearXNG απαντά σε μορφή JSON: {0} αποτελέσματα για το δοκιμαστικό ερώτημα.</value></data>
+  <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>Το SearXNG απαντά σε μορφή JSON αλλά δεν επέστρεψε αποτελέσματα για το δοκιμαστικό ερώτημα· ελέγξτε τις μηχανές αναζήτησής του.</value></data>
+  <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>Το SearXNG στο {0} δεν είναι προσβάσιμο: {1}</value></data>
+  <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>Η δοκιμή SearXNG απέτυχε: {0}</value></data>
+  <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>Το μοντέλο ζήτησε περισσότερα δεδομένα έργου από όσα επιτρέπει μία απάντηση· η απάντηση χρησιμοποιεί τα δεδομένα που αναζητήθηκαν έως τώρα.</value></data>
 </root>

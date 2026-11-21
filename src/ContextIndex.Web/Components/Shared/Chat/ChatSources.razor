@@ -1,8 +1,47 @@
 @using ContextIndex.Modules.Chat
 @inject IStringLocalizer<SharedResource> L
-@* The sources of one answer, grouped by kind (projects, web, memory). Shown in the chat page's side sheet; the selected source shows its
+@* The sources of one answer, grouped by kind (project data of the read-only tools, projects, web, memory). Shown in the chat page's side sheet; the selected source shows its
    excerpt (the exact text given to the model). *@
 <div class="ci-chat-sources" data-testid="chat-sources">
+    @if (Message.ProjectData.Count > 0)
+    {
+        <section class="ci-chat-source-group" aria-labelledby="@($"{id}-d")" data-testid="chat-source-group-data">
+            <h3 id="@($"{id}-d")" class="ci-chat-source-group-title"><Icon Path="@Icons.Database" Size="14" />@L["ChatSourcesProjectData", Message.ProjectData.Count]</h3>
+            <ol class="ci-chat-source-list" role="list">
+                @foreach (var data in Message.ProjectData)
+                {
+                    var active = string.Equals(Selected, data.Id, StringComparison.OrdinalIgnoreCase);
+                    <li class="ci-chat-source-item @(active ? "is-selected" : null)" @key="data.Id" data-testid="chat-evidence-item" data-source="@data.Id">
+                        <div class="ci-chat-source-head">
+                            <Badge Tone="Tone.Success" Mono="true">@data.Id</Badge>
+                            <span class="ci-chat-source-project">@ChatToolText.Label(L, data, data.ProjectId is { } p ? (ProjectNames?.GetValueOrDefault(p) ?? data.ProjectName ?? p) : "")</span>
+                            <Badge Variant="BadgeVariant.Outline">@(data.Trigger switch { ChatToolTriggers.Model => L["ChatToolByModel"], ChatToolTriggers.Context => L["ChatToolContext"], _ => L["ChatToolByQuestion"] })</Badge>
+                            @if (data.Error is not null)
+                            {
+                                <Badge Tone="Tone.Warning" Icon="@Icons.Warning">@L["ChatToolFailed"]</Badge>
+                            }
+                            @if (data.Redacted)
+                            {
+                                <Badge Tone="Tone.Warning" Icon="@Icons.Lock" Title="@L["ChatRedactedHint"]">@L["ChatRedacted"]</Badge>
+                            }
+                            @if (data.Truncated)
+                            {
+                                <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
+                            }
+                        </div>
+                        @if (active || Message.ProjectData.Count == 1)
+                        {
+                            <CodeBlock Code="@data.Text" Copy="true" Wrap="true" MaxHeight="360px" AriaLabel="@data.Id" TestId="chat-evidence-text" />
+                        }
+                        else
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Eye" OnClick="() => OnSelect.InvokeAsync(data.Id)">@L["ChatShowExcerpt"]</Button>
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+    }
     @if (Message.Evidence.Count > 0)
     {
         <section class="ci-chat-source-group" aria-labelledby="@($"{id}-p")" data-testid="chat-source-group-project">
@@ -128,7 +167,7 @@
         </section>
     }
 
-    @if (Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count == 0)
+    @if (Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count + Message.ProjectData.Count == 0)
     {
         <p class="ci-help">@L["ChatEvidenceEmpty"]</p>
     }

@@ -32,6 +32,29 @@
     overflow-wrap: anywhere;
 }
 .ci-ai-hit:hover, .ci-ai-hit.is-active { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); }
+.ci-ai-hf-form { display: flex; flex-direction: column; gap: 10px; }
+.ci-ai-hit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-inset);
+}
+.ci-ai-hit-card.is-active { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); }
+.ci-ai-hit-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-ai-hit-name { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-ai-hit-badges { gap: 4px; }
+.ci-ai-hit-variants { display: flex; flex-wrap: wrap; gap: 4px; }
+.ci-ai-card summary, .ci-ai-guide summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ci-text-strong); }
+.ci-ai-card-body { max-height: 420px; overflow-y: auto; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.ci-ai-card-body ::deep img { display: none; }
+.ci-ai-card-body ::deep table { display: block; overflow-x: auto; max-width: 100%; }
+.ci-ai-card-body ::deep pre { overflow-x: auto; }
+.ci-ai-guide { padding: 8px 12px; border: 1px dashed var(--ci-border-strong); border-radius: var(--ci-radius-md); }
+.ci-ai-guide-steps { margin: 0; padding-inline-start: 1.3em; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
 .ci-ai-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ci-ai-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--ci-border-subtle); }
 .ci-ai-file-name { flex: 1 1 260px; overflow-wrap: anywhere; }

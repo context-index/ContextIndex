@@ -1,0 +1,108 @@
+@page "/monitoring/chat"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Chat.Analytics
+@using ContextIndex.Web.Components.Shared.Chat
+@* AI chat analytics of all users (administrators): conversations, questions, prompt and answer tokens, speed, latency, errors, ratings, tool calls
+   and web searches per user, model and day; filters and a CSV export. Contains no question or answer text. *@
+
+<PageTitle>@L["NavChatAnalytics"] · ContextIndex</PageTitle>
+
+<div class="ci-page" data-testid="chat-analytics-page">
+    <PageHeader Title="@L["NavChatAnalytics"]" Subtitle="@L["ChatAnalyticsSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl" Download="" data-testid="chat-analytics-export">@L["ExportCsv"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
+
+    <Card>
+        <form class="ci-analytics-filters" role="search" aria-label="@L["AnalyticsFilters"]" data-testid="chat-analytics-filters" @onsubmit="LoadAsync" @onsubmit:preventDefault>
+            <div class="ci-analytics-range">
+                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="Ranges" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+            </div>
+            <Select TValue="string" Value="userId" ValueChanged="v => SetAsync(() => userId = v)" Label="@L["User"]" data-testid="chat-analytics-user">
+                <SelectOption Value="@((string?)null)">@L["AllUsers"]</SelectOption>
+                @foreach (var user in directory.Users)
+                {
+                    <SelectOption Value="@user.Id">@directory.UserName(user.Id)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="model" ValueChanged="v => SetAsync(() => model = v)" Label="@L["ChatModel"]" data-testid="chat-analytics-model">
+                <SelectOption Value="@((string?)null)">@L["ChatUsageAllModels"]</SelectOption>
+                @foreach (var option in report?.Models ?? [])
+                {
+                    <SelectOption Value="@option">@option</SelectOption>
+                }
+            </Select>
+        </form>
+    </Card>
+
+    @if (report is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        <p class="ci-xs ci-muted" data-testid="chat-analytics-period">@L["ChatUsagePeriod", Ui.Date(report.From), Ui.Date(report.To), retentionDays]</p>
+        <ChatUsageView Report="report" ShowUsers="true" UserLabel="directory.UserName" />
+    }
+</div>
+
+@code {
+    private const string DefaultRange = "30d";
+    private ChatUsageReport? report;
+    private AnalyticsDirectory directory = AnalyticsDirectory.Empty;
+    private string range = DefaultRange;
+    private string? userId;
+    private string? model;
+    private bool loading;
+    private string? loadError;
+    private int retentionDays;
+
+    private IReadOnlyList<UiOption<string>> Ranges => ChatUsageRanges.Options(L);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await TryAsync(async () =>
+        {
+            directory = await QueryAdminAsync((sp, scope, ct) => AnalyticsDirectory.LoadAsync(sp, scope, ct));
+            retentionDays = (await QueryAdminAsync((sp, _, ct) => sp.Get<ISettingsStore>().GetAsync(ct))).UsageRetentionDays;
+        });
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        var query = new ChatUsageQuery { Range = range, UserId = userId, Model = model };
+        var ok = await TryAsync(async () => report = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAnalyticsService>().GetAsync(scope, query, ct)));
+        if (!ok && report is null) loadError = L["AnalyticsLoadFailed"];
+        loading = false;
+    }
+
+    private async Task SetAsync(Action apply)
+    {
+        apply();
+        await LoadAsync();
+    }
+
+    private string ExportUrl
+    {
+        get
+        {
+            var parameters = new List<string> { "range=" + range };
+            if (!string.IsNullOrWhiteSpace(userId)) parameters.Add("userId=" + Uri.EscapeDataString(userId));
+            if (!string.IsNullOrWhiteSpace(model)) parameters.Add("model=" + Uri.EscapeDataString(model));
+            return "/api/v1/admin/chat/analytics.csv?" + string.Join("&", parameters);
+        }
+    }
+}
