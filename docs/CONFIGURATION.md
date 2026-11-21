@@ -97,8 +97,10 @@ production).
 
 ## Runtime settings (UI, stored in the database)
 
-Indexing defaults (mode, interval, startup indexing, watch debounce, retries), documentation and code file extensions, global
-exclusion patterns (gitignore syntax), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
+Indexing defaults (mode, interval, startup indexing, watch debounce, retries), documentation and code file extensions (the code
+extensions include every language of [ANALYZERS.md](ANALYZERS.md): `.cs`, `.sql`, `.dart`, `.ts`, `.py`, `.java`, `.go`, `.rs`, ...,
+`.yaml`, `.json`, `.toml`), global exclusion patterns (gitignore syntax; the defaults also exclude dependency and cache folders such as
+`node_modules/`, `vendor/`, `.venv/`, `__pycache__/`, `.gradle/`, `.terraform/`), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
 retention (usage metrics, audit, diagnostics). Query text is **not** recorded in usage metrics unless enabled (then it is cleared
 after the monitoring setting `queryTextRetentionDays`). Monitoring has its own runtime settings, see [Monitoring](#monitoring).
 
@@ -133,7 +135,7 @@ Recommended for very large repositories (tens of thousands of files, 100 000+ ch
 |---|---|
 | Path | Absolute server path, subject to `AllowedSourceRoots` (administrators only). |
 | Kind | `Documentation` (doc formats + `.sql` as documented DDL), `Code` (code + README files), `Mixed`. |
-| Include extensions | Overrides the defaults for this folder (administrators only). |
+| Include extensions | Overrides the defaults for this folder (administrators only). Code and mixed folders *without* their own list also index well-known build files (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, `Jenkinsfile`, `.editorconfig`, `.env.example`) and extensionless scripts in `scripts/` and `script/` (language from the shebang). Secret files (`.env`, private keys, credential files, see [ANALYZERS.md](ANALYZERS.md#secrets)) are never indexed, even when their extension is listed. |
 | Exclude patterns | Gitignore-style patterns in addition to the global ones (validated when saved). |
 | Git mode | `Auto`/`WorkingTree` (Git file list, uncommitted files flagged), `Ref` (committed content of a branch/tag/commit), `RemoteMirror` (private mirror of an `https://`/`ssh://` remote + ref, no credentials in the URL), `None` (plain file system). Administrators only. |
 | Scope | `Local` (developer working copy) or `Approved` (central knowledge). Search can be restricted to approved knowledge. |

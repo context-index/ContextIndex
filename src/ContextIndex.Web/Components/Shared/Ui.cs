@@ -96,8 +96,13 @@ public static class Ui
     public static string Truncate(string? text, int length) =>
         string.IsNullOrEmpty(text) || text.Length <= length ? text ?? "" : text[..Math.Max(1, length - 1)] + "…";
 
-    /// <summary>Document kinds produced by the built-in analyzers (used for search filters).</summary>
-    public static readonly IReadOnlyList<string> DocumentKinds = ["markdown", "text", "csharp", "sql", "dart", "html", "svg", "mermaid"];
+    /// <summary>Document kinds produced by the built-in analyzers (used for search filters): documentation formats, then the languages.</summary>
+    public static readonly IReadOnlyList<string> DocumentKinds =
+        ["markdown", "text", "html", "svg", "mermaid", .. ContextIndex.Core.Text.SourceLanguages.All.Select(l => l.Id)];
+
+    /// <summary>Document kinds of source code (the "code" search tab): every code language except SQL, which has its own tab.</summary>
+    public static readonly IReadOnlyList<string> CodeDocumentKinds =
+        [.. ContextIndex.Core.Text.SourceLanguages.All.Where(l => l.IsCode && l.Id != "sql").Select(l => l.Id)];
 
     /// <summary>Entity kinds offered as explorer filters.</summary>
     public static readonly IReadOnlyList<string> EntityKinds =

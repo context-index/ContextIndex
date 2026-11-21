@@ -8,7 +8,9 @@
 <p align="center"><em>Project knowledge, ready for your AI agents.</em></p>
 
 **ContextIndex is an open-source, offline-first knowledge and context engine for software developers and AI coding agents.**
-It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid) and source code (C#, SQL, Dart/Flutter) from any number
+It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid), source code (C#, SQL and Dart/Flutter semantically;
+TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell and more structurally) and
+configuration (YAML, JSON, TOML, INI, Dockerfiles, Makefiles) from any number
 of read-only folders and Git repositories, extracts a knowledge graph (applications, features, services, classes, methods,
 endpoints, tables, columns, keys, indexes, triggers, procedures and their relationships), and serves precise, source-backed
 answers through a web UI, an HTTP API and the **Model Context Protocol (MCP)**.
@@ -29,7 +31,9 @@ change the Orders table?"* and get a grouped answer with dependency paths, certa
   text is never re-embedded.
 - **Language-aware analyzers:** Roslyn semantic model for C#, T-SQL ScriptDom with a generic DDL parser for PostgreSQL/SQLite/MySQL,
   a Dart/Flutter lexer/parser, Markdown (numbered hierarchies, front matter, structured column/relationship tables, links),
-  Mermaid (flowchart, ER, sequence, class) and HTML/SVG diagrams (data attributes, Graphviz).
+  Mermaid (flowchart, ER, sequence, class) and HTML/SVG diagrams (data attributes, Graphviz); a structural analyzer for 25+ further
+  languages (declarations with line ranges, imports as graph edges, declaration-aligned chunks) and key-path-aware chunks for
+  configuration files; secret files (`.env`, keys, credential files) are never indexed. See [docs/ANALYZERS.md](docs/ANALYZERS.md).
 - **Explicit certainty** on every relationship: *verified* (parser/compiler), *documented* (stated in documentation),
   *inferred* (potential, name-based; only on request), *unknown*. Unresolved and ambiguous references are reported, never guessed.
 - **Knowledge graph & impact analysis:** downstream/upstream tracing, cross-project resolution via project links, cycle
@@ -121,7 +125,7 @@ Tools: `search_knowledge`, `get_document`, `get_document_hierarchy`, `get_table_
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) · [Databases, project storage & migrations](docs/DATABASE.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Analyzers & supported languages](docs/ANALYZERS.md) · [Configuration](docs/CONFIGURATION.md) · [Databases, project storage & migrations](docs/DATABASE.md)
 - [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md) · [AI chat & local models](docs/CHAT.md)
 - [Plugins](docs/PLUGINS.md) · [Plugin SDK & manifest](docs/PLUGIN-SDK.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md)
 - [Versioning](docs/VERSIONING.md) · [Upgrading, rollback & backups](docs/UPGRADING.md) · [Updates](docs/UPDATES.md) · [Releasing](docs/RELEASING.md) · [Changelog](CHANGELOG.md)

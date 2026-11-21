@@ -156,9 +156,9 @@ public sealed class SettingsValidationTests
     {
         var settings = new SystemSettings();
         var clone = settings.Clone();
-        clone.CodeExtensions.Add(".py");
+        clone.CodeExtensions.Add(".zig");
         clone.GlobalExcludePatterns.Clear();
-        Assert.DoesNotContain(".py", settings.CodeExtensions);
+        Assert.DoesNotContain(".zig", settings.CodeExtensions);
         Assert.NotEmpty(settings.GlobalExcludePatterns);
     }
 }

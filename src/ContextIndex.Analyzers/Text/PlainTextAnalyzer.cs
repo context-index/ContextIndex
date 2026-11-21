@@ -29,7 +29,9 @@ public sealed class PlainTextAnalyzer : IContentAnalyzer
     public bool CanAnalyze(SourceFileDescriptor file)
     {
         ArgumentNullException.ThrowIfNull(file);
-        return DocumentLines.Extension(file.Extension, file.RelativePath) is "txt" or "text";
+        // CMakeLists.txt is a build script (GenericCodeAnalyzer), not documentation.
+        return DocumentLines.Extension(file.Extension, file.RelativePath) is "txt" or "text"
+               && !string.Equals(file.FileName, "CMakeLists.txt", StringComparison.OrdinalIgnoreCase);
     }
 
     public Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken)

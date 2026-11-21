@@ -26,10 +26,45 @@ public sealed class FileFilterTests
     [InlineData(SourceKind.Code, "page.html", false)]
     [InlineData(SourceKind.Mixed, "page.html", true)]
     [InlineData(SourceKind.Mixed, "lib/app.dart", true)]
-    [InlineData(SourceKind.Mixed, "Makefile", false)]
+    [InlineData(SourceKind.Mixed, "Makefile", true)]
+    [InlineData(SourceKind.Code, "docker/Dockerfile.prod", true)]
+    [InlineData(SourceKind.Code, "scripts/deploy", true)]
+    [InlineData(SourceKind.Code, "src/deploy", false)]
+    [InlineData(SourceKind.Documentation, "Makefile", false)]
+    [InlineData(SourceKind.Code, "src/app.ts", true)]
+    [InlineData(SourceKind.Code, "app/main.py", true)]
+    [InlineData(SourceKind.Code, "compose.yaml", true)]
+    [InlineData(SourceKind.Code, ".env.example", true)]
+    [InlineData(SourceKind.Documentation, "src/app.ts", false)]
     [InlineData(SourceKind.Mixed, "image.png", false)]
     public void Default_extensions_depend_on_the_folder_kind(SourceKind kind, string path, bool included) =>
         Assert.Equal(included, Filter(kind).IsIncluded(path));
+
+    [Theory]
+    [InlineData(".env")]
+    [InlineData("config/.env.local")]
+    [InlineData("certs/server.key")]
+    [InlineData("certs/server.pem")]
+    [InlineData("secrets.json")]
+    [InlineData("credentials.json")]
+    [InlineData("deploy/prod.tfvars")]
+    [InlineData(".npmrc")]
+    public void Secret_files_are_never_included(string path)
+    {
+        Assert.False(Filter(SourceKind.Mixed).IsIncluded(path));
+        // not even when an administrator lists their extension explicitly
+        Assert.False(Filter(SourceKind.Code, f => f.IncludeExtensions.AddRange([".env", ".key", ".pem", ".json", ".tfvars", ".npmrc"])).IsIncluded(path));
+    }
+
+    [Fact]
+    public void Well_known_files_need_the_default_extensions()
+    {
+        Assert.False(Filter(SourceKind.Code, f => f.IncludeExtensions.Add(".cs")).IsIncluded("Dockerfile"));
+        Assert.True(Filter(SourceKind.Code).IsIncluded("Dockerfile"));
+        Assert.False(Filter(SourceKind.Code).IsIncluded("dist/Dockerfile"));
+        Assert.False(Filter(SourceKind.Code).IsIncluded("node_modules/pkg/index.js"));
+        Assert.False(Filter(SourceKind.Code).IsIncluded("app/__pycache__/x.py"));
+    }
 
     [Fact]
     public void Global_and_folder_exclusions_apply()
@@ -68,8 +103,26 @@ public sealed class FileFilterTests
     [InlineData("a.htm", "html")]
     [InlineData("a.mmd", "mermaid")]
     [InlineData("a.proto", "proto")]
-    [InlineData("Makefile", "file")]
+    [InlineData("Makefile", "makefile")]
+    [InlineData("CMakeLists.txt", "cmake")]
+    [InlineData("notes.txt", "text")]
+    [InlineData("src/App.tsx", "typescript")]
+    [InlineData("a.py", "python")]
+    [InlineData("Dockerfile", "dockerfile")]
+    [InlineData("a.yml", "yaml")]
+    [InlineData("a.cs", "csharp")]
+    [InlineData("a.xyz", "xyz")]
+    [InlineData("LICENSE", "file")]
     public void Document_kinds(string path, string kind) => Assert.Equal(kind, FileFilter.DocumentKindFor(path));
+
+    [Fact]
+    public void Extensionless_scripts_get_their_kind_from_the_shebang()
+    {
+        Assert.Equal("python", FileFilter.DocumentKindFor("scripts/migrate", "#!/usr/bin/env python3\nprint(1)\n"));
+        Assert.Equal("shell", FileFilter.DocumentKindFor("scripts/deploy", "﻿#!/bin/bash\r\necho\r\n"));
+        Assert.Equal("file", FileFilter.DocumentKindFor("scripts/data", "1,2,3\n"));
+        Assert.Equal("markdown", FileFilter.DocumentKindFor("a.md", "#!/bin/bash\n"));
+    }
 }
 
 public sealed class RetryPolicyTests

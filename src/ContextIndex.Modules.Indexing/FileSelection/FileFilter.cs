@@ -13,13 +13,15 @@ public sealed class FileFilter
     private readonly HashSet<string> documentationExtensions;
     private readonly IgnoreMatcher excludes;
     private readonly SourceKind kind;
+    private readonly bool wellKnownFiles;
 
-    private FileFilter(HashSet<string> extensions, HashSet<string> documentationExtensions, IgnoreMatcher excludes, SourceKind kind)
+    private FileFilter(HashSet<string> extensions, HashSet<string> documentationExtensions, IgnoreMatcher excludes, SourceKind kind, bool wellKnownFiles)
     {
         this.extensions = extensions;
         this.documentationExtensions = documentationExtensions;
         this.excludes = excludes;
         this.kind = kind;
+        this.wellKnownFiles = wellKnownFiles;
     }
 
     public IReadOnlyCollection<string> Extensions => extensions;
@@ -49,13 +51,25 @@ public sealed class FileFilter
         var matcher = new IgnoreMatcher(ignoreCase: OperatingSystem.IsWindows());
         matcher.Add(settings.GlobalExcludePatterns);
         matcher.Add(folder.ExcludePatterns);
-        return new FileFilter(selected, docs, matcher, folder.Kind);
+        // Code and mixed folders with the default extensions also index well-known build files (Dockerfile, Makefile, ...) and
+        // extensionless scripts in scripts/ directories; a folder's own extension list is taken literally.
+        var wellKnown = folder.IncludeExtensions.Count == 0 && folder.Kind is SourceKind.Code or SourceKind.Mixed;
+        return new FileFilter(selected, docs, matcher, folder.Kind, wellKnown);
     }
 
+    /// <summary>
+    /// True when the file is indexed: its extension is selected (or it is a well-known build file or script, see
+    /// <see cref="SourceLanguages"/>), it is not excluded and it is not a file that typically holds secrets
+    /// (<see cref="SensitiveFiles"/>; never indexed, whatever the configuration).
+    /// </summary>
     public bool IsIncluded(string relativePath)
     {
+        if (SensitiveFiles.IsSensitive(relativePath)) return false;
         var ext = System.IO.Path.GetExtension(relativePath);
-        if (string.IsNullOrEmpty(ext) || !extensions.Contains(ext)) return false;
+        var selected = !string.IsNullOrEmpty(ext) && extensions.Contains(ext);
+        if (!selected && wellKnownFiles)
+            selected = SourceLanguages.IsWellKnownFileName(relativePath) || SourceLanguages.IsExtensionlessScript(relativePath);
+        if (!selected) return false;
         return !excludes.IsIgnored(relativePath);
     }
 
@@ -72,18 +86,39 @@ public sealed class FileFilter
         return documentationExtensions.Contains(ext) ? Certainty.Documented : Certainty.Verified;
     }
 
-    public static string DocumentKindFor(string relativePath) => System.IO.Path.GetExtension(relativePath).ToLowerInvariant() switch
+    /// <summary>
+    /// Document kind of a path: the documentation formats, then the language of <see cref="SourceLanguages"/> (file name or
+    /// extension, e.g. <c>typescript</c>, <c>dockerfile</c>), then the extension itself, then <c>file</c>.
+    /// </summary>
+    public static string DocumentKindFor(string relativePath)
     {
-        ".md" or ".markdown" => "markdown",
-        ".txt" or ".text" => "text",
-        ".cs" => "csharp",
-        ".sql" => "sql",
-        ".dart" => "dart",
-        ".html" or ".htm" => "html",
-        ".svg" => "svg",
-        ".mmd" or ".mermaid" => "mermaid",
-        var other => other.TrimStart('.') is { Length: > 0 } e ? e : "file",
-    };
+        if (string.Equals(System.IO.Path.GetFileName(relativePath), "CMakeLists.txt", StringComparison.OrdinalIgnoreCase)) return "cmake";
+        return System.IO.Path.GetExtension(relativePath).ToLowerInvariant() switch
+        {
+            ".md" or ".markdown" => "markdown",
+            ".txt" or ".text" => "text",
+            ".cs" => "csharp",
+            ".sql" => "sql",
+            ".dart" => "dart",
+            ".html" or ".htm" => "html",
+            ".svg" => "svg",
+            ".mmd" or ".mermaid" => "mermaid",
+            var other => SourceLanguages.ForPath(relativePath)?.Id ?? (other.TrimStart('.') is { Length: > 0 } e ? e : "file"),
+        };
+    }
+
+    /// <summary>
+    /// Document kind with the content at hand: an extensionless script is classified by its shebang
+    /// (<c>#!/usr/bin/env python3</c> → <c>python</c>).
+    /// </summary>
+    public static string DocumentKindFor(string relativePath, string content)
+    {
+        var kind = DocumentKindFor(relativePath);
+        if (kind != "file") return kind;
+        var end = content.IndexOf('\n', StringComparison.Ordinal);
+        var first = (end < 0 ? content : content[..end]).TrimStart('\uFEFF').TrimEnd('\r');
+        return SourceLanguages.ForShebang(first)?.Id ?? kind;
+    }
 
     private static string Normalize(string ext)
     {

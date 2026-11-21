@@ -73,7 +73,7 @@ public sealed record DashboardStatistics
 /// <summary>Aggregates knowledge, indexing and usage statistics for the dashboard and reports (project-filterable).</summary>
 public sealed class StatisticsService(IKnowledgeIndexReader reader, IProjectsDb projectsDb, IIndexingDb indexingDb, IReportsDb reportsDb)
 {
-    private static readonly HashSet<string> CodeKinds = new(StringComparer.Ordinal) { "csharp", "sql", "dart" };
+    private static readonly IReadOnlySet<string> CodeKinds = ContextIndex.Core.Text.SourceLanguages.CodeKinds;
 
     public Task<DashboardStatistics> GetAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken) =>
         GetAsync(scope, projectId, periodDays, includeUsageBreakdown: true, cancellationToken);

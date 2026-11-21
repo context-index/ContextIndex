@@ -1,3 +1,4 @@
+using ContextIndex.Analyzers.Code;
 using ContextIndex.Analyzers.CSharp;
 using ContextIndex.Analyzers.Dart;
 using ContextIndex.Analyzers.Html;
@@ -22,6 +23,8 @@ public static class BuiltInAnalyzers
         new CSharpFileAnalyzer(),
         new HtmlAnalyzer(),
         new MermaidFileAnalyzer(),
+        new GenericCodeAnalyzer(),
+        new ConfigFileAnalyzer(),
     ];
 
     public static IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers() => [new CSharpCorpusAnalyzer()];

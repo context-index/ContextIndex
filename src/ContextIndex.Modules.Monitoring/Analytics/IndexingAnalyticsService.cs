@@ -97,7 +97,8 @@ public sealed class IndexingAnalyticsService(
     IIndexProgressTracker progress,
     IIndexingCoordinator? coordinator = null)
 {
-    internal static readonly HashSet<string> CodeKinds = new(StringComparer.Ordinal) { "csharp", "sql", "dart" };
+    /// <summary>Programming, script and build languages (C#, SQL, Dart and the languages of the generic code analyzer).</summary>
+    internal static readonly IReadOnlySet<string> CodeKinds = ContextIndex.Core.Text.SourceLanguages.CodeKinds;
     internal static readonly HashSet<string> DocumentationKinds = new(StringComparer.Ordinal) { "markdown", "text", "html", "svg", "mermaid" };
 
     public async Task<ProjectIndexingAnalytics> GetAsync(AccessScope scope, string projectId, int historyLimit, CancellationToken cancellationToken)

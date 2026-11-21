@@ -65,6 +65,18 @@ fail.
 without any manual step. Upgrading a local SQLite installation is "install the new version and start it": the web host backs up, verifies
 and upgrades on start.
 
+### Language support
+
+Versions with the structural code analyzer ([ANALYZERS.md](ANALYZERS.md)) upgrade the stored runtime settings once, when they are
+first read: the new code extensions (`.ts`, `.py`, `.java`, `.go`, `.rs`, `.yaml`, `.json`, ... ) and exclusion patterns
+(`vendor/`, `.venv/`, `__pycache__/`, `*.pb.go`, ...) are added to the saved lists; nothing an administrator configured is removed
+(`defaultsRevision` in the settings records the upgrade, so extensions removed afterwards stay removed). The next indexing run of a
+project adds the files of the new languages and re-analyzes files that were indexed before without a language analyzer (for example
+`.py` files of a folder whose extension list included them); C#, SQL, Dart and documentation files keep their analyzer fingerprint
+and are not re-analyzed. `.env` files, keys and credential files are no longer indexed even when a folder lists their extension;
+already indexed copies are removed by the next run. To keep the previous behaviour, remove the new extensions under
+*Settings → Code extensions* or give the folder its own extension list.
+
 ## Upgrade procedures
 
 Check first: `contextindex migrate status` shows applied, pending and unknown migrations and project databases with an old schema version
