@@ -81,8 +81,10 @@ to administrators only (the System monitor and the `resources` API are administr
   one-second peaks survive in the stored maximum) with hourly rollups, similar to netdata's per-second, per-minute and
   per-hour tiers.
 - Measured cost of sampling once per second on the reference machine (AMD Ryzen AI 9 HX 370, 24 logical processors, two GPUs
-  and an NPU, Windows 11; measured while builds kept the machine fully loaded): 7–9 ms CPU per sample, that is **0.7–0.9 % of
-  one logical processor or 0.03–0.04 % of the whole machine** (Task Manager's normalization); 4.7 ms without the GPU counters.
+  and an NPU, Windows 11; measured while other builds loaded the machine): 4–9 ms CPU per sample, that is **0.4–0.9 % of
+  one logical processor or 0.02–0.04 % of the whole machine** (Task Manager's normalization); about 5 ms without the GPU counters.
+  The whole idle web host (after warm-up, 2 minutes each) used 0.72 % of one logical processor with monitoring off and 1.55 %
+  with sampling every second: **+0.83 % of one logical processor, +0.035 % of the machine**.
   The GPU engine counters (hundreds of per-process instances) and the per-core counters are the largest parts; the process
   thread count (a snapshot of all processes) is refreshed every 30 s and `GetPerformanceInfo` every 5 s for that reason. The
   test `ResourceProbeTests.Sampling_every_second_costs_well_below_one_percent_cpu` measures it on every run (thread CPU time;
