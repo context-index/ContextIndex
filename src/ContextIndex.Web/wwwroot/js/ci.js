@@ -251,6 +251,62 @@ document.addEventListener("click", (event) => {
     if (toggle) theme.toggle();
 });
 
+// In-page links: "#id", or this page's own path with "#id". The document base is "/" (<base href="/">), so the browser — and
+// Blazor's link interception — resolve a bare "#cpu" to "/#cpu" and navigate to the home page. Such links are handled here:
+// the target scrolls into view (stays clear of the sticky top bar through scroll-padding), the fragment is recorded in the
+// history like a normal fragment navigation, and the keyboard focus moves to the target (a focusable target such as the
+// main landmark of the skip link) or to its heading (sections), so keyboard and screen-reader users continue there.
+// Registered on <html> in the bubbling phase: after capture handlers that take over special links (chat citations) and
+// before Blazor's handler on the document, which ignores clicks whose default action was prevented.
+function fragmentOf(link) {
+    const raw = link.getAttribute("href");
+    if (raw === null) return null;
+    let fragment;
+    if (raw.startsWith("#")) fragment = raw.slice(1);
+    else {
+        let url;
+        try { url = new URL(link.href, location.href); } catch { return null; }
+        if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || url.hash === "") return null;
+        fragment = url.hash.slice(1);
+    }
+    try { return decodeURIComponent(fragment); } catch { return fragment; }
+}
+
+function isFocusable(element) {
+    return element.hasAttribute("tabindex") || element.matches("a[href], button, input, select, textarea, summary, [contenteditable='true']");
+}
+
+/** Scrolls to the element with the id, records "#id" in the history and moves the focus there; false when it does not exist. */
+function goToFragment(id, pushHistory = true) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const target = id ? document.getElementById(id) : null;
+    if (pushHistory) {
+        const url = location.pathname + location.search + (id ? "#" + encodeURIComponent(id) : "");
+        // State null, as Blazor records same-page fragment navigations (its popstate handler then keeps the page).
+        if (url !== location.pathname + location.search + location.hash) history.pushState(null, "", url);
+    }
+    if (!target) {
+        if (!id) window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        return false;
+    }
+    const heading = isFocusable(target) ? null : (target.matches("h1, h2, h3, h4, h5, h6") ? target : target.querySelector("h1, h2, h3, h4, h5, h6"));
+    const focusTarget = heading ?? target;
+    if (!isFocusable(focusTarget)) focusTarget.setAttribute("tabindex", "-1");
+    target.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    focusTarget.focus({ preventScroll: true });
+    return true;
+}
+
+document.documentElement.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+    const id = fragmentOf(link);
+    if (id === null) return;
+    event.preventDefault();
+    goToFragment(id);
+});
+
 // Follow operating-system changes until the user picks a theme explicitly.
 if (window.matchMedia) {
     window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
@@ -366,6 +422,6 @@ const chat = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, downloadText, measure, visibility, chat };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat };
 
-export { theme, copyText, dialog, focusElement, scrollToId, downloadText, measure, visibility, chat };
+export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat };

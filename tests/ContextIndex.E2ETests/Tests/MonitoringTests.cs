@@ -90,6 +90,45 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
     }
 
     [Fact]
+    public async Task Section_links_stay_on_the_system_monitor_scroll_to_the_section_and_focus_its_heading()
+    {
+        // The document base is "/": a bare "#cpu" would resolve to "/#cpu" and navigate home. Every section link keeps the page.
+        await GotoAsync("/monitoring/system");
+        await WaitForLoadedAsync();
+        foreach (var id in new[] { "cpu", "memory", "disks", "network", "gpu", "sensors", "process" })
+        {
+            var link = Page.GetByTestId($"section-link-{id}");
+            await Expect(link).ToHaveAttributeAsync("href", $"monitoring/system#{id}");
+            await link.ClickAsync();
+            await Expect(Page).ToHaveURLAsync(new Regex($"/monitoring/system#{id}$"));
+            await Expect(Page.Locator($"section#{id}")).ToBeInViewportAsync();
+            await Expect(Page.Locator($"section#{id} .ci-section-title").First).ToBeFocusedAsync();
+            await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
+            await Page.EvaluateAsync("() => window.scrollTo(0, 0)");
+        }
+
+        // Keyboard: Enter on a section link (here the CPU tile's label) behaves the same.
+        await Page.Locator("[data-testid=resource-kpis] a.ci-stat-anchor").First.FocusAsync();
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system#cpu$"));
+        await Expect(Page.Locator("section#cpu .ci-section-title").First).ToBeFocusedAsync();
+
+        // Back returns to the previous fragment of the same page.
+        await Page.GoBackAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system#process$"));
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
+
+        // The skip link of the shell also stays on the page and moves the focus to the main landmark.
+        await GotoAsync("/monitoring/system");
+        await Page.Locator("a.ci-skip-link").FocusAsync();
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system#ci-main$"));
+        await Expect(Page.Locator("#ci-main")).ToBeFocusedAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task System_monitor_offers_tables_instead_of_charts_and_works_in_both_themes()
     {
         await GotoAsync("/monitoring/system");
