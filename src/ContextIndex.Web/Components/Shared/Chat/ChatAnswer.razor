@@ -250,6 +250,10 @@
                     {
                         @($" · {Message.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)} {L["ChatTokensPerSecond"]}")
                     }
+                    @if (Message.Accelerator is { Length: > 0 } accelerator)
+                    {
+                        <span data-testid="chat-accelerator" title="@(ContextIndex.Modules.Chat.Runtime.GpuNames.DeviceOf(accelerator) ?? L["ChatOnCpu"].Value)">@($" · {AcceleratorLabel(accelerator)}")</span>
+                    }
                 </span>
                 @if (Message.Warnings.Count > 0)
                 {
@@ -272,6 +276,12 @@
     private readonly string sourcesId = UiIds.Next("chat-src");
     private bool sourcesExpanded;
     private bool reveal;
+
+    /// <summary>"GPU · RTX 5080" or "CPU" (where a local model computed the answer).</summary>
+    private string AcceleratorLabel(string accelerator) =>
+        ContextIndex.Modules.Chat.Runtime.GpuNames.DeviceOf(accelerator) is { } device
+            ? L["ChatOnGpu", ContextIndex.Modules.Chat.Runtime.GpuNames.Short(device)]
+            : L["ChatOnCpu"];
 
     private void ToggleSources()
     {

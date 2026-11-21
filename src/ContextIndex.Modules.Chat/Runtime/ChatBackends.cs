@@ -29,6 +29,8 @@ public sealed record GenerationRequest
     /// models are switched by the prompt (<c>/think</c>, <c>/no_think</c>); backends may use it for their own switch.
     /// </summary>
     public bool? Thinking { get; init; }
+    /// <summary>Sampling seed (null: random); with temperature 0 the local runtime decodes greedily anyway (benchmarks, comparisons).</summary>
+    public uint? Seed { get; init; }
 }
 
 /// <summary>What a model can do beyond plain chat.</summary>
@@ -65,6 +67,8 @@ public sealed class GenerationStats
     public int CompletionTokens { get; set; }
     /// <summary>Time to load the model for this request (0 when it was loaded already).</summary>
     public int LoadMs { get; set; }
+    /// <summary>Where the answer was computed (<see cref="GpuNames.Accelerator"/>: <c>vulkan:&lt;device&gt;</c> or <c>cpu</c>); null for endpoints.</summary>
+    public string? Accelerator { get; set; }
 }
 
 public sealed record ModelAvailability(bool Available, string? Message = null)
@@ -89,6 +93,24 @@ public sealed record BackendStatus
     public string? LastError { get; init; }
     public double? LastTokensPerSecond { get; init; }
     public int? LastLoadMs { get; init; }
+    /// <summary>GPU or CPU, device, offloaded layers, video memory and the fallback reason (local backend).</summary>
+    public AccelerationStatus? Acceleration { get; init; }
+}
+
+/// <summary>A backend that can run on a GPU (the local llama.cpp runtime).</summary>
+public interface IAcceleratedBackend
+{
+    /// <summary>
+    /// The effective state of the loaded model, or the plan for <paramref name="model"/> (or the default model) when nothing is loaded. Probes
+    /// the GPU only when <paramref name="probe"/> is set (never at startup or while the chat is off).
+    /// </summary>
+    Task<AccelerationStatus> DescribeAccelerationAsync(ChatSettings settings, ChatModelRef? model, bool probe, CancellationToken cancellationToken);
+
+    /// <summary>Clears a failed GPU initialization (<see cref="GpuFallbackReasons.PreviousAttemptFailed"/>) and probes again.</summary>
+    Task<AccelerationStatus> RetryGpuAsync(ChatSettings settings, CancellationToken cancellationToken);
+
+    /// <summary>The plan for a model file under the settings (for estimates; null when the GPU has not been probed).</summary>
+    GpuPlan? PlanFor(ChatSettings settings, ModelShape shape);
 }
 
 /// <summary>

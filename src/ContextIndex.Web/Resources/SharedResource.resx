@@ -3545,4 +3545,62 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Open Projects</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Answer without projects</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>This access request was not found or has already been answered.</value></data>
+  <data name="Svc_ChatGpuAccelerationInvalid" xml:space="preserve"><value>GPU acceleration must be auto or off.</value></data>
+  <data name="Svc_ChatGpuDeviceInvalid" xml:space="preserve"><value>The GPU name must contain 1-200 characters without control characters or surrounding spaces.</value></data>
+  <data name="AiGpu" xml:space="preserve"><value>GPU acceleration</value></data>
+  <data name="AiGpuHint" xml:space="preserve"><value>Local models run on a GPU through llama.cpp&apos;s Vulkan backend (NVIDIA, AMD and Intel GPUs with a current driver; Windows and Linux on x64). Auto stays on the CPU whenever the GPU is missing, too small, fails or is slower than the CPU.</value></data>
+  <data name="AiGpuMode" xml:space="preserve"><value>GPU acceleration</value></data>
+  <data name="AiGpuModeAuto" xml:space="preserve"><value>Auto (GPU when it helps, else CPU)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>Off (CPU only)</value></data>
+  <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AiGpuDeviceAuto" xml:space="preserve"><value>Automatic (a discrete GPU first, then the most free memory)</value></data>
+  <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (not detected)</value></data>
+  <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = automatic: all layers that fit into the free video memory (with a reserve), the rest on the CPU.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>GPUs are detected when the chat is enabled and a model is loaded.</value></data>
+  <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuEffective" xml:space="preserve"><value>in use by the loaded model</value></data>
+  <data name="AiGpuPlanned" xml:space="preserve"><value>planned for the next load</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Device</value></data>
+  <data name="AiGpuLayersLabel" xml:space="preserve"><value>Layers on the GPU</value></data>
+  <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="AiGpuLayersAll" xml:space="preserve"><value>all</value></data>
+  <data name="AiGpuVram" xml:space="preserve"><value>Video memory</value></data>
+  <data name="AiGpuVramValue" xml:space="preserve"><value>{0} used · {1} free of {2}</value></data>
+  <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} needed · {1} free</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>CPU threads</value></data>
+  <data name="AiGpuSelfTest" xml:space="preserve"><value>Self-test</value></data>
+  <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} tokens/s</value></data>
+  <data name="AiGpuDevices" xml:space="preserve"><value>Detected GPUs ({0})</value></data>
+  <data name="AiGpuFree" xml:space="preserve"><value>{0} free</value></data>
+  <data name="AiGpuUnsupported" xml:space="preserve"><value>not usable</value></data>
+  <data name="AiGpuRetry" xml:space="preserve"><value>Retry GPU</value></data>
+  <data name="AiGpuRetried" xml:space="preserve"><value>The GPU was probed again; the next model load uses it if it works.</value></data>
+  <data name="AiGpuKindDiscrete" xml:space="preserve"><value>discrete</value></data>
+  <data name="AiGpuKindIntegrated" xml:space="preserve"><value>integrated (shared memory)</value></data>
+  <data name="AiGpuKindVirtual" xml:space="preserve"><value>virtual</value></data>
+  <data name="AiGpuKindSoftware" xml:space="preserve"><value>software renderer</value></data>
+  <data name="AiGpuKindOther" xml:space="preserve"><value>other</value></data>
+  <data name="AiGpuFitAll" xml:space="preserve"><value>GPU: all layers</value></data>
+  <data name="AiGpuFitPartial" xml:space="preserve"><value>GPU: {0} of {1} layers</value></data>
+  <data name="AiGpuFitCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
+  <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuReason_off" xml:space="preserve"><value>GPU acceleration is off in the settings.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>This platform has no GPU backend: only Windows and Linux on x64 are accelerated; macOS, ARM64 and the container image run on the CPU.</value></data>
+  <data name="AiGpuReason_no_loader" xml:space="preserve"><value>No Vulkan driver found: install or update the GPU driver (it includes Vulkan).</value></data>
+  <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>The Vulkan driver could not be initialized (driver problem, remote desktop session or a service account without GPU access).</value></data>
+  <data name="AiGpuReason_no_device" xml:space="preserve"><value>No GPU that llama.cpp can use (none, a software renderer, or older than Vulkan 1.2).</value></data>
+  <data name="AiGpuReason_device_missing" xml:space="preserve"><value>The selected GPU was not found; the automatic choice is used.</value></data>
+  <data name="AiGpuReason_no_memory" xml:space="preserve"><value>Not a single layer fits into the free video memory.</value></data>
+  <data name="AiGpuReason_library_failed" xml:space="preserve"><value>The Vulkan build of llama.cpp could not be loaded; the CPU build runs instead.</value></data>
+  <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>llama.cpp&apos;s Vulkan backend could not initialize the GPU.</value></data>
+  <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Loading the model onto the GPU failed (often too little video memory); it runs on the CPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>This process started its runtime on the CPU; restart ContextIndex to use the GPU.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>An earlier GPU step did not finish (the process ended during it). The GPU stays off until you retry it.</value></data>
+  <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>The Vulkan driver did not answer in time.</value></data>
+  <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Less than half of the model fits into the free video memory; that is rarely faster than the CPU.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>The GPU self-test failed on this device.</value></data>
+  <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>The GPU was clearly slower than the CPU in the self-test.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>The GPU failed during an answer (driver reset or device removed); the CPU is used until you retry it.</value></data>
 </root>
