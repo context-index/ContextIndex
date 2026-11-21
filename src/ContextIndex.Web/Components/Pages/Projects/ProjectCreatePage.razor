@@ -9,6 +9,7 @@
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Indexing.Coordination
 @using ContextIndex.Core.Storage
+@using ContextIndex.Core.Text
 @using ContextIndex.Infrastructure.Storage
 @inject IIndexingCoordinator Coordinator
 @inject ContextIndexOptions Options
@@ -18,19 +19,22 @@
 <div class="ci-page">
     <PageHeader Title="@L["AddAProject"]" Subtitle="@L["AddAProjectSubtitle"]" />
 
-    <Stepper Label="@L["ProjectSetupSteps"]" Steps="steps" Current="step" CurrentChanged="GoToAsync" MaxReachable="MaxReachable" />
+    <Stepper Label="@L["ProjectSetupSteps"]" Steps="steps" Current="step" CurrentChanged="GoToAsync" MaxReachable="MaxReachable" Invalid="InvalidSteps" />
+
+    @* After a failed "Next" or "Create": the problems of the current step, each a link to its field. *@
+    <ErrorSummary Issues="SummaryIssues" Attempt="attempt" Class="ci-wizard-issues" />
 
     <div class="ci-page-grid ci-page-grid-wide-aside">
         <div class="ci-stack" id="wizard-step" aria-live="polite">
             @if (step == 0)
             {
-                <Section Title="@L["ProjectDetails"]" Description="@L["ProjectDetailsHint"]">
+                <Section Title="@L["ProjectDetails"]" Description="@L["ProjectDetailsHint"]" ErrorCount="@VisibleIssues(0).Count()" data-testid="wizard-details">
                     <div class="ci-form-grid" style="--ci-min:240px">
-                        <TextField Label="@L["Name"]" Value="@name" ValueChanged="NameChanged" Immediate="true" Required="true" MaxLength="120" Error="@ErrorFor("Name")" autofocus />
+                        <TextField Label="@L["Name"]" Value="@name" ValueChanged="NameChanged" Immediate="true" Required="true" MaxLength="120" Error="@NameProblem" Id="@NameFieldId" autofocus />
                         <TextField Label="@L["ProjectId"]" Value="@id" ValueChanged="IdChanged" Immediate="true" Required="true" MaxLength="63" Mono="true"
-                                   HelperText="@L["ProjectIdHint"]" Error="@ErrorFor("Id")" />
+                                   HelperText="@L["ProjectIdHint"]" Error="@IdProblem" Id="@IdFieldId" />
                     </div>
-                    <TextField Label="@L["Description"]" @bind-Value="description" Lines="3" MaxLength="2000" Error="@ErrorFor("Description")" />
+                    <TextField Label="@L["Description"]" @bind-Value="description" Lines="3" MaxLength="2000" Error="@ErrorFor("Description")" Id="@DescriptionFieldId" />
                 </Section>
             }
             else if (step == 1)
@@ -91,12 +95,12 @@
             }
             else if (step == 2)
             {
-                <Section Title="@L["IndexingSchedule"]" Description="@L["IndexingScheduleHint"]">
+                <Section Title="@L["IndexingSchedule"]" Description="@L["IndexingScheduleHint"]" ErrorCount="@(IntervalProblem is null ? 0 : 1)">
                     <RadioCards TValue="Schedule" Label="@L["IndexingMode"]" HideLabel="true" Options="scheduleOptions" @bind-Value="schedule" Columns="true" />
                     @if (schedule == Schedule.Custom)
                     {
                         <NumberField TValue="int" Label="@L["IntervalMinutes"]" @bind-Value="customMinutes" Min="1" Max="10080" Suffix="@L["MinutesShort"]"
-                                     HelperText="@L["IntervalRangeHint"]" Error="@ErrorFor("IntervalMinutes")" Class="ci-interval-field" />
+                                     HelperText="@L["IntervalRangeHint"]" Error="@IntervalProblem" Id="@IntervalFieldId" Class="ci-interval-field" />
                     }
                 </Section>
                 <Section Title="@L["KnowledgeDatabase"]" Description="@L["NewProjectDatabaseHint"]" data-testid="project-storage">
@@ -106,8 +110,13 @@
                         <p class="ci-help">@(postgresConfigured ? L["PostgresConnectorNotVerified"] : L["PostgresConnectorMissing"])</p>
                     }
                 </Section>
-                <Section Title="@L["EmbeddingModelOverride"]" Description="@L["ProjectEmbeddingCreateHint"]" data-testid="project-embedding">
-                    <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HideLabel="true" Choices="choices" Value="@choiceKey" ValueChanged="k => choiceKey = k" />
+                <Section Title="@L["EmbeddingModelOverride"]" Description="@L["ProjectEmbeddingCreateHint"]" data-testid="project-embedding" ErrorCount="@(EmbeddingProblem is null ? 0 : 1)">
+                    @if (EmbeddingProblem is { } embeddingProblem)
+                    {
+                        <p class="ci-field-error" id="@(EmbeddingFieldId + "-error")"><Icon Path="@Icons.ErrorCircle" Size="14" />@embeddingProblem</p>
+                    }
+                    <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HideLabel="true" Choices="choices" Value="@choiceKey" ValueChanged="EmbeddingChanged" Id="@EmbeddingFieldId"
+                                          DescribedBy="@(EmbeddingProblem is null ? null : EmbeddingFieldId + "-error")" />
                 </Section>
             }
             else
@@ -155,16 +164,17 @@
 
             <div class="ci-wizard-footer">
                 <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.ArrowLeft" OnClick="BackAsync" Disabled="@(step == 0)">@L["Back"]</Button>
-                <span class="ci-push ci-wizard-reason" role="status">@BlockReason</span>
+                <span class="ci-push"></span>
+                @* "Next" and "Create" stay enabled: with problems they list them above and move the focus to the first one. *@
                 @if (step < steps.Count - 1)
                 {
-                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" IconEnd="@Icons.ArrowRight" OnClick="NextAsync" Disabled="@(BlockReason is not null)">@L["Next"]</Button>
+                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" IconEnd="@Icons.ArrowRight" OnClick="NextAsync" Loading="advancing">@L["Next"]</Button>
                 }
                 else
                 {
-                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Large" OnClick="() => CreateAsync(false)" Loading="creating" Disabled="@(BlockReason is not null)">@L["CreateOnly"]</Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Large" OnClick="() => CreateAsync(false)" Loading="creating">@L["CreateOnly"]</Button>
                     <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" Icon="@Icons.Play" OnClick="() => CreateAsync(true)" Loading="creating"
-                            Disabled="@(BlockReason is not null || TotalFolders == 0)">@L["CreateAndIndex"]</Button>
+                            Disabled="@(TotalFolders == 0)">@L["CreateAndIndex"]</Button>
                 }
             </div>
         </div>
@@ -236,24 +246,109 @@
     private int RejectedCount => AllFolders.Count(f => (rows.TryGetValue(f, out var r) && r.Rejected) || FolderOverlap.Check(f, AllFolders.ToList(), L)?.State == PathState.Duplicate);
     private int PendingCount => TotalFolders - AcceptedCount - RejectedCount;
 
-    private int MaxReachable => DetailsValid ? (SourcesBlock is null ? 3 : 1) : 0;
-    private bool DetailsValid => !string.IsNullOrWhiteSpace(name) && ContextIndex.Modules.Projects.ProjectValidation.IsValidSlug(id);
+    private const string NameFieldId = "project-name";
+    private const string IdFieldId = "project-id";
+    private const string DescriptionFieldId = "project-description";
+    private const string IntervalFieldId = "project-interval";
+    private const string EmbeddingFieldId = "project-embedding-picker";
+    private const int DetailsStep = 0, SourcesStep = 1, IndexingStep = 2;
 
-    private string? SourcesBlock =>
-        RejectedCount > 0 ? L["FixRejectedFolders", RejectedCount].Value
-        : PendingCount > 0 && AllFolders.Any(f => string.IsNullOrWhiteSpace(f.Path)) ? L["EnterFolderPaths"].Value
-        : PendingCount > 0 ? L["WaitingForValidation"].Value
-        : AllFolders.Any(f => !ContextIndex.Modules.Projects.ProjectValidation.IsValidSlug(f.Name)) ? L["FixFolderNames"].Value
-        : AllFolders.GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1) ? L["FolderNamesUnique"].Value
-        : null;
+    /// <summary>Incremented after every failed "Next"/"Create" (the summary then moves the focus to the first problem).</summary>
+    private int attempt;
+    private bool advancing;
+    /// <summary>Steps whose "Next" (or "Create") failed: their missing values are flagged and the summary lists their problems.</summary>
+    private readonly HashSet<int> attempted = [];
+    /// <summary>Folders that were still empty when "Next" failed (folders added later are not flagged until the next attempt).</summary>
+    private readonly HashSet<SourceFolder> flaggedEmpty = [];
 
-    private string? BlockReason => step switch
+    private int MaxReachable => Issues(DetailsStep, blocking: true).Any() ? DetailsStep
+        : Issues(SourcesStep, blocking: true).Any() || PendingCount > 0 ? SourcesStep : steps.Count - 1;
+
+    private IReadOnlySet<int> InvalidSteps => Enumerable.Range(0, steps.Count).Where(s => VisibleIssues(s).Any()).ToHashSet();
+
+    private IReadOnlyList<ValidationIssue> SummaryIssues => attempted.Contains(step) ? VisibleIssues(step).ToList() : [];
+
+    /// <summary>Problems shown at the fields: invalid values at once, missing values after a failed attempt, server errors.</summary>
+    private IEnumerable<ValidationIssue> VisibleIssues(int wizardStep) => Issues(wizardStep, blocking: false);
+
+    /// <summary>
+    /// The problems of a step. blocking: also the missing values that are not flagged yet (they block "Next" and the
+    /// stepper, but are only shown after the administrator tried to continue).
+    /// </summary>
+    private IEnumerable<ValidationIssue> Issues(int wizardStep, bool blocking)
     {
-        0 => DetailsValid ? null : L["EnterNameAndId"].Value,
-        1 => SourcesBlock,
-        2 => schedule == Schedule.Custom && customMinutes is < 1 or > 10080 ? L["IntervalRangeHint"].Value : null,
-        _ => !DetailsValid ? L["EnterNameAndId"].Value : SourcesBlock,
-    };
+        switch (wizardStep)
+        {
+            case DetailsStep:
+                if (NameText(blocking) is { } nameProblem) yield return new(nameProblem, L["Name"], NameFieldId);
+                if (IdText(blocking) is { } idProblem) yield return new(idProblem, L["ProjectId"], IdFieldId);
+                if (ErrorFor("Description") is { } descriptionProblem) yield return new(descriptionProblem, L["Description"], DescriptionFieldId);
+                break;
+            case SourcesStep:
+                if (ErrorFor("Folders") is { } foldersProblem) yield return new(foldersProblem);
+                foreach (var issue in FolderIssues(SourceKind.Code, codeFolders, blocking).Concat(FolderIssues(SourceKind.Documentation, docFolders, blocking)))
+                    yield return issue;
+                break;
+            case IndexingStep:
+                if (IntervalProblem is { } intervalProblem) yield return new(intervalProblem, L["IntervalMinutes"], IntervalFieldId);
+                if (EmbeddingProblem is { } embeddingProblem) yield return new(embeddingProblem, L["EmbeddingModelOverride"], EmbeddingFieldId);
+                break;
+        }
+    }
+
+    private string? NameProblem => NameText(blocking: false);
+    private string? IdProblem => IdText(blocking: false);
+
+    private string? NameText(bool blocking) => ErrorFor("Name")
+        ?? (string.IsNullOrWhiteSpace(name) && (blocking || attempted.Contains(DetailsStep)) ? L.Localize(ServiceMessages.ProjectNameRequired) : null);
+
+    /// <summary>An invalid id is reported while typing; a missing one after a failed attempt.</summary>
+    private string? IdText(bool blocking) => ErrorFor("Id")
+        ?? (string.IsNullOrEmpty(id) ? (blocking || attempted.Contains(DetailsStep) ? L.Localize(ServiceMessages.ProjectIdInvalid) : null)
+            : ContextIndex.Modules.Projects.ProjectValidation.IsValidSlug(id) ? null : L.Localize(ServiceMessages.ProjectIdInvalid));
+
+    private string? IntervalProblem => ErrorFor("IntervalMinutes")
+        ?? (schedule == Schedule.Custom && customMinutes is < 1 or > 10080 ? L["IntervalRangeHint"].Value : null);
+
+    private string? EmbeddingProblem => ErrorFor("EmbeddingProfileId") ?? ErrorFor("EmbeddingModel");
+
+    private string FolderPathLabel(SourceKind kind, int index) =>
+        kind == SourceKind.Code ? L["CodeFolderPath", index + 1].Value : L["DocumentationFolderPath", index + 1].Value;
+
+    private static string GroupOf(SourceKind kind) => kind.ToString().ToLowerInvariant();
+
+    private string? RequiredMessageFor(SourceFolder folder, bool blocking) =>
+        blocking || flaggedEmpty.Contains(folder) ? L["FolderPathRequiredOrRemove"].Value : null;
+
+    /// <summary>Invalid or duplicate folder name (only once a path was entered: an empty row is reported by its path).</summary>
+    private string? FolderNameProblem(SourceFolder folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder.Path)) return null;
+        if (!ContextIndex.Modules.Projects.ProjectValidation.IsValidSlug(folder.Name)) return L.Localize(ServiceMessages.FolderNameInvalid);
+        var first = AllFolders.First(f => string.Equals(f.Name, folder.Name, StringComparison.OrdinalIgnoreCase));
+        return ReferenceEquals(first, folder) ? null : L["FolderNamesUnique"].Value;
+    }
+
+    private IEnumerable<ValidationIssue> FolderIssues(SourceKind kind, List<SourceFolder> folders, bool blocking)
+    {
+        var group = GroupOf(kind);
+        for (var i = 0; i < folders.Count; i++)
+        {
+            var folder = folders[i];
+            var label = FolderPathLabel(kind, i);
+            var pathId = $"folder-{folder.Id:N}-path";
+            var errors = FolderErrors(folder);
+            rows.TryGetValue(folder, out var row);
+            var pathProblem = string.IsNullOrWhiteSpace(folder.Path) && !errors.ContainsKey("Path") ? RequiredMessageFor(folder, blocking)
+                : row?.PathProblem ?? (errors.TryGetValue("Path", out var serverPath) ? serverPath
+                    : row is null && FolderOverlap.Check(folder, AllFolders.ToList(), L) is { State: PathState.Duplicate } overlap ? overlap.Message : null);
+            if (pathProblem is not null) yield return new(pathProblem, label, pathId, group);
+            if ((errors.TryGetValue("Name", out var serverName) ? serverName : FolderNameProblem(folder)) is { } nameProblem)
+                yield return new(nameProblem, $"{label} · {L["FolderName"]}", $"folder-{folder.Id:N}-name", group);
+            foreach (var (_, message) in errors.Where(e => e.Key is not ("Path" or "Name")))
+                yield return new(message, label, pathId, group);
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -294,7 +389,8 @@
 
     private RenderFragment FolderGroup(SourceKind kind, List<SourceFolder> folders, string title, string hint, string icon) => __builder =>
     {
-        <Section Description="@hint" data-testid="@($"folders-{kind.ToString().ToLowerInvariant()}")">
+        <Section Description="@hint" data-testid="@($"folders-{GroupOf(kind)}")" Id="@($"folders-{GroupOf(kind)}")"
+                 ErrorCount="@VisibleIssues(SourcesStep).Count(i => i.Group == GroupOf(kind))">
             <TitleContent><Icon Path="@icon" Size="16" /> @title <Badge>@folders.Count</Badge></TitleContent>
             <Actions><Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => AddFolder(kind)">@L["AddFolder"]</Button></Actions>
             <ChildContent>
@@ -305,9 +401,9 @@
                 @for (var i = 0; i < folders.Count; i++)
                 {
                     var folder = folders[i];
-                    var label = kind == SourceKind.Code ? L["CodeFolderPath", i + 1].Value : L["DocumentationFolderPath", i + 1].Value;
-                    <SourceFolderRow @key="folder.Id" @ref="rows[folder]" Folder="folder" Siblings="AllFolders.ToList()" Validate="CheckLocationAsync" PathLabel="@label"
-                                     Errors="FolderErrors(folder)" OnRemove="() => RemoveFolder(folders, folder)" Changed="StateHasChanged" />
+                    <SourceFolderRow @key="folder.Id" @ref="rows[folder]" Folder="folder" Siblings="AllFolders.ToList()" Validate="CheckLocationAsync" PathLabel="@FolderPathLabel(kind, i)"
+                                     Errors="FolderErrors(folder)" RequiredMessage="@RequiredMessageFor(folder, false)" NameProblem="@FolderNameProblem(folder)"
+                                     OnRemove="() => RemoveFolder(folders, folder)" Changed="StateHasChanged" />
                 }
             </ChildContent>
         </Section>
@@ -326,6 +422,7 @@
     {
         folders.Remove(folder);
         rows.Remove(folder);
+        flaggedEmpty.Remove(folder);
     }
 
     private async Task<SourcePathViolation?> CheckLocationAsync(SourceFolder folder, CancellationToken cancellationToken)
@@ -365,7 +462,45 @@
         return Task.CompletedTask;
     }
 
-    private Task NextAsync() => BlockReason is null ? GoToAsync(step + 1) : Task.CompletedTask;
+    private void EmbeddingChanged(string key)
+    {
+        choiceKey = key;
+        FieldErrors.Remove("EmbeddingProfileId");
+        FieldErrors.Remove("EmbeddingModel");
+    }
+
+    private async Task NextAsync()
+    {
+        if (advancing) return;
+        advancing = true;
+        try
+        {
+            if (step == SourcesStep) await CheckFoldersAsync();
+            if (FlagProblems(step)) return;
+            await GoToAsync(step + 1);
+        }
+        finally
+        {
+            advancing = false;
+        }
+    }
+
+    /// <summary>Typed paths that have not been checked yet are checked now (the wizard continues only with checked folders).</summary>
+    private Task CheckFoldersAsync() =>
+        Task.WhenAll(AllFolders.Select(f => rows.GetValueOrDefault(f)).OfType<SourceFolderRow>().Select(r => r.EnsureCheckedAsync()).ToList());
+
+    /// <summary>
+    /// When a step has problems: flags its missing values, lists the problems in the summary and moves the focus to the first
+    /// one (through <see cref="attempt"/>). Returns true when the step has problems.
+    /// </summary>
+    private bool FlagProblems(int wizardStep)
+    {
+        if (!Issues(wizardStep, blocking: true).Any()) return false;
+        attempted.Add(wizardStep);
+        if (wizardStep == SourcesStep) flaggedEmpty.UnionWith(AllFolders.Where(f => string.IsNullOrWhiteSpace(f.Path)));
+        attempt++;
+        return true;
+    }
 
     /// <summary>The explicit, audited SQLite fallback after PostgreSQL could not provision the project database.</summary>
     private async Task UseSqliteInsteadAsync()
@@ -382,7 +517,13 @@
 
     private async Task CreateAsync(bool startIndexing)
     {
-        if (BlockReason is not null) return;
+        // A step with problems (e.g. changed after the review was opened) is shown with its problems instead.
+        foreach (var wizardStep in new[] { DetailsStep, SourcesStep, IndexingStep })
+        {
+            if (!FlagProblems(wizardStep)) continue;
+            step = wizardStep;
+            return;
+        }
         creating = true;
         var patterns = Ui.SplitLines(excludes);
         var project = new Project
@@ -438,9 +579,12 @@
             return;
         }
         if (unavailable is not null) step = steps.Count - 1;
-        // Field errors: show the step that holds them.
-        if (FieldErrors.Keys.Any(k => k is "Name" or "Id" or "Description")) step = 0;
-        else if (FieldErrors.Keys.Any(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))) step = 1;
-        else if (FieldErrors.Keys.Any(k => k is "IntervalMinutes" or "EmbeddingProfileId" or "EmbeddingModel")) step = 2;
+        // Field errors: show the first step that holds them, with its problems listed and the focus on the first one.
+        if (FieldErrors.Count > 0 && new[] { DetailsStep, SourcesStep, IndexingStep }.Where(s => VisibleIssues(s).Any()).Select(s => (int?)s).FirstOrDefault() is { } failed)
+        {
+            step = failed;
+            attempted.Add(failed);
+            attempt++;
+        }
     }
 }

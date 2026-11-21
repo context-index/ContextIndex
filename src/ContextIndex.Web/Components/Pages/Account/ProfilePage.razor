@@ -51,10 +51,11 @@
         </Section>
         <Section Title="@L["ChangePassword"]" Description="@L["ChangePasswordHint"]">
             <form @onsubmit="ChangePasswordAsync" class="ci-stack">
+                <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
                 <TextField Type="password" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Immediate="true" Required="true" MaxLength="256"
-                           Error="@ErrorFor("currentPassword")" AutoComplete="current-password" />
+                           Id="pwd-current-password" Error="@ErrorFor("currentPassword")" AutoComplete="current-password" />
                 <TextField Type="password" @bind-Value="newPassword" Label="@L["NewPassword"]" Immediate="true" Required="true" MaxLength="256"
-                           HelperText="@L["PasswordRules"]" Error="@ErrorFor("password")" AutoComplete="new-password" />
+                           HelperText="@L["PasswordRules"]" Id="pwd-password" Error="@ErrorFor("password")" AutoComplete="new-password" />
                 <TextField Type="password" @bind-Value="confirmPassword" Label="@L["ConfirmPassword"]" Immediate="true" Required="true" MaxLength="256"
                            Error="@(Mismatch ? L["PasswordMismatch"].Value : null)" AutoComplete="new-password" />
                 <div>
@@ -67,6 +68,10 @@
 </div>
 
 @code {
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("currentPassword", L["CurrentPassword"], "pwd-current-password"),
+        new("password", L["NewPassword"], "pwd-password"));
+
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
 
     private string? userName;

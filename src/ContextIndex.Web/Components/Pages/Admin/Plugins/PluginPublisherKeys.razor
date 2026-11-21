@@ -74,16 +74,17 @@
     <ChildContent>
         <div class="ci-stack" data-testid="plugin-publisher-dialog">
             <Callout Tone="Tone.Warning" Dense="true">@L["PluginPublisherTrustWarning"]</Callout>
-            <TextField @bind-Value="name" Immediate="true" Label="@L["PluginPublisherName"]" Error="@ErrorFor("name")" MaxLength="200" data-testid="plugin-publisher-name" />
-            <TextField @bind-Value="publicKey" Immediate="true" Lines="4" Mono="true" Label="@L["PluginPublisherKey"]" Error="@ErrorFor("publicKey")"
+            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <TextField @bind-Value="name" Immediate="true" Label="@L["PluginPublisherName"]" Id="publisher-name" Error="@ErrorFor("name")" MaxLength="200" data-testid="plugin-publisher-name" />
+            <TextField @bind-Value="publicKey" Immediate="true" Lines="4" Mono="true" Label="@L["PluginPublisherKey"]" Id="publisher-public-key" Error="@ErrorFor("publicKey")"
                        OnBlur="PreviewAsync" data-testid="plugin-publisher-key" />
             @if (preview is not null)
             {
                 <p class="ci-small" data-testid="plugin-publisher-preview">@L["PluginPublisherComputed"] <span class="ci-mono">@preview.FormattedFingerprint</span> (@preview.Algorithm)</p>
             }
             <TextField @bind-Value="expected" Immediate="true" Mono="true" Label="@L["PluginPublisherExpected"]" HelperText="@L["PluginPublisherExpectedHint"]"
-                       Error="@ErrorFor("expectedFingerprint")" AutoComplete="off" data-testid="plugin-publisher-expected" />
-            <TextField @bind-Value="note" Immediate="true" Label="@L["PluginPublisherNote"]" Error="@ErrorFor("note")" MaxLength="1000" />
+                       Id="publisher-expected-fingerprint" Error="@ErrorFor("expectedFingerprint")" AutoComplete="off" data-testid="plugin-publisher-expected" />
+            <TextField @bind-Value="note" Immediate="true" Label="@L["PluginPublisherNote"]" Id="publisher-note" Error="@ErrorFor("note")" MaxLength="1000" />
         </div>
     </ChildContent>
     <Footer>
@@ -94,6 +95,12 @@
 </Dialog>
 
 @code {
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("name", L["PluginPublisherName"], "publisher-name"),
+        new("publicKey", L["PluginPublisherKey"], "publisher-public-key"),
+        new("expectedFingerprint", L["PluginPublisherExpected"], "publisher-expected-fingerprint"),
+        new("note", L["PluginPublisherNote"], "publisher-note"));
+
     [Parameter] public IReadOnlyList<TrustedPublisherInfo> Publishers { get; set; } = [];
     [Parameter] public PluginPackagePolicy? Policy { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }

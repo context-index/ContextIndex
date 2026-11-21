@@ -1,0 +1,30 @@
+.ci-validation-summary { min-width: 0; scroll-margin-top: calc(var(--ci-topbar-h) + 12px); }
+.ci-validation-summary:focus { outline: none; }
+.ci-validation-summary:focus-visible ::deep .ci-callout { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
+.ci-validation-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ci-validation-link,
+.ci-validation-text {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 2px;
+    align-items: baseline;
+    text-align: start;
+    font-size: var(--ci-text-sm);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.ci-validation-link {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--ci-error-text);
+    font: inherit;
+    font-size: var(--ci-text-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.ci-validation-link:hover { text-decoration-thickness: 2px; }
+.ci-validation-link:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; border-radius: var(--ci-radius-sm); }
+.ci-validation-text { color: var(--ci-text-2); }
+.ci-validation-label { font-weight: 600; }

@@ -8,6 +8,19 @@
     flex-direction: column;
 }
 .ci-section-evidence { border-top-color: transparent; }
+/* Invalid: an error border plus a marker on the start edge (the heading also says "n problems"). */
+.ci-section-invalid { border-color: var(--ci-error); box-shadow: inset 0 0 0 1px var(--ci-error); }
+.ci-section-invalid::after {
+    content: "";
+    position: absolute;
+    inset-block: -1px;
+    inset-inline-start: -1px;
+    width: 4px;
+    border-start-start-radius: var(--ci-radius-lg);
+    border-end-start-radius: var(--ci-radius-lg);
+    background: var(--ci-error);
+    pointer-events: none;
+}
 .ci-section-evidence::before {
     content: "";
     position: absolute;

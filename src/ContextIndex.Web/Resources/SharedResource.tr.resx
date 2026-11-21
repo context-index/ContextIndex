@@ -33,7 +33,6 @@
   <data name="YourCredentialsHint" xml:space="preserve"><value>Uzak MCP ve HTTP API için kullanabileceğiniz etkin API anahtarları.</value></data>
   <data name="YourCredentials" xml:space="preserve"><value>Kimlik bilgileriniz</value></data>
   <data name="WizardSummaryHint" xml:space="preserve"><value>Her klasör, siz yazarken sunucunun kaynak politikasına göre denetlenir.</value></data>
-  <data name="WaitingForValidation" xml:space="preserve"><value>Sunucunun klasörleri denetlemesi bekleniyor…</value></data>
   <data name="UncommittedHint" xml:space="preserve"><value>Commit edilmemiş değişiklikler içeren bir çalışma kopyasından.</value></data>
   <data name="TryHybrid" xml:space="preserve"><value>Hibrit aramayı deneyin</value></data>
   <data name="TargetEntityPlaceholder" xml:space="preserve"><value>table:dbo.orders veya Orders</value></data>
@@ -154,7 +153,6 @@
   <data name="FoldersRejected" xml:space="preserve"><value>reddedildi</value></data>
   <data name="FoldersAccepted" xml:space="preserve"><value>kabul edildi</value></data>
   <data name="FolderNamesUnique" xml:space="preserve"><value>Klasör adları proje içinde benzersiz olmalıdır.</value></data>
-  <data name="FixRejectedFolders" xml:space="preserve"><value>Devam etmek için reddedilen {0} klasörü düzeltin.</value></data>
   <data name="FixFolderNames" xml:space="preserve"><value>Klasör adlarını düzeltin (küçük harfler, rakamlar, - veya _).</value></data>
   <data name="FitToView" xml:space="preserve"><value>Görünüme sığdır</value></data>
   <data name="FileTypesExclusionsHint" xml:space="preserve"><value>Klasörler, türlerinin varsayılan dosya türlerini dizinler; oluşturduktan sonra proje sayfasında bunları klasör bazında daraltabilirsiniz.</value></data>
@@ -165,8 +163,6 @@
   <data name="EveryNMinutes" xml:space="preserve"><value>{0} dk'da bir</value></data>
   <data name="EntityViews" xml:space="preserve"><value>Varlık görünümleri</value></data>
   <data name="EntityNamePlaceholder" xml:space="preserve"><value>Orders, OrderService, dbo.Orders</value></data>
-  <data name="EnterNameAndId" xml:space="preserve"><value>Bir ad ve geçerli bir proje kimliği girin.</value></data>
-  <data name="EnterFolderPaths" xml:space="preserve"><value>Her klasör için bir yol girin veya boş klasörleri kaldırın.</value></data>
   <data name="EmbeddingModelOverride" xml:space="preserve"><value>Bu proje için embedding modeli</value></data>
   <data name="DownloadMermaid" xml:space="preserve"><value>Mermaid indir</value></data>
   <data name="DownloadFailed" xml:space="preserve"><value>İndirme başlatılamadı.</value></data>
@@ -3115,10 +3111,9 @@
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>Yanıt azami yanıt uzunluğuna ulaştı ve kesilmiş olabilir; devam etmesini isteyin veya sohbet seçeneklerinde yanıt uzunluğunu artırın.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Geri bildirim 'up', 'down' veya boş olmalıdır.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Sistem varsayılanını izle</value></data>
-  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Şu anda: {0}</value></data>
-  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Bir yönetici sistem varsayılanını değiştirdiğinde otomatik olarak değişir.</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Yönetici varsayılanı değiştirdiğinde değişir.</value></data>
   <data name="EmbeddingChoicePin" xml:space="preserve"><value>Sabitle: {0}</value></data>
-  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Sabitlenmiş – gelecekteki varsayılan değişikliklerini izlemez.</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Bu modelde kalır.</value></data>
   <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Yalnızca GPU</value></data>
   <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Önerilen</value></data>
   <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Yüklü değil – önce indirin</value></data>
@@ -3291,4 +3286,12 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>{0} projesi SQLite için büyük</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>SQLite üzerinde büyük proje</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Bu projenin {1} boyutunda bir SQLite veritabanında {0} parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</value></data>
+  <data name="ValidationProblemsOne" xml:space="preserve"><value>1 sorunun giderilmesi gerekiyor</value></data>
+  <data name="ValidationProblemsMany" xml:space="preserve"><value>{0} sorunun giderilmesi gerekiyor</value></data>
+  <data name="ProblemCountOne" xml:space="preserve"><value>1 sorun</value></data>
+  <data name="ProblemCountMany" xml:space="preserve"><value>{0} sorun</value></data>
+  <data name="StepHasProblems" xml:space="preserve"><value>Kontrol edilmeli</value></data>
+  <data name="RemoveEmptyFolder" xml:space="preserve"><value>Boş klasörü kaldır</value></data>
+  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>Bu klasör için bir yol girin veya klasörü kaldırın.</value></data>
+  <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>Sistemin varsayılan modeli</value></data>
 </root>

@@ -354,9 +354,10 @@
                         </dd>
                     </div>
                 </dl>
+                <ErrorSummary Issues="ApprovalIssues(candidate.ExpectedPluginId)" Attempt="ValidationAttempt" />
                 <TextField @bind-Value="confirmId" Immediate="true" Mono="true" Label="@L["PluginConfirmIdLabel", candidate.ExpectedPluginId]" HelperText="@L["PluginConfirmIdHint"]"
-                           Error="@ErrorFor("confirmPluginId")" AutoComplete="off" data-testid="plugin-confirm-id" autofocus />
-                <TextField @bind-Value="approvalNote" Immediate="true" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength" Label="@L["PluginApprovalNote"]" Error="@ErrorFor("note")" />
+                           Id="approve-confirm-plugin-id" Error="@ErrorFor("confirmPluginId")" AutoComplete="off" data-testid="plugin-confirm-id" autofocus />
+                <TextField @bind-Value="approvalNote" Immediate="true" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength" Label="@L["PluginApprovalNote"]" Id="approve-note" Error="@ErrorFor("note")" />
             </div>
         }
     </ChildContent>
@@ -368,6 +369,10 @@
 </Dialog>
 
 @code {
+    private IReadOnlyList<ValidationIssue> ApprovalIssues(string pluginId) => IssuesFor(
+        new("confirmPluginId", L["PluginConfirmIdLabel", pluginId], "approve-confirm-plugin-id"),
+        new("note", L["PluginApprovalNote"], "approve-note"));
+
     private IReadOnlyList<PluginInfo> plugins = [];
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
     private IReadOnlyList<string> warnings = [];

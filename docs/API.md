@@ -87,7 +87,9 @@ revokes its consents and tokens). Source policy (read-only): `GET /api/v1/admin/
 (project, folder, path, reason, message, suggested root, last indexing diagnostic) and the configuration that fixes them
 (`appSettingsSnippet`, `environmentSnippet`); `GET /api/v1/admin/source-policy/check?path=D:\docs` (or `?gitMode=RemoteMirror&remoteUrl=…`)
 checks one location without saving (`accepted`, `reason`, `message`, `suggestedEnvironmentVariable`). Saving a project with a
-rejected folder returns a validation problem whose field error (`Folders[<name>].Path`) carries the same message.
+rejected folder returns a validation problem whose field error (`Folders[<name>].Path`) carries the same message. Invalid system
+settings (`PUT /api/v1/admin/settings`) return a validation problem keyed by the setting's property name (for example
+`SearchDefaultPageSize`); a rule between two values is reported on the value that breaks it.
 
 Embedding model per project (see [EMBEDDINGS.md](EMBEDDINGS.md#embedding-model-per-project)). `POST /api/v1/manage/projects` and
 `PUT /api/v1/manage/projects/{id}` take the profile in the body (`embeddingProfileId`, `null` = follow the system default; an

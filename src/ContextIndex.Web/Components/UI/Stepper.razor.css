@@ -30,3 +30,7 @@
 .ci-step-current .ci-step-btn { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); color: var(--ci-text-strong); font-weight: 600; }
 .ci-step-current .ci-step-num { background: var(--ci-accent); border-color: var(--ci-accent); color: var(--ci-on-accent); }
 .ci-step-label { min-width: 0; overflow-wrap: anywhere; }
+.ci-step-invalid .ci-step-btn { border-color: var(--ci-error); box-shadow: inset 0 0 0 1px var(--ci-error); }
+.ci-step-invalid .ci-step-num { background: var(--ci-error-soft); border-color: var(--ci-error); color: var(--ci-error-text); }
+.ci-step-text { display: flex; flex-direction: column; min-width: 0; padding-block: 4px; }
+.ci-step-problem { font-size: 12px; font-weight: 600; color: var(--ci-error-text); }

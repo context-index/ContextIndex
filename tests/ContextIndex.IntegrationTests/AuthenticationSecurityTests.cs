@@ -58,7 +58,8 @@ public sealed class AuthenticationSecurityTests : IClassFixture<AuthenticationSe
         var name = "policy-" + Guid.NewGuid().ToString("N")[..8];
         var create = () => users.CreateAsync(WebTestFactory.Admin, name, name, null, password, Roles.Reader, CancellationToken.None);
         if (accepted) Assert.Equal(name, (await create()).UserName);
-        else Assert.Contains("password", (await Assert.ThrowsAsync<ValidationException>(create)).Errors["user"].Single(), StringComparison.OrdinalIgnoreCase);
+        // Password rule violations are reported on the password field (the UI shows them there).
+        else Assert.Contains("password", (await Assert.ThrowsAsync<ValidationException>(create)).Errors["password"].Single(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

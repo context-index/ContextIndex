@@ -26,38 +26,39 @@
     else
     {
         <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="monitoring-settings-form">
-            <Section Title="@L["Collection"]" Description="@L["CollectionHint"]">
+            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <Section Title="@L["Collection"]" Description="@L["CollectionHint"]" ErrorCount="@ErrorCountFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))">
                 <div class="ci-form-grid" style="--ci-min:240px">
                     <Checkbox Switch="true" Label="@L["CollectionEnabled"]" Description="@L["CollectionEnabledHint"]" @bind-Value="edit.CollectionEnabled" />
                     <Checkbox Switch="true" Label="@L["StoreMcpClientLabels"]" Description="@L["StoreMcpClientLabelsHint"]" @bind-Value="edit.StoreMcpClientLabels" />
-                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="s" HelperText="@L["SampleIntervalHint"]" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
+                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="s" HelperText="@L["SampleIntervalHint"]" Id="ms-resource-sample-interval-seconds" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
                 </div>
             </Section>
-            <Section Title="@L["Retention"]" Description="@L["RetentionHint"]">
+            <Section Title="@L["Retention"]" Description="@L["RetentionHint"]" ErrorCount="@ErrorCountFor(RetentionKeys)">
                 <div class="ci-form-grid" style="--ci-min:220px">
-                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="90" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["IndexRunRetention"]" @bind-Value="edit.IndexRunRetentionDays" Min="7" Max="3650" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.IndexRunRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["NotificationRetention"]" @bind-Value="edit.NotificationRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.NotificationRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["QueryTextRetention"]" @bind-Value="edit.QueryTextRetentionDays" Min="1" Max="365" Suffix="@L["DaysUnit"]" Error="@ErrorFor(nameof(MonitoringSettings.QueryTextRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="90" Suffix="@L["DaysUnit"]" Id="ms-raw-metrics-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["IndexRunRetention"]" @bind-Value="edit.IndexRunRetentionDays" Min="7" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-index-run-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.IndexRunRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["NotificationRetention"]" @bind-Value="edit.NotificationRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-notification-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.NotificationRetentionDays))" />
+                    <NumberField TValue="int" Label="@L["QueryTextRetention"]" @bind-Value="edit.QueryTextRetentionDays" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ms-query-text-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.QueryTextRetentionDays))" />
                 </div>
             </Section>
-            <Section Title="@L["AlertThresholds"]" Description="@L["AlertThresholdsHint"]">
+            <Section Title="@L["AlertThresholds"]" Description="@L["AlertThresholdsHint"]" ErrorCount="@ErrorCountFor(ThresholdKeys)">
                 <div class="ci-form-grid" style="--ci-min:220px">
                     <Checkbox Switch="true" Label="@L["AlertsEnabled"]" @bind-Value="edit.AlertsEnabled" />
-                    <NumberField TValue="double" Label="@L["CpuWarning"]" @bind-Value="edit.CpuWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.CpuWarningPercent))" />
-                    <NumberField TValue="double" Label="@L["MemoryWarning"]" @bind-Value="edit.MemoryWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.MemoryWarningPercent))" />
-                    <NumberField TValue="double" Label="@L["DiskFreeWarning"]" @bind-Value="edit.DiskFreeWarningPercent" Min="0" Max="99" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.DiskFreeWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["CpuWarning"]" @bind-Value="edit.CpuWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-cpu-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.CpuWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["MemoryWarning"]" @bind-Value="edit.MemoryWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-memory-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.MemoryWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["DiskFreeWarning"]" @bind-Value="edit.DiskFreeWarningPercent" Min="0" Max="99" Suffix="%" Id="ms-disk-free-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.DiskFreeWarningPercent))" />
                     <Checkbox Switch="true" Label="@L["DiskFreeAllVolumes"]" Description="@L["DiskFreeAllVolumesHint"]" @bind-Value="edit.DiskFreeAllVolumes" />
-                    <NumberField TValue="double" Label="@L["DiskActiveWarning"]" @bind-Value="edit.DiskActiveWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.DiskActiveWarningPercent))" data-testid="disk-active-warning" />
-                    <NumberField TValue="double" Label="@L["NetworkErrorsWarning"]" @bind-Value="edit.NetworkErrorsWarningPerMinute" Min="0" Max="1000000" Suffix="@L["PerMinuteUnit"]" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.NetworkErrorsWarningPerMinute))" />
-                    <NumberField TValue="double" Label="@L["GpuMemoryWarning"]" @bind-Value="edit.GpuMemoryWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.GpuMemoryWarningPercent))" />
-                    <NumberField TValue="double" Label="@L["TemperatureWarning"]" @bind-Value="edit.TemperatureWarningCelsius" Min="0" Max="150" Suffix="°C" HelperText="@L["ZeroIsOff"]" Error="@ErrorFor(nameof(MonitoringSettings.TemperatureWarningCelsius))" />
-                    <NumberField TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
-                    <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
-                    <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
-                    <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
-                    <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="h" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
+                    <NumberField TValue="double" Label="@L["DiskActiveWarning"]" @bind-Value="edit.DiskActiveWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Id="ms-disk-active-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.DiskActiveWarningPercent))" data-testid="disk-active-warning" />
+                    <NumberField TValue="double" Label="@L["NetworkErrorsWarning"]" @bind-Value="edit.NetworkErrorsWarningPerMinute" Min="0" Max="1000000" Suffix="@L["PerMinuteUnit"]" HelperText="@L["ZeroIsOff"]" Id="ms-network-errors-warning-per-minute" Error="@ErrorFor(nameof(MonitoringSettings.NetworkErrorsWarningPerMinute))" />
+                    <NumberField TValue="double" Label="@L["GpuMemoryWarning"]" @bind-Value="edit.GpuMemoryWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Id="ms-gpu-memory-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.GpuMemoryWarningPercent))" />
+                    <NumberField TValue="double" Label="@L["TemperatureWarning"]" @bind-Value="edit.TemperatureWarningCelsius" Min="0" Max="150" Suffix="°C" HelperText="@L["ZeroIsOff"]" Id="ms-temperature-warning-celsius" Error="@ErrorFor(nameof(MonitoringSettings.TemperatureWarningCelsius))" />
+                    <NumberField TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-api-error-rate-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
+                    <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Id="ms-api-error-minimum-requests" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
+                    <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Id="ms-mcp-auth-failure-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
+                    <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="ms" Id="ms-slow-request-warning-ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
+                    <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="h" Id="ms-stale-index-hours" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
                 </div>
             </Section>
             <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">
@@ -170,12 +171,47 @@
         return FieldErrors.Count == 0;
     }
 
+    private static readonly string[] RetentionKeys =
+    [
+        nameof(MonitoringSettings.RawMetricsRetentionDays), nameof(MonitoringSettings.RollupRetentionDays), nameof(MonitoringSettings.IndexRunRetentionDays),
+        nameof(MonitoringSettings.NotificationRetentionDays), nameof(MonitoringSettings.QueryTextRetentionDays),
+    ];
+
+    private static readonly string[] ThresholdKeys =
+    [
+        nameof(MonitoringSettings.CpuWarningPercent), nameof(MonitoringSettings.MemoryWarningPercent), nameof(MonitoringSettings.DiskFreeWarningPercent),
+        nameof(MonitoringSettings.DiskActiveWarningPercent), nameof(MonitoringSettings.NetworkErrorsWarningPerMinute), nameof(MonitoringSettings.GpuMemoryWarningPercent),
+        nameof(MonitoringSettings.TemperatureWarningCelsius), nameof(MonitoringSettings.ApiErrorRateWarningPercent), nameof(MonitoringSettings.ApiErrorMinimumRequests),
+        nameof(MonitoringSettings.McpAuthFailureWarningCount), nameof(MonitoringSettings.SlowRequestWarningMs), nameof(MonitoringSettings.StaleIndexHours),
+    ];
+
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("ResourceSampleIntervalSeconds", L["SampleInterval"], "ms-resource-sample-interval-seconds"),
+        new("RawMetricsRetentionDays", L["RawMetricsRetention"], "ms-raw-metrics-retention-days"),
+        new("RollupRetentionDays", L["RollupRetention"], "ms-rollup-retention-days"),
+        new("IndexRunRetentionDays", L["IndexRunRetention"], "ms-index-run-retention-days"),
+        new("NotificationRetentionDays", L["NotificationRetention"], "ms-notification-retention-days"),
+        new("QueryTextRetentionDays", L["QueryTextRetention"], "ms-query-text-retention-days"),
+        new("CpuWarningPercent", L["CpuWarning"], "ms-cpu-warning-percent"),
+        new("MemoryWarningPercent", L["MemoryWarning"], "ms-memory-warning-percent"),
+        new("DiskFreeWarningPercent", L["DiskFreeWarning"], "ms-disk-free-warning-percent"),
+        new("DiskActiveWarningPercent", L["DiskActiveWarning"], "ms-disk-active-warning-percent"),
+        new("NetworkErrorsWarningPerMinute", L["NetworkErrorsWarning"], "ms-network-errors-warning-per-minute"),
+        new("GpuMemoryWarningPercent", L["GpuMemoryWarning"], "ms-gpu-memory-warning-percent"),
+        new("TemperatureWarningCelsius", L["TemperatureWarning"], "ms-temperature-warning-celsius"),
+        new("ApiErrorRateWarningPercent", L["ApiErrorRateWarning"], "ms-api-error-rate-warning-percent"),
+        new("ApiErrorMinimumRequests", L["ApiErrorMinimumRequests"], "ms-api-error-minimum-requests"),
+        new("McpAuthFailureWarningCount", L["McpAuthFailureWarning"], "ms-mcp-auth-failure-warning-count"),
+        new("SlowRequestWarningMs", L["SlowRequestWarning"], "ms-slow-request-warning-ms"),
+        new("StaleIndexHours", L["StaleIndexHours"], "ms-stale-index-hours"));
+
     private async Task SaveAsync()
     {
         if (edit is null) return;
         if (!ValidateFields(edit))
         {
             Toast.Error(L["ValidationFailedMessage"]);
+            ValidationFailed();
             return;
         }
         saving = true;

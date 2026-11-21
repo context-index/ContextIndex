@@ -3,7 +3,8 @@
 @implements IHandleEvent
 @inject IStringLocalizer<SharedResource> L
 
-<div class="ci-folder @(Folder.Enabled ? "" : "ci-folder-disabled")" data-testid="folder-editor">
+<div class="ci-folder @(Folder.Enabled ? "" : "ci-folder-disabled") @(Errors.Count > 0 ? "ci-folder-invalid" : null)" data-testid="folder-editor"
+     data-invalid="@(Errors.Count > 0 ? "true" : null)" id="@FieldId("folder")">
     <div class="ci-folder-head">
         <span class="ci-folder-kind" aria-hidden="true"><Icon Path="@KindIcon" Size="16" /></span>
         <div class="ci-folder-title">
@@ -29,12 +30,12 @@
     {
         <TextField Immediate="true" @bind-Value="Folder.RemoteUrl" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["RemoteUrl"]"
                    ReadOnly="@(ReadOnly || LocationReadOnly)" Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
-                   Error="@RemoteError" Mono="true" Icon="@Icons.Globe" />
+                   Error="@RemoteError" Mono="true" Icon="@Icons.Globe" Id="@FieldId("RemoteUrl")" />
     }
     else
     {
         <PathInput Label="@L["AbsolutePath"]" Value="@Folder.Path" ValueChanged="PathChanged" OnBlur="CheckNowAsync" State="PathStateNow"
-                   Message="@PathMessage" HelperText="@PathHelperText" Placeholder="@PathPlaceholder" ReadOnly="@(ReadOnly || LocationReadOnly)" Compact="true">
+                   Message="@PathMessage" HelperText="@PathHelperText" Placeholder="@PathPlaceholder" ReadOnly="@(ReadOnly || LocationReadOnly)" Compact="true" Id="@FieldId("Path")">
             <Actions>
                 @if (LocationChecked && liveViolation?.SuggestedEnvironmentVariable is { } env)
                 {
@@ -50,7 +51,7 @@
 
     <div class="ci-form-grid" style="--ci-min:180px">
         <TextField Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" ReadOnly="ReadOnly" MaxLength="63" HelperText="@L["FolderNameHint"]"
-                   Error="@Get("Name")" Required="true" Mono="true" />
+                   Error="@Get("Name")" Required="true" Mono="true" Id="@FieldId("Name")" />
         <Select TValue="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" ReadOnly="ReadOnly">
             <SelectOption Value="SourceKind.Documentation">@L["KindDocumentation"]</SelectOption>
             <SelectOption Value="SourceKind.Code">@L["KindCode"]</SelectOption>
@@ -64,18 +65,18 @@
             <SelectOption Value="GitMode.None">@L["GitModeNone"]</SelectOption>
         </Select>
         <TextField Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" ReadOnly="ReadOnly" Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))"
-                   Placeholder="main" MaxLength="200" Error="@Get("GitRef")" Mono="true" />
+                   Placeholder="main" MaxLength="200" Error="@Get("GitRef")" Mono="true" Id="@FieldId("GitRef")" />
         <Select TValue="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" ReadOnly="ReadOnly" HelperText="@L["ScopeHint"]">
             <SelectOption Value="KnowledgeScope.Local">@L["ScopeLocal"]</SelectOption>
             <SelectOption Value="KnowledgeScope.Approved">@L["ScopeApproved"]</SelectOption>
         </Select>
-        <NumberField TValue="int" @bind-Value="Folder.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" ReadOnly="ReadOnly" Error="@Get("MaxFileSizeKb")" />
+        <NumberField TValue="int" @bind-Value="Folder.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" ReadOnly="ReadOnly" Error="@Get("MaxFileSizeKb")" Id="@FieldId("MaxFileSizeKb")" />
     </div>
 
     <div class="ci-form-grid" style="--ci-min:280px">
         <div class="ci-stack ci-stack-sm">
             <TextField Immediate="true" Value="@extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" ReadOnly="@(ReadOnly || LocationReadOnly)"
-                       Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]" Error="@Get("IncludeExtensions")" Mono="true" />
+                       Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]" Error="@Get("IncludeExtensions")" Mono="true" Id="@FieldId("IncludeExtensions")" />
             @if (Folder.IncludeExtensions.Count > 0)
             {
                 <div class="ci-cluster">
@@ -95,7 +96,7 @@
             <Checkbox @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Disabled="ReadOnly" />
         </div>
         <TextField Immediate="true" Value="@excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/"
-                   HelperText="@L["ExcludePatternsHint"]" Error="@Get("ExcludePatterns")" Mono="true" />
+                   HelperText="@L["ExcludePatternsHint"]" Error="@Get("ExcludePatterns")" Mono="true" Id="@FieldId("ExcludePatterns")" />
     </div>
 
     @foreach (var error in Errors.Where(e => !KnownKeys.Contains(e.Key)))
@@ -170,6 +171,11 @@
     {
         "Name", "Path", "GitRef", "RemoteUrl", "MaxFileSizeKb", "IncludeExtensions", "ExcludePatterns",
     };
+
+    /// <summary>Element id of a field of a folder editor (validation summary links); "folder" is the editor itself.</summary>
+    public static string FieldId(SourceFolder folder, string field) => $"folder-{folder.Id:N}-{field.ToLowerInvariant()}";
+
+    private string FieldId(string field) => FieldId(Folder, field);
 
     /// <summary>Duplicate or nested location relative to the other folders of the project.</summary>
     public sealed record OverlapInfo(PathState State, string Message);
