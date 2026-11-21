@@ -27,7 +27,7 @@ public sealed class PlaywrightFixture : IAsyncLifetime
         catch (PlaywrightException ex)
         {
             UnavailableReason = "Chromium for Playwright is not installed. Build the test project and run " +
-                                "'pwsh tests/ContextIndex.E2ETests/bin/Debug/net10.0/playwright.ps1 install chromium'. Details: " + ex.Message;
+                                "'pwsh tests/ContextIndex.E2ETests/bin/Debug/net11.0/playwright.ps1 install chromium'. Details: " + ex.Message;
         }
     }
 

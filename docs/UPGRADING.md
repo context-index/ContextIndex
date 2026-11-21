@@ -89,6 +89,28 @@ project right away ([ANALYZERS.md](ANALYZERS.md#build-manifests-and-project-stru
 Check first: `contextindex migrate status` shows applied, pending and unknown migrations and project databases with an old schema version
 (exit code 2 for a database from a newer version). Read the release notes ([CHANGELOG.md](../CHANGELOG.md)) for manual steps.
 
+### Runtime: .NET 10 to .NET 11
+
+ContextIndex runs on **.NET 11** (it ran on .NET 10 before). What this means for operators:
+
+- **Release archives** are self-contained: they include the .NET 11 runtime, nothing has to be installed or updated on the machine.
+  Switch folders as usual (below).
+- **Builds from source** (`dotnet publish`, framework-dependent) need the ASP.NET Core 11 runtime; building needs the .NET 11 SDK.
+- **Container image:** the base image changes from `mcr.microsoft.com/dotnet/aspnet:10.0` (Ubuntu 24.04) to
+  `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), pinned by digest. The image still runs as the non-root `app` user (UID 1654),
+  listens on port 8080 and keeps its data in `/data`; volumes and `.env` files need no change. Images that extend ours with their own
+  `apt-get install` lines now get Ubuntu 26.04 packages.
+- **Databases:** the runtime change itself changes no schema. EF Core 11 generates the same SQL for every released migration
+  (`MigrationHistoryTests`) and the model has no pending changes for either provider; the normal upgrade rules above apply. New
+  history rows record EF Core version `11.0.0`; on a new PostgreSQL database the history table is created by a guarded `DO` block
+  (Npgsql 11) - existing databases already have the table.
+- **Plugins** built for .NET 10 (`net10.0`) keep loading ([PLUGIN-SDK.md](PLUGIN-SDK.md#target-frameworks)).
+- **Support lifecycle:** .NET 11 is a Standard Term Support (STS) release, .NET 10 a Long Term Support (LTS) release. Microsoft supports
+  STS releases for two years and LTS releases for three, so both end on the same day, **November 14, 2028**
+  ([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). The archives of a release are built with the
+  newest .NET 11 servicing SDK of that day, and the image's pinned base digest follows reviewed Dependabot updates; update ContextIndex
+  to receive later runtime security fixes.
+
 ### Direct installation (SQLite)
 
 1. Stop the service (web host and any `contextindex mcp` / CLI processes on the same data directory).
@@ -190,7 +212,10 @@ project database), restore `keys/` and `database.json` if needed, then start the
 - **Management database:** add an EF Core migration for **both** providers (`dotnet ef migrations add <Name>` with the design-time factories
   in `ContextIndex.Infrastructure.Sqlite` and `ContextIndex.Infrastructure.PostgreSql`). Never edit, rename, reorder or delete a released
   migration: `MigrationHistoryTests` compares every migration's SQL with `tests/ContextIndex.IntegrationTests/TestData/migration-history.json`.
-  Record the new migration once with `CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1` and commit the file. Migrations must not reference code
+  Record the new migration once with `CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1` and commit the file. EF Core's own bookkeeping is not
+  part of the comparison - the script that creates `__EFMigrationsHistory` and the EF Core version in the history row are normalized to
+  the form the entries were recorded with (EF Core 10.0.15) - so an EF Core update leaves the entries valid while any change to a
+  migration's SQL still fails the test. Migrations must not reference code
   that can change later (copy SQL into the migration, as `KnowledgeSchemaV1` does).
 - Prefer additive, backward-compatible changes (new tables/nullable columns) so a rolling update and a quick rollback by backup stay possible;
   data migrations must be idempotent and must not depend on the current EF model.

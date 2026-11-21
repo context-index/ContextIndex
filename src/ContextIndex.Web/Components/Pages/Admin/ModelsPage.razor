@@ -467,7 +467,9 @@
             overviewLoading = false;
         }
         // Also when called from the projects panel's callbacks (they re-render only the panel, not this page).
+#pragma warning disable BL0012
         StateHasChanged();
+#pragma warning restore BL0012
     }
 
     private Task<ProjectEmbeddingChangePreview> PreviewChangeAsync(ProjectEmbeddingChangeRequest request) =>

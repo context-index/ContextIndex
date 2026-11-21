@@ -22,11 +22,11 @@ elif [ -d "$e2e" ]; then
   else browsers="$HOME/.cache/ms-playwright"; fi
   if ! ls -d "$browsers"/chromium* >/dev/null 2>&1; then
     echo "Playwright browsers are not installed ($browsers). Install them once with:" >&2
-    echo "  pwsh $e2e/bin/Release/net10.0/playwright.ps1 install --with-deps chromium" >&2
+    echo "  pwsh $e2e/bin/Release/net11.0/playwright.ps1 install --with-deps chromium" >&2
     echo "or set CONTEXTINDEX_SKIP_E2E=1 to skip the browser tests." >&2
     exit 1
   fi
   dotnet test --project "$e2e" -c Release --no-build \
-    || { echo "E2E tests failed: screenshots and traces in $e2e/bin/Release/net10.0/playwright-artifacts" >&2; exit 1; }
+    || { echo "E2E tests failed: screenshots and traces in $e2e/bin/Release/net11.0/playwright-artifacts" >&2; exit 1; }
 fi
 echo "All automated checks passed."

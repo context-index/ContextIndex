@@ -5,11 +5,23 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace ContextIndex.Web.Security;
 
-/// <summary>The signed-in user's permissions for the current Blazor circuit.</summary>
-public sealed class UiSession(AuthenticationStateProvider authentication, IAccessScopeResolver resolver)
+/// <summary>
+/// The signed-in user's permissions for the current Blazor circuit. The resolved scope is cached briefly and dropped when the circuit's
+/// authentication state changes (the revalidating provider signs a circuit out after a password reset, role change or disable).
+/// </summary>
+public sealed class UiSession : IDisposable
 {
+    private readonly AuthenticationStateProvider authentication;
+    private readonly IAccessScopeResolver resolver;
     private AccessScope? scope;
     private DateTimeOffset resolvedAt;
+
+    public UiSession(AuthenticationStateProvider authentication, IAccessScopeResolver resolver)
+    {
+        this.authentication = authentication;
+        this.resolver = resolver;
+        authentication.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
 
     public async Task<AccessScope> GetScopeAsync(CancellationToken cancellationToken = default)
     {
@@ -21,6 +33,10 @@ public sealed class UiSession(AuthenticationStateProvider authentication, IAcces
     }
 
     public void Invalidate() => scope = null;
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => Invalidate();
+
+    public void Dispose() => authentication.AuthenticationStateChanged -= OnAuthenticationStateChanged;
 }
 
 /// <summary>Remote MCP (Streamable HTTP): the caller is the authenticated principal of the HTTP request.</summary>
