@@ -24,7 +24,7 @@ public sealed class ChatConsentTests(AssistantServerFixture fixture, PlaywrightF
     private async Task StartGeneralAsync()
     {
         await GotoAsync("/chat");
-        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeChatBackend.Model);
+        await ChooseModelAsync(FakeChatBackend.Model);
         var general = Page.GetByTestId("chat-mode-general");
         if (await general.GetAttributeAsync("aria-pressed") != "true") await general.ClickAsync();
         await Expect(general).ToHaveAttributeAsync("aria-pressed", "true");

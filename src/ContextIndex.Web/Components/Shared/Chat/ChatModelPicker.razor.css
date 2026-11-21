@@ -1,0 +1,162 @@
+/* The chat composer's model picker: a compact button and a listbox that opens upwards (a bottom sheet on phones). */
+.ci-mp { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+.ci-mp ::deep .ci-mp-trigger-tip { min-width: 0; max-width: 100%; }
+.ci-mp ::deep .ci-mp-trigger-tip > .ci-tooltip-anchor { min-width: 0; max-width: 100%; }
+/* The summary tooltip of the button: on keyboard focus only (hovering an icon shows that icon's tooltip), never while the list is open.
+   The tooltips inside the button show only for their own icon (the wrapper's hover would otherwise show them all). */
+.ci-mp ::deep .ci-mp-trigger-tip:hover > .ci-tooltip-bubble,
+.ci-mp ::deep .ci-mp-trigger .ci-tooltip-bubble { opacity: 0 !important; visibility: hidden !important; }
+.ci-mp ::deep .ci-mp-trigger .ci-tooltip:hover > .ci-tooltip-bubble,
+.ci-mp ::deep .ci-mp-trigger-tip:has(.ci-mp-trigger:focus-visible) > .ci-tooltip-bubble { opacity: 1 !important; visibility: visible !important; }
+.ci-mp.is-open ::deep .ci-mp-trigger-tip > .ci-tooltip-bubble,
+.ci-mp.is-open ::deep .ci-mp-trigger .ci-tooltip-bubble { opacity: 0 !important; visibility: hidden !important; }
+/* Bubbles align with the edge of their icon so they stay inside the list and the viewport. */
+.ci-mp ::deep .ci-mp-trigger-tip > .ci-tooltip-bubble,
+.ci-mp ::deep .ci-mp-icons .ci-tooltip-bubble,
+.ci-mp ::deep .ci-mp-trigger .ci-tooltip-bubble { left: auto !important; inset-inline-end: 0; transform: none !important; }
+.ci-mp ::deep .ci-mp-tip-start .ci-tooltip-bubble { left: auto !important; inset-inline-start: 0; inset-inline-end: auto; transform: none !important; }
+
+.ci-mp-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    min-width: 0;
+    max-width: clamp(180px, 30vw, 320px);
+    padding: 0 8px 0 10px;
+    padding-inline: 10px 8px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-control-border);
+    background: var(--ci-surface);
+    color: var(--ci-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--ci-duration) var(--ci-ease), background-color var(--ci-duration) var(--ci-ease);
+}
+.ci-mp-trigger:hover:not(:disabled) { border-color: var(--ci-border-strong); background: var(--ci-hover); }
+.ci-mp-trigger:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+.ci-mp-trigger[aria-expanded="true"] { border-color: var(--ci-accent); }
+.ci-mp-trigger:disabled { opacity: .55; cursor: not-allowed; }
+.ci-mp-trigger-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-mp-trigger ::deep .ci-mp-chevron { flex: none; color: var(--ci-text-muted); }
+.ci-mp-trigger ::deep .ci-tooltip, .ci-mp-trigger ::deep .ci-model-icons { flex: none; }
+
+/* State dot: shape and color (loaded filled green, loading amber ring pulsing, not loaded hollow grey, failed red with a bar, endpoint blue square). */
+.ci-mp-dot {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 2px solid var(--ci-text-dim);
+    background: transparent;
+}
+.ci-mp-dot[data-dot="loaded"] { border-color: var(--ci-success); background: var(--ci-success); }
+.ci-mp-dot[data-dot="loading"] { border-color: var(--ci-warning); background: linear-gradient(90deg, var(--ci-warning) 50%, transparent 50%); animation: ci-mp-pulse 1.4s ease-in-out infinite; }
+.ci-mp-dot[data-dot="failed"] { border-color: var(--ci-error); background: var(--ci-error); border-radius: 2px; transform: rotate(45deg); width: 8px; height: 8px; }
+.ci-mp-dot[data-dot="endpoint"] { border-color: var(--ci-info); background: var(--ci-info); border-radius: 2px; }
+@keyframes ci-mp-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--ci-warning-soft); } 50% { box-shadow: 0 0 0 4px var(--ci-warning-soft); } }
+@media (prefers-reduced-motion: reduce) { .ci-mp-dot[data-dot="loading"] { animation: none; } }
+
+/* Live chat slots: pips (busy filled), "free/total", the queue; green free, amber the last free chat, red full, amber the server limit. */
+.ci-mp-slots { display: inline-flex; align-items: center; gap: 3px; flex: none; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ci-success-text); direction: ltr; }
+.ci-mp-slots[data-slots="last"], .ci-mp-slots[data-slots="server-full"] { color: var(--ci-warning-text); }
+.ci-mp-slots[data-slots="full"] { color: var(--ci-error-text); }
+.ci-mp-pips { display: inline-flex; gap: 2px; }
+.ci-mp-pip { width: 4px; height: 10px; border-radius: 1.5px; box-sizing: border-box; border: 1px solid currentColor; }
+.ci-mp-pip.is-busy { background: currentColor; }
+.ci-mp-queue { font-weight: 600; }
+
+/* The popup: above the button, aligned to its end. */
+.ci-mp-popover {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    inset-inline-end: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    width: min(400px, calc(100vw - 24px));
+    max-height: min(70vh, 520px);
+    border-radius: var(--ci-radius-lg, 12px);
+    border: 1px solid var(--ci-border-strong);
+    background: var(--ci-surface);
+    box-shadow: var(--ci-shadow-overlay);
+}
+.ci-mp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 7px; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-mp-heading { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--ci-text-muted); }
+.ci-mp-head ::deep .ci-mp-close { display: none; }
+.ci-mp-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 5px; outline: none; }
+.ci-mp-list:focus-visible { box-shadow: inset 0 0 0 2px var(--ci-accent); border-radius: var(--ci-radius-md); }
+
+.ci-mp-option {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16px 12px minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 7px;
+    padding: 8px 8px;
+    border-radius: var(--ci-radius-md);
+    color: var(--ci-text);
+    cursor: pointer;
+}
+.ci-mp-option > * { min-width: 0; }
+.ci-mp-option:hover { background: var(--ci-hover); }
+.ci-mp-option.is-active { background: var(--ci-selected); box-shadow: inset 0 0 0 1px var(--ci-border-strong); }
+.ci-mp-option.is-selected .ci-mp-name { font-weight: 600; color: var(--ci-text-strong); }
+.ci-mp-option[aria-disabled="true"] { cursor: not-allowed; color: var(--ci-text-muted); }
+.ci-mp-option[aria-disabled="true"] .ci-mp-name { text-decoration: line-through; text-decoration-color: var(--ci-text-dim); }
+.ci-mp-check { display: inline-grid; place-items: center; height: 18px; color: var(--ci-accent-text); }
+.ci-mp-option ::deep .ci-mp-tip { height: 18px; align-items: center; }
+.ci-mp-main { display: flex; flex-direction: column; gap: 2px; }
+.ci-mp-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 18px; }
+.ci-mp-name { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 500; line-height: 1.35; }
+.ci-mp-title ::deep .ci-mp-default { font-size: 10.5px; }
+.ci-mp-secondary { font-size: 11.5px; color: var(--ci-text-muted); line-height: 1.35; }
+/* The active row spells out its state, slots and capabilities (also its accessible description); other rows keep the short line. */
+.ci-mp-detail { display: none; font-size: 11.5px; line-height: 1.45; color: var(--ci-text-2); }
+.ci-mp-option.is-active .ci-mp-detail { display: block; }
+.ci-mp-option.is-active .ci-mp-secondary { display: none; }
+.ci-mp-icons { display: inline-flex; align-items: center; gap: 4px; min-height: 18px; }
+
+.ci-mp-suggest {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 5px 5px;
+    padding: 8px 10px;
+    border-radius: var(--ci-radius-md);
+    border: 1px dashed var(--ci-success-border);
+    background: var(--ci-success-soft);
+    color: var(--ci-success-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+}
+.ci-mp-suggest:hover { border-style: solid; }
+.ci-mp-suggest:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+
+/* Phones: the button shrinks, the list is a full-width sheet at the bottom with a close button. */
+@media (max-width: 719.98px) {
+    .ci-mp-trigger { max-width: 168px; }
+    .ci-mp-popover {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 75vh;
+        border-radius: 16px 16px 0 0;
+        border-bottom: 0;
+        padding-bottom: env(safe-area-inset-bottom, 0);
+        z-index: 120;
+    }
+    .ci-mp.is-open::before { content: ""; position: fixed; inset: 0; z-index: 119; background: rgba(0, 0, 0, .35); }
+    .ci-mp-head { padding: 8px 8px 8px 14px; padding-inline: 14px 8px; }
+    .ci-mp-heading { font-size: 13px; color: var(--ci-text); }
+    .ci-mp-head ::deep .ci-mp-close { display: inline-flex; }
+    .ci-mp-option { padding: 10px; }
+}

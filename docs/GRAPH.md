@@ -9,10 +9,18 @@ file and lines it was found in. The absence of an edge does not prove the absenc
 
 | View | Route | Content |
 |---|---|---|
-| Architecture map | `/graph/architecture` | Projects → modules (top-level folders) → components: applications, modules, services, background workers, API controllers with their endpoints, entry points, data access (DbContexts, repositories), database objects, features. Edges summarize the relations of the components' members (method calls, mappings, reads/writes); `crossBoundary` marks communication between modules or projects. |
+| Architecture map | `/graph/architecture` | Projects → modules (top-level folders) → components: applications, modules (including the sub-projects, solutions and workspaces found in build manifests, with their `depends_on` edges, role certainty *verified*), services, background workers, API controllers with their endpoints, entry points, data access (DbContexts, repositories), database objects, features. Edges summarize the relations of the components' members (method calls, mappings, reads/writes); `crossBoundary` marks communication between modules or projects. |
 | File graph | `/graph/files` | One project's source folders and directories (groups), files, and file-level dependencies derived from the relations of the entities each file defines (imports, references, calls, inheritance, EF mappings, documentation links), plus the database objects files read, write or map to. Focusing a file adds its outgoing and incoming dependencies, including relations from linked projects. Source folders show the Git mode, ref, branch and commit of the last index run; files carry branch, commit and the uncommitted flag. |
 | Knowledge graph | `/graph/knowledge` | The neighbourhood of one entity (features, documents, classes, methods, services, tables, columns, foreign keys, triggers, procedures, endpoints, diagrams) up to a depth, in both or one direction; *include structure* also follows containment (table → columns, class → members). |
 | Cross-project map | `/graph/cross-project` | One node per readable project with its database (`sqlite`, `postgresql`, `shared-*`), the project links configured by administrators (dotted, *declared*), and the relations the linker resolved from one project into another, aggregated per project pair. Expanding a project lists those relations entity by entity. |
+
+## Sub-projects
+
+Build manifests (solutions, project and package files) add one `module` entity per sub-project, solution and workspace, `contains`
+relations from solutions/workspaces to their members, `depends_on` between sub-projects and `references` to external
+`package:{ecosystem}/{name}` keys (see [ANALYZERS.md](ANALYZERS.md#build-manifests-and-project-structure) for keys and properties).
+Every indexed file belongs to the sub-project whose `directory` property is its deepest ancestor, which answers "which project contains
+file X". The compact form of this part of the graph is MCP `get_project_structure` and the *Structure* section of the project page.
 
 ## Evidence and certainty
 

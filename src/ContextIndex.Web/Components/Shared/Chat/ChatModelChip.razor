@@ -1,11 +1,12 @@
 @using ContextIndex.Modules.Chat
 @inject IStringLocalizer<SharedResource> L
-@* The conversation's model under the composer with what it can do (information, never an action), and - while Think is on for a model that
-   thinks only on request - the note that answers take longer. *@
-<span class="ci-chat-model-chip" data-testid="chat-model-chip" title="@Model.Ref">
+@* The conversation's model under the composer: its name and what it can do as icons (ModelCapabilityIcons: the lightbulb filled while it
+   thinks, outline while Think is off, none when it cannot think; the wrench for the project tools; tooltips and aria-labels carry the words).
+   Information, never an action. While Think is on for a model that thinks only on request, the note that answers take longer. *@
+<span class="ci-chat-model-chip" data-testid="chat-model-chip">
     <AssistantMark Size="16" Simplified="true" />
-    <span class="ci-chat-model-chip-name">@Model.DisplayName</span>
-    <ModelCapabilityBadges Reasoning="Model.Reasoning" ReasoningSwitch="Model.ReasoningSwitch" Tools="Model.Tools" HideTools="true" />
+    <span class="ci-chat-model-chip-name" title="@Model.Ref">@Model.DisplayName</span>
+    <ModelCapabilityIcons Reasoning="Model.Reasoning" ReasoningSwitch="Model.ReasoningSwitch" Tools="Model.Tools" ThinkOn="ThinkOn" Size="13" />
 </span>
 @if (ThinkOn && Model is { Reasoning: true, ReasoningSwitch: true })
 {

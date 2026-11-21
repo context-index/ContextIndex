@@ -32,7 +32,8 @@ public sealed class ProjectInfoService(IProjectsDb projectsDb, IIndexingDb index
         if (project is null || !scope.CanRead(project.Id)) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
         var stats = (await reader.GetStatisticsAsync([project.Id], cancellationToken)).FirstOrDefault();
         var lastRun = (await LastRunsAsync([project.Id], cancellationToken)).GetValueOrDefault(project.Id);
-        return await MapAsync(scope, project, stats, lastRun, true, cancellationToken);
+        var information = await MapAsync(scope, project, stats, lastRun, true, cancellationToken);
+        return information with { SubProjects = await ProjectStructureService.SummaryAsync(reader, project.Id, cancellationToken) };
     }
 
     private async Task<Dictionary<string, IndexRun>> LastRunsAsync(IReadOnlyList<string> ids, CancellationToken cancellationToken)

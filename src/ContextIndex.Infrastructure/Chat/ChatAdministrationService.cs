@@ -51,6 +51,22 @@ public sealed record ChatModelsOverview
     public AccelerationStatus? Acceleration { get; init; }
     /// <summary>The live state of every model the runtime knows (the model lists show it; others are not loaded).</summary>
     public IReadOnlyDictionary<string, ModelLoadState> ModelStates { get; init; } = new Dictionary<string, ModelLoadState>();
+    /// <summary>The placement strategies of the active model-placement plugins (the per-model settings offer them).</summary>
+    public IReadOnlyList<PlacementStrategyView> PlacementStrategies { get; init; } = [];
+}
+
+/// <summary>A plugin's placement strategy as the per-model settings show it: its typed settings fields and the plugin's license state.</summary>
+public sealed record PlacementStrategyView
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string PluginId { get; init; }
+    public required string PluginName { get; init; }
+    public IReadOnlyList<ContextIndex.Core.Plugins.PlacementSettingField> Settings { get; init; } = [];
+    /// <summary>The plugin checks a license.</summary>
+    public bool Licensed { get; init; }
+    /// <summary>The latest license state it reported (<see cref="ContextIndex.Core.Plugins.PluginLicenseStates"/>), null when none.</summary>
+    public string? LicenseState { get; init; }
 }
 
 /// <summary>An administrator's eject (<c>POST /api/v1/admin/chat/runtime/eject</c>).</summary>
@@ -126,7 +142,84 @@ public sealed class ChatAdministrationService(
             HasHuggingFaceToken = await secrets.HasAsync(ChatSecrets.HuggingFaceToken, cancellationToken),
             HasOpenAiApiKey = await secrets.HasAsync(ChatSecrets.OpenAiApiKey, cancellationToken),
             ModelsDirectory = store.ModelsDirectory, AvailableMemoryBytes = available, ProcessorCount = Environment.ProcessorCount,
-            Acceleration = acceleration, ModelStates = runtime.ModelStates(),
+            Acceleration = acceleration, ModelStates = runtime.ModelStates(), PlacementStrategies = Strategies(),
+        };
+    }
+
+    /// <summary>The strategies of the active placement plugins (plugin code is guarded: a faulty one is left out).</summary>
+    private IReadOnlyList<PlacementStrategyView> Strategies()
+    {
+        var views = new List<PlacementStrategyView>();
+        foreach (var registration in runtime.PlacementStrategies)
+        {
+            try
+            {
+                views.Add(new PlacementStrategyView
+                {
+                    Id = registration.Strategy.Id, Name = registration.Strategy.DisplayName, PluginId = registration.PluginId, PluginName = registration.PluginName,
+                    Settings = registration.Strategy.SettingsSchema ?? [], Licensed = registration.Licensed, LicenseState = registration.License()?.State,
+                });
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // A strategy whose metadata throws is not offered; the models using it fall back to automatic placement.
+            }
+        }
+        return views;
+    }
+
+    /// <summary>
+    /// The per-model device and placement settings against what is installed: a placement strategy must be offered by an active plugin (an
+    /// existing setting for a missing plugin is kept - the runtime falls back and says why), and its values must match its settings schema.
+    /// </summary>
+    private async Task ValidatePlacementAsync(ChatSettings next, ChatSettings previous, CancellationToken cancellationToken)
+    {
+        var strategies = Strategies();
+        var devices = (runtime.Backends.OfType<IAcceleratedBackend>().FirstOrDefault() is { } accelerated
+            ? await DevicesOfAsync(accelerated, next, cancellationToken) : []).Select(d => d.StableId).ToHashSet(StringComparer.Ordinal);
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var (reference, own) in next.Runtime.Models)
+        {
+            if (own.PlacementStrategy is not { } id || id == ResolvedPlacement.CoreStrategyId) continue;
+            var strategy = strategies.FirstOrDefault(s => s.Id == id);
+            if (strategy is null)
+            {
+                if (previous.Runtime.For(reference).PlacementStrategy != id)
+                    errors[$"Runtime.Models[{reference}].PlacementStrategy"] = [ServiceMessages.ChatPlacementStrategyInvalid];
+                continue;
+            }
+            foreach (var (key, problem) in ContextIndex.Core.Plugins.PlacementPlanValidator.ValidateSettings(strategy.Settings, own.PlacementSettings, devices))
+                errors[$"Runtime.Models[{reference}].PlacementSettings.{key}"] = [ServiceMessages.Format(ServiceMessages.ChatPlacementSettingInvalid, problem)];
+        }
+        if (errors.Count > 0) throw new ValidationException(errors);
+    }
+
+    /// <summary>The probed GPUs (no new probe: the settings page probed them when it was opened).</summary>
+    private static async Task<IReadOnlyList<GpuDevice>> DevicesOfAsync(IAcceleratedBackend accelerated, ChatSettings settings, CancellationToken cancellationToken)
+    {
+        try { return (await accelerated.DescribeAccelerationAsync(settings, null, false, cancellationToken)).Devices; }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { return []; }
+    }
+
+    /// <summary>Audits every change of a model's device pin or placement strategy on its own (besides the settings change).</summary>
+    private async Task AuditPlacementAsync(AccessScope scope, ChatSettings previous, ChatSettings next)
+    {
+        foreach (var reference in previous.Runtime.Models.Keys.Concat(next.Runtime.Models.Keys).Distinct(StringComparer.Ordinal))
+        {
+            var before = previous.Runtime.For(reference);
+            var after = next.Runtime.For(reference);
+            if (before.Device != after.Device)
+                await AuditAsync(scope, "chat.model-device-pinned", reference,
+                    $"{PinText(before)} -> {PinText(after)}; takes effect at the next load (Reload applies it now)");
+            if (before.PlacementStrategy != after.PlacementStrategy)
+                await AuditAsync(scope, "chat.model-placement-strategy", reference, $"{before.PlacementStrategy ?? "automatic"} -> {after.PlacementStrategy ?? "automatic"}");
+        }
+
+        static string PinText(ModelRuntimeOverride own) => own.Device switch
+        {
+            null => "automatic",
+            ModelDevicePins.Cpu => "CPU only",
+            var pin => $"{own.DeviceName ?? ModelDevicePins.DeviceIdOf(pin)} ({ModelDevicePins.DeviceIdOf(pin)})",
         };
     }
 
@@ -226,8 +319,10 @@ public sealed class ChatAdministrationService(
         };
         next.Validate();
         ValidateMemory(next);
+        await ValidatePlacementAsync(next, previous, cancellationToken);
         await settings.SaveAsync(next, scope.DisplayName, scope.UserId, cancellationToken);
         var saved = await settings.GetAsync(cancellationToken);
+        await AuditPlacementAsync(scope, previous, saved);
         // New limits apply at once (waiting questions may start); models loaded with other settings are loaded again when next idle.
         runtime.Apply(saved);
         // The models are released when the chat is switched off.

@@ -15,10 +15,15 @@
 .ci-rts-model > .ci-cluster { grid-column: 2; }
 .ci-rts-model-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .ci-rts-model-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; align-items: end; }
+/* Device and placement: wider fields (GPU names), in the fields column. */
+.ci-rts-model > .ci-rts-model-placement { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.ci-rts-plugin-devices { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ci-rts-plugin-devices legend { padding: 0; margin-bottom: 4px; color: var(--ci-text-2); }
 
 @media (max-width: 719.98px) {
     .ci-rts-schedule-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .ci-rts-schedule-row ::deep .ci-rts-name { grid-column: 1 / -1; }
     .ci-rts-model { grid-template-columns: minmax(0, 1fr); }
     .ci-rts-model > .ci-cluster { grid-column: 1; }
+    .ci-rts-model > .ci-rts-model-placement { grid-column: 1; }
 }

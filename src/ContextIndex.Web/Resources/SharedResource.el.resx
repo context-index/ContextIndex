@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Ο χρήστης δεν βρέθηκε.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να διαχειρίζονται τις ειδοποιήσεις.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Αναζητήθηκε η δομή του {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Δομή</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Υποέργα που βρέθηκαν στα ευρετηριασμένα αρχεία build (λύσεις, αρχεία έργων και πακέτων) και οι μεταξύ τους εξαρτήσεις.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της δομής.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Δεν βρέθηκαν υποέργα: δεν υπάρχουν ευρετηριασμένα αρχεία λύσης, έργου ή πακέτου για αυτό το έργο.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} υποέργα · {1} σημεία εισόδου · {2} έργα δοκιμών</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Χάρτης αρχιτεκτονικής</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Λύση</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Χώρος εργασίας</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} μέλη</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} αρχεία</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Εξαρτάται από</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Εμφάνιση όλων ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Κονσόλα</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Επιφάνεια εργασίας</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Κεντρικός υπολογιστής εφαρμογής</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Δοκιμές</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Βιβλιοθήκη</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Υποστηριζόμενες γλώσσες</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Όλες οι γλώσσες που αναγνωρίζει το ContextIndex και πόσο βαθιά τις αναλύει. Ποιοι τύποι αρχείων ευρετηριάζονται ορίζεται στις ρυθμίσεις:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
@@ -4175,6 +4197,85 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Επιλέξτε μοντέλο</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Ακολουθεί το προεπιλεγμένο μοντέλο</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Φορτωμένο σε {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Φορτωμένο στη CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Φορτωμένο</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Αποφόρτωση…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Απέτυχε: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Εκτελείται σε εξωτερικό endpoint ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Μη φορτωμένο — φορτώνεται αυτόματα όταν στείλετε</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Μη φορτωμένο — η αυτόματη φόρτωση είναι απενεργοποιημένη</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>περίπου {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 συνομιλία τη φορά</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} συνομιλίες ταυτόχρονα μόλις φορτωθεί</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Φορτώνεται πρώτα (περίπου {0} δ) και μετά απαντά</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Φορτώνεται πρώτα και μετά απαντά</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Πρέπει πρώτα να το φορτώσει ένας διαχειριστής</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Οι απαντήσεις ξεκινούν μόλις ολοκληρωθεί η φόρτωση</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Αποφορτώνεται — μια ερώτηση θα περίμενε</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Απασχολημένο (1 συνομιλία τη φορά) — θα περιμένατε (θέση {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Απασχολημένο (1 συνομιλία τη φορά) — θα περιμένατε ({0} σε αναμονή, θέση {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>Και οι {0} συνομιλίες απασχολημένες — θα περιμένατε (θέση {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>Και οι {0} συνομιλίες απασχολημένες — θα περιμένατε ({1} σε αναμονή, θέση {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>Το όριο του διακομιστή των {0} ταυτόχρονων απαντήσεων συμπληρώθηκε — θα περιμένατε</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 από {0} συνομιλίες ελεύθερη — η τελευταία, οι απαντήσεις ξεκινούν αμέσως</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Ελεύθερο — οι απαντήσεις ξεκινούν αμέσως (1 συνομιλία τη φορά)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} από {1} συνομιλίες ελεύθερες — οι απαντήσεις ξεκινούν αμέσως</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Σκέφτεται πάντα</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Μπορεί να χρησιμοποιεί δεδομένα του έργου</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Μη διαθέσιμο</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Ελεύθερο τώρα: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Αυτό το μοντέλο απαντά αμέσως — μεταβείτε σε αυτό</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Σκέφτεται βήμα προς βήμα — η Σκέψη είναι ενεργή</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Μπορεί να σκεφτεί βήμα προς βήμα — η Σκέψη είναι ανενεργή</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Δεν σκέφτεται βήμα προς βήμα</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Αυτόματα (γενική επιλογή)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Αυτόματα (CPU: η επιτάχυνση GPU είναι ανενεργή)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Αυτόματα ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>Μόνο CPU</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (δεν εντοπίστηκε)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>Η καρφιτσωμένη GPU {0} δεν εντοπίζεται: το μοντέλο χρησιμοποιεί αυτόματη τοποθέτηση μέχρι να επανέλθει.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>Το μοντέλο εκτελείται πάντα στη CPU, ακόμη κι αν υπάρχει διαθέσιμη GPU.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>Καρφιτσώνεται με την ταυτότητα της GPU, όχι με τη θέση της: παραμένει μετά από ενημερώσεις οδηγών. Ισχύει από την επόμενη φόρτωση.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>Πού εκτελείται αυτό το μοντέλο. Το αυτόματο ακολουθεί τη ρύθμιση GPU παραπάνω.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>Τοποθέτηση</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>Αυτόματα (ενσωματωμένη)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (μη διαθέσιμο)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>Η τοποθέτηση {0} δεν είναι διαθέσιμη (το πρόσθετο λείπει ή είναι ανενεργό): χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>Το πρόσθετο αναφέρει την άδειά του ως {0}: χρησιμοποιείται αυτόματη τοποθέτηση μέχρι να γίνει έγκυρη.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>Τα πρόσθετα τοποθέτησης μπορούν να μοιράσουν ένα μοντέλο σε GPU ή να εκτελούν αντίγραφα.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>Αυτό το μοντέλο έχει δική του ρύθμιση συσκευής.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>Καρφιτσωμένο: CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>Καρφιτσωμένο: {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>Τοποθέτηση: {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>Αλλαγή τοποθέτησης</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>Καρφιτσωμένο στη {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα: {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>Αλλαγή συσκευής</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>καρφιτσωμένο</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>Στιγμιότυπα ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} από {1} συνομιλίες</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % των ερωτήσεων</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} tokens/δ</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>Το πρόσθετο {0} δεν είναι διαθέσιμο: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>Το πρόσθετο {0} δεν έχει άδεια: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>Το πρόσθετο {0} απέτυχε: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>Το πρόσθετο {0} δεν απάντησε εγκαίρως: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>Το πρόσθετο {0} επέστρεψε μη έγκυρη τοποθέτηση: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>Η τοποθέτηση του πρόσθετου {0} δεν φορτώθηκε: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>Το πρόσθετο τοποθέτησης δεν χρησιμοποιήθηκε: αυτόματη τοποθέτηση</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>Η καρφιτσωμένη συσκευή δεν χρησιμοποιήθηκε: αυτόματη τοποθέτηση</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>Καρφιτσωμένο στη CPU στις ρυθμίσεις του μοντέλου.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>Επιλέξτε Αυτόματα, Μόνο CPU ή μια GPU που εντοπίστηκε.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Άγνωστη στρατηγική τοποθέτησης: επιλέξτε Αυτόματα ή μια στρατηγική ενεργού πρόσθετου model-placement.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Οι ρυθμίσεις τοποθέτησης δεν είναι έγκυρες: έως 16 τιμές έως 500 χαρακτήρων με κλειδιά a-z, 0-9, '.', '_' ή '-'.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Μη έγκυρη τιμή: {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 έτος</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Προσαρμοσμένο</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</value></data>

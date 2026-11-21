@@ -28,6 +28,11 @@ public sealed record PluginManifest
     public string? Url { get; init; }
     /// <summary>Plugin API version the plugin was built for (<see cref="PluginSdk.ApiVersion"/> of its SDK).</summary>
     public int PluginApiVersion { get; init; }
+    /// <summary>
+    /// The additive revision of the plugin API the plugin needs (<see cref="PluginSdk.ApiMinorVersion"/>; 0 when omitted). Capabilities added
+    /// in a revision require it (<see cref="PluginCapabilities.MinorVersionOf"/>).
+    /// </summary>
+    public int PluginApiMinorVersion { get; init; }
     /// <summary>Version of the SDK package it was built with (informational).</summary>
     public string? SdkVersion { get; init; }
     public PluginHostRange? Host { get; init; }
@@ -66,8 +71,13 @@ public static class PluginCapabilities
     public const string FragmentAnalyzer = "fragment-analyzer";
     public const string SourceConnector = "source-connector";
     public const string EmbeddingProvider = "embedding-provider";
+    /// <summary>Strategies for where local chat models run (<see cref="IModelPlacementStrategy"/>; plugin API 1.1).</summary>
+    public const string ModelPlacement = "model-placement";
 
-    public static IReadOnlyList<string> All { get; } = [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider];
+    public static IReadOnlyList<string> All { get; } = [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement];
+
+    /// <summary>The plugin API revision (<see cref="PluginSdk.ApiMinorVersion"/>) that introduced a capability.</summary>
+    public static int MinorVersionOf(string capability) => capability == ModelPlacement ? 1 : 0;
 
     /// <summary>Capabilities that become services at startup: activating or removing them needs a restart.</summary>
     public static bool RequiresRestart(string capability) => capability is SourceConnector or EmbeddingProvider;
@@ -135,6 +145,9 @@ public static partial class PluginManifestReader
             errors.Add($"Unknown capability '{Clip(capability)}' (known: {string.Join(", ", PluginCapabilities.All)}).");
         if (manifest.Capabilities.Any(PluginCapabilities.RequiresRestart) && manifest.Activation?.RequiresRestart != true)
             errors.Add("activation.requiresRestart must be true for source-connector and embedding-provider plugins.");
+        if (manifest.PluginApiMinorVersion < 0) errors.Add("pluginApiMinorVersion must not be negative.");
+        foreach (var capability in manifest.Capabilities.Where(c => PluginCapabilities.All.Contains(c) && PluginCapabilities.MinorVersionOf(c) > manifest.PluginApiMinorVersion))
+            errors.Add($"The capability '{capability}' needs plugin API {manifest.PluginApiVersion}.{PluginCapabilities.MinorVersionOf(capability)}: set pluginApiMinorVersion to {PluginCapabilities.MinorVersionOf(capability)} or higher.");
         foreach (var dependency in manifest.Dependencies)
         {
             if (dependency.Id is null || !IdPattern().IsMatch(dependency.Id)) errors.Add("dependencies[].id must be a plugin id.");
@@ -158,10 +171,19 @@ public static partial class PluginManifestReader
     /// (<c>"0.9.0-beta.2"</c>) is compared with full SemVer precedence against prerelease hosts; development hosts always compare
     /// by MAJOR.MINOR.PATCH (they build the head of their line).
     /// </summary>
-    public static string? CheckCompatibility(PluginManifest manifest, SemanticVersion hostVersion, bool developmentHost, int hostApiVersion)
+    public static string? CheckCompatibility(PluginManifest manifest, SemanticVersion hostVersion, bool developmentHost, int hostApiVersion) =>
+        CheckCompatibility(manifest, hostVersion, developmentHost, hostApiVersion, PluginSdk.ApiMinorVersion);
+
+    /// <summary>
+    /// <see cref="CheckCompatibility(PluginManifest, SemanticVersion, bool, int)"/> against a host that offers the plugin API revision
+    /// <paramref name="hostApiMinorVersion"/>: a plugin that needs a newer revision is refused.
+    /// </summary>
+    public static string? CheckCompatibility(PluginManifest manifest, SemanticVersion hostVersion, bool developmentHost, int hostApiVersion, int hostApiMinorVersion)
     {
         if (manifest.PluginApiVersion != hostApiVersion)
             return $"The plugin was built for plugin API {manifest.PluginApiVersion}; this ContextIndex supports plugin API {hostApiVersion}.";
+        if (manifest.PluginApiMinorVersion > hostApiMinorVersion)
+            return $"The plugin needs plugin API {manifest.PluginApiVersion}.{manifest.PluginApiMinorVersion}; this ContextIndex supports plugin API {hostApiVersion}.{hostApiMinorVersion}.";
         if (manifest.Host?.MinVersion is { } minText && SemanticVersion.TryParse(minText, out var min) && HostFor(min) < min)
             return $"The plugin requires ContextIndex {min} or later (this is {hostVersion}).";
         if (manifest.Host?.MaxVersion is { } maxText && SemanticVersion.TryParse(maxText, out var max) && HostFor(max) >= max)

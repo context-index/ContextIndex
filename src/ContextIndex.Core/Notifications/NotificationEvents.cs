@@ -73,6 +73,9 @@ public sealed record NotificationEvent
     /// <summary>Deduplication key (default: type, project and user). The same key is delivered at most once per deduplication window.</summary>
     public string? DedupKey { get; init; }
 
+    /// <summary>Machine-readable context of the event (AI model events: <c>model</c> and <c>instance</c>); short values, no secrets.</summary>
+    public IReadOnlyDictionary<string, string>? Data { get; init; }
+
     /// <summary>Overrides the configured deduplication window (e.g. a new version is announced once).</summary>
     public TimeSpan? DedupWindow { get; init; }
 

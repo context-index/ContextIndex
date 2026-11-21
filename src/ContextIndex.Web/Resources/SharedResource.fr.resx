@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>L'utilisateur est introuvable.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Seuls les administrateurs peuvent gérer les notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Connectez-vous avec votre compte utilisateur pour gérer vos notifications.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Structure de {0} consultée</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Structure</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Sous-projets trouvés dans les fichiers de build indexés (solutions, fichiers de projet et de paquet) et leurs dépendances.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>La structure n'a pas pu être chargée.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Aucun sous-projet trouvé : aucun fichier de solution, de projet ou de paquet n'est indexé pour ce projet.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} sous-projets · {1} points d'entrée · {2} projets de test</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Carte d'architecture</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Solution</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Espace de travail</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} membres</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} fichiers</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Dépend de</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Tout afficher ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Afficher moins</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Console</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Bureau</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Application</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Hôte d'application</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Tests</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Bibliothèque</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Langages pris en charge</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Tous les langages reconnus par ContextIndex et la profondeur de leur analyse. Les types de fichiers indexés se règlent dans les paramètres :</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Types de fichiers dans les paramètres</value></data>
@@ -4175,6 +4197,85 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Notes de version consultées</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Notes de version consultées : {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notes de version ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Choisir un modèle</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Suit le modèle par défaut</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Chargé sur {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Chargé sur le CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Chargé</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Déchargement…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Échec : {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Échec du chargement</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>S'exécute sur un point de terminaison externe ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Non chargé — se charge automatiquement à l'envoi</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Non chargé — le chargement automatique est désactivé</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>environ {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 conversation à la fois</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} conversations simultanées une fois chargé</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Se charge d'abord (environ {0} s), puis répond</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Se charge d'abord, puis répond</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Un administrateur doit d'abord le charger</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Les réponses commencent une fois le chargement terminé</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Il est en cours de déchargement — une question devrait attendre</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Occupé (1 conversation à la fois) — vous devriez attendre (position {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Occupé (1 conversation à la fois) — vous devriez attendre ({0} en file d'attente, position {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>Les {0} conversations sont occupées — vous devriez attendre (position {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>Les {0} conversations sont occupées — vous devriez attendre ({1} en file d'attente, position {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>La limite du serveur de {0} réponse(s) simultanée(s) est atteinte — vous devriez attendre</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 conversation libre sur {0} — la dernière, les réponses commencent immédiatement</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Libre — les réponses commencent immédiatement (1 conversation à la fois)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} conversations libres sur {1} — les réponses commencent immédiatement</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Réfléchit toujours</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Peut utiliser les données du projet</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Non disponible</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Libre maintenant : {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Ce modèle répond immédiatement — passez à celui-ci</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Réfléchit étape par étape — Réfléchir est activé</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Peut réfléchir étape par étape — Réfléchir est désactivé</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Ne réfléchit pas étape par étape</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>Appareil</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automatique (choix global)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Automatique (CPU : accélération GPU désactivée)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Automatique ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>CPU uniquement</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (non détecté)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>Le GPU épinglé {0} n'est pas détecté : le modèle utilise le placement automatique jusqu'à son retour.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>Le modèle s'exécute toujours sur le CPU, même si un GPU est disponible.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>Épinglé par l'identité du GPU, pas par sa position : il reste épinglé après les mises à jour du pilote. Prend effet au prochain chargement.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>Où ce modèle s'exécute. Automatique suit le réglage GPU ci-dessus.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>Placement</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>Automatique (intégré)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (indisponible)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>Le placement {0} n'est pas disponible (plugin absent ou désactivé) : le placement automatique est utilisé.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>Le plugin signale sa licence comme {0} : le placement automatique est utilisé jusqu'à ce qu'elle soit valide.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>Les plugins de placement peuvent répartir un modèle sur plusieurs GPU ou exécuter des répliques.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>Ce modèle a son propre réglage d'appareil.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>Épinglé : CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>Épinglé : {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>Placement : {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>Modifier le placement</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>Épinglé sur {0}, mais il est inutilisable pour le moment : {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>Changer d'appareil</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>épinglé</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>Instances ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} sur {1} discussions</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % des questions</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} jetons/s</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>Plugin {0} indisponible : placement automatique utilisé.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>Le plugin {0} n'est pas sous licence : placement automatique utilisé.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>Le plugin {0} a échoué : placement automatique utilisé.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>Le plugin {0} n'a pas répondu à temps : placement automatique utilisé.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>Le plugin {0} a renvoyé un placement non valide : placement automatique utilisé.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>Le placement du plugin {0} n'a pas pu être chargé : placement automatique utilisé.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>Plugin de placement non utilisé : placement automatique</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>Appareil épinglé non utilisé : placement automatique</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>Épinglé sur le CPU dans les réglages du modèle.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>Choisissez Automatique, CPU uniquement ou un GPU détecté.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Stratégie de placement inconnue : choisissez Automatique ou une stratégie d'un plugin model-placement actif.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Les réglages de placement ne sont pas valides : 16 valeurs au plus, de 500 caractères au plus, avec des clés en a-z, 0-9, '.', '_' ou '-'.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Valeur non valide : {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 an</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Personnalisé</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Choisir un début et une fin (date et heure)</value></data>

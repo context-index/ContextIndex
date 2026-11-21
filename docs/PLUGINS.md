@@ -2,7 +2,9 @@
 
 Plugins extend ContextIndex with additional **content analyzers** (languages, documentation formats), **corpus analyzers**
 (whole-folder analysis like Roslyn), **diagram parsers**, **fragment analyzers** (fenced code blocks), **source connectors**
-and **embedding providers**. The built-in analyzers use exactly the same contracts.
+and **embedding providers**. The built-in analyzers use exactly the same contracts. Since plugin API 1.1, **model-placement** plugins
+decide where local chat models run (a layer split across GPUs, replicas on several GPUs); see
+[PLUGIN-SDK.md](PLUGIN-SDK.md#model-placement-plugin-api-11) and [CHAT.md](CHAT.md#several-gpus-placement-plugins).
 
 A corpus analyzer may additionally implement `IIncrementalCorpusAnalyzer`: it then receives the change set (changed paths,
 previous content of changed/removed files) and the state it returned last time, and returns analyses only for the files it
@@ -160,6 +162,7 @@ Statuses: **Not approved**, **Changed since approval – re-approve**, **Approve
 | Plugin contributes | Approve | Revoke |
 |---|---|---|
 | Content analyzers, corpus analyzers, fragment analyzers, diagram parsers only | Loaded and registered in the running analyzer catalog immediately; the next indexing run uses them. | Removed from the catalog immediately: runs that start afterwards no longer use them, runs in progress finish with the analyzers they started with. The load context is unloaded; its memory is released once those runs have finished. |
+| Model-placement strategies | Offered in the per-model *Placement* field immediately; models that use a strategy plan with it at their next load. | Removed immediately: the models that used it load with the automatic placement at their next load, and their card says *Plugin X unavailable*. |
 | A source connector or an embedding provider (possibly besides analyzers) | **Restart required**: these are services of the running host, registered at startup. The plugin is loaded once to discover its contributions, unloaded again, and becomes active (including its analyzers) after the next restart. | **Restart required**: the plugin stays active until the next restart, then it is no longer loaded. |
 
 Approvals are read from the database at startup (before services are registered). With several ContextIndex servers sharing one
