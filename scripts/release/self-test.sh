@@ -51,14 +51,18 @@ PLAN="$ROOT/scripts/release/plan.sh"
 G() { git -c user.name=self-test -c user.email=self-test@example.invalid -c commit.gpgsign=false -c tag.gpgsign=false -c init.defaultBranch=main "$@"; }
 out() { sed -n "s/^$1=//p"; }
 must_fail() { local why=$1; shift; if "$@" >/dev/null 2>&1; then fail "accepted: $why"; fi; }
+changelog() { printf '# Changelog\n\n## [Unreleased]\n\n- next\n\n'; for v in "$@"; do printf '## [%s] - 2030-01-01\n\n- notes of %s\n\n' "$v" "$v"; done; }
+BETAS=(0.9.0-beta.1 0.9.0-beta.2 0.9.0-beta.9 0.9.1-beta.1 0.10.0-beta.1 0.11.0-beta.1 1.10.0-beta.1)
 G init -q "$TMP/upstream"
 (
   cd "$TMP/upstream"
-  G commit -q --allow-empty -m one; G commit -q --allow-empty -m two
+  # The betas' sections exist from the start; the stable sections are added after the betas (main: 0.9.0, 0.10.0, 1.10.0 - not
+  # 0.11.0; release/0.9: 0.9.1), as a pull request would before a promotion.
+  changelog "${BETAS[@]}" > CHANGELOG.md; G add CHANGELOG.md; G commit -q -m one; G commit -q --allow-empty -m two
   G branch release/0.9
   G checkout -q -b feature/x; G commit -q --allow-empty -m feature; G checkout -q main
-  G commit -q --allow-empty -m three
-  G checkout -q release/0.9; G commit -q --allow-empty -m hotfix; G checkout -q main
+  changelog 0.9.0 0.10.0 1.10.0 "${BETAS[@]}" > CHANGELOG.md; G commit -q -am three
+  G checkout -q release/0.9; changelog 0.9.1 "${BETAS[@]}" > CHANGELOG.md; G commit -q -am hotfix; G checkout -q main
 )
 G clone -q "$TMP/upstream" "$TMP/work"
 cd "$TMP/work"
@@ -77,6 +81,7 @@ must_fail "a hotfix commit claimed for main" "$PLAN" prerelease 0.9.1-beta.1 mai
 must_fail "a version of another line on release/0.9" "$PLAN" prerelease 0.10.0-beta.1 release/0.9 ""
 [ "$(out branch <<<"$("$PLAN" prerelease 0.9.1-beta.1 release/0.9 "")")" = "release/0.9" ] || fail "hotfix prerelease on release/0.9"
 [ "$(out commit <<<"$("$PLAN" prerelease 0.9.1-beta.1 release/0.9 "")")" = "$HOTFIX" ] || fail "hotfix commit"
+must_fail "a prerelease without its CHANGELOG section" "$PLAN" prerelease 0.12.0-beta.1 main ""
 G tag -a v0.9.0-beta.1 -m beta "$OLD"
 P=$("$PLAN" prerelease 0.9.0-beta.1 main "")
 [ "$(out commit <<<"$P")" = "$OLD" ] && [ "$(out tag_state <<<"$P")" = "exists" ] || fail "an existing tag is reused with its commit"
@@ -99,6 +104,11 @@ P=$("$PLAN" promote v0.9.0-beta.1 main)
 must_fail "promote of a missing beta" "$PLAN" promote v0.9.0-beta.7 main
 must_fail "promote of a stable tag" "$PLAN" promote v0.9.0 main
 must_fail "promote of a hotfix beta from main" "$PLAN" promote v0.9.1-beta.1 main
+# A stable release needs its own "## [X.Y.Z]" section at the head of the branch (the beta's section is not enough).
+G tag -a v0.11.0-beta.1 -m b "$MAIN"
+must_fail "promote without a [0.11.0] CHANGELOG section" "$PLAN" promote v0.11.0-beta.1 main
+ERR=$("$PLAN" promote v0.11.0-beta.1 main 2>&1 >/dev/null || true)
+grep -qF "'## [0.11.0] - <date>' section" <<<"$ERR" || fail "the missing stable section is named in the error: $ERR"
 G tag -a v0.9.0 -m stable "$MAIN"
 must_fail "promote when the stable tag is on another commit" "$PLAN" promote v0.9.0-beta.1 main
 must_fail "a prerelease of a released version" "$PLAN" prerelease 0.9.0-beta.2 main ""
@@ -124,36 +134,18 @@ printf '### Highlights\n\n- shiny\n' > "$TMP/notes.md"
 BODY=$(scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 0.9.0-beta.1 "$D1" owner/repo)
 [ "$(printf '%s\n' "$BODY" | head -n 1)" = "### Highlights" ] || fail "the body starts with the highlights"
 grep -qx "$IMG:0.9.0-beta.1" <<<"$BODY" || fail "the body names the image tag"
-if grep -q "promoted" <<<"$BODY"; then fail "a prerelease body claims a promotion"; fi
+if grep -q "Built from the same commit" <<<"$BODY"; then fail "a prerelease body claims a promotion"; fi
 [ "$(scripts/release/release-body.sh digest "$IMG" <<<"$BODY")" = "$D1" ] || fail "digest round trip"
 PROMOTED=$(scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 0.9.0 "$D1" owner/repo v0.9.0-beta.1)
-grep -q "v0.9.0-beta.1.*promoted without rebuilding" <<<"$PROMOTED" || fail "the stable body names the promoted beta"
+grep -qF "Built from the same commit as the tested beta [v0.9.0-beta.1]" <<<"$PROMOTED" || fail "the stable body names the beta's commit"
+grep -q "^version 0.9.0: the build is reproducible except for the version" <<<"$PROMOTED" || fail "the stable body names its version"
 [ "$(scripts/release/release-body.sh digest "$IMG" <<<"$PROMOTED")" = "$D1" ] || fail "digest of the promoted body"
 must_fail "an invalid digest" scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 1.0.0 sha256:abc owner/repo
 must_fail "a body without digest" bash -c "echo 'no image here' | scripts/release/release-body.sh digest $IMG"
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
 must_fail "another image's digest" bash -c "echo 'ghcr.io/other/contextindex-x@$D1' | scripts/release/release-body.sh digest $IMG"
 
-# ---- Promoted assets (scripts/release/promote-assets.sh): renamed for the in-app update, bytes unchanged ------------------------------------
-A="$TMP/assets"; mkdir "$A"
-printf 'w' > "$A/contextindex-0.9.0-beta.1-win-x64.zip"; printf 'l' > "$A/contextindex-0.9.0-beta.1-linux-x64.tar.gz"
-printf 's' > "$A/contextindex-0.9.0-beta.1-win-x64.zip.spdx.json"; printf 'n' > "$A/ContextIndex.Plugins.Sdk.0.9.0-beta.1.nupkg"
-scripts/release/checksums.sh "$A" >/dev/null
-OLDSUMS=$(awk '{ print $1 }' "$A/SHA256SUMS" | sort)
-cp -r "$A" "$TMP/assets-tampered"; cp -r "$A" "$TMP/assets-extra"
-scripts/release/promote-assets.sh 0.9.0-beta.1 0.9.0 "$A" >/dev/null
-for f in contextindex-0.9.0-win-x64.zip contextindex-0.9.0-linux-x64.tar.gz contextindex-0.9.0-win-x64.zip.spdx.json ContextIndex.Plugins.Sdk.0.9.0-beta.1.nupkg; do
-  [ -f "$A/$f" ] || fail "promoted asset $f missing"
-done
-if compgen -G "$A/contextindex-0.9.0-beta.1-*" >/dev/null; then fail "beta archive names left after the promotion"; fi
-[ "$(awk '{ print $1 }' "$A/SHA256SUMS" | sort)" = "$OLDSUMS" ] || fail "promoted assets changed"
-grep -q "  contextindex-0.9.0-win-x64.zip$" "$A/SHA256SUMS" || fail "SHA256SUMS lists the new names"
-printf 'X' > "$TMP/assets-tampered/contextindex-0.9.0-beta.1-win-x64.zip"
-must_fail "a tampered beta asset" scripts/release/promote-assets.sh 0.9.0-beta.1 0.9.0 "$TMP/assets-tampered"
-printf 'e' > "$TMP/assets-extra/unlisted.txt"
-must_fail "an asset not in SHA256SUMS" scripts/release/promote-assets.sh 0.9.0-beta.1 0.9.0 "$TMP/assets-extra"
-
-# ---- GitHub and registry steps against stubs of gh and skopeo (no network) ---------------------------------------------------------------
+# ---- GitHub steps against a stub of gh (no network) -----------------------------------------------------------------------------------
 STUB="$TMP/stub"; mkdir -p "$STUB/bin" "$STUB/state"
 cat > "$STUB/bin/gh" <<'EOF'
 #!/usr/bin/env bash
@@ -169,21 +161,8 @@ case "$1 $2" in
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
 EOF
-cat > "$STUB/bin/skopeo" <<'EOF'
-#!/usr/bin/env bash
-# skopeo stub: an image reference is a file in $STUB_STATE/images (its name is the reference with / and : replaced).
-echo "skopeo $*" >> "$STUB_STATE/log"
-key() { printf '%s' "$1" | tr '/:@' '___'; }
-case "$1" in
-  inspect) cat "$STUB_STATE/images/$(key "${!#}")" ;;
-  manifest-digest) echo "sha256:$(sha256sum "$2" | cut -d' ' -f1)" ;;
-  copy) SRC=${*: -2:1}; DST=${!#}; cp "$STUB_STATE/images/$(key "$SRC")" "$STUB_STATE/images/$(key "$DST")"
-        [ -z "${STUB_CORRUPT:-}" ] || printf 'x' >> "$STUB_STATE/images/$(key "$DST")" ;;
-  *) echo "unexpected skopeo call: $*" >&2; exit 2 ;;
-esac
-EOF
-chmod +x "$STUB/bin/gh" "$STUB/bin/skopeo"
-stub() { rm -rf "$STUB/state"; mkdir -p "$STUB/state/images"; }
+chmod +x "$STUB/bin/gh"
+stub() { rm -rf "$STUB/state"; mkdir -p "$STUB/state"; }
 run_stub() { PATH="$STUB/bin:$PATH" STUB_STATE="$STUB/state" GITHUB_REPOSITORY=o/r "$@"; }
 C40=$(printf 'c%.0s' $(seq 1 40)); O40=$(printf 'd%.0s' $(seq 1 40))
 stub; run_stub scripts/release/create-tag.sh v1.0.0 "$C40" "ContextIndex 1.0.0" >/dev/null || fail "create-tag: new tag"
@@ -208,12 +187,4 @@ stub; run_stub scripts/release/github-release.sh v0.9.1 t "$TMP/notes.md" false 
 grep -q "gh release edit v0.9.1 --draft=false --latest=false" "$STUB/state/log" || fail "github-release: an older line's hotfix is not latest"
 stub; echo false > "$STUB/state/draft"
 must_fail "github-release: changing a published release" run_stub scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
-stub; printf '{"index":1}' > "$STUB/state/images/oci-archive_tested.tar"
-DIG=$(run_stub scripts/release/push-image.sh digest oci-archive:tested.tar) || fail "push-image: digest"
-[[ "$DIG" =~ ^sha256:[0-9a-f]{64}$ ]] || fail "push-image: digest format"
-run_stub scripts/release/push-image.sh push oci-archive:tested.tar "$IMG" "$DIG" 0.9.0 0.9 latest >/dev/null || fail "push-image: tags"
-for t in 0.9.0 0.9 latest; do grep -q "copy --all --preserve-digests --retry-times 3 oci-archive:tested.tar docker://$IMG:$t" "$STUB/state/log" || fail "push-image: tag $t"; done
-must_fail "push-image: a source that is not the tested image" run_stub scripts/release/push-image.sh push oci-archive:tested.tar "$IMG" "$D2" 0.9.0
-must_fail "push-image: a pushed tag with another digest" env STUB_CORRUPT=1 PATH="$STUB/bin:$PATH" STUB_STATE="$STUB/state" scripts/release/push-image.sh push oci-archive:tested.tar "$IMG" "$DIG" 0.9.0
-must_fail "push-image: an invalid tag" run_stub scripts/release/push-image.sh push oci-archive:tested.tar "$IMG" "$DIG" "bad tag"
 echo "release scripts OK"

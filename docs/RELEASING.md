@@ -6,8 +6,9 @@ Every change reaches `main` through a pull request ([CONTRIBUTING.md](../CONTRIB
 a pull request.
 
 - A version is first published as a **beta** (or release candidate) `vX.Y.Z-beta.N`.
-- When the beta has proven itself, the **same commit and the same build** are **promoted** to the stable `vX.Y.Z`. Nothing is rebuilt:
-  what was tested is what ships.
+- When the beta has proven itself, it is **promoted** to the stable `vX.Y.Z`: the stable release is built from the **same commit** as
+  the tested beta, with the stable version, and tested again before the approval. The build is reproducible except for the version,
+  so every program of release `0.9.0` reports `0.9.0`.
 
 GitHub Actions runs only once the repository is public. Everything below is prepared; the
 [one-time setup](#one-time-setup-when-the-repository-goes-public) turns it on.
@@ -29,19 +30,22 @@ flowchart LR
     start --> test -->|Approve| pre
     promote(["Run workflow<br/>action: promote<br/>version v0.9.0-beta.2"])
     subgraph test2 ["Stage test (automatic)"]
-        verify["plan + verify the beta:<br/>assets, provenance, image digest"]
+        direction TB
+        verify["plan (CHANGELOG [0.9.0] required)<br/>verify the published beta"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI · archives · SDK · SBOMs<br/>image: build, check, Trivy"]
+        verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
-        stable["tag v0.9.0 on the SAME commit<br/>image :0.9.0 :0.9 :latest = beta digest<br/>stable GitHub release"]
+        stable["tag v0.9.0 on the SAME commit<br/>image :0.9.0 (+ :0.9 :latest when newest)<br/>attestations · signature · stable release"]
     end
     pre -.->|beta has proven itself| promote --> test2 -->|Approve| rel
 ```
 
 | Stage | Environment | Starts | Jobs (as shown in the run) | Permissions |
 |---|---|---|---|---|
-| test | `test` (no reviewers) | automatically | *Test · plan*, *Test · CI on the release commit* (the whole `ci.yml`), *Test · archive* win-x64 / linux-x64 / linux-arm64 / osx-arm64, *Test · plugin SDK package*, *Test · SBOMs*, *Test · container image* - or, for a promotion, *Test · verify the beta* | `contents: read` (verification also `packages: read`, `attestations: read`) |
+| test | `test` (no reviewers) | automatically | *Test · plan*, *Test · CI on the release commit* (the whole `ci.yml`), *Test · archive* win-x64 / linux-x64 / linux-arm64 / osx-arm64, *Test · plugin SDK package*, *Test · SBOMs*, *Test · container image*; a promotion also runs *Test · verify the beta* first | `contents: read` (verification also `packages: read`, `attestations: read`) |
 | prerelease | `prerelease` (required reviewers) | after **Approve** | *Prerelease · tag, image X.Y.Z-PRE, GitHub prerelease* | `contents`, `packages`, `id-token`, `attestations: write` |
-| release | `release` (required reviewers) | after **Approve** in a separate *promote* run | *Release · tag vX.Y.Z on the beta's commit, image tags, stable release* | `contents`, `packages: write` |
+| release | `release` (required reviewers) | after **Approve** in a separate *promote* run | *Release · tag vX.Y.Z on the beta's commit, image X.Y.Z, stable release* | `contents`, `packages`, `id-token`, `attestations: write` |
 
 Publishing (the prerelease and release stages) happens only when **all** of these hold; otherwise the run stops after the test stage
 and is a **dry run**:
@@ -78,9 +82,9 @@ How a run is started:
 
 3. **Stage test runs on its own** (the longest part is the CI): the plan, the whole CI on that commit (all test suites on Windows, Linux x64
    and arm64, macOS; Docker and Compose; Aspire), the self-contained archives of all four platforms (each must report the version),
-   the plugin SDK package, SPDX SBOMs, the linux/amd64 + linux/arm64 image (built once into an OCI archive, its amd64 part checked for
-   version and non-root user and scanned by Trivy - fixable High/Critical findings fail). Everything is uploaded as run artifacts.
-   Nothing leaves the run.
+   the plugin SDK package, SPDX SBOMs, the container image (linux/amd64 built, checked for version and non-root user and scanned by
+   Trivy - fixable High/Critical findings fail; linux/amd64 + linux/arm64 built into the build cache). The archives, the package and
+   the SBOMs are uploaded as run artifacts; these exact files are published later. Nothing leaves the run.
 4. **Review.** The run's *Summary* shows the release plan (tag, commit, branch, dry run or not) and the exact release notes. The jobs,
    the Trivy table and the artifacts are there to look at.
 
@@ -92,9 +96,9 @@ How a run is started:
    > [Screenshot: "Review pending deployments" dialog with the environment prerelease checked]
 
 6. **Stage prerelease** creates the annotated tag `v0.9.0-beta.2` on the tested commit (or reuses a pushed one), computes
-   `SHA256SUMS`, attests the build provenance of every asset, pushes the tested image as `ghcr.io/<owner>/contextindex:0.9.0-beta.2`
-   (never `latest`, never `0.9`; the digest is checked against the tested one), attests and signs the image (cosign, keyless), and
-   publishes the GitHub **prerelease** (created as a draft, published when complete) with the notes, the highlights first. The
+   `SHA256SUMS`, attests the build provenance of every asset, builds and pushes the multi-arch image from the test stage's build cache
+   (same commit, same inputs) as `ghcr.io/<owner>/contextindex:0.9.0-beta.2` (never `latest`, never `0.9`), checks that the pushed
+   image reports the version and runs as non-root, attests and signs it (cosign, keyless), and publishes the GitHub **prerelease** (created as a draft, published when complete) with the notes, the highlights first. The
    environment links to the release.
 
 After a beta, `ContextIndexVersionPrefix` in `Directory.Build.props` stays (`0.9.0` covers `v0.9.0-beta.1` … `v0.9.0-rc.N` and `v0.9.0`;
@@ -102,34 +106,39 @@ the plan warns when it does not match).
 
 ## Promoting a beta to stable
 
-1. **Optional: stable release notes.** The stable release uses the `## [0.9.0]` section of `CHANGELOG.md` at the head of the branch
-   (`main` or `release/X.Y`) if there is one - add it by a pull request; it may summarize the betas. Without one, it uses the beta's
-   section. The released commit does not change either way.
+1. **Write the stable release notes (required).** In a pull request into the branch (`main` or `release/X.Y`), add a
+   `## [0.9.0] - YYYY-MM-DD` section to `CHANGELOG.md`, highlights first; it may summarize the betas. Release notes deserve a conscious
+   edit, so the plan fails without this section ("a stable release needs its own '## [0.9.0] - <date>' section"). The section is read
+   from the head of the branch; the released commit stays the beta's.
 2. **Start the promotion.** *Actions* → *Release pipeline* → *Run workflow*: *Use workflow from* `main` (or the `release/X.Y` branch the
    beta came from), *action* `promote`, *version* `v0.9.0-beta.2` (the beta tag), *commit* empty, *Dry run* unchecked. The run is
    listed as "Promote v0.9.0-beta.2 to stable".
 
    > [Screenshot: Run workflow with action "promote" and the beta tag]
 
-3. **Stage test verifies the beta** (no build, so it is short): `v0.9.0-beta.2` exists and is a published GitHub prerelease; its commit is on the
-   branch (an ancestor of `main` or `release/0.9`); `v0.9.0` does not exist (or, after a failed run, already points at the same commit)
-   and has no published release; every asset of the beta matches its `SHA256SUMS` and has a valid build-provenance attestation of this
-   repository; the image digest recorded in the beta release is still what `:0.9.0-beta.2` points at, and its provenance verifies.
+3. **Stage test verifies the beta, then rebuilds and retests.** Preconditions: `v0.9.0-beta.2` exists and is a published GitHub
+   prerelease; its commit is on the branch (an ancestor of `main` or `release/0.9`); `v0.9.0` does not exist (or, after a failed run,
+   already points at the same commit) and has no published release; the `## [0.9.0]` section exists; every asset of the beta matches its
+   `SHA256SUMS` and has a valid build-provenance attestation of this repository, and so has the image digest recorded in the beta's
+   release. Then the **beta's commit is built again with the version `0.9.0`** and tested exactly like a beta: the whole CI on that
+   commit, the archives of all four platforms (each must report `0.9.0`), the SDK package, the SBOMs, and the image (version and
+   non-root checks, Trivy).
 4. **Approve** the deployment to **release** (as above).
-5. **Stage release** creates the tag `v0.9.0` on the **same commit** as the beta, gives the **same image digest** the tags `0.9.0`, `0.9`
-   (when it is the newest `0.9.x`) and `latest` (when it is the newest stable version) - a re-tag, no build - and publishes the stable
-   GitHub release with the beta's assets. It becomes the repository's *Latest release* only when it is the newest stable version.
+5. **Stage release** creates the tag `v0.9.0` on the **same commit** as the beta, publishes exactly the archives, package and SBOMs
+   built and tested in this run (with `SHA256SUMS` and build-provenance attestations), pushes the image from this run's build cache as
+   `0.9.0`, plus `0.9` when it is the newest `0.9.x` and `latest` when it is the newest stable version, checks, attests and signs it,
+   and publishes the stable GitHub release. It becomes the repository's *Latest release* only when it is the newest stable version.
 6. **Afterwards:** raise `ContextIndexVersionPrefix` to the next planned version (a pull request), for example `0.9.1` or `0.10.0`.
 
 ### What a promoted release contains
 
-- The **archives are byte-identical** to the beta's. They are renamed to the stable version (`contextindex-0.9.0-<rid>.zip`, the name the
-  in-app update download looks for) and get a new `SHA256SUMS` with the same hashes; `gh attestation verify` works on them because
-  attestations are bound to the content, not to the name. The plugin SDK package keeps its name (its version is inside the package).
-- The **image is the beta's image**: same digest, so its attestations and its cosign signature apply unchanged.
-- Consequence of not rebuilding: the programs, the image label and the embedded release notes report the **beta's version**
-  (`contextindex --version` prints `0.9.0-beta.2` in release `0.9.0`), and the release body says so. See open point in
-  [Known limitations](#known-limitations).
+- The stable release is built from the same commit as the tested beta; the build is reproducible except for the version. Commit,
+  build timestamp (the commit time), build arguments and the workflow are the same; only `ContextIndexReleaseVersion` differs.
+- Every program reports the stable version: `contextindex --version`, the UI, `/api/v1/health`, MCP `serverInfo.version`, the image label
+  `org.opencontainers.image.version` and the archive names (`contextindex-0.9.0-<rid>.*`, the name the in-app update download looks
+  for). The update check treats it as a stable release on the *stable* channel.
+- The in-app release notes come from the `CHANGELOG.md` of that commit (the beta's sections); the GitHub release shows the new
+  `## [0.9.0]` section, followed by a note naming the beta whose commit was built.
 
 ## Hotfixes from a `release/X.Y` branch
 
@@ -156,26 +165,27 @@ The workflow file and the release scripts used are those of the selected branch,
 | An existing tag is never moved; a re-run continues with the tag's commit | `plan.sh`, `create-tag.sh` |
 | No prerelease of a version that is released already | `plan.sh` |
 | The promoted commit is the beta's commit; the stable tag does not exist elsewhere | `plan.sh` |
+| A prerelease needs its `## [X.Y.Z-PRE]` section in the commit's `CHANGELOG.md`; a promotion needs a `## [X.Y.Z]` section at the head of the branch | `plan.sh` |
 | `latest` / `X.Y` / *Latest release* move only for the newest version (version order, not text order) | `plan.sh`, `github-release.sh` |
-| The CHANGELOG section exists and starts with `### Highlights` when it has highlights | `scripts/release/changelog-notes.sh` |
+| The CHANGELOG section is not empty and starts with `### Highlights` when it has highlights | `scripts/release/changelog-notes.sh` |
 | A published GitHub release is never changed; a draft of a failed run is replaced | `scripts/release/github-release.sh` |
-| Every pushed image tag has the tested digest | `scripts/release/push-image.sh` |
-| The promoted assets are unchanged and attested by this repository | *Test · verify the beta*, `scripts/release/promote-assets.sh` |
+| Only a published beta whose assets and image carry this repository's checksums and build provenance is promoted | *Test · verify the beta* |
+| Every built program, package and image reports the release version | `build-artifact.sh`, the SDK and image jobs, the publish jobs |
 | One publication per tag at a time; runs of the same version wait for each other | workflow and job `concurrency` |
 
-`scripts/release/self-test.sh` (run by CI) tests these scripts, the promotion and hotfix rules included, against a scratch Git
-repository and stubs of `gh` and `skopeo`.
+`scripts/release/self-test.sh` (run by CI) tests these scripts, the promotion, release-notes and hotfix rules included, against a
+scratch Git repository and a stub of `gh`.
 
 ## Dry runs
 
-- On GitHub: *Run workflow* with **Dry run** checked runs the whole test stage (for a promotion: the plan and the verification of the
-  beta) and stops. Until `RELEASE_PUBLISHING_ENABLED` is `true`, every run is a dry run.
+- On GitHub: *Run workflow* with **Dry run** checked runs the whole test stage (for a promotion: the plan, the verification of the
+  beta when it is published, and the rebuild with the stable version) and stops. Until `RELEASE_PUBLISHING_ENABLED` is `true`, every run is a dry run.
 - Locally, nothing leaves the machine:
 
   ```bash
   scripts/release/validate-tag.sh v0.9.0-beta.2
   scripts/release/plan.sh prerelease 0.9.0-beta.2 main          # needs origin/main; RELEASE_REMOTE= uses local branches
-  scripts/release/plan.sh promote v0.9.0-beta.2 main            # needs the beta tag
+  scripts/release/plan.sh promote v0.9.0-beta.2 main            # needs the beta tag and a [0.9.0] section on main
   scripts/release/changelog-notes.sh Unreleased                 # or a version
   scripts/release/build-artifact.sh 1.2.3-local.1 <rid> dist    # any valid version
   scripts/release/checksums.sh dist
@@ -207,8 +217,8 @@ Where the notes appear:
 
 - **GitHub release:** `scripts/release/changelog-notes.sh` publishes the whole section of the version, the highlights included and
   first, as the body of the release; `scripts/release/release-body.sh` appends the container image (tag and digest), the verification
-  commands and, for a promotion, the beta it comes from. A prerelease takes the section from the `CHANGELOG.md` of the released commit
-  (the one compiled into the app).
+  commands and, for a promotion, the beta whose commit was built. A prerelease takes the section from the `CHANGELOG.md` of the
+  released commit (the one compiled into the app); a stable release requires its own `## [X.Y.Z]` section at the head of the branch.
 - **In the app:** *Release notes* (`/release-notes`, for every signed-in user) reads the `CHANGELOG.md` compiled into the web host (an
   embedded resource of `ContextIndex.Web`, so it works offline): the versions up to the installed one, newest first; a development
   build shows `[Unreleased]` as *In development*. Highlights are shown first and prominently; the technical sections are behind
@@ -229,8 +239,9 @@ The planned versions are in [VERSIONING.md](VERSIONING.md#version-plan).
    `ContextIndex.Plugins.Sdk.0.9.0-beta.1.nupkg`, image `ghcr.io/<owner>/contextindex:0.9.0-beta.1` (no `0.9`, no `latest`), a GitHub
    prerelease; every binary, the UI, the API and MCP report `0.9.0-beta.1`.
 2. **More betas / release candidates**: `0.9.0-beta.2`, `0.9.0-rc.1`, each with its own CHANGELOG section; prefix unchanged.
-3. **`v0.9.0`** (stable): *Run workflow* → `promote`, the proven beta or release candidate (for example `v0.9.0-rc.1`); optionally a
-   `## [0.9.0]` CHANGELOG section first. First image with `0.9` and `latest`. Then raise the prefix to the next planned version.
+3. **`v0.9.0`** (stable): a pull request with the `## [0.9.0]` CHANGELOG section, then *Run workflow* → `promote`, the proven beta or
+   release candidate (for example `v0.9.0-rc.1`). Its commit is rebuilt as `0.9.0`; first image with `0.9` and `latest`. Then raise
+   the prefix to the next planned version.
 4. **`v1.0.0`**: set the prefix to `1.0.0` (development builds become `1.0.0-dev+<commit>`), publish `1.0.0-rc.N` and promote the proven
    one. Plugins keep loading as long as the plugin API version stays `1`; their `host.minVersion "0.9.0"` is still satisfied.
 
@@ -363,16 +374,17 @@ runners are fresh virtual machines that are discarded after every job.
   pushes, both need write access); `ci.yml` runs for pull requests with a read-only token and no secrets; no workflow uses
   `pull_request_target` or `workflow_run`. `scripts/ci/check-workflows.py` (CI) enforces all of this, and that write permissions exist
   only in `release.yml` jobs that run in the `prerelease` or `release` environment and only when publishing was decided.
-- **Credentials are scoped per job.** The top-level token is `contents: read`. Only the prerelease job gets `contents`, `packages`,
-  `id-token` and `attestations: write`, only the release job `contents` and `packages: write` (it builds nothing, so it makes no new
-  attestations); the GHCR login uses that job's `GITHUB_TOKEN`. Both jobs run in protected environments. There are no stored secrets.
+- **Credentials are scoped per job.** The top-level token is `contents: read`. Only the prerelease and release jobs get `contents`,
+  `packages`, `id-token` and `attestations: write`; the GHCR login uses that job's `GITHUB_TOKEN`. Both jobs run in protected
+  environments. There are no stored secrets.
 - **No secrets in logs.** The token reaches tools only through `docker/login-action` (Docker config) and the `GH_TOKEN` variable, never
   on a command line; scripts do not trace (`set -x`); GitHub masks the token in all output. Inputs reach scripts as environment
   variables, never inside `run:` code (no script injection), and are validated before use.
 - **Pinned and reviewed actions** (see [Supply chain policy](#supply-chain-policy)), checkouts without persisted credentials.
-- **What was tested ships.** The image is built once into an OCI archive; the scan and the checks run on that archive's amd64 image, and
-  the prerelease pushes exactly that archive (the digest is compared). The promotion re-tags that digest and re-uses the beta's
-  assets after checking their checksums and attestations.
+- **What was tested ships.** The archives, the SDK package and the SBOMs published by a stage are the files built and tested earlier
+  in the same run. The image is pushed by the publishing job from the test stage's build cache with the same commit and build
+  arguments, and the pushed image is checked again (version, non-root) before it is attested and signed. A stable release is the
+  beta's commit, rebuilt with the stable version and tested again in the promote run.
 
 ## Artifacts and verification
 
@@ -382,7 +394,7 @@ runners are fresh virtual machines that are discarded after every job.
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | plugin SDK package (install from the file or a private feed; not on nuget.org) |
 | `*.spdx.json` | SPDX 2.3 SBOM of each archive/package |
 | `SHA256SUMS` | SHA-256 of every asset |
-| image `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 + linux/arm64; tag `X.Y.Z-PRE` for prereleases; `X.Y.Z`, and for the newest versions `X.Y` and `latest`, for stable releases (same digest as the promoted beta); BuildKit SBOM and provenance in the image index; GitHub provenance attestation; cosign signature |
+| image `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 + linux/arm64; tag `X.Y.Z-PRE` for prereleases; `X.Y.Z`, and for the newest versions `X.Y` and `latest`, for stable releases; BuildKit SBOM and provenance in the image index; GitHub provenance attestation; cosign signature |
 
 Archives are **self-contained** (no .NET installation needed) and not single-file (plugins and the ONNX Runtime native libraries load
 from disk). The container image is framework-dependent on `mcr.microsoft.com/dotnet/aspnet:10.0` (pinned digest).
@@ -424,10 +436,5 @@ nothing that is published.)
 
 ## Known limitations
 
-- **Promoted binaries report the beta version.** Because a stable release is the unchanged beta build, `contextindex --version`, the
-  UI, `/api/v1/health`, MCP `serverInfo.version`, the image label and the in-app release notes of release `0.9.0` say `0.9.0-beta.2`, and
-  the in-app update check of such an installation keeps offering `0.9.0` (which it already runs). This is the price of "never rebuild";
-  it needs a decision (for example: the update check treats a stable release whose notes say *promoted from* the installed version as
-  installed, or the stable version is built from the same commit at the beta's test stage and kept for promotion).
 - The pipeline cannot be run before the repository is public (GitHub Actions is disabled); its scripts are tested locally and in CI by
   `scripts/release/self-test.sh`, and the workflow is linted with `actionlint`.

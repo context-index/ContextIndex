@@ -2,11 +2,11 @@
 # The body of a GitHub release, and the image digest recorded in it.
 #
 #   scripts/release/release-body.sh body <notes-file> <image> <image-tag> <digest> <repository> [promoted-from-tag]
-#       Prints the release notes (CHANGELOG section, highlights first), then - for a promotion - where the build comes from, then
-#       the container image (tag and digest) and how to verify the assets.
+#       Prints the release notes (CHANGELOG section, highlights first), then - for a promotion - which beta's commit it was built
+#       from, then the container image (tag and digest) and how to verify the assets.
 #   scripts/release/release-body.sh digest <image> < body
 #       Prints the digest of <image> recorded in a release body ("<image>@sha256:<64 hex>"); fails unless there is exactly one.
-#       The promotion reads the digest of the tested beta image this way instead of trusting a tag that could have moved.
+#       The promotion verifies the provenance of the beta's image by this digest instead of trusting a tag that could have moved.
 set -euo pipefail
 die() { echo "error: $*" >&2; exit 1; }
 case "${1:-}" in
@@ -19,9 +19,8 @@ case "${1:-}" in
     if [ -n "$FROM" ]; then
       echo "## Build"
       echo
-      echo "This release is [$FROM](https://github.com/$REPOSITORY/releases/tag/$FROM), promoted without rebuilding: the same commit,"
-      echo "the same archives (renamed to this version, byte-identical) and the same container image digest. The programs therefore"
-      echo "report the version ${FROM#v}."
+      echo "Built from the same commit as the tested beta [$FROM](https://github.com/$REPOSITORY/releases/tag/$FROM), with the"
+      echo "version $IMAGE_TAG: the build is reproducible except for the version."
       echo
     fi
     echo "## Container image"

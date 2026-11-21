@@ -198,7 +198,7 @@ administrator approves one exact package, either in the configuration (`Approved
 
 - **Releases** are made by the staged Release pipeline from commits of `main` (or a `release/X.Y` hotfix branch) only: a test stage, then
   publication only with `RELEASE_PUBLISHING_ENABLED` and an approval in the protected `prerelease` or `release` environment; a stable
-  release is the unchanged, already published beta (same commit, assets and image digest). Fork pull requests cannot reach the publishing
+  release is built from the same commit as a published, verified beta and tested again. Fork pull requests cannot reach the publishing
   jobs, and no self-hosted runners are used. Artifacts carry SHA-256 checksums, SPDX SBOMs and GitHub build-provenance attestations, images a
   keyless cosign signature ([RELEASING.md](RELEASING.md)). Workflow actions are pinned to commit SHAs with least-privilege tokens. Windows and macOS
   binaries are not code-signed/notarized.

@@ -6,9 +6,10 @@
 #   scripts/release/plan.sh prerelease <version|tag> [branch] [commit]
 #       A beta/release candidate vX.Y.Z-PRE of a commit on <branch> (default: the head of the branch). Stable versions are refused:
 #       they are published only by promoting a beta. An existing tag is reused when it points at that commit (re-run, or the tag
-#       was pushed by a maintainer).
+#       was pushed by a maintainer). The CHANGELOG.md of that commit needs a "## [X.Y.Z-PRE]" section.
 #   scripts/release/plan.sh promote <beta-tag> [branch]
-#       The stable vX.Y.Z of the SAME commit as the existing prerelease tag <beta-tag>.
+#       The stable vX.Y.Z, rebuilt from the SAME commit as the existing prerelease tag <beta-tag>. The CHANGELOG.md at the head of
+#       <branch> needs a "## [X.Y.Z]" section (added by a pull request after the beta): stable notes are always written consciously.
 #
 # <branch> is "main" or "release/X.Y" (hotfixes; X.Y must be the version's MAJOR.MINOR). Empty: main if it contains the commit,
 # otherwise release/X.Y. The commit must be on that branch (an ancestor of its head).
@@ -77,6 +78,25 @@ case "$BRANCH" in
 esac
 ref_exists "$(branch_ref "$BRANCH")" || die "branch $BRANCH not found"
 git merge-base --is-ancestor "$COMMIT" "$(branch_ref "$BRANCH")" || die "$COMMIT is not on $BRANCH"
+
+# Release notes: a prerelease publishes the section of the released commit (the CHANGELOG.md compiled into it); a stable release the
+# "## [X.Y.Z]" section at the head of the branch. Both are mandatory (changelog-notes.sh also checks that highlights come first).
+require_notes() { # <version> <git object of a CHANGELOG.md> <where, for the message>
+  local file err
+  file=$(mktemp)
+  git show "$2" > "$file" 2>/dev/null || { rm -f "$file"; die "no CHANGELOG.md in $3"; }
+  if ! err=$("$HERE/changelog-notes.sh" "$1" "$file" 2>&1 >/dev/null); then
+    rm -f "$file"
+    err=${err#error: }
+    die "release notes of $1 in CHANGELOG.md of $3: ${err//"$file"/CHANGELOG.md}"
+  fi
+  rm -f "$file"
+}
+if [ "$MODE" = "prerelease" ]; then
+  require_notes "$VERSION" "$COMMIT:CHANGELOG.md" "commit $COMMIT"
+else
+  require_notes "$CORE" "$(branch_ref "$BRANCH"):CHANGELOG.md" "$BRANCH (a stable release needs its own '## [$CORE] - <date>' section; add it by a pull request before promoting $TAG)"
+fi
 
 STABLE_TAG="v$CORE"
 STABLE_COMMIT=$(tag_commit "$STABLE_TAG")

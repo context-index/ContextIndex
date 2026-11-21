@@ -8,7 +8,7 @@ web UI, the HTTP API, both MCP transports, the CLI, the plugin SDK package and t
 | Build | Version | Channel | How |
 |---|---|---|---|
 | Prerelease `vX.Y.Z-beta.N` / `vX.Y.Z-rc.N` (any SemVer prerelease), built by the Release pipeline | `X.Y.Z-beta.N` | `prerelease` | the pipeline validates the version and passes `-p:ContextIndexReleaseVersion=X.Y.Z-beta.N` |
-| Stable release `vX.Y.Z` | the promoted beta's build, unchanged: it reports the beta's version (`X.Y.Z-beta.N`) | `prerelease` | a promotion re-uses the beta's archives and image digest and builds nothing ([RELEASING.md](RELEASING.md#what-a-promoted-release-contains)) |
+| Stable release `vX.Y.Z`, promoted from a tested beta | `X.Y.Z` | `stable` | the stable release is built from the same commit as the tested beta, with `-p:ContextIndexReleaseVersion=X.Y.Z`; the build is reproducible except for the version ([RELEASING.md](RELEASING.md#what-a-promoted-release-contains)) |
 | Everything else (local builds, CI, `docker build` from source) | `<prefix>-dev+<commit>` | `dev` | `ContextIndexVersionPrefix` in `Directory.Build.props` plus the commit |
 
 - The single source of truth is `Directory.Build.props` (`ContextIndexVersionPrefix`, the version the next release is planned as) and,
@@ -52,8 +52,8 @@ all of these agree.
 | Now (development builds) | - | `0.9.0-dev+<commit>` | `0.9.0` |
 | First public release (beta) | `v0.9.0-beta.1` | `0.9.0-beta.1` (channel `prerelease`) | stays `0.9.0` |
 | Further betas and release candidates | `v0.9.0-beta.2`, `v0.9.0-rc.1` | `0.9.0-beta.2`, `0.9.0-rc.1` | stays `0.9.0` |
-| Stable 0.9 | `v0.9.0`, promoted from the proven beta/RC (same commit, same build) | the promoted build's version, e.g. `0.9.0-rc.1` | raise to the next planned version afterwards (`0.9.1`, `0.10.0` or `1.0.0`) |
-| First stable major | `v1.0.0`, promoted from `v1.0.0-rc.N` | the promoted build's version | `1.0.0` before its prereleases; `1.0.1`/`1.1.0` afterwards |
+| Stable 0.9 | `v0.9.0`, promoted from the proven beta/RC (same commit, rebuilt with the stable version) | `0.9.0` (channel `stable`) | raise to the next planned version afterwards (`0.9.1`, `0.10.0` or `1.0.0`) |
+| First stable major | `v1.0.0`, promoted from `v1.0.0-rc.N` | `1.0.0` | `1.0.0` before its prereleases; `1.0.1`/`1.1.0` afterwards |
 
 - The tag decides the release version; the prefix only names development builds. Keep the prefix equal to the `MAJOR.MINOR.PATCH`
   of the next tag (`0.9.0` for every `v0.9.0-*` prerelease and for `v0.9.0` itself) and raise it once that version is released.
