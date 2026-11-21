@@ -152,6 +152,10 @@ public sealed record ModelRuntimeStatus
     public bool IgnoresSchedules { get; init; }
     /// <summary>The idle timeout that applies (null: not unloaded by idle time).</summary>
     public int? IdleUnloadMinutes { get; init; }
+    /// <summary>The model has its own parallel chats (else the default applies): the hints link to its own field.</summary>
+    public bool OwnParallelChats { get; init; }
+    /// <summary>The model has its own idle timeout (else it inherits the energy-saving timeout).</summary>
+    public bool OwnIdleUnload { get; init; }
     /// <summary>When the idle timeout will unload the model if it stays idle (null: not applicable).</summary>
     public DateTimeOffset? UnloadAt { get; init; }
     /// <summary>An administrator asked to unload it: it unloads when its running answers are done.</summary>
@@ -199,6 +203,8 @@ public sealed record ChatRuntimeStatus
     public bool UnloadIdleForRoom { get; init; }
     public bool EnergySaving { get; init; }
     public int IdleUnloadMinutes { get; init; }
+    /// <summary>The enabled energy-saving schedules ("Nightly (20:00–06:00)"); empty while energy saving is off.</summary>
+    public IReadOnlyList<string> Schedules { get; init; } = [];
     /// <summary>The schedule whose window is open now, with its end.</summary>
     public string? ActiveSchedule { get; init; }
     public DateTimeOffset? ActiveScheduleEndsAt { get; init; }
@@ -230,7 +236,33 @@ public sealed record EjectResult(bool Unloaded, int Waiting);
 /// <summary>Callbacks of a generation while it waits.</summary>
 /// <param name="Queued">Called with the position in the model's queue when the question has to wait.</param>
 /// <param name="Loading">Called when the model is loaded for this question.</param>
-public sealed record GenerationProgress(Func<int, Task>? Queued = null, Func<Task>? Loading = null);
+public sealed record GenerationProgress(Func<int, Task>? Queued = null, Func<Task>? Loading = null)
+{
+    /// <summary>Called when the question starts waiting and whenever its position or the model's parallel chats change (live queue updates).</summary>
+    public Func<QueueStatus, Task>? QueueChanged { get; init; }
+    /// <summary>Called when the model is loaded for this question, with the reason it was not loaded (unloaded by energy saving, ...).</summary>
+    public Func<ModelLoadInfo, Task>? LoadingBecause { get; init; }
+}
+
+/// <summary>A question waiting for a free chat slot.</summary>
+/// <param name="Position">Its place in the model's queue (1: next).</param>
+/// <param name="ParallelChats">The model's parallel chats (1: it answers one chat at a time).</param>
+/// <param name="OwnParallelChats">The model has its own parallel-chats setting (else the default applies).</param>
+/// <param name="ServerLimit">The model has a free slot, but the server's limit of generations (all models) is reached.</param>
+public sealed record QueueStatus(int Position, int ParallelChats, bool OwnParallelChats, bool ServerLimit = false);
+
+/// <summary>Why a model is loaded for a question.</summary>
+/// <param name="UnloadedBy">The <see cref="ModelRuntimeEventKinds"/> of its last unload (null: never loaded here), or <see cref="SettingsChanged"/>.</param>
+/// <param name="IdleMinutes">The idle timeout of an energy-saving unload (<see cref="ModelRuntimeEventKinds.UnloadedIdle"/>).</param>
+/// <param name="Schedule">The schedule of a scheduled unload ("Nightly (20:00–06:00)").</param>
+public sealed record ModelLoadInfo(string? UnloadedBy, int? IdleMinutes = null, string? Schedule = null)
+{
+    /// <summary>The model is loaded again because it was loaded with other settings.</summary>
+    public const string SettingsChanged = "settings-changed";
+
+    /// <summary>Energy saving unloaded the model (idle timeout or schedule).</summary>
+    public bool ByEnergySaving => UnloadedBy is ModelRuntimeEventKinds.UnloadedIdle or ModelRuntimeEventKinds.UnloadedSchedule;
+}
 
 /// <summary>The model is not loaded and may not be loaded automatically.</summary>
 public sealed class ChatModelNotLoadedException(string message) : InvalidOperationException(message);

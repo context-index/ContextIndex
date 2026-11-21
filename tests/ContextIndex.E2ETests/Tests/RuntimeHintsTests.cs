@@ -1,0 +1,272 @@
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Runtime;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>
+/// The runtime hints in the browser: a model with one chat slot says so on its card and "Increase parallel chats" scrolls to and focuses the
+/// exact field (the default, or the model's own value); the energy-saving hint's link focuses the switch; in the chat a waiting question shows
+/// "Waiting for a free chat slot on … (position N)", moves up live, and its "Increase parallel chats" opens Local AI models with the field
+/// focused; other users are told to ask their administrator. Screenshots (light, dark, Arabic, phone) when <c>CONTEXTINDEX_E2E_SCREENSHOTS</c>
+/// is set.
+/// </summary>
+public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<ModelRuntimeServerFixture>(fixture, playwright), IClassFixture<ModelRuntimeServerFixture>
+{
+    private static ILocator Card(IPage page, string model) => page.GetByTestId("runtime-model").And(page.Locator($"[data-model='{model}']"));
+
+    private static async Task AskAsync(IPage page, string question)
+    {
+        await page.GetByTestId("chat-input").FillAsync(question);
+        await Expect(page.GetByTestId("chat-send")).ToBeEnabledAsync();
+        await page.GetByTestId("chat-send").ClickAsync();
+    }
+
+    private async Task<IPage> OpenAsync(string path)
+    {
+        var page = await Context.NewPageAsync();
+        AttachListeners(page);
+        await page.GotoAsync(path);
+        await WaitForInteractiveAsync(page);
+        return page;
+    }
+
+    /// <summary>Lets every "hold" answer finish, also those that start (and hold again) after a release, until nothing runs or waits.</summary>
+    private async Task DrainAsync()
+    {
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
+        while (Fixture.Runtime.Load.Active + Fixture.Runtime.Load.Waiting > 0)
+        {
+            Assert.True(DateTime.UtcNow < deadline, "the answers did not finish");
+            Fixture.Backend.Release();
+            await Task.Delay(100);
+        }
+    }
+
+    private async Task ResetAsync(Func<ChatRuntimeSettings, ChatRuntimeSettings>? runtime = null)
+    {
+        await DrainAsync();
+        await Fixture.Runtime.UnloadAllAsync();
+        await DrainAsync();
+        await Fixture.ConfigureAsync(runtime);
+    }
+
+    private async Task LoadAsync(string model) =>
+        await Fixture.Runtime.LoadAsync(ChatModelRef.Parse(model), await Fixture.SettingsAsync(), "admin", null, CancellationToken.None);
+
+    [Fact]
+    public async Task One_chat_slot_explains_the_queue_and_its_link_scrolls_to_and_focuses_the_exact_field()
+    {
+        await ResetAsync(r => r with
+        {
+            Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Beta] = new() { MaxParallelChats = 1 } },
+        });
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await LoadAsync(FakeResidentChatBackend.Beta);
+        await GotoAsync("/admin/ai-models");
+        var alpha = Card(Page, FakeResidentChatBackend.Alpha);
+        var hint = alpha.GetByTestId("runtime-one-slot");
+        await Expect(hint).ToContainTextAsync("Only 1 chat at a time: further requests from you or other users wait in the queue.", new() { Timeout = 20_000 });
+        await Expect(hint.GetByTestId("runtime-one-slot-cost")).ToContainTextAsync("one more parallel chat needs about 750.0 MB more memory");
+
+        // Alpha uses the default for all models: its link focuses that field.
+        await hint.GetByTestId("runtime-one-slot-link").ClickAsync();
+        var defaultField = Page.Locator("#ai-rt-default-parallel-input");
+        await Expect(defaultField).ToBeFocusedAsync();
+        await Expect(defaultField).ToBeInViewportAsync();
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/admin/ai-models#ai-rt-default-parallel-input$"));
+
+        // Beta has its own value: its link focuses beta's own field in the per-model settings.
+        await Card(Page, FakeResidentChatBackend.Beta).GetByTestId("runtime-one-slot-link").ClickAsync();
+        var own = Page.Locator("#ai-rt-model-parallel-mem-beta");
+        await Expect(own).ToBeFocusedAsync();
+        await Expect(own).ToBeInViewportAsync();
+        await Expect(own).ToHaveValueAsync("1");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_energy_saving_hint_links_to_the_switch_and_the_rule_says_what_applies()
+    {
+        await ResetAsync(r => r with { EnergySaving = false });
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await GotoAsync("/admin/ai-models");
+        var hint = Page.GetByTestId("runtime-energy-hint");
+        await Expect(hint).ToContainTextAsync("Energy saving unloads models that nobody used for a while to free memory and power; they load again automatically when needed.",
+            new() { Timeout = 20_000 });
+        await Expect(Card(Page, FakeResidentChatBackend.Alpha).GetByTestId("runtime-energy-model-rule"))
+            .ToHaveTextAsync("Inherits the default: energy saving is off, the model stays loaded");
+        await hint.GetByTestId("runtime-energy-link").ClickAsync();
+        var toggle = Page.Locator("#ai-rt-energy-input");
+        await Expect(toggle).ToBeFocusedAsync();
+        await Expect(toggle).ToBeInViewportAsync();
+        await Expect(toggle).Not.ToBeCheckedAsync();
+
+        // On, with a schedule: the current rule in plain words and "Edit"; the model's own timeout is named on its card.
+        await ResetAsync(r => r with
+        {
+            IdleUnloadMinutes = 30,
+            Schedules = [new EnergySchedule { Name = "Nightly", Days = Enum.GetValues<DayOfWeek>(), From = "20:00", To = "06:00" }],
+            Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Alpha] = new() { IdleUnloadMinutes = 90 } },
+        });
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await GotoAsync("/admin/ai-models");
+        await Expect(Page.GetByTestId("runtime-energy-rule")).ToHaveTextAsync("On: idle models unload after 30 min; Nightly (20:00–06:00)", new() { Timeout = 20_000 });
+        var card = Card(Page, FakeResidentChatBackend.Alpha);
+        await Expect(card.GetByTestId("runtime-energy-model-rule")).ToHaveTextAsync("Own timeout: unloads after 90 min idle");
+        await card.GetByTestId("runtime-energy-model-link").ClickAsync();
+        await Expect(Page.Locator("#ai-rt-model-idle-mem-alpha")).ToBeFocusedAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task A_waiting_question_shows_its_slot_and_position_live_and_the_link_opens_the_field_on_the_settings_page()
+    {
+        await ResetAsync();
+        await GotoAsync("/chat");
+        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await AskAsync(Page, "hold: the first question takes the only slot");
+        await EventuallyAsync(() => Task.FromResult(Fixture.Runtime.Load.Active), active => active == 1, "the first answer runs");
+        var second = await OpenAsync("/chat");
+        await second.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await AskAsync(second, "hold: the second waits");
+        var third = await OpenAsync("/chat");
+        await third.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await AskAsync(third, "hold: the third waits behind it");
+
+        await Expect(second.GetByTestId("chat-phase")).ToHaveTextAsync("Waiting for a free chat slot on Alpha 4B (position 1)", new() { Timeout = 20_000 });
+        await Expect(third.GetByTestId("chat-phase")).ToHaveTextAsync("Waiting for a free chat slot on Alpha 4B (position 2)", new() { Timeout = 20_000 });
+        var hint = third.GetByTestId("chat-queue-hint");
+        await Expect(hint.GetByTestId("chat-queue-one")).ToHaveTextAsync("This model answers one chat at a time.");
+        await Expect(hint.GetByTestId("chat-queue-increase")).ToHaveAttributeAsync("href", "/admin/ai-models#ai-rt-default-parallel-input");
+
+        // The first answer ends: the second starts, the third moves up - without a reload.
+        Fixture.Backend.Release();
+        await Expect(Page.GetByTestId("chat-answer").Last).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 20_000 });
+        await Expect(third.GetByTestId("chat-phase")).ToHaveTextAsync("Waiting for a free chat slot on Alpha 4B (position 1)", new() { Timeout = 20_000 });
+
+        // The administrator follows the link: Local AI models opens with the field scrolled to and focused.
+        await hint.GetByTestId("chat-queue-increase").ClickAsync();
+        await Expect(third).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/admin/ai-models#ai-rt-default-parallel-input$"), new() { Timeout = 20_000 });
+        var field = third.Locator("#ai-rt-default-parallel-input");
+        await Expect(field).ToBeFocusedAsync(new() { Timeout = 20_000 });
+        await Expect(field).ToBeInViewportAsync();
+
+        await ResetAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Other_users_waiting_for_a_slot_are_told_to_ask_their_administrator()
+    {
+        await ResetAsync();
+        // An administrator's question holds the only slot.
+        var holding = Fixture.Runtime.GenerateAsync(new GenerationRequest
+        {
+            Model = ChatModelRef.Parse(FakeResidentChatBackend.Alpha), Settings = await Fixture.SettingsAsync(),
+            Messages = [new ChatPromptMessage(ChatPromptMessage.User, "hold: another user's question")],
+        }, new GenerationStats(), new GenerationProgress(), CancellationToken.None);
+        var drain = Task.Run(async () => { await foreach (var _ in holding) { } });
+        await EventuallyAsync(() => Task.FromResult(Fixture.Runtime.Load.Active), active => active == 1, "the other answer runs");
+
+        await SwitchUserAsync(ModelRuntimeServerFixture.ReaderUser, ModelRuntimeServerFixture.ReaderPassword);
+        await GotoAsync("/chat");
+        await AskAsync(Page, "a question that has to wait");
+        await Expect(Page.GetByTestId("chat-phase")).ToHaveTextAsync("Waiting for a free chat slot on Alpha 4B (position 1)", new() { Timeout = 20_000 });
+        var hint = Page.GetByTestId("chat-queue-hint");
+        await Expect(hint).ToContainTextAsync("This model answers one chat at a time.");
+        await Expect(hint.GetByTestId("chat-queue-ask-admin")).ToHaveTextAsync("Ask your administrator to allow more parallel chats.");
+        await Expect(hint.GetByTestId("chat-queue-increase")).ToHaveCountAsync(0);
+
+        Fixture.Backend.Release();
+        await drain.WaitAsync(TimeSpan.FromSeconds(20));
+        await Expect(Page.GetByTestId("chat-answer").Last).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 20_000 });
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Screenshots_of_the_hints()
+    {
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
+        Directory.CreateDirectory(directory!);
+        await ResetAsync(r => r with
+        {
+            Schedules = [new EnergySchedule { Name = "Nightly", Days = Enum.GetValues<DayOfWeek>(), From = "20:00", To = "06:00" }],
+            Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Beta] = new() { IdleUnloadMinutes = 90 } },
+        });
+        await LoadAsync(FakeResidentChatBackend.Beta);
+        await GotoAsync("/chat");
+        await Page.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await AskAsync(Page, "hold: explain the order service");
+        var waiting = await OpenAsync("/chat");
+        await waiting.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await AskAsync(waiting, "hold: and the refunds");
+        await Expect(waiting.GetByTestId("chat-queue-hint")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+
+        var admin = await OpenAsync("/admin/ai-models");
+        await Expect(Card(admin, FakeResidentChatBackend.Alpha)).ToHaveAttributeAsync("data-state", "generating", new() { Timeout = 20_000 });
+        await admin.SetViewportSizeAsync(1440, 2600);
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await admin.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await admin.WaitForTimeoutAsync(500);
+            await admin.GetByTestId("runtime-panel").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, $"hints-panel-{theme}.png") });
+            await waiting.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await waiting.SetViewportSizeAsync(1280, 900);
+            await waiting.WaitForTimeoutAsync(400);
+            await waiting.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"hints-chat-queue-{theme}.png") });
+        }
+
+        await admin.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fadmin%2Fai-models");
+        await WaitForInteractiveAsync(admin);
+        await Expect(admin.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await admin.EvaluateAsync("t => window.ci.theme.set(t)", "light");
+        await Expect(Card(admin, FakeResidentChatBackend.Alpha)).ToHaveAttributeAsync("data-state", "generating", new() { Timeout = 20_000 });
+        await admin.WaitForTimeoutAsync(500);
+        await admin.GetByTestId("runtime-panel").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, "hints-panel-ar.png") });
+
+        await admin.GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fai-models");
+        await WaitForInteractiveAsync(admin);
+        await admin.SetViewportSizeAsync(390, 2400);
+        await admin.EvaluateAsync("t => window.ci.theme.set(t)", "dark");
+        await Expect(Card(admin, FakeResidentChatBackend.Alpha)).ToHaveAttributeAsync("data-state", "generating", new() { Timeout = 20_000 });
+        await admin.WaitForTimeoutAsync(500);
+        Assert.True(await admin.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the page scrolls sideways at 390 px");
+        await admin.GetByTestId("runtime-panel").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, "hints-panel-phone.png") });
+
+        // A queued question on a phone, in Arabic.
+        await DrainAsync();
+        await Page.GotoAsync("/chat");
+        await WaitForInteractiveAsync(Page);
+        await AskAsync(Page, "hold: one more");
+        await EventuallyAsync(() => Task.FromResult(Fixture.Runtime.Load.Active), active => active == 1, "the answer runs");
+        await waiting.SetViewportSizeAsync(390, 844);
+        await waiting.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fchat");
+        await WaitForInteractiveAsync(waiting);
+        await waiting.GetByTestId("chat-model").SelectOptionAsync(FakeResidentChatBackend.Alpha);
+        await AskAsync(waiting, "سؤال ينتظر");
+        await Expect(waiting.GetByTestId("chat-queue-hint")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await waiting.WaitForTimeoutAsync(400);
+        Assert.True(await waiting.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the chat scrolls sideways at 390 px");
+        await waiting.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, "hints-chat-queue-ar-phone.png") });
+        await waiting.GotoAsync("/culture/set?culture=en&returnUrl=%2Fchat");
+        await WaitForInteractiveAsync(waiting);
+
+        // A question about this version is answered from the release notes (the tool call and the source say so).
+        await DrainAsync();
+        await waiting.SetViewportSizeAsync(1280, 900);
+        await waiting.EvaluateAsync("t => window.ci.theme.set(t)", "light");
+        await waiting.GotoAsync("/chat");
+        await WaitForInteractiveAsync(waiting);
+        await AskAsync(waiting, "What's new in this version?");
+        var answer = waiting.GetByTestId("chat-answer").Last;
+        await Expect(answer).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 20_000 });
+        await Expect(answer.GetByTestId("chat-tool-call")).ToHaveTextAsync("Looked up the release notes");
+        await waiting.WaitForTimeoutAsync(400);
+        await answer.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, "release-notes-answer-light.png") });
+        await ResetAsync();
+    }
+}

@@ -14,7 +14,7 @@
         <NumberField TValue="int" Label="@L["AiMaxQueue"]" Value="Settings.MaxQueueLength" ValueChanged="v => Change(Settings with { MaxQueueLength = v })"
                      Min="0" Max="256" HelperText="@L["AiMaxQueueHint"]" Error="@Error("MaxQueueLength")" />
         <NumberField TValue="int" Label="@L["AiRtDefaultParallel"]" Value="Runtime.DefaultParallelChats" ValueChanged="v => ChangeRuntime(Runtime with { DefaultParallelChats = v })"
-                     Min="1" Max="16" HelperText="@DefaultParallelHint" Error="@Error("Runtime.DefaultParallelChats")" data-testid="ai-rt-default-parallel" />
+                     Min="1" Max="16" HelperText="@DefaultParallelHint" Error="@Error("Runtime.DefaultParallelChats")" Id="@RuntimeSettingAnchors.DefaultParallel" data-testid="ai-rt-default-parallel" />
         <NumberField TValue="int" Label="@L["AiRtMaxLoaded"]" Value="Runtime.MaxLoadedModels" ValueChanged="v => ChangeRuntime(Runtime with { MaxLoadedModels = v })"
                      Min="1" Max="16" Error="@Error("Runtime.MaxLoadedModels")" data-testid="ai-rt-max-loaded" />
         <NumberField TValue="int" Label="@L["AiRtBudget"]" Value="Runtime.MemoryBudgetPercent" ValueChanged="v => ChangeRuntime(Runtime with { MemoryBudgetPercent = v })"
@@ -33,10 +33,10 @@
     <legend>@L["AiRtEnergySettings"]</legend>
     <p class="ci-help">@L["AiRtEnergySettingsHint", TimeZoneLabel]</p>
     <Checkbox Switch="true" Label="@L["AiRtEnergyEnable"]" Description="@L["AiRtEnergyEnableHint"]" Value="Runtime.EnergySaving" ValueChanged="v => ChangeRuntime(Runtime with { EnergySaving = v })"
-              data-testid="ai-rt-energy" />
+              Id="@RuntimeSettingAnchors.EnergySwitch" data-testid="ai-rt-energy" />
     <div class="ci-form-grid" style="--ci-min:220px">
         <NumberField TValue="int" Label="@L["AiIdleUnload"]" Value="Runtime.IdleUnloadMinutes" ValueChanged="v => ChangeRuntime(Runtime with { IdleUnloadMinutes = v })"
-                     Min="1" Max="10080" Suffix="min" Disabled="@(!Runtime.EnergySaving)" Error="@Error("Runtime.IdleUnloadMinutes")" data-testid="ai-rt-idle" />
+                     Min="1" Max="10080" Suffix="min" Disabled="@(!Runtime.EnergySaving)" Error="@Error("Runtime.IdleUnloadMinutes")" Id="@RuntimeSettingAnchors.IdleMinutes" data-testid="ai-rt-idle" />
     </div>
     <div class="ci-rts-schedules" data-testid="ai-rt-schedules">
         <h4 class="ci-rts-subtitle">@L["AiRtSchedules"]</h4>
@@ -107,7 +107,7 @@
                     <div class="ci-rts-model-fields">
                         <NumberField TValue="int?" Label="@L["AiRtParallel"]" Value="own.MaxParallelChats" Min="1" Max="16" Placeholder="@Runtime.DefaultParallelChats.ToString(System.Globalization.CultureInfo.CurrentCulture)"
                                      ValueChanged="v => SetOverride(reference, own with { MaxParallelChats = v })" Error="@Error($"Runtime.Models[{reference}].MaxParallelChats")"
-                                     data-testid="ai-rt-model-parallel" />
+                                     Id="@RuntimeSettingAnchors.ModelParallel(reference)" data-testid="ai-rt-model-parallel" />
                         <Select TValue="string" Label="@L["AiRtModelAutoLoad"]" Value="@(own.AutoLoad is null ? "" : own.AutoLoad.Value ? "on" : "off")"
                                 ValueChanged="v => SetAutoLoad(reference, own, v)" data-testid="ai-rt-model-auto-load">
                             <SelectOption Value="@("")">@(Runtime.AutoLoad ? L["AiRtDefaultOn"].Value : L["AiRtDefaultOff"].Value)</SelectOption>
@@ -116,10 +116,12 @@
                         </Select>
                         <NumberField TValue="int?" Label="@L["AiRtModelIdle"]" Value="own.IdleUnloadMinutes" Min="1" Max="10080" Suffix="min" Disabled="own.NeverUnload"
                                      Placeholder="@(Runtime.EnergySaving ? Runtime.IdleUnloadMinutes.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–")"
-                                     ValueChanged="v => SetOverride(reference, own with { IdleUnloadMinutes = v })" Error="@Error($"Runtime.Models[{reference}].IdleUnloadMinutes")" />
+                                     ValueChanged="v => SetOverride(reference, own with { IdleUnloadMinutes = v })" Error="@Error($"Runtime.Models[{reference}].IdleUnloadMinutes")"
+                                     Id="@RuntimeSettingAnchors.ModelIdle(reference)" data-testid="ai-rt-model-idle" />
                     </div>
                     <div class="ci-cluster">
-                        <Checkbox Label="@L["AiRtNeverUnloadLabel"]" Value="own.NeverUnload" ValueChanged="v => SetOverride(reference, own with { NeverUnload = v })" data-testid="ai-rt-model-never" />
+                        <Checkbox Label="@L["AiRtNeverUnloadLabel"]" Value="own.NeverUnload" ValueChanged="v => SetOverride(reference, own with { NeverUnload = v })"
+                                  Id="@RuntimeSettingAnchors.ModelNever(reference)" data-testid="ai-rt-model-never" />
                         <Checkbox Label="@L["AiRtIgnoreSchedules"]" Value="own.IgnoreSchedules" Disabled="own.NeverUnload" ValueChanged="v => SetOverride(reference, own with { IgnoreSchedules = v })" />
                     </div>
                 </div>

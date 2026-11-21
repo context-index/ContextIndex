@@ -4160,4 +4160,31 @@
   <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Declarations with exact lines, imports and inheritance; chunks along the declarations.</value></data>
   <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Chunks along key paths (e.g. services &gt; web).</value></data>
   <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Chunks by paragraphs and headings.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Energy saving unloads models that nobody used for a while to free memory and power; they load again automatically when needed.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Energy-saving settings</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>On: idle models unload after {0} min{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Edit the energy-saving settings</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Only 1 chat at a time: further requests from you or other users wait in the queue.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Increase parallel chats</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>one more parallel chat needs about {0} more memory</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Energy saving for this model</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Change for this model</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Change energy saving for {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Never unloaded (own setting)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Own timeout: unloads after {0} min idle</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Inherits the default: unloads after {0} min idle</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Inherits the default: unloads after {0} min idle and in the schedules</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Inherits the default: energy saving is off, the model stays loaded</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>Waiting for a free chat slot on {0} (position {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>This model answers one chat at a time.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Increase parallel chats</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Ask your administrator to allow more parallel chats.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Loading the model … it was unloaded to save energy after {0} min idle</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Loading the model … it was unloaded to save energy ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Release notes</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>The release notes of the installed ContextIndex version</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Looked up the release notes</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Looked up the release notes: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Release notes ({0})</value></data>
 </root>
