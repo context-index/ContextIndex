@@ -20,7 +20,7 @@ public static class DiagnosticsHtmlReport
         main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--accent)}
         h3{font-size:15px;margin:20px 0 6px}.muted{color:var(--muted)}.small{font-size:12px}nav ol{columns:2 220px;padding-inline-start:20px}a{color:var(--accent)}
         .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}.kpi{background:var(--zebra);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-        .kpi b{display:block;font-size:18px}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:13px}
+        .kpi b{display:block;font-size:18px;overflow-wrap:anywhere}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:13px}
         th,td{text-align:start;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line)}th{background:var(--soft)}tbody tr:nth-child(even){background:var(--zebra)}
         td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}.mono,code{font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
         .num,.mono,time{direction:ltr;unicode-bidi:isolate}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}

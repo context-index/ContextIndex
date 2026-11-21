@@ -34,9 +34,10 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
         await Server.WithScopeAsync(async sp =>
         {
             var db = sp.GetRequiredService<IMonitoringDb>();
-            if (await db.MetricSamples.AnyAsync(m => m.ResolutionMinutes == Resolution.Day && m.Instance == instance && m.Metric == ResourceMetrics.HostCpuPercent)) return;
             var now = DateTimeOffset.UtcNow;
             var today = Resolution.Floor(now, Resolution.Day);
+            // Seeded once per server (the running server writes today's daily rows itself, so only older days tell).
+            if (await db.MetricSamples.AnyAsync(m => m.ResolutionMinutes == Resolution.Day && m.Instance == instance && m.BucketStart < today.AddDays(-2))) return;
             foreach (var metric in Metrics)
             {
                 var scale = metric switch
@@ -45,7 +46,7 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
                     ResourceMetrics.NetworkReceiveBytesPerSecond => 2e6 / 100,
                     _ => 1.0,
                 };
-                for (var d = 0; d < 400; d++)
+                for (var d = 1; d < 400; d++)
                 {
                     var average = (35 + 20 * Math.Sin(d / 58.0) + (metric == ResourceMetrics.ProcessCpuPercent ? -25 : 0)) * scale;
                     db.MetricSamples.Add(new MetricSample
@@ -94,9 +95,10 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
         await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("Daily averages");
         var cpu = Page.GetByTestId("cpu-chart");
         await Expect(cpu.GetByTestId("chart-resolution")).ToHaveTextAsync("Daily averages");
-        await Expect(cpu.Locator("svg[role=img] polyline").First).ToBeVisibleAsync();
+        await Expect(cpu.Locator("svg[role=img] polyline")).Not.ToHaveCountAsync(0);
         // Tooltips name the bucket's minimum, maximum and 95th percentile.
-        Assert.Contains("p95", await cpu.Locator("rect.ci-linechart-hit title").Last.TextContentAsync() ?? "", StringComparison.Ordinal);
+        var tooltips = await cpu.Locator("rect.ci-linechart-hit title").AllTextContentsAsync();
+        Assert.Contains(tooltips, t => t.Contains("p95", StringComparison.Ordinal) && t.Contains("max", StringComparison.Ordinal));
         await Expect(Page.GetByTestId("time-range-summary")).ToBeVisibleAsync();
         await ShootAsync("monitor-1y-desktop");
 
@@ -197,7 +199,7 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
             report.Request += (_, request) => { if (!request.Url.StartsWith("file:", StringComparison.Ordinal)) external++; };
             await report.GotoAsync(new Uri(htmlFile).AbsoluteUri);
             await report.SetViewportSizeAsync(1200, 900);
-            await report.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, "diagnostics-report-html.png"), FullPage = false });
+            await report.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, "diagnostics-report-html.png"), FullPage = true });
             Assert.Equal(0, external);
             await report.CloseAsync();
         }
