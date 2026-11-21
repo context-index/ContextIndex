@@ -62,9 +62,9 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 
 | Group | Components |
 |---|---|
-| Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar`, `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
+| Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (with `GlobalSearch`, see below), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
 | Brand | `BrandMark` (the mark, variants `Auto`/`Dark`/`Light`/`Mono` via `BrandTheme`), `BrandWordmark`, `BrandLogo` (horizontal lockup) — see [docs/brand](brand/README.md) |
-| Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip` |
+| Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip`, `Highlight` |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
 | Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
@@ -90,6 +90,37 @@ The monitoring UI's application components live in `Components/Shared`: `SystemI
 in `Components/Shared/SystemMonitor` (`CpuPanel`, `MemoryPanel`, `DisksPanel`, `NetworkPanel`, `GpuPanel`, `SensorsPanel`,
 `ContainerPanel`, `ProcessPanel`, the per-core `CoreGrid` and `MeterRow`) and the `MonitoringUi`
 formatting helpers (see [OBSERVABILITY.md](OBSERVABILITY.md#user-interface)).
+
+## Global search
+
+The field in the top bar (`Components/Shared/GlobalSearch`, placed through `TopBar Search`) searches everything the signed-in user
+may see. Ctrl/⌘+K (or `/` on pages without their own search field) focuses it; focusing or clicking it opens the results.
+
+- **Pattern.** An ARIA combobox (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-autocomplete="list"`,
+  `aria-activedescendant`) with a listbox of `role="group"` sections labelled by their headings and `role="option"` rows. The focus stays
+  in the field; ↑/↓ move the active option (wrapping), Enter opens it, Tab/Shift+Tab move to the first option of the next/previous group,
+  Escape closes (or returns from a single group to all results). Enter without an active option, and the last option *See all results
+  for "…"*, open the search page with the query. A polite live region announces the number of results once all groups have answered.
+  `wwwroot/js/ci.js` (`ci.palette`) only suppresses the browser's default actions of these keys, closes on a click or focus outside,
+  scrolls the active option into view and stores recent searches and opened items per user in `localStorage` (`ci-gs-recent:<user>`,
+  six each, shown while the field is empty).
+- **Groups** (`ContextIndex.Web.QuickSearch`), each authorized like the page it opens: *Pages and settings* (`NavCatalog` and the
+  `QuickSearchCatalog.Settings` fields, labels matched in the UI language and in English, administrator entries for administrators only;
+  a setting opens its page and focuses its field through `ci.palette.focusWhenReady`), *Actions* (*New project*, *New chat*, *Open
+  settings*, *Create an API key*, *Index project X* for projects the user manages when the query names the action), *Projects* (readable
+  projects), *Code and docs* (keyword search over the readable projects — the hybrid search stays on the search page), *Entities and
+  symbols*, *Chat conversations* (the user's own, by title and by their questions, never answers), *API keys* (names; administrators see
+  all keys), and for administrators *Models*, *Plugins* (approved packages), *Users*, *OAuth clients* and *Audit log* (the most recent
+  5,000 entries). At most five items per group; *Show all in …* lists one group with up to 25.
+- **Performance.** Pages, settings and actions are matched on the circuit at once (in memory). After a 150 ms pause the management
+  database groups run in one DI scope and code and symbols each in their own (per-user operation limit), all off the circuit
+  (`CircuitWork`); groups appear as they answer. Every keystroke cancels the previous query, which interrupts its SQLite reads.
+  Measured on three synthetic projects with 28,800 chunks (`QuickSearchPerformanceTests`, median): pages/settings, projects, users,
+  API keys, audit and models 0–4 ms; symbols 1 ms (SQLite) / 7 ms (PostgreSQL); code 8 ms / 26 ms (hybrid search for comparison:
+  22 ms / 90 ms with test embeddings, plus the model's query embedding); a cancelled query ends within 0–5 ms.
+- **Layout.** The results open below the field, at least 600 px wide, above the sidebar; on phones (below 720 px) the field and the
+  results become a full-screen sheet with a close button. Titles and subtitles take the direction of their text (`dir="auto"`); paths
+  (`ci-mono`) and code lines stay left-to-right in Arabic. Matches are marked with `Highlight` (`<mark>`, case- and accent-insensitive).
 
 ## Actions and labels
 
@@ -135,7 +166,8 @@ Every validation problem is shown where it is, and nothing relies on color alone
   an explanation.
 - **Never color alone.** Status, certainty and validation use an icon and text besides the color.
 - **Keyboard.** Every action is reachable by keyboard; composite widgets (segmented controls, tabs, menus) use roving
-  focus with arrow keys; `/` or Ctrl/⌘+K focuses the page search; dialogs trap focus and return it on close.
+  focus with arrow keys; Ctrl/⌘+K opens the global search, `/` focuses the page's own search field (else the global search);
+  dialogs trap focus and return it on close.
 - **Names.** Icon-only buttons require `AriaLabel` (the component throws otherwise); copy buttons name what they copy.
 - **Live regions.** Toasts use a polite status region (errors: an assertive alert region, kept until dismissed);
   long-running work shows a determinate progress bar when measurable.

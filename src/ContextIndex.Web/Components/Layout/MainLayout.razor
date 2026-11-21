@@ -37,6 +37,7 @@
             <TopBar>
                 <TopBar Crumbs="Crumbs" UserName="@(context.User.Identity?.Name ?? "")" Role="@RoleOf(context.User)" NavCollapsed="navCollapsed" DrawerOpen="drawerOpen"
                         OnToggleCollapse="() => navCollapsed = !navCollapsed" OnOpenDrawer="() => drawerOpen = true">
+                    <Search><GlobalSearch /></Search>
                     <Status>
                         @if (context.User.IsInRole(Roles.Administrator))
                         {

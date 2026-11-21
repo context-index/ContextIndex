@@ -148,13 +148,27 @@ function isTyping(target) {
     return target.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
 
-/** Ctrl/Cmd+K anywhere and "/" outside text fields focus the page's search field, or open the search page. */
+/**
+ * Ctrl/Cmd+K anywhere opens the global search of the top bar; "/" outside text fields focuses the page's own search field
+ * (search page, explorer) when it has one, else the global search. Without the global search (static pages) the search page opens.
+ */
 function onKeyDown(event) {
     const commandK = (event.ctrlKey || event.metaKey) && !event.altKey && (event.key === "k" || event.key === "K");
     const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isTyping(event.target);
     if (!commandK && !slash) return;
     if (document.querySelector("dialog[open]")) return;
     const field = document.querySelector("[data-ci-search-target]");
+    if (slash && field) {
+        event.preventDefault();
+        focusElement(field, true);
+        return;
+    }
+    const input = document.querySelector("[data-ci-gs-input]");
+    if (input) {
+        event.preventDefault();
+        palette.activate(input);
+        return;
+    }
     if (field) {
         event.preventDefault();
         focusElement(field, true);
@@ -479,6 +493,122 @@ const chat = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form };
+// Global search of the top bar (Components/Shared/GlobalSearch.razor). The component handles the keys on the server; here the browser's
+// default actions of those keys are suppressed while the field has the focus (arrow keys would move the caret, Enter submit, Escape clear
+// the field, Tab leave it while the results have several groups), a click or focus outside closes the results, the active option scrolls
+// into view, and recent searches and opened items are kept per user in this browser (localStorage; nothing is sent to the server).
+const RECENT_PREFIX = "ci-gs-recent:";
+const RECENT_MAX = 6;
 
-export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form };
+const palette = {
+    root: null,
+    target: null,
+    bound: false,
+    bind(root, reference) {
+        palette.root = root;
+        palette.target = reference;
+        // The shortcut hint shows the Command key on Apple devices.
+        const hint = root?.querySelector(".ci-gs-kbd");
+        if (hint && /Mac|iPhone|iPad/.test(navigator.platform || "")) hint.textContent = "⌘ K";
+        if (palette.bound) return;
+        palette.bound = true;
+        document.addEventListener("keydown", (event) => {
+            const input = event.target;
+            if (!(input instanceof HTMLInputElement) || !input.hasAttribute("data-ci-gs-input") || event.isComposing) return;
+            const root = input.closest("[data-ci-gs]");
+            const open = root?.getAttribute("data-open") === "true";
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter") event.preventDefault();
+            else if (event.key === "Escape" && open) event.preventDefault();
+            else if (event.key === "Tab" && open && root?.getAttribute("data-groups") === "true") event.preventDefault();
+        });
+        const outside = (event) => {
+            const root = palette.root;
+            const target = event.target instanceof Node ? event.target : null;
+            if (!root || !palette.target || root.getAttribute("data-open") !== "true" || (target && root.contains(target))) return;
+            palette.target.invokeMethodAsync("CloseAsync").catch(() => { /* circuit gone */ });
+        };
+        document.addEventListener("pointerdown", outside, true);
+        document.addEventListener("focusin", outside, true);
+    },
+    unbind() {
+        palette.root = null;
+        palette.target = null;
+    },
+    /** Ctrl/Cmd+K: focuses the field (its text selected) and opens the results. */
+    activate(input) {
+        focusElement(input, true);
+        palette.target?.invokeMethodAsync("OpenAsync").catch(() => { /* circuit gone */ });
+    },
+    /** Scrolls the active option into view inside the list. */
+    reveal(id) {
+        document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+    },
+    /** Sets the field's text (recent search chosen, field emptied after opening a result); the caret goes to the end. */
+    setValue(id, value) {
+        const input = document.getElementById(id);
+        if (!(input instanceof HTMLInputElement)) return;
+        input.value = value;
+        input.setSelectionRange(value.length, value.length);
+    },
+    read(user) {
+        try {
+            const value = JSON.parse(localStorage.getItem(RECENT_PREFIX + user) || "null");
+            const searches = Array.isArray(value?.searches) ? value.searches.filter((s) => typeof s === "string").slice(0, RECENT_MAX) : [];
+            // Only same-site paths are kept (the component checks them again before navigating).
+            const items = Array.isArray(value?.items)
+                ? value.items.filter((i) => i && typeof i.id === "string" && typeof i.title === "string" && typeof i.href === "string"
+                    && i.href.startsWith("/") && !i.href.startsWith("//")).slice(0, RECENT_MAX)
+                : [];
+            return { searches, items };
+        } catch {
+            return { searches: [], items: [] };
+        }
+    },
+    /** Recent searches and opened items of the user in this browser. */
+    recent(user) {
+        return user ? palette.read(user) : { searches: [], items: [] };
+    },
+    /** Records a search (when not empty) and an opened item (when given), most recent first. */
+    remember(user, search, item) {
+        if (!user) return;
+        const state = palette.read(user);
+        if (typeof search === "string" && search.trim()) {
+            const text = search.trim().slice(0, 200);
+            state.searches = [text, ...state.searches.filter((s) => s.toLowerCase() !== text.toLowerCase())].slice(0, RECENT_MAX);
+        }
+        if (item && typeof item.href === "string") state.items = [item, ...state.items.filter((i) => i.id !== item.id)].slice(0, RECENT_MAX);
+        try { localStorage.setItem(RECENT_PREFIX + user, JSON.stringify(state)); } catch { /* storage unavailable */ }
+    },
+    clearRecent(user) {
+        try { localStorage.removeItem(RECENT_PREFIX + user); } catch { /* storage unavailable */ }
+    },
+    /**
+     * Focuses a field once its page has rendered it (a setting chosen in the global search): pages load their data after the
+     * navigation, so the field appears a moment later. Gives up after the timeout (the page may deny access).
+     */
+    focusWhenReady(id, timeoutMs = 10000) {
+        const started = Date.now();
+        const attempt = () => {
+            const element = document.getElementById(id);
+            if (element) {
+                // After the navigation's own focus handling (the page heading).
+                setTimeout(() => {
+                    if (!form.focusField(id)) return;
+                    const field = element.closest(".ci-field, .ci-check") || element;
+                    field.classList.remove("ci-field-flash");
+                    void field.offsetWidth;
+                    field.classList.add("ci-field-flash");
+                    setTimeout(() => field.classList.remove("ci-field-flash"), 2000);
+                }, 80);
+                return;
+            }
+            if (Date.now() - started < timeoutMs) setTimeout(attempt, 100);
+        };
+        attempt();
+    },
+};
+
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette };
+
+export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette };

@@ -1,0 +1,33 @@
+@* Text with the words of a query marked (<mark>, case- and accent-insensitive; global search results). *@
+@foreach (var (text, match) in Parts)
+{
+    if (match)
+    {
+        <mark class="ci-hl">@text</mark>
+    }
+    else
+    {
+        @text
+    }
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? Query { get; set; }
+
+    private IEnumerable<(string Text, bool Match)> Parts
+    {
+        get
+        {
+            var text = Text ?? "";
+            var position = 0;
+            foreach (var (start, length) in ContextIndex.Web.QuickSearch.QuickMatch.Ranges(text, Query))
+            {
+                if (start > position) yield return (text[position..start], false);
+                yield return (text.Substring(start, length), true);
+                position = start + length;
+            }
+            if (position < text.Length) yield return (text[position..], false);
+        }
+    }
+}

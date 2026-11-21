@@ -95,4 +95,5 @@ and navigations one at a time: Microsoft.Data.Sqlite and EF Core on SQLite run "
 infers synchronously, so a slow query there would hold back every click of that user. Pages call services through
 `AppComponentBase.QueryAsync`/`ExecuteAsync` (per-user operation limit) or `WithServicesAsync`/`InBackgroundAsync`, which run the work
 on the thread pool (`CircuitWork`) and stop waiting for it when the page is left; results are assigned after the await, on the
-dispatcher.
+dispatcher. The global search of the top bar (`ContextIndex.Web.QuickSearch`, [design system](design-system.md#global-search)) runs its
+database groups the same way with one cancellation token per keystroke, so a superseded query stops at once (`sqlite3_interrupt`).

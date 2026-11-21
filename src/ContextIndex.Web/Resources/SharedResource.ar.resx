@@ -3438,4 +3438,47 @@
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>لا يمكن الوصول إلى SearXNG على {0}: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>فشل اختبار SearXNG: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>طلب النموذج بيانات مشروع أكثر مما تسمح به إجابة واحدة؛ تستخدم الإجابة البيانات التي تم البحث عنها حتى الآن.</value></data>
+  <data name="GsLabel" xml:space="preserve"><value>ابحث في كل شيء</value></data>
+  <data name="GsPlaceholder" xml:space="preserve"><value>ابحث في الصفحات والإعدادات والمشاريع والشيفرة…</value></data>
+  <data name="GsClose" xml:space="preserve"><value>إغلاق البحث</value></data>
+  <data name="GsKeyboardHint" xml:space="preserve"><value>اكتب للبحث في الصفحات والإعدادات والمشاريع والشيفرة والرموز ومحادثاتك. ينتقل السهمان لأعلى ولأسفل بين النتائج، ويفتح Enter النتيجة، وينتقل Tab إلى المجموعة التالية، ويُغلق Escape البحث.</value></data>
+  <data name="GsGroupPages" xml:space="preserve"><value>الصفحات والإعدادات</value></data>
+  <data name="GsGroupActions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="GsGroupCode" xml:space="preserve"><value>الشيفرة والتوثيق</value></data>
+  <data name="GsGroupEntities" xml:space="preserve"><value>الكيانات والرموز</value></data>
+  <data name="GsGroupConversations" xml:space="preserve"><value>محادثات الدردشة</value></data>
+  <data name="GsGroupModels" xml:space="preserve"><value>النماذج</value></data>
+  <data name="GsGroupUsers" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="GsGroupFailed" xml:space="preserve"><value>تعذّر البحث في هذه المجموعة الآن؛ بقية النتائج مكتملة.</value></data>
+  <data name="GsRecentSearches" xml:space="preserve"><value>عمليات البحث الأخيرة</value></data>
+  <data name="GsRecentItems" xml:space="preserve"><value>فُتحت مؤخرًا</value></data>
+  <data name="GsClearRecent" xml:space="preserve"><value>مسح السجل</value></data>
+  <data name="GsEmptyHint" xml:space="preserve"><value>ابحث في الصفحات والإعدادات والمشاريع والشيفرة والرموز ومحادثاتك.</value></data>
+  <data name="GsNoResults" xml:space="preserve"><value>لا توجد نتائج لـ «{0}»</value></data>
+  <data name="GsNoResultsHint" xml:space="preserve"><value>تحقّق من الإملاء أو جرّب كلمات أقل. تعثر صفحة البحث أيضًا على المقاطع حسب معناها.</value></data>
+  <data name="GsSearching" xml:space="preserve"><value>جارٍ البحث…</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>عدد النتائج: {0}</value></data>
+  <data name="GsResultCountOne" xml:space="preserve"><value>نتيجة واحدة</value></data>
+  <data name="GsShowAll" xml:space="preserve"><value>عرض الكل في {0}</value></data>
+  <data name="GsBackToAll" xml:space="preserve"><value>العودة إلى كل النتائج</value></data>
+  <data name="GsSeeAllResults" xml:space="preserve"><value>عرض كل نتائج «{0}»</value></data>
+  <data name="GsKeyMove" xml:space="preserve"><value>تنقّل</value></data>
+  <data name="GsKeyOpen" xml:space="preserve"><value>فتح</value></data>
+  <data name="GsKeyGroup" xml:space="preserve"><value>المجموعة التالية</value></data>
+  <data name="GsKeyClose" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="GsSetting" xml:space="preserve"><value>إعداد</value></data>
+  <data name="GsAction" xml:space="preserve"><value>إجراء</value></data>
+  <data name="GsActionOpenSettings" xml:space="preserve"><value>فتح الإعدادات</value></data>
+  <data name="GsActionCreateApiKey" xml:space="preserve"><value>إنشاء مفتاح API</value></data>
+  <data name="GsActionIndexVerb" xml:space="preserve"><value>فهرسة</value></data>
+  <data name="GsActionIndexProject" xml:space="preserve"><value>فهرسة المشروع {0}</value></data>
+  <data name="GsIndexedAt" xml:space="preserve"><value>فُهرس {0}</value></data>
+  <data name="GsNotIndexed" xml:space="preserve"><value>لم يُفهرس بعد</value></data>
+  <data name="GsUpdatedAt" xml:space="preserve"><value>حُدّث {0}</value></data>
+  <data name="GsCreatedAt" xml:space="preserve"><value>أُنشئ {0}</value></data>
+  <data name="GsChatModel" xml:space="preserve"><value>نموذج الدردشة</value></data>
+  <data name="GsEmbeddingModel" xml:space="preserve"><value>نموذج التضمين</value></data>
+  <data name="GsVersion" xml:space="preserve"><value>الإصدار {0}</value></data>
+  <data name="GsOAuthDynamic" xml:space="preserve"><value>مُسجّل ديناميكيًا</value></data>
+  <data name="GsFailed" xml:space="preserve"><value>فشل</value></data>
 </root>

@@ -1,0 +1,196 @@
+/* Global search of the top bar: the field matches the former command link; the listbox opens below it (a full-screen sheet on phones). */
+.ci-gs { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ci-gs-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--ci-control-h);
+    padding-block: 0;
+    padding-inline: 12px 6px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border-strong);
+    background: var(--ci-surface);
+    color: var(--ci-text-muted);
+    transition: border-color var(--ci-duration) var(--ci-ease);
+}
+.ci-gs-box:hover { border-color: var(--ci-control-border); }
+.ci-gs-box:focus-within { border-color: var(--ci-border-focus); box-shadow: 0 0 0 3px var(--ci-accent-soft); }
+.ci-gs-icon { display: inline-flex; flex: none; }
+.ci-gs-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ci-text);
+    font: inherit;
+    font-size: 13px;
+}
+.ci-gs-input::placeholder { color: var(--ci-text-muted); opacity: 1; }
+.ci-gs-box ::deep .ci-gs-kbd { flex: none; }
+.ci-gs[data-open="true"] .ci-gs-box ::deep .ci-gs-kbd { display: none; }
+.ci-gs-box ::deep .ci-gs-close { display: none; }
+
+.ci-gs-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-end: 0;
+    z-index: 50;
+    /* At least as wide as the field, wide enough for paths and code lines. */
+    width: 100%;
+    min-width: min(600px, calc(100vw - 32px));
+    max-height: min(72vh, 680px);
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--ci-radius-lg);
+    border: 1px solid var(--ci-border-strong);
+    background: var(--ci-surface);
+    box-shadow: var(--ci-shadow-overlay);
+    overflow: hidden;
+}
+.ci-gs-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+.ci-gs-group + .ci-gs-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--ci-border-subtle); }
+.ci-gs-group-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px 4px;
+    font-size: var(--ci-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ci-text-muted);
+}
+.ci-gs-ms { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ci-text-dim); }
+.ci-gs-failed { display: flex; align-items: center; gap: 6px; padding: 4px 10px 8px; font-size: var(--ci-text-sm); color: var(--ci-warning-text); }
+
+.ci-gs-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--ci-radius-sm);
+    color: var(--ci-text);
+    cursor: pointer;
+    scroll-margin: 6px;
+}
+.ci-gs-option:hover { background: var(--ci-hover); }
+.ci-gs-option.ci-gs-active { background: var(--ci-selected); box-shadow: inset 3px 0 0 var(--ci-accent); }
+[dir="rtl"] .ci-gs-option.ci-gs-active { box-shadow: inset -3px 0 0 var(--ci-accent); }
+.ci-gs-option-icon {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--ci-surface-2);
+    color: var(--ci-text-2);
+}
+.ci-gs-active .ci-gs-option-icon { color: var(--ci-accent-text); }
+.ci-gs-option-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ci-gs-option-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ci-gs-option-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ci-text-md);
+    font-weight: 500;
+    color: var(--ci-text-strong);
+}
+.ci-gs-option-sub, .ci-gs-option-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ci-text-sm);
+    color: var(--ci-text-2);
+}
+/* Shrink-wrapped at the start of the row: a left-to-right path or name in an Arabic row sits on the right like the title. */
+.ci-gs-option-sub, .ci-gs-option-detail { align-self: flex-start; max-width: 100%; }
+.ci-gs-option-detail { font-size: 11.5px; color: var(--ci-text-muted); }
+.ci-gs-option-snippet {
+    display: block;
+    margin-top: 4px;
+    padding: 4px 8px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+    font-family: var(--ci-font-mono);
+    font-size: 12px;
+    color: var(--ci-code-text);
+    background: var(--ci-code-bg);
+    border: 1px solid var(--ci-border);
+    border-radius: 6px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+}
+.ci-gs-option-more { justify-content: center; font-size: var(--ci-text-sm); color: var(--ci-accent-text); min-height: 28px; }
+.ci-gs-enter { flex: none; align-self: center; color: var(--ci-text-dim); opacity: 0; }
+.ci-gs-active .ci-gs-enter { opacity: 1; }
+.ci-gs-option ::deep mark.ci-hl { background: var(--ci-mark-bg); color: inherit; font-weight: 600; border-radius: 3px; padding: 0; }
+
+.ci-gs-empty { padding: 22px 20px 18px; text-align: center; color: var(--ci-text-2); font-size: var(--ci-text-md); }
+.ci-gs-empty p { margin: 6px auto 0; max-width: 46ch; }
+.ci-gs-empty-title { color: var(--ci-text-strong); font-weight: 500; overflow-wrap: anywhere; }
+.ci-gs-empty ::deep .ci-icon { display: block; margin: 0 auto; color: var(--ci-text-muted); }
+
+.ci-gs-foot {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--ci-border);
+    background: var(--ci-surface-2);
+    font-size: var(--ci-text-xs);
+    color: var(--ci-text-muted);
+}
+.ci-gs-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline-start: auto; }
+.ci-gs-keys > span { display: inline-flex; align-items: center; gap: 3px; }
+.ci-gs-searching { display: inline-flex; align-items: center; gap: 8px; color: var(--ci-text-2); }
+.ci-gs-spinner {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--ci-border-strong);
+    border-top-color: var(--ci-accent);
+    animation: ci-gs-spin 0.8s linear infinite;
+}
+@keyframes ci-gs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ci-gs-spinner { animation: none; } }
+.ci-gs-link { border: 0; background: transparent; padding: 2px 0; color: var(--ci-accent-text); font: inherit; cursor: pointer; text-decoration: underline; }
+
+/* Phones: a full-screen sheet with the field on top. */
+@media (max-width: 719.98px) {
+    .ci-gs[data-open="true"] {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        padding: 10px 12px 0;
+        background: var(--ci-bg);
+        gap: 10px;
+    }
+    .ci-gs[data-open="true"] .ci-gs-box ::deep .ci-gs-close { display: inline-flex; }
+    .ci-gs[data-open="true"] .ci-gs-panel {
+        position: static;
+        width: auto;
+        min-width: 0;
+        max-height: none;
+        flex: 1 1 auto;
+        min-height: 0;
+        border-radius: var(--ci-radius-lg) var(--ci-radius-lg) 0 0;
+        border-bottom: 0;
+        box-shadow: none;
+    }
+    .ci-gs-keys { display: none; }
+    .ci-gs-box ::deep .ci-gs-kbd { display: none; }
+}

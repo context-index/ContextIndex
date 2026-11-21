@@ -44,6 +44,12 @@
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--ci-border);
 }
+/* While the global search is open its results may overlap the sidebar; on phones they are a full-screen sheet (position: fixed)
+   and a backdrop filter would make the top bar its containing block. */
+.ci-shell-topbar:has([data-ci-gs][data-open="true"]) { z-index: 35; }
+@media (max-width: 719.98px) {
+    .ci-shell-topbar:has([data-ci-gs][data-open="true"]) { backdrop-filter: none; }
+}
 
 .ci-shell-content {
     flex: 1;

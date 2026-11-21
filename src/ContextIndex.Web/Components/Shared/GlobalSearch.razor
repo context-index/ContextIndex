@@ -1,0 +1,650 @@
+@inherits AppComponentBase
+@using ContextIndex.Web.QuickSearch
+@using Microsoft.EntityFrameworkCore
+@inject QuickSearchCatalog Catalog
+@inject InteractiveOperationLimiter Limiter
+@inject IJSRuntime JS
+@* Global search of the top bar (docs/design-system.md, "Global search"): a combobox whose listbox opens under the field (a full-screen
+   sheet on phones). While typing (debounced, each keystroke cancels the previous query) pages and settings appear at once, then
+   projects, conversations and the administrator groups, then code and symbols from every readable project. Up/Down move, Enter
+   opens, Tab moves to the next group, Escape closes; Enter without a selection opens the search page. Recent searches and opened
+   items are kept per user in this browser. *@
+<div class="ci-gs" data-ci-gs data-open="@(open ? "true" : "false")" data-groups="@(TabGroups ? "true" : "false")" @ref="root" data-testid="global-search">
+    <div class="ci-gs-box">
+        <span class="ci-gs-icon" aria-hidden="true"><Icon Path="@Icons.Search" Size="16" StrokeWidth="2" /></span>
+        <input id="@InputId" class="ci-gs-input" type="text" role="combobox" autocomplete="off" spellcheck="false" enterkeyhint="search"
+               aria-label="@L["GsLabel"]" placeholder="@L["GsPlaceholder"]" maxlength="@QuickSearchService.MaxQueryLength"
+               aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? ListId : null)" aria-autocomplete="list" aria-haspopup="listbox"
+               aria-activedescendant="@ActiveDomId" aria-describedby="@HintId"
+               data-ci-gs-input data-ci-command-search data-testid="command-search"
+               @onfocus="OpenAsync" @onclick="OpenAsync" @oninput="OnInputAsync" @onkeydown="OnKeyDownAsync" />
+        <Kbd Class="ci-gs-kbd">@L["CommandShortcut"]</Kbd>
+        @if (open)
+        {
+            <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@L["GsClose"]" Class="ci-gs-close" OnClick="CloseAsync" data-testid="gs-close" />
+        }
+    </div>
+    <span id="@HintId" class="visually-hidden">@L["GsKeyboardHint"]</span>
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="gs-status">@announcement</div>
+    @if (open)
+    {
+        var options = Options;
+        var position = 0;
+        <div class="ci-gs-panel" data-testid="gs-panel">
+            @if (Query.Length == 0 && recent.Searches.Count == 0 && recent.Items.Count == 0)
+            {
+                <div class="ci-gs-empty" data-testid="gs-empty">
+                    <Icon Path="@Icons.Search" Size="20" />
+                    <p>@L["GsEmptyHint"]</p>
+                </div>
+            }
+            else if (Query.Length > 0 && pending.Count == 0 && !HasResults)
+            {
+                <div class="ci-gs-empty" data-testid="gs-no-results">
+                    <p class="ci-gs-empty-title">@L["GsNoResults", Query]</p>
+                    <p>@L["GsNoResultsHint"]</p>
+                </div>
+            }
+            <div id="@ListId" role="listbox" aria-label="@L["GsLabel"]" class="ci-gs-list" data-testid="gs-listbox">
+                @if (Query.Length == 0)
+                {
+                    @if (recent.Searches.Count > 0)
+                    {
+                        <div role="group" aria-labelledby="gs-h-recent-searches" class="ci-gs-group" data-group="recent-searches">
+                            <div id="gs-h-recent-searches" class="ci-gs-group-label" role="presentation">@L["GsRecentSearches"]</div>
+                            @foreach (var option in options.Where(o => o.Kind == OptionKind.RecentSearch))
+                            {
+                                @OptionRow(option, position++)
+                            }
+                        </div>
+                    }
+                    @if (recent.Items.Count > 0)
+                    {
+                        <div role="group" aria-labelledby="gs-h-recent-items" class="ci-gs-group" data-group="recent-items">
+                            <div id="gs-h-recent-items" class="ci-gs-group-label" role="presentation">@L["GsRecentItems"]</div>
+                            @foreach (var option in options.Where(o => o.Kind == OptionKind.RecentItem))
+                            {
+                                @OptionRow(option, position++)
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    @foreach (var group in VisibleGroups)
+                    {
+                        var result = results[group];
+                        <div role="group" aria-labelledby="@("gs-h-" + group)" class="ci-gs-group" data-group="@group" data-testid="@("gs-group-" + group)">
+                            <div id="@("gs-h-" + group)" class="ci-gs-group-label" role="presentation">
+                                <span>@L[QuickSearchGroups.LabelKey(group)]</span>
+                                @if (ShowTimings)
+                                {
+                                    <span class="ci-gs-ms ci-mono">@result.ElapsedMs ms</span>
+                                }
+                            </div>
+                            @if (result.Failed)
+                            {
+                                <div class="ci-gs-failed" role="presentation"><Icon Path="@Icons.Warning" Size="14" /> @L["GsGroupFailed"]</div>
+                            }
+                            @foreach (var option in options.Where(o => o.Group == group))
+                            {
+                                @OptionRow(option, position++)
+                            }
+                        </div>
+                    }
+                    @if (options.FirstOrDefault(o => o.Kind == OptionKind.SeeAll) is { } seeAll)
+                    {
+                        <div role="group" aria-label="@L["Search"]" class="ci-gs-group ci-gs-group-footer">
+                            @OptionRow(seeAll, position++)
+                        </div>
+                    }
+                }
+            </div>
+            <div class="ci-gs-foot">
+                @if (pending.Count > 0 && Query.Length > 0)
+                {
+                    <span class="ci-gs-searching" data-testid="gs-searching"><span class="ci-gs-spinner" aria-hidden="true"></span>@L["GsSearching"]</span>
+                }
+                else if (Query.Length == 0 && (recent.Searches.Count > 0 || recent.Items.Count > 0))
+                {
+                    <button type="button" class="ci-gs-link" @onclick="ClearRecentAsync" @onmousedown:preventDefault="true" data-testid="gs-clear-recent">@L["GsClearRecent"]</button>
+                }
+                <span class="ci-gs-keys" aria-hidden="true">
+                    <span><Kbd>↑</Kbd><Kbd>↓</Kbd> @L["GsKeyMove"]</span>
+                    <span><Kbd>@KeyEnter</Kbd> @L["GsKeyOpen"]</span>
+                    <span><Kbd>@KeyTab</Kbd> @L["GsKeyGroup"]</span>
+                    <span><Kbd>@KeyEscape</Kbd> @L["GsKeyClose"]</span>
+                </span>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private const string InputId = "ci-gs-input";
+    private const string ListId = "ci-gs-list";
+    private const string HintId = "ci-gs-hint";
+    // Keyboard key names are not translated (docs/LOCALIZATION.md).
+    private const string KeyEnter = "Enter";
+    private const string KeyTab = "Tab";
+    private const string KeyEscape = "Esc";
+
+    /// <summary>Debounce before the database groups are queried (the catalog is matched at once).</summary>
+    [Parameter] public int DebounceMs { get; set; } = 150;
+    /// <summary>Items per group (a group shown on its own: <see cref="QuickSearchService.MaxLimit"/>).</summary>
+    [Parameter] public int Limit { get; set; } = QuickSearchService.DefaultLimit;
+    /// <summary>Shows each group's server time next to its heading (measurements).</summary>
+    [Parameter] public bool ShowTimings { get; set; }
+
+    private enum OptionKind { Item, ShowAll, BackToAll, SeeAll, RecentSearch, RecentItem }
+
+    private sealed record Option(string DomId, OptionKind Kind, string Group, QuickSearchItem? Item = null, string? Text = null);
+
+    /// <summary>Recent searches and opened items of this user in this browser (localStorage, wwwroot/js/ci.js).</summary>
+    public sealed record RecentState
+    {
+        public List<string> Searches { get; init; } = [];
+        public List<RecentItem> Items { get; init; } = [];
+    }
+
+    public sealed record RecentItem(string Id, string Group, string Title, string? Subtitle, string Href, string? FocusId, string? Icon);
+
+    private readonly Dictionary<string, QuickSearchGroupResult> results = new(StringComparer.Ordinal);
+    private readonly HashSet<string> pending = new(StringComparer.Ordinal);
+    private ElementReference root;
+    private DotNetObjectReference<GlobalSearch>? reference;
+    private CancellationTokenSource? running;
+    private AccessScope? scope;
+    private RecentState recent = new();
+    private bool open;
+    private string query = "";
+    private string? expanded;
+    private string? activeKey;
+    private string? revealed;
+    private string? announcement;
+
+    private string Query => QuickSearchService.Clean(query);
+
+    private bool HasResults => results.Values.Any(r => r.Items.Count > 0);
+
+    /// <summary>Groups with results (or a failure), in display order; only the expanded group while one is shown on its own.</summary>
+    private IEnumerable<string> VisibleGroups => QuickSearchGroups.All
+        .Where(g => results.TryGetValue(g, out var r) && (r.Items.Count > 0 || r.Failed) && (expanded is null || expanded == g));
+
+    private bool TabGroups => open && Options.Select(o => o.Group).Distinct().Count() > 1;
+
+    private List<Option> Options
+    {
+        get
+        {
+            var options = new List<Option>();
+            if (Query.Length == 0)
+            {
+                options.AddRange(recent.Searches.Select((s, i) => new Option("gs-rs-" + i, OptionKind.RecentSearch, "recent-searches", Text: s)));
+                options.AddRange(recent.Items.Select((r, i) => new Option("gs-ri-" + i, OptionKind.RecentItem, "recent-items", Item: FromRecent(r))));
+                return options;
+            }
+            foreach (var group in VisibleGroups)
+            {
+                var result = results[group];
+                options.AddRange(result.Items.Select((item, i) => new Option($"gs-{group}-{i}", OptionKind.Item, group, item)));
+                if (expanded is null && result.HasMore) options.Add(new Option($"gs-{group}-more", OptionKind.ShowAll, group));
+                if (expanded == group) options.Add(new Option($"gs-{group}-back", OptionKind.BackToAll, group));
+            }
+            options.Add(new Option("gs-see-all", OptionKind.SeeAll, "see-all"));
+            return options;
+        }
+    }
+
+    private static string KeyOf(Option option) => option.Kind switch
+    {
+        OptionKind.Item or OptionKind.RecentItem => "item:" + option.Item!.Id,
+        OptionKind.RecentSearch => "search:" + option.Text,
+        _ => option.DomId,
+    };
+
+    private string? ActiveDomId => open && activeKey is not null ? Options.FirstOrDefault(o => KeyOf(o) == activeKey)?.DomId : null;
+
+    private static QuickSearchItem FromRecent(RecentItem item) => new()
+    {
+        Id = item.Id, Group = item.Group, Title = item.Title, Subtitle = item.Subtitle, Href = item.Href, FocusId = item.FocusId,
+        Icon = string.IsNullOrEmpty(item.Icon) ? Icons.History : item.Icon,
+    };
+
+    private RenderFragment OptionRow(Option option, int index) => __builder =>
+    {
+        var active = KeyOf(option) == activeKey;
+        <div role="option" id="@option.DomId" aria-selected="@(active ? "true" : "false")" class="ci-gs-option @(active ? "ci-gs-active" : "")"
+             data-kind="@option.Kind.ToString().ToLowerInvariant()" data-testid="gs-option" data-index="@index"
+             @onclick="() => ActivateAsync(option)" @onmousedown:preventDefault="true">
+            @switch (option.Kind)
+            {
+                case OptionKind.Item:
+                case OptionKind.RecentItem:
+                    var item = option.Item!;
+                    <span class="ci-gs-option-icon" aria-hidden="true"><Icon Path="@item.Icon" Size="16" /></span>
+                    <span class="ci-gs-option-body">
+                        <span class="ci-gs-option-line">
+                            <span class="ci-gs-option-title" dir="auto"><Highlight Text="@item.Title" Query="@Query" /></span>
+                            @if (!string.IsNullOrEmpty(item.Badge))
+                            {
+                                <Badge Variant="BadgeVariant.Outline" Mono="@(item.Group == QuickSearchGroups.Entities)">@item.Badge</Badge>
+                            }
+                        </span>
+                        @if (!string.IsNullOrEmpty(item.Subtitle))
+                        {
+                            <span class="ci-gs-option-sub" dir="auto"><Highlight Text="@item.Subtitle" Query="@Query" /></span>
+                        }
+                        @if (!string.IsNullOrEmpty(item.Detail))
+                        {
+                            <span class="ci-gs-option-detail ci-mono"><Highlight Text="@item.Detail" Query="@Query" /></span>
+                        }
+                        @if (!string.IsNullOrEmpty(item.Snippet))
+                        {
+                            <code class="ci-gs-option-snippet"><Highlight Text="@item.Snippet" Query="@Query" /></code>
+                        }
+                    </span>
+                    break;
+                case OptionKind.RecentSearch:
+                    <span class="ci-gs-option-icon" aria-hidden="true"><Icon Path="@Icons.History" Size="16" /></span>
+                    <span class="ci-gs-option-body"><span class="ci-gs-option-title">@option.Text</span></span>
+                    break;
+                case OptionKind.ShowAll:
+                    <span class="ci-gs-option-icon" aria-hidden="true"><Icon Path="@Icons.ChevronDown" Size="16" /></span>
+                    <span class="ci-gs-option-body ci-gs-option-more">@L["GsShowAll", L[QuickSearchGroups.LabelKey(option.Group)]]</span>
+                    break;
+                case OptionKind.BackToAll:
+                    <span class="ci-gs-option-icon" aria-hidden="true"><Icon Path="@Icons.ArrowLeft" Size="16" /></span>
+                    <span class="ci-gs-option-body ci-gs-option-more">@L["GsBackToAll"]</span>
+                    break;
+                case OptionKind.SeeAll:
+                    <span class="ci-gs-option-icon" aria-hidden="true"><Icon Path="@Icons.Search" Size="16" /></span>
+                    <span class="ci-gs-option-body ci-gs-option-more">@L["GsSeeAllResults", Query]</span>
+                    break;
+            }
+            <span class="ci-gs-enter" aria-hidden="true"><Icon Path="@Icons.ArrowRight" Size="14" /></span>
+        </div>
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && RendererInfo.IsInteractive)
+        {
+            reference = DotNetObjectReference.Create(this);
+            try { await JS.InvokeVoidAsync("ci.palette.bind", root, reference); }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+        }
+        var active = ActiveDomId;
+        if (active is not null && active != revealed && RendererInfo.IsInteractive)
+        {
+            revealed = active;
+            try { await JS.InvokeVoidAsync("ci.palette.reveal", active); }
+            catch (JSDisconnectedException) { }
+        }
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (!open) return;
+        _ = InvokeAsync(() =>
+        {
+            open = false;
+            Cancel();
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>Opens the listbox (focus, click, Ctrl/⌘ K); re-resolves the caller's permissions once per opening.</summary>
+    [JSInvokable]
+    public async Task OpenAsync()
+    {
+        if (open) return;
+        open = true;
+        announcement = null;
+        Session.Invalidate();
+        try { scope = await GetScopeAsync(); }
+        catch (OperationCanceledException) { return; }
+        if (Query.Length == 0) await LoadRecentAsync();
+        StateHasChanged();
+    }
+
+    /// <summary>Closes the listbox (Escape, the close button, a click or focus outside).</summary>
+    [JSInvokable]
+    public Task CloseAsync()
+    {
+        if (!open) return Task.CompletedTask;
+        open = false;
+        expanded = null;
+        activeKey = null;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadRecentAsync()
+    {
+        if (scope?.UserId is not { } user || !RendererInfo.IsInteractive) return;
+        try { recent = await JS.InvokeAsync<RecentState?>("ci.palette.recent", user) ?? new RecentState(); }
+        catch (JSException) { recent = new RecentState(); }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task OnInputAsync(ChangeEventArgs args)
+    {
+        query = args.Value?.ToString() ?? "";
+        open = true;
+        expanded = null;
+        activeKey = null;
+        var token = Restart();
+        scope ??= await GetScopeAsync();
+        var text = Query;
+        if (text.Length == 0)
+        {
+            results.Clear();
+            pending.Clear();
+            announcement = null;
+            await LoadRecentAsync();
+            return;
+        }
+        // Pages, settings and actions are matched on the circuit at once (in memory, no database).
+        foreach (var group in Catalog.Search(scope, text, Limit)) results[group.Group] = group;
+        foreach (var group in QuickSearchGroups.Fast.Concat(QuickSearchGroups.Knowledge)) pending.Add(group);
+        StateHasChanged();
+        try { await Task.Delay(DebounceMs, token); }
+        catch (OperationCanceledException) { return; }
+        await SearchAsync(text, null, Limit, token);
+    }
+
+    /// <summary>Cancels the running query (its SQLite reads are interrupted) and returns the token of the next one.</summary>
+    private CancellationToken Restart()
+    {
+        Cancel();
+        running = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
+        return running.Token;
+    }
+
+    private void Cancel()
+    {
+        if (running is null) return;
+        running.Cancel();
+        running.Dispose();
+        running = null;
+        pending.Clear();
+    }
+
+    /// <summary>
+    /// Queries the database groups off the circuit: the fast groups (management database) in one scope, code and symbols each in their
+    /// own scope (federated over the readable projects, per-user operation limit), applied as each finishes.
+    /// </summary>
+    private async Task SearchAsync(string text, string? onlyGroup, int limit, CancellationToken token)
+    {
+        if (scope is not { } caller) return;
+        var batches = new List<(string[] Groups, bool Limited)>();
+        if (onlyGroup is null)
+        {
+            batches.Add(([QuickSearchGroups.Actions, .. QuickSearchGroups.Fast], false));
+            batches.AddRange(QuickSearchGroups.Knowledge.Select(g => (new[] { g }, true)));
+        }
+        else batches.Add(([onlyGroup], QuickSearchGroups.Knowledge.Contains(onlyGroup)));
+        var tasks = batches.Select(b => (b.Groups, Task: CircuitWork.RunAsync(ct => RunBatchAsync(caller, text, b.Groups, b.Limited, limit, ct), token))).ToList();
+        foreach (var (groups, _) in tasks) foreach (var group in groups) pending.Add(group);
+        var remaining = tasks.ToList();
+        while (remaining.Count > 0)
+        {
+            var done = await Task.WhenAny(remaining.Select(t => t.Task));
+            var batch = remaining.First(t => t.Task == done);
+            remaining.Remove(batch);
+            if (token.IsCancellationRequested) return;
+            IReadOnlyList<QuickSearchGroupResult> found;
+            try { found = await done; }
+            catch (OperationCanceledException) { return; }
+            catch (Exception)
+            {
+                found = batch.Groups.Where(g => QuickSearchService.MayView(caller, g)).Select(g => new QuickSearchGroupResult { Group = g, Failed = true }).ToList();
+            }
+            foreach (var group in batch.Groups)
+            {
+                pending.Remove(group);
+                if (found.FirstOrDefault(r => r.Group == group) is { } result) results[group] = result;
+                else if (group != QuickSearchGroups.Actions) results.Remove(group);
+            }
+            if (pending.Count == 0) Announce();
+            StateHasChanged();
+        }
+    }
+
+    private async Task<IReadOnlyList<QuickSearchGroupResult>> RunBatchAsync(AccessScope caller, string text, string[] groups, bool limited, int limit,
+        CancellationToken cancellationToken)
+    {
+        if (!groups.Any(g => QuickSearchService.MayView(caller, g))) return [];
+        System.Threading.RateLimiting.RateLimitLease? lease = null;
+        try
+        {
+            if (limited)
+            {
+                try { lease = await Limiter.AcquireAsync(caller.UserId ?? "anonymous", cancellationToken); }
+                catch (TooManyOperationsException) { return groups.Select(g => new QuickSearchGroupResult { Group = g, Failed = true }).ToList(); }
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var services = ScopeFactory.CreateAsyncScope();
+            return await services.ServiceProvider.GetRequiredService<IQuickSearchSource>().SearchAsync(caller, text, groups, limit, cancellationToken);
+        }
+        finally
+        {
+            lease?.Dispose();
+        }
+    }
+
+    private void Announce()
+    {
+        var count = results.Values.Sum(r => r.Items.Count);
+        announcement = count == 0 ? L["GsNoResults", Query] : count == 1 ? L["GsResultCountOne"] : L["GsResultCount", count];
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.IsComposing) return;
+        switch (args.Key)
+        {
+            case "ArrowDown":
+            case "ArrowUp":
+                if (!open) { await OpenAsync(); if (args.Key == "ArrowUp") return; }
+                Move(args.Key == "ArrowDown" ? 1 : -1);
+                break;
+            case "Tab":
+                if (open && TabGroups) MoveGroup(args.ShiftKey ? -1 : 1);
+                break;
+            case "Enter":
+                var options = Options;
+                var active = options.FirstOrDefault(o => KeyOf(o) == activeKey);
+                if (active is not null) await ActivateAsync(active);
+                else if (Query.Length > 0) await OpenSearchPageAsync();
+                break;
+            case "Escape":
+                if (expanded is not null) { await BackToAllAsync(); break; }
+                await CloseAsync();
+                break;
+        }
+    }
+
+    private void Move(int step)
+    {
+        var options = Options;
+        if (options.Count == 0) { activeKey = null; return; }
+        var index = options.FindIndex(o => KeyOf(o) == activeKey);
+        index = index < 0 ? (step > 0 ? 0 : options.Count - 1) : (index + step + options.Count) % options.Count;
+        activeKey = KeyOf(options[index]);
+    }
+
+    /// <summary>Moves to the first option of the next (or previous) group.</summary>
+    private void MoveGroup(int step)
+    {
+        var options = Options;
+        if (options.Count == 0) return;
+        var groups = options.Select(o => o.Group).Distinct().ToList();
+        var current = options.FirstOrDefault(o => KeyOf(o) == activeKey)?.Group;
+        var index = current is null ? (step > 0 ? -1 : 0) : groups.IndexOf(current);
+        var next = groups[(index + step + groups.Count) % groups.Count];
+        activeKey = KeyOf(options.First(o => o.Group == next));
+    }
+
+    private async Task ActivateAsync(Option option)
+    {
+        switch (option.Kind)
+        {
+            case OptionKind.Item:
+            case OptionKind.RecentItem:
+                await OpenItemAsync(option.Item!);
+                break;
+            case OptionKind.RecentSearch:
+                await SetQueryAsync(option.Text ?? "");
+                break;
+            case OptionKind.ShowAll:
+                await ExpandAsync(option.Group);
+                break;
+            case OptionKind.BackToAll:
+                await BackToAllAsync();
+                break;
+            case OptionKind.SeeAll:
+                await OpenSearchPageAsync();
+                break;
+        }
+    }
+
+    private async Task SetQueryAsync(string text)
+    {
+        try { await JS.InvokeVoidAsync("ci.palette.setValue", InputId, text); }
+        catch (JSDisconnectedException) { }
+        await OnInputAsync(new ChangeEventArgs { Value = text });
+    }
+
+    /// <summary>Shows one group on its own with up to <see cref="QuickSearchService.MaxLimit"/> items.</summary>
+    private async Task ExpandAsync(string group)
+    {
+        var text = Query;
+        if (text.Length == 0 || scope is null) return;
+        expanded = group;
+        activeKey = null;
+        var token = Restart();
+        if (QuickSearchGroups.Catalog.Contains(group) && group != QuickSearchGroups.Actions)
+        {
+            results[group] = Catalog.Search(scope, text, QuickSearchService.MaxLimit).First(g => g.Group == group);
+            Move(1);
+            return;
+        }
+        StateHasChanged();
+        await SearchAsync(text, group, QuickSearchService.MaxLimit, token);
+        if (!token.IsCancellationRequested && activeKey is null) Move(1);
+    }
+
+    private async Task BackToAllAsync()
+    {
+        var group = expanded;
+        expanded = null;
+        var text = Query;
+        if (text.Length == 0 || scope is null) return;
+        var token = Restart();
+        foreach (var result in Catalog.Search(scope, text, Limit)) results[result.Group] = result;
+        activeKey = group is null ? null : "gs-" + group + "-more";
+        await SearchAsync(text, null, Limit, token);
+    }
+
+    private async Task OpenSearchPageAsync()
+    {
+        var text = Query;
+        if (text.Length == 0) return;
+        await RememberAsync(null);
+        await ResetAsync();
+        Navigation.NavigateTo("/search?q=" + Uri.EscapeDataString(text));
+    }
+
+    private async Task OpenItemAsync(QuickSearchItem item)
+    {
+        await RememberAsync(item.Command is null ? item : null);
+        await ResetAsync();
+        if (item.Command is { } command)
+        {
+            await RunCommandAsync(command);
+            return;
+        }
+        if (item.Href is not { } href || !href.StartsWith('/') || href.StartsWith("//", StringComparison.Ordinal)) return;
+        Navigation.NavigateTo(href);
+        if (item.FocusId is { } field)
+        {
+            try { await JS.InvokeVoidAsync("ci.palette.focusWhenReady", field); }
+            catch (JSDisconnectedException) { }
+        }
+    }
+
+    /// <summary>Closes the listbox and empties the field after an item was opened.</summary>
+    private async Task ResetAsync()
+    {
+        Cancel();
+        query = "";
+        results.Clear();
+        await CloseAsync();
+        try { await JS.InvokeVoidAsync("ci.palette.setValue", InputId, ""); }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task RunCommandAsync(string command)
+    {
+        if (!command.StartsWith("index:", StringComparison.Ordinal)) return;
+        var projectId = command["index:".Length..];
+        string? name = null;
+        await TryAsync(async () =>
+        {
+            // The same check as the project page's "Index now": manage permission on the project, re-resolved from the database.
+            Session.Invalidate();
+            var caller = await GetScopeAsync();
+            if (!caller.CanManage(projectId) || !caller.CanRead(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            name = await WithServicesAsync(async (sp, ct) =>
+            {
+                var project = await sp.GetRequiredService<IProjectsDb>().Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, ct)
+                              ?? throw new AccessDeniedException(L["CannotManageProject"]);
+                await sp.GetRequiredService<ContextIndex.Modules.Indexing.Coordination.IIndexingCoordinator>()
+                    .EnqueueAsync(projectId, ContextIndex.Core.Indexing.IndexTrigger.Manual, false, caller.DisplayName, ct);
+                return project.Name;
+            });
+        });
+        if (name is not null) Toast.Success(L["IndexingQueued", name]);
+    }
+
+    private async Task RememberAsync(QuickSearchItem? item)
+    {
+        if (scope?.UserId is not { } user || !RendererInfo.IsInteractive) return;
+        var stored = item is { Href: { } href } ? new RecentItem(item.Id, item.Group, item.Title, item.Subtitle, href, item.FocusId, item.Icon) : null;
+        try { await JS.InvokeVoidAsync("ci.palette.remember", user, Query.Length > 0 ? Query : null, stored); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task ClearRecentAsync()
+    {
+        if (scope?.UserId is not { } user) return;
+        recent = new RecentState();
+        activeKey = null;
+        try { await JS.InvokeVoidAsync("ci.palette.clearRecent", user); }
+        catch (JSDisconnectedException) { }
+    }
+
+    protected override void OnDispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Cancel();
+        if (reference is null) return;
+        _ = UnbindAsync(reference);
+    }
+
+    private async Task UnbindAsync(DotNetObjectReference<GlobalSearch> target)
+    {
+        try { await JS.InvokeVoidAsync("ci.palette.unbind"); }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+        target.Dispose();
+    }
+}

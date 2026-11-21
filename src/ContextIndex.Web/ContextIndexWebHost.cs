@@ -204,6 +204,10 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
+        // Global search in the top bar (docs/design-system.md, "Global search").
+        builder.Services.AddSingleton<ContextIndex.Web.QuickSearch.QuickSearchCatalog>();
+        builder.Services.AddScoped<ContextIndex.Web.QuickSearch.QuickSearchService>();
+        builder.Services.AddScoped<ContextIndex.Web.QuickSearch.IQuickSearchSource>(sp => sp.GetRequiredService<ContextIndex.Web.QuickSearch.QuickSearchService>());
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";

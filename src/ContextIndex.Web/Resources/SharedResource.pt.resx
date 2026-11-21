@@ -3438,4 +3438,47 @@
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>O SearXNG em {0} não está acessível: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>O teste do SearXNG falhou: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>O modelo pediu mais dados de projeto do que uma resposta permite; a resposta usa os dados consultados até agora.</value></data>
+  <data name="GsLabel" xml:space="preserve"><value>Pesquisar em tudo</value></data>
+  <data name="GsPlaceholder" xml:space="preserve"><value>Pesquisar páginas, definições, projetos, código…</value></data>
+  <data name="GsClose" xml:space="preserve"><value>Fechar a pesquisa</value></data>
+  <data name="GsKeyboardHint" xml:space="preserve"><value>Escreva para pesquisar em páginas, definições, projetos, código, símbolos e nas suas conversas. As setas para cima e para baixo percorrem os resultados, Enter abre um, Tab passa ao grupo seguinte, Escape fecha.</value></data>
+  <data name="GsGroupPages" xml:space="preserve"><value>Páginas e definições</value></data>
+  <data name="GsGroupActions" xml:space="preserve"><value>Ações</value></data>
+  <data name="GsGroupCode" xml:space="preserve"><value>Código e documentação</value></data>
+  <data name="GsGroupEntities" xml:space="preserve"><value>Entidades e símbolos</value></data>
+  <data name="GsGroupConversations" xml:space="preserve"><value>Conversas do chat</value></data>
+  <data name="GsGroupModels" xml:space="preserve"><value>Modelos</value></data>
+  <data name="GsGroupUsers" xml:space="preserve"><value>Utilizadores</value></data>
+  <data name="GsGroupFailed" xml:space="preserve"><value>Não foi possível pesquisar neste grupo de momento; os restantes resultados estão completos.</value></data>
+  <data name="GsRecentSearches" xml:space="preserve"><value>Pesquisas recentes</value></data>
+  <data name="GsRecentItems" xml:space="preserve"><value>Abertos recentemente</value></data>
+  <data name="GsClearRecent" xml:space="preserve"><value>Limpar o histórico</value></data>
+  <data name="GsEmptyHint" xml:space="preserve"><value>Pesquise em páginas, definições, projetos, código, símbolos e nas suas conversas.</value></data>
+  <data name="GsNoResults" xml:space="preserve"><value>Sem resultados para «{0}»</value></data>
+  <data name="GsNoResultsHint" xml:space="preserve"><value>Verifique a ortografia ou experimente menos palavras. A página de pesquisa também encontra passagens pelo significado.</value></data>
+  <data name="GsSearching" xml:space="preserve"><value>A pesquisar…</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>{0} resultados</value></data>
+  <data name="GsResultCountOne" xml:space="preserve"><value>1 resultado</value></data>
+  <data name="GsShowAll" xml:space="preserve"><value>Mostrar tudo em {0}</value></data>
+  <data name="GsBackToAll" xml:space="preserve"><value>Voltar a todos os resultados</value></data>
+  <data name="GsSeeAllResults" xml:space="preserve"><value>Ver todos os resultados de «{0}»</value></data>
+  <data name="GsKeyMove" xml:space="preserve"><value>mover</value></data>
+  <data name="GsKeyOpen" xml:space="preserve"><value>abrir</value></data>
+  <data name="GsKeyGroup" xml:space="preserve"><value>grupo seguinte</value></data>
+  <data name="GsKeyClose" xml:space="preserve"><value>fechar</value></data>
+  <data name="GsSetting" xml:space="preserve"><value>Definição</value></data>
+  <data name="GsAction" xml:space="preserve"><value>Ação</value></data>
+  <data name="GsActionOpenSettings" xml:space="preserve"><value>Abrir as definições</value></data>
+  <data name="GsActionCreateApiKey" xml:space="preserve"><value>Criar uma chave de API</value></data>
+  <data name="GsActionIndexVerb" xml:space="preserve"><value>indexar</value></data>
+  <data name="GsActionIndexProject" xml:space="preserve"><value>Indexar o projeto {0}</value></data>
+  <data name="GsIndexedAt" xml:space="preserve"><value>Indexado {0}</value></data>
+  <data name="GsNotIndexed" xml:space="preserve"><value>Ainda não indexado</value></data>
+  <data name="GsUpdatedAt" xml:space="preserve"><value>Atualizada {0}</value></data>
+  <data name="GsCreatedAt" xml:space="preserve"><value>Criada {0}</value></data>
+  <data name="GsChatModel" xml:space="preserve"><value>Modelo de chat</value></data>
+  <data name="GsEmbeddingModel" xml:space="preserve"><value>Modelo de embedding</value></data>
+  <data name="GsVersion" xml:space="preserve"><value>Versão {0}</value></data>
+  <data name="GsOAuthDynamic" xml:space="preserve"><value>Registado dinamicamente</value></data>
+  <data name="GsFailed" xml:space="preserve"><value>Falhou</value></data>
 </root>

@@ -27,7 +27,7 @@
         <div class="ci-grid-2">
             <Section Title="@L["IndexingDefaults"]" ErrorCount="@ErrorCountFor("DefaultIntervalMinutes", "WatchDebounceSeconds", "MaxRetryAttempts", "MaxFileSizeKb")">
                 <div class="ci-form-grid" style="--ci-min:200px">
-                    <Select TValue="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]">
+                    <Select TValue="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]" Id="settings-default-indexing-mode">
                         <SelectOption Value="IndexingMode.Manual">@L["IndexingModeManual"]</SelectOption>
                         <SelectOption Value="IndexingMode.Interval">@L["IndexingModeInterval"]</SelectOption>
                         <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
@@ -38,12 +38,12 @@
                     <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Id="settings-max-file-size-kb" Error="@ErrorFor("MaxFileSizeKb")" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
                     <NumberField TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
                                  Suffix="%" HelperText="@CpuLimitHint" Id="indexing-max-cpu" />
-                    <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" />
+                    <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" Id="settings-index-on-startup" />
                 </div>
                 <Checkbox Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"
-                          Description="@L["AutoIndexAfterModelDownloadHint"]" />
+                          Description="@L["AutoIndexAfterModelDownloadHint"]" Id="settings-auto-index-after-model-download" />
                 <Select TValue="WorktreeMixingPolicy" @bind-Value="settings.WorktreeMixing" Label="@L["WorktreeMixingPolicy"]" HelperText="@L["WorktreeMixingPolicyHint"]"
-                        data-testid="worktree-mixing-policy">
+                        data-testid="worktree-mixing-policy" Id="settings-worktree-mixing">
                     <SelectOption Value="WorktreeMixingPolicy.Automatic">
                         @L["WorktreeMixingAutomatic", WorktreeMixingGuard.Effective(WorktreeMixingPolicy.Automatic, PathPolicy.Options.DeploymentMode) == WorktreeMixingPolicy.Block ? L["WorktreeMixingBlock"] : L["WorktreeMixingWarn"]]
                     </SelectOption>
@@ -86,7 +86,7 @@
                 </div>
             </Section>
             <Section Title="@L["PrivacyRetention"]" ErrorCount="@ErrorCountFor("UsageRetentionDays", "AuditRetentionDays", "DiagnosticsRetentionDays")">
-                <Checkbox Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" />
+                <Checkbox Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" Id="settings-record-query-text" />
                 <div class="ci-form-grid" style="--ci-min:150px">
                     <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" />
                     <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" />
