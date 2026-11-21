@@ -45,6 +45,13 @@
     --ci-inverse-bg: #E6E8EE;
     --ci-inverse-text: #0A0C10;
 
+    /* Brand mark and wordmark on dark backgrounds (docs/brand/README.md); fixed brand colours, not the UI accent. */
+    --ci-brand-frame: var(--ci-brand-mint);
+    --ci-brand-lines: var(--ci-brand-paper);
+    --ci-brand-dot: var(--ci-brand-violet);
+    --ci-brand-word: var(--ci-brand-paper);
+    --ci-brand-word-accent: var(--ci-brand-mint);
+
     /* Status */
     --ci-success: #5EEAD4;
     --ci-success-text: #5EEAD4;
@@ -139,6 +146,13 @@
     --ci-inverse-bg: #0F1420;
     --ci-inverse-text: #FFFFFF;
 
+    /* Brand mark and wordmark on light backgrounds. */
+    --ci-brand-frame: var(--ci-brand-teal);
+    --ci-brand-lines: var(--ci-brand-ink);
+    --ci-brand-dot: var(--ci-brand-violet-deep);
+    --ci-brand-word: var(--ci-brand-ink);
+    --ci-brand-word-accent: var(--ci-brand-teal);
+
     --ci-success: #0B7F70;
     --ci-success-text: #0A6E61;
     --ci-success-soft: #E8F6F3;
@@ -192,6 +206,15 @@
 }
 
 :root {
+    /* Brand palette (docs/brand/README.md), the same in both themes: the dark variant of the mark and wordmark uses mint,
+       paper and violet, the light variant teal, ink and deep violet. Components use the themed --ci-brand-* tokens above. */
+    --ci-brand-mint: #5EEAD4;
+    --ci-brand-paper: #E6E8EE;
+    --ci-brand-violet: #A78BFA;
+    --ci-brand-teal: #0E8F7E;
+    --ci-brand-ink: #0F1420;
+    --ci-brand-violet-deep: #6D4FD8;
+
     /* Type */
     --ci-font-ui: "Inter", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     --ci-font-display: "Space Grotesk", "Inter", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;

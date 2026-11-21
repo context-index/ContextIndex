@@ -126,7 +126,8 @@
 }
 .ci-auth-card.ci-auth-wide { max-width: 560px; }
 .ci-auth-footer { position: relative; padding-top: var(--ci-space-5); }
-.ci-auth-brand { display: flex; align-items: center; gap: 10px; font-family: var(--ci-font-display); font-weight: 600; font-size: 16px; }
+/* Brand lockup: the negative margin offsets the mark's clear space so the visible mark lines up with the card text. */
+.ci-auth-brand { display: flex; align-items: center; margin-inline-start: -6px; }
 .ci-auth-card h1 { font-size: var(--ci-text-3xl); }
 .ci-auth-tools { position: absolute; top: 16px; inset-inline-end: 16px; z-index: 2; display: flex; gap: 8px; }
 
