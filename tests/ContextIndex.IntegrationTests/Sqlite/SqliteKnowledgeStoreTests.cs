@@ -354,6 +354,46 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
     }
 
     [Fact]
+    public async Task Vectors_are_loaded_lazily_as_int8_scored_exactly_and_dropped_when_idle()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        var model = NewModel();
+        var random = new Random(11);
+        var chunks = Enumerable.Range(0, 300).Select(i => ($"text {i}", $"{project}-v{i}")).ToArray();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "vectors.md", chunks), Ct);
+        var vectors = chunks.Select(c => (c.Item2, Normalize(Enumerable.Range(0, Dimensions).Select(_ => (float)(random.NextDouble() * 2 - 1)).ToArray()))).ToList();
+        await store.StoreEmbeddingsAsync(project, model, Dimensions, vectors, Ct);
+
+        // Writes, statistics and other reads never load vectors.
+        await store.GetStatisticsAsync([project], Ct);
+        Assert.Equal(0, store.Vectors.CachedCount(model));
+        Assert.Equal(0, store.Vectors.CachedBytes);
+
+        var query = vectors[17].Item2;
+        var results = await store.VectorSearchAsync(new VectorSearchRequest(model, query, Filter(project), 10), Ct);
+        Assert.Equal(300, store.Vectors.CachedCount(model));
+        Assert.True(store.Vectors.CachedBytes > 0);
+        // Re-ranked with the float32 vectors: the exact order and similarities.
+        var expected = vectors.Select(v => (v.Item1, Score: (double)v.Item2.Zip(query, (x, y) => x * y).Sum()))
+            .OrderByDescending(v => v.Score).Take(10).ToList();
+        Assert.Equal(1.0, results[0].Score, 4);
+        Assert.Equal(expected.Select(e => e.Score), results.Select(r => r.Score), new ToleranceComparer(1e-5));
+
+        Assert.Equal(0, store.Vectors.EvictIdle(TimeSpan.FromHours(1)));
+        Assert.Equal(1, store.Vectors.EvictIdle(TimeSpan.Zero));
+        Assert.Equal(0, store.Vectors.CachedCount(model));
+        Assert.Equal(results.Select(r => r.ChunkId), (await store.VectorSearchAsync(new VectorSearchRequest(model, query, Filter(project), 10), Ct)).Select(r => r.ChunkId));
+        Assert.Equal(300, store.Vectors.CachedCount(model));
+    }
+
+    private sealed class ToleranceComparer(double tolerance) : IEqualityComparer<double>
+    {
+        public bool Equals(double x, double y) => Math.Abs(x - y) <= tolerance;
+        public int GetHashCode(double obj) => 0;
+    }
+
+    [Fact]
     public async Task Statistics_are_computed_once_between_writes_and_refreshed_by_every_write()
     {
         var store = await database.CreateStoreAsync();

@@ -46,6 +46,9 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     private readonly string connectionString;
     private readonly SemaphoreSlim writeGate = new(1, 1);
     private readonly SqliteVectorIndex vectors = new();
+
+    /// <summary>The in-memory vector cache (tests, diagnostics).</summary>
+    internal SqliteVectorIndex Vectors => vectors;
     private readonly GenerationCache<IReadOnlySet<string>> allowedHashes = new(capacity: 64);
     private readonly ConcurrentDictionary<string, CachedStatistics> statistics = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim statisticsGate = new(1, 1);

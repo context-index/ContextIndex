@@ -297,3 +297,54 @@ internal static class RetrievalEvaluation
 
     private sealed record EvalQuery(string Id, string Query, string Lang, List<string> Relevant);
 }
+
+/// <summary>
+/// Compares the in-memory vector precision of SQLite on the retrieval-quality evaluation set: float32 vectors against int8
+/// vectors (per-vector scale) with float32 re-ranking of the candidates. Measurement with a check: Recall@10 and MRR@10 must
+/// stay within one point (MRR: 0.01) of float32. Needs the same environment as <see cref="RetrievalQualityTests"/>
+/// (<c>CONTEXTINDEX_TEST_MODEL_DIR</c>, <c>CONTEXTINDEX_TEST_EFCORE_DIR</c>) plus <c>CONTEXTINDEX_TEST_COMPARE_PRECISION=1</c>.
+/// </summary>
+[Collection(ContextIndex.IntegrationTests.Modules.PerformanceCollection.Name)]
+public sealed class VectorPrecisionComparisonTests
+{
+    [Fact]
+    public async Task Int8_vectors_with_float32_reranking_keep_retrieval_quality()
+    {
+        var modelDir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        var efcore = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EFCORE_DIR");
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_COMPARE_PRECISION") != "1" || modelDir is null,
+            "Set CONTEXTINDEX_TEST_COMPARE_PRECISION=1 and CONTEXTINDEX_TEST_MODEL_DIR to compare vector precisions.");
+        RetrievalEvaluation.RequireEfCore(efcore);
+        var measured = new Dictionary<string, Dictionary<string, RetrievalEvaluation.Metrics>>();
+        try
+        {
+            foreach (var int8 in new[] { false, true })
+            {
+                ContextIndex.Infrastructure.Sqlite.SqliteVectorIndex.QuantizeInt8 = int8;
+                var result = await RetrievalEvaluation.RunAsync(efcore!, Path.GetDirectoryName(modelDir!)!, profile => profile.Model = Path.GetFileName(modelDir!), throughputSample: 0);
+                var name = int8 ? "int8+rerank" : "float32";
+                foreach (var line in result.Lines) TestContext.Current.SendDiagnosticMessage($"{name}: {line}");
+                measured[name] = result.Measured;
+            }
+        }
+        finally
+        {
+            ContextIndex.Infrastructure.Sqlite.SqliteVectorIndex.QuantizeInt8 = true;
+        }
+        var summary = measured["float32"].Select(m => (Mode: m.Key, Exact: m.Value, Quantized: measured["int8+rerank"][m.Key]))
+            .Select(m => $"{m.Mode}: float32 Recall@10 {m.Exact.Recall:P2} MRR@10 {m.Exact.Mrr:0.0000} | int8+rerank Recall@10 {m.Quantized.Recall:P2} MRR@10 {m.Quantized.Mrr:0.0000}")
+            .ToList();
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_REPORT_DIR") is { Length: > 0 } reports)
+        {
+            Directory.CreateDirectory(reports);
+            await File.WriteAllLinesAsync(Path.Combine(reports, "vector-precision.txt"), summary, TestContext.Current.CancellationToken);
+        }
+        foreach (var (mode, exact) in measured["float32"])
+        {
+            var quantized = measured["int8+rerank"][mode];
+            TestContext.Current.SendDiagnosticMessage(summary.First(s => s.StartsWith(mode + ":", StringComparison.Ordinal)));
+            Assert.True(quantized.Recall >= exact.Recall - 0.01, $"{mode}: Recall@10 {quantized.Recall:P2} vs float32 {exact.Recall:P2}.");
+            Assert.True(quantized.Mrr >= exact.Mrr - 0.01, $"{mode}: MRR@10 {quantized.Mrr:0.0000} vs float32 {exact.Mrr:0.0000}.");
+        }
+    }
+}
