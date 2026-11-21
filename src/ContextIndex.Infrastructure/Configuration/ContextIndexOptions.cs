@@ -125,9 +125,10 @@ public sealed class ProjectStorageOptions
     /// <summary>
     /// PostgreSQL project databases connected (in use, or with idle pooled connections) at the same time; the idle connections of
     /// further databases are closed. Together with the pool size this bounds the server connections ContextIndex uses: at most
-    /// this × (pool size + 1) per process (24 × 6 = 144 with the defaults). Keep that below the server's max_connections.
+    /// this × (pool size + 1) per process (14 × 6 = 84 with the defaults, below PostgreSQL's default max_connections of 100 together
+    /// with the management database). Keep the sum of all processes below the server's max_connections.
     /// </summary>
-    public int PostgresMaxOpenDatabases { get; set; } = 24;
+    public int PostgresMaxOpenDatabases { get; set; } = 14;
     /// <summary>Project databases queried in parallel by one federated (cross-project) read.</summary>
     public int FederatedQueryConcurrency { get; set; } = 32;
     /// <summary>Time limit for one project database within a federated search; slower projects are reported as partial failures.</summary>
