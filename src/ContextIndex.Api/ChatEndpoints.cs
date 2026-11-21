@@ -104,7 +104,7 @@ public static class ChatEndpoints
                 return Results.Empty;
             })
             .WithSummary("Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events " +
-                         "(started, tool, evidence, web, queued, generating, reasoning, token, done | error).")
+                         "(started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).")
             .WithDescription("Each SSE event carries a JSON ChatStreamEvent. The question is stored first; the answer is stored when the stream ends " +
                              "(also when the client disconnects or stops it: status stopped). uiLanguage (optional, two-letter code) is the language for " +
                              "short or ambiguous questions; a language the user asks for is kept for the conversation. With projectSearch the read-only " +
@@ -113,7 +113,10 @@ public static class ChatEndpoints
                              "(always), projectSearch (project passages [P1], [P2], ...), webSearch (web results [W1], ... - only while an administrator enabled " +
                              "web search) and memory notes ([M1], [M2]). Citations are validated against what was given to the model; unknown ids are listed as " +
                              "invalidCitations. The final message carries attribution: the origin of every paragraph (project, web, memory, model, mixed) " +
-                             "with projects and domains, and a summary. Errors before the stream starts are problem responses " +
+                             "with projects and domains, and a summary. Without projectSearch, a question about the user's own projects is not " +
+                             "given to the model: the stream ends with a consent-required event (an access request listing the readable projects " +
+                             "and what would be read) and done; after POST .../messages/{messageId}/consent, consentMessageId answers it. " +
+                             "Errors before the stream starts are problem responses " +
                              "(404 unknown conversation, 409 disabled chat / unavailable model / a generation already running, 400 invalid question).")
             .Produces<ChatStreamEvent>(StatusCodes.Status200OK, "text/event-stream")
             .ProducesProblem(StatusCodes.Status409Conflict);
@@ -154,6 +157,14 @@ public static class ChatEndpoints
                 return Results.NoContent();
             })
             .WithSummary("Dismiss a proposed memory note (nothing is stored).").Produces(StatusCodes.Status204NoContent);
+
+        chat.MapPost("/conversations/{id:guid}/messages/{messageId:long}/consent", async (HttpContext http, ChatService service, Guid id, long messageId,
+                ChatConsentRequest request) =>
+                Results.Ok(await service.ResolveConsentAsync(await http.GetAccessScopeAsync(), id, messageId, request, http.RequestAborted)))
+            .WithSummary("Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects) or decline an open access " +
+                         "request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope; " +
+                         "then answer the question again with consentMessageId on POST .../messages.")
+            .Produces<ChatConversationDetails>().ProducesProblem(StatusCodes.Status404NotFound);
 
         chat.MapPut("/conversations/{id:guid}/messages/{messageId:long}/feedback", async (HttpContext http, ChatService service, Guid id, long messageId,
                 ChatFeedbackRequest request) =>

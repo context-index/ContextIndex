@@ -168,6 +168,33 @@ public sealed class RealAssistantModelTests(RealAssistantFixture fixture, Playwr
     /// model's thinking and the answer stays clean (no think tags). Prints the timings and tokens per second of both.
     /// </summary>
     [Fact]
+    public async Task Qwen3_lists_the_projects_after_the_user_allows_access_and_says_it_cannot_see_them_after_cancel()
+    {
+        Assert.SkipWhen(RealAssistantFixture.ModelsDirectory is null, "Set CONTEXTINDEX_TEST_REASONING_MODELS_DIR (and optionally CONTEXTINDEX_TEST_REASONING_MODEL).");
+        Page.SetDefaultTimeout(900_000);
+        await Page.SetViewportSizeAsync(1280, 1000);
+        foreach (var allow in new[] { true, false })
+        {
+            await NewChatAsync(projects: false);
+            await Page.GetByTestId("chat-input").FillAsync("give me list of my projects");
+            await Page.GetByTestId("chat-send").ClickAsync();
+            var card = Page.GetByTestId("chat-consent").Last;
+            await Expect(card).ToHaveAttributeAsync("data-state", "pending");
+            await card.GetByTestId(allow ? "chat-consent-allow" : "chat-consent-cancel").ClickAsync();
+            await Expect(card).ToHaveAttributeAsync("data-state", allow ? "allowed" : "declined");
+            await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(1, new() { Timeout = 900_000 });
+            await Expect(Answer).ToHaveAttributeAsync("data-status", new Regex("complete|error|stopped"), new() { Timeout = 900_000 });
+            var text = await Answer.GetByTestId("chat-answer-body").InnerTextAsync();
+            Console.WriteLine($"===== consent {(allow ? "allowed" : "declined")}\nA: {text}\n{await Answer.GetByTestId("chat-metrics").InnerTextAsync()}\n");
+            await ShootAsync(allow ? "real-consent-allowed" : "real-consent-declined");
+            if (allow)
+                foreach (var name in new[] { "Advanced Calculator", "Shop system", "Legacy docs" }) Assert.Contains(name, text, StringComparison.OrdinalIgnoreCase);
+            else
+                Assert.DoesNotContain("Advanced Calculator", text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
     public async Task Think_shows_the_models_thinking_in_its_panel_and_keeps_the_answer_clean()
     {
         Assert.SkipWhen(RealAssistantFixture.ModelsDirectory is null, "Set CONTEXTINDEX_TEST_REASONING_MODELS_DIR (and optionally CONTEXTINDEX_TEST_REASONING_MODEL).");

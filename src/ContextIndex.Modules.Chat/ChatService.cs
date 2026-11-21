@@ -412,7 +412,7 @@ public sealed class ChatService(
         // The caller's UI culture (Blazor circuit or HTTP request): short or ambiguous questions are answered in it.
         var uiLanguage = ReplyLanguage.Normalize(request.UiLanguage) ?? ReplyLanguage.Normalize(CultureInfo.CurrentUICulture.Name);
         var question = (request.Question ?? "").Trim();
-        if (!request.Regenerate && question.Length is 0 or > MaxQuestionLength)
+        if (!request.Regenerate && request.ConsentMessageId is null && question.Length is 0 or > MaxQuestionLength)
             throw ValidationException.For(nameof(AskRequest.Question), ServiceMessages.ChatQuestionLength);
         if (!options.Allowed) throw new InvalidOperationException(ServiceMessages.ChatDisabledByConfiguration);
         var settings = await settingsStore.GetAsync(cancellationToken);
@@ -421,13 +421,31 @@ public sealed class ChatService(
 
         ChatMessage? regenerated = null;
         List<ChatMessage> replaced = [];
-        if (request.Regenerate)
+        // The access request this answer follows (the user allowed or declined it, or cannot read any project).
+        ChatConsent? answeredConsent = null;
+        if (request.ConsentMessageId is { } consentId)
+        {
+            var card = await db.ChatMessages.AsNoTracking()
+                .FirstOrDefaultAsync(m => m.ConversationId == conversationId && m.Id == consentId && m.Status == ChatMessageStatus.Consent, cancellationToken);
+            answeredConsent = ReadConsent(card?.ConsentJson);
+            if (answeredConsent?.State is not (ChatConsentStates.Allowed or ChatConsentStates.Declined or ChatConsentStates.NoProjects)
+                || await db.ChatMessages.AnyAsync(m => m.ConversationId == conversationId && m.Id > consentId, cancellationToken))
+                throw new InvalidOperationException(ServiceMessages.ChatConsentNotFound);
+            // The question of the request is answered again (it is not asked again).
+            regenerated = await db.ChatMessages.Where(m => m.ConversationId == conversationId && m.Role == ChatRoles.User && m.Id < consentId)
+                              .OrderByDescending(m => m.Id).FirstOrDefaultAsync(cancellationToken)
+                          ?? throw new InvalidOperationException(ServiceMessages.ChatConsentNotFound);
+            question = regenerated.Content;
+        }
+        else if (request.Regenerate)
         {
             regenerated = await db.ChatMessages.Where(m => m.ConversationId == conversationId && m.Role == ChatRoles.User).OrderByDescending(m => m.Id)
                               .FirstOrDefaultAsync(cancellationToken)
                           ?? throw new InvalidOperationException(ServiceMessages.ChatNothingToRegenerate);
             var regeneratedId = regenerated.Id;
-            replaced = await db.ChatMessages.Where(m => m.ConversationId == conversationId && m.Id > regeneratedId).ToListAsync(cancellationToken);
+            // Decided access requests stay in the history; an open one is asked again (or not) with the new answer.
+            replaced = (await db.ChatMessages.Where(m => m.ConversationId == conversationId && m.Id > regeneratedId).ToListAsync(cancellationToken))
+                .Where(m => m.Status != ChatMessageStatus.Consent || ReadConsent(m.ConsentJson) is null or { State: ChatConsentStates.Pending }).ToList();
             question = regenerated.Content;
         }
 
@@ -456,11 +474,14 @@ public sealed class ChatService(
             var effective = settings.Effective(Options(conversation));
             var history = await HistoryAsync(scope, conversationId, effective.HistoryTurns!.Value, regenerated?.Id, cancellationToken);
             var questionMessage = regenerated;
-            var firstAnswer = !await db.ChatMessages.AnyAsync(m => m.ConversationId == conversationId && m.Role == ChatRoles.Assistant, cancellationToken);
+            var firstAnswer = !await db.ChatMessages.AnyAsync(m => m.ConversationId == conversationId && m.Role == ChatRoles.Assistant
+                                                                   && m.Status != ChatMessageStatus.Consent, cancellationToken);
             if (questionMessage is null)
             {
                 questionMessage = new ChatMessage { ConversationId = conversationId, Role = ChatRoles.User, Content = question, Status = ChatMessageStatus.Complete };
                 db.ChatMessages.Add(questionMessage);
+                // The user asked something else instead of deciding: open access requests are no longer answered.
+                await SkipOpenConsentsAsync(conversationId, cancellationToken);
             }
             if (string.IsNullOrWhiteSpace(conversation.Title)) conversation.Title = TitleFrom(question);
             conversation.UpdatedAt = DateTimeOffset.UtcNow;
@@ -469,6 +490,18 @@ public sealed class ChatService(
             {
                 Type = ChatStreamEventTypes.Started, ConversationId = conversationId, Model = modelText, ProjectIds = projects, Message = View(questionMessage, scope),
             };
+
+            // A question about the user's own projects in a conversation without project search: ask for access first. The model is not
+            // asked, and nothing about the projects reaches it before the user allows it (the request lists the readable projects only).
+            if (!projectSearch && answeredConsent is null && ProjectQuestionRouter.AsksAboutOwnProjects(question))
+            {
+                var card = await ConsentRequestAsync(scope, conversationId, ChatConsentReasons.Question, generation.Token);
+                await SaveConsentRequestAsync(conversation, card, replaced);
+                var consentView = View(card, scope);
+                yield return new ChatStreamEvent { Type = ChatStreamEventTypes.ConsentRequired, ConversationId = conversationId, Consent = consentView.Consent, Message = consentView };
+                yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Done, ConversationId = conversationId, Message = consentView, Warnings = [] };
+                yield break;
+            }
 
             var analysis = QuestionAnalyzer.Analyze(question);
             // Language rule: an explicit request of this or an earlier question, else the question's clear language, else the UI language.
@@ -576,8 +609,9 @@ public sealed class ChatService(
                          // Hybrid reasoning models (Qwen3): thinking only when the conversation shows it; otherwise off for speed.
                          + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
+            var accessDeclined = !projectSearch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
             var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offerTools ? ProjectKnowledgeTools.Definitions : null, projectSearch,
-                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings);
+                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings, accessDeclined);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
             // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
             var ownTemperature = Options(conversation).Temperature is not null;
@@ -753,6 +787,28 @@ public sealed class ChatService(
                 ToolCalls = projectData.Count(d => d.Trigger != ChatToolTriggers.Context), WebSearches = web ? 1 : 0,
             });
             Record(scope, projects, stopwatch, evidence.Count + webSources.Count, success: status != ChatMessageStatus.Error);
+            // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.
+            // Both signals are required (the question mentions projects, the answer's first sentences say "no access") to keep this rare.
+            ChatMessageView? followUp = null;
+            if (status == ChatMessageStatus.Complete && !projectSearch && answeredConsent is null && ProjectQuestionRouter.MentionsProjects(question)
+                && ProjectQuestionRouter.SaysNoProjectAccess(content))
+            {
+                try
+                {
+                    var card = await ConsentRequestAsync(scope, conversationId, ChatConsentReasons.ModelNoAccess, CancellationToken.None);
+                    if (ReadConsent(card.ConsentJson) is { State: ChatConsentStates.Pending })
+                    {
+                        await SaveConsentRequestAsync(conversation, card, []);
+                        followUp = View(card, scope);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "The access request after the answer of conversation {Conversation} could not be stored", conversationId);
+                }
+            }
+            if (followUp is not null)
+                yield return new ChatStreamEvent { Type = ChatStreamEventTypes.ConsentRequired, ConversationId = conversationId, Consent = followUp.Consent, Message = followUp };
             yield return status == ChatMessageStatus.Error
                 ? new ChatStreamEvent { Type = ChatStreamEventTypes.Error, ConversationId = conversationId, Error = error, Code = code, Message = View(message, scope) }
                 : new ChatStreamEvent { Type = ChatStreamEventTypes.Done, ConversationId = conversationId, Message = View(message, scope), Warnings = finalWarnings };
@@ -841,13 +897,14 @@ public sealed class ChatService(
     /// </summary>
     private static IReadOnlyList<ChatPromptMessage> FitPrompt(string question, string language, List<ChatEvidence> evidence, List<ChatWebSource> web,
         List<ChatMemorySource> memory, IReadOnlyList<ChatProjectData> projectData, IReadOnlyList<ChatToolDefinition>? tools, bool projectSearch, bool webSearch,
-        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings)
+        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings, bool accessDeclined)
     {
         var limit = settings.ContextLength - outputTokens - 64;
         while (true)
         {
             var messages = PromptBuilder.Build(question, language,
-                new PromptSources(evidence, web, projectSearch, webSearch) { Memory = memory, Data = projectData, Tools = tools }, history, suffix);
+                new PromptSources(evidence, web, projectSearch, webSearch) { Memory = memory, Data = projectData, Tools = tools, AccessDeclined = accessDeclined },
+                history, suffix);
             var tokens = messages.Sum(m => count(m.Content) + 8);
             if (tokens <= limit || (evidence.Count + web.Count <= 1 && history.Count == 0)) return messages;
             if (history.Count > 0) history.RemoveAt(0);
@@ -865,6 +922,8 @@ public sealed class ChatService(
         if (turns <= 0) return [];
         var query = db.ChatMessages.AsNoTracking().Where(m => m.ConversationId == conversationId);
         if (beforeId is { } before) query = query.Where(m => m.Id < before);
+        // Access requests are not turns: the answer that follows one belongs to the question before it.
+        query = query.Where(m => m.Status != ChatMessageStatus.Consent);
         var recent = await query.OrderByDescending(m => m.Id).Take(turns * 2 + 2).ToListAsync(cancellationToken);
         recent.Reverse();
         var result = new List<HistoryTurn>();
@@ -899,6 +958,90 @@ public sealed class ChatService(
             logger.LogWarning(ex, "Recording the chat usage failed");
             db.ChatUsage.Remove(usageRecord);
         }
+    }
+
+    // ------------------------------------------------------------------ access requests
+
+    /// <summary>
+    /// Allows or declines an open access request of the caller's conversation. Allowing re-checks the permissions: the chosen projects (null or
+    /// empty = every readable project) must be readable now (otherwise not found); the conversation then searches them ("My projects" with that
+    /// scope). The question is answered afterwards with <see cref="AskRequest.ConsentMessageId"/>.
+    /// </summary>
+    public async Task<ChatConversationDetails> ResolveConsentAsync(AccessScope scope, Guid id, long messageId, ChatConsentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var conversation = await LoadAsync(scope, id, tracking: true, cancellationToken);
+        var card = await db.ChatMessages.FirstOrDefaultAsync(m => m.ConversationId == id && m.Id == messageId && m.Status == ChatMessageStatus.Consent, cancellationToken);
+        if (ReadConsent(card?.ConsentJson) is not { State: ChatConsentStates.Pending } consent) throw new NotFoundException(ServiceMessages.ChatConsentNotFound);
+        var now = DateTimeOffset.UtcNow;
+        if (request.Allow)
+        {
+            var readable = await projectScope.ResolveAsync(scope, null, false, cancellationToken);
+            if (readable.Count == 0)
+            {
+                // The permissions were revoked meanwhile: there is nothing left to allow (the request says so).
+                card!.ConsentJson = JsonSerializer.Serialize(consent with { State = ChatConsentStates.NoProjects, Projects = [], DecidedAt = now }, Json);
+                await db.SaveChangesAsync(cancellationToken);
+                return await GetAsync(scope, id, cancellationToken);
+            }
+            var chosen = (request.ProjectIds ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim().ToLowerInvariant())
+                .Distinct(StringComparer.Ordinal).ToList();
+            // Unknown and unreadable projects are not found (no information about their existence).
+            var allowed = chosen.Count == 0 ? readable : await projectScope.ResolveAsync(scope, chosen, false, cancellationToken);
+            var all = readable.All(allowed.Contains);
+            conversation.ScopeMode = all ? ChatScopeModes.All : allowed.Count == 1 ? ChatScopeModes.Project : ChatScopeModes.Projects;
+            conversation.ProjectIdsJson = JsonSerializer.Serialize(all ? [] : allowed.ToList(), Json);
+            conversation.ProjectSearch = true;
+            consent = consent with { State = ChatConsentStates.Allowed, AllowedProjectIds = allowed.ToList(), AllProjects = all, DecidedAt = now };
+        }
+        else consent = consent with { State = ChatConsentStates.Declined, DecidedAt = now };
+        card!.ConsentJson = JsonSerializer.Serialize(consent, Json);
+        conversation.UpdatedAt = now;
+        await db.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Access request {Message} of conversation {Conversation}: {State}", messageId, id, consent.State);
+        return await GetAsync(scope, id, cancellationToken);
+    }
+
+    /// <summary>An access request for the projects the caller can read now (names and ids only; none: the "no projects yet" request).</summary>
+    private async Task<ChatMessage> ConsentRequestAsync(AccessScope scope, Guid conversationId, string reason, CancellationToken cancellationToken)
+    {
+        var readable = await projectScope.ResolveAsync(scope, null, false, cancellationToken);
+        var names = readable.Count == 0 ? new Dictionary<string, string>() : await projectScope.GetNamesAsync(readable, cancellationToken);
+        var projects = readable.Select(p => new ChatConsentProject(p, names.GetValueOrDefault(p) ?? p))
+            .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var consent = new ChatConsent
+        {
+            State = projects.Count == 0 ? ChatConsentStates.NoProjects : ChatConsentStates.Pending, Reason = reason, Projects = projects,
+        };
+        return new ChatMessage
+        {
+            ConversationId = conversationId, Role = ChatRoles.Assistant, Status = ChatMessageStatus.Consent, Content = "",
+            ConsentJson = JsonSerializer.Serialize(consent, Json), ProjectIdsJson = "[]",
+        };
+    }
+
+    private async Task SaveConsentRequestAsync(ChatConversation conversation, ChatMessage card, IReadOnlyList<ChatMessage> replaced)
+    {
+        db.ChatMessages.Add(card);
+        if (replaced.Count > 0) db.ChatMessages.RemoveRange(replaced);
+        conversation.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(CancellationToken.None);
+    }
+
+    /// <summary>Open access requests of the conversation become "not answered" (the user asked something else).</summary>
+    private async Task SkipOpenConsentsAsync(Guid conversationId, CancellationToken cancellationToken)
+    {
+        var now = DateTimeOffset.UtcNow;
+        foreach (var card in await db.ChatMessages.Where(m => m.ConversationId == conversationId && m.Status == ChatMessageStatus.Consent).ToListAsync(cancellationToken))
+            if (ReadConsent(card.ConsentJson) is { State: ChatConsentStates.Pending } open)
+                card.ConsentJson = JsonSerializer.Serialize(open with { State = ChatConsentStates.Skipped, DecidedAt = now }, Json);
+    }
+
+    internal static ChatConsent? ReadConsent(string? json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        try { return JsonSerializer.Deserialize<ChatConsent>(json, Json); }
+        catch (JsonException) { return null; }
     }
 
     private void Record(AccessScope scope, IReadOnlyList<string> projects, Stopwatch stopwatch, int evidence, bool success) =>
@@ -1012,6 +1155,10 @@ public sealed class ChatService(
             Attribution = attribution, MemoryProposal = hidden ? null : m.MemoryProposal, Feedback = m.Feedback, PromptTokens = m.PromptTokens,
             CompletionTokens = m.CompletionTokens, DurationMs = m.DurationMs, FirstTokenMs = m.FirstTokenMs, CreatedAt = m.CreatedAt, EvidenceHidden = hidden,
             ProjectData = hidden ? [] : projectData, Reasoning = hidden ? null : m.Reasoning, ReasoningMs = m.ReasoningMs,
+            // An access request lists only the projects the owner can read now.
+            Consent = ReadConsent(m.ConsentJson) is { } consent
+                ? consent with { Projects = consent.Projects.Where(p => scope.CanRead(p.Id)).ToList(), AllowedProjectIds = consent.AllowedProjectIds.Where(scope.CanRead).ToList() }
+                : null,
         };
     }
 

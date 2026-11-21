@@ -3512,4 +3512,25 @@
   <data name="AiHfLoadingDetails" xml:space="preserve"><value>Depo yükleniyor…</value></data>
   <data name="AiHfDetailsFailed" xml:space="preserve"><value>Deponun ayrıntıları yüklenemedi: {0}</value></data>
   <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Taslak, MTP (çoklu token tahmini) ve imatrix dosyaları bir modelin yardımcı dosyalarıdır, sohbet modeli değildir.</value></data>
+  <data name="ChatConsentTitle" xml:space="preserve"><value>Projelerinize erişime izin verilsin mi?</value></data>
+  <data name="ChatConsentReasonQuestion" xml:space="preserve"><value>Bunu yanıtlamak için projelerinize bakmam gerekiyor. Bu sohbet henüz onları içermiyor.</value></data>
+  <data name="ChatConsentReasonModel" xml:space="preserve"><value>Projeleriniz olmadan bunu yanıtlayamadım. İzin verirseniz onlara bakabilirim.</value></data>
+  <data name="ChatConsentWhatTitle" xml:space="preserve"><value>Neleri okuyacağım</value></data>
+  <data name="ChatConsentReadNames" xml:space="preserve"><value>Proje adları</value></data>
+  <data name="ChatConsentReadStats" xml:space="preserve"><value>Sayılar ve istatistikler</value></data>
+  <data name="ChatConsentReadSearch" xml:space="preserve"><value>Dizinlenmiş dosya ve belgelerde arama</value></data>
+  <data name="ChatConsentReadExcerpts" xml:space="preserve"><value>Dosyalardan kısa, salt okunur alıntılar</value></data>
+  <data name="ChatConsentProjectsAll" xml:space="preserve"><value>Tüm projeleriniz ({0})</value></data>
+  <data name="ChatConsentChoose" xml:space="preserve"><value>Projeleri seç</value></data>
+  <data name="ChatConsentChooseNone" xml:space="preserve"><value>En az bir proje seçin.</value></data>
+  <data name="ChatConsentSafe" xml:space="preserve"><value>Hiçbir şey değiştirilmez. Gizli dosyalar asla okunmaz.</value></data>
+  <data name="ChatConsentAllow" xml:space="preserve"><value>Bu sohbet için izin ver</value></data>
+  <data name="ChatConsentAllowedSummary" xml:space="preserve"><value>Erişime izin verildi · Projelerim ({0})</value></data>
+  <data name="ChatConsentDeclined" xml:space="preserve"><value>Erişim reddedildi</value></data>
+  <data name="ChatConsentSkipped" xml:space="preserve"><value>Yanıtlanmadı</value></data>
+  <data name="ChatConsentNoProjectsTitle" xml:space="preserve"><value>Henüz hiçbir projeye erişiminiz yok</value></data>
+  <data name="ChatConsentNoProjectsText" xml:space="preserve"><value>Okuyabileceğiniz projeler burada görünür. Bir yöneticiden erişim isteyin veya nelerin mevcut olduğunu görmek için Projeler'i açın.</value></data>
+  <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Projeleri aç</value></data>
+  <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Projeler olmadan yanıtla</value></data>
+  <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Bu erişim isteği bulunamadı veya zaten yanıtlandı.</value></data>
 </root>

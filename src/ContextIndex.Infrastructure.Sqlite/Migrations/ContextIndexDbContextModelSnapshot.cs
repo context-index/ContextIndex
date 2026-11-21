@@ -1096,6 +1096,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.Property<int>("CompletionTokens")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ConsentJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("TEXT");

@@ -344,7 +344,7 @@ public static class ServiceMessages
     public const string ChatNothingToRegenerate = "There is no answer to regenerate in this conversation.";
     public const string ChatAnswerTruncated = "The answer reached the maximum answer length and may be cut off; ask to continue or raise the answer length in the chat settings.";
     public const string ChatFeedbackInvalid = "Feedback must be 'up', 'down' or empty.";
-
+    public const string ChatConsentNotFound = "This access request was not found or has already been answered.";
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

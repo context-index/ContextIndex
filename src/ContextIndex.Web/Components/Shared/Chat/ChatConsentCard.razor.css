@@ -1,0 +1,65 @@
+/* The access request as the assistant's turn: the same row as an answer (assistant mark + content), the request itself in a card. Logical
+   properties only (RTL); tokens only (both themes). */
+.ci-chat-consent { display: flex; gap: 12px; min-width: 0; }
+.ci-chat-consent-avatar {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--ci-surface-2);
+    border: 1px solid var(--ci-border-subtle);
+    overflow: hidden;
+}
+.ci-chat-consent-avatar ::deep .ci-assistant-mark { width: 100%; height: 100%; }
+.ci-chat-consent-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ci-chat-consent-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 30px; }
+.ci-chat-consent-who { font-weight: 600; color: var(--ci-text-strong); font-size: var(--ci-text-sm); }
+.ci-chat-consent-time { font-size: 11.5px; color: var(--ci-text-muted); opacity: 0; transition: opacity var(--ci-duration) var(--ci-ease); }
+.ci-chat-consent:hover .ci-chat-consent-time, .ci-chat-consent:focus-within .ci-chat-consent-time { opacity: 1; }
+@media (hover: none) { .ci-chat-consent-time { opacity: 1; } }
+
+.ci-chat-consent-group { max-width: 640px; border-radius: var(--ci-radius-lg, 12px); }
+.ci-chat-consent-group:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 3px; border-radius: var(--ci-radius-lg); }
+.ci-chat-consent-group ::deep .ci-chat-consent-card { display: flex; flex-direction: column; gap: 10px; border-color: var(--ci-accent-2-border, var(--ci-border)); }
+.ci-chat-consent-group ::deep .ci-chat-consent-card.is-decided { gap: 6px; padding-block: 10px; background: var(--ci-surface-2); border-color: var(--ci-border-subtle); }
+
+.ci-chat-consent-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ci-chat-consent-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--ci-accent-2-soft, var(--ci-accent-soft));
+    color: var(--ci-accent-2, var(--ci-accent));
+}
+.ci-chat-consent-icon.is-muted { background: var(--ci-surface-2); color: var(--ci-text-muted); }
+.ci-chat-consent-title { margin: 0; font-size: var(--ci-text-md, 15px); font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.is-decided .ci-chat-consent-title { font-size: var(--ci-text-sm); font-weight: 500; color: var(--ci-text-2); }
+.is-decided .ci-chat-consent-icon { width: 24px; height: 24px; }
+.ci-chat-consent-text { margin: 0; color: var(--ci-text); font-size: var(--ci-text-sm); overflow-wrap: anywhere; }
+.ci-chat-consent-text.is-muted { color: var(--ci-text-muted); font-size: 12.5px; }
+.ci-chat-consent-subtitle { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ci-text-muted); }
+
+.ci-chat-consent-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+.ci-chat-consent-list li { display: flex; align-items: flex-start; gap: 8px; font-size: var(--ci-text-sm); color: var(--ci-text); min-width: 0; }
+.ci-chat-consent-list li ::deep .ci-icon { flex: none; margin-block-start: 2px; color: var(--ci-text-muted); }
+
+.ci-chat-consent-projects { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ci-chat-consent-projects li { min-width: 0; max-width: 100%; }
+.ci-chat-consent-projects ::deep .ci-badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-chat-consent-choose { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; padding-inline-end: 4px; }
+.ci-chat-consent-hint { margin: 0; }
+
+.ci-chat-consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 2px; }
+
+@media (max-width: 859.98px) {
+    .ci-chat-consent { gap: 10px; }
+    .ci-chat-consent-avatar { width: 26px; height: 26px; }
+    .ci-chat-consent-head { min-height: 26px; }
+    .ci-chat-consent-list { grid-template-columns: minmax(0, 1fr); }
+    .ci-chat-consent-actions ::deep .ci-btn { flex: 1 1 auto; justify-content: center; }
+}

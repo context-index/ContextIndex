@@ -131,6 +131,37 @@ tools*) and disk access separately (*Also read the source folders on disk*).
   to 1,500 tokens (excerpts 3,000) and cited as `[D#]`. A paragraph without a marker that states numbers taken from the project data is
   attributed to it as well.
 
+## Access requests
+
+A question about the user's own projects in a conversation that does not search them (*General* or *Web*) is not answered with "I don't
+have access to your projects": like ChatGPT's permission prompts, the assistant asks first.
+
+- **Recognized before the model runs** (server-side, in the nine UI languages, with the phrasings of the project tools): the user's projects
+  in the plural ("give me list of my projects", "zeig mir meine Projekte", "mes projets", "projelerim", "τα έργα μου", "مشاريعي"), a question
+  for them ("which projects do I have?", "welche Projekte habe ich?") or "my project" with a count or statistics ("how many classes are in my
+  project?"). Deliberately strict: "how do I structure my project?", "best projects to learn Rust" or "my projects in Jira" (another
+  product: Jira, GitHub, Visual Studio, ...) go to the model as before.
+- **The model is not asked.** The assistant's turn is the request *Allow access to your projects?* (stored with the conversation, shown with
+  the assistant mark): why, what would be read - project names, counts and statistics, search over the indexed files and documents, short
+  read-only excerpts -, which projects (all projects the user can read, or *Choose projects*; all are preselected) and "Nothing is changed.
+  Secret files are never read." The list comes from the authorization of the user at that moment; project names never reach the model
+  before the user allows it. The request is a labelled group that takes the focus; Esc is *Cancel*.
+- **Allow for this conversation:** the server re-checks the permissions (projects the user can no longer read are not found), switches the
+  conversation to *My projects* with that scope (all projects, one or several) and answers **the same question** again - no new question -
+  with the project tools (for example *Listed your projects (3)* and the list). The header says "Answering from: projects (…)". The request
+  stays in the history as *Access allowed · My projects (3)*.
+- **Cancel:** the request says *Access declined*; the question is answered from general knowledge, and the model is told to say in one
+  sentence that it cannot see the projects.
+- **No projects:** a user who cannot read any project gets *You don't have access to any project yet* with *Open Projects* (and *Answer
+  without projects*) - no Allow.
+- **After an answer:** when an ambiguous question went to the model and its answer still says it cannot see the user's projects ("I currently
+  don't have access to your personal projects"), the request is offered after the answer. Both the question (it mentions projects) and the
+  first sentences of the answer (a "no access to your projects/files" phrase in English, German, French, Spanish, Italian, Portuguese,
+  Turkish, Greek or Arabic) must match, which keeps this rare.
+- A new question instead of a decision leaves an open request as *Not answered*. Requests are not turns of the history given to the model;
+  *Regenerate* keeps decided requests. HTTP API: the `consent-required` event, `POST …/messages/{messageId}/consent` and `consentMessageId`
+  ([API.md](API.md#ai-chat-browser-session)).
+
 ## Reasoning
 
 Models that reason before they answer (Qwen3 1.7B, 4B and 8B in the catalog; recognized by name for downloaded and endpoint models: Qwen3,
@@ -462,6 +493,8 @@ perform similarly; they were not measured here. 16 GB of RAM is a comfortable mi
 - Token counts of endpoint models depend on what the endpoint reports; the budget uses an estimate until a local model is loaded.
 - One local model is loaded at a time; switching models waits for running generations.
 - Multimodal inputs (images) are not supported; tools are limited to the read-only project tools.
+- Access requests recognize common phrasings only (see [Access requests](#access-requests)); a question about the user's projects in other
+  words goes to the model, and the request is offered afterwards only when the answer says that it cannot see the projects.
 - The deterministic lookup recognizes common phrasings; other questions about project data depend on the model calling a tool (Qwen-family
   models) or on the passages of the search. Counts on disk are bounded (200,000 entries, 4 s) and say so when they stop early.
 - Estimated memory and tokens per second in the Hugging Face search are estimates from the parameter count and the quantization (and the
