@@ -145,11 +145,11 @@ public sealed class ChatService(
                 var roomForOne = status.LoadedModels < settings.Runtime.MaxLoadedModels || settings.Runtime.UnloadIdleForRoom;
                 if (!roomForOne || (estimate is not null && estimate.RamBytes > free && !settings.Runtime.UnloadIdleForRoom)) continue;
             }
-            var rank = loaded ? (state?.Running ?? 0) < (state?.MaxParallel ?? 1) ? 0 : 1 : 2;
-            list.Add((new ChatModelAlternative
-            {
-                Ref = option.Ref, DisplayName = option.DisplayName, State = state is null && loaded ? ModelRuntimeStates.External : name, Running = state?.Running ?? 0,
-            }, rank));
+            var shown = state is null && loaded ? ModelRuntimeStates.External : name;
+            var slotFree = (state?.Running ?? 0) < (state?.MaxParallel ?? 1);
+            // Loaded local models with a free slot first, then endpoint models, busy loaded models, and models that would load.
+            var rank = !loaded ? 3 : shown == ModelRuntimeStates.External ? 1 : slotFree ? 0 : 2;
+            list.Add((new ChatModelAlternative { Ref = option.Ref, DisplayName = option.DisplayName, State = shown, Running = state?.Running ?? 0 }, rank));
         }
         return list.OrderBy(a => a.Rank).ThenBy(a => a.Model.DisplayName, StringComparer.CurrentCulture).Select(a => a.Model).Take(5).ToList();
     }
