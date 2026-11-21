@@ -73,7 +73,7 @@ public static class NetworkAddresses
         var addresses = IPAddress.TryParse(host.Trim('[', ']'), out var literal) ? [literal] : await Dns.GetHostAddressesAsync(host, cancellationToken);
         var allowed = proxy ? addresses : addresses.Where(a => isAllowed(a.IsIPv4MappedToIPv6 ? a.MapToIPv4() : a)).ToArray();
         if (allowed.Length == 0)
-            throw new HttpRequestException($"Refusing to connect to {host}: it does not resolve to an allowed address.");
+            throw new HttpRequestException($"Refusing to connect to {host}: it does not resolve to a public address (or an allowed internal one).");
         Exception? last = null;
         foreach (var address in allowed)
         {
