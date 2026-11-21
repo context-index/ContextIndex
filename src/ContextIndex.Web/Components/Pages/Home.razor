@@ -242,13 +242,15 @@ else
         var ok = await TryAsync(async () =>
         {
             var scope = await GetScopeAsync();
-            await using var services = ScopeFactory.CreateAsyncScope();
-            var sp = services.ServiceProvider;
-            stats = await sp.Get<StatisticsService>().GetAsync(scope, null, 30, Aborted);
-            var projects = await sp.Get<ProjectService>().ListAsync(scope, Aborted);
-            var status = await sp.Get<IndexStatusService>().GetAsync(scope, null, 0, Aborted);
-            var runs = await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 24, Aborted);
-            if (scope.IsAdministrator) sourcePolicy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, Aborted);
+            stats = await WithServicesAsync((sp, ct) => sp.Get<StatisticsService>().GetAsync(scope, null, 30, ct));
+            var (projects, status, runs, policy) = await WithServicesAsync(async (sp, ct) =>
+            (
+                await sp.Get<ProjectService>().ListAsync(scope, ct),
+                await sp.Get<IndexStatusService>().GetAsync(scope, null, 0, ct),
+                await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 24, ct),
+                scope.IsAdministrator ? await sp.Get<SourcePolicyService>().GetReportAsync(scope, ct) : null
+            ));
+            if (policy is not null) sourcePolicy = policy;
             Build(projects, status, runs);
         });
         if (!ok && stats is null) loadError = L["OverviewLoadFailed"];

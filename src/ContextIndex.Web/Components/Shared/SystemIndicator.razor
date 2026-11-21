@@ -60,8 +60,12 @@
             }
             else
             {
-                await using var services = ScopeFactory.CreateAsyncScope();
-                indicator = await services.ServiceProvider.GetRequiredService<OperationsService>().GetIndicatorAsync(CancellationToken.None);
+                // Off the circuit's dispatcher: a slow database must not hold back navigation (see CircuitWork).
+                indicator = await CircuitWork.RunAsync(async ct =>
+                {
+                    await using var services = ScopeFactory.CreateAsyncScope();
+                    return await services.ServiceProvider.GetRequiredService<OperationsService>().GetIndicatorAsync(ct);
+                }, CancellationToken.None);
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

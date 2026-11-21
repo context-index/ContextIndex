@@ -870,12 +870,14 @@
             Navigation.NavigateTo($"/chat/{id}", new NavigationOptions { ReplaceHistoryEntry = true });
         var ok = await TryAsync(async () =>
         {
+            // Read on the circuit: the page's UI language, before the work moves to the thread pool.
+            var ui = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
             await ExecuteAsync(async (sp, scope, ct) =>
             {
                 var service = sp.Get<ChatService>();
-                var ui = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
                 await foreach (var item in service.AskAsync(scope, id, new AskRequest { Question = text, Regenerate = regenerate, UiLanguage = ui }, stop.Token))
-                    await HandleAsync(item);
+                    // The stream runs off the circuit's dispatcher (ExecuteAsync); each event updates the page on it.
+                    await InvokeAsync(() => HandleAsync(item));
             });
         });
         if (!ok)
