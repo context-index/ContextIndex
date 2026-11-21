@@ -32,7 +32,8 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             using var scope = scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
             var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
-            cached = row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings();
+            // Settings stored by an earlier version get the defaults added since (new code extensions, exclusions).
+            cached = (row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings()).UpgradeDefaults();
             cachedAt = DateTimeOffset.UtcNow;
             IndexingCpuBudget.Configure(cached.IndexingMaxCpuPercent);
             return cached.Clone();
@@ -51,7 +52,9 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
-        var previous = row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings();
+        var previous = (row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings()).UpgradeDefaults();
+        // What is saved is what the administrator chose: later reads must not add the upgrade defaults again.
+        settings.DefaultsRevision = SystemSettings.CurrentDefaultsRevision;
         var json = JsonSerializer.Serialize(settings, Json);
         if (row is null) db.Settings.Add(new SettingEntry { Key = Key, Value = json, UpdatedBy = actor });
         else { row.Value = json; row.UpdatedAt = DateTimeOffset.UtcNow; row.UpdatedBy = actor; }

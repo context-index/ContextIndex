@@ -32,7 +32,7 @@ public static partial class DocumentBuilder
         var title = string.IsNullOrWhiteSpace(analysis.Title) ? System.IO.Path.GetFileName(entry.RelativePath) : analysis.Title.Trim();
         if (title.Length > 300) title = title[..300];
         var chunks = analysis.Chunks ?? ChunkBuilder.ByParagraphs(lines, null, chunkTarget, chunkMax);
-        var kind = FileSelection.FileFilter.DocumentKindFor(entry.RelativePath);
+        var kind = FileSelection.FileFilter.DocumentKindFor(entry.RelativePath, content);
         var chunkWrites = chunks.Select((c, i) => CreateChunk(i, c, title, entry.RelativePath)).ToList();
 
         var entities = new List<ExtractedEntity>(analysis.Entities.Count + 1)

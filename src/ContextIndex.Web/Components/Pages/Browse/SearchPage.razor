@@ -297,7 +297,7 @@
     private static readonly IReadOnlyDictionary<string, string[]> TabKinds = new Dictionary<string, string[]>
     {
         ["docs"] = ["markdown", "text", "html", "mermaid", "svg"],
-        ["code"] = ["csharp", "dart"],
+        ["code"] = [.. Ui.CodeDocumentKinds],
         ["schema"] = ["sql"],
     };
 
