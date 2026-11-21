@@ -4135,4 +4135,17 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Der Benutzer wurde nicht gefunden.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Nur Administratoren können Benachrichtigungen verwalten.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Melde dich mit deinem Benutzerkonto an, um deine Benachrichtigungen zu verwalten.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Unterstützte Sprachen</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Alle Sprachen, die ContextIndex erkennt, und wie genau es sie analysiert. Welche Dateitypen indexiert werden, legst du in den Einstellungen fest:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Dateitypen in den Einstellungen</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Analyse</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Endungen und Dateinamen</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Vollständig (semantisch)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Strukturell</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Konfiguration</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Analyse auf Compiler-Niveau: Typen, Member, Referenzen und Aufrufe.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Deklarationen mit genauen Zeilen, Importe und Vererbung; Abschnitte entlang der Deklarationen.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Abschnitte entlang der Schlüsselpfade (z. B. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Abschnitte nach Absätzen und Überschriften.</value></data>
 </root>
