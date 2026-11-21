@@ -261,7 +261,10 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
             await Expect(Page.GetByTestId("chat-web-notice")).ToContainTextAsync("SearXNG");
             await Expect(Page.GetByTestId("chat-web-notice")).ToContainTextAsync("Project content is never sent");
             await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: web + model knowledge");
-            await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "false");
+            // General (model knowledge) and Web together: Web is an addition to the source, not a third exclusive mode.
+            await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "true");
+            await Page.GetByTestId("chat-mode-general").ClickAsync();
+            await Expect(web).ToHaveAttributeAsync("aria-pressed", "true");
             var before = Fixture.Searxng.Queries.Count;
             await AskAsync("How do async methods work? note");
             await AnsweredAsync();
