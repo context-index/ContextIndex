@@ -32,12 +32,16 @@ public sealed class MonitoringStoreTests
         var telemetry = env.Services.GetRequiredService<RequestTelemetry>();
         var flush = env.Services.GetRequiredService<TelemetryFlushService>();
         var metrics = env.Services.GetRequiredService<MetricAggregator>();
+        // Both flushes belong to one minute: the clock is pinned to the current minute (under load the two flushes sometimes
+        // straddled a minute boundary, and the observations then landed in two minute buckets).
+        var minute = Resolution.Floor(DateTimeOffset.UtcNow, Resolution.Minute);
+        telemetry.UtcNow = () => minute.AddSeconds(30);
         for (var i = 1; i <= 3; i++) telemetry.Record(Api("GET /api/v1/search", 200, i * 10, "alpha"));
-        metrics.Add("host.cpu.percent", 20, DateTimeOffset.UtcNow);
+        metrics.Add("host.cpu.percent", 20, minute.AddSeconds(10));
         await flush.FlushAsync(CancellationToken.None);
         telemetry.Record(Api("GET /api/v1/search", 200, 40, "alpha"));
         telemetry.Record(Api("GET /api/v1/search", 503, 2000, "alpha"));
-        metrics.Add("host.cpu.percent", 40, DateTimeOffset.UtcNow);
+        metrics.Add("host.cpu.percent", 40, minute.AddSeconds(20));
         await flush.FlushAsync(CancellationToken.None);
 
         await env.WithScopeAsync(async sp =>
