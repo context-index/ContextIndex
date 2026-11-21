@@ -153,6 +153,44 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
     }
 
     [Fact]
+    public async Task A_model_pinned_to_cpu_only_in_the_settings_runs_on_the_cpu_and_its_card_says_so()
+    {
+        await ResetAsync();
+        await Fixture.Runtime.LoadAsync(ChatModelRef.Parse(FakeResidentChatBackend.Alpha), await Fixture.SettingsAsync(), "admin", null, CancellationToken.None);
+        var admin = await OpenAsync("/admin/ai-models");
+        var alpha = Card(admin, FakeResidentChatBackend.Alpha);
+        await Expect(alpha.GetByTestId("runtime-device")).ToContainTextAsync("Test GPU 8 GB", new() { Timeout = 20_000 });
+        await Expect(alpha.GetByTestId("runtime-pinned")).ToHaveCountAsync(0);
+
+        // The model's own device: "CPU only", saved with the settings (validated and audited).
+        var row = admin.GetByTestId("ai-rt-model").And(admin.Locator($"[data-model='{FakeResidentChatBackend.Alpha}']"));
+        var device = row.Locator("select[data-testid=ai-rt-model-device]");
+        await Expect(device.Locator("option[value=cpu]")).ToHaveTextAsync("CPU only");
+        await device.SelectOptionAsync(ModelDevicePins.Cpu);
+        await Expect(row).ToContainTextAsync("always runs on the CPU");
+        await admin.GetByTestId("ai-settings-save").ClickAsync();
+        await EventuallyAsync(async () => (await Fixture.SettingsAsync()).Runtime.For(FakeResidentChatBackend.Alpha).Device, pin => pin == ModelDevicePins.Cpu,
+            "the CPU pin is saved");
+
+        // Loaded with other settings: it reloads on the CPU, and the card shows the CPU and the pin.
+        await Expect(alpha.GetByTestId("runtime-reload")).ToBeEnabledAsync(new() { Timeout = 20_000 });
+        await alpha.GetByTestId("runtime-reload").ClickAsync();
+        await Expect(alpha.GetByTestId("runtime-device")).ToHaveTextAsync("CPU · Pinned to the CPU in the model's settings.", new() { Timeout = 20_000 });
+        await Expect(alpha.GetByTestId("runtime-pinned")).ToHaveTextAsync("Pinned: CPU");
+        await Expect(alpha.GetByTestId("runtime-instance")).ToHaveCountAsync(1);
+        await Expect(alpha.GetByTestId("runtime-instance-device")).ToContainTextAsync("CPU");
+        var shots = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        if (!string.IsNullOrEmpty(shots))
+        {
+            Directory.CreateDirectory(shots);
+            await alpha.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(shots, "pinned-cpu-card.png") });
+            await row.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(shots, "pinned-cpu-settings.png") });
+        }
+        await ResetAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task Screenshots_of_the_loaded_models_panel()
     {
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");

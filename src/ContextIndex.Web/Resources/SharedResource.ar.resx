@@ -4233,4 +4233,47 @@
   <data name="ModelIconThinkOn" xml:space="preserve"><value>يفكّر خطوة بخطوة — التفكير مفعّل</value></data>
   <data name="ModelIconThinkOff" xml:space="preserve"><value>يمكنه التفكير خطوة بخطوة — التفكير متوقف</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>لا يفكّر خطوة بخطوة</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>تلقائي (الاختيار العام)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>تلقائي (CPU: تسريع GPU متوقف)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>تلقائي ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>CPU فقط</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (غير مكتشفة)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>لم تُكتشف GPU المثبّتة {0}: يستخدم النموذج التوزيع التلقائي إلى أن تعود.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>يعمل النموذج دائمًا على CPU، حتى عند توفر GPU.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>مثبّت بهوية GPU لا بموضعها: يبقى مثبّتًا بعد تحديثات برنامج التشغيل. يسري عند التحميل التالي.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>مكان تشغيل هذا النموذج. التلقائي يتبع إعداد GPU أعلاه.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>التوزيع</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>تلقائي (مدمج)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (غير متاح)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>التوزيع {0} غير متاح (الإضافة مفقودة أو معطّلة): يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>تُبلغ الإضافة أن ترخيصها {0}: يُستخدم التوزيع التلقائي حتى يصبح صالحًا.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>يمكن لإضافات التوزيع تقسيم النموذج على عدة GPU أو تشغيل نسخ متماثلة.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>لهذا النموذج إعداد جهاز خاص به.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>مثبّت: CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>مثبّت: {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>التوزيع: {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>تغيير التوزيع</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>مثبّت على {0}، لكن لا يمكن استخدامها الآن: {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>تغيير الجهاز</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>مثبّت</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>النسخ ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} من {1} محادثات</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % من الأسئلة</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} رمز/ث</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>الإضافة {0} غير متاحة: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>الإضافة {0} غير مرخّصة: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>فشلت الإضافة {0}: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>لم تستجب الإضافة {0} في الوقت المحدد: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>أعادت الإضافة {0} توزيعًا غير صالح: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>تعذّر تحميل توزيع الإضافة {0}: يُستخدم التوزيع التلقائي.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>لم تُستخدم إضافة التوزيع: توزيع تلقائي</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>لم يُستخدم الجهاز المثبّت: توزيع تلقائي</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>مثبّت على CPU في إعدادات النموذج.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>اختر تلقائي أو CPU فقط أو GPU مكتشفة.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>استراتيجية توزيع غير معروفة: اختر تلقائي أو استراتيجية من إضافة model-placement نشطة.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>إعدادات التوزيع غير صالحة: 16 قيمة كحد أقصى بطول يصل إلى 500 حرف ومفاتيح من a-z و0-9 و'.' و'_' و'-'.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>قيمة غير صالحة: {0}</value></data>
 </root>

@@ -4233,4 +4233,47 @@
   <data name="ModelIconThinkOn" xml:space="preserve"><value>Adım adım düşünür — Düşün açık</value></data>
   <data name="ModelIconThinkOff" xml:space="preserve"><value>Adım adım düşünebilir — Düşün kapalı</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>Adım adım düşünmez</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>Cihaz</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Otomatik (genel seçim)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Otomatik (CPU: GPU hızlandırma kapalı)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Otomatik ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>Yalnızca CPU</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (algılanmadı)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>Sabitlenen GPU {0} algılanmadı: model, GPU geri gelene kadar otomatik yerleşimi kullanır.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>Model, bir GPU kullanılabilir olsa bile her zaman CPU üzerinde çalışır.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>GPU'nun konumuna değil kimliğine göre sabitlenir: sürücü güncellemelerinden sonra da sabit kalır. Bir sonraki yüklemede geçerli olur.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>Bu modelin çalıştığı yer. Otomatik, yukarıdaki GPU ayarını izler.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>Yerleşim</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>Otomatik (yerleşik)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (kullanılamıyor)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>{0} yerleşimi kullanılamıyor (eklenti yok veya devre dışı): otomatik yerleşim kullanılır.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>Eklenti lisansını {0} olarak bildiriyor: lisans geçerli olana kadar otomatik yerleşim kullanılır.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>Yerleşim eklentileri bir modeli GPU'lara bölebilir veya kopyalarını çalıştırabilir.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>Bu modelin kendi cihaz ayarı var.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>Sabit: CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>Sabit: {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>Yerleşim: {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>Yerleşimi değiştir</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>{0} cihazına sabitlendi ancak şu anda kullanılamıyor: {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>Cihazı değiştir</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>sabit</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>Örnekler ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0}/{1} sohbet</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>soruların % {0}'i</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} token/sn</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>{0} eklentisi kullanılamıyor: otomatik yerleşim kullanılıyor.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>{0} eklentisinin lisansı yok: otomatik yerleşim kullanılıyor.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>{0} eklentisi başarısız oldu: otomatik yerleşim kullanılıyor.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>{0} eklentisi zamanında yanıt vermedi: otomatik yerleşim kullanılıyor.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>{0} eklentisi geçersiz bir yerleşim döndürdü: otomatik yerleşim kullanılıyor.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>{0} eklentisinin yerleşimi yüklenemedi: otomatik yerleşim kullanılıyor.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>Yerleşim eklentisi kullanılmadı: otomatik yerleşim</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>Sabitlenen cihaz kullanılmadı: otomatik yerleşim</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>Modelin ayarlarında CPU'ya sabitlendi.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>Otomatik, Yalnızca CPU veya algılanan bir GPU seçin.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Bilinmeyen yerleşim stratejisi: Otomatik'i veya etkin bir model-placement eklentisinin stratejisini seçin.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Yerleşim ayarları geçersiz: a-z, 0-9, '.', '_' veya '-' anahtarlarıyla en fazla 500 karakterlik en çok 16 değer.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Geçersiz değer: {0}</value></data>
 </root>

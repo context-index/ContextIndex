@@ -372,7 +372,8 @@
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 
                 <RuntimeSettingsFields Settings="draft" SettingsChanged="v => draft = v" Models="@RuntimeModelChoices" Estimate="EstimateOf"
-                                       MemoryTotalBytes="@(runtimeStatus?.MemoryTotalBytes ?? overview.AvailableMemoryBytes)" TimeZoneLabel="@TimeZoneLabel" ErrorFor="ErrorFor" />
+                                       MemoryTotalBytes="@(runtimeStatus?.MemoryTotalBytes ?? overview.AvailableMemoryBytes)" TimeZoneLabel="@TimeZoneLabel" ErrorFor="ErrorFor"
+                                       Devices="@(overview.Acceleration?.Devices ?? [])" Strategies="@overview.PlacementStrategies" />
 
                 <fieldset class="ci-fieldset" data-testid="ai-active-models">
                     <legend>@L["AiActiveModels"]</legend>
