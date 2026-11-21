@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       ref:
-        description: "Git ref to test (the release tag when called by release.yml)"
+        description: "Git ref to test (the release commit when called by the test stage of release.yml)"
         required: false
         type: string
         default: ""
