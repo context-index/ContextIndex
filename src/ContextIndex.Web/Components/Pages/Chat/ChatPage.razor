@@ -542,7 +542,8 @@
     private string WelcomeText => projectSearch && webSearch ? L["ChatIntroAll"] : projectSearch ? L["ChatIntroProjects"] : webSearch ? L["ChatIntroWeb"] : L["ChatIntroGeneral"];
 
     /// <summary>General chat: neither the projects nor the web are searched (the model's own knowledge).</summary>
-    private bool IsGeneral => !projectSearch && !webSearch;
+    /// <summary>The source of the answer: General (model knowledge) or My projects, exclusive. Web is an independent addition to either.</summary>
+    private bool IsGeneral => !projectSearch;
 
     private string ModeIcon => projectSearch && webSearch ? Icons.Layers : projectSearch ? Icons.Folder : webSearch ? Icons.Globe : Icons.Chat;
 
@@ -1163,14 +1164,13 @@
         await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = projectSearch });
     }
 
-    /// <summary>General chat: switches the project and web search off in one click.</summary>
+    /// <summary>General chat: answers from the model's knowledge instead of the projects; web search stays as it is (General + Web is allowed).</summary>
     private async Task SetGeneralAsync()
     {
         if (IsGeneral) return;
         projectSearch = false;
-        webSearch = false;
         scopeOpen = false;
-        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false, WebSearch = false });
+        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false });
     }
 
     private async Task FeedbackAsync(long messageId, string? value)
