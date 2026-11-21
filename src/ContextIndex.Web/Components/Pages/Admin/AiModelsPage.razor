@@ -85,7 +85,8 @@
                 </div>
                 @if (runtimeStatus is { } live)
                 {
-                    <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync" />
+                    <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync"
+                                       ConfigurableModels="@ConfigurableModels" />
                 }
             </div>
         </Section>
@@ -839,7 +840,30 @@
         StateOf(reference)?.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
 
     /// <summary>The models of the per-model runtime settings (installed and endpoint models the chat can use).</summary>
-    private IReadOnlyList<(string Ref, string Label)> RuntimeModelChoices => ModelChoices.ToList();
+    private IReadOnlyList<(string Ref, string Label)> RuntimeModelChoices =>
+        ModelChoices.Concat(draft.ActiveModels.Where(m => ChatModelRef.TryParse(m, out _)).Select(m => (m, runtimeStatus?.Models.FirstOrDefault(s => s.Ref == m)?.DisplayName ?? m)))
+            .DistinctBy(m => m.Item1).ToList();
+
+    /// <summary>The models with their own runtime fields (the panel's hints link to them, others to the settings for all models).</summary>
+    private IReadOnlyCollection<string> ConfigurableModels => RuntimeModelChoices.Select(m => m.Ref).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A link from another page to a runtime setting (<c>/admin/ai-models#ai-rt-default-parallel-input</c>, e.g. from the chat's "Increase
+    /// parallel chats"): the field exists only once the page has loaded, so it is scrolled to and focused then (once).
+    /// </summary>
+    private bool fragmentHandled;
+
+    private async Task FocusFragmentAsync()
+    {
+        if (fragmentHandled || overview is null || runtimeStatus is null) return;
+        fragmentHandled = true;
+        var fragment = new Uri(Navigation.Uri).Fragment.TrimStart('#');
+        if (!RuntimeSettingAnchors.IsRuntimeField(Uri.UnescapeDataString(fragment))) return;
+        try { await JS.InvokeAsync<bool>("ci.goToFragment", Uri.UnescapeDataString(fragment), false); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+    }
 
     private ModelMemoryEstimate? EstimateOf(string reference, int slots) =>
         ChatModelRef.TryParse(reference, out var model) ? RuntimeEvents.EstimateMemory(model, draft, slots) : null;
@@ -1326,6 +1350,7 @@
             }), Visibility);
             runtimePoller.Start(RuntimeInterval);
         }
+        await FocusFragmentAsync();
         if (focusAfterRender is not { } id) return;
         focusAfterRender = null;
         try { await JS.InvokeAsync<bool>("ci.form.focusField", id); }

@@ -26,11 +26,26 @@ public sealed class FakeGpuProbe(GpuProbeResult result) : IGpuProbe
 }
 
 /// <summary>
+/// A clock that only moves when the fake native layer generates a token (by that token's delay): the GPU self-test measures the configured
+/// speeds exactly, however loaded the machine is (no wall-clock timing). Measurements assume one generation at a time, as in the self-test.
+/// </summary>
+public sealed class TokenClock : TimeProvider
+{
+    private long ticks;
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+    public override long GetTimestamp() => Interlocked.Read(ref ticks);
+    public void Advance(TimeSpan by) => Interlocked.Add(ref ticks, by.Ticks);
+}
+
+/// <summary>
 /// A fake native layer: the "Vulkan build" registers the given ggml devices (or fails to load and the CPU build is used); models generate
-/// ten tokens with a per-token delay that differs between GPU and CPU; loads and tokens can be made to fail.
+/// ten tokens with a per-token delay that differs between GPU and CPU (also added to <see cref="Clock"/>, which the backend's self-test reads);
+/// loads and tokens can be made to fail.
 /// </summary>
 public sealed class FakeLlamaRuntime : ILlamaRuntime
 {
+    /// <summary>Pass to the backend (<c>time:</c>) to make the self-test's speed comparison deterministic.</summary>
+    public TokenClock Clock { get; } = new();
     public bool VulkanBuildAvailable { get; set; } = true;
     public LlamaNativeInfo? Native { get; private set; }
     /// <summary>False: the Vulkan build cannot be loaded (missing vulkan-1 / libvulkan) and LLamaSharp falls back to the CPU build.</summary>
@@ -85,7 +100,9 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
             stats.PromptTokens = CountTokens(prompt);
             for (var i = 0; i < Math.Min(10, request.MaxOutputTokens); i++)
             {
-                await Task.Delay(generate.Gpu ? runtime.GpuTokenDelay : runtime.CpuTokenDelay, cancellationToken);
+                var delay = generate.Gpu ? runtime.GpuTokenDelay : runtime.CpuTokenDelay;
+                await Task.Delay(delay, cancellationToken);
+                runtime.Clock.Advance(delay);
                 if (runtime.TokenFailure(i, generate.Gpu) is { } failure) throw failure;
                 stats.CompletionTokens++;
                 yield return $"t{i} ";
@@ -291,7 +308,8 @@ public sealed class ChatGpuUnitTests : IDisposable
         var runtime = new FakeLlamaRuntime();
         runtime.VulkanDevices.AddRange(ggml);
         var gpuProbe = new FakeGpuProbe(probe);
-        var backend = new LlamaCppChatBackend(new FakeModelStore(directory), new ChatOptions(), NullLogger<LlamaCppChatBackend>.Instance, runtime, gpuProbe)
+        // The self-test reads the fake's token clock: GPU and CPU speeds are compared exactly, never by wall-clock time under load.
+        var backend = new LlamaCppChatBackend(new FakeModelStore(directory), new ChatOptions(), NullLogger<LlamaCppChatBackend>.Instance, runtime, gpuProbe, runtime.Clock)
         {
             SystemMemoryProvider = () => Roomy,
         };
@@ -432,8 +450,8 @@ public sealed class ChatGpuUnitTests : IDisposable
     public async Task A_gpu_slower_than_the_cpu_in_the_self_test_is_remembered_until_retry()
     {
         var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
-        // Far apart: Windows timer resolution (~15 ms) and a loaded machine must not make the two look alike.
-        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(120);
+        // Measured on the token clock: exact, also on a loaded machine.
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(30);
         runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(1);
         var (_, stats) = await AskAsync(backend);
         Assert.Equal("cpu", stats.Accelerator);
@@ -456,6 +474,25 @@ public sealed class ChatGpuUnitTests : IDisposable
         var (third, thirdRuntime, _) = Create(Probe(Rtx), RtxGgml);
         using var owner = third;
         Assert.Equal("vulkan:Discrete Test GPU", (await AskAsync(third)).Stats.Accelerator);
+    }
+
+    [Theory]
+    // GPU and CPU per-token delays in ms: within the tolerance (GPU at most 10 % slower) the GPU is kept, beyond it the CPU is chosen.
+    [InlineData(10, 10, true)]
+    [InlineData(11, 10, true)]
+    [InlineData(12, 10, false)]
+    public async Task The_self_test_compares_the_measured_speeds_exactly_against_the_tolerance(int gpuMs, int cpuMs, bool keepsGpu)
+    {
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(gpuMs);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(cpuMs);
+        var (_, stats) = await AskAsync(backend);
+        var test = backend.GetStatus().Acceleration!.SelfTest!;
+        Assert.Equal(Math.Round(1000.0 / gpuMs, 1), test.GpuTokensPerSecond);
+        Assert.Equal(Math.Round(1000.0 / cpuMs, 1), test.CpuTokensPerSecond);
+        Assert.Equal(keepsGpu, test.Passed);
+        Assert.Equal(keepsGpu ? "vulkan:Discrete Test GPU" : "cpu", stats.Accelerator);
     }
 
     [Fact]

@@ -4135,4 +4135,31 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>No se encontró el usuario.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Solo los administradores pueden administrar las notificaciones.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Inicie sesión con su cuenta de usuario para administrar sus notificaciones.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>El ahorro de energía descarga los modelos que nadie ha usado durante un tiempo para liberar memoria y energía; se vuelven a cargar automáticamente cuando hacen falta.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Configuración de ahorro de energía</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Activado: los modelos inactivos se descargan tras {0} min{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Editar la configuración de ahorro de energía</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Solo 1 chat a la vez: las demás solicitudes, tuyas o de otros usuarios, esperan en la cola.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Aumentar los chats paralelos</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>un chat paralelo más necesita unos {0} más de memoria</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Ahorro de energía de este modelo</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Cambiar para este modelo</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Cambiar el ahorro de energía de {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Nunca se descarga (ajuste propio)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Tiempo propio: se descarga tras {0} min sin uso</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Usa el valor predeterminado: se descarga tras {0} min sin uso</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Usa el valor predeterminado: se descarga tras {0} min sin uso y en los horarios</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Usa el valor predeterminado: el ahorro de energía está desactivado y el modelo sigue cargado</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>Esperando un hueco de chat libre en {0} (posición {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Este modelo responde a un solo chat a la vez.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Aumentar los chats paralelos</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Pide a tu administrador que permita más chats paralelos.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Cargando el modelo … se había descargado para ahorrar energía tras {0} min sin uso</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Cargando el modelo … se había descargado para ahorrar energía ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Notas de la versión</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Las notas de la versión instalada de ContextIndex</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Se consultaron las notas de la versión</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Se consultaron las notas de la versión: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notas de la versión ({0})</value></data>
 </root>

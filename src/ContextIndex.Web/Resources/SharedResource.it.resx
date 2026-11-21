@@ -4135,4 +4135,31 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>L'utente non è stato trovato.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Solo gli amministratori possono gestire le notifiche.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Accedere con il proprio account utente per gestire le notifiche.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Il risparmio energetico scarica i modelli che nessuno usa da un po&apos; per liberare memoria ed energia; vengono ricaricati automaticamente quando servono.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Impostazioni del risparmio energetico</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Attivo: i modelli inattivi vengono scaricati dopo {0} min{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Modifica le impostazioni del risparmio energetico</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Solo 1 chat alla volta: le altre richieste, tue o di altri utenti, attendono in coda.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Aumenta le chat parallele</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>una chat parallela in più richiede circa {0} di memoria in più</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Risparmio energetico per questo modello</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Modifica per questo modello</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Modifica il risparmio energetico di {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Mai scaricato (impostazione propria)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Tempo proprio: scaricato dopo {0} min di inattività</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Usa il valore predefinito: scaricato dopo {0} min di inattività</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Usa il valore predefinito: scaricato dopo {0} min di inattività e nelle fasce orarie</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Usa il valore predefinito: il risparmio energetico è disattivato, il modello resta caricato</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>In attesa di un posto libero per la chat su {0} (posizione {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Questo modello risponde a una sola chat alla volta.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Aumenta le chat parallele</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Chiedi al tuo amministratore di consentire più chat parallele.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Caricamento del modello … era stato scaricato per risparmiare energia dopo {0} min di inattività</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Caricamento del modello … era stato scaricato per risparmiare energia ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Note di rilascio</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Le note di rilascio della versione installata di ContextIndex</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Consultate le note di rilascio</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Consultate le note di rilascio: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Note di rilascio ({0})</value></data>
 </root>

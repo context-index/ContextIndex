@@ -4135,4 +4135,31 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>L'utilisateur est introuvable.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Seuls les administrateurs peuvent gérer les notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Connectez-vous avec votre compte utilisateur pour gérer vos notifications.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>L&apos;économie d&apos;énergie décharge les modèles que personne n&apos;a utilisés depuis un moment pour libérer de la mémoire et de l&apos;énergie ; ils se rechargent automatiquement au besoin.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Paramètres d&apos;économie d&apos;énergie</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Activée : les modèles inactifs sont déchargés après {0} min{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Modifier les paramètres d&apos;économie d&apos;énergie</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Une seule discussion à la fois : les autres demandes, les vôtres ou celles d&apos;autres utilisateurs, attendent dans la file.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Augmenter les discussions parallèles</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>une discussion parallèle de plus demande environ {0} de mémoire en plus</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Économie d&apos;énergie pour ce modèle</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Modifier pour ce modèle</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Modifier l&apos;économie d&apos;énergie de {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Jamais déchargé (réglage propre)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Délai propre : déchargé après {0} min d&apos;inactivité</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Reprend la valeur par défaut : déchargé après {0} min d&apos;inactivité</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Reprend la valeur par défaut : déchargé après {0} min d&apos;inactivité et pendant les plages horaires</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Reprend la valeur par défaut : l&apos;économie d&apos;énergie est désactivée, le modèle reste chargé</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>En attente d&apos;une place de discussion libre sur {0} (position {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Ce modèle répond à une seule discussion à la fois.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Augmenter les discussions parallèles</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Demandez à votre administrateur d&apos;autoriser davantage de discussions parallèles.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Chargement du modèle … il avait été déchargé pour économiser de l&apos;énergie après {0} min d&apos;inactivité</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Chargement du modèle … il avait été déchargé pour économiser de l&apos;énergie ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Notes de version</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Les notes de version de la version installée de ContextIndex</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Notes de version consultées</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Notes de version consultées : {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notes de version ({0})</value></data>
 </root>
