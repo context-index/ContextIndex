@@ -96,6 +96,38 @@ public sealed class SupportPageTests : IAsyncDisposable
     {
         var root = Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "wwwroot");
         Assert.True(File.Exists(Path.Combine(root, "img", "support", "buymeacoffee-qr.png")), root);
+        Assert.True(File.Exists(Path.Combine(root, "img", "support", "paypal-qr.png")), root);
+    }
+
+    [Fact]
+    public void The_paypal_qr_code_is_shown_without_a_link_when_no_paypal_link_is_set()
+    {
+        var options = new ContextIndexOptions();
+        options.Support.BuyMeACoffee = "Husam";
+        options.Support.PayPalQrCode = true;
+        context.Services.AddSingleton(options);
+
+        var cut = context.Render<SupportPage>();
+
+        var card = One(cut, "[data-testid=support-link][data-kind=PayPalQr]");
+        Assert.Empty(card.QuerySelectorAll("a"));
+        Assert.Equal("img/support/paypal-qr.png", card.QuerySelector("img")!.GetAttribute("src"));
+        Assert.Contains("Scan with the PayPal app", card.TextContent, StringComparison.Ordinal);
+        Assert.Contains("ci-btn-primary", One(cut, "[data-testid=support-link][data-kind=BuyMeACoffee] a").ClassName, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_paypal_link_replaces_the_qr_only_card()
+    {
+        var options = new ContextIndexOptions();
+        options.Support.PayPal = "https://paypal.me/someone";
+        options.Support.PayPalQrCode = true;
+        context.Services.AddSingleton(options);
+
+        var cut = context.Render<SupportPage>();
+
+        Assert.Empty(All(cut, "[data-kind=PayPalQr]"));
+        Assert.Single(All(cut, "[data-testid=support-link][data-kind=PayPal]"));
     }
 
     [Fact]

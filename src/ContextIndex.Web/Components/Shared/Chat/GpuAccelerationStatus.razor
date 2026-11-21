@@ -1,0 +1,127 @@
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* Where the local runtime computes: GPU (Vulkan) or CPU, the device, offloaded layers, video memory, threads, the self-test and - when the GPU
+   is not used as configured - the reason, with "Retry GPU" for remembered failures. Effective once a model is loaded, else the plan for the
+   next load. *@
+<div class="ci-stack-sm ci-gpu-status" data-testid="gpu-status" data-backend="@Status.Backend" data-effective="@(Status.Effective ? "true" : "false")">
+    <div class="ci-cluster">
+        <StatusChip Kind="@(Status.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@(Status.UsesGpu ? L["AiGpuBackendGpu"] : L["AiGpuBackendCpu"])"
+                    data-testid="gpu-backend" />
+        <span class="ci-help">@(Status.Effective ? L["AiGpuEffective"] : L["AiGpuPlanned"])</span>
+        @if (!Unsupported)
+        {
+            @* Supported platforms: the platform note is secondary, behind a small info button (click, keyboard and touch). *@
+            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Info" AriaLabel="@L["AiGpuPlatformInfo"]"
+                    Title="@L["AiGpuPlatformInfo"]" Pressed="showPlatformInfo" aria-controls="@platformId" OnClick="() => showPlatformInfo = !showPlatformInfo"
+                    data-testid="gpu-platform-info" />
+        }
+    </div>
+    @if (Unsupported && Status.Reason != GpuFallbackReasons.NoBackend)
+    {
+        @* macOS, ARM64, the container image: shown prominently (the no-backend reason below says the same when it is set). *@
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Info" data-testid="gpu-platform-unsupported">@L["AiGpuPlatformUnsupported"]</Callout>
+    }
+    else if (!Unsupported && showPlatformInfo)
+    {
+        <p id="@platformId" class="ci-help ci-m0" data-testid="gpu-platform-text">@L["AiGpuPlatformSupport"]</p>
+    }
+    <dl class="ci-ai-facts">
+        @if (Status.DeviceName is { } device)
+        {
+            <div><dt>@L["AiGpuDeviceLabel"]</dt><dd data-testid="gpu-device">@device@(Status.DeviceKind is { } kind ? $" · {KindLabel(kind)}" : "")</dd></div>
+        }
+        @if (Status.UsesGpu)
+        {
+            <div><dt>@L["AiGpuLayersLabel"]</dt><dd class="ci-mono" data-testid="gpu-layers">@(Status.TotalLayers > 0 ? L["AiGpuLayersValue", Status.LayersOffloaded, Status.TotalLayers].Value : L["AiGpuLayersAll"].Value)</dd></div>
+            <div>
+                <dt>@L["AiGpuVram"]</dt>
+                <dd class="ci-mono" data-testid="gpu-vram">
+                    @if (Status.VramUsedBytes is { } used)
+                    {
+                        @L["AiGpuVramValue", Ui.Bytes(used), Ui.Bytes(Status.VramFreeBytes ?? 0), Ui.Bytes(Status.VramTotalBytes ?? 0)]
+                    }
+                    else if (Status.EstimatedVramBytes is { } estimate)
+                    {
+                        @L["AiGpuVramEstimate", Ui.Bytes(estimate), Ui.Bytes(Status.VramFreeBytes ?? Status.VramTotalBytes ?? 0)]
+                    }
+                    else
+                    {
+                        @("–")
+                    }
+                </dd>
+            </div>
+        }
+        @if (Status.Threads is { } threads)
+        {
+            <div><dt>@L["AiGpuThreads"]</dt><dd class="ci-mono" data-testid="gpu-threads">@threads</dd></div>
+        }
+        @if (Status.SelfTest is { } test)
+        {
+            <div><dt>@L["AiGpuSelfTest"]</dt><dd class="ci-mono" data-testid="gpu-selftest">@L["AiGpuSelfTestValue", test.GpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture), test.CpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)]@(test.Model is { } tested ? $" · {tested}" : "")</dd></div>
+        }
+    </dl>
+    @if (Status.Reason is { } reason)
+    {
+        <Callout Tone="@(reason == GpuFallbackReasons.Off ? Tone.Neutral : Status.UsesGpu ? Tone.Info : Tone.Warning)" Dense="true" Icon="@Icons.Info" data-testid="gpu-reason" data-reason="@reason">
+            <span>@ReasonText(reason)</span>
+            @if (!string.IsNullOrWhiteSpace(Status.ReasonDetail))
+            {
+                <span class="ci-mono ci-small ci-text-2 ci-break" data-testid="gpu-reason-detail"> @Status.ReasonDetail</span>
+            }
+        </Callout>
+    }
+    else if (!Status.Probed && Status.Mode == GpuAccelerationModes.Auto && !Status.Effective)
+    {
+        <p class="ci-help ci-m0" data-testid="gpu-not-probed">@L["AiGpuNotProbed"]</p>
+    }
+    @if (Status.Devices.Count > 0)
+    {
+        <details class="ci-gpu-devices" data-testid="gpu-devices">
+            <summary>@L["AiGpuDevices", Status.Devices.Count]</summary>
+            <ul class="ci-m0">
+                @foreach (var gpu in Status.Devices)
+                {
+                    <li data-testid="gpu-device-item">
+                        <strong>@gpu.Name</strong>
+                        <span class="ci-text-2"> · @KindLabel(gpu.Kind) · Vulkan @gpu.ApiVersion · @Ui.Bytes(gpu.MemoryBytes)@(gpu.FreeMemoryBytes is { } free ? $" · {L["AiGpuFree", Ui.Bytes(free)]}" : "")@(gpu.Supported ? "" : $" · {L["AiGpuUnsupported"]}")</span>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+    @if (Status.CanRetry && OnRetry.HasDelegate)
+    {
+        <div class="ci-cluster">
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => OnRetry.InvokeAsync()" Loading="Retrying" data-testid="gpu-retry">@L["AiGpuRetry"]</Button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AccelerationStatus Status { get; set; } = new();
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public bool Retrying { get; set; }
+    /// <summary>Whether this server's platform has a GPU build (Windows or Linux on x64); null = detect from the running process.</summary>
+    [Parameter] public bool? PlatformAccelerated { get; set; }
+
+    private readonly string platformId = UiIds.Next("gpu-platform");
+    private bool showPlatformInfo;
+
+    private bool Unsupported => Status.Reason == GpuFallbackReasons.NoBackend || !(PlatformAccelerated ?? DetectPlatform());
+
+    private static bool DetectPlatform() =>
+        (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+        && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64;
+
+    private string ReasonText(string reason) =>
+        L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;
+
+    private string KindLabel(GpuDeviceKind kind) => kind switch
+    {
+        GpuDeviceKind.Discrete => L["AiGpuKindDiscrete"],
+        GpuDeviceKind.Integrated => L["AiGpuKindIntegrated"],
+        GpuDeviceKind.Virtual => L["AiGpuKindVirtual"],
+        GpuDeviceKind.Cpu => L["AiGpuKindSoftware"],
+        _ => L["AiGpuKindOther"],
+    };
+}

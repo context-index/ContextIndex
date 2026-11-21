@@ -62,10 +62,17 @@ public sealed record ChatSettings
 
     /// <summary>Context window allocated for the local model (prompt + answer), in tokens.</summary>
     public int ContextLength { get; init; } = 8192;
-    /// <summary>CPU threads for local inference; 0 = automatic (physical cores).</summary>
+    /// <summary>CPU threads for local inference; 0 = automatic (physical cores, fewer when the whole model runs on the GPU).</summary>
     public int Threads { get; init; }
-    /// <summary>Layers offloaded to a GPU when the native runtime supports one; 0 = CPU only.</summary>
+    /// <summary>
+    /// <see cref="Runtime.GpuAccelerationModes"/>: <c>auto</c> (default) runs local models on a GPU through llama.cpp's Vulkan backend when a
+    /// Vulkan device is available and falls back to the CPU otherwise; <c>off</c> never loads the GPU backend.
+    /// </summary>
+    public string GpuAcceleration { get; init; } = Runtime.GpuAccelerationModes.Auto;
+    /// <summary>Layers offloaded to the GPU: 0 = automatic (all layers that fit into its free memory, the rest stays on the CPU), else at most this many.</summary>
     public int GpuLayers { get; init; }
+    /// <summary>The GPU to use (its name as detected); null = automatic (a discrete GPU before an integrated one, then the most memory).</summary>
+    public string? GpuDevice { get; init; }
     /// <summary>Generations running at the same time on the shared runtime.</summary>
     public int MaxConcurrentGenerations { get; init; } = 1;
     /// <summary>Questions that may wait for a free slot; further questions are rejected as busy.</summary>
@@ -131,6 +138,9 @@ public sealed record ChatSettings
         Check(ContextLength is >= MinContextLength and <= MaxContextLength, nameof(ContextLength), ServiceMessages.Format(ServiceMessages.ChatRange, MinContextLength, MaxContextLength));
         Check(Threads is >= 0 and <= 256, nameof(Threads), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 256));
         Check(GpuLayers is >= 0 and <= 1000, nameof(GpuLayers), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 1000));
+        Check(Runtime.GpuAccelerationModes.IsKnown(GpuAcceleration), nameof(GpuAcceleration), ServiceMessages.ChatGpuAccelerationInvalid);
+        Check(GpuDevice is null || (GpuDevice.Length is > 0 and <= 200 && !GpuDevice.Any(char.IsControl) && GpuDevice == GpuDevice.Trim()), nameof(GpuDevice),
+            ServiceMessages.ChatGpuDeviceInvalid);
         Check(MaxConcurrentGenerations is >= 1 and <= 16, nameof(MaxConcurrentGenerations), ServiceMessages.Format(ServiceMessages.ChatRange, 1, 16));
         Check(MaxQueueLength is >= 0 and <= 256, nameof(MaxQueueLength), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 256));
         Check(GenerationTimeoutSeconds is >= 10 and <= 3600, nameof(GenerationTimeoutSeconds), ServiceMessages.Format(ServiceMessages.ChatRange, 10, 3600));

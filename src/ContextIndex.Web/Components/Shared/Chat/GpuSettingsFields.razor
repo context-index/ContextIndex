@@ -1,0 +1,42 @@
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* GPU acceleration settings of the local runtime: Auto/Off, the GPU (automatic or one of the detected devices; a saved device that is not
+   detected now stays selectable) and the layers on the GPU (0 = all that fit). *@
+<fieldset class="ci-fieldset" data-testid="ai-gpu-settings">
+    <legend>@L["AiGpu"]</legend>
+    <p class="ci-help">@L["AiGpuHint"]</p>
+    <div class="ci-form-grid" style="--ci-min:220px">
+        <Select TValue="string" Label="@L["AiGpuMode"]" Value="@Settings.GpuAcceleration" ValueChanged="v => Change(Settings with { GpuAcceleration = v ?? GpuAccelerationModes.Auto })"
+                Error="@Error?.Invoke("GpuAcceleration")" data-testid="ai-gpu-mode">
+            <SelectOption Value="@GpuAccelerationModes.Auto">@L["AiGpuModeAuto"]</SelectOption>
+            <SelectOption Value="@GpuAccelerationModes.Off">@L["AiGpuModeOff"]</SelectOption>
+        </Select>
+        <Select TValue="string" Label="@L["AiGpuDevice"]" Value="@(Settings.GpuDevice ?? "")" Disabled="@(Settings.GpuAcceleration == GpuAccelerationModes.Off)"
+                ValueChanged="v => Change(Settings with { GpuDevice = string.IsNullOrEmpty(v) ? null : v })" Error="@Error?.Invoke("GpuDevice")" data-testid="ai-gpu-device">
+            <SelectOption Value="@("")">@L["AiGpuDeviceAuto"]</SelectOption>
+            @foreach (var device in Devices.Where(d => d.Supported))
+            {
+                <SelectOption Value="@device.Name">@device.Name</SelectOption>
+            }
+            @if (Settings.GpuDevice is { } saved && !Devices.Any(d => d.Supported && string.Equals(d.Name, saved, StringComparison.OrdinalIgnoreCase)))
+            {
+                <SelectOption Value="@saved">@L["AiGpuDeviceNotDetected", saved]</SelectOption>
+            }
+        </Select>
+        <NumberField TValue="int" Label="@L["AiGpuLayers"]" Value="Settings.GpuLayers" ValueChanged="v => Change(Settings with { GpuLayers = v })" Min="0" Max="1000"
+                     Disabled="@(Settings.GpuAcceleration == GpuAccelerationModes.Off)" HelperText="@L["AiGpuLayersAutoHint"]" Error="@Error?.Invoke("GpuLayers")"
+                     data-testid="ai-gpu-layers" />
+    </div>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public ChatSettings Settings { get; set; } = new();
+    [Parameter] public EventCallback<ChatSettings> SettingsChanged { get; set; }
+    /// <summary>Detected Vulkan devices (empty before the first probe).</summary>
+    [Parameter] public IReadOnlyList<GpuDevice> Devices { get; set; } = [];
+    /// <summary>The validation message of a setting, if any.</summary>
+    [Parameter] public Func<string, string?>? Error { get; set; }
+
+    private Task Change(ChatSettings next) => SettingsChanged.InvokeAsync(next);
+}

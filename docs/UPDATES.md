@@ -43,6 +43,23 @@ timeout or 5xx response once, reads at most 2 MB and keeps at most 20 releases. 
 With *Notify administrators* on, an available update shows a *New* mark at *Updates* in the navigation and an informational entry in the
 notification bell - administrators only, computed from the cached result (no network).
 
+## Release notes in the app
+
+*Release notes* (`/release-notes`, every signed-in user; in the user menu, the navigation and behind the version in the sidebar) shows
+the notes of the **installed** build without any network: the web host embeds `CHANGELOG.md` at compile time. It lists the versions up
+to the installed one, newest first (a development build: `[Unreleased]` as *In development*), the plain-language `### Highlights` first
+and the technical sections behind *All changes*, with a search and a section filter ([RELEASING.md](RELEASING.md#release-notes-and-highlights)).
+The notes are English in every UI language and rendered like the update check's notes (no raw HTML, no images, http(s) links only).
+
+- **Newer releases** are not described there: when the periodic check is enabled and its cached result knows a newer release,
+  administrators see *Newer release available: vY* with a link to this page, which keeps the full notes. The page never contacts GitHub.
+- **What's new after an upgrade:** each user's last seen version is stored in `ci_settings` (key `release-notes.seen:<user id>`, the
+  version strings only). When the installed version is newer (SemVer precedence; development builds of one version line count as one
+  version), the user menu shows a dot, *Release notes* in the navigation a *New* mark, and a one-time notice "ContextIndex was updated
+  to vX - see what's new" appears above the notifications. Opening the page marks the notes as seen; dismissing the notice hides it for
+  that version. A user without a record (a new account, or the first version with this page) is recorded silently: nobody is told about
+  the version they started with.
+
 ## Upgrading
 
 - **Direct installation:** *Download and verify* fetches `contextindex-<version>-<rid>.(zip|tar.gz)` of this platform into

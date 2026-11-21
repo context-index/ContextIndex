@@ -3533,4 +3533,118 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Projeleri aç</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Projeler olmadan yanıtla</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Bu erişim isteği bulunamadı veya zaten yanıtlandı.</value></data>
+  <data name="Svc_ChatGpuAccelerationInvalid" xml:space="preserve"><value>GPU hızlandırma auto veya off olmalıdır.</value></data>
+  <data name="Svc_ChatGpuDeviceInvalid" xml:space="preserve"><value>GPU adı, kontrol karakterleri ve baştaki/sondaki boşluklar olmadan 1-200 karakter içermelidir.</value></data>
+  <data name="AiGpu" xml:space="preserve"><value>GPU hızlandırma</value></data>
+  <data name="AiGpuHint" xml:space="preserve"><value>Yerel modeller llama.cpp&apos;nin Vulkan arka ucu üzerinden GPU&apos;da çalışır (güncel sürücülü NVIDIA, AMD ve Intel GPU&apos;lar; x64 üzerinde Windows ve Linux). Otomatik mod; GPU yoksa, çok küçükse, hata verirse veya CPU&apos;dan yavaşsa CPU&apos;da kalır.</value></data>
+  <data name="AiGpuMode" xml:space="preserve"><value>GPU hızlandırma</value></data>
+  <data name="AiGpuModeAuto" xml:space="preserve"><value>Otomatik (fayda sağlıyorsa GPU, değilse CPU)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>Kapalı (yalnızca CPU)</value></data>
+  <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AiGpuDeviceAuto" xml:space="preserve"><value>Otomatik (önce harici GPU, sonra en çok boş bellek)</value></data>
+  <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (algılanmadı)</value></data>
+  <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = otomatik: boş video belleğine (yedek payıyla) sığan tüm katmanlar, geri kalanı CPU&apos;da.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>GPU&apos;lar sohbet etkinleştirildiğinde ve bir model yüklendiğinde algılanır.</value></data>
+  <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuEffective" xml:space="preserve"><value>yüklü model tarafından kullanılıyor</value></data>
+  <data name="AiGpuPlanned" xml:space="preserve"><value>bir sonraki yükleme için planlandı</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Aygıt</value></data>
+  <data name="AiGpuLayersLabel" xml:space="preserve"><value>GPU&apos;daki katmanlar</value></data>
+  <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="AiGpuLayersAll" xml:space="preserve"><value>tümü</value></data>
+  <data name="AiGpuVram" xml:space="preserve"><value>Video belleği</value></data>
+  <data name="AiGpuVramValue" xml:space="preserve"><value>{0} kullanılıyor · {2} içinden {1} boş</value></data>
+  <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} gerekli · {1} boş</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>CPU iş parçacıkları</value></data>
+  <data name="AiGpuSelfTest" xml:space="preserve"><value>Öz test</value></data>
+  <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} token/s</value></data>
+  <data name="AiGpuDevices" xml:space="preserve"><value>Algılanan GPU&apos;lar ({0})</value></data>
+  <data name="AiGpuFree" xml:space="preserve"><value>{0} boş</value></data>
+  <data name="AiGpuUnsupported" xml:space="preserve"><value>kullanılamaz</value></data>
+  <data name="AiGpuRetry" xml:space="preserve"><value>GPU&apos;yu yeniden dene</value></data>
+  <data name="AiGpuRetried" xml:space="preserve"><value>GPU yeniden denetlendi; çalışıyorsa bir sonraki model yüklemesi onu kullanır.</value></data>
+  <data name="AiGpuKindDiscrete" xml:space="preserve"><value>harici</value></data>
+  <data name="AiGpuKindIntegrated" xml:space="preserve"><value>tümleşik (paylaşılan bellek)</value></data>
+  <data name="AiGpuKindVirtual" xml:space="preserve"><value>sanal</value></data>
+  <data name="AiGpuKindSoftware" xml:space="preserve"><value>yazılım işleyici</value></data>
+  <data name="AiGpuKindOther" xml:space="preserve"><value>diğer</value></data>
+  <data name="AiGpuFitAll" xml:space="preserve"><value>GPU: tüm katmanlar</value></data>
+  <data name="AiGpuFitPartial" xml:space="preserve"><value>GPU: {1} katmandan {0}</value></data>
+  <data name="AiGpuFitCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
+  <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuReason_off" xml:space="preserve"><value>GPU hızlandırma ayarlarda kapalı.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Bu platformun GPU arka ucu yok: yalnızca x64 üzerindeki Windows ve Linux hızlandırılır; macOS, ARM64 ve kapsayıcı imajı CPU&apos;da çalışır.</value></data>
+  <data name="AiGpuReason_no_loader" xml:space="preserve"><value>Vulkan sürücüsü bulunamadı: GPU sürücüsünü kurun veya güncelleyin (Vulkan&apos;ı içerir).</value></data>
+  <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</value></data>
+  <data name="AiGpuReason_no_device" xml:space="preserve"><value>llama.cpp&apos;nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2&apos;den eski).</value></data>
+  <data name="AiGpuReason_device_missing" xml:space="preserve"><value>Seçilen GPU bulunamadı; otomatik seçim kullanılıyor.</value></data>
+  <data name="AiGpuReason_no_memory" xml:space="preserve"><value>Boş video belleğine tek bir katman bile sığmıyor.</value></data>
+  <data name="AiGpuReason_library_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan derlemesi yüklenemedi; bunun yerine CPU derlemesi çalışıyor.</value></data>
+  <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan arka ucu GPU&apos;yu başlatamadı.</value></data>
+  <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Modelin GPU&apos;ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU&apos;da çalışıyor.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Bu işlem çalışma zamanını CPU&apos;da başlattı; GPU&apos;yu kullanmak için ContextIndex&apos;i yeniden başlatın.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</value></data>
+  <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Vulkan sürücüsü zamanında yanıt vermedi.</value></data>
+  <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU&apos;dan hızlıdır.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>GPU öz testi bu aygıtta başarısız oldu.</value></data>
+  <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Öz testte GPU, CPU&apos;dan belirgin şekilde yavaştı.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya aygıt çıkarıldı); yeniden deneyene kadar CPU kullanılır.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>Sürüm notları</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>Hesap menüsü: {0}, yeni sürüm notları</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>Sürüm notları</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>ContextIndex'te neler yeni, sürüm sürüm.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>Kullandığınız sürüm: {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>Burada kurulu olan sürüme kadar tüm sürümlerin notları. Notlar bu derlemenin parçasıdır: hiçbir şey indirilmez.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>Bir geliştirme derlemesi: "Geliştirme aşamasında" son sürümden bu yana nelerin değiştiğini gösterir. Notlar bu derlemenin parçasıdır: hiçbir şey indirilmez.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>Daha yeni bir sürüm mevcut: v{0}. Sürüm notları ve yükseltme adımları Güncellemeler sayfasında.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>Güncellemeleri aç</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>Sürüm notları İngilizce yazılmıştır.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>Sürüm notu yok</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>Bu derlemenin sürümü için henüz sürüm notu yok.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>Bu derleme sürüm notlarını içermiyor.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>Sürüm notlarında ara</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>Sürüm notlarında ara…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>Bölüme göre filtrele</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>Eşleşen girdiler: {0} (sürümler: {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>Aramayı ve filtreleri temizle</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>Eşleşen girdi yok</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>Başka kelimeler veya başka bir bölüm deneyin.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>Geliştirme aşamasında</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>Burada kurulu</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>Henüz yayınlanmadı</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>Tarih yok</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>Öne çıkanlar</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>Tüm değişiklikler ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>Geliştirme</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>Kararlı</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>Sürüm adayı</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>Ön sürüm</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>Eklenenler</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>Değişenler</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>Kullanımdan kalkacaklar</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>Kaldırılanlar</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>Düzeltilenler</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>Güvenlik</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>Diğer değişiklikler</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>Yeni</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>İyileştirme</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>Kaldırılacak</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>Artık yok</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>Hata düzeltmesi</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>Güvenlik</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex {0} sürümüne güncellendi</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>Yenilikleri görün</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>Güncelleme bildirimini kapat</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>Bu sürümün notları</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>Sürüm {0}, sürüm notlarını aç</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>Kurulu sürümün sürüm notları</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Hangi sistemlerde GPU hızlandırma var?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU hızlandırma (Vulkan), güncel ekran kartı sürücüsü olan x64 bilgisayarlarda Windows ve Linux üzerinde çalışır. macOS, ARM cihazlar ve kapsayıcı imajında modeller CPU üzerinde çalışır.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Bu sistemde GPU hızlandırma yok: modeller CPU üzerinde çalışır. x64 bilgisayarlarda Windows ve Linux üzerinde kullanılabilir.</value></data>
+  <data name="SupportScanPayPal" xml:space="preserve"><value>Telefonunuzdaki PayPal uygulamasıyla tarayın</value></data>
 </root>

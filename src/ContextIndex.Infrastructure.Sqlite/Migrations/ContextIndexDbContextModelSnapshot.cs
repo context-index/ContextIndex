@@ -1087,6 +1087,10 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Accelerator")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("AttributionJson")
                         .HasColumnType("TEXT");
 

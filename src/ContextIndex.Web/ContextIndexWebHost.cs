@@ -208,6 +208,11 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton<ContextIndex.Web.QuickSearch.QuickSearchCatalog>();
         builder.Services.AddScoped<ContextIndex.Web.QuickSearch.QuickSearchService>();
         builder.Services.AddScoped<ContextIndex.Web.QuickSearch.IQuickSearchSource>(sp => sp.GetRequiredService<ContextIndex.Web.QuickSearch.QuickSearchService>());
+        // Release notes from the embedded CHANGELOG.md and the per-user "What's new" indicator (/release-notes; no network).
+        builder.Services.AddSingleton(sp => ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource(
+            sp.GetRequiredService<ILoggerFactory>().CreateLogger<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>()));
+        builder.Services.AddScoped<ContextIndex.Web.ReleaseNotes.WhatsNewState>();
+        builder.Services.AddSingleton<ContextIndex.Web.ReleaseNotes.INewerReleaseSource, ContextIndex.Web.ReleaseNotes.UpdateServiceNewerReleaseSource>();
         builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "ContextIndex API";

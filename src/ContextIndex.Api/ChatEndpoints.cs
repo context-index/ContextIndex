@@ -221,6 +221,12 @@ public static class ChatEndpoints
             .WithSummary("Shared runtime: running and queued generations, loaded model, native library, last throughput and errors per provider.")
             .Produces<ChatRuntimeHealth>();
 
+        admin.MapPost("/gpu/retry", async (HttpContext http, ChatAdministrationService service) =>
+                Results.Ok(await service.RetryGpuAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Retry GPU: forget a remembered GPU failure (failed initialization, failed or slower self-test, device lost) and probe the " +
+                         "Vulkan devices again; the next model load plans again (audited).")
+            .Produces<AccelerationStatus>();
+
         admin.MapPut("/settings", async (HttpContext http, ChatAdministrationService service, SaveChatSettingsRequest request) =>
                 Results.Ok(await service.SaveSettingsAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .WithSummary("Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, " +

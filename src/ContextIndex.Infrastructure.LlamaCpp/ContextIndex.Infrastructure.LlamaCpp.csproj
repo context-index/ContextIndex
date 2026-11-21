@@ -1,19 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>ContextIndex.Infrastructure.LlamaCpp</RootNamespace>
-    <Description>Local GGUF chat models through llama.cpp (LLamaSharp). Loaded lazily: nothing here touches the native runtime until the first generation.</Description>
+    <Description>Local GGUF chat models through llama.cpp (LLamaSharp), on the CPU or a Vulkan GPU. Loaded lazily: nothing here touches the native runtime until the first generation.</Description>
     <!-- Receive the RuntimeIdentifier of the publishing host (dotnet publish -r linux-x64), so that its native libraries are selected below. -->
     <IsRidAgnostic>false</IsRidAgnostic>
+    <!-- LibraryImport (source-generated interop: NativeEnvironment). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The Vulkan GPU backend (win-x64, linux-x64; about 55 MB per runtime). -p:ContextIndexLlamaVulkan=false builds a CPU-only output (the
+         container image: it has no Vulkan loader or GPU driver, docs/CHAT.md). -->
+    <ContextIndexLlamaVulkan Condition="'$(ContextIndexLlamaVulkan)' == ''">true</ContextIndexLlamaVulkan>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Modules.Chat\ContextIndex.Modules.Chat.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="LLamaSharp" />
-    <!-- The package's build props would copy the native libraries of every platform (about 110 MB) into every output folder that references
-         this project. They are excluded; the target below copies only the target runtime's files (or the build machine's runtime when no
-         RuntimeIdentifier is set). -p:ContextIndexLlamaAllRuntimes=true copies all of them (portable multi-platform folder). -->
+    <!-- The packages' build props would copy the native libraries of every platform (about 110 MB for the CPU backend, 110 MB for Vulkan) into
+         every output folder that references this project. They are excluded; the items below copy only the target runtime's files (or the
+         build machine's runtime when no RuntimeIdentifier is set). -p:ContextIndexLlamaAllRuntimes=true copies all of them (portable folder). -->
     <PackageReference Include="LLamaSharp.Backend.Cpu" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <!-- Vulkan: runtimes/<rid>/native/vulkan/{llama,ggml,ggml-base,ggml-vulkan,mtmd}; its CPU part (ggml-cpu) is loaded from the CPU backend's
+         AVX folder, so the CPU backend is always shipped and stays the fallback. -->
+    <PackageReference Include="LLamaSharp.Backend.Vulkan.Windows" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="LLamaSharp.Backend.Vulkan.Linux" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
   <PropertyGroup>
@@ -24,9 +33,20 @@
     <Content Include="$(PkgLLamaSharp_Backend_Cpu)/LLamaSharpRuntimes/$(_ContextIndexLlamaRid)/**/*" Visible="false" CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" Link="runtimes/$(_ContextIndexLlamaRid)/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(ContextIndexLlamaAllRuntimes)' != 'true' And '$(ContextIndexLlamaVulkan)' == 'true'">
+    <Content Include="$(PkgLLamaSharp_Backend_Vulkan_Windows)/LLamaSharpRuntimes/$(_ContextIndexLlamaRid)/**/*" Visible="false" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" Link="runtimes/$(_ContextIndexLlamaRid)/%(RecursiveDir)%(Filename)%(Extension)"
+             Condition="Exists('$(PkgLLamaSharp_Backend_Vulkan_Windows)/LLamaSharpRuntimes/$(_ContextIndexLlamaRid)')" />
+    <Content Include="$(PkgLLamaSharp_Backend_Vulkan_Linux)/LLamaSharpRuntimes/$(_ContextIndexLlamaRid)/**/*" Visible="false" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" Link="runtimes/$(_ContextIndexLlamaRid)/%(RecursiveDir)%(Filename)%(Extension)"
+             Condition="Exists('$(PkgLLamaSharp_Backend_Vulkan_Linux)/LLamaSharpRuntimes/$(_ContextIndexLlamaRid)')" />
+  </ItemGroup>
   <ItemGroup Condition="'$(ContextIndexLlamaAllRuntimes)' == 'true'">
     <Content Include="$(PkgLLamaSharp_Backend_Cpu)/LLamaSharpRuntimes/**/*" Exclude="$(PkgLLamaSharp_Backend_Cpu)/LLamaSharpRuntimes/android*/**" Visible="false"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="$(PkgLLamaSharp_Backend_Vulkan_Windows)/LLamaSharpRuntimes/**/*;$(PkgLLamaSharp_Backend_Vulkan_Linux)/LLamaSharpRuntimes/**/*"
+             Condition="'$(ContextIndexLlamaVulkan)' == 'true'" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />

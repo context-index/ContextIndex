@@ -1,0 +1,107 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Infrastructure.LlamaCpp;
+
+/// <summary>The native llama.cpp library of this process (chosen once: Vulkan or CPU) and the compute devices ggml registered.</summary>
+public sealed record LlamaNativeInfo
+{
+    /// <summary>The Vulkan build was loaded (otherwise the CPU build).</summary>
+    public bool Vulkan { get; init; }
+    /// <summary>"llama.cpp Vulkan", "llama.cpp CPU (AVX512)".</summary>
+    public required string Description { get; init; }
+    public IReadOnlyList<LlamaDevice> Devices { get; init; } = [];
+    /// <summary>The Vulkan devices visible to ggml, as Vulkan loader indices (<c>GGML_VK_VISIBLE_DEVICES</c>), in ggml's order.</summary>
+    public IReadOnlyList<int> VisibleVulkanDevices { get; init; } = [];
+}
+
+/// <summary>A ggml compute device: name ("Vulkan0", "CPU"), description (the GPU's name), type and memory.</summary>
+public sealed record LlamaDevice(string Name, string Description, string Type, long FreeBytes, long TotalBytes)
+{
+    public bool IsVulkan => Name.StartsWith("Vulkan", StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>How a model is loaded: layers on the GPU (0: CPU only; <see cref="int.MaxValue"/>: all) and the ggml device (null: none).</summary>
+public sealed record LlamaLoadOptions(string Path, int GpuLayers, string? Device);
+
+/// <summary>Per generation: context length, CPU threads, and whether the GPU computes (offloads the cache and host operations).</summary>
+public sealed record LlamaGenerateOptions(int ContextLength, int Threads, bool Gpu);
+
+/// <summary>A loaded model (weights held once per process).</summary>
+public interface ILlamaModel : IDisposable
+{
+    string Path { get; }
+    int GpuLayers { get; }
+    string? Device { get; }
+    /// <summary>Repeating layers of the model.</summary>
+    int LayerCount { get; }
+    int CountTokens(string text);
+    string ApplyTemplate(IReadOnlyList<ChatPromptMessage> messages);
+    IAsyncEnumerable<string> GenerateAsync(string prompt, LlamaGenerateOptions options, GenerationRequest request, GenerationStats stats, CancellationToken cancellationToken);
+}
+
+/// <summary>The native llama.cpp layer, abstracted so that the backend's GPU selection and fallbacks are tested without native code.</summary>
+public interface ILlamaRuntime
+{
+    /// <summary>This build ships the Vulkan backend for the current platform (win-x64, linux-x64).</summary>
+    bool VulkanBuildAvailable { get; }
+
+    /// <summary>Null until <see cref="Initialize"/> loaded the native library.</summary>
+    LlamaNativeInfo? Native { get; }
+
+    /// <summary>
+    /// Loads the native library once per process: the Vulkan build when <paramref name="preferVulkan"/> (only the given loader indices are
+    /// visible to ggml), else the CPU build; falls back to the CPU build when the Vulkan build cannot be loaded. Later calls return the first result.
+    /// </summary>
+    LlamaNativeInfo Initialize(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger);
+
+    /// <summary>The ggml devices with their current free memory (empty before <see cref="Initialize"/>).</summary>
+    IReadOnlyList<LlamaDevice> Devices();
+
+    Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken);
+}
+
+/// <summary>The real native layer (LLamaSharp). Its methods touch LLamaSharp only through <see cref="LlamaSession"/>, and only when called.</summary>
+public sealed class LlamaNativeRuntime : ILlamaRuntime
+{
+    public bool VulkanBuildAvailable => File.Exists(VulkanLibraryPath);
+
+    /// <summary><c>runtimes/&lt;rid&gt;/native/vulkan/(lib)llama.(dll|so)</c> next to the application, where LLamaSharp looks for it.</summary>
+    public static string VulkanLibraryPath =>
+        Path.Combine(AppContext.BaseDirectory, "runtimes", NativeRid, "native", "vulkan", OperatingSystem.IsWindows() ? "llama.dll" : "libllama.so");
+
+    /// <summary>The runtime folder LLamaSharp uses on this machine.</summary>
+    public static string NativeRid
+    {
+        get
+        {
+            var arm = RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
+            if (OperatingSystem.IsWindows()) return arm ? "win-arm64" : "win-x64";
+            if (OperatingSystem.IsLinux()) return arm ? "linux-arm64" : RuntimeInformation.RuntimeIdentifier.Contains("musl", StringComparison.OrdinalIgnoreCase) ? "linux-musl-x64" : "linux-x64";
+            return arm ? "osx-arm64" : "osx-x64";
+        }
+    }
+
+    // Kept here (not read from LlamaSession) so that status calls never load LLamaSharp.
+    private LlamaNativeInfo? native;
+
+    public LlamaNativeInfo? Native => native;
+
+    public LlamaNativeInfo Initialize(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger) =>
+        native ??= InitializeCore(preferVulkan, visibleVulkanDevices, logger);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static LlamaNativeInfo InitializeCore(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger) =>
+        LlamaSession.ConfigureNative(preferVulkan, visibleVulkanDevices, logger);
+
+    public IReadOnlyList<LlamaDevice> Devices() => native is null ? [] : ListDevices();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static IReadOnlyList<LlamaDevice> ListDevices() => LlamaSession.ListDevices();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken) =>
+        await LlamaSession.LoadAsync(options, logger, cancellationToken);
+}

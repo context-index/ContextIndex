@@ -3533,4 +3533,118 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Ouvrir Projets</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Répondre sans les projets</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Cette demande d'accès est introuvable ou a déjà reçu une réponse.</value></data>
+  <data name="Svc_ChatGpuAccelerationInvalid" xml:space="preserve"><value>L&apos;accélération GPU doit valoir auto ou off.</value></data>
+  <data name="Svc_ChatGpuDeviceInvalid" xml:space="preserve"><value>Le nom du GPU doit comporter 1 à 200 caractères, sans caractères de contrôle ni espaces au début ou à la fin.</value></data>
+  <data name="AiGpu" xml:space="preserve"><value>Accélération GPU</value></data>
+  <data name="AiGpuHint" xml:space="preserve"><value>Les modèles locaux s&apos;exécutent sur un GPU via le backend Vulkan de llama.cpp (GPU NVIDIA, AMD et Intel avec un pilote récent ; Windows et Linux sur x64). Auto reste sur le CPU dès que le GPU est absent, trop petit, échoue ou est plus lent que le CPU.</value></data>
+  <data name="AiGpuMode" xml:space="preserve"><value>Accélération GPU</value></data>
+  <data name="AiGpuModeAuto" xml:space="preserve"><value>Auto (GPU quand il aide, sinon CPU)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>Désactivée (CPU uniquement)</value></data>
+  <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AiGpuDeviceAuto" xml:space="preserve"><value>Automatique (d&apos;abord un GPU dédié, puis le plus de mémoire libre)</value></data>
+  <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (non détecté)</value></data>
+  <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = automatique : toutes les couches qui tiennent dans la mémoire vidéo libre (avec une réserve), le reste sur le CPU.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>Les GPU sont détectés lorsque le chat est activé et qu&apos;un modèle est chargé.</value></data>
+  <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuEffective" xml:space="preserve"><value>utilisé par le modèle chargé</value></data>
+  <data name="AiGpuPlanned" xml:space="preserve"><value>prévu pour le prochain chargement</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Périphérique</value></data>
+  <data name="AiGpuLayersLabel" xml:space="preserve"><value>Couches sur le GPU</value></data>
+  <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="AiGpuLayersAll" xml:space="preserve"><value>toutes</value></data>
+  <data name="AiGpuVram" xml:space="preserve"><value>Mémoire vidéo</value></data>
+  <data name="AiGpuVramValue" xml:space="preserve"><value>{0} utilisés · {1} libres sur {2}</value></data>
+  <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} nécessaires · {1} libres</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>Threads CPU</value></data>
+  <data name="AiGpuSelfTest" xml:space="preserve"><value>Autotest</value></data>
+  <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} jetons/s</value></data>
+  <data name="AiGpuDevices" xml:space="preserve"><value>GPU détectés ({0})</value></data>
+  <data name="AiGpuFree" xml:space="preserve"><value>{0} libres</value></data>
+  <data name="AiGpuUnsupported" xml:space="preserve"><value>inutilisable</value></data>
+  <data name="AiGpuRetry" xml:space="preserve"><value>Réessayer le GPU</value></data>
+  <data name="AiGpuRetried" xml:space="preserve"><value>Le GPU a été de nouveau détecté ; le prochain chargement d&apos;un modèle l&apos;utilisera s&apos;il fonctionne.</value></data>
+  <data name="AiGpuKindDiscrete" xml:space="preserve"><value>dédié</value></data>
+  <data name="AiGpuKindIntegrated" xml:space="preserve"><value>intégré (mémoire partagée)</value></data>
+  <data name="AiGpuKindVirtual" xml:space="preserve"><value>virtuel</value></data>
+  <data name="AiGpuKindSoftware" xml:space="preserve"><value>rendu logiciel</value></data>
+  <data name="AiGpuKindOther" xml:space="preserve"><value>autre</value></data>
+  <data name="AiGpuFitAll" xml:space="preserve"><value>GPU : toutes les couches</value></data>
+  <data name="AiGpuFitPartial" xml:space="preserve"><value>GPU : {0} couches sur {1}</value></data>
+  <data name="AiGpuFitCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
+  <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuReason_off" xml:space="preserve"><value>L&apos;accélération GPU est désactivée dans les paramètres.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Cette plateforme n&apos;a pas de backend GPU : seuls Windows et Linux sur x64 sont accélérés ; macOS, ARM64 et l&apos;image conteneur s&apos;exécutent sur le CPU.</value></data>
+  <data name="AiGpuReason_no_loader" xml:space="preserve"><value>Aucun pilote Vulkan trouvé : installez ou mettez à jour le pilote du GPU (il inclut Vulkan).</value></data>
+  <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>Le pilote Vulkan n&apos;a pas pu être initialisé (problème de pilote, session Bureau à distance ou compte de service sans accès au GPU).</value></data>
+  <data name="AiGpuReason_no_device" xml:space="preserve"><value>Aucun GPU utilisable par llama.cpp (aucun, un rendu logiciel ou antérieur à Vulkan 1.2).</value></data>
+  <data name="AiGpuReason_device_missing" xml:space="preserve"><value>Le GPU choisi est introuvable ; le choix automatique est utilisé.</value></data>
+  <data name="AiGpuReason_no_memory" xml:space="preserve"><value>Pas une seule couche ne tient dans la mémoire vidéo libre.</value></data>
+  <data name="AiGpuReason_library_failed" xml:space="preserve"><value>La version Vulkan de llama.cpp n&apos;a pas pu être chargée ; la version CPU s&apos;exécute à la place.</value></data>
+  <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>Le backend Vulkan de llama.cpp n&apos;a pas pu initialiser le GPU.</value></data>
+  <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Le chargement du modèle sur le GPU a échoué (souvent trop peu de mémoire vidéo) ; il s&apos;exécute sur le CPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Ce processus a démarré son moteur sur le CPU ; redémarrez ContextIndex pour utiliser le GPU.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Une étape GPU antérieure ne s&apos;est pas terminée (le processus s&apos;est arrêté pendant celle-ci). Le GPU reste désactivé jusqu&apos;à ce que vous réessayiez.</value></data>
+  <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Le pilote Vulkan n&apos;a pas répondu à temps.</value></data>
+  <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Moins de la moitié du modèle tient dans la mémoire vidéo libre ; c&apos;est rarement plus rapide que le CPU.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>L&apos;autotest GPU a échoué sur ce périphérique.</value></data>
+  <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Le GPU était nettement plus lent que le CPU lors de l&apos;autotest.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>Le GPU a échoué pendant une réponse (réinitialisation du pilote ou périphérique retiré) ; le CPU est utilisé jusqu&apos;à ce que vous réessayiez.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>Notes de version</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>Menu du compte de {0}, nouvelles notes de version</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>Notes de version</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>Les nouveautés de ContextIndex, version par version.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>Vous utilisez {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>Les notes de toutes les versions jusqu'à celle installée ici. Elles font partie de cette build : rien n'est téléchargé.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>Une build de développement : « En développement » liste ce qui a changé depuis la dernière version publiée. Les notes font partie de cette build : rien n'est téléchargé.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>Une version plus récente est disponible : v{0}. Ses notes et les étapes de mise à niveau se trouvent sur la page Mises à jour.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>Ouvrir les mises à jour</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>Les notes de version sont rédigées en anglais.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>Aucune note de version</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>Il n'y a pas encore de notes pour la version de cette build.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>Cette build ne contient pas les notes de version.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>Rechercher dans les notes de version</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>Rechercher dans les notes de version…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>Filtrer par section</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>Entrées correspondantes : {0} (versions : {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>Effacer la recherche et les filtres</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>Aucune entrée correspondante</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>Essayez d'autres mots ou une autre section.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>En développement</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>Installée ici</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>Pas encore publiée</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>Sans date</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>Points forts</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>Toutes les modifications ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>Développement</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>Stable</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>Bêta</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>Version candidate</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>Préversion</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>Ajouts</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>Modifications</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>Obsolète</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>Suppressions</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>Corrections</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>Autres modifications</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>Nouveau</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>Amélioration</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>Bientôt retiré</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>Plus disponible</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>Correctif</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex a été mis à jour vers {0}</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>Découvrir les nouveautés</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>Fermer l'avis de mise à jour</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>Notes de cette version</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>Version {0}, ouvrir les notes de version</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>Notes de la version installée</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Quels systèmes ont l’accélération GPU ?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>L’accélération GPU (Vulkan) fonctionne sous Windows et Linux sur les ordinateurs x64 avec un pilote graphique récent. Sous macOS, sur les appareils ARM et dans l’image conteneur, les modèles tournent sur le CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>L’accélération GPU n’est pas disponible sur ce système : les modèles tournent sur le CPU. Elle est disponible sous Windows et Linux sur les ordinateurs x64.</value></data>
+  <data name="SupportScanPayPal" xml:space="preserve"><value>Scannez avec l’application PayPal sur votre téléphone</value></data>
 </root>

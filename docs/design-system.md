@@ -62,7 +62,7 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 
 | Group | Components |
 |---|---|
-| Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (with `GlobalSearch`, see below), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
+| Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (with `GlobalSearch`, see below), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu` (`HasNews`: a dot on the avatar and *New* at *Release notes* after an upgrade), `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch`; `WhatsNewNotice` (`Components/Shared`, the one-time "ContextIndex was updated" notice in the `ToastHost` slot above the toasts) |
 | Brand | `BrandMark` (the mark, variants `Auto`/`Dark`/`Light`/`Mono` via `BrandTheme`), `BrandWordmark`, `BrandLogo` (horizontal lockup), `AssistantMark` (the AI assistant's mark: the brand mark with a sparkle instead of the dot; `Simplified` for 20 px and below, `Active` pulses the sparkle, not with reduced motion; the line icon `Icons.Assistant` for navigation) — see [docs/brand](brand/README.md) |
 | Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip`, `Highlight` |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |

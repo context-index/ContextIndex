@@ -1,3 +1,4 @@
+using ContextIndex.Web.QuickSearch;
 using Markdig;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
@@ -7,9 +8,10 @@ using Markdig.Syntax.Inlines;
 namespace ContextIndex.Web.Components.Shared;
 
 /// <summary>
-/// Renders untrusted Markdown (release notes from GitHub) to HTML that is safe to embed: raw HTML is never passed through (it is
-/// escaped), images are dropped (no external requests from the page), links are kept only for http(s) URLs and open with
+/// Renders untrusted Markdown (release notes from GitHub, the embedded changelog) to HTML that is safe to embed: raw HTML is never passed
+/// through (it is escaped), images are dropped (no external requests from the page), links are kept only for http(s) URLs and open with
 /// <c>rel="noopener noreferrer nofollow"</c>, everything else becomes plain text. Headings are shifted below the page's own levels.
+/// Optionally the words of a search query are marked in the text (<c>&lt;mark class="ci-hl"&gt;</c>, matched like <see cref="QuickMatch"/>).
 /// </summary>
 public static class SafeMarkdown
 {
@@ -23,7 +25,7 @@ public static class SafeMarkdown
 
     public const int MaxInputCharacters = 50_000;
 
-    public static string ToHtml(string? markdown, int headingOffset = 2)
+    public static string ToHtml(string? markdown, int headingOffset = 2, string? highlight = null)
     {
         if (string.IsNullOrWhiteSpace(markdown)) return "";
         var text = markdown.Length > MaxInputCharacters ? markdown[..MaxInputCharacters] : markdown;
@@ -57,6 +59,12 @@ public static class SafeMarkdown
         using var writer = new StringWriter();
         var renderer = new HtmlRenderer(writer);
         Pipeline.Setup(renderer);
+        if (QuickMatch.Tokens(highlight).Count > 0)
+        {
+            // First in the list: the renderer uses the first one that accepts a node.
+            renderer.ObjectRenderers.Insert(0, new HighlightedLiteralRenderer(highlight!));
+            renderer.ObjectRenderers.Insert(0, new HighlightedCodeRenderer(highlight!));
+        }
         renderer.Render(document);
         writer.Flush();
         return writer.ToString();
@@ -72,5 +80,46 @@ public static class SafeMarkdown
     {
         if (inline.Parent is null) return;
         inline.ReplaceBy(replacement, copyChildren: false);
+    }
+
+    /// <summary>Writes <paramref name="text"/> HTML-escaped with the query's matches in <c>&lt;mark&gt;</c>.</summary>
+    private static void WriteHighlighted(HtmlRenderer renderer, string text, string query)
+    {
+        var position = 0;
+        foreach (var (start, length) in QuickMatch.Ranges(text, query))
+        {
+            if (start > position) renderer.WriteEscape(text[position..start]);
+            renderer.Write("<mark class=\"ci-hl\">");
+            renderer.WriteEscape(text.Substring(start, length));
+            renderer.Write("</mark>");
+            position = start + length;
+        }
+        if (position < text.Length) renderer.WriteEscape(text[position..]);
+    }
+
+    private sealed class HighlightedLiteralRenderer(string query) : HtmlObjectRenderer<LiteralInline>
+    {
+        protected override void Write(HtmlRenderer renderer, LiteralInline obj)
+        {
+            var text = obj.Content.ToString();
+            if (renderer.EnableHtmlEscape) WriteHighlighted(renderer, text, query);
+            else renderer.Write(text);
+        }
+    }
+
+    private sealed class HighlightedCodeRenderer(string query) : HtmlObjectRenderer<CodeInline>
+    {
+        protected override void Write(HtmlRenderer renderer, CodeInline obj)
+        {
+            var text = obj.Content.ToString();
+            if (!renderer.EnableHtmlForInline)
+            {
+                renderer.WriteEscape(text);
+                return;
+            }
+            renderer.Write("<code").WriteAttributes(obj).Write('>');
+            WriteHighlighted(renderer, text, query);
+            renderer.Write("</code>");
+        }
     }
 }

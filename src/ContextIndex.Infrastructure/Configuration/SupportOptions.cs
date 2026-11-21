@@ -16,6 +16,12 @@ public sealed class SupportOptions
     /// <summary>PayPal.Me name (or a full https://paypal.me/... or https://www.paypal.com/... donation URL).</summary>
     public string? PayPal { get; set; }
 
+    /// <summary>
+    /// Show the maintainers' PayPal QR code (bundled image, scanned with the PayPal app on a phone) as a card without a link. Used while no
+    /// browser-friendly PayPal link exists; ignored when <see cref="PayPal"/> is set.
+    /// </summary>
+    public bool PayPalQrCode { get; set; }
+
     /// <summary>Buy Me a Coffee page name (or the full https://buymeacoffee.com/... URL).</summary>
     public string? BuyMeACoffee { get; set; }
 

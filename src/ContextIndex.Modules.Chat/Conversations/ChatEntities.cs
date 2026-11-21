@@ -121,6 +121,8 @@ public sealed class ChatMessage
     public int DurationMs { get; set; }
     /// <summary>Time to the first generated token.</summary>
     public int FirstTokenMs { get; set; }
+    /// <summary>Where a local model computed the answer: <c>vulkan:&lt;GPU name&gt;</c> or <c>cpu</c>; null for endpoints and older answers.</summary>
+    public string? Accelerator { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 

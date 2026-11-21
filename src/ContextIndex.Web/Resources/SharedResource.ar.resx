@@ -3533,4 +3533,118 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>فتح المشاريع</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>الإجابة دون المشاريع</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>طلب الوصول هذا غير موجود أو تمت الإجابة عنه بالفعل.</value></data>
+  <data name="Svc_ChatGpuAccelerationInvalid" xml:space="preserve"><value>يجب أن يكون تسريع GPU إما auto أو off.</value></data>
+  <data name="Svc_ChatGpuDeviceInvalid" xml:space="preserve"><value>يجب أن يحتوي اسم GPU على 1-200 حرف دون أحرف تحكم أو مسافات في البداية أو النهاية.</value></data>
+  <data name="AiGpu" xml:space="preserve"><value>تسريع GPU</value></data>
+  <data name="AiGpuHint" xml:space="preserve"><value>تعمل النماذج المحلية على GPU عبر واجهة Vulkan الخلفية في llama.cpp (معالجات NVIDIA وAMD وIntel الرسومية مع برنامج تشغيل حديث؛ Windows وLinux على x64). يبقى الوضع التلقائي على CPU كلما كانت GPU غير موجودة أو صغيرة جدًا أو فشلت أو كانت أبطأ من CPU.</value></data>
+  <data name="AiGpuMode" xml:space="preserve"><value>تسريع GPU</value></data>
+  <data name="AiGpuModeAuto" xml:space="preserve"><value>تلقائي (GPU عندما تفيد، وإلا CPU)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>إيقاف (CPU فقط)</value></data>
+  <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AiGpuDeviceAuto" xml:space="preserve"><value>تلقائي (GPU منفصلة أولًا، ثم الأكثر ذاكرة حرة)</value></data>
+  <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (غير مكتشفة)</value></data>
+  <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = تلقائي: كل الطبقات التي تتسع في ذاكرة الرسوميات الحرة (مع احتياطي)، والباقي على CPU.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>تُكتشف معالجات الرسوميات عند تفعيل الدردشة وتحميل نموذج.</value></data>
+  <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuEffective" xml:space="preserve"><value>يستخدمها النموذج المحمّل</value></data>
+  <data name="AiGpuPlanned" xml:space="preserve"><value>مخطط للتحميل التالي</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="AiGpuLayersLabel" xml:space="preserve"><value>الطبقات على GPU</value></data>
+  <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="AiGpuLayersAll" xml:space="preserve"><value>الكل</value></data>
+  <data name="AiGpuVram" xml:space="preserve"><value>ذاكرة الرسوميات</value></data>
+  <data name="AiGpuVramValue" xml:space="preserve"><value>{0} مستخدمة · {1} حرة من {2}</value></data>
+  <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} مطلوبة · {1} حرة</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>خيوط CPU</value></data>
+  <data name="AiGpuSelfTest" xml:space="preserve"><value>الاختبار الذاتي</value></data>
+  <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} رمز/ث</value></data>
+  <data name="AiGpuDevices" xml:space="preserve"><value>معالجات الرسوميات المكتشفة ({0})</value></data>
+  <data name="AiGpuFree" xml:space="preserve"><value>{0} حرة</value></data>
+  <data name="AiGpuUnsupported" xml:space="preserve"><value>غير قابلة للاستخدام</value></data>
+  <data name="AiGpuRetry" xml:space="preserve"><value>إعادة محاولة GPU</value></data>
+  <data name="AiGpuRetried" xml:space="preserve"><value>أُعيد فحص GPU؛ سيستخدمها التحميل التالي للنموذج إذا كانت تعمل.</value></data>
+  <data name="AiGpuKindDiscrete" xml:space="preserve"><value>منفصلة</value></data>
+  <data name="AiGpuKindIntegrated" xml:space="preserve"><value>مدمجة (ذاكرة مشتركة)</value></data>
+  <data name="AiGpuKindVirtual" xml:space="preserve"><value>افتراضية</value></data>
+  <data name="AiGpuKindSoftware" xml:space="preserve"><value>عارض برمجي</value></data>
+  <data name="AiGpuKindOther" xml:space="preserve"><value>أخرى</value></data>
+  <data name="AiGpuFitAll" xml:space="preserve"><value>GPU: كل الطبقات</value></data>
+  <data name="AiGpuFitPartial" xml:space="preserve"><value>GPU: {0} من {1} طبقة</value></data>
+  <data name="AiGpuFitCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
+  <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuReason_off" xml:space="preserve"><value>تسريع GPU متوقف في الإعدادات.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>لا تملك هذه المنصة واجهة GPU خلفية: يُسرَّع فقط Windows وLinux على x64؛ أما macOS وARM64 وصورة الحاوية فتعمل على CPU.</value></data>
+  <data name="AiGpuReason_no_loader" xml:space="preserve"><value>لم يُعثر على برنامج تشغيل Vulkan: ثبّت برنامج تشغيل GPU أو حدّثه (يتضمن Vulkan).</value></data>
+  <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>تعذّرت تهيئة برنامج تشغيل Vulkan (مشكلة في برنامج التشغيل أو جلسة سطح مكتب بعيد أو حساب خدمة بلا وصول إلى GPU).</value></data>
+  <data name="AiGpuReason_no_device" xml:space="preserve"><value>لا توجد GPU يمكن لـ llama.cpp استخدامها (لا شيء، أو عارض برمجي، أو أقدم من Vulkan 1.2).</value></data>
+  <data name="AiGpuReason_device_missing" xml:space="preserve"><value>لم يُعثر على GPU المختارة؛ يُستخدم الاختيار التلقائي.</value></data>
+  <data name="AiGpuReason_no_memory" xml:space="preserve"><value>لا تتسع ولو طبقة واحدة في ذاكرة الرسوميات الحرة.</value></data>
+  <data name="AiGpuReason_library_failed" xml:space="preserve"><value>تعذّر تحميل إصدار Vulkan من llama.cpp؛ يعمل إصدار CPU بدلًا منه.</value></data>
+  <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>لم تتمكن واجهة Vulkan الخلفية في llama.cpp من تهيئة GPU.</value></data>
+  <data name="AiGpuReason_load_failed" xml:space="preserve"><value>فشل تحميل النموذج على GPU (غالبًا بسبب قلة ذاكرة الرسوميات)؛ يعمل على CPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>بدأت هذه العملية بيئة التشغيل على CPU؛ أعد تشغيل ContextIndex لاستخدام GPU.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>لم تكتمل خطوة GPU سابقة (انتهت العملية أثناءها). تبقى GPU متوقفة حتى تعيد المحاولة.</value></data>
+  <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>لم يستجب برنامج تشغيل Vulkan في الوقت المناسب.</value></data>
+  <data name="AiGpuReason_few_layers" xml:space="preserve"><value>يتسع أقل من نصف النموذج في ذاكرة الرسوميات الحرة؛ ونادرًا ما يكون ذلك أسرع من CPU.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>فشل الاختبار الذاتي لـ GPU على هذا الجهاز.</value></data>
+  <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>كانت GPU أبطأ بوضوح من CPU في الاختبار الذاتي.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>تعطلت GPU أثناء إجابة (إعادة ضبط برنامج التشغيل أو إزالة الجهاز)؛ تُستخدم CPU حتى تعيد المحاولة.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>قائمة الحساب لـ {0}، ملاحظات إصدار جديدة</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>ما الجديد في ContextIndex، إصدارًا بعد إصدار.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>أنت تستخدم {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>ملاحظات كل الإصدارات حتى الإصدار المثبَّت هنا. إنها جزء من هذا البناء: لا يُنزَّل أي شيء.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>بناء تطوير: يعرض «قيد التطوير» ما تغيّر منذ آخر إصدار. الملاحظات جزء من هذا البناء: لا يُنزَّل أي شيء.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>يتوفر إصدار أحدث: v{0}. ملاحظاته وخطوات الترقية موجودة في صفحة التحديثات.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>فتح التحديثات</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>ملاحظات الإصدار مكتوبة باللغة الإنجليزية.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>لا توجد ملاحظات إصدار</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>لا توجد بعد ملاحظات لإصدار هذا البناء.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>لا يتضمن هذا البناء ملاحظات الإصدار.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>البحث في ملاحظات الإصدار</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>ابحث في ملاحظات الإصدار…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>التصفية حسب القسم</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>الإدخالات المطابقة: {0} (الإصدارات: {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>مسح البحث وعوامل التصفية</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>لا توجد إدخالات مطابقة</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>جرّب كلمات أخرى أو قسمًا آخر.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>قيد التطوير</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>مثبَّت هنا</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>لم يُصدَر بعد</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>بدون تاريخ</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>أبرز الجديد</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>كل التغييرات ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>تطوير</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>مستقر</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>بيتا</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>مرشَّح للإصدار</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>إصدار تجريبي</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>إضافات</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>تغييرات</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>مُهمَل</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>أُزيل</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>إصلاحات</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>الأمان</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>تغييرات أخرى</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>جديد</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>تحسين</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>سيُزال لاحقًا</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>لم يعد متاحًا</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>إصلاح خلل</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>أمان</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>تم تحديث ContextIndex إلى {0}</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>اطّلع على الجديد</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>إغلاق إشعار التحديث</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>ملاحظات هذا الإصدار</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>الإصدار {0}، فتح ملاحظات الإصدار</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>ملاحظات الإصدار المثبَّت</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>ما الأنظمة التي تدعم التسريع بكرت الشاشة؟</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>يعمل التسريع بكرت الشاشة (Vulkan) على Windows و Linux في أجهزة x64 مع تعريف حديث لكرت الشاشة. على macOS وأجهزة ARM وصورة الحاوية تعمل النماذج على المعالج.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>التسريع بكرت الشاشة غير متاح على هذا النظام: تعمل النماذج على المعالج. وهو متاح على Windows و Linux في أجهزة x64.</value></data>
+  <data name="SupportScanPayPal" xml:space="preserve"><value>امسح الرمز بتطبيق PayPal على هاتفك</value></data>
 </root>

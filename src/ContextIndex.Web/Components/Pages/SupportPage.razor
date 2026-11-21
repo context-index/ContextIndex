@@ -17,13 +17,31 @@
     {
         <section class="ci-stack" aria-labelledby="support-ways">
             <h2 id="support-ways" class="ci-support-h2">@L["SupportWaysTitle"]</h2>
-            @if (links.Count == 0)
+            @if (links.Count == 0 && !PayPalQrOnly)
             {
                 <Callout Tone="Tone.Info" Icon="@Icons.Heart" data-testid="support-no-links">@L["SupportNoLinks"]</Callout>
             }
             else
             {
                 <div class="ci-grid ci-support-grid" data-testid="support-links">
+                    @if (PayPalQrOnly)
+                    {
+                        var payPal = L["SupportPayPal"];
+                        @* QR code only: PayPal's QR link opens the PayPal app on a phone; in a browser it would lead to PayPal's wallet page. *@
+                        <Card Class="ci-support-card" data-testid="support-link" data-kind="PayPalQr">
+                            <div class="ci-support-card-body">
+                                <span class="ci-support-icon ci-support-icon-paypal" aria-hidden="true"><Icon Path="@Icons.Card" Size="20" /></span>
+                                <div class="ci-stack ci-stack-xs">
+                                    <h3 class="ci-support-name">@payPal</h3>
+                                    <p class="ci-m0 ci-text-2 ci-small">@L["SupportPayPalText"]</p>
+                                </div>
+                            </div>
+                            <figure class="ci-support-qr" data-testid="support-qr">
+                                <img src="img/support/paypal-qr.png" alt="@L["SupportQrAlt", payPal]" width="144" height="144" loading="lazy" decoding="async" />
+                                <figcaption class="ci-muted ci-xs">@L["SupportScanPayPal"]</figcaption>
+                            </figure>
+                        </Card>
+                    }
                     @foreach (var link in links)
                     {
                         var name = L[NameKey(link.Kind)];
@@ -115,6 +133,9 @@
     [
         (SupportLinkKind.BuyMeACoffee, "buymeacoffee.com", "/husam", "img/support/buymeacoffee-qr.png"),
     ];
+
+    /// <summary>The PayPal QR card without a link: configured, and no PayPal link is set.</summary>
+    private bool PayPalQrOnly => Options.Support.PayPalQrCode && links.All(l => l.Kind != SupportLinkKind.PayPal);
 
     internal static string? QrCodeFor(SupportLink link)
     {

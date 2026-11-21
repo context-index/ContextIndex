@@ -659,6 +659,7 @@ public sealed class ChatService(
                         stats.PromptTokens += roundStats.PromptTokens;
                         stats.CompletionTokens += roundStats.CompletionTokens;
                         stats.LoadMs += roundStats.LoadMs;
+                        stats.Accelerator = roundStats.Accelerator ?? stats.Accelerator;
                         if (splitter.ToolCalls.Count == 0 || !offerTools) break;
                         if (round >= MaxToolRounds)
                         {
@@ -777,6 +778,7 @@ public sealed class ChatService(
                 MemoryProposal = settings.ConversationMemoryAllowed && status != ChatMessageStatus.Error ? MemoryNotes.DetectProposal(question) : null,
                 PromptTokens = stats.PromptTokens, CompletionTokens = stats.CompletionTokens > 0 ? stats.CompletionTokens : TokenEstimator.Estimate(content),
                 DurationMs = (int)stopwatch.ElapsedMilliseconds, FirstTokenMs = firstTokenMs,
+                Accelerator = stats.Accelerator is { Length: > 0 } accelerator ? accelerator[..Math.Min(accelerator.Length, 200)] : null,
             };
             // A regenerated answer replaces the previous one unless the new attempt failed.
             await SaveAnswerAsync(conversation, message, status == ChatMessageStatus.Error ? [] : replaced, new ChatUsageRecord
@@ -1153,7 +1155,7 @@ public sealed class ChatService(
             Warnings = Deserialize<string>(m.WarningsJson), ProjectIds = projects.Where(scope.CanRead).ToList(),
             WebSources = hidden ? [] : Deserialize<ChatWebSource>(m.WebSourcesJson), Memory = hidden ? [] : Deserialize<ChatMemorySource>(m.MemoryJson),
             Attribution = attribution, MemoryProposal = hidden ? null : m.MemoryProposal, Feedback = m.Feedback, PromptTokens = m.PromptTokens,
-            CompletionTokens = m.CompletionTokens, DurationMs = m.DurationMs, FirstTokenMs = m.FirstTokenMs, CreatedAt = m.CreatedAt, EvidenceHidden = hidden,
+            CompletionTokens = m.CompletionTokens, DurationMs = m.DurationMs, FirstTokenMs = m.FirstTokenMs, Accelerator = m.Accelerator, CreatedAt = m.CreatedAt, EvidenceHidden = hidden,
             ProjectData = hidden ? [] : projectData, Reasoning = hidden ? null : m.Reasoning, ReasoningMs = m.ReasoningMs,
             // An access request lists only the projects the owner can read now.
             Consent = ReadConsent(m.ConsentJson) is { } consent

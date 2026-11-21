@@ -1,0 +1,21 @@
+/* The "What's new" notice sits in the toast region (bottom, inline end) above the toasts, styled like a lasting toast. */
+.ci-whatsnew {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 10px 12px 14px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-accent-soft-border);
+    border-inline-start: 3px solid var(--ci-accent);
+    background: var(--ci-surface-2);
+    color: var(--ci-text);
+    box-shadow: var(--ci-shadow-overlay);
+    font-size: var(--ci-text-md);
+}
+.ci-whatsnew-icon { flex: none; color: var(--ci-accent-text); margin-top: 1px; }
+.ci-whatsnew-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.ci-whatsnew-title { color: var(--ci-text-strong); font-weight: 600; }
+.ci-whatsnew-link { color: var(--ci-accent-text); text-decoration: underline; text-underline-offset: 2px; align-self: flex-start; }
+.ci-whatsnew-close { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--ci-text-muted); }
+.ci-whatsnew-close:hover { background: var(--ci-hover); color: var(--ci-text-strong); }

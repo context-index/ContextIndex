@@ -17,8 +17,10 @@ ARG CONTEXTINDEX_REPOSITORY=
 WORKDIR /src
 COPY . .
 # linux-x64 / linux-arm64 framework-dependent publish: only the target's native libraries (ONNX Runtime) end up in the image.
+# CPU-only chat runtime: the image has no Vulkan loader (libvulkan1) and no GPU driver, so llama.cpp's Vulkan backend (55 MB) could never
+# load there; it is left out (docs/CHAT.md, "GPU acceleration").
 RUN case "$TARGETARCH" in amd64) RID=linux-x64 ;; arm64) RID=linux-arm64 ;; *) echo "unsupported architecture $TARGETARCH" >&2; exit 1 ;; esac \
- && set -- -c Release -r "$RID" --self-contained false -p:UseAppHost=false \
+ && set -- -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexLlamaVulkan=false \
       -p:ContextIndexReleaseVersion="$CONTEXTINDEX_RELEASE_VERSION" -p:ContextIndexBuildTimestamp="$CONTEXTINDEX_BUILD_TIMESTAMP" \
       -p:ContextIndexRepository="$CONTEXTINDEX_REPOSITORY" -p:SourceRevisionId="$CONTEXTINDEX_COMMIT" \
  && dotnet publish src/ContextIndex.Web/ContextIndex.Web.csproj "$@" -o /out/web \

@@ -3533,4 +3533,118 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Άνοιγμα Έργων</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Απάντηση χωρίς τα έργα</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Αυτό το αίτημα πρόσβασης δεν βρέθηκε ή έχει ήδη απαντηθεί.</value></data>
+  <data name="Svc_ChatGpuAccelerationInvalid" xml:space="preserve"><value>Η επιτάχυνση GPU πρέπει να είναι auto ή off.</value></data>
+  <data name="Svc_ChatGpuDeviceInvalid" xml:space="preserve"><value>Το όνομα της GPU πρέπει να έχει 1-200 χαρακτήρες, χωρίς χαρακτήρες ελέγχου ή κενά στην αρχή ή στο τέλος.</value></data>
+  <data name="AiGpu" xml:space="preserve"><value>Επιτάχυνση GPU</value></data>
+  <data name="AiGpuHint" xml:space="preserve"><value>Τα τοπικά μοντέλα εκτελούνται σε GPU μέσω του backend Vulkan του llama.cpp (GPU NVIDIA, AMD και Intel με ενημερωμένο πρόγραμμα οδήγησης· Windows και Linux σε x64). Το Auto μένει στη CPU όταν η GPU λείπει, είναι πολύ μικρή, αποτυγχάνει ή είναι πιο αργή από τη CPU.</value></data>
+  <data name="AiGpuMode" xml:space="preserve"><value>Επιτάχυνση GPU</value></data>
+  <data name="AiGpuModeAuto" xml:space="preserve"><value>Auto (GPU όταν βοηθά, αλλιώς CPU)</value></data>
+  <data name="AiGpuModeOff" xml:space="preserve"><value>Απενεργοποιημένη (μόνο CPU)</value></data>
+  <data name="AiGpuDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AiGpuDeviceAuto" xml:space="preserve"><value>Αυτόματα (πρώτα αυτόνομη GPU, μετά η περισσότερη ελεύθερη μνήμη)</value></data>
+  <data name="AiGpuDeviceNotDetected" xml:space="preserve"><value>{0} (δεν εντοπίστηκε)</value></data>
+  <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = αυτόματα: όλα τα επίπεδα που χωρούν στην ελεύθερη μνήμη γραφικών (με απόθεμα), τα υπόλοιπα στη CPU.</value></data>
+  <data name="AiGpuNotProbed" xml:space="preserve"><value>Οι GPU εντοπίζονται όταν η συνομιλία είναι ενεργή και φορτώνεται ένα μοντέλο.</value></data>
+  <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuEffective" xml:space="preserve"><value>σε χρήση από το φορτωμένο μοντέλο</value></data>
+  <data name="AiGpuPlanned" xml:space="preserve"><value>προγραμματισμένο για την επόμενη φόρτωση</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="AiGpuLayersLabel" xml:space="preserve"><value>Επίπεδα στη GPU</value></data>
+  <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="AiGpuLayersAll" xml:space="preserve"><value>όλα</value></data>
+  <data name="AiGpuVram" xml:space="preserve"><value>Μνήμη γραφικών</value></data>
+  <data name="AiGpuVramValue" xml:space="preserve"><value>{0} σε χρήση · {1} ελεύθερα από {2}</value></data>
+  <data name="AiGpuVramEstimate" xml:space="preserve"><value>≈ {0} απαιτούνται · {1} ελεύθερα</value></data>
+  <data name="AiGpuThreads" xml:space="preserve"><value>Νήματα CPU</value></data>
+  <data name="AiGpuSelfTest" xml:space="preserve"><value>Αυτοέλεγχος</value></data>
+  <data name="AiGpuSelfTestValue" xml:space="preserve"><value>GPU {0} · CPU {1} tokens/s</value></data>
+  <data name="AiGpuDevices" xml:space="preserve"><value>GPU που εντοπίστηκαν ({0})</value></data>
+  <data name="AiGpuFree" xml:space="preserve"><value>{0} ελεύθερα</value></data>
+  <data name="AiGpuUnsupported" xml:space="preserve"><value>μη χρησιμοποιήσιμη</value></data>
+  <data name="AiGpuRetry" xml:space="preserve"><value>Νέα δοκιμή GPU</value></data>
+  <data name="AiGpuRetried" xml:space="preserve"><value>Η GPU ελέγχθηκε ξανά· η επόμενη φόρτωση μοντέλου θα τη χρησιμοποιήσει αν λειτουργεί.</value></data>
+  <data name="AiGpuKindDiscrete" xml:space="preserve"><value>αυτόνομη</value></data>
+  <data name="AiGpuKindIntegrated" xml:space="preserve"><value>ενσωματωμένη (κοινή μνήμη)</value></data>
+  <data name="AiGpuKindVirtual" xml:space="preserve"><value>εικονική</value></data>
+  <data name="AiGpuKindSoftware" xml:space="preserve"><value>λογισμικό απόδοσης</value></data>
+  <data name="AiGpuKindOther" xml:space="preserve"><value>άλλη</value></data>
+  <data name="AiGpuFitAll" xml:space="preserve"><value>GPU: όλα τα επίπεδα</value></data>
+  <data name="AiGpuFitPartial" xml:space="preserve"><value>GPU: {0} από {1} επίπεδα</value></data>
+  <data name="AiGpuFitCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
+  <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiGpuReason_off" xml:space="preserve"><value>Η επιτάχυνση GPU είναι απενεργοποιημένη στις ρυθμίσεις.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Αυτή η πλατφόρμα δεν έχει backend GPU: επιταχύνονται μόνο Windows και Linux σε x64· macOS, ARM64 και η εικόνα container εκτελούνται στη CPU.</value></data>
+  <data name="AiGpuReason_no_loader" xml:space="preserve"><value>Δεν βρέθηκε πρόγραμμα οδήγησης Vulkan: εγκαταστήστε ή ενημερώστε το πρόγραμμα οδήγησης της GPU (περιλαμβάνει Vulkan).</value></data>
+  <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>Δεν ήταν δυνατή η αρχικοποίηση του προγράμματος οδήγησης Vulkan (πρόβλημα οδηγού, απομακρυσμένη επιφάνεια εργασίας ή λογαριασμός υπηρεσίας χωρίς πρόσβαση στη GPU).</value></data>
+  <data name="AiGpuReason_no_device" xml:space="preserve"><value>Καμία GPU που να μπορεί να χρησιμοποιήσει το llama.cpp (καμία, λογισμικό απόδοσης ή παλαιότερη από Vulkan 1.2).</value></data>
+  <data name="AiGpuReason_device_missing" xml:space="preserve"><value>Η επιλεγμένη GPU δεν βρέθηκε· χρησιμοποιείται η αυτόματη επιλογή.</value></data>
+  <data name="AiGpuReason_no_memory" xml:space="preserve"><value>Ούτε ένα επίπεδο δεν χωρά στην ελεύθερη μνήμη γραφικών.</value></data>
+  <data name="AiGpuReason_library_failed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της έκδοσης Vulkan του llama.cpp· εκτελείται η έκδοση CPU.</value></data>
+  <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>Το backend Vulkan του llama.cpp δεν μπόρεσε να αρχικοποιήσει τη GPU.</value></data>
+  <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Η φόρτωση του μοντέλου στη GPU απέτυχε (συχνά λίγη μνήμη γραφικών)· εκτελείται στη CPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Αυτή η διεργασία ξεκίνησε το περιβάλλον εκτέλεσης στη CPU· επανεκκινήστε το ContextIndex για να χρησιμοποιήσετε τη GPU.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Ένα προηγούμενο βήμα GPU δεν ολοκληρώθηκε (η διεργασία τερματίστηκε). Η GPU μένει ανενεργή μέχρι να δοκιμάσετε ξανά.</value></data>
+  <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Το πρόγραμμα οδήγησης Vulkan δεν απάντησε εγκαίρως.</value></data>
+  <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Λιγότερο από το μισό μοντέλο χωρά στην ελεύθερη μνήμη γραφικών· σπάνια είναι ταχύτερο από τη CPU.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>Ο αυτοέλεγχος GPU απέτυχε σε αυτή τη συσκευή.</value></data>
+  <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Στον αυτοέλεγχο η GPU ήταν σαφώς πιο αργή από τη CPU.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>Η GPU απέτυχε κατά τη διάρκεια μιας απάντησης (επαναφορά οδηγού ή αφαίρεση συσκευής)· χρησιμοποιείται η CPU μέχρι να δοκιμάσετε ξανά.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>Μενού λογαριασμού για {0}, νέες σημειώσεις έκδοσης</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>Τι νέο υπάρχει στο ContextIndex, έκδοση προς έκδοση.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>Χρησιμοποιείτε την {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>Οι σημειώσεις όλων των εκδόσεων έως αυτήν που είναι εγκατεστημένη εδώ. Είναι μέρος αυτής της έκδοσης: δεν γίνεται καμία λήψη.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>Έκδοση ανάπτυξης: το «Υπό ανάπτυξη» δείχνει τι άλλαξε από την τελευταία δημοσιευμένη έκδοση. Οι σημειώσεις είναι μέρος αυτής της έκδοσης: δεν γίνεται καμία λήψη.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>Υπάρχει νεότερη έκδοση: v{0}. Οι σημειώσεις της και τα βήματα αναβάθμισης βρίσκονται στη σελίδα Ενημερώσεις.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>Άνοιγμα Ενημερώσεων</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>Οι σημειώσεις έκδοσης είναι γραμμένες στα αγγλικά.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>Δεν υπάρχουν σημειώσεις έκδοσης</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>Δεν υπάρχουν ακόμη σημειώσεις για την έκδοση αυτού του build.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>Αυτό το build δεν περιλαμβάνει τις σημειώσεις έκδοσης.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>Αναζήτηση στις σημειώσεις έκδοσης</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>Αναζήτηση στις σημειώσεις έκδοσης…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>Φιλτράρισμα ανά ενότητα</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>Εγγραφές που ταιριάζουν: {0} (εκδόσεις: {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>Καθαρισμός αναζήτησης και φίλτρων</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>Καμία εγγραφή δεν ταιριάζει</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>Δοκιμάστε άλλες λέξεις ή άλλη ενότητα.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>Υπό ανάπτυξη</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>Εγκατεστημένη εδώ</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>Δεν έχει κυκλοφορήσει ακόμη</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>Χωρίς ημερομηνία</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>Τα σημαντικότερα</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>Όλες οι αλλαγές ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>Ανάπτυξη</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>Σταθερή</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>Υποψήφια έκδοση</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>Προέκδοση</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>Προστέθηκαν</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>Άλλαξαν</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>Παρωχημένα</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>Αφαιρέθηκαν</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>Διορθώθηκαν</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>Άλλες αλλαγές</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>Νέο</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>Βελτίωση</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>Θα αποσυρθεί</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>Δεν είναι πια διαθέσιμο</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>Διόρθωση σφάλματος</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>Το ContextIndex ενημερώθηκε στην {0}</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>Δείτε τι νέο υπάρχει</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>Κλείσιμο της ειδοποίησης ενημέρωσης</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>Σημειώσεις αυτής της έκδοσης</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>Έκδοση {0}, άνοιγμα των σημειώσεων έκδοσης</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>Σημειώσεις της εγκατεστημένης έκδοσης</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Ποια συστήματα έχουν επιτάχυνση GPU;</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα container τα μοντέλα εκτελούνται στη CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Η επιτάχυνση GPU δεν είναι διαθέσιμη σε αυτό το σύστημα: τα μοντέλα εκτελούνται στη CPU. Είναι διαθέσιμη σε Windows και Linux σε υπολογιστές x64.</value></data>
+  <data name="SupportScanPayPal" xml:space="preserve"><value>Σαρώστε με την εφαρμογή PayPal στο κινητό σας</value></data>
 </root>
