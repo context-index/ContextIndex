@@ -4135,6 +4135,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Kullanıcı bulunamadı.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Bildirimleri yalnızca yöneticiler yönetebilir.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Bildirimlerinizi yönetmek için kullanıcı hesabınızla oturum açın.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>{0} yapısı arandı</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Yapı</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine bağımlılıkları.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Yapı yüklenemedi.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Alt proje bulunamadı: Bu proje için çözüm, proje veya paket dosyası dizinlenmemiş.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} alt proje · {1} giriş noktası · {2} test projesi</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Mimari harita</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Çözüm</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Çalışma alanı</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} üye</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} dosya</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Bağımlı olduğu</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Tümünü göster ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Daha az göster</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Arka plan hizmeti</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Konsol</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Masaüstü</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>Uygulama</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Uygulama sunucusu</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Testler</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Kütüphane</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Desteklenen diller</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>ContextIndex'in tanıdığı tüm diller ve ne kadar derin analiz ettiği. Hangi dosya türlerinin dizinleneceği ayarlarda belirlenir:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Ayarlardaki dosya türleri</value></data>
@@ -4175,6 +4197,42 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Sürüm notlarına bakıldı</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Sürüm notlarına bakıldı: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Sürüm notları ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Model seçin</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Varsayılan modeli izler</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>{0} üzerinde yüklü</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>CPU üzerinde yüklü</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Yüklü</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Yükleniyor…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Kaldırılıyor…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Başarısız: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Yükleme başarısız</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Harici bir uç noktada çalışır ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Yüklü değil — gönderdiğinizde otomatik yüklenir</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Yüklü değil — otomatik yükleme kapalı</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>yaklaşık {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>Aynı anda 1 sohbet</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>Yüklendikten sonra aynı anda {0} sohbet</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Önce yüklenir (yaklaşık {0} sn), sonra yanıtlar</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Önce yüklenir, sonra yanıtlar</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Önce bir yöneticinin yüklemesi gerekir</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Yüklendiğinde yanıtlar başlar</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Kaldırılıyor — bir soru beklerdi</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Meşgul (aynı anda 1 sohbet) — beklemeniz gerekir (sıra {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Meşgul (aynı anda 1 sohbet) — beklemeniz gerekir (kuyrukta {0}, sıra {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>{0} sohbetin tümü meşgul — beklemeniz gerekir (sıra {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>{0} sohbetin tümü meşgul — beklemeniz gerekir (kuyrukta {1}, sıra {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>Sunucunun aynı anda {0} yanıt sınırına ulaşıldı — beklemeniz gerekir</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>{0} sohbetten 1'i boş — sonuncusu, yanıtlar hemen başlar</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Boş — yanıtlar hemen başlar (aynı anda 1 sohbet)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{1} sohbetten {0}'i boş — yanıtlar hemen başlar</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Her zaman düşünür</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Proje verilerini kullanabilir</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Kullanılamıyor</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Şimdi boş: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Bu model hemen yanıtlar — ona geçin</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Adım adım düşünür — Düşün açık</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Adım adım düşünebilir — Düşün kapalı</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Adım adım düşünmez</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>Cihaz</value></data>
   <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Otomatik (genel seçim)</value></data>

@@ -255,6 +255,8 @@ else
         <ProjectDatabasePanel ProjectId="@original.Id" ProjectName="@original.Name" IsAdministrator="@isAdministrator" />
     }
 
+    <ProjectStructurePanel ProjectId="@original.Id" />
+
     <Section Title="@L["RecentRuns"]" Flush="true">
         <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(original.Id)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
         <ChildContent>

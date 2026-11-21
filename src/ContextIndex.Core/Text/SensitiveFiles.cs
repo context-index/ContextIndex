@@ -4,7 +4,7 @@ namespace ContextIndex.Core.Text;
 /// Files that typically hold secrets and are never indexed, whatever the configured extensions or exclusion patterns:
 /// environment files (<c>.env</c>, <c>.env.local</c>, ...; the templates <c>.env.example</c>, <c>.env.sample</c>,
 /// <c>.env.template</c> and <c>.env.dist</c> are indexed), private keys and key stores, credential files of package managers
-/// and tools, Terraform state and variable files, and files named like secrets (<c>secrets.json</c>, <c>app.secret.yaml</c>).
+/// and tools (also <c>nuget.config</c>, which can hold package source passwords), Terraform state and variable files, and files named like secrets (<c>secrets.json</c>, <c>app.secret.yaml</c>).
 /// </summary>
 public static class SensitiveFiles
 {
@@ -20,6 +20,8 @@ public static class SensitiveFiles
         ".npmrc", ".yarnrc.yml", ".pypirc", ".netrc", "_netrc", ".pgpass", ".git-credentials", ".htpasswd", ".dockercfg",
         "credentials", "credentials.json", "credentials.yml", "credentials.yaml", "client_secret.json", "service-account.json",
         "serviceaccount.json", "kubeconfig", "terraform.tfstate.backup", "secring.gpg", "local.settings.json",
+        // Package manager configuration that can hold feed credentials (NuGet package source passwords, yarn/pip/cargo tokens).
+        "nuget.config", ".yarnrc", "pip.conf", "pip.ini", "credentials.toml", "settings-security.xml",
     };
 
     private static readonly HashSet<string> EnvironmentTemplates = new(StringComparer.OrdinalIgnoreCase)
@@ -27,7 +29,7 @@ public static class SensitiveFiles
         ".env.example", ".env.sample", ".env.template", ".env.dist", ".env.defaults",
     };
 
-    private static readonly HashSet<string> SecretDirectories = new(StringComparer.OrdinalIgnoreCase) { ".ssh", ".gnupg", ".aws", ".azure", ".kube" };
+    private static readonly HashSet<string> SecretDirectories = new(StringComparer.OrdinalIgnoreCase) { ".ssh", ".gnupg", ".aws", ".azure", ".kube", ".m2" };
 
     /// <summary>True when the file must never be indexed.</summary>
     public static bool IsSensitive(string relativePath)

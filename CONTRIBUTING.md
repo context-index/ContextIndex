@@ -9,10 +9,12 @@
   results (counts, reruns of known flaky tests, screenshots for UI changes) go into the pull request description.
 - **A maintainer approves and merges.** Merges use merge commits (`--no-ff`); the branch is deleted afterwards.
 - **Releases are tags on `main`**, never merges of a release branch: first a prerelease `vX.Y.Z-beta.N` on a commit that passed
-  verification; once the beta has proven itself, the stable tag `vX.Y.Z` goes on **the same commit** — a stable release never contains a
-  change that was not first shipped and tested as a beta. See [docs/RELEASING.md](docs/RELEASING.md).
+  verification; once the beta has proven itself, the stable tag `vX.Y.Z` goes on **the same commit** (rebuilt there with the stable
+  version) — a stable release never contains a change that was not first shipped and tested as a beta. Both are made by the Release
+  pipeline; see [docs/RELEASING.md](docs/RELEASING.md).
 - **Hotfixes for a released version** while `main` already has unreleased work: branch `release/X.Y` from the release tag, fix there
-  through a pull request, tag `vX.Y.Z+1` (beta first when there is time), and bring the fix to `main` with another pull request.
+  through a pull request, publish a beta `vX.Y.Z+1-beta.1` from that branch and promote it (the pipeline always requires the beta, also
+  for hotfixes), and bring the fix to `main` with another pull request.
 - **Dependency updates** (Dependabot) are grouped weekly, verified like any other change and reach a stable release only through a
   beta. Major-version updates come as separate pull requests and need an explicit decision.
 

@@ -636,4 +636,45 @@ const palette = {
 
 window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };
 
+// Listbox popups (the chat's model picker, Components/Shared/Chat/ChatModelPicker): the component handles the keys; this suppresses the
+// browser's default actions of those keys (scrolling the page or the list, Space and Enter) and closes the popup on a click or focus outside.
+const listbox = {
+    open: new Map(),
+    bound: false,
+    bind(root, reference) {
+        if (!root || !reference) return;
+        listbox.open.set(root, reference);
+        if (listbox.bound) return;
+        listbox.bound = true;
+        const outside = (event) => {
+            const target = event.target instanceof Node ? event.target : null;
+            for (const [element, owner] of Array.from(listbox.open)) {
+                if (target && element.contains(target)) continue;
+                listbox.open.delete(element);
+                if (element.isConnected) owner.invokeMethodAsync("CloseFromOutside").catch(() => { /* circuit gone */ });
+            }
+        };
+        document.addEventListener("pointerdown", outside, true);
+        document.addEventListener("focusin", outside, true);
+    },
+    unbind(root) {
+        listbox.open.delete(root);
+    },
+    /** Scrolls the active option into view inside the list. */
+    reveal(id) {
+        document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+    },
+};
+
+// The list's keys, and the closed picker's button (↑/↓ open the list instead of scrolling the page).
+const LISTBOX_KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown", "Enter", " ", "Escape"];
+document.addEventListener("keydown", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    if (target.hasAttribute("data-ci-listbox") && LISTBOX_KEYS.includes(event.key)) event.preventDefault();
+    else if (target.hasAttribute("data-ci-listbox-trigger") && (event.key === "ArrowDown" || event.key === "ArrowUp")) event.preventDefault();
+});
+
+window.ci.listbox = listbox;
+
 export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };
