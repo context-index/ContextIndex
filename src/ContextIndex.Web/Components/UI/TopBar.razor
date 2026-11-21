@@ -25,7 +25,7 @@
         @Status
         <LanguageSwitch />
         <ThemeToggle />
-        <UserMenu UserName="@UserName" Role="@Role" />
+        <UserMenu UserName="@UserName" Role="@Role" HasNews="HasNews" />
     </div>
 </header>
 
@@ -35,6 +35,8 @@
     [Parameter] public string? Role { get; set; }
     [Parameter] public bool NavCollapsed { get; set; }
     [Parameter] public bool DrawerOpen { get; set; }
+    /// <summary>The release notes of the installed version are not opened yet (a dot on the user menu).</summary>
+    [Parameter] public bool HasNews { get; set; }
     [Parameter] public EventCallback OnToggleCollapse { get; set; }
     [Parameter] public EventCallback OnOpenDrawer { get; set; }
     /// <summary>Live status controls before the language switch (resource indicator, notifications).</summary>

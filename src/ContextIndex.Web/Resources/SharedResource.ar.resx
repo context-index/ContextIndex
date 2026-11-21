@@ -3533,4 +3533,56 @@
   <data name="ChatConsentOpenProjects" xml:space="preserve"><value>فتح المشاريع</value></data>
   <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>الإجابة دون المشاريع</value></data>
   <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>طلب الوصول هذا غير موجود أو تمت الإجابة عنه بالفعل.</value></data>
+  <!-- Release notes / What's new (/release-notes) -->
+  <data name="NavReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
+  <data name="UserMenuForWithNews" xml:space="preserve"><value>قائمة الحساب لـ {0}، ملاحظات إصدار جديدة</value></data>
+  <data name="RnTitle" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
+  <data name="RnSubtitle" xml:space="preserve"><value>ما الجديد في ContextIndex، إصدارًا بعد إصدار.</value></data>
+  <data name="RnYouAreOn" xml:space="preserve"><value>أنت تستخدم {0}</value></data>
+  <data name="RnInstalledHint" xml:space="preserve"><value>ملاحظات كل الإصدارات حتى الإصدار المثبَّت هنا. إنها جزء من هذا البناء: لا يُنزَّل أي شيء.</value></data>
+  <data name="RnInstalledHintDevelopment" xml:space="preserve"><value>بناء تطوير: يعرض «قيد التطوير» ما تغيّر منذ آخر إصدار. الملاحظات جزء من هذا البناء: لا يُنزَّل أي شيء.</value></data>
+  <data name="RnNewerAvailable" xml:space="preserve"><value>يتوفر إصدار أحدث: v{0}. ملاحظاته وخطوات الترقية موجودة في صفحة التحديثات.</value></data>
+  <data name="RnOpenUpdates" xml:space="preserve"><value>فتح التحديثات</value></data>
+  <data name="RnEnglishOnly" xml:space="preserve"><value>ملاحظات الإصدار مكتوبة باللغة الإنجليزية.</value></data>
+  <data name="RnEmptyTitle" xml:space="preserve"><value>لا توجد ملاحظات إصدار</value></data>
+  <data name="RnEmptyText" xml:space="preserve"><value>لا توجد بعد ملاحظات لإصدار هذا البناء.</value></data>
+  <data name="RnNotEmbedded" xml:space="preserve"><value>لا يتضمن هذا البناء ملاحظات الإصدار.</value></data>
+  <data name="RnSearchLabel" xml:space="preserve"><value>البحث في ملاحظات الإصدار</value></data>
+  <data name="RnSearchPlaceholder" xml:space="preserve"><value>ابحث في ملاحظات الإصدار…</value></data>
+  <data name="RnFilterLabel" xml:space="preserve"><value>التصفية حسب القسم</value></data>
+  <data name="RnMatchCount" xml:space="preserve"><value>الإدخالات المطابقة: {0} (الإصدارات: {1})</value></data>
+  <data name="RnClearFilters" xml:space="preserve"><value>مسح البحث وعوامل التصفية</value></data>
+  <data name="RnNoMatchTitle" xml:space="preserve"><value>لا توجد إدخالات مطابقة</value></data>
+  <data name="RnNoMatchText" xml:space="preserve"><value>جرّب كلمات أخرى أو قسمًا آخر.</value></data>
+  <data name="RnInDevelopment" xml:space="preserve"><value>قيد التطوير</value></data>
+  <data name="RnThisVersion" xml:space="preserve"><value>مثبَّت هنا</value></data>
+  <data name="RnNotReleased" xml:space="preserve"><value>لم يُصدَر بعد</value></data>
+  <data name="RnNoDate" xml:space="preserve"><value>بدون تاريخ</value></data>
+  <data name="RnSectionHighlights" xml:space="preserve"><value>أبرز الجديد</value></data>
+  <data name="RnAllChanges" xml:space="preserve"><value>كل التغييرات ({0})</value></data>
+  <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
+  <data name="RnKindDevelopment" xml:space="preserve"><value>تطوير</value></data>
+  <data name="RnKindStable" xml:space="preserve"><value>مستقر</value></data>
+  <data name="RnKindBeta" xml:space="preserve"><value>بيتا</value></data>
+  <data name="RnKindRc" xml:space="preserve"><value>مرشَّح للإصدار</value></data>
+  <data name="RnKindPrerelease" xml:space="preserve"><value>إصدار تجريبي</value></data>
+  <data name="RnSectionAdded" xml:space="preserve"><value>إضافات</value></data>
+  <data name="RnSectionChanged" xml:space="preserve"><value>تغييرات</value></data>
+  <data name="RnSectionDeprecated" xml:space="preserve"><value>مُهمَل</value></data>
+  <data name="RnSectionRemoved" xml:space="preserve"><value>أُزيل</value></data>
+  <data name="RnSectionFixed" xml:space="preserve"><value>إصلاحات</value></data>
+  <data name="RnSectionSecurity" xml:space="preserve"><value>الأمان</value></data>
+  <data name="RnSectionOther" xml:space="preserve"><value>تغييرات أخرى</value></data>
+  <data name="RnBadgeNew" xml:space="preserve"><value>جديد</value></data>
+  <data name="RnBadgeImproved" xml:space="preserve"><value>تحسين</value></data>
+  <data name="RnBadgeDeprecated" xml:space="preserve"><value>سيُزال لاحقًا</value></data>
+  <data name="RnBadgeRemoved" xml:space="preserve"><value>لم يعد متاحًا</value></data>
+  <data name="RnBadgeFix" xml:space="preserve"><value>إصلاح خلل</value></data>
+  <data name="RnBadgeSecurity" xml:space="preserve"><value>أمان</value></data>
+  <data name="RnNoticeTitle" xml:space="preserve"><value>تم تحديث ContextIndex إلى {0}</value></data>
+  <data name="RnNoticeOpen" xml:space="preserve"><value>اطّلع على الجديد</value></data>
+  <data name="RnNoticeDismiss" xml:space="preserve"><value>إغلاق إشعار التحديث</value></data>
+  <data name="RnVersionLinkTitle" xml:space="preserve"><value>ملاحظات هذا الإصدار</value></data>
+  <data name="RnVersionLinkLabel" xml:space="preserve"><value>الإصدار {0}، فتح ملاحظات الإصدار</value></data>
+  <data name="RnInstalledNotesLink" xml:space="preserve"><value>ملاحظات الإصدار المثبَّت</value></data>
 </root>

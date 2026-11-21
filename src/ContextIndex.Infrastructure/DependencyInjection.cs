@@ -153,6 +153,8 @@ public static class DependencyInjection
         services.AddSingleton<Updates.UpdateService>();
         services.AddSingleton<Updates.UpdateDownloadService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<Updates.UpdateCheckBackgroundService>();
+        // Which release notes each user has seen (the in-app "What's new"; no network).
+        services.AddScoped<ReleaseNotes.IReleaseNotesSeenStore, ReleaseNotes.ReleaseNotesSeenStore>();
 
         // Git and source connectors (built-in + approved plugins)
         services.AddSingleton<GitClient>();

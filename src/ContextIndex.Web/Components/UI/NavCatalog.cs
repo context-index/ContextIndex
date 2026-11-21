@@ -33,6 +33,7 @@ public static class NavCatalog
             new("NavGraphExplorer", "/graph", Icons.Graph),
             new("NavChat", "/chat", Icons.Assistant),
             new("NavSupport", "/support", Icons.Heart),
+            new("NavReleaseNotes", "/release-notes", Icons.Megaphone),
         ]),
         new("NavOperations",
         [

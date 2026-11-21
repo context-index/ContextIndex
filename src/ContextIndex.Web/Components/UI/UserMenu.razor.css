@@ -1,3 +1,10 @@
 .ci-user-head { display: flex; flex-direction: column; gap: 2px; }
 .ci-user-name { color: var(--ci-text-strong); font-weight: 600; font-size: var(--ci-text-md); overflow-wrap: anywhere; }
 .ci-user-role { font-size: 12px; color: var(--ci-text-muted); }
+.ci-user-avatar { position: relative; display: inline-flex; }
+/* Unseen release notes: a small dot on the avatar (the menu button's name says it too; never color alone: "New" in the menu). */
+.ci-user-dot {
+    position: absolute; top: -1px; inset-inline-end: -1px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--ci-accent); border: 2px solid var(--ci-bg);
+}
+.ci-user-menu-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ci-space-2); }

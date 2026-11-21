@@ -10,6 +10,7 @@
 @inject ContextIndexOptions Options
 @inject PageVisibility Visibility
 @inject ContextIndex.Infrastructure.Updates.UpdateService Updates
+@inject ContextIndex.Web.ReleaseNotes.WhatsNewState WhatsNew
 
 <AuthorizeView>
     <Authorized>
@@ -28,7 +29,8 @@
                             <div class="ci-instance-meta">
                                 <span>@L["McpStdioAvailable"]</span>
                                 <span>@(Options.RemoteMcp.Enabled ? (Options.OAuth.Enabled ? L["McpHttpOAuth"] : L["McpHttpKeys"]) : L["McpHttpOff"])</span>
-                                <span class="ci-mono" data-testid="instance-version" title="@L["Version"]">@ContextIndex.Core.Versioning.ProductInfo.Current.Version</span>
+                                <a href="/release-notes" class="ci-mono ci-instance-version" data-testid="instance-version" title="@L["RnVersionLinkTitle"]"
+                                   aria-label="@L["RnVersionLinkLabel", ContextIndex.Core.Versioning.ProductInfo.Current.Version]">@ContextIndex.Core.Versioning.ProductInfo.Current.Version</a>
                             </div>
                         </div>
                     </Footer>
@@ -36,6 +38,7 @@
             </Sidebar>
             <TopBar>
                 <TopBar Crumbs="Crumbs" UserName="@(context.User.Identity?.Name ?? "")" Role="@RoleOf(context.User)" NavCollapsed="navCollapsed" DrawerOpen="drawerOpen"
+                        HasNews="@WhatsNew.HasUnseen"
                         OnToggleCollapse="() => navCollapsed = !navCollapsed" OnOpenDrawer="() => drawerOpen = true">
                     <Search><GlobalSearch /></Search>
                     <Status>
@@ -58,7 +61,7 @@
 </AuthorizeView>
 
 <ConfirmHost />
-<ToastHost />
+<ToastHost><WhatsNewNotice /></ToastHost>
 
 @* Rendered "true" once the Blazor circuit has taken over the prerendered page (used by end-to-end tests). *@
 <span id="ci-interactive" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")" hidden></span>
@@ -86,6 +89,7 @@
         Progress.Changed += OnProgress;
         Progress.Completed += OnProgressCompleted;
         Updates.Changed += OnUpdatesChanged;
+        WhatsNew.Changed += OnWhatsNewChanged;
         UpdateBadges();
     }
 
@@ -122,7 +126,10 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && RendererInfo.IsInteractive) await Visibility.StartAsync();
+        if (!firstRender || !RendererInfo.IsInteractive) return;
+        await Visibility.StartAsync();
+        // The "What's new" indicator: one read of the user's release notes state per circuit (no network).
+        await WhatsNew.LoadAsync(CancellationToken.None);
     }
 
     private void UpdateBadges()
@@ -131,6 +138,8 @@
         badges = running > 0 ? new Dictionary<string, string> { ["/indexing"] = L["RunningCount", running] } : [];
         // Cached result of the last update check (no network); the entry is only rendered for administrators.
         if (Updates.Cached is { UpdateAvailable: true }) badges["/admin/updates"] = L["UpdBadge"];
+        // Release notes of the installed version not opened yet (after an upgrade).
+        if (WhatsNew.HasUnseen) badges["/release-notes"] = L["UpdBadge"];
     }
 
     private void OnProgress(IndexProgress _) => InvokeAsync(() =>
@@ -160,6 +169,12 @@
         StateHasChanged();
     });
 
+    private void OnWhatsNewChanged() => InvokeAsync(() =>
+    {
+        UpdateBadges();
+        StateHasChanged();
+    });
+
     public void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
@@ -167,5 +182,6 @@
         Progress.Changed -= OnProgress;
         Progress.Completed -= OnProgressCompleted;
         Updates.Changed -= OnUpdatesChanged;
+        WhatsNew.Changed -= OnWhatsNewChanged;
     }
 }

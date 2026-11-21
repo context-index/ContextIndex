@@ -1,7 +1,16 @@
 @inject IStringLocalizer<SharedResource> L
-@* Signed-in user: profile, API keys and sign-out (POST with an antiforgery token). *@
-<Menu AriaLabel="@L["UserMenuFor", UserName]" Title="@UserName" TestId="user-menu" TriggerClass="ci-user-trigger">
-    <Trigger><Avatar Name="@UserName" Size="40" /></Trigger>
+@* Signed-in user: profile, API keys, release notes ("What's new", with a dot after an upgrade) and sign-out (POST with an
+   antiforgery token). *@
+<Menu AriaLabel="@(HasNews ? L["UserMenuForWithNews", UserName] : L["UserMenuFor", UserName])" Title="@UserName" TestId="user-menu" TriggerClass="ci-user-trigger">
+    <Trigger>
+        <span class="ci-user-avatar">
+            <Avatar Name="@UserName" Size="40" />
+            @if (HasNews)
+            {
+                <span class="ci-user-dot" aria-hidden="true" data-testid="whatsnew-dot"></span>
+            }
+        </span>
+    </Trigger>
     <Header>
         <div class="ci-user-head">
             <span class="ci-user-name">@UserName</span>
@@ -14,6 +23,15 @@
     <ChildContent>
         <MenuItem Href="/account/profile" Icon="@Icons.User">@L["Profile"]</MenuItem>
         <MenuItem Href="/account/api-keys" Icon="@Icons.Key">@L["ApiKeys"]</MenuItem>
+        <MenuItem Href="/release-notes" Icon="@Icons.Megaphone" data-testid="menu-release-notes">
+            <span class="ci-user-menu-label">
+                <span>@L["NavReleaseNotes"]</span>
+                @if (HasNews)
+                {
+                    <Badge Tone="Tone.Accent" data-testid="whatsnew-badge">@L["UpdBadge"]</Badge>
+                }
+            </span>
+        </MenuItem>
         <MenuItem Type="submit" Icon="@Icons.Logout" form="ci-logout-form">@L["SignOut"]</MenuItem>
     </ChildContent>
 </Menu>
@@ -25,4 +43,6 @@
 @code {
     [Parameter, EditorRequired] public string UserName { get; set; } = "";
     [Parameter] public string? Role { get; set; }
+    /// <summary>The release notes of the installed version are not opened yet: a dot on the avatar and "New" at the menu entry.</summary>
+    [Parameter] public bool HasNews { get; set; }
 }

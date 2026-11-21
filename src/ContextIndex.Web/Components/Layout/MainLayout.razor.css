@@ -3,3 +3,6 @@
 .ci-instance-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ci-text-dim); flex: none; }
 .ci-instance-dot-on { background: var(--ci-accent); }
 .ci-instance-meta { display: flex; flex-direction: column; font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); line-height: 1.6; }
+/* The version opens the release notes (About → What's new). */
+.ci-instance-version { align-self: flex-start; color: inherit; text-decoration: underline; text-decoration-color: var(--ci-border-strong); text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ci-instance-version:hover { color: var(--ci-text-strong); text-decoration-color: currentColor; }

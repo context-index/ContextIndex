@@ -131,7 +131,8 @@ Tags are the approval of a release: the release workflow accepts only tags on co
 1. Make sure `main` is green.
 2. Move the `## [Unreleased]` entries of `CHANGELOG.md` into `## [X.Y.Z] - YYYY-MM-DD` (the workflow publishes exactly this section and
    fails without it; for a prerelease the heading carries the full version, e.g. `## [0.9.0-beta.1] - YYYY-MM-DD`). Note migrations
-   and manual upgrade steps prominently.
+   and manual upgrade steps prominently, and review the `### Highlights` (first, plain language; see
+   [Release notes and highlights](#release-notes-and-highlights)).
 3. Merge that change to `main` through a pull request, then tag the merge commit:
    `git tag -a vX.Y.Z -m "ContextIndex X.Y.Z" && git push origin vX.Y.Z`.
 4. Wait for the dry-run part of `release.yml`; review the scan, approve the `release` environment deployment.
@@ -142,6 +143,37 @@ Prereleases: tag `vX.Y.Z-beta.N` or `vX.Y.Z-rc.N` (any SemVer prerelease is acce
 published as GitHub prereleases (`gh release create --prerelease`, so they never become the repository's *Latest release*) and as image
 tag `X.Y.Z-beta.N` only - the `X.Y` and `latest` image tags move only with stable releases. The update check offers them only to
 installations on the *prerelease* channel ([UPDATES.md](UPDATES.md)).
+
+### Release notes and highlights
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): one `## [X.Y.Z(-PRE)] - YYYY-MM-DD` heading per
+version (`## [Unreleased]` for the work in progress) with `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and
+`### Security` sections of `-` list items. The entries are written for developers and administrators: precise, technical, with
+settings, APIs, migrations and measurements.
+
+Each version may also have a **`### Highlights`** section, placed **first** (directly below the version heading):
+
+- 3 to 10 bullets in plain language for the people who use ContextIndex, not for its developers: what they can do now, what got
+  better for them. No class names, settings keys, endpoints or migrations; one sentence or two each, a short bold lead-in is fine.
+- Only user-visible changes; anything a user would not notice stays in the technical sections only.
+- Inline Markdown only (`**bold**`, `*italics*`, `code`, http(s) links); no HTML, no images (they are not rendered).
+- Keep adding to the `[Unreleased]` highlights while working, like the other sections; when a release is cut they move with the version.
+
+Where the notes appear:
+
+- **GitHub release:** `scripts/release/changelog-notes.sh` publishes the whole section of the version, the highlights included and
+  first, as the body of the release (the release workflow appends the container image and verification lines). The self-test
+  (`scripts/release/self-test.sh`) checks that a section with highlights is accepted and printed with them.
+- **In the app:** *Release notes* (`/release-notes`, for every signed-in user) reads the `CHANGELOG.md` compiled into the web host (an
+  embedded resource of `ContextIndex.Web`, so it works offline): the versions up to the installed one, newest first; a development
+  build shows `[Unreleased]` as *In development*. Highlights are shown first and prominently; the technical sections are behind
+  *All changes*. After an upgrade each user sees a dot on the user menu and a one-time notice until they open the page
+  ([UPDATES.md](UPDATES.md#release-notes-in-the-app)).
+- **Update check:** administrators see the GitHub release body (with its highlights) of newer releases on *Administration → Updates*.
+
+The parser (`ContextIndex.Core.Versioning.ChangelogParser`) is tolerant: unknown `###` headings are shown as written, malformed version
+headings and dates are skipped with a warning in the web host's log; `ChangelogParserTests` checks that the repository's
+`CHANGELOG.md` parses without warnings.
 
 ### First release and the road to 1.0
 
