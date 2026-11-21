@@ -86,8 +86,20 @@ public sealed record ChatRuntimeSettings
             check(value.MaxParallelChats is null or >= 1 and <= MaxParallelLimit, $"Runtime.Models[{model}].MaxParallelChats",
                 ServiceMessages.Format(ServiceMessages.ChatRange, 1, MaxParallelLimit));
             check(value.IdleUnloadMinutes is null or >= 1 and <= 10080, $"Runtime.Models[{model}].IdleUnloadMinutes", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 10080));
+            check(Runtime.ModelDevicePins.IsValid(value.Device), $"Runtime.Models[{model}].Device", ServiceMessages.ChatDevicePinInvalid);
+            check(value.DeviceName is null || (value.DeviceName.Length <= 200 && !value.DeviceName.Any(char.IsControl)), $"Runtime.Models[{model}].Device",
+                ServiceMessages.ChatDevicePinInvalid);
+            check(value.PlacementStrategy is null || Core.Plugins.ModelPlacementApi.IsValidStrategyId(value.PlacementStrategy), $"Runtime.Models[{model}].PlacementStrategy",
+                ServiceMessages.ChatPlacementStrategyInvalid);
+            var placement = value.PlacementSettings;
+            check(placement is null || (placement.Count <= Core.Plugins.ModelPlacementApi.MaxSettingFields
+                                        && placement.All(p => Core.Plugins.ModelPlacementApi.IsValidSettingKey(p.Key) && p.Value is { Length: <= 500 } && !p.Value.Any(char.IsControl))),
+                $"Runtime.Models[{model}].PlacementSettings", ServiceMessages.ChatPlacementSettingsInvalid);
         }
     }
+
+    /// <summary>The model's own device setting: <see cref="Runtime.ModelDevicePins.Cpu"/>, a GPU pin, or null (automatic: the global choice).</summary>
+    public string? DevicePin(string model) => For(model).Device;
 }
 
 /// <summary>Runtime settings of one model; null values use the defaults of <see cref="ChatRuntimeSettings"/>.</summary>
@@ -105,8 +117,21 @@ public sealed record ModelRuntimeOverride
     public bool NeverUnload { get; init; }
     /// <summary>The schedules do not unload this model (its idle timeout still applies).</summary>
     public bool IgnoreSchedules { get; init; }
+    /// <summary>
+    /// Where the model runs: null = automatic (the global GPU choice), <c>cpu</c> = CPU only, <c>gpu:&lt;stable id&gt;</c> = that GPU
+    /// (<see cref="Runtime.ModelDevicePins"/>, <see cref="Runtime.GpuDevice.StableId"/>). A pinned GPU that is missing falls back to automatic
+    /// placement with the reason in the status.
+    /// </summary>
+    public string? Device { get; init; }
+    /// <summary>The pinned GPU's name when it was chosen (shown while the GPU is missing).</summary>
+    public string? DeviceName { get; init; }
+    /// <summary>A placement strategy of a <c>model-placement</c> plugin (its id); null: the built-in automatic placement.</summary>
+    public string? PlacementStrategy { get; init; }
+    /// <summary>The values of the strategy's own settings fields.</summary>
+    public IReadOnlyDictionary<string, string>? PlacementSettings { get; init; }
 
-    public bool IsEmpty => MaxParallelChats is null && AutoLoad is null && IdleUnloadMinutes is null && !NeverUnload && !IgnoreSchedules;
+    public bool IsEmpty => MaxParallelChats is null && AutoLoad is null && IdleUnloadMinutes is null && !NeverUnload && !IgnoreSchedules && Device is null
+                           && PlacementStrategy is null && (PlacementSettings is null || PlacementSettings.Count == 0);
 }
 
 /// <summary>

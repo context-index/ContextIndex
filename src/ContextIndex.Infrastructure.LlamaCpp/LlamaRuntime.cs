@@ -23,8 +23,18 @@ public sealed record LlamaDevice(string Name, string Description, string Type, l
     public bool IsVulkan => Name.StartsWith("Vulkan", StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>How a model is loaded: layers on the GPU (0: CPU only; <see cref="int.MaxValue"/>: all) and the ggml device (null: none).</summary>
-public sealed record LlamaLoadOptions(string Path, int GpuLayers, string? Device);
+/// <summary>
+/// How a model is loaded: layers on the GPU (0: CPU only; <see cref="int.MaxValue"/>: all) and the ggml device (null: none). A layer split
+/// across GPUs (placement plugins) names every ggml device the load may see in <paramref name="SplitDevices"/>, the main one by its position
+/// (<paramref name="MainGpu"/>) and each device's share (<paramref name="TensorSplit"/>, same order); llama.cpp's Vulkan backend supports the
+/// layer split only (no row split).
+/// </summary>
+public sealed record LlamaLoadOptions(string Path, int GpuLayers, string? Device, IReadOnlyList<string>? SplitDevices = null, int MainGpu = 0,
+    IReadOnlyList<float>? TensorSplit = null)
+{
+    /// <summary>The model is split across several GPUs (llama.cpp split mode "layer").</summary>
+    public bool IsSplit => SplitDevices is { Count: > 1 };
+}
 
 /// <summary>Per generation: context length, CPU threads, and whether the GPU computes (offloads the cache and host operations).</summary>
 public sealed record LlamaGenerateOptions(int ContextLength, int Threads, bool Gpu);

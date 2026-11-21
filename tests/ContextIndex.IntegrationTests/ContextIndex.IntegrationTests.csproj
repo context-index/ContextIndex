@@ -31,5 +31,7 @@
   <ItemGroup>
     <None Include="..\..\examples\**\*" LinkBase="examples" CopyToOutputDirectory="PreserveNewest" />
     <None Include="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Plugin sources under TestData are compiled at runtime by the tests (Roslyn), never into the test assembly. -->
+    <Compile Remove="TestData\**\*.cs" />
   </ItemGroup>
 </Project>

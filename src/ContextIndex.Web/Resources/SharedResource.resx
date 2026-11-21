@@ -4187,4 +4187,47 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Looked up the release notes</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Looked up the release notes: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Release notes ({0})</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automatic (global choice)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Automatic (CPU: GPU acceleration is off)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Automatic ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>CPU only</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (not detected)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>The pinned GPU {0} is not detected: the model uses automatic placement until it is back.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>The model always runs on the CPU, also when a GPU is available.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>Pinned by the GPU's identity, not its position: it stays pinned after driver updates. Takes effect at the next load.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>Where this model runs. Automatic follows the GPU setting above.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>Placement</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>Automatic (built in)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (unavailable)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>The placement {0} is not available (plugin missing or disabled): automatic placement is used.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>The plugin reports its license as {0}: automatic placement is used until it is valid.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>Placement plugins can split a model across GPUs or run replicas.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>This model has its own device setting.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>Pinned: CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>Pinned: {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>Placement: {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>Change placement</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>Pinned to {0}, but it cannot be used now: {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>Change device</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>pinned</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>Instances ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} of {1} chats</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % of the questions</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} tokens/s</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>Plugin {0} unavailable: using automatic placement.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>Plugin {0} is not licensed: using automatic placement.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>Plugin {0} failed: using automatic placement.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>Plugin {0} did not answer in time: using automatic placement.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>Plugin {0} returned an invalid placement: using automatic placement.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>The placement of plugin {0} could not be loaded: using automatic placement.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>Placement plugin not used: automatic placement</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>Pinned device not used: automatic placement</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>Pinned to the CPU in the model's settings.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>Choose Automatic, CPU only or a detected GPU.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Unknown placement strategy: choose Automatic or a strategy of an active model-placement plugin.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>The placement settings are invalid: at most 16 values of up to 500 characters with keys of a-z, 0-9, '.', '_' or '-'.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Invalid value: {0}</value></data>
 </root>

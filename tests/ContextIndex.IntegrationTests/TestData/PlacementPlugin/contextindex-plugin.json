@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "test.placement",
+  "name": "Test placement strategies (tests only)",
+  "version": "1.0.0",
+  "description": "A fake layer split and a two-replica strategy for the model-placement tests. Not a product.",
+  "publisher": { "name": "ContextIndex tests" },
+  "license": "MIT",
+  "pluginApiVersion": 1,
+  "pluginApiMinorVersion": 1,
+  "host": { "minVersion": "0.9.0" },
+  "capabilities": [ "model-placement" ],
+  "activation": { "requiresRestart": false }
+}

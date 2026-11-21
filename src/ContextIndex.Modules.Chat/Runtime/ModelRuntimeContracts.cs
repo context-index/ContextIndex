@@ -26,7 +26,41 @@ public interface IResidentModelBackend
 
     /// <summary>The memory the models share: total (physical memory or the container limit) and free.</summary>
     SystemMemory Memory();
+
+    // ---- Placement and instances (plugin API 1.1). The defaults serve backends that run one instance per model on their own choice of device.
+
+    /// <summary>
+    /// The devices a model may be placed on, with the video memory the loaded models reserve on each and what is left (probes the GPU when
+    /// needed; empty when the backend has no GPUs or the GPU is off).
+    /// </summary>
+    Task<IReadOnlyList<DeviceBudget>> DeviceBudgetsAsync(ChatSettings settings, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DeviceBudget>>([]);
+
+    /// <summary>The model's layers, weights and key/value cache of one parallel chat at the configured context (null: unknown).</summary>
+    ModelShape? ShapeOf(ChatModelRef model, ChatSettings settings) => null;
+
+    /// <summary>Estimated memory of one instance on its target (the default ignores the target).</summary>
+    ModelMemoryEstimate? EstimateInstance(ChatModelRef model, ChatSettings settings, int slots, InstanceTarget target) => EstimateMemory(model, settings, slots);
+
+    /// <summary>
+    /// Loads one instance of the model on its target: automatic, the CPU, one GPU, or a layer split (main GPU, split mode layer, tensor split
+    /// ratios, and the devices the load may see). The default loads the only instance with the backend's own device choice.
+    /// </summary>
+    /// <exception cref="ChatModelUnavailableException">The instance could not be loaded (a backend without replicas refuses a second instance).</exception>
+    Task<ModelPlacement> LoadInstanceAsync(ModelInstanceLoad load, CancellationToken cancellationToken) =>
+        load.InstanceId == ModelInstances.Default
+            ? LoadModelAsync(load.Model, load.Settings, load.Slots, cancellationToken)
+            : throw new ChatModelUnavailableException($"This backend runs one instance per model; instance {load.InstanceId} of {load.Model} cannot be loaded.");
+
+    /// <summary>Releases one instance (none of its generations runs).</summary>
+    Task UnloadInstanceAsync(ChatModelRef model, string instanceId) => instanceId == ModelInstances.Default ? UnloadModelAsync(model) : Task.CompletedTask;
+
+    /// <summary>Where the instance runs now, null when it is not loaded.</summary>
+    ModelPlacement? InstancePlacement(ChatModelRef model, string instanceId) => instanceId == ModelInstances.Default ? Placement(model) : null;
 }
+
+/// <summary>One instance to load: the model, its id, the settings, its parallel chats and its target.</summary>
+public sealed record ModelInstanceLoad(ChatModelRef Model, string InstanceId, ChatSettings Settings, int Slots, InstanceTarget Target);
 
 /// <summary>Estimated memory of a model: system memory, video memory, and the share of one parallel chat (cache + buffers).</summary>
 public sealed record ModelMemoryEstimate(long RamBytes, long VramBytes, long SlotBytes, int Slots)
@@ -53,9 +87,26 @@ public sealed record ModelPlacement
     public int Slots { get; init; } = 1;
     /// <summary>Why the GPU is not used (<see cref="GpuFallbackReasons"/>), when it is not.</summary>
     public string? Reason { get; init; }
+    /// <summary>The instance of the model (<see cref="ModelInstances.Default"/> in the core).</summary>
+    public string InstanceId { get; init; } = ModelInstances.Default;
+    /// <summary>The stable id of the GPU (<see cref="GpuDevice.StableId"/>; the main device of a split), null on the CPU.</summary>
+    public string? DeviceId { get; init; }
+    /// <summary>An administrator pinned the model to this device (or to the CPU).</summary>
+    public bool Pinned { get; init; }
+    /// <summary>
+    /// Why the device differs from the one asked for although the model runs (on the GPU or the CPU): a pinned GPU that is missing or failed
+    /// (<see cref="GpuFallbackReasons"/>), with <see cref="NoticeDetail"/>.
+    /// </summary>
+    public string? Notice { get; init; }
+    public string? NoticeDetail { get; init; }
+    /// <summary>A layer split: every device with its share of the layers (empty for one device).</summary>
+    public IReadOnlyList<PlacementShare> Split { get; init; } = [];
 
     public bool UsesGpu => Backend == GpuBackends.Vulkan && LayersOffloaded > 0;
 }
+
+/// <summary>A device's part of a split instance.</summary>
+public sealed record PlacementShare(string DeviceId, string DeviceName, double Ratio, long VramBytes);
 
 /// <summary>States of a model in the shared runtime.</summary>
 public static class ModelRuntimeStates
@@ -93,9 +144,13 @@ public static class ModelRuntimeEventKinds
     public const string UnloadedForRoom = "unloaded-room";
     /// <summary>A question could not be answered: automatic loading is off, or there is no room.</summary>
     public const string Refused = "refused";
+    /// <summary>The model's placement strategy (a plugin's) could not be used: the automatic placement was loaded (<see cref="ModelRuntimeEvent.Detail"/>: why).</summary>
+    public const string PlacementFallback = "placement-fallback";
+    /// <summary>The model's pinned GPU is missing or unusable: the automatic placement was loaded.</summary>
+    public const string DevicePinFallback = "device-pin-fallback";
 
     public static readonly IReadOnlyList<string> All =
-        [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused];
+        [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused, PlacementFallback, DevicePinFallback];
 }
 
 /// <summary>One entry of a model's event log (kept in memory, the most recent first; also written to the application log and the audit log).</summary>
@@ -117,7 +172,37 @@ public sealed record ModelRuntimeEvent
     /// <summary>The model that needed the room (<see cref="ModelRuntimeEventKinds.UnloadedForRoom"/>).</summary>
     public string? ForModel { get; init; }
     public int? LoadMs { get; init; }
+    /// <summary>The instance the event is about (null: the whole model).</summary>
+    public string? InstanceId { get; init; }
 }
+
+/// <summary>The live state of one instance of a model (its own device, slots, memory and events).</summary>
+public sealed record ModelInstanceStatus
+{
+    public required string Id { get; init; }
+    /// <summary><see cref="ModelRuntimeStates"/>.</summary>
+    public required string State { get; init; }
+    public int Running { get; init; }
+    /// <summary>Parallel chats of the instance.</summary>
+    public int MaxParallel { get; init; }
+    /// <summary>Its share of the model's questions (weight of the routing, 0..1).</summary>
+    public double QueueShare { get; init; } = 1;
+    /// <summary>The target of the plan ("automatic", "GPU … (pinned)", "split …").</summary>
+    public string? Target { get; init; }
+    public ModelPlacement? Placement { get; init; }
+    public ModelMemoryEstimate? Memory { get; init; }
+    public DateTimeOffset? LoadedAt { get; init; }
+    public double? TokensPerSecondNow { get; init; }
+    public double? LastTokensPerSecond { get; init; }
+    public int? LastLoadMs { get; init; }
+    public string? LastError { get; init; }
+    /// <summary>Rows a placement plugin adds for this instance.</summary>
+    public IReadOnlyList<PlacementStatusItem> PluginRows { get; init; } = [];
+    public IReadOnlyList<ModelRuntimeEvent> Events { get; init; } = [];
+}
+
+/// <summary>A status row a placement plugin contributes (plain text; the core renders it).</summary>
+public sealed record PlacementStatusItem(string Label, string Value);
 
 /// <summary>The live state of one model in the shared runtime (the "Loaded models" panel and <c>GET /api/v1/admin/chat/runtime</c>).</summary>
 public sealed record ModelRuntimeStatus
@@ -165,6 +250,23 @@ public sealed record ModelRuntimeStatus
     public bool IsDefault { get; init; }
     public string? LastError { get; init; }
     public IReadOnlyList<ModelRuntimeEvent> Events { get; init; } = [];
+    /// <summary>The model's own device setting (<see cref="ModelRuntimeOverride.Device"/>): null (automatic), <c>cpu</c> or <c>gpu:&lt;id&gt;</c>.</summary>
+    public string? DevicePin { get; init; }
+    /// <summary>The pinned GPU's name.</summary>
+    public string? DevicePinName { get; init; }
+    /// <summary>The pinned GPU is missing or unusable: automatic placement is used (the reason and detail).</summary>
+    public DevicePinNotice? PinNotice { get; init; }
+    /// <summary>The placement strategy that made the current plan (<see cref="ResolvedPlacement.CoreStrategyId"/> for the built-in one).</summary>
+    public string? PlacementStrategy { get; init; }
+    public string? PlacementStrategyName { get; init; }
+    /// <summary>The model's chosen strategy could not be used: why ("Plugin X unavailable: using automatic placement").</summary>
+    public PlacementFallback? PlacementFallback { get; init; }
+    /// <summary>The note of the plugin's plan.</summary>
+    public string? PlacementNote { get; init; }
+    /// <summary>The instances of the model (one in the core; several when a placement plugin creates replicas).</summary>
+    public IReadOnlyList<ModelInstanceStatus> Instances { get; init; } = [];
+    /// <summary>Rows a placement plugin adds to the model card.</summary>
+    public IReadOnlyList<PlacementStatusItem> PluginRows { get; init; } = [];
 }
 
 /// <summary>CPU and GPU load of the machine (not attributable to one model: all models run in the ContextIndex process).</summary>

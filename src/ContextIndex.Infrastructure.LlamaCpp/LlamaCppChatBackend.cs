@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Text;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
@@ -126,7 +127,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     {
         var model = store.Find(request.Model.Name)
                     ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelNotInstalled, request.Model));
-        var entry = await AcquireAsync(model, request.Settings, null, stats, cancellationToken);
+        var entry = await AcquireAsync(model, request.Settings, null, stats, cancellationToken, request.InstanceId);
         var stopwatch = Stopwatch.StartNew();
         long firstToken = 0;
         try
@@ -231,13 +232,20 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// The loaded model for a generation (counted as active), loading it when needed: a model loaded with other settings or parallel chats
     /// (<paramref name="slots"/>; null keeps the loaded value) is loaded again only when none of its generations runs.
     /// </summary>
-    private async Task<Entry> AcquireAsync(InstalledChatModel model, ChatSettings settings, int? slots, GenerationStats stats, CancellationToken cancellationToken)
+    /// <remarks>
+    /// <paramref name="instanceId"/>: the instance (replica) of the model; <paramref name="target"/>: where to load it (null keeps the loaded
+    /// target, else automatic).
+    /// </remarks>
+    private async Task<Entry> AcquireAsync(InstalledChatModel model, ChatSettings settings, int? slots, GenerationStats stats, CancellationToken cancellationToken,
+        string instanceId = ModelInstances.Default, InstanceTarget? target = null)
     {
         var key = LoadKey(settings);
-        bool Usable(Entry e) => e.Session.Path == model.FilePath && (e.Active > 0 || (e.SettingsKey == key && (slots is null || slots == e.Slots)));
+        var id = EntryKey(model.Id, instanceId);
+        bool Usable(Entry e) => e.Session.Path == model.FilePath
+                                && (e.Active > 0 || (e.SettingsKey == key && (slots is null || slots == e.Slots) && (target is null || target.Key == e.TargetKey)));
         lock (entries)
         {
-            if (loaded.TryGetValue(model.Id, out var fast) && Usable(fast))
+            if (loaded.TryGetValue(id, out var fast) && Usable(fast))
             {
                 fast.Active++;
                 return fast;
@@ -249,7 +257,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             Entry? existing;
             lock (entries)
             {
-                if (loaded.TryGetValue(model.Id, out existing) && Usable(existing))
+                if (loaded.TryGetValue(id, out existing) && Usable(existing))
                 {
                     existing.Active++;
                     return existing;
@@ -263,17 +271,17 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
                     $"about {Gb(estimate)} of memory needed, {Gb(AvailableMemoryBytes)} available"));
             var stopwatch = Stopwatch.StartNew();
-            var entry = await LoadCoreAsync(model, settings, count, cancellationToken);
+            var entry = await LoadCoreAsync(model, settings, count, target ?? existing?.Target ?? InstanceTarget.Automatic, instanceId, cancellationToken);
             entry.LastLoadMs = lastLoadMs = (int)stopwatch.ElapsedMilliseconds;
             stats.LoadMs = entry.LastLoadMs.Value;
-            logger.LogInformation("Chat model {Model} loaded in {Ms} ms ({Native}; {Backend}{Device}, {Layers} of {Total} layers on the GPU, {Threads} threads, {Slots} parallel{Reason})",
-                model.Id, entry.LastLoadMs, runtime.Native?.Description ?? "native library", entry.Plan?.Backend, entry.DeviceName is null ? "" : " " + entry.DeviceName,
-                entry.Acceleration?.LayersOffloaded, entry.Acceleration?.TotalLayers, entry.Plan?.Threads, count,
-                entry.Plan?.Reason is { } reason ? $"; {reason}: {entry.Plan.Detail}" : "");
+            logger.LogInformation("Chat model {Model} (instance {Instance}, {Target}) loaded in {Ms} ms ({Native}; {Backend}{Device}, {Layers} of {Total} layers on the GPU, {Threads} threads, {Slots} parallel{Reason}{Notice})",
+                model.Id, instanceId, entry.Target.Describe(), entry.LastLoadMs, runtime.Native?.Description ?? "native library", entry.Plan?.Backend,
+                entry.DeviceName is null ? "" : " " + entry.DeviceName, entry.Acceleration?.LayersOffloaded, entry.Acceleration?.TotalLayers, entry.Plan?.Threads, count,
+                entry.Plan?.Reason is { } reason ? $"; {reason}: {entry.Plan.Detail}" : "", entry.Notice is { } notice ? $"; {notice.Detail}" : "");
             lock (entries)
             {
                 entry.Active++;
-                loaded[model.Id] = entry;
+                loaded[id] = entry;
                 primary = entry;
             }
             return entry;
@@ -284,35 +292,79 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
     }
 
+    /// <summary>The key of an instance in <see cref="loaded"/>: the model id for the default instance, <c>id#instance</c> for replicas.</summary>
+    private static string EntryKey(string modelId, string instanceId) => instanceId == ModelInstances.Default ? modelId : modelId + "#" + instanceId;
+
     private void RemoveLocked(Entry entry)
     {
-        loaded.Remove(entry.Model.Id);
+        loaded.Remove(entry.Key);
         if (ReferenceEquals(primary, entry)) primary = loaded.Values.OrderByDescending(e => e.LoadSequence).FirstOrDefault();
     }
 
-    /// <summary>Plans, initializes the native runtime once, loads the model, runs the self-test once per device; any GPU failure loads on the CPU.</summary>
-    private async Task<Entry> LoadCoreAsync(InstalledChatModel model, ChatSettings settings, int slots, CancellationToken cancellationToken)
+    /// <summary>
+    /// Plans, initializes the native runtime once, loads the model on its target, runs the self-test once per device; any GPU failure loads on
+    /// the CPU. A pinned GPU (or a plugin's device) that cannot be used - missing, left out after a failure, not initialized by llama.cpp,
+    /// without memory, failing its load or self-test - falls back to the automatic placement with the reason (<see cref="Entry.Notice"/>).
+    /// A layer split loads on all its GPUs or fails (the shared runtime then loads the automatic placement).
+    /// </summary>
+    private async Task<Entry> LoadCoreAsync(InstalledChatModel model, ChatSettings settings, int slots, InstanceTarget target, string instanceId, CancellationToken cancellationToken)
     {
         // Every parallel chat has its own key/value cache: the GPU must hold the cache of all of them.
         var shape = WithSlots(Shape(model, settings.ContextLength), slots);
-        var (next, probed) = await PlanAsync(settings, shape, cancellationToken);
+        if (target.IsSplit) return await LoadSplitAsync(model, settings, slots, target, instanceId, shape, cancellationToken);
+        var choice = target.Choice;
+        var wanted = choice?.Device;
+        (string Reason, string Detail)? notice = null;
+        var excluded = new HashSet<string>(StringComparer.Ordinal);
+        var (next, probed) = await PlanAsync(settings, shape, choice, excluded, model.Id, cancellationToken);
+        if (wanted is not null && !(next.UsesGpu && next.Device?.StableId == wanted.StableId))
+        {
+            notice = (next.Reason ?? GpuFallbackReasons.DeviceMissing, PinDetail(wanted, next));
+            excluded.Add(wanted.StableId);
+            (next, probed) = await PlanAsync(settings, shape, null, excluded, model.Id, cancellationToken);
+        }
+        var native = EnsureNative(model, next, probed);
+        var attempt = await TryGpuAsync(model, settings, shape, next, probed, native, cancellationToken);
+        if (wanted is not null && notice is null && attempt.Session is null)
+        {
+            // The pinned GPU failed after planning (llama.cpp did not initialize it, its load or self-test failed): automatic placement instead.
+            notice = (attempt.Plan.Reason ?? GpuFallbackReasons.LoadFailed, PinDetail(wanted, attempt.Plan));
+            excluded.Add(wanted.StableId);
+            (next, probed) = await PlanAsync(settings, shape, null, excluded, model.Id, cancellationToken);
+            attempt = await TryGpuAsync(model, settings, shape, next, probed, native, cancellationToken);
+        }
+        var session = attempt.Session ?? await LoadOnCpuAsync(model, cancellationToken);
+        var entry = new Entry
+        {
+            Model = model, InstanceId = instanceId, Target = target, Session = session, SettingsKey = LoadKey(settings), Slots = slots, LoadedAt = DateTimeOffset.UtcNow,
+            LastUsed = DateTimeOffset.UtcNow, SelfTest = attempt.SelfTest, FreeBeforeLoad = attempt.Target is null ? null : attempt.FreeBeforeLoad,
+            LoadSequence = Interlocked.Increment(ref loadSequence), ContextLength = settings.ContextLength, Notice = notice,
+        };
+        Apply(entry, attempt.Plan, settings, session, attempt.Target, native, attempt.Free);
+        return entry;
+    }
+
+    private static string PinDetail(GpuDevice wanted, GpuPlan plan) =>
+        $"The pinned GPU '{wanted.Name}' could not be used ({plan.Reason ?? "unknown"}{(plan.Detail is { Length: > 0 } detail ? ": " + detail : "")}); automatic placement is used.";
+
+    /// <summary>The native runtime of the process (initialized once: the Vulkan build whenever a usable GPU exists).</summary>
+    private LlamaNativeInfo EnsureNative(InstalledChatModel model, GpuPlan next, GpuProbeResult? probed)
+    {
         NativeRuntimeTouched = true;
-        LlamaNativeInfo native;
         try
         {
-            if (runtime.Native is { } existing) native = existing;
-            else
-            {
-                // The Vulkan build is chosen whenever a usable GPU exists (even if this model does not fit), so that later models can use it
-                // without a restart; every usable GPU is made visible, the device is chosen per load.
-                var usable = next.Reason is GpuFallbackReasons.Off or GpuFallbackReasons.NoBackend or GpuFallbackReasons.PreviousAttemptFailed or GpuFallbackReasons.DeviceLost
-                    ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).Select(d => d.Index).ToList() ?? [];
-                var preferVulkan = usable.Count > 0;
-                if (preferVulkan) guard.Begin("native");
-                try { native = runtime.Initialize(preferVulkan, usable, logger); }
-                finally { if (preferVulkan) guard.Complete(); }
-                if (preferVulkan && !native.Vulkan) logger.LogWarning("The Vulkan build of llama.cpp could not be loaded; the CPU build is used ({Native})", native.Description);
-            }
+            if (runtime.Native is { } existing) return existing;
+            // The Vulkan build is chosen whenever a usable GPU exists (even if this model does not fit), so that later models can use it
+            // without a restart; every usable GPU is made visible, the device is chosen per load.
+            var usable = next.Reason is GpuFallbackReasons.Off or GpuFallbackReasons.NoBackend or GpuFallbackReasons.PreviousAttemptFailed or GpuFallbackReasons.DeviceLost
+                ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).Select(d => d.Index).ToList() ?? [];
+            var preferVulkan = usable.Count > 0;
+            LlamaNativeInfo native;
+            if (preferVulkan) guard.Begin("native");
+            try { native = runtime.Initialize(preferVulkan, usable, logger); }
+            finally { if (preferVulkan) guard.Complete(); }
+            if (preferVulkan && !native.Vulkan) logger.LogWarning("The Vulkan build of llama.cpp could not be loaded; the CPU build is used ({Native})", native.Description);
+            return native;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -320,7 +372,12 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             logger.LogError(ex, "Loading the native llama.cpp runtime failed");
             throw Unavailable(model, ex);
         }
+    }
 
+    /// <summary>The GPU part of a load: the ggml device, the refined plan, the load and the self-test; a failure returns no session and the CPU plan with the reason.</summary>
+    private async Task<GpuAttempt> TryGpuAsync(InstalledChatModel model, ChatSettings settings, ModelShape shape, GpuPlan next, GpuProbeResult? probed, LlamaNativeInfo native,
+        CancellationToken cancellationToken)
+    {
         LlamaDevice? target = null;
         long? free = null;
         if (next.UsesGpu)
@@ -337,7 +394,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 if (settings.GpuLayers == 0 && free > 0)
                 {
                     // ggml's own budget of the device (after its initialization) is more accurate than the probe's.
-                    var refined = GpuPlanner.Plan(settings, probed, shape, PhysicalCores(), free, SystemMemoryProvider());
+                    var refined = GpuPlanner.Plan(settings, probed, shape, PhysicalCores(), free, SystemMemoryProvider(), new DeviceChoice(next.Device, Pinned: false));
                     next = refined.UsesGpu ? refined with { Device = next.Device, Reason = next.Reason ?? refined.Reason, Detail = next.Detail ?? refined.Detail } : refined;
                     if (!next.UsesGpu) target = null;
                 }
@@ -346,7 +403,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
 
         GpuSelfTest? selfTest = null;
         var freeBeforeLoad = target is null ? null : (long?)LiveFree(target);
-        ILlamaModel session;
+        ILlamaModel? session = null;
         if (next.UsesGpu && target is not null)
         {
             var key = GpuSelfTestStore.Key(next.Device!, next.AllLayers);
@@ -356,7 +413,6 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 selfTest = known;
                 next = Cpu(next, settings, known.Reason ?? GpuFallbackReasons.SelfTestFailed, known.Detail);
                 target = null;
-                session = await LoadOnCpuAsync(model, cancellationToken);
             }
             else
             {
@@ -397,18 +453,69 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                         target = null;
                     }
                 }
-                session = onGpu ?? await LoadOnCpuAsync(model, cancellationToken);
+                session = onGpu;
             }
         }
-        else session = await LoadOnCpuAsync(model, cancellationToken);
+        return new GpuAttempt(session, next, target, selfTest, free, freeBeforeLoad);
+    }
 
+    private sealed record GpuAttempt(ILlamaModel? Session, GpuPlan Plan, LlamaDevice? Target, GpuSelfTest? SelfTest, long? Free, long? FreeBeforeLoad);
+
+    /// <summary>
+    /// A layer split across GPUs (placement plugins only): every share's GPU must be offered by llama.cpp's Vulkan backend; the model is loaded
+    /// with split mode "layer", the main GPU and the tensor split ratios, seeing only these devices. There is no self-test and no partial
+    /// fallback: a failure throws, and the shared runtime loads the automatic placement instead. Vulkan has no peer-to-peer transfers - data
+    /// between the GPUs goes through host memory - so a split only pays off when the model does not fit one GPU.
+    /// </summary>
+    private async Task<Entry> LoadSplitAsync(InstalledChatModel model, ChatSettings settings, int slots, InstanceTarget target, string instanceId, ModelShape shape,
+        CancellationToken cancellationToken)
+    {
+        if (ShortCircuit(settings) is { } reason)
+            throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
+                $"a split across GPUs needs the GPU ({reason.Reason}{(reason.Detail is null ? "" : ": " + reason.Detail)})"));
+        var probed = WithoutBlocked(await ProbeGuardedAsync(false, cancellationToken), settings);
+        var plan = new GpuPlan
+        {
+            Backend = GpuBackends.Vulkan, Device = target.Main, GpuLayers = shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue, TotalLayers = shape.Layers, AllLayers = true,
+            EstimatedGpuBytes = shape.AllBytes + GpuPlanner.ComputeBytes * target.Shares.Count, Threads = GpuPlanner.Threads(settings.Threads, PhysicalCores(), true),
+        };
+        var native = EnsureNative(model, plan, probed);
+        if (!native.Vulkan)
+            throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
+                $"a split across GPUs needs the Vulkan build ({native.Description})"));
+        var parts = new List<SplitPart>();
+        foreach (var share in target.Shares)
+        {
+            if (selfTests.Blocked(share.Device) is { } blocked)
+                throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref, $"{share.Device.Name}: {blocked.Detail ?? blocked.Reason}"));
+            var device = MapDevice(native, share.Device)
+                         ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
+                             $"llama.cpp's Vulkan backend did not initialize {share.Device.Name}"));
+            parts.Add(new SplitPart(share.Device, share.Ratio, device));
+        }
+        var main = Math.Max(0, parts.FindIndex(p => p.Device.StableId == target.Main?.StableId));
+        ILlamaModel session;
+        guard.Begin("load");
+        try
+        {
+            session = await runtime.LoadAsync(new LlamaLoadOptions(model.FilePath, plan.GpuLayers, parts[main].Ggml.Name, parts.Select(p => p.Ggml.Name).ToList(), main,
+                parts.Select(p => (float)p.Ratio).ToList()), logger, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Loading {Model} split across {Devices} failed", model.Id, string.Join(", ", parts.Select(p => p.Device.Name)));
+            throw Unavailable(model, ex);
+        }
+        finally
+        {
+            guard.Complete();
+        }
         var entry = new Entry
         {
-            Model = model, Session = session, SettingsKey = LoadKey(settings), Slots = slots, LoadedAt = DateTimeOffset.UtcNow, LastUsed = DateTimeOffset.UtcNow,
-            SelfTest = selfTest, FreeBeforeLoad = target is null ? null : freeBeforeLoad, LoadSequence = Interlocked.Increment(ref loadSequence),
-            ContextLength = settings.ContextLength,
+            Model = model, InstanceId = instanceId, Target = target, Session = session, SettingsKey = LoadKey(settings), Slots = slots, LoadedAt = DateTimeOffset.UtcNow,
+            LastUsed = DateTimeOffset.UtcNow, LoadSequence = Interlocked.Increment(ref loadSequence), ContextLength = settings.ContextLength, Split = parts,
         };
-        Apply(entry, next, settings, session, target, native, free);
+        Apply(entry, plan, settings, session, parts[main].Ggml, native, null);
         return entry;
     }
 
@@ -426,9 +533,73 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     private long PendingGpuBytes(string device)
     {
         lock (entries)
-            return loaded.Values.Where(e => e.Plan is { UsesGpu: true } && string.Equals(e.DeviceName, device, StringComparison.OrdinalIgnoreCase))
-                .Sum(e => Math.Max(0, e.Plan!.EstimatedGpuBytes - (e.VramAtLoad ?? 0)));
+            return loaded.Values.Where(e => e.Plan is { UsesGpu: true } && e.Split.Count == 0 && string.Equals(e.DeviceName, device, StringComparison.OrdinalIgnoreCase))
+                       .Sum(e => Math.Max(0, e.Plan!.EstimatedGpuBytes - (e.VramAtLoad ?? 0)))
+                   + loaded.Values.Where(e => e.Plan is { UsesGpu: true }).SelectMany(e => e.Split.Select(p => (Entry: e, Part: p)))
+                       .Where(x => string.Equals(x.Part.Ggml.Description, device, StringComparison.OrdinalIgnoreCase))
+                       .Sum(x => (long)(x.Entry.Plan!.EstimatedGpuBytes * x.Part.Ratio));
     }
+
+    /// <summary>
+    /// Video memory the loaded models reserve per device (stable id): their planned bytes (weights, caches of all parallel chats, buffers),
+    /// split by ratio for splits. Only loads after <paramref name="since"/> count (the probe's free memory already contains older ones);
+    /// <paramref name="exceptModel"/>'s own instances are left out (a reload replaces them).
+    /// </summary>
+    private Dictionary<string, long> Reserved(string? exceptModel, DateTimeOffset since)
+    {
+        var reserved = new Dictionary<string, long>(StringComparer.Ordinal);
+        lock (entries)
+        {
+            foreach (var e in loaded.Values.Where(e => e.Plan is { UsesGpu: true } && e.Model.Id != exceptModel && e.LoadedAt >= since))
+            {
+                var bytes = Math.Max(e.VramAtLoad ?? 0, e.Plan!.EstimatedGpuBytes);
+                if (e.Split.Count > 0)
+                    foreach (var part in e.Split) reserved[part.Device.StableId] = reserved.GetValueOrDefault(part.Device.StableId) + (long)(bytes * part.Ratio);
+                else if (e.Plan.Device is { } device) reserved[device.StableId] = reserved.GetValueOrDefault(device.StableId) + bytes;
+            }
+        }
+        return reserved;
+    }
+
+    /// <summary>The probe with each device's free memory reduced by what the loaded models reserve there: several models share a GPU's budget.</summary>
+    private GpuProbeResult Adjusted(GpuProbeResult result, string? exceptModel, IReadOnlySet<string>? excluded = null)
+    {
+        var reserved = Reserved(exceptModel, result.At);
+        if (reserved.Count == 0 && (excluded is null || excluded.Count == 0)) return result;
+        var devices = result.Devices.Where(d => excluded is null || !excluded.Contains(d.StableId))
+            .Select(d => reserved.TryGetValue(d.StableId, out var bytes) && bytes > 0 ? d with { FreeMemoryBytes = Math.Max(0, GpuPlanner.Free(d) - bytes) } : d).ToList();
+        return result with { Devices = devices };
+    }
+
+    /// <summary>
+    /// The devices for the placement: each probed GPU with what the loaded models reserve on it and what is left; unusable when llama.cpp
+    /// cannot run it, it failed before (until Retry GPU) or the Vulkan backend did not initialize it.
+    /// </summary>
+    public async Task<IReadOnlyList<DeviceBudget>> DeviceBudgetsAsync(ChatSettings settings, CancellationToken cancellationToken)
+    {
+        if (settings.GpuAcceleration == GpuAccelerationModes.Off || !runtime.VulkanBuildAvailable) return [];
+        if (ShortCircuit(settings) is { } blocked)
+            return probe.Last is { } last
+                ? last.Devices.Select(d => new DeviceBudget(d, 0, GpuPlanner.Free(d), false, blocked.Detail ?? blocked.Reason, blocked.Reason)).ToList()
+                : [];
+        var result = await ProbeGuardedAsync(false, cancellationToken);
+        var reserved = Reserved(null, result.At);
+        var native = runtime.Native;
+        return result.Devices.Select(d =>
+        {
+            var bytes = reserved.GetValueOrDefault(d.StableId);
+            var failed = selfTests.Blocked(d);
+            var reason = !d.Supported ? GpuFallbackReasons.NoDevice
+                : failed is not null ? failed.Reason ?? GpuFallbackReasons.LoadFailed
+                : native is { Vulkan: true } && MapDevice(native, d) is null ? GpuFallbackReasons.DeviceInitFailed : null;
+            var note = !d.Supported ? $"{d.Name} cannot run llama.cpp's Vulkan backend (it needs Vulkan 1.2 or later and a real GPU)."
+                : failed is not null ? failed.Detail
+                : reason == GpuFallbackReasons.DeviceInitFailed ? $"llama.cpp's Vulkan backend did not initialize {d.Name}." : null;
+            return new DeviceBudget(d, bytes, Math.Max(0, GpuPlanner.Free(d) - bytes), reason is null, note, reason);
+        }).ToList();
+    }
+
+    public ModelShape? ShapeOf(ChatModelRef model, ChatSettings settings) => store.Find(model.Name) is { } installed ? Shape(installed, settings.ContextLength) : null;
 
     private static ModelShape WithSlots(ModelShape shape, int slots) => slots <= 1 ? shape : shape with { KeyValueCacheBytes = shape.KeyValueCacheBytes * slots };
 
@@ -536,16 +707,22 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     }
 
     /// <summary>The plan before loading: the short-circuit reasons, otherwise the GPU is probed (guarded) and <see cref="GpuPlanner"/> decides.</summary>
-    private async Task<(GpuPlan Plan, GpuProbeResult? Probe)> PlanAsync(ChatSettings settings, ModelShape shape, CancellationToken cancellationToken)
+    /// <remarks>
+    /// <paramref name="choice"/>: the model's own device (pinned or planned); <paramref name="excluded"/>: devices left out of this plan (a pinned
+    /// GPU that failed); <paramref name="model"/>: its own loaded instances do not count against the devices' free memory. The returned probe
+    /// keeps every usable device (the native runtime makes them visible once per process).
+    /// </remarks>
+    private async Task<(GpuPlan Plan, GpuProbeResult? Probe)> PlanAsync(ChatSettings settings, ModelShape shape, DeviceChoice? choice, IReadOnlySet<string> excluded,
+        string? model, CancellationToken cancellationToken)
     {
-        if (ShortCircuit(settings) is { } reason)
-            return (new GpuPlan
-            {
-                Backend = GpuBackends.Cpu, TotalLayers = shape.Layers, Threads = GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), Reason = reason.Reason,
-                Detail = reason.Detail,
-            }, null);
-        var result = WithoutBlocked(await ProbeGuardedAsync(false, cancellationToken), settings);
-        return (Remembered(GpuPlanner.Plan(settings, result, shape, PhysicalCores(), system: SystemMemoryProvider()), settings), result);
+        GpuPlan Cpu(string reason, string? detail) => new()
+        {
+            Backend = GpuBackends.Cpu, TotalLayers = shape.Layers, Threads = GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), Reason = reason, Detail = detail,
+        };
+        if (choice is { CpuOnly: true }) return (Cpu(GpuFallbackReasons.PinnedCpu, "Pinned to the CPU."), null);
+        if (ShortCircuit(settings) is { } reason) return (Cpu(reason.Reason, reason.Detail), null);
+        var result = WithoutBlocked(await ProbeGuardedAsync(false, cancellationToken), settings, choice?.Device);
+        return (Remembered(GpuPlanner.Plan(settings, Adjusted(result, model, excluded), shape, PhysicalCores(), system: SystemMemoryProvider(), choice: choice), settings), result);
     }
 
     /// <summary>A plan for a device that failed before (explicitly chosen) keeps the CPU with the remembered reason.</summary>
@@ -559,12 +736,13 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// the devices llama.cpp may see (a driver that cannot create the device must not be touched again); an explicitly chosen one stays, so
     /// that its remembered reason is shown.
     /// </summary>
-    private GpuProbeResult WithoutBlocked(GpuProbeResult result, ChatSettings settings)
+    private GpuProbeResult WithoutBlocked(GpuProbeResult result, ChatSettings settings, GpuDevice? pinned = null)
     {
         var blocked = result.Devices.Select(d => (Device: d, Test: selfTests.Blocked(d))).Where(b => b.Test is not null).ToList();
         if (blocked.Count == 0) return result;
         var kept = result.Devices.Where(d => blocked.All(b => b.Device.Index != d.Index)
-                                             || string.Equals(d.Name, settings.GpuDevice, StringComparison.OrdinalIgnoreCase)).ToList();
+                                             || string.Equals(d.Name, settings.GpuDevice, StringComparison.OrdinalIgnoreCase)
+                                             || (pinned is not null && d.StableId == pinned.StableId)).ToList();
         return kept.Any(d => d.Supported) ? result with { Devices = kept }
             : result with { Devices = [], Reason = blocked[0].Test!.Reason, Detail = blocked[0].Test!.Detail };
     }
@@ -600,6 +778,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         var layers = session.LayerCount > 0 ? session.LayerCount : next.TotalLayers;
         var total = layers > 0 ? layers + 1 : 0;
         entry.DeviceName = next.UsesGpu ? next.Device?.Name ?? target?.Description : null;
+        entry.DeviceId = next.UsesGpu ? next.Device?.StableId : null;
         long? used = null;
         if (next.UsesGpu && entry.FreeBeforeLoad is { } before && target is not null && runtime.Devices().FirstOrDefault(d => d.Name == target.Name) is { FreeBytes: > 0 } now)
             used = Math.Max(0, before - now.FreeBytes);
@@ -677,26 +856,38 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     public async Task LoadAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken) =>
         await LoadModelAsync(model, settings, settings.Runtime.ParallelChats(model.ToString()), cancellationToken);
 
-    public async Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken)
+    public Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken) =>
+        LoadInstanceAsync(new ModelInstanceLoad(model, ModelInstances.Default, settings, slots, InstanceTarget.Automatic), cancellationToken);
+
+    /// <summary>Loads one instance on its target (automatic, CPU, one GPU or a layer split); replicas are separate loads of the same weights.</summary>
+    public async Task<ModelPlacement> LoadInstanceAsync(ModelInstanceLoad load, CancellationToken cancellationToken)
     {
-        var installed = store.Find(model.Name)
-                        ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelNotInstalled, model));
-        var entry = await AcquireAsync(installed, settings, Math.Max(1, slots), new GenerationStats(), cancellationToken);
+        var installed = store.Find(load.Model.Name)
+                        ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelNotInstalled, load.Model));
+        var entry = await AcquireAsync(installed, load.Settings, Math.Max(1, load.Slots), new GenerationStats(), cancellationToken, load.InstanceId, load.Target);
         Release(entry);
         return PlacementOf(entry);
     }
 
-    public async Task UnloadModelAsync(ChatModelRef model)
+    /// <summary>Unloads every instance of the model.</summary>
+    public Task UnloadModelAsync(ChatModelRef model) => UnloadWhereAsync(e => e.Model.Id == model.Name);
+
+    public Task UnloadInstanceAsync(ChatModelRef model, string instanceId) =>
+        UnloadWhereAsync(e => e.Model.Id == model.Name && e.InstanceId == instanceId);
+
+    private async Task UnloadWhereAsync(Func<Entry, bool> match)
     {
         await loadLock.WaitAsync();
         try
         {
-            Entry? entry;
-            lock (entries) loaded.TryGetValue(model.Name, out entry);
-            if (entry is null) return;
-            await DrainAsync(entry);
-            lock (entries) RemoveLocked(entry);
-            entry.Session.Dispose();
+            List<Entry> matching;
+            lock (entries) matching = loaded.Values.Where(match).ToList();
+            foreach (var entry in matching)
+            {
+                await DrainAsync(entry);
+                lock (entries) RemoveLocked(entry);
+                entry.Session.Dispose();
+            }
         }
         finally
         {
@@ -738,10 +929,12 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
     }
 
-    public ModelPlacement? Placement(ChatModelRef model)
+    public ModelPlacement? Placement(ChatModelRef model) => InstancePlacement(model, ModelInstances.Default);
+
+    public ModelPlacement? InstancePlacement(ChatModelRef model, string instanceId)
     {
         Entry? entry;
-        lock (entries) loaded.TryGetValue(model.Name, out entry);
+        lock (entries) loaded.TryGetValue(EntryKey(model.Name, instanceId), out entry);
         if (entry is null) return null;
         MeasureVideoMemory(entry);
         return PlacementOf(entry);
@@ -756,6 +949,9 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             LayersOffloaded = a?.LayersOffloaded ?? 0, TotalLayers = a?.TotalLayers ?? 0, RamBytes = entry.Estimate?.RamBytes ?? 0,
             VramBytes = a?.VramUsedBytes ?? a?.EstimatedVramBytes ?? 0, VramMeasured = a?.VramUsedBytes is not null, Threads = a?.Threads ?? DefaultThreads(),
             ContextLength = entry.ContextLength, Slots = entry.Slots, Reason = a?.UsesGpu == true ? null : a?.Reason,
+            InstanceId = entry.InstanceId, DeviceId = a?.UsesGpu == true ? entry.DeviceId : null, Pinned = entry.Target.Pinned,
+            Notice = entry.Notice?.Reason, NoticeDetail = entry.Notice?.Detail,
+            Split = entry.Split.Select(p => new PlacementShare(p.Device.StableId, p.Device.Name, p.Ratio, (long)((a?.EstimatedVramBytes ?? 0) * p.Ratio))).ToList(),
         };
     }
 
@@ -770,9 +966,28 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         Entry? entry;
         lock (entries) loaded.TryGetValue(installed.Id, out entry);
         // A loaded model with the same parallel chats: its effective placement.
-        if (entry is { Estimate: { } known } && entry.Slots == Math.Max(1, slots) && entry.SettingsKey == LoadKey(settings)) return known;
+        if (entry is { Estimate: { } known } && entry.Slots == Math.Max(1, slots) && entry.SettingsKey == LoadKey(settings) && entry.Target.Kind == PlacementKinds.Automatic)
+            return known;
         var shape = WithSlots(Shape(installed, settings.ContextLength), Math.Max(1, slots));
-        return EstimateOf(installed, settings, Math.Max(1, slots), PlanFor(settings, shape));
+        return EstimateOf(installed, settings, Math.Max(1, slots), PlanFor(settings, shape, null, installed.Id));
+    }
+
+    /// <summary>The estimate of an instance on its target: the CPU, one GPU (sharing its free memory with the models on it) or a split.</summary>
+    public ModelMemoryEstimate? EstimateInstance(ChatModelRef model, ChatSettings settings, int slots, InstanceTarget target)
+    {
+        if (target.Kind == PlacementKinds.Automatic) return EstimateMemory(model, settings, slots);
+        var installed = store.Find(model.Name);
+        if (installed is null) return null;
+        var count = Math.Max(1, slots);
+        var shape = WithSlots(Shape(installed, settings.ContextLength), count);
+        var plan = target.IsSplit
+            ? new GpuPlan
+            {
+                Backend = GpuBackends.Vulkan, Device = target.Main, GpuLayers = shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue, TotalLayers = shape.Layers, AllLayers = true,
+                EstimatedGpuBytes = shape.AllBytes + GpuPlanner.ComputeBytes * target.Shares.Count,
+            }
+            : PlanFor(settings, shape, target.Choice, installed.Id);
+        return EstimateOf(installed, settings, count, plan);
     }
 
     private ModelMemoryEstimate EstimateOf(InstalledChatModel model, ChatSettings settings, int slots, GpuPlan? plan)
@@ -796,7 +1011,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         lock (entries)
         {
             current = primary;
-            models = loaded.Keys.Order(StringComparer.Ordinal).ToList();
+            models = loaded.Values.Select(e => e.Model.Id).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         }
         return new BackendStatus
         {
@@ -873,10 +1088,15 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         return await DescribeAsync(settings, null, false, includeLoaded: false, cancellationToken);
     }
 
-    public GpuPlan? PlanFor(ChatSettings settings, ModelShape shape)
+    public GpuPlan? PlanFor(ChatSettings settings, ModelShape shape) => PlanFor(settings, shape, null, null);
+
+    /// <summary>The plan for a device choice, with each GPU's free memory shared with the loaded models (except <paramref name="model"/>'s own).</summary>
+    private GpuPlan? PlanFor(ChatSettings settings, ModelShape shape, DeviceChoice? choice, string? model)
     {
+        if (choice is { CpuOnly: true })
+            return new GpuPlan { Backend = GpuBackends.Cpu, TotalLayers = shape.Layers, Threads = GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), Reason = GpuFallbackReasons.PinnedCpu };
         if (ShortCircuit(settings) is not null || probe.Last is not { } last) return null;
-        var next = GpuPlanner.Plan(settings, WithoutBlocked(last, settings), shape, PhysicalCores(), system: SystemMemoryProvider());
+        var next = GpuPlanner.Plan(settings, Adjusted(WithoutBlocked(last, settings, choice?.Device), model), shape, PhysicalCores(), system: SystemMemoryProvider(), choice: choice);
         return next is { UsesGpu: true, Device: { } device } && selfTests.Find(GpuSelfTestStore.Key(device, next.AllLayers)) is { Passed: false } failed
             ? Cpu(next, settings, failed.Reason ?? GpuFallbackReasons.SelfTestFailed, failed.Detail) : next;
     }
@@ -933,6 +1153,18 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     private sealed class Entry
     {
         public required InstalledChatModel Model { get; init; }
+        /// <summary>The instance of the model (<see cref="ModelInstances.Default"/> unless a placement plugin created replicas).</summary>
+        public string InstanceId { get; init; } = ModelInstances.Default;
+        /// <summary>Where the instance was asked to run.</summary>
+        public InstanceTarget Target { get; init; } = InstanceTarget.Automatic;
+        public string TargetKey => Target.Key;
+        public string Key => EntryKey(Model.Id, InstanceId);
+        /// <summary>The asked-for GPU could not be used (reason, detail): the automatic placement was loaded.</summary>
+        public (string Reason, string Detail)? Notice { get; init; }
+        /// <summary>The devices of a layer split (empty for one device).</summary>
+        public IReadOnlyList<SplitPart> Split { get; init; } = [];
+        /// <summary>The stable id of the GPU in use.</summary>
+        public string? DeviceId { get; set; }
         public required ILlamaModel Session { get; set; }
         /// <summary><see cref="LoadKey"/> of the load; null or another value: loaded again when idle.</summary>
         public string? SettingsKey { get; set; }
@@ -953,4 +1185,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         public int? LastLoadMs { get; set; }
         public ModelMemoryEstimate? Estimate { get; set; }
     }
+
+    /// <summary>A device of a split: the probed GPU, its share and the ggml device.</summary>
+    private sealed record SplitPart(GpuDevice Device, double Ratio, LlamaDevice Ggml);
 }

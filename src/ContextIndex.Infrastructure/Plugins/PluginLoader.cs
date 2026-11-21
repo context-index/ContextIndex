@@ -36,6 +36,10 @@ public sealed class LoadedPlugin
     public List<IFragmentLanguageAnalyzer> FragmentAnalyzers { get; } = [];
     public List<ISourceConnector> SourceConnectors { get; } = [];
     public List<IEmbeddingProviderFactory> EmbeddingProviderFactories { get; } = [];
+    /// <summary>Placement strategies for local chat models (capability <c>model-placement</c>; activated and deactivated without a restart).</summary>
+    public List<IModelPlacementStrategy> PlacementStrategies { get; } = [];
+    /// <summary>The host services the plugin was given (its license context for placement calls).</summary>
+    public IPluginHost? Host { get; internal set; }
     public IReadOnlyList<string> RejectedDependencies => Context.RejectedDependencies;
 
     /// <summary>
@@ -58,6 +62,7 @@ public sealed class LoadedPlugin
         FragmentAnalyzers.Clear();
         SourceConnectors.Clear();
         EmbeddingProviderFactories.Clear();
+        PlacementStrategies.Clear();
         try { Context.Unload(); }
         catch (InvalidOperationException) { /* already unloading */ }
     }
@@ -97,7 +102,7 @@ public static class PluginLoader
         RevalidatePackageFiles(package, pluginsDirectory);
         var context = new PluginLoadContext(package.FullPath, pluginsDirectory, approvedDependencies,
             Path.Combine(nativeCacheDirectory, package.ManifestSha256[..16]), logger);
-        var loaded = new LoadedPlugin(package, context);
+        var loaded = new LoadedPlugin(package, context) { Host = host };
         try
         {
             var assembly = context.LoadVerified(package.Bytes, package.FullPath);
@@ -215,6 +220,26 @@ public static class PluginLoader
         public void AddFragmentAnalyzer(IFragmentLanguageAnalyzer analyzer) { ArgumentNullException.ThrowIfNull(analyzer); loaded.FragmentAnalyzers.Add(analyzer); Track("fragment-analyzer", analyzer.Id); }
         public void AddSourceConnector(ISourceConnector connector) { ArgumentNullException.ThrowIfNull(connector); loaded.SourceConnectors.Add(connector); Track("source-connector", connector.Id); }
         public void AddEmbeddingProviderFactory(IEmbeddingProviderFactory factory) { ArgumentNullException.ThrowIfNull(factory); loaded.EmbeddingProviderFactories.Add(factory); Track("embedding-provider", factory.ProviderId); }
+
+        /// <summary>
+        /// A placement strategy: its contract version must be one this host implements (1 to <see cref="ModelPlacementApi.Version"/>), its id
+        /// valid and its settings schema well-formed; otherwise the activation fails with the reason.
+        /// </summary>
+        public void AddModelPlacementStrategy(IModelPlacementStrategy strategy)
+        {
+            ArgumentNullException.ThrowIfNull(strategy);
+            var version = strategy.ContractVersion;
+            if (version < 1 || version > ModelPlacementApi.Version)
+                throw new PluginLoadException($"The placement strategy '{Limit(strategy.Id, 80)}' implements placement contract {version}; this ContextIndex supports 1 to {ModelPlacementApi.Version}.");
+            if (!ModelPlacementApi.IsValidStrategyId(strategy.Id))
+                throw new PluginLoadException($"Invalid placement strategy id '{Limit(strategy.Id, 80)}' (lower-case letters and digits separated by '.', '-' or '/').");
+            if (string.IsNullOrWhiteSpace(strategy.DisplayName)) throw new PluginLoadException($"The placement strategy '{strategy.Id}' has no display name.");
+            if (PlacementPlanValidator.ValidateSchema(strategy.SettingsSchema) is { Count: > 0 } problems)
+                throw new PluginLoadException($"The settings of the placement strategy '{strategy.Id}' are invalid: " + string.Join(" ", problems.Take(5)));
+            if (loaded.PlacementStrategies.Any(s => s.Id == strategy.Id)) throw new PluginLoadException($"The placement strategy '{strategy.Id}' is registered twice.");
+            loaded.PlacementStrategies.Add(strategy);
+            Track(PluginCapabilities.ModelPlacement, strategy.Id);
+        }
     }
 
     /// <summary>

@@ -674,6 +674,59 @@ contains `acceleration` and, per catalog entry, `gpu`. Changing GPU acceleration
 process needs a restart (reason *restart required*); everything else applies to the next model load. Settings saved before this feature
 read as *Auto*; the old *GPU layers* value 0 now means "automatic".
 
+### Per-model device (pinning)
+
+Every local model can have its own **Device** under *Model runtime → per model* (next to its parallel chats and energy saving):
+
+| Value | Meaning |
+|---|---|
+| *Automatic* (default) | The global choice above (*GPU acceleration* and *GPU*); shown as *Automatic (RTX 5080)* when a global GPU is set. |
+| *CPU only* | The model always runs on the CPU, also when a GPU is available (the card says *CPU · Pinned to the CPU in the model's settings*). |
+| a detected GPU | The model runs on that GPU; the other models keep their own device. |
+
+- **Stable identity, never the index.** A pin stores the GPU's **stable id**: the Vulkan device UUID (`uuid:…`, from
+  `VkPhysicalDeviceIDProperties`; the same across processes, driver versions and reboots), else the PCI address (`pci:0000:01:00.0`,
+  `VK_EXT_pci_bus_info`), else vendor, device id and name (`name:…`, with `#2` for a second identical card). The Vulkan loader's index changes
+  when drivers are updated or devices are added; a pin keeps pointing at the same card. A replaced card of the same model is a different
+  device (its UUID differs) and must be chosen again.
+- **Missing or unusable pinned GPU.** When the pinned GPU is not detected (an unplugged eGPU, a removed card), GPU acceleration is off, the
+  device cannot run llama.cpp, failed before (until *Retry GPU*), or llama.cpp's Vulkan backend does not initialize it, the model is loaded
+  with the **automatic placement** instead. The settings keep the pin (*Unplugged eGPU (not detected)*), the model card shows a warning
+  (*Pinned to Radeon 890M, but it cannot be used now: …*) with a link to the field, the model's events record *Pinned device not used*, the
+  log has a warning and the audit log `chat.model-device-pin-fallback`. The pin applies again at the next load once the GPU is back.
+- **Video memory per device.** Several models on one GPU share its budget: each device's free memory for the next plan is the probed free
+  memory minus what the models loaded since reserve there (their planned weights, the caches of all their parallel chats and the compute
+  buffers; a split counts per device by its ratio), so a second model on the same GPU gets fewer layers (or the CPU) instead of overcommitting
+  it. When a model pinned to a GPU does not fit there next to idle models but would after unloading them, those are unloaded (least recently
+  used first, when *make room* is on and they are not *never unload*); otherwise it is loaded with the layers that fit - a pin never refuses.
+- **Validation and audit.** The value must be empty, `cpu` or `gpu:<stable id>`; the GPU's name is stored alongside for the warning. Saving
+  audits the settings change (`chat.settings-changed`) and the pin itself (`chat.model-device-pinned`: old and new device). A changed pin
+  is part of the model's load key: a loaded model is loaded again when it is next idle (or at once with *Reload*).
+- **Status and API.** The model card shows the device with *pinned*, a *Pinned: RTX 5080* / *Pinned: CPU* badge and the list of the
+  model's **instances** (one in the core). `GET /api/v1/admin/chat/runtime` returns per model `devicePin`, `devicePinName`, `pinNotice`,
+  `placement.deviceId`, `placement.pinned`, `placementStrategy`, `placementFallback` and `instances[]` (id, state, running, slots,
+  `queueShare`, target, placement, memory, speed, events).
+
+### Several GPUs: placement plugins
+
+The core runs each model on **one** device (one instance). Two multi-GPU modes are left to signed, licensed **`model-placement` plugins**
+([PLUGIN-SDK.md](PLUGIN-SDK.md#model-placement-plugin-api-11)); the core provides the extension points and stays the fallback:
+
+- **Layer split (one model across several GPUs).** llama.cpp's split mode *layer* with a main GPU and per-device ratios
+  (`tensor_split`); the load sees only the chosen devices. llama.cpp's **Vulkan backend supports the layer split only, not the row split.**
+  Vulkan has no peer-to-peer transfers: the activations between the GPUs go through host memory, so a split is slower than one GPU that
+  holds the whole model. **It is only worthwhile when a model does not fit one GPU** (and is faster than a partial offload to the CPU).
+- **Replicas (the same model on several GPUs).** N instances, each with its own device (or split), slots, memory and events; each question
+  goes to the least loaded instance (or the plugin's router). **It pays off with GPUs of the same class**: a slow replica answers its share
+  of the questions slowly.
+
+A model's *Placement* field (shown only when a placement plugin is active) selects a plugin's strategy; its own settings fields (typed:
+text, number, yes/no, choice, a GPU, several GPUs) appear below and are validated against the plugin's schema. Loading, *Reload*, eject,
+energy saving and automatic loading act on all instances of the model; notifications carry the instance id. Whenever the plugin is
+missing, disabled, unlicensed, slow (5 s), throws, returns an invalid plan or a plan that cannot be loaded, the model is loaded with the
+automatic placement, the card says why (*Plugin X unavailable: using automatic placement*), the event log records *Placement plugin not
+used*, and the audit log has `chat.model-placement-fallback`. A faulty plugin never stops the runtime.
+
 ### Hardware support
 
 | Platform / GPU | What happens | How to check or force it |
@@ -681,7 +734,7 @@ read as *Auto*; the old *GPU layers* value 0 now means "automatic".
 | Windows x64, Linux x64 (glibc) with a discrete NVIDIA, AMD or Intel GPU and a current driver | Vulkan; the whole model on the GPU when it fits, else a partial offload of at least half of the layers | *Status* shows *GPU (Vulkan)*, the device and the layers; *GPU acceleration: Off* forces the CPU |
 | Small discrete GPUs (2-4 GB) | Partial offload when at least half of the layers fit, else CPU (*Less than half of the model fits*); the self-test sends a slower GPU back to the CPU | *GPU layers* forces a number of layers |
 | Integrated GPUs (Intel UHD/Iris/Arc, AMD APUs) | Only when no discrete GPU is usable (or chosen explicitly), capped by the free system memory; the self-test decides | choose it under *GPU* |
-| Several GPUs, Optimus / switchable laptops, eGPUs | The discrete GPU with the most free memory; exactly one device per model; a GPU that disappears falls back to the CPU (next load or next answer) | choose a GPU under *GPU*; *Retry GPU* after re-plugging |
+| Several GPUs, Optimus / switchable laptops, eGPUs | The discrete GPU with the most free memory; one device per model (pin each model to its own GPU); a GPU that disappears falls back to the CPU (next load or next answer), a pinned one to the automatic placement | choose a GPU under *GPU* or per model under *Device*; *Retry GPU* after re-plugging; splits and replicas: [placement plugins](#several-gpus-placement-plugins) |
 | No GPU, no Vulkan driver, Vulkan older than 1.2, software renderers, VMs, remote desktop sessions, Windows Server without GPU driver, service accounts without GPU access | CPU; the reason says why (*No Vulkan driver*, *No GPU that llama.cpp can use*, *could not be initialized*) | install or update the GPU driver, then *Retry GPU* |
 | Linux musl (Alpine), Linux ARM64, Windows ARM64 | CPU: LLamaSharp ships no Vulkan build for them (*no GPU backend*) | - |
 | macOS | CPU (Metal is not part of this build; Apple Silicon's CPU build is fast) | - |

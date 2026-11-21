@@ -55,6 +55,9 @@ public sealed record PluginActivationResult(PluginActivationOutcome Outcome, str
 /// <summary>A load context that was asked to unload but is still referenced (memory not released yet).</summary>
 public sealed record PluginUnloadInfo(string Sha256, string? PluginId, string? Version, DateTimeOffset Since);
 
+/// <summary>A placement strategy of an active plugin with the plugin's identity and host services.</summary>
+public sealed record PluginPlacementContribution(string PluginId, string PluginName, string Version, IModelPlacementStrategy Strategy, IPluginHost? Host);
+
 /// <summary>Plugin event recorded for the audit log (startup loads are flushed once the database is ready).</summary>
 public sealed record PluginRuntimeEvent(string Action, string Target, bool Success, string Details, DateTimeOffset Timestamp);
 
@@ -72,6 +75,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
     private readonly ConcurrentQueue<PluginRuntimeEvent> pendingEvents = new();
     private ILogger logger;
     private volatile PluginAnalyzerSet current = PluginAnalyzerSet.Empty;
+    private volatile IReadOnlyList<PluginPlacementContribution> placements = [];
     private volatile IServiceProvider? services;
     /// <summary>Load contexts that were unloaded; kept as weak references to report the ones that are still alive.</summary>
     private readonly List<PendingUnload> unloading = [];
@@ -136,6 +140,9 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
     public SemaphoreSlim OperationGate { get; } = new(1, 1);
 
     public PluginAnalyzerSet Current => current;
+
+    /// <summary>The placement strategies of the active plugins (published with the analyzers; no restart needed).</summary>
+    public IReadOnlyList<PluginPlacementContribution> PlacementStrategies => placements;
 
     /// <summary>Source connectors of plugins loaded at startup (registered as services).</summary>
     public List<ISourceConnector> StartupSourceConnectors { get; } = [];
@@ -384,6 +391,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             foreach (var a in other.Loaded.CorpusAnalyzers) ids.Add("corpus:" + a.Id);
             foreach (var a in other.Loaded.DiagramParsers) ids.Add("diagram:" + a.Id);
             foreach (var a in other.Loaded.FragmentAnalyzers) ids.Add("fragment:" + a.Id);
+            foreach (var a in other.Loaded.PlacementStrategies) ids.Add("placement:" + a.Id);
             foreach (var entry in other.Loaded.Entries)
                 if (loaded.Entries.Any(e => e.Id == entry.Id))
                     return $"Plugin id '{entry.Id}' is already provided by the active plugin {other.RelativePath}. Revoke that plugin first.";
@@ -391,7 +399,8 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
         var mine = loaded.ContentAnalyzers.Select(a => "content:" + a.Id)
             .Concat(loaded.CorpusAnalyzers.Select(a => "corpus:" + a.Id))
             .Concat(loaded.DiagramParsers.Select(a => "diagram:" + a.Id))
-            .Concat(loaded.FragmentAnalyzers.Select(a => "fragment:" + a.Id));
+            .Concat(loaded.FragmentAnalyzers.Select(a => "fragment:" + a.Id))
+            .Concat(loaded.PlacementStrategies.Select(a => "placement:" + a.Id));
         var clash = mine.FirstOrDefault(ids.Contains);
         return clash is null ? null : $"Analyzer '{clash}' is already provided by another active plugin. Revoke that plugin first.";
     }
@@ -424,6 +433,12 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
                 e.Loaded!.ContentAnalyzers.ToList(), e.Loaded.CorpusAnalyzers.ToList(), e.Loaded.DiagramParsers.ToList(), e.Loaded.FragmentAnalyzers.ToList()))
             .ToList();
         current = new PluginAnalyzerSet(contributions);
+        placements = entries.Values
+            .Where(e => e.State == PluginRuntimeState.Active && e.Loaded is not null && !e.RevokedPendingRestart)
+            .OrderBy(e => e.RelativePath, StringComparer.Ordinal)
+            .SelectMany(e => e.Loaded!.PlacementStrategies.Select(s => new PluginPlacementContribution(e.PluginId ?? e.RelativePath, e.DisplayName ?? e.PluginId ?? e.RelativePath,
+                e.Version ?? "", s, e.Loaded.Host)))
+            .ToList();
     }
 
     private void TrackUnload(string sha256, string? pluginId, string? version, WeakReference context) =>

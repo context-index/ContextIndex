@@ -53,6 +53,23 @@ public sealed record GpuDevice
     public long? FreeMemoryBytes { get; init; }
     /// <summary>The device can run llama.cpp's Vulkan backend (Vulkan 1.2 or later, a real GPU and not a software renderer).</summary>
     public bool Supported { get; init; } = true;
+    /// <summary>
+    /// The Vulkan device UUID (<c>VkPhysicalDeviceIDProperties.deviceUUID</c>, 32 hex digits): the same for the device across processes, driver
+    /// versions and reboots. Null when the driver reports none (Vulkan 1.0, or all zeros).
+    /// </summary>
+    public string? Uuid { get; init; }
+    /// <summary>The driver's UUID (<c>driverUUID</c>; informational: it changes with driver updates).</summary>
+    public string? DriverUuid { get; init; }
+    /// <summary>The PCI address <c>domain:bus:device.function</c> (<c>VK_EXT_pci_bus_info</c>), when the driver reports it.</summary>
+    public string? PciAddress { get; init; }
+    /// <summary>1 for the first device with this name without UUID and PCI address, 2 for the second, ...: tells identical cards apart then.</summary>
+    public int NameOrdinal { get; init; } = 1;
+
+    /// <summary>
+    /// The stable identity of the device for settings that pin a model to it: <c>uuid:&lt;hex&gt;</c>, else <c>pci:&lt;address&gt;</c>, else
+    /// <c>name:&lt;vendor&gt;:&lt;device&gt;:&lt;name&gt;</c>. Never the loader's <see cref="Index"/>, which changes when devices or drivers change.
+    /// </summary>
+    public string StableId => DeviceIdentity.Of(this);
 
     public string Vendor => VendorId switch
     {
@@ -65,6 +82,79 @@ public sealed record GpuDevice
         0x10005 => "Mesa",
         _ => VendorId == 0 ? "" : "0x" + VendorId.ToString("X4", CultureInfo.InvariantCulture),
     };
+}
+
+/// <summary>
+/// Stable device identities (<see cref="GpuDevice.StableId"/>) and how a pinned device is found again: by its id; a pin recorded with a
+/// name-only id also matches the single device of that name that has no hardware id. A device is never matched by its loader index.
+/// </summary>
+public static class DeviceIdentity
+{
+    public const string UuidPrefix = "uuid:";
+    public const string PciPrefix = "pci:";
+    public const string NamePrefix = "name:";
+
+    public static string Of(GpuDevice device)
+    {
+        if (device.Uuid is { Length: > 0 } uuid) return UuidPrefix + uuid.ToLowerInvariant();
+        if (device.PciAddress is { Length: > 0 } pci) return PciPrefix + pci.ToLowerInvariant();
+        var name = string.Concat(device.Name.Trim().ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-'));
+        return string.Create(CultureInfo.InvariantCulture, $"{NamePrefix}{device.VendorId:x4}:{device.DeviceId:x4}:{name}{(device.NameOrdinal > 1 ? "#" + device.NameOrdinal : "")}");
+    }
+
+    /// <summary>A hardware id (UUID or PCI address), not derived from the name.</summary>
+    public static bool IsHardwareId(string? id) => id is not null && (id.StartsWith(UuidPrefix, StringComparison.Ordinal) || id.StartsWith(PciPrefix, StringComparison.Ordinal));
+
+    /// <summary>The device with the stable id (null: not present). A name-based id also matches a name-only device of the same name.</summary>
+    public static GpuDevice? Find(IReadOnlyList<GpuDevice> devices, string? id, string? name = null)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return null;
+        if (devices.FirstOrDefault(d => string.Equals(d.StableId, id, StringComparison.Ordinal)) is { } exact) return exact;
+        if (IsHardwareId(id) || string.IsNullOrWhiteSpace(name)) return null;
+        var sameName = devices.Where(d => !IsHardwareId(d.StableId) && string.Equals(d.Name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        return sameName.Count == 1 ? sameName[0] : null;
+    }
+
+    /// <summary>Numbers devices that share a name and have no hardware id (<see cref="GpuDevice.NameOrdinal"/>).</summary>
+    public static IReadOnlyList<GpuDevice> Number(IReadOnlyList<GpuDevice> devices)
+    {
+        var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        return devices.Select(d =>
+        {
+            if (d.Uuid is { Length: > 0 } || d.PciAddress is { Length: > 0 }) return d;
+            var key = $"{d.VendorId}:{d.DeviceId}:{d.Name.Trim()}";
+            var ordinal = seen[key] = seen.GetValueOrDefault(key) + 1;
+            return d with { NameOrdinal = ordinal };
+        }).ToList();
+    }
+
+    /// <summary>"0000:01:00.0".</summary>
+    public static string Pci(uint domain, uint bus, uint device, uint function) =>
+        string.Create(CultureInfo.InvariantCulture, $"{domain:x4}:{bus:x2}:{device:x2}.{function:x}");
+
+    /// <summary>32 hex digits, null for an all-zero UUID.</summary>
+    public static string? Hex(ReadOnlySpan<byte> uuid)
+    {
+        foreach (var b in uuid)
+            if (b != 0) return Convert.ToHexString(uuid).ToLowerInvariant();
+        return null;
+    }
+}
+
+/// <summary>A model's own device setting (<see cref="ModelRuntimeOverride.Device"/>): automatic, CPU only, or one GPU by its stable id.</summary>
+public static class ModelDevicePins
+{
+    /// <summary>CPU only.</summary>
+    public const string Cpu = "cpu";
+    /// <summary>Prefix of a GPU pin: <c>gpu:&lt;stable id&gt;</c>.</summary>
+    public const string GpuPrefix = "gpu:";
+
+    public static string Gpu(GpuDevice device) => GpuPrefix + device.StableId;
+
+    /// <summary>The stable id of a GPU pin, else null.</summary>
+    public static string? DeviceIdOf(string? pin) => pin is { Length: > 4 } p && p.StartsWith(GpuPrefix, StringComparison.Ordinal) ? p[GpuPrefix.Length..] : null;
+
+    public static bool IsValid(string? pin) => pin is null || pin == Cpu || (DeviceIdOf(pin) is { Length: <= 200 } id && !id.Any(char.IsControl) && !id.Contains(' '));
 }
 
 /// <summary>What the Vulkan probe found (or why it found nothing).</summary>
@@ -130,12 +220,24 @@ public static class GpuFallbackReasons
     public const string SlowerThanCpu = "slower-than-cpu";
     /// <summary>The GPU failed during a generation (device lost, driver reset, eGPU unplugged); the CPU is used until an administrator retries.</summary>
     public const string DeviceLost = "device-lost";
+    /// <summary>An administrator pinned the model to the CPU (not a failure).</summary>
+    public const string PinnedCpu = "pinned-cpu";
 
     public static readonly IReadOnlyList<string> All =
     [
         Off, NoBackend, NoLoader, ProbeFailed, NoDevice, DeviceMissing, NoMemory, LibraryFailed, DeviceInitFailed, LoadFailed, RestartRequired, PreviousAttemptFailed,
-        ProbeTimeout, FewLayers, SelfTestFailed, SlowerThanCpu, DeviceLost,
+        ProbeTimeout, FewLayers, SelfTestFailed, SlowerThanCpu, DeviceLost, PinnedCpu,
     ];
+}
+
+/// <summary>
+/// The device one load must use (a model's own device setting or a placement plan): one GPU, or the CPU only. Without a choice the
+/// automatic choice applies (the global <see cref="ChatSettings.GpuDevice"/> first).
+/// </summary>
+/// <param name="Pinned">An administrator chose it for this model (the status says "pinned").</param>
+public sealed record DeviceChoice(GpuDevice? Device, bool CpuOnly = false, bool Pinned = true)
+{
+    public static DeviceChoice Cpu { get; } = new(null, CpuOnly: true);
 }
 
 /// <summary>The memory of the machine (for integrated GPUs, whose "video memory" is system memory).</summary>
@@ -310,17 +412,41 @@ public static class GpuPlanner
         configured > 0 ? configured : allLayersOnGpu ? Math.Clamp(Math.Min(GpuThreads, physicalCores), 1, GpuThreads) : Math.Max(1, physicalCores);
 
     /// <summary>The plan for a model under the settings and the probe result (null: not probed, e.g. while the chat is off).</summary>
-    public static GpuPlan Plan(ChatSettings settings, GpuProbeResult? probe, ModelShape shape, int physicalCores, long? freeBytes = null, SystemMemory? system = null)
+    /// <param name="choice">
+    /// The model's own device (pinned, or from a placement plan): CPU only, or that GPU when the probe lists it as usable. A GPU that is not
+    /// listed (removed, or left out after a failure) falls back to the automatic choice with <see cref="GpuFallbackReasons.DeviceMissing"/>.
+    /// </param>
+    public static GpuPlan Plan(ChatSettings settings, GpuProbeResult? probe, ModelShape shape, int physicalCores, long? freeBytes = null, SystemMemory? system = null,
+        DeviceChoice? choice = null)
     {
         GpuPlan Cpu(string reason, string? detail = null) => new()
         {
             Backend = GpuBackends.Cpu, TotalLayers = shape.Layers, Threads = Threads(settings.Threads, physicalCores, false), Reason = reason, Detail = detail,
         };
 
+        if (choice is { CpuOnly: true }) return Cpu(GpuFallbackReasons.PinnedCpu, "Pinned to the CPU.");
         if (settings.GpuAcceleration == GpuAccelerationModes.Off) return Cpu(GpuFallbackReasons.Off);
         if (probe is null) return Cpu(GpuFallbackReasons.NoDevice, "The GPU has not been probed.");
         if (probe.Reason is { } failed && probe.Devices.Count == 0) return Cpu(failed, probe.Detail);
-        var device = Choose(probe.Devices, settings.GpuDevice, out var missing);
+        GpuDevice? device;
+        bool missing;
+        string? missingDetail = null;
+        if (choice?.Device is { } wanted)
+        {
+            device = probe.Devices.FirstOrDefault(d => d.Supported && d.StableId == wanted.StableId);
+            missing = device is null;
+            if (missing)
+            {
+                device = Choose(probe.Devices.Where(d => d.StableId != wanted.StableId).ToList(), settings.GpuDevice, out _);
+                missingDetail = $"The pinned GPU '{wanted.Name}' ({wanted.StableId}) is not available; automatic placement" + (device is null ? "." : $" uses {device.Name}.");
+                if (device is null) return Cpu(GpuFallbackReasons.DeviceMissing, missingDetail);
+            }
+        }
+        else
+        {
+            device = Choose(probe.Devices, settings.GpuDevice, out missing);
+            if (missing) missingDetail = $"'{settings.GpuDevice}' was not found; using {device?.Name}.";
+        }
         if (device is null) return Cpu(GpuFallbackReasons.NoDevice, probe.Devices.Count == 0 ? "Vulkan lists no device." : "Only devices llama.cpp cannot use: " +
             string.Join(", ", probe.Devices.Select(d => $"{d.Name} ({d.Kind}, Vulkan {d.ApiVersion})")));
         var usable = Usable(device, freeBytes, system);
@@ -339,7 +465,7 @@ public static class GpuPlanner
         {
             Backend = GpuBackends.Vulkan, Device = device, GpuLayers = layers, TotalLayers = shape.Layers, AllLayers = all,
             EstimatedGpuBytes = offloaded + ComputeBytes, Threads = Threads(settings.Threads, physicalCores, all),
-            Reason = missing ? GpuFallbackReasons.DeviceMissing : null, Detail = missing ? $"'{settings.GpuDevice}' was not found; using {device.Name}." : null,
+            Reason = missing ? GpuFallbackReasons.DeviceMissing : null, Detail = missing ? missingDetail : null,
         };
     }
 
