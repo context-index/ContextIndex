@@ -103,6 +103,12 @@ public sealed class KnowledgeStoreRouter(
     {
         var groups = await GroupAsync(projectIds, failures, cancellationToken);
         if (skip is not null) groups = groups.Where(g => !skip(g)).ToList();
+        return await FanOutAsync(groups, failures, query, cancellationToken);
+    }
+
+    private async Task<List<(Group Group, T Result)>> FanOutAsync<T>(List<Group> groups, PartialFailureCollector? failures,
+        Func<IKnowledgeStore, Group, CancellationToken, Task<T>> query, CancellationToken cancellationToken)
+    {
         if (groups.Count == 0) return [];
         if (groups.Count == 1 && failures is null)
         {
@@ -188,7 +194,8 @@ public sealed class KnowledgeStoreRouter(
     /// Merges per-database rankings into one list of the best <paramref name="limit"/> hits. Lists whose scores are comparable
     /// (<paramref name="lists"/> entries with the same scale: the same full-text engine, or cosine similarity of the same embedding
     /// model) are merged by score; lists of different scales are fused by rank (reciprocal-rank fusion), so BM25 of SQLite FTS5
-    /// is never compared with PostgreSQL ts_rank_cd.
+    /// is never compared with PostgreSQL ts_rank_cd. SQLite BM25 lists of several databases are only comparable after
+    /// <see cref="RescoreWithCorpusStatistics"/> (corpus-wide IDF).
     /// </summary>
     internal static List<ChunkScore> Merge(IReadOnlyList<(string Scale, IReadOnlyList<ChunkScore> Hits)> lists, int limit)
     {
@@ -203,6 +210,29 @@ public sealed class KnowledgeStoreRouter(
                 merged.Add((byScale[l][rank], 1.0 / (RrfK + rank + 1), l, rank));
         return merged.OrderByDescending(m => m.Score).ThenBy(m => m.Rank).ThenBy(m => m.List).Take(limit)
             .Select(m => m.Hit with { Score = m.Score }).ToList();
+    }
+
+    /// <summary>
+    /// Re-scores the BM25 hits of several databases with corpus-wide statistics: the IDF of every query term from the rows of
+    /// all databases together (FTS5's formula), multiplied with the term-frequency factor each database computed for its hits.
+    /// The scores are then comparable across databases, as in one index over all of them (the factors still use each database's
+    /// average chunk length). Without this, a term that is common in a small project (low IDF there) but rare overall made the
+    /// small project's best matches lose against weak matches of a large project.
+    /// </summary>
+    internal static List<IReadOnlyList<ChunkScore>> RescoreWithCorpusStatistics(IReadOnlyList<KeywordCorpusResult> results)
+    {
+        var rows = results.Sum(r => r.Rows);
+        var terms = results.Count == 0 ? 0 : results.Max(r => r.TermRows.Count);
+        var idf = new double[terms];
+        for (var t = 0; t < terms; t++)
+        {
+            var term = t;
+            idf[t] = KeywordCorpusResult.Bm25Idf(rows, results.Sum(r => term < r.TermRows.Count ? r.TermRows[term] : 0));
+        }
+        return results.Select(r => (IReadOnlyList<ChunkScore>)r.Hits
+                .Select(h => h.Hit with { Score = h.TermWeights.Select((w, t) => t < terms ? w * idf[t] : 0).Sum() })
+                .OrderByDescending(h => h.Score).ThenBy(h => h.ChunkId).ToList())
+            .ToList();
     }
 
     private string EngineOf(Group group) => ProjectStorageProviders.For(group.Database?.Provider ?? shared.ProviderKind);
@@ -406,12 +436,30 @@ public sealed class KnowledgeStoreRouter(
 
     public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
     {
-        var lists = await FanOutAsync(request.Filter.ProjectIds, request.Failures,
-            (store, group, ct) => store.KeywordSearchAsync(request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null }, ct),
-            cancellationToken);
-        return Merge(lists.Select(l => (EngineOf(l.Group), (IReadOnlyList<ChunkScore>)l.Result.Select(h => Encode(l.Group.Slot, h)).ToList())).ToList(),
-            request.Limit);
+        var groups = await GroupAsync(request.Filter.ProjectIds, request.Failures, cancellationToken);
+        // BM25 of several SQLite databases is only comparable with corpus-wide statistics (see RescoreWithCorpusStatistics); a
+        // search in one database (the usual single-project search) keeps the plain query.
+        var corpusWide = groups.Count(g => EngineOf(g) == ProjectStorageProviders.Sqlite) > 1;
+        var lists = await FanOutAsync(groups, request.Failures, async (store, group, ct) =>
+        {
+            var scoped = request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null };
+            return corpusWide && store is IKeywordCorpusScoring scoring
+                ? new KeywordList(null, await scoring.KeywordSearchWithCorpusStatisticsAsync(scoped, ct))
+                : new KeywordList(await store.KeywordSearchAsync(scoped, ct), null);
+        }, cancellationToken);
+        var rescored = RescoreWithCorpusStatistics(lists.Where(l => l.Result.Corpus is not null).Select(l => l.Result.Corpus!).ToList());
+        var next = 0;
+        var merged = new List<(string Scale, IReadOnlyList<ChunkScore> Hits)>(lists.Count);
+        foreach (var (group, result) in lists)
+        {
+            var hits = result.Corpus is null ? result.Hits! : rescored[next++];
+            merged.Add((EngineOf(group), hits.Select(h => Encode(group.Slot, h)).ToList()));
+        }
+        return Merge(merged, request.Limit);
     }
+
+    /// <summary>Keyword hits of one database: plain, or with the corpus statistics for re-scoring.</summary>
+    private sealed record KeywordList(IReadOnlyList<ChunkScore>? Hits, KeywordCorpusResult? Corpus);
 
     public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
     {
