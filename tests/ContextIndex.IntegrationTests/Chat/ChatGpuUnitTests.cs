@@ -432,8 +432,9 @@ public sealed class ChatGpuUnitTests : IDisposable
     public async Task A_gpu_slower_than_the_cpu_in_the_self_test_is_remembered_until_retry()
     {
         var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
-        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(25);
-        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(2);
+        // Far apart: Windows timer resolution (~15 ms) and a loaded machine must not make the two look alike.
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(120);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(1);
         var (_, stats) = await AskAsync(backend);
         Assert.Equal("cpu", stats.Accelerator);
         var status = backend.GetStatus().Acceleration!;
