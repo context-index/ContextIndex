@@ -9,7 +9,9 @@ public static class McpRegistration
         "ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, " +
         "source code, database schemas and their relationships). Start with search_knowledge; open full text with " +
         "get_document; use get_table_details, get_entity_relationships, trace_dependencies and analyze_impact for " +
-        "structural questions. Results cite project, path and line numbers. Relationship certainty: verified (proven by a " +
+        "structural questions. For sub-projects, solutions, workspaces, modules, layers and how a project is organized call " +
+        "get_project_structure (get_project_information lists source folders, not sub-projects). " +
+        "Results cite project, path and line numbers. Relationship certainty: verified (proven by a " +
         "parser/compiler), documented (stated in documentation), inferred (potential; only when includeInferred=true).";
 
     /// <summary>Local stdio MCP server.</summary>

@@ -90,11 +90,20 @@ or `"type": "http", "url": ".../mcp"` without `headers` in VS Code); the client 
 | `get_architecture_map` | components (applications, modules, services, workers, API controllers with endpoints, entry points, data access, database objects, features) grouped by project and module, with roles (`roleCertainty`: verified/documented/inferred) and aggregated communication (`crossBoundary`) — see [GRAPH.md](GRAPH.md) | `projectIds`, `expand`, `maxNodes`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
 | `get_file_dependencies` | files a file depends on (imports, references, calls, inheritance, mappings, doc links), database objects it uses, files and linked projects that depend on it; edges aggregate relations with count and evidence | `projectId`, `path`, `direction`, `maxNodes`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
 | `get_cross_project_map` | readable projects (each in its own database), configured project links and relations resolved across them; with `focusProjectId` entity by entity (never merged by name) | `projectIds`, `focusProjectId`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` |
-| `get_project_information` | projects, folders, Git state, links and statistics | `projectId` (optional) |
+| `get_project_information` | projects, source folders, Git state, links and statistics; with `projectId` also `subProjects` (count, names, types and ecosystems of the sub-projects found in build manifests, and a hint to `get_project_structure`). Source folders are not sub-projects. | `projectId` (optional) |
+| `get_project_structure` | how a project is organized: sub-projects from build manifests (.NET solution projects, npm/pnpm/yarn workspace packages, Dart/Flutter packages, Go modules, Cargo crates, Maven/Gradle modules, Python packages) with type (`web`, `worker`, `console`, `desktop`, `app`, `apphost`, `library`, `test`), frameworks, SDK, path, manifest and line, indexed files (by kind), `dependsOn`/`usedBy`, package count (packages with versions on request); project-to-project `dependencies`; `entryPoints` (verified from the manifest, or inferred from a `main` function / `Program` class); `testProjects`; `solutions` (solutions and workspaces with their members as `folder/name`); a `folderTree` with indexed files per kind; the configured `sourceFolders` (paths only for managers); `notes` (no manifests indexed, projects outside the index, truncation). Bounded: at most 10 projects, `maxNodes` sub-projects and folders per project, 50,000 files counted. See [ANALYZERS.md](ANALYZERS.md#build-manifests-and-project-structure). | `projectId` (id or name; optional = every readable project), `depth` (folder tree, default 2, 0–4), `includePackages` (default false), `maxNodes` (default 200, ≤1000) |
 | `get_indexing_status` | running/last runs, pending embeddings, recent problems | `projectId` (optional) |
 
 Errors (unknown entity, ambiguous name with candidate keys, missing access, invalid arguments) are returned as tool results with
 `isError: true`.
+
+**Which tool for structure questions.** "Does X have sub-projects?", "which projects are in the solution?", "what are the modules or
+layers?", "what depends on Y?" and "how is X organized?" are answered by `get_project_structure` (compact and token-efficient); the
+tool descriptions and the server instructions say so, because `get_project_information` lists the *source folders configured in
+ContextIndex*, which are not the project's sub-projects. `get_architecture_map` shows the same sub-projects as `module` components in a
+graph together with services, controllers and data access; `trace_dependencies` / `analyze_impact` on `module:{name}` follow
+`depends_on` between sub-projects. Authorization is the same as for every other tool: only readable projects; an unreadable project
+is reported as not found.
 
 **Certainty.** Every entity definition and relationship carries one of four values:
 

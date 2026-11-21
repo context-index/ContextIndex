@@ -4135,4 +4135,26 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>L'utente non è stato trovato.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Solo gli amministratori possono gestire le notifiche.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Accedere con il proprio account utente per gestire le notifiche.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Consultata la struttura di {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Struttura</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Sottoprogetti trovati nei file di build indicizzati (soluzioni, file di progetto e di pacchetto) e le loro dipendenze.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Impossibile caricare la struttura.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>Nessun sottoprogetto trovato: per questo progetto non sono indicizzati file di soluzione, di progetto o di pacchetto.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} sottoprogetti · {1} punti di ingresso · {2} progetti di test</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Mappa dell'architettura</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Soluzione</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} membri</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} file</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Dipende da</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Mostra tutti ({0})</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Mostra meno</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Console</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>App</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Host dell'app</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Test</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Libreria</value></data>
 </root>

@@ -51,8 +51,10 @@ public static class ChatTools
     public const string FindEntities = "find_entities";
     public const string FindFiles = "find_files";
     public const string ReadFile = "read_file";
+    /// <summary>Sub-projects, solutions/workspaces, their dependencies, entry points, tests and the folder tree of a project.</summary>
+    public const string ProjectStructure = "get_project_structure";
 
-    public static readonly IReadOnlyList<string> All = [ListProjects, ProjectStatistics, FindEntities, FindFiles, ReadFile];
+    public static readonly IReadOnlyList<string> All = [ListProjects, ProjectStatistics, FindEntities, FindFiles, ReadFile, ProjectStructure];
 }
 
 /// <summary>Why a tool was called.</summary>

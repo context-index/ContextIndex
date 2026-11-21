@@ -213,8 +213,21 @@ public sealed class KnowledgeTools(IServiceProvider services)
             MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
+    [McpServerTool(Name = "get_project_structure", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("The structure of a project: its sub-projects (the projects of a .NET solution, npm/pnpm/yarn workspace packages, Dart/Flutter packages, Go modules, Cargo crates, Maven/Gradle modules, Python packages) with type (web, worker, console, desktop, app, library, test), target framework, path and file counts; project-to-project dependencies (dependsOn/usedBy); entry points; test projects; solutions and workspaces with their members and solution folders; a compact folder tree with indexed files per kind; and the source folders configured in ContextIndex. Use it for questions like \"does X have sub-projects?\", \"which projects are in the solution?\", \"what are the modules or layers?\", \"what depends on Y?\", \"how is the code organized?\". Facts come from the indexed build manifests (.sln/.slnx, .csproj, package.json, pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) and are verified. Bounded and token-efficient; add includePackages for the external packages with versions.")]
+    public Task<ProjectStructureResponse> GetProjectStructure(
+        [Description("Project id or name (optional; default: every readable project, at most 10).")] string? projectId = null,
+        [Description("Depth of the folder tree (default 2; 0 omits it; at most 4).")] int depth = 2,
+        [Description("Also list each sub-project's external packages with versions (default false: counts only).")] bool includePackages = false,
+        [Description("Maximum sub-projects and folder-tree nodes per project (default 200, at most 1000).")] int maxNodes = 200,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_project_structure", (scope, sp) => sp.GetRequiredService<ProjectStructureService>().GetAsync(scope, new ProjectStructureRequest
+        {
+            ProjectId = projectId, Depth = depth, IncludePackages = includePackages, MaxNodes = maxNodes,
+        }, cancellationToken), cancellationToken);
+
     [McpServerTool(Name = "get_project_information", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Without projectId: list accessible projects with statistics. With projectId: folders, Git branch/commit, links to other projects, document/entity/relationship statistics and embedding model.")]
+    [Description("Without projectId: list accessible projects with statistics. With projectId: source folders, Git branch/commit, links to other projects, document/entity/relationship statistics, embedding model and a short subProjects summary (names and types of the sub-projects found in build manifests). The configured source folders are not the project's sub-projects: for sub-projects, solutions, modules, dependencies between them and the folder structure call get_project_structure.")]
     public Task<object> GetProjectInformation(
         [Description("Project id (optional).")] string? projectId = null,
         CancellationToken cancellationToken = default) =>
@@ -232,7 +245,7 @@ public sealed class KnowledgeTools(IServiceProvider services)
         RunAsync("get_indexing_status", (scope, sp) => sp.GetRequiredService<IndexStatusService>().GetAsync(scope, projectId, 10, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_architecture_map", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Architecture map of one or more projects: applications, modules (top-level folders), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large modules are collapsed (pass their ids in expand).")]
+    [Description("Architecture map of one or more projects as a graph: applications, modules (top-level folders and the sub-projects from build manifests), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large modules are collapsed (pass their ids in expand). For a compact list of sub-projects, their dependencies, entry points and tests use get_project_structure.")]
     public Task<ExplorerGraph> GetArchitectureMap(
         [Description("Restrict to these projects (default: all readable).")] string[]? projectIds = null,
         [Description("Module or group ids to expand (from a previous result).")] string[]? expand = null,
