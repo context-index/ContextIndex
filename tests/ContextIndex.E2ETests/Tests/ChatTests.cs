@@ -290,18 +290,26 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
     public async Task Activated_models_are_offered_and_the_last_choice_is_preselected()
     {
         await GotoAsync("/chat");
+        // One entry per activated model: the default model carries the "Default" badge (no separate "Default (…)" entry).
         var picker = Page.GetByTestId("chat-model");
-        await Expect(picker.Locator("option")).ToHaveCountAsync(3);
-        await picker.SelectOptionAsync(FakeChatBackend.Second);
+        await Expect(picker).ToHaveAttributeAsync("aria-haspopup", "listbox");
+        await picker.ClickAsync();
+        var options = Page.GetByTestId("chat-model-list").GetByRole(AriaRole.Option);
+        await Expect(options).ToHaveCountAsync(2);
+        await Expect(options.First).ToHaveAttributeAsync("data-ref", FakeChatBackend.Model);
+        await Expect(options.First.GetByTestId("chat-model-default-badge")).ToHaveTextAsync("Default");
+        await Expect(Page.GetByTestId("chat-model-list").Locator("[role=option][aria-selected=true]")).ToHaveCountAsync(1);
+        await Page.Keyboard.PressAsync("Escape");
+        await ChooseModelAsync(FakeChatBackend.Second);
         await AskAsync("Which model answers?");
         await AnsweredAsync();
         await Expect(Answer.GetByTestId("chat-answer-model")).ToHaveTextAsync("Second test model");
         await Expect(Answer.GetByTestId("chat-answer-model")).ToHaveAttributeAsync("title", FakeChatBackend.Second);
         await Page.GetByTestId("chat-new").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/chat$"));
-        await Expect(Page.GetByTestId("chat-model")).ToHaveValueAsync(FakeChatBackend.Second);
+        await Expect(Page.GetByTestId("chat-model")).ToHaveAttributeAsync("data-value", FakeChatBackend.Second);
         // Back to the default for the other tests.
-        await Page.GetByTestId("chat-model").SelectOptionAsync("");
+        await ChooseModelAsync("");
         await AskAsync("Back to the default model");
         await AnsweredAsync();
         await AssertHealthyAsync();

@@ -30,8 +30,10 @@ the server, the HTTP API and both MCP transports work exactly as without it.
   - *My projects* and *Web* can be combined; *General* switches both off. The empty conversation shows the modes as cards with their
     explanations and a few suggested prompts.
 - **Composer:** the mode toggles, the **Think** toggle and the model picker above the input; the input grows with the text (Enter sends,
-  Shift+Enter adds a line; *Stop* while an answer streams). Under the input the current model is shown as a chip with what it can do
-  (*Can think (switchable)*, *Thinks* or *No reasoning*); every model in the picker says the same. *Think* (see [Reasoning](#reasoning)) is
+  Shift+Enter adds a line; *Stop* while an answer streams). Under the input the current model is shown as a chip with what it can do as
+  icons (a filled lightbulb while it thinks - Think on, or a model that always thinks -, an outline lightbulb while Think is off, none for a
+  model that cannot think; a wrench for the project tools; each with a tooltip and its words for screen readers); the picker uses the same
+  icons (see [The model picker](#the-model-picker)). *Think* (see [Reasoning](#reasoning)) is
   always visible: for a model that cannot think it is shown disabled, and pressing it explains why ("This model doesn't think step by step —
   choose a model that can think") with *Use <thinking model>* (an activated model that can think), *Get a thinking model (Qwen3)* for
   administrators (to the catalog) or a hint to ask an administrator. While web search is not set up, administrators see the *Web* toggle
@@ -557,7 +559,33 @@ failed, or with events in the last 24 hours): a colored state chip (*Generating 
 answer, loaded for / idle for, when energy saving unloads it, the recent events (last 40: loaded, loaded automatically, reloaded, load
 failed, eject requested, ejected, unloaded after idle time, by a schedule or to make room, refused questions) and *Eject* / *Stop and
 eject*, *Reload* / *Load* and *Set as default*. The catalog cards and the installed models show the same chip (with *Load* / *Eject*); the
-chat's model picker shows the state in each option and the selected model's chip under the input (refreshed every 5 seconds).
+chat's model picker (below) shows the state and the free chats of every model, and the chip under the input the selected model's state
+(refreshed every 5 seconds).
+
+### The model picker
+
+The composer's model picker (`ChatModelPicker`) is a compact button - state dot, model name, capability icons, the free chats - that opens a
+list of the models (a full-width sheet on phones, right to left in Arabic). Each model is one row; the default model carries a *Default*
+badge, and choosing it makes the conversation follow the default (also when the administrator changes it later), shown as *Follows the
+default model*. The last model chosen is remembered for new conversations, as before. Each row shows:
+
+- **State dot** (shape and color): loaded (green, "Loaded on NVIDIA RTX 5080 · 3.3 GB" or "Loaded on the CPU"), loading or unloading (amber,
+  pulsing unless reduced motion is on), not loaded (grey ring: "Not loaded — loads automatically when you send" or "… automatic loading is
+  off"), failed (red: "Failed: <reason>", server paths removed for users who are not administrators), external endpoint (blue square).
+- **Chat slots**: pips (busy filled) with free/total. *Free* (green): "2 of 3 chats free — answers start immediately"; *last free* (amber):
+  "1 of 3 chats free"; *full* (red, clock with the queue): "All 2 chats busy — you would wait (3 in queue, position 4)"; a single-slot model
+  says "1 chat at a time"; when the server's own limit of answers at a time is reached (other models), it says so with the server icon. A
+  model that is not loaded "Loads first (about 2 s), then answers" (the last load time) with the chats it will have, or needs an
+  administrator when automatic loading is off.
+- **Capabilities**: the lightbulb (filled while it thinks, outline while Think is off) and the wrench for the project tools.
+- A muted line with device and memory (or the expected memory of a model that is not loaded); models that cannot be chosen (not installed)
+  are disabled with the reason.
+
+Every icon has a tooltip; the active row spells everything out, and the same text is the row's accessible description (nothing by color or
+icon alone). When the selected model is full, *Free now: <model>* switches to a model that answers at once. Keyboard: ↓/↑ on the button
+open the list on the selected model; ↑/↓, Home/End, Page Up/Down move, typing a name jumps to it, Enter or Space chooses, Escape closes,
+and the focus returns to the button (ARIA listbox with `aria-activedescendant`). The data is the page's refresh of
+`GET /api/v1/chat/models/states` (counts only - never other users' questions or names).
 
 ### Settings
 
