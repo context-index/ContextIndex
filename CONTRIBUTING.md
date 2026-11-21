@@ -1,5 +1,25 @@
 # Contributing
 
+## Workflow: pull requests into `main`, releases are tags
+
+- **Nobody pushes to `main` directly** — not maintainers, not automation, not Dependabot. Every change (feature, fix, dependency update)
+  is a branch (`feature/…`, `fix/…`, `chore/…`, `dependabot/…`) and a pull request into `main`.
+- **Before review** the full verification runs on the branch merged with the current `main`: Release build without warnings and the four
+  test suites (unit, integration including PostgreSQL, bUnit, end-to-end). While GitHub Actions is not used, this runs locally and the
+  results (counts, reruns of known flaky tests, screenshots for UI changes) go into the pull request description.
+- **A maintainer approves and merges.** Merges use merge commits (`--no-ff`); the branch is deleted afterwards.
+- **Releases are tags on `main`**, never merges of a release branch: first a prerelease `vX.Y.Z-beta.N` on a commit that passed
+  verification; once the beta has proven itself, the stable tag `vX.Y.Z` goes on **the same commit** (rebuilt there with the stable
+  version) — a stable release never contains a change that was not first shipped and tested as a beta. Both are made by the Release
+  pipeline; see [docs/RELEASING.md](docs/RELEASING.md).
+- **Hotfixes for a released version** while `main` already has unreleased work: branch `release/X.Y` from the release tag, fix there
+  through a pull request, publish a beta `vX.Y.Z+1-beta.1` from that branch and promote it (the pipeline always requires the beta, also
+  for hotfixes), and bring the fix to `main` with another pull request.
+- **Dependency updates** (Dependabot) are grouped weekly, verified like any other change and reach a stable release only through a
+  beta. Major-version updates come as separate pull requests and need an explicit decision.
+
+## Setup and tests
+
 1. Install the .NET 10 SDK and Git. Optional: Node.js (Playwright browser tests), PostgreSQL with pgvector, Docker.
 2. `dotnet tool restore && dotnet build ContextIndex.sln` (warnings are errors).
 3. Run the tests: `dotnet test --project tests/ContextIndex.UnitTests`, `dotnet test --project tests/ContextIndex.IntegrationTests`,

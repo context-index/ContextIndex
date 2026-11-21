@@ -10,7 +10,9 @@ namespace ContextIndex.Analyzers.Code;
 /// </summary>
 internal static class LanguageProfiles
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(250);
+    // Per match: the patterns are linear, so a timeout only guards against pathological input. It is generous because indexing runs on
+    // below-normal priority threads that a busy machine may not schedule for a while (a short timeout dropped whole files then).
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(2);
 
     private static Regex X(string pattern, bool ignoreCase = false) =>
         new(pattern, RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture | (ignoreCase ? RegexOptions.IgnoreCase : 0), Timeout);
