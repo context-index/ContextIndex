@@ -539,6 +539,24 @@ energy saving idle time (0: energy saving off), and the old default of one gener
 HTTP: `GET /api/v1/admin/chat/runtime` (the panel's data), `POST /api/v1/admin/chat/runtime/{load|reload|eject|unload}`, and for every
 signed-in user `GET /api/v1/chat/models/states` ([API.md](API.md#ai-chat-browser-session)).
 
+### Measured: two models and parallel chats
+
+Opt-in test `ChatParallelRealTests` (real llama.cpp through the shared runtime, `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR`) on the reference
+laptop (Ryzen AI 9 HX 370, 32 GB, RTX 5080 Laptop GPU 16 GB; other programs running): Qwen3 1.7B Q8_0 and Gemma 3 4B Q4_K_M loaded at the
+same time, 2 parallel chats each, context 4,096, greedy decoding, up to 160 answer tokens, after a warm-up.
+
+| | GPU (Vulkan, all layers) | CPU only (12 threads) |
+|---|---|---|
+| Memory | Qwen3 1.7B: 2.5 GB video memory (measured), Gemma 3 4B: 3.4 GB; process working set 1.2 GB with both | working set 1.9 GB with Qwen3 1.7B, 3.0 GB with both, 4.2 GB (peak 5.2 GB) during two parallel chats |
+| Each model alone | Qwen3 1.7B 137 tokens/s, Gemma 3 4B 89 tokens/s | 24 / 18 tokens/s |
+| Both models at once | 47 + 62 = 109 tokens/s (4.0 s for both answers) | 12 + 10 = 22 tokens/s |
+| Qwen3 1.7B, two parallel chats | 67 + 88 = 155 tokens/s | 12 + 12 = 24 tokens/s |
+
+Parallel chats and models do not answer faster in total on the CPU (the cores are shared; nobody waits in a queue any more, but each
+answer is slower); on a GPU two parallel chats gave about 13 % more tokens per second in total. A parallel chat costs one more cache: 0.75 GB
+(Qwen3 1.7B) and 0.5 GB (Gemma 3 4B, sliding-window layers) at 8,192 tokens. Separate contexts are not batched into one llama.cpp batch,
+which would raise the GPU throughput further (see the limitations).
+
 ## Hardware
 
 Measured on the reference laptop (AMD Ryzen AI 9 HX 370, 12 cores / 24 threads, 32 GB RAM, CPU only, AVX-512 build selected automatically,
