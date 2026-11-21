@@ -10,7 +10,7 @@
     }
     else
     {
-        <LineChart Title="@L["MonHottestSensor"]" Height="120" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonHottestSensor"]" Height="120" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.Celsius(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="sensor-chart"
                    Threshold="@(View.Settings.TemperatureWarningCelsius > 0 ? View.Settings.TemperatureWarningCelsius : null)" ThresholdLabel="@L["WarningThreshold"]"
                    Series="@([View.Series(L["MonHottestSensor"], s => s.TemperatureMaxCelsius, ResourceMetrics.TemperatureMaxCelsius)])" />

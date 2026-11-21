@@ -4292,4 +4292,141 @@
   <data name="ModelLoadAnnounce" xml:space="preserve"><value>Carregando o modelo: {0}</value></data>
   <data name="ModelLoadAnnounceDone" xml:space="preserve"><value>O modelo está carregado.</value></data>
   <data name="ModelPickerLoadingPercent" xml:space="preserve"><value>Carregando… {0}</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1 ano</value></data>
+  <data name="RangeCustom" xml:space="preserve"><value>Personalizado</value></data>
+  <data name="RangeCustomDescription" xml:space="preserve"><value>Escolher um início e um fim (data e hora)</value></data>
+  <data name="RangeEditCustom" xml:space="preserve"><value>Alterar o intervalo personalizado ({0})</value></data>
+  <data name="RangeFrom" xml:space="preserve"><value>De</value></data>
+  <data name="RangeUntil" xml:space="preserve"><value>Até</value></data>
+  <data name="RangeApply" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Horas em {0}. Até {1} dias para trás (retenção destes dados).</value></data>
+  <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>Mais longo do que a retenção de {0} dias</value></data>
+  <data name="RangeErrorDate" xml:space="preserve"><value>Introduza uma data e uma hora.</value></data>
+  <data name="RangeErrorOrder" xml:space="preserve"><value>O fim tem de ser posterior ao início.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>O intervalo pode ter no máximo {0} dias.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Estes dados são mantidos durante {0} dias: escolha um início posterior.</value></data>
+  <data name="RangeErrorFuture" xml:space="preserve"><value>O início não pode estar no futuro.</value></data>
+  <data name="ResolutionRawSamples" xml:space="preserve"><value>Amostras brutas (a cada {0} s)</value></data>
+  <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Médias por minuto</value></data>
+  <data name="ResolutionHourlyAverages" xml:space="preserve"><value>Médias horárias</value></data>
+  <data name="ResolutionDailyAverages" xml:space="preserve"><value>Médias diárias</value></data>
+  <data name="ResolutionDailyTotals" xml:space="preserve"><value>Totais diários</value></data>
+  <data name="ResolutionDay" xml:space="preserve"><value>dia</value></data>
+  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · instância {3}</value></data>
+  <data name="ChartPointRange" xml:space="preserve"><value>mín. {0} · máx. {1}</value></data>
+  <data name="ChartPointP95" xml:space="preserve"><value>p95 {0}</value></data>
+  <data name="DiagnosticsOtherFormats" xml:space="preserve"><value>Outros formatos</value></data>
+  <data name="DiagnosticsZip" xml:space="preserve"><value>Pacote ZIP</value></data>
+  <data name="DiagnosticsZipHint" xml:space="preserve"><value>diagnostics.json e ficheiros CSV para suporte</value></data>
+  <data name="DiagnosticsHtml" xml:space="preserve"><value>Relatório HTML</value></data>
+  <data name="DiagnosticsHtmlHint" xml:space="preserve"><value>Uma página autónoma para qualquer navegador</value></data>
+  <data name="DiagnosticsPdf" xml:space="preserve"><value>Relatório PDF</value></data>
+  <data name="DiagnosticsPdfHint" xml:space="preserve"><value>O mesmo relatório para imprimir ou anexar</value></data>
+  <data name="RetentionResourceHistory" xml:space="preserve"><value>Histórico de recursos</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>As amostras (a cada segundo por omissão) ficam uma hora em memória e são guardadas por minuto; os agregados horários e diários mantêm durante mais tempo a média, o mínimo, o máximo e o percentil 95. Os intervalos longos são lidos dos agregados.</value></data>
+  <data name="DayRollupRetention" xml:space="preserve"><value>Agregados diários</value></data>
+  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>Análises de API e MCP</value></data>
+  <data name="RetentionRecords" xml:space="preserve"><value>Registos</value></data>
+  <data name="DayRollupRetentionError" xml:space="preserve"><value>Introduza pelo menos a retenção dos agregados horários e no máximo 3650 dias.</value></data>
+  <data name="StorageEstimateTitle" xml:space="preserve"><value>Armazenamento estimado</value></data>
+  <data name="StorageData" xml:space="preserve"><value>Dados</value></data>
+  <data name="StorageRowsPerDay" xml:space="preserve"><value>Linhas por dia</value></data>
+  <data name="StorageKept" xml:space="preserve"><value>Mantido</value></data>
+  <data name="StorageEstimated" xml:space="preserve"><value>Tamanho estimado</value></data>
+  <data name="StorageEditElsewhere" xml:space="preserve"><value>Alterar nas respetivas definições</value></data>
+  <data name="StorageKeptForever" xml:space="preserve"><value>até ser eliminado</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0} dias</value></data>
+  <data name="StorageUnbounded" xml:space="preserve"><value>cresce sem limite</value></data>
+  <data name="StorageEstimateHint" xml:space="preserve"><value>{0} com cerca de {1} linhas por dia</value></data>
+  <data name="StorageTotal" xml:space="preserve"><value>Total de cerca de {0} ({1}). As estimativas incluem os índices; após eliminações, o ficheiro da base de dados só diminui quando é compactado.</value></data>
+  <data name="StorageItem_resource_minute" xml:space="preserve"><value>Histórico de recursos · por minuto</value></data>
+  <data name="StorageItem_resource_hour" xml:space="preserve"><value>Histórico de recursos · agregados horários</value></data>
+  <data name="StorageItem_resource_day" xml:space="preserve"><value>Histórico de recursos · agregados diários</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>Análises de API e MCP · por minuto</value></data>
+  <data name="StorageItem_requests_hour" xml:space="preserve"><value>Análises de API e MCP · agregados horários</value></data>
+  <data name="StorageItem_requests_day" xml:space="preserve"><value>Análises de API e MCP · agregados diários</value></data>
+  <data name="StorageItem_usage" xml:space="preserve"><value>Eventos de utilização (pesquisas, chamadas de API e MCP)</value></data>
+  <data name="StorageItem_indexRuns" xml:space="preserve"><value>Execuções de indexação com os diagnósticos</value></data>
+  <data name="StorageItem_notifications" xml:space="preserve"><value>Notificações</value></data>
+  <data name="StorageItem_audit" xml:space="preserve"><value>Registo de auditoria</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>Registos de utilização do chat de IA</value></data>
+  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Conversas do chat de IA</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>Removidos {0} valores por minuto, {1} agregados horários e {2} diários, {3} notificações e {4} execuções de indexação; limpos {5} textos de pesquisa.</value></data>
+  <data name="DiagRptTitle" xml:space="preserve"><value>Relatório de diagnóstico do ContextIndex</value></data>
+  <data name="DiagRptGenerated" xml:space="preserve"><value>Gerado em {0}</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Não contém segredos, tokens, cadeias de ligação, endpoints de embeddings, conteúdos de documentos nem textos de pesquisa. Os caminhos do servidor são substituídos por marcadores como &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; e &lt;path&gt;.</value></data>
+  <data name="DiagRptContents" xml:space="preserve"><value>Índice</value></data>
+  <data name="DiagRptSummary" xml:space="preserve"><value>Resumo</value></data>
+  <data name="DiagRptSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="DiagRptConfiguration" xml:space="preserve"><value>Configuração</value></data>
+  <data name="DiagRptDatabaseStorage" xml:space="preserve"><value>Base de dados e armazenamento</value></data>
+  <data name="DiagRptIndexing" xml:space="preserve"><value>Indexação</value></data>
+  <data name="DiagRptAlerts" xml:space="preserve"><value>Alertas</value></data>
+  <data name="DiagRptResources" xml:space="preserve"><value>Recursos</value></data>
+  <data name="DiagRptAiRuntime" xml:space="preserve"><value>Ambiente de IA e GPU</value></data>
+  <data name="DiagRptPlugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="DiagRptRecentErrors" xml:space="preserve"><value>Erros recentes</value></data>
+  <data name="DiagRptVersion" xml:space="preserve"><value>Versão</value></data>
+  <data name="DiagRptHost" xml:space="preserve"><value>Anfitrião</value></data>
+  <data name="DiagRptDeployment" xml:space="preserve"><value>Modo de implementação</value></data>
+  <data name="DiagRptOperatingSystem" xml:space="preserve"><value>Sistema operativo</value></data>
+  <data name="DiagRptArchitecture" xml:space="preserve"><value>Arquitetura</value></data>
+  <data name="DiagRptRuntime" xml:space="preserve"><value>Ambiente de execução</value></data>
+  <data name="DiagRptProcessors" xml:space="preserve"><value>Processadores lógicos</value></data>
+  <data name="DiagRptModules" xml:space="preserve"><value>Módulos</value></data>
+  <data name="DiagRptFeatures" xml:space="preserve"><value>Funcionalidades</value></data>
+  <data name="DiagRptFindings" xml:space="preserve"><value>Constatações de configuração</value></data>
+  <data name="DiagRptNoFindings" xml:space="preserve"><value>Não foram encontrados problemas de configuração.</value></data>
+  <data name="DiagRptSystemSettings" xml:space="preserve"><value>Definições do sistema</value></data>
+  <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>Definições de monitorização</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Perfis de embeddings</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Fornecedores de embeddings</value></data>
+  <data name="DiagRptDatabase" xml:space="preserve"><value>Base de dados</value></data>
+  <data name="DiagRptReachable" xml:space="preserve"><value>Acessível</value></data>
+  <data name="DiagRptDatabaseSize" xml:space="preserve"><value>Tamanho da base de dados</value></data>
+  <data name="DiagRptStorage" xml:space="preserve"><value>Armazenamento</value></data>
+  <data name="DiagRptDataVolume" xml:space="preserve"><value>Volume de dados (livre / total)</value></data>
+  <data name="DiagRptProjects" xml:space="preserve"><value>Projetos</value></data>
+  <data name="DiagRptNoProjects" xml:space="preserve"><value>Sem projetos.</value></data>
+  <data name="DiagRptRecentRuns" xml:space="preserve"><value>Execuções de indexação recentes</value></data>
+  <data name="DiagRptNoRuns" xml:space="preserve"><value>Sem execuções de indexação nos últimos 30 dias.</value></data>
+  <data name="DiagRptOpenAlerts" xml:space="preserve"><value>Alertas abertos</value></data>
+  <data name="DiagRptNoAlerts" xml:space="preserve"><value>Sem alertas abertos.</value></data>
+  <data name="DiagRptCurrent" xml:space="preserve"><value>Valores atuais</value></data>
+  <data name="DiagRptChartsHint" xml:space="preserve"><value>Médias horárias (linha) e máximos (área) dos últimos 7 dias.</value></data>
+  <data name="DiagRptNoHistory" xml:space="preserve"><value>Ainda não foi registado histórico de recursos.</value></data>
+  <data name="DiagRptGpus" xml:space="preserve"><value>GPU</value></data>
+  <data name="DiagRptNoGpus" xml:space="preserve"><value>Nenhuma GPU reportada.</value></data>
+  <data name="DiagRptModels" xml:space="preserve"><value>Modelos</value></data>
+  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>Não disponível neste anfitrião.</value></data>
+  <data name="DiagRptNoPlugins" xml:space="preserve"><value>Nenhum plugin encontrado.</value></data>
+  <data name="DiagRptNoErrors" xml:space="preserve"><value>Sem erros recentes.</value></data>
+  <data name="DiagRptErrorsShown" xml:space="preserve"><value>São mostrados os {0} erros mais recentes de {1}; o pacote ZIP contém todos.</value></data>
+  <data name="DiagRptYes" xml:space="preserve"><value>Sim</value></data>
+  <data name="DiagRptNo" xml:space="preserve"><value>Não</value></data>
+  <data name="DiagRptName" xml:space="preserve"><value>Nome</value></data>
+  <data name="DiagRptValue" xml:space="preserve"><value>Valor</value></data>
+  <data name="DiagRptCpu" xml:space="preserve"><value>CPU (computador inteiro)</value></data>
+  <data name="DiagRptProcessCpu" xml:space="preserve"><value>CPU (ContextIndex)</value></data>
+  <data name="DiagRptMemory" xml:space="preserve"><value>Memória em uso</value></data>
+  <data name="DiagRptDiskActive" xml:space="preserve"><value>Tempo ativo do disco</value></data>
+  <data name="DiagRptGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DiagRptTemperature" xml:space="preserve"><value>Sensor mais quente</value></data>
+  <data name="DiagRptAverage" xml:space="preserve"><value>Média</value></data>
+  <data name="DiagRptMaximum" xml:space="preserve"><value>Máximo</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>A responder…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>À espera de um lugar livre (posição {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Nova resposta</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>A resposta falhou</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Resposta interrompida</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Interrompida</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Resposta pronta em {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>A resposta falhou em {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Interrompida</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} nova(s)</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Respostas simultâneas por utilizador</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Quantas respostas um utilizador pode ter a ser escritas ao mesmo tempo. Continuam em segundo plano enquanto o utilizador abre outra conversa, começa uma nova ou sai da página; cada uma continua à espera de um lugar de conversa livre no seu modelo.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Já tem {0} resposta(s) a ser escrita(s). Aguarde até que uma termine ou pare uma e pergunte novamente.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenere a resposta para obter uma completa.</value></data>
 </root>

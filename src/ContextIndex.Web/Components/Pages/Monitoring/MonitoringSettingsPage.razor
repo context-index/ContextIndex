@@ -9,7 +9,17 @@
 
 <div class="ci-page">
     <PageHeader Title="@L["NavMonitoringSettings"]" Subtitle="@L["MonitoringSettingsSubtitle"]">
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="/api/v1/admin/monitoring/diagnostics-package" Download="" data-testid="diagnostics-package">@L["DownloadDiagnosticsPackage"]</Button>
+        <div class="ci-split" role="group" aria-label="@L["DownloadDiagnosticsPackage"]">
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="/api/v1/admin/monitoring/diagnostics-package" Download="" data-testid="diagnostics-package">@L["DownloadDiagnosticsPackage"]</Button>
+            <Menu AriaLabel="@L["DiagnosticsOtherFormats"]" Title="@L["DiagnosticsOtherFormats"]" TriggerClass="ci-btn ci-btn-secondary ci-btn-md ci-btn-icon ci-split-toggle" TestId="diagnostics-formats">
+                <Trigger><Icon Path="@Icons.ChevronDown" Size="16" /></Trigger>
+                <ChildContent>
+                    <MenuItem Href="/api/v1/admin/monitoring/diagnostics-package?format=zip" Icon="@Icons.Download" Description="@L["DiagnosticsZipHint"]" download="" data-testid="diagnostics-zip">@L["DiagnosticsZip"]</MenuItem>
+                    <MenuItem Href="/api/v1/admin/monitoring/diagnostics-package?format=html" Icon="@Icons.FileText" Description="@L["DiagnosticsHtmlHint"]" download="" data-testid="diagnostics-html">@L["DiagnosticsHtml"]</MenuItem>
+                    <MenuItem Href="/api/v1/admin/monitoring/diagnostics-package?format=pdf" Icon="@Icons.File" Description="@L["DiagnosticsPdfHint"]" download="" data-testid="diagnostics-pdf">@L["DiagnosticsPdf"]</MenuItem>
+                </ChildContent>
+            </Menu>
+        </div>
     </PageHeader>
 
     @if (edit is null)
@@ -35,13 +45,54 @@
                 </div>
             </Section>
             <Section Title="@L["Retention"]" Description="@L["RetentionHint"]" ErrorCount="@ErrorCountFor(RetentionKeys)">
-                <div class="ci-form-grid" style="--ci-min:220px">
-                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="90" Suffix="@L["DaysUnit"]" Id="ms-raw-metrics-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" />
+                <h3 class="ci-subheading">@L["RetentionResourceHistory"]</h3>
+                <p class="ci-help ci-m0">@L["RetentionTiersHint"]</p>
+                <div class="ci-form-grid" style="--ci-min:200px" data-testid="retention-resource">
+                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="MonitoringSettings.MaxMinuteRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-raw-metrics-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" HelperText="@EstimateText("resource.minute", edit.RawMetricsRetentionDays)" />
+                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" HelperText="@EstimateText("resource.hour", edit.RollupRetentionDays)" />
+                    <NumberField TValue="int" Label="@L["DayRollupRetention"]" @bind-Value="edit.DayRollupRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-day-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.DayRollupRetentionDays))" HelperText="@EstimateText("resource.day", edit.DayRollupRetentionDays)" />
+                </div>
+                <h3 class="ci-subheading">@L["RetentionRequestAnalytics"]</h3>
+                <div class="ci-form-grid" style="--ci-min:200px" data-testid="retention-requests">
+                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RequestMinuteRetentionDays" Min="1" Max="MonitoringSettings.MaxMinuteRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-minute-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestMinuteRetentionDays))" HelperText="@EstimateText("requests.minute", edit.RequestMinuteRetentionDays)" />
+                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RequestHourRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-hour-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestHourRetentionDays))" HelperText="@EstimateText("requests.hour", edit.RequestHourRetentionDays)" />
+                    <NumberField TValue="int" Label="@L["DayRollupRetention"]" @bind-Value="edit.RequestDayRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-day-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestDayRetentionDays))" HelperText="@EstimateText("requests.day", edit.RequestDayRetentionDays)" />
+                </div>
+                <h3 class="ci-subheading">@L["RetentionRecords"]</h3>
+                <div class="ci-form-grid" style="--ci-min:200px">
                     <NumberField TValue="int" Label="@L["IndexRunRetention"]" @bind-Value="edit.IndexRunRetentionDays" Min="7" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-index-run-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.IndexRunRetentionDays))" />
                     <NumberField TValue="int" Label="@L["NotificationRetention"]" @bind-Value="edit.NotificationRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-notification-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.NotificationRetentionDays))" />
                     <NumberField TValue="int" Label="@L["QueryTextRetention"]" @bind-Value="edit.QueryTextRetentionDays" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ms-query-text-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.QueryTextRetentionDays))" />
                 </div>
+                <h3 class="ci-subheading">@L["StorageEstimateTitle"]</h3>
+                @if (estimate is null)
+                {
+                    <Skeleton Lines="3" />
+                }
+                else
+                {
+                    <DataTable Items="estimate.Items" Caption="@L["StorageEstimateTitle"]" Dense="true" MinWidth="560px" PageSize="25" TestId="storage-estimate">
+                        <HeaderContent>
+                            <th scope="col">@L["StorageData"]</th>
+                            <th scope="col" class="ci-num">@L["StorageRowsPerDay"]</th>
+                            <th scope="col" class="ci-num">@L["StorageKept"]</th>
+                            <th scope="col" class="ci-num">@L["StorageEstimated"]</th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td>
+                                <div>@ItemName(context.Key)</div>
+                                @if (context.SettingsUrl is { } url)
+                                {
+                                    <a class="ci-xs" href="@url">@L["StorageEditElsewhere"]</a>
+                                }
+                            </td>
+                            <td class="ci-num">@(context.Measured ? MonitoringUi.Number(context.RowsPerDay, context.RowsPerDay >= 100 ? "N0" : "0.#") : "~" + MonitoringUi.Number(context.RowsPerDay, "N0"))</td>
+                            <td class="ci-num ci-nowrap">@KeptText(DaysOf(context))</td>
+                            <td class="ci-num ci-nowrap" data-testid="estimate-@context.Key">@SizeText(context.EstimatedBytes(DaysOf(context)))</td>
+                        </RowTemplate>
+                    </DataTable>
+                    <p class="ci-help" data-testid="storage-total">@L["StorageTotal", SizeText(estimate.Items.Sum(i => i.EstimatedBytes(DaysOf(i)) ?? 0)), estimate.DatabaseProvider]</p>
+                }
             </Section>
             <Section Title="@L["AlertThresholds"]" Description="@L["AlertThresholdsHint"]" ErrorCount="@ErrorCountFor(ThresholdKeys)">
                 <div class="ci-form-grid" style="--ci-min:220px">
@@ -79,7 +130,7 @@
                     @if (cleanup is { } c)
                     {
                         <Callout Tone="Tone.Success" Dense="true" Live="true" data-testid="retention-result">
-                            @L["RetentionResult", c.MinuteBuckets + c.RequestMinuteBuckets, c.HourlyBuckets + c.RequestHourlyBuckets, c.Notifications, c.IndexRuns, c.QueryTexts]
+                            @L["RetentionResultTiers", c.MinuteBuckets + c.RequestMinuteBuckets, c.HourlyBuckets + c.RequestHourlyBuckets, c.DailyBuckets + c.RequestDailyBuckets, c.Notifications, c.IndexRuns, c.QueryTexts]
                         </Callout>
                     }
                     <p class="ci-small ci-text-2 ci-m0">@L["DiagnosticsPackageHint"]</p>
@@ -116,6 +167,35 @@
 @code {
     private MonitoringSettings? edit;
     private BudgetReport? budgets;
+    private ContextIndex.Modules.Monitoring.Analytics.StorageEstimate? estimate;
+
+    /// <summary>The retention of an item: the value being edited for the monitoring tiers, the stored one otherwise.</summary>
+    private int DaysOf(ContextIndex.Modules.Monitoring.Analytics.RetentionItem item) => edit is null ? item.RetentionDays : item.Key switch
+    {
+        "resource.minute" => edit.RawMetricsRetentionDays,
+        "resource.hour" => edit.RollupRetentionDays,
+        "resource.day" => edit.DayRollupRetentionDays,
+        "requests.minute" => edit.RequestMinuteRetentionDays,
+        "requests.hour" => edit.RequestHourRetentionDays,
+        "requests.day" => edit.RequestDayRetentionDays,
+        "indexRuns" => edit.IndexRunRetentionDays,
+        "notifications" => edit.NotificationRetentionDays,
+        _ => item.RetentionDays,
+    };
+
+    private string ItemName(string key)
+    {
+        var text = L["StorageItem_" + key.Replace('.', '_')];
+        return text.ResourceNotFound ? key : text.Value;
+    }
+
+    private string KeptText(int days) => days <= 0 ? L["StorageKeptForever"] : L["StorageKeptDays", MonitoringUi.Number(days)];
+
+    private string SizeText(long? bytes) => bytes is { } b ? "≈ " + Ui.Bytes(b) : L["StorageUnbounded"];
+
+    /// <summary>"≈ 120 MB at 30 days" under a retention field (updates while the value is edited).</summary>
+    private string? EstimateText(string key, int days) =>
+        estimate?.Items.FirstOrDefault(i => i.Key == key) is { } item ? L["StorageEstimateHint", SizeText(item.EstimatedBytes(days)), MonitoringUi.Number(item.RowsPerDay, "N0")].Value : null;
     private MonitoringCleanupResult? cleanup;
     private bool saving;
     private bool runningRetention;
@@ -141,6 +221,10 @@
             budgets = await sp.Get<BudgetService>().GetAsync(ct);
         }));
         if (!ok && edit is null) loadError = L["MonitoringSettingsLoadFailed"];
+        if (edit is null) return;
+        // The storage estimate counts rows of the last days: the form is shown first, the estimate follows.
+        StateHasChanged();
+        await TryAsync(async () => estimate = await QueryAdminAsync((sp, _, ct) => sp.Get<ContextIndex.Modules.Monitoring.Analytics.StorageEstimateService>().GetAsync(ct)));
     }
 
     /// <summary>The ranges of <see cref="MonitoringSettings.Validate"/>, reported per field in the UI language (the service validates again).</summary>
@@ -156,8 +240,12 @@
         Check(s.NetworkErrorsWarningPerMinute is >= 0 and <= 1_000_000, nameof(s.NetworkErrorsWarningPerMinute), L["RangeError", 0, 1000000]);
         Check(s.GpuMemoryWarningPercent is >= 0 and <= 100, nameof(s.GpuMemoryWarningPercent), L["RangeError", 0, 100]);
         Check(s.TemperatureWarningCelsius is >= 0 and <= 150, nameof(s.TemperatureWarningCelsius), L["RangeError", 0, 150]);
-        Check(s.RawMetricsRetentionDays is >= 1 and <= 90, nameof(s.RawMetricsRetentionDays), L["RangeError", 1, 90]);
-        Check(s.RollupRetentionDays >= s.RawMetricsRetentionDays && s.RollupRetentionDays <= 3650, nameof(s.RollupRetentionDays), L["RollupRetentionError"]);
+        Check(s.RawMetricsRetentionDays is >= 1 and <= MonitoringSettings.MaxMinuteRetentionDays, nameof(s.RawMetricsRetentionDays), L["RangeError", 1, MonitoringSettings.MaxMinuteRetentionDays]);
+        Check(s.RollupRetentionDays >= s.RawMetricsRetentionDays && s.RollupRetentionDays <= MonitoringSettings.MaxRetentionDays, nameof(s.RollupRetentionDays), L["RollupRetentionError"]);
+        Check(s.DayRollupRetentionDays >= s.RollupRetentionDays && s.DayRollupRetentionDays <= MonitoringSettings.MaxRetentionDays, nameof(s.DayRollupRetentionDays), L["DayRollupRetentionError"]);
+        Check(s.RequestMinuteRetentionDays is >= 1 and <= MonitoringSettings.MaxMinuteRetentionDays, nameof(s.RequestMinuteRetentionDays), L["RangeError", 1, MonitoringSettings.MaxMinuteRetentionDays]);
+        Check(s.RequestHourRetentionDays >= s.RequestMinuteRetentionDays && s.RequestHourRetentionDays <= MonitoringSettings.MaxRetentionDays, nameof(s.RequestHourRetentionDays), L["RollupRetentionError"]);
+        Check(s.RequestDayRetentionDays >= s.RequestHourRetentionDays && s.RequestDayRetentionDays <= MonitoringSettings.MaxRetentionDays, nameof(s.RequestDayRetentionDays), L["DayRollupRetentionError"]);
         Check(s.IndexRunRetentionDays is >= 7 and <= 3650, nameof(s.IndexRunRetentionDays), L["RangeError", 7, 3650]);
         Check(s.NotificationRetentionDays is >= 1 and <= 3650, nameof(s.NotificationRetentionDays), L["RangeError", 1, 3650]);
         Check(s.QueryTextRetentionDays is >= 1 and <= 365, nameof(s.QueryTextRetentionDays), L["RangeError", 1, 365]);
@@ -175,7 +263,9 @@
 
     private static readonly string[] RetentionKeys =
     [
-        nameof(MonitoringSettings.RawMetricsRetentionDays), nameof(MonitoringSettings.RollupRetentionDays), nameof(MonitoringSettings.IndexRunRetentionDays),
+        nameof(MonitoringSettings.RawMetricsRetentionDays), nameof(MonitoringSettings.RollupRetentionDays), nameof(MonitoringSettings.DayRollupRetentionDays),
+        nameof(MonitoringSettings.RequestMinuteRetentionDays), nameof(MonitoringSettings.RequestHourRetentionDays), nameof(MonitoringSettings.RequestDayRetentionDays),
+        nameof(MonitoringSettings.IndexRunRetentionDays),
         nameof(MonitoringSettings.NotificationRetentionDays), nameof(MonitoringSettings.QueryTextRetentionDays),
     ];
 
@@ -192,6 +282,10 @@
         new("ResourceSampleIntervalSeconds", L["SampleInterval"], "ms-resource-sample-interval-seconds"),
         new("RawMetricsRetentionDays", L["RawMetricsRetention"], "ms-raw-metrics-retention-days"),
         new("RollupRetentionDays", L["RollupRetention"], "ms-rollup-retention-days"),
+        new("DayRollupRetentionDays", L["DayRollupRetention"], "ms-day-rollup-retention-days"),
+        new("RequestMinuteRetentionDays", L["RetentionRequestAnalytics"] + " · " + L["RawMetricsRetention"], "ms-request-minute-retention-days"),
+        new("RequestHourRetentionDays", L["RetentionRequestAnalytics"] + " · " + L["RollupRetention"], "ms-request-hour-retention-days"),
+        new("RequestDayRetentionDays", L["RetentionRequestAnalytics"] + " · " + L["DayRollupRetention"], "ms-request-day-retention-days"),
         new("IndexRunRetentionDays", L["IndexRunRetention"], "ms-index-run-retention-days"),
         new("NotificationRetentionDays", L["NotificationRetention"], "ms-notification-retention-days"),
         new("QueryTextRetentionDays", L["QueryTextRetention"], "ms-query-text-retention-days"),

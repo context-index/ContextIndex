@@ -16,18 +16,41 @@ public interface IMonitoringDb
     DbSet<UsageEvent> UsageEvents { get; }
     DbSet<IndexRun> IndexRuns { get; }
     DbSet<IndexDiagnostic> IndexDiagnostics { get; }
+    /// <summary>Audit log (read only here: storage estimates).</summary>
+    DbSet<AuditEvent> AuditEvents { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     /// <summary>True when the database answers (health checks and alerts).</summary>
     Task<bool> CanConnectAsync(CancellationToken cancellationToken);
 }
 
-/// <summary>Bucket resolutions of stored time series.</summary>
+/// <summary>
+/// Bucket resolutions of time series. Samples (default one per second) are kept in memory for the last hour only
+/// (<see cref="Raw"/>); minute buckets are the finest stored tier, hourly and daily rollups keep longer retention
+/// (see <see cref="MonitoringSettings"/>). All buckets start at UTC boundaries; time zones only affect the display.
+/// </summary>
 public static class Resolution
 {
-    /// <summary>Raw buckets (kept for <c>RawMetricsRetentionDays</c>).</summary>
+    /// <summary>Individual samples at the sampling interval (in memory, the last hour of this process only; never stored).</summary>
+    public const int Raw = 0;
+    /// <summary>Minute buckets (kept for <c>RawMetricsRetentionDays</c> / <c>RequestMinuteRetentionDays</c>).</summary>
     public const int Minute = 1;
-    /// <summary>Hourly rollups (kept for <c>RollupRetentionDays</c>).</summary>
+    /// <summary>Hourly rollups (kept for <c>RollupRetentionDays</c> / <c>RequestHourRetentionDays</c>).</summary>
     public const int Hour = 60;
+    /// <summary>Daily rollups (UTC days; kept for <c>DayRollupRetentionDays</c> / <c>RequestDayRetentionDays</c>).</summary>
+    public const int Day = 1440;
+
+    /// <summary>The stored tiers, finest first.</summary>
+    public static readonly IReadOnlyList<int> StoredTiers = [Minute, Hour, Day];
+
+    /// <summary>"raw", "minute", "hour" or "day" (API and UI).</summary>
+    public static string Name(int resolutionMinutes) => resolutionMinutes switch
+    {
+        Raw => "raw",
+        Minute => "minute",
+        Hour => "hour",
+        Day => "day",
+        _ => resolutionMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture) + "m",
+    };
 
     public static DateTimeOffset Floor(DateTimeOffset value, int resolutionMinutes)
     {
@@ -51,6 +74,11 @@ public sealed class MetricSample
     public double Sum { get; set; }
     public double Min { get; set; }
     public double Max { get; set; }
+    /// <summary>
+    /// 95th percentile of the minute averages of an hourly or daily rollup (daily: of the hourly averages once the minute
+    /// buckets are gone), set by the rollup job when the bucket is closed; null for minute buckets and open buckets.
+    /// </summary>
+    public double? P95 { get; set; }
 }
 
 /// <summary>

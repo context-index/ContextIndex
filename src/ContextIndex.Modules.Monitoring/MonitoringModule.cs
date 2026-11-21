@@ -45,10 +45,13 @@ public static class MonitoringModule
         services.TryAddScoped<BudgetService>();
         services.TryAddScoped<MonitoringMaintenance>();
         services.TryAddScoped<PathRedactor>();
+        services.TryAddSingleton<MetricRollupService>();
+        services.TryAddScoped<StorageEstimateService>();
         if (backgroundServices && options.Enabled)
         {
             services.AddHostedService(sp => sp.GetRequiredService<ResourceMonitor>());
             services.AddHostedService<AlertEvaluator>();
+            services.AddHostedService(sp => sp.GetRequiredService<MetricRollupService>());
         }
         return services;
     }

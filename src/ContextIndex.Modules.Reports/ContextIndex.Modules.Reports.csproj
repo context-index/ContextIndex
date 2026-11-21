@@ -20,5 +20,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+    <InternalsVisibleTo Include="ContextIndex.Modules.Monitoring" />
   </ItemGroup>
 </Project>

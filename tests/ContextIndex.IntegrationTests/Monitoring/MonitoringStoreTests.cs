@@ -49,7 +49,7 @@ public sealed class MonitoringStoreTests
             Assert.Equal(2, rows.Count(r => r.ResolutionMinutes == Resolution.Hour));
             Assert.Equal(4, rows.Single(r => r.ResolutionMinutes == Resolution.Hour && r.StatusCode == 200).Count);
             var cpu = await db.MetricSamples.AsNoTracking().Where(m => m.Metric == "host.cpu.percent").ToListAsync();
-            Assert.Equal(2, cpu.Count); // minute + hour
+            Assert.Equal(3, cpu.Count); // minute + hour + day
             Assert.All(cpu, c => Assert.Equal((2, 60.0, 20.0, 40.0), (c.Count, c.Sum, c.Min, c.Max)));
 
             var analytics = await sp.GetRequiredService<RequestAnalyticsService>().GetAsync(new RequestQuery { Range = "1h" }, CancellationToken.None);
@@ -89,7 +89,7 @@ public sealed class MonitoringStoreTests
             db.MetricSamples.AddRange(
                 new MetricSample { Metric = "m", ResolutionMinutes = Resolution.Minute, BucketStart = Days(10), Instance = "i", Count = 1 },
                 new MetricSample { Metric = "m", ResolutionMinutes = Resolution.Minute, BucketStart = Days(1), Instance = "i", Count = 1 },
-                new MetricSample { Metric = "m", ResolutionMinutes = Resolution.Hour, BucketStart = Days(100), Instance = "i", Count = 1 },
+                new MetricSample { Metric = "m", ResolutionMinutes = Resolution.Hour, BucketStart = Days(400), Instance = "i", Count = 1 },
                 new MetricSample { Metric = "m", ResolutionMinutes = Resolution.Hour, BucketStart = Days(10), Instance = "i", Count = 1 });
             db.RequestMetrics.AddRange(
                 new RequestMetric { ResolutionMinutes = Resolution.Minute, BucketStart = Days(10), Instance = "i", Channel = "api", Operation = "x", Count = 1 },

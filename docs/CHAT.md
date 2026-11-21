@@ -60,6 +60,51 @@ the server, the HTTP API and both MCP transports work exactly as without it.
 - **Actions** under an answer: *Sources (n)*, *Copy answer*, *Regenerate* (last answer; replaces it), *Helpful* / *Not helpful* (stored with
   the answer, toggled off by a second click), metrics and warnings. Older answers dim their actions until hovered or focused.
 
+## Answers in the background
+
+An answer does not depend on the page that asked for it. While it is written the user can start a **new chat**, **open another
+conversation** and **ask there too**, or go to another page of ContextIndex: the answer continues on the server and is stored. Only *Stop*
+ends it.
+
+- **How it works:** the chat page hands the question to `ChatAnswerManager` (one per process). It runs the normal answer pipeline in its own
+  DI scope - not on the page's Blazor circuit - and keeps the stream so far in memory (consecutive tokens merged into one event). A page that
+  opens the conversation **attaches**: it receives what was written so far at once and then the live tokens, phases and queue positions.
+  Leaving the conversation, the page or the browser ends only that subscription; a closed tab or a dead circuit does not stop the answer.
+  *Stop* works from any page of the owner that shows the conversation (and through `POST …/stop`).
+- **Stored as before:** the answer is stored by the pipeline when it ends (complete, stopped or failed). While it runs, the text so far is
+  written to the conversation every **2 seconds** - one small update instead of one per token: per-token writes would cost an update for
+  every token of every parallel answer on the management database (SQLite has a single writer), and the live stream is served from memory
+  anyway. The checkpoint exists only for restarts.
+- **Restart:** the question marks the conversation as "being written"; the stored answer clears the mark. When ContextIndex starts, before
+  it serves any request, every conversation that is still marked gets its answer stored as **Interrupted** with the text of its last
+  checkpoint and the message "The server was restarted while this answer was being written. The part written until then is kept;
+  regenerate the answer to get a complete one." Nothing stays in a "generating" state, and *Regenerate* works as usual. An interrupted
+  answer is hidden like any other when the owner can no longer read a project of its scope; it is never given to the model again.
+- **Limits:** one answer per conversation; at most **3 answers per user at a time** (*Answers per user at a time*, 1-20, in the model
+  runtime settings; beyond it: "You already have 3 answer(s) being written. Wait until one has finished or stop one, then ask again.").
+  Every answer still takes a chat slot of its model or waits in the model's queue, exactly like a question asked on the page - background
+  answers get no extra capacity.
+- **The conversation list** shows the state of each conversation at the end of its row, with a tooltip and the same words for screen
+  readers (part of the link's name; nothing by color or shape alone):
+  - **Answering…** - animated dots (static with reduced motion) while the answer is prepared or written;
+  - **Waiting for a free slot (position N)** - a clock while it waits in the model's queue;
+  - **New answer** - an accent dot when the answer finished while the user was elsewhere and the conversation has not been opened since;
+  - **Answer failed** / **Answer interrupted** (an error icon) and **Stopped** (a stop icon) for an unseen answer that failed, was
+    interrupted by a restart or was stopped from another tab.
+
+  Opening the conversation clears the mark; an answer that finishes while a page shows it counts as seen. The marks are **per user and
+  per conversation on the server** (when the conversation was last opened, compared with when its last answer was stored), so they are the
+  same in every tab and on every device. Conversations of earlier versions start without a mark.
+- **Live, without polling:** the manager pushes the user's events (started, phase or queue position changed, finished, seen) to the user's
+  open pages; one subscription per circuit. When an answer is ready in another conversation, a polite live region says "Answer ready in
+  <title>" (or "Answer failed in <title>") once - never per token. *AI chat* in the navigation shows the number of conversations with an
+  unseen answer ("2 new"), counted when an answer finishes or a conversation is opened.
+- **Security:** a run belongs to the user who asked; only that user can find it, attach to it, stop it or receive its events. Another
+  user asking in, stopping or marking someone else's conversation gets *not found*, also while its answer runs.
+- **HTTP API:** `POST …/messages` streams as before and stops when the client disconnects; such answers show as *Answering…* in the list
+  (`generating`) but are not resumable. `POST …/viewed` marks a conversation as seen; the list carries `generating`, `lastAnswerStatus`,
+  `lastAnswerAt` and `unseen` ([API.md](API.md#ai-chat-browser-session)).
+
 ## How an answer is produced
 
 1. **Authentication and scope.** The user must be signed in with a browser session (API keys and OAuth tokens are read-only and cannot
@@ -457,6 +502,7 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | GPU | Automatic | a discrete GPU before an integrated one, then the most free memory; or one of the detected GPUs by name. |
 | GPU layers | 0 = automatic | all layers that fit into the free video memory (the rest on the CPU), or at most this many. |
 | Concurrent generations / queue | 4 / 8 | generations of all models together / waiting questions per model. |
+| Answers per user at a time | 3 | answers one user can have running in the background (1-20; see [Answers in the background](#answers-in-the-background)). |
 | Generation timeout | 300 s | |
 | Model runtime and energy saving | see below | parallel chats, loaded models, memory budget, automatic loading, idle timeout, schedules, per model ([Model runtime](#model-runtime-parallel-chats-loaded-models-automatic-loading-energy-saving)). |
 | Delete conversations after | 90 days | without activity; 0 keeps them until the user deletes them. Retention runs with the daily maintenance. |
@@ -629,6 +675,7 @@ and the focus returns to the button (ARIA listbox with `aria-activedescendant`).
 |---|---|---|
 | Concurrent generations | 4 | All models together (1-64). |
 | Waiting questions (queue) | 8 | Per model (0-256). |
+| Answers per user at a time | 3 | Background answers of one user (1-20); each still takes a chat slot or waits in its model's queue. |
 | Parallel chats per model | 1 | 1-16; the settings show the memory of one more parallel chat of the default model. |
 | Loaded models at most | 2 | 1-16. |
 | Memory budget for models | 75 % | 20-95 % of the physical memory (or the container limit). |
@@ -908,6 +955,10 @@ of very short prompts).
   so *Preparing the context* is short and the first answer's prompt processing comes after the 100 %. A second question for a model that
   is loading sees the same progress; other chat pages see it with their 5-second refresh.
 - Multimodal inputs (images) are not supported; tools are limited to the read-only project tools.
+- Background answers live in the process that runs them: a restart cannot continue one - it is stored as *Interrupted* with the text of its
+  last checkpoint (up to 2 seconds of text can be lost). Answers asked through the HTTP API are not background answers (they stop when the
+  client disconnects and cannot be re-attached). The browser tab's visibility is not considered: a conversation shown in a hidden tab
+  counts as seen when its answer arrives. There is no "your answer is ready" notification outside the chat page and the navigation badge.
 - Access requests recognize common phrasings only (see [Access requests](#access-requests)); a question about the user's projects in other
   words goes to the model, and the request is offered afterwards only when the answer says that it cannot see the projects.
 - The deterministic lookup recognizes common phrasings; other questions about project data depend on the model calling a tool (Qwen-family

@@ -9,7 +9,7 @@
 
 <div class="ci-page">
     <PageHeader Title="@L["NavSearchQuality"]" Subtitle="@L["SearchQualitySubtitle"]">
-        <SegmentedControl TValue="int" Label="@L["Period"]" Options="PeriodOptions" Value="days" ValueChanged="ChangeDaysAsync" Size="ControlSize.Small" />
+        <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" Presets="RangePresets" MaxDays="retentionDays" />
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
     </PageHeader>
 
@@ -37,7 +37,7 @@
         <div class="ci-grid-2">
             <Section Title="@L["SearchSignalsPerDay"]" Level="2">
                 <LineChart Title="@L["SearchSignalsPerDay"]" ShowLegend="true" Height="160" EmptyText="@L["NoSearchesInPeriod"]" ValueFormat="v => MonitoringUi.Number((long)Math.Round(v))"
-                           MaxGap="TimeSpan.FromDays(1.5)" TestId="search-days-chart"
+                           MaxGap="TimeSpan.FromDays(1.5)" TestId="search-days-chart" Resolution="@L["ResolutionDailyTotals"]"
                            Series="@([DaySeries(L["Searches"], d => d.Searches), DaySeries(L["ZeroResults"], d => d.ZeroResults), DaySeries(L["LowConfidence"], d => d.LowConfidence), DaySeries(L["DegradedSearches"], d => d.Degraded)])" />
             </Section>
             <Section Title="@L["LatencyByMode"]" Flush="true" data-testid="latency-by-mode">
@@ -166,8 +166,34 @@
     private SearchQualityReport? report;
     private ReferenceEvaluationSummary? evaluation;
     private IReadOnlyList<ReferenceQueryResult> references = [];
-    private int days = 7;
+    private const string DefaultRange = "7d";
+    /// <summary>The signals are counted per day: presets from one day.</summary>
+    private static readonly string[] RangePresets = ["24h", "7d", "30d", "90d", "1y"];
+    private TimeRangeSelection selection = new(DefaultRange);
+    private int retentionDays = 90;
     private bool loading;
+
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    private TimeRangeSelection FromUrl() => TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, RangePresets, retentionDays);
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(value.QueryParameters), replace: true);
+        await LoadAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (report is null) return;
+        var wanted = FromUrl();
+        if (wanted == selection) return;
+        selection = wanted;
+        await LoadAsync();
+    }
     private bool evaluating;
     private bool adding;
     private string? loadError;
@@ -176,12 +202,11 @@
     private string? newProject;
     private string? newMode = SearchModes.Hybrid;
 
-    private IReadOnlyList<UiOption<int>> PeriodOptions =>
-        [new(1, L["Range24h"]), new(7, L["Range7d"]), new(30, L["Range30d"]), new(90, L["Range90d"])];
-
     protected override async Task OnInitializedAsync()
     {
         Shell.SetCrumbs(null);
+        await TryAsync(async () => retentionDays = (await QueryAdminAsync((sp, _, ct) => sp.Get<ContextIndex.Core.Settings.ISettingsStore>().GetAsync(ct))).UsageRetentionDays);
+        selection = FromUrl();
         await LoadAsync();
     }
 
@@ -192,18 +217,15 @@
         var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             var quality = sp.Get<SearchQualityService>();
-            report = await quality.GetAsync(scope, days, ct);
+            var now = DateTimeOffset.UtcNow;
+            report = selection.IsCustom
+                ? await quality.GetAsync(scope, selection.From!.Value, selection.To!.Value, ct)
+                : await quality.GetAsync(scope, now - selection.Span, now, ct);
             references = await quality.ListReferenceQueriesAsync(ct);
             evaluation ??= report.ReferenceQueries is { Evaluated: > 0 } summary ? summary : null;
         }));
         if (!ok && report is null) loadError = L["SearchQualityLoadFailed"];
         loading = false;
-    }
-
-    private async Task ChangeDaysAsync(int value)
-    {
-        days = value;
-        await LoadAsync();
     }
 
     private ChartSeries DaySeries(string name, Func<SearchQualityDay, long> value) =>

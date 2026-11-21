@@ -19,10 +19,18 @@ public sealed class MonitoringSettings
     public bool CollectionEnabled { get; set; } = true;
     /// <summary>Seconds between resource samples (1 = per-second live charts, like netdata and Task Manager).</summary>
     public int ResourceSampleIntervalSeconds { get; set; } = 1;
-    /// <summary>Minute buckets of resource and request metrics.</summary>
+    /// <summary>Minute buckets of the resource history (the finest stored tier; 1 s samples are kept in memory for one hour).</summary>
     public int RawMetricsRetentionDays { get; set; } = 7;
-    /// <summary>Hourly rollups of resource and request metrics (24 h / 7 d / 30 d views).</summary>
-    public int RollupRetentionDays { get; set; } = 90;
+    /// <summary>Hourly rollups of the resource history (ranges up to 60 days).</summary>
+    public int RollupRetentionDays { get; set; } = 365;
+    /// <summary>Daily rollups of the resource history (ranges beyond 60 days).</summary>
+    public int DayRollupRetentionDays { get; set; } = 1825;
+    /// <summary>Minute buckets of the HTTP API and MCP analytics.</summary>
+    public int RequestMinuteRetentionDays { get; set; } = 7;
+    /// <summary>Hourly rollups of the HTTP API and MCP analytics.</summary>
+    public int RequestHourRetentionDays { get; set; } = 90;
+    /// <summary>Daily rollups of the HTTP API and MCP analytics.</summary>
+    public int RequestDayRetentionDays { get; set; } = 1825;
     /// <summary>Finished indexing runs (with their timings); the latest run and the latest successful run of each project are always kept.</summary>
     public int IndexRunRetentionDays { get; set; } = 365;
     /// <summary>Resolved notifications.</summary>
@@ -60,7 +68,32 @@ public sealed class MonitoringSettings
     /// <summary>Enabled projects with scheduled/watched indexing whose last successful run is older are reported as stale.</summary>
     public int StaleIndexHours { get; set; } = 72;
 
+    /// <summary>Longest retention of minute buckets (one year of minute rows is already ~14 million resource rows).</summary>
+    public const int MaxMinuteRetentionDays = 365;
+    /// <summary>Longest retention of rollups and records (10 years).</summary>
+    public const int MaxRetentionDays = 3650;
+
     public MonitoringSettings Clone() => (MonitoringSettings)MemberwiseClone();
+
+    /// <summary>Retention in days of the resource history tier <paramref name="resolutionMinutes"/> (raw samples: 1 hour, in memory).</summary>
+    public double ResourceRetentionDays(int resolutionMinutes) => resolutionMinutes switch
+    {
+        Resolution.Raw => 1 / 24.0,
+        Resolution.Minute => RawMetricsRetentionDays,
+        Resolution.Hour => RollupRetentionDays,
+        _ => DayRollupRetentionDays,
+    };
+
+    /// <summary>Retention in days of the request analytics tier <paramref name="resolutionMinutes"/>.</summary>
+    public double RequestRetentionDays(int resolutionMinutes) => resolutionMinutes switch
+    {
+        Resolution.Minute => RequestMinuteRetentionDays,
+        Resolution.Hour => RequestHourRetentionDays,
+        _ => RequestDayRetentionDays,
+    };
+
+    /// <summary>The longest history any monitoring page can show (custom ranges are limited to it).</summary>
+    public int LongestHistoryDays => Math.Max(Math.Max(DayRollupRetentionDays, RequestDayRetentionDays), Math.Max(IndexRunRetentionDays, RollupRetentionDays));
 
     /// <summary>Validates ranges; throws <see cref="ArgumentException"/> with a user-facing message.</summary>
     public void Validate()
@@ -70,8 +103,12 @@ public sealed class MonitoringSettings
             if (!ok) throw new ArgumentException(message);
         }
         Check(ResourceSampleIntervalSeconds is >= 1 and <= 300, "The resource sample interval must be between 1 and 300 seconds.");
-        Check(RawMetricsRetentionDays is >= 1 and <= 90, "Raw metrics retention must be between 1 and 90 days.");
-        Check(RollupRetentionDays >= RawMetricsRetentionDays && RollupRetentionDays <= 3650, "Rollup retention must be at least the raw retention and at most 3650 days.");
+        Check(RawMetricsRetentionDays is >= 1 and <= MaxMinuteRetentionDays, $"Raw metrics retention must be between 1 and {MaxMinuteRetentionDays} days.");
+        Check(RollupRetentionDays >= RawMetricsRetentionDays && RollupRetentionDays <= MaxRetentionDays, $"Rollup retention must be at least the raw retention and at most {MaxRetentionDays} days.");
+        Check(DayRollupRetentionDays >= RollupRetentionDays && DayRollupRetentionDays <= MaxRetentionDays, $"Daily rollup retention must be at least the hourly rollup retention and at most {MaxRetentionDays} days.");
+        Check(RequestMinuteRetentionDays is >= 1 and <= MaxMinuteRetentionDays, $"Request minute retention must be between 1 and {MaxMinuteRetentionDays} days.");
+        Check(RequestHourRetentionDays >= RequestMinuteRetentionDays && RequestHourRetentionDays <= MaxRetentionDays, $"Request hourly retention must be at least the minute retention and at most {MaxRetentionDays} days.");
+        Check(RequestDayRetentionDays >= RequestHourRetentionDays && RequestDayRetentionDays <= MaxRetentionDays, $"Request daily retention must be at least the hourly retention and at most {MaxRetentionDays} days.");
         Check(IndexRunRetentionDays is >= 7 and <= 3650, "Indexing run retention must be between 7 and 3650 days.");
         Check(NotificationRetentionDays is >= 1 and <= 3650, "Notification retention must be between 1 and 3650 days.");
         Check(QueryTextRetentionDays is >= 1 and <= 365, "Query text retention must be between 1 and 365 days.");
@@ -166,10 +203,25 @@ public sealed class MonitoringSettingsStore(IServiceScopeFactory scopeFactory) :
         }
     }
 
-    private static MonitoringSettings Parse(string? json)
+    /// <summary>
+    /// Reads stored settings. Settings saved before the request analytics had their own tiers (one minute and one hourly
+    /// retention for resources and requests) keep those periods for the request tiers, so an upgrade never shortens them.
+    /// </summary>
+    internal static MonitoringSettings Parse(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return new MonitoringSettings();
-        try { return JsonSerializer.Deserialize<MonitoringSettings>(json, Json) ?? new MonitoringSettings(); }
+        try
+        {
+            var settings = JsonSerializer.Deserialize<MonitoringSettings>(json, Json) ?? new MonitoringSettings();
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.ValueKind != JsonValueKind.Object) return settings;
+            bool Has(string name) => document.RootElement.EnumerateObject().Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (!Has(nameof(MonitoringSettings.RequestMinuteRetentionDays))) settings.RequestMinuteRetentionDays = settings.RawMetricsRetentionDays;
+            if (!Has(nameof(MonitoringSettings.RequestHourRetentionDays))) settings.RequestHourRetentionDays = Math.Max(settings.RollupRetentionDays, settings.RequestMinuteRetentionDays);
+            if (!Has(nameof(MonitoringSettings.DayRollupRetentionDays))) settings.DayRollupRetentionDays = Math.Max(settings.DayRollupRetentionDays, settings.RollupRetentionDays);
+            if (!Has(nameof(MonitoringSettings.RequestDayRetentionDays))) settings.RequestDayRetentionDays = Math.Max(settings.RequestDayRetentionDays, settings.RequestHourRetentionDays);
+            return settings;
+        }
         catch (JsonException) { return new MonitoringSettings(); }
     }
 }

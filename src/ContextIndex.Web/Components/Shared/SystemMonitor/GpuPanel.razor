@@ -9,7 +9,7 @@
     }
     else
     {
-        <LineChart Title="@L["GpuUsage"]" Height="140" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["GpuUsage"]" Height="140" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.Percent(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="gpu-chart" Series="@ChartSeries" />
         <div class="ci-grid" style="--ci-min:280px">
             @foreach (var gpu in View.Current.Gpus)
