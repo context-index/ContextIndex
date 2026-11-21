@@ -181,6 +181,13 @@
                                         </div>
                                     </div>
                                 }
+                                else if (message.Consent is not null)
+                                {
+                                    <ChatConsentCard @key="message.Id" Message="message" Actionable="@(!generating && !consentBusy && message.Id == LastMessageId && status.Enabled)"
+                                                     Busy="@(consentBusy && consentBusyId == message.Id)" AutoFocus="@(message.Id == focusConsentId)"
+                                                     OnAllow="ids => AllowConsentAsync(message.Id, ids)" OnDecline="() => DeclineConsentAsync(message.Id)"
+                                                     OnAnswerWithout="() => AskAsync(regenerate: false, consentMessageId: message.Id)" />
+                                }
                                 else
                                 {
                                     <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames" ModelName="@ModelNameOf(message.Model)" IsAdministrator="@IsAdministrator"
@@ -495,7 +502,18 @@
     /// <summary>The explanation under the composer after pressing Think on a model that cannot think.</summary>
     private bool thinkHintOpen;
 
-    private long LastAnswerId => messages.LastOrDefault(m => m.Role == ChatRoles.Assistant)?.Id ?? 0;
+    private long LastAnswerId => messages.LastOrDefault(m => m.Role == ChatRoles.Assistant && m.Consent is null)?.Id ?? 0;
+
+    /// <summary>An access request can be decided only while it is the conversation's last message.</summary>
+    private long LastMessageId => messages.LastOrDefault()?.Id ?? 0;
+
+    /// <summary>A decision on an access request is being applied.</summary>
+    private bool consentBusy;
+    private long consentBusyId;
+    /// <summary>The access request that just arrived in the stream (it takes the focus).</summary>
+    private long focusConsentId;
+    /// <summary>An access request that arrived after an answer: shown with the answer when the stream ends.</summary>
+    private ChatMessageView? deferredConsent;
 
     private string DefaultModelLabel => status?.DefaultModel is { } name
         ? L["ChatDefaultModelNamed", status.Models.FirstOrDefault(m => m.Ref == name)?.DisplayName ?? name]
@@ -854,15 +872,21 @@
 
     private Task RegenerateAsync() => AskAsync(regenerate: true);
 
-    private async Task AskAsync(bool regenerate)
+    /// <summary>
+    /// Asks the question in the composer, regenerates the last answer, or (<paramref name="consentMessageId"/>) answers the question of a decided
+    /// access request again - without a new question.
+    /// </summary>
+    private async Task AskAsync(bool regenerate, long? consentMessageId = null)
     {
-        if (regenerate ? generating || details is null || status?.Enabled != true : !CanSend) return;
-        var text = regenerate ? "" : question!.Trim();
+        var again = regenerate || consentMessageId is not null;
+        if (again ? generating || details is null || status?.Enabled != true : !CanSend) return;
+        var text = again ? "" : question!.Trim();
         if (!await EnsureConversationAsync() || details is null) return;
         var id = details.Conversation.Id;
-        if (!regenerate) question = "";
+        if (!again) question = "";
         generating = true;
         regenerating = regenerate;
+        deferredConsent = null;
         phase = projectSearch ? "retrieving" : webSearch ? "web" : null;
         streamingText = "";
         streamingReasoning = "";
@@ -872,13 +896,9 @@
         scopeOpen = false;
         stop = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
         // Optimistic question; replaced by the stored one when the stream starts.
-        if (!regenerate) messages.Add(new ChatMessageView { Id = -1, Role = ChatRoles.User, Content = text, Status = ChatMessageStatus.Complete });
-        else
-        {
-            // The answer that is replaced disappears while the new one streams.
-            var lastQuestion = messages.FindLastIndex(m => m.Role == ChatRoles.User);
-            if (lastQuestion >= 0) messages.RemoveRange(lastQuestion + 1, messages.Count - lastQuestion - 1);
-        }
+        if (!again) messages.Add(new ChatMessageView { Id = -1, Role = ChatRoles.User, Content = text, Status = ChatMessageStatus.Complete });
+        // The answer that is replaced disappears while the new one streams.
+        else if (regenerate) RemoveAnswersAfterLastQuestion();
         StateHasChanged();
         await ScrollToEndAsync(force: true);
         try { await JS.InvokeVoidAsync("ci.chat.autosize", "chat-question"); }
@@ -893,7 +913,8 @@
             await ExecuteAsync(async (sp, scope, ct) =>
             {
                 var service = sp.Get<ChatService>();
-                await foreach (var item in service.AskAsync(scope, id, new AskRequest { Question = text, Regenerate = regenerate, UiLanguage = ui }, stop.Token))
+                await foreach (var item in service.AskAsync(scope, id,
+                                   new AskRequest { Question = text, Regenerate = regenerate, UiLanguage = ui, ConsentMessageId = consentMessageId }, stop.Token))
                     // The stream runs off the circuit's dispatcher (ExecuteAsync); each event updates the page on it.
                     await InvokeAsync(() => HandleAsync(item));
             });
@@ -901,7 +922,7 @@
         if (!ok)
         {
             messages.RemoveAll(m => m.Id == -1);
-            if (regenerate) await LoadConversationAsync();
+            if (again) await LoadConversationAsync();
         }
         generating = false;
         regenerating = false;
@@ -924,8 +945,12 @@
             case ChatStreamEventTypes.Started when item.Message is { } stored:
                 var optimistic = messages.FindIndex(m => m.Id == -1);
                 if (optimistic >= 0) messages[optimistic] = stored;
-                else if (!regenerating) messages.Add(stored);
+                else if (messages.All(m => m.Id != stored.Id)) messages.Add(stored);
                 break;
+            case ChatStreamEventTypes.ConsentRequired when item.Message is { } request:
+                // Shown with the stored answer (or instead of it) when the stream ends.
+                deferredConsent = request;
+                return;
             case ChatStreamEventTypes.Tool when item.ProjectData is { } data:
                 pending = pending! with { ProjectData = [.. pending.ProjectData, data] };
                 if (string.IsNullOrEmpty(streamingText)) phase = "tools";
@@ -960,13 +985,16 @@
             case ChatStreamEventTypes.Done or ChatStreamEventTypes.Error:
                 if (item.Message is { } answer)
                 {
-                    if (regenerating && answer.Status != ChatMessageStatus.Error)
+                    if (regenerating && answer.Status != ChatMessageStatus.Error) RemoveAnswersAfterLastQuestion();
+                    if (messages.All(m => m.Id != answer.Id)) messages.Add(answer);
+                    if (deferredConsent is { } request && messages.All(m => m.Id != request.Id)) messages.Add(request);
+                    if (deferredConsent is not null)
                     {
-                        var lastQuestion = messages.FindLastIndex(m => m.Role == ChatRoles.User);
-                        if (lastQuestion >= 0) messages.RemoveRange(lastQuestion + 1, messages.Count - lastQuestion - 1);
+                        focusConsentId = deferredConsent.Id;
+                        messages = messages.OrderBy(m => m.Id).ToList();
+                        deferredConsent = null;
                     }
-                    messages.Add(answer);
-                    if (sourcesOpen && sourcesMessage == 0) sourcesMessage = answer.Id;
+                    if (sourcesOpen && sourcesMessage == 0 && answer.Consent is null) sourcesMessage = answer.Id;
                 }
                 else if (item.Error is { } error) Toast.Error(L.Localize(error));
                 generating = false;
@@ -980,6 +1008,59 @@
     private async Task StopAsync()
     {
         if (stop is not null) await stop.CancelAsync();
+    }
+
+    /// <summary>Removes what follows the last question (the answer being replaced); decided access requests stay in the history.</summary>
+    private void RemoveAnswersAfterLastQuestion()
+    {
+        var lastQuestion = messages.FindLastIndex(m => m.Role == ChatRoles.User);
+        if (lastQuestion < 0) return;
+        var kept = messages.Skip(lastQuestion + 1).Where(m => m.Consent is { State: not ChatConsentStates.Pending }).ToList();
+        messages.RemoveRange(lastQuestion + 1, messages.Count - lastQuestion - 1);
+        messages.AddRange(kept);
+    }
+
+    // ------------------------------------------------------------------ access requests
+
+    /// <summary>Allow for this conversation: the server re-checks the permissions and switches to "My projects"; then the question is answered again.</summary>
+    private async Task AllowConsentAsync(long messageId, IReadOnlyList<string>? projectIds)
+    {
+        if (await DecideConsentAsync(messageId, new ChatConsentRequest { Allow = true, ProjectIds = projectIds }) is { } decided
+            && decided.State == ChatConsentStates.Allowed)
+            await AskAsync(regenerate: false, consentMessageId: messageId);
+    }
+
+    /// <summary>Cancel: the request says "Access declined" and the question is answered from general knowledge.</summary>
+    private async Task DeclineConsentAsync(long messageId)
+    {
+        if (await DecideConsentAsync(messageId, new ChatConsentRequest { Allow = false }) is not null)
+            await AskAsync(regenerate: false, consentMessageId: messageId);
+    }
+
+    private async Task<ChatConsent?> DecideConsentAsync(long messageId, ChatConsentRequest request)
+    {
+        if (generating || consentBusy || details is null) return null;
+        var id = details.Conversation.Id;
+        consentBusy = true;
+        consentBusyId = messageId;
+        ChatConversationDetails? updated = null;
+        var ok = await TryAsync(async () => updated = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().ResolveConsentAsync(scope, id, messageId, request, ct)));
+        consentBusy = false;
+        if (!ok || updated is null)
+        {
+            await LoadConversationAsync();
+            return null;
+        }
+        details = updated;
+        messages = updated.Messages.ToList();
+        // The header ("Answering from: ...") and the composer follow the conversation's new scope.
+        scopeMode = updated.Conversation.ScopeMode;
+        selectedProjects = updated.Conversation.ProjectIds.ToList();
+        projectSearch = updated.Conversation.ProjectSearch;
+        webSearch = updated.Conversation.WebSearch && status?.WebSearchAvailable == true;
+        await RefreshListAsync();
+        StateHasChanged();
+        return messages.FirstOrDefault(m => m.Id == messageId)?.Consent;
     }
 
     private async Task RefreshListAsync() =>
@@ -1062,6 +1143,21 @@
         text.Append("# ").Append(details?.Conversation.Title is { Length: > 0 } t ? t : L["ChatNewTitle"].Value).Append("\n\n");
         foreach (var message in messages)
         {
+            if (message.Consent is { } consent)
+            {
+                text.Append("## ").Append(L["ChatAssistant"].Value).Append("\n\n");
+                text.Append(consent.State == ChatConsentStates.NoProjects ? L["ChatConsentNoProjectsTitle"].Value : L["ChatConsentTitle"].Value);
+                var outcome = consent.State switch
+                {
+                    ChatConsentStates.Allowed => L["ChatConsentAllowedSummary", consent.AllowedProjectIds.Count].Value,
+                    ChatConsentStates.Declined => L["ChatConsentDeclined"].Value,
+                    ChatConsentStates.Skipped => L["ChatConsentSkipped"].Value,
+                    _ => null,
+                };
+                if (outcome is not null) text.Append(" (").Append(outcome).Append(')');
+                text.Append("\n\n");
+                continue;
+            }
             text.Append("## ").Append(message.Role == ChatRoles.User ? L["ChatYou"].Value : L["ChatAssistant"].Value);
             if (message.Role == ChatRoles.Assistant && ModelNameOf(message.Model) is { } name) text.Append(" (").Append(name).Append(')');
             text.Append("\n\n").Append(message.Content.Trim()).Append("\n\n");

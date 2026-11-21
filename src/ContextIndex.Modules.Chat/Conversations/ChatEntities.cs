@@ -39,6 +39,11 @@ public static class ChatMessageStatus
     public const string Error = "error";
     /// <summary>Retrieval found no evidence: the model was not asked (nothing to ground an answer in).</summary>
     public const string NoEvidence = "no-evidence";
+    /// <summary>
+    /// Not an answer: the assistant asks for access to the user's projects (<see cref="ChatMessage.ConsentJson"/>). Never given to the model as a
+    /// turn of the history.
+    /// </summary>
+    public const string Consent = "consent";
 }
 
 /// <summary>
@@ -102,6 +107,8 @@ public sealed class ChatMessage
     public string? AttributionJson { get; set; }
     /// <summary>JSON array of the project data of the read-only tools given to the model (<see cref="ChatProjectData"/>).</summary>
     public string? ProjectDataJson { get; set; }
+    /// <summary>JSON of the access request of a <see cref="ChatMessageStatus.Consent"/> message (<see cref="ChatConsent"/>); null for answers.</summary>
+    public string? ConsentJson { get; set; }
     /// <summary>The model's reasoning when the conversation showed it (never a source; never given to the model again).</summary>
     public string? Reasoning { get; set; }
     public int ReasoningMs { get; set; }

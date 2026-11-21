@@ -73,6 +73,50 @@ public static partial class ProjectQuestionRouter
         return new ToolPlan(calls.DistinctBy(c => c.Tool + c.Arguments.ToJsonString()).Take(6).ToList(), asksForProjects);
     }
 
+    /// <summary>
+    /// The question is clearly about the user's own projects ("give me list of my projects", "which projects do I have", "wie viele Klassen hat
+    /// mein Projekt", "ما هي مشاريعي؟") - recognized without any project in scope, for conversations that do not search projects (the assistant
+    /// then asks for access instead of answering). Deliberately strict: a possessive plural ("my projects", "meine Projekte", "projelerim"), a
+    /// question for the user's projects ("which projects do I have"), or "my project" together with a count or statistics. Questions that name
+    /// another product ("my projects in Jira") and other ambiguous questions go to the model.
+    /// </summary>
+    public static bool AsksAboutOwnProjects(string question)
+    {
+        if (string.IsNullOrWhiteSpace(question)) return false;
+        var lower = (question.Length > 2000 ? question[..2000] : question).ToLowerInvariant();
+        try
+        {
+            if (ExternalTool().IsMatch(lower)) return false;
+            if (OwnProjectsIntent().IsMatch(lower)) return true;
+            return OwnProjectIntent().IsMatch(lower) && (CountIntent().IsMatch(lower) || StatisticsIntent().IsMatch(lower)
+                                                         || (ListIntent().IsMatch(lower) && (KindWords(lower).Count > 0 || FileWords().IsMatch(lower))));
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The question mentions projects, repositories or code of the user at all (the weak signal for the check after an answer).</summary>
+    public static bool MentionsProjects(string question)
+    {
+        if (string.IsNullOrWhiteSpace(question)) return false;
+        try { return !ExternalTool().IsMatch(question.ToLowerInvariant()) && ProjectWord().IsMatch(question.Length > 2000 ? question[..2000] : question); }
+        catch (RegexMatchTimeoutException) { return false; }
+    }
+
+    /// <summary>
+    /// An answer that says the assistant cannot see the user's projects or files ("I currently don't have access to your personal projects",
+    /// "Ich habe keinen Zugriff auf deine Projekte", "لا يمكنني الوصول إلى مشاريعك"). Only the first sentences are checked.
+    /// </summary>
+    public static bool SaysNoProjectAccess(string answer)
+    {
+        if (string.IsNullOrWhiteSpace(answer)) return false;
+        var lower = (answer.Length > 600 ? answer[..600] : answer).ToLowerInvariant().Replace('’', '\'');
+        try { return NoAccessAnswer().IsMatch(lower); }
+        catch (RegexMatchTimeoutException) { return false; }
+    }
+
     /// <summary>Projects of the scope named in the question (id, name, or the name without spaces), in order of the scope.</summary>
     internal static List<ProjectInScope> Mentioned(string lower, IReadOnlyList<ProjectInScope> projects)
     {
@@ -153,6 +197,25 @@ public static partial class ProjectQuestionRouter
 
     [GeneratedRegex(@"\b(?:where|find|locate|search|which\s+file|wo|finde|suche|où|trouve|cherche|dónde|donde|busca|encuentra|dove|trova|cerca|onde|encontre|procure|nerede|bul|ara|πού|βρες)\b|أين|ابحث|جد", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
     private static partial Regex FindIntent();
+
+    /// <summary>The user's projects in the plural, or a question for them, in the nine UI languages.</summary>
+    [GeneratedRegex(@"\b(?:my|our)\s+(?:own\s+|indexed\s+|current\s+|personal\s+)?(?:projects|repos|repositories|codebases)\b|\bprojects\s+(?:do|did|can|could|have)\s+(?:i|we)\b|\b(?:which|what)\s+projects\s+(?:do|can|am|have)\s+(?:i|we)\b|\b(?:meine[nmrs]?|unsere[nmrs]?)\s+(?:eigenen\s+|indexierten\s+)?(?:projekte|projekten|repositorys|repos)\b|\bwelche\s+projekte\s+(?:habe|hab|sehe|kann|darf)\s+ich\b|\b(?:mes|nos)\s+projets\b|\bquels\s+projets\s+(?:ai-je|j'ai|est-ce\s+que\s+j'ai)|\b(?:mis|nuestros)\s+proyectos\b|\bqu[eé]\s+proyectos\s+tengo\b|\b(?:miei|nostri)\s+progetti\b|\bquali\s+progetti\s+ho\b|\b(?:meus|nossos)\s+projetos\b|\bquais\s+projetos\s+(?:eu\s+)?tenho\b|\bprojeler(?:im|imi|imin|imde|imdeki|imiz|imizi|imizin)\b|\bhangi\s+projelerim|έργα\s+μου|έργα\s+μας|ποια\s+έργα\s+έχω|مشاريعي|مشروعاتي|مشاريعنا|مشروعاتنا", RegexOptions.CultureInvariant, 200)]
+    private static partial Regex OwnProjectsIntent();
+
+    /// <summary>"My project" in the singular (only together with a count or statistics: "how many classes does my project have").</summary>
+    [GeneratedRegex(@"\b(?:my|our)\s+project\b|\b(?:mein|meinem|meinen|meines|unser|unserem)\s+projekt\b|\b(?:mon|notre)\s+projet\b|\b(?:mi|nuestro)\s+proyecto\b|\b(?:mio|nostro)\s+progetto\b|\b(?:meu|nosso)\s+projeto\b|\bproje(?:m|mde|min|mi|miz)\b|έργο\s+μου|مشروعي|مشروعنا", RegexOptions.CultureInvariant, 200)]
+    private static partial Regex OwnProjectIntent();
+
+    /// <summary>Another product's projects ("my projects in Jira", "Visual Studio") are not ContextIndex projects.</summary>
+    [GeneratedRegex(@"\b(?:jira|github|gitlab|bitbucket|azure\s+devops|visual\s+studio|vs\s*code|vscode|intellij|rider|eclipse|xcode|android\s+studio|trello|asana|notion|clickup|monday\.com|basecamp|ms\s+project|microsoft\s+project|unity|unreal)\b", RegexOptions.CultureInvariant, 200)]
+    private static partial Regex ExternalTool();
+
+    [GeneratedRegex(@"\bprojects?\b|\bprojekt\w*|\bprojets?\b|\bproyectos?\b|\bprogett[io]\b|\bprojetos?\b|\bproje\w*|έργ\w*|مشروع|مشاريع|\brepos?\b|\brepositor\w*|\bcodebase\b|\bmy\s+(?:code|files)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
+    private static partial Regex ProjectWord();
+
+    /// <summary>"I don't have access to your projects" and its variants in the languages small models answer in.</summary>
+    [GeneratedRegex(@"\b(?:don't|do\s+not|cannot|can't|can\s+not|am\s+unable\s+to|am\s+not\s+able\s+to|have\s+no|lack)\s+(?:currently\s+|directly\s+)?(?:have\s+)?(?:any\s+|direct\s+)?(?:access(?:\s+to)?|see|view|browse|look\s+(?:at|into)|read|reach)\b[^.!?\n]{0,60}\byour\b[^.!?\n]{0,30}\b(?:projects?|files?|repositor(?:y|ies)|code(?:base)?|documents?)\b|\bno\s+access\s+to\s+your\b[^.!?\n]{0,30}\b(?:projects?|files?|repositor(?:y|ies)|code(?:base)?)\b|\bkeinen?\s+(?:direkten\s+)?(?:zugriff|zugang|einblick)\b[^.!?\n]{0,60}\b(?:deine|ihre|deinen|ihren|deinem|ihrem|deiner|ihrer)\b[^.!?\n]{0,30}(?:projekt\w*|dateien|code|repositor\w*|dokumente)|\b(?:deine|ihre)\s+(?:\w+\s+){0,2}(?:projekte|dateien|repositorys?)\s+(?:\w+\s+){0,3}nicht\s+(?:sehen|einsehen|lesen|öffnen)|\bje\s+n'ai\s+pas\s+(?:d')?acc[eè]s\b[^.!?\n]{0,60}\b(?:vos|tes)\s+(?:\w+\s+)?(?:projets|fichiers)|\bje\s+ne\s+peux\s+pas\s+(?:acc[eé]der|voir)\b[^.!?\n]{0,60}\b(?:vos|tes)\s+(?:\w+\s+)?(?:projets|fichiers)|\bno\s+(?:tengo\s+acceso|puedo\s+(?:acceder|ver))\b[^.!?\n]{0,60}\b(?:tus|sus)\s+(?:\w+\s+)?(?:proyectos|archivos)|\bnon\s+(?:ho\s+accesso|posso\s+(?:accedere|vedere))\b[^.!?\n]{0,60}\b(?:tuoi|suoi)\s+(?:\w+\s+)?(?:progetti|file)|\bn[aã]o\s+(?:tenho\s+acesso|consigo\s+(?:acessar|ver)|posso\s+(?:acessar|ver))\b[^.!?\n]{0,60}\b(?:seus|teus)\s+(?:\w+\s+)?(?:projetos|arquivos)|\b(?:projelerinize|projelerine|dosyalarınıza|dosyalarına)\s+(?:\w+\s+)?eri[şs]im(?:im)?\s+(?:yok|bulunmuyor)|δεν\s+(?:έχω\s+πρόσβαση|μπορώ\s+να\s+δω)[^.!?\n]{0,60}(?:έργα\s+σ(?:ου|ας)|αρχεία\s+σ(?:ου|ας))|(?:لا\s+(?:أملك|املك|يمكنني|أستطيع|استطيع)|ليس\s+لدي)[^.!؟\n]{0,40}(?:الوصول|وصول|رؤية|الاطلاع)[^.!؟\n]{0,40}(?:مشاريعك|ملفاتك|مشروعك|بياناتك|مستودعاتك)", RegexOptions.CultureInvariant, 200)]
+    private static partial Regex NoAccessAnswer();
 
     /// <summary>File names and relative paths with an extension (OrderService.cs, docs/setup.md).</summary>
     [GeneratedRegex(@"`?(?<![\w/.-])[\w.-]*(?:/[\w.-]+)*\.(?:cs|razor|cshtml|sql|md|markdown|txt|json|ya?ml|xml|ts|tsx|js|jsx|py|java|kt|go|rs|dart|html?|css|scss|csproj|sln|props|targets|sh|ps1|toml|ini|config|mmd|php|rb|swift|c|h|cpp|hpp)\b`?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]

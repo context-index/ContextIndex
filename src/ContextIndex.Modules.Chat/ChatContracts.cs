@@ -77,6 +77,11 @@ public sealed record ChatMessageView
     public string? Reasoning { get; init; }
     /// <summary>How long the model reasoned before it wrote the answer (0 when it did not).</summary>
     public int ReasoningMs { get; init; }
+    /// <summary>
+    /// Set for an access request instead of an answer (<see cref="Conversations.ChatMessageStatus.Consent"/>): the assistant asks to read the
+    /// user's projects; only projects the owner can read now are listed.
+    /// </summary>
+    public ChatConsent? Consent { get; init; }
     /// <summary>Where each paragraph of the answer comes from (projects, web, memory, model knowledge); null for questions and older answers.</summary>
     public ChatAttribution? Attribution { get; init; }
     /// <summary>A note the user asked to remember, waiting to be accepted into the conversation's memory or dismissed.</summary>
@@ -182,6 +187,78 @@ public sealed record AskRequest
     /// request.
     /// </summary>
     public string? UiLanguage { get; init; }
+    /// <summary>
+    /// Answer the question of this access request again after the user decided (allowed: with the projects now in scope; declined or no
+    /// projects: from general knowledge). No new question is stored; the request must be the conversation's last message.
+    /// </summary>
+    public long? ConsentMessageId { get; init; }
+}
+
+/// <summary>States of an access request (<see cref="ChatConsent"/>).</summary>
+public static class ChatConsentStates
+{
+    /// <summary>Waiting for the user's decision.</summary>
+    public const string Pending = "pending";
+    /// <summary>The user allowed access: the conversation searches the chosen projects.</summary>
+    public const string Allowed = "allowed";
+    /// <summary>The user declined: the question was answered from general knowledge.</summary>
+    public const string Declined = "declined";
+    /// <summary>The user cannot read any project: nothing to allow.</summary>
+    public const string NoProjects = "no-projects";
+    /// <summary>The user asked something else instead of deciding.</summary>
+    public const string Skipped = "skipped";
+}
+
+/// <summary>Why the assistant asks for access.</summary>
+public static class ChatConsentReasons
+{
+    /// <summary>The question asks about the user's own projects (recognized before the model runs; the model was not asked).</summary>
+    public const string Question = "question";
+    /// <summary>The model answered that it cannot see the user's projects (checked after the answer).</summary>
+    public const string ModelNoAccess = "model-no-access";
+}
+
+/// <summary>What the assistant may read after the user allows it (always read-only; secret files are never read).</summary>
+public static class ChatConsentAccess
+{
+    public const string ProjectList = "project-list";
+    public const string Statistics = "statistics";
+    public const string Search = "search";
+    public const string Excerpts = "excerpts";
+
+    public static IReadOnlyList<string> All { get; } = [ProjectList, Statistics, Search, Excerpts];
+}
+
+/// <summary>A project an access request is about (the owner can read it).</summary>
+public sealed record ChatConsentProject(string Id, string Name);
+
+/// <summary>
+/// An access request of the assistant ("Allow access to your projects?"): shown as the assistant's turn instead of an answer when a question in a
+/// conversation without project search asks about the user's own projects. Nothing about the projects is given to the model before the user
+/// allows it.
+/// </summary>
+public sealed record ChatConsent
+{
+    /// <summary><see cref="ChatConsentStates"/>.</summary>
+    public string State { get; init; } = ChatConsentStates.Pending;
+    /// <summary><see cref="ChatConsentReasons"/>.</summary>
+    public string Reason { get; init; } = ChatConsentReasons.Question;
+    /// <summary>The projects that would be in scope: every project the user can read (names and ids).</summary>
+    public IReadOnlyList<ChatConsentProject> Projects { get; init; } = [];
+    /// <summary>What would be read (<see cref="ChatConsentAccess"/>): read-only, never writes, secret files excluded.</summary>
+    public IReadOnlyList<string> Access { get; init; } = ChatConsentAccess.All;
+    /// <summary>After <see cref="ChatConsentStates.Allowed"/>: the projects the user chose.</summary>
+    public IReadOnlyList<string> AllowedProjectIds { get; init; } = [];
+    /// <summary>After <see cref="ChatConsentStates.Allowed"/>: the user allowed all readable projects (the scope follows later permissions).</summary>
+    public bool AllProjects { get; init; }
+    public DateTimeOffset? DecidedAt { get; init; }
+}
+
+/// <summary>The user's decision on an access request: allow (optionally only some projects; null or empty = all readable projects) or decline.</summary>
+public sealed record ChatConsentRequest
+{
+    public bool Allow { get; init; }
+    public IReadOnlyList<string>? ProjectIds { get; init; }
 }
 
 /// <summary>A model that can be selected for a conversation.</summary>
@@ -262,11 +339,19 @@ public static class ChatStreamEventTypes
     public const string Queued = "queued";
     public const string Generating = "generating";
     public const string Token = "token";
+    /// <summary>
+    /// The assistant asks for access to the user's projects (<see cref="ChatStreamEvent.Consent"/>, the stored request in
+    /// <see cref="ChatStreamEvent.Message"/>): before the model runs (the model is not asked) or after an answer that says it cannot see them.
+    /// </summary>
+    public const string ConsentRequired = "consent-required";
     public const string Done = "done";
     public const string Error = "error";
 }
 
-/// <summary>One event of an answer stream: started → (tool*) → evidence → (web) → (queued) → generating → (reasoning*) → (token | tool)* → done | error.</summary>
+/// <summary>
+/// One event of an answer stream: started → (tool*) → evidence → (web) → (queued) → generating → (reasoning*) → (token | tool)* → (consent-required)
+/// → done | error. An access request that replaces the answer: started → consent-required → done (its message is the request).
+/// </summary>
 public sealed record ChatStreamEvent
 {
     public required string Type { get; init; }
@@ -288,6 +373,8 @@ public sealed record ChatStreamEvent
     public string? Error { get; init; }
     /// <summary>Machine-readable error code (busy, model-unavailable, disabled, timeout, failed).</summary>
     public string? Code { get; init; }
+    /// <summary>The access request (<see cref="ChatStreamEventTypes.ConsentRequired"/>): reason, projects that would be in scope and what would be read.</summary>
+    public ChatConsent? Consent { get; init; }
 
     [JsonIgnore] public bool IsTerminal => Type is ChatStreamEventTypes.Done or ChatStreamEventTypes.Error;
 }

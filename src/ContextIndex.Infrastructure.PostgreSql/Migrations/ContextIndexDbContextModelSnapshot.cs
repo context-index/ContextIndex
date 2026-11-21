@@ -1110,6 +1110,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<int>("CompletionTokens")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ConsentJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("text");

@@ -9,7 +9,7 @@ namespace ContextIndex.E2ETests.Infrastructure;
 /// Deterministic chat provider for browser tests (<c>fake:echo</c>, and <c>fake:second</c> for model selection): a Markdown answer whose lead-in
 /// introduces one list item per source (at most two project passages and two web results) that quotes the source's first line and cites it,
 /// a highlighted code block and - without sources - a general answer from "model knowledge". "fabricate" adds a citation of a source that was
-/// not retrieved, "note" a paragraph without a source, "slow" streams slowly. <c>fake:thinker</c> can reason: with thinking requested it streams a
+/// not retrieved, "note" a paragraph without a source, "slow" streams slowly; "my projects" with the projects in scope lists them (cited). <c>fake:thinker</c> can reason: with thinking requested it streams a
 /// <c>&lt;think&gt;</c> block before the answer; it answers with the first line of the project data it was given (cited).
 /// </summary>
 public sealed partial class FakeChatBackend : IChatBackend
@@ -58,7 +58,15 @@ public sealed partial class FakeChatBackend : IChatBackend
         var cited = sources.Where(s => s.Id[0] == 'P').Take(2).Concat(sources.Where(s => s.Id[0] == 'W').Take(2)).ToList();
         var slow = question.Contains("slow", StringComparison.OrdinalIgnoreCase);
         var parts = new List<string>();
-        if (cited.Count > 0)
+        var projectList = ProjectListPattern().Match(turn);
+        if (projectList.Success && (question.Contains("my projects", StringComparison.OrdinalIgnoreCase) || question.Contains("مشاريعي", StringComparison.Ordinal)))
+        {
+            // "List my projects" with the projects in scope: one list item per project, cited.
+            parts.Add("Your projects:\n\n");
+            foreach (var line in projectList.Groups["text"].Value.Split('\n').Where(l => l.StartsWith("- ", StringComparison.Ordinal)))
+                parts.Add($"- {line[2..].Split(" (id:")[0].Trim()} [{projectList.Groups["id"].Value}]\n");
+        }
+        else if (cited.Count > 0)
         {
             parts.Add("Here is what the sources say:\n\n");
             if (slow) parts.AddRange(Enumerable.Range(1, 60).Select(i => $"step{i} "));
@@ -86,6 +94,10 @@ public sealed partial class FakeChatBackend : IChatBackend
 
     [GeneratedRegex("<source id=\"(?<id>[PSW]\\d+)\" (?:project=\"[^\"]*\" file|site)=\"(?<label>[^\"]*)\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant)]
     private static partial Regex SourcePattern();
+
+    /// <summary>The projects in scope (list_projects).</summary>
+    [GeneratedRegex("<source id=\"(?<id>D\\d+)\" type=\"project-data\" tool=\"list_projects\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant)]
+    private static partial Regex ProjectListPattern();
 
     /// <summary>The last project data source of a tool other than the projects in scope.</summary>
     [GeneratedRegex("<source id=\"(?<id>D\\d+)\" type=\"project-data\" tool=\"(?!list_projects)[^\"]*\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant | RegexOptions.RightToLeft)]

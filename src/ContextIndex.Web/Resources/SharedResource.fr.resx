@@ -3512,4 +3512,25 @@
   <data name="AiHfLoadingDetails" xml:space="preserve"><value>Chargement du dépôt…</value></data>
   <data name="AiHfDetailsFailed" xml:space="preserve"><value>Les détails du dépôt n'ont pas pu être chargés : {0}</value></data>
   <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Les fichiers draft, MTP (prédiction multi-jetons) et imatrix sont des fichiers auxiliaires d'un modèle, pas des modèles de chat.</value></data>
+  <data name="ChatConsentTitle" xml:space="preserve"><value>Autoriser l'accès à vos projets ?</value></data>
+  <data name="ChatConsentReasonQuestion" xml:space="preserve"><value>Pour répondre, je dois consulter vos projets. Cette conversation ne les inclut pas encore.</value></data>
+  <data name="ChatConsentReasonModel" xml:space="preserve"><value>Je n'ai pas pu répondre sans vos projets. Je peux les consulter si vous l'autorisez.</value></data>
+  <data name="ChatConsentWhatTitle" xml:space="preserve"><value>Ce que je vais lire</value></data>
+  <data name="ChatConsentReadNames" xml:space="preserve"><value>Noms des projets</value></data>
+  <data name="ChatConsentReadStats" xml:space="preserve"><value>Nombres et statistiques</value></data>
+  <data name="ChatConsentReadSearch" xml:space="preserve"><value>Recherche dans les fichiers et documents indexés</value></data>
+  <data name="ChatConsentReadExcerpts" xml:space="preserve"><value>Courts extraits de fichiers, en lecture seule</value></data>
+  <data name="ChatConsentProjectsAll" xml:space="preserve"><value>Tous vos projets ({0})</value></data>
+  <data name="ChatConsentChoose" xml:space="preserve"><value>Choisir des projets</value></data>
+  <data name="ChatConsentChooseNone" xml:space="preserve"><value>Choisissez au moins un projet.</value></data>
+  <data name="ChatConsentSafe" xml:space="preserve"><value>Rien n'est modifié. Les fichiers secrets ne sont jamais lus.</value></data>
+  <data name="ChatConsentAllow" xml:space="preserve"><value>Autoriser pour cette conversation</value></data>
+  <data name="ChatConsentAllowedSummary" xml:space="preserve"><value>Accès autorisé · Mes projets ({0})</value></data>
+  <data name="ChatConsentDeclined" xml:space="preserve"><value>Accès refusé</value></data>
+  <data name="ChatConsentSkipped" xml:space="preserve"><value>Sans réponse</value></data>
+  <data name="ChatConsentNoProjectsTitle" xml:space="preserve"><value>Vous n'avez encore accès à aucun projet</value></data>
+  <data name="ChatConsentNoProjectsText" xml:space="preserve"><value>Les projets que vous pouvez lire apparaîtront ici. Demandez l'accès à un administrateur ou ouvrez Projets pour voir ce qui est disponible.</value></data>
+  <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Ouvrir Projets</value></data>
+  <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Répondre sans les projets</value></data>
+  <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Cette demande d'accès est introuvable ou a déjà reçu une réponse.</value></data>
 </root>

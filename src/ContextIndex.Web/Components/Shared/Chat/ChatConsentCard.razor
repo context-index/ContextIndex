@@ -1,0 +1,196 @@
+@using ContextIndex.Modules.Chat
+@inject IStringLocalizer<SharedResource> L
+@* The assistant's access request as its turn in the conversation ("Allow access to your projects?"), instead of an answer that says "I can't
+   see your projects". It says why, what would be read (names, counts and statistics, the search, short read-only excerpts), which projects
+   (all readable ones, or a chooser) and that nothing is changed and secret files are never read. Allow for this conversation switches the
+   conversation to "My projects" and answers the same question again; Cancel (also Esc) answers from general knowledge. Decided requests stay in
+   the history with their outcome. A user who cannot read any project gets the way to the projects instead of an Allow button. Everything shown
+   comes from the server's authorized list; nothing of it was given to the model. *@
+<article class="ci-chat-consent" data-role="assistant" data-testid="chat-consent" data-state="@State" data-message-id="@Message.Id" aria-label="@L["ChatAnswerLabel"]">
+    <span class="ci-chat-consent-avatar" aria-hidden="true" data-testid="chat-assistant-avatar"><AssistantMark Size="30" /></span>
+    <div class="ci-chat-consent-main">
+        <div class="ci-chat-consent-head">
+            <span class="ci-chat-consent-who">@L["ChatAssistant"]</span>
+            @if (Message.CreatedAt != default)
+            {
+                <time class="ci-chat-consent-time" datetime="@Message.CreatedAt.ToString("o")" title="@Ui.Date(Message.CreatedAt)">@Ui.Time(Message.CreatedAt)</time>
+            }
+        </div>
+        <div class="ci-chat-consent-group" role="group" aria-labelledby="@headingId" aria-describedby="@(Open ? reasonId : null)" tabindex="-1" @ref="group"
+             @onkeydown="KeyDownAsync" data-testid="chat-consent-card">
+            <Card Class="@($"ci-chat-consent-card{(Open ? "" : " is-decided")}")">
+                @if (State == ChatConsentStates.NoProjects)
+                {
+                    <div class="ci-chat-consent-title-row">
+                        <span class="ci-chat-consent-icon is-muted" aria-hidden="true"><Icon Path="@Icons.Folder" Size="18" /></span>
+                        <h3 class="ci-chat-consent-title" id="@headingId" data-testid="chat-consent-title">@L["ChatConsentNoProjectsTitle"]</h3>
+                    </div>
+                    <p class="ci-chat-consent-text" id="@reasonId">@L["ChatConsentNoProjectsText"]</p>
+                    <div class="ci-chat-consent-actions">
+                        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Folder" Href="/projects" data-testid="chat-consent-projects-link">@L["ChatConsentOpenProjects"]</Button>
+                        @if (Actionable)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => OnAnswerWithout.InvokeAsync()" Disabled="Busy"
+                                    data-testid="chat-consent-answer-without">@L["ChatConsentAnswerWithout"]</Button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="ci-chat-consent-title-row">
+                        <span class="ci-chat-consent-icon" aria-hidden="true"><Icon Path="@Icons.ShieldCheck" Size="18" /></span>
+                        <h3 class="ci-chat-consent-title" id="@headingId" data-testid="chat-consent-title">@L["ChatConsentTitle"]</h3>
+                        @switch (State)
+                        {
+                            case ChatConsentStates.Allowed:
+                                <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="chat-consent-outcome">@L["ChatConsentAllowedSummary", Consent.AllowedProjectIds.Count]</Badge>
+                                break;
+                            case ChatConsentStates.Declined:
+                                <Badge Tone="Tone.Neutral" Icon="@Icons.Ban" data-testid="chat-consent-outcome">@L["ChatConsentDeclined"]</Badge>
+                                break;
+                            case ChatConsentStates.Skipped:
+                                <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" data-testid="chat-consent-outcome">@L["ChatConsentSkipped"]</Badge>
+                                break;
+                        }
+                    </div>
+                    @if (Open)
+                    {
+                        <p class="ci-chat-consent-text" id="@reasonId" data-testid="chat-consent-reason">
+                            @(Consent.Reason == ChatConsentReasons.ModelNoAccess ? L["ChatConsentReasonModel"] : L["ChatConsentReasonQuestion"])
+                        </p>
+                        <h4 class="ci-chat-consent-subtitle">@L["ChatConsentWhatTitle"]</h4>
+                        <ul class="ci-chat-consent-list" data-testid="chat-consent-access">
+                            <li><Icon Path="@Icons.Folder" Size="14" />@L["ChatConsentReadNames"]</li>
+                            <li><Icon Path="@Icons.Chart" Size="14" />@L["ChatConsentReadStats"]</li>
+                            <li><Icon Path="@Icons.Search" Size="14" />@L["ChatConsentReadSearch"]</li>
+                            <li><Icon Path="@Icons.FileText" Size="14" />@L["ChatConsentReadExcerpts"]</li>
+                        </ul>
+                        <h4 class="ci-chat-consent-subtitle">@L["ChatConsentProjectsAll", Consent.Projects.Count]</h4>
+                        @if (choosing)
+                        {
+                            <div class="ci-chat-consent-choose" id="@chooserId" role="group" aria-label="@L["Projects"]" data-testid="chat-consent-chooser">
+                                @foreach (var project in Consent.Projects)
+                                {
+                                    <Checkbox Label="@project.Name" Value="@selected.Contains(project.Id)" ValueChanged="v => Toggle(project.Id, v)" Disabled="@(!Actionable || Busy)"
+                                              data-project="@project.Id" />
+                                }
+                            </div>
+                            @if (selected.Count == 0)
+                            {
+                                <p class="ci-help ci-chat-consent-hint" role="status" data-testid="chat-consent-none-chosen">@L["ChatConsentChooseNone"]</p>
+                            }
+                        }
+                        else
+                        {
+                            <ul class="ci-chat-consent-projects" aria-label="@L["Projects"]" data-testid="chat-consent-projects">
+                                @foreach (var project in Consent.Projects)
+                                {
+                                    <li @key="project.Id"><Badge Tone="Tone.Accent" Icon="@Icons.Folder" Title="@project.Id" data-project="@project.Id">@project.Name</Badge></li>
+                                }
+                            </ul>
+                        }
+                        <Callout Tone="Tone.Success" Icon="@Icons.Lock" Dense="true" Class="ci-chat-consent-safe" data-testid="chat-consent-safe">@L["ChatConsentSafe"]</Callout>
+                        <div class="ci-chat-consent-actions">
+                            <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Check" OnClick="AllowAsync" Disabled="@(!Actionable || Busy || (choosing && selected.Count == 0))"
+                                    Loading="Busy" data-testid="chat-consent-allow">@L["ChatConsentAllow"]</Button>
+                            @if (Consent.Projects.Count > 1)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Filter" OnClick="ToggleChooser" Disabled="@(!Actionable || Busy)"
+                                        aria-expanded="@(choosing ? "true" : "false")" aria-controls="@chooserId" data-testid="chat-consent-choose">@L["ChatConsentChoose"]</Button>
+                            }
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="DeclineAsync" Disabled="@(!Actionable || Busy)"
+                                    data-testid="chat-consent-cancel">@L["Cancel"]</Button>
+                        </div>
+                    }
+                    else if (State == ChatConsentStates.Allowed && AllowedNames.Count > 0)
+                    {
+                        <p class="ci-chat-consent-text is-muted" data-testid="chat-consent-allowed-projects">@string.Join(" · ", AllowedNames)</p>
+                    }
+                }
+            </Card>
+        </div>
+    </div>
+</article>
+
+@code {
+    private readonly string headingId = UiIds.Next("chat-consent-title");
+    private readonly string reasonId = UiIds.Next("chat-consent-reason");
+    private readonly string chooserId = UiIds.Next("chat-consent-projects");
+    private ElementReference group;
+    private bool focused;
+    private bool choosing;
+    private HashSet<string> selected = new(StringComparer.Ordinal);
+    private long selectionFor = -1;
+
+    /// <summary>A message with <see cref="ChatMessageView.Consent"/>.</summary>
+    [Parameter, EditorRequired] public ChatMessageView Message { get; set; } = default!;
+    /// <summary>The request can be decided now (it is the last message and no answer is being generated).</summary>
+    [Parameter] public bool Actionable { get; set; }
+    /// <summary>A decision is being applied.</summary>
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>Move the focus to the request when it appears (it just arrived in the stream).</summary>
+    [Parameter] public bool AutoFocus { get; set; }
+    /// <summary>Allow for this conversation: the chosen project ids, or null for all readable projects.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<string>?> OnAllow { get; set; }
+    [Parameter] public EventCallback OnDecline { get; set; }
+    /// <summary>The user cannot read any project: answer the question from general knowledge.</summary>
+    [Parameter] public EventCallback OnAnswerWithout { get; set; }
+
+    private ChatConsent Consent => Message.Consent ?? new ChatConsent();
+
+    private string State => Consent.State;
+
+    /// <summary>Waiting for the decision (the full explanation and the buttons are shown).</summary>
+    private bool Open => State == ChatConsentStates.Pending;
+
+    private IReadOnlyList<string> AllowedNames => Consent.AllowedProjectIds
+        .Select(id => Consent.Projects.FirstOrDefault(p => p.Id == id)?.Name ?? id).ToList();
+
+    protected override void OnParametersSet()
+    {
+        if (selectionFor == Message.Id) return;
+        selectionFor = Message.Id;
+        selected = Consent.Projects.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        choosing = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focused || !AutoFocus || !(Open || State == ChatConsentStates.NoProjects)) return;
+        focused = true;
+        try { await group.FocusAsync(); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private void ToggleChooser() => choosing = !choosing;
+
+    private void Toggle(string id, bool on)
+    {
+        if (on) selected.Add(id);
+        else selected.Remove(id);
+    }
+
+    private async Task AllowAsync()
+    {
+        if (!Actionable || Busy || !Open) return;
+        IReadOnlyList<string>? chosen = !choosing || Consent.Projects.All(p => selected.Contains(p.Id))
+            ? null
+            : Consent.Projects.Where(p => selected.Contains(p.Id)).Select(p => p.Id).ToList();
+        if (chosen is { Count: 0 }) return;
+        await OnAllow.InvokeAsync(chosen);
+    }
+
+    private async Task DeclineAsync()
+    {
+        if (!Actionable || Busy || !Open) return;
+        await OnDecline.InvokeAsync();
+    }
+
+    /// <summary>Esc acts as Cancel while the request is open.</summary>
+    private async Task KeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await DeclineAsync();
+    }
+}

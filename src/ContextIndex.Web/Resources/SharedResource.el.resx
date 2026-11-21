@@ -3512,4 +3512,25 @@
   <data name="AiHfLoadingDetails" xml:space="preserve"><value>Φόρτωση αποθετηρίου…</value></data>
   <data name="AiHfDetailsFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των λεπτομερειών του αποθετηρίου: {0}</value></data>
   <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Τα αρχεία draft, MTP (πρόβλεψη πολλών token) και imatrix είναι βοηθητικά αρχεία ενός μοντέλου, όχι μοντέλα συνομιλίας.</value></data>
+  <data name="ChatConsentTitle" xml:space="preserve"><value>Να επιτραπεί η πρόσβαση στα έργα σας;</value></data>
+  <data name="ChatConsentReasonQuestion" xml:space="preserve"><value>Για να απαντήσω, πρέπει να δω τα έργα σας. Αυτή η συνομιλία δεν τα περιλαμβάνει ακόμη.</value></data>
+  <data name="ChatConsentReasonModel" xml:space="preserve"><value>Δεν μπόρεσα να απαντήσω χωρίς τα έργα σας. Μπορώ να τα δω, αν το επιτρέψετε.</value></data>
+  <data name="ChatConsentWhatTitle" xml:space="preserve"><value>Τι θα διαβάσω</value></data>
+  <data name="ChatConsentReadNames" xml:space="preserve"><value>Ονόματα έργων</value></data>
+  <data name="ChatConsentReadStats" xml:space="preserve"><value>Αριθμοί και στατιστικά</value></data>
+  <data name="ChatConsentReadSearch" xml:space="preserve"><value>Αναζήτηση στα ευρετηριασμένα αρχεία και έγγραφα</value></data>
+  <data name="ChatConsentReadExcerpts" xml:space="preserve"><value>Σύντομα αποσπάσματα αρχείων, μόνο για ανάγνωση</value></data>
+  <data name="ChatConsentProjectsAll" xml:space="preserve"><value>Όλα τα έργα σας ({0})</value></data>
+  <data name="ChatConsentChoose" xml:space="preserve"><value>Επιλογή έργων</value></data>
+  <data name="ChatConsentChooseNone" xml:space="preserve"><value>Επιλέξτε τουλάχιστον ένα έργο.</value></data>
+  <data name="ChatConsentSafe" xml:space="preserve"><value>Δεν αλλάζει τίποτα. Τα μυστικά αρχεία δεν διαβάζονται ποτέ.</value></data>
+  <data name="ChatConsentAllow" xml:space="preserve"><value>Να επιτραπεί σε αυτή τη συνομιλία</value></data>
+  <data name="ChatConsentAllowedSummary" xml:space="preserve"><value>Επιτρέπεται η πρόσβαση · Τα έργα μου ({0})</value></data>
+  <data name="ChatConsentDeclined" xml:space="preserve"><value>Η πρόσβαση απορρίφθηκε</value></data>
+  <data name="ChatConsentSkipped" xml:space="preserve"><value>Χωρίς απάντηση</value></data>
+  <data name="ChatConsentNoProjectsTitle" xml:space="preserve"><value>Δεν έχετε ακόμη πρόσβαση σε κανένα έργο</value></data>
+  <data name="ChatConsentNoProjectsText" xml:space="preserve"><value>Εδώ θα εμφανίζονται τα έργα που μπορείτε να διαβάσετε. Ζητήστε πρόσβαση από έναν διαχειριστή ή ανοίξτε τα Έργα για να δείτε τι είναι διαθέσιμο.</value></data>
+  <data name="ChatConsentOpenProjects" xml:space="preserve"><value>Άνοιγμα Έργων</value></data>
+  <data name="ChatConsentAnswerWithout" xml:space="preserve"><value>Απάντηση χωρίς τα έργα</value></data>
+  <data name="Svc_ChatConsentNotFound" xml:space="preserve"><value>Αυτό το αίτημα πρόσβασης δεν βρέθηκε ή έχει ήδη απαντηθεί.</value></data>
 </root>
