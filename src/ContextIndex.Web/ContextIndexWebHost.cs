@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration.Memory;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
@@ -197,6 +198,8 @@ public static class ContextIndexWebHost
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        // Notifications are rendered in each recipient's UI language from the same resources (docs/NOTIFICATIONS.md).
+        builder.Services.Replace(ServiceDescriptor.Singleton<ContextIndex.Modules.Notifications.INotificationTextLocalizer, ContextIndex.Web.Notifications.ResxNotificationTextLocalizer>());
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         // Snackbars at the bottom: at the top right they covered the page header actions (Save, Index now, ...), and
         // hovering a covered button kept the snackbar open indefinitely.

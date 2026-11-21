@@ -9,6 +9,7 @@ using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Monitoring;
+using ContextIndex.Modules.Notifications;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Modules.Reports;
 using Microsoft.AspNetCore.Identity;
@@ -26,7 +27,7 @@ namespace ContextIndex.Infrastructure.Persistence;
 /// through the provider knowledge stores.
 /// </summary>
 public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext> options)
-    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb, IChatDb
+    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb, IChatDb, INotificationsDb
 {
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<SourceFolder> SourceFolders => Set<SourceFolder>();
@@ -54,6 +55,10 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ChatUserSettings> ChatUserSettings => Set<ChatUserSettings>();
     public DbSet<ChatUsageRecord> ChatUsage => Set<ChatUsageRecord>();
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+    public DbSet<NotificationWebhook> NotificationWebhooks => Set<NotificationWebhook>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<NotificationUserSettings> NotificationUserSettings => Set<NotificationUserSettings>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -238,8 +243,11 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(n => n.Message).HasMaxLength(1000).IsRequired();
             e.Property(n => n.ProjectId).HasMaxLength(63);
             e.Property(n => n.AcknowledgedBy).HasMaxLength(256);
+            e.Property(n => n.UserId).HasMaxLength(450);
+            e.Property(n => n.Link).HasMaxLength(500);
             e.HasIndex(n => new { n.Key, n.ResolvedAt });
             e.HasIndex(n => n.UpdatedAt);
+            e.HasIndex(n => new { n.UserId, n.UpdatedAt });
         });
         builder.Entity<ReferenceQuery>(e =>
         {
@@ -378,6 +386,67 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.HasKey(u => u.UserId);
             e.Property(u => u.UserId).HasMaxLength(450);
             e.Property(u => u.LastModel).HasMaxLength(300);
+        });
+        // Notifications (docs/NOTIFICATIONS.md): the outbox / delivery log, webhooks (URL and secrets encrypted), subscriptions and targets.
+        builder.Entity<NotificationDelivery>(e =>
+        {
+            e.ToTable("ci_notification_deliveries");
+            e.HasKey(d => d.Id);
+            e.Property(d => d.EventType).HasMaxLength(64).IsRequired();
+            e.Property(d => d.Severity).HasMaxLength(16).IsRequired();
+            e.Property(d => d.Channel).HasMaxLength(16).IsRequired();
+            e.Property(d => d.UserId).HasMaxLength(450);
+            e.Property(d => d.Target).HasMaxLength(320).IsRequired();
+            e.Property(d => d.Culture).HasMaxLength(8).IsRequired();
+            e.Property(d => d.Title).HasMaxLength(300).IsRequired();
+            e.Property(d => d.Body).HasMaxLength(1000).IsRequired();
+            e.Property(d => d.Link).HasMaxLength(500);
+            e.Property(d => d.ProjectId).HasMaxLength(63);
+            e.Property(d => d.DedupKey).HasMaxLength(300).IsRequired();
+            e.Property(d => d.Status).HasMaxLength(16).IsRequired();
+            e.Property(d => d.LastError).HasMaxLength(500);
+            e.HasIndex(d => new { d.Status, d.NextAttemptAt });
+            e.HasIndex(d => new { d.DedupKey, d.CreatedAt });
+            e.HasIndex(d => new { d.UserId, d.CreatedAt });
+            e.HasIndex(d => new { d.WebhookId, d.CreatedAt });
+            e.HasIndex(d => d.CreatedAt);
+        });
+        builder.Entity<NotificationWebhook>(e =>
+        {
+            e.ToTable("ci_notification_webhooks");
+            e.HasKey(w => w.Id);
+            e.Property(w => w.OwnerUserId).HasMaxLength(450);
+            e.Property(w => w.Name).HasMaxLength(100).IsRequired();
+            e.Property(w => w.ProtectedUrl).IsRequired();
+            e.Property(w => w.Display).HasMaxLength(300).IsRequired();
+            e.Property(w => w.Format).HasMaxLength(16).IsRequired();
+            e.Property(w => w.SecretHeaderName).HasMaxLength(100);
+            e.Property(w => w.EventTypesJson).IsRequired();
+            e.Property(w => w.MinSeverity).HasMaxLength(16).IsRequired();
+            e.Property(w => w.Language).HasMaxLength(8).IsRequired();
+            e.Property(w => w.CreatedBy).HasMaxLength(256);
+            e.Property(w => w.LastError).HasMaxLength(500);
+            e.HasIndex(w => w.OwnerUserId);
+        });
+        builder.Entity<NotificationPreference>(e =>
+        {
+            e.ToTable("ci_notification_preferences");
+            e.HasKey(p => new { p.UserId, p.EventType, p.Channel });
+            e.Property(p => p.UserId).HasMaxLength(450);
+            e.Property(p => p.EventType).HasMaxLength(64);
+            e.Property(p => p.Channel).HasMaxLength(16);
+            e.HasIndex(p => p.EventType);
+        });
+        builder.Entity<NotificationUserSettings>(e =>
+        {
+            e.ToTable("ci_notification_user_settings");
+            e.HasKey(u => u.UserId);
+            e.Property(u => u.UserId).HasMaxLength(450);
+            e.Property(u => u.Language).HasMaxLength(8);
+            e.Property(u => u.TelegramChatId).HasMaxLength(64);
+            e.Property(u => u.TelegramVerifiedBy).HasMaxLength(256);
+            e.Property(u => u.TelegramCodeHash).HasMaxLength(64);
+            e.Property(u => u.TimeZoneId).HasMaxLength(64);
         });
         builder.Entity<PluginApproval>(e =>
         {

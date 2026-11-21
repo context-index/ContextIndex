@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Modules.Notifications</RootNamespace>
+    <Description>Notifications: event catalog, subscriptions and permissions, durable outbox with retries, deduplication and rate limiting, and the email (SMTP), Telegram, webhook (generic JSON, Microsoft Teams Workflows, Slack, Discord) and in-app channels.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Identity\ContextIndex.Modules.Identity.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+    <InternalsVisibleTo Include="ContextIndex.Web.Tests" />
+  </ItemGroup>
+</Project>

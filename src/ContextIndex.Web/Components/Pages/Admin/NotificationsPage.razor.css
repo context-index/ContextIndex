@@ -1,0 +1,26 @@
+.ci-ntf ::deep .ci-ntf-stats { margin-block-end: var(--ci-space-3); }
+.ci-ntf ::deep .ci-ntf-sub { font-size: var(--ci-text-md); font-weight: 600; margin: var(--ci-space-4) 0 var(--ci-space-2); }
+.ci-ntf ::deep .ci-ntf-test { display: flex; flex-wrap: wrap; gap: var(--ci-space-3); align-items: flex-end; margin-block-start: var(--ci-space-3); }
+.ci-ntf ::deep .ci-ntf-test > * { flex: 1 1 220px; min-width: 0; }
+.ci-ntf ::deep .ci-ntf-test > .ci-btn { flex: 0 0 auto; }
+.ci-ntf ::deep .ci-ntf-list { list-style: none; margin: 0 0 var(--ci-space-3); padding: 0; display: flex; flex-direction: column; gap: var(--ci-space-1); }
+.ci-ntf ::deep .ci-ntf-list li { display: flex; flex-wrap: wrap; gap: var(--ci-space-3); align-items: baseline; padding: var(--ci-space-1) 0; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-ntf ::deep .ci-ntf-scroll { overflow: auto; min-width: 0; position: relative; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); }
+.ci-ntf ::deep .ci-ntf-scroll:focus-visible { outline-offset: -2px; }
+.ci-ntf ::deep .ci-ntf-matrix { width: 100%; min-width: 720px; border-collapse: collapse; font-size: var(--ci-text-md); }
+.ci-ntf ::deep .ci-ntf-matrix th,
+.ci-ntf ::deep .ci-ntf-matrix td { padding: var(--ci-space-2) var(--ci-space-3); border-bottom: 1px solid var(--ci-border-subtle); text-align: start; vertical-align: middle; }
+.ci-ntf ::deep .ci-ntf-matrix thead th { position: sticky; top: 0; background: var(--ci-surface-2); color: var(--ci-text-2); font-size: var(--ci-text-sm); font-weight: 600; z-index: 1; }
+.ci-ntf ::deep .ci-ntf-matrix tbody th[scope="row"] { font-weight: 400; min-width: 220px; }
+.ci-ntf ::deep .ci-ntf-matrix td { text-align: center; }
+.ci-ntf ::deep .ci-ntf-matrix td .ci-field { margin: 0; }
+.ci-ntf ::deep .ci-ntf-group th { background: var(--ci-surface-3); color: var(--ci-text-strong); font-size: var(--ci-text-sm); font-weight: 600; }
+.ci-ntf ::deep .ci-ntf-type { display: block; }
+.ci-ntf ::deep .ci-ntf-type-id { display: block; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-ntf ::deep .ci-ntf-col { justify-content: center; white-space: nowrap; }
+.ci-ntf ::deep .ci-ntf-filters { margin-block-end: var(--ci-space-3); padding: var(--ci-space-3) var(--ci-space-4) 0; }
+.ci-ntf ::deep .ci-ntf-counts { padding: 0 var(--ci-space-4) var(--ci-space-3); }
+.ci-ntf ::deep .ci-ntf-types { border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); padding: var(--ci-space-3); margin: var(--ci-space-3) 0 0; min-width: 0; }
+.ci-ntf ::deep .ci-ntf-types legend { padding: 0 var(--ci-space-1); font-weight: 600; }
+.ci-ntf ::deep .ci-ntf-type-group { margin-block-start: var(--ci-space-3); display: grid; gap: var(--ci-space-1); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.ci-ntf ::deep .ci-ntf-type-group > p { grid-column: 1 / -1; margin: 0; }

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using ContextIndex.Core.Events;
+using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Configuration;
 using Microsoft.Extensions.Logging;
@@ -22,7 +23,7 @@ public sealed class ModelLicenseNotAcceptedException(CatalogModel model)
 /// After a successful download it publishes <see cref="ModelInstalled"/> (the server then queues embedding of pending chunks).
 /// </summary>
 public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ContextIndexOptions options,
-    ILogger<ModelDownloadService> logger, IDomainEventPublisher? events = null)
+    ILogger<ModelDownloadService> logger, IDomainEventPublisher? events = null, IAiModelNotifications? notifications = null)
 {
     private readonly ConcurrentDictionary<string, ModelInstallState> active = new(StringComparer.OrdinalIgnoreCase);
 
@@ -115,9 +116,14 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         {
             active[model.Id] = new ModelInstallState(model.Id, false, false, 0, ex.Message, 0);
             await DeleteStagingAsync(staging);
+            if (notifications is not null && !cancellationToken.IsCancellationRequested)
+                // Local I/O errors can name server paths: only checksum/size and HTTP errors are passed on as the reason.
+                await notifications.DownloadFailedAsync(model.Id, ex is InvalidDataException or HttpRequestException ? ex.Message : "The download failed; see the server log.",
+                    null, CancellationToken.None);
             throw;
         }
         if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
+        if (notifications is not null) await notifications.DownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
     }
 
     /// <summary>

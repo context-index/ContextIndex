@@ -13,8 +13,16 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ContextIndex.Core\ContextIndex.Core.csproj" />
+    <ProjectReference Include="..\..\src\ContextIndex.Modules.Notifications\ContextIndex.Modules.Notifications.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The notification module brings EF Core and ASP.NET Core Identity's EF store with it; the C# analyzer tests resolve types against
+         the process' assemblies and expect EF Core to be absent (unresolved base types). The notification unit tests never touch EF. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" ExcludeAssets="runtime" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

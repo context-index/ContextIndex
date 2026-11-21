@@ -56,6 +56,7 @@ public static class ApiEndpoints
         app.MapUpdateAdministration();
         app.MapMonitoringApi();
         app.MapChatApi();
+        app.MapNotificationApi();
         return app;
     }
 

@@ -3796,4 +3796,343 @@
   <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>Το μοντέλο '{0}' δεν είναι φορτωμένο.</value></data>
   <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Ένα πρόγραμμα χρειάζεται όνομα 1-60 χαρακτήρων, τουλάχιστον μία ημέρα, ώρες ως HH:mm και ελάχιστη αδράνεια 0-1440 λεπτών.</value></data>
   <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>Το μοντέλο '{0}' χρειάζεται περίπου {1} με {2} παράλληλες συνομιλίες σε περιβάλλον {3} tokens, αλλά ο προϋπολογισμός μνήμης για μοντέλα είναι {4}. Μειώστε τις παράλληλες συνομιλίες του ή το μήκος περιβάλλοντος.</value></data>
+  <data name="NavNotifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="NavMyNotifications" xml:space="preserve"><value>Οι ειδοποιήσεις μου</value></data>
+  <data name="NtfAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="NtfAdminSubtitle" xml:space="preserve"><value>E-mail, Telegram και webhooks για ειδοποιήσεις κινδύνου και συμβάντα: κανάλια, ποιος λαμβάνει τι και το αρχείο παραδόσεων.</value></data>
+  <data name="NtfMySubtitle" xml:space="preserve"><value>Επιλέξτε ποια συμβάντα σάς φτάνουν και πού. Βλέπετε μόνο τους τύπους συμβάντων που επιτρέπεται να λαμβάνετε.</value></data>
+  <data name="NtfLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων ειδοποιήσεων.</value></data>
+  <data name="NtfDisabledHint" xml:space="preserve"><value>Οι ειδοποιήσεις είναι απενεργοποιημένες: τα συμβάντα δεν παραδίδονται σε κανένα κανάλι, εκτός από τις ειδοποιήσεις στο καμπανάκι ειδοποιήσεων.</value></data>
+  <data name="NtfQueued" xml:space="preserve"><value>{0} σε αναμονή</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>{0} απέτυχαν σε 24 h</value></data>
+  <data name="NtfTabChannels" xml:space="preserve"><value>Κανάλια</value></data>
+  <data name="NtfTabTypes" xml:space="preserve"><value>Τύποι συμβάντων</value></data>
+  <data name="NtfTabLog" xml:space="preserve"><value>Αρχείο παραδόσεων</value></data>
+  <data name="NtfGeneral" xml:space="preserve"><value>Γενικά</value></data>
+  <data name="NtfGeneralHint" xml:space="preserve"><value>Η δημόσια διεύθυνση κάνει τους συνδέσμους στα μηνύματα ενεργούς. Τα μηνύματα περιέχουν μόνο τίτλους και συνδέσμους, ποτέ περιεχόμενο έργων ή μυστικά.</value></data>
+  <data name="NtfEnabled" xml:space="preserve"><value>Παράδοση ειδοποιήσεων</value></data>
+  <data name="NtfEnabledHint" xml:space="preserve"><value>Απενεργοποιημένο: δεν αποστέλλεται τίποτα μέσω e-mail, Telegram, webhooks ή ως προσωπικά μηνύματα εντός της εφαρμογής.</value></data>
+  <data name="NtfPublicBaseUrl" xml:space="preserve"><value>Δημόσια διεύθυνση του ContextIndex</value></data>
+  <data name="NtfPublicBaseUrlHint" xml:space="preserve"><value>Για παράδειγμα https://contextindex.example.com. Κενό: η ρυθμισμένη τιμή ContextIndex:PublicBaseUrl· χωρίς αυτήν, τα μηνύματα δεν έχουν συνδέσμους.</value></data>
+  <data name="NtfEmailSection" xml:space="preserve"><value>E-mail (SMTP)</value></data>
+  <data name="NtfEmailHint" xml:space="preserve"><value>Τα μηνύματα αποστέλλονται μέσω του διακομιστή SMTP σας με ένα τμήμα HTML και ένα τμήμα απλού κειμένου, στη γλώσσα κάθε παραλήπτη.</value></data>
+  <data name="NtfEmailEnabled" xml:space="preserve"><value>Αποστολή e-mail</value></data>
+  <data name="NtfSmtpHost" xml:space="preserve"><value>Διακομιστής SMTP</value></data>
+  <data name="NtfSmtpPort" xml:space="preserve"><value>Θύρα</value></data>
+  <data name="NtfSmtpSecurity" xml:space="preserve"><value>Ασφάλεια σύνδεσης</value></data>
+  <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: συνήθως θύρα 587. TLS (σιωπηρό): συνήθως θύρα 465.</value></data>
+  <data name="NtfSmtpStartTls" xml:space="preserve"><value>STARTTLS (υποχρεωτικό)</value></data>
+  <data name="NtfSmtpTls" xml:space="preserve"><value>TLS (σιωπηρό, SMTPS)</value></data>
+  <data name="NtfSmtpNone" xml:space="preserve"><value>Καμία (χωρίς κρυπτογράφηση)</value></data>
+  <data name="NtfSmtpNoneWarning" xml:space="preserve"><value>Χωρίς κρυπτογράφηση, ο κωδικός πρόσβασης και τα μηνύματα μεταδίδονται ως απλό κείμενο. Χρησιμοποιήστε αυτή την επιλογή μόνο για αναμεταδότη (relay) στο ίδιο μηχάνημα ή σε αξιόπιστο δίκτυο.</value></data>
+  <data name="NtfSmtpUser" xml:space="preserve"><value>Όνομα χρήστη</value></data>
+  <data name="NtfSmtpPassword" xml:space="preserve"><value>Κωδικός πρόσβασης</value></data>
+  <data name="NtfSmtpFrom" xml:space="preserve"><value>Διεύθυνση αποστολέα</value></data>
+  <data name="NtfSmtpFromName" xml:space="preserve"><value>Όνομα αποστολέα</value></data>
+  <data name="NtfSecretStored" xml:space="preserve"><value>Αποθηκευμένο – αφήστε το κενό για να διατηρηθεί</value></data>
+  <data name="NtfSecretWriteOnly" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένο. Δεν εμφανίζεται ποτέ ξανά και δεν επιστρέφεται από το API.</value></data>
+  <data name="NtfRemoveSecret" xml:space="preserve"><value>Αφαίρεση του αποθηκευμένου μυστικού</value></data>
+  <data name="NtfTestRecipient" xml:space="preserve"><value>Παραλήπτης δοκιμής</value></data>
+  <data name="NtfTestRecipientDefault" xml:space="preserve"><value>Η δική σας διεύθυνση e-mail</value></data>
+  <data name="NtfSendTestEmail" xml:space="preserve"><value>Αποστολή δοκιμαστικού e-mail</value></data>
+  <data name="NtfTelegramSection" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfTelegramHint" xml:space="preserve"><value>Ένα bot του Telegram στέλνει τα μηνύματα μέσω HTTPS. Οι χρήστες συνδέουν τη συνομιλία τους με έναν κωδικό μίας χρήσης ή ένας διαχειριστής εισάγει το αναγνωριστικό συνομιλίας.</value></data>
+  <data name="NtfTelegramEnabled" xml:space="preserve"><value>Αποστολή μηνυμάτων Telegram</value></data>
+  <data name="NtfTelegramToken" xml:space="preserve"><value>Token του bot</value></data>
+  <data name="NtfTelegramTokenHint" xml:space="preserve"><value>Από το @BotFather. Αποθηκεύεται κρυπτογραφημένο και δεν εμφανίζεται ποτέ ξανά.</value></data>
+  <data name="NtfTelegramBot" xml:space="preserve"><value>Bot:</value></data>
+  <data name="NtfTestChatId" xml:space="preserve"><value>Αναγνωριστικό συνομιλίας δοκιμής</value></data>
+  <data name="NtfTestChatIdDefault" xml:space="preserve"><value>Η συνδεδεμένη συνομιλία σας</value></data>
+  <data name="NtfSendTestTelegram" xml:space="preserve"><value>Έλεγχος bot και αποστολή δοκιμής</value></data>
+  <data name="NtfTelegramRecipients" xml:space="preserve"><value>Συνδεδεμένες συνομιλίες</value></data>
+  <data name="NtfTelegramNoRecipients" xml:space="preserve"><value>Κανένας χρήστης δεν έχει συνδέσει ακόμη συνομιλία Telegram.</value></data>
+  <data name="NtfVerifiedByCode" xml:space="preserve"><value>συνδέθηκε με κωδικό μίας χρήσης</value></data>
+  <data name="NtfVerifiedBy" xml:space="preserve"><value>καταχωρίστηκε από {0}</value></data>
+  <data name="NtfTelegramUser" xml:space="preserve"><value>Χρήστης</value></data>
+  <data name="NtfTelegramChatId" xml:space="preserve"><value>Αναγνωριστικό συνομιλίας</value></data>
+  <data name="NtfSetChatId" xml:space="preserve"><value>Ορισμός αναγνωριστικού συνομιλίας</value></data>
+  <data name="NtfTelegramUserHint" xml:space="preserve"><value>Εισαγάγετε αναγνωριστικό συνομιλίας για χρήστη που δεν μπορεί να στείλει ο ίδιος τον κωδικό. Αφήστε το αναγνωριστικό συνομιλίας κενό για να καταργηθεί η σύνδεση.</value></data>
+  <data name="NtfChatIdSaved" xml:space="preserve"><value>Το αναγνωριστικό συνομιλίας αποθηκεύτηκε.</value></data>
+  <data name="NtfWebhookSection" xml:space="preserve"><value>Webhooks</value></data>
+  <data name="NtfWebhookHint" xml:space="preserve"><value>Τα webhooks συστήματος λαμβάνουν τους επιλεγμένους τύπους συμβάντων, για παράδειγμα σε κανάλι Microsoft Teams, Slack, Mattermost ή Discord.</value></data>
+  <data name="NtfAllowInternal" xml:space="preserve"><value>Να επιτρέπονται εσωτερικοί προορισμοί webhook</value></data>
+  <data name="NtfAllowInternalHint" xml:space="preserve"><value>Επιτρέπει διευθύνσεις loopback, ιδιωτικές και link-local (Teams ή Mattermost σε τοπική εγκατάσταση).</value></data>
+  <data name="NtfAllowInternalWarning" xml:space="preserve"><value>Οι προορισμοί webhook μπορούν πλέον να είναι εσωτερικές υπηρεσίες του δικτύου σας. Μόνο οι διαχειριστές μπορούν να προσθέτουν webhooks συστήματος· τα προσωπικά webhooks ακολουθούν τον ίδιο κανόνα.</value></data>
+  <data name="NtfAllowHttp" xml:space="preserve"><value>Να επιτρέπεται http</value></data>
+  <data name="NtfAllowHttpHint" xml:space="preserve"><value>Διαφορετικά γίνονται δεκτές μόνο διευθύνσεις URL https.</value></data>
+  <data name="NtfAllowPersonal" xml:space="preserve"><value>Να επιτρέπονται προσωπικά webhooks</value></data>
+  <data name="NtfAllowPersonalHint" xml:space="preserve"><value>Οι χρήστες μπορούν να προσθέσουν ένα δικό τους webhook ως προορισμό ειδοποιήσεων.</value></data>
+  <data name="NtfWebhookTimeout" xml:space="preserve"><value>Χρονικό όριο</value></data>
+  <data name="NtfSystemWebhooks" xml:space="preserve"><value>Webhooks συστήματος</value></data>
+  <data name="NtfAddWebhook" xml:space="preserve"><value>Προσθήκη webhook</value></data>
+  <data name="NtfEditWebhook" xml:space="preserve"><value>Επεξεργασία webhook</value></data>
+  <data name="NtfWebhookTarget" xml:space="preserve"><value>Προορισμός</value></data>
+  <data name="NtfWebhookFormat" xml:space="preserve"><value>Μορφή</value></data>
+  <data name="NtfEventTypes" xml:space="preserve"><value>Τύποι συμβάντων</value></data>
+  <data name="NtfAllTypes" xml:space="preserve"><value>Όλοι οι τύποι συμβάντων</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0} τύποι συμβάντων</value></data>
+  <data name="NtfLastFailed" xml:space="preserve"><value>Η τελευταία προσπάθεια απέτυχε</value></data>
+  <data name="NtfLastOk" xml:space="preserve"><value>Η τελευταία προσπάθεια στάλθηκε</value></data>
+  <data name="NtfNotUsedYet" xml:space="preserve"><value>Δεν έχει χρησιμοποιηθεί ακόμη</value></data>
+  <data name="NtfTest" xml:space="preserve"><value>Δοκιμή</value></data>
+  <data name="NtfTestNamed" xml:space="preserve"><value>Αποστολή δοκιμαστικού μηνύματος στο {0}</value></data>
+  <data name="NtfNoWebhooks" xml:space="preserve"><value>Δεν υπάρχουν ακόμη webhooks συστήματος.</value></data>
+  <data name="NtfWebhookUrl" xml:space="preserve"><value>URL του webhook</value></data>
+  <data name="NtfWebhookUrlKeep" xml:space="preserve"><value>Αποθηκευμένο ({0}) – αφήστε το κενό για να διατηρηθεί</value></data>
+  <data name="NtfWebhookUrlHint" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένο (τα URL των webhooks συχνά περιέχουν token). Ελέγχεται με βάση τους κανόνες για εσωτερικούς προορισμούς κατά την αποθήκευση και πριν από κάθε αίτημα.</value></data>
+  <data name="NtfTeamsHint" xml:space="preserve"><value>Microsoft Teams: στο κανάλι, δημιουργήστε μια ροή εργασιών από το πρότυπο "Post to a channel when a webhook request is received" και επικολλήστε εδώ το URL της. Οι καταργημένοι connectors του Office 365 δεν υποστηρίζονται.</value></data>
+  <data name="NtfSecretHeaderName" xml:space="preserve"><value>Όνομα μυστικής κεφαλίδας</value></data>
+  <data name="NtfSecretHeaderValue" xml:space="preserve"><value>Τιμή μυστικής κεφαλίδας</value></data>
+  <data name="NtfSigningKey" xml:space="preserve"><value>Κλειδί υπογραφής (HMAC-SHA256)</value></data>
+  <data name="NtfSigningKeyHint" xml:space="preserve"><value>Προσθέτει X-ContextIndex-Signature: sha256=… επί του "timestamp.body" και X-ContextIndex-Timestamp.</value></data>
+  <data name="NtfMessageLanguage" xml:space="preserve"><value>Γλώσσα μηνυμάτων</value></data>
+  <data name="NtfMessageLanguageHint" xml:space="preserve"><value>Ορίζεται επίσης από την επιλογή γλώσσας στην επάνω γραμμή.</value></data>
+  <data name="NtfRemoveWebhookSecrets" xml:space="preserve"><value>Αφαίρεση της αποθηκευμένης τιμής κεφαλίδας και του κλειδιού υπογραφής</value></data>
+  <data name="NtfWebhookSaved" xml:space="preserve"><value>Το webhook αποθηκεύτηκε.</value></data>
+  <data name="NtfWebhookDeleted" xml:space="preserve"><value>Το webhook αφαιρέθηκε.</value></data>
+  <data name="NtfDeleteWebhookTitle" xml:space="preserve"><value>Αφαίρεση του webhook {0};</value></data>
+  <data name="NtfDeleteWebhookText" xml:space="preserve"><value>Δεν θα αποστέλλονται πλέον μηνύματα σε αυτό. Οι καταχωρίσεις του αρχείου παραδόσεων διατηρούνται.</value></data>
+  <data name="NtfDeliverySection" xml:space="preserve"><value>Παράδοση</value></data>
+  <data name="NtfDeliveryHint" xml:space="preserve"><value>Η αφαίρεση διπλοτύπων, το όριο ρυθμού και οι επαναλήψεις ισχύουν για κάθε κανάλι εκτός από τις ειδοποιήσεις εντός εφαρμογής.</value></data>
+  <data name="NtfDedupWindow" xml:space="preserve"><value>Παράθυρο αφαίρεσης διπλοτύπων</value></data>
+  <data name="NtfDedupWindowHint" xml:space="preserve"><value>Το ίδιο συμβάν φτάνει σε έναν παραλήπτη το πολύ μία φορά μέσα σε αυτό το διάστημα (0 = ανενεργό).</value></data>
+  <data name="NtfRateLimit" xml:space="preserve"><value>Μηνύματα ανά παραλήπτη και ώρα</value></data>
+  <data name="NtfRateLimitHint" xml:space="preserve"><value>Τα επιπλέον μηνύματα καταστέλλονται και καταγράφονται· τα κρίσιμα συμβάντα αποστέλλονται πάντα.</value></data>
+  <data name="NtfMaxAttempts" xml:space="preserve"><value>Προσπάθειες</value></data>
+  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>Οι προσωρινές αποτυχίες επαναλαμβάνονται μετά από 30 s, 1, 2, 4 … λεπτά (το πολύ 1 ώρα).</value></data>
+  <data name="NtfRetention" xml:space="preserve"><value>Διατήρηση του αρχείου παραδόσεων</value></data>
+  <data name="NtfSaved" xml:space="preserve"><value>Οι ρυθμίσεις ειδοποιήσεων αποθηκεύτηκαν.</value></data>
+  <data name="NtfChannelPolicies" xml:space="preserve"><value>Κανόνες καναλιών</value></data>
+  <data name="NtfChannelPoliciesHint" xml:space="preserve"><value>Ένα κανάλι που προορίζεται για διαχειριστές δεν προσφέρεται σε άλλους χρήστες. Τα συμβάντα κάτω από την ελάχιστη σοβαρότητα δεν αποστέλλονται ποτέ στο κανάλι.</value></data>
+  <data name="NtfChannel" xml:space="preserve"><value>Κανάλι</value></data>
+  <data name="NtfAllowUsers" xml:space="preserve"><value>Οι χρήστες μπορούν να το χρησιμοποιούν</value></data>
+  <data name="NtfAllowUsersNamed" xml:space="preserve"><value>Οι χρήστες μπορούν να χρησιμοποιούν το {0}</value></data>
+  <data name="NtfMinSeverity" xml:space="preserve"><value>Ελάχιστη σοβαρότητα</value></data>
+  <data name="NtfMinSeverityNamed" xml:space="preserve"><value>Ελάχιστη σοβαρότητα για {0}</value></data>
+  <data name="NtfTypeMatrix" xml:space="preserve"><value>Τύποι συμβάντων και προεπιλογές</value></data>
+  <data name="NtfTypeMatrixHint" xml:space="preserve"><value>Οι προεπιλογές ισχύουν μέχρι να τις αλλάξει ένας παραλήπτης. Μόνο διαχειριστές: οι άλλοι χρήστες ούτε βλέπουν ούτε λαμβάνουν τον τύπο. Υποχρεωτικό: οι παραλήπτες δεν μπορούν να απενεργοποιήσουν τα προεπιλεγμένα κανάλια του.</value></data>
+  <data name="NtfEventType" xml:space="preserve"><value>Τύπος συμβάντος</value></data>
+  <data name="NtfAdminsOnly" xml:space="preserve"><value>Μόνο διαχειριστές</value></data>
+  <data name="NtfAdminsOnlyNamed" xml:space="preserve"><value>{0}: μόνο διαχειριστές</value></data>
+  <data name="NtfMandatory" xml:space="preserve"><value>Υποχρεωτικό</value></data>
+  <data name="NtfMandatoryNamed" xml:space="preserve"><value>{0}: υποχρεωτικό</value></data>
+  <data name="NtfDefaultNamed" xml:space="preserve"><value>{0}: {1} από προεπιλογή</value></data>
+  <data name="NtfResetDefaults" xml:space="preserve"><value>Επαναφορά προεπιλογών</value></data>
+  <data name="NtfDeliveryLog" xml:space="preserve"><value>Αρχείο παραδόσεων</value></data>
+  <data name="NtfDeliveryLogHint" xml:space="preserve"><value>Κάθε μήνυμα με την κατάσταση, τις προσπάθειες και το σφάλμα του. Τα μηνύματα και τα σφάλματα δεν περιέχουν ποτέ μυστικά.</value></data>
+  <data name="NtfLast24h" xml:space="preserve"><value>Τελευταίες 24 ώρες:</value></data>
+  <data name="NtfTime" xml:space="preserve"><value>Ώρα</value></data>
+  <data name="NtfRecipient" xml:space="preserve"><value>Παραλήπτης</value></data>
+  <data name="NtfAttempts" xml:space="preserve"><value>Προσπάθειες</value></data>
+  <data name="NtfError" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="NtfNextAttempt" xml:space="preserve"><value>Επόμενη προσπάθεια {0}</value></data>
+  <data name="NtfRetry" xml:space="preserve"><value>Εκ νέου αποστολή</value></data>
+  <data name="NtfRetryNamed" xml:space="preserve"><value>Εκ νέου αποστολή της παράδοσης {0}</value></data>
+  <data name="NtfRetryQueued" xml:space="preserve"><value>Η παράδοση τέθηκε ξανά σε αναμονή.</value></data>
+  <data name="NtfNoDeliveries" xml:space="preserve"><value>Καμία παράδοση δεν ταιριάζει με τα φίλτρα.</value></data>
+  <data name="NtfLoadMore" xml:space="preserve"><value>Εμφάνιση περισσότερων</value></data>
+  <data name="NtfTestSent" xml:space="preserve"><value>Το δοκιμαστικό μήνυμα στάλθηκε.</value></data>
+  <data name="NtfTestFailedMessage" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: {0}</value></data>
+  <data name="NtfTestBotOk" xml:space="preserve"><value>Το bot {0} λειτουργεί. Συνδέστε μια συνομιλία για να λάβετε δοκιμαστικό μήνυμα.</value></data>
+  <data name="NtfTargets" xml:space="preserve"><value>Πού λαμβάνετε ειδοποιήσεις</value></data>
+  <data name="NtfTargetsHint" xml:space="preserve"><value>Τα δοκιμαστικά μηνύματα αποστέλλονται μόνο στους δικούς σας προορισμούς.</value></data>
+  <data name="NtfChannelOff" xml:space="preserve"><value>Δεν έχει ρυθμιστεί από διαχειριστή</value></data>
+  <data name="NtfNoEmail" xml:space="preserve"><value>Το προφίλ σας δεν έχει διεύθυνση e-mail. Ζητήστε από έναν διαχειριστή να προσθέσει μία.</value></data>
+  <data name="NtfEmailFromProfile" xml:space="preserve"><value>Η διεύθυνση του προφίλ σας.</value></data>
+  <data name="NtfSendTest" xml:space="preserve"><value>Αποστολή δοκιμής</value></data>
+  <data name="NtfTelegramConnected" xml:space="preserve"><value>Συνδεδεμένο</value></data>
+  <data name="NtfDisconnect" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="NtfTelegramStep1" xml:space="preserve"><value>Ανοίξτε το bot</value></data>
+  <data name="NtfTelegramStep2" xml:space="preserve"><value>Στείλτε του αυτό το μήνυμα:</value></data>
+  <data name="NtfTelegramStep3" xml:space="preserve"><value>Επιστρέψτε και επιλέξτε Έλεγχος.</value></data>
+  <data name="NtfTelegramCodeExpires" xml:space="preserve"><value>Ο κωδικός ισχύει έως {0}.</value></data>
+  <data name="NtfOpenTelegram" xml:space="preserve"><value>Άνοιγμα Telegram</value></data>
+  <data name="NtfTelegramCheck" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="NtfTelegramConnectHint" xml:space="preserve"><value>Συνδέστε τη συνομιλία σας στο Telegram με έναν κωδικό μίας χρήσης.</value></data>
+  <data name="NtfTelegramConnect" xml:space="preserve"><value>Σύνδεση Telegram</value></data>
+  <data name="NtfTelegramConnectedToast" xml:space="preserve"><value>Το Telegram συνδέθηκε.</value></data>
+  <data name="NtfTelegramDisconnected" xml:space="preserve"><value>Το Telegram αποσυνδέθηκε.</value></data>
+  <data name="NtfPersonalWebhook" xml:space="preserve"><value>Προσωπικό webhook</value></data>
+  <data name="NtfInAppHint" xml:space="preserve"><value>Τα προσωπικά μηνύματα εμφανίζονται στο καμπανάκι ειδοποιήσεων· οι ειδοποιήσεις που βλέπετε ήδη εκεί δεν επαναλαμβάνονται.</value></data>
+  <data name="NtfSubscriptions" xml:space="preserve"><value>Συνδρομές</value></data>
+  <data name="NtfSubscriptionsHint" xml:space="preserve"><value>Ενεργοποιήστε ή απενεργοποιήστε τύπους συμβάντων ανά κανάλι. Οι προεπιλογές ορίζονται από τον διαχειριστή σας.</value></data>
+  <data name="NtfFromSeverity" xml:space="preserve"><value>από {0}</value></data>
+  <data name="NtfNoTarget" xml:space="preserve"><value>χωρίς προορισμό ακόμη</value></data>
+  <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0} μέσω {1}</value></data>
+  <data name="NtfLockMandatory" xml:space="preserve"><value>Υποχρεωτικό</value></data>
+  <data name="NtfLockChannel" xml:space="preserve"><value>Μη διαθέσιμο για εσάς</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0} μη αποθηκευμένες αλλαγές</value></data>
+  <data name="NtfResetConfirm" xml:space="preserve"><value>Όλες οι επιλογές σας αφαιρούνται και ισχύουν ξανά οι προεπιλογές του διαχειριστή.</value></data>
+  <data name="NtfQuietHours" xml:space="preserve"><value>Ώρες ησυχίας</value></data>
+  <data name="NtfQuietHoursHint" xml:space="preserve"><value>Κατά τις ώρες ησυχίας, τα μηνύματα e-mail, Telegram και webhook αναμένουν μέχρι το τέλος τους· τα κρίσιμα συμβάντα αποστέλλονται αμέσως.</value></data>
+  <data name="NtfQuietHoursEnabled" xml:space="preserve"><value>Χρήση ωρών ησυχίας</value></data>
+  <data name="NtfQuietFrom" xml:space="preserve"><value>Από</value></data>
+  <data name="NtfQuietUntil" xml:space="preserve"><value>Έως</value></data>
+  <data name="NtfTimeZone" xml:space="preserve"><value>Ζώνη ώρας</value></data>
+  <data name="NtfPersonalItem" xml:space="preserve"><value>Για εσάς</value></data>
+  <data name="NtfOpenLink" xml:space="preserve"><value>Άνοιγμα</value></data>
+  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Αιτήματα με περιορισμό ρυθμού (15 min)</value></data>
+  <data name="NtfRateLimitedWarningHint" xml:space="preserve"><value>Πλήθος αιτημάτων API και MCP που απορρίπτονται από τα όρια ρυθμού και προκαλούν ειδοποίηση (0 = ανενεργό).</value></data>
+  <data name="NtfOpenInApp" xml:space="preserve"><value>Άνοιγμα στο ContextIndex</value></data>
+  <data name="NtfEmailFooter" xml:space="preserve"><value>Λαμβάνετε αυτό το μήνυμα λόγω των ρυθμίσεων ειδοποιήσεών σας στο ContextIndex.</value></data>
+  <data name="NtfSettingsLink" xml:space="preserve"><value>Ρυθμίσεις ειδοποιήσεων</value></data>
+  <data name="NtfTestTitle" xml:space="preserve"><value>Δοκιμαστικό μήνυμα ContextIndex</value></data>
+  <data name="NtfTestBody" xml:space="preserve"><value>Αν μπορείτε να το διαβάσετε αυτό, οι ειδοποιήσεις σε αυτό το κανάλι λειτουργούν.</value></data>
+  <data name="NtfTelegramConnectedMessage" xml:space="preserve"><value>ContextIndex: αυτή η συνομιλία λαμβάνει πλέον τις ειδοποιήσεις σας.</value></data>
+  <data name="NtfGroup_system" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="NtfGroup_resources" xml:space="preserve"><value>Πόροι</value></data>
+  <data name="NtfGroup_usage" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="NtfGroup_ai" xml:space="preserve"><value>Μοντέλα AI</value></data>
+  <data name="NtfGroup_updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
+  <data name="NtfGroup_security" xml:space="preserve"><value>Ασφάλεια</value></data>
+  <data name="NtfChannel_inapp" xml:space="preserve"><value>Εντός εφαρμογής</value></data>
+  <data name="NtfChannel_email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="NtfChannel_telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfChannel_webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="NtfFormat_generic" xml:space="preserve"><value>Γενικό JSON</value></data>
+  <data name="NtfFormat_teams" xml:space="preserve"><value>Microsoft Teams (Workflows)</value></data>
+  <data name="NtfFormat_slack" xml:space="preserve"><value>Συμβατό με Slack</value></data>
+  <data name="NtfFormat_discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="NtfStatus_pending" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="NtfStatus_sending" xml:space="preserve"><value>Αποστέλλεται</value></data>
+  <data name="NtfStatus_retrying" xml:space="preserve"><value>Νέα προσπάθεια</value></data>
+  <data name="NtfStatus_sent" xml:space="preserve"><value>Στάλθηκε</value></data>
+  <data name="NtfStatus_failed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="NtfStatus_suppressed" xml:space="preserve"><value>Καταστάλθηκε</value></data>
+  <data name="NtfType_notification_test" xml:space="preserve"><value>Δοκιμαστικό μήνυμα</value></data>
+  <data name="NtfType_system_started" xml:space="preserve"><value>Η υπηρεσία ξεκίνησε</value></data>
+  <data name="NtfTitle_system_started" xml:space="preserve"><value>Το ContextIndex {0} ξεκίνησε</value></data>
+  <data name="NtfBody_system_started" xml:space="preserve"><value>Η υπηρεσία εκτελείται.</value></data>
+  <data name="NtfType_system_stopping" xml:space="preserve"><value>Η υπηρεσία τερματίζεται</value></data>
+  <data name="NtfTitle_system_stopping" xml:space="preserve"><value>Το ContextIndex τερματίζεται</value></data>
+  <data name="NtfBody_system_stopping" xml:space="preserve"><value>Ζητήθηκε από την υπηρεσία να τερματιστεί.</value></data>
+  <data name="NtfType_system_crash_recovered" xml:space="preserve"><value>Ανάκαμψη μετά από απρόσμενη διακοπή</value></data>
+  <data name="NtfTitle_system_crash_recovered" xml:space="preserve"><value>Το ContextIndex ανέκαμψε από απρόσμενη διακοπή</value></data>
+  <data name="NtfBody_system_crash_recovered" xml:space="preserve"><value>Η προηγούμενη εκτέλεση δεν τερματίστηκε κανονικά. Οι εκτελέσεις ευρετηρίασης που διακόπηκαν συνεχίζονται αυτόματα.</value></data>
+  <data name="NtfType_database_unreachable" xml:space="preserve"><value>Η βάση δεδομένων δεν είναι προσβάσιμη</value></data>
+  <data name="NtfTitle_database_unreachable" xml:space="preserve"><value>Η βάση δεδομένων δεν είναι προσβάσιμη</value></data>
+  <data name="NtfBody_database_unreachable" xml:space="preserve"><value>Η βάση δεδομένων της εφαρμογής δεν απάντησε. Η ευρετηρίαση, η αναζήτηση και η σύνδεση απέτυχαν μέχρι να γίνει ξανά προσβάσιμη.</value></data>
+  <data name="NtfType_storage_change_failed" xml:space="preserve"><value>Η αλλαγή βάσης δεδομένων του έργου απέτυχε</value></data>
+  <data name="NtfTitle_storage_change_failed" xml:space="preserve"><value>Η αλλαγή βάσης δεδομένων του έργου {0} απέτυχε</value></data>
+  <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Το έργο παραμένει στην προηγούμενη βάση δεδομένων του. Δείτε τις ρυθμίσεις αποθήκευσης του έργου.</value></data>
+  <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Μεγάλο έργο SQLite</value></data>
+  <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>Το έργο {0} είναι μεγάλο για SQLite</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} τμήματα. Η PostgreSQL με pgvector διατηρεί τα διανύσματα στη βάση δεδομένων με ευρετήριο· χρησιμοποιήστε την Αλλαγή βάσης δεδομένων στη σελίδα του έργου για να το μεταφέρετε.</value></data>
+  <data name="NtfType_indexing_failed" xml:space="preserve"><value>Η ευρετηρίαση απέτυχε</value></data>
+  <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Η ευρετηρίαση του {0} απέτυχε</value></data>
+  <data name="NtfBody_indexing_failed" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης απέτυχε. Ανοίξτε το αρχείο καταγραφής εκτέλεσης για λεπτομέρειες.</value></data>
+  <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>Αποτυχία ευρετηρίασης αρχείων</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{1} αρχείο(α) του {0} απέτυχαν</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης ολοκληρώθηκε με {1} αρχείο(α) που απέτυχαν· θα επιχειρηθούν ξανά στην επόμενη εκτέλεση.</value></data>
+  <data name="NtfType_index_stale" xml:space="preserve"><value>Παρωχημένο ευρετήριο</value></data>
+  <data name="NtfTitle_index_stale" xml:space="preserve"><value>Το ευρετήριο του {0} είναι παρωχημένο</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>Η τελευταία επιτυχής εκτέλεση ευρετηρίασης είναι παλαιότερη από το ρυθμισμένο όριο (ηλικία: {1} h).</value></data>
+  <data name="NtfType_resource_cpu" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
+  <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
+  <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Η CPU του κεντρικού υπολογιστή είχε μέσο όρο {0}% σε 5 λεπτά (όριο {1}%). Διεργασία ContextIndex: {2}%.</value></data>
+  <data name="NtfType_resource_memory" xml:space="preserve"><value>Υψηλή χρήση μνήμης</value></data>
+  <data name="NtfTitle_resource_memory" xml:space="preserve"><value>Υψηλή χρήση μνήμης</value></data>
+  <data name="NtfBody_resource_memory" xml:space="preserve"><value>Η μνήμη του κεντρικού υπολογιστή χρησιμοποιείται κατά {0}% (όριο {1}%). Σύνολο εργασίας ContextIndex: {2} MB.</value></data>
+  <data name="NtfType_resource_disk" xml:space="preserve"><value>Χαμηλός ελεύθερος χώρος δίσκου</value></data>
+  <data name="NtfTitle_resource_disk" xml:space="preserve"><value>Χαμηλός ελεύθερος χώρος δίσκου</value></data>
+  <data name="NtfBody_resource_disk" xml:space="preserve"><value>Μόνο το {0}% ({1} GB) του δίσκου είναι ελεύθερο (όριο {2}%).</value></data>
+  <data name="NtfType_resource_disk_active" xml:space="preserve"><value>Απασχολημένος δίσκος</value></data>
+  <data name="NtfTitle_resource_disk_active" xml:space="preserve"><value>Απασχολημένος δίσκος</value></data>
+  <data name="NtfBody_resource_disk_active" xml:space="preserve"><value>Ο δίσκος {0} ήταν ενεργός το {1}% του χρόνου σε 5 λεπτά (όριο {2}%).</value></data>
+  <data name="NtfType_resource_network_errors" xml:space="preserve"><value>Σφάλματα δικτύου</value></data>
+  <data name="NtfTitle_resource_network_errors" xml:space="preserve"><value>Σφάλματα δικτύου</value></data>
+  <data name="NtfBody_resource_network_errors" xml:space="preserve"><value>Η διασύνδεση {0} ανέφερε {1} σφάλματα ανά λεπτό σε 5 λεπτά (όριο {2}).</value></data>
+  <data name="NtfType_resource_gpu_memory" xml:space="preserve"><value>Η μνήμη GPU έχει σχεδόν γεμίσει</value></data>
+  <data name="NtfTitle_resource_gpu_memory" xml:space="preserve"><value>Η μνήμη GPU έχει σχεδόν γεμίσει</value></data>
+  <data name="NtfBody_resource_gpu_memory" xml:space="preserve"><value>{0}: χρησιμοποιείται το {1}% της αποκλειστικής μνήμης (όριο {2}%).</value></data>
+  <data name="NtfType_resource_temperature" xml:space="preserve"><value>Υψηλή θερμοκρασία</value></data>
+  <data name="NtfTitle_resource_temperature" xml:space="preserve"><value>Υψηλή θερμοκρασία</value></data>
+  <data name="NtfBody_resource_temperature" xml:space="preserve"><value>{0}: μέση θερμοκρασία {1} °C σε 5 λεπτά (όριο {2} °C).</value></data>
+  <data name="NtfType_api_error_spike" xml:space="preserve"><value>Αιχμή σφαλμάτων HTTP API</value></data>
+  <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>Αιχμή σφαλμάτων HTTP API</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>{0} από {1} αιτήματα API απέτυχαν τα τελευταία 15 λεπτά ({2}%, όριο {3}%).</value></data>
+  <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>Απορριφθέντα αιτήματα MCP</value></data>
+  <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>Απορριφθέντα αιτήματα MCP</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>{0} αιτήματα MCP απορρίφθηκαν (401/403) τα τελευταία 15 λεπτά (όριο {1}). Ελέγξτε τα διαπιστευτήρια των πελατών ή πιθανές απόπειρες ανίχνευσης.</value></data>
+  <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>Συμπληρώθηκαν τα όρια ρυθμού</value></data>
+  <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Αιτήματα απορρίφθηκαν από τα όρια ρυθμού</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0} αιτήματα API και MCP απορρίφθηκαν από τα όρια ρυθμού τα τελευταία 15 λεπτά (όριο {1}).</value></data>
+  <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων δεν είναι διαθέσιμο</value></data>
+  <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων '{0}' δεν είναι διαθέσιμο</value></data>
+  <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>Η σημασιολογική αναζήτηση μεταπίπτει σε αναζήτηση λέξεων-κλειδιών και τα νέα τμήματα δεν λαμβάνουν ενσωματώσεις.</value></data>
+  <data name="NtfType_ai_model_loaded" xml:space="preserve"><value>Το μοντέλο AI φορτώθηκε</value></data>
+  <data name="NtfTitle_ai_model_loaded" xml:space="preserve"><value>Το μοντέλο AI {0} φορτώθηκε</value></data>
+  <data name="NtfBody_ai_model_loaded" xml:space="preserve"><value>Το μοντέλο εκτελείται σε {1}.</value></data>
+  <data name="NtfType_ai_model_unloaded" xml:space="preserve"><value>Το μοντέλο AI αποφορτώθηκε</value></data>
+  <data name="NtfTitle_ai_model_unloaded" xml:space="preserve"><value>Το μοντέλο AI {0} αποφορτώθηκε</value></data>
+  <data name="NtfBody_ai_model_unloaded" xml:space="preserve"><value>Το μοντέλο αφαιρέθηκε από τη μνήμη. {1}</value></data>
+  <data name="NtfType_ai_model_load_failed" xml:space="preserve"><value>Αποτυχία φόρτωσης μοντέλου AI</value></data>
+  <data name="NtfTitle_ai_model_load_failed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του μοντέλου AI {0}</value></data>
+  <data name="NtfBody_ai_model_load_failed" xml:space="preserve"><value>Αιτία: {1}</value></data>
+  <data name="NtfType_ai_model_out_of_memory" xml:space="preserve"><value>Ανεπαρκής μνήμη για μοντέλο AI</value></data>
+  <data name="NtfTitle_ai_model_out_of_memory" xml:space="preserve"><value>Δεν υπάρχει αρκετή μνήμη για το μοντέλο AI {0}</value></data>
+  <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>{1}: δεν υπάρχει αρκετή ελεύθερη μνήμη για το μοντέλο. {2}</value></data>
+  <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο AI αποφορτώθηκε για εξοικονόμηση ενέργειας</value></data>
+  <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο AI {0} αποφορτώθηκε για εξοικονόμηση ενέργειας</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο ήταν αδρανές για {1} λεπτά· θα φορτωθεί ξανά για την επόμενη απάντηση.</value></data>
+  <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>Η λήψη του μοντέλου ολοκληρώθηκε</value></data>
+  <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>Η λήψη του {0} ολοκληρώθηκε</value></data>
+  <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>{1} λήφθηκε και επαληθεύτηκε.</value></data>
+  <data name="NtfType_ai_model_download_failed" xml:space="preserve"><value>Η λήψη του μοντέλου απέτυχε</value></data>
+  <data name="NtfTitle_ai_model_download_failed" xml:space="preserve"><value>Η λήψη του {0} απέτυχε</value></data>
+  <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Αιτία: {1}</value></data>
+  <data name="NtfType_update_available" xml:space="preserve"><value>Διαθέσιμη νέα έκδοση</value></data>
+  <data name="NtfTitle_update_available" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Εγκατεστημένη: {1}. Ανοίξτε τις Ενημερώσεις για τις σημειώσεις έκδοσης και τα βήματα αναβάθμισης.</value></data>
+  <data name="NtfType_security_lockout" xml:space="preserve"><value>Κλείδωμα σύνδεσης</value></data>
+  <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Ο λογαριασμός {0} κλειδώθηκε μετά από αποτυχημένες συνδέσεις</value></data>
+  <data name="NtfBody_security_lockout" xml:space="preserve"><value>Οι περαιτέρω απόπειρες σύνδεσης απορρίπτονται μέχρι να λήξει το κλείδωμα.</value></data>
+  <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Δημιουργήθηκε νέο κλειδί API</value></data>
+  <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Νέο κλειδί API {0}</value></data>
+  <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Δημιουργήθηκε από {1}. Αν δεν ήσασταν εσείς, ανακαλέστε το κλειδί.</value></data>
+  <data name="NtfType_security_admin_change" xml:space="preserve"><value>Διοικητική αλλαγή</value></data>
+  <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Διοικητική αλλαγή: {0}</value></data>
+  <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Αλλαγή από {1}: {2}</value></data>
+  <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>Η δημόσια διεύθυνση πρέπει να είναι απόλυτη διεύθυνση URL http ή https χωρίς παραμέτρους ερωτήματος.</value></data>
+  <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Επιλέξτε καμία, STARTTLS ή TLS ως ασφάλεια σύνδεσης.</value></data>
+  <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>Το όνομα του διακομιστή SMTP δεν είναι έγκυρο.</value></data>
+  <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>Απαιτείται διακομιστής SMTP όταν το e-mail είναι ενεργοποιημένο.</value></data>
+  <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>Απαιτείται διεύθυνση αποστολέα όταν το e-mail είναι ενεργοποιημένο.</value></data>
+  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Εισαγάγετε μια έγκυρη διεύθυνση e-mail.</value></data>
+  <data name="Svc_NtfTooLong" xml:space="preserve"><value>Επιτρέπονται το πολύ {0} χαρακτήρες.</value></data>
+  <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Το όνομα του bot μπορεί να περιέχει μόνο γράμματα, ψηφία και '_'.</value></data>
+  <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Το token του bot έχει μη αναμενόμενη μορφή (αναμενόταν 123456789:AA...).</value></data>
+  <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Απαιτείται token του bot όταν το Telegram είναι ενεργοποιημένο.</value></data>
+  <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>Ένα αναγνωριστικό συνομιλίας Telegram είναι αριθμός (οι ομάδες και τα κανάλια αρχίζουν με -) ή το @όνομα ενός δημόσιου καναλιού.</value></data>
+  <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>Το Telegram δεν έχει συνδεθεί ακόμη.</value></data>
+  <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>Ο κωδικός δεν βρέθηκε ακόμη στα πρόσφατα μηνύματα του bot. Στείλτε τον στο bot και ελέγξτε ξανά.</value></data>
+  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Άγνωστο κανάλι '{0}'.</value></data>
+  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Άγνωστος τύπος συμβάντος '{0}'.</value></data>
+  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>Η σοβαρότητα πρέπει να είναι πληροφορία, προειδοποίηση ή κρίσιμο.</value></data>
+  <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</value></data>
+  <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>Λείπουν οι ρυθμίσεις.</value></data>
+  <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</value></data>
+  <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποιήστε https ή ζητήστε από έναν διαχειριστή να επιτρέψει το http.</value></data>
+  <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>Δεν ήταν δυνατή η επίλυση του host {0}.</value></data>
+  <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>Ο host {0} αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</value></data>
+  <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>Επιλέξτε γενικό JSON, Microsoft Teams, Slack ή Discord ως μορφή.</value></data>
+  <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>Το webhook δεν βρέθηκε.</value></data>
+  <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>Δεν έχει ρυθμιστεί προσωπικό webhook.</value></data>
+  <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>Τα προσωπικά webhooks δεν επιτρέπονται από διαχειριστή.</value></data>
+  <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία και '-' και δεν πρέπει να είναι τυπική κεφαλίδα.</value></data>
+  <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>Η τιμή της κεφαλίδας δεν πρέπει να περιέχει αλλαγές γραμμής ή χαρακτήρες ελέγχου.</value></data>
+  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>Άγνωστη γλώσσα '{0}'.</value></data>
+  <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>Το κανάλι {0} δεν έχει ρυθμιστεί από διαχειριστή.</value></data>
+  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>Το κανάλι '{0}' δεν είναι διαθέσιμο για εσάς.</value></data>
+  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>Δεν μπορείτε να λαμβάνετε ειδοποιήσεις τύπου '{0}'.</value></data>
+  <data name="Svc_NtfMandatory" xml:space="preserve"><value>Οι ειδοποιήσεις τύπου '{0}' έχουν οριστεί ως υποχρεωτικές σε αυτό το κανάλι από διαχειριστή.</value></data>
+  <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>Οι ώρες ησυχίας χρειάζονται έναρξη και λήξη μεταξύ 00:00 και 23:59.</value></data>
+  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>Άγνωστη ζώνη ώρας '{0}'.</value></data>
+  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>Το προφίλ σας δεν έχει διεύθυνση e-mail· ζητήστε από έναν διαχειριστή να προσθέσει μία.</value></data>
+  <data name="Svc_NtfTestFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: {0}</value></data>
+  <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>Η παράδοση δεν βρέθηκε.</value></data>
+  <data name="Svc_NtfDeliveryNotRetryable" xml:space="preserve"><value>Μόνο αποτυχημένες, κατεσταλμένες ή υπό επανάληψη παραδόσεις μπορούν να αποσταλούν ξανά.</value></data>
+  <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Ο χρήστης δεν βρέθηκε.</value></data>
+  <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να διαχειρίζονται τις ειδοποιήσεις.</value></data>
+  <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</value></data>
 </root>

@@ -1,0 +1,156 @@
+namespace ContextIndex.Core.Notifications;
+
+/// <summary>Severity of a notification event (ordered: a channel's minimum severity compares with these values).</summary>
+public enum NotificationSeverity
+{
+    Info = 0,
+    Warning = 1,
+    Critical = 2,
+}
+
+public static class NotificationSeverities
+{
+    public const string Info = "info";
+    public const string Warning = "warning";
+    public const string Critical = "critical";
+
+    public static string ToId(this NotificationSeverity severity) => severity switch
+    {
+        NotificationSeverity.Critical => Critical,
+        NotificationSeverity.Warning => Warning,
+        _ => Info,
+    };
+
+    /// <summary>Parses "info", "warning", "critical" (also "error" as critical); anything else is info.</summary>
+    public static NotificationSeverity Parse(string? value) => value?.Trim().ToLowerInvariant() switch
+    {
+        Critical or "error" => NotificationSeverity.Critical,
+        Warning => NotificationSeverity.Warning,
+        _ => NotificationSeverity.Info,
+    };
+
+    public static bool IsValid(string? value) => value is Info or Warning or Critical;
+}
+
+/// <summary>
+/// Something worth telling a person about, raised by a module (docs/NOTIFICATIONS.md). The notification system decides who may
+/// receive it (administrators; for events about a project also its readers; for events about a user also that user) and on which
+/// channels, renders it in each recipient's language and delivers it through a durable outbox.
+/// <para>
+/// Events never carry project content or secrets: a title, a short body, a link into the application and the ids needed for the
+/// permission checks. <see cref="Title"/> and <see cref="Body"/> are the English texts; the localized templates
+/// <c>NtfTitle_&lt;type&gt;</c> / <c>NtfBody_&lt;type&gt;</c> are formatted with <see cref="Arguments"/> (<c>{0}</c>, <c>{1}</c> …).
+/// </para>
+/// </summary>
+public sealed record NotificationEvent
+{
+    /// <summary>Unique id of this occurrence.</summary>
+    public Guid Id { get; init; } = Guid.NewGuid();
+
+    /// <summary>Stable event type id (see <see cref="NotificationEventTypes"/>).</summary>
+    public required string Type { get; init; }
+
+    public NotificationSeverity Severity { get; init; } = NotificationSeverity.Info;
+
+    /// <summary>English title (used when no localized template exists).</summary>
+    public required string Title { get; init; }
+
+    /// <summary>English body: one or two short sentences, no project content.</summary>
+    public string Body { get; init; } = "";
+
+    /// <summary>Arguments of the localized templates, in placeholder order.</summary>
+    public IReadOnlyList<string> Arguments { get; init; } = [];
+
+    /// <summary>Application-relative link (e.g. <c>/admin/updates</c>); made absolute with the public base URL.</summary>
+    public string? Link { get; init; }
+
+    /// <summary>Project the event is about: readers of the project may receive it (unless the type is for administrators only).</summary>
+    public string? ProjectId { get; init; }
+
+    /// <summary>User the event is about: that user may receive it (unless the type is for administrators only).</summary>
+    public string? UserId { get; init; }
+
+    /// <summary>Deduplication key (default: type, project and user). The same key is delivered at most once per deduplication window.</summary>
+    public string? DedupKey { get; init; }
+
+    /// <summary>Overrides the configured deduplication window (e.g. a new version is announced once).</summary>
+    public TimeSpan? DedupWindow { get; init; }
+
+    /// <summary>
+    /// The event mirrors a health alert that the notification bell already shows (administrators for system alerts, readers for
+    /// project alerts): the in-app channel then adds no second entry for those who can see the alert.
+    /// </summary>
+    public bool ShownInBell { get; init; }
+
+    public DateTimeOffset OccurredAt { get; init; } = DateTimeOffset.UtcNow;
+
+    /// <summary>The effective deduplication key.</summary>
+    public string EffectiveDedupKey => DedupKey ?? $"{Type}|{ProjectId}|{UserId}";
+}
+
+/// <summary>
+/// Raises notification events. Publishing never throws: failures are logged, and events that cannot be stored (database
+/// unreachable) are kept in memory and stored when the database answers again.
+/// </summary>
+public interface INotificationPublisher
+{
+    Task PublishAsync(NotificationEvent notification, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Publisher of hosts without notification delivery (CLI, stdio MCP).</summary>
+public sealed class NullNotificationPublisher : INotificationPublisher
+{
+    public static readonly NullNotificationPublisher Instance = new();
+
+    public Task PublishAsync(NotificationEvent notification, CancellationToken cancellationToken = default) => Task.CompletedTask;
+}
+
+/// <summary>Stable ids of the notification event types (docs/NOTIFICATIONS.md#event-types). Never rename an id: subscriptions refer to it.</summary>
+public static class NotificationEventTypes
+{
+    // ---------------------------------------------------------------- system
+    public const string ServiceStarted = "system.started";
+    public const string ServiceStopping = "system.stopping";
+    public const string CrashRecovered = "system.crash_recovered";
+    public const string DatabaseUnreachable = "database.unreachable";
+    public const string StorageChangeFailed = "storage.change_failed";
+    public const string LargeSqliteProject = "storage.large_sqlite";
+    public const string IndexingFailed = "indexing.failed";
+    public const string IndexingFileErrors = "indexing.file_errors";
+    public const string IndexStale = "index.stale";
+
+    // ---------------------------------------------------------------- resources (the monitoring alert thresholds)
+    public const string CpuHigh = "resource.cpu";
+    public const string MemoryHigh = "resource.memory";
+    public const string DiskLow = "resource.disk";
+    public const string DiskBusy = "resource.disk_active";
+    public const string NetworkErrors = "resource.network_errors";
+    public const string GpuMemoryHigh = "resource.gpu_memory";
+    public const string TemperatureHigh = "resource.temperature";
+
+    // ---------------------------------------------------------------- usage
+    public const string ApiErrorSpike = "api.error_spike";
+    public const string McpAuthFailures = "mcp.auth_failures";
+    public const string RateLimited = "usage.rate_limited";
+
+    // ---------------------------------------------------------------- AI models
+    public const string EmbeddingUnavailable = "embedding.unavailable";
+    public const string AiModelLoaded = "ai.model.loaded";
+    public const string AiModelUnloaded = "ai.model.unloaded";
+    public const string AiModelLoadFailed = "ai.model.load_failed";
+    public const string AiModelOutOfMemory = "ai.model.out_of_memory";
+    public const string AiModelEnergySaveUnload = "ai.model.energy_save_unload";
+    public const string AiModelDownloadFinished = "ai.model.download_finished";
+    public const string AiModelDownloadFailed = "ai.model.download_failed";
+
+    // ---------------------------------------------------------------- updates
+    public const string UpdateAvailable = "update.available";
+
+    // ---------------------------------------------------------------- security
+    public const string SignInLockout = "security.lockout";
+    public const string ApiKeyCreated = "security.api_key_created";
+    public const string AdminChange = "security.admin_change";
+
+    /// <summary>Test messages of the "Send test" buttons (not subscribable).</summary>
+    public const string Test = "notification.test";
+}

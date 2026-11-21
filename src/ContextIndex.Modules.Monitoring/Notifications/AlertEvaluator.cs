@@ -1,5 +1,6 @@
 using System.Globalization;
 using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Modules.Monitoring.Analytics;
@@ -24,9 +25,11 @@ public sealed class AlertEvaluator(
     NotificationCenter center,
     TelemetryFlushService flush,
     IMonitoringSettingsStore settingsStore,
-    ILogger<AlertEvaluator> logger) : BackgroundService
+    ILogger<AlertEvaluator> logger,
+    INotificationPublisher? publisher = null) : BackgroundService
 {
     private DateTimeOffset lastEmbeddingCheck = DateTimeOffset.MinValue;
+    private bool databaseDown;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -60,8 +63,18 @@ public sealed class AlertEvaluator(
                 Message = "The application database does not answer. Indexing, search and sign-in fail until it is reachable again.",
                 CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow, Occurrences = 1, Transient = true,
             });
+            if (!databaseDown && publisher is not null)
+                // Kept in memory by the publisher until the database answers again (e-mail and webhooks then report the outage).
+                await publisher.PublishAsync(new NotificationEvent
+                {
+                    Type = NotificationKinds.DatabaseUnreachable, Severity = NotificationSeverity.Critical, Title = "Database unreachable",
+                    Body = "The application database did not answer. Indexing, search and sign-in failed until it was reachable again.",
+                    Link = NotificationService.LinkFor(NotificationKinds.DatabaseUnreachable, null), DedupKey = databaseKey, ShownInBell = true,
+                }, cancellationToken);
+            databaseDown = true;
             return;
         }
+        databaseDown = false;
         center.Resolve(databaseKey);
 
         var notifications = scope.ServiceProvider.GetRequiredService<NotificationService>();
@@ -87,7 +100,7 @@ public sealed class AlertEvaluator(
             active.Add(key);
             await notifications.RaiseAsync(key, NotificationKinds.CpuHigh, "warning", "High CPU use",
                 string.Create(CultureInfo.InvariantCulture, $"Host CPU averaged {cpu.Average():0}% over 5 minutes (threshold {settings.CpuWarningPercent:0}%). ContextIndex process: {latest?.Cpu.ProcessPercent:0}%."),
-                null, cancellationToken);
+                null, [N(cpu.Average()), N(settings.CpuWarningPercent), N(latest?.Cpu.ProcessPercent ?? 0)], cancellationToken);
         }
         if (latest?.Memory.HostUsedPercent is { } memory && memory >= settings.MemoryWarningPercent)
         {
@@ -95,7 +108,7 @@ public sealed class AlertEvaluator(
             active.Add(key);
             await notifications.RaiseAsync(key, NotificationKinds.MemoryHigh, "warning", "High memory use",
                 string.Create(CultureInfo.InvariantCulture, $"Host memory is {memory:0}% used (threshold {settings.MemoryWarningPercent:0}%). ContextIndex working set: {latest.Memory.ProcessWorkingSetBytes / 1_048_576} MB."),
-                null, cancellationToken);
+                null, [N(memory), N(settings.MemoryWarningPercent), N(latest.Memory.ProcessWorkingSetBytes / 1_048_576.0)], cancellationToken);
         }
         if (latest?.Disk?.FreePercent is { } free && free <= settings.DiskFreeWarningPercent)
         {
@@ -103,7 +116,7 @@ public sealed class AlertEvaluator(
             active.Add(key);
             await notifications.RaiseAsync(key, NotificationKinds.DiskLow, free < settings.DiskFreeWarningPercent / 2 ? "critical" : "warning", "Low disk space",
                 string.Create(CultureInfo.InvariantCulture, $"Only {free:0.#}% ({(latest.Disk.FreeBytes ?? 0) / 1_073_741_824.0:0.#} GB) is free on the volume of the data directory (threshold {settings.DiskFreeWarningPercent:0}%)."),
-                null, cancellationToken);
+                null, [N(free, "0.#"), N((latest.Disk.FreeBytes ?? 0) / 1_073_741_824.0, "0.#"), N(settings.DiskFreeWarningPercent)], cancellationToken);
         }
         if (settings.DiskFreeAllVolumes && latest is not null)
         {
@@ -115,7 +128,7 @@ public sealed class AlertEvaluator(
                 active.Add(key);
                 await notifications.RaiseAsync(key, NotificationKinds.DiskLow, freePercent < settings.DiskFreeWarningPercent / 2 ? "critical" : "warning", "Low disk space",
                     string.Create(CultureInfo.InvariantCulture, $"Only {freePercent:0.#}% ({volume.FreeBytes / 1_073_741_824.0:0.#} GB) is free on {volume.Name} (threshold {settings.DiskFreeWarningPercent:0}%)."),
-                    null, cancellationToken);
+                    null, [N(freePercent, "0.#"), N(volume.FreeBytes / 1_073_741_824.0, "0.#"), N(settings.DiskFreeWarningPercent)], cancellationToken);
             }
         }
         await EvaluateDevicesAsync(notifications, settings, recent, latest, active, cancellationToken);
@@ -141,7 +154,7 @@ public sealed class AlertEvaluator(
                 active.Add(key);
                 await notifications.RaiseAsync(key, NotificationKinds.DiskBusy, "warning", "Disk busy",
                     string.Create(CultureInfo.InvariantCulture, $"Disk {disk.Key} was active {values.Average():0}% of the time over 5 minutes (threshold {settings.DiskActiveWarningPercent:0}%)."),
-                    null, cancellationToken);
+                    null, [disk.Key, N(values.Average()), N(settings.DiskActiveWarningPercent)], cancellationToken);
             }
         }
         if (settings.NetworkErrorsWarningPerMinute > 0)
@@ -154,7 +167,7 @@ public sealed class AlertEvaluator(
                 active.Add(key);
                 await notifications.RaiseAsync(key, NotificationKinds.NetworkErrors, "warning", "Network errors",
                     string.Create(CultureInfo.InvariantCulture, $"Interface {nic.Key} reported {perMinute:0.#} errors per minute over 5 minutes (threshold {settings.NetworkErrorsWarningPerMinute:0.#})."),
-                    null, cancellationToken);
+                    null, [nic.Key, N(perMinute, "0.#"), N(settings.NetworkErrorsWarningPerMinute, "0.#")], cancellationToken);
             }
         }
         if (settings.GpuMemoryWarningPercent > 0 && latest is not null)
@@ -165,7 +178,7 @@ public sealed class AlertEvaluator(
                 active.Add(key);
                 await notifications.RaiseAsync(key, NotificationKinds.GpuMemoryHigh, "warning", "GPU memory almost full",
                     string.Create(CultureInfo.InvariantCulture, $"{gpu.Name} uses {gpu.MemoryUsedPercent:0}% of its dedicated memory ({(gpu.MemoryUsedBytes ?? 0) / 1_073_741_824.0:0.#} of {(gpu.MemoryTotalBytes ?? 0) / 1_073_741_824.0:0.#} GB; threshold {settings.GpuMemoryWarningPercent:0}%)."),
-                    null, cancellationToken);
+                    null, [gpu.Name, N(gpu.MemoryUsedPercent ?? 0), N(settings.GpuMemoryWarningPercent)], cancellationToken);
             }
         }
         if (settings.TemperatureWarningCelsius > 0)
@@ -182,7 +195,7 @@ public sealed class AlertEvaluator(
                 await notifications.RaiseAsync(key, NotificationKinds.TemperatureHigh, values.Average() >= settings.TemperatureWarningCelsius + 10 ? "critical" : "warning",
                     "High temperature",
                     string.Create(CultureInfo.InvariantCulture, $"{sensor.Key} averaged {values.Average():0} °C over 5 minutes (threshold {settings.TemperatureWarningCelsius:0} °C)."),
-                    null, cancellationToken);
+                    null, [sensor.Key, N(values.Average()), N(settings.TemperatureWarningCelsius)], cancellationToken);
             }
         }
     }
@@ -206,14 +219,15 @@ public sealed class AlertEvaluator(
                 var key = $"project:{project.Id}:{NotificationKinds.IndexingFailed}";
                 failedKeys.Add(key);
                 await notifications.RaiseAsync(key, NotificationKinds.IndexingFailed, "critical", $"Indexing of {project.Name} failed",
-                    "The last indexing run failed. Open the run log for details.", project.Id, cancellationToken);
+                    "The last indexing run failed. Open the run log for details.", project.Id, [project.Name], cancellationToken);
             }
             else if (run.FilesFailed > 0)
             {
                 var key = $"project:{project.Id}:{NotificationKinds.IndexingFileErrors}";
                 fileErrorKeys.Add(key);
                 await notifications.RaiseAsync(key, NotificationKinds.IndexingFileErrors, "warning", $"{run.FilesFailed} file(s) of {project.Name} failed",
-                    $"The last indexing run completed with {run.FilesFailed} failed file(s); they are retried by the next run.", project.Id, cancellationToken);
+                    $"The last indexing run completed with {run.FilesFailed} failed file(s); they are retried by the next run.", project.Id,
+                    [project.Name, run.FilesFailed.ToString(CultureInfo.InvariantCulture)], cancellationToken);
             }
         }
         await notifications.ResolveAsync("project:", failedKeys.Concat(fileErrorKeys).Concat(await StaleAsync(services, notifications, cancellationToken))
@@ -231,7 +245,8 @@ public sealed class AlertEvaluator(
             keys.Add(key);
             var age = project.Freshness.AgeHours is { } hours ? string.Create(CultureInfo.InvariantCulture, $"{hours:0} hours ago") : "never";
             await notifications.RaiseAsync(key, NotificationKinds.IndexStale, "warning", $"Index of {project.Name} is stale",
-                $"The last successful indexing run finished {age}.", project.ProjectId, cancellationToken);
+                $"The last successful indexing run finished {age}.", project.ProjectId,
+                [project.Name, project.Freshness.AgeHours is { } h ? N(h) : "–"], cancellationToken);
         }
         return keys;
     }
@@ -242,7 +257,7 @@ public sealed class AlertEvaluator(
         var since = Resolution.Floor(DateTimeOffset.UtcNow.AddMinutes(-15), Resolution.Minute);
         var rows = await db.RequestMetrics.AsNoTracking()
             .Where(r => r.ResolutionMinutes == Resolution.Minute && r.BucketStart >= since && (r.Channel == RequestChannels.Api || r.Channel == RequestChannels.McpHttp))
-            .Select(r => new { r.Channel, r.Count, r.Failures, r.Timeouts, r.AuthFailures }).ToListAsync(cancellationToken);
+            .Select(r => new { r.Channel, r.Count, r.Failures, r.Timeouts, r.AuthFailures, r.RateLimited }).ToListAsync(cancellationToken);
         var active = new HashSet<string>(StringComparer.Ordinal);
         var api = rows.Where(r => r.Channel == RequestChannels.Api).ToList();
         var total = api.Sum(r => r.Count);
@@ -253,7 +268,7 @@ public sealed class AlertEvaluator(
             active.Add(key);
             await notifications.RaiseAsync(key, NotificationKinds.ApiErrorSpike, "warning", "HTTP API error spike",
                 string.Create(CultureInfo.InvariantCulture, $"{failures} of {total} API requests failed in the last 15 minutes ({100.0 * failures / total:0.#}%, threshold {settings.ApiErrorRateWarningPercent:0.#}%)."),
-                null, cancellationToken);
+                null, [N(failures), N(total), N(100.0 * failures / total, "0.#"), N(settings.ApiErrorRateWarningPercent, "0.#")], cancellationToken);
         }
         var rejected = rows.Where(r => r.Channel == RequestChannels.McpHttp).Sum(r => r.AuthFailures);
         if (rejected >= settings.McpAuthFailureWarningCount)
@@ -262,9 +277,18 @@ public sealed class AlertEvaluator(
             active.Add(key);
             await notifications.RaiseAsync(key, NotificationKinds.McpAuthFailures, "warning", "Rejected MCP requests",
                 $"{rejected} MCP requests were rejected (401/403) in the last 15 minutes (threshold {settings.McpAuthFailureWarningCount}). Check client credentials or possible probing.",
-                null, cancellationToken);
+                null, [N(rejected), N(settings.McpAuthFailureWarningCount)], cancellationToken);
         }
-        foreach (var kind in new[] { NotificationKinds.ApiErrorSpike, NotificationKinds.McpAuthFailures })
+        var limited = rows.Sum(r => r.RateLimited);
+        if (settings.RateLimitedWarningCount > 0 && limited >= settings.RateLimitedWarningCount)
+        {
+            var key = "system:" + NotificationKinds.RateLimited;
+            active.Add(key);
+            await notifications.RaiseAsync(key, NotificationKinds.RateLimited, "warning", "Requests rejected by rate limits",
+                $"{limited} API and MCP requests were rejected by the rate limits in the last 15 minutes (threshold {settings.RateLimitedWarningCount}). A client may need a higher limit, or someone is flooding the server.",
+                null, [N(limited), N(settings.RateLimitedWarningCount)], cancellationToken);
+        }
+        foreach (var kind in new[] { NotificationKinds.ApiErrorSpike, NotificationKinds.McpAuthFailures, NotificationKinds.RateLimited })
             await notifications.ResolveAsync("system:" + kind, active, cancellationToken);
     }
 
@@ -294,8 +318,11 @@ public sealed class AlertEvaluator(
             var key = "system:embedding:" + profile.Id;
             active.Add(key);
             await notifications.RaiseAsync(key, NotificationKinds.EmbeddingUnavailable, "warning", $"Embedding model '{profile.DisplayName}' unavailable",
-                problem + " Semantic search falls back to keyword search and new chunks are not embedded.", null, cancellationToken);
+                problem + " Semantic search falls back to keyword search and new chunks are not embedded.", null, [profile.DisplayName], cancellationToken);
         }
         await notifications.ResolveAsync("system:embedding:", active, cancellationToken);
     }
+
+    /// <summary>A number for the localized notification templates (invariant culture; the UI formats nothing else in them).</summary>
+    private static string N(double value, string format = "0") => value.ToString(format, CultureInfo.InvariantCulture);
 }

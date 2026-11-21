@@ -20,7 +20,9 @@ public sealed class MonitoringMaintenance(IMonitoringDb db, IMonitoringSettingsS
         var requestMinute = await db.RequestMetrics.Where(m => m.ResolutionMinutes == Resolution.Minute && m.BucketStart < rawCutoff).ExecuteDeleteAsync(cancellationToken);
         var requestHourly = await db.RequestMetrics.Where(m => m.ResolutionMinutes == Resolution.Hour && m.BucketStart < rollupCutoff).ExecuteDeleteAsync(cancellationToken);
         var notificationCutoff = at.AddDays(-settings.NotificationRetentionDays);
-        var notifications = await db.Notifications.Where(n => n.ResolvedAt != null && n.ResolvedAt < notificationCutoff).ExecuteDeleteAsync(cancellationToken);
+        // Personal notifications (the in-app channel) are removed after the retention even when nobody acknowledged them.
+        var notifications = await db.Notifications.Where(n => (n.ResolvedAt != null && n.ResolvedAt < notificationCutoff)
+                                                              || (n.UserId != null && n.CreatedAt < notificationCutoff)).ExecuteDeleteAsync(cancellationToken);
         var queryCutoff = at.AddDays(-settings.QueryTextRetentionDays);
         var queryTexts = await db.UsageEvents.Where(u => u.Detail != null && u.Timestamp < queryCutoff)
             .ExecuteUpdateAsync(u => u.SetProperty(e => e.Detail, (string?)null), cancellationToken);

@@ -109,6 +109,10 @@ public sealed class MonitoringNotification
     public string Message { get; set; } = "";
     /// <summary>Project the notification is about; null for system notifications (administrators only).</summary>
     public string? ProjectId { get; set; }
+    /// <summary>Personal notification (the in-app channel of the notification system): visible to this user only.</summary>
+    public string? UserId { get; set; }
+    /// <summary>Application-relative link of a personal notification.</summary>
+    public string? Link { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public int Occurrences { get; set; } = 1;

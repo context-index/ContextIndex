@@ -1,0 +1,19 @@
+.ci-myntf ::deep .ci-myntf-targets { display: grid; gap: var(--ci-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.ci-myntf ::deep .ci-myntf-target { display: flex; flex-direction: column; gap: var(--ci-space-2); min-width: 0; }
+.ci-myntf ::deep .ci-myntf-target p { margin: 0; }
+.ci-myntf ::deep .ci-myntf-steps { margin: 0; padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: var(--ci-space-1); font-size: var(--ci-text-sm); }
+.ci-myntf ::deep .ci-myntf-scroll { overflow: auto; min-width: 0; position: relative; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); margin-block-end: var(--ci-space-3); }
+.ci-myntf ::deep .ci-myntf-scroll:focus-visible { outline-offset: -2px; }
+.ci-myntf ::deep .ci-myntf-matrix { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--ci-text-md); }
+.ci-myntf ::deep .ci-myntf-matrix th,
+.ci-myntf ::deep .ci-myntf-matrix td { padding: var(--ci-space-2) var(--ci-space-3); border-bottom: 1px solid var(--ci-border-subtle); text-align: center; vertical-align: middle; }
+.ci-myntf ::deep .ci-myntf-matrix thead th { position: sticky; top: 0; background: var(--ci-surface-2); color: var(--ci-text-2); font-size: var(--ci-text-sm); font-weight: 600; z-index: 1; }
+.ci-myntf ::deep .ci-myntf-matrix thead th:first-child,
+.ci-myntf ::deep .ci-myntf-matrix tbody th { text-align: start; }
+.ci-myntf ::deep .ci-myntf-matrix tbody th[scope="row"] { font-weight: 400; min-width: 200px; }
+.ci-myntf ::deep .ci-myntf-group th { background: var(--ci-surface-3); color: var(--ci-text-strong); font-size: var(--ci-text-sm); font-weight: 600; }
+.ci-myntf ::deep .ci-myntf-col { justify-content: center; white-space: nowrap; }
+.ci-myntf ::deep .ci-myntf-min { display: block; font-weight: 400; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-myntf ::deep .ci-myntf-lock { display: block; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-myntf ::deep .ci-myntf-na { color: var(--ci-text-dim); }
+.ci-myntf ::deep .ci-myntf-matrix td .ci-field { margin: 0; justify-content: center; }

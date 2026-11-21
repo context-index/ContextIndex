@@ -3796,4 +3796,343 @@
   <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>'{0}' modeli yüklü değil.</value></data>
   <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Bir zamanlama 1-60 karakterlik bir ad, en az bir gün, HH:mm biçiminde saatler ve 0-1440 dakikalık bir en az boşta kalma süresi gerektirir.</value></data>
   <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>'{0}' modeli {3} tokenlik bir bağlamda {2} paralel sohbetle yaklaşık {1} gerektiriyor, ancak modeller için bellek bütçesi {4}. Paralel sohbetlerini veya bağlam uzunluğunu azaltın.</value></data>
+  <data name="NavNotifications" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="NavMyNotifications" xml:space="preserve"><value>Bildirimlerim</value></data>
+  <data name="NtfAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="NtfAdminSubtitle" xml:space="preserve"><value>Uyarılar ve olaylar için e-posta, Telegram ve webhook'lar: kanallar, kimin neyi aldığı ve teslim günlüğü.</value></data>
+  <data name="NtfMySubtitle" xml:space="preserve"><value>Hangi olayların size hangi kanaldan ulaşacağını seçin. Yalnızca almanıza izin verilen olay türlerini görürsünüz.</value></data>
+  <data name="NtfLoadFailed" xml:space="preserve"><value>Bildirim ayarları yüklenemedi.</value></data>
+  <data name="NtfDisabledHint" xml:space="preserve"><value>Bildirimler kapalı: bildirim zilindeki uyarılar dışında olaylar hiçbir kanalda teslim edilmez.</value></data>
+  <data name="NtfQueued" xml:space="preserve"><value>Kuyrukta: {0}</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>24 h içinde başarısız: {0}</value></data>
+  <data name="NtfTabChannels" xml:space="preserve"><value>Kanallar</value></data>
+  <data name="NtfTabTypes" xml:space="preserve"><value>Olay türleri</value></data>
+  <data name="NtfTabLog" xml:space="preserve"><value>Teslim günlüğü</value></data>
+  <data name="NtfGeneral" xml:space="preserve"><value>Genel</value></data>
+  <data name="NtfGeneralHint" xml:space="preserve"><value>Genel adres, mesajlardaki bağlantıları tıklanabilir yapar. Mesajlar yalnızca başlık ve bağlantı içerir; asla proje içeriği veya gizli bilgi içermez.</value></data>
+  <data name="NtfEnabled" xml:space="preserve"><value>Bildirimleri teslim et</value></data>
+  <data name="NtfEnabledHint" xml:space="preserve"><value>Kapalı: e-posta, Telegram, webhook veya kişisel uygulama içi mesaj olarak hiçbir şey gönderilmez.</value></data>
+  <data name="NtfPublicBaseUrl" xml:space="preserve"><value>ContextIndex genel adresi</value></data>
+  <data name="NtfPublicBaseUrlHint" xml:space="preserve"><value>Örneğin https://contextindex.example.com. Boş: yapılandırılmış ContextIndex:PublicBaseUrl kullanılır; o da yoksa mesajlarda bağlantı olmaz.</value></data>
+  <data name="NtfEmailSection" xml:space="preserve"><value>E-posta (SMTP)</value></data>
+  <data name="NtfEmailHint" xml:space="preserve"><value>Mesajlar, her alıcının dilinde bir HTML ve bir düz metin bölümüyle SMTP sunucunuz üzerinden gönderilir.</value></data>
+  <data name="NtfEmailEnabled" xml:space="preserve"><value>E-posta gönder</value></data>
+  <data name="NtfSmtpHost" xml:space="preserve"><value>SMTP sunucusu</value></data>
+  <data name="NtfSmtpPort" xml:space="preserve"><value>Bağlantı noktası</value></data>
+  <data name="NtfSmtpSecurity" xml:space="preserve"><value>Bağlantı güvenliği</value></data>
+  <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: genellikle 587 numaralı bağlantı noktası. TLS (örtük): genellikle 465 numaralı bağlantı noktası.</value></data>
+  <data name="NtfSmtpStartTls" xml:space="preserve"><value>STARTTLS (zorunlu)</value></data>
+  <data name="NtfSmtpTls" xml:space="preserve"><value>TLS (örtük, SMTPS)</value></data>
+  <data name="NtfSmtpNone" xml:space="preserve"><value>Yok (şifrelenmemiş)</value></data>
+  <data name="NtfSmtpNoneWarning" xml:space="preserve"><value>Şifreleme olmadan parola ve mesajlar düz metin olarak iletilir. Bunu yalnızca aynı makinedeki bir aktarıcı veya güvenilir bir ağ için kullanın.</value></data>
+  <data name="NtfSmtpUser" xml:space="preserve"><value>Kullanıcı adı</value></data>
+  <data name="NtfSmtpPassword" xml:space="preserve"><value>Parola</value></data>
+  <data name="NtfSmtpFrom" xml:space="preserve"><value>Gönderen adresi</value></data>
+  <data name="NtfSmtpFromName" xml:space="preserve"><value>Gönderen adı</value></data>
+  <data name="NtfSecretStored" xml:space="preserve"><value>Kayıtlı – korumak için boş bırakın</value></data>
+  <data name="NtfSecretWriteOnly" xml:space="preserve"><value>Şifrelenmiş olarak saklanır. Bir daha asla gösterilmez ve API tarafından döndürülmez.</value></data>
+  <data name="NtfRemoveSecret" xml:space="preserve"><value>Kayıtlı gizli bilgiyi kaldır</value></data>
+  <data name="NtfTestRecipient" xml:space="preserve"><value>Test alıcısı</value></data>
+  <data name="NtfTestRecipientDefault" xml:space="preserve"><value>Kendi e-posta adresiniz</value></data>
+  <data name="NtfSendTestEmail" xml:space="preserve"><value>Test e-postası gönder</value></data>
+  <data name="NtfTelegramSection" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfTelegramHint" xml:space="preserve"><value>Mesajları bir Telegram botu HTTPS üzerinden gönderir. Kullanıcılar sohbetlerini tek kullanımlık bir kodla bağlar veya bir yönetici sohbet kimliğini girer.</value></data>
+  <data name="NtfTelegramEnabled" xml:space="preserve"><value>Telegram mesajları gönder</value></data>
+  <data name="NtfTelegramToken" xml:space="preserve"><value>Bot belirteci</value></data>
+  <data name="NtfTelegramTokenHint" xml:space="preserve"><value>@BotFather üzerinden alınır. Şifrelenmiş olarak saklanır ve bir daha asla gösterilmez.</value></data>
+  <data name="NtfTelegramBot" xml:space="preserve"><value>Bot:</value></data>
+  <data name="NtfTestChatId" xml:space="preserve"><value>Test sohbet kimliği</value></data>
+  <data name="NtfTestChatIdDefault" xml:space="preserve"><value>Bağlı sohbetiniz</value></data>
+  <data name="NtfSendTestTelegram" xml:space="preserve"><value>Botu denetle ve test gönder</value></data>
+  <data name="NtfTelegramRecipients" xml:space="preserve"><value>Bağlı sohbetler</value></data>
+  <data name="NtfTelegramNoRecipients" xml:space="preserve"><value>Henüz hiçbir kullanıcı bir Telegram sohbeti bağlamadı.</value></data>
+  <data name="NtfVerifiedByCode" xml:space="preserve"><value>tek kullanımlık kodla bağlandı</value></data>
+  <data name="NtfVerifiedBy" xml:space="preserve"><value>giren: {0}</value></data>
+  <data name="NtfTelegramUser" xml:space="preserve"><value>Kullanıcı</value></data>
+  <data name="NtfTelegramChatId" xml:space="preserve"><value>Sohbet kimliği</value></data>
+  <data name="NtfSetChatId" xml:space="preserve"><value>Sohbet kimliğini ayarla</value></data>
+  <data name="NtfTelegramUserHint" xml:space="preserve"><value>Kodu kendisi gönderemeyen bir kullanıcı için bir sohbet kimliği girin. Bağlantıyı kaldırmak için sohbet kimliğini boş bırakın.</value></data>
+  <data name="NtfChatIdSaved" xml:space="preserve"><value>Sohbet kimliği kaydedildi.</value></data>
+  <data name="NtfWebhookSection" xml:space="preserve"><value>Webhook'lar</value></data>
+  <data name="NtfWebhookHint" xml:space="preserve"><value>Sistem webhook'ları seçilen olay türlerini alır; örneğin bir Microsoft Teams, Slack, Mattermost veya Discord kanalında.</value></data>
+  <data name="NtfAllowInternal" xml:space="preserve"><value>Dahili webhook hedeflerine izin ver</value></data>
+  <data name="NtfAllowInternalHint" xml:space="preserve"><value>Geri döngü (loopback), özel ve bağlantı yerel (link-local) adreslere izin verir (şirket içi Teams veya Mattermost).</value></data>
+  <data name="NtfAllowInternalWarning" xml:space="preserve"><value>Webhook hedefleri artık ağınızdaki dahili hizmetler olabilir. Sistem webhook'larını yalnızca yöneticiler ekleyebilir; kişisel webhook'lar aynı kurala tabidir.</value></data>
+  <data name="NtfAllowHttp" xml:space="preserve"><value>http'ye izin ver</value></data>
+  <data name="NtfAllowHttpHint" xml:space="preserve"><value>Aksi halde yalnızca https URL'leri kabul edilir.</value></data>
+  <data name="NtfAllowPersonal" xml:space="preserve"><value>Kişisel webhook'lara izin ver</value></data>
+  <data name="NtfAllowPersonalHint" xml:space="preserve"><value>Kullanıcılar bildirim hedefi olarak kendilerine ait bir webhook ekleyebilir.</value></data>
+  <data name="NtfWebhookTimeout" xml:space="preserve"><value>Zaman aşımı</value></data>
+  <data name="NtfSystemWebhooks" xml:space="preserve"><value>Sistem webhook'ları</value></data>
+  <data name="NtfAddWebhook" xml:space="preserve"><value>Webhook ekle</value></data>
+  <data name="NtfEditWebhook" xml:space="preserve"><value>Webhook'u düzenle</value></data>
+  <data name="NtfWebhookTarget" xml:space="preserve"><value>Hedef</value></data>
+  <data name="NtfWebhookFormat" xml:space="preserve"><value>Biçim</value></data>
+  <data name="NtfEventTypes" xml:space="preserve"><value>Olay türleri</value></data>
+  <data name="NtfAllTypes" xml:space="preserve"><value>Tüm olay türleri</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0} olay türü</value></data>
+  <data name="NtfLastFailed" xml:space="preserve"><value>Son deneme başarısız oldu</value></data>
+  <data name="NtfLastOk" xml:space="preserve"><value>Son deneme gönderildi</value></data>
+  <data name="NtfNotUsedYet" xml:space="preserve"><value>Henüz kullanılmadı</value></data>
+  <data name="NtfTest" xml:space="preserve"><value>Test</value></data>
+  <data name="NtfTestNamed" xml:space="preserve"><value>Test mesajı gönder: {0}</value></data>
+  <data name="NtfNoWebhooks" xml:space="preserve"><value>Henüz sistem webhook'u yok.</value></data>
+  <data name="NtfWebhookUrl" xml:space="preserve"><value>Webhook URL'si</value></data>
+  <data name="NtfWebhookUrlKeep" xml:space="preserve"><value>Kayıtlı ({0}) – korumak için boş bırakın</value></data>
+  <data name="NtfWebhookUrlHint" xml:space="preserve"><value>Şifrelenmiş olarak saklanır (webhook URL'leri çoğu zaman bir belirteç içerir). Kaydederken ve her istekten önce dahili hedef kurallarına göre denetlenir.</value></data>
+  <data name="NtfTeamsHint" xml:space="preserve"><value>Microsoft Teams: kanalda "Post to a channel when a webhook request is received" şablonundan bir iş akışı oluşturun ve URL'sini buraya yapıştırın. Kullanımdan kaldırılan Office 365 bağlayıcıları desteklenmez.</value></data>
+  <data name="NtfSecretHeaderName" xml:space="preserve"><value>Gizli başlık adı</value></data>
+  <data name="NtfSecretHeaderValue" xml:space="preserve"><value>Gizli başlık değeri</value></data>
+  <data name="NtfSigningKey" xml:space="preserve"><value>İmzalama anahtarı (HMAC-SHA256)</value></data>
+  <data name="NtfSigningKeyHint" xml:space="preserve"><value>"timestamp.body" üzerinden X-ContextIndex-Signature: sha256=… ve X-ContextIndex-Timestamp ekler.</value></data>
+  <data name="NtfMessageLanguage" xml:space="preserve"><value>Mesaj dili</value></data>
+  <data name="NtfMessageLanguageHint" xml:space="preserve"><value>Üst çubuktaki dil seçici de bunu ayarlar.</value></data>
+  <data name="NtfRemoveWebhookSecrets" xml:space="preserve"><value>Kayıtlı başlık değerini ve imzalama anahtarını kaldır</value></data>
+  <data name="NtfWebhookSaved" xml:space="preserve"><value>Webhook kaydedildi.</value></data>
+  <data name="NtfWebhookDeleted" xml:space="preserve"><value>Webhook kaldırıldı.</value></data>
+  <data name="NtfDeleteWebhookTitle" xml:space="preserve"><value>Webhook kaldırılsın mı: {0}?</value></data>
+  <data name="NtfDeleteWebhookText" xml:space="preserve"><value>Artık buna mesaj gönderilmez. Teslim günlüğü kayıtları korunur.</value></data>
+  <data name="NtfDeliverySection" xml:space="preserve"><value>Teslim</value></data>
+  <data name="NtfDeliveryHint" xml:space="preserve"><value>Yineleme önleme, hız sınırı ve yeniden denemeler uygulama içi dışındaki tüm kanallara uygulanır.</value></data>
+  <data name="NtfDedupWindow" xml:space="preserve"><value>Yineleme önleme penceresi</value></data>
+  <data name="NtfDedupWindowHint" xml:space="preserve"><value>Aynı olay bu süre içinde bir alıcıya en fazla bir kez ulaşır (0 = kapalı).</value></data>
+  <data name="NtfRateLimit" xml:space="preserve"><value>Alıcı ve saat başına mesaj</value></data>
+  <data name="NtfRateLimitHint" xml:space="preserve"><value>Fazladan mesajlar engellenir ve günlüğe kaydedilir; kritik olaylar her zaman gönderilir.</value></data>
+  <data name="NtfMaxAttempts" xml:space="preserve"><value>Denemeler</value></data>
+  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>Geçici hatalar 30 s, 1, 2, 4 … dakika sonra yeniden denenir (en fazla 1 saat).</value></data>
+  <data name="NtfRetention" xml:space="preserve"><value>Teslim günlüğünü sakla</value></data>
+  <data name="NtfSaved" xml:space="preserve"><value>Bildirim ayarları kaydedildi.</value></data>
+  <data name="NtfChannelPolicies" xml:space="preserve"><value>Kanal kuralları</value></data>
+  <data name="NtfChannelPoliciesHint" xml:space="preserve"><value>Yöneticilere ayrılmış bir kanal diğer kullanıcılara sunulmaz. En düşük önem düzeyinin altındaki olaylar bu kanalda asla gönderilmez.</value></data>
+  <data name="NtfChannel" xml:space="preserve"><value>Kanal</value></data>
+  <data name="NtfAllowUsers" xml:space="preserve"><value>Kullanıcılar kullanabilir</value></data>
+  <data name="NtfAllowUsersNamed" xml:space="preserve"><value>Kullanıcılar kullanabilir: {0}</value></data>
+  <data name="NtfMinSeverity" xml:space="preserve"><value>En düşük önem düzeyi</value></data>
+  <data name="NtfMinSeverityNamed" xml:space="preserve"><value>En düşük önem düzeyi: {0}</value></data>
+  <data name="NtfTypeMatrix" xml:space="preserve"><value>Olay türleri ve varsayılanlar</value></data>
+  <data name="NtfTypeMatrixHint" xml:space="preserve"><value>Varsayılanlar, alıcı bunları değiştirene kadar geçerlidir. Yalnızca yöneticiler: diğer kullanıcılar bu türü ne görür ne de alır. Zorunlu: alıcılar varsayılan kanallarını kapatamaz.</value></data>
+  <data name="NtfEventType" xml:space="preserve"><value>Olay türü</value></data>
+  <data name="NtfAdminsOnly" xml:space="preserve"><value>Yalnızca yöneticiler</value></data>
+  <data name="NtfAdminsOnlyNamed" xml:space="preserve"><value>{0}: yalnızca yöneticiler</value></data>
+  <data name="NtfMandatory" xml:space="preserve"><value>Zorunlu</value></data>
+  <data name="NtfMandatoryNamed" xml:space="preserve"><value>{0}: zorunlu</value></data>
+  <data name="NtfDefaultNamed" xml:space="preserve"><value>{0}: varsayılan olarak {1}</value></data>
+  <data name="NtfResetDefaults" xml:space="preserve"><value>Varsayılanlara sıfırla</value></data>
+  <data name="NtfDeliveryLog" xml:space="preserve"><value>Teslim günlüğü</value></data>
+  <data name="NtfDeliveryLogHint" xml:space="preserve"><value>Durumu, denemeleri ve hatasıyla birlikte her mesaj. Mesajlar ve hatalar asla gizli bilgi içermez.</value></data>
+  <data name="NtfLast24h" xml:space="preserve"><value>Son 24 saat:</value></data>
+  <data name="NtfTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="NtfRecipient" xml:space="preserve"><value>Alıcı</value></data>
+  <data name="NtfAttempts" xml:space="preserve"><value>Denemeler</value></data>
+  <data name="NtfError" xml:space="preserve"><value>Hata</value></data>
+  <data name="NtfNextAttempt" xml:space="preserve"><value>Sonraki deneme: {0}</value></data>
+  <data name="NtfRetry" xml:space="preserve"><value>Yeniden gönder</value></data>
+  <data name="NtfRetryNamed" xml:space="preserve"><value>Teslimi yeniden gönder: {0}</value></data>
+  <data name="NtfRetryQueued" xml:space="preserve"><value>Teslim yeniden kuyruğa alındı.</value></data>
+  <data name="NtfNoDeliveries" xml:space="preserve"><value>Filtrelerle eşleşen teslim yok.</value></data>
+  <data name="NtfLoadMore" xml:space="preserve"><value>Daha fazla göster</value></data>
+  <data name="NtfTestSent" xml:space="preserve"><value>Test mesajı gönderildi.</value></data>
+  <data name="NtfTestFailedMessage" xml:space="preserve"><value>Test mesajı gönderilemedi: {0}</value></data>
+  <data name="NtfTestBotOk" xml:space="preserve"><value>Bot çalışıyor: {0}. Test mesajı almak için bir sohbet bağlayın.</value></data>
+  <data name="NtfTargets" xml:space="preserve"><value>Bildirimleri aldığınız yerler</value></data>
+  <data name="NtfTargetsHint" xml:space="preserve"><value>Test mesajları yalnızca kendi hedeflerinize gider.</value></data>
+  <data name="NtfChannelOff" xml:space="preserve"><value>Bir yönetici tarafından ayarlanmadı</value></data>
+  <data name="NtfNoEmail" xml:space="preserve"><value>Profilinizde e-posta adresi yok. Bir yöneticiden eklemesini isteyin.</value></data>
+  <data name="NtfEmailFromProfile" xml:space="preserve"><value>Profilinizdeki adres.</value></data>
+  <data name="NtfSendTest" xml:space="preserve"><value>Test gönder</value></data>
+  <data name="NtfTelegramConnected" xml:space="preserve"><value>Bağlı</value></data>
+  <data name="NtfDisconnect" xml:space="preserve"><value>Bağlantıyı kes</value></data>
+  <data name="NtfTelegramStep1" xml:space="preserve"><value>Botu açın</value></data>
+  <data name="NtfTelegramStep2" xml:space="preserve"><value>Bota şu mesajı gönderin:</value></data>
+  <data name="NtfTelegramStep3" xml:space="preserve"><value>Geri dönün ve Denetle'yi seçin.</value></data>
+  <data name="NtfTelegramCodeExpires" xml:space="preserve"><value>Kod şu zamana kadar geçerlidir: {0}.</value></data>
+  <data name="NtfOpenTelegram" xml:space="preserve"><value>Telegram'ı aç</value></data>
+  <data name="NtfTelegramCheck" xml:space="preserve"><value>Denetle</value></data>
+  <data name="NtfTelegramConnectHint" xml:space="preserve"><value>Telegram sohbetinizi tek kullanımlık bir kodla bağlayın.</value></data>
+  <data name="NtfTelegramConnect" xml:space="preserve"><value>Telegram'ı bağla</value></data>
+  <data name="NtfTelegramConnectedToast" xml:space="preserve"><value>Telegram bağlandı.</value></data>
+  <data name="NtfTelegramDisconnected" xml:space="preserve"><value>Telegram bağlantısı kesildi.</value></data>
+  <data name="NtfPersonalWebhook" xml:space="preserve"><value>Kişisel webhook</value></data>
+  <data name="NtfInAppHint" xml:space="preserve"><value>Kişisel mesajlar bildirim zilinde görünür; orada görebildiğiniz uyarılar tekrarlanmaz.</value></data>
+  <data name="NtfSubscriptions" xml:space="preserve"><value>Abonelikler</value></data>
+  <data name="NtfSubscriptionsHint" xml:space="preserve"><value>Olay türlerini kanal başına açın veya kapatın. Varsayılanlar yöneticinizden gelir.</value></data>
+  <data name="NtfFromSeverity" xml:space="preserve"><value>{0} ve üzeri</value></data>
+  <data name="NtfNoTarget" xml:space="preserve"><value>henüz hedef yok</value></data>
+  <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0}, kanal: {1}</value></data>
+  <data name="NtfLockMandatory" xml:space="preserve"><value>Zorunlu</value></data>
+  <data name="NtfLockChannel" xml:space="preserve"><value>Sizin için kullanılamaz</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0} kaydedilmemiş değişiklik</value></data>
+  <data name="NtfResetConfirm" xml:space="preserve"><value>Tüm seçimleriniz kaldırılır ve yöneticinin varsayılanları yeniden geçerli olur.</value></data>
+  <data name="NtfQuietHours" xml:space="preserve"><value>Sessiz saatler</value></data>
+  <data name="NtfQuietHoursHint" xml:space="preserve"><value>Sessiz saatlerde e-posta, Telegram ve webhook mesajları bitişe kadar bekletilir; kritik olaylar hemen gönderilir.</value></data>
+  <data name="NtfQuietHoursEnabled" xml:space="preserve"><value>Sessiz saatleri kullan</value></data>
+  <data name="NtfQuietFrom" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="NtfQuietUntil" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="NtfTimeZone" xml:space="preserve"><value>Saat dilimi</value></data>
+  <data name="NtfPersonalItem" xml:space="preserve"><value>Sizin için</value></data>
+  <data name="NtfOpenLink" xml:space="preserve"><value>Aç</value></data>
+  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Hız sınırına takılan istekler (15 dk)</value></data>
+  <data name="NtfRateLimitedWarningHint" xml:space="preserve"><value>Uyarı oluşturan, hız sınırları tarafından reddedilmiş API ve MCP isteği sayısı (0 = kapalı).</value></data>
+  <data name="NtfOpenInApp" xml:space="preserve"><value>ContextIndex içinde aç</value></data>
+  <data name="NtfEmailFooter" xml:space="preserve"><value>Bu mesajı ContextIndex içindeki bildirim ayarlarınız nedeniyle alıyorsunuz.</value></data>
+  <data name="NtfSettingsLink" xml:space="preserve"><value>Bildirim ayarları</value></data>
+  <data name="NtfTestTitle" xml:space="preserve"><value>ContextIndex test mesajı</value></data>
+  <data name="NtfTestBody" xml:space="preserve"><value>Bunu okuyabiliyorsanız bu kanaldaki bildirimler çalışıyor.</value></data>
+  <data name="NtfTelegramConnectedMessage" xml:space="preserve"><value>ContextIndex: bu sohbet artık bildirimlerinizi alıyor.</value></data>
+  <data name="NtfGroup_system" xml:space="preserve"><value>Sistem</value></data>
+  <data name="NtfGroup_resources" xml:space="preserve"><value>Kaynaklar</value></data>
+  <data name="NtfGroup_usage" xml:space="preserve"><value>Kullanım</value></data>
+  <data name="NtfGroup_ai" xml:space="preserve"><value>Yapay zekâ modelleri</value></data>
+  <data name="NtfGroup_updates" xml:space="preserve"><value>Güncellemeler</value></data>
+  <data name="NtfGroup_security" xml:space="preserve"><value>Güvenlik</value></data>
+  <data name="NtfChannel_inapp" xml:space="preserve"><value>Uygulama içi</value></data>
+  <data name="NtfChannel_email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="NtfChannel_telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfChannel_webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="NtfFormat_generic" xml:space="preserve"><value>Genel JSON</value></data>
+  <data name="NtfFormat_teams" xml:space="preserve"><value>Microsoft Teams (Workflows)</value></data>
+  <data name="NtfFormat_slack" xml:space="preserve"><value>Slack uyumlu</value></data>
+  <data name="NtfFormat_discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="NtfStatus_pending" xml:space="preserve"><value>Kuyrukta</value></data>
+  <data name="NtfStatus_sending" xml:space="preserve"><value>Gönderiliyor</value></data>
+  <data name="NtfStatus_retrying" xml:space="preserve"><value>Yeniden deneniyor</value></data>
+  <data name="NtfStatus_sent" xml:space="preserve"><value>Gönderildi</value></data>
+  <data name="NtfStatus_failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="NtfStatus_suppressed" xml:space="preserve"><value>Engellendi</value></data>
+  <data name="NtfType_notification_test" xml:space="preserve"><value>Test mesajı</value></data>
+  <data name="NtfType_system_started" xml:space="preserve"><value>Hizmet başlatıldı</value></data>
+  <data name="NtfTitle_system_started" xml:space="preserve"><value>ContextIndex {0} başlatıldı</value></data>
+  <data name="NtfBody_system_started" xml:space="preserve"><value>Hizmet çalışıyor.</value></data>
+  <data name="NtfType_system_stopping" xml:space="preserve"><value>Hizmet durduruluyor</value></data>
+  <data name="NtfTitle_system_stopping" xml:space="preserve"><value>ContextIndex durduruluyor</value></data>
+  <data name="NtfBody_system_stopping" xml:space="preserve"><value>Hizmetin kapanması istendi.</value></data>
+  <data name="NtfType_system_crash_recovered" xml:space="preserve"><value>Beklenmeyen duruşun ardından kurtarıldı</value></data>
+  <data name="NtfTitle_system_crash_recovered" xml:space="preserve"><value>ContextIndex beklenmeyen bir duruşun ardından kurtarıldı</value></data>
+  <data name="NtfBody_system_crash_recovered" xml:space="preserve"><value>Önceki çalışma düzgün kapanmadı. Yarıda kalan dizinleme çalışmaları otomatik olarak sürdürülür.</value></data>
+  <data name="NtfType_database_unreachable" xml:space="preserve"><value>Veritabanına erişilemiyor</value></data>
+  <data name="NtfTitle_database_unreachable" xml:space="preserve"><value>Veritabanına erişilemiyor</value></data>
+  <data name="NtfBody_database_unreachable" xml:space="preserve"><value>Uygulama veritabanı yanıt vermedi. Yeniden erişilebilir olana kadar dizinleme, arama ve oturum açma başarısız oldu.</value></data>
+  <data name="NtfType_storage_change_failed" xml:space="preserve"><value>Proje veritabanı değişikliği başarısız oldu</value></data>
+  <data name="NtfTitle_storage_change_failed" xml:space="preserve"><value>Proje veritabanı değişikliği başarısız oldu: {0}</value></data>
+  <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Proje önceki veritabanında kalır. Projenin depolama ayarlarına bakın.</value></data>
+  <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Büyük SQLite projesi</value></data>
+  <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>{0} projesi SQLite için büyük</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} parça. pgvector ile PostgreSQL, vektörleri bir dizinle birlikte veritabanında tutar; taşımak için proje sayfasındaki Veritabanını değiştir seçeneğini kullanın.</value></data>
+  <data name="NtfType_indexing_failed" xml:space="preserve"><value>Dizinleme başarısız oldu</value></data>
+  <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Dizinleme başarısız oldu: {0}</value></data>
+  <data name="NtfBody_indexing_failed" xml:space="preserve"><value>Son dizinleme çalışması başarısız oldu. Ayrıntılar için çalışma günlüğünü açın.</value></data>
+  <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>Dosyalar dizinlenemedi</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{0}: {1} dosya dizinlenemedi</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Son dizinleme çalışması {1} başarısız dosyayla tamamlandı; bunlar bir sonraki çalışmada yeniden denenir.</value></data>
+  <data name="NtfType_index_stale" xml:space="preserve"><value>Güncel olmayan dizin</value></data>
+  <data name="NtfTitle_index_stale" xml:space="preserve"><value>Dizin güncel değil: {0}</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>Son başarılı dizinleme çalışması yapılandırılmış sınırdan daha eski (yaş: {1} h).</value></data>
+  <data name="NtfType_resource_cpu" xml:space="preserve"><value>Yüksek CPU kullanımı</value></data>
+  <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>Yüksek CPU kullanımı</value></data>
+  <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Ana makine CPU kullanımı 5 dakika boyunca ortalama %{0} oldu (eşik %{1}). ContextIndex işlemi: %{2}.</value></data>
+  <data name="NtfType_resource_memory" xml:space="preserve"><value>Yüksek bellek kullanımı</value></data>
+  <data name="NtfTitle_resource_memory" xml:space="preserve"><value>Yüksek bellek kullanımı</value></data>
+  <data name="NtfBody_resource_memory" xml:space="preserve"><value>Ana makine belleğinin %{0} kadarı kullanılıyor (eşik %{1}). ContextIndex çalışma kümesi: {2} MB.</value></data>
+  <data name="NtfType_resource_disk" xml:space="preserve"><value>Düşük disk alanı</value></data>
+  <data name="NtfTitle_resource_disk" xml:space="preserve"><value>Düşük disk alanı</value></data>
+  <data name="NtfBody_resource_disk" xml:space="preserve"><value>Diskin yalnızca %{0} kadarı ({1} GB) boş (eşik %{2}).</value></data>
+  <data name="NtfType_resource_disk_active" xml:space="preserve"><value>Disk meşgul</value></data>
+  <data name="NtfTitle_resource_disk_active" xml:space="preserve"><value>Disk meşgul</value></data>
+  <data name="NtfBody_resource_disk_active" xml:space="preserve"><value>Disk {0}, 5 dakika boyunca zamanın %{1} kadarında etkindi (eşik %{2}).</value></data>
+  <data name="NtfType_resource_network_errors" xml:space="preserve"><value>Ağ hataları</value></data>
+  <data name="NtfTitle_resource_network_errors" xml:space="preserve"><value>Ağ hataları</value></data>
+  <data name="NtfBody_resource_network_errors" xml:space="preserve"><value>Arabirim {0}, 5 dakika boyunca dakikada {1} hata bildirdi (eşik {2}).</value></data>
+  <data name="NtfType_resource_gpu_memory" xml:space="preserve"><value>GPU belleği neredeyse dolu</value></data>
+  <data name="NtfTitle_resource_gpu_memory" xml:space="preserve"><value>GPU belleği neredeyse dolu</value></data>
+  <data name="NtfBody_resource_gpu_memory" xml:space="preserve"><value>{0}, ayrılmış belleğinin %{1} kadarını kullanıyor (eşik %{2}).</value></data>
+  <data name="NtfType_resource_temperature" xml:space="preserve"><value>Yüksek sıcaklık</value></data>
+  <data name="NtfTitle_resource_temperature" xml:space="preserve"><value>Yüksek sıcaklık</value></data>
+  <data name="NtfBody_resource_temperature" xml:space="preserve"><value>{0}: 5 dakika boyunca ortalama {1} °C (eşik {2} °C).</value></data>
+  <data name="NtfType_api_error_spike" xml:space="preserve"><value>HTTP API hatalarında ani artış</value></data>
+  <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>HTTP API hatalarında ani artış</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>Son 15 dakikada {1} API isteğinden {0} tanesi başarısız oldu (%{2}, eşik %{3}).</value></data>
+  <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>Reddedilen MCP istekleri</value></data>
+  <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>Reddedilen MCP istekleri</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>Son 15 dakikada {0} MCP isteği reddedildi (401/403; eşik {1}). İstemci kimlik bilgilerini veya olası yoklama girişimlerini denetleyin.</value></data>
+  <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>Hız sınırlarına ulaşıldı</value></data>
+  <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Hız sınırları tarafından reddedilen istekler</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>Son 15 dakikada {0} API ve MCP isteği hız sınırları tarafından reddedildi (eşik {1}).</value></data>
+  <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Embedding modeli kullanılamıyor</value></data>
+  <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Embedding modeli kullanılamıyor: '{0}'</value></data>
+  <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>Anlamsal arama anahtar sözcük aramasına geri döner ve yeni parçalar için embedding oluşturulmaz.</value></data>
+  <data name="NtfType_ai_model_loaded" xml:space="preserve"><value>Yapay zekâ modeli yüklendi</value></data>
+  <data name="NtfTitle_ai_model_loaded" xml:space="preserve"><value>Yapay zekâ modeli yüklendi: {0}</value></data>
+  <data name="NtfBody_ai_model_loaded" xml:space="preserve"><value>Model şurada çalışıyor: {1}.</value></data>
+  <data name="NtfType_ai_model_unloaded" xml:space="preserve"><value>Yapay zekâ modeli bellekten kaldırıldı</value></data>
+  <data name="NtfTitle_ai_model_unloaded" xml:space="preserve"><value>Yapay zekâ modeli bellekten kaldırıldı: {0}</value></data>
+  <data name="NtfBody_ai_model_unloaded" xml:space="preserve"><value>Model bellekten kaldırıldı. {1}</value></data>
+  <data name="NtfType_ai_model_load_failed" xml:space="preserve"><value>Yapay zekâ modeli yüklenemedi</value></data>
+  <data name="NtfTitle_ai_model_load_failed" xml:space="preserve"><value>Yapay zekâ modeli yüklenemedi: {0}</value></data>
+  <data name="NtfBody_ai_model_load_failed" xml:space="preserve"><value>Neden: {1}</value></data>
+  <data name="NtfType_ai_model_out_of_memory" xml:space="preserve"><value>Yapay zekâ modeli için bellek yetersiz</value></data>
+  <data name="NtfTitle_ai_model_out_of_memory" xml:space="preserve"><value>Yapay zekâ modeli için yeterli bellek yok: {0}</value></data>
+  <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>Cihaz: {1} – model için yeterli boş bellek yok. {2}</value></data>
+  <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>Yapay zekâ modeli enerji tasarrufu için bellekten kaldırıldı</value></data>
+  <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>Yapay zekâ modeli enerji tasarrufu için bellekten kaldırıldı: {0}</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Model {1} dakika boyunca boşta kaldı; bir sonraki yanıt için yeniden yüklenir.</value></data>
+  <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>Model indirme tamamlandı</value></data>
+  <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>İndirme tamamlandı: {0}</value></data>
+  <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>İndirildi ve doğrulandı: {1}.</value></data>
+  <data name="NtfType_ai_model_download_failed" xml:space="preserve"><value>Model indirme başarısız oldu</value></data>
+  <data name="NtfTitle_ai_model_download_failed" xml:space="preserve"><value>İndirme başarısız oldu: {0}</value></data>
+  <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Neden: {1}</value></data>
+  <data name="NtfType_update_available" xml:space="preserve"><value>Yeni sürüm mevcut</value></data>
+  <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} mevcut</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Kurulu sürüm: {1}. Sürüm notları ve yükseltme adımları için Güncellemeler sayfasını açın.</value></data>
+  <data name="NtfType_security_lockout" xml:space="preserve"><value>Oturum açma kilidi</value></data>
+  <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Başarısız oturum açma girişimlerinin ardından hesap kilitlendi: {0}</value></data>
+  <data name="NtfBody_security_lockout" xml:space="preserve"><value>Kilit sona erene kadar yeni oturum açma girişimleri reddedilir.</value></data>
+  <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Yeni API anahtarı oluşturuldu</value></data>
+  <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Yeni API anahtarı: {0}</value></data>
+  <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Oluşturan: {1}. Bu siz değilseniz anahtarı iptal edin.</value></data>
+  <data name="NtfType_security_admin_change" xml:space="preserve"><value>Yönetimsel değişiklik</value></data>
+  <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Yönetimsel değişiklik: {0}</value></data>
+  <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Değiştiren: {1} – {2}</value></data>
+  <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>Genel adres, sorgu içermeyen mutlak bir http veya https URL'si olmalıdır.</value></data>
+  <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Bağlantı güvenliği olarak yok, STARTTLS veya TLS seçin.</value></data>
+  <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>SMTP sunucu adı geçersiz.</value></data>
+  <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>E-posta açıkken bir SMTP sunucusu gereklidir.</value></data>
+  <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>E-posta açıkken bir gönderen adresi gereklidir.</value></data>
+  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Geçerli bir e-posta adresi girin.</value></data>
+  <data name="Svc_NtfTooLong" xml:space="preserve"><value>En fazla {0} karaktere izin verilir.</value></data>
+  <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Bot adı yalnızca harf, rakam ve '_' içerebilir.</value></data>
+  <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Bot belirteci beklenmeyen bir biçimde (beklenen: 123456789:AA...).</value></data>
+  <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>Telegram açıkken bir bot belirteci gereklidir.</value></data>
+  <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>Telegram sohbet kimliği bir sayıdır (gruplar ve kanallar - ile başlar) veya herkese açık bir kanalın @name biçimindeki adıdır.</value></data>
+  <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>Telegram henüz bağlanmadı.</value></data>
+  <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>Kod henüz botun son mesajları arasında bulunamadı. Kodu bota gönderin ve yeniden denetleyin.</value></data>
+  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Bilinmeyen kanal: '{0}'.</value></data>
+  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Bilinmeyen olay türü: '{0}'.</value></data>
+  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>Önem düzeyi info, warning veya critical olmalıdır.</value></data>
+  <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Gizli bilgiler en fazla 512 karakter olabilir.</value></data>
+  <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>Ayarlar eksik.</value></data>
+  <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Kullanıcı adı veya parola içermeyen mutlak bir https URL'si girin.</value></data>
+  <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>Düz http webhook URL'lerine izin verilmez; https kullanın veya bir yöneticiden http'ye izin vermesini isteyin.</value></data>
+  <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>Ana bilgisayar çözümlenemedi: {0}.</value></data>
+  <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>Ana bilgisayar {0} dahili bir adrese çözümleniyor ve dahili webhook hedeflerine izin verilmiyor.</value></data>
+  <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>Biçim olarak genel JSON, Microsoft Teams, Slack veya Discord seçin.</value></data>
+  <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>Webhook bulunamadı.</value></data>
+  <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>Yapılandırılmış kişisel webhook yok.</value></data>
+  <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>Kişisel webhook'lara bir yönetici tarafından izin verilmiyor.</value></data>
+  <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>Başlık adı yalnızca harf, rakam ve '-' içerebilir ve standart bir başlık olmamalıdır.</value></data>
+  <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>Başlık değeri satır sonu veya denetim karakteri içermemelidir.</value></data>
+  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>Bilinmeyen dil: '{0}'.</value></data>
+  <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>{0} kanalı bir yönetici tarafından ayarlanmadı.</value></data>
+  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>Bu kanal sizin için kullanılamaz: '{0}'.</value></data>
+  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>Bu türdeki bildirimleri alamazsınız: '{0}'.</value></data>
+  <data name="Svc_NtfMandatory" xml:space="preserve"><value>Bu türdeki bildirimler bu kanalda bir yönetici tarafından zorunlu tutuluyor: '{0}'.</value></data>
+  <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>Sessiz saatler için 00:00 ile 23:59 arasında bir başlangıç ve bir bitiş gereklidir.</value></data>
+  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>Bilinmeyen saat dilimi: '{0}'.</value></data>
+  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>Profilinizde e-posta adresi yok; bir yöneticiden eklemesini isteyin.</value></data>
+  <data name="Svc_NtfTestFailed" xml:space="preserve"><value>Test mesajı gönderilemedi: {0}</value></data>
+  <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>Teslim bulunamadı.</value></data>
+  <data name="Svc_NtfDeliveryNotRetryable" xml:space="preserve"><value>Yalnızca başarısız, engellenmiş veya yeniden denenen teslimler tekrar gönderilebilir.</value></data>
+  <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>Kullanıcı bulunamadı.</value></data>
+  <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Bildirimleri yalnızca yöneticiler yönetebilir.</value></data>
+  <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Bildirimlerinizi yönetmek için kullanıcı hesabınızla oturum açın.</value></data>
 </root>

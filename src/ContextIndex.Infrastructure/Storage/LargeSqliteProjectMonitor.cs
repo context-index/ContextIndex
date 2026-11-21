@@ -59,6 +59,6 @@ public sealed class LargeSqliteProjectMonitor(IServiceScopeFactory scopeFactory,
             FormattableString.Invariant(
                 $"{chunks:N0} chunks{sizeText}. SQLite loads a model's vectors into memory for semantic search and scores them without an index; ") +
                 "PostgreSQL + pgvector keeps them in the database with an HNSW index. Use Change database on the project page to move it.",
-            projectId, cancellationToken);
+            projectId, [projectId, chunks.ToString("N0", CultureInfo.InvariantCulture)], cancellationToken);
     }
 }
