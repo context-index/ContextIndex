@@ -584,18 +584,25 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         var terms = KnowledgeRows.QueryTerms(request.Query);
         if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return KeywordCorpusResult.Empty;
         await using var connection = await OpenAsync(cancellationToken);
-        long rows;
-        await using (var count = connection.CreateCommand())
-        {
-            // Every chunk is in the full-text index (insert/update/delete triggers): the row count FTS5 uses for its IDF.
-            count.CommandText = "SELECT count(*) FROM kn_chunks";
-            rows = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
-        }
+        // FTS5's own totals (the "averages" record, id 1 of the %_data table: varint row count, varint token count per column):
+        // the row count of its IDF and the total length of its average document length.
+        var (rows, totalLength) = await ReadFtsTotalsAsync(connection, cancellationToken);
         var position = new Dictionary<long, int>(hits.Count);
         for (var i = 0; i < hits.Count; i++) position[hits[i].ChunkId] = i;
         var weights = hits.Select(_ => new double[terms.Count]).ToArray();
         var termRows = new long[terms.Count];
         var ids = JsonSerializer.Serialize(hits.Select(h => h.ChunkId));
+        // Token count of every hit (the %_docsize table: one varint per column), BM25's document length.
+        var lengths = new double[hits.Count];
+        if (hits.Count > 0)
+        {
+            await using var sizes = connection.CreateCommand();
+            sizes.CommandText = "SELECT id, sz FROM kn_chunks_fts_docsize WHERE id IN (SELECT value FROM json_each($ids))";
+            sizes.Parameters.AddWithValue("$ids", ids);
+            await using var reader = await sizes.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                if (position.TryGetValue(reader.GetInt64(0), out var hit) && !reader.IsDBNull(1)) lengths[hit] = ReadVarint((byte[])reader[1], 0).Value;
+        }
         for (var t = 0; t < terms.Count; t++)
         {
             var phrase = Phrase(terms[t]);
@@ -622,7 +629,42 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             while (await reader.ReadAsync(cancellationToken))
                 if (position.TryGetValue(reader.GetInt64(0), out var hit)) weights[hit][t] = -reader.GetDouble(1) / idf;
         }
-        return new KeywordCorpusResult(rows, termRows, hits.Select((h, i) => new KeywordTermHit(h, weights[i])).ToList());
+        return new KeywordCorpusResult(rows, termRows, hits.Select((h, i) => new KeywordTermHit(h, weights[i]) { Length = lengths[i] }).ToList())
+        {
+            TotalLength = totalLength, Normalization = totalLength > 0 ? KeywordLengthNormalization.Bm25 : KeywordLengthNormalization.None,
+        };
+    }
+
+    /// <summary>Row count and total token count of the full-text index (FTS5 averages record); the chunk count and 0 when unreadable.</summary>
+    private static async Task<(long Rows, double TotalLength)> ReadFtsTotalsAsync(SqliteConnection connection, CancellationToken cancellationToken)
+    {
+        await using (var totals = connection.CreateCommand())
+        {
+            totals.CommandText = "SELECT block FROM kn_chunks_fts_data WHERE id = 1";
+            if (await totals.ExecuteScalarAsync(cancellationToken) is byte[] { Length: > 0 } block)
+            {
+                var (rows, next) = ReadVarint(block, 0);
+                if (next < block.Length) return ((long)rows, ReadVarint(block, next).Value);
+            }
+        }
+        await using var count = connection.CreateCommand();
+        // Every chunk is in the full-text index (insert/update/delete triggers): the row count FTS5 uses for its IDF.
+        count.CommandText = "SELECT count(*) FROM kn_chunks";
+        return (Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture), 0);
+    }
+
+    /// <summary>SQLite's variable-length integer (big-endian, 7 bits per byte, the ninth byte with all 8 bits) at <paramref name="offset"/>.</summary>
+    internal static (ulong Value, int Next) ReadVarint(byte[] data, int offset)
+    {
+        ulong value = 0;
+        for (var i = 0; i < 9 && offset + i < data.Length; i++)
+        {
+            var b = data[offset + i];
+            if (i == 8) return ((value << 8) | b, offset + 9);
+            value = (value << 7) | (uint)(b & 0x7F);
+            if ((b & 0x80) == 0) return (value, offset + i + 1);
+        }
+        return (value, data.Length);
     }
 
     internal const int KeywordWindowFactor = 4;

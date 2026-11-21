@@ -17,11 +17,11 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 
 /// <summary>
 /// PostgreSQL knowledge store: concurrent writers with one transaction per document update, tsvector/GIN keyword
-/// search (ts_rank_cd) and pgvector cosine search. Vector search is exact and filter-aware; per-model HNSW expression
+/// search (IDF-weighted ts_rank, see KeywordSearchAsync) and pgvector cosine search. Vector search is exact and filter-aware; per-model HNSW expression
 /// indexes are created automatically and used once a model holds more than <see cref="ApproximateSearchThreshold"/> vectors.
 /// Semantics (fact origins, generation counter, filters, statistics, relation resolution) mirror the SQLite store.
 /// </summary>
-public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposable
+public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring, IDisposable
 {
     /// <summary>Vectors per model (and dimension) above which the HNSW index is used instead of an exact scan.</summary>
     internal const int DefaultApproximateSearchThreshold = 5000;
@@ -304,15 +304,31 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
         return rows.Select(r => new EmbeddingWorkItem(r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
     }
 
+    /// <summary>
+    /// Chunks without a vector of <paramref name="modelKey"/> (project page, embedding model administration): an anti-join over all
+    /// chunks of the projects (about 100 ms on 70,000 chunks), cached under the same version as the statistics.
+    /// </summary>
     public async Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+        var version = await ReadStatisticsVersionAsync(connection, cancellationToken);
+        var key = modelKey + "\n" + string.Join("\n", projectIds.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        if (pendingCounts.TryGetValue(key, out var cached) && cached.Version == version
+            && Environment.TickCount64 - cached.ComputedAt <= (long)StatisticsMaxAge.TotalMilliseconds)
+            return cached.Count;
+        var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
             SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
             WHERE c.project_id = ANY(@projectIds)
               AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
             """, new { modelKey, projectIds = projectIds.ToArray() }, cancellationToken: cancellationToken));
+        if (pendingCounts.Count >= 256) pendingCounts.Clear();
+        pendingCounts[key] = new CachedCount(version, Environment.TickCount64, count);
+        return count;
     }
+
+    private readonly ConcurrentDictionary<string, CachedCount> pendingCounts = new(StringComparer.Ordinal);
+
+    private sealed record CachedCount(StatisticsVersion Version, long ComputedAt, long Count);
 
     public async Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
     {
@@ -455,46 +471,67 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
 
     /// <summary>
     /// Keyword search ranked like BM25: every query term is weighted with its inverse document frequency (FTS5's formula, from
-    /// the rows of this database) and contributes <c>idf · ts_rank(tsv, term, 1)</c> — a term-frequency factor that saturates
-    /// with repeated occurrences and is normalized by the chunk length. Plain <c>ts_rank_cd</c> over the OR of all terms weighted
+    /// the rows of this database) and contributes <c>idf · ts_rank(tsv, term)</c> — a term-frequency factor that saturates with
+    /// repeated occurrences — and the sum is normalized by the chunk length relative to the average like BM25
+    /// (<c>0.25 + 0.75 · length / average length</c>, b = 0.75). Plain <c>ts_rank_cd</c> over the OR of all terms weighted
     /// every term alike, so frequent words ("the", "of", "wird") decided the order, and it had to rank every chunk that
     /// contains any of them (seconds on large projects). Candidates are the chunks that contain one of the rarer terms (rarest
     /// first, up to <see cref="KeywordCandidateBudget"/> rows, always enough for the limit); chunks that only contain very
     /// common terms would score lowest anyway.
     /// </summary>
-    public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken) =>
+        (await KeywordSearchWithCorpusStatisticsAsync(request, cancellationToken)).Hits.Select(h => h.Hit).ToList();
+
+    /// <summary>
+    /// The keyword hits with the term statistics their scores are built from (<see cref="IKeywordCorpusScoring"/>): the IDF
+    /// weights come from this database, so a search over several PostgreSQL databases re-scores them with corpus-wide counts.
+    /// The term weights of a hit are its length-normalized <c>ts_rank</c> per term.
+    /// </summary>
+    public async Task<KeywordCorpusResult> KeywordSearchWithCorpusStatisticsAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
     {
         var terms = BuildTsQueryTerms(request.Query);
-        if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
+        if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return KeywordCorpusResult.Empty;
         var limit = Math.Clamp(request.Limit, 1, 2000);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var (rows, termRows) = await EstimateTermRowsAsync(connection, terms, cancellationToken);
         var candidates = CandidateTerms(termRows, rows, limit);
         await using var command = new NpgsqlCommand { Connection = connection };
+        var factors = new StringBuilder();
         var score = new StringBuilder();
+        var columns = new StringBuilder();
         for (var t = 0; t < terms.Count; t++)
         {
-            if (t > 0) score.Append(" + ");
-            score.Append(CultureInfo.InvariantCulture, $"@w{t} * ts_rank(c.tsv, to_tsquery('simple'::regconfig, @t{t}), 1)");
+            factors.Append(CultureInfo.InvariantCulture, $", ts_rank(c.tsv, to_tsquery('simple'::regconfig, @t{t}), 0) / (0.25 + 0.75 * c.token_estimate / @avgdl) AS r{t}");
+            score.Append(CultureInfo.InvariantCulture, $"{(t > 0 ? " + " : "")}@w{t} * r{t}");
+            columns.Append(CultureInfo.InvariantCulture, $", r{t}");
             Add(command, Name("w", t), KeywordCorpusResult.Bm25Idf(rows, termRows[t]));
             Add(command, Name("t", t), terms[t]);
         }
-        var sql = new StringBuilder("SELECT c.id, c.document_id, (").Append(score).Append("""
-            ) AS score
+        var averageLength = await AverageChunkLengthAsync(connection, cancellationToken);
+        Add(command, "avgdl", averageLength);
+        // The inner query (OFFSET 0: not flattened) evaluates each term's factor once per candidate; the outer one weights them.
+        var sql = new StringBuilder("SELECT id, document_id, token_estimate, ").Append(score).Append(" AS score").Append(columns)
+            .Append(" FROM (SELECT c.id, c.document_id, c.token_estimate")
+            .Append(factors).Append("""
+
             FROM kn_chunks c
             JOIN kn_documents d ON d.id = c.document_id
             WHERE c.tsv @@ to_tsquery('simple'::regconfig, @candidates)
             """);
         Add(command, "candidates", string.Join(" | ", candidates.Select(i => terms[i])));
         AppendFilter(sql, command, request.Filter);
-        sql.Append(" ORDER BY score DESC, c.id LIMIT @limit");
+        sql.Append(" OFFSET 0) AS x ORDER BY score DESC, id LIMIT @limit");
         Add(command, "limit", limit);
         command.CommandText = sql.ToString();
-        var results = new List<ChunkScore>();
+        var hits = new List<KeywordTermHit>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
-            results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetDouble(2)));
-        return results;
+        {
+            var weights = new double[terms.Count];
+            for (var t = 0; t < terms.Count; t++) weights[t] = reader.GetDouble(4 + t);
+            hits.Add(new KeywordTermHit(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetDouble(3)), weights) { Length = reader.GetInt32(2) });
+        }
+        return new KeywordCorpusResult(rows, termRows, hits) { TotalLength = averageLength * rows, Normalization = KeywordLengthNormalization.Divide };
     }
 
     /// <summary>Rows of the chunk table above which term frequencies come from the planner statistics instead of an exact count.</summary>
@@ -506,6 +543,22 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
     /// current by autovacuum's ANALYZE): about 0.1 ms per term instead of a scan of every chunk that contains a frequent word.
     /// The estimates are accurate for frequent terms, which matter for the weighting, and rough only for rare ones.
     /// </summary>
+    /// <summary>Average chunk length in tokens (BM25's avgdl), cached until the knowledge changes (generation counter).</summary>
+    private async Task<double> AverageChunkLengthAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
+    {
+        var generation = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
+            "SELECT value FROM kn_meta WHERE key = 'generation'", cancellationToken: cancellationToken)) ?? "";
+        if (averageChunkLength is { } cached && cached.Generation == generation) return cached.Value;
+        var value = Math.Max(1, await connection.ExecuteScalarAsync<double?>(new CommandDefinition(
+            "SELECT avg(token_estimate)::float8 FROM kn_chunks", cancellationToken: cancellationToken)) ?? 1);
+        averageChunkLength = new AverageLength(generation, value);
+        return value;
+    }
+
+    private sealed record AverageLength(string Generation, double Value);
+
+    private AverageLength? averageChunkLength;
+
     private static async Task<(long Rows, long[] TermRows)> EstimateTermRowsAsync(NpgsqlConnection connection, IReadOnlyList<string> terms,
         CancellationToken cancellationToken)
     {
@@ -591,6 +644,9 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
         return terms.Count == 0 ? null : string.Join(" | ", terms);
     }
 
+    /// <summary>Candidate list size of the HNSW scan (<c>hnsw.ef_search</c>, at least the requested limit).</summary>
+    internal static int HnswEfSearch { get; set; } = 400;
+
     public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
     {
         if (request.Filter.ProjectIds.Count == 0 || request.Vector.Length == 0) return [];
@@ -599,7 +655,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IDisposabl
         if (await UseVectorIndexAsync(connection, request.ModelKey, request.Vector.Length, cancellationToken))
         {
             await using var tx = await connection.BeginTransactionAsync(cancellationToken);
-            await TrySetLocalAsync(connection, tx, "hnsw.ef_search", Math.Clamp(Math.Max(100, limit), 1, 1000).ToString(CultureInfo.InvariantCulture), cancellationToken);
+            await TrySetLocalAsync(connection, tx, "hnsw.ef_search", Math.Clamp(Math.Max(HnswEfSearch, limit), 1, 1000).ToString(CultureInfo.InvariantCulture), cancellationToken);
             await TrySetLocalAsync(connection, tx, "hnsw.iterative_scan", "relaxed_order", cancellationToken);
             List<ChunkScore> approximate;
             await using (var command = CreateVectorSearchCommand(connection, tx, request, limit, approximate: true))

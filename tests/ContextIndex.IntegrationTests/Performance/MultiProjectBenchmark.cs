@@ -82,7 +82,7 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
     }
 
     /// <summary>Removes the PostgreSQL project databases the run provisioned.</summary>
-    private static async Task DropPostgresProjectDatabasesAsync(TestEnvironment env)
+    internal static async Task DropPostgresProjectDatabasesAsync(TestEnvironment env)
     {
         using var scope = env.Services.CreateScope();
         var sp = scope.ServiceProvider;
@@ -181,6 +181,22 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
         }
         await sp.GetRequiredService<ContextIndex.Infrastructure.Storage.ProjectStorageSettings>().SaveDefaultsAsync(
             new ContextIndex.Infrastructure.Storage.ProjectStorageDefaults { DefaultProvider = storage }, "benchmark", CancellationToken.None);
+    }
+
+    /// <summary>New projects of <paramref name="env"/> get PostgreSQL project databases on the server of <paramref name="connectionString"/>.</summary>
+    internal static async Task UsePostgresProjectStorageAsync(TestEnvironment env, string connectionString)
+    {
+        using var scope = env.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        var builder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
+        await sp.GetRequiredService<ContextIndex.Infrastructure.Storage.DatabaseConnectorService>().CreateAsync(TestEnvironment.Admin, ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql,
+            new ContextIndex.Infrastructure.Storage.DatabaseConnectorRequest
+            {
+                Host = builder.Host, Port = builder.Port, Username = builder.Username, Password = builder.Password ?? "trust",
+                SslMode = ContextIndex.Infrastructure.Storage.ConnectorSslModes.Prefer,
+            }, CancellationToken.None);
+        await sp.GetRequiredService<ContextIndex.Infrastructure.Storage.ProjectStorageSettings>().SaveDefaultsAsync(
+            new ContextIndex.Infrastructure.Storage.ProjectStorageDefaults { DefaultProvider = "postgresql" }, "test", CancellationToken.None);
     }
 
     private static async Task<double> TimeAsync<T>(TestEnvironment env, Func<IServiceProvider, Task<T>> action)

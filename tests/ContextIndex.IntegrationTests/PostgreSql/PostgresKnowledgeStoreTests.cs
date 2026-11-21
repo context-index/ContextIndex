@@ -462,6 +462,13 @@ public sealed class PostgresKnowledgeStoreTests(PostgresTestDatabase database) :
         Assert.Equal(hits.OrderByDescending(h => h.Score).ThenBy(h => h.ChunkId).Select(h => h.ChunkId), hits.Select(h => h.ChunkId));
         // A query of only frequent words still finds its chunks.
         Assert.Equal(10, (await store.KeywordSearchAsync(new KeywordSearchRequest("the of", Filter(project), 10), Ct)).Count);
+        // The term statistics decompose the score (corpus-wide re-scoring of several PostgreSQL databases relies on it).
+        var detailed = await store.KeywordSearchWithCorpusStatisticsAsync(new KeywordSearchRequest("passport mrz the", Filter(project), 10), Ct);
+        Assert.Equal(3, detailed.TermRows.Count);
+        Assert.True(detailed.Rows >= 31);
+        foreach (var hit in detailed.Hits)
+            Assert.Equal(hit.Hit.Score, hit.TermWeights.Select((w, t) => w * KeywordCorpusResult.Bm25Idf(detailed.Rows, detailed.TermRows[t])).Sum(), 1e-9);
+        Assert.Equal(target, detailed.Hits[0].Hit.DocumentId);
     }
 
 

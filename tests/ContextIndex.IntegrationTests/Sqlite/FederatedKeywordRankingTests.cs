@@ -40,15 +40,16 @@ public sealed class FederatedKeywordRankingTests : IAsyncLifetime
         return store;
     }
 
-    /// <summary>Chunks of exactly eight tokens: every database has the same average chunk length, so corpus-wide BM25 is exact.</summary>
+    /// <summary>Short chunks (5–7 tokens) that all contain the query terms: the small database's average length differs from the large one's.</summary>
     private static List<string> SmallCorpus() =>
-        Enumerable.Range(0, 6).Select(i => $"inventory reorder level {Filler[i]} {Filler[i + 1]} {Filler[i + 2]} {Filler[i + 3]} {Filler[i + 4]}").ToList();
+        Enumerable.Range(0, 6).Select(i => $"inventory reorder level {string.Join(' ', Filler.Skip(i).Take(2 + i % 3))}").ToList();
 
+    /// <summary>300 chunks of 8–12 tokens; three of them contain "inventory" once.</summary>
     private static List<string> LargeCorpus()
     {
         var random = new Random(7);
-        var texts = Enumerable.Range(0, 300).Select(_ => string.Join(' ', Enumerable.Range(0, 8).Select(_ => Filler[random.Next(Filler.Length)]))).ToList();
-        for (var i = 0; i < 3; i++) texts[i * 50] = $"inventory {Filler[i]} {Filler[i + 1]} {Filler[i + 2]} {Filler[i + 3]} {Filler[i + 4]} {Filler[i + 5]} {Filler[i + 6]}";
+        var texts = Enumerable.Range(0, 300).Select(_ => string.Join(' ', Enumerable.Range(0, 8 + random.Next(5)).Select(_ => Filler[random.Next(Filler.Length)]))).ToList();
+        for (var i = 0; i < 3; i++) texts[i * 50] = $"inventory {string.Join(' ', Filler.Skip(i).Take(7 + i))}";
         return texts;
     }
 
@@ -90,6 +91,9 @@ public sealed class FederatedKeywordRankingTests : IAsyncLifetime
         var largeResult = await large.KeywordSearchWithCorpusStatisticsAsync(new KeywordSearchRequest(query, new KnowledgeFilter { ProjectIds = ["large"] }, 20), Ct);
         Assert.Equal(6, smallResult.Rows);
         Assert.Equal(300, largeResult.Rows);
+        Assert.Equal(KeywordLengthNormalization.Bm25, smallResult.Normalization);
+        Assert.Equal(SmallCorpus().Sum(t => t.Split(' ').Length), smallResult.TotalLength);
+        Assert.All(smallResult.Hits, h => Assert.InRange(h.Length, 5, 7));
         Assert.Equal([6L, 6, 6], smallResult.TermRows);
         Assert.Equal(3, largeResult.TermRows[0]);
         // The term statistics decompose the database's own BM25 exactly.
@@ -105,7 +109,7 @@ public sealed class FederatedKeywordRankingTests : IAsyncLifetime
         var raw = KnowledgeStoreRouter.Merge([("sqlite", smallResult.Hits.Select(h => h.Hit).ToList()), ("sqlite", Offset(largeResult.Hits.Select(h => h.Hit)))], 20);
         Assert.StartsWith("inventory alpha", (await TextsAsync(large, [Unoffset(raw[0])])).Single());
 
-        // After: corpus-wide IDF, the same order and scores as one index over both corpora.
+        // After: corpus-wide IDF and average length, the same order and scores as one index over both corpora.
         var rescored = KnowledgeStoreRouter.RescoreWithCorpusStatistics([smallResult, largeResult]);
         var merged = KnowledgeStoreRouter.Merge([("sqlite", rescored[0]), ("sqlite", Offset(rescored[1]))], 20);
         var mergedTexts = new List<string>();
@@ -129,11 +133,45 @@ public sealed class FederatedKeywordRankingTests : IAsyncLifetime
         Assert.Empty(KnowledgeStoreRouter.RescoreWithCorpusStatistics([]));
     }
 
-    /// <summary>Through the search service: two projects, each in its own SQLite database, searched together.</summary>
     [Fact]
-    public async Task Cross_project_keyword_search_ranks_the_small_projects_full_matches_first()
+    public void Length_renormalization_recovers_the_term_frequency_and_varints_decode()
     {
+        // BM25 factor of tf = 3 in a 20-token chunk at average 10, re-normalized to average 40 = the factor computed with 40.
+        static double Factor(double tf, double length, double average) =>
+            tf * (KeywordCorpusResult.Bm25K1 + 1) / (tf + KeywordCorpusResult.Bm25K1 * (1 - KeywordCorpusResult.Bm25B + KeywordCorpusResult.Bm25B * length / average));
+        Assert.Equal(Factor(3, 20, 40), KeywordCorpusResult.Renormalize(KeywordLengthNormalization.Bm25, Factor(3, 20, 10), 20, 10, 40), 1e-12);
+        Assert.Equal(0.5 * (0.25 + 0.75 * 2) / (0.25 + 0.75 * 0.5), KeywordCorpusResult.Renormalize(KeywordLengthNormalization.Divide, 0.5, 20, 10, 40), 1e-12);
+        Assert.Equal(0.7, KeywordCorpusResult.Renormalize(KeywordLengthNormalization.None, 0.7, 20, 10, 40));
+        Assert.Equal(0.7, KeywordCorpusResult.Renormalize(KeywordLengthNormalization.Bm25, 0.7, 0, 10, 40));
+        Assert.Equal((300UL, 2), SqliteKnowledgeStore.ReadVarint([0x82, 0x2C], 0));
+        Assert.Equal((5UL, 2), SqliteKnowledgeStore.ReadVarint([0x7F, 0x05], 1));
+        Assert.Equal((ulong.MaxValue, 9), SqliteKnowledgeStore.ReadVarint([0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF], 0));
+    }
+
+    /// <summary>
+    /// Through the search service: two projects, each in its own database (SQLite, or PostgreSQL when CONTEXTINDEX_TEST_POSTGRES
+    /// is set: its IDF-weighted ranking depends on per-database statistics as well), searched together.
+    /// </summary>
+    [Theory]
+    [InlineData("sqlite")]
+    [InlineData("postgresql")]
+    public async Task Cross_project_keyword_search_ranks_the_small_projects_full_matches_first(string storage)
+    {
+        if (storage == "postgresql") Assert.SkipWhen(!PostgreSql.PostgresTestDatabase.IsConfigured, PostgreSql.PostgresTestDatabase.SkipReason);
         await using var env = await TestEnvironment.CreateAsync();
+        if (storage == "postgresql") await Performance.MultiProjectBenchmark.UsePostgresProjectStorageAsync(env, PostgreSql.PostgresTestDatabase.ServerConnectionString!);
+        try
+        {
+            await SearchSmallAndLargeAsync(env, storage);
+        }
+        finally
+        {
+            if (storage == "postgresql") await Performance.MultiProjectBenchmark.DropPostgresProjectDatabasesAsync(env);
+        }
+    }
+
+    private static async Task SearchSmallAndLargeAsync(TestEnvironment env, string storage)
+    {
         var smallFolder = Path.Combine(env.Root, "sources", "small");
         var largeFolder = Path.Combine(env.Root, "sources", "large");
         Directory.CreateDirectory(smallFolder);
@@ -149,7 +187,7 @@ public sealed class FederatedKeywordRankingTests : IAsyncLifetime
 
         var result = await env.WithScopeAsync(sp => sp.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
             new SearchRequest { Query = "inventory reorder level", Mode = SearchModes.Keyword, Projects = ["small", "large"], PageSize = 10 }, CancellationToken.None));
-        Assert.Equal(["sqlite"], result.Results.Select(r => r.Storage).Distinct());
+        Assert.Equal([storage], result.Results.Select(r => r.Storage).Distinct());
         Assert.All(result.Results.Take(6), r => Assert.Equal("small", r.ProjectId));
         Assert.Contains(result.Results, r => r.ProjectId == "large");
     }

@@ -103,6 +103,40 @@ public sealed record KeywordCorpusResult(long Rows, IReadOnlyList<long> TermRows
 {
     public static KeywordCorpusResult Empty { get; } = new(0, [], []);
 
+    /// <summary>Total length (tokens) of all rows: with the hits' lengths, the re-scoring can use the corpus-wide average length (0: unknown).</summary>
+    public double TotalLength { get; init; }
+
+    /// <summary>How the term weights depend on the length of the chunk relative to the database's average length.</summary>
+    public KeywordLengthNormalization Normalization { get; init; }
+
+    /// <summary>BM25 parameters of SQLite FTS5's bm25() (fts5_aux.c).</summary>
+    public const double Bm25K1 = 1.2, Bm25B = 0.75;
+
+    /// <summary>
+    /// A term weight computed with the database's average length <paramref name="localAverage"/>, re-normalized to
+    /// <paramref name="globalAverage"/> (corpus-wide), for a chunk of <paramref name="length"/> tokens.
+    /// </summary>
+    public static double Renormalize(KeywordLengthNormalization normalization, double weight, double length, double localAverage, double globalAverage)
+    {
+        if (weight <= 0 || length <= 0 || localAverage <= 0 || globalAverage <= 0) return weight;
+        switch (normalization)
+        {
+            case KeywordLengthNormalization.Bm25:
+            {
+                // weight = f (k1 + 1) / (f + k1 L): recover the term frequency f with the local L, then apply the global one.
+                var local = 1 - Bm25B + Bm25B * length / localAverage;
+                var global = 1 - Bm25B + Bm25B * length / globalAverage;
+                if (weight >= Bm25K1 + 1) return weight;
+                var frequency = weight * Bm25K1 * local / (Bm25K1 + 1 - weight);
+                return frequency * (Bm25K1 + 1) / (frequency + Bm25K1 * global);
+            }
+            case KeywordLengthNormalization.Divide:
+                return weight * (1 - Bm25B + Bm25B * length / localAverage) / (1 - Bm25B + Bm25B * length / globalAverage);
+            default:
+                return weight;
+        }
+    }
+
     /// <summary>The BM25 inverse document frequency of SQLite FTS5 (fts5_aux.c): <c>ln((N − n + 0.5) / (n + 0.5))</c>, at least 1e-6.</summary>
     public static double Bm25Idf(long rows, long termRows)
     {
@@ -113,7 +147,22 @@ public sealed record KeywordCorpusResult(long Rows, IReadOnlyList<long> TermRows
 
 /// <param name="Hit">The hit with the database's own BM25 score.</param>
 /// <param name="TermWeights">Per query term: the BM25 term-frequency factor of the hit (0 when the chunk does not contain the term).</param>
-public sealed record KeywordTermHit(ChunkScore Hit, IReadOnlyList<double> TermWeights);
+public sealed record KeywordTermHit(ChunkScore Hit, IReadOnlyList<double> TermWeights)
+{
+    /// <summary>Length of the chunk in tokens (0: unknown).</summary>
+    public double Length { get; init; }
+}
+
+/// <summary>Length normalization of keyword term weights (<see cref="KeywordCorpusResult.Renormalize"/>).</summary>
+public enum KeywordLengthNormalization
+{
+    /// <summary>Unknown or none: weights are used as returned.</summary>
+    None,
+    /// <summary>BM25: <c>f (k1 + 1) / (f + k1 (1 − b + b · length / average))</c> (SQLite FTS5).</summary>
+    Bm25,
+    /// <summary>Divided by <c>1 − b + b · length / average</c> (PostgreSQL).</summary>
+    Divide,
+}
 
 public sealed record DocumentRecord
 {

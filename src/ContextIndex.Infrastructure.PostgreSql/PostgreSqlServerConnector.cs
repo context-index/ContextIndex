@@ -439,16 +439,37 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         await drop.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Sizes of project databases (dashboard, project page, system monitor). Each query opens an unpooled connection to the
+    /// maintenance database (tens of milliseconds, more with TLS), so measured sizes are reused for <see cref="DatabaseSizeMaxAge"/>.
+    /// </summary>
     public async Task<IReadOnlyDictionary<string, long>> GetDatabaseSizesAsync(ConnectorSettings settings, IReadOnlyCollection<string> databaseNames,
         CancellationToken cancellationToken)
     {
         if (databaseNames.Count == 0) return new Dictionary<string, long>();
+        var server = settings.Host + ":" + settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/";
+        var now = Environment.TickCount64;
+        var cached = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var name in databaseNames)
+        {
+            if (!databaseSizes.TryGetValue(server + name, out var entry) || now - entry.At > (long)DatabaseSizeMaxAge.TotalMilliseconds) break;
+            cached[name] = entry.Size;
+        }
+        if (cached.Count == databaseNames.Count) return cached;
         await using var admin = await OpenAsync(Build(settings, settings.MaintenanceDatabase, runtime: false, pooling: false), settings, cancellationToken);
         var rows = await admin.QueryAsync<(string Name, long Size)>(new CommandDefinition(
             "SELECT datname, pg_database_size(datname) FROM pg_database WHERE datname = ANY(@names)",
             new { names = databaseNames.ToArray() }, cancellationToken: cancellationToken));
-        return rows.ToDictionary(r => r.Name, r => r.Size, StringComparer.Ordinal);
+        var sizes = rows.ToDictionary(r => r.Name, r => r.Size, StringComparer.Ordinal);
+        if (databaseSizes.Count > 4096) databaseSizes.Clear();
+        foreach (var (name, size) in sizes) databaseSizes[server + name] = (Environment.TickCount64, size);
+        return sizes;
     }
+
+    /// <summary>How long a measured database size is reused.</summary>
+    internal static readonly TimeSpan DatabaseSizeMaxAge = TimeSpan.FromSeconds(30);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long At, long Size)> databaseSizes = new(StringComparer.Ordinal);
 
     internal static string QuoteIdentifier(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }

@@ -58,6 +58,49 @@ public sealed class RetrievalQualityTests
 }
 
 /// <summary>
+/// The retrieval-quality evaluation with the projects in PostgreSQL + pgvector project databases (measurement against the SQLite
+/// baseline: keyword ranking and approximate HNSW vector search differ by engine). Opt-in: <c>CONTEXTINDEX_TEST_EVAL_POSTGRES=1</c>
+/// plus the variables of <see cref="RetrievalQualityTests"/> and <c>CONTEXTINDEX_TEST_POSTGRES</c>; the per-query report goes to
+/// <c>CONTEXTINDEX_TEST_EVAL_REPORT</c> when set.
+/// </summary>
+public sealed class PostgresRetrievalQualityTests
+{
+    [Fact]
+    public async Task Recall_and_MRR_on_PostgreSQL_stay_close_to_the_SQLite_baseline()
+    {
+        var modelDir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        var efcore = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EFCORE_DIR");
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_POSTGRES") != "1" || modelDir is null,
+            "Set CONTEXTINDEX_TEST_EVAL_POSTGRES=1 and CONTEXTINDEX_TEST_MODEL_DIR to measure retrieval quality on PostgreSQL.");
+        Assert.SkipWhen(!PostgreSql.PostgresTestDatabase.IsConfigured, PostgreSql.PostgresTestDatabase.SkipReason);
+        RetrievalEvaluation.RequireEfCore(efcore);
+
+        var result = await RetrievalEvaluation.RunAsync(efcore!, Path.GetDirectoryName(modelDir!)!, profile => profile.Model = Path.GetFileName(modelDir!),
+            throughputSample: 0, postgres: true);
+        foreach (var line in result.Lines) TestContext.Current.SendDiagnosticMessage("postgresql: " + line);
+        var reportPath = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EVAL_REPORT");
+        if (!string.IsNullOrWhiteSpace(reportPath))
+            await File.WriteAllTextAsync(reportPath, JsonSerializer.Serialize(new { storage = "postgresql", summary = result.Lines, result.Measured, result.Report }, RetrievalEvaluation.Json),
+                TestContext.Current.CancellationToken);
+        var data = Path.Combine(AppContext.BaseDirectory, "TestData", "retrieval-eval");
+        var baseline = JsonSerializer.Deserialize<Dictionary<string, RetrievalEvaluation.Metrics>>(File.ReadAllText(Path.Combine(data, "baseline.json")), RetrievalEvaluation.Json)!;
+        foreach (var (mode, expected) in baseline)
+        {
+            var actual = result.Measured[mode];
+            Assert.True(actual.Recall >= expected.Recall - PostgresRecallTolerance && actual.Mrr >= expected.Mrr - PostgresMrrTolerance,
+                $"{mode} on PostgreSQL: Recall@10 {actual.Recall:P2} / MRR@10 {actual.Mrr:0.0000} vs SQLite baseline {expected.Recall:P2} / {expected.Mrr:0.0000}.\n{string.Join('\n', result.Lines)}");
+        }
+    }
+
+    /// <summary>
+    /// PostgreSQL ranks keywords with IDF-weighted ts_rank (an approximation of FTS5's BM25) and searches vectors with HNSW. Measured
+    /// on this set: semantic equal to SQLite (Recall@10 91.9 %, MRR@10 0.68), hybrid Recall@10 94.6 % / MRR@10 0.63 against 95.5 % /
+    /// 0.69 on SQLite (docs/DATABASE.md). The bounds keep that gap from growing (ts_rank_cd over all terms scored hybrid far lower).
+    /// </summary>
+    private const double PostgresRecallTolerance = 0.03, PostgresMrrTolerance = 0.07;
+}
+
+/// <summary>
 /// Compares catalog models on the retrieval-quality evaluation set (same corpus and queries as <see cref="RetrievalQualityTests"/>):
 /// Recall@10 / MRR@10 in semantic and hybrid mode, per query language and for code and documentation targets, and the
 /// passage throughput of the built-in ONNX provider on a fixed sample of 2,000 corpus chunks (CPU). Each model runs with its
@@ -154,7 +197,8 @@ internal static class RetrievalEvaluation
     /// <param name="modelsDirectory">Folder with one sub-folder per model.</param>
     /// <param name="configure">Adjusts the default profile (model, prefixes, dimensions).</param>
     /// <param name="throughputSample">Chunks of the corpus embedded again to measure passage throughput (0: skip).</param>
-    public static async Task<Result> RunAsync(string efcore, string modelsDirectory, Action<EmbeddingProfile> configure, int throughputSample)
+    /// <param name="postgres">Store the projects in PostgreSQL project databases (CONTEXTINDEX_TEST_POSTGRES) instead of SQLite.</param>
+    public static async Task<Result> RunAsync(string efcore, string modelsDirectory, Action<EmbeddingProfile> configure, int throughputSample, bool postgres = false)
     {
         var data = Path.Combine(AppContext.BaseDirectory, "TestData", "retrieval-eval");
         var queries = JsonSerializer.Deserialize<List<EvalQuery>>(File.ReadAllText(Path.Combine(data, "queries.json")), Json)!;
@@ -171,7 +215,19 @@ internal static class RetrievalEvaluation
             await profiles.SaveAsync(profile);
             return 0;
         });
+        if (postgres) await Performance.MultiProjectBenchmark.UsePostgresProjectStorageAsync(env, PostgreSql.PostgresTestDatabase.ServerConnectionString!);
+        try
+        {
+            return await EvaluateAsync(env, efcore, queries, throughputSample);
+        }
+        finally
+        {
+            if (postgres) await Performance.MultiProjectBenchmark.DropPostgresProjectDatabasesAsync(env);
+        }
+    }
 
+    private static async Task<Result> EvaluateAsync(TestEnvironment env, string efcore, List<EvalQuery> queries, int throughputSample)
+    {
         var sources = Path.Combine(env.Root, "sources");
         var efcoreCopy = CopyEfCoreSubset(efcore, Path.Combine(sources, "efcore"));
         var multi = Path.Combine(sources, "multi");
