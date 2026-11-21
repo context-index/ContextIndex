@@ -1,100 +1,216 @@
-name: Release
+name: Release pipeline
 
-# Builds, verifies and - only when explicitly enabled - publishes a release for an approved tag vX.Y.Z[-PRERELEASE]
-# (docs/RELEASING.md). Pushes to branches and pull requests never trigger this workflow.
+# Staged release pipeline (docs/RELEASING.md). Three stages, each a GitHub environment:
+#   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID, plugin SDK
+#               package, SBOMs, multi-arch image (built as an OCI archive, scanned, not pushed). A promotion verifies the beta instead.
+#   prerelease  required reviewers: tag vX.Y.Z-PRE on the tested commit, GitHub prerelease with the tested artifacts, image tag
+#               X.Y.Z-PRE (never latest), provenance attestations, cosign signature.
+#   release     required reviewers, a separate "promote" run: tag vX.Y.Z on the SAME commit as the beta, stable GitHub release with the
+#               beta's assets and X.Y.Z / X.Y / latest image tags on the beta's image digest. Nothing is rebuilt.
 #
-# Publication requires ALL of:
-#   1. a tag push (or a manual run with publish=true),
-#   2. the repository variable RELEASE_PUBLISHING_ENABLED=true (set by a repository administrator),
-#   3. an approval in the protected "release" environment (required reviewers configured in the repository settings).
-# Otherwise the run is a dry run: everything is built, scanned and verified, nothing is pushed or released.
+# Primary start: Actions -> "Release pipeline" -> Run workflow (branch main or release/X.Y). Secondary: a maintainer pushes a prerelease
+# tag vX.Y.Z-PRE. Stable tags never start this workflow; they are created by the promotion. Branch pushes and pull requests never
+# start it (scripts/ci/check-workflows.py enforces this).
+#
+# Publishing requires ALL of: no dry run, the repository variable RELEASE_PUBLISHING_ENABLED=true, and an approval in the protected
+# environment of the stage. Otherwise the run ends after the test stage and nothing is tagged, pushed or released.
+run-name: >-
+  ${{ inputs.action == 'promote' && format('Promote {0} to stable', inputs.version) || format('Prerelease {0}', inputs.version || github.ref_name) }}${{ inputs.dry_run && ' (dry run)' || '' }}
+
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Existing release tag to build (vX.Y.Z or vX.Y.Z-rc.N)"
+      action:
+        description: "prerelease = test, then publish a beta/RC of the selected branch; promote = publish an existing beta as stable"
+        required: true
+        type: choice
+        options: [prerelease, promote]
+        default: prerelease
+      version:
+        description: "prerelease: the version, e.g. 0.9.0-beta.2; promote: the beta tag, e.g. v0.9.0-beta.2"
         required: true
         type: string
-      publish:
-        description: "Publish after approval (otherwise a dry run)"
+      commit:
+        description: "prerelease only (optional): commit SHA on the selected branch; default: the branch head"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Dry run: run the test stage only; nothing is tagged or published"
         required: false
         type: boolean
         default: false
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+-*"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ inputs.action || 'prerelease' }}-${{ inputs.version || github.ref_name }}
   cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   SYFT_VERSION: v1.57.2
+  GH_REPO: ${{ github.repository }} # the repository of every gh call
+
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a failing command in a pipe fails the step
 
 jobs:
-  prepare:
-    name: Validate tag, version and release notes
+  # ---------------------------------------------------------------- stage: test ----------------------------------------------------------------
+  plan:
+    name: "Test · plan: version, commit, branch, release notes"
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The environment's deployment rules (main, release/*, v*) stop runs from any other branch before anything is built.
+    environment:
+      name: test
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
-      version: ${{ steps.tag.outputs.version }}
-      prerelease: ${{ steps.tag.outputs.prerelease }}
-      commit: ${{ steps.tag.outputs.commit }}
-      timestamp: ${{ steps.tag.outputs.timestamp }}
-      image: ${{ steps.tag.outputs.image }}
-      publish: ${{ steps.tag.outputs.publish }}
+      action: ${{ steps.plan.outputs.action }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      commit: ${{ steps.plan.outputs.commit }}
+      branch: ${{ steps.plan.outputs.branch }}
+      tag_state: ${{ steps.plan.outputs.tag_state }}
+      beta_tag: ${{ steps.plan.outputs.beta_tag }}
+      beta_version: ${{ steps.plan.outputs.beta_version }}
+      latest: ${{ steps.plan.outputs.latest }}
+      minor_latest: ${{ steps.plan.outputs.minor_latest }}
+      minor: ${{ steps.plan.outputs.minor }}
+      timestamp: ${{ steps.facts.outputs.timestamp }}
+      image: ${{ steps.facts.outputs.image }}
+      publish: ${{ steps.facts.outputs.publish }}
+      beta_published: ${{ steps.facts.outputs.beta_published }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.tag || github.ref }}
-          fetch-depth: 0
+          fetch-depth: 0 # all branches and tags: the plan checks ancestry and existing tags
           persist-credentials: false
-      - name: Validate the tag
-        id: tag
+      - name: Plan the release (scripts/release/plan.sh)
+        id: plan
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
-          REQUESTED_PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+          ACTION: ${{ inputs.action || 'prerelease' }}
+          REQUEST: ${{ inputs.version || github.ref_name }}
+          BRANCH: ${{ github.ref_type == 'branch' && github.ref_name || '' }}
+          COMMIT: ${{ inputs.commit || github.sha }}
+        run: |
+          scripts/release/plan.sh "$ACTION" "$REQUEST" "$BRANCH" "$COMMIT" | tee plan.env
+          cat plan.env >> "$GITHUB_OUTPUT"
+      - name: Build facts, publishing decision, state of the GitHub releases
+        id: facts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ steps.plan.outputs.action }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          BETA_TAG: ${{ steps.plan.outputs.beta_tag }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+          CORE_VERSION: ${{ steps.plan.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
           PUBLISHING_ENABLED: ${{ vars.RELEASE_PUBLISHING_ENABLED }}
         run: |
-          scripts/release/validate-tag.sh "$TAG" | tee -a "$GITHUB_OUTPUT"
-          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "::error::Tag $TAG does not exist"; exit 1; }
-          COMMIT=$(git rev-list -n 1 "$TAG")
-          # Only commits that are on main are released (tags on other branches are refused).
-          git merge-base --is-ancestor "$COMMIT" origin/main || { echo "::error::$TAG ($COMMIT) is not on main"; exit 1; }
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
-          # Commit time of the tag (UTC): reproducible build timestamp.
-          echo "timestamp=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ "$COMMIT")" >> "$GITHUB_OUTPUT"
-          # GHCR names must be lower case; the owner comes from the GitHub context (no hard-coded account).
-          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/contextindex" >> "$GITHUB_OUTPUT"
-          if [ "$REQUESTED_PUBLISH" = "true" ] && [ "$PUBLISHING_ENABLED" = "true" ]; then PUBLISH=true; else PUBLISH=false; fi
-          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-          [ "$PUBLISH" = "true" ] || echo "::notice::Dry run: publishing needs a tag push (or publish=true) and RELEASE_PUBLISHING_ENABLED=true."
-      - name: Release notes from CHANGELOG.md
-        run: scripts/release/changelog-notes.sh "${{ steps.tag.outputs.version }}" > release-notes.md
+          release_state() { gh release view "$1" --json isDraft,isPrerelease --jq 'if .isDraft then "draft" elif .isPrerelease then "prerelease" else "stable" end' 2>/dev/null || echo none; }
+          if [ "$DRY_RUN" != "true" ] && [ "$PUBLISHING_ENABLED" = "true" ]; then PUBLISH=true; else PUBLISH=false; fi
+          # Commit time (UTC): reproducible build timestamp.
+          TIMESTAMP=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ "$COMMIT")
+          {
+            echo "timestamp=$TIMESTAMP"
+            # GHCR names must be lower case; the owner comes from the GitHub context (no hard-coded account).
+            echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/contextindex"
+            echo "publish=$PUBLISH"
+          } >> "$GITHUB_OUTPUT"
+          case "$(release_state "$TAG")" in
+            prerelease|stable) echo "::error::The GitHub release $TAG is published already"; exit 1 ;;
+          esac
+          if [ "$ACTION" = "promote" ]; then
+            BETA_STATE=$(release_state "$BETA_TAG")
+            if [ "$BETA_STATE" = "prerelease" ]; then
+              echo "beta_published=true" >> "$GITHUB_OUTPUT"
+            elif [ "$PUBLISH" = "true" ]; then
+              echo "::error::$BETA_TAG has no published GitHub prerelease ($BETA_STATE); only a published beta can be promoted"; exit 1
+            else
+              echo "beta_published=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::$BETA_TAG has no published GitHub prerelease ($BETA_STATE); the dry run checks the plan only."
+            fi
+          else
+            PREFIX=$(git show "$COMMIT:Directory.Build.props" | sed -n 's:.*<ContextIndexVersionPrefix>\(.*\)</ContextIndexVersionPrefix>.*:\1:p' | head -n 1)
+            [ "$PREFIX" = "${CORE_VERSION%%-*}" ] || echo "::warning::ContextIndexVersionPrefix is '$PREFIX' at $COMMIT; development builds of this line should be ${CORE_VERSION%%-*} (docs/VERSIONING.md)."
+          fi
+          [ "$PUBLISH" = "true" ] || echo "::notice::Dry run: publishing needs dry_run unchecked and the repository variable RELEASE_PUBLISHING_ENABLED=true."
+      - name: Release notes from CHANGELOG.md (highlights first)
+        env:
+          ACTION: ${{ steps.plan.outputs.action }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          BETA_VERSION: ${{ steps.plan.outputs.beta_version }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          # A prerelease publishes the section of its version from the CHANGELOG.md of the released commit (the one compiled into the app).
+          git show "$COMMIT:CHANGELOG.md" > changelog-commit.md
+          if [ "$ACTION" = "prerelease" ]; then
+            scripts/release/changelog-notes.sh "$VERSION" changelog-commit.md > release-notes.md
+          else
+            # A promotion keeps the commit, so its notes are the "## [X.Y.Z]" section of the branch head (added by a pull request after the
+            # beta, it may summarize the betas) or, without one, the beta's own section.
+            git show "origin/$BRANCH:CHANGELOG.md" > changelog-branch.md
+            if scripts/release/changelog-notes.sh "$VERSION" changelog-branch.md > release-notes.md 2>notes-error.txt; then
+              echo "Release notes: section [$VERSION] of CHANGELOG.md on $BRANCH."
+            elif grep -q 'must be its first section' notes-error.txt; then
+              cat notes-error.txt >&2; exit 1
+            else
+              echo "::notice::CHANGELOG.md on $BRANCH has no [$VERSION] section; the stable release uses the notes of $BETA_VERSION."
+              scripts/release/changelog-notes.sh "$BETA_VERSION" changelog-commit.md > release-notes.md
+            fi
+          fi
+      - name: Summary
+        env:
+          ACTION: ${{ steps.plan.outputs.action }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          BETA_TAG: ${{ steps.plan.outputs.beta_tag }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+          TAG_STATE: ${{ steps.plan.outputs.tag_state }}
+          PUBLISH: ${{ steps.facts.outputs.publish }}
+        run: |
+          {
+            echo "## Release plan"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Action | \`$ACTION\` |"
+            echo "| Tag | \`$TAG\` ($TAG_STATE) |"
+            [ -z "$BETA_TAG" ] || echo "| Promoted beta | \`$BETA_TAG\` |"
+            echo "| Commit | \`$COMMIT\` on \`$BRANCH\` |"
+            echo "| Publishing | $([ "$PUBLISH" = "true" ] && echo "after approval in the \`$([ "$ACTION" = "promote" ] && echo release || echo prerelease)\` environment" || echo "**dry run** - nothing is published") |"
+            echo
+            echo "### Release notes"
+            echo
+            cat release-notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-notes
           path: release-notes.md
-          retention-days: 14
+          retention-days: 30
 
   ci:
-    name: CI (release gate)
-    needs: prepare
+    name: "Test · CI on the release commit"
+    needs: plan
+    if: needs.plan.outputs.action == 'prerelease'
     uses: ./.github/workflows/ci.yml
     with:
-      ref: ${{ needs.prepare.outputs.tag }}
+      ref: ${{ needs.plan.outputs.commit }}
     permissions:
       contents: read
 
   archives:
-    name: Archive ${{ matrix.rid }}
-    needs: prepare
+    name: "Test · archive ${{ matrix.rid }}"
+    needs: plan
+    if: needs.plan.outputs.action == 'prerelease'
     strategy:
       fail-fast: true
       matrix:
@@ -109,53 +225,63 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.plan.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "10.0.x"
-      - name: Build the self-contained archive (checks that the binaries report the tag version)
+      - name: Build the self-contained archive (checks that the binaries report the release version)
         shell: bash
-        run: >-
-          scripts/release/build-artifact.sh "${{ needs.prepare.outputs.version }}" "${{ matrix.rid }}" dist
-          "${{ needs.prepare.outputs.commit }}" "${{ needs.prepare.outputs.timestamp }}" "$GITHUB_REPOSITORY"
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          RID: ${{ matrix.rid }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
+        run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$COMMIT" "$TIMESTAMP" "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: archive-${{ matrix.rid }}
           path: dist/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   sdk-package:
-    name: Plugin SDK package (attached to the release, never pushed to a feed)
-    needs: prepare
+    name: "Test · plugin SDK package (attached to the release, never pushed to a feed)"
+    needs: plan
+    if: needs.plan.outputs.action == 'prerelease'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.plan.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "10.0.x"
       - name: Pack
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
         run: >-
           dotnet pack src/ContextIndex.Plugins.Sdk -c Release -o dist
-          -p:ContextIndexReleaseVersion="${{ needs.prepare.outputs.version }}" -p:SourceRevisionId="${{ needs.prepare.outputs.commit }}"
-          -p:ContextIndexBuildTimestamp="${{ needs.prepare.outputs.timestamp }}" -p:ContinuousIntegrationBuild=true
-      - name: Package version equals the tag
-        run: test -f "dist/ContextIndex.Plugins.Sdk.${{ needs.prepare.outputs.version }}.nupkg"
+          -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"
+          -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContinuousIntegrationBuild=true
+      - name: Package version equals the release version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: test -f "dist/ContextIndex.Plugins.Sdk.$VERSION.nupkg"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: archive-sdk
           path: dist/*.nupkg
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   sbom:
-    name: SBOMs of the archives
-    needs: [prepare, archives, sdk-package]
+    name: "Test · SBOMs of the archives"
+    needs: [plan, archives, sdk-package]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -169,6 +295,9 @@ jobs:
         with:
           syft-version: ${{ env.SYFT_VERSION }}
       - name: SPDX SBOM per archive and package
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           mkdir -p sboms extract
           for file in dist/*; do
@@ -179,8 +308,7 @@ jobs:
               *.tar.gz) tar -xzf "$file" -C extract ;;
               *) continue ;;
             esac
-            "${{ steps.syft.outputs.cmd }}" scan "dir:extract" --source-name "$name" --source-version "${{ needs.prepare.outputs.version }}" \
-              -o "spdx-json=sboms/$name.spdx.json" -q
+            "$SYFT" scan "dir:extract" --source-name "$name" --source-version "$VERSION" -o "spdx-json=sboms/$name.spdx.json" -q
           done
           ls -la sboms
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -188,38 +316,77 @@ jobs:
           name: sboms
           path: sboms/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   image:
-    name: Container image (build, scan)
-    needs: prepare
+    name: "Test · container image (multi-arch OCI archive, checks, vulnerability scan)"
+    needs: plan
+    if: needs.plan.outputs.action == 'prerelease'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.plan.outputs.commit }}
           persist-credentials: false
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build linux/amd64 for the scan
+      - name: Folder of the OCI archive
+        run: mkdir -p "$RUNNER_TEMP/image"
+      - name: OCI labels and annotations
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ needs.plan.outputs.image }}
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=${{ needs.plan.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=ContextIndex
+            org.opencontainers.image.description=Project knowledge, ready for your AI agents.
+            org.opencontainers.image.licenses=LicenseRef-ContextIndex-SAL-1.0
+            org.opencontainers.image.version=${{ needs.plan.outputs.version }}
+            org.opencontainers.image.revision=${{ needs.plan.outputs.commit }}
+            org.opencontainers.image.created=${{ needs.plan.outputs.timestamp }}
+      - name: Build linux/amd64 + linux/arm64 into an OCI archive (BuildKit SBOM and provenance attached; not pushed)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: docker/Dockerfile
-          platforms: linux/amd64
-          load: true
-          tags: contextindex:scan
+          platforms: linux/amd64,linux/arm64
+          outputs: type=oci,dest=${{ runner.temp }}/image/image.oci.tar
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          sbom: true
+          provenance: mode=max
           build-args: |
-            CONTEXTINDEX_RELEASE_VERSION=${{ needs.prepare.outputs.version }}
-            CONTEXTINDEX_COMMIT=${{ needs.prepare.outputs.commit }}
-            CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.prepare.outputs.timestamp }}
+            CONTEXTINDEX_RELEASE_VERSION=${{ needs.plan.outputs.version }}
+            CONTEXTINDEX_COMMIT=${{ needs.plan.outputs.commit }}
+            CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.plan.outputs.timestamp }}
             CONTEXTINDEX_REPOSITORY=${{ github.repository }}
           cache-from: type=gha,scope=release-image
           cache-to: type=gha,mode=max,scope=release-image
-      - name: Image reports the tag version and runs as non-root
+      - name: Install skopeo (when the runner image lacks it)
+        run: command -v skopeo >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q skopeo; }
+      - name: Digest of the tested image index (the prerelease pushes exactly this)
+        id: digest
         run: |
-          test "$(docker run --rm --entrypoint contextindex contextindex:scan --version)" = "${{ needs.prepare.outputs.version }}"
+          DIGEST=$(scripts/release/push-image.sh digest "oci-archive:$RUNNER_TEMP/image/image.oci.tar")
+          echo "digest=$DIGEST" | tee -a "$GITHUB_OUTPUT"
+      - name: Load linux/amd64 of that archive for the checks and the scan
+        run: |
+          skopeo copy --override-os linux --override-arch amd64 "oci-archive:$RUNNER_TEMP/image/image.oci.tar" "docker-archive:$RUNNER_TEMP/amd64.tar:contextindex:scan"
+          docker load -i "$RUNNER_TEMP/amd64.tar"
+          rm "$RUNNER_TEMP/amd64.tar"
+      - name: Image reports the release version and runs as non-root
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          test "$(docker run --rm --entrypoint contextindex contextindex:scan --version)" = "$VERSION"
           test "$(docker run --rm --entrypoint id contextindex:scan -u)" != "0"
       - name: Vulnerability scan (fails on fixable High/Critical findings)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -230,38 +397,93 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
-      - name: Build linux/amd64 + linux/arm64 (not pushed; warms the cache for the publish job)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          context: .
-          file: docker/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: false
-          build-args: |
-            CONTEXTINDEX_RELEASE_VERSION=${{ needs.prepare.outputs.version }}
-            CONTEXTINDEX_COMMIT=${{ needs.prepare.outputs.commit }}
-            CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.prepare.outputs.timestamp }}
-            CONTEXTINDEX_REPOSITORY=${{ github.repository }}
-          cache-from: type=gha,scope=release-image
-          cache-to: type=gha,mode=max,scope=release-image
+          name: image-oci
+          path: ${{ runner.temp }}/image/image.oci.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
 
-  publish:
-    name: Publish (protected environment)
-    needs: [prepare, ci, archives, sdk-package, sbom, image]
-    if: needs.prepare.outputs.publish == 'true'
+  verify-beta:
+    name: "Test · verify the beta: assets, attestations, image digest"
+    needs: plan
+    if: needs.plan.outputs.action == 'promote' && needs.plan.outputs.beta_published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read # read the beta image (GHCR packages may still be private)
+      attestations: read
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install skopeo (when the runner image lacks it)
+        run: command -v skopeo >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q skopeo; }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: The beta's image digest (recorded in its release, the tag has not moved, provenance verifies)
+        id: digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETA_TAG: ${{ needs.plan.outputs.beta_tag }}
+          BETA_VERSION: ${{ needs.plan.outputs.beta_version }}
+          IMAGE: ${{ needs.plan.outputs.image }}
+        run: |
+          DIGEST=$(gh release view "$BETA_TAG" --json body --jq .body | scripts/release/release-body.sh digest "$IMAGE")
+          CURRENT=$(scripts/release/push-image.sh digest "docker://$IMAGE:$BETA_VERSION")
+          [ "$CURRENT" = "$DIGEST" ] || { echo "::error::$IMAGE:$BETA_VERSION is $CURRENT, but $BETA_TAG recorded $DIGEST"; exit 1; }
+          gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$GITHUB_REPOSITORY"
+          echo "digest=$DIGEST" | tee -a "$GITHUB_OUTPUT"
+      - name: The beta's assets (checksums and build provenance of every file), renamed to the stable version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETA_TAG: ${{ needs.plan.outputs.beta_tag }}
+          BETA_VERSION: ${{ needs.plan.outputs.beta_version }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          gh release download "$BETA_TAG" -D beta
+          (cd beta && sha256sum -c SHA256SUMS)
+          while read -r _ file; do
+            gh attestation verify "beta/$file" --repo "$GITHUB_REPOSITORY" >/dev/null || { echo "::error::$file has no valid build provenance of $GITHUB_REPOSITORY"; exit 1; }
+            echo "provenance OK: $file"
+          done < beta/SHA256SUMS
+          scripts/release/promote-assets.sh "$BETA_VERSION" "$VERSION" beta
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: promote-assets
+          path: beta/*
+          if-no-files-found: error
+          retention-days: 30
+
+  # ------------------------------------------------------------- stage: prerelease -------------------------------------------------------------
+  prerelease:
+    name: "Prerelease · tag, image X.Y.Z-PRE, GitHub prerelease"
+    needs: [plan, ci, archives, sdk-package, sbom, image]
+    if: needs.plan.outputs.action == 'prerelease' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment:
-      name: release
+      name: prerelease
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.tag }}
+    concurrency:
+      group: release-publish-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
     permissions:
-      contents: write        # GitHub Release
-      packages: write        # GHCR image
-      id-token: write        # keyless signing and attestations (OIDC)
+      contents: write # tag and GitHub release
+      packages: write # GHCR image
+      id-token: write # keyless signing and attestations (OIDC)
       attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.plan.outputs.commit }}
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -276,90 +498,126 @@ jobs:
         with:
           name: release-notes
           path: notes
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: image-oci
+          path: ${{ runner.temp }}/image
       - name: SHA-256 checksums
         run: scripts/release/checksums.sh dist
       - name: Build provenance of the archives (GitHub artifact attestations)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: dist/SHA256SUMS
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Create the tag on the tested commit (unless a maintainer pushed it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: scripts/release/create-tag.sh "$TAG" "$COMMIT" "ContextIndex $VERSION"
+      - name: Install skopeo (when the runner image lacks it)
+        run: command -v skopeo >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q skopeo; }
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Image tags and OCI labels (X.Y.Z, X.Y and latest only for stable releases)
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ needs.prepare.outputs.image }}
-          flavor: |
-            latest=false
-          tags: |
-            type=semver,pattern={{version}},value=${{ needs.prepare.outputs.version }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ needs.prepare.outputs.version }},enable=${{ needs.prepare.outputs.prerelease == 'false' }}
-            type=raw,value=latest,enable=${{ needs.prepare.outputs.prerelease == 'false' }}
-          labels: |
-            org.opencontainers.image.title=ContextIndex
-            org.opencontainers.image.description=Project knowledge, ready for your AI agents.
-            org.opencontainers.image.licenses=LicenseRef-ContextIndex-SAL-1.0
-            org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
-            org.opencontainers.image.revision=${{ needs.prepare.outputs.commit }}
-            org.opencontainers.image.created=${{ needs.prepare.outputs.timestamp }}
-      - name: Build and push linux/amd64 + linux/arm64 (SBOM and provenance attached)
-        id: push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: docker/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
-          sbom: true
-          provenance: mode=max
-          build-args: |
-            CONTEXTINDEX_RELEASE_VERSION=${{ needs.prepare.outputs.version }}
-            CONTEXTINDEX_COMMIT=${{ needs.prepare.outputs.commit }}
-            CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.prepare.outputs.timestamp }}
-            CONTEXTINDEX_REPOSITORY=${{ github.repository }}
-          cache-from: type=gha,scope=release-image
+      - name: Push the tested image as X.Y.Z-PRE (never latest; same digest as tested)
+        env:
+          IMAGE: ${{ needs.plan.outputs.image }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: scripts/release/push-image.sh push "oci-archive:$RUNNER_TEMP/image/image.oci.tar" "$IMAGE" "$DIGEST" "$VERSION"
       - name: Build provenance of the image
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: ${{ needs.prepare.outputs.image }}
-          subject-digest: ${{ steps.push.outputs.digest }}
+          subject-name: ${{ needs.plan.outputs.image }}
+          subject-digest: ${{ needs.image.outputs.digest }}
           push-to-registry: true
       - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
       - name: Keyless signature of the image (Sigstore, GitHub OIDC identity)
         env:
-          DIGEST: ${{ steps.push.outputs.digest }}
-          IMAGE: ${{ needs.prepare.outputs.image }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+          IMAGE: ${{ needs.plan.outputs.image }}
         run: cosign sign --yes "$IMAGE@$DIGEST"
-      - name: Create the GitHub Release
+      - name: Publish the GitHub prerelease (draft first, published when complete)
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.prepare.outputs.tag }}
-          VERSION: ${{ needs.prepare.outputs.version }}
-          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
-          IMAGE: ${{ needs.prepare.outputs.image }}
-          DIGEST: ${{ steps.push.outputs.digest }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          IMAGE: ${{ needs.plan.outputs.image }}
+          DIGEST: ${{ needs.image.outputs.digest }}
         run: |
-          {
-            cat notes/release-notes.md
-            echo
-            echo "## Container image"
-            echo
-            echo '```'
-            echo "$IMAGE:$VERSION"
-            echo "$IMAGE@$DIGEST"
-            echo '```'
-            echo
-            echo "Verify: \`sha256sum -c SHA256SUMS\`, \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`,"
-            echo "\`cosign verify $IMAGE@$DIGEST --certificate-identity-regexp '^https://github.com/$GITHUB_REPOSITORY/' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`."
-          } > notes/body.md
-          FLAGS=(--verify-tag --title "ContextIndex $VERSION" --notes-file notes/body.md)
-          [ "$PRERELEASE" = "true" ] && FLAGS+=(--prerelease)
-          gh release create "$TAG" dist/* "${FLAGS[@]}"
+          scripts/release/release-body.sh body notes/release-notes.md "$IMAGE" "$VERSION" "$DIGEST" "$GITHUB_REPOSITORY" > notes/body.md
+          scripts/release/github-release.sh "$TAG" "ContextIndex $VERSION" notes/body.md true false dist
+
+  # --------------------------------------------------------------- stage: release ---------------------------------------------------------------
+  release:
+    name: "Release · tag vX.Y.Z on the beta's commit, image tags, stable release"
+    needs: [plan, verify-beta]
+    if: needs.plan.outputs.action == 'promote' && needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.tag }}
+    concurrency:
+      group: release-publish-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
+    permissions:
+      contents: write # tag and GitHub release
+      packages: write # new tags on the existing GHCR image (nothing is built, so no new provenance)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: promote-assets
+          path: dist
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-notes
+          path: notes
+      - name: The verified beta assets are unchanged
+        run: cd dist && sha256sum -c SHA256SUMS
+      - name: Create the stable tag on the beta's commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          BETA_TAG: ${{ needs.plan.outputs.beta_tag }}
+        run: scripts/release/create-tag.sh "$TAG" "$COMMIT" "ContextIndex $VERSION (promoted from $BETA_TAG)"
+      - name: Install skopeo (when the runner image lacks it)
+        run: command -v skopeo >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q skopeo; }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Re-tag the beta's image digest as X.Y.Z (and X.Y / latest when this is the newest version)
+        env:
+          IMAGE: ${{ needs.plan.outputs.image }}
+          DIGEST: ${{ needs.verify-beta.outputs.digest }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          MINOR: ${{ needs.plan.outputs.minor }}
+          LATEST: ${{ needs.plan.outputs.latest }}
+          MINOR_LATEST: ${{ needs.plan.outputs.minor_latest }}
+        run: |
+          TAGS=("$VERSION")
+          [ "$MINOR_LATEST" = "true" ] && TAGS+=("$MINOR")
+          [ "$LATEST" = "true" ] && TAGS+=(latest)
+          scripts/release/push-image.sh push "docker://$IMAGE@$DIGEST" "$IMAGE" "$DIGEST" "${TAGS[@]}"
+      - name: Publish the stable GitHub release (draft first, published when complete)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          BETA_TAG: ${{ needs.plan.outputs.beta_tag }}
+          IMAGE: ${{ needs.plan.outputs.image }}
+          DIGEST: ${{ needs.verify-beta.outputs.digest }}
+          LATEST: ${{ needs.plan.outputs.latest }}
+        run: |
+          scripts/release/release-body.sh body notes/release-notes.md "$IMAGE" "$VERSION" "$DIGEST" "$GITHUB_REPOSITORY" "$BETA_TAG" > notes/body.md
+          scripts/release/github-release.sh "$TAG" "ContextIndex $VERSION" notes/body.md false "$LATEST" dist

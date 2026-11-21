@@ -7,12 +7,12 @@ web UI, the HTTP API, both MCP transports, the CLI, the plugin SDK package and t
 
 | Build | Version | Channel | How |
 |---|---|---|---|
-| Release from an approved tag `vX.Y.Z` | `X.Y.Z` | `stable` | the release workflow validates the tag and passes `-p:ContextIndexReleaseVersion=X.Y.Z` |
-| Release from an approved tag `vX.Y.Z-rc.N` (any SemVer prerelease) | `X.Y.Z-rc.N` | `prerelease` | same |
+| Prerelease `vX.Y.Z-beta.N` / `vX.Y.Z-rc.N` (any SemVer prerelease), built by the Release pipeline | `X.Y.Z-beta.N` | `prerelease` | the pipeline validates the version and passes `-p:ContextIndexReleaseVersion=X.Y.Z-beta.N` |
+| Stable release `vX.Y.Z` | the promoted beta's build, unchanged: it reports the beta's version (`X.Y.Z-beta.N`) | `prerelease` | a promotion re-uses the beta's archives and image digest and builds nothing ([RELEASING.md](RELEASING.md#what-a-promoted-release-contains)) |
 | Everything else (local builds, CI, `docker build` from source) | `<prefix>-dev+<commit>` | `dev` | `ContextIndexVersionPrefix` in `Directory.Build.props` plus the commit |
 
 - The single source of truth is `Directory.Build.props` (`ContextIndexVersionPrefix`, the version the next release is planned as) and,
-  for releases, the tag. Only the release workflow sets `ContextIndexReleaseVersion`; a local build of a tagged commit is still a
+  for releases, the tag. Only the Release pipeline sets `ContextIndexReleaseVersion`; a local build of a tagged commit is still a
   development build. Development versions are SemVer prereleases (`0.9.0-dev+f75f9a4244c8` sorts before `0.9.0`), so they can never
   be mistaken for, or compared as, a release. Plugin host ranges treat development and prerelease hosts as their release line
   (`0.9.0-dev` and `0.9.0-beta.1` satisfy `host.minVersion "0.9.0"`, see
@@ -21,7 +21,7 @@ web UI, the HTTP API, both MCP transports, the CLI, the plugin SDK package and t
   without `.git` (the container build context excludes it) pass `-p:SourceRevisionId=<sha>`. Only the repository's own `.git`
   (next to `Directory.Build.props`) counts: a source ZIP extracted inside another Git repository (for example a home directory
   under version control) builds as `X.Y.Z-dev` without a commit instead of reporting the other repository's commit.
-- The release workflow also passes `ContextIndexBuildTimestamp` (UTC, the commit time of the tag, so rebuilds are reproducible) and
+- The Release pipeline also passes `ContextIndexBuildTimestamp` (UTC, the commit time of the released commit, so rebuilds are reproducible) and
   `ContextIndexRepository` (`owner/name` from the GitHub context, used by the optional update check). Development builds show the
   assembly file time as build date, marked "(file time)".
 - MSBuild rejects a `ContextIndexReleaseVersion` that is not `MAJOR.MINOR.PATCH[-PRERELEASE]` (`Directory.Build.targets`).
@@ -52,13 +52,13 @@ all of these agree.
 | Now (development builds) | - | `0.9.0-dev+<commit>` | `0.9.0` |
 | First public release (beta) | `v0.9.0-beta.1` | `0.9.0-beta.1` (channel `prerelease`) | stays `0.9.0` |
 | Further betas and release candidates | `v0.9.0-beta.2`, `v0.9.0-rc.1` | `0.9.0-beta.2`, `0.9.0-rc.1` | stays `0.9.0` |
-| Stable 0.9 | `v0.9.0` | `0.9.0` (channel `stable`) | raise to the next planned version afterwards (`0.9.1`, `0.10.0` or `1.0.0`) |
-| First stable major | `v1.0.0` (optionally after `v1.0.0-rc.N`) | `1.0.0` | `1.0.0` before its prereleases; `1.0.1`/`1.1.0` afterwards |
+| Stable 0.9 | `v0.9.0`, promoted from the proven beta/RC (same commit, same build) | the promoted build's version, e.g. `0.9.0-rc.1` | raise to the next planned version afterwards (`0.9.1`, `0.10.0` or `1.0.0`) |
+| First stable major | `v1.0.0`, promoted from `v1.0.0-rc.N` | the promoted build's version | `1.0.0` before its prereleases; `1.0.1`/`1.1.0` afterwards |
 
 - The tag decides the release version; the prefix only names development builds. Keep the prefix equal to the `MAJOR.MINOR.PATCH`
   of the next tag (`0.9.0` for every `v0.9.0-*` prerelease and for `v0.9.0` itself) and raise it once that version is released.
 - Prereleases (`v0.9.0-beta.1`) become GitHub prereleases with the image tag `0.9.0-beta.1` only; the container tags `0.9` and
-  `latest` move only with a stable release ([RELEASING.md](RELEASING.md#cutting-a-release)).
+  `latest` move only with a stable release, the promotion of a prerelease ([RELEASING.md](RELEASING.md#promoting-a-beta-to-stable)).
 - While the major version is `0` (SemVer `0.y.z`) the product is a public beta: incompatible changes are still possible in a MINOR
   release (`0.10.0`) and are called out in the CHANGELOG; `1.0.0` starts the rules below. The plugin API version (`1`) is independent
   of the product version and keeps its own rules ([PLUGIN-SDK.md](PLUGIN-SDK.md)).

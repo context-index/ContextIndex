@@ -196,9 +196,11 @@ administrator approves one exact package, either in the configuration (`Approved
 
 ## Releases, updates and schema migrations
 
-- **Releases** are built only from approved `v*` tags on `main` and published only after `RELEASE_PUBLISHING_ENABLED` and an approval in the
-  protected `release` environment; artifacts carry SHA-256 checksums, SPDX SBOMs and GitHub build-provenance attestations, images a keyless
-  cosign signature ([RELEASING.md](RELEASING.md)). Workflow actions are pinned to commit SHAs with least-privilege tokens. Windows and macOS
+- **Releases** are made by the staged Release pipeline from commits of `main` (or a `release/X.Y` hotfix branch) only: a test stage, then
+  publication only with `RELEASE_PUBLISHING_ENABLED` and an approval in the protected `prerelease` or `release` environment; a stable
+  release is the unchanged, already published beta (same commit, assets and image digest). Fork pull requests cannot reach the publishing
+  jobs, and no self-hosted runners are used. Artifacts carry SHA-256 checksums, SPDX SBOMs and GitHub build-provenance attestations, images a
+  keyless cosign signature ([RELEASING.md](RELEASING.md)). Workflow actions are pinned to commit SHAs with least-privilege tokens. Windows and macOS
   binaries are not code-signed/notarized.
 - **Update check and downloads** are administrator-only (interactive sessions; API keys and OAuth tokens never), off until enabled, send no
   installation data, accept HTTPS from allow-listed hosts only, refuse connections to non-public addresses (SSRF), verify SHA-256 and size,
