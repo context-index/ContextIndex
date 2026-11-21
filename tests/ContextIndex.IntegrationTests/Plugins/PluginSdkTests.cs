@@ -44,8 +44,11 @@ public sealed class PluginSdkTests : IDisposable
         var sources = new[] { "Plugins/Analyzers.cs", "Plugins/Embeddings.cs", "Plugins/Fragments.cs", "Plugins/PluginEntryPoint.cs", "Plugins/SourceConnectors.cs",
                               "Knowledge/Certainty.cs", "Knowledge/EntityKey.cs", "Knowledge/Extraction.cs", "Knowledge/Kinds.cs", "Text/ChunkBuilder.cs", "Text/LineIndex.cs",
                               "Projects/SourceFolder.cs" }
-            // IPluginRegistration.Host was added later (with the plugin host services); the former contract did not have it.
-            .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(sdk, f)).Replace("IPluginHost? Host => null;", "", StringComparison.Ordinal), path: f))
+            // IPluginRegistration.Host (plugin host services) and AddModelPlacementStrategy (plugin API 1.1) were added later; the former contract
+            // did not have them.
+            .Select(f => CSharpSyntaxTree.ParseText(System.Text.RegularExpressions.Regex.Replace(
+                File.ReadAllText(Path.Combine(sdk, f)).Replace("IPluginHost? Host => null;", "", StringComparison.Ordinal),
+                @"void AddModelPlacementStrategy\(IModelPlacementStrategy strategy\) =>\s*throw new NotSupportedException\([^;]*\);", ""), path: f))
             .Append(CSharpSyntaxTree.ParseText("""
                 global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq;
                 global using System.Threading; global using System.Threading.Tasks;
@@ -148,7 +151,12 @@ public sealed class PluginSdkTests : IDisposable
                           "PluginManifestFile", "PluginActivation", "SemanticVersion",
                           // Plugin host services (instance id, protected store, licenses) were added to the SDK only.
                           "IPluginHost", "IPluginProtectedStore", "PluginProtectedValue", "PluginLicenseStates", "PluginLicenseStatus",
-                          "PluginHostUnavailableException", "PluginWorkRefusedException"];
+                          "PluginHostUnavailableException", "PluginWorkRefusedException",
+                          // The model placement contracts (plugin API 1.1) were added to the SDK only.
+                          "ModelPlacementApi", "IModelPlacementStrategy", "IInstanceRouter", "IPlacementStatusProvider", "PlacementKinds", "DeviceShare",
+                          "PlacementTarget", "PlacementInstance", "PlacementPlan", "PlacementModel", "PlacementDevice", "PlacementCurrentInstance", "DeviceBytes",
+                          "PlacementRequest", "PlacementContext", "InstanceLoad", "InstanceRoutingRequest", "PlacementStatusRequest", "PlacementStatusRow",
+                          "PlacementSettingTypes", "PlacementSettingChoice", "PlacementSettingField", "PlacementPlanValidator"];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
         Assert.True(contracts.Count >= 40);
         foreach (var type in contracts) Assert.True(forwarded.Contains(type.FullName), $"{type.FullName} is not forwarded from ContextIndex.Core");

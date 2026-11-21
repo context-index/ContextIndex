@@ -272,8 +272,7 @@
 .ci-chat-composer-foot ::deep .ci-chat-think-note .ci-icon { flex: none; }
 .ci-chat-scope-toggle { border-style: dashed; color: var(--ci-text-2); }
 .ci-chat-scope-label { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-chat-composer-controls ::deep .ci-chat-model-select { width: clamp(180px, 26vw, 280px); min-width: 0; }
-.ci-chat-composer-controls ::deep .ci-chat-model-select select { height: 30px; min-height: 30px; font-size: 12.5px; padding-block: 0; }
+.ci-chat-composer-controls ::deep .ci-chat-model-select { flex: 0 1 auto; min-width: 0; }
 
 .ci-chat-composer-box {
     display: flex;
@@ -353,7 +352,7 @@
     .ci-chat-msg-head { min-height: 26px; }
     .ci-chat-composer { padding: 8px 0 10px; }
     .ci-chat-composer-controls { flex-wrap: nowrap; gap: 6px; }
-    .ci-chat-composer-controls ::deep .ci-chat-model-select { width: auto; flex: 0 1 132px; min-width: 96px; }
+    .ci-chat-composer-controls ::deep .ci-chat-model-select { flex: 0 1 auto; min-width: 88px; }
     .ci-chat-modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline-end: 0; flex: 1 1 auto; }
     .ci-chat-composer-controls ::deep .ci-chat-mode { flex: none; }
     .ci-chat-composer-hint { display: none; }

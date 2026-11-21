@@ -30,8 +30,10 @@ the server, the HTTP API and both MCP transports work exactly as without it.
   - *My projects* and *Web* can be combined; *General* switches both off. The empty conversation shows the modes as cards with their
     explanations and a few suggested prompts.
 - **Composer:** the mode toggles, the **Think** toggle and the model picker above the input; the input grows with the text (Enter sends,
-  Shift+Enter adds a line; *Stop* while an answer streams). Under the input the current model is shown as a chip with what it can do
-  (*Can think (switchable)*, *Thinks* or *No reasoning*); every model in the picker says the same. *Think* (see [Reasoning](#reasoning)) is
+  Shift+Enter adds a line; *Stop* while an answer streams). Under the input the current model is shown as a chip with what it can do as
+  icons (a filled lightbulb while it thinks - Think on, or a model that always thinks -, an outline lightbulb while Think is off, none for a
+  model that cannot think; a wrench for the project tools; each with a tooltip and its words for screen readers); the picker uses the same
+  icons (see [The model picker](#the-model-picker)). *Think* (see [Reasoning](#reasoning)) is
   always visible: for a model that cannot think it is shown disabled, and pressing it explains why ("This model doesn't think step by step —
   choose a model that can think") with *Use <thinking model>* (an activated model that can think), *Get a thinking model (Qwen3)* for
   administrators (to the catalog) or a hint to ask an administrator. While web search is not set up, administrators see the *Web* toggle
@@ -117,6 +119,7 @@ tools*) and disk access separately (*Also read the source folders on disk*).
 | `find_entities` | Exact counts and the first 25 entities by kind and/or name, with file and line. |
 | `find_files` | Indexed files by name, part of a name or glob (`*.cs`, `src/**/Order*`). |
 | `read_file` | Lines of a file (at most 200 lines / 12,000 characters): the indexed content, or a file of a local source folder that is not indexed. |
+| `get_project_structure` | The project's sub-projects from its build manifests (solution projects, workspace packages, modules, crates) with type, framework, path and files, which sub-project depends on which (optionally focused on one: `name`), entry points, test projects, solutions/workspaces with their members, the top folders and the configured source folders. The first line answers "does it have sub-projects?". Questions such as "has Advanced Calculator sub projects?", "which projects are in the solution?", "Hat Advanced Calculator Unterprojekte?" or "what depends on AdvancedCalculator.Core?" are recognized in the nine UI languages. |
 
 - **When:** questions that ask for project data ("how many classes are in Advanced Calculator and how many files?", "which projects do I have?", "list
   the tables of Shop", "where is OrderService.cs?", "show docs/setup.md") are recognized in the nine UI languages and looked up **before**
@@ -557,7 +560,33 @@ failed, or with events in the last 24 hours): a colored state chip (*Generating 
 answer, loaded for / idle for, when energy saving unloads it, the recent events (last 40: loaded, loaded automatically, reloaded, load
 failed, eject requested, ejected, unloaded after idle time, by a schedule or to make room, refused questions) and *Eject* / *Stop and
 eject*, *Reload* / *Load* and *Set as default*. The catalog cards and the installed models show the same chip (with *Load* / *Eject*); the
-chat's model picker shows the state in each option and the selected model's chip under the input (refreshed every 5 seconds).
+chat's model picker (below) shows the state and the free chats of every model, and the chip under the input the selected model's state
+(refreshed every 5 seconds).
+
+### The model picker
+
+The composer's model picker (`ChatModelPicker`) is a compact button - state dot, model name, capability icons, the free chats - that opens a
+list of the models (a full-width sheet on phones, right to left in Arabic). Each model is one row; the default model carries a *Default*
+badge, and choosing it makes the conversation follow the default (also when the administrator changes it later), shown as *Follows the
+default model*. The last model chosen is remembered for new conversations, as before. Each row shows:
+
+- **State dot** (shape and color): loaded (green, "Loaded on NVIDIA RTX 5080 · 3.3 GB" or "Loaded on the CPU"), loading or unloading (amber,
+  pulsing unless reduced motion is on), not loaded (grey ring: "Not loaded — loads automatically when you send" or "… automatic loading is
+  off"), failed (red: "Failed: <reason>", server paths removed for users who are not administrators), external endpoint (blue square).
+- **Chat slots**: pips (busy filled) with free/total. *Free* (green): "2 of 3 chats free — answers start immediately"; *last free* (amber):
+  "1 of 3 chats free"; *full* (red, clock with the queue): "All 2 chats busy — you would wait (3 in queue, position 4)"; a single-slot model
+  says "1 chat at a time"; when the server's own limit of answers at a time is reached (other models), it says so with the server icon. A
+  model that is not loaded "Loads first (about 2 s), then answers" (the last load time) with the chats it will have, or needs an
+  administrator when automatic loading is off.
+- **Capabilities**: the lightbulb (filled while it thinks, outline while Think is off) and the wrench for the project tools.
+- A muted line with device and memory (or the expected memory of a model that is not loaded); models that cannot be chosen (not installed)
+  are disabled with the reason.
+
+Every icon has a tooltip; the active row spells everything out, and the same text is the row's accessible description (nothing by color or
+icon alone). When the selected model is full, *Free now: <model>* switches to a model that answers at once. Keyboard: ↓/↑ on the button
+open the list on the selected model; ↑/↓, Home/End, Page Up/Down move, typing a name jumps to it, Enter or Space chooses, Escape closes,
+and the focus returns to the button (ARIA listbox with `aria-activedescendant`). The data is the page's refresh of
+`GET /api/v1/chat/models/states` (counts only - never other users' questions or names).
 
 ### Settings
 
@@ -674,6 +703,59 @@ contains `acceleration` and, per catalog entry, `gpu`. Changing GPU acceleration
 process needs a restart (reason *restart required*); everything else applies to the next model load. Settings saved before this feature
 read as *Auto*; the old *GPU layers* value 0 now means "automatic".
 
+### Per-model device (pinning)
+
+Every local model can have its own **Device** under *Model runtime → per model* (next to its parallel chats and energy saving):
+
+| Value | Meaning |
+|---|---|
+| *Automatic* (default) | The global choice above (*GPU acceleration* and *GPU*); shown as *Automatic (RTX 5080)* when a global GPU is set. |
+| *CPU only* | The model always runs on the CPU, also when a GPU is available (the card says *CPU · Pinned to the CPU in the model's settings*). |
+| a detected GPU | The model runs on that GPU; the other models keep their own device. |
+
+- **Stable identity, never the index.** A pin stores the GPU's **stable id**: the Vulkan device UUID (`uuid:…`, from
+  `VkPhysicalDeviceIDProperties`; the same across processes, driver versions and reboots), else the PCI address (`pci:0000:01:00.0`,
+  `VK_EXT_pci_bus_info`), else vendor, device id and name (`name:…`, with `#2` for a second identical card). The Vulkan loader's index changes
+  when drivers are updated or devices are added; a pin keeps pointing at the same card. A replaced card of the same model is a different
+  device (its UUID differs) and must be chosen again.
+- **Missing or unusable pinned GPU.** When the pinned GPU is not detected (an unplugged eGPU, a removed card), GPU acceleration is off, the
+  device cannot run llama.cpp, failed before (until *Retry GPU*), or llama.cpp's Vulkan backend does not initialize it, the model is loaded
+  with the **automatic placement** instead. The settings keep the pin (*Unplugged eGPU (not detected)*), the model card shows a warning
+  (*Pinned to Radeon 890M, but it cannot be used now: …*) with a link to the field, the model's events record *Pinned device not used*, the
+  log has a warning and the audit log `chat.model-device-pin-fallback`. The pin applies again at the next load once the GPU is back.
+- **Video memory per device.** Several models on one GPU share its budget: each device's free memory for the next plan is the probed free
+  memory minus what the models loaded since reserve there (their planned weights, the caches of all their parallel chats and the compute
+  buffers; a split counts per device by its ratio), so a second model on the same GPU gets fewer layers (or the CPU) instead of overcommitting
+  it. When a model pinned to a GPU does not fit there next to idle models but would after unloading them, those are unloaded (least recently
+  used first, when *make room* is on and they are not *never unload*); otherwise it is loaded with the layers that fit - a pin never refuses.
+- **Validation and audit.** The value must be empty, `cpu` or `gpu:<stable id>`; the GPU's name is stored alongside for the warning. Saving
+  audits the settings change (`chat.settings-changed`) and the pin itself (`chat.model-device-pinned`: old and new device). A changed pin
+  is part of the model's load key: a loaded model is loaded again when it is next idle (or at once with *Reload*).
+- **Status and API.** The model card shows the device with *pinned*, a *Pinned: RTX 5080* / *Pinned: CPU* badge and the list of the
+  model's **instances** (one in the core). `GET /api/v1/admin/chat/runtime` returns per model `devicePin`, `devicePinName`, `pinNotice`,
+  `placement.deviceId`, `placement.pinned`, `placementStrategy`, `placementFallback` and `instances[]` (id, state, running, slots,
+  `queueShare`, target, placement, memory, speed, events).
+
+### Several GPUs: placement plugins
+
+The core runs each model on **one** device (one instance). Two multi-GPU modes are left to signed, licensed **`model-placement` plugins**
+([PLUGIN-SDK.md](PLUGIN-SDK.md#model-placement-plugin-api-11)); the core provides the extension points and stays the fallback:
+
+- **Layer split (one model across several GPUs).** llama.cpp's split mode *layer* with a main GPU and per-device ratios
+  (`tensor_split`); the load sees only the chosen devices. llama.cpp's **Vulkan backend supports the layer split only, not the row split.**
+  Vulkan has no peer-to-peer transfers: the activations between the GPUs go through host memory, so a split is slower than one GPU that
+  holds the whole model. **It is only worthwhile when a model does not fit one GPU** (and is faster than a partial offload to the CPU).
+- **Replicas (the same model on several GPUs).** N instances, each with its own device (or split), slots, memory and events; each question
+  goes to the least loaded instance (or the plugin's router). **It pays off with GPUs of the same class**: a slow replica answers its share
+  of the questions slowly.
+
+A model's *Placement* field (shown only when a placement plugin is active) selects a plugin's strategy; its own settings fields (typed:
+text, number, yes/no, choice, a GPU, several GPUs) appear below and are validated against the plugin's schema. Loading, *Reload*, eject,
+energy saving and automatic loading act on all instances of the model; notifications carry the instance id. Whenever the plugin is
+missing, disabled, unlicensed, slow (5 s), throws, returns an invalid plan or a plan that cannot be loaded, the model is loaded with the
+automatic placement, the card says why (*Plugin X unavailable: using automatic placement*), the event log records *Placement plugin not
+used*, and the audit log has `chat.model-placement-fallback`. A faulty plugin never stops the runtime.
+
 ### Hardware support
 
 | Platform / GPU | What happens | How to check or force it |
@@ -681,7 +763,7 @@ read as *Auto*; the old *GPU layers* value 0 now means "automatic".
 | Windows x64, Linux x64 (glibc) with a discrete NVIDIA, AMD or Intel GPU and a current driver | Vulkan; the whole model on the GPU when it fits, else a partial offload of at least half of the layers | *Status* shows *GPU (Vulkan)*, the device and the layers; *GPU acceleration: Off* forces the CPU |
 | Small discrete GPUs (2-4 GB) | Partial offload when at least half of the layers fit, else CPU (*Less than half of the model fits*); the self-test sends a slower GPU back to the CPU | *GPU layers* forces a number of layers |
 | Integrated GPUs (Intel UHD/Iris/Arc, AMD APUs) | Only when no discrete GPU is usable (or chosen explicitly), capped by the free system memory; the self-test decides | choose it under *GPU* |
-| Several GPUs, Optimus / switchable laptops, eGPUs | The discrete GPU with the most free memory; exactly one device per model; a GPU that disappears falls back to the CPU (next load or next answer) | choose a GPU under *GPU*; *Retry GPU* after re-plugging |
+| Several GPUs, Optimus / switchable laptops, eGPUs | The discrete GPU with the most free memory; one device per model (pin each model to its own GPU); a GPU that disappears falls back to the CPU (next load or next answer), a pinned one to the automatic placement | choose a GPU under *GPU* or per model under *Device*; *Retry GPU* after re-plugging; splits and replicas: [placement plugins](#several-gpus-placement-plugins) |
 | No GPU, no Vulkan driver, Vulkan older than 1.2, software renderers, VMs, remote desktop sessions, Windows Server without GPU driver, service accounts without GPU access | CPU; the reason says why (*No Vulkan driver*, *No GPU that llama.cpp can use*, *could not be initialized*) | install or update the GPU driver, then *Retry GPU* |
 | Linux musl (Alpine), Linux ARM64, Windows ARM64 | CPU: LLamaSharp ships no Vulkan build for them (*no GPU backend*) | - |
 | macOS | CPU (Metal is not part of this build; Apple Silicon's CPU build is fast) | - |

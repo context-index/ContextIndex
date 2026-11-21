@@ -41,8 +41,17 @@ internal sealed class LlamaSession : ILlamaModel
     {
         if (native is null) throw new InvalidOperationException("The native runtime is not initialized.");
         var parameters = new ModelParams(options.Path) { GpuLayerCount = options.GpuLayers == int.MaxValue ? -1 : options.GpuLayers };
+        if (options.IsSplit && options.GpuLayers > 0)
+        {
+            // A layer split: the devices the load may see, in order, the main device by its position and each device's share of the layers.
+            foreach (var name in options.SplitDevices!) parameters.Devices.Add(name);
+            parameters.SplitMode = GPUSplitMode.Layer;
+            parameters.MainGpu = Math.Clamp(options.MainGpu, 0, options.SplitDevices!.Count - 1);
+            for (var i = 0; i < options.SplitDevices.Count && i < (options.TensorSplit?.Count ?? 0) && i < parameters.TensorSplits.Length; i++)
+                parameters.TensorSplits[i] = options.TensorSplit![i];
+        }
         // Always name the device: without a list llama.cpp spreads the layers over every GPU it sees (a discrete GPU and the integrated one).
-        if (options.Device is { } device && options.GpuLayers > 0) parameters.Devices.Add(device);
+        else if (options.Device is { } device && options.GpuLayers > 0) parameters.Devices.Add(device);
         var weights = await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken);
         return new LlamaSession(weights, options, logger);
     }

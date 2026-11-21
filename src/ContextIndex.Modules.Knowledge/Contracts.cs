@@ -502,4 +502,9 @@ public sealed record ProjectInformation
     public string? EmbeddingModel { get; init; }
     /// <summary>The project's knowledge database: sqlite, postgresql, shared-sqlite or shared-postgresql (no location or credentials).</summary>
     public string? Storage { get; init; }
+    /// <summary>
+    /// Sub-projects found in the indexed build manifests (names, types and ecosystems; only for a single project). The full structure
+    /// (dependencies, entry points, tests, folder tree) comes from <see cref="Projects.ProjectStructureService"/> (MCP <c>get_project_structure</c>).
+    /// </summary>
+    public Projects.SubProjectsSummary? SubProjects { get; init; }
 }

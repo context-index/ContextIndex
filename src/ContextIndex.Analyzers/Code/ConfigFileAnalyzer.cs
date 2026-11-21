@@ -54,6 +54,8 @@ public sealed partial class ConfigFileAnalyzer : IContentAnalyzer
                 "json" => Json(content, lastLine),
                 "toml" => Toml(lines, lastLine),
                 "ini" => Ini(lines, lastLine, file.RelativePath.EndsWith(".properties", StringComparison.OrdinalIgnoreCase)),
+                "msbuild" or "maven" => Xml(content, lines),
+                "solution" when file.RelativePath.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase) => Xml(content, lines),
                 _ => [],
             };
             cancellationToken.ThrowIfCancellationRequested();
@@ -428,6 +430,45 @@ public sealed partial class ConfigFileAnalyzer : IContentAnalyzer
             }
             return balance;
         }
+    }
+
+    // ───────────────────────── XML (MSBuild, Maven, .slnx) ─────────────────────────
+
+    /// <summary>The root element's children (property and item groups, POM sections) and their children as nodes.</summary>
+    internal static List<ConfigNode> Xml(string content, string[] lines)
+    {
+        var settings = new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Ignore, XmlResolver = null, MaxCharactersFromEntities = 1024 };
+        using var reader = System.Xml.XmlReader.Create(new StringReader(content), settings);
+        var document = System.Xml.Linq.XDocument.Load(reader, System.Xml.Linq.LoadOptions.SetLineInfo);
+        var roots = new List<ConfigNode>();
+        if (document.Root is null) return roots;
+        var elements = document.Root.Elements().ToList();
+        for (var i = 0; i < elements.Count && roots.Count < MaxSections; i++)
+        {
+            var element = elements[i];
+            var next = i + 1 < elements.Count ? XmlLine(elements[i + 1]) : DocumentLines.LastLine(lines) + 1;
+            var node = new ConfigNode(XmlLabel(element), XmlLine(element), 0) { EndLine = LastNonBlank(lines, XmlLine(element), next - 1) };
+            var children = element.Elements().ToList();
+            for (var c = 0; c < children.Count && c < 200; c++)
+            {
+                var childNext = c + 1 < children.Count ? XmlLine(children[c + 1]) : node.EndLine + 1;
+                node.Children.Add(new ConfigNode(XmlLabel(children[c]), XmlLine(children[c]), 1) { EndLine = LastNonBlank(lines, XmlLine(children[c]), childNext - 1) });
+            }
+            roots.Add(node);
+        }
+        return roots;
+    }
+
+    private static int XmlLine(System.Xml.Linq.XElement element) =>
+        element is System.Xml.IXmlLineInfo info && info.HasLineInfo() ? info.LineNumber : 1;
+
+    /// <summary>"ItemGroup", "PackageReference Markdig", "Project src/A/A.csproj", "dependency guava".</summary>
+    private static string XmlLabel(System.Xml.Linq.XElement element)
+    {
+        var name = element.Name.LocalName;
+        var detail = element.Attributes().FirstOrDefault(a => a.Name.LocalName is "Include" or "Name" or "Path" or "Update")?.Value
+                     ?? element.Elements().FirstOrDefault(e => e.Name.LocalName == "artifactId")?.Value;
+        return Clip(string.IsNullOrWhiteSpace(detail) ? name : name + " " + detail.Trim());
     }
 
     // ───────────────────────── INI / properties ─────────────────────────

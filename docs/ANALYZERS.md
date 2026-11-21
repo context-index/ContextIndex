@@ -47,6 +47,7 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 | Windows batch (`batch`) | `.bat` `.cmd` | Text | labels as sections | — |
 | YAML (`yaml`), JSON (`json`), TOML (`toml`), INI/properties (`ini`) | `.yml` `.yaml`, `.json` `.jsonc`, `.toml`, `.ini` `.cfg` `.conf` `.properties` `.editorconfig` | Configuration | — | — |
 | .env templates (`dotenv`) | `.env.example`, `.env.sample`, `.env.template`, `.env.dist` | Configuration | — | — |
+| Build manifests (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Configuration + build manifests | sub-projects (see below) | project and package dependencies |
 | Markdown (`markdown`), text (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | see [ARCHITECTURE.md](ARCHITECTURE.md) | documentation analyzers | sections, documented tables and relationships, diagrams, links | links |
 
 Detection order: well-known file name (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), then the extension, then —
@@ -75,6 +76,56 @@ analyzers are merged.
 
 The file graph (`/graph/files`, MCP `get_file_dependencies`) shows these imports as file-level dependencies.
 
+## Build manifests and project structure
+
+The build manifest analyzer (`manifests`, a corpus analyzer: it sees all manifests of a source folder at once) turns solutions,
+project files and package manifests into **sub-projects** and their dependencies. It is deterministic: no build tool, package manager
+or Gradle is run, nothing is downloaded, conditions are not evaluated (an unconditional value wins) and only simple `$(Property)` /
+`${property}` references are substituted. Malformed files yield what is still recognizable and a warning.
+
+| Ecosystem | Files | Extracted |
+|---|---|---|
+| .NET | `.sln` (text), `.slnx` (XML), `.csproj` `.fsproj` `.vbproj`, `Directory.Build.props`, `Directory.Packages.props` | solution → projects with solution folders; per project: SDK (Web, Worker, Razor, Aspire, ...), output type, target framework(s), assembly name, root namespace, `IsPackable`, test project (`IsTestProject`, test SDK/framework packages, `*.Tests` names), language; `ProjectReference` (exact, by path); `PackageReference` with versions from the item, `VersionOverride` or the nearest `Directory.Packages.props` (central package management); properties and unconditional package references inherited from the `Directory.Build.props` files above the project |
+| npm / pnpm / yarn | `package.json`, `pnpm-workspace.yaml` | name, version, `workspaces` (globs, `!` exclusions) or the pnpm `packages` list; dependencies between workspace packages (`workspace:` protocol, `file:`/`link:` paths, or a dependency on a member's name); other dependencies as packages with version and scope (dev, peer, optional); type from `bin` (console), web frameworks (Next.js, Express, Nest, ...), Electron (desktop) |
+| Dart / Flutter | `pubspec.yaml`, `melos.yaml` | name, version, description, pub `workspace:` members, Melos `packages` globs, `path:` dependencies, hosted/git dependencies; Flutter apps (`flutter` SDK and `publish_to: none`) |
+| Go | `go.mod`, `go.work` | module path, Go version, `require` (with `// indirect`), local `replace` targets, `go.work` `use` directories |
+| Rust | `Cargo.toml` | package, edition, workspace `members`/`exclude` globs, `path` and `workspace = true` dependencies (also renamed `package =` dependencies), `[dependencies.x]` tables, target-specific, dev and build dependencies |
+| Java / Kotlin | `pom.xml`; `settings.gradle(.kts)`, `build.gradle(.kts)` | Maven: coordinates, packaging, `<modules>`, direct dependencies with scope, `${…}` properties; Gradle (regular expressions, best effort): `rootProject.name`, `include` (and `projectDir` overrides), `project(':x')` and type-safe `projects.x` dependencies, `group:artifact:version` dependencies, plugins (application, Android, Spring Boot) |
+| Python | `pyproject.toml` | PEP 621 `[project]` (name, version, dependencies, optional dependencies, scripts), `[dependency-groups]`, Poetry (`[tool.poetry]` dependencies and groups, `path` dependencies), uv workspaces (`[tool.uv.workspace]`, `[tool.uv.sources]`); names compared PEP 503-normalized |
+
+**Graph model.** Every sub-project, solution and workspace is an entity of the existing kind `module` (no new kind). Keys:
+`module:{name}` for projects and packages (the project file name without extension, the npm/pub/crate/Python name, the Go module path,
+the Maven artifactId, the last segment of the Gradle path); solutions and workspaces without an own package name are keyed by path,
+`module:{source}/{manifest path}` (for example `module:repo/advanced-calculator.sln`); two units with the same name in one folder get their
+directory appended (`module:app@samples/app`). Properties: `ecosystem` (`dotnet`, `npm`, `dart`, `go`, `rust`, `maven`, `gradle`,
+`python`), `moduleType` (`solution`, `workspace`, `project`), `projectType` (`web`, `worker`, `console`, `desktop`, `app`, `apphost`,
+`test`, `library`, `solution`, `workspace`), `directory` and `source` (every indexed file below the directory belongs to the sub-project;
+the deepest one wins), `manifest`, `isTest`, `containerOnly` and per ecosystem `frameworks`, `sdk`, `outputType`, `assemblyName`,
+`rootNamespace`, `isPackable`, `language`, `version`, `groupId`, `packaging`. Relations, all *verified* in code folders:
+
+| Relation | From → to | Properties |
+|---|---|---|
+| `contains` | solution/workspace → sub-project | `folder` (solution folder) |
+| `depends_on` | sub-project → sub-project | `via` (`ProjectReference`, `workspace`, `path`, `replace`, `project()`, `name`), `scope`, `version` |
+| `references` | sub-project → `package:{nuget, npm, pub, go, rust, maven, python}/{name}` (external, never unresolved) | `version`, `versionSource` (`central`, `project`), `scope` |
+
+`depends_on` is a dependency kind, so `trace_dependencies`, `analyze_impact` and the architecture map follow it; the sub-projects appear
+as `module` components of the architecture map. MCP `get_project_structure`, the chat's structure tool and the *Structure* section of
+the project page read these facts ([MCP.md](MCP.md#tools), [CHAT.md](CHAT.md#project-tools)).
+
+**Only structure is extracted.** Names, versions, paths and member lists are read; no other manifest value (properties such as API keys
+or connection strings, npm scripts, `publishConfig`, repository credentials) becomes an entity or relation property. Package manager
+configuration that can hold feed credentials (`nuget.config`, `.npmrc`, `.yarnrc`, `.pypirc`, `pip.conf`, Cargo `credentials.toml`,
+Maven `settings-security.xml` and `.m2/`) is never indexed (see *Secrets*). The manifests themselves are indexed as configuration
+files (key-path chunks; XML files by element) and can be searched like other files; the chat redacts secret-like values in them.
+
+**Limits.** Monorepo members below an excluded folder are not seen: the default exclusions contain `packages/` (the legacy NuGet
+folder), which also hides npm/pnpm/Melos `packages/*` members; remove it under *Settings → Exclusion patterns* for such repositories,
+or give the folder its own exclusion list. Gradle logic beyond the recognized patterns (version catalogs, convention plugins, `buildSrc`),
+MSBuild conditions, imports other than `Directory.*.props`, and entry points that only the code shows (a Rust `src/main.rs`, a Go
+`package main`) are not covered; `get_project_structure` adds *inferred* entry points from `main` functions and `Program` classes inside a
+sub-project.
+
 ## Chunks
 
 Code chunks follow declarations: every type, member and top-level function starts a segment together with the comments and
@@ -87,8 +138,9 @@ Configuration chunks follow keys; entries larger than the target are split at th
 Files that typically hold secrets are never indexed, whatever the extension settings or a folder's own extension list:
 `.env` and `.env.*` (except the templates above), private keys and key stores (`.pem`, `.key`, `.p12`, `.pfx`, `.jks`,
 `.keystore`, `.ppk`, ...), `id_rsa`-style SSH keys, `.npmrc`, `.pypirc`, `.netrc`, `.pgpass`, `.git-credentials`, `.htpasswd`,
-`credentials.json`, `client_secret.json`, `local.settings.json`, Terraform state and variable files (`.tfstate`, `.tfvars`),
-files under `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, and configuration files named like secrets (`secrets.json`,
+`credentials.json`, `client_secret.json`, `local.settings.json`, `nuget.config`, `.yarnrc`, `pip.conf`, `credentials.toml`,
+`settings-security.xml`, Terraform state and variable files (`.tfstate`, `.tfvars`),
+files under `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/`, and configuration files named like secrets (`secrets.json`,
 `app.secrets.yaml`). Configuration files such as `appsettings.json` or `compose.yaml` are indexed; keep credentials out of them
 (environment variables, a secret store). The chat redacts secret-like values in passages it sends to a model ([CHAT.md](CHAT.md)).
 
@@ -96,7 +148,9 @@ files under `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, and configuration 
 
 Analyzer versions are part of every document's analyzer fingerprint. Files of the newly supported languages are analyzed on the
 next run; files of the formats with dedicated analyzers (C#, SQL, Dart, Markdown, text, HTML/SVG, Mermaid) keep their fingerprint
-and are not re-analyzed. See [UPGRADING.md](UPGRADING.md#language-support) for the settings change.
+and are not re-analyzed. The build manifest analyzer applies only to manifest files: after the upgrade the next run analyzes the
+`package.json`, `Cargo.toml`, `pyproject.toml`, `pubspec.yaml` and Gradle files once more and adds the new manifest files (`.sln`,
+`.csproj`, `.props`, `go.mod`, `pom.xml`); every other file keeps its fingerprint. See [UPGRADING.md](UPGRADING.md#language-support) for the settings change.
 
 ## Precise parsing (Tree-sitter)
 

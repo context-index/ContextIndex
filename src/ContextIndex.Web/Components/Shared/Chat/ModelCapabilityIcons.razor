@@ -1,0 +1,45 @@
+@inject IStringLocalizer<SharedResource> L
+@* What a chat model can do, as icons (the chat composer and its model picker; the admin model lists keep the text badges of
+   ModelCapabilityBadges). One visual language: the lightbulb filled when the model thinks (Think on, or a model that always thinks), outline
+   when it can think but Think is off, absent when it cannot think (screen readers get "Doesn't think step by step" instead); the wrench
+   for models that use the project tools. Information, never a tab stop: each icon has a tooltip on hover and its words as aria-label. *@
+<span class="ci-model-icons @Class" data-testid="model-capability-icons" data-think="@ThinkKey" data-tools="@(Tools ? "true" : "false")">
+    @if (Reasoning)
+    {
+        <Tooltip Text="@ThinkLabel" Placement="@Placement" Class="ci-model-icon-tip">
+            <span class="ci-model-icon ci-model-icon-think" role="img" aria-label="@ThinkLabel" data-think="@ThinkKey" data-testid="model-capability-think">
+                <Icon Path="@Icons.Lightbulb" Size="@Size" StrokeWidth="2" />
+            </span>
+        </Tooltip>
+    }
+    else if (AnnounceNone)
+    {
+        <span class="visually-hidden" data-testid="model-capability-none">@ThinkLabel</span>
+    }
+    @if (Tools)
+    {
+        <Tooltip Text="@L["ModelPickerTools"]" Placement="@Placement" Class="ci-model-icon-tip">
+            <span class="ci-model-icon ci-model-icon-tools" role="img" aria-label="@L["ModelPickerTools"]" data-testid="model-capability-tools">
+                <Icon Path="@Icons.Wrench" Size="@Size" StrokeWidth="2" />
+            </span>
+        </Tooltip>
+    }
+</span>
+
+@code {
+    [Parameter] public bool Reasoning { get; set; }
+    [Parameter] public bool ReasoningSwitch { get; set; }
+    [Parameter] public bool Tools { get; set; }
+    /// <summary>The conversation's Think is on (a switchable model shows the filled lightbulb).</summary>
+    [Parameter] public bool ThinkOn { get; set; }
+    /// <summary>For a model that cannot think, say so to screen readers (no icon is shown).</summary>
+    [Parameter] public bool AnnounceNone { get; set; } = true;
+    /// <summary>top | bottom (the tooltips).</summary>
+    [Parameter] public string Placement { get; set; } = "top";
+    [Parameter] public int Size { get; set; } = 14;
+    [Parameter] public string? Class { get; set; }
+
+    private string ThinkKey => ModelPickerInfo.ThinkKey(Reasoning, ReasoningSwitch, ThinkOn);
+
+    private string ThinkLabel => ModelPickerInfo.ThinkLabel(L, ThinkKey);
+}

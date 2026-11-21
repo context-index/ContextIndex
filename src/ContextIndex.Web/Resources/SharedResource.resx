@@ -4147,6 +4147,28 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>The user was not found.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Only administrators can manage notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Sign in with your user account to manage your notifications.</value></data>
+  <data name="ChatToolStructure" xml:space="preserve"><value>Looked up the structure of {0}</value></data>
+  <data name="ProjectStructure" xml:space="preserve"><value>Structure</value></data>
+  <data name="ProjectStructureHint" xml:space="preserve"><value>Sub-projects found in the indexed build manifests (solutions, project and package files) and how they depend on each other.</value></data>
+  <data name="ProjectStructureUnavailable" xml:space="preserve"><value>The structure could not be loaded.</value></data>
+  <data name="ProjectStructureEmpty" xml:space="preserve"><value>No sub-projects found: no solution, project or package files are indexed for this project.</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} sub-projects · {1} entry points · {2} test projects</value></data>
+  <data name="StructureArchitectureMap" xml:space="preserve"><value>Architecture map</value></data>
+  <data name="StructureSolution" xml:space="preserve"><value>Solution</value></data>
+  <data name="StructureWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0} members</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0} files</value></data>
+  <data name="StructureDependsOn" xml:space="preserve"><value>Depends on</value></data>
+  <data name="StructureShowAll" xml:space="preserve"><value>Show all {0}</value></data>
+  <data name="StructureShowLess" xml:space="preserve"><value>Show fewer</value></data>
+  <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="StructureTypeConsole" xml:space="preserve"><value>Console</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="StructureTypeApp" xml:space="preserve"><value>App</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>App host</value></data>
+  <data name="StructureTypeTest" xml:space="preserve"><value>Tests</value></data>
+  <data name="StructureTypeLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Supported languages</value></data>
   <data name="SupportedLanguagesHint" xml:space="preserve"><value>Every language ContextIndex recognizes and how deeply it analyzes it. Which file types are indexed is set in the settings:</value></data>
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>File types in the settings</value></data>
@@ -4187,6 +4209,86 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Looked up the release notes</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Looked up the release notes: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Release notes ({0})</value></data>
+  <!-- Chat model picker (ChatModelPicker, ModelPickerInfo) and the capability icons of the composer (ModelCapabilityIcons) -->
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Choose a model</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Follows the default model</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Loaded on {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Loaded on the CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Loaded</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Unloading…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Loading failed</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Runs on an external endpoint ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Not loaded — loads automatically when you send</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Not loaded — automatic loading is off</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>about {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 chat at a time</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} chats at a time once loaded</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Loads first (about {0} s), then answers</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Loads first, then answers</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>An administrator has to load it first</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Answers start once it has loaded</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>It is being unloaded — a question would wait</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Busy (1 chat at a time) — you would wait (position {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Busy (1 chat at a time) — you would wait ({0} in queue, position {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>All {0} chats busy — you would wait (position {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>All {0} chats busy — you would wait ({1} in queue, position {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>The server's limit of {0} answer(s) at a time is reached — you would wait</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 of {0} chats free — the last one, answers start immediately</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Free — answers start immediately (1 chat at a time)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} of {1} chats free — answers start immediately</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Thinks always</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Can use project data</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Free now: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>This model answers immediately — switch to it</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Thinks step by step — Think is on</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Can think step by step — Think is off</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Doesn't think step by step</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automatic (global choice)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Automatic (CPU: GPU acceleration is off)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Automatic ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>CPU only</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (not detected)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>The pinned GPU {0} is not detected: the model uses automatic placement until it is back.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>The model always runs on the CPU, also when a GPU is available.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>Pinned by the GPU's identity, not its position: it stays pinned after driver updates. Takes effect at the next load.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>Where this model runs. Automatic follows the GPU setting above.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>Placement</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>Automatic (built in)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (unavailable)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>The placement {0} is not available (plugin missing or disabled): automatic placement is used.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>The plugin reports its license as {0}: automatic placement is used until it is valid.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>Placement plugins can split a model across GPUs or run replicas.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>This model has its own device setting.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>Pinned: CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>Pinned: {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>Placement: {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>Change placement</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>Pinned to {0}, but it cannot be used now: {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>Change device</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>pinned</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>Instances ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} of {1} chats</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % of the questions</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} tokens/s</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>Plugin {0} unavailable: using automatic placement.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>Plugin {0} is not licensed: using automatic placement.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>Plugin {0} failed: using automatic placement.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>Plugin {0} did not answer in time: using automatic placement.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>Plugin {0} returned an invalid placement: using automatic placement.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>The placement of plugin {0} could not be loaded: using automatic placement.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>Placement plugin not used: automatic placement</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>Pinned device not used: automatic placement</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>Pinned to the CPU in the model's settings.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>Choose Automatic, CPU only or a detected GPU.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Unknown placement strategy: choose Automatic or a strategy of an active model-placement plugin.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>The placement settings are invalid: at most 16 values of up to 500 characters with keys of a-z, 0-9, '.', '_' or '-'.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Invalid value: {0}</value></data>
   <data name="RangeOneYear" xml:space="preserve"><value>1 year</value></data>
   <data name="RangeCustom" xml:space="preserve"><value>Custom</value></data>
   <data name="RangeCustomDescription" xml:space="preserve"><value>Choose a start and an end (date and time)</value></data>

@@ -134,6 +134,7 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
                 ChatTools.FindEntities => await FindEntitiesAsync(readable, args, cancellationToken),
                 ChatTools.FindFiles => await FindFilesAsync(readable, args, cancellationToken),
                 ChatTools.ReadFile => await ReadFileAsync(readable, args, readDisk, cancellationToken),
+                ChatTools.ProjectStructure => await StructureAsync(scope, readable, args, cancellationToken),
                 _ => Fail(tool, $"Unknown tool '{Shorten(tool, 60)}'. Available tools: {string.Join(", ", ChatTools.All)}."),
             };
         }
@@ -683,6 +684,7 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
                 new JsonObject { ["project"] = Prop("string", ProjectHint), ["pattern"] = Prop("string", "File name, part of it or glob.") }, "pattern"),
             Define(ChatTools.ReadFile, "Read lines of a file of a project (read-only, at most 200 lines).",
                 new JsonObject { ["project"] = Prop("string", ProjectHint), ["path"] = Prop("string", "Path as listed by find_files."), ["start_line"] = Prop("integer", "First line (default 1)."), ["end_line"] = Prop("integer", "Last line.") }, "path"),
+            StructureDefinition(),
         ];
     }
 

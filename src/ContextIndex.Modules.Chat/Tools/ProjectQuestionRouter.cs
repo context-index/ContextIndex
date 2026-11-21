@@ -40,7 +40,8 @@ public static partial class ProjectQuestionRouter
         var calls = new List<PlannedToolCall>();
         var mentioned = Mentioned(lower, projects);
         var targets = mentioned.Count > 0 ? mentioned : projects.Count == 1 ? [projects[0]] : [];
-        var asksForProjects = ProjectsIntent().IsMatch(lower);
+        // "Which projects are in the solution?" asks for sub-projects, not for the user's projects.
+        var asksForProjects = ProjectsIntent().IsMatch(lower) && !AsksForStructure(lower);
 
         var counting = CountIntent().IsMatch(lower);
         var listing = ListIntent().IsMatch(lower);
@@ -64,6 +65,8 @@ public static partial class ProjectQuestionRouter
                 else foreach (var project in targets.Take(MaxProjects)) calls.Add(Call(ChatTools.FindEntities, ("project", project.Id), ("kind", kind)));
             }
         }
+        // Sub-projects, solutions, workspaces, modules and dependencies between them: the structure (ProjectQuestionRouter.Structure.cs).
+        calls.AddRange(StructureCalls(lower, targets, projects));
         // Globs and file names: find or read files.
         var paths = PathToken().Matches(text).Select(m => m.Value.Trim('`', '"', '\'', '(', ')', ',', ';', ':', '?', '!')).Where(p => p.Length > 2)
             .Where(p => !p.StartsWith("http", StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).Take(3).ToList();

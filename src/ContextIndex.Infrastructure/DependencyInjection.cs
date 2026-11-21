@@ -83,6 +83,8 @@ public static class DependencyInjection
         // Plugins reach the host's database and Data Protection through IPluginHost once the container exists.
         services.AddSingleton(sp => plugins.UseLogger(sp.GetRequiredService<ILoggerFactory>().CreateLogger<PluginRuntime>()).AttachServices(sp));
         services.AddSingleton<IPluginAnalyzerSource>(sp => sp.GetRequiredService<PluginRuntime>());
+        // Placement strategies of model-placement plugins for the chat model runtime (with the plugins' license context).
+        services.AddSingleton<ContextIndex.Modules.Chat.Runtime.IModelPlacementStrategySource, PluginPlacementStrategySource>();
         services.AddSingleton<InstanceIdentity>();
         services.AddScoped<PluginTrustStore>();
         services.AddScoped<PluginLicenseService>();

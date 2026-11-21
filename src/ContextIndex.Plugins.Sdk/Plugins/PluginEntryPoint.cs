@@ -25,6 +25,14 @@ public interface IPluginRegistration
     void AddEmbeddingProviderFactory(IEmbeddingProviderFactory factory);
 
     /// <summary>
+    /// Adds a strategy for where local chat models run (capability <c>model-placement</c>, plugin API 1.1). The host checks
+    /// <see cref="IModelPlacementStrategy.ContractVersion"/> and the settings schema at registration. Hosts before plugin API 1.1 do not
+    /// offer it (they also refuse the manifest's capability).
+    /// </summary>
+    void AddModelPlacementStrategy(IModelPlacementStrategy strategy) =>
+        throw new NotSupportedException("This ContextIndex version does not support model-placement plugins (plugin API 1.1 or later is needed).");
+
+    /// <summary>
     /// Host services for this plugin (instance id, protected storage, license file, clock evidence, license status), or null on
     /// hosts that do not offer them. Keep the reference; use the services from analyzer code, not from <c>Register</c>.
     /// </summary>
