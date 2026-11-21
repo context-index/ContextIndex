@@ -217,6 +217,8 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton(sp => ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource(
             sp.GetRequiredService<ILoggerFactory>().CreateLogger<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>()));
         builder.Services.AddScoped<ContextIndex.Web.ReleaseNotes.WhatsNewState>();
+        // The user's background chat answers for the circuit (conversation list states, unseen badge of the navigation).
+        builder.Services.AddScoped<ContextIndex.Web.Chat.ChatActivityState>();
         // The chat answers "what's new in this version?" from the same catalog (public to every signed-in user).
         builder.Services.AddSingleton<ContextIndex.Modules.Chat.Tools.IReleaseNotesSource>(sp => sp.GetRequiredService<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>());
         builder.Services.AddSingleton<ContextIndex.Web.ReleaseNotes.INewerReleaseSource, ContextIndex.Web.ReleaseNotes.UpdateServiceNewerReleaseSource>();
@@ -262,6 +264,7 @@ public static class ContextIndexWebHost
     public static async Task InitializeAsync(WebApplication app)
     {
         await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+        await RecoverChatAnswersAsync(app);
         var options = app.Services.GetRequiredService<ContextIndexOptions>();
         if (options.DeploymentMode == DeploymentMode.Central && !options.AllowInsecureHttp)
         {
@@ -269,6 +272,24 @@ public static class ContextIndexWebHost
             if (urls.Any(u => u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !u.Contains("127.0.0.1", StringComparison.Ordinal) && !u.Contains("localhost", StringComparison.OrdinalIgnoreCase)))
                 app.Logger.LogCritical("Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy " +
                                        "(and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).");
+        }
+    }
+
+    /// <summary>
+    /// Answers that were being written when the previous process ended are stored as interrupted (their generation lived in that process),
+    /// before any request is served. A failure is logged and never blocks the start.
+    /// </summary>
+    private static async Task RecoverChatAnswersAsync(WebApplication app)
+    {
+        try
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<ContextIndex.Modules.Chat.ChatAnswerRecovery>() is { } recovery)
+                await recovery.MarkInterruptedAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            app.Logger.LogWarning(ex, "Interrupted chat answers could not be recovered");
         }
     }
 

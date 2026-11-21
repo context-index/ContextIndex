@@ -9,15 +9,21 @@
 @using ContextIndex.Web.Components.Shared.Chat
 @inject IJSRuntime JS
 @inject PageVisibility Visibility
+@inject ChatAnswerManager Answers
+@inject ContextIndex.Web.Chat.ChatActivityState Activity
 @* AI chat in a ChatGPT-like layout: a collapsible conversation sidebar (a side sheet on phones), a centered conversation column, a sticky
    composer with the answer-source toggles (Search projects with its scope, Web search when an administrator enabled it), the model picker
    in the header, and the sources/memory/settings in side sheets that open only on request. Answers come from the server-side pipeline
-   (ChatService); nothing here talks to a model or to the web. *@
+   (ChatService); nothing here talks to a model or to the web. An answer runs in the background (ChatAnswerManager): the page attaches to it
+   and shows the stream so far plus the live tokens; leaving the conversation or the page only detaches (the answer continues and is stored),
+   and the conversation list shows which conversations are answering, waiting for a slot or have an answer the user has not seen yet. *@
 
 <PageTitle>@(details?.Conversation.Title is { Length: > 0 } t ? $"{t} · {L["NavChat"]}" : L["NavChat"]) · ContextIndex</PageTitle>
 
 <div class="ci-page ci-page-fullbleed ci-chat-page" data-testid="chat-page" data-sidebar="@(sidebarCollapsed ? "collapsed" : "expanded")">
     <h1 class="visually-hidden" tabindex="-1">@L["NavChat"]</h1>
+    @* Polite and brief: only when an answer of another conversation is ready or failed (never per token or phase). *@
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="chat-activity-status">@announcement</div>
     <div class="ci-chat-panel">
         <aside class="ci-chat-sidebar" id="chat-sidebar" aria-label="@L["ChatConversations"]" data-testid="chat-conversations">
             @Sidebar
@@ -462,7 +468,13 @@
     private bool queueServerLimit;
     /// <summary>Why the model is loaded for this question (energy saving unloaded it).</summary>
     private ChatLoadReason? loadReason;
-    private CancellationTokenSource? stop;
+    /// <summary>The background answer of the open conversation this page shows (attached: the stream so far, then live).</summary>
+    private ChatAnswerRun? run;
+    private IDisposable? attachment;
+    /// <summary>The user's running answers by conversation (the list's "Answering…" / "Waiting for a free slot" states), live.</summary>
+    private Dictionary<Guid, ChatAnswerActivity> activities = [];
+    /// <summary>The polite announcement of an answer that is ready in another conversation.</summary>
+    private string? announcement;
     private Guid? loadedConversation;
     private DateTime lastRender;
     private DotNetObjectReference<ChatPage>? self;
@@ -647,7 +659,11 @@
                         @foreach (var conversation in group.Items)
                         {
                             var name = string.IsNullOrWhiteSpace(conversation.Title) ? L["ChatUntitled"].Value : conversation.Title;
-                            <li class="ci-chat-conversation @(conversation.Id == ConversationId ? "is-active" : null)" @key="conversation.Id" data-testid="chat-conversation">
+                            var activity = activities.GetValueOrDefault(conversation.Id);
+                            var state = ChatConversationState.KindOf(conversation, activity, conversation.Id == ConversationId);
+                            var stateText = ChatConversationState.TextOf(L, state, activity?.QueuePosition);
+                            <li class="ci-chat-conversation @(conversation.Id == ConversationId ? "is-active" : null)" @key="conversation.Id" data-testid="chat-conversation"
+                                data-conversation-id="@conversation.Id" data-state="@state">
                                 @if (renamingId == conversation.Id)
                                 {
                                     <form class="ci-chat-conversation-rename" @onsubmit="() => RenameItemAsync(conversation.Id)">
@@ -659,9 +675,10 @@
                                 else
                                 {
                                     <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)" @onclick="() => sidebarDrawerOpen = false"
-                                       title="@($"{name} · {Ui.Relative(L, conversation.UpdatedAt)} · {L["ChatMessagesCount", conversation.MessageCount]}")">
+                                       title="@($"{name} · {(stateText is null ? "" : stateText + " · ")}{Ui.Relative(L, conversation.UpdatedAt)} · {L["ChatMessagesCount", conversation.MessageCount]}")">
                                         <Icon Path="@(conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
                                         <span class="ci-chat-conversation-title">@name</span>
+                                        <ChatConversationState Kind="@state" QueuePosition="@activity?.QueuePosition" />
                                     </a>
                                     <span class="ci-chat-conversation-actions">
                                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@($"{L["ChatRename"]}: {name}")"
@@ -759,8 +776,37 @@
         }
         projectNames = projects.ToDictionary(p => p.Id, p => p.Name, StringComparer.Ordinal);
         preferredModel = status?.PreferredModel ?? "";
+        if (RendererInfo.IsInteractive && !listening)
+        {
+            // The user's background answers: live list states (pushed by the answers, no polling).
+            listening = true;
+            Activity.Received += OnActivityAsync;
+            activities = Answers.ActivitiesOf(CurrentScope?.UserId).ToDictionary(a => a.ConversationId);
+            // Not awaited: the page (and its composer) renders without waiting for the subscription.
+            _ = StartActivityAsync();
+        }
         await LoadConversationAsync();
     }
+
+    /// <summary>Subscribes the circuit to the user's answer events (once per circuit), then reads the running answers again.</summary>
+    private async Task StartActivityAsync()
+    {
+        try
+        {
+            await Activity.StartAsync(Aborted);
+            await InvokeAsync(() =>
+            {
+                activities = Answers.ActivitiesOf(CurrentScope?.UserId).ToDictionary(a => a.ConversationId);
+                StateHasChanged();
+            });
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+        {
+            // The page was left meanwhile.
+        }
+    }
+
+    private bool listening;
 
     /// <summary>The state of a new conversation: the administrator's defaults, the user's last model, the current project as scope.</summary>
     private void ResetForNewConversation()
@@ -790,6 +836,8 @@
 
     private async Task LoadConversationAsync()
     {
+        // Another conversation (or a new one): the running answer of the previous one continues in the background.
+        Detach();
         loadedConversation = ConversationId;
         sourcesOpen = false;
         sourcesMessage = 0;
@@ -801,6 +849,8 @@
             ResetForNewConversation();
             return;
         }
+        // Looked up before the conversation is read: an answer that ends in between is either in the messages or replayed to its end.
+        var running = Answers.Find(CurrentScope?.UserId, id);
         await TryAsync(async () =>
         {
             details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().GetAsync(scope, id, ct));
@@ -819,7 +869,154 @@
             memory = status?.ConversationMemoryAllowed == true ? await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().GetMemoryAsync(scope, id, ct)) : null;
         });
         if (details is null) Navigation.NavigateTo("/chat");
+        else
+        {
+            if (running is not null && details.Conversation.Id == id)
+            {
+                // The answer is still being written: show what it wrote so far and the live tokens (the stream is replayed).
+                BeginStreaming(running.Regenerate);
+                if (running.Regenerate) RemoveAnswersAfterLastQuestion();
+                Attach(running);
+            }
+            // Not awaited: the conversation shows at once; the mark in the list goes away immediately, the write follows.
+            if (RendererInfo.IsInteractive) _ = MarkViewedAsync(id);
+        }
         await ScrollToEndAsync(force: true);
+    }
+
+    /// <summary>The user opened the conversation: its "new answer" mark disappears (here, in other tabs and on the navigation badge).</summary>
+    private async Task MarkViewedAsync(Guid id)
+    {
+        conversations = conversations.Select(c => c.Id == id && c.Unseen ? c with { Unseen = false } : c).ToList();
+        try { await ExecuteAsync((sp, scope, ct) => sp.Get<ChatService>().MarkViewedAsync(scope, id, ct)); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Not worth a message: the mark stays until the next visit.
+        }
+    }
+
+    /// <summary>The streaming state of an answer about to be shown (asked here, or attached to one running in the background).</summary>
+    private void BeginStreaming(bool regenerate)
+    {
+        generating = true;
+        regenerating = regenerate;
+        deferredConsent = null;
+        modelIssue = null;
+        phase = projectSearch ? "retrieving" : webSearch ? "web" : null;
+        streamingText = "";
+        streamingReasoning = "";
+        reasoningActive = false;
+        queuePosition = null;
+        queueModel = null;
+        queueParallel = null;
+        queueOwn = queueServerLimit = false;
+        loadReason = null;
+        pending = new ChatMessageView { Id = 0, Role = ChatRoles.Assistant, Content = "", Status = "streaming", Model = SelectedOption?.Ref };
+    }
+
+    /// <summary>Receives the stream of a background answer (the events so far, then the live ones) until it ends or the page detaches.</summary>
+    private void Attach(ChatAnswerRun target)
+    {
+        run = target;
+        attachment = target.Attach(item => InvokeAsync(() => OnRunEventAsync(target, item)));
+    }
+
+    /// <summary>Stops showing the running answer; the answer itself continues (stop is an explicit action).</summary>
+    private void Detach()
+    {
+        attachment?.Dispose();
+        attachment = null;
+        run = null;
+        generating = false;
+        regenerating = false;
+        pending = null;
+        phase = null;
+        streamingText = "";
+        streamingReasoning = "";
+        reasoningActive = false;
+        deferredConsent = null;
+    }
+
+    private async Task OnRunEventAsync(ChatAnswerRun source, ChatStreamEvent item)
+    {
+        if (!ReferenceEquals(run, source)) return;
+        await HandleAsync(item);
+        if (item.IsTerminal) await FinishStreamingAsync();
+    }
+
+    /// <summary>The answer was stored: the composer is free again, and the list and the title follow.</summary>
+    private async Task FinishStreamingAsync()
+    {
+        attachment?.Dispose();
+        attachment = null;
+        run = null;
+        generating = false;
+        regenerating = false;
+        pending = null;
+        phase = null;
+        await RefreshListAsync();
+        // The first question names the conversation.
+        if (details is not null && conversations.FirstOrDefault(c => c.Id == details.Conversation.Id) is { } summary)
+            details = details with { Conversation = summary };
+        StateHasChanged();
+        await ScrollToEndAsync(force: false);
+    }
+
+    /// <summary>
+    /// The user's background answers changed somewhere (this tab, another tab or device): the list shows it live; an answer that is ready in
+    /// another conversation is announced politely.
+    /// </summary>
+    private Task OnActivityAsync(ChatActivityEvent item) => InvokeAsync(async () =>
+    {
+        switch (item.Kind)
+        {
+            case ChatActivityKinds.Started or ChatActivityKinds.Changed when item.Activity is { } activity:
+                activities[item.ConversationId] = activity;
+                if (item.Kind != ChatActivityKinds.Started) break;
+                if (conversations.All(c => c.Id != item.ConversationId))
+                {
+                    await RefreshListAsync();
+                    // A new conversation is named by its first question at once (the header as well as the list).
+                    if (details is not null && details.Conversation.Id == item.ConversationId && string.IsNullOrEmpty(details.Conversation.Title)
+                        && conversations.FirstOrDefault(c => c.Id == item.ConversationId) is { } named)
+                        details = details with { Conversation = named };
+                }
+                // Asked in another tab of the same conversation: shown here as well.
+                else if (item.ConversationId == ConversationId && !generating && run is null) await LoadConversationAsync();
+                break;
+            case ChatActivityKinds.Finished:
+                activities.Remove(item.ConversationId);
+                await RefreshListAsync();
+                if (item.ConversationId == ConversationId)
+                {
+                    // Open here without the stream (asked in another tab): show the stored answer.
+                    if (!item.Seen && run is null && !generating) await LoadConversationAsync();
+                }
+                else if (!item.Seen) Announce(item);
+                break;
+            case ChatActivityKinds.Seen:
+                conversations = conversations.Select(c => c.Id == item.ConversationId && c.Unseen ? c with { Unseen = false } : c).ToList();
+                break;
+        }
+        StateHasChanged();
+    });
+
+    private bool announceToggle;
+
+    private void Announce(ChatActivityEvent item)
+    {
+        var conversation = conversations.FirstOrDefault(c => c.Id == item.ConversationId);
+        var name = string.IsNullOrWhiteSpace(conversation?.Title) ? L["ChatUntitled"].Value : conversation.Title;
+        string? text = item.Status switch
+        {
+            ChatMessageStatus.Error or ChatMessageStatus.Interrupted => L["ChatAnswerFailedIn", name].Value,
+            ChatMessageStatus.Stopped => null,
+            _ => L["ChatAnswerReadyIn", name].Value,
+        };
+        if (text is null) return;
+        // The same text twice in a row is announced again (the live region content must change).
+        announceToggle = !announceToggle;
+        announcement = announceToggle ? text : text + " ";
     }
 
     /// <summary>An unsent question saved before a language switch (the page reloads in the new language) is put back into the composer.</summary>
@@ -838,12 +1035,13 @@
         catch (InvalidOperationException) { }
     }
 
+    /// <summary>A new conversation - also while an answer is written: that answer continues in the background and is stored.</summary>
     private void NewConversation()
     {
-        if (generating) return;
         sidebarDrawerOpen = false;
         if (ConversationId is null)
         {
+            Detach();
             ResetForNewConversation();
             return;
         }
@@ -911,22 +1109,8 @@
         if (!await EnsureConversationAsync() || details is null) return;
         var id = details.Conversation.Id;
         if (!again) question = "";
-        generating = true;
-        regenerating = regenerate;
-        deferredConsent = null;
-        modelIssue = null;
-        phase = projectSearch ? "retrieving" : webSearch ? "web" : null;
-        streamingText = "";
-        streamingReasoning = "";
-        reasoningActive = false;
-        queuePosition = null;
-        queueModel = null;
-        queueParallel = null;
-        queueOwn = queueServerLimit = false;
-        loadReason = null;
-        pending = new ChatMessageView { Id = 0, Role = ChatRoles.Assistant, Content = "", Status = "streaming", Model = SelectedOption?.Ref };
+        BeginStreaming(regenerate);
         scopeOpen = false;
-        stop = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
         // Optimistic question; replaced by the stored one when the stream starts.
         if (!again) messages.Add(new ChatMessageView { Id = -1, Role = ChatRoles.User, Content = text, Status = ChatMessageStatus.Complete });
         // The answer that is replaced disappears while the new one streams.
@@ -938,36 +1122,30 @@
         catch (JSDisconnectedException) { }
         if (!Navigation.Uri.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase))
             Navigation.NavigateTo($"/chat/{id}", new NavigationOptions { ReplaceHistoryEntry = true });
+        ChatAnswerRun? started = null;
         var ok = await TryAsync(async () =>
         {
             // Read on the circuit: the page's UI language, before the work moves to the thread pool.
             var ui = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-            await ExecuteAsync(async (sp, scope, ct) =>
-            {
-                var service = sp.Get<ChatService>();
-                await foreach (var item in service.AskAsync(scope, id,
-                                   new AskRequest { Question = text, Regenerate = regenerate, UiLanguage = ui, ConsentMessageId = consentMessageId }, stop.Token))
-                    // The stream runs off the circuit's dispatcher (ExecuteAsync); each event updates the page on it.
-                    await InvokeAsync(() => HandleAsync(item));
-            });
+            var request = new AskRequest { Question = text, Regenerate = regenerate, UiLanguage = ui, ConsentMessageId = consentMessageId };
+            // The answer runs in the background (not on this circuit): it continues when the user opens another conversation, starts a new
+            // one or leaves the page, and it is stored. Returns once the question is stored; errors before that are shown as usual.
+            await ExecuteAsync(async (sp, scope, ct) => started = await Answers.StartAsync(scope, id, request));
         });
-        if (!ok)
+        if (!ok || started is null)
         {
             messages.RemoveAll(m => m.Id == -1);
-            if (again) await LoadConversationAsync();
+            if (details?.Conversation.Id == id)
+            {
+                if (again) await LoadConversationAsync();
+                else Detach();
+            }
+            StateHasChanged();
+            return;
         }
-        generating = false;
-        regenerating = false;
-        pending = null;
-        phase = null;
-        stop?.Dispose();
-        stop = null;
-        await RefreshListAsync();
-        // The first question names the conversation.
-        if (details is not null && conversations.FirstOrDefault(c => c.Id == details.Conversation.Id) is { } summary)
-            details = details with { Conversation = summary };
-        StateHasChanged();
-        await ScrollToEndAsync(force: false);
+        // The user may have opened another conversation meanwhile: the answer continues there, in the background.
+        if (details?.Conversation.Id != id || run is not null) return;
+        Attach(started);
     }
 
     private async Task HandleAsync(ChatStreamEvent item)
@@ -975,6 +1153,7 @@
         switch (item.Type)
         {
             case ChatStreamEventTypes.Started when item.Message is { } stored:
+                if (item.Model is { } answering && pending is not null) pending = pending with { Model = answering };
                 var optimistic = messages.FindIndex(m => m.Id == -1);
                 if (optimistic >= 0) messages[optimistic] = stored;
                 else if (messages.All(m => m.Id != stored.Id)) messages.Add(stored);
@@ -1048,9 +1227,11 @@
         if (item.Type is ChatStreamEventTypes.Token or ChatStreamEventTypes.Done or ChatStreamEventTypes.Error) await ScrollToEndAsync(force: false);
     }
 
-    private async Task StopAsync()
+    /// <summary>Stops the answer of the open conversation (also one started on another page or tab); the partial answer is stored as stopped.</summary>
+    private Task StopAsync()
     {
-        if (stop is not null) await stop.CancelAsync();
+        if (details is { } current) Answers.Stop(CurrentScope?.UserId, current.Conversation.Id);
+        return Task.CompletedTask;
     }
 
     /// <summary>Removes what follows the last question (the answer being replaced); decided access requests stay in the history.</summary>
@@ -1459,7 +1640,9 @@
     public async ValueTask DisposeAsync()
     {
         statePoller?.Dispose();
-        if (stop is not null) await stop.CancelAsync();
+        // Leaving the page ends the subscription only: the answer continues in the background and is stored.
+        attachment?.Dispose();
+        if (listening) Activity.Received -= OnActivityAsync;
         try { await JS.InvokeVoidAsync("ci.chat.unregister"); }
         catch (JSException) { }
         catch (JSDisconnectedException) { }

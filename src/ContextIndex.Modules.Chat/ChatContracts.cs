@@ -129,6 +129,14 @@ public sealed record ChatConversationSummary(Guid Id, string Title, string? Mode
     public bool MemoryEnabled { get; init; }
     /// <summary>Models that can reason show their thinking in a collapsible panel (otherwise thinking stays off for speed).</summary>
     public bool ShowReasoning { get; init; }
+    /// <summary>An answer is being written in the conversation now (in the background or for an API request).</summary>
+    public bool Generating { get; init; }
+    /// <summary>The <see cref="Conversations.ChatMessageStatus"/> of the last stored answer (null: no answer yet).</summary>
+    public string? LastAnswerStatus { get; init; }
+    /// <summary>When the last answer was stored.</summary>
+    public DateTimeOffset? LastAnswerAt { get; init; }
+    /// <summary>The last answer was stored after the owner last opened the conversation (a "new answer" mark in the list).</summary>
+    public bool Unseen { get; init; }
 }
 
 public sealed record ChatConversationDetails

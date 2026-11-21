@@ -4399,4 +4399,18 @@
   <data name="DiagRptTemperature" xml:space="preserve"><value>Sensor mais quente</value></data>
   <data name="DiagRptAverage" xml:space="preserve"><value>Média</value></data>
   <data name="DiagRptMaximum" xml:space="preserve"><value>Máximo</value></data>
+  <data name="ChatStateAnswering" xml:space="preserve"><value>A responder…</value></data>
+  <data name="ChatStateQueued" xml:space="preserve"><value>À espera de um lugar livre (posição {0})</value></data>
+  <data name="ChatStateUnseen" xml:space="preserve"><value>Nova resposta</value></data>
+  <data name="ChatStateFailed" xml:space="preserve"><value>A resposta falhou</value></data>
+  <data name="ChatStateInterrupted" xml:space="preserve"><value>Resposta interrompida</value></data>
+  <data name="ChatStateStopped" xml:space="preserve"><value>Interrompida</value></data>
+  <data name="ChatAnswerReadyIn" xml:space="preserve"><value>Resposta pronta em {0}</value></data>
+  <data name="ChatAnswerFailedIn" xml:space="preserve"><value>A resposta falhou em {0}</value></data>
+  <data name="ChatStatusInterrupted" xml:space="preserve"><value>Interrompida</value></data>
+  <data name="ChatUnseenBadge" xml:space="preserve"><value>{0} nova(s)</value></data>
+  <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Respostas simultâneas por utilizador</value></data>
+  <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Quantas respostas um utilizador pode ter a ser escritas ao mesmo tempo. Continuam em segundo plano enquanto o utilizador abre outra conversa, começa uma nova ou sai da página; cada uma continua à espera de um lugar de conversa livre no seu modelo.</value></data>
+  <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Já tem {0} resposta(s) a ser escrita(s). Aguarde até que uma termine ou pare uma e pergunte novamente.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenere a resposta para obter uma completa.</value></data>
 </root>

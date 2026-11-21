@@ -1,0 +1,70 @@
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Conversations
+@inject IStringLocalizer<SharedResource> L
+@* The state of a conversation's answer in the conversation list: animated dots while it is written ("Answering…"), a clock while it waits
+   for a free chat slot ("Waiting for a free slot (position N)"), an accent dot for an answer the owner has not seen yet ("New answer"), and
+   distinct icons for an unseen failed, interrupted or stopped answer. Every state has a tooltip and the same words for screen readers (part
+   of the link's accessible name); nothing is shown by color alone. Opening the conversation clears the unseen states. *@
+@if (Kind is not null)
+{
+    <span class="ci-chat-conv-state is-@Kind" data-state="@Kind" title="@Text" data-testid="chat-conversation-state">
+        @switch (Kind)
+        {
+            case ChatConversationStates.Generating:
+                <span class="ci-chat-conv-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                break;
+            case ChatConversationStates.Queued:
+                <Icon Path="@Icons.Clock" Size="13" StrokeWidth="2" />
+                break;
+            case ChatConversationStates.Unseen:
+                <span class="ci-chat-conv-dot" aria-hidden="true"></span>
+                break;
+            case ChatConversationStates.Failed or ChatConversationStates.Interrupted:
+                <Icon Path="@Icons.ErrorCircle" Size="13" StrokeWidth="2" />
+                break;
+            case ChatConversationStates.Stopped:
+                <Icon Path="@Icons.Stop" Size="12" StrokeWidth="2" />
+                break;
+        }
+        <span class="visually-hidden" data-testid="chat-conversation-state-text">@Text</span>
+    </span>
+}
+
+@code {
+    /// <summary>A <see cref="ChatConversationStates"/> value; null shows nothing.</summary>
+    [Parameter] public string? Kind { get; set; }
+    /// <summary>The place in the model's queue while <see cref="ChatConversationStates.Queued"/> (1 = next).</summary>
+    [Parameter] public int? QueuePosition { get; set; }
+
+    /// <summary>The tooltip and the screen reader text of the state.</summary>
+    public string? Text => TextOf(L, Kind, QueuePosition);
+
+    public static string? TextOf(IStringLocalizer<SharedResource> l, string? kind, int? queuePosition) => kind switch
+    {
+        ChatConversationStates.Generating => l["ChatStateAnswering"].Value,
+        ChatConversationStates.Queued => l["ChatStateQueued", queuePosition ?? 1].Value,
+        ChatConversationStates.Unseen => l["ChatStateUnseen"].Value,
+        ChatConversationStates.Failed => l["ChatStateFailed"].Value,
+        ChatConversationStates.Interrupted => l["ChatStateInterrupted"].Value,
+        ChatConversationStates.Stopped => l["ChatStateStopped"].Value,
+        _ => null,
+    };
+
+    /// <summary>
+    /// What the list shows for a conversation: a running answer (from the background answers, or one the server reports as running) first;
+    /// else - unless it is the open conversation - the last answer while the owner has not seen it.
+    /// </summary>
+    public static string? KindOf(ChatConversationSummary conversation, ChatAnswerActivity? activity, bool open)
+    {
+        if (activity is not null) return activity.Phase == ChatAnswerPhases.Queued ? ChatConversationStates.Queued : ChatConversationStates.Generating;
+        if (conversation.Generating) return ChatConversationStates.Generating;
+        if (open || !conversation.Unseen) return null;
+        return conversation.LastAnswerStatus switch
+        {
+            ChatMessageStatus.Error => ChatConversationStates.Failed,
+            ChatMessageStatus.Interrupted => ChatConversationStates.Interrupted,
+            ChatMessageStatus.Stopped => ChatConversationStates.Stopped,
+            _ => ChatConversationStates.Unseen,
+        };
+    }
+}
