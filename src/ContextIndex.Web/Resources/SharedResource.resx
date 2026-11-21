@@ -4147,4 +4147,17 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>The user was not found.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Only administrators can manage notifications.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Sign in with your user account to manage your notifications.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Supported languages</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Every language ContextIndex recognizes and how deeply it analyzes it. Which file types are indexed is set in the settings:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>File types in the settings</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Analysis</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Extensions and file names</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Full (semantic)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Structural</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Compiler-grade analysis: types, members, references and calls.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Declarations with exact lines, imports and inheritance; chunks along the declarations.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Chunks along key paths (e.g. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Chunks by paragraphs and headings.</value></data>
 </root>

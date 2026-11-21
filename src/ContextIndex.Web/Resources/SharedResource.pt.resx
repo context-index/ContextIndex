@@ -4135,4 +4135,17 @@
   <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>O utilizador não foi encontrado.</value></data>
   <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Só os administradores podem gerir as notificações.</value></data>
   <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Inicie sessão com a sua conta de utilizador para gerir as suas notificações.</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Linguagens suportadas</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Todas as linguagens que o ContextIndex reconhece e a profundidade da análise. Os tipos de ficheiro indexados definem-se nas definições:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Tipos de ficheiro nas definições</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Análise</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Extensões e nomes de ficheiro</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Completa (semântica)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Estrutural</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configuração</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Análise ao nível do compilador: tipos, membros, referências e chamadas.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Declarações com as linhas exatas, importações e herança; segmentos alinhados com as declarações.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segmentos segundo os caminhos das chaves (p. ex. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segmentos por parágrafos e títulos.</value></data>
 </root>
