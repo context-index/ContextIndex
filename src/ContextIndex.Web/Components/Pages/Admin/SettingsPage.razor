@@ -23,25 +23,19 @@
     }
     else
     {
-        @if (!string.IsNullOrEmpty(validationMessage))
-        {
-            <Callout Tone="Tone.Error" Live="true">
-                <ChildContent>@validationMessage</ChildContent>
-                <Actions><Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => validationMessage = null">@L["Dismiss"]</Button></Actions>
-            </Callout>
-        }
+        <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
         <div class="ci-grid-2">
-            <Section Title="@L["IndexingDefaults"]">
+            <Section Title="@L["IndexingDefaults"]" ErrorCount="@ErrorCountFor("DefaultIntervalMinutes", "WatchDebounceSeconds", "MaxRetryAttempts", "MaxFileSizeKb")">
                 <div class="ci-form-grid" style="--ci-min:200px">
                     <Select TValue="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]">
                         <SelectOption Value="IndexingMode.Manual">@L["IndexingModeManual"]</SelectOption>
                         <SelectOption Value="IndexingMode.Interval">@L["IndexingModeInterval"]</SelectOption>
                         <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
                     </Select>
-                    <NumberField TValue="int" @bind-Value="settings.DefaultIntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" />
-                    <NumberField TValue="int" @bind-Value="settings.WatchDebounceSeconds" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
-                    <NumberField TValue="int" @bind-Value="settings.MaxRetryAttempts" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
-                    <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
+                    <NumberField TValue="int" @bind-Value="settings.DefaultIntervalMinutes" Id="settings-default-interval-minutes" Error="@ErrorFor("DefaultIntervalMinutes")" Label="@L["IntervalMinutes"]" Min="1" Max="10080" />
+                    <NumberField TValue="int" @bind-Value="settings.WatchDebounceSeconds" Id="settings-watch-debounce-seconds" Error="@ErrorFor("WatchDebounceSeconds")" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
+                    <NumberField TValue="int" @bind-Value="settings.MaxRetryAttempts" Id="settings-max-retry-attempts" Error="@ErrorFor("MaxRetryAttempts")" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
+                    <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Id="settings-max-file-size-kb" Error="@ErrorFor("MaxFileSizeKb")" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
                     <NumberField TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
                                  Suffix="%" HelperText="@CpuLimitHint" Id="indexing-max-cpu" />
                     <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" />
@@ -57,46 +51,46 @@
                     <SelectOption Value="WorktreeMixingPolicy.Block">@L["WorktreeMixingBlock"]</SelectOption>
                 </Select>
             </Section>
-            <Section Title="@L["SearchDefaults"]">
+            <Section Title="@L["SearchDefaults"]" ErrorCount="@ErrorCountFor("DefaultSearchMode", "SearchDefaultPageSize", "SearchMaxPageSize", "ChunkTargetCharacters", "ChunkMaxCharacters")">
                 <div class="ci-form-grid" style="--ci-min:160px">
-                    <Select TValue="string" @bind-Value="settings.DefaultSearchMode" Label="@L["DefaultSearchMode"]">
+                    <Select TValue="string" @bind-Value="settings.DefaultSearchMode" Id="settings-default-search-mode" Error="@ErrorFor("DefaultSearchMode")" Label="@L["DefaultSearchMode"]">
                         <SelectOption Value="@SearchModes.Hybrid">@L["ModeHybrid"]</SelectOption>
                         <SelectOption Value="@SearchModes.Keyword">@L["ModeKeyword"]</SelectOption>
                         <SelectOption Value="@SearchModes.Semantic">@L["ModeSemantic"]</SelectOption>
                     </Select>
-                    <NumberField TValue="int" @bind-Value="settings.SearchDefaultPageSize" Label="@L["DefaultPageSize"]" Min="1" Max="50" />
-                    <NumberField TValue="int" @bind-Value="settings.SearchMaxPageSize" Label="@L["MaxPageSize"]" Min="1" Max="50" />
+                    <NumberField TValue="int" @bind-Value="settings.SearchDefaultPageSize" Id="settings-search-default-page-size" Error="@ErrorFor("SearchDefaultPageSize")" Label="@L["DefaultPageSize"]" Min="1" Max="50" />
+                    <NumberField TValue="int" @bind-Value="settings.SearchMaxPageSize" Id="settings-search-max-page-size" Error="@ErrorFor("SearchMaxPageSize")" Label="@L["MaxPageSize"]" Min="1" Max="50" />
                 </div>
                 <h3 class="ci-settings-sub">@L["Chunking"]</h3>
                 <div class="ci-form-grid" style="--ci-min:180px">
-                    <NumberField TValue="int" @bind-Value="settings.ChunkTargetCharacters" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" />
-                    <NumberField TValue="int" @bind-Value="settings.ChunkMaxCharacters" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" />
+                    <NumberField TValue="int" @bind-Value="settings.ChunkTargetCharacters" Id="settings-chunk-target-characters" Error="@ErrorFor("ChunkTargetCharacters")" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" />
+                    <NumberField TValue="int" @bind-Value="settings.ChunkMaxCharacters" Id="settings-chunk-max-characters" Error="@ErrorFor("ChunkMaxCharacters")" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" />
                 </div>
                 <p class="ci-help">@L["ChunkingHint"]</p>
             </Section>
         </div>
-        <Section Title="@L["FileTypes"]">
+        <Section Title="@L["FileTypes"]" ErrorCount="@ErrorCountFor("DocumentationExtensions", "CodeExtensions", "GlobalExcludePatterns")">
             <div class="ci-form-grid" style="--ci-min:280px">
-                <TextField Immediate="true" @bind-Value="documentationExtensions" Label="@L["DocumentationExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
-                <TextField Immediate="true" @bind-Value="codeExtensions" Label="@L["CodeExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
+                <TextField Immediate="true" @bind-Value="documentationExtensions" Id="settings-documentation-extensions" Error="@ErrorFor("DocumentationExtensions")" Label="@L["DocumentationExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
+                <TextField Immediate="true" @bind-Value="codeExtensions" Id="settings-code-extensions" Error="@ErrorFor("CodeExtensions")" Label="@L["CodeExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
             </div>
-            <TextField Immediate="true" @bind-Value="excludePatterns" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
+            <TextField Immediate="true" @bind-Value="excludePatterns" Id="settings-global-exclude-patterns" Error="@ErrorFor("GlobalExcludePatterns")" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
         </Section>
         <div class="ci-grid-2">
-            <Section Title="@L["GraphLimits"]">
+            <Section Title="@L["GraphLimits"]" ErrorCount="@ErrorCountFor("GraphDefaultDepth", "GraphMaxDepth", "GraphDefaultNodeLimit", "GraphMaxNodeLimit")">
                 <div class="ci-form-grid" style="--ci-min:180px">
-                    <NumberField TValue="int" @bind-Value="settings.GraphDefaultDepth" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" />
-                    <NumberField TValue="int" @bind-Value="settings.GraphMaxDepth" Label="@L["GraphMaxDepth"]" Min="1" Max="20" />
-                    <NumberField TValue="int" @bind-Value="settings.GraphDefaultNodeLimit" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" />
-                    <NumberField TValue="int" @bind-Value="settings.GraphMaxNodeLimit" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" />
+                    <NumberField TValue="int" @bind-Value="settings.GraphDefaultDepth" Id="settings-graph-default-depth" Error="@ErrorFor("GraphDefaultDepth")" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" />
+                    <NumberField TValue="int" @bind-Value="settings.GraphMaxDepth" Id="settings-graph-max-depth" Error="@ErrorFor("GraphMaxDepth")" Label="@L["GraphMaxDepth"]" Min="1" Max="20" />
+                    <NumberField TValue="int" @bind-Value="settings.GraphDefaultNodeLimit" Id="settings-graph-default-node-limit" Error="@ErrorFor("GraphDefaultNodeLimit")" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" />
+                    <NumberField TValue="int" @bind-Value="settings.GraphMaxNodeLimit" Id="settings-graph-max-node-limit" Error="@ErrorFor("GraphMaxNodeLimit")" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" />
                 </div>
             </Section>
-            <Section Title="@L["PrivacyRetention"]">
+            <Section Title="@L["PrivacyRetention"]" ErrorCount="@ErrorCountFor("UsageRetentionDays", "AuditRetentionDays", "DiagnosticsRetentionDays")">
                 <Checkbox Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" />
                 <div class="ci-form-grid" style="--ci-min:150px">
-                    <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" />
-                    <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" />
-                    <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" />
+                    <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" />
+                    <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" />
+                    <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" />
                 </div>
             </Section>
         </div>
@@ -109,7 +103,6 @@
     private string documentationExtensions = "";
     private string codeExtensions = "";
     private string excludePatterns = "";
-    private string? validationMessage;
     private bool saving;
 
     /// <summary>The hint plus what the share means on this server ("12 of 24 processor threads").</summary>
@@ -119,9 +112,30 @@
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("DefaultIntervalMinutes", L["IntervalMinutes"], "settings-default-interval-minutes"),
+        new("WatchDebounceSeconds", L["WatchDebounceSeconds"], "settings-watch-debounce-seconds"),
+        new("MaxRetryAttempts", L["MaxRetryAttempts"], "settings-max-retry-attempts"),
+        new("MaxFileSizeKb", L["MaxFileSizeKb"], "settings-max-file-size-kb"),
+        new("DefaultSearchMode", L["DefaultSearchMode"], "settings-default-search-mode"),
+        new("SearchDefaultPageSize", L["DefaultPageSize"], "settings-search-default-page-size"),
+        new("SearchMaxPageSize", L["MaxPageSize"], "settings-search-max-page-size"),
+        new("ChunkTargetCharacters", L["ChunkTargetCharacters"], "settings-chunk-target-characters"),
+        new("ChunkMaxCharacters", L["ChunkMaxCharacters"], "settings-chunk-max-characters"),
+        new("DocumentationExtensions", L["DocumentationExtensions"], "settings-documentation-extensions"),
+        new("CodeExtensions", L["CodeExtensions"], "settings-code-extensions"),
+        new("GlobalExcludePatterns", L["GlobalExcludePatterns"], "settings-global-exclude-patterns"),
+        new("GraphDefaultDepth", L["GraphDefaultDepth"], "settings-graph-default-depth"),
+        new("GraphMaxDepth", L["GraphMaxDepth"], "settings-graph-max-depth"),
+        new("GraphDefaultNodeLimit", L["GraphDefaultNodeLimit"], "settings-graph-default-node-limit"),
+        new("GraphMaxNodeLimit", L["GraphMaxNodeLimit"], "settings-graph-max-node-limit"),
+        new("UsageRetentionDays", L["UsageRetentionDays"], "settings-usage-retention-days"),
+        new("AuditRetentionDays", L["AuditRetentionDays"], "settings-audit-retention-days"),
+        new("DiagnosticsRetentionDays", L["DiagnosticsRetentionDays"], "settings-diagnostics-retention-days"));
+
     private async Task LoadAsync()
     {
-        validationMessage = null;
+        FieldErrors.Clear();
         await TryAsync(async () =>
         {
             await RequireAdministratorAsync();
@@ -149,30 +163,18 @@
     {
         if (settings is null) return;
         saving = true;
-        validationMessage = null;
         var value = settings.Clone();
         value.DocumentationExtensions = Extensions(documentationExtensions);
         value.CodeExtensions = Extensions(codeExtensions);
         value.GlobalExcludePatterns = Ui.SplitLines(excludePatterns);
-        try
+        // Validation errors are keyed by the setting (shown at the field, listed in the summary, focus on the first one).
+        if (await TryAsync(async () =>
+            {
+                var actor = (await RequireAdministratorAsync()).DisplayName;
+                await SettingsStore.SaveAsync(value, actor, Aborted);
+            }, L["SettingsSaved"]))
         {
-            var actor = (await RequireAdministratorAsync()).DisplayName;
-            await SettingsStore.SaveAsync(value, actor, Aborted);
             Bind(value);
-            Toast.Success(L["SettingsSaved"]);
-        }
-        catch (AccessDeniedException ex)
-        {
-            Toast.Error(L.Localize(ex.Message));
-        }
-        catch (ArgumentException ex)
-        {
-            validationMessage = L.Localize(ex.Message);
-            Toast.Error(L.Localize(ex.Message));
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            Toast.Error(L["UnexpectedError"] + " " + L.Localize(ex.Message));
         }
         saving = false;
     }

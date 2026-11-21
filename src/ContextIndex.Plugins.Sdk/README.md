@@ -5,7 +5,9 @@ fragment analyzers, source connectors and embedding providers, the analysis mode
 
 - No dependencies besides .NET 10.
 - `PluginSdk.ApiVersion` is the plugin API version a host supports (currently `1`); the assembly's binding identity follows it,
-  so a plugin built against SDK 1.x loads in every host that supports plugin API 1.
+  so a plugin built against any SDK package with plugin API 1 (0.9.x, 1.x) loads in every host that supports plugin API 1.
+- The manifest's `host.minVersion` names a release line: `"0.9.0"` accepts the `0.9.0-beta.N` and `0.9.0-rc.N` prereleases and
+  development builds of 0.9.0 (see docs/PLUGIN-SDK.md, "Host version range").
 - Plugins run **in-process with the permissions of ContextIndex** after an administrator approved the exact package files
   (SHA-256). An approval is not a statement about the publisher. Plugins must be read-only and must not access the network.
 
@@ -17,7 +19,7 @@ fragment analyzers, source connectors and embedding providers, the analysis mode
   </PropertyGroup>
   <ItemGroup>
     <!-- The host provides the contracts at runtime: do not ship the SDK assembly with the plugin. -->
-    <PackageReference Include="ContextIndex.Plugins.Sdk" Version="1.*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="ContextIndex.Plugins.Sdk" Version="0.9.0-beta.1" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 </Project>
 ```

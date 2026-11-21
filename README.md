@@ -1,4 +1,11 @@
-# ContextIndex
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/contextindex-lockup-horizontal-dark.svg">
+    <img src="docs/brand/contextindex-lockup-horizontal-light.svg" alt="ContextIndex" width="376" height="80">
+  </picture>
+</h1>
+
+<p align="center"><em>Project knowledge, ready for your AI agents.</em></p>
 
 **ContextIndex is an open-source, offline-first knowledge and context engine for software developers and AI coding agents.**
 It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid) and source code (C#, SQL, Dart/Flutter) from any number
@@ -132,6 +139,15 @@ reference vectors of the other catalog models; `CONTEXTINDEX_TEST_COMPARE_MODELS
 comparison of [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md)), `CONTEXTINDEX_TEST_POSTGRES` (PostgreSQL connection string with
 pgvector available) and `CONTEXTINDEX_TEST_POSTGRES_ADMIN` (superuser connection string of a password-authenticated PostgreSQL
 server for the connector tests; optional `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT`).
+
+## Support
+
+If ContextIndex saves you time, you can support its development:
+
+- [Buy me a coffee](https://buymeacoffee.com/Husam)
+- [Donate with PayPal](https://www.paypal.com/qrcodes/managed/c9462f34-9adb-4e0e-9cbc-aad45e41c016)
+
+The same links, with QR codes for your phone, are on the *Support ContextIndex* page in the app.
 
 ## License
 

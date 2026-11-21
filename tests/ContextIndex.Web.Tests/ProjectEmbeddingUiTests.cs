@@ -259,10 +259,14 @@ public sealed class ProjectEmbeddingUiTests : IAsyncDisposable
         Assert.Equal(["recommended", "installed", "missing"], All(cut, "[data-testid=embedding-group]").Select(g => g.GetAttribute("data-group")));
         var first = options[0];
         Assert.Contains("Follow the system default", first.TextContent, StringComparison.Ordinal);
-        Assert.Contains("Currently: Local multilingual (default)", first.TextContent, StringComparison.Ordinal);
-        Assert.Contains("Changes automatically when an administrator changes the system default.", first.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Changes when the administrator changes the default.", first.TextContent, StringComparison.Ordinal);
         Assert.NotNull(first.QuerySelector("[data-testid=embedding-choice-default]"));
-        Assert.Contains("All chunks already have vectors of this model.", first.TextContent, StringComparison.Ordinal);
+        // The default model, its pending chunks and technical line are shown once for both default cards.
+        var model = One(cut, "[data-testid=embedding-default-model]");
+        Assert.Contains("Local multilingual (default)", model.TextContent, StringComparison.Ordinal);
+        Assert.Contains("All chunks already have vectors of this model.", model.TextContent, StringComparison.Ordinal);
+        Assert.Single(All(cut, "[data-testid=embedding-default-group] .ci-emb-choice-facts"));
+        Assert.Contains(model.Id!, first.QuerySelector("input")!.GetAttribute("aria-describedby")!, StringComparison.Ordinal);
         Assert.Contains("1,200 chunks to embed", options[3].TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("≈", options[3].TextContent, StringComparison.Ordinal); // server provider: no measured speed, no estimate
         Assert.Contains("600 chunks to embed", options[2].TextContent, StringComparison.Ordinal);
@@ -309,8 +313,17 @@ public sealed class ProjectEmbeddingUiTests : IAsyncDisposable
                                                                        && o.GetAttribute("data-key") != "default");
         var pin = One(cut, "[data-key='profile:default']");
         Assert.Contains("Pin Local multilingual (default)", pin.TextContent, StringComparison.Ordinal);
-        Assert.Contains("Pinned – does not follow future default changes.", One(cut, "[data-testid=embedding-choice-pin-hint]").TextContent, StringComparison.Ordinal);
-        Assert.DoesNotContain("System default", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Stays on this model.", One(cut, "[data-testid=embedding-choice-pin-hint]").TextContent, StringComparison.Ordinal);
+        // Both are equal, first-class cards under one group label (no indented, dashed second option).
+        Assert.Equal("System default model", group.QuerySelector(".ci-emb-group-title")!.TextContent.Trim());
+        Assert.Equal("group", group.GetAttribute("role"));
+        Assert.All(group.QuerySelectorAll("[data-testid=embedding-choice]"), card =>
+        {
+            Assert.Contains("ci-emb-choice-default", card.ClassList);
+            Assert.DoesNotContain("ci-emb-choice-pin", card.ClassList);
+            Assert.Empty(card.QuerySelectorAll(".ci-emb-choice-facts"));
+        });
+        Assert.Empty(pin.QuerySelectorAll("[data-testid=embedding-choice-default]"));
 
         pin.QuerySelector("input")!.Change(true);
         Assert.Equal("profile:default", chosen);
@@ -350,9 +363,11 @@ public sealed class ProjectEmbeddingUiTests : IAsyncDisposable
         var gpu = One(cut, "[data-key='model:multilingual-e5-small-fp16']");
         Assert.Equal("GPU only", gpu.QuerySelector("[data-testid=embedding-choice-gpu]")!.TextContent.Trim());
         Assert.Single(All(cut, "[data-testid=embedding-choice-gpu]"));
-        // The default's model is missing: the default and its pin carry the warning and the download action.
-        Assert.NotNull(One(cut, "[data-key='default']").QuerySelector("[data-testid=embedding-choice-download]"));
-        Assert.Contains("The model is not installed yet", One(cut, "[data-key='profile:gemma']").TextContent, StringComparison.Ordinal);
-        Assert.Equal(2, All(cut, "[data-testid=embedding-choice-not-installed]").Count);
+        // The default's model is missing: the warning and the download action are shown once for both default cards.
+        var group = One(cut, "[data-testid=embedding-default-group]");
+        Assert.Single(group.QuerySelectorAll("[data-testid=embedding-choice-download]"));
+        Assert.Empty(group.QuerySelectorAll("[data-testid=embedding-choice] [data-testid=embedding-choice-download]"));
+        Assert.Contains("The model is not installed yet", group.TextContent, StringComparison.Ordinal);
+        Assert.Single(All(cut, "[data-testid=embedding-choice-not-installed]"));
     }
 }

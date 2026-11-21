@@ -99,9 +99,10 @@
                             <StatTile Label="@L["AverageLatency"]" Value="@MonitoringUi.Ms(e.AverageLatencyMs)" Hint="@L["EvaluatedOf", e.Evaluated, e.Queries]" />
                         </div>
                     }
+                    <ErrorSummary Issues="ReferenceIssues" Attempt="ValidationAttempt" />
                     <form class="ci-reference-form" @onsubmit="AddAsync" @onsubmit:preventDefault aria-label="@L["AddReferenceQuery"]" data-testid="reference-form">
-                        <TextField Label="@L["Query"]" @bind-Value="newQuery" Required="true" MaxLength="500" Error="@ErrorFor("referenceQuery")" />
-                        <TextField Label="@L["ExpectedPath"]" @bind-Value="newPath" Required="true" Mono="true" MaxLength="512" Placeholder="docs/orders.md" Error="@ErrorFor("referencePath")" />
+                        <TextField Label="@L["Query"]" @bind-Value="newQuery" Required="true" MaxLength="500" Id="sq-reference-query" Error="@ErrorFor("referenceQuery")" />
+                        <TextField Label="@L["ExpectedPath"]" @bind-Value="newPath" Required="true" Mono="true" MaxLength="512" Placeholder="docs/orders.md" Id="sq-reference-path" Error="@ErrorFor("referencePath")" />
                         <Select TValue="string" @bind-Value="newProject" Label="@L["Project"]">
                             <SelectOption Value="@((string?)null)">@L["AllProjects"]</SelectOption>
                             @foreach (var project in r.Freshness)
@@ -208,12 +209,20 @@
     private ChartSeries DaySeries(string name, Func<SearchQualityDay, long> value) =>
         new(name, (report?.Days ?? []).Select(d => new ChartPoint(new DateTimeOffset(d.Day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero), value(d))).ToList());
 
+    private IReadOnlyList<ValidationIssue> ReferenceIssues => IssuesFor(
+        new("referenceQuery", L["Query"], "sq-reference-query"),
+        new("referencePath", L["ExpectedPath"], "sq-reference-path"));
+
     private async Task AddAsync()
     {
         FieldErrors.Clear();
         if (string.IsNullOrWhiteSpace(newQuery)) FieldErrors["referenceQuery"] = [L["ReferenceQueryRequired"]];
         if (string.IsNullOrWhiteSpace(newPath)) FieldErrors["referencePath"] = [L["ExpectedPathRequired"]];
-        if (FieldErrors.Count > 0) return;
+        if (FieldErrors.Count > 0)
+        {
+            ValidationFailed();
+            return;
+        }
         adding = true;
         var request = new ReferenceQueryRequest(newQuery!.Trim(), newPath!.Trim(), newProject, newMode);
         var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, scope, ct) =>

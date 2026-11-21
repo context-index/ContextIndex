@@ -79,7 +79,7 @@ public sealed class PluginToolingTests : IDisposable
         Assert.Contains("Signature: Untrusted", (await RunToolAsync("verify", package)).Output, StringComparison.Ordinal);
         var tampered = Path.Combine(work, "tampered.cipkg");
         await File.WriteAllBytesAsync(tampered, TestPackages.Modify(await File.ReadAllBytesAsync(package, Ct), "contextindex-plugin.json",
-            Encoding.UTF8.GetBytes(TestPackages.Manifest("acme.tool", "1.0.0", min: "0.9.0"))), Ct);
+            Encoding.UTF8.GetBytes(TestPackages.Manifest("acme.tool", "1.0.0", min: "0.1.0"))), Ct);
         var invalid = await RunToolAsync("verify", tampered, "--trust", publicKey);
         Assert.Equal(3, invalid.ExitCode);
         Assert.Contains("Signature: Invalid", invalid.Output, StringComparison.Ordinal);

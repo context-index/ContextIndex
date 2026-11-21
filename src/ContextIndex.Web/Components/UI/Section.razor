@@ -1,5 +1,8 @@
-@* Titled card section: heading, optional description and actions, body, optional footer. *@
-<section class="ci-section @(Evidence ? "ci-section-evidence" : "") @(Flush ? "ci-section-flush" : "") @Class" aria-labelledby="@(string.IsNullOrEmpty(Title) && TitleContent is null ? null : headingId)"
+@inject IStringLocalizer<SharedResource> L
+@* Titled card section: heading, optional description and actions, body, optional footer. ErrorCount > 0 marks the section
+   invalid (error border and a "n problems" label in the heading, never color alone). *@
+<section class="ci-section @(Evidence ? "ci-section-evidence" : "") @(Flush ? "ci-section-flush" : "") @(ErrorCount > 0 ? "ci-section-invalid" : "") @Class"
+         data-invalid="@(ErrorCount > 0 ? "true" : null)" aria-labelledby="@(string.IsNullOrEmpty(Title) && TitleContent is null ? null : headingId)"
          id="@Id" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrEmpty(Title) || TitleContent is not null || Actions is not null)
     {
@@ -7,11 +10,11 @@
             <div class="ci-section-titles">
                 @if (Level == 3)
                 {
-                    <h3 id="@headingId" class="ci-section-title">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))</h3>
+                    <h3 id="@headingId" class="ci-section-title">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))@ErrorBadge</h3>
                 }
                 else
                 {
-                    <h2 id="@headingId" class="ci-section-title">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))</h2>
+                    <h2 id="@headingId" class="ci-section-title">@(TitleContent ?? (RenderFragment)(b => b.AddContent(0, Title)))@ErrorBadge</h2>
                 }
                 @if (!string.IsNullOrEmpty(Description))
                 {
@@ -49,5 +52,14 @@
     [Parameter] public bool Evidence { get; set; }
     [Parameter] public string? Id { get; set; }
     [Parameter] public string? Class { get; set; }
+    /// <summary>Number of validation problems in the section (0: valid).</summary>
+    [Parameter] public int ErrorCount { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private RenderFragment? ErrorBadge => ErrorCount <= 0 ? null : __builder =>
+    {
+        <Badge Tone="Tone.Error" Variant="BadgeVariant.Outline" Icon="@Icons.ErrorCircle" Class="ci-section-problems" data-testid="section-problems">
+            @(ErrorCount == 1 ? L["ProblemCountOne"] : L["ProblemCountMany", ErrorCount])
+        </Badge>
+    };
 }

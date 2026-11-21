@@ -1,5 +1,6 @@
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Text;
+using ContextIndex.Modules.Projects;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
@@ -45,7 +46,8 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
     public async Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default)
     {
         settings.IndexingMaxCpuPercent = Math.Clamp(settings.IndexingMaxCpuPercent, IndexingCpuBudget.MinPercent, IndexingCpuBudget.MaxPercent);
-        Validate(settings);
+        // Field-keyed (property names), so the UI and the API's validation problem name the field of every message.
+        if (ValidateFields(settings) is { Count: > 0 } errors) throw new ValidationException(errors);
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
@@ -69,29 +71,48 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
     }
 
+    /// <summary>Throws <see cref="ArgumentException"/> with the first problem (see <see cref="ValidateFields"/>).</summary>
     public static void Validate(SystemSettings s)
     {
-        static void Check(bool ok, string message)
-        {
-            if (!ok) throw new ArgumentException(message);
-        }
-        Check(s.DefaultIntervalMinutes is >= 1 and <= 10080, ServiceMessages.SettingsIntervalRange);
-        Check(s.WatchDebounceSeconds is >= 1 and <= 600, ServiceMessages.SettingsDebounceRange);
-        Check(s.MaxRetryAttempts is >= 1 and <= 10, ServiceMessages.SettingsRetryRange);
-        Check(s.MaxFileSizeKb is >= 1 and <= 102_400, ServiceMessages.FolderMaxFileSizeRange);
-        Check(s.ChunkTargetCharacters is >= 200 and <= 8000, ServiceMessages.SettingsChunkTargetRange);
-        Check(s.ChunkMaxCharacters >= s.ChunkTargetCharacters && s.ChunkMaxCharacters <= 16000, ServiceMessages.SettingsChunkMaxRange);
-        Check(s.SearchDefaultPageSize is >= 1 and <= 50 && s.SearchMaxPageSize is >= 1 and <= 50 && s.SearchDefaultPageSize <= s.SearchMaxPageSize,
-            ServiceMessages.SettingsPageSizeRange);
-        Check(s.DefaultSearchMode is "hybrid" or "keyword" or "semantic", ServiceMessages.SettingsSearchModeInvalid);
-        Check(s.GraphDefaultDepth >= 1 && s.GraphDefaultDepth <= s.GraphMaxDepth && s.GraphMaxDepth <= 20, ServiceMessages.SettingsGraphDepthInvalid);
-        Check(s.GraphDefaultNodeLimit >= 1 && s.GraphDefaultNodeLimit <= s.GraphMaxNodeLimit && s.GraphMaxNodeLimit <= 5000, ServiceMessages.SettingsGraphNodesInvalid);
-        Check(s.UsageRetentionDays is >= 1 and <= 3650 && s.AuditRetentionDays is >= 30 and <= 3650 && s.DiagnosticsRetentionDays is >= 1 and <= 3650,
-            ServiceMessages.SettingsRetentionRange);
-        foreach (var ext in s.DocumentationExtensions.Concat(s.CodeExtensions))
-            Check(ext.StartsWith('.') && ext.Length <= 16 && ext.Skip(1).All(char.IsAsciiLetterOrDigit), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));
-        Check(s.GlobalExcludePatterns.Count <= 500, ServiceMessages.SettingsTooManyExcludes);
+        if (ValidateFields(s) is { Count: > 0 } errors) throw new ArgumentException(errors.First().Value[0]);
     }
+
+    /// <summary>
+    /// The problems of a settings object keyed by the property that has to change (a rule between two values, e.g. the
+    /// default and the maximum page size, is reported on the value that breaks it).
+    /// </summary>
+    public static Dictionary<string, string[]> ValidateFields(SystemSettings s)
+    {
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        void Check(bool ok, string field, string message)
+        {
+            if (!ok && !errors.ContainsKey(field)) errors[field] = [message];
+        }
+        Check(s.DefaultIntervalMinutes is >= 1 and <= 10080, nameof(s.DefaultIntervalMinutes), ServiceMessages.SettingsIntervalRange);
+        Check(s.WatchDebounceSeconds is >= 1 and <= 600, nameof(s.WatchDebounceSeconds), ServiceMessages.SettingsDebounceRange);
+        Check(s.MaxRetryAttempts is >= 1 and <= 10, nameof(s.MaxRetryAttempts), ServiceMessages.SettingsRetryRange);
+        Check(s.MaxFileSizeKb is >= 1 and <= 102_400, nameof(s.MaxFileSizeKb), ServiceMessages.FolderMaxFileSizeRange);
+        Check(s.ChunkTargetCharacters is >= 200 and <= 8000, nameof(s.ChunkTargetCharacters), ServiceMessages.SettingsChunkTargetRange);
+        Check(s.ChunkMaxCharacters >= s.ChunkTargetCharacters && s.ChunkMaxCharacters <= 16000, nameof(s.ChunkMaxCharacters), ServiceMessages.SettingsChunkMaxRange);
+        Check(s.SearchMaxPageSize is >= 1 and <= 50, nameof(s.SearchMaxPageSize), ServiceMessages.SettingsPageSizeRange);
+        Check(s.SearchDefaultPageSize is >= 1 and <= 50 && s.SearchDefaultPageSize <= s.SearchMaxPageSize, nameof(s.SearchDefaultPageSize), ServiceMessages.SettingsPageSizeRange);
+        Check(s.DefaultSearchMode is "hybrid" or "keyword" or "semantic", nameof(s.DefaultSearchMode), ServiceMessages.SettingsSearchModeInvalid);
+        Check(s.GraphMaxDepth is >= 1 and <= 20, nameof(s.GraphMaxDepth), ServiceMessages.SettingsGraphDepthInvalid);
+        Check(s.GraphDefaultDepth >= 1 && s.GraphDefaultDepth <= s.GraphMaxDepth, nameof(s.GraphDefaultDepth), ServiceMessages.SettingsGraphDepthInvalid);
+        Check(s.GraphMaxNodeLimit is >= 1 and <= 5000, nameof(s.GraphMaxNodeLimit), ServiceMessages.SettingsGraphNodesInvalid);
+        Check(s.GraphDefaultNodeLimit >= 1 && s.GraphDefaultNodeLimit <= s.GraphMaxNodeLimit, nameof(s.GraphDefaultNodeLimit), ServiceMessages.SettingsGraphNodesInvalid);
+        Check(s.UsageRetentionDays is >= 1 and <= 3650, nameof(s.UsageRetentionDays), ServiceMessages.SettingsRetentionRange);
+        Check(s.AuditRetentionDays is >= 30 and <= 3650, nameof(s.AuditRetentionDays), ServiceMessages.SettingsRetentionRange);
+        Check(s.DiagnosticsRetentionDays is >= 1 and <= 3650, nameof(s.DiagnosticsRetentionDays), ServiceMessages.SettingsRetentionRange);
+        foreach (var ext in s.DocumentationExtensions)
+            Check(IsExtension(ext), nameof(s.DocumentationExtensions), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));
+        foreach (var ext in s.CodeExtensions)
+            Check(IsExtension(ext), nameof(s.CodeExtensions), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));
+        Check(s.GlobalExcludePatterns.Count <= 500, nameof(s.GlobalExcludePatterns), ServiceMessages.SettingsTooManyExcludes);
+        return errors;
+    }
+
+    private static bool IsExtension(string ext) => ext.StartsWith('.') && ext.Length <= 16 && ext.Skip(1).All(char.IsAsciiLetterOrDigit);
 }
 
 /// <summary>Embedding profiles. Seeds the built-in multilingual default on first use.</summary>

@@ -61,23 +61,62 @@ public sealed class ResourceProbeTests
         }
     }
 
+    /// <summary>
+    /// Windows: the probe reports Task Manager's CPU values — the busy share of processor time — in total and per logical
+    /// processor. Compared with an independent PDH query of "\Processor Information(*)\% Processor Time" collected right after
+    /// each sample (same 1 s intervals), and never the clock-scaled "% Processor Utility" (which exceeds 100 with turbo boost).
+    /// </summary>
     [Fact]
-    public async Task Windows_host_cpu_uses_the_task_manager_utility_counter()
+    public async Task Windows_cpu_matches_the_processor_time_counters_task_manager_shows()
     {
         if (!OperatingSystem.IsWindows()) Assert.Skip("Windows performance counters only.");
-        else await AssertUtilityCounterAsync();
+        else await AssertProcessorTimeAsync();
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static async Task AssertUtilityCounterAsync()
+    private static async Task AssertProcessorTimeAsync()
     {
-        using var counters = PdhCounters.TryCreate(includeGpu: false);
-        Assert.SkipWhen(counters is null, "PDH is unavailable.");
-        await Task.Delay(1100, TestContext.Current.CancellationToken);
-        counters!.Collect();
-        var utility = counters.CpuUtilityPercent();
-        Assert.NotNull(utility);
-        Assert.InRange(utility!.Value, 0, 100);
+        Assert.SkipWhen(WindowsNative.PdhOpenQuery(null, IntPtr.Zero, out var query) != 0, "PDH is unavailable.");
+        try
+        {
+            Assert.Equal(0u, WindowsNative.PdhAddEnglishCounter(query, @"\Processor Information(_Total)\% Processor Time", IntPtr.Zero, out var total));
+            Assert.Equal(0u, WindowsNative.PdhAddEnglishCounter(query, @"\Processor Information(_Total)\% Processor Utility", IntPtr.Zero, out var utility));
+            using var probe = new ResourceProbe(new SystemMonitorOptions { CollectGpu = false, CollectSensors = false });
+            var dataDirectory = AppContext.BaseDirectory;
+            probe.Sample(dataDirectory);
+            WindowsNative.PdhCollectQueryData(query);
+            var differences = new List<double>();
+            for (var i = 0; i < 5; i++)
+            {
+                await Task.Delay(1000, TestContext.Current.CancellationToken);
+                var s = probe.Sample(dataDirectory);
+                WindowsNative.PdhCollectQueryData(query);
+                var reference = Value(total);
+                Assert.NotNull(reference);
+                Assert.NotNull(s.Cpu.HostPercent);
+                differences.Add(Math.Abs(s.Cpu.HostPercent!.Value - reference!.Value));
+
+                // Per logical processor: the same time share, so their mean is the whole computer.
+                Assert.NotEmpty(s.Cpu.Cores);
+                Assert.All(s.Cpu.Cores, c => Assert.InRange(c.Percent, 0, 100));
+                Assert.InRange(s.Cpu.Cores.Average(c => c.Percent), reference.Value - 10, reference.Value + 10);
+                // ContextIndex (here: the test host) and the whole computer share one scale: the process never exceeds the host.
+                Assert.InRange(s.Cpu.ProcessPercent ?? -1, 0, s.Cpu.HostPercent.Value + 0.2);
+                // The utility counter may exceed 100 (turbo boost); the reported value never does.
+                if (Value(utility) is > 100.5) Assert.InRange(s.Cpu.HostPercent.Value, 0, 100);
+            }
+            // Readings a few milliseconds apart on a machine that may be busy: close on average, never far apart.
+            Assert.True(differences.Average() < 3, $"mean |probe − % Processor Time| = {differences.Average():0.00} ({string.Join(", ", differences.Select(d => d.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)))})");
+            Assert.All(differences, d => Assert.True(d < 15, $"|probe − % Processor Time| = {d:0.0}"));
+        }
+        finally
+        {
+            WindowsNative.PdhCloseQuery(query);
+        }
+
+        static double? Value(IntPtr counter) =>
+            WindowsNative.PdhGetFormattedCounterValue(counter, WindowsNative.PdhFmtDouble | WindowsNative.PdhFmtNoCap100, out _, out var value) == 0 && value.CStatus is 0 or 1
+                ? value.DoubleValue : null;
     }
 
     [Fact]
@@ -90,7 +129,7 @@ public sealed class ResourceProbeTests
     }
 
     /// <summary>
-    /// The real performance counters of this machine (Windows): per-core utility, clock, memory lists, paging file, physical
+    /// The real performance counters of this machine (Windows): per-core processor time, clock, memory lists, paging file, physical
     /// disks, interfaces and volumes, cross-checked with independent APIs (GlobalMemoryStatusEx via .NET, DriveInfo).
     /// </summary>
     [Fact]
@@ -103,7 +142,7 @@ public sealed class ResourceProbeTests
         await Task.Delay(1100, TestContext.Current.CancellationToken);
         var s = probe.Sample(dataDirectory);
 
-        // CPU: Task Manager's utility counter in total and per logical processor (one group up to 64 processors).
+        // CPU: Task Manager's busy share of processor time in total and per logical processor (one group up to 64 processors).
         Assert.InRange(s.Cpu.HostPercent ?? -1, 0, 100);
         if (Environment.ProcessorCount <= 64) Assert.Equal(Environment.ProcessorCount, s.Cpu.Cores.Count);
         Assert.All(s.Cpu.Cores, c => Assert.InRange(c.Percent, 0, 100));

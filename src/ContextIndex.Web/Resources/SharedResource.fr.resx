@@ -33,7 +33,6 @@
   <data name="YourCredentialsHint" xml:space="preserve"><value>Clés d'API actives utilisables pour le MCP distant et l'API HTTP.</value></data>
   <data name="YourCredentials" xml:space="preserve"><value>Vos identifiants</value></data>
   <data name="WizardSummaryHint" xml:space="preserve"><value>Chaque dossier est vérifié par rapport à la politique de sources du serveur pendant la saisie.</value></data>
-  <data name="WaitingForValidation" xml:space="preserve"><value>En attente de la vérification des dossiers par le serveur…</value></data>
   <data name="UncommittedHint" xml:space="preserve"><value>Provient d'une copie de travail avec des modifications non commitées.</value></data>
   <data name="TryHybrid" xml:space="preserve"><value>Essayer la recherche hybride</value></data>
   <data name="TargetEntityPlaceholder" xml:space="preserve"><value>table:dbo.orders ou Orders</value></data>
@@ -154,7 +153,6 @@
   <data name="FoldersRejected" xml:space="preserve"><value>rejetés</value></data>
   <data name="FoldersAccepted" xml:space="preserve"><value>acceptés</value></data>
   <data name="FolderNamesUnique" xml:space="preserve"><value>Les noms de dossiers doivent être uniques au sein du projet.</value></data>
-  <data name="FixRejectedFolders" xml:space="preserve"><value>Corrigez les {0} dossiers rejetés pour continuer.</value></data>
   <data name="FixFolderNames" xml:space="preserve"><value>Corrigez les noms de dossiers (lettres minuscules, chiffres, - ou _).</value></data>
   <data name="FitToView" xml:space="preserve"><value>Ajuster à la vue</value></data>
   <data name="FileTypesExclusionsHint" xml:space="preserve"><value>Les dossiers indexent les types de fichiers par défaut de leur catégorie ; vous pourrez les restreindre par dossier sur la page du projet après sa création.</value></data>
@@ -165,8 +163,6 @@
   <data name="EveryNMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
   <data name="EntityViews" xml:space="preserve"><value>Vues des entités</value></data>
   <data name="EntityNamePlaceholder" xml:space="preserve"><value>Orders, OrderService, dbo.Orders</value></data>
-  <data name="EnterNameAndId" xml:space="preserve"><value>Saisissez un nom et un identifiant de projet valide.</value></data>
-  <data name="EnterFolderPaths" xml:space="preserve"><value>Saisissez un chemin pour chaque dossier ou supprimez les dossiers vides.</value></data>
   <data name="EmbeddingModelOverride" xml:space="preserve"><value>Modèle d'embedding pour ce projet</value></data>
   <data name="DownloadMermaid" xml:space="preserve"><value>Télécharger le Mermaid</value></data>
   <data name="DownloadFailed" xml:space="preserve"><value>Le téléchargement n'a pas pu démarrer.</value></data>
@@ -3115,10 +3111,9 @@
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>La réponse a atteint la longueur maximale et est peut-être tronquée ; demandez la suite ou augmentez la longueur de réponse dans les options du chat.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Le retour doit être 'up', 'down' ou vide.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Suivre la valeur par défaut du système</value></data>
-  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Actuellement : {0}</value></data>
-  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Change automatiquement lorsqu'un administrateur modifie la valeur par défaut du système.</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Change lorsque l'administrateur modifie le modèle par défaut.</value></data>
   <data name="EmbeddingChoicePin" xml:space="preserve"><value>Épingler {0}</value></data>
-  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Épinglé – ne suit pas les futures modifications de la valeur par défaut.</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Reste sur ce modèle.</value></data>
   <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>GPU uniquement</value></data>
   <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Recommandés</value></data>
   <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Non installés – à télécharger d'abord</value></data>
@@ -3181,7 +3176,7 @@
   <data name="MonBaseClock" xml:space="preserve"><value>base {0}</value></data>
   <data name="MonMaxClock" xml:space="preserve"><value>Fréquence maximale</value></data>
   <data name="MonCpuShare" xml:space="preserve"><value>Utilisation du processeur</value></data>
-  <data name="MonCpuShareHint" xml:space="preserve"><value>Autres programmes = tout l'ordinateur moins ContextIndex. Sous Windows, la valeur de tout l'ordinateur est « % utilité du processeur » du Gestionnaire des tâches (le turbo est compté).</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Autres programmes = tout l&apos;ordinateur moins ContextIndex. Toutes les valeurs sont des parts du temps processeur, comme les affiche le Gestionnaire des tâches (la fréquence d&apos;horloge ne compte pas).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>Utilisation du processeur : tout l'ordinateur et ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Processeurs logiques</value></data>
   <data name="MonCoresLabel" xml:space="preserve"><value>Charge de {0} processeurs logiques</value></data>
@@ -3291,4 +3286,14 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Le projet {0} est volumineux pour SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Projet volumineux sur SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Ce projet compte {0} fragments dans une base SQLite de {1}. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d’être chargés en mémoire pour la recherche sémantique.</value></data>
+  <data name="ValidationProblemsOne" xml:space="preserve"><value>1 problème à corriger</value></data>
+  <data name="ValidationProblemsMany" xml:space="preserve"><value>{0} problèmes à corriger</value></data>
+  <data name="ProblemCountOne" xml:space="preserve"><value>1 problème</value></data>
+  <data name="ProblemCountMany" xml:space="preserve"><value>{0} problèmes</value></data>
+  <data name="StepHasProblems" xml:space="preserve"><value>À vérifier</value></data>
+  <data name="RemoveEmptyFolder" xml:space="preserve"><value>Retirer le dossier vide</value></data>
+  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>Saisissez un chemin pour ce dossier ou retirez-le.</value></data>
+  <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>Modèle par défaut du système</value></data>
+  <data name="SupportScanQr" xml:space="preserve"><value>Scannez avec votre téléphone</value></data>
+  <data name="SupportQrAlt" xml:space="preserve"><value>Code QR pour {0}</value></data>
 </root>

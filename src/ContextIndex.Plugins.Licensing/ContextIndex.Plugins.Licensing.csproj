@@ -8,6 +8,8 @@
     <Authors>ContextIndex contributors</Authors>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Brand app icon (docs/brand). -->
+    <PackageIcon>contextindex-icon-128.png</PackageIcon>
     <PackageTags>contextindex;plugin;licensing;signing</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -15,6 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- Plugins ship this assembly privately (it is loaded into the plugin's own load context); the SDK always comes from the host. -->

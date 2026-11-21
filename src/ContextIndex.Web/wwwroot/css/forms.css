@@ -137,6 +137,8 @@ input[type="search"].ci-input::-webkit-search-cancel-button { filter: grayscale(
 
 fieldset.ci-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 fieldset.ci-fieldset > legend { padding: 0; margin-bottom: 8px; font-size: var(--ci-text-sm); font-weight: 500; color: var(--ci-text-2); }
+/* A group of choices with a validation error: an error bar on the start edge (the message below the choices says why). */
+fieldset.ci-fieldset-invalid { border-inline-start: 3px solid var(--ci-error); padding-inline-start: 10px; }
 
 /* Form layout helpers */
 .ci-form-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ci-min, 220px)), 1fr)); align-items: start; }

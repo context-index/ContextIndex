@@ -33,7 +33,6 @@
   <data name="YourCredentialsHint" xml:space="preserve"><value>Ενεργά κλειδιά API που μπορείτε να χρησιμοποιήσετε για απομακρυσμένο MCP και για το HTTP API.</value></data>
   <data name="YourCredentials" xml:space="preserve"><value>Τα διαπιστευτήριά σας</value></data>
   <data name="WizardSummaryHint" xml:space="preserve"><value>Κάθε φάκελος ελέγχεται έναντι της πολιτικής πηγών του διακομιστή καθώς πληκτρολογείτε.</value></data>
-  <data name="WaitingForValidation" xml:space="preserve"><value>Αναμονή για τον έλεγχο των φακέλων από τον διακομιστή…</value></data>
   <data name="UncommittedHint" xml:space="preserve"><value>Από αντίγραφο εργασίας με αλλαγές χωρίς commit.</value></data>
   <data name="TryHybrid" xml:space="preserve"><value>Δοκιμάστε υβριδική αναζήτηση</value></data>
   <data name="TargetEntityPlaceholder" xml:space="preserve"><value>table:dbo.orders ή Orders</value></data>
@@ -154,7 +153,6 @@
   <data name="FoldersRejected" xml:space="preserve"><value>απορρίφθηκε</value></data>
   <data name="FoldersAccepted" xml:space="preserve"><value>έγινε δεκτός</value></data>
   <data name="FolderNamesUnique" xml:space="preserve"><value>Τα ονόματα φακέλων πρέπει να είναι μοναδικά μέσα στο έργο.</value></data>
-  <data name="FixRejectedFolders" xml:space="preserve"><value>Διορθώστε {0} φακέλους που απορρίφθηκαν για να συνεχίσετε.</value></data>
   <data name="FixFolderNames" xml:space="preserve"><value>Διορθώστε τα ονόματα φακέλων (πεζά λατινικά γράμματα, ψηφία, - ή _).</value></data>
   <data name="FitToView" xml:space="preserve"><value>Προσαρμογή στην προβολή</value></data>
   <data name="FileTypesExclusionsHint" xml:space="preserve"><value>Οι φάκελοι ευρετηριάζουν τους προεπιλεγμένους τύπους αρχείων του είδους τους· μπορείτε να τους περιορίσετε ανά φάκελο στη σελίδα του έργου μετά τη δημιουργία του.</value></data>
@@ -165,8 +163,6 @@
   <data name="EveryNMinutes" xml:space="preserve"><value>Κάθε {0} λεπ.</value></data>
   <data name="EntityViews" xml:space="preserve"><value>Προβολές οντοτήτων</value></data>
   <data name="EntityNamePlaceholder" xml:space="preserve"><value>Orders, OrderService, dbo.Orders</value></data>
-  <data name="EnterNameAndId" xml:space="preserve"><value>Εισαγάγετε όνομα και έγκυρο id έργου.</value></data>
-  <data name="EnterFolderPaths" xml:space="preserve"><value>Εισαγάγετε διαδρομή για κάθε φάκελο ή αφαιρέστε τους κενούς φακέλους.</value></data>
   <data name="EmbeddingModelOverride" xml:space="preserve"><value>Μοντέλο ενσωματώσεων για αυτό το έργο</value></data>
   <data name="DownloadMermaid" xml:space="preserve"><value>Λήψη Mermaid</value></data>
   <data name="DownloadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η έναρξη της λήψης.</value></data>
@@ -3115,10 +3111,9 @@
   <data name="Svc_ChatAnswerTruncated" xml:space="preserve"><value>Η απάντηση έφτασε το μέγιστο μήκος και ίσως είναι κομμένη· ζητήστε τη συνέχεια ή αυξήστε το μήκος απάντησης στις επιλογές της συνομιλίας.</value></data>
   <data name="Svc_ChatFeedbackInvalid" xml:space="preserve"><value>Τα σχόλια πρέπει να είναι 'up', 'down' ή κενά.</value></data>
   <data name="EmbeddingChoiceFollowDefault" xml:space="preserve"><value>Ακολούθηση της προεπιλογής συστήματος</value></data>
-  <data name="EmbeddingChoiceFollowCurrently" xml:space="preserve"><value>Τρέχον: {0}</value></data>
-  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Αλλάζει αυτόματα όταν ένας διαχειριστής αλλάζει την προεπιλογή συστήματος.</value></data>
+  <data name="EmbeddingChoiceFollowHint" xml:space="preserve"><value>Αλλάζει όταν ο διαχειριστής αλλάζει την προεπιλογή.</value></data>
   <data name="EmbeddingChoicePin" xml:space="preserve"><value>Καρφίτσωμα: {0}</value></data>
-  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Καρφιτσωμένο – δεν ακολουθεί μελλοντικές αλλαγές της προεπιλογής.</value></data>
+  <data name="EmbeddingChoicePinHint" xml:space="preserve"><value>Παραμένει σε αυτό το μοντέλο.</value></data>
   <data name="EmbeddingChoiceGpuOnly" xml:space="preserve"><value>Μόνο GPU</value></data>
   <data name="EmbeddingGroupRecommended" xml:space="preserve"><value>Προτεινόμενα</value></data>
   <data name="EmbeddingGroupNotInstalled" xml:space="preserve"><value>Δεν έχουν εγκατασταθεί – κάντε πρώτα λήψη</value></data>
@@ -3181,7 +3176,7 @@
   <data name="MonBaseClock" xml:space="preserve"><value>βάση {0}</value></data>
   <data name="MonMaxClock" xml:space="preserve"><value>Μέγιστη συχνότητα</value></data>
   <data name="MonCpuShare" xml:space="preserve"><value>Χρήση CPU</value></data>
-  <data name="MonCpuShareHint" xml:space="preserve"><value>Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Στα Windows η τιμή όλου του υπολογιστή είναι το «% Processor Utility» της Διαχείρισης εργασιών (μετράει και το turbo).</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Όλες οι τιμές είναι μερίδια του χρόνου επεξεργαστή, όπως τα δείχνει η Διαχείριση εργασιών (η συχνότητα ρολογιού δεν μετράει).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>Χρήση CPU: όλος ο υπολογιστής και ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Λογικοί επεξεργαστές</value></data>
   <data name="MonCoresLabel" xml:space="preserve"><value>Φόρτος {0} λογικών επεξεργαστών</value></data>
@@ -3291,4 +3286,14 @@
   <data name="NotifyLargeSqliteProject" xml:space="preserve"><value>Το έργο {0} είναι μεγάλο για SQLite</value></data>
   <data name="LargeSqliteHintTitle" xml:space="preserve"><value>Μεγάλο έργο σε SQLite</value></data>
   <data name="LargeSqliteHint" xml:space="preserve"><value>Αυτό το έργο έχει {0} τμήματα σε βάση δεδομένων SQLite {1}. Για έργα αυτού του μεγέθους συνιστάται PostgreSQL με pgvector: τα διανύσματα παραμένουν στη βάση με ευρετήριο HNSW αντί να φορτώνονται στη μνήμη για τη σημασιολογική αναζήτηση.</value></data>
+  <data name="ValidationProblemsOne" xml:space="preserve"><value>1 πρόβλημα χρειάζεται διόρθωση</value></data>
+  <data name="ValidationProblemsMany" xml:space="preserve"><value>{0} προβλήματα χρειάζονται διόρθωση</value></data>
+  <data name="ProblemCountOne" xml:space="preserve"><value>1 πρόβλημα</value></data>
+  <data name="ProblemCountMany" xml:space="preserve"><value>{0} προβλήματα</value></data>
+  <data name="StepHasProblems" xml:space="preserve"><value>Χρειάζεται έλεγχο</value></data>
+  <data name="RemoveEmptyFolder" xml:space="preserve"><value>Αφαίρεση κενού φακέλου</value></data>
+  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>Εισαγάγετε διαδρομή για αυτόν τον φάκελο ή αφαιρέστε τον.</value></data>
+  <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>Προεπιλεγμένο μοντέλο συστήματος</value></data>
+  <data name="SupportScanQr" xml:space="preserve"><value>Σαρώστε με το κινητό σας</value></data>
+  <data name="SupportQrAlt" xml:space="preserve"><value>Κωδικός QR για {0}</value></data>
 </root>

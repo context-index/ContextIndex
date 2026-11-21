@@ -10,7 +10,7 @@ public sealed class PackageSigningTests
 {
     private const string Manifest = """
         { "schemaVersion": 1, "id": "acme.lines", "name": "Lines", "version": "1.2.0", "publisher": { "name": "Acme" }, "license": "MIT",
-          "pluginApiVersion": 1, "host": { "minVersion": "1.0.0" }, "capabilities": ["content-analyzer"] }
+          "pluginApiVersion": 1, "host": { "minVersion": "0.9.0" }, "capabilities": ["content-analyzer"] }
         """;
 
     private static readonly IReadOnlyDictionary<string, string> Files = new Dictionary<string, string>

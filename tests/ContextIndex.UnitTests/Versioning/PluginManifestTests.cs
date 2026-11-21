@@ -91,8 +91,47 @@ public sealed class PluginManifestTests
         Assert.Contains("plugin API 2", PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("1.4.0"), false, 2), StringComparison.Ordinal);
         Assert.Contains("1.0.0 or later", PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("0.9.0"), false, 1), StringComparison.Ordinal);
         Assert.Contains("below 2.0.0", PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("2.0.0"), false, 1), StringComparison.Ordinal);
-        // A release candidate of the minimum version is older than the minimum; a development build compares by its numeric version.
-        Assert.NotNull(PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("1.0.0-rc.1"), false, 1));
+        // Prerelease and development hosts belong to the release line of their MAJOR.MINOR.PATCH.
+        Assert.Null(PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("1.0.0-rc.1"), false, 1));
         Assert.Null(PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("1.0.0-dev+abc"), true, 1));
+        Assert.Contains("below 2.0.0", PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("2.0.0-rc.1"), false, 1), StringComparison.Ordinal);
+        Assert.Contains("below 2.0.0", PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("2.0.0-dev+abc"), true, 1), StringComparison.Ordinal);
+    }
+
+    private static PluginManifest WithHostRange(string min, string? max) =>
+        Parse(Valid.Replace("\"host\": { \"minVersion\": \"1.0.0\", \"maxVersion\": \"2.0.0\" }",
+            "\"host\": { \"minVersion\": \"" + min + "\"" + (max is null ? "" : ", \"maxVersion\": \"" + max + "\"") + " }", StringComparison.Ordinal));
+
+    /// <summary>The first release is 0.9.0-beta.1: plugins declaring minVersion 0.9.0 load on it and on 0.9.0 development builds.</summary>
+    [Theory]
+    // host, development build, minVersion, maxVersion, compatible
+    [InlineData("0.9.0-beta.1", false, "0.9.0", null, true)]
+    [InlineData("0.9.0-beta.1+0123456789ab", false, "0.9.0", null, true)]
+    [InlineData("0.9.0-rc.1", false, "0.9.0", null, true)]
+    [InlineData("0.9.0-dev", true, "0.9.0", null, true)]
+    [InlineData("0.9.0-dev+0123456789ab", true, "0.9.0", null, true)]
+    [InlineData("0.9.0", false, "0.9.0", null, true)]
+    [InlineData("0.9.1", false, "0.9.0", "1.0.0", true)]
+    [InlineData("0.10.0-dev+0123456789ab", true, "0.9.0", "1.0.0", true)]
+    // A plugin for a later line is still refused by the beta and by older development builds.
+    [InlineData("0.9.0-beta.1", false, "0.9.1", null, false)]
+    [InlineData("0.9.0-beta.1", false, "1.0.0", null, false)]
+    [InlineData("0.9.0-dev+0123456789ab", true, "1.0.0", null, false)]
+    // A prerelease minimum is compared exactly against prerelease hosts.
+    [InlineData("0.9.0-beta.1", false, "0.9.0-beta.2", null, false)]
+    [InlineData("0.9.0-beta.2", false, "0.9.0-beta.2", null, true)]
+    [InlineData("0.9.0-rc.1", false, "0.9.0-beta.2", null, true)]
+    [InlineData("0.9.0-dev+0123456789ab", true, "0.9.0-beta.2", null, true)]
+    // The exclusive maximum excludes its whole line, including prereleases and development builds.
+    [InlineData("1.0.0-beta.1", false, "0.9.0", "1.0.0", false)]
+    [InlineData("1.0.0-dev+0123456789ab", true, "0.9.0", "1.0.0", false)]
+    [InlineData("1.0.0-beta.1", false, "0.9.0", "1.0.0-rc.1", true)]
+    [InlineData("1.0.0-rc.1", false, "0.9.0", "1.0.0-rc.1", false)]
+    public void Prerelease_and_development_hosts_compare_by_their_release_line(string host, bool development, string min, string? max, bool compatible)
+    {
+        var manifest = WithHostRange(min, max);
+        Assert.Empty(PluginManifestReader.Validate(manifest));
+        var problem = PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse(host), development, PluginSdk.ApiVersion);
+        Assert.True(compatible == (problem is null), problem ?? "compatible");
     }
 }

@@ -95,12 +95,14 @@ else
         <Callout Tone="Tone.Info">@L["ProjectReadOnly"]</Callout>
     }
 
-    <Section Title="@L["General"]">
+    <ErrorSummary Issues="DetailIssues" Attempt="ValidationAttempt" />
+
+    <Section Title="@L["General"]" ErrorCount="@ErrorCountFor("Name", "Description", "IntervalMinutes", "EmbeddingProfileId")">
         <div class="ci-form-grid" style="--ci-min:260px">
-            <TextField @bind-Value="edit.Name" Label="@L["Name"]" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true" Error="@ErrorFor("Name")" Required="true" />
+            <TextField @bind-Value="edit.Name" Label="@L["Name"]" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true" Error="@ErrorFor("Name")" Required="true" Id="project-name" />
             <TextField Value="@edit.Id" Label="@L["ProjectId"]" ReadOnly="true" Mono="true" HelperText="@L["ProjectIdImmutable"]" />
         </div>
-        <TextField @bind-Value="edit.Description" Label="@L["Description"]" Lines="2" MaxLength="2000" Immediate="true" ReadOnly="@(!canManage)" Error="@ErrorFor("Description")" />
+        <TextField @bind-Value="edit.Description" Label="@L["Description"]" Lines="2" MaxLength="2000" Immediate="true" ReadOnly="@(!canManage)" Error="@ErrorFor("Description")" Id="project-description" />
         <div class="ci-form-grid" style="--ci-min:200px">
             <Select TValue="IndexingMode" @bind-Value="edit.IndexingMode" Label="@L["IndexingMode"]" ReadOnly="@(!canManage)" HelperText="@IndexingModeHint(edit.IndexingMode)">
                 <SelectOption Value="IndexingMode.Inherit">@L["IndexingModeInherit"]</SelectOption>
@@ -109,11 +111,11 @@ else
                 <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
             </Select>
             <NumberField TValue="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Disabled="@(edit.IndexingMode != IndexingMode.Interval)"
-                         ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" />
+                         ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" Id="project-interval" />
             <Checkbox Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
         </div>
         <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HelperText="@L["EmbeddingProfileHint"]" Choices="choices" Value="@SelectedChoiceKey"
-                              ValueChanged="ProfileChanged" CurrentKey="@OriginalChoiceKey" Pending="pendingByChoice" ReadOnly="@(!canManage)" />
+                              ValueChanged="ProfileChanged" CurrentKey="@OriginalChoiceKey" Pending="pendingByChoice" ReadOnly="@(!canManage)" Id="project-embedding" />
         @if (profileSwitch is { } change)
         {
             <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="profile-switch-consequence">
@@ -126,7 +128,8 @@ else
         }
     </Section>
 
-    <Section Description="@L["FoldersHint"]" data-testid="project-folders">
+    <Section Description="@L["FoldersHint"]" data-testid="project-folders" Id="project-folders"
+             ErrorCount="@FieldErrors.Keys.Count(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))">
         <TitleContent>@L["Folders"] (@edit.Folders.Count)</TitleContent>
         <Actions>
             @if (canManage && GitInspector.IsGitAvailable && edit.Folders.Count > 0)
@@ -191,7 +194,7 @@ else
         </ChildContent>
     </Section>
 
-    <Section Title="@L["LinkedProjects"]" Description="@L["LinkedProjectsHint"]">
+    <Section Title="@L["LinkedProjects"]" Description="@L["LinkedProjectsHint"]" Id="project-links" ErrorCount="@ErrorCountFor("Links")">
         <Actions>
             @if (canManage)
             {
@@ -457,6 +460,26 @@ else
 
     private IReadOnlyDictionary<string, string> FolderErrors(SourceFolder folder) =>
         ErrorsWithPrefix($"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}]");
+
+    private static readonly (string Key, string Label)[] FolderFields =
+    [
+        ("Path", "AbsolutePath"), ("RemoteUrl", "RemoteUrl"), ("Name", "FolderName"), ("GitRef", "GitRef"), ("MaxFileSizeKb", "MaxFileSizeKb"),
+        ("IncludeExtensions", "IncludeExtensions"), ("ExcludePatterns", "ExcludePatterns"),
+    ];
+
+    /// <summary>The save errors in page order, each linked to its field (folder fields by the folder's key "Folders[name].Field").</summary>
+    private IReadOnlyList<ValidationIssue> DetailIssues => FieldErrors.Count == 0 || edit is null ? [] : IssuesFor(
+    [
+        new("Name", L["Name"], "project-name"), new("Description", L["Description"], "project-description"),
+        new("IntervalMinutes", L["IntervalMinutes"], "project-interval"), new("EmbeddingProfileId", L["EmbeddingModelOverride"], "project-embedding"),
+        new("Folders", L["Folders"], "project-folders"),
+        .. edit.Folders.SelectMany(folder => FolderFields.Select(f => new ValidationField(
+            $"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}].{f.Key}",
+            $"{(string.IsNullOrWhiteSpace(folder.Name) ? L["NewFolder"] : folder.Name)} · {L[f.Label]}",
+            // A remote mirror shows its location as the remote URL.
+            FolderEditor.FieldId(folder, f.Key == "Path" && folder.GitMode == GitMode.RemoteMirror ? "RemoteUrl" : f.Key)))),
+        new("Links", L["LinkedProjects"], "project-links"),
+    ]);
 
     private string IndexingModeHint(IndexingMode mode) => mode switch
     {

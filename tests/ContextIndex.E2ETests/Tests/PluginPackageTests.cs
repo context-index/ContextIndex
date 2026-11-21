@@ -58,7 +58,7 @@ internal static class E2EPackages
 
     public static string Manifest(string id, string name, string version) => $$"""
         { "schemaVersion": 1, "id": "{{id}}", "name": "{{name}}", "version": "{{version}}", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
-          "pluginApiVersion": 1, "host": { "minVersion": "1.0.0" }, "capabilities": [ "content-analyzer" ] }
+          "pluginApiVersion": 1, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer" ] }
         """;
 
     public static string Pack(string directory, string name, IReadOnlyDictionary<string, byte[]> files, PackageSigningKey? key = null)

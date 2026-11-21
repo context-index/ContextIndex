@@ -9,14 +9,8 @@
         <StaticThemeToggle />
     </div>
     <main id="ci-main" class="ci-auth-card" tabindex="-1">
-        <div class="ci-auth-brand" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" focusable="false">
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--ci-accent-soft)" stroke="var(--ci-accent)" stroke-opacity=".45"></rect>
-                <path d="M9.5 11h8M9.5 16h13M9.5 21h6" stroke="var(--ci-accent)" stroke-width="2" stroke-linecap="round"></path>
-                <circle cx="21.5" cy="21" r="2.4" fill="var(--ci-accent-2)"></circle>
-            </svg>
-            <span>ContextIndex</span>
-        </div>
+        @* Brand lockup (docs/brand) in the theme's brand colours; the wordmark is read as "ContextIndex", the mark is decorative. *@
+        <div class="ci-auth-brand"><BrandLogo /></div>
         @Body
     </main>
     <footer class="ci-auth-footer"><MadeInSwitzerland /></footer>

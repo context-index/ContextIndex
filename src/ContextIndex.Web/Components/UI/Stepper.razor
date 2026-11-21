@@ -1,16 +1,22 @@
 @inject IStringLocalizer<SharedResource> L
-@* Wizard steps (ordered list). Completed steps can be revisited; the current step has aria-current="step". *@
+@* Wizard steps (ordered list). Completed steps can be revisited; the current step has aria-current="step"; steps with
+   validation problems show an error marker and "Needs attention". *@
 <nav class="ci-stepper @Class" aria-label="@Label">
     <ol role="list">
         @for (var i = 0; i < Steps.Count; i++)
         {
             var index = i;
             var state = index < Current ? "done" : index == Current ? "current" : "todo";
-            <li class="ci-step ci-step-@state">
+            var invalid = Invalid?.Contains(index) == true;
+            <li class="ci-step ci-step-@state @(invalid ? "ci-step-invalid" : null)" data-invalid="@(invalid ? "true" : null)">
                 <button type="button" class="ci-step-btn" aria-current="@(index == Current ? "step" : null)" disabled="@(!CanVisit(index))"
                         @onclick="() => Visit(index)">
                     <span class="ci-step-num" aria-hidden="true">
-                        @if (index < Current)
+                        @if (invalid)
+                        {
+                            <Icon Path="@Icons.Exclamation" Size="13" StrokeWidth="2.6" />
+                        }
+                        else if (index < Current)
                         {
                             <Icon Path="@Icons.Check" Size="13" StrokeWidth="2.6" />
                         }
@@ -19,8 +25,14 @@
                             @(index + 1)
                         }
                     </span>
-                    <span class="ci-step-label">@Steps[index]</span>
-                    @if (index < Current)
+                    <span class="ci-step-text">
+                        <span class="ci-step-label">@Steps[index]</span>
+                        @if (invalid)
+                        {
+                            <span class="ci-step-problem">@L["StepHasProblems"]</span>
+                        }
+                    </span>
+                    @if (!invalid && index < Current)
                     {
                         <span class="visually-hidden">(@L["StepCompleted"])</span>
                     }
@@ -38,6 +50,8 @@
     [Parameter] public EventCallback<int> CurrentChanged { get; set; }
     /// <summary>Highest step that may be opened (later steps are disabled until earlier ones are valid).</summary>
     [Parameter] public int MaxReachable { get; set; }
+    /// <summary>Steps with validation problems (error marker, icon and text).</summary>
+    [Parameter] public IReadOnlySet<int>? Invalid { get; set; }
     [Parameter] public string? Class { get; set; }
 
     private bool CanVisit(int index) => index != Current && index <= Math.Max(MaxReachable, Current);

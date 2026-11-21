@@ -58,7 +58,9 @@ public sealed partial class ConfigurationAuditTests
         // Invalid settings are rejected before anything is stored or audited.
         var invalid = await store.GetAsync(Ct);
         invalid.MaxRetryAttempts = 99;
-        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(invalid, "Alice Admin", Ct));
+        // Rejected with the setting that has to change (UI fields and the API's validation problem use the key).
+        var rejected = await Assert.ThrowsAsync<ContextIndex.Modules.Projects.ValidationException>(() => store.SaveAsync(invalid, "Alice Admin", Ct));
+        Assert.Equal(["MaxRetryAttempts"], rejected.Errors.Keys);
         Assert.Single(await AuditAsync(env.Services, "settings.updated"));
     }
 

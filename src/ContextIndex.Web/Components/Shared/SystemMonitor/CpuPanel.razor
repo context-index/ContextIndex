@@ -26,10 +26,10 @@
                 }
             </div>
         </div>
-        @if (cpu.HostPercent is { } host)
+        @if (Split is { } split)
         {
             <StackedBar Label="@L["MonCpuShare"]" Total="100" TestId="cpu-share"
-                        Segments="@([new(L["MonContextIndex"], Process, MonitoringUi.Percent(Process), 1), new(L["MonOtherPrograms"], Others ?? 0, MonitoringUi.Percent(Others), 2), new(L["MonIdle"], Math.Max(0, 100 - host), MonitoringUi.Percent(Math.Max(0, 100 - host)), 0)])" />
+                        Segments="@([new(L["MonContextIndex"], split.Process, MonitoringUi.Percent(split.Process), 1), new(L["MonOtherPrograms"], split.Others, MonitoringUi.Percent(split.Others), 2), new(L["MonIdle"], split.Idle, MonitoringUi.Percent(split.Idle), 0)])" />
             <p class="ci-xs ci-muted">@L["MonCpuShareHint"]</p>
         }
     </div>
@@ -102,10 +102,10 @@
 
     private SystemMetrics system => View.Current.System;
 
-    private double Process => Math.Min(cpu.ProcessPercent ?? 0, cpu.HostPercent ?? 100);
+    /// <summary>Both shares are time-based shares of all logical processors, so ContextIndex + other programs = whole computer.</summary>
+    private (double Process, double Others, double Idle)? Split => CpuTimeShares.Split(cpu.HostPercent, cpu.ProcessPercent);
 
-    /// <summary>Whole computer minus ContextIndex (never negative: the process share is time-based, the host share frequency-aware on Windows).</summary>
-    private double? Others => cpu.HostPercent is { } host ? Math.Round(Math.Max(0, host - Process), 1) : null;
+    private double? Others => Split?.Others;
 
     private string Description => cpu.Model is null ? L["CoresSummary", cpu.PhysicalCores?.ToString() ?? "–", cpu.LogicalCores] : cpu.Model;
 

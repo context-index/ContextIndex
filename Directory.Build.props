@@ -22,11 +22,11 @@
       (plus ContextIndexBuildTimestamp and ContextIndexRepository). Nothing else produces a release version - a local build of a
       tagged commit is still a development build.
     * Every other build is a development build "<ContextIndexVersionPrefix>-dev" with the commit as build metadata
-      ("1.0.0-dev+<sha>"; the SDK's Source Link support adds +<SourceRevisionId> from .git, or pass -p:SourceRevisionId=<sha>).
+      ("0.9.0-dev+<sha>"; the SDK's Source Link support adds +<SourceRevisionId> from .git, or pass -p:SourceRevisionId=<sha>).
     ContextIndexVersionPrefix is the version the next release is planned as; bump it after a release (RELEASING.md).
   -->
   <PropertyGroup>
-    <ContextIndexVersionPrefix>1.0.0</ContextIndexVersionPrefix>
+    <ContextIndexVersionPrefix>0.9.0</ContextIndexVersionPrefix>
     <!-- Major version of the plugin API; also the binding identity (AssemblyVersion) of the contract assemblies. -->
     <ContextIndexPluginApiVersion>1</ContextIndexPluginApiVersion>
     <ContextIndexChannel Condition="'$(ContextIndexReleaseVersion)' == ''">dev</ContextIndexChannel>

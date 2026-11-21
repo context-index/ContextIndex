@@ -1,0 +1,82 @@
+# ContextIndex brand
+
+The ContextIndex mark ("Wrapped Index") is an index wrapped in a frame: three index lines and a dot inside an open rounded frame.
+This folder holds the source files of the mark, the lockups and the icons. Use these files as they are; do not redraw, re-colour
+or re-proportion them.
+
+## Files
+
+| File | Use |
+|---|---|
+| `contextindex-mark-dark.svg` | Mark for dark backgrounds |
+| `contextindex-mark-light.svg` | Mark for light backgrounds |
+| `contextindex-mark-mono.svg` | Single-colour mark (`currentColor`): white on dark, ink `#0A0C10` on white |
+| `favicon.svg` | Simplified mark for 32 px and below (one index line, heavier strokes, on the app-icon background) |
+| `app-icon.svg` | App icon: 128 px rounded square (`rx` 30), background `#0F151C`, border `#22304A`, mark scaled 1.375 |
+| `contextindex-lockup-horizontal-dark.svg`, `…-light.svg` | Mark + wordmark side by side (README, documentation) |
+| `contextindex-lockup-stacked-dark.svg`, `…-light.svg` | Mark above the wordmark (square formats, light backgrounds) |
+| `social-preview.png` | 1280 × 640 social preview / Open Graph image (dark background, horizontal lockup and tagline); upload it under the repository's *Settings → Social preview* |
+| `contextindex-icon-128.png` | 128 px PNG of the app icon: the icon of the NuGet packages (`PackageIcon`) |
+
+The lockup SVGs contain the wordmark as outlines, so they render the same everywhere without the font.
+
+Generated from these sources and served by the web UI (`src/ContextIndex.Web/wwwroot`): `favicon.svg`, `favicon.ico` (16, 32 and
+48 px), `favicon-16x16.png`, `favicon-32x32.png` (from `favicon.svg`), `favicon-48x48.png`, `apple-touch-icon.png` (180 px, on the
+icon background), `icon-192.png`, `icon-512.png` (from `app-icon.svg`) and `site.webmanifest`. When a source changes, render the
+rasters again at their exact pixel sizes (rasterize the SVG at the target size; do not scale another PNG).
+
+## Colours
+
+| Role | Dark backgrounds | Light backgrounds |
+|---|---|---|
+| Frame | Mint `#5EEAD4` | Teal `#0E8F7E` |
+| Index lines, "Context" | Paper `#E6E8EE` | Ink `#0F1420` |
+| Dot | Violet `#A78BFA` | Deep violet `#6D4FD8` |
+| "Index" (wordmark accent) | Mint `#5EEAD4` | Teal `#0E8F7E` |
+| Tagline | `#A9B1C2` | – |
+
+Ink `#0A0C10` is the darkest brand colour (backgrounds, monochrome mark on white). In the web UI the colours are design tokens
+(`--ci-brand-*` in `src/ContextIndex.Web/wwwroot/css/tokens.css`): the themed tokens switch with the UI theme, so the mark is always
+the dark variant in the dark theme and the light variant in the light theme.
+
+## Wordmark
+
+"Context" + "Index" as one word, "Index" in the accent colour. Space Grotesk SemiBold (600), letter spacing −0.035em. The font is
+self-hosted (`src/ContextIndex.Web/wwwroot/fonts`, SIL Open Font License 1.1); the UI uses no font CDN. The wordmark is always Latin
+and never translated or transliterated, also on Arabic (right-to-left) pages, where it keeps its letter spacing.
+
+Tagline: *Project knowledge, ready for your AI agents.*
+
+## Clear space and minimum sizes
+
+- The mark sits on a 64-unit grid with 9 units of built-in clear space on each side. Keep at least a further quarter of the mark's
+  height (16 units) free around the mark or a lockup.
+- Full mark: larger than 32 px. At 32 px and below, use the simplified mark (`favicon.svg`).
+- Wordmark: at least 14 px. Lockups: the wordmark at about 0.55 × the mark height, cap height centred on the mark.
+
+## Do
+
+- Use the dark variant on dark backgrounds and the light variant on light ones; use the mono mark where only one colour is possible.
+- Keep the mark upright and unmirrored, also in right-to-left layouts (there, a lockup starts on the right: mark, then wordmark).
+- Give the brand an accessible name "ContextIndex"; hide a mark that sits next to the wordmark from assistive technology.
+
+## Don't
+
+- Change the geometry, stroke weights or proportions, or rotate, skew, outline or mirror the mark.
+- Re-colour parts, add gradients, shadows or effects, or place the mark on busy images or low-contrast backgrounds.
+- Set the wordmark in another font or weight, change its spacing, split it into two words or translate it.
+- Use the full mark at 32 px or below, or the simplified favicon mark at large sizes.
+
+## In the product
+
+| Place | Variant |
+|---|---|
+| Sidebar | Mark (36 px) + wordmark, theme colours (`BrandMark`, `BrandWordmark`); collapsed: mark only, the link keeps its name |
+| Sign-in, first-run setup, consent and error pages | Horizontal lockup (`BrandLogo`, mark 40 px), theme colours |
+| Browser tab, bookmarks, home screen | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, manifest icons |
+| README | Horizontal lockups, dark and light (`<picture>` with `prefers-color-scheme`) |
+| NuGet packages | `contextindex-icon-128.png` |
+| Container image | OCI labels `org.opencontainers.image.title` (ContextIndex) and `.description` (the tagline); OCI has no logo label |
+
+The Blazor components live in `src/ContextIndex.Web/Components/UI` (`BrandMark`, `BrandWordmark`, `BrandLogo`; colour variants
+`Auto`, `Dark`, `Light`, `Mono`).

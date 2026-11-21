@@ -13,7 +13,8 @@
 
     <div class="ci-page-grid ci-page-grid-wide-aside">
         <div class="ci-stack">
-            <Section Title="@L["PostgresConnection"]" Description="@L["PostgresConnectorHint"]" data-testid="postgres-connector">
+            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <Section Title="@L["PostgresConnection"]" Description="@L["PostgresConnectorHint"]" data-testid="postgres-connector" ErrorCount="@Issues.Count">
                 <Actions>
                     @if (profile is null)
                     {
@@ -35,40 +36,40 @@
                     <p class="ci-help">@L["OneProfilePerConnector"]</p>
                     <div class="ci-form-grid" style="--ci-min:220px">
                         <TextField Value="@L["StoragePostgreSql"]" Label="@L["ConnectionName"]" ReadOnly="true" HelperText="@L["ConnectionNameFixed"]" />
-                        <TextField @bind-Value="host" Immediate="true" Label="@L["HostOrIp"]" Required="true" MaxLength="253" Mono="true" AutoComplete="off" Error="@ErrorFor("host")" />
-                        <NumberField TValue="int" @bind-Value="port" Label="@L["Port"]" Min="1" Max="65535" Error="@ErrorFor("port")" />
+                        <TextField @bind-Value="host" Immediate="true" Label="@L["HostOrIp"]" Required="true" MaxLength="253" Mono="true" AutoComplete="off" Id="pg-host" Error="@ErrorFor("host")" />
+                        <NumberField TValue="int" @bind-Value="port" Label="@L["Port"]" Min="1" Max="65535" Id="pg-port" Error="@ErrorFor("port")" />
                         <TextField @bind-Value="username" Immediate="true" Label="@L["ProvisioningUser"]" Required="true" MaxLength="63" Mono="true" AutoComplete="off"
-                                   HelperText="@L["ProvisioningUserHint"]" Error="@ErrorFor("username")" />
+                                   HelperText="@L["ProvisioningUserHint"]" Id="pg-username" Error="@ErrorFor("username")" />
                         <TextField @bind-Value="password" Immediate="true" Label="@L["Password"]" Type="password" MaxLength="1024" AutoComplete="new-password"
                                    Placeholder="@(profile?.HasPassword == true ? L["PasswordStoredPlaceholder"].Value : null)"
-                                   HelperText="@(profile?.HasPassword == true ? L["PasswordKeepHint"] : L["PasswordRequiredHint"])" Error="@ErrorFor("password")" />
+                                   HelperText="@(profile?.HasPassword == true ? L["PasswordKeepHint"] : L["PasswordRequiredHint"])" Id="pg-password" Error="@ErrorFor("password")" />
                         <TextField @bind-Value="runtimeUsername" Immediate="true" Label="@L["RuntimeUser"]" MaxLength="63" Mono="true" AutoComplete="off"
-                                   HelperText="@L["RuntimeUserHint"]" Error="@ErrorFor("runtimeUsername")" />
+                                   HelperText="@L["RuntimeUserHint"]" Id="pg-runtime-username" Error="@ErrorFor("runtimeUsername")" />
                         <TextField @bind-Value="runtimePassword" Immediate="true" Label="@L["RuntimePassword"]" Type="password" MaxLength="1024" AutoComplete="new-password"
                                    Placeholder="@(profile?.HasRuntimePassword == true ? L["PasswordStoredPlaceholder"].Value : null)" Disabled="@string.IsNullOrWhiteSpace(runtimeUsername)"
-                                   Error="@ErrorFor("runtimePassword")" />
-                        <Select TValue="string" @bind-Value="sslMode" Label="@L["TlsMode"]" HelperText="@L["TlsModeHint"]" Error="@ErrorFor("sslMode")">
+                                   Id="pg-runtime-password" Error="@ErrorFor("runtimePassword")" />
+                        <Select TValue="string" @bind-Value="sslMode" Label="@L["TlsMode"]" HelperText="@L["TlsModeHint"]" Id="pg-ssl-mode" Error="@ErrorFor("sslMode")">
                             <SelectOption Value="@ConnectorSslModes.Require">@L["TlsRequire"]</SelectOption>
                             <SelectOption Value="@ConnectorSslModes.Prefer">@L["TlsPrefer"]</SelectOption>
                             <SelectOption Value="@ConnectorSslModes.Disable">@L["TlsDisable"]</SelectOption>
                         </Select>
                         <Select TValue="string" @bind-Value="certificateValidation" Label="@L["CertificateValidation"]" Disabled="@(sslMode != ConnectorSslModes.Require)"
-                                Error="@ErrorFor("certificateValidation")">
+                                Id="pg-certificate-validation" Error="@ErrorFor("certificateValidation")">
                             <SelectOption Value="@ConnectorCertificateValidation.Full">@L["ValidateFull"]</SelectOption>
                             <SelectOption Value="@ConnectorCertificateValidation.CertificateAuthority">@L["ValidateCa"]</SelectOption>
                             <SelectOption Value="@ConnectorCertificateValidation.None">@L["ValidateNone"]</SelectOption>
                         </Select>
                         <Select TValue="string" @bind-Value="rootCertificate" Label="@L["RootCertificate"]" HelperText="@L["RootCertificateHint"]"
-                                Disabled="@(sslMode != ConnectorSslModes.Require || certificateValidation == ConnectorCertificateValidation.None)" Error="@ErrorFor("rootCertificateFile")">
+                                Disabled="@(sslMode != ConnectorSslModes.Require || certificateValidation == ConnectorCertificateValidation.None)" Id="pg-root-certificate-file" Error="@ErrorFor("rootCertificateFile")">
                             <SelectOption Value="@((string?)null)">@L["SystemTrustStore"]</SelectOption>
                             @foreach (var file in certificates)
                             {
                                 <SelectOption Value="@file">@file</SelectOption>
                             }
                         </Select>
-                        <NumberField TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" Min="1" Max="300" Suffix="s" Error="@ErrorFor("connectTimeoutSeconds")" />
+                        <NumberField TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" Min="1" Max="300" Suffix="s" Id="pg-connect-timeout-seconds" Error="@ErrorFor("connectTimeoutSeconds")" />
                         <TextField @bind-Value="maintenanceDatabase" Immediate="true" Label="@L["MaintenanceDatabase"]" MaxLength="63" Mono="true" HelperText="@L["MaintenanceDatabaseHint"]"
-                                   Error="@ErrorFor("maintenanceDatabase")" />
+                                   Id="pg-maintenance-database" Error="@ErrorFor("maintenanceDatabase")" />
                     </div>
                     <Checkbox Label="@L["AllowProvisioningProbe"]" Description="@L["AllowProvisioningProbeHint"]" @bind-Value="allowProbe" />
                     <div class="ci-cluster">
@@ -251,6 +252,19 @@
         });
         testing = false;
     }
+
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("host", L["HostOrIp"], "pg-host"),
+        new("port", L["Port"], "pg-port"),
+        new("username", L["ProvisioningUser"], "pg-username"),
+        new("password", L["Password"], "pg-password"),
+        new("runtimeUsername", L["RuntimeUser"], "pg-runtime-username"),
+        new("runtimePassword", L["RuntimePassword"], "pg-runtime-password"),
+        new("sslMode", L["TlsMode"], "pg-ssl-mode"),
+        new("certificateValidation", L["CertificateValidation"], "pg-certificate-validation"),
+        new("rootCertificateFile", L["RootCertificate"], "pg-root-certificate-file"),
+        new("connectTimeoutSeconds", L["ConnectionTimeout"], "pg-connect-timeout-seconds"),
+        new("maintenanceDatabase", L["MaintenanceDatabase"], "pg-maintenance-database"));
 
     private async Task SaveAsync()
     {

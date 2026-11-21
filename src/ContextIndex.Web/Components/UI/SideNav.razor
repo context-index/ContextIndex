@@ -2,14 +2,11 @@
 @* Primary navigation: grouped sections, active item with aria-current="page", optional badges. *@
 <div class="ci-sidenav @(Collapsed ? "ci-sidenav-collapsed" : "")">
     <div class="ci-sidenav-brand">
-        <a href="/" class="ci-sidenav-logo" aria-label="@L["BrandHome"]">
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
-                <rect x="1" y="1" width="30" height="30" rx="9" class="ci-logo-box"></rect>
-                <path d="M9.5 11h8M9.5 16h13M9.5 21h6" class="ci-logo-lines" stroke-width="2" stroke-linecap="round"></path>
-                <circle cx="21.5" cy="21" r="2.4" class="ci-logo-dot"></circle>
-            </svg>
+        @* Brand (docs/brand): mark and wordmark in the theme's brand colours; collapsed, the mark only (the link keeps its name). *@
+        <a href="/" class="ci-sidenav-logo" aria-label="@L["BrandHome"]" title="@(Collapsed ? L["BrandHome"].Value : null)" data-testid="brand-home">
+            <BrandMark Size="36" />
             <span class="ci-sidenav-brand-text">
-                <span class="ci-sidenav-name">ContextIndex</span>
+                <BrandWordmark Size="18" Class="ci-sidenav-name" />
                 <span class="ci-sidenav-instance">@InstanceLabel</span>
             </span>
         </a>

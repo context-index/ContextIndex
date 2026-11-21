@@ -1,0 +1,86 @@
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@* Error summary of a form: an alert callout that lists every problem as a button which scrolls to the field and focuses it.
+   When Attempt changes (a submit failed) the first field with a problem receives the focus (the summary itself when no
+   problem names a field). The fields show the same messages (aria-invalid, aria-describedby). *@
+@if (Issues.Count > 0)
+{
+    <div id="@SummaryId" class="ci-validation-summary @Class" tabindex="-1" data-testid="@TestId" data-count="@Issues.Count">
+        <Callout Tone="Tone.Error" Live="true" Title="@TitleText">
+            <ul class="ci-validation-list" role="list">
+                @foreach (var issue in Issues)
+                {
+                    <li>
+                        @if (!string.IsNullOrEmpty(issue.TargetId))
+                        {
+                            <button type="button" class="ci-validation-link" data-testid="validation-link" data-target="@issue.TargetId" @onclick="() => FocusAsync(issue.TargetId)">
+                                @if (!string.IsNullOrEmpty(issue.Label))
+                                {
+                                    <span class="ci-validation-label">@(issue.Label + ": ")</span>
+                                }
+                                <span>@issue.Message</span>
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="ci-validation-text">
+                                @if (!string.IsNullOrEmpty(issue.Label))
+                                {
+                                    <span class="ci-validation-label">@(issue.Label + ": ")</span>
+                                }
+                                <span>@issue.Message</span>
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+        </Callout>
+    </div>
+}
+
+@code {
+    private readonly string generatedId = UiIds.Next("issues");
+    private int focusedAttempt;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ValidationIssue> Issues { get; set; } = [];
+    /// <summary>Incremented by the page after every failed submit: the first problem's field receives the focus once.</summary>
+    [Parameter] public int Attempt { get; set; }
+    /// <summary>Heading (default: "n problems need your attention").</summary>
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? TestId { get; set; } = "validation-summary";
+    [Parameter] public string? Class { get; set; }
+
+    private string SummaryId => Id ?? generatedId;
+
+    private string TitleText => Title ?? (Issues.Count == 1 ? L["ValidationProblemsOne"] : L["ValidationProblemsMany", Issues.Count]);
+
+    protected override void OnInitialized() => focusedAttempt = Attempt;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Attempt == focusedAttempt) return;
+        focusedAttempt = Attempt;
+        if (Issues.Count == 0) return;
+        var target = Issues.FirstOrDefault(i => !string.IsNullOrEmpty(i.TargetId))?.TargetId;
+        if (target is null || !await TryFocusAsync(target)) await TryFocusAsync(SummaryId);
+    }
+
+    private async Task FocusAsync(string? target)
+    {
+        if (target is not null) await TryFocusAsync(target);
+    }
+
+    private async Task<bool> TryFocusAsync(string id)
+    {
+        try
+        {
+            return await JS.InvokeAsync<bool>("ci.form.focusField", id);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+            // Prerendering or a closed circuit: nothing to focus.
+            return false;
+        }
+    }
+}

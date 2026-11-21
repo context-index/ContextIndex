@@ -19,16 +19,25 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/new$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Add a project", Level = 1 })).ToBeVisibleAsync();
         var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
-        await Expect(next).ToBeDisabledAsync();
+        // "Next" stays enabled: without a name it lists the problem, marks the field and moves the focus there.
+        await Expect(next).ToBeEnabledAsync();
+        await next.ClickAsync();
+        await Expect(Page.GetByTestId("validation-summary")).ToContainTextAsync("A name of 1-120 characters is required.");
+        await Expect(Page.GetByLabel("Name", new() { Exact = true })).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(Page.GetByLabel("Name", new() { Exact = true })).ToBeFocusedAsync();
 
         // The id is suggested from the name (umlauts transliterated) until it is edited by hand.
         await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Billing Größe Service");
         await Expect(Page.GetByLabel("Project id")).ToHaveValueAsync("billing-groesse-service");
+        await Expect(Page.GetByTestId("validation-summary")).ToHaveCountAsync(0);
 
-        // An invalid id blocks the wizard with an explanation.
+        // An invalid id is reported at the field while typing and blocks the wizard.
         await Page.GetByLabel("Project id").FillAsync("Bad Id!");
-        await Expect(next).ToBeDisabledAsync();
-        await Expect(Page.GetByText("Enter a name and a valid project id.")).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-field-error").Filter(new() { HasText = "Use 1-63 lowercase letters, digits, '-' or '_' (starting with a letter or digit)." }))
+            .ToBeVisibleAsync();
+        await next.ClickAsync();
+        await Expect(Page.GetByTestId("folders-code")).ToHaveCountAsync(0);
+        await Expect(Page.GetByLabel("Project id")).ToBeFocusedAsync();
 
         // A duplicate id is rejected by the server on creation; the wizard returns to the details step and marks the field.
         await CommitFieldAsync(Page.GetByLabel("Project id"), SeededServerFixture.ShopProject);
@@ -36,6 +45,8 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true }).ClickAsync();
         await Expect(Page.Locator(".ci-field-error").Filter(new() { HasText = "A project with id 'shop' already exists." })).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Please correct the highlighted fields.");
+        await Expect(Page.GetByTestId("validation-summary")).ToContainTextAsync("A project with id 'shop' already exists.");
+        await Expect(Page.GetByLabel("Project id")).ToBeFocusedAsync();
 
         // Valid.
         await CommitFieldAsync(Page.GetByLabel("Project id"), "billing");

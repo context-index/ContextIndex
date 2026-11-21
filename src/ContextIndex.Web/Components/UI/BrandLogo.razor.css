@@ -1,0 +1,2 @@
+/* The mark's 64-unit box has 9 units of clear space on the left: a small gap keeps the wordmark at the lockup distance (docs/brand). */
+.ci-brand { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }

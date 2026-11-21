@@ -111,7 +111,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         var picker = Page.GetByTestId("project-embedding");
         await Expect(Choice(picker, "default")).ToHaveAttributeAsync("data-selected", "true");
         await Expect(Choice(picker, "default")).ToContainTextAsync("Follow the system default");
-        await Expect(Choice(picker, "default")).ToContainTextAsync("Currently: Local multilingual (default)");
+        await Expect(picker.GetByTestId("embedding-default-model")).ToContainTextAsync("Local multilingual (default)");
         await Expect(Choice(picker, "default").GetByTestId("embedding-choice-default")).ToHaveTextAsync("Default");
         await Expect(Choice(picker, "profile:default")).ToContainTextAsync("Pin Local multilingual (default)");
         await Expect(picker.GetByTestId("embedding-group").Locator("[data-key='profile:default']")).ToHaveCountAsync(0);
@@ -261,6 +261,86 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
     }
 
     [Fact]
+    public async Task Follow_and_pin_the_default_are_two_equal_cards_side_by_side_and_stacked_on_phones()
+    {
+        await Page.SetViewportSizeAsync(1440, 1000);
+        await GotoAsync("/projects/new");
+        await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Picker Layout");
+        await SkipFoldersAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true }));
+        var group = Page.GetByTestId("project-embedding").GetByTestId("embedding-default-group");
+        await Expect(group.Locator(".ci-emb-group-title")).ToHaveTextAsync("System default model");
+        var cards = group.GetByTestId("embedding-choice");
+        await Expect(cards).ToHaveCountAsync(2);
+        // The technical line (provider · model · dimensions) is shown once for the group, not in the cards.
+        await Expect(group.Locator(".ci-emb-choice-facts")).ToHaveCountAsync(1);
+        await Expect(cards.Nth(0)).ToContainTextAsync("Changes when the administrator changes the default.");
+        await Expect(cards.Nth(1)).ToContainTextAsync("Stays on this model.");
+
+        // Same size, same solid border and radius, side by side; the selected one has the accent border.
+        var boxes = await cards.EvaluateAllAsync<double[][]>("""
+            cs => cs.map(c => { const r = c.getBoundingClientRect(); const st = getComputedStyle(c);
+                return [r.top, r.left, r.width, r.height, st.borderTopStyle === "solid" ? 1 : 0, parseFloat(st.borderTopLeftRadius), parseFloat(st.paddingTop)]; })
+            """);
+        Assert.Equal(boxes[0][0], boxes[1][0], 1);
+        Assert.Equal(boxes[0][2], boxes[1][2], 1);
+        Assert.Equal(boxes[0][3], boxes[1][3], 1);
+        Assert.Equal([1, 1], boxes.Select(b => b[4]));
+        Assert.Equal(boxes[0][5], boxes[1][5]);
+        Assert.Equal(boxes[0][6], boxes[1][6]);
+        Assert.Equal(boxes[0][5], await Choice(Page.GetByTestId("project-embedding"), "profile:hash-b")
+            .EvaluateAsync<double>("c => parseFloat(getComputedStyle(c).borderTopLeftRadius)"));
+        await cards.Nth(1).Locator("input").CheckAsync();
+        await Expect(cards.Nth(1)).ToHaveAttributeAsync("data-selected", "true");
+        await Page.WaitForTimeoutAsync(300); // border transition
+        var accent = await cards.Nth(1).EvaluateAsync<string[]>("""
+            c => { const p = document.createElement("span"); p.style.color = "var(--ci-accent)"; c.appendChild(p); const a = getComputedStyle(p).color; p.remove();
+                   return [a, getComputedStyle(c).borderTopColor]; }
+            """);
+        Assert.Equal(accent[0], accent[1]);
+        await cards.Nth(0).Locator("input").CheckAsync();
+
+        // Phone width: stacked, no horizontal scroll.
+        await Page.SetViewportSizeAsync(390, 844);
+        await Page.WaitForTimeoutAsync(200);
+        var stacked = await cards.EvaluateAllAsync<double[][]>("cs => cs.map(c => { const r = c.getBoundingClientRect(); return [r.top, r.bottom, r.left]; })");
+        Assert.True(stacked[1][0] >= stacked[0][1], "The default cards are not stacked at 390 px.");
+        Assert.False(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth + 1"), "The wizard scrolls horizontally at 390 px.");
+
+        // Arabic (right-to-left): "Follow" is the first card on the right.
+        await Page.SetViewportSizeAsync(1440, 1000);
+        await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fprojects%2Fnew");
+        await WaitForInteractiveAsync();
+        await Page.Locator("#project-name").FillAsync("Picker RTL");
+        var next = Page.GetByRole(AriaRole.Button, new() { Name = "التالي", Exact = true });
+        await next.ClickAsync();
+        var remove = Page.Locator("[data-testid=source-folder-row] .ci-path-row button");
+        await Expect(remove).ToHaveCountAsync(2);
+        for (var count = 2; count > 0; count--)
+        {
+            await remove.First.ClickAsync();
+            await Expect(remove).ToHaveCountAsync(count - 1);
+        }
+        await next.ClickAsync();
+        cards = Page.GetByTestId("project-embedding").GetByTestId("embedding-default-group").GetByTestId("embedding-choice");
+        var rtl = await cards.EvaluateAllAsync<double[]>("cs => cs.map(c => c.getBoundingClientRect().left)");
+        Assert.True(rtl[0] > rtl[1], "In Arabic the first default card is not on the right.");
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                await Page.WaitForTimeoutAsync(300);
+                await Page.GetByTestId("project-embedding").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory, $"project-create-picker-ar-{theme}.png") });
+            }
+        }
+        await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
+        await WaitForInteractiveAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task The_projects_tab_fits_a_phone_screen_and_has_no_horizontal_scroll()
     {
         await Page.SetViewportSizeAsync(390, 844);
@@ -315,6 +395,11 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
             await Page.GetByTestId("project-embedding").ScrollIntoViewIfNeededAsync();
             await Page.WaitForTimeoutAsync(300);
             await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory!, $"project-create-embedding-{theme}.png"), FullPage = true });
+            await Page.GetByTestId("project-embedding").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, $"project-create-picker-{theme}.png") });
+            await Page.SetViewportSizeAsync(390, 844);
+            await Page.WaitForTimeoutAsync(300);
+            await Page.GetByTestId("project-embedding").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, $"project-create-picker-phone-{theme}.png") });
+            await Page.SetViewportSizeAsync(1440, 1000);
 
             await Page.SetViewportSizeAsync(390, 844);
             await OpenProjectsTabAsync();

@@ -39,7 +39,7 @@ public sealed class UserService(
             Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(),
         };
         var result = await users.CreateAsync(user, password);
-        if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["user"] = result.Errors.Select(e => e.Description).ToArray() });
+        if (!result.Succeeded) throw new ValidationException(ErrorsByField(result.Errors));
         await users.AddToRoleAsync(user, role);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.created", Target = user.UserName, Details = "role: " + role }, cancellationToken);
         return (await ListAsync(scope, cancellationToken)).First(u => u.Id == user.Id);
@@ -96,6 +96,20 @@ public sealed class UserService(
         await users.UpdateSecurityStampAsync(user);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName }, cancellationToken);
     }
+
+    /// <summary>
+    /// Identity errors keyed by the field they concern, so that clients can show them there: password rules ("password"),
+    /// user name ("userName"), email ("email"); anything else under "user".
+    /// </summary>
+    internal static Dictionary<string, string[]> ErrorsByField(IEnumerable<IdentityError> errors) => errors
+        .GroupBy(e => e.Code switch
+        {
+            _ when e.Code.StartsWith("Password", StringComparison.Ordinal) => "password",
+            nameof(IdentityErrorDescriber.DuplicateUserName) or nameof(IdentityErrorDescriber.InvalidUserName) => "userName",
+            nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.InvalidEmail) => "email",
+            _ => "user",
+        })
+        .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray());
 
     public async Task ChangeOwnPasswordAsync(AccessScope scope, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {

@@ -6,7 +6,7 @@ namespace ContextIndex.Modules.Monitoring.SystemResources;
 
 /// <summary>
 /// Windows performance counters (PDH, part of every Windows installation, readable without elevation) — the same counters
-/// Task Manager and Resource Monitor use: CPU utility per logical processor and clock, CPU time by mode, memory lists and
+/// Task Manager and Resource Monitor use: CPU time per logical processor and clock, CPU time by mode, memory lists and
 /// paging files, physical disks, ACPI thermal zones and GPU engines / adapter memory of any vendor (WDDM 2.x). One query is
 /// collected per sample; rate counters need two collections, so the first sample after start reports no rates.
 /// English counter paths are used, so the probe works on every display language.
@@ -15,7 +15,7 @@ namespace ContextIndex.Modules.Monitoring.SystemResources;
 internal sealed class PdhCounters : IDisposable
 {
     private readonly IntPtr query;
-    private readonly IntPtr cpuUtility, coreUtility, cpuUser, cpuPrivileged, cpuInterrupt, cpuDpc, cpuFrequency, cpuPerformance, corePerformance;
+    private readonly IntPtr cpuTime, coreTime, cpuUser, cpuPrivileged, cpuInterrupt, cpuDpc, cpuFrequency, cpuPerformance, corePerformance;
     private readonly IntPtr memoryFree, standbyReserve, standbyNormal, standbyCore, modified, pagingFile;
     private readonly IntPtr diskRead, diskWrite, diskReads, diskWrites, diskIdle, diskQueue, diskLatency, diskTotalRead, diskTotalWrite;
     private readonly IntPtr thermalPrecise, thermal;
@@ -24,10 +24,11 @@ internal sealed class PdhCounters : IDisposable
     private PdhCounters(IntPtr query, bool includeGpu, bool includeSensors)
     {
         this.query = query;
-        // "% Processor Utility" is what Task Manager shows: work done relative to the nominal frequency (turbo boost counts),
-        // so it is higher than the time-based "% Processor Time" under load. Values above 100 are capped.
-        cpuUtility = Add(@"\Processor Information(_Total)\% Processor Utility");
-        coreUtility = Add(@"\Processor Information(*)\% Processor Utility");
+        // Busy share of processor time — what Task Manager shows (CpuTimeShares). The probe takes the whole computer from
+        // GetSystemTimes; the _Total instance is the fallback. Not "% Processor Utility": it is scaled by the clock relative to
+        // the nominal frequency, exceeds 100 with turbo boost and is only Task Manager's optional "CPU Utility" column now.
+        cpuTime = Add(@"\Processor Information(_Total)\% Processor Time");
+        coreTime = Add(@"\Processor Information(*)\% Processor Time");
         cpuUser = Add(@"\Processor Information(_Total)\% User Time");
         cpuPrivileged = Add(@"\Processor Information(_Total)\% Privileged Time");
         cpuInterrupt = Add(@"\Processor Information(_Total)\% Interrupt Time");
@@ -90,17 +91,17 @@ internal sealed class PdhCounters : IDisposable
 
     // ---------------------------------------------------------------- CPU
 
-    /// <summary>Host CPU use as Task Manager reports it (0-100), or null before the second collection or without the counter.</summary>
-    public double? CpuUtilityPercent() => Value(cpuUtility) is { } value ? Math.Clamp(value, 0, 100) : null;
+    /// <summary>Busy share of all processors' time (0-100, one decimal), or null before the second collection or without the counter.</summary>
+    public double? CpuTimePercent() => Round1(Value(cpuTime));
 
-    /// <summary>Utility per logical processor ("group,number" instances), ordered by group and number.</summary>
+    /// <summary>Busy share of time per logical processor ("group,number" instances), ordered by group and number, with its clock.</summary>
     public IReadOnlyList<CoreMetrics> Cores()
     {
-        var utility = Processors(Array(coreUtility));
-        if (utility.Count == 0) return [];
+        var busy = Processors(Array(coreTime));
+        if (busy.Count == 0) return [];
         var performance = Processors(Array(corePerformance)).ToDictionary(p => p.Key, p => p.Value);
         var baseMhz = Value(cpuFrequency);
-        return utility.Select((core, index) => new CoreMetrics(index, Math.Round(Math.Clamp(core.Value, 0, 100), 1),
+        return busy.Select((core, index) => new CoreMetrics(index, Math.Round(Math.Clamp(core.Value, 0, 100), 1),
                 baseMhz is > 0 && performance.TryGetValue(core.Key, out var perf) ? Math.Round(baseMhz.Value * perf / 100) : null))
             .ToList();
     }
