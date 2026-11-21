@@ -169,25 +169,33 @@ public sealed class SearchTests(SearchServerFixture fixture, PlaywrightFixture p
 
     /// <summary>
     /// A slow search (query embedding blocked synchronously, like a cold local model or a large project's vector load) must
-    /// neither hold back the page's loading state nor navigation away from it: the circuit stays responsive.
+    /// neither hold back the page's loading state nor navigation away from it: the next page renders with its data at once, and
+    /// leaving the page cancels the search, which stops right away instead of running to its end.
     /// </summary>
     [Fact]
-    public async Task Navigating_away_from_a_slow_search_is_immediate()
+    public async Task Navigating_away_from_a_slow_search_is_immediate_and_cancels_it()
     {
         var embeddings = Server.Services.GetServices<ContextIndex.Core.Plugins.IEmbeddingProviderFactory>().OfType<HashEmbeddingProviderFactory>().Single();
-        embeddings.QueryDelay = TimeSpan.FromSeconds(10);
+        embeddings.QueryStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        embeddings.QueryCancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        embeddings.QueryDelay = TimeSpan.FromSeconds(20);
         try
         {
             await GotoAsync("/search");
             await Page.GetByLabel("Query").FillAsync("archived invoice remarks");
             await Page.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true }).ClickAsync();
             await Expect(Page.GetByTestId("search-loading")).ToBeVisibleAsync(new() { Timeout = 5_000 });
+            await embeddings.QueryStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             await Page.Locator("a.ci-nav-link[href='/projects']").ClickAsync();
-            await Expect(Page.GetByTestId("project-list")).ToBeVisibleAsync(new() { Timeout = 8_000 });
-            // Generous threshold (CI machines are slow); before the fix this waited for the whole search (10 s here).
-            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"Navigation took {stopwatch.ElapsedMilliseconds} ms.");
+            await Expect(Page.GetByTestId("project-list")).ToBeVisibleAsync(new() { Timeout = 10_000 });
+            var navigation = stopwatch.Elapsed;
+            // Measured ~20-60 ms; the threshold leaves room for loaded CI machines. Before the fix the click waited for the
+            // whole search (20 s here: the page's cancellation token could only be cancelled after it).
+            Assert.True(navigation < TimeSpan.FromSeconds(2), $"Navigation took {navigation.TotalMilliseconds:0} ms.");
+            await embeddings.QueryCancelled.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"The abandoned search stopped after {stopwatch.ElapsedMilliseconds} ms.");
             await AssertHealthyAsync();
         }
         finally

@@ -17,10 +17,17 @@ public sealed class HashEmbeddingProviderFactory : IEmbeddingProviderFactory
     public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) => new Provider(profile, this);
 
     /// <summary>
-    /// Blocks every query embedding synchronously for this long (like loading and running a local ONNX model, or a SQLite
-    /// statement that cannot be interrupted): tests of a slow search. Zero by default.
+    /// Blocks every query embedding synchronously for up to this long, like a long synchronous step (a local ONNX model, a
+    /// SQLite statement); it ends early, with <see cref="OperationCanceledException"/>, when the search is cancelled (an
+    /// interrupted statement). Tests of a slow search; zero by default.
     /// </summary>
     public TimeSpan QueryDelay { get; set; }
+
+    /// <summary>Completed when a delayed query embedding observed its cancellation (replace it before each test).</summary>
+    public TaskCompletionSource QueryCancelled { get; set; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>Completed when a delayed query embedding started (replace it before each test).</summary>
+    public TaskCompletionSource QueryStarted { get; set; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private sealed class Provider(EmbeddingProfile profile, HashEmbeddingProviderFactory factory) : IEmbeddingProvider
     {
@@ -30,7 +37,15 @@ public sealed class HashEmbeddingProviderFactory : IEmbeddingProviderFactory
 
         public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
         {
-            if (purpose == EmbeddingPurpose.Query && factory.QueryDelay > TimeSpan.Zero) Thread.Sleep(factory.QueryDelay);
+            if (purpose == EmbeddingPurpose.Query && factory.QueryDelay > TimeSpan.Zero)
+            {
+                factory.QueryStarted.TrySetResult();
+                if (cancellationToken.WaitHandle.WaitOne(factory.QueryDelay))
+                {
+                    factory.QueryCancelled.TrySetResult();
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+            }
             var result = inputs.Select(text =>
             {
                 var vector = new float[64];
