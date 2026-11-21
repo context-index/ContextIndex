@@ -11,6 +11,8 @@ or re-proportion them.
 | `contextindex-mark-dark.svg` | Mark for dark backgrounds |
 | `contextindex-mark-light.svg` | Mark for light backgrounds |
 | `contextindex-mark-mono.svg` | Single-colour mark (`currentColor`): white on dark, ink `#0A0C10` on white |
+| `contextindex-assistant-dark.svg`, `…-light.svg`, `…-mono.svg` | The AI assistant's mark (see [Assistant mark](#assistant-mark)) |
+| `contextindex-assistant-small.svg` | Simplified assistant mark for 20 px and below (favicon geometry, sparkle instead of the dot) |
 | `favicon.svg` | Simplified mark for 32 px and below (one index line, heavier strokes, on the app-icon background) |
 | `app-icon.svg` | App icon: 128 px rounded square (`rx` 30), background `#0F151C`, border `#22304A`, mark scaled 1.375 |
 | `contextindex-lockup-horizontal-dark.svg`, `…-light.svg` | Mark + wordmark side by side (README, documentation) |
@@ -67,6 +69,24 @@ Tagline: *Project knowledge, ready for your AI agents.*
 - Set the wordmark in another font or weight, change its spacing, split it into two words or translate it.
 - Use the full mark at 32 px or below, or the simplified favicon mark at large sizes.
 
+## Assistant mark
+
+The AI chat's assistant has its own mark, derived from the brand mark: the same frame and index lines, with the small violet dot replaced
+by a four-point sparkle (✦) in the dot's violet (`#A78BFA` on dark, `#6D4FD8` on light backgrounds). The sparkle is centred at x 46,
+y 40.5 of the 64-unit grid, 14 units tall and 13 wide (`M46 33.5Q48 38.5 52.5 40.5Q48 42.5 46 47.5Q44 42.5 39.5 40.5Q44 38.5 46 33.5Z`):
+slightly right of the dot so its tips keep clear of the second index line's rounded end, and above the frame's lower stroke (y 49–55).
+Its arms are wide enough to stay legible at 24–32 px.
+
+| Place | Variant |
+|---|---|
+| Avatar of every answer (30 px, 26 px on phones) | Full assistant mark on a quiet rounded tile, theme colours (`AssistantMark`) |
+| Empty conversation (welcome) | Full assistant mark, 64 px tile |
+| Model chip under the chat input (16 px) | Simplified mark (`AssistantMark Simplified`, `contextindex-assistant-small.svg`) |
+| "AI chat" navigation entry (17 px) | Line icon `Icons.Assistant` (simplified: frame, one index line and an outlined sparkle in `currentColor`, like the other navigation icons); the full colour mark is too busy at 16–20 px |
+
+While the assistant thinks or writes, the sparkle pulses gently (scale and opacity, 1.6 s); there is no motion under
+`prefers-reduced-motion`. The assistant mark is for the assistant only - never use it as the product logo.
+
 ## In the product
 
 | Place | Variant |
@@ -78,5 +98,5 @@ Tagline: *Project knowledge, ready for your AI agents.*
 | NuGet packages | `contextindex-icon-128.png` |
 | Container image | OCI labels `org.opencontainers.image.title` (ContextIndex) and `.description` (the tagline); OCI has no logo label |
 
-The Blazor components live in `src/ContextIndex.Web/Components/UI` (`BrandMark`, `BrandWordmark`, `BrandLogo`; colour variants
+The Blazor components live in `src/ContextIndex.Web/Components/UI` (`BrandMark`, `BrandWordmark`, `BrandLogo`, `AssistantMark`; colour variants
 `Auto`, `Dark`, `Light`, `Mono`).

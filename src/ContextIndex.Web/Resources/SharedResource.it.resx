@@ -3481,4 +3481,35 @@
   <data name="GsVersion" xml:space="preserve"><value>Versione {0}</value></data>
   <data name="GsOAuthDynamic" xml:space="preserve"><value>Registrato dinamicamente</value></data>
   <data name="GsFailed" xml:space="preserve"><value>Non riuscito</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>Capacità</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Può ragionare (attivabile)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Ragiona passo per passo quando Ragiona è attivo (più lento, in un pannello a parte); altrimenti risponde direttamente.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>Ragiona</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>Ragiona sempre passo per passo prima di rispondere; Ragiona mostra il ragionamento.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Senza ragionamento</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>Risponde direttamente, senza ragionare passo per passo.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>Usa gli strumenti del progetto</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>Consulta da solo i dati del progetto (statistiche, file, entità) mentre risponde.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>Ragiona</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Ragionare passo per passo prima di rispondere e mostrare il ragionamento (più lento). Viene ricordato per le tue prossime conversazioni.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Questo modello ragiona sempre prima; Ragiona mostra il suo ragionamento. Viene ricordato per le tue prossime conversazioni.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Questo modello non ragiona passo per passo — scegli un modello in grado di ragionare.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>Usa {0}</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Ottieni un modello che ragiona (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Chiedi a un amministratore di aggiungerne uno, ad esempio Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>Ragiona prima – le risposte richiedono più tempo</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>Filtra il catalogo</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>Può ragionare</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} di {1} modelli</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>Nessuno di questi modelli può ragionare.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>Trova un modello su Hugging Face</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>Scarica {0} · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>Nessun file GGUF — questo repository non può essere eseguito in locale.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Cerca «{0}»</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>File da {0} (dal repository), ≈ {1} di memoria</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>Seleziona un risultato per vederne i file e i dettagli.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>Torna ai risultati</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>Caricamento del repository…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>Impossibile caricare i dettagli del repository: {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>I file draft, MTP (previsione multi-token) e imatrix sono file ausiliari di un modello, non modelli di chat.</value></data>
 </root>

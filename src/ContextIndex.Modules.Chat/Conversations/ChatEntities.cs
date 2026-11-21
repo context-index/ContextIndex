@@ -117,12 +117,17 @@ public sealed class ChatMessage
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
-/// <summary>Chat preferences of a user: the model chosen last (preselected for new conversations) and the optional memory for all conversations.</summary>
+/// <summary>
+/// Chat preferences of a user: the model and the "Think" choice of the last conversation the user changed (preselected for new conversations)
+/// and the optional memory for all conversations.
+/// </summary>
 public sealed class ChatUserSettings
 {
     public string UserId { get; set; } = "";
     /// <summary>Model reference the user selected last; null = the default model.</summary>
     public string? LastModel { get; set; }
+    /// <summary>The user's last "Think" (show reasoning) choice; null = never changed (the administrator's default applies).</summary>
+    public bool? LastShowReasoning { get; set; }
     /// <summary>The user's memory is given to the model in all conversations (only while an administrator allows user memory).</summary>
     public bool MemoryEnabled { get; set; }
     public string? Memory { get; set; }

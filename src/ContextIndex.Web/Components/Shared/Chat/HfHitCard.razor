@@ -1,0 +1,165 @@
+@using ContextIndex.Infrastructure.Chat
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* One Hugging Face search hit in the "Find a model" dialog (Administration → Local AI models). The name is the selection button (a roving item
+   of the result list: arrow keys move between results, Enter or a click shows the details pane). The one-click path stays on the card:
+   "Download <quantization> · <size>" for the recommended runnable file opens the license step. A repository without a runnable GGUF file
+   says so (with a search for its GGUF version). A download of this repository shows its progress here; an installed file shows "Installed".
+   Sizes are estimates ("≈") until the repository's file list is known, then the real size of the file is shown. *@
+<li class="ci-hf-hit @(Selected ? "is-selected" : null)" data-testid="ai-hf-hit" data-repo="@Hit.Id" data-selected="@(Selected ? "true" : "false")">
+    <div class="ci-hf-hit-head">
+        <div class="ci-hf-hit-title">
+            <button type="button" id="@SelectId" class="ci-hf-hit-select" aria-pressed="@(Selected ? "true" : "false")" @onclick="() => OnSelect.InvokeAsync(false)"
+                    data-ci-roving-item data-testid="ai-hf-select">
+                <span class="ci-hf-hit-name ci-mono">@Hit.Id</span>
+            </button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.External" Href="@($"https://huggingface.co/{Hit.Id}")" Target="_blank"
+                    AriaLabel="@($"{L["AiHfOpenOnHub"]}: {Hit.Id}")" Title="@L["AiHfOpenOnHub"]" data-testid="ai-hf-hub-link" />
+        </div>
+        <div class="ci-hf-hit-badges">
+            @if (Installed)
+            {
+                <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="ai-hf-installed">@L["AiInstalled"]</Badge>
+            }
+            @if (Hit.Chat)
+            {
+                <Badge Tone="Tone.Accent" Icon="@Icons.Chat">@L["AiHfChatBadge"]</Badge>
+            }
+            @if (Hit.Permissive)
+            {
+                <Badge Tone="Tone.Success" Icon="@Icons.Check" Title="@Hit.License">@L["AiHfPermissiveBadge", Hit.License ?? ""]</Badge>
+            }
+            else
+            {
+                <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Book" Title="@L["AiHfRestrictedHint"]">@L["AiLicenseValue", Hit.License ?? "?"]</Badge>
+            }
+            @if (Hit.Gated)
+            {
+                <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
+            }
+            <ModelCapabilityBadges Reasoning="Capabilities.Reasoning" ReasoningSwitch="Capabilities.ReasoningSwitch" Tools="Capabilities.Tools" />
+        </div>
+    </div>
+    <dl class="ci-hf-specs" data-testid="ai-hf-specs">
+        <div><dt>@L["AiParameters"]</dt><dd data-testid="ai-hf-params">@Params(Hit.Parameters)</dd></div>
+        <div><dt>@L["AiHfArchitecture"]</dt><dd class="ci-mono">@(Hit.Architecture ?? "–")</dd></div>
+        <div><dt>@L["AiContextWindow"]</dt><dd>@(Hit.ContextLength is { } context ? L["AiHfContext", context.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)] : "–")</dd></div>
+        <div><dt>@L["AiHfDownloadsLikes"]</dt><dd>@L["AiHfDownloadsLikesValue", Hit.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), Hit.Likes.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+        <div class="ci-hf-specs-wide">
+            <dt>@L["AiHfEstimate", Variant?.Quantization ?? "?"]</dt>
+            <dd class="ci-hf-estimate" data-testid="ai-hf-estimate">
+                @if (FileBytes is { } bytes && MemoryBytes is { } memory)
+                {
+                    <span>@(FileBytesExact ? L["AiHfExactRam", Ui.Bytes(bytes), Ui.Bytes(memory)] : L["AiHfEstimatedRam", Ui.Bytes(bytes), Ui.Bytes(memory)])</span>
+                    @if (memory > (AvailableMemoryBytes ?? long.MaxValue))
+                    {
+                        <Badge Tone="Tone.Error" Icon="@Icons.Warning">@L["AiHfTooLarge"]</Badge>
+                    }
+                    @if (Speed is not null)
+                    {
+                        <span class="ci-help" title="@SpeedTitle">@L["AiHfEstimatedSpeed", Speed(bytes)]</span>
+                    }
+                }
+                else
+                {
+                    <span>–</span>
+                }
+            </dd>
+        </div>
+    </dl>
+    @if (Hit.Variants.Any(v => v.Supported))
+    {
+        <ul class="ci-hf-variants" role="list" aria-label="@L["AiHfVariants"]">
+            @foreach (var file in Hit.Variants.Where(v => v.Supported).DistinctBy(v => v.Quantization ?? v.Path).Take(12))
+            {
+                var label = file.Quantization ?? System.IO.Path.GetFileName(file.Path);
+                <li><Badge Mono="true" Variant="@(file == Variant ? BadgeVariant.Solid : BadgeVariant.Outline)" Title="@file.Path" Class="ci-hf-variant" data-testid="ai-hf-variant">@label</Badge></li>
+            }
+        </ul>
+    }
+    @if (Download is { State: ChatDownloadStates.Downloading or ChatDownloadStates.Verifying or ChatDownloadStates.Paused or ChatDownloadStates.Failed } progress)
+    {
+        <DownloadRow Download="progress" OnCancel="() => OnCancelDownload.InvokeAsync(false)" OnDiscard="() => OnCancelDownload.InvokeAsync(true)" />
+    }
+    @if (Variant is null)
+    {
+        <p class="ci-help ci-m0 ci-hf-no-gguf" id="@noGgufId" data-testid="ai-hf-no-gguf"><Icon Path="@Icons.Ban" Size="13" /><span>@L["AiHfNoGguf"]</span></p>
+    }
+    <div class="ci-hf-actions">
+        @if (Variant is { } variant)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="Resolving" Disabled="@(Busy || DownloadsDisabled)" Title="@variant.Path"
+                    OnClick="() => OnDownload.InvokeAsync(new ChatModelDownloadRequest { Repository = Hit.Id, FileName = variant.Path })"
+                    data-testid="ai-hf-download" data-file="@variant.Path">@L["AiHfDownloadVariant", variant.Quantization ?? System.IO.Path.GetFileName(variant.Path), SizeText]</Button>
+        }
+        else
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" Disabled="true" aria-describedby="@noGgufId" data-testid="ai-hf-download">@L["AiDownload"]</Button>
+            @if (GgufSearch is { } search)
+            {
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Search" OnClick="() => OnSearch.InvokeAsync(search)" data-testid="ai-hf-search-gguf">@L["AiHfSearchGguf", search]</Button>
+            }
+        }
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Layers" OnClick="() => OnSelect.InvokeAsync(true)" aria-controls="@DetailsId"
+                data-testid="ai-hf-details">@L["AiHfDetails"]</Button>
+    </div>
+</li>
+
+@code {
+    private readonly string noGgufId = UiIds.Next("ai-hf-no-gguf");
+
+    [Parameter, EditorRequired] public HfRepositoryHit Hit { get; set; } = default!;
+    /// <summary>The recommended runnable file (null: the repository has no single-file GGUF that can run here).</summary>
+    [Parameter] public HfFileVariant? Variant { get; set; }
+    /// <summary>Size and memory of <see cref="Variant"/>: the real file size once the repository's files are known (<see cref="FileBytesExact"/>), else an estimate.</summary>
+    [Parameter] public long? FileBytes { get; set; }
+    [Parameter] public bool FileBytesExact { get; set; }
+    [Parameter] public long? MemoryBytes { get; set; }
+    [Parameter] public long? AvailableMemoryBytes { get; set; }
+    /// <summary>Estimated tokens per second for a file size (formatted).</summary>
+    [Parameter] public Func<long, string>? Speed { get; set; }
+    [Parameter] public string? SpeedTitle { get; set; }
+    /// <summary>A download of a file of this repository (progress, paused or failed).</summary>
+    [Parameter] public ChatDownloadProgress? Download { get; set; }
+    /// <summary>A file of this repository is installed.</summary>
+    [Parameter] public bool Installed { get; set; }
+    /// <summary>The license step is resolving this hit's file.</summary>
+    [Parameter] public bool Resolving { get; set; }
+    /// <summary>Downloads are not possible here (configuration).</summary>
+    [Parameter] public bool DownloadsDisabled { get; set; }
+    /// <summary>This result is shown in the details pane.</summary>
+    [Parameter] public bool Selected { get; set; }
+    /// <summary>Id of the selection button (focus returns to it from the details pane).</summary>
+    [Parameter, EditorRequired] public string SelectId { get; set; } = "";
+    /// <summary>Id of the details pane.</summary>
+    [Parameter] public string? DetailsId { get; set; }
+    /// <summary>Shows this result in the details pane (true: and moves the focus there).</summary>
+    [Parameter] public EventCallback<bool> OnSelect { get; set; }
+    /// <summary>Opens the license step for a file.</summary>
+    [Parameter] public EventCallback<ChatModelDownloadRequest> OnDownload { get; set; }
+    /// <summary>Cancels (false) or discards (true) this repository's download.</summary>
+    [Parameter] public EventCallback<bool> OnCancelDownload { get; set; }
+    /// <summary>Runs a new search (the GGUF version of a repository without GGUF files).</summary>
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+
+    private bool Busy => Download is { State: ChatDownloadStates.Downloading or ChatDownloadStates.Verifying };
+
+    private string SizeText => FileBytes is { } size ? (FileBytesExact ? Ui.Bytes(size) : "≈ " + Ui.Bytes(size)) : "?";
+
+    /// <summary>Reasoning and tools, recognized from the name, architecture and base model (Qwen3, QwQ, DeepSeek-R1, "thinking", ...).</summary>
+    private ChatModelCapabilities Capabilities => ChatModelCapabilities.FromName($"{Hit.Id} {Hit.Architecture} {Hit.BaseModel}");
+
+    /// <summary>"&lt;name&gt; GGUF" for a repository that is not a GGUF conversion itself (e.g. the original safetensors weights).</summary>
+    private string? GgufSearch
+    {
+        get
+        {
+            var name = Hit.Id[(Hit.Id.IndexOf('/') + 1)..];
+            return name.Contains("gguf", StringComparison.OrdinalIgnoreCase) ? null : $"{name} GGUF";
+        }
+    }
+
+    internal static string Params(long? parameters) => parameters is { } p
+        ? p >= 1_000_000_000 ? (p / 1e9).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + "B" : (p / 1e6).ToString("0", System.Globalization.CultureInfo.CurrentCulture) + "M"
+        : "–";
+}

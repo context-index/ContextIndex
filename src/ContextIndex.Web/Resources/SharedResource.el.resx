@@ -3481,4 +3481,35 @@
   <data name="GsVersion" xml:space="preserve"><value>Έκδοση {0}</value></data>
   <data name="GsOAuthDynamic" xml:space="preserve"><value>Καταχωρίστηκε δυναμικά</value></data>
   <data name="GsFailed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>Δυνατότητες</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Μπορεί να σκεφτεί (εναλλάξιμο)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Σκέφτεται βήμα προς βήμα όταν η Σκέψη είναι ενεργή (πιο αργά, σε δικό του πλαίσιο)· αλλιώς απαντά απευθείας.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>Σκέφτεται</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>Σκέφτεται πάντα βήμα προς βήμα πριν απαντήσει· η Σκέψη εμφανίζει αυτόν τον συλλογισμό.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Χωρίς συλλογισμό</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>Απαντά απευθείας, χωρίς να σκέφτεται βήμα προς βήμα.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>Χρησιμοποιεί εργαλεία έργου</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>Αναζητά μόνο του δεδομένα του έργου (στατιστικά, αρχεία, οντότητες) ενώ απαντά.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>Σκέψη</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Σκέψη βήμα προς βήμα πριν από την απάντηση και εμφάνιση του συλλογισμού (πιο αργά). Απομνημονεύεται για τις επόμενες συνομιλίες σας.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Αυτό το μοντέλο σκέφτεται πάντα πρώτα· η Σκέψη εμφανίζει τον συλλογισμό του. Απομνημονεύεται για τις επόμενες συνομιλίες σας.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Αυτό το μοντέλο δεν σκέφτεται βήμα προς βήμα — επιλέξτε ένα μοντέλο που μπορεί να σκεφτεί.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>Χρήση {0}</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Λήψη μοντέλου που σκέφτεται (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να προσθέσει ένα, για παράδειγμα Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>Σκέφτεται πρώτα – οι απαντήσεις αργούν περισσότερο</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>Φιλτράρισμα καταλόγου</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>Μπορεί να σκεφτεί</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} από {1} μοντέλα</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>Κανένα από αυτά τα μοντέλα δεν μπορεί να σκεφτεί.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>Εύρεση μοντέλου στο Hugging Face</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>Λήψη {0} · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>Δεν υπάρχει αρχείο GGUF — αυτό το αποθετήριο δεν μπορεί να εκτελεστεί τοπικά.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Αναζήτηση «{0}»</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>Αρχείο {0} (από το αποθετήριο), ≈ {1} μνήμη</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>Επιλέξτε ένα αποτέλεσμα για να δείτε τα αρχεία και τις λεπτομέρειές του.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>Επιστροφή στα αποτελέσματα</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>Φόρτωση αποθετηρίου…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των λεπτομερειών του αποθετηρίου: {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Τα αρχεία draft, MTP (πρόβλεψη πολλών token) και imatrix είναι βοηθητικά αρχεία ενός μοντέλου, όχι μοντέλα συνομιλίας.</value></data>
 </root>

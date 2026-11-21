@@ -1,0 +1,41 @@
+@inject IStringLocalizer<SharedResource> L
+@* What a chat model can do, as information badges (never interactive): "Can think (switchable)" for hybrid models such as Qwen3 (thinking with
+   "Think"), "Thinks" for models that always reason, "No reasoning" otherwise, and "Uses project tools" for function-calling models. Each badge
+   has a tooltip and the same explanation as visually hidden text for screen readers. *@
+<span class="ci-model-caps @Class" role="list" aria-label="@L["ModelCapabilities"]" data-testid="model-capabilities">
+    @if (Reasoning)
+    {
+        <span role="listitem">
+            <Badge Tone="Tone.Violet" Icon="@Icons.Lightbulb" Title="@ReasoningHint" data-testid="model-capability" data-capability="@(ReasoningSwitch ? "switchable" : "thinks")">
+                @(ReasoningSwitch ? L["ModelCanThinkSwitchable"] : L["ModelThinks"])<span class="visually-hidden">: @ReasoningHint</span>
+            </Badge>
+        </span>
+    }
+    else
+    {
+        <span role="listitem">
+            <Badge Variant="BadgeVariant.Outline" Title="@L["ModelNoReasoningHint"]" data-testid="model-capability" data-capability="none">
+                @L["ModelNoReasoning"]<span class="visually-hidden">: @L["ModelNoReasoningHint"]</span>
+            </Badge>
+        </span>
+    }
+    @if (Tools && !HideTools)
+    {
+        <span role="listitem">
+            <Badge Tone="Tone.Info" Icon="@Icons.Database" Title="@L["ModelUsesToolsHint"]" data-testid="model-capability" data-capability="tools">
+                @L["ModelUsesTools"]<span class="visually-hidden">: @L["ModelUsesToolsHint"]</span>
+            </Badge>
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter] public bool Reasoning { get; set; }
+    [Parameter] public bool ReasoningSwitch { get; set; }
+    [Parameter] public bool Tools { get; set; }
+    /// <summary>Only the reasoning badge (compact places such as the composer).</summary>
+    [Parameter] public bool HideTools { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string ReasoningHint => ReasoningSwitch ? L["ModelCanThinkSwitchableHint"] : L["ModelThinksHint"];
+}

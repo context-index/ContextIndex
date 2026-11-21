@@ -58,7 +58,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IDisposable
         {
             Ref = m.Ref, DisplayName = m.DisplayName, Provider = ProviderName, Available = true,
             ContextLength = Catalog(m)?.ContextLength, ResourceWarning = ResourceWarning(m, settings),
-            Reasoning = CapabilitiesOf(m).Reasoning, Tools = CapabilitiesOf(m).Tools,
+            Reasoning = CapabilitiesOf(m).Reasoning, ReasoningSwitch = CapabilitiesOf(m).ReasoningSwitch, Tools = CapabilitiesOf(m).Tools,
             Message = m.Source == ChatModelSources.Manual && !m.Verified ? "Installed manually and not verified." : null,
         }).ToList();
         return Task.FromResult(models);

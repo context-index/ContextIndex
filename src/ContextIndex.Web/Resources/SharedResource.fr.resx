@@ -3481,4 +3481,35 @@
   <data name="GsVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="GsOAuthDynamic" xml:space="preserve"><value>Enregistré dynamiquement</value></data>
   <data name="GsFailed" xml:space="preserve"><value>Échec</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>Capacités</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Peut réfléchir (activable)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Réfléchit étape par étape quand Réfléchir est activé (plus lent, affiché dans son propre panneau) ; répond directement sinon.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>Réfléchit</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>Réfléchit toujours étape par étape avant de répondre ; Réfléchir affiche ce raisonnement.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Sans raisonnement</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>Répond directement, sans réfléchir étape par étape.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>Utilise les outils du projet</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>Consulte lui-même les données du projet (statistiques, fichiers, entités) pendant sa réponse.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>Réfléchir</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Réfléchir étape par étape avant de répondre et afficher le raisonnement (plus lent). Mémorisé pour vos prochaines conversations.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Ce modèle réfléchit toujours d'abord ; Réfléchir affiche son raisonnement. Mémorisé pour vos prochaines conversations.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Ce modèle ne réfléchit pas étape par étape — choisissez un modèle capable de réfléchir.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>Utiliser {0}</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Obtenir un modèle qui réfléchit (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Demandez à un administrateur d'en ajouter un, par exemple Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>Réfléchit d'abord – les réponses prennent plus de temps</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>Filtrer le catalogue</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>Peut réfléchir</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} sur {1} modèles</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>Aucun de ces modèles ne peut réfléchir.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>Trouver un modèle sur Hugging Face</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>Télécharger {0} · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>Aucun fichier GGUF — ce dépôt ne peut pas fonctionner en local.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Rechercher « {0} »</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>Fichier de {0} (selon le dépôt), ≈ {1} de mémoire</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>Sélectionnez un résultat pour voir ses fichiers et ses détails.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>Retour aux résultats</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>Chargement du dépôt…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>Les détails du dépôt n'ont pas pu être chargés : {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Les fichiers draft, MTP (prédiction multi-jetons) et imatrix sont des fichiers auxiliaires d'un modèle, pas des modèles de chat.</value></data>
 </root>

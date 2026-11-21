@@ -3493,4 +3493,35 @@
   <data name="GsVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="GsOAuthDynamic" xml:space="preserve"><value>Registered dynamically</value></data>
   <data name="GsFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ModelCapabilities" xml:space="preserve"><value>Capabilities</value></data>
+  <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Can think (switchable)</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Thinks step by step when Think is on (slower, shown in its own panel); answers directly when it is off.</value></data>
+  <data name="ModelThinks" xml:space="preserve"><value>Thinks</value></data>
+  <data name="ModelThinksHint" xml:space="preserve"><value>Always thinks step by step before it answers; Think shows the thinking.</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>No reasoning</value></data>
+  <data name="ModelNoReasoningHint" xml:space="preserve"><value>Answers directly, without thinking step by step.</value></data>
+  <data name="ModelUsesTools" xml:space="preserve"><value>Uses project tools</value></data>
+  <data name="ModelUsesToolsHint" xml:space="preserve"><value>Looks up project data (statistics, files, entities) itself while it answers.</value></data>
+  <data name="ChatThink" xml:space="preserve"><value>Think</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Think step by step before answering and show the thinking (slower). Remembered for your next conversations.</value></data>
+  <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>This model always thinks first; Think shows its thinking. Remembered for your next conversations.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>This model doesn't think step by step — choose a model that can think.</value></data>
+  <data name="ChatThinkUseModel" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Get a thinking model (Qwen3)</value></data>
+  <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Ask an administrator to add one, for example Qwen3.</value></data>
+  <data name="ChatThinkSlower" xml:space="preserve"><value>Thinks first – answers take longer</value></data>
+  <data name="AiCatalogFilters" xml:space="preserve"><value>Filter the catalog</value></data>
+  <data name="AiFilterCanThink" xml:space="preserve"><value>Can think</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} of {1} models</value></data>
+  <data name="AiNoThinkingModels" xml:space="preserve"><value>None of these models can think.</value></data>
+  <data name="AiHfOpenSearch" xml:space="preserve"><value>Find a model on Hugging Face</value></data>
+  <data name="AiHfDownloadVariant" xml:space="preserve"><value>Download {0} · {1}</value></data>
+  <data name="AiHfNoGguf" xml:space="preserve"><value>No GGUF file — this repository can't run locally.</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Search “{0}”</value></data>
+  <data name="AiHfExactRam" xml:space="preserve"><value>{0} file (from the repository), ≈ {1} memory</value></data>
+  <data name="AiHfSelectHint" xml:space="preserve"><value>Select a result to see its files and details.</value></data>
+  <data name="AiHfBack" xml:space="preserve"><value>Back to the results</value></data>
+  <data name="AiHfLoadingDetails" xml:space="preserve"><value>Loading the repository…</value></data>
+  <data name="AiHfDetailsFailed" xml:space="preserve"><value>The repository details could not be loaded: {0}</value></data>
+  <data name="Svc_ChatDownloadAuxiliaryUnsupported" xml:space="preserve"><value>Draft, MTP (multi-token prediction) and imatrix files are helpers of a model, not chat models.</value></data>
 </root>

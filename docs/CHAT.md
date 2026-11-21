@@ -29,9 +29,13 @@ the server, the HTTP API and both MCP transports work exactly as without it.
   - **Web** - only while an administrator has enabled web search; a notice says that only the question is sent to the search provider.
   - *My projects* and *Web* can be combined; *General* switches both off. The empty conversation shows the modes as cards with their
     explanations and a few suggested prompts.
-- **Composer:** the mode toggles and the model picker above the input; the input grows with the text (Enter sends, Shift+Enter adds a
-  line; *Stop* while an answer streams). *Show reasoning* appears for models that can reason (see [Reasoning](#reasoning)). While web search
-  is not set up, administrators see the *Web* toggle disabled with *Set up web search* (to the chat settings); other users see nothing.
+- **Composer:** the mode toggles, the **Think** toggle and the model picker above the input; the input grows with the text (Enter sends,
+  Shift+Enter adds a line; *Stop* while an answer streams). Under the input the current model is shown as a chip with what it can do
+  (*Can think (switchable)*, *Thinks* or *No reasoning*); every model in the picker says the same. *Think* (see [Reasoning](#reasoning)) is
+  always visible: for a model that cannot think it is shown disabled, and pressing it explains why ("This model doesn't think step by step —
+  choose a model that can think") with *Use <thinking model>* (an activated model that can think), *Get a thinking model (Qwen3)* for
+  administrators (to the catalog) or a hint to ask an administrator. While web search is not set up, administrators see the *Web* toggle
+  disabled with *Set up web search* (to the chat settings); other users see nothing.
 - **Phases** while an answer is prepared: *Looking up project data*, *Searching the indexed sources*, *Searching the web*, *Reading N sources*,
   *Waiting for the model*, *Thinking*, *Writing the answer*.
 - **Options** (header): every value the conversation uses now - temperature, maximum answer length, evidence budget, passages, earlier turns
@@ -40,7 +44,8 @@ the server, the HTTP API and both MCP transports work exactly as without it.
 - **Language switch:** the language picker returns to the current conversation (also right after the first question turned `/chat` into
   `/chat/{id}`); an unsent question in the input is kept.
 - **Messages:** rows with an avatar, the author ("You", "Assistant" with the model's display name - its reference is the tooltip) and the
-  time (on hover). The question is a soft bubble; answers stream with a blinking cursor (a pulsing status shows the phase before the first
+  time (on hover). The assistant's avatar (and the empty conversation's icon) is the assistant mark - the brand mark with a sparkle instead of
+  the dot ([docs/brand](brand/README.md#assistant-mark)); the sparkle pulses gently while an answer is prepared (not with reduced motion). The question is a soft bubble; answers stream with a blinking cursor (a pulsing status shows the phase before the first
   token). Code blocks have a header with the language and a copy button.
 - **Where an answer comes from:** a "From:" line summarizes the answer (for example `shop-backend · learn.microsoft.com · Model knowledge
   (not verified)`). When an answer mixes origins, each paragraph additionally carries a small, non-interactive origin label; an answer
@@ -128,15 +133,27 @@ tools*) and disk access separately (*Also read the source folders on disk*).
 
 ## Reasoning
 
-Models that reason before they answer (Qwen3 in the catalog; recognized by name for downloaded and endpoint models: Qwen3, QwQ,
-DeepSeek-R1) get a *Show reasoning* toggle per conversation (administrator default: off).
+Models that reason before they answer (Qwen3 1.7B, 4B and 8B in the catalog; recognized by name for downloaded and endpoint models: Qwen3,
+QwQ, DeepSeek-R1) can think step by step. **Think** under the input switches it per conversation, like ChatGPT's *Think* and Claude's
+extended thinking (`aria-pressed`; violet while on). The choice is **remembered per user**: new conversations start with the user's last
+*Think* choice; until a user changes it, the administrator's default applies (*Show reasoning in new conversations*, off). While *Think* is on
+for a model that thinks only on request (Qwen3), the composer says that answers take longer.
+
+Where the capability is shown: badges on every catalog entry, installed model and Hugging Face result on *Local AI models* (with a *Can think*
+filter for the catalog and the installed models), the model picker and the model chip under the chat input. Each badge has a tooltip and
+the same explanation for screen readers.
 
 - **On:** the model thinks (Qwen3: `/think`, thinking-mode sampling 0.6 / 0.95 / 20) and may use the *reasoning budget* (default 2,048 tokens)
   on top of the answer length. The thinking streams into a collapsible panel above the answer - open while the model thinks, collapsed with
   its duration ("Thought for 12 s") afterwards - and is stored with the answer as plain text. It is never part of the answer, never a source,
   never validated as citations and never given to the model again.
 - **Off:** thinking stays off for speed (Qwen3: `/no_think`). Models that always think (DeepSeek-R1, Qwen3 "Thinking") still show the
-  *Thinking* phase, but not the text.
+  *Thinking* phase, but not the text. Models that cannot think show *Writing the answer* as before; a model that was asked to think but
+  produced no thinking shows no panel.
+- **Speed:** the tokens per second of an answer count the thinking tokens over the thinking and writing time.
+- **Measured** (Ryzen AI 9 HX 370, CPU only, the machine busy with parallel builds; question "A train leaves at 9:40 and arrives at 11:05 -
+  how many minutes?"): Qwen3 1.7B Q8_0 - *Think* off: "15 minutes" (wrong) in 4 s; *Think* on: about 200 thinking tokens, "85 minutes" in
+  12 s (about 21 tokens/s). Qwen3 4B Q4_K_M - off: "135 minutes" (wrong) in 8 s; on: "85 minutes" in 33 s.
 
 ## Web search
 
@@ -260,8 +277,15 @@ The LLamaSharp assembly and the native library are loaded on the first generatio
 *Local AI models* page shows whether the native runtime has been loaded and which variant was selected.
 
 **GPU:** the default build is CPU-only. `GPU layers > 0` offloads layers when the native library has a GPU backend (Metal on Apple Silicon).
-LLamaSharp's CUDA/Vulkan backend packages are not part of the build (large, separate licenses of the CUDA runtime); they can be added in a
-custom build.
+LLamaSharp's CUDA/Vulkan backend packages are not part of the build; they can be added in a custom build. LLamaSharp 0.30 offers (all MIT):
+
+| Package | Native files (win-x64) | Needs |
+|---|---|---|
+| `LLamaSharp.Backend.Vulkan` (`.Windows` 17 MB / `.Linux` 18 MB packages) | `ggml-vulkan.dll` 51 MB | a Vulkan driver (NVIDIA, AMD and Intel GPUs, also integrated ones) |
+| `LLamaSharp.Backend.Cuda12` (`.Windows` 239 MB / `.Linux` 241 MB packages) | `ggml-cuda.dll` 537 MB | an NVIDIA GPU and the CUDA 12 runtime (cudart, cuBLAS) installed separately - not bundled; redistributing it falls under NVIDIA's CUDA EULA |
+
+Vulkan is the smaller and more portable choice (one backend for NVIDIA and AMD); CUDA is usually faster on NVIDIA GPUs. Newer GPU
+generations need kernels built for them (check the backend's CUDA architectures before relying on it).
 
 ### Curated catalog
 
@@ -273,6 +297,8 @@ buffers.
 | Model | Provider | Params | Quantization | File size | RAM at 8k context | Trained context | License |
 |---|---|---|---|---|---|---|---|
 | Qwen3 4B (recommended) | Alibaba Qwen (`Qwen/Qwen3-4B-GGUF`) | 4.0B | Q4_K_M | 2.33 GB | ≈ 3.9 GB | 32,768 | Apache-2.0 |
+| Qwen3 8B (stronger thinking, 16 GB RAM or more) | Alibaba Qwen (`Qwen/Qwen3-8B-GGUF`) | 8.2B | Q4_K_M | 4.68 GB | ≈ 6.2 GB | 32,768 | Apache-2.0 |
+| Qwen3 1.7B (fast thinking) | Alibaba Qwen (`Qwen/Qwen3-1.7B-GGUF`) | 1.7B | Q8_0 | 1.71 GB | ≈ 3.0 GB | 32,768 | Apache-2.0 |
 | Gemma 3 4B IT | Google, converted by ggml-org (`ggml-org/gemma-3-4b-it-GGUF`) | 3.9B | Q4_K_M | 2.32 GB | ≈ 3.1 GB | 131,072 | Gemma Terms of Use |
 | Phi-4-mini-instruct | Microsoft, quantized by Unsloth (`unsloth/Phi-4-mini-instruct-GGUF`) | 3.8B | Q4_K_M | 2.32 GB | ≈ 3.8 GB | 131,072 | MIT |
 | IBM Granite 4.0 Micro 3B | IBM (`ibm-granite/granite-4.0-micro-GGUF`) | 3B | Q4_K_M | 1.96 GB | ≈ 3.0 GB | 131,072 | Apache-2.0 |
@@ -282,7 +308,9 @@ buffers.
 Revisions, file names and SHA-256 are listed in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) and in
 `src/ContextIndex.Modules.Chat/Models/ChatModelCatalog.cs`. Honest notes:
 
-- **Qwen3** is a hybrid "thinking" model; ContextIndex appends `/no_think` and hides any thinking output.
+- **Qwen3** is a hybrid "thinking" model; ContextIndex appends `/no_think` unless *Think* is on (then `/think` and the thinking-mode
+  sampling 0.6 / 0.95 / 20). All three sizes use the sampling of the Qwen3 model card.
+- **Qwen3 1.7B:** Qwen publishes this size only as Q8_0 (no official Q4_K_M), so its file is larger than a 4-bit quantization would be.
 - **Gemma 3:** Google's own GGUF repository (`google/gemma-3-4b-it-qat-q4_0-gguf`) is **gated** — it requires a Hugging Face account, accepting
   the terms on the model page and an access token; its file checksums are not even visible without that. The catalog therefore pins the
   llama.cpp project's conversion of the same weights; the Gemma Terms of Use and the Prohibited Use Policy apply either way and are shown
@@ -296,14 +324,23 @@ Revisions, file names and SHA-256 are listed in [THIRD-PARTY-NOTICES.md](../THIR
 
 *Administration → Local AI models*, administrators only, every action audited:
 
-- **Add from Hugging Face:** search with filters - parameters from / up to (billions), quantization, file size, *fits into the memory of this
-  machine* (estimated from parameters and quantization at the configured context), *permissive licenses only* (Apache-2.0, MIT, BSD, …),
-  language, task (chat and instruction models or any GGUF model) and sort order (downloads, likes, recently updated, trending). Result cards
-  show parameters, architecture, context length, downloads and likes, last update, license (permissive or with terms), languages, the
-  quantizations of the repository and, for the selected or recommended quantization, the estimated file size, memory and tokens per second
-  on this machine (from the measured speed of the loaded local model, otherwise a conservative CPU figure). *Files and details* shows the
-  pinned commit, every GGUF file with size, memory and speed estimates and the beginning of the model card (sanitized Markdown: no HTML,
-  scripts, images or links).
+- **Add from Hugging Face:** *Find a model on Hugging Face* opens one large dialog (full screen below 900 px) with the results on one side
+  and the selected repository on the other - no second dialog, no page scroll. Search with filters - parameters from / up to (billions),
+  quantization, file size, *fits into the memory of this machine* (estimated from parameters and quantization at the configured context),
+  *permissive licenses only* (Apache-2.0, MIT, BSD, …), language, task (chat and instruction models or any GGUF model) and sort order
+  (downloads, likes, recently updated, trending); a repository or file link can be opened there as well. Result cards show parameters,
+  architecture, context length, downloads and likes, license (permissive or with terms), whether the model can think, the quantizations and,
+  for the recommended file (Q4_K_M or the filter's quantization when it fits the memory, else the smallest file that fits), the file size,
+  memory and tokens per second on this machine - estimates ("≈") until the repository's files are known, then the real file size. The card's
+  primary action is **Download <quantization> · <size>** (one click to the license step); a repository without a runnable GGUF file says so
+  and offers a search for its GGUF version; a running download shows its progress on the card, an installed file *Installed*. Selecting a
+  card (click, Enter, arrow keys) shows the repository in the details pane: pinned commit, license and gated state, every GGUF file with size,
+  memory and speed and its own *Download*, and the beginning of the model card (sanitized Markdown: no HTML, scripts, images or links). The
+  license step replaces the details in the same pane (*Accept and download*). A repository that cannot be loaded says why, with *Retry*.
+  On phones the details replace the list; *Back to the results* returns to the selected result.
+- **Parameters and helper files:** the parameter count comes from the Hub's metadata unless it disagrees with the size in the name ("27B") by
+  more than a factor of two - repositories with draft or MTP (multi-token prediction) models report the helper's size - and is checked against
+  the real file sizes once they are known. Draft, MTP and imatrix files and multimodal projectors (`mmproj`) are never offered as the model.
 - **Sources:** catalog entries; any GGUF file of a Hugging Face repository (*Add from Hugging Face*: search, or open `organization/name`);
   a direct link `https://huggingface.co/{org}/{repo}/resolve/{revision}/{file}.gguf`. The revision is resolved to its commit and pinned; the
   SHA-256 comes from the Hugging Face LFS metadata — files without one are refused. Split GGUF files (`…-00001-of-0000N.gguf`) and multimodal

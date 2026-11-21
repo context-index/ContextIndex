@@ -76,7 +76,8 @@ public sealed class AssistantFixture : IAsyncLifetime
         using var scope = Factory.Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<ChatService>().CreateAsync(user, new CreateConversationRequest
         {
-            ProjectSearch = projectSearch, Model = model, ShowReasoning = showReasoning,
+            // Explicit (off unless asked): the user's remembered Think choice must not leak from one test into another.
+            ProjectSearch = projectSearch, Model = model, ShowReasoning = showReasoning ?? false,
         }, CancellationToken.None);
     }
 
@@ -246,6 +247,38 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
         var updated = await WithAsync(sp => sp.GetRequiredService<ChatService>().UpdateAsync(alice, hidden.Conversation.Id,
             new UpdateConversationRequest { ShowReasoning = true }, CancellationToken.None));
         Assert.True(updated.Conversation.ShowReasoning);
+    }
+
+    [Fact]
+    public async Task Think_is_remembered_per_user_for_new_conversations_and_the_default_stays_off()
+    {
+        var carolId = await Factory.CreateUserAsync("carol-think", Roles.Reader);
+        var daveId = await Factory.CreateUserAsync("dave-think", Roles.Reader);
+        var carol = await fixture.ScopeAsync(carolId);
+        var dave = await fixture.ScopeAsync(daveId);
+        Task<ChatStatus> StatusAsync(AccessScope user) => WithAsync(sp => sp.GetRequiredService<ChatService>().GetStatusAsync(user, CancellationToken.None));
+        Task<ChatConversationDetails> NewAsync(AccessScope user, bool? think = null) => WithAsync(sp => sp.GetRequiredService<ChatService>()
+            .CreateAsync(user, new CreateConversationRequest { ProjectSearch = false, Model = FakeChatBackend.Smart, ShowReasoning = think }, CancellationToken.None));
+
+        // Nothing chosen yet: the administrator's default (off).
+        var initial = await StatusAsync(carol);
+        Assert.False(initial.DefaultShowReasoning);
+        Assert.False(initial.PreferredShowReasoning);
+        var first = await NewAsync(carol);
+        Assert.False(first.Conversation.ShowReasoning);
+
+        // Switching Think on in a conversation is remembered: new conversations of this user start with it, other users keep the default.
+        await WithAsync(sp => sp.GetRequiredService<ChatService>().UpdateAsync(carol, first.Conversation.Id, new UpdateConversationRequest { ShowReasoning = true }, CancellationToken.None));
+        Assert.True((await StatusAsync(carol)).PreferredShowReasoning);
+        Assert.True((await NewAsync(carol)).Conversation.ShowReasoning);
+        Assert.False((await StatusAsync(dave)).PreferredShowReasoning);
+        Assert.False((await NewAsync(dave)).Conversation.ShowReasoning);
+
+        // Switching it off before the first question (a new conversation created with Think off) is remembered as well.
+        var off = await NewAsync(carol, think: false);
+        Assert.False(off.Conversation.ShowReasoning);
+        Assert.False((await StatusAsync(carol)).PreferredShowReasoning);
+        Assert.False((await NewAsync(carol)).Conversation.ShowReasoning);
     }
 
     [Theory]

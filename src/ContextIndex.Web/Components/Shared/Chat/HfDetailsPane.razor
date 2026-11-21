@@ -1,0 +1,120 @@
+@using ContextIndex.Infrastructure.Chat
+@using ContextIndex.Modules.Chat.Models
+@inject IStringLocalizer<SharedResource> L
+@* The details pane of the "Find a model" dialog: the selected repository's facts, license and gated state, model card excerpt (sanitized
+   Markdown) and every GGUF file with its own Download - or, after a Download, the license step (LicenseStep) in the same place, so the dialog
+   never stacks a second one. While the repository loads it says so; a failure is shown with the reason and Retry, never silently. On narrow
+   screens the pane replaces the result list and "Back to the results" returns to it. *@
+<div class="ci-hf-pane" data-testid="ai-hf-details-pane" data-state="@State">
+    <div class="ci-hf-pane-head">
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ArrowLeft" OnClick="() => OnBack.InvokeAsync()" Class="ci-hf-back" data-testid="ai-hf-back">@L["AiHfBack"]</Button>
+        <h3 id="@HeadingId" class="ci-hf-pane-title ci-mono" tabindex="-1">@(Hit?.Id ?? Repository?.Id ?? L["AiHfDetails"])</h3>
+    </div>
+    @if (LicenseStep is not null)
+    {
+        @LicenseStep
+    }
+    else if (Error is { } error)
+    {
+        <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" Dense="true" data-testid="ai-hf-details-error">
+            <span>@L["AiHfDetailsFailed", error]</span>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => OnRetry.InvokeAsync()" data-testid="ai-hf-details-retry">@L["AiRetry"]</Button>
+        </Callout>
+    }
+    else if (Loading)
+    {
+        <div role="status" data-testid="ai-hf-details-loading">
+            <span class="visually-hidden">@L["AiHfLoadingDetails"]</span>
+            <Skeleton Lines="6" />
+        </div>
+    }
+    else if (Repository is { } repo)
+    {
+        <div class="ci-stack-sm" data-testid="ai-hf-repository">
+            <div class="ci-cluster">
+                <Badge Mono="true" Title="@repo.Commit">@repo.Commit[..10]</Badge>
+                <Badge>@L["AiLicenseValue", repo.License ?? "?"]</Badge>
+                @if (repo.Gated is not null)
+                {
+                    <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
+                }
+            </div>
+            <dl class="ci-hf-pane-specs" data-testid="ai-hf-repository-specs">
+                <div><dt>@L["AiParameters"]</dt><dd>@HfHitCard.Params(repo.Parameters)</dd></div>
+                <div><dt>@L["AiHfArchitecture"]</dt><dd class="ci-mono">@(repo.Architecture ?? "–")</dd></div>
+                <div><dt>@L["AiContextWindow"]</dt><dd>@(repo.ContextLength is { } context ? L["AiHfContext", context.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)] : "–")</dd></div>
+                <div><dt>@L["AiHfDownloadsLikes"]</dt><dd>@L["AiHfDownloadsLikesValue", repo.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), repo.Likes.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+                <div><dt>@L["AiHfUpdated"]</dt><dd>@(repo.LastModified is { } modified ? Ui.Date(modified) : "–")</dd></div>
+                @if (repo.BaseModel is { } baseModel)
+                {
+                    <div><dt>@L["AiHfBaseModel"]</dt><dd class="ci-mono">@baseModel</dd></div>
+                }
+            </dl>
+            @if (!repo.HasAccess)
+            {
+                <Callout Tone="Tone.Warning" Dense="true">@L.Localize(string.Format(System.Globalization.CultureInfo.InvariantCulture, ContextIndex.Core.Text.ServiceMessages.ChatDownloadGated, repo.Id))</Callout>
+            }
+            @if (repo.Files.Count == 0 && repo.HasAccess)
+            {
+                <p class="ci-help">@L["AiNoGgufFiles"]</p>
+            }
+            <ul class="ci-hf-files" role="list" aria-label="@L["AiHfVariants"]">
+                @foreach (var file in repo.Files.OrderBy(f => f.Supported ? 0 : 1).ThenBy(f => f.SizeBytes))
+                {
+                    <li @key="file.Path" class="ci-hf-file @(file.Supported ? null : "is-unsupported")" data-testid="ai-hf-file" data-supported="@(file.Supported ? "true" : "false")">
+                        <span class="ci-mono ci-hf-file-name" title="@file.Path">@file.Path</span>
+                        <span class="ci-help ci-hf-file-meta">@Ui.Bytes(file.SizeBytes) · @(file.Quantization ?? "?") · @L["AiEstimatedMemoryShort", Ui.Bytes(ChatModelResources.EstimateBytes(file.SizeBytes, ContextLength))]@(Speed is null ? "" : " · " + L["AiHfEstimatedSpeed", Speed(file.SizeBytes)])</span>
+                        @if (file.Supported)
+                        {
+                            <Button Size="ControlSize.Small" Icon="@Icons.Download" Disabled="DownloadsDisabled" OnClick="() => OnDownload.InvokeAsync(new ChatModelDownloadRequest { Repository = repo.Id, FileName = file.Path, Revision = repo.Commit })"
+                                    data-testid="ai-hf-file-download">@L["AiDownload"]</Button>
+                        }
+                        else
+                        {
+                            <span class="ci-help ci-hf-unsupported">@L.Localize(file.Problem)</span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (repo.ModelCard is { } card)
+            {
+                <details class="ci-hf-card" data-testid="ai-hf-model-card">
+                    <summary>@L["AiHfModelCard"]</summary>
+                    <div class="ci-hf-card-body">@((MarkupString)ChatMarkdown.ToHtml(card, "#card-", EmptySources, CardLabels))</div>
+                </details>
+            }
+            <div>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.External" Href="@($"https://huggingface.co/{repo.Id}")" Target="_blank">@L["AiHfOpenOnHub"]</Button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <EmptyState Icon="@Icons.Layers" Title="@L["AiHfSelectHint"]" data-testid="ai-hf-details-empty" />
+    }
+</div>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, string> EmptySources = new Dictionary<string, string>();
+
+    /// <summary>The selected search result (null: nothing selected, or a repository opened by link).</summary>
+    [Parameter] public HfRepositoryHit? Hit { get; set; }
+    /// <summary>The loaded repository (files with sizes and checksums, model card).</summary>
+    [Parameter] public HfRepository? Repository { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    /// <summary>Why the repository could not be loaded (localized).</summary>
+    [Parameter] public string? Error { get; set; }
+    /// <summary>The license step of a download (replaces the details while shown).</summary>
+    [Parameter] public RenderFragment? LicenseStep { get; set; }
+    [Parameter] public int ContextLength { get; set; } = 8192;
+    [Parameter] public Func<long, string>? Speed { get; set; }
+    [Parameter] public bool DownloadsDisabled { get; set; }
+    [Parameter, EditorRequired] public string HeadingId { get; set; } = "";
+    [Parameter] public EventCallback<ChatModelDownloadRequest> OnDownload { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private string State => LicenseStep is not null ? "license" : Error is not null ? "error" : Loading ? "loading" : Repository is not null ? "loaded" : "empty";
+
+    private ChatMarkdownLabels CardLabels => new(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
+}

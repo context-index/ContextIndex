@@ -1,0 +1,46 @@
+@* The AI assistant's mark (docs/brand/contextindex-assistant-*.svg): the brand mark's frame and index lines with a four-point sparkle in place
+   of the dot, in the dot's violet. Simplified: the favicon geometry (one heavier index line) for small sizes. Auto follows the UI theme like
+   BrandMark. Active: the sparkle pulses gently while the assistant thinks or writes (no motion under prefers-reduced-motion). Decorative unless
+   Label is set; never mirrored on right-to-left pages. *@
+<svg class="ci-assistant-mark @(Active ? "is-active" : null) @Class" width="@Size" height="@Size" viewBox="0 0 64 64" fill="none" focusable="false"
+     data-brand-theme="@ThemeName" data-variant="@(Simplified ? "simplified" : "full")" aria-hidden="@(string.IsNullOrEmpty(Label) ? "true" : null)"
+     role="@(string.IsNullOrEmpty(Label) ? null : "img")" aria-label="@Label">
+    @if (Simplified)
+    {
+        <path class="ci-brand-frame" d="M46 12H24a12 12 0 0 0-12 12v16a12 12 0 0 0 12 12h22" stroke="@Colors.Frame" stroke-width="8" stroke-linecap="round" />
+        <path class="ci-brand-lines" d="M26 32h12" stroke="@Colors.Lines" stroke-width="7" stroke-linecap="round" />
+        <path class="ci-assistant-sparkle" d="@SimplifiedSparkle" fill="@Colors.Sparkle" />
+    }
+    else
+    {
+        <path class="ci-brand-frame" d="M46 12H23a11 11 0 0 0-11 11v18a11 11 0 0 0 11 11h23" stroke="@Colors.Frame" stroke-width="6" stroke-linecap="round" />
+        <path class="ci-brand-lines" d="M24 24h28M24 32h18M24 40h10" stroke="@Colors.Lines" stroke-width="4" stroke-linecap="round" />
+        <path class="ci-assistant-sparkle" d="@FullSparkle" fill="@Colors.Sparkle" />
+    }
+</svg>
+
+@code {
+    /// <summary>Four-point sparkle centred at (46, 40.5), 14 units tall and 13 wide: clear of the index lines and of the frame (y 49-55).</summary>
+    public const string FullSparkle = "M46 33.5Q48 38.5 52.5 40.5Q48 42.5 46 47.5Q44 42.5 39.5 40.5Q44 38.5 46 33.5Z";
+    /// <summary>The sparkle of the simplified mark, where the favicon has its dot (centred at 49.5, 32).</summary>
+    public const string SimplifiedSparkle = "M49.5 23Q51.5 30 56.5 32Q51.5 34 49.5 41Q47.5 34 42.5 32Q47.5 30 49.5 23Z";
+
+    [Parameter] public int Size { get; set; } = 32;
+    [Parameter] public BrandTheme Theme { get; set; } = BrandTheme.Auto;
+    /// <summary>The favicon geometry (one heavier index line), for 20 px and below.</summary>
+    [Parameter] public bool Simplified { get; set; }
+    /// <summary>The assistant is thinking or writing: the sparkle pulses (not with reduced motion).</summary>
+    [Parameter] public bool Active { get; set; }
+    /// <summary>Accessible name; when empty the mark is hidden from assistive technology.</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string ThemeName => Theme.ToString().ToLowerInvariant();
+
+    private (string Frame, string Lines, string Sparkle) Colors => Theme switch
+    {
+        BrandTheme.Light => ("#0E8F7E", "#0F1420", "#6D4FD8"),
+        BrandTheme.Mono => ("currentColor", "currentColor", "currentColor"),
+        _ => ("#5EEAD4", "#E6E8EE", "#A78BFA"),
+    };
+}

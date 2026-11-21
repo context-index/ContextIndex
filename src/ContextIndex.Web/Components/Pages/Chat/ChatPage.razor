@@ -109,7 +109,7 @@
                             @if (messages.Count == 0 && !generating)
                             {
                                 <div class="ci-chat-welcome" data-testid="chat-welcome">
-                                    <span class="ci-chat-welcome-mark" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="24" StrokeWidth="2" /></span>
+                                    <span class="ci-chat-welcome-mark" aria-hidden="true" data-testid="chat-welcome-mark"><AssistantMark Size="64" /></span>
                                     <h2 class="ci-chat-welcome-title">@L["ChatWelcomeTitle"]</h2>
                                     <p class="ci-chat-welcome-text">@WelcomeText</p>
                                     <div class="ci-chat-mode-cards" role="group" aria-label="@L["ChatModeGroup"]">
@@ -269,14 +269,10 @@
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders" Href="/admin/ai-models#web-search" Class="ci-chat-web-setup"
                                             data-testid="chat-web-setup">@L["ChatWebSetup"]</Button>
                                 }
-                                @if (SelectedOption is { Reasoning: true })
-                                {
-                                    <button type="button" class="ci-chat-mode" aria-pressed="@(showReasoning ? "true" : "false")" title="@L["ChatShowReasoningHint"]"
-                                            @onclick="ToggleReasoningAsync" disabled="@(generating || !status.Enabled)" data-testid="chat-toggle-reasoning">
-                                        <Icon Path="@(showReasoning ? Icons.Check : Icons.Lightbulb)" Size="14" StrokeWidth="2" /><span>@L["ChatShowReasoning"]</span>
-                                    </button>
-                                }
                             </div>
+                            @* Think sits outside the mode group: it stays visible on phones, where the modes scroll sideways. *@
+                            <ChatThinkToggle Model="SelectedOption" On="showReasoning" Disabled="@(generating || !status.Enabled)" OnToggle="ThinkToggledAsync"
+                                             OnExplain="() => thinkHintOpen = !thinkHintOpen" />
                             <Select TValue="string" Label="@L["ChatModel"]" HideLabel="true" Value="@model" ValueChanged="ModelChangedAsync" Disabled="@(status.Enabled != true || generating)"
                                     Class="ci-chat-model-select" data-testid="chat-model">
                                 <SelectOption Value="@("")">@DefaultModelLabel</SelectOption>
@@ -306,8 +302,16 @@
                                 @L["ChatWebPrivacy", status.WebSearchProvider ?? "", status.WebSearchHost ?? ""]
                             </p>
                         }
+                        @if (thinkHintOpen && !CanThink)
+                        {
+                            <ChatThinkHint ThinkingModel="ThinkingModel" IsAdministrator="IsAdministrator" Disabled="generating" OnUseModel="ModelChangedAsync" />
+                        }
                         <div class="ci-chat-composer-foot">
                             <span id="chat-composer-summary" class="ci-chat-answering" data-testid="chat-composer-summary"><Icon Path="@ModeIcon" Size="12" StrokeWidth="2" />@ModeSummary</span>
+                            @if (SelectedOption is { } current)
+                            {
+                                <ChatModelChip Model="current" ThinkOn="ThinkOn" />
+                            }
                             <span id="chat-composer-hint" class="ci-chat-composer-hint">@L["ChatComposerHint"]</span>
                         </div>
                     </div>
@@ -376,10 +380,10 @@
             </ChatOptionRow>
             @if (SelectedOption is { Reasoning: true })
             {
-                <ChatOptionRow Key="reasoning" Label="@L["ChatShowReasoning"]" Hint="@L["ChatShowReasoningHint"]" Custom="@(showReasoning != status.DefaultShowReasoning)"
+                <ChatOptionRow Key="reasoning" Label="@L["ChatThink"]" Hint="@L["ChatShowReasoningHint"]" Custom="@(showReasoning != status.DefaultShowReasoning)"
                                Current="@(showReasoning ? L["ChatOptionOn"] : L["ChatOptionOff"])" DefaultValue="@(status.DefaultShowReasoning ? L["ChatOptionOn"] : L["ChatOptionOff"])"
                                OnReset="() => showReasoning = status.DefaultShowReasoning">
-                    <Checkbox Switch="true" Label="@L["ChatShowReasoning"]" @bind-Value="showReasoning" data-testid="chat-option-reasoning-switch" />
+                    <Checkbox Switch="true" Label="@L["ChatThink"]" @bind-Value="showReasoning" data-testid="chat-option-reasoning-switch" />
                 </ChatOptionRow>
             }
             <p class="ci-help">@L["ChatOptionsContext", Number(status.ContextLength)]</p>
@@ -478,6 +482,18 @@
     private static string Number(int? value) => value?.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) ?? "–";
 
     private ChatModelOption? SelectedOption => status?.Models.FirstOrDefault(m => m.Ref == (string.IsNullOrEmpty(model) ? status.DefaultModel : model));
+
+    /// <summary>The conversation's model can think (reasoning): the Think toggle is enabled.</summary>
+    private bool CanThink => SelectedOption is { Reasoning: true };
+
+    /// <summary>Think is on and takes effect (a model that cannot think never shows it pressed).</summary>
+    private bool ThinkOn => CanThink && showReasoning;
+
+    /// <summary>An activated model that can think, offered when the current one cannot (none: administrators get the way to download one).</summary>
+    private ChatModelOption? ThinkingModel => status?.Models.FirstOrDefault(m => m.Reasoning && m.Available && m.Ref != SelectedOption?.Ref);
+
+    /// <summary>The explanation under the composer after pressing Think on a model that cannot think.</summary>
+    private bool thinkHintOpen;
 
     private long LastAnswerId => messages.LastOrDefault(m => m.Role == ChatRoles.Assistant)?.Id ?? 0;
 
@@ -710,7 +726,9 @@
         model = preferredModel;
         projectSearch = status?.DefaultProjectSearch == true && projects.Count > 0;
         webSearch = status?.DefaultWebSearch == true && status.WebSearchAvailable;
-        showReasoning = status?.DefaultShowReasoning == true;
+        // Think: the user's last choice, else the administrator's default.
+        showReasoning = status?.PreferredShowReasoning == true;
+        thinkHintOpen = false;
         temperature = null;
         maxOutputTokens = contextBudget = maxEvidence = historyTurns = null;
         if (Shell.CurrentProjectId is { } current && projects.Any(p => p.Id == current))
@@ -1002,6 +1020,7 @@
     {
         model = value ?? "";
         preferredModel = model;
+        thinkHintOpen = false;
         await UpdateConversationAsync(new UpdateConversationRequest { Model = model });
     }
 
@@ -1055,10 +1074,12 @@
         catch (JSDisconnectedException) { }
     }
 
-    private async Task ToggleReasoningAsync()
+    /// <summary>Think switched: the conversation's reasoning (the server remembers it for the user's next conversations).</summary>
+    private async Task ThinkToggledAsync(bool value)
     {
-        showReasoning = !showReasoning;
-        await UpdateConversationAsync(new UpdateConversationRequest { ShowReasoning = showReasoning });
+        showReasoning = value;
+        status = status is null ? null : status with { PreferredShowReasoning = showReasoning };
+        if (details is not null) await UpdateConversationAsync(new UpdateConversationRequest { ShowReasoning = showReasoning });
     }
 
     private async Task ToggleWebSearchAsync()
@@ -1092,6 +1113,7 @@
     {
         if (details is not null)
         {
+            if (details.Conversation.ShowReasoning != showReasoning && status is not null) status = status with { PreferredShowReasoning = showReasoning };
             await UpdateConversationAsync(new UpdateConversationRequest { Options = CurrentOptions(), ShowReasoning = showReasoning });
             temperature = details.Options.Temperature;
             maxOutputTokens = details.Options.MaxOutputTokens;
@@ -1254,8 +1276,12 @@
         catch (InvalidOperationException) { }
     }
 
+    /// <summary>A model in the picker with what it can do (a native option cannot hold badges: the capability is part of the text).</summary>
     private string OptionLabel(ChatModelOption option) =>
-        option.Available ? option.DisplayName : $"{option.DisplayName} · {L["ChatUnavailable"]}";
+        option.Available ? $"{option.DisplayName} · {CapabilityText(option)}" : $"{option.DisplayName} · {L["ChatUnavailable"]}";
+
+    private string CapabilityText(ChatModelOption option) =>
+        !option.Reasoning ? L["ModelNoReasoning"] : option.ReasoningSwitch ? L["ModelCanThinkSwitchable"] : L["ModelThinks"];
 
     private static string Limit(int? value, int fallback) => (value ?? fallback).ToString(System.Globalization.CultureInfo.InvariantCulture);
 

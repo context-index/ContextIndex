@@ -1,0 +1,51 @@
+/* A search result: nothing may overflow the card (long repository and file names wrap; every flex/grid child may shrink). */
+.ci-hf-hit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-inset);
+    overflow-wrap: anywhere;
+}
+.ci-hf-hit:hover { border-color: var(--ci-border-strong); }
+.ci-hf-hit.is-selected { border-color: var(--ci-accent); background: var(--ci-selected); box-shadow: 0 0 0 1px var(--ci-accent); }
+.ci-hf-hit-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-hf-hit-title { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
+.ci-hf-hit-title ::deep .ci-btn { flex: none; margin-top: -4px; }
+.ci-hf-hit-select {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    border: 0;
+    border-radius: var(--ci-radius-sm);
+    background: transparent;
+    color: var(--ci-text-strong);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.ci-hf-hit-select:hover .ci-hf-hit-name { text-decoration: underline; }
+.ci-hf-hit-select:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+.ci-hf-hit-name { display: block; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; word-break: break-word; }
+.ci-hf-hit-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.ci-hf-specs { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 6px 14px; font-size: 12.5px; min-width: 0; }
+.ci-hf-specs > div { min-width: 0; }
+.ci-hf-specs-wide { grid-column: 1 / -1; }
+.ci-hf-specs dt { color: var(--ci-text-muted); font-size: 11.5px; }
+.ci-hf-specs dd { margin: 0; color: var(--ci-text); overflow-wrap: anywhere; }
+.ci-hf-estimate { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ci-hf-variants { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.ci-hf-variants > li { min-width: 0; max-width: 100%; }
+/* File names (when a file has no quantization in its name) wrap instead of running past the card; the full path is the tooltip. */
+.ci-hf-variants ::deep .ci-hf-variant { max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
+.ci-hf-no-gguf { display: flex; align-items: flex-start; gap: 6px; color: var(--ci-text-2); }
+.ci-hf-no-gguf ::deep .ci-icon { flex: none; margin-top: 2px; }
+/* One tidy row of actions: the download and the details (the link to the Hub is an icon next to the name). */
+.ci-hf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ci-hf-actions ::deep .ci-btn { max-width: 100%; }
+.ci-hf-actions ::deep .ci-btn .ci-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

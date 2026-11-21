@@ -91,8 +91,18 @@ public sealed record ChatMessageView
     /// <summary>Some evidence of this message came from projects the user can no longer read; it is hidden.</summary>
     public bool EvidenceHidden { get; init; }
 
-    /// <summary>Generated tokens per second (0 when unknown).</summary>
-    public double TokensPerSecond => CompletionTokens > 0 && DurationMs - FirstTokenMs > 0 ? CompletionTokens * 1000.0 / Math.Max(1, DurationMs - FirstTokenMs) : 0;
+    /// <summary>
+    /// Generated tokens per second (0 when unknown). Generation starts with the thinking when the model reasoned (the completion tokens include
+    /// the thinking), otherwise with the first answer token.
+    /// </summary>
+    public double TokensPerSecond
+    {
+        get
+        {
+            var start = Math.Max(0, FirstTokenMs - Math.Max(0, ReasoningMs));
+            return CompletionTokens > 0 && DurationMs - start > 0 ? CompletionTokens * 1000.0 / Math.Max(1, DurationMs - start) : 0;
+        }
+    }
 }
 
 /// <summary>
@@ -137,7 +147,7 @@ public sealed record CreateConversationRequest
     public bool? ProjectSearch { get; init; }
     /// <summary>Use web search (null = the administrator's default; refused while web search is not enabled).</summary>
     public bool? WebSearch { get; init; }
-    /// <summary>Show the reasoning of models that can reason (null = the administrator's default).</summary>
+    /// <summary>Show the reasoning of models that can reason (null = the user's last choice, else the administrator's default).</summary>
     public bool? ShowReasoning { get; init; }
 }
 
@@ -191,6 +201,8 @@ public sealed record ChatModelOption
     public string? ResourceWarning { get; init; }
     /// <summary>The model can reason before answering (its thinking can be shown).</summary>
     public bool Reasoning { get; init; }
+    /// <summary>The reasoning is switched per question (Qwen3 <c>/think</c>, <c>/no_think</c>); without it a reasoning model always thinks.</summary>
+    public bool ReasoningSwitch { get; init; }
     /// <summary>The model can call the read-only project tools itself (function calling); other models get the project data looked up beforehand.</summary>
     public bool Tools { get; init; }
 }
@@ -219,6 +231,8 @@ public sealed record ChatStatus
     public string? WebSearchHost { get; init; }
     /// <summary>The model to preselect for a new conversation: the user's last choice while it is active, else null (the default model).</summary>
     public string? PreferredModel { get; init; }
+    /// <summary>"Think" for a new conversation: the user's last choice, else the administrator's default (<see cref="DefaultShowReasoning"/>).</summary>
+    public bool PreferredShowReasoning { get; init; }
     /// <summary>Upper limits of the per-conversation options.</summary>
     public ChatUserLimits Limits { get; init; } = new();
     public bool ConversationMemoryAllowed { get; init; }

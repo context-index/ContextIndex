@@ -493,6 +493,11 @@ const chat = {
     },
 };
 
+/** Media queries for layout decisions of components (e.g. a details pane that replaces its list on narrow screens). */
+const media = {
+    matches(query) { return window.matchMedia(query).matches; },
+};
+
 // Global search of the top bar (Components/Shared/GlobalSearch.razor). The component handles the keys on the server; here the browser's
 // default actions of those keys are suppressed while the field has the focus (arrow keys would move the caret, Enter submit, Escape clear
 // the field, Tab leave it while the results have several groups), a click or focus outside closes the results, the active option scrolls
@@ -609,6 +614,6 @@ const palette = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };
 
-export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette };
+export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };

@@ -1,0 +1,31 @@
+@using ContextIndex.Modules.Chat
+@inject IStringLocalizer<SharedResource> L
+@* Shown under the composer after "Think" was pressed on a model that cannot think: why, and the way to a model that can - switch to an
+   activated thinking model, or (administrators) download one from the catalog, or ask an administrator. *@
+<div class="ci-chat-notice ci-chat-think-hint" role="status" data-testid="chat-think-hint">
+    <Icon Path="@Icons.Lightbulb" Size="13" />
+    <span>@L["ChatThinkUnsupported"]</span>
+    @if (ThinkingModel is { } thinker)
+    {
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Lightbulb" OnClick="() => OnUseModel.InvokeAsync(thinker.Ref)" Disabled="Disabled"
+                data-testid="chat-think-use-model">@L["ChatThinkUseModel", thinker.DisplayName]</Button>
+    }
+    else if (IsAdministrator)
+    {
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Download" Href="/admin/ai-models#ai-catalog"
+                data-testid="chat-think-get-model">@L["ChatThinkGetModel"]</Button>
+    }
+    else
+    {
+        <span class="ci-help">@L["ChatThinkAskAdmin"]</span>
+    }
+</div>
+
+@code {
+    /// <summary>An activated model that can think (offered instead of the current one).</summary>
+    [Parameter] public ChatModelOption? ThinkingModel { get; set; }
+    [Parameter] public bool IsAdministrator { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Switch the conversation to this model reference.</summary>
+    [Parameter] public EventCallback<string> OnUseModel { get; set; }
+}

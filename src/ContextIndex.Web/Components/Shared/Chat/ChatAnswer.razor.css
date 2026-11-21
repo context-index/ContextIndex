@@ -12,6 +12,15 @@
     color: var(--ci-on-accent);
     box-shadow: 0 0 0 3px var(--ci-accent-soft);
 }
+/* The assistant's avatar is its mark (the brand mark with a sparkle) on a quiet tile, like the app icon. */
+.ci-chat-avatar.is-assistant {
+    border-radius: 9px;
+    background: var(--ci-surface-2);
+    border: 1px solid var(--ci-border-subtle);
+    box-shadow: none;
+    overflow: hidden;
+}
+.ci-chat-avatar.is-assistant ::deep .ci-assistant-mark { width: 100%; height: 100%; }
 .ci-chat-msg-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .ci-chat-msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 30px; }
 .ci-chat-who { font-weight: 600; color: var(--ci-text-strong); font-size: var(--ci-text-sm); }

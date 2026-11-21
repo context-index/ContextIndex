@@ -162,15 +162,16 @@
 
 /* Welcome screen: what the chat can do, the modes as cards and a few suggestions. */
 .ci-chat-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 6vh 0 8px; }
+/* The assistant's mark on a quiet tile (like the app icon). */
 .ci-chat-welcome-mark {
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 999px;
-    background: var(--ci-accent);
-    color: var(--ci-on-accent);
-    box-shadow: 0 0 0 6px var(--ci-accent-soft);
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: var(--ci-surface-2);
+    border: 1px solid var(--ci-border-subtle);
+    overflow: hidden;
 }
 .ci-chat-welcome-title { font-family: var(--ci-font-display); font-size: 24px; margin: 12px 0 0; color: var(--ci-text-strong); }
 .ci-chat-welcome-text { margin: 0; max-width: 56ch; color: var(--ci-text-2); }
@@ -237,7 +238,7 @@
 .ci-chat-composer .ci-chat-column { gap: 8px; }
 .ci-chat-composer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ci-chat-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-end: auto; min-width: 0; }
-.ci-chat-mode {
+.ci-chat-composer-controls ::deep .ci-chat-mode {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -254,10 +255,21 @@
     cursor: pointer;
     transition: border-color var(--ci-duration) var(--ci-ease), background-color var(--ci-duration) var(--ci-ease), color var(--ci-duration) var(--ci-ease);
 }
-.ci-chat-mode:hover:not(:disabled) { border-color: var(--ci-border-strong); color: var(--ci-text-strong); }
-.ci-chat-mode[aria-pressed="true"] { border-color: var(--ci-accent-soft-border); background: var(--ci-accent-soft); color: var(--ci-accent-text); font-weight: 600; }
-.ci-chat-mode:disabled { opacity: .5; cursor: not-allowed; }
-.ci-chat-mode:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+.ci-chat-composer-controls ::deep .ci-chat-mode:hover:not(:disabled) { border-color: var(--ci-border-strong); color: var(--ci-text-strong); }
+.ci-chat-composer-controls ::deep .ci-chat-mode[aria-pressed="true"] { border-color: var(--ci-accent-soft-border); background: var(--ci-accent-soft); color: var(--ci-accent-text); font-weight: 600; }
+.ci-chat-composer-controls ::deep .ci-chat-mode:disabled { opacity: .5; cursor: not-allowed; }
+.ci-chat-composer-controls ::deep .ci-chat-mode:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+/* Think: violet like the reasoning badges when on; a model that cannot think shows it disabled (still focusable, it explains why). */
+.ci-chat-composer-controls ::deep .ci-chat-think[aria-pressed="true"] { border-color: var(--ci-accent-2-border); background: var(--ci-accent-2-soft); color: var(--ci-accent-2-text); }
+.ci-chat-composer-controls ::deep .ci-chat-think.is-unsupported { opacity: .5; cursor: help; border-style: dashed; }
+.ci-chat-composer-controls ::deep .ci-chat-think.is-unsupported:hover:not(:disabled) { border-color: var(--ci-border); color: var(--ci-text-2); }
+.ci-chat-composer ::deep .ci-chat-notice.ci-chat-think-hint { flex-wrap: wrap; align-items: center; row-gap: 2px; }
+.ci-chat-composer ::deep .ci-chat-think-hint > span:not(.ci-help) { flex: 1 1 16rem; min-width: 0; }
+.ci-chat-composer ::deep .ci-chat-think-hint .ci-btn { margin-inline-start: auto; }
+.ci-chat-composer-foot ::deep .ci-chat-model-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; font-size: 11.5px; color: var(--ci-text-2); }
+.ci-chat-composer-foot ::deep .ci-chat-model-chip-name { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.ci-chat-composer-foot ::deep .ci-chat-think-note { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ci-text-muted); }
+.ci-chat-composer-foot ::deep .ci-chat-think-note .ci-icon { flex: none; }
 .ci-chat-scope-toggle { border-style: dashed; color: var(--ci-text-2); }
 .ci-chat-scope-label { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-chat-composer-controls ::deep .ci-chat-model-select { width: clamp(180px, 26vw, 280px); min-width: 0; }
@@ -293,12 +305,13 @@
 .ci-chat-input:focus-visible { outline: none; }
 .ci-chat-input::placeholder { color: var(--ci-text-muted); }
 .ci-chat-composer-box ::deep .ci-chat-send { flex: none; border-radius: 10px; }
-.ci-chat-composer-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
+.ci-chat-composer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 0 4px; }
+.ci-chat-composer-foot > .ci-chat-composer-hint { margin-inline-start: auto; }
 .ci-chat-answering { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; font-weight: 500; color: var(--ci-text-2); }
 .ci-chat-answering ::deep .ci-icon { flex: none; color: var(--ci-accent-text); }
 .ci-chat-composer-hint { font-size: 11.5px; color: var(--ci-text-muted); }
-.ci-chat-notice { display: flex; align-items: flex-start; gap: 6px; margin: 0 4px; font-size: 12px; color: var(--ci-info-text); }
-.ci-chat-notice ::deep .ci-icon { flex: none; margin-top: 2px; }
+.ci-chat-composer ::deep .ci-chat-notice { display: flex; align-items: flex-start; gap: 6px; margin: 0 4px; font-size: 12px; color: var(--ci-info-text); }
+.ci-chat-composer ::deep .ci-chat-notice .ci-icon { flex: none; margin-top: 2px; }
 .ci-chat-scope {
     display: flex;
     flex-wrap: wrap;
@@ -342,8 +355,9 @@
     .ci-chat-composer-controls { flex-wrap: nowrap; gap: 6px; }
     .ci-chat-composer-controls ::deep .ci-chat-model-select { width: auto; flex: 0 1 132px; min-width: 96px; }
     .ci-chat-modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline-end: 0; flex: 1 1 auto; }
-    .ci-chat-mode { flex: none; }
+    .ci-chat-composer-controls ::deep .ci-chat-mode { flex: none; }
     .ci-chat-composer-hint { display: none; }
+    .ci-chat-composer-foot ::deep .ci-chat-model-chip-name { display: none; }
     .ci-chat-welcome { padding-top: 2vh; }
     .ci-chat-mode-cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .ci-chat-mode-card { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; }

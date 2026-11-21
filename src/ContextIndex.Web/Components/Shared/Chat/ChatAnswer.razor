@@ -11,7 +11,7 @@
    sources as compact cards behind a "Sources (n)" disclosure (a card opens the excerpt in the page's side sheet) and the actions. *@
 <article class="ci-chat-msg ci-chat-answer @(Streaming ? "is-streaming" : null) @(IsLast ? "is-last" : null)" data-role="assistant" data-testid="chat-answer"
          data-status="@Message.Status" data-message-id="@Message.Id" aria-busy="@(Streaming ? "true" : "false")" aria-label="@L["ChatAnswerLabel"]">
-    <span class="ci-chat-avatar is-assistant" aria-hidden="true"><Icon Path="@Icons.Sparkle" Size="15" StrokeWidth="2" /></span>
+    <span class="ci-chat-avatar is-assistant" aria-hidden="true" data-testid="chat-assistant-avatar"><AssistantMark Size="30" Active="@Streaming" /></span>
     <div class="ci-chat-msg-main">
         <div class="ci-chat-msg-head">
             <span class="ci-chat-who">@L["ChatAssistant"]</span>

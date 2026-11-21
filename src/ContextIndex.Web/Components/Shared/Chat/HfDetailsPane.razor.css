@@ -1,0 +1,28 @@
+.ci-hf-pane { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.ci-hf-pane-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.ci-hf-pane-title { margin: 0; font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; word-break: break-word; }
+.ci-hf-pane-title:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; border-radius: var(--ci-radius-sm); }
+.ci-hf-pane-specs { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px 14px; font-size: 12.5px; }
+.ci-hf-pane-specs > div { min-width: 0; }
+.ci-hf-pane-specs dt { color: var(--ci-text-muted); font-size: 11.5px; }
+.ci-hf-pane-specs dd { margin: 0; color: var(--ci-text); overflow-wrap: anywhere; }
+.ci-hf-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ci-hf-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--ci-border-subtle); min-width: 0; }
+.ci-hf-file-name { grid-column: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-all; font-size: 12.5px; color: var(--ci-text-strong); }
+.ci-hf-file-meta { grid-column: 1; min-width: 0; }
+.ci-hf-file ::deep .ci-btn, .ci-hf-unsupported { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+.ci-hf-unsupported { max-width: 22ch; color: var(--ci-text-muted); text-align: end; }
+.ci-hf-file.is-unsupported .ci-hf-file-name { color: var(--ci-text-2); }
+.ci-hf-card summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ci-text-strong); }
+.ci-hf-card-body { max-height: 360px; overflow-y: auto; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.ci-hf-card-body ::deep img { display: none; }
+.ci-hf-card-body ::deep table { display: block; overflow-x: auto; max-width: 100%; }
+.ci-hf-card-body ::deep pre { overflow-x: auto; }
+@media (max-width: 479.98px) {
+    .ci-hf-file { grid-template-columns: minmax(0, 1fr); }
+    .ci-hf-file ::deep .ci-btn, .ci-hf-unsupported { grid-column: 1; grid-row: auto; justify-self: start; text-align: start; max-width: none; }
+}
+/* "Back to the results" only where the pane replaces the list (the dialog's narrow layout). */
+@media (min-width: 900px) {
+    .ci-hf-pane-head ::deep .ci-hf-back { display: none; }
+}

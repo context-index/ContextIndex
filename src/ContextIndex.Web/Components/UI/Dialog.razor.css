@@ -24,3 +24,14 @@
 .ci-dialog-icon-accent, .ci-dialog-icon-success { background: var(--ci-accent-soft); color: var(--ci-accent-text); }
 .ci-dialog-body { padding: 16px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .ci-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--ci-border); background: var(--ci-surface); }
+/* Wide: a work dialog (e.g. the Hugging Face search with its details pane) that fills nearly the whole viewport; its body does not scroll,
+   the panes inside it do. Full screen below 900 px. */
+/* overflow: clip (not hidden): focusing or revealing an element inside a pane must never scroll the dialog itself (its head would leave). */
+.ci-dialog-wide { width: min(1320px, calc(100vw - 48px)); height: calc(100vh - 48px); height: calc(100dvh - 48px); overflow: clip; }
+.ci-dialog-wide .ci-dialog-head { flex: none; }
+.ci-dialog-wide .ci-dialog-body { flex: 1 1 auto; overflow: clip; padding-bottom: 0; }
+@media (max-width: 899.98px) {
+    .ci-dialog-wide { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+    .ci-dialog-wide .ci-dialog-head { padding: 12px 12px 0; }
+    .ci-dialog-wide .ci-dialog-body { padding: 10px 12px 0; }
+}

@@ -1,0 +1,16 @@
+.ci-assistant-mark { display: block; flex: none; }
+/* Auto: the brand colours of the current theme (without the stylesheets, the attributes' dark variant applies). */
+.ci-assistant-mark[data-brand-theme="auto"] .ci-brand-frame { stroke: var(--ci-brand-frame); }
+.ci-assistant-mark[data-brand-theme="auto"] .ci-brand-lines { stroke: var(--ci-brand-lines); }
+.ci-assistant-mark[data-brand-theme="auto"] .ci-assistant-sparkle { fill: var(--ci-brand-dot); }
+
+/* Thinking or writing: a subtle pulse of the sparkle around its own centre. */
+.ci-assistant-sparkle { transform-box: fill-box; transform-origin: center; }
+.ci-assistant-mark.is-active .ci-assistant-sparkle { animation: ci-assistant-pulse 1.6s ease-in-out infinite; }
+@keyframes ci-assistant-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(.72); opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ci-assistant-mark.is-active .ci-assistant-sparkle { animation: none; }
+}

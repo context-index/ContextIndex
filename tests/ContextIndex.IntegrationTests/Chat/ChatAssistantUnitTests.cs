@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Analytics;
@@ -327,6 +328,58 @@ public sealed class ChatAssistantUnitTests
     [InlineData("Qwen/Qwen2.5-0.5B-Instruct-GGUF", 500_000_000L)]
     [InlineData("org/model-GGUF", null)]
     public void Parameters_are_read_from_model_names(string name, long? expected) => Assert.Equal(expected, HuggingFaceClient.ParametersFromName(name));
+
+    /// <summary>
+    /// A real repository (HauhauCS/Qwen3.8-27B-...-MTP-GGUF): the Hub's <c>gguf.total</c> (1.86B) belongs to the small FastMTP draft file, not to
+    /// the 27B model; the MTP file and the projector are helpers, never the main model, and the k-quants with a vendor suffix (Q4_K_P) are sized.
+    /// </summary>
+    [Fact]
+    public void Parameters_come_from_the_main_model_not_from_a_draft_or_MTP_file()
+    {
+        const string json = """
+            {"id":"HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF","downloads":1000,"likes":10,"pipeline_tag":"image-text-to-text",
+             "tags":["gguf","conversational","license:apache-2.0"],"gguf":{"total":1863907840,"architecture":"qwen35","context_length":262144},
+             "siblings":[{"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-FastMTP-32K.gguf"},{"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ2_M.gguf"},
+                         {"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf"},{"rfilename":"Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q8_K_P.gguf"},
+                         {"rfilename":"mmproj-Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-BF16.gguf"},{"rfilename":"model-imatrix.gguf"},{"rfilename":"Qwen3-0.6B-draft-Q8_0.gguf"}]}
+            """;
+        var hit = HuggingFaceClient.ParseHit(JsonDocument.Parse(json).RootElement)!;
+        // The metadata (1.86B) disagrees with the name (27B) by far more than a factor of two: it is a helper file's.
+        Assert.Equal(27_000_000_000L, hit.Parameters);
+        var supported = hit.Variants.Where(v => v.Supported).Select(v => v.Quantization).ToList();
+        Assert.Equal(["IQ2_M", "Q4_K_P", "Q8_K_P"], supported);
+        Assert.All(hit.Variants.Where(v => !v.Supported), v => Assert.True(HuggingFaceClient.IsAuxiliary(v.Path), v.Path));
+        Assert.Equal(ServiceMessages.ChatDownloadAuxiliaryUnsupported, HuggingFaceClient.FileProblem("Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-FastMTP-32K.gguf"));
+        Assert.Equal(ServiceMessages.ChatDownloadAuxiliaryUnsupported, HuggingFaceClient.FileProblem("Qwen3-0.6B-draft-Q8_0.gguf"));
+        Assert.Equal(ServiceMessages.ChatDownloadProjectorUnsupported, HuggingFaceClient.FileProblem("mmproj-Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-BF16.gguf"));
+        // The repository name contains "MTP", the main files do not: they stay downloadable.
+        Assert.Null(HuggingFaceClient.FileProblem("Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ2_M.gguf"));
+        // IQ2_M of a 27B model is about 9 GB (not the 0.6 GB the draft's parameter count gave).
+        Assert.InRange(HuggingFaceClient.EstimateFileBytes(hit.Parameters, "IQ2_M")!.Value, 8_500_000_000L, 10_500_000_000L);
+        Assert.NotNull(HuggingFaceClient.BitsPerWeight("Q4_K_P"));
+
+        // Real file sizes win once the repository's files are known; metadata that agrees with them is kept.
+        HfModelFile File(string path, long size) => new(path, size, new string('a', 64), HuggingFaceClient.Quantization(path), HuggingFaceClient.FileProblem(path) is null, null);
+        var files = new[]
+        {
+            File("Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-FastMTP-32K.gguf", 903_453_952), File("Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ2_M.gguf", 10_319_906_944),
+            File("Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q8_K_P.gguf", 31_457_990_784),
+        };
+        Assert.InRange(HuggingFaceClient.ParametersFromFiles(files)!.Value, 25_000_000_000L, 31_000_000_000L);
+        Assert.Equal(4_022_468_096L, HuggingFaceClient.ReconcileParameters(4_022_468_096L, 4_000_000_000L));
+        Assert.Equal(4_000_000_000L, HuggingFaceClient.ReconcileParameters(null, 4_000_000_000L));
+        Assert.Equal(1_863_907_840L, HuggingFaceClient.ReconcileParameters(1_863_907_840L, null));
+    }
+
+    [Fact]
+    public void Tokens_per_second_include_the_thinking_time_of_a_reasoning_answer()
+    {
+        // 200 tokens (thinking + answer), thinking from 1.0 s to 9.0 s, the answer from 9.0 s to 10.0 s: 200 tokens in 9 s, not in 1 s.
+        var thought = new ChatMessageView { Id = 1, Role = ChatRoles.Assistant, Content = "85 minutes.", Status = ChatMessageStatus.Complete,
+            CompletionTokens = 200, DurationMs = 10_000, FirstTokenMs = 9_000, ReasoningMs = 8_000 };
+        Assert.Equal(200 / 9.0, thought.TokensPerSecond, 3);
+        Assert.Equal(200.0, (thought with { ReasoningMs = 0 }).TokensPerSecond, 3);
+    }
 
     [Fact]
     public void Model_cards_are_reduced_to_safe_markdown()

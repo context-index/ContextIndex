@@ -66,6 +66,7 @@ public sealed class ChatService(
         var warnings = new List<string>();
         var models = new List<ChatModelOption>();
         string? preferred = null;
+        bool? lastShowReasoning = null;
         if (options.Allowed && settings.Enabled)
         {
             foreach (var backend in runtime.Backends)
@@ -82,6 +83,7 @@ public sealed class ChatService(
                     models.FirstOrDefault(m => m.Ref == settings.DefaultModel)?.Message ?? ServiceMessages.Format(ServiceMessages.ChatModelNotInstalled, settings.DefaultModel)));
             var user = await db.ChatUserSettings.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == userId, cancellationToken);
             if (user?.LastModel is { } last && settings.IsActive(last) && models.Any(m => m.Ref == last && m.Available)) preferred = last;
+            lastShowReasoning = user?.LastShowReasoning;
         }
         else warnings.Add(options.Allowed ? ServiceMessages.ChatDisabled : ServiceMessages.ChatDisabledByConfiguration);
         var web = WebSearchAvailable(settings);
@@ -94,7 +96,7 @@ public sealed class ChatService(
             WebSearchHost = web && Uri.TryCreate(settings.WebSearch.Endpoint, UriKind.Absolute, out var endpoint) ? endpoint.Authority : null,
             PreferredModel = preferred, Limits = settings.Limits,
             ConversationMemoryAllowed = settings.ConversationMemoryAllowed, UserMemoryAllowed = settings.UserMemoryAllowed,
-            DefaultShowReasoning = settings.DefaultShowReasoning,
+            DefaultShowReasoning = settings.DefaultShowReasoning, PreferredShowReasoning = lastShowReasoning ?? settings.DefaultShowReasoning,
             WebSearchCanBeEnabled = !web && options.WebSearchAllowed && webSearch is not null,
             ProjectTools = settings.ProjectTools && tools is not null,
         };
@@ -159,15 +161,20 @@ public sealed class ChatService(
         var web = request.WebSearch ?? (WebSearchAvailable(settings) && settings.DefaultWebSearch);
         if (web && !WebSearchAvailable(settings)) throw ValidationException.For("WebSearch", ServiceMessages.ChatWebSearchDisabled);
         var title = string.IsNullOrWhiteSpace(request.Title) ? "" : ValidateTitle(request.Title);
+        // "Think": the user's last choice, else the administrator's default.
+        var user = await UserSettingsAsync(userId, cancellationToken);
+        var preferredReasoning = user.LastShowReasoning ?? settings.DefaultShowReasoning;
         var conversation = new ChatConversation
         {
             UserId = userId, Title = title, Model = NullIfEmpty(request.Model), ScopeMode = mode, ProjectIdsJson = JsonSerializer.Serialize(projects, Json),
             OptionsJson = request.Options is null ? null : JsonSerializer.Serialize(Clamp(request.Options, settings), Json),
             ProjectSearch = request.ProjectSearch ?? (mode != ChatScopeModes.All || settings.DefaultProjectSearch), WebSearch = web,
-            ShowReasoning = request.ShowReasoning ?? settings.DefaultShowReasoning,
+            ShowReasoning = request.ShowReasoning ?? preferredReasoning,
         };
         db.ChatConversations.Add(conversation);
         if (request.Model is not null) await RememberModelAsync(userId, conversation.Model, cancellationToken);
+        // A choice that differs from the preselection was made by the user (Think switched before the first question): remember it.
+        if (request.ShowReasoning is { } chosen && chosen != preferredReasoning) RememberShowReasoning(user, chosen);
         await db.SaveChangesAsync(cancellationToken);
         return await GetAsync(scope, conversation.Id, cancellationToken);
     }
@@ -211,7 +218,12 @@ public sealed class ChatService(
             conversation.WebSearch = web;
         }
         if (request.Options is not null) conversation.OptionsJson = JsonSerializer.Serialize(Clamp(request.Options, settings), Json);
-        if (request.ShowReasoning is { } showReasoning) conversation.ShowReasoning = showReasoning;
+        if (request.ShowReasoning is { } showReasoning && showReasoning != conversation.ShowReasoning)
+        {
+            conversation.ShowReasoning = showReasoning;
+            // New conversations start with the user's last "Think" choice.
+            RememberShowReasoning(await UserSettingsAsync(conversation.UserId, cancellationToken), showReasoning);
+        }
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return await GetAsync(scope, id, cancellationToken);
@@ -378,6 +390,12 @@ public sealed class ChatService(
     {
         var user = await UserSettingsAsync(userId, cancellationToken);
         user.LastModel = model;
+        user.UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    private static void RememberShowReasoning(ChatUserSettings user, bool showReasoning)
+    {
+        user.LastShowReasoning = showReasoning;
         user.UpdatedAt = DateTimeOffset.UtcNow;
     }
 

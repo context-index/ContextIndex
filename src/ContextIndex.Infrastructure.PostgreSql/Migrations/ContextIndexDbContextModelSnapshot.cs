@@ -1281,6 +1281,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<bool?>("LastShowReasoning")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Memory")
                         .HasColumnType("text");
 
