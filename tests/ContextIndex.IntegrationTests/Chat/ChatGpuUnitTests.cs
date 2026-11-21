@@ -54,6 +54,8 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
     public bool? InitializedWithVulkan { get; private set; }
     public IReadOnlyList<int> Visible { get; private set; } = [];
     public List<LlamaLoadOptions> Loads { get; } = [];
+    /// <summary>The options of every generation (CPU or GPU, threads), in order.</summary>
+    public List<LlamaGenerateOptions> Generations { get; } = [];
     public Func<LlamaLoadOptions, Exception?> LoadFailure { get; set; } = _ => null;
     /// <summary>(token index, on the GPU) → exception to throw instead of the token.</summary>
     public Func<int, bool, Exception?> TokenFailure { get; set; } = (_, _) => null;
@@ -129,6 +131,7 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             ObjectDisposedException.ThrowIf(Disposed, this);
+            lock (runtime.Generations) runtime.Generations.Add(generate);
             stats.PromptTokens = CountTokens(prompt);
             for (var i = 0; i < Math.Min(10, request.MaxOutputTokens); i++)
             {
