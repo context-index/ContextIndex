@@ -49,6 +49,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     private readonly GenerationCache<IReadOnlySet<string>> allowedHashes = new(capacity: 64);
     private readonly ConcurrentDictionary<string, CachedStatistics> statistics = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim statisticsGate = new(1, 1);
+    private readonly ConcurrentDictionary<string, CachedCount> pendingCounts = new(StringComparer.Ordinal);
     private readonly StrongBox<long> writeCounter;
     private int statisticsComputations;
 
@@ -114,6 +115,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
     {
         vectors.Invalidate();
         statistics.Clear();
+        pendingCounts.Clear();
         using (var connection = new SqliteConnection(connectionString)) SqliteConnection.ClearPool(connection);
         return ValueTask.CompletedTask;
     }
@@ -383,15 +385,31 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore
         return rows.Select(r => new EmbeddingWorkItem(r.TextHash, EmbeddingText.Compose(r.Title, r.HeadingPath, r.Text))).ToList();
     }
 
+    /// <remarks>
+    /// The project page and the model administration ask for one count per model on every load (each visits every chunk of
+    /// the projects: ≈0.1 s per model on 100 000 chunks); counts are cached like the statistics until the next write.
+    /// </remarks>
     public async Task<long> CountPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        return await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
+        await using var tx = connection.BeginTransaction(deferred: true);
+        var version = await ReadStatisticsVersionAsync(connection, tx, cancellationToken);
+        var key = modelKey + "\n" + string.Join("\n", projectIds.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        if (pendingCounts.TryGetValue(key, out var cached) && cached.Version == version
+            && Environment.TickCount64 - cached.ComputedAt <= (long)StatisticsMaxAge.TotalMilliseconds)
+            return cached.Count;
+        var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
             SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
             WHERE c.project_id IN @projectIds
               AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
-            """, new { modelKey, projectIds }, cancellationToken: cancellationToken));
+            """, new { modelKey, projectIds }, tx, cancellationToken: cancellationToken));
+        await tx.CommitAsync(cancellationToken);
+        if (pendingCounts.Count >= 256) pendingCounts.Clear();
+        pendingCounts[key] = new CachedCount(version, Environment.TickCount64, count);
+        return count;
     }
+
+    private sealed record CachedCount(StatisticsVersion Version, long ComputedAt, long Count);
 
     public async Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> items, CancellationToken cancellationToken)
     {
