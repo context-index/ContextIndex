@@ -29,7 +29,7 @@
                                 <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
                             }
                         </div>
-                        @if (active || Message.ProjectData.Count == 1)
+                        @if (active)
                         {
                             <CodeBlock Code="@data.Text" Copy="true" Wrap="true" MaxHeight="360px" AriaLabel="@data.Id" TestId="chat-evidence-text" />
                         }

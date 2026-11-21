@@ -645,11 +645,12 @@ public sealed class ChatService(
             if (toolRoundsExhausted) warnings.Add(ServiceMessages.ChatToolRoundsExhausted);
             var check = CitationValidator.Validate(content, evidence, webSources, memory, projectData);
             if (check.Invalid.Count > 0) warnings.Add(ServiceMessages.Format(ServiceMessages.ChatInvalidCitationsWarning, string.Join(", ", check.Invalid)));
-            if (failure is null && content.Length > 0 && anySources && check.Valid.Count == 0 && !check.WebCited.Any(id => id[0] is 'W' or 'D'))
+            var attribution = AnswerAttribution.Analyze(content, evidence, webSources, projectSearch, web, noProjectEvidence, web && webSources.Count == 0, memory, projectData);
+            // An answer based on project data (cited or by its numbers) is not "without sources".
+            if (failure is null && content.Length > 0 && anySources && check.Valid.Count == 0 && !check.WebCited.Any(id => id[0] is 'W' or 'D') && !attribution.ProjectData)
                 warnings.Add(ServiceMessages.ChatNoCitationsWarning);
             if (failure is null && stats.CompletionTokens >= effective.MaxOutputTokens!.Value + reasoningTokens) warnings.Add(ServiceMessages.ChatAnswerTruncated);
             if (check.UnknownFiles.Count > 0) warnings.Add(ServiceMessages.Format(ServiceMessages.ChatUnknownFilesWarning, string.Join(", ", check.UnknownFiles)));
-            var attribution = AnswerAttribution.Analyze(content, evidence, webSources, projectSearch, web, noProjectEvidence, web && webSources.Count == 0, memory, projectData);
             string status;
             string? error = null;
             string? code = null;
