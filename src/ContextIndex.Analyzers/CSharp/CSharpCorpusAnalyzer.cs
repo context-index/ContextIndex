@@ -247,28 +247,10 @@ public sealed class CSharpCorpusAnalyzer : IIncrementalCorpusAnalyzer
         return CSharpCompilation.Create("ContextIndex.AnalyzedCorpus", allTrees, CSharpMetadataReferences.References, options);
     }
 
-    /// <summary>Runs work items in parallel; per-item cancellation is swallowed and rethrown once by the caller.</summary>
-    internal static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body)
-    {
-        // Analysis is background indexing work: it uses the share of the processors the indexing CPU budget allows.
-        var options = new ParallelOptions { MaxDegreeOfParallelism = ContextIndex.Core.Indexing.IndexingCpuBudget.MaxThreads, CancellationToken = cancellationToken };
-        try
-        {
-            Parallel.For(0, count, options, i =>
-            {
-                if (cancellationToken.IsCancellationRequested) return;
-                try
-                {
-                    body(i);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                }
-            });
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-        }
-        cancellationToken.ThrowIfCancellationRequested();
-    }
+    /// <summary>
+    /// Runs work items in parallel within the indexing CPU budget (shared with every other indexing run and the embedding
+    /// workers; dedicated below-normal-priority threads, not the thread pool). Cancellation is rethrown once.
+    /// </summary>
+    internal static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body) =>
+        ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(count, body, cancellationToken, "ContextIndex C# analysis");
 }

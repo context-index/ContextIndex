@@ -86,7 +86,9 @@ public sealed class IndexingPipeline(
 
             state.Report("linking", null, null);
             var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            var link = await linker.LinkProjectAsync(project.Id, changedDocuments, run.FullRebuild, cancellationToken);
+            LinkResult link;
+            using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
+                link = await linker.LinkProjectAsync(project.Id, changedDocuments, run.FullRebuild, cancellationToken);
             state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
             logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
                 project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
@@ -212,6 +214,9 @@ public sealed class IndexingPipeline(
                 var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => connector.ReadAsync(folder, entry, ct), settings.MaxRetryAttempts, cancellationToken);
                 state.Read += System.Diagnostics.Stopwatch.GetElapsedTime(readStarted);
                 state.BytesRead += bytes?.Length ?? 0;
+                // Decoding, analysis, chunking and the store are CPU work: one slot of the process-wide indexing CPU budget
+                // (shared with the other runs and the embedding workers) per file.
+                using var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken);
                 if (bytes is null)
                 {
                     run.FilesFailed++;

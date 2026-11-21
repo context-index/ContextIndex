@@ -157,8 +157,8 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         // Passages (indexing) share the process-wide indexing CPU budget; queries (search, chat) are interactive and unlimited.
         var passage = purpose == EmbeddingPurpose.Passage;
         var workers = passage ? Math.Min(parallelism, IndexingCpuBudget.MaxThreads) : parallelism;
-        var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = workers };
-        RunParallel(() => Parallel.For(0, inputs.Count, parallelOptions, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
+        if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer", workers);
+        else RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         // Longest texts first, so that the last texts of a call are short and all workers finish at about the same time.
         var order = Enumerable.Range(0, inputs.Count).OrderByDescending(i => encoded[i].Length).ToArray();
         var next = -1;
@@ -246,7 +246,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
     /// </summary>
     internal static void RunWorkers(int count, bool lowPriority, Action worker)
     {
-        if (!lowPriority || count <= 1)
+        if (!lowPriority)
         {
             RunParallel(() => Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, count) }, _ => worker()));
             return;
@@ -263,17 +263,11 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
             {
                 IsBackground = true, Name = "ContextIndex embedding worker",
             };
-            TrySetBelowNormal(threads[i]);
+            IndexingCpuBudget.TrySetBelowNormal(threads[i]);
             threads[i].Start();
         }
         foreach (var thread in threads) thread.Join();
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-    }
-
-    private static void TrySetBelowNormal(Thread thread)
-    {
-        try { thread.Priority = ThreadPriority.BelowNormal; }
-        catch (Exception ex) when (ex is ThreadStateException or PlatformNotSupportedException or System.Security.SecurityException) { }
     }
 
     /// <summary>Surfaces the first failure of a parallel loop as itself (callers report its message).</summary>

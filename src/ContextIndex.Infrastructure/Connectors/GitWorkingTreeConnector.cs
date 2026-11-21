@@ -54,8 +54,8 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         }
         // Detecting uncommitted changes hashes every tracked file: parallel I/O and hashing, results in candidate order.
         var found = new SourceEntry?[candidates.Count];
-        var parallel = new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Math.Clamp(ContextIndex.Core.Indexing.IndexingCpuBudget.MaxThreads, 1, 8) };
-        Parallel.For(0, candidates.Count, parallel, i =>
+        // Within the indexing CPU budget (at most 8 threads: the work is mostly file-system I/O).
+        ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(candidates.Count, i =>
         {
             var (relative, full) = candidates[i];
             var info = new FileInfo(full);
@@ -65,7 +65,7 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
             // Token covers both the committed blob and the working-tree file state.
             var token = tracked.TryGetValue(relative, out var blob) ? $"wt:{blob}:{info.Length}:{modified.UtcTicks}" : null;
             found[i] = new SourceEntry(relative, info.Length, modified, token, blob is null || status.IsModified(state, relative, info));
-        });
+        }, cancellationToken, "ContextIndex working-tree scan", maxWorkers: 8);
         var entries = found.OfType<SourceEntry>().ToList();
         var hasChanges = entries.Any(e => e.Uncommitted);
         return new SourceSnapshot(revision with { HasUncommittedChanges = hasChanges }, entries, warnings);
