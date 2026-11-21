@@ -103,10 +103,14 @@ public sealed class RequestTelemetry(MonitoringOptions options, IMonitoringSetti
     /// <summary>Observations merged into "(other)" because of the per-minute series limit (since start).</summary>
     public long Collapsed => Interlocked.Read(ref dropped);
 
+    /// <summary>The clock of the minute buckets: the system clock. Tests pin it so that observations recorded around a minute boundary
+    /// land in one known bucket.</summary>
+    internal Func<DateTimeOffset> UtcNow { get; set; } = static () => DateTimeOffset.UtcNow;
+
     public void Record(in RequestObservation observation)
     {
         if (!Enabled) return;
-        var minute = Resolution.Floor(DateTimeOffset.UtcNow, Resolution.Minute);
+        var minute = Resolution.Floor(UtcNow(), Resolution.Minute);
         var key = new RequestKey(Limit(observation.Channel, 16)!, Limit(observation.Transport, 16) ?? "http", Limit(observation.Operation, 128)!,
             observation.StatusCode, Limit(observation.ProjectId, 63), Limit(observation.UserId, 450), Limit(observation.ApiKeyId, 64),
             Limit(observation.ClientId, 128), Limit(observation.ClientLabel, 64), Limit(observation.AuthMethod, 16));
@@ -160,7 +164,7 @@ public sealed class RequestTelemetry(MonitoringOptions options, IMonitoringSetti
             taken = pending;
             pending = [];
             // Keep the series count of the current minute so the limit holds across flushes.
-            var current = Resolution.Floor(DateTimeOffset.UtcNow, Resolution.Minute);
+            var current = Resolution.Floor(UtcNow(), Resolution.Minute);
             foreach (var minute in seriesPerMinute.Keys.Where(m => m < current).ToList()) seriesPerMinute.Remove(minute);
         }
         return taken.Select(p => (p.Key.Minute, p.Key.Key, p.Value)).ToList();
