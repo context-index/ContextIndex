@@ -355,6 +355,74 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
     }
 
     [Fact]
+    public async Task Diagnostics_package_as_html_and_pdf_has_the_same_content_and_redaction_as_the_zip()
+    {
+        var run = await fixture.LastRunAsync("alpha");
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        await fixture.AddDiagnosticAsync(run, DiagnosticSeverity.Error, "parse", "guide.md", $"Broken table in {Path.Combine(fixture.Root, "sources", "alpha", "guide.md")} (cache {Path.Combine(home, ".cache", "x")})");
+        var admin = await fixture.AdminAsync();
+        var ct = TestContext.Current.CancellationToken;
+        var secrets = new[] { fixture.Root, fixture.DataDirectory, home + Path.DirectorySeparatorChar, fixture.AdminKey, fixture.ReaderKey, "Data Source=", "Password=" };
+
+        var zipResponse = await admin.GetAsync("/api/v1/admin/monitoring/diagnostics-package?format=zip", ct);
+        Assert.Equal("application/zip", zipResponse.Content.Headers.ContentType?.MediaType);
+        using var zip = new ZipArchive(await zipResponse.Content.ReadAsStreamAsync(ct), ZipArchiveMode.Read);
+        var zipText = new StringBuilder();
+        foreach (var entry in zip.Entries)
+        {
+            using var reader = new StreamReader(entry.Open());
+            zipText.Append(Unescape(await reader.ReadToEndAsync(ct)));
+        }
+
+        var htmlResponse = await admin.GetAsync("/api/v1/admin/monitoring/diagnostics-package?format=html", ct);
+        Assert.Equal("text/html", htmlResponse.Content.Headers.ContentType?.MediaType);
+        Assert.EndsWith(".html", htmlResponse.Content.Headers.ContentDisposition?.FileName?.Trim('"'), StringComparison.Ordinal);
+        var html = System.Net.WebUtility.HtmlDecode(await htmlResponse.Content.ReadAsStringAsync(ct));
+
+        var pdfResponse = await admin.GetAsync("/api/v1/admin/monitoring/diagnostics-package?format=pdf", ct);
+        Assert.True(pdfResponse.IsSuccessStatusCode, await pdfResponse.Content.ReadAsStringAsync(ct));
+        Assert.Equal("application/pdf", pdfResponse.Content.Headers.ContentType?.MediaType);
+        var pdfBytes = await pdfResponse.Content.ReadAsByteArrayAsync(ct);
+        Assert.Equal("%PDF", Encoding.ASCII.GetString(pdfBytes, 0, 4));
+        var pdf = Reports.PdfText.Extract(pdfBytes).Replace("- ", "-", StringComparison.Ordinal);
+
+        foreach (var (format, text) in new[] { ("zip", zipText.ToString()), ("html", html), ("pdf", pdf) })
+        {
+            foreach (var secret in secrets) Assert.False(text.Contains(secret, StringComparison.OrdinalIgnoreCase), $"{format} contains '{secret}'");
+            // The same redaction placeholder in every format.
+            Assert.True(text.Contains("<alpha/src>", StringComparison.Ordinal), $"{format} lacks the redacted path");
+        }
+        // The same facts: the version, the providers and the sections of the report.
+        var version = System.Text.Json.JsonDocument.Parse(zip.GetEntry("diagnostics.json")!.Open()).RootElement.GetProperty("version").GetString()!;
+        Assert.Contains(version, html, StringComparison.Ordinal);
+        Assert.Contains(version, pdf, StringComparison.Ordinal);
+        foreach (var heading in new[] { "System", "Configuration", "Database and storage", "Indexing", "Alerts", "Resources", "AI runtime and GPU", "Plugins", "Recent errors" })
+        {
+            Assert.Contains(heading, html, StringComparison.Ordinal);
+            Assert.Contains(heading, pdf, StringComparison.Ordinal);
+        }
+        Assert.Contains("aiRuntime", zipText.ToString(), StringComparison.Ordinal);
+        Assert.Contains("resourceSummary", zipText.ToString(), StringComparison.Ordinal);
+        // Self-contained: inline CSS, no scripts, no external requests.
+        var raw = await htmlResponse.Content.ReadAsStringAsync(ct);
+        Assert.DoesNotContain("<script", raw, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotMatch(@"(src|href)\s*=\s*""(https?:)?//", raw);
+        Assert.DoesNotContain("<link", raw, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("<style>", raw, StringComparison.Ordinal);
+
+        // In the administrator's UI language: Arabic is right to left, in HTML and in the PDF (shaped Arabic text).
+        var arabicHtml = await admin.GetStringAsync("/api/v1/admin/monitoring/diagnostics-package?format=html&culture=ar&ui-culture=ar", ct);
+        Assert.Contains("dir=\"rtl\"", arabicHtml, StringComparison.Ordinal);
+        Assert.Contains("lang=\"ar\"", arabicHtml, StringComparison.Ordinal);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode("تقرير تشخيص ContextIndex"), arabicHtml, StringComparison.Ordinal);
+        var arabicPdf = await admin.GetByteArrayAsync("/api/v1/admin/monitoring/diagnostics-package?format=pdf&culture=ar&ui-culture=ar", ct);
+        Assert.Equal("%PDF", Encoding.ASCII.GetString(arabicPdf, 0, 4));
+        var germanHtml = await admin.GetStringAsync("/api/v1/admin/monitoring/diagnostics-package?format=html&culture=de&ui-culture=de", ct);
+        Assert.Contains("Datenbank und Speicher", germanHtml, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/v1/admin/monitoring/diagnostics-package?format=docx", ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Dashboard_resources_quality_models_and_budgets_answer()
     {
         var admin = await fixture.AdminAsync();

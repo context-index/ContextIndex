@@ -180,7 +180,7 @@ public sealed class TimeRangeAndCsvTests
         Assert.Throws<ArgumentException>(() => TimeRange.Parse("2y"));
         var now = DateTimeOffset.UtcNow;
         Assert.Throws<ArgumentException>(() => TimeRange.Parse(null, now, now.AddHours(-1)));
-        Assert.Throws<ArgumentException>(() => TimeRange.Parse(null, now.AddDays(-500), now));
+        Assert.Throws<ArgumentException>(() => TimeRange.Parse(null, now.AddDays(-4000), now));
     }
 
     [Fact]

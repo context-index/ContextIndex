@@ -203,6 +203,10 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             // Search latency histogram: GROUP BY DurationMs in index order (no sort of the period's searches; SQLite has no hash
             // aggregation). Also serves searches per day and the search-quality page (Operation = 'search').
             e.HasIndex(u => new { u.Operation, u.DurationMs, u.Timestamp, u.ProjectId, u.UserId }).HasDatabaseName("IX_ci_usage_events_operation_duration");
+            // Search quality over long ranges (SearchQualityService): searches of a period with every column its GROUP BY queries read,
+            // so a year of searches is aggregated from the index alone.
+            e.HasIndex(u => new { u.Operation, u.Timestamp, u.Channel, u.Mode, u.Success, u.ResultCount, u.LowConfidence, u.Degraded, u.DurationMs })
+                .HasDatabaseName("IX_ci_usage_events_search_quality");
         });
         builder.Entity<MetricSample>(e =>
         {

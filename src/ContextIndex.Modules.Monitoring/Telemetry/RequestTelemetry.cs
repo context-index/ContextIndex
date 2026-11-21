@@ -192,11 +192,18 @@ public sealed class RequestTelemetry(MonitoringOptions options, IMonitoringSetti
     private static string? Limit(string? value, int max) => value is null ? null : value.Length <= max ? value : value[..max];
 }
 
-/// <summary>In-memory aggregation of resource metric samples into one-minute buckets (persisted by <see cref="TelemetryFlushService"/>).</summary>
+/// <summary>
+/// In-memory aggregation of resource metric samples into one-minute buckets (persisted by <see cref="TelemetryFlushService"/>),
+/// plus the individual samples of the last <see cref="RawWindow"/> (compact: a time and a value per metric and sample, about
+/// 1.5 MB at one sample per second) for the raw resolution of short history ranges. Raw samples are never stored.
+/// </summary>
 public sealed class MetricAggregator
 {
+    /// <summary>How long individual samples are kept in memory.</summary>
+    public static readonly TimeSpan RawWindow = TimeSpan.FromHours(1);
     private readonly Lock gate = new();
     private Dictionary<(DateTimeOffset Minute, string Metric), MetricAccumulator> pending = [];
+    private readonly Dictionary<string, Queue<(DateTimeOffset Time, double Value)>> raw = new(StringComparer.Ordinal);
 
     public void Add(string metric, double? value, DateTimeOffset timestamp)
     {
@@ -206,7 +213,28 @@ public sealed class MetricAggregator
         {
             if (!pending.TryGetValue((minute, metric), out var accumulator)) pending[(minute, metric)] = accumulator = new MetricAccumulator { Min = v, Max = v };
             accumulator.Add(v);
+            if (!raw.TryGetValue(metric, out var samples)) raw[metric] = samples = new Queue<(DateTimeOffset, double)>();
+            samples.Enqueue((timestamp.ToUniversalTime(), v));
+            var oldest = timestamp - RawWindow;
+            while (samples.Count > 0 && samples.Peek().Time < oldest) samples.Dequeue();
         }
+    }
+
+    /// <summary>The oldest raw sample still in memory (null when there is none).</summary>
+    public DateTimeOffset? OldestRaw
+    {
+        get
+        {
+            lock (gate)
+                return raw.Values.Where(q => q.Count > 0).Select(q => (DateTimeOffset?)q.Peek().Time).Min();
+        }
+    }
+
+    /// <summary>Raw samples of <paramref name="metric"/> in [<paramref name="from"/>, <paramref name="to"/>), oldest first.</summary>
+    public IReadOnlyList<(DateTimeOffset Time, double Value)> Raw(string metric, DateTimeOffset from, DateTimeOffset to)
+    {
+        lock (gate)
+            return raw.TryGetValue(metric, out var samples) ? samples.Where(s => s.Time >= from && s.Time < to).ToList() : [];
     }
 
     internal List<(DateTimeOffset Minute, string Metric, MetricAccumulator Value)> Drain()

@@ -9,7 +9,7 @@
                           data-testid="network-unit" />
     </Actions>
     <ChildContent>
-        <LineChart Title="@L["MonNetworkChart"]" Height="140" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonNetworkChart"]" Height="140" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.NetworkRate(v, View.Bits)" EmptyText="@MonitorText.Reason(L, View.Unavailable(MetricGroups.Network) ?? UnavailableReasons.Warmup)"
                    TestId="network-chart"
                    Series="@([View.Series(L["MonReceived"], s => s.NetworkReceiveBytesPerSecond, ResourceMetrics.NetworkReceiveBytesPerSecond), View.Series(L["MonSent"], s => s.NetworkSendBytesPerSecond, ResourceMetrics.NetworkSendBytesPerSecond)])" />

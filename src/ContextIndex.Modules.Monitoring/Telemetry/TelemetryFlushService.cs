@@ -23,8 +23,9 @@ public sealed class MonitoringInstance(string name)
 }
 
 /// <summary>
-/// Persists aggregated request and resource buckets every 30 seconds (and on shutdown): minute rows plus hourly rollups,
-/// merged into existing rows of the same bucket. Batching keeps metrics off the request path.
+/// Persists aggregated request and resource buckets every 30 seconds (and on shutdown): minute rows plus hourly and daily
+/// rollups, merged into existing rows of the same bucket (count, sum, min, max and latency histograms merge exactly).
+/// Batching keeps metrics off the request path. Percentiles of resource rollups are added by <see cref="Analytics.MetricRollupService"/>.
 /// </summary>
 public sealed class TelemetryFlushService(
     RequestTelemetry requests,
@@ -79,10 +80,11 @@ public sealed class TelemetryFlushService(
             {
                 using var scope = scopeFactory.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<IMonitoringDb>();
-                await UpsertRequestsAsync(db, drainedRequests, Resolution.Minute, cancellationToken);
-                await UpsertRequestsAsync(db, drainedRequests, Resolution.Hour, cancellationToken);
-                await UpsertMetricsAsync(db, drainedMetrics, Resolution.Minute, cancellationToken);
-                await UpsertMetricsAsync(db, drainedMetrics, Resolution.Hour, cancellationToken);
+                foreach (var tier in Resolution.StoredTiers)
+                {
+                    await UpsertRequestsAsync(db, drainedRequests, tier, cancellationToken);
+                    await UpsertMetricsAsync(db, drainedMetrics, tier, cancellationToken);
+                }
                 await db.SaveChangesAsync(cancellationToken);
             }
             catch (Exception) when (!cancellationToken.IsCancellationRequested)
@@ -95,6 +97,17 @@ public sealed class TelemetryFlushService(
         {
             flushGate.Release();
         }
+    }
+
+    /// <summary>
+    /// Runs <paramref name="work"/> while no flush writes (the rollup job rebuilds daily rows from the hourly rows without
+    /// racing a concurrent merge into them).
+    /// </summary>
+    public async Task RunExclusiveAsync(Func<Task> work, CancellationToken cancellationToken)
+    {
+        await flushGate.WaitAsync(cancellationToken);
+        try { await work(); }
+        finally { flushGate.Release(); }
     }
 
     private async Task UpsertRequestsAsync(IMonitoringDb db, List<(DateTimeOffset Minute, RequestKey Key, RequestAccumulator Value)> items, int resolution,

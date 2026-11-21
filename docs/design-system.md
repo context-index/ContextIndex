@@ -82,8 +82,17 @@ Samples further apart than `MaxGap` are not connected, so missing data shows as 
 `visually-hidden` wrapper: tables ignore width and overflow and would otherwise widen the page on phones. `Fill` shades the
 area below each line, `Stacked` draws each series on top of the previous ones (parts of a whole, e.g. memory in use + cache)
 and `ShowTable` shows the data as a visible, scrollable table instead of the plot (the table alternative of the System
-monitor). `StackedBar` shows parts of a whole on one bar with a legend that repeats every part as text (tones 2 and 4 are
+monitor). `Resolution` names what one point is ("Hourly averages") below the plot and in the summary; hover columns (60 per
+chart, a native `<title>` each) show the values of their time slice with a point's minimum, maximum and 95th percentile when
+`ChartPoint` carries them; series above 1,200 points are thinned per pixel column (first, lowest, highest and last point kept).
+`StackedBar` shows parts of a whole on one bar with a legend that repeats every part as text (tones 2 and 4 are
 hatched, so colors are never the only cue).
+
+`TimeRangePicker` (Shared) is the time filter of every monitoring page: a `SegmentedControl` of presets (1 h … 1 year; presets
+longer than `MaxDays`, the retention of the page's data, are disabled with the reason as title; optionally *Live*) plus *Custom*,
+which opens two `datetime-local` fields (display time zone, limited to the retention) with *Apply*; an applied custom range is shown
+as a summary button that reopens the fields. Pages keep the `TimeRangeSelection` in the URL query (`QueryParameters`, read back with
+`FromQuery`) and navigate with `replace: true`. The picker wraps on phones and uses logical properties only (RTL).
 
 The monitoring UI's application components live in `Components/Shared`: `SystemIndicator` and `NotificationBell` (top bar),
 `RequestAnalyticsView` (totals, trends, status codes, slowest and top groups of request analytics), the System monitor panels

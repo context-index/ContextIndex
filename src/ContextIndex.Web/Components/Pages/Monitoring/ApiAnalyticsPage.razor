@@ -16,7 +16,7 @@
     <Card>
         <form class="ci-analytics-filters" role="search" aria-label="@L["AnalyticsFilters"]" data-testid="analytics-filters" @onsubmit="LoadAsync" @onsubmit:preventDefault>
             <div class="ci-analytics-range">
-                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.AnalyticsRanges(L)" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+                <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" MaxDays="settings.RequestDayRetentionDays" />
             </div>
             <Select TValue="string" Value="channel" ValueChanged="v => SetAsync(() => channel = v ?? RequestChannelApi)" Label="@L["Channel"]">
                 <SelectOption Value="@RequestChannelApi">@L["ChannelApi"]</SelectOption>
@@ -95,8 +95,31 @@
     private RequestAnalytics? analytics;
     private AnalyticsDirectory directory = AnalyticsDirectory.Empty;
     private MonitoringSettings settings = new();
-    private string range = "24h";
+    private TimeRangeSelection selection = new(DefaultRange);
     private string channel = RequestChannelApi;
+
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    private TimeRangeSelection FromUrl() =>
+        TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, TimeRangeSelection.Presets, settings.RequestDayRetentionDays);
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(value.QueryParameters), replace: true);
+        await LoadAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (analytics is null) return;
+        var wanted = FromUrl();
+        if (wanted == selection) return;
+        selection = wanted;
+        await LoadAsync();
+    }
     private string groupBy = "operation";
     private string? userId;
     private string? projectId;
@@ -115,12 +138,13 @@
             directory = await QueryAdminAsync((sp, scope, ct) => AnalyticsDirectory.LoadAsync(sp, scope, ct));
             settings = await QueryAdminAsync((sp, _, ct) => sp.Get<IMonitoringSettingsStore>().GetAsync(ct));
         });
+        selection = FromUrl();
         await LoadAsync();
     }
 
     private RequestQuery Query() => new()
     {
-        Channels = [channel], Range = range, GroupBy = groupBy, UserId = userId, ProjectId = projectId, ApiKeyId = apiKeyId, AuthMethod = authMethod,
+        Channels = [channel], Range = selection.Query.Range, From = selection.Query.From, To = selection.Query.To, GroupBy = groupBy, UserId = userId, ProjectId = projectId, ApiKeyId = apiKeyId, AuthMethod = authMethod,
         ClientId = Blank(clientId), Operation = Blank(operation), MaxGroups = 200,
     };
 
@@ -147,7 +171,8 @@
 
     private async Task ResetAsync()
     {
-        range = "24h";
+        selection = new TimeRangeSelection(DefaultRange);
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(selection.QueryParameters), replace: true);
         channel = RequestChannelApi;
         groupBy = "operation";
         userId = projectId = apiKeyId = authMethod = clientId = operation = null;
@@ -157,7 +182,8 @@
     private string ExportUrl(string format)
     {
         var q = Query();
-        var parameters = new List<string> { "format=" + format, "channel=" + channel, "range=" + range, "groupBy=" + groupBy };
+        var parameters = new List<string> { "format=" + format, "channel=" + channel, "groupBy=" + groupBy };
+        parameters.AddRange(MonitoringUi.RangeParameters(selection));
         void Add(string name, string? value)
         {
             if (!string.IsNullOrWhiteSpace(value)) parameters.Add(name + "=" + Uri.EscapeDataString(value));

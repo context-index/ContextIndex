@@ -329,13 +329,13 @@ public static class ChatEndpoints
             .WithSummary("Test the web search provider with the query \"test\" (the settings need not be saved): JSON format disabled, rate limited, unreachable or the number of results.")
             .Produces<WebSearchTestResult>();
 
-        admin.MapGet("/analytics", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model) =>
-                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, UserId = userId, Model = model }, http.RequestAborted)))
+        admin.MapGet("/analytics", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to) =>
+                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, From = from, To = to, UserId = userId, Model = model }, http.RequestAborted)))
             .WithSummary("Chat analytics of all users: totals, per user, per model and per day (no question or answer text).").Produces<ChatUsageReport>();
 
-        admin.MapGet("/analytics.csv", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model) =>
+        admin.MapGet("/analytics.csv", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to) =>
             {
-                var rows = await analytics.ExportAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, UserId = userId, Model = model }, http.RequestAborted);
+                var rows = await analytics.ExportAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, From = from, To = to, UserId = userId, Model = model }, http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(ChatAnalyticsService.ToCsv(rows)), "text/csv; charset=utf-8", "chat-usage.csv");
             })
             .WithSummary("Chat usage per day, user and model as CSV.").Produces<string>(StatusCodes.Status200OK, "text/csv");

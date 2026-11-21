@@ -35,7 +35,10 @@ public sealed class MonitorView
     public DateTimeOffset To => History?.To ?? Current.Timestamp;
 
     /// <summary>Samples further apart are not connected (a gap means missing samples, never interpolated).</summary>
-    public TimeSpan MaxGap => History is { } history ? MonitoringUi.GapFor(history.ResolutionMinutes) : TimeSpan.FromSeconds(Math.Max(3, IntervalSeconds * 3));
+    public TimeSpan MaxGap => History is { } history ? MonitoringUi.GapFor(history.ResolutionMinutes, IntervalSeconds) : TimeSpan.FromSeconds(Math.Max(3, IntervalSeconds * 3));
+
+    /// <summary>What one chart point is ("Hourly averages"; live: samples every n s), shown below every chart.</summary>
+    public string? ResolutionLabel { get; init; }
 
     /// <summary>A chart series: live samples through <paramref name="live"/>, or the stored bucket averages of <paramref name="metric"/>.</summary>
     public ChartSeries Series(string name, Func<ResourceSnapshot, double?> live, string? metric, Func<double, double>? scale = null)

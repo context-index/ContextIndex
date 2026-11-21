@@ -4276,4 +4276,127 @@
   <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>استراتيجية توزيع غير معروفة: اختر تلقائي أو استراتيجية من إضافة model-placement نشطة.</value></data>
   <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>إعدادات التوزيع غير صالحة: 16 قيمة كحد أقصى بطول يصل إلى 500 حرف ومفاتيح من a-z و0-9 و'.' و'_' و'-'.</value></data>
   <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>قيمة غير صالحة: {0}</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>سنة واحدة</value></data>
+  <data name="RangeCustom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="RangeCustomDescription" xml:space="preserve"><value>اختر البداية والنهاية (التاريخ والوقت)</value></data>
+  <data name="RangeEditCustom" xml:space="preserve"><value>تغيير النطاق المخصص ({0})</value></data>
+  <data name="RangeFrom" xml:space="preserve"><value>من</value></data>
+  <data name="RangeUntil" xml:space="preserve"><value>إلى</value></data>
+  <data name="RangeApply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>الأوقات بتوقيت {0}. حتى {1} يومًا إلى الوراء (مدة الاحتفاظ بهذه البيانات).</value></data>
+  <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>أطول من مدة الاحتفاظ البالغة {0} يومًا</value></data>
+  <data name="RangeErrorDate" xml:space="preserve"><value>أدخل التاريخ والوقت.</value></data>
+  <data name="RangeErrorOrder" xml:space="preserve"><value>يجب أن تكون النهاية بعد البداية.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>يمكن أن يكون النطاق {0} يومًا كحد أقصى.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>يُحتفظ بهذه البيانات لمدة {0} يومًا: اختر بداية لاحقة.</value></data>
+  <data name="RangeErrorFuture" xml:space="preserve"><value>لا يمكن أن تكون البداية في المستقبل.</value></data>
+  <data name="ResolutionRawSamples" xml:space="preserve"><value>عينات خام (كل {0} ث)</value></data>
+  <data name="ResolutionMinuteAverages" xml:space="preserve"><value>متوسطات الدقيقة</value></data>
+  <data name="ResolutionHourlyAverages" xml:space="preserve"><value>متوسطات الساعة</value></data>
+  <data name="ResolutionDailyAverages" xml:space="preserve"><value>متوسطات يومية</value></data>
+  <data name="ResolutionDailyTotals" xml:space="preserve"><value>مجاميع يومية</value></data>
+  <data name="ResolutionDay" xml:space="preserve"><value>يوم</value></data>
+  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · المثيل {3}</value></data>
+  <data name="ChartPointRange" xml:space="preserve"><value>الأدنى {0} · الأقصى {1}</value></data>
+  <data name="ChartPointP95" xml:space="preserve"><value>p95 {0}</value></data>
+  <data name="DiagnosticsOtherFormats" xml:space="preserve"><value>تنسيقات أخرى</value></data>
+  <data name="DiagnosticsZip" xml:space="preserve"><value>حزمة ZIP</value></data>
+  <data name="DiagnosticsZipHint" xml:space="preserve"><value>ملف diagnostics.json وملفات CSV للدعم</value></data>
+  <data name="DiagnosticsHtml" xml:space="preserve"><value>تقرير HTML</value></data>
+  <data name="DiagnosticsHtmlHint" xml:space="preserve"><value>صفحة واحدة مكتفية بذاتها لأي متصفح</value></data>
+  <data name="DiagnosticsPdf" xml:space="preserve"><value>تقرير PDF</value></data>
+  <data name="DiagnosticsPdfHint" xml:space="preserve"><value>التقرير نفسه للطباعة أو الإرفاق</value></data>
+  <data name="RetentionResourceHistory" xml:space="preserve"><value>سجل الموارد</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>تبقى العينات (كل ثانية افتراضيًا) في الذاكرة لمدة ساعة وتُخزَّن كدلاء دقائق؛ وتحتفظ التجميعات الساعية واليومية بالمتوسط والحد الأدنى والأقصى والمئين 95 لمدة أطول. تُقرأ النطاقات الطويلة من التجميعات.</value></data>
+  <data name="DayRollupRetention" xml:space="preserve"><value>تجميعات يومية</value></data>
+  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>تحليلات API وMCP</value></data>
+  <data name="RetentionRecords" xml:space="preserve"><value>السجلات</value></data>
+  <data name="DayRollupRetentionError" xml:space="preserve"><value>أدخل على الأقل مدة الاحتفاظ بالتجميعات الساعية وبحد أقصى 3650 يومًا.</value></data>
+  <data name="StorageEstimateTitle" xml:space="preserve"><value>التخزين المقدَّر</value></data>
+  <data name="StorageData" xml:space="preserve"><value>البيانات</value></data>
+  <data name="StorageRowsPerDay" xml:space="preserve"><value>صفوف يوميًا</value></data>
+  <data name="StorageKept" xml:space="preserve"><value>مدة الاحتفاظ</value></data>
+  <data name="StorageEstimated" xml:space="preserve"><value>الحجم المقدَّر</value></data>
+  <data name="StorageEditElsewhere" xml:space="preserve"><value>التغيير في إعداداته</value></data>
+  <data name="StorageKeptForever" xml:space="preserve"><value>حتى الحذف</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="StorageUnbounded" xml:space="preserve"><value>ينمو بلا حد</value></data>
+  <data name="StorageEstimateHint" xml:space="preserve"><value>{0} بمعدل نحو {1} صف يوميًا</value></data>
+  <data name="StorageTotal" xml:space="preserve"><value>الإجمالي نحو {0} ({1}). تشمل التقديرات الفهارس؛ بعد الحذف لا يصغر ملف قاعدة البيانات إلا عند ضغطه.</value></data>
+  <data name="StorageItem_resource_minute" xml:space="preserve"><value>سجل الموارد · دلاء الدقائق</value></data>
+  <data name="StorageItem_resource_hour" xml:space="preserve"><value>سجل الموارد · تجميعات ساعية</value></data>
+  <data name="StorageItem_resource_day" xml:space="preserve"><value>سجل الموارد · تجميعات يومية</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>تحليلات API وMCP · دلاء الدقائق</value></data>
+  <data name="StorageItem_requests_hour" xml:space="preserve"><value>تحليلات API وMCP · تجميعات ساعية</value></data>
+  <data name="StorageItem_requests_day" xml:space="preserve"><value>تحليلات API وMCP · تجميعات يومية</value></data>
+  <data name="StorageItem_usage" xml:space="preserve"><value>أحداث الاستخدام (عمليات البحث واستدعاءات API وMCP)</value></data>
+  <data name="StorageItem_indexRuns" xml:space="preserve"><value>عمليات الفهرسة مع تشخيصاتها</value></data>
+  <data name="StorageItem_notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="StorageItem_audit" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>سجلات استخدام دردشة الذكاء الاصطناعي</value></data>
+  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>محادثات الذكاء الاصطناعي</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>تمت إزالة {0} من دلاء الدقائق و{1} من التجميعات الساعية و{2} من اليومية و{3} من الإشعارات و{4} من عمليات الفهرسة؛ ومسح {5} من نصوص الاستعلام.</value></data>
+  <data name="DiagRptTitle" xml:space="preserve"><value>تقرير تشخيص ContextIndex</value></data>
+  <data name="DiagRptGenerated" xml:space="preserve"><value>أُنشئ في {0}</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>لا يحتوي على أسرار أو رموز مميزة أو سلاسل اتصال أو نقاط نهاية للتضمين أو محتويات مستندات أو نصوص استعلام. تُستبدل مسارات الخادم بعناصر نائبة مثل &lt;project/folder&gt; و&lt;data&gt; و&lt;home&gt; و&lt;path&gt;.</value></data>
+  <data name="DiagRptContents" xml:space="preserve"><value>المحتويات</value></data>
+  <data name="DiagRptSummary" xml:space="preserve"><value>الملخص</value></data>
+  <data name="DiagRptSystem" xml:space="preserve"><value>النظام</value></data>
+  <data name="DiagRptConfiguration" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="DiagRptDatabaseStorage" xml:space="preserve"><value>قاعدة البيانات والتخزين</value></data>
+  <data name="DiagRptIndexing" xml:space="preserve"><value>الفهرسة</value></data>
+  <data name="DiagRptAlerts" xml:space="preserve"><value>التنبيهات</value></data>
+  <data name="DiagRptResources" xml:space="preserve"><value>الموارد</value></data>
+  <data name="DiagRptAiRuntime" xml:space="preserve"><value>بيئة تشغيل الذكاء الاصطناعي ووحدة GPU</value></data>
+  <data name="DiagRptPlugins" xml:space="preserve"><value>المكونات الإضافية</value></data>
+  <data name="DiagRptRecentErrors" xml:space="preserve"><value>الأخطاء الأخيرة</value></data>
+  <data name="DiagRptVersion" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="DiagRptHost" xml:space="preserve"><value>المضيف</value></data>
+  <data name="DiagRptDeployment" xml:space="preserve"><value>وضع النشر</value></data>
+  <data name="DiagRptOperatingSystem" xml:space="preserve"><value>نظام التشغيل</value></data>
+  <data name="DiagRptArchitecture" xml:space="preserve"><value>البنية</value></data>
+  <data name="DiagRptRuntime" xml:space="preserve"><value>بيئة التشغيل</value></data>
+  <data name="DiagRptProcessors" xml:space="preserve"><value>المعالجات المنطقية</value></data>
+  <data name="DiagRptModules" xml:space="preserve"><value>الوحدات</value></data>
+  <data name="DiagRptFeatures" xml:space="preserve"><value>الميزات</value></data>
+  <data name="DiagRptFindings" xml:space="preserve"><value>ملاحظات الإعدادات</value></data>
+  <data name="DiagRptNoFindings" xml:space="preserve"><value>لم يُعثر على مشكلات في الإعدادات.</value></data>
+  <data name="DiagRptSystemSettings" xml:space="preserve"><value>إعدادات النظام</value></data>
+  <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>إعدادات المراقبة</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>ملفات التضمين</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>موفرو التضمين</value></data>
+  <data name="DiagRptDatabase" xml:space="preserve"><value>قاعدة البيانات</value></data>
+  <data name="DiagRptReachable" xml:space="preserve"><value>متاحة</value></data>
+  <data name="DiagRptDatabaseSize" xml:space="preserve"><value>حجم قاعدة البيانات</value></data>
+  <data name="DiagRptStorage" xml:space="preserve"><value>التخزين</value></data>
+  <data name="DiagRptDataVolume" xml:space="preserve"><value>وحدة تخزين البيانات (الحر / الإجمالي)</value></data>
+  <data name="DiagRptProjects" xml:space="preserve"><value>المشاريع</value></data>
+  <data name="DiagRptNoProjects" xml:space="preserve"><value>لا توجد مشاريع.</value></data>
+  <data name="DiagRptRecentRuns" xml:space="preserve"><value>عمليات الفهرسة الأخيرة</value></data>
+  <data name="DiagRptNoRuns" xml:space="preserve"><value>لا توجد عمليات فهرسة في آخر 30 يومًا.</value></data>
+  <data name="DiagRptOpenAlerts" xml:space="preserve"><value>التنبيهات المفتوحة</value></data>
+  <data name="DiagRptNoAlerts" xml:space="preserve"><value>لا توجد تنبيهات مفتوحة.</value></data>
+  <data name="DiagRptCurrent" xml:space="preserve"><value>القيم الحالية</value></data>
+  <data name="DiagRptChartsHint" xml:space="preserve"><value>متوسطات الساعة (الخط) والقيم القصوى (المنطقة المظللة) لآخر 7 أيام.</value></data>
+  <data name="DiagRptNoHistory" xml:space="preserve"><value>لم يُسجَّل سجل للموارد بعد.</value></data>
+  <data name="DiagRptGpus" xml:space="preserve"><value>وحدات GPU</value></data>
+  <data name="DiagRptNoGpus" xml:space="preserve"><value>لم يُبلَّغ عن أي وحدة GPU.</value></data>
+  <data name="DiagRptModels" xml:space="preserve"><value>النماذج</value></data>
+  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>غير متاح في هذا المضيف.</value></data>
+  <data name="DiagRptNoPlugins" xml:space="preserve"><value>لم يُعثر على مكونات إضافية.</value></data>
+  <data name="DiagRptNoErrors" xml:space="preserve"><value>لا توجد أخطاء حديثة.</value></data>
+  <data name="DiagRptErrorsShown" xml:space="preserve"><value>تُعرض أحدث {0} من أصل {1} خطأ؛ وتحتوي حزمة ZIP عليها جميعًا.</value></data>
+  <data name="DiagRptYes" xml:space="preserve"><value>نعم</value></data>
+  <data name="DiagRptNo" xml:space="preserve"><value>لا</value></data>
+  <data name="DiagRptName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="DiagRptValue" xml:space="preserve"><value>القيمة</value></data>
+  <data name="DiagRptCpu" xml:space="preserve"><value>المعالج (الحاسوب بأكمله)</value></data>
+  <data name="DiagRptProcessCpu" xml:space="preserve"><value>المعالج (ContextIndex)</value></data>
+  <data name="DiagRptMemory" xml:space="preserve"><value>الذاكرة المستخدمة</value></data>
+  <data name="DiagRptDiskActive" xml:space="preserve"><value>وقت نشاط القرص</value></data>
+  <data name="DiagRptGpu" xml:space="preserve"><value>وحدة GPU</value></data>
+  <data name="DiagRptTemperature" xml:space="preserve"><value>أكثر المستشعرات سخونة</value></data>
+  <data name="DiagRptAverage" xml:space="preserve"><value>المتوسط</value></data>
+  <data name="DiagRptMaximum" xml:space="preserve"><value>الحد الأقصى</value></data>
 </root>
