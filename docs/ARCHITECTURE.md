@@ -87,3 +87,10 @@ index in parallel (two runs by default).
 The web host runs the indexing coordinator (durable queue persisted as runs, coalescing, interval scheduler, debounced file-system
 watchers, startup recovery of interrupted runs), the usage-metrics flusher and daily retention maintenance. The CLI and stdio
 MCP server compose the same modules without background scheduling.
+
+The interactive UI (Blazor Server) never runs service work on a circuit's dispatcher, which handles the circuit's events, renders
+and navigations one at a time: Microsoft.Data.Sqlite and EF Core on SQLite run "async" commands synchronously, and ONNX loads and
+infers synchronously, so a slow query there would hold back every click of that user. Pages call services through
+`AppComponentBase.QueryAsync`/`ExecuteAsync` (per-user operation limit) or `WithServicesAsync`/`InBackgroundAsync`, which run the work
+on the thread pool (`CircuitWork`) and stop waiting for it when the page is left; results are assigned after the await, on the
+dispatcher.
