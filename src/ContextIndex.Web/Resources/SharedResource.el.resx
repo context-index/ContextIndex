@@ -3181,7 +3181,7 @@
   <data name="MonBaseClock" xml:space="preserve"><value>βάση {0}</value></data>
   <data name="MonMaxClock" xml:space="preserve"><value>Μέγιστη συχνότητα</value></data>
   <data name="MonCpuShare" xml:space="preserve"><value>Χρήση CPU</value></data>
-  <data name="MonCpuShareHint" xml:space="preserve"><value>Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Στα Windows η τιμή όλου του υπολογιστή είναι το «% Processor Utility» της Διαχείρισης εργασιών (μετράει και το turbo).</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Όλες οι τιμές είναι μερίδια του χρόνου επεξεργαστή, όπως τα δείχνει η Διαχείριση εργασιών (η συχνότητα ρολογιού δεν μετράει).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>Χρήση CPU: όλος ο υπολογιστής και ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Λογικοί επεξεργαστές</value></data>
   <data name="MonCoresLabel" xml:space="preserve"><value>Φόρτος {0} λογικών επεξεργαστών</value></data>

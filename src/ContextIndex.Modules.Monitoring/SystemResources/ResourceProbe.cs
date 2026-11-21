@@ -46,7 +46,8 @@ public sealed partial class ResourceProbe : IResourceProbe
     private long lastTimestamp;
     private TimeSpan lastProcessCpu;
     private long lastAllocated;
-    private (ulong Busy, ulong Total)? lastHostCpu;
+    private (ulong Busy, ulong Total)? lastHostCpu; // macOS
+    private CpuTimeShares.ProcessorTimes? lastSystemTimes; // Windows
     private LinuxSources.CpuTicks? lastLinuxTotal;
     private Dictionary<int, LinuxSources.CpuTicks> lastLinuxCores = [];
     private Dictionary<int, (ulong Busy, ulong Total)> lastMacCores = [];
@@ -94,6 +95,7 @@ public sealed partial class ResourceProbe : IResourceProbe
         lastProcessCpu = Environment.CpuUsage.TotalTime;
         lastAllocated = GC.GetTotalAllocatedBytes();
         lastHostCpu = HostCpuTicks();
+        if (OperatingSystem.IsWindows()) lastSystemTimes = WindowsSystemTimes();
     }
 
     public ResourceSnapshot Sample(string dataDirectory)
@@ -106,8 +108,18 @@ public sealed partial class ResourceProbe : IResourceProbe
             var unavailable = new Dictionary<string, string>(StringComparer.Ordinal);
 
             var processCpu = Environment.CpuUsage.TotalTime;
+            // Windows: the host's processor times are read at the same instant, so the process share and the whole-computer
+            // share have the same denominator (all processor time that elapsed) — Task Manager's formulas (CpuTimeShares).
+            var systemTimes = OperatingSystem.IsWindows() ? WindowsSystemTimes() : null;
             double? processPercent = elapsed > CounterRates.MinimumSeconds
                 ? Math.Round(Math.Clamp((processCpu - lastProcessCpu).TotalSeconds / elapsed / Environment.ProcessorCount * 100, 0, 100), 1) : null;
+            double? windowsHost = null;
+            if (systemTimes is { } now && lastSystemTimes is { } before && elapsed > CounterRates.MinimumSeconds)
+            {
+                windowsHost = CpuTimeShares.BusyPercent(before, now);
+                processPercent = CpuTimeShares.ProcessPercent(processCpu - lastProcessCpu, before, now) ?? processPercent;
+            }
+            lastSystemTimes = systemTimes ?? lastSystemTimes;
             lastProcessCpu = processCpu;
             var allocated = GC.GetTotalAllocatedBytes();
             double? allocationRate = elapsed > CounterRates.MinimumSeconds ? Math.Round(Math.Max(0, allocated - lastAllocated) / elapsed) : null;
@@ -115,7 +127,7 @@ public sealed partial class ResourceProbe : IResourceProbe
 
             if (OperatingSystem.IsWindows() && pdh is PdhCounters counters) Safe(counters.Collect);
 
-            var cpu = Cpu(processPercent, unavailable);
+            var cpu = Cpu(processPercent, windowsHost, unavailable);
             var memory = Memory(unavailable);
             var system = SystemFacts(unavailable);
             var container = OperatingSystem.IsLinux() ? Safe(() => LinuxContainer(started, memory.HostTotalBytes)) : null;
@@ -180,13 +192,13 @@ public sealed partial class ResourceProbe : IResourceProbe
 
     // ---------------------------------------------------------------- CPU
 
-    private CpuMetrics Cpu(double? processPercent, Dictionary<string, string> unavailable)
+    private CpuMetrics Cpu(double? processPercent, double? windowsHost, Dictionary<string, string> unavailable)
     {
         var (model, physical) = cpuInfo.Value;
         var cpu = new CpuMetrics { Model = model, PhysicalCores = physical, LogicalCores = Environment.ProcessorCount, ProcessPercent = processPercent };
         try
         {
-            if (OperatingSystem.IsWindows()) cpu = WindowsCpu(cpu);
+            if (OperatingSystem.IsWindows()) cpu = WindowsCpu(cpu, windowsHost);
             else if (OperatingSystem.IsLinux()) cpu = LinuxCpu(cpu);
             else if (OperatingSystem.IsMacOS()) cpu = MacCpu(cpu);
         }
@@ -199,23 +211,34 @@ public sealed partial class ResourceProbe : IResourceProbe
         return cpu;
     }
 
+    /// <summary>
+    /// Windows: whole computer = busy share of processor time from <c>GetSystemTimes</c> (all processor groups), per logical
+    /// processor = <c>Processor Information(*)\% Processor Time</c> — what Task Manager shows (see <see cref="CpuTimeShares"/>).
+    /// </summary>
     [SupportedOSPlatform("windows")]
-    private CpuMetrics WindowsCpu(CpuMetrics cpu)
+    private CpuMetrics WindowsCpu(CpuMetrics cpu, double? host)
     {
-        var ticks = HostCpuTicks();
-        double? fallback = ticks is { } current && lastHostCpu is { } previous && current.Total > previous.Total
-            ? Math.Round(Math.Clamp(100.0 * (current.Busy - previous.Busy) / (current.Total - previous.Total), 0, 100), 1) : null;
-        lastHostCpu = ticks ?? lastHostCpu;
-        if (pdh is not PdhCounters counters) return cpu with { HostPercent = fallback };
-        // Prefer the frequency-aware utility counter (matches Task Manager); GetSystemTimes is the fallback.
-        var host = Safe(counters.CpuUtilityPercent) is { } utility ? Math.Round(utility, 1) : fallback;
+        if (pdh is not PdhCounters counters) return cpu with { HostPercent = host };
         var (user, kernel, interrupt) = Safe(counters.CpuTimes);
         var (frequency, baseFrequency) = Safe(counters.Frequency);
         return cpu with
         {
-            HostPercent = host, Cores = Safe(counters.Cores) ?? [], UserPercent = user, KernelPercent = kernel, InterruptPercent = interrupt,
-            FrequencyMhz = frequency, BaseFrequencyMhz = baseFrequency,
+            HostPercent = host ?? Safe(counters.CpuTimePercent), Cores = Safe(counters.Cores) ?? [], UserPercent = user, KernelPercent = kernel,
+            InterruptPercent = interrupt, FrequencyMhz = frequency, BaseFrequencyMhz = baseFrequency,
         };
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static CpuTimeShares.ProcessorTimes? WindowsSystemTimes()
+    {
+        try
+        {
+            return WindowsNative.GetSystemTimes(out var idle, out var kernel, out var user) ? new CpuTimeShares.ProcessorTimes(idle, kernel, user) : null;
+        }
+        catch (Exception ex) when (IsPlatformFailure(ex))
+        {
+            return null;
+        }
     }
 
     private CpuMetrics LinuxCpu(CpuMetrics cpu)
@@ -282,12 +305,6 @@ public sealed partial class ResourceProbe : IResourceProbe
     {
         try
         {
-            if (OperatingSystem.IsWindows())
-            {
-                if (!WindowsNative.GetSystemTimes(out var idle, out var kernel, out var user)) return null;
-                var total = (ulong)(kernel + user); // kernel time includes idle time
-                return (total - (ulong)idle, total);
-            }
             if (OperatingSystem.IsMacOS() && macHost != 0)
             {
                 var info = new int[MacNative.HostCpuLoadInfoCount];

@@ -101,11 +101,14 @@ public sealed record CpuMetrics
     public int? PhysicalCores { get; init; }
     public int LogicalCores { get; init; }
     /// <summary>
-    /// Whole host (all processes), percent of all logical processors. Windows: "% Processor Utility" (what Task Manager shows,
-    /// frequency-aware, capped at 100); Linux and macOS: busy share of CPU time.
+    /// Whole host (all processes), percent of all logical processors: the busy share of processor time on every platform — on
+    /// Windows exactly what Task Manager shows (<see cref="CpuTimeShares"/>; not the clock-scaled "% Processor Utility").
     /// </summary>
     public double? HostPercent { get; init; }
-    /// <summary>The ContextIndex process, percent of all logical processors.</summary>
+    /// <summary>
+    /// The ContextIndex process, percent of all logical processors (its CPU time ÷ elapsed processor time; on Windows with the
+    /// same denominator as <see cref="HostPercent"/>, so ContextIndex + other programs = whole computer).
+    /// </summary>
     public double? ProcessPercent { get; init; }
     /// <summary>Per logical processor (same method as <see cref="HostPercent"/>), ordered by index.</summary>
     public IReadOnlyList<CoreMetrics> Cores { get; init; } = [];

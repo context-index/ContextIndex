@@ -3181,7 +3181,7 @@
   <data name="MonBaseClock" xml:space="preserve"><value>base {0}</value></data>
   <data name="MonMaxClock" xml:space="preserve"><value>Fréquence maximale</value></data>
   <data name="MonCpuShare" xml:space="preserve"><value>Utilisation du processeur</value></data>
-  <data name="MonCpuShareHint" xml:space="preserve"><value>Autres programmes = tout l'ordinateur moins ContextIndex. Sous Windows, la valeur de tout l'ordinateur est « % utilité du processeur » du Gestionnaire des tâches (le turbo est compté).</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Autres programmes = tout l&apos;ordinateur moins ContextIndex. Toutes les valeurs sont des parts du temps processeur, comme les affiche le Gestionnaire des tâches (la fréquence d&apos;horloge ne compte pas).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>Utilisation du processeur : tout l'ordinateur et ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Processeurs logiques</value></data>
   <data name="MonCoresLabel" xml:space="preserve"><value>Charge de {0} processeurs logiques</value></data>
