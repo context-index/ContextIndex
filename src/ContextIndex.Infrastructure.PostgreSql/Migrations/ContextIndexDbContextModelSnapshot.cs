@@ -1521,6 +1521,9 @@ namespace ContextIndex.Infrastructure.PostgreSql.Migrations
                     b.Property<double>("Min")
                         .HasColumnType("double precision");
 
+                    b.Property<double?>("P95")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("ResolutionMinutes")
                         .HasColumnType("integer");
 
