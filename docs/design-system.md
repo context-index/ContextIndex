@@ -62,7 +62,7 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 | Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar`, `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu`, `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch` |
 | Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip` |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
-| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `Sparkline`, `ActivityList` |
+| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
 | Graph | `DependencyGraph` — node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom/fit/pan, a list fallback below 720 px |
 | Overlays and feedback | `Dialog` (native `<dialog>`), `ConfirmService` + `ConfirmHost`, `ToastService` + `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
@@ -74,10 +74,16 @@ Body text (`text` on `bg`) is 16:1 in dark mode. When a token changes, re-check 
 optional threshold line, a legend with the latest values, `role="img"` with a summary (minimum, average, maximum and latest
 value per series) and a visually hidden data table (at most 48 evenly spaced rows, always including the latest sample).
 Samples further apart than `MaxGap` are not connected, so missing data shows as a gap. Hidden chart tables sit inside a
-`visually-hidden` wrapper: tables ignore width and overflow and would otherwise widen the page on phones.
+`visually-hidden` wrapper: tables ignore width and overflow and would otherwise widen the page on phones. `Fill` shades the
+area below each line, `Stacked` draws each series on top of the previous ones (parts of a whole, e.g. memory in use + cache)
+and `ShowTable` shows the data as a visible, scrollable table instead of the plot (the table alternative of the System
+monitor). `StackedBar` shows parts of a whole on one bar with a legend that repeats every part as text (tones 2 and 4 are
+hatched, so colors are never the only cue).
 
 The monitoring UI's application components live in `Components/Shared`: `SystemIndicator` and `NotificationBell` (top bar),
-`RequestAnalyticsView` (totals, trends, status codes, slowest and top groups of request analytics) and the `MonitoringUi`
+`RequestAnalyticsView` (totals, trends, status codes, slowest and top groups of request analytics), the System monitor panels
+in `Components/Shared/SystemMonitor` (`CpuPanel`, `MemoryPanel`, `DisksPanel`, `NetworkPanel`, `GpuPanel`, `SensorsPanel`,
+`ContainerPanel`, `ProcessPanel`, the per-core `CoreGrid` and `MeterRow`) and the `MonitoringUi`
 formatting helpers (see [OBSERVABILITY.md](OBSERVABILITY.md#user-interface)).
 
 ## Actions and labels

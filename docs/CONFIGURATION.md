@@ -199,13 +199,18 @@ Host settings (`ContextIndex:Monitoring`):
 | `Monitoring:Budgets:IndexingCpuLimitPercent` | `0` (off) | Background indexing pauses between files while the ContextIndex process uses more CPU (percent of all logical processors). |
 | `Monitoring:Budgets:IndexingMemoryLimitMb` | `0` (off) | Background indexing pauses between files while the process working set is larger. |
 | `Monitoring:Budgets:MaxThrottleDelayMs` | `2000` | Longest pause per file when a budget is exceeded. |
+| `Monitoring:SystemMonitor:CollectGpu` | `true` | GPU utilization and memory (Windows GPU counters, NVIDIA driver library, Linux DRM). |
+| `Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` | `10` | Windows: query the NVIDIA driver library (temperature, power, total memory) at most this often when the GPU counters already report the adapter (driver queries can keep a hybrid laptop's discrete GPU awake); `0` = never. Linux with NVML as the only source: every sample. |
+| `Monitoring:SystemMonitor:CollectSensors` | `true` | Temperatures (Windows ACPI thermal zones, Linux hwmon/thermal zones). |
+| `Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces` | `false` | Also show virtual adapters (Hyper-V/WSL switches, Docker bridges, veth, VPN/tunnel adapters). Loopback and NDIS filter layers are never shown. |
+| `Monitoring:SystemMonitor:ExcludedNetworkInterfaces` | – | Interfaces to hide, by name or description (case-insensitive, `*` and `?` wildcards), e.g. `["vEthernet*", "Bluetooth*"]`. |
 
 Runtime settings (administrators, `GET/PUT /api/v1/admin/monitoring/settings`, stored in the database, audited):
 
 | Setting | Default | Description |
 |---|---|---|
 | `collectionEnabled` | `true` | Record request analytics and resource history. |
-| `resourceSampleIntervalSeconds` | `10` | Resource sampling interval (2–300). |
+| `resourceSampleIntervalSeconds` | `1` | Resource sampling interval (1–300); 1 s gives per-second live charts. |
 | `rawMetricsRetentionDays` | `7` | Minute buckets of resource and request metrics (1–90). |
 | `rollupRetentionDays` | `90` | Hourly rollups (at least the raw retention, at most 3650). |
 | `indexRunRetentionDays` | `365` | Finished indexing runs; the latest run and latest successful run of each project are always kept. |
@@ -215,6 +220,11 @@ Runtime settings (administrators, `GET/PUT /api/v1/admin/monitoring/settings`, s
 | `alertsEnabled` | `true` | Evaluate alerts every minute. |
 | `cpuWarningPercent` / `memoryWarningPercent` | `90` / `90` | Host CPU (5-minute average) and memory thresholds. |
 | `diskFreeWarningPercent` | `10` | Free space threshold of the data directory's volume (critical below half of it). |
+| `diskFreeAllVolumes` | `false` | Apply the free space threshold to every fixed volume (one alert per volume). |
+| `diskActiveWarningPercent` | `0` (off) | Average active time of a physical disk over 5 minutes. |
+| `networkErrorsWarningPerMinute` | `0` (off) | Receive + send errors of an interface per minute, averaged over 5 minutes. |
+| `gpuMemoryWarningPercent` | `0` (off) | Dedicated memory use of a GPU (local models often fill GPU memory on purpose). |
+| `temperatureWarningCelsius` | `0` (off) | Any sensor or GPU, averaged over 5 minutes (critical 10 °C above). |
 | `apiErrorRateWarningPercent` / `apiErrorMinimumRequests` | `10` / `20` | HTTP API error spike over 15 minutes. |
 | `mcpAuthFailureWarningCount` | `20` | Rejected (401/403) MCP requests in 15 minutes. |
 | `slowRequestWarningMs` | `3000` | P95 latency warning in the analytics responses. |
