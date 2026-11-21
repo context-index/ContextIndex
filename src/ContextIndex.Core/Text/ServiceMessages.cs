@@ -299,7 +299,11 @@ public static class ServiceMessages
     public const string ChatModelEjected = "An administrator unloaded the model '{0}' during this answer.";
     public const string ChatModelNotLoadedNow = "The model '{0}' is not loaded.";
     public const string ChatScheduleInvalid = "A schedule needs a name of 1-60 characters, at least one weekday, times as HH:mm and a minimum idle time of 0-1440 minutes.";
-    public const string ChatParallelTooMuchMemory = "The model '{0}' needs about {1} with {2} parallel chat(s) at a context of {3} tokens, but the memory budget for models is {4}. Lower its parallel chats or the context length.";
+    public const string ChatDevicePinInvalid = "Choose Automatic, CPU only or a detected GPU.";
+    public const string ChatPlacementStrategyInvalid = "Unknown placement strategy: choose Automatic or a strategy of an active model-placement plugin.";
+    public const string ChatPlacementSettingsInvalid = "The placement settings are invalid: at most 16 values of up to 500 characters with keys of a-z, 0-9, '.', '_' or '-'.";
+    public const string ChatPlacementSettingInvalid = "Invalid value: {0}";
+    public const string ChatParallelTooMuchMemory ="The model '{0}' needs about {1} with {2} parallel chat(s) at a context of {3} tokens, but the memory budget for models is {4}. Lower its parallel chats or the context length.";
     public const string ChatModelLicenseNotAccepted = "Downloading '{0}' requires accepting its license ({1}).";
     public const string ChatDownloadRunning = "A download of '{0}' is already running.";
     public const string ChatDownloadNotFound = "No download with this id exists.";

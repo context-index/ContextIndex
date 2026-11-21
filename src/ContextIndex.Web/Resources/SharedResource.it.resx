@@ -4175,4 +4175,47 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Consultate le note di rilascio</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Consultate le note di rilascio: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Note di rilascio ({0})</value></data>
+  <!-- GPU placement: per-model device pinning, placement plugins, instances -->
+  <data name="AiPlDevice" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automatico (scelta globale)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Automatico (CPU: accelerazione GPU disattivata)</value></data>
+  <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Automatico ({0})</value></data>
+  <data name="AiPlCpuOnly" xml:space="preserve"><value>Solo CPU</value></data>
+  <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (non rilevato)</value></data>
+  <data name="AiPlDeviceMissingHint" xml:space="preserve"><value>La GPU fissata {0} non è rilevata: il modello usa il posizionamento automatico finché non torna disponibile.</value></data>
+  <data name="AiPlCpuOnlyHint" xml:space="preserve"><value>Il modello gira sempre sulla CPU, anche quando è disponibile una GPU.</value></data>
+  <data name="AiPlDevicePinnedHint" xml:space="preserve"><value>Fissata tramite l'identità della GPU, non la sua posizione: resta fissata dopo gli aggiornamenti dei driver. Vale dal prossimo caricamento.</value></data>
+  <data name="AiPlDeviceHint" xml:space="preserve"><value>Dove gira questo modello. Automatico segue l'impostazione GPU sopra.</value></data>
+  <data name="AiPlStrategy" xml:space="preserve"><value>Posizionamento</value></data>
+  <data name="AiPlStrategyAutomatic" xml:space="preserve"><value>Automatico (integrato)</value></data>
+  <data name="AiPlStrategyOption" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AiPlStrategyMissingOption" xml:space="preserve"><value>{0} (non disponibile)</value></data>
+  <data name="AiPlStrategyMissingHint" xml:space="preserve"><value>Il posizionamento {0} non è disponibile (plugin mancante o disattivato): si usa il posizionamento automatico.</value></data>
+  <data name="AiPlStrategyUnlicensedHint" xml:space="preserve"><value>Il plugin segnala la licenza come {0}: si usa il posizionamento automatico finché non è valida.</value></data>
+  <data name="AiPlStrategyHint" xml:space="preserve"><value>I plugin di posizionamento possono dividere un modello su più GPU o eseguire repliche.</value></data>
+  <data name="AiPlPinnedHint" xml:space="preserve"><value>Questo modello ha una propria impostazione del dispositivo.</value></data>
+  <data name="AiPlPinnedCpu" xml:space="preserve"><value>Fissato: CPU</value></data>
+  <data name="AiPlPinnedGpu" xml:space="preserve"><value>Fissato: {0}</value></data>
+  <data name="AiPlStrategyBadge" xml:space="preserve"><value>Posizionamento: {0}</value></data>
+  <data name="AiPlChangePlacement" xml:space="preserve"><value>Cambia posizionamento</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>Fissato su {0}, ma ora non è utilizzabile: {1}</value></data>
+  <data name="AiPlChangeDevice" xml:space="preserve"><value>Cambia dispositivo</value></data>
+  <data name="AiPlPinnedShort" xml:space="preserve"><value>fissato</value></data>
+  <data name="AiPlInstances" xml:space="preserve"><value>Istanze ({0})</value></data>
+  <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} di {1} chat</value></data>
+  <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % delle domande</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} token/s</value></data>
+  <data name="AiPlFallback_unavailable" xml:space="preserve"><value>Plugin {0} non disponibile: si usa il posizionamento automatico.</value></data>
+  <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>Il plugin {0} non ha una licenza: si usa il posizionamento automatico.</value></data>
+  <data name="AiPlFallback_failed" xml:space="preserve"><value>Il plugin {0} non è riuscito: si usa il posizionamento automatico.</value></data>
+  <data name="AiPlFallback_timed_out" xml:space="preserve"><value>Il plugin {0} non ha risposto in tempo: si usa il posizionamento automatico.</value></data>
+  <data name="AiPlFallback_invalid" xml:space="preserve"><value>Il plugin {0} ha restituito un posizionamento non valido: si usa il posizionamento automatico.</value></data>
+  <data name="AiPlFallback_load_failed" xml:space="preserve"><value>Non è stato possibile caricare il posizionamento del plugin {0}: si usa il posizionamento automatico.</value></data>
+  <data name="AiEvtPlacementFallback" xml:space="preserve"><value>Plugin di posizionamento non usato: posizionamento automatico</value></data>
+  <data name="AiEvtDevicePinFallback" xml:space="preserve"><value>Dispositivo fissato non usato: posizionamento automatico</value></data>
+  <data name="AiGpuReason_pinned_cpu" xml:space="preserve"><value>Fissato sulla CPU nelle impostazioni del modello.</value></data>
+  <data name="Svc_ChatDevicePinInvalid" xml:space="preserve"><value>Scegli Automatico, Solo CPU o una GPU rilevata.</value></data>
+  <data name="Svc_ChatPlacementStrategyInvalid" xml:space="preserve"><value>Strategia di posizionamento sconosciuta: scegli Automatico o una strategia di un plugin model-placement attivo.</value></data>
+  <data name="Svc_ChatPlacementSettingsInvalid" xml:space="preserve"><value>Le impostazioni di posizionamento non sono valide: al massimo 16 valori fino a 500 caratteri con chiavi di a-z, 0-9, '.', '_' o '-'.</value></data>
+  <data name="Svc_ChatPlacementSettingInvalid" xml:space="preserve"><value>Valore non valido: {0}</value></data>
 </root>

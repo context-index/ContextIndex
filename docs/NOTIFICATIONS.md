@@ -252,6 +252,11 @@ Raise an event through `INotificationPublisher` (Core, `ContextIndex.Core.Notifi
 | `EnergySaveUnloadAsync(model, idle)` | `ai.model.energy_save_unload` |
 | `DownloadFinishedAsync(model, bytes, userId?)` | `ai.model.download_finished` |
 | `DownloadFailedAsync(model, reason, userId?)` | `ai.model.download_failed` |
+| `InstanceLoadedAsync`, `InstanceUnloadedAsync`, `InstanceLoadFailedAsync`, `InstanceEnergySaveUnloadAsync` (model, instance id, …) | the same types, per instance |
+
+The instance-aware methods carry the model's **instance id** in `NotificationEvent.Data` (`model`, `instance`). The core has one instance
+per model (`0`: texts and deduplication exactly as the model-level methods); replicas of a placement plugin add "(instance N)" to the text
+and are deduplicated per instance. The runtime uses the instance-aware methods.
 
 Pass model ids or display names, device names and short reasons without file paths, prompts or secrets (texts are cut to one line of
 120 characters). The deduplication key is type + model, so a model that fails repeatedly is reported once per window.

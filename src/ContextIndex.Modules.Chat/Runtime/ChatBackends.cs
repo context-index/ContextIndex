@@ -31,6 +31,8 @@ public sealed record GenerationRequest
     public bool? Thinking { get; init; }
     /// <summary>Sampling seed (null: random); with temperature 0 the local runtime decodes greedily anyway (benchmarks, comparisons).</summary>
     public uint? Seed { get; init; }
+    /// <summary>The instance of the model that answers (set by the shared runtime; <see cref="ModelInstances.Default"/> when only one exists).</summary>
+    public string InstanceId { get; init; } = ModelInstances.Default;
 }
 
 /// <summary>What a model can do beyond plain chat.</summary>
