@@ -130,5 +130,47 @@ public sealed class GpuUiTests : IAsyncDisposable
         Assert.Empty(All(context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer(null))), "[data-testid=chat-accelerator]"));
     }
 
+    [Fact]
+    public void On_an_accelerated_platform_the_platform_note_is_behind_an_info_button()
+    {
+        var cut = context.Render<GpuAccelerationStatus>(p => p
+            .Add(s => s.Status, new AccelerationStatus { Backend = GpuBackends.Vulkan, Effective = true, DeviceName = Discrete.Name })
+            .Add(s => s.PlatformAccelerated, true));
+        Assert.Empty(All(cut, "[data-testid=gpu-platform-unsupported]"));
+        Assert.Empty(All(cut, "[data-testid=gpu-platform-text]"));
+        var button = One(cut, "[data-testid=gpu-platform-info]");
+        Assert.Equal("Which systems have GPU acceleration?", button.GetAttribute("aria-label"));
+        Assert.Equal("false", button.GetAttribute("aria-pressed"));
+
+        button.Click();
+        var text = One(cut, "[data-testid=gpu-platform-text]");
+        Assert.Contains("Windows and Linux on x64", text.TextContent, StringComparison.Ordinal);
+        Assert.Equal("true", One(cut, "[data-testid=gpu-platform-info]").GetAttribute("aria-pressed"));
+        Assert.Equal(text.Id, One(cut, "[data-testid=gpu-platform-info]").GetAttribute("aria-controls"));
+    }
+
+    [Theory]
+    [InlineData(null)] // macOS / ARM64 with GPU acceleration switched off: no reason from the runtime, the note is still shown
+    [InlineData(GpuFallbackReasons.Off)]
+    public void On_a_platform_without_gpu_build_the_note_is_shown_without_an_info_button(string? reason)
+    {
+        var cut = context.Render<GpuAccelerationStatus>(p => p
+            .Add(s => s.Status, new AccelerationStatus { Reason = reason, Probed = true })
+            .Add(s => s.PlatformAccelerated, false));
+        Assert.Contains("not available on this system", One(cut, "[data-testid=gpu-platform-unsupported]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=gpu-platform-info]"));
+    }
+
+    [Fact]
+    public void The_no_backend_reason_is_not_repeated_by_the_platform_note()
+    {
+        var cut = context.Render<GpuAccelerationStatus>(p => p
+            .Add(s => s.Status, new AccelerationStatus { Reason = GpuFallbackReasons.NoBackend, Probed = true })
+            .Add(s => s.PlatformAccelerated, true)); // e.g. the Linux x64 container image (built without Vulkan)
+        Assert.NotNull(One(cut, "[data-testid=gpu-reason]"));
+        Assert.Empty(All(cut, "[data-testid=gpu-platform-unsupported]"));
+        Assert.Empty(All(cut, "[data-testid=gpu-platform-info]"));
+    }
+
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

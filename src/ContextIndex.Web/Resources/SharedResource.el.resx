@@ -3591,4 +3591,7 @@
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>Ο αυτοέλεγχος GPU απέτυχε σε αυτή τη συσκευή.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Στον αυτοέλεγχο η GPU ήταν σαφώς πιο αργή από τη CPU.</value></data>
   <data name="AiGpuReason_device_lost" xml:space="preserve"><value>Η GPU απέτυχε κατά τη διάρκεια μιας απάντησης (επαναφορά οδηγού ή αφαίρεση συσκευής)· χρησιμοποιείται η CPU μέχρι να δοκιμάσετε ξανά.</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Ποια συστήματα έχουν επιτάχυνση GPU;</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα container τα μοντέλα εκτελούνται στη CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Η επιτάχυνση GPU δεν είναι διαθέσιμη σε αυτό το σύστημα: τα μοντέλα εκτελούνται στη CPU. Είναι διαθέσιμη σε Windows και Linux σε υπολογιστές x64.</value></data>
 </root>

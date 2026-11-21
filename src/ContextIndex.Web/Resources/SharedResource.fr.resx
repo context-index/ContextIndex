@@ -3591,4 +3591,7 @@
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>L&apos;autotest GPU a échoué sur ce périphérique.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Le GPU était nettement plus lent que le CPU lors de l&apos;autotest.</value></data>
   <data name="AiGpuReason_device_lost" xml:space="preserve"><value>Le GPU a échoué pendant une réponse (réinitialisation du pilote ou périphérique retiré) ; le CPU est utilisé jusqu&apos;à ce que vous réessayiez.</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Quels systèmes ont l’accélération GPU ?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>L’accélération GPU (Vulkan) fonctionne sous Windows et Linux sur les ordinateurs x64 avec un pilote graphique récent. Sous macOS, sur les appareils ARM et dans l’image conteneur, les modèles tournent sur le CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>L’accélération GPU n’est pas disponible sur ce système : les modèles tournent sur le CPU. Elle est disponible sous Windows et Linux sur les ordinateurs x64.</value></data>
 </root>

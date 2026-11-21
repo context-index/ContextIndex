@@ -3603,4 +3603,7 @@
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>The GPU self-test failed on this device.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>The GPU was clearly slower than the CPU in the self-test.</value></data>
   <data name="AiGpuReason_device_lost" xml:space="preserve"><value>The GPU failed during an answer (driver reset or device removed); the CPU is used until you retry it.</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Which systems have GPU acceleration?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU acceleration (Vulkan) works on Windows and Linux on x64 computers with a current graphics driver. On macOS, on ARM devices and in the container image, models run on the CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>GPU acceleration is not available on this system: models run on the CPU. It is available on Windows and Linux on x64 computers.</value></data>
 </root>

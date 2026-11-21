@@ -3591,4 +3591,7 @@
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>Der GPU-Selbsttest ist auf diesem Gerät fehlgeschlagen.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Die GPU war im Selbsttest deutlich langsamer als die CPU.</value></data>
   <data name="AiGpuReason_device_lost" xml:space="preserve"><value>Die GPU ist während einer Antwort ausgefallen (Treiber-Reset oder Gerät entfernt); die CPU wird verwendet, bis du die GPU erneut versuchst.</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Welche Systeme haben GPU-Beschleunigung?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Die GPU-Beschleunigung (Vulkan) funktioniert unter Windows und Linux auf x64-Computern mit aktuellem Grafiktreiber. Unter macOS, auf ARM-Geräten und im Container-Image laufen die Modelle auf der CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Auf diesem System gibt es keine GPU-Beschleunigung: Die Modelle laufen auf der CPU. Verfügbar ist sie unter Windows und Linux auf x64-Computern.</value></data>
 </root>
