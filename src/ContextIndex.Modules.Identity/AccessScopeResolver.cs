@@ -54,6 +54,17 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         return userScope with { Channel = channel };
     }
 
+    /// <summary>
+    /// The permissions of a user's own account (no API key, no external group claims), cached like <see cref="ResolveAsync"/>;
+    /// null for unknown, disabled or locked-out users. Used where no request principal exists (notification recipients).
+    /// </summary>
+    public async Task<AccessScope?> ResolveUserAsync(string userId, CancellationToken cancellationToken) =>
+        await cache.GetOrCreateAsync(CacheKey(userId), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = CacheDuration;
+            return await BuildUserScopeAsync(userId, cancellationToken);
+        });
+
     public void Invalidate(string userId) => cache.Remove(CacheKey(userId));
 
     /// <summary>Invalidates every cached scope (role or group grants changed, projects deleted).</summary>

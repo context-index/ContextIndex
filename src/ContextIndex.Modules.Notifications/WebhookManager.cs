@@ -1,0 +1,97 @@
+using System.Text.Json;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Notifications;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Text;
+using ContextIndex.Modules.Notifications.Channels;
+using ContextIndex.Modules.Notifications.Delivery;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+
+namespace ContextIndex.Modules.Notifications;
+
+/// <summary>Validation and storage of system and personal webhooks (URL and secrets encrypted, SSRF check on save).</summary>
+public sealed class WebhookManager(INotificationsDb db, INotificationSecretProtector protector, NotificationSettingsStore settingsStore, IAuditLog audit)
+{
+    public static WebhookView ToView(NotificationWebhook w) => new()
+    {
+        Id = w.Id, Name = w.Name, Display = w.Display, Format = w.Format, SecretHeaderName = w.SecretHeaderName,
+        HasSecretHeader = w.ProtectedSecretHeaderValue is not null, HasSigningKey = w.ProtectedSigningKey is not null,
+        EventTypes = NotificationPublisher.ParseTypes(w.EventTypesJson).Order(StringComparer.Ordinal).ToList(), MinSeverity = w.MinSeverity, Language = w.Language,
+        Enabled = w.Enabled, Personal = w.OwnerUserId is not null, CreatedAt = w.CreatedAt, LastSuccessAt = w.LastSuccessAt, LastFailureAt = w.LastFailureAt,
+        LastError = w.LastError,
+    };
+
+    /// <summary>Creates (<paramref name="id"/> null) or updates a webhook of <paramref name="ownerUserId"/> (null = system webhook).</summary>
+    public async Task<NotificationWebhook> SaveAsync(AccessScope actor, Guid? id, string? ownerUserId, WebhookRequest request, CancellationToken cancellationToken)
+    {
+        var settings = await settingsStore.GetAsync(cancellationToken);
+        NotificationWebhook? webhook = null;
+        if (id is { } existingId)
+        {
+            webhook = await db.NotificationWebhooks.FirstOrDefaultAsync(w => w.Id == existingId && w.OwnerUserId == ownerUserId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.NtfWebhookNotFound);
+        }
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var name = request.Name?.Trim() ?? "";
+        if (name.Length is < 1 or > 100 || name.Any(char.IsControl)) errors["name"] = [ServiceMessages.NtfWebhookNameRequired];
+        if (!WebhookFormats.IsValid(request.Format)) errors["format"] = [ServiceMessages.NtfWebhookFormatInvalid];
+        if (!NotificationSeverities.IsValid(request.MinSeverity)) errors["minSeverity"] = [ServiceMessages.NtfSeverityInvalid];
+        if (string.IsNullOrWhiteSpace(request.Language) || request.Language.Length > 8 || !request.Language.All(c => char.IsAsciiLetter(c) || c == '-'))
+            errors["language"] = [ServiceMessages.Format(ServiceMessages.NtfLanguageInvalid, request.Language ?? "")];
+        var headerName = string.IsNullOrWhiteSpace(request.SecretHeaderName) ? null : request.SecretHeaderName.Trim();
+        if (headerName is not null && !WebhookSignature.IsValidHeaderName(headerName)) errors["secretHeaderName"] = [ServiceMessages.NtfHeaderNameInvalid];
+        if (request.SecretHeaderValue is { Length: > 512 } || request.SigningKey is { Length: > 512 }) errors["secret"] = [ServiceMessages.NtfSecretTooLong];
+        if (request.SecretHeaderValue is { } headerValue && headerValue.Any(c => char.IsControl(c))) errors["secretHeaderValue"] = [ServiceMessages.NtfHeaderValueInvalid];
+        var types = (request.EventTypes ?? []).Distinct(StringComparer.Ordinal).ToList();
+        if (types.FirstOrDefault(t => NotificationCatalog.Find(t) is null) is { } unknown) errors["eventTypes"] = [ServiceMessages.Format(ServiceMessages.NtfUnknownType, unknown)];
+        Uri? uri = null;
+        if (request.Url is not null || webhook is null)
+        {
+            var guard = WebhookTargetGuard.For(settings.Webhooks);
+            if (guard.CheckUrl(request.Url, out uri) is { } invalid) errors["url"] = [invalid];
+            else if (await guard.CheckTargetAsync(uri!, cancellationToken) is { } blocked) errors["url"] = [blocked];
+        }
+        if (errors.Count > 0) throw new ValidationException(errors);
+
+        var created = webhook is null;
+        webhook ??= new NotificationWebhook { OwnerUserId = ownerUserId, CreatedBy = actor.DisplayName };
+        webhook.Name = name;
+        if (uri is not null)
+        {
+            webhook.ProtectedUrl = protector.Protect(uri.AbsoluteUri);
+            webhook.Display = WebhookTargetGuard.Display(uri);
+        }
+        webhook.Format = request.Format;
+        webhook.SecretHeaderName = headerName;
+        if (headerName is null) webhook.ProtectedSecretHeaderValue = null;
+        else if (request.SecretHeaderValue is { } value) webhook.ProtectedSecretHeaderValue = value.Length == 0 ? null : protector.Protect(value);
+        if (request.SigningKey is { } key) webhook.ProtectedSigningKey = key.Length == 0 ? null : protector.Protect(key);
+        webhook.EventTypesJson = JsonSerializer.Serialize(ownerUserId is null ? types : []);
+        webhook.MinSeverity = request.MinSeverity;
+        webhook.Language = request.Language!.ToLowerInvariant();
+        webhook.Enabled = request.Enabled;
+        webhook.UpdatedAt = DateTimeOffset.UtcNow;
+        if (created) db.NotificationWebhooks.Add(webhook);
+        await db.SaveChangesAsync(cancellationToken);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = actor.DisplayName, ActorId = actor.UserId, Action = created ? "notifications.webhook-created" : "notifications.webhook-updated",
+            Target = $"{webhook.Name} ({webhook.Display})", Details = ownerUserId is null ? "system webhook" : "personal webhook",
+        }, cancellationToken);
+        return webhook;
+    }
+
+    public async Task DeleteAsync(AccessScope actor, Guid id, string? ownerUserId, CancellationToken cancellationToken)
+    {
+        var webhook = await db.NotificationWebhooks.FirstOrDefaultAsync(w => w.Id == id && w.OwnerUserId == ownerUserId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.NtfWebhookNotFound);
+        db.NotificationWebhooks.Remove(webhook);
+        await db.SaveChangesAsync(cancellationToken);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = actor.DisplayName, ActorId = actor.UserId, Action = "notifications.webhook-deleted", Target = $"{webhook.Name} ({webhook.Display})",
+            Details = ownerUserId is null ? "system webhook" : "personal webhook",
+        }, cancellationToken);
+    }
+}

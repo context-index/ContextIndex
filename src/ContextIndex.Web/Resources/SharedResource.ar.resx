@@ -3647,4 +3647,346 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>يعمل التسريع بكرت الشاشة (Vulkan) على Windows و Linux في أجهزة x64 مع تعريف حديث لكرت الشاشة. على macOS وأجهزة ARM وصورة الحاوية تعمل النماذج على المعالج.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>التسريع بكرت الشاشة غير متاح على هذا النظام: تعمل النماذج على المعالج. وهو متاح على Windows و Linux في أجهزة x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>امسح الرمز بتطبيق PayPal على هاتفك</value></data>
+  <data name="NavNotifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="NavMyNotifications" xml:space="preserve"><value>إشعاراتي</value></data>
+  <data name="NtfAll" xml:space="preserve"><value>الكل</value></data>
+  <data name="NtfAdminSubtitle" xml:space="preserve"><value>البريد الإلكتروني وTelegram وWebhooks للتنبيهات والأحداث: القنوات، ومن يتلقى ماذا، وسجل التسليم.</value></data>
+  <data name="NtfMySubtitle" xml:space="preserve"><value>اختر الأحداث التي تصلك وأين تصلك. لا ترى إلا أنواع الأحداث المسموح لك بتلقيها.</value></data>
+  <data name="NtfLoadFailed" xml:space="preserve"><value>تعذّر تحميل إعدادات الإشعارات.</value></data>
+  <data name="NtfDisabledHint" xml:space="preserve"><value>الإشعارات متوقفة: لا تُسلَّم الأحداث عبر أي قناة باستثناء التنبيهات في جرس الإشعارات.</value></data>
+  <data name="NtfQueued" xml:space="preserve"><value>{0} في قائمة الانتظار</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>{0} فشل خلال 24 h</value></data>
+  <data name="NtfTabChannels" xml:space="preserve"><value>القنوات</value></data>
+  <data name="NtfTabTypes" xml:space="preserve"><value>أنواع الأحداث</value></data>
+  <data name="NtfTabLog" xml:space="preserve"><value>سجل التسليم</value></data>
+  <data name="NtfGeneral" xml:space="preserve"><value>عام</value></data>
+  <data name="NtfGeneralHint" xml:space="preserve"><value>يجعل العنوان العام الروابط في الرسائل قابلة للنقر. تحتوي الرسائل على العناوين والروابط فقط، ولا تحتوي أبدًا على محتوى المشاريع أو الأسرار.</value></data>
+  <data name="NtfEnabled" xml:space="preserve"><value>تسليم الإشعارات</value></data>
+  <data name="NtfEnabledHint" xml:space="preserve"><value>عند الإيقاف: لا يُرسل أي شيء عبر البريد الإلكتروني أو Telegram أو Webhooks أو كرسائل شخصية داخل التطبيق.</value></data>
+  <data name="NtfPublicBaseUrl" xml:space="preserve"><value>العنوان العام لـ ContextIndex</value></data>
+  <data name="NtfPublicBaseUrlHint" xml:space="preserve"><value>مثلًا https://contextindex.example.com. إذا تُرك فارغًا: يُستخدم ContextIndex:PublicBaseUrl المُهيّأ؛ وبدونه لا تحتوي الرسائل على روابط.</value></data>
+  <data name="NtfEmailSection" xml:space="preserve"><value>البريد الإلكتروني (SMTP)</value></data>
+  <data name="NtfEmailHint" xml:space="preserve"><value>تُرسل الرسائل عبر خادم SMTP الخاص بك بجزء HTML وجزء نص عادي، بلغة كل مستلم.</value></data>
+  <data name="NtfEmailEnabled" xml:space="preserve"><value>إرسال البريد الإلكتروني</value></data>
+  <data name="NtfSmtpHost" xml:space="preserve"><value>خادم SMTP</value></data>
+  <data name="NtfSmtpPort" xml:space="preserve"><value>المنفذ</value></data>
+  <data name="NtfSmtpSecurity" xml:space="preserve"><value>أمان الاتصال</value></data>
+  <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: عادةً المنفذ 587. TLS (ضمني): عادةً المنفذ 465.</value></data>
+  <data name="NtfSmtpStartTls" xml:space="preserve"><value>STARTTLS (إلزامي)</value></data>
+  <data name="NtfSmtpTls" xml:space="preserve"><value>TLS (ضمني، SMTPS)</value></data>
+  <data name="NtfSmtpNone" xml:space="preserve"><value>بلا (غير مشفّر)</value></data>
+  <data name="NtfSmtpNoneWarning" xml:space="preserve"><value>بدون تشفير تنتقل كلمة المرور والرسائل نصًا واضحًا. استخدم هذا الخيار فقط لمُرحِّل على الجهاز نفسه أو على شبكة موثوقة.</value></data>
+  <data name="NtfSmtpUser" xml:space="preserve"><value>اسم المستخدم</value></data>
+  <data name="NtfSmtpPassword" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="NtfSmtpFrom" xml:space="preserve"><value>عنوان المرسل</value></data>
+  <data name="NtfSmtpFromName" xml:space="preserve"><value>اسم المرسل</value></data>
+  <data name="NtfSecretStored" xml:space="preserve"><value>محفوظ – اتركه فارغًا للإبقاء عليه</value></data>
+  <data name="NtfSecretWriteOnly" xml:space="preserve"><value>محفوظ بشكل مشفّر. لا يُعرض مرة أخرى أبدًا ولا تُعيده API.</value></data>
+  <data name="NtfRemoveSecret" xml:space="preserve"><value>إزالة السر المحفوظ</value></data>
+  <data name="NtfTestRecipient" xml:space="preserve"><value>مستلم الاختبار</value></data>
+  <data name="NtfTestRecipientDefault" xml:space="preserve"><value>عنوان بريدك الإلكتروني</value></data>
+  <data name="NtfSendTestEmail" xml:space="preserve"><value>إرسال بريد إلكتروني تجريبي</value></data>
+  <data name="NtfTelegramSection" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfTelegramHint" xml:space="preserve"><value>يرسل بوت Telegram الرسائل عبر HTTPS. يربط المستخدمون محادثاتهم برمز لمرة واحدة، أو يُدخل أحد المسؤولين معرّف المحادثة.</value></data>
+  <data name="NtfTelegramEnabled" xml:space="preserve"><value>إرسال رسائل Telegram</value></data>
+  <data name="NtfTelegramToken" xml:space="preserve"><value>رمز وصول البوت</value></data>
+  <data name="NtfTelegramTokenHint" xml:space="preserve"><value>من @BotFather. يُحفظ مشفّرًا ولا يُعرض مرة أخرى أبدًا.</value></data>
+  <data name="NtfTelegramBot" xml:space="preserve"><value>البوت:</value></data>
+  <data name="NtfTestChatId" xml:space="preserve"><value>معرّف محادثة الاختبار</value></data>
+  <data name="NtfTestChatIdDefault" xml:space="preserve"><value>محادثتك المرتبطة</value></data>
+  <data name="NtfSendTestTelegram" xml:space="preserve"><value>التحقق من البوت وإرسال اختبار</value></data>
+  <data name="NtfTelegramRecipients" xml:space="preserve"><value>المحادثات المرتبطة</value></data>
+  <data name="NtfTelegramNoRecipients" xml:space="preserve"><value>لم يربط أي مستخدم محادثة Telegram بعد.</value></data>
+  <data name="NtfVerifiedByCode" xml:space="preserve"><value>مرتبطة برمز لمرة واحدة</value></data>
+  <data name="NtfVerifiedBy" xml:space="preserve"><value>أدخلها {0}</value></data>
+  <data name="NtfTelegramUser" xml:space="preserve"><value>المستخدم</value></data>
+  <data name="NtfTelegramChatId" xml:space="preserve"><value>معرّف المحادثة</value></data>
+  <data name="NtfSetChatId" xml:space="preserve"><value>تعيين معرّف المحادثة</value></data>
+  <data name="NtfTelegramUserHint" xml:space="preserve"><value>أدخل معرّف محادثة لمستخدم لا يستطيع إرسال الرمز بنفسه. اترك معرّف المحادثة فارغًا لإزالة الربط.</value></data>
+  <data name="NtfChatIdSaved" xml:space="preserve"><value>تم حفظ معرّف المحادثة.</value></data>
+  <data name="NtfWebhookSection" xml:space="preserve"><value>Webhooks</value></data>
+  <data name="NtfWebhookHint" xml:space="preserve"><value>تتلقى Webhooks النظام أنواع الأحداث المحددة، مثلًا في قناة على Microsoft Teams أو Slack أو Mattermost أو Discord.</value></data>
+  <data name="NtfAllowInternal" xml:space="preserve"><value>السماح بوجهات Webhook الداخلية</value></data>
+  <data name="NtfAllowInternalHint" xml:space="preserve"><value>يسمح بعناوين الاسترجاع (loopback) والعناوين الخاصة وعناوين الارتباط المحلي (Teams أو Mattermost المستضافة محليًا).</value></data>
+  <data name="NtfAllowInternalWarning" xml:space="preserve"><value>يمكن الآن أن تكون وجهات Webhook خدماتٍ داخلية في شبكتك. لا يستطيع إضافة Webhooks النظام إلا المسؤولون؛ وتخضع Webhooks الشخصية للقاعدة نفسها.</value></data>
+  <data name="NtfAllowHttp" xml:space="preserve"><value>السماح بـ http</value></data>
+  <data name="NtfAllowHttpHint" xml:space="preserve"><value>وإلا فلا تُقبل إلا عناوين URL من نوع https.</value></data>
+  <data name="NtfAllowPersonal" xml:space="preserve"><value>السماح بـ Webhooks الشخصية</value></data>
+  <data name="NtfAllowPersonalHint" xml:space="preserve"><value>يمكن للمستخدمين إضافة Webhook خاص بهم كوجهة للإشعارات.</value></data>
+  <data name="NtfWebhookTimeout" xml:space="preserve"><value>المهلة</value></data>
+  <data name="NtfSystemWebhooks" xml:space="preserve"><value>Webhooks النظام</value></data>
+  <data name="NtfAddWebhook" xml:space="preserve"><value>إضافة Webhook</value></data>
+  <data name="NtfEditWebhook" xml:space="preserve"><value>تعديل Webhook</value></data>
+  <data name="NtfWebhookTarget" xml:space="preserve"><value>الوجهة</value></data>
+  <data name="NtfWebhookFormat" xml:space="preserve"><value>التنسيق</value></data>
+  <data name="NtfEventTypes" xml:space="preserve"><value>أنواع الأحداث</value></data>
+  <data name="NtfAllTypes" xml:space="preserve"><value>جميع أنواع الأحداث</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0} نوع حدث</value></data>
+  <data name="NtfLastFailed" xml:space="preserve"><value>فشلت المحاولة الأخيرة</value></data>
+  <data name="NtfLastOk" xml:space="preserve"><value>أُرسلت المحاولة الأخيرة بنجاح</value></data>
+  <data name="NtfNotUsedYet" xml:space="preserve"><value>لم يُستخدم بعد</value></data>
+  <data name="NtfTest" xml:space="preserve"><value>اختبار</value></data>
+  <data name="NtfTestNamed" xml:space="preserve"><value>إرسال رسالة اختبار إلى {0}</value></data>
+  <data name="NtfNoWebhooks" xml:space="preserve"><value>لا توجد Webhooks للنظام بعد.</value></data>
+  <data name="NtfWebhookUrl" xml:space="preserve"><value>عنوان URL لـ Webhook</value></data>
+  <data name="NtfWebhookUrlKeep" xml:space="preserve"><value>محفوظ ({0}) – اتركه فارغًا للإبقاء عليه</value></data>
+  <data name="NtfWebhookUrlHint" xml:space="preserve"><value>يُحفظ مشفّرًا (غالبًا ما تحتوي عناوين URL لـ Webhook على رمز وصول). يُتحقق منه وفق قواعد الوجهات الداخلية عند الحفظ وقبل كل طلب.</value></data>
+  <data name="NtfTeamsHint" xml:space="preserve"><value>Microsoft Teams: أنشئ في القناة سير عمل من القالب "Post to a channel when a webhook request is received" والصق عنوان URL الخاص به هنا. موصلات Office 365 المتوقفة غير مدعومة.</value></data>
+  <data name="NtfSecretHeaderName" xml:space="preserve"><value>اسم الترويسة السرية</value></data>
+  <data name="NtfSecretHeaderValue" xml:space="preserve"><value>قيمة الترويسة السرية</value></data>
+  <data name="NtfSigningKey" xml:space="preserve"><value>مفتاح التوقيع (HMAC-SHA256)</value></data>
+  <data name="NtfSigningKeyHint" xml:space="preserve"><value>يضيف X-ContextIndex-Signature: sha256=… على "timestamp.body" و X-ContextIndex-Timestamp.</value></data>
+  <data name="NtfMessageLanguage" xml:space="preserve"><value>لغة الرسائل</value></data>
+  <data name="NtfMessageLanguageHint" xml:space="preserve"><value>يضبطها أيضًا منتقي اللغة في الشريط العلوي.</value></data>
+  <data name="NtfRemoveWebhookSecrets" xml:space="preserve"><value>إزالة قيمة الترويسة ومفتاح التوقيع المحفوظين</value></data>
+  <data name="NtfWebhookSaved" xml:space="preserve"><value>تم حفظ Webhook.</value></data>
+  <data name="NtfWebhookDeleted" xml:space="preserve"><value>تمت إزالة Webhook.</value></data>
+  <data name="NtfDeleteWebhookTitle" xml:space="preserve"><value>هل تريد إزالة Webhook {0}؟</value></data>
+  <data name="NtfDeleteWebhookText" xml:space="preserve"><value>لن تُرسل إليه الرسائل بعد الآن. تُحفظ إدخالات سجل التسليم.</value></data>
+  <data name="NtfDeliverySection" xml:space="preserve"><value>التسليم</value></data>
+  <data name="NtfDeliveryHint" xml:space="preserve"><value>تنطبق إزالة التكرار وحد المعدل وإعادة المحاولات على كل قناة باستثناء الإشعارات داخل التطبيق.</value></data>
+  <data name="NtfDedupWindow" xml:space="preserve"><value>نافذة إزالة التكرار</value></data>
+  <data name="NtfDedupWindowHint" xml:space="preserve"><value>يصل الحدث نفسه إلى المستلم مرة واحدة على الأكثر خلال هذه المدة (0 = إيقاف).</value></data>
+  <data name="NtfRateLimit" xml:space="preserve"><value>الرسائل لكل مستلم في الساعة</value></data>
+  <data name="NtfRateLimitHint" xml:space="preserve"><value>تُحجب الرسائل الإضافية وتُسجَّل؛ أما الأحداث الحرجة فتُرسل دائمًا.</value></data>
+  <data name="NtfMaxAttempts" xml:space="preserve"><value>المحاولات</value></data>
+  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>تُعاد محاولة حالات الفشل المؤقتة بعد 30 s، ثم 1 و2 و4 … دقائق (ساعة واحدة على الأكثر).</value></data>
+  <data name="NtfRetention" xml:space="preserve"><value>الاحتفاظ بسجل التسليم</value></data>
+  <data name="NtfSaved" xml:space="preserve"><value>تم حفظ إعدادات الإشعارات.</value></data>
+  <data name="NtfChannelPolicies" xml:space="preserve"><value>قواعد القنوات</value></data>
+  <data name="NtfChannelPoliciesHint" xml:space="preserve"><value>لا تُعرض القناة المخصصة للمسؤولين على المستخدمين الآخرين. لا تُرسل أبدًا عبر القناة الأحداث التي تقل خطورتها عن الحد الأدنى.</value></data>
+  <data name="NtfChannel" xml:space="preserve"><value>القناة</value></data>
+  <data name="NtfAllowUsers" xml:space="preserve"><value>يمكن للمستخدمين استخدامها</value></data>
+  <data name="NtfAllowUsersNamed" xml:space="preserve"><value>يمكن للمستخدمين استخدام {0}</value></data>
+  <data name="NtfMinSeverity" xml:space="preserve"><value>الحد الأدنى للخطورة</value></data>
+  <data name="NtfMinSeverityNamed" xml:space="preserve"><value>الحد الأدنى للخطورة لـ {0}</value></data>
+  <data name="NtfTypeMatrix" xml:space="preserve"><value>أنواع الأحداث والقيم الافتراضية</value></data>
+  <data name="NtfTypeMatrixHint" xml:space="preserve"><value>تسري القيم الافتراضية إلى أن يغيرها المستلم. للمسؤولين فقط: لا يرى المستخدمون الآخرون هذا النوع ولا يتلقونه. إلزامي: لا يمكن للمستلمين إيقاف قنواته الافتراضية.</value></data>
+  <data name="NtfEventType" xml:space="preserve"><value>نوع الحدث</value></data>
+  <data name="NtfAdminsOnly" xml:space="preserve"><value>للمسؤولين فقط</value></data>
+  <data name="NtfAdminsOnlyNamed" xml:space="preserve"><value>{0}: للمسؤولين فقط</value></data>
+  <data name="NtfMandatory" xml:space="preserve"><value>إلزامي</value></data>
+  <data name="NtfMandatoryNamed" xml:space="preserve"><value>{0}: إلزامي</value></data>
+  <data name="NtfDefaultNamed" xml:space="preserve"><value>{0}: {1} افتراضيًا</value></data>
+  <data name="NtfResetDefaults" xml:space="preserve"><value>إعادة التعيين إلى القيم الافتراضية</value></data>
+  <data name="NtfDeliveryLog" xml:space="preserve"><value>سجل التسليم</value></data>
+  <data name="NtfDeliveryLogHint" xml:space="preserve"><value>كل رسالة مع حالتها ومحاولاتها وخطئها. لا تحتوي الرسائل والأخطاء أبدًا على أسرار.</value></data>
+  <data name="NtfLast24h" xml:space="preserve"><value>آخر 24 ساعة:</value></data>
+  <data name="NtfTime" xml:space="preserve"><value>الوقت</value></data>
+  <data name="NtfRecipient" xml:space="preserve"><value>المستلم</value></data>
+  <data name="NtfAttempts" xml:space="preserve"><value>المحاولات</value></data>
+  <data name="NtfError" xml:space="preserve"><value>الخطأ</value></data>
+  <data name="NtfNextAttempt" xml:space="preserve"><value>المحاولة التالية {0}</value></data>
+  <data name="NtfRetry" xml:space="preserve"><value>إعادة الإرسال</value></data>
+  <data name="NtfRetryNamed" xml:space="preserve"><value>إعادة إرسال التسليم {0}</value></data>
+  <data name="NtfRetryQueued" xml:space="preserve"><value>أُعيد التسليم إلى قائمة الانتظار.</value></data>
+  <data name="NtfNoDeliveries" xml:space="preserve"><value>لا توجد عمليات تسليم تطابق عوامل التصفية.</value></data>
+  <data name="NtfLoadMore" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="NtfTestSent" xml:space="preserve"><value>تم إرسال رسالة الاختبار.</value></data>
+  <data name="NtfTestFailedMessage" xml:space="preserve"><value>تعذّر إرسال رسالة الاختبار: {0}</value></data>
+  <data name="NtfTestBotOk" xml:space="preserve"><value>البوت {0} يعمل. اربط محادثة لتلقي رسالة اختبار.</value></data>
+  <data name="NtfTargets" xml:space="preserve"><value>أين تتلقى الإشعارات</value></data>
+  <data name="NtfTargetsHint" xml:space="preserve"><value>تُرسل رسائل الاختبار إلى وجهاتك فقط.</value></data>
+  <data name="NtfChannelOff" xml:space="preserve"><value>لم يُعدّها أحد المسؤولين</value></data>
+  <data name="NtfNoEmail" xml:space="preserve"><value>لا يحتوي ملفك الشخصي على عنوان بريد إلكتروني. اطلب من أحد المسؤولين إضافته.</value></data>
+  <data name="NtfEmailFromProfile" xml:space="preserve"><value>العنوان المسجّل في ملفك الشخصي.</value></data>
+  <data name="NtfSendTest" xml:space="preserve"><value>إرسال اختبار</value></data>
+  <data name="NtfTelegramConnected" xml:space="preserve"><value>مرتبط</value></data>
+  <data name="NtfDisconnect" xml:space="preserve"><value>فصل</value></data>
+  <data name="NtfTelegramStep1" xml:space="preserve"><value>افتح البوت</value></data>
+  <data name="NtfTelegramStep2" xml:space="preserve"><value>أرسل إليه هذه الرسالة:</value></data>
+  <data name="NtfTelegramStep3" xml:space="preserve"><value>عُد إلى هنا واختر "تحقق".</value></data>
+  <data name="NtfTelegramCodeExpires" xml:space="preserve"><value>الرمز صالح حتى {0}.</value></data>
+  <data name="NtfOpenTelegram" xml:space="preserve"><value>فتح Telegram</value></data>
+  <data name="NtfTelegramCheck" xml:space="preserve"><value>تحقق</value></data>
+  <data name="NtfTelegramConnectHint" xml:space="preserve"><value>اربط محادثتك على Telegram برمز لمرة واحدة.</value></data>
+  <data name="NtfTelegramConnect" xml:space="preserve"><value>ربط Telegram</value></data>
+  <data name="NtfTelegramConnectedToast" xml:space="preserve"><value>تم ربط Telegram.</value></data>
+  <data name="NtfTelegramDisconnected" xml:space="preserve"><value>تم فصل Telegram.</value></data>
+  <data name="NtfPersonalWebhook" xml:space="preserve"><value>Webhook شخصي</value></data>
+  <data name="NtfInAppHint" xml:space="preserve"><value>تظهر الرسائل الشخصية في جرس الإشعارات؛ ولا تتكرر التنبيهات التي يمكنك رؤيتها هناك.</value></data>
+  <data name="NtfSubscriptions" xml:space="preserve"><value>الاشتراكات</value></data>
+  <data name="NtfSubscriptionsHint" xml:space="preserve"><value>فعّل أنواع الأحداث أو أوقفها لكل قناة. تأتي القيم الافتراضية من المسؤول.</value></data>
+  <data name="NtfFromSeverity" xml:space="preserve"><value>من {0}</value></data>
+  <data name="NtfNoTarget" xml:space="preserve"><value>لا توجد وجهة بعد</value></data>
+  <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0} عبر {1}</value></data>
+  <data name="NtfLockMandatory" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="NtfLockChannel" xml:space="preserve"><value>غير متاح لك</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0} تغييرات غير محفوظة</value></data>
+  <data name="NtfResetConfirm" xml:space="preserve"><value>تُزال جميع اختياراتك وتسري القيم الافتراضية للمسؤول مجددًا.</value></data>
+  <data name="NtfQuietHours" xml:space="preserve"><value>ساعات الهدوء</value></data>
+  <data name="NtfQuietHoursHint" xml:space="preserve"><value>خلال ساعات الهدوء تنتظر رسائل البريد الإلكتروني وTelegram وWebhook حتى انتهائها؛ أما الأحداث الحرجة فتُرسل فورًا.</value></data>
+  <data name="NtfQuietHoursEnabled" xml:space="preserve"><value>استخدام ساعات الهدوء</value></data>
+  <data name="NtfQuietFrom" xml:space="preserve"><value>من</value></data>
+  <data name="NtfQuietUntil" xml:space="preserve"><value>حتى</value></data>
+  <data name="NtfTimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="NtfPersonalItem" xml:space="preserve"><value>لك</value></data>
+  <data name="NtfOpenLink" xml:space="preserve"><value>فتح</value></data>
+  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>الطلبات المرفوضة بسبب حدود المعدل (15 min)</value></data>
+  <data name="NtfRateLimitedWarningHint" xml:space="preserve"><value>عدد طلبات API وMCP المرفوضة بسبب حدود المعدل الذي يُطلق تنبيهًا (0 = إيقاف).</value></data>
+  <data name="NtfOpenInApp" xml:space="preserve"><value>فتح في ContextIndex</value></data>
+  <data name="NtfEmailFooter" xml:space="preserve"><value>تتلقى هذه الرسالة بسبب إعدادات الإشعارات الخاصة بك في ContextIndex.</value></data>
+  <data name="NtfSettingsLink" xml:space="preserve"><value>إعدادات الإشعارات</value></data>
+  <data name="NtfTestTitle" xml:space="preserve"><value>رسالة اختبار من ContextIndex</value></data>
+  <data name="NtfTestBody" xml:space="preserve"><value>إذا كنت تستطيع قراءة هذا، فالإشعارات على هذه القناة تعمل.</value></data>
+  <data name="NtfTelegramConnectedMessage" xml:space="preserve"><value>ContextIndex: تتلقى هذه المحادثة الآن إشعاراتك.</value></data>
+  <data name="NtfGroup_system" xml:space="preserve"><value>النظام</value></data>
+  <data name="NtfGroup_resources" xml:space="preserve"><value>الموارد</value></data>
+  <data name="NtfGroup_usage" xml:space="preserve"><value>الاستخدام</value></data>
+  <data name="NtfGroup_ai" xml:space="preserve"><value>نماذج الذكاء الاصطناعي</value></data>
+  <data name="NtfGroup_updates" xml:space="preserve"><value>التحديثات</value></data>
+  <data name="NtfGroup_security" xml:space="preserve"><value>الأمان</value></data>
+  <data name="NtfChannel_inapp" xml:space="preserve"><value>داخل التطبيق</value></data>
+  <data name="NtfChannel_email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="NtfChannel_telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfChannel_webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="NtfFormat_generic" xml:space="preserve"><value>JSON عام</value></data>
+  <data name="NtfFormat_teams" xml:space="preserve"><value>Microsoft Teams (Workflows)</value></data>
+  <data name="NtfFormat_slack" xml:space="preserve"><value>متوافق مع Slack</value></data>
+  <data name="NtfFormat_discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="NtfStatus_pending" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="NtfStatus_sending" xml:space="preserve"><value>جارٍ الإرسال</value></data>
+  <data name="NtfStatus_retrying" xml:space="preserve"><value>جارٍ إعادة المحاولة</value></data>
+  <data name="NtfStatus_sent" xml:space="preserve"><value>أُرسل</value></data>
+  <data name="NtfStatus_failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="NtfStatus_suppressed" xml:space="preserve"><value>محجوب</value></data>
+  <data name="NtfType_notification_test" xml:space="preserve"><value>رسالة اختبار</value></data>
+  <data name="NtfType_system_started" xml:space="preserve"><value>بدء تشغيل الخدمة</value></data>
+  <data name="NtfTitle_system_started" xml:space="preserve"><value>بدأ تشغيل ContextIndex {0}</value></data>
+  <data name="NtfBody_system_started" xml:space="preserve"><value>الخدمة قيد التشغيل.</value></data>
+  <data name="NtfType_system_stopping" xml:space="preserve"><value>إيقاف الخدمة</value></data>
+  <data name="NtfTitle_system_stopping" xml:space="preserve"><value>جارٍ إيقاف ContextIndex</value></data>
+  <data name="NtfBody_system_stopping" xml:space="preserve"><value>طُلب من الخدمة إيقاف التشغيل.</value></data>
+  <data name="NtfType_system_crash_recovered" xml:space="preserve"><value>الاستعادة بعد توقف غير متوقع</value></data>
+  <data name="NtfTitle_system_crash_recovered" xml:space="preserve"><value>تعافى ContextIndex من توقف غير متوقع</value></data>
+  <data name="NtfBody_system_crash_recovered" xml:space="preserve"><value>لم يُغلق التشغيل السابق بشكل سليم. تُستأنف تشغيلات الفهرسة المتقطعة تلقائيًا.</value></data>
+  <data name="NtfType_database_unreachable" xml:space="preserve"><value>تعذّر الوصول إلى قاعدة البيانات</value></data>
+  <data name="NtfTitle_database_unreachable" xml:space="preserve"><value>تعذّر الوصول إلى قاعدة البيانات</value></data>
+  <data name="NtfBody_database_unreachable" xml:space="preserve"><value>لم تستجب قاعدة بيانات التطبيق. فشلت الفهرسة والبحث وتسجيل الدخول حتى أصبح الوصول إليها ممكنًا مجددًا.</value></data>
+  <data name="NtfType_storage_change_failed" xml:space="preserve"><value>فشل تغيير قاعدة بيانات المشروع</value></data>
+  <data name="NtfTitle_storage_change_failed" xml:space="preserve"><value>فشل تغيير قاعدة بيانات المشروع {0}</value></data>
+  <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>يبقى المشروع على قاعدة بياناته السابقة. راجع إعدادات التخزين الخاصة بالمشروع.</value></data>
+  <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>مشروع SQLite كبير</value></data>
+  <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>المشروع {0} كبير بالنسبة إلى SQLite</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} مقطع. يحتفظ PostgreSQL مع pgvector بالمتجهات في قاعدة البيانات مع فهرس؛ استخدم "تغيير قاعدة البيانات" في صفحة المشروع لنقله.</value></data>
+  <data name="NtfType_indexing_failed" xml:space="preserve"><value>فشلت الفهرسة</value></data>
+  <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>فشلت فهرسة {0}</value></data>
+  <data name="NtfBody_indexing_failed" xml:space="preserve"><value>فشل تشغيل الفهرسة الأخير. افتح سجل التشغيل للاطلاع على التفاصيل.</value></data>
+  <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>تعذّرت فهرسة ملفات</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>فشل {1} ملف (ملفات) في {0}</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>اكتمل تشغيل الفهرسة الأخير مع {1} ملف (ملفات) فاشلة؛ وستُعاد محاولتها في التشغيل التالي.</value></data>
+  <data name="NtfType_index_stale" xml:space="preserve"><value>فهرس قديم</value></data>
+  <data name="NtfTitle_index_stale" xml:space="preserve"><value>فهرس {0} قديم</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>آخر تشغيل فهرسة ناجح أقدم من الحد المُهيّأ (العمر: {1} h).</value></data>
+  <data name="NtfType_resource_cpu" xml:space="preserve"><value>استخدام مرتفع لـ CPU</value></data>
+  <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>استخدام مرتفع لـ CPU</value></data>
+  <data name="NtfBody_resource_cpu" xml:space="preserve"><value>بلغ متوسط استخدام CPU للمضيف {0}% على مدى 5 دقائق (العتبة {1}%). عملية ContextIndex: {2}%.</value></data>
+  <data name="NtfType_resource_memory" xml:space="preserve"><value>استخدام مرتفع للذاكرة</value></data>
+  <data name="NtfTitle_resource_memory" xml:space="preserve"><value>استخدام مرتفع للذاكرة</value></data>
+  <data name="NtfBody_resource_memory" xml:space="preserve"><value>ذاكرة المضيف مستخدمة بنسبة {0}% (العتبة {1}%). مجموعة العمل لـ ContextIndex: {2} MB.</value></data>
+  <data name="NtfType_resource_disk" xml:space="preserve"><value>مساحة القرص منخفضة</value></data>
+  <data name="NtfTitle_resource_disk" xml:space="preserve"><value>مساحة القرص منخفضة</value></data>
+  <data name="NtfBody_resource_disk" xml:space="preserve"><value>المساحة الحرة على القرص {0}% فقط ({1} GB) (العتبة {2}%).</value></data>
+  <data name="NtfType_resource_disk_active" xml:space="preserve"><value>القرص مشغول</value></data>
+  <data name="NtfTitle_resource_disk_active" xml:space="preserve"><value>القرص مشغول</value></data>
+  <data name="NtfBody_resource_disk_active" xml:space="preserve"><value>كان القرص {0} نشطًا {1}% من الوقت على مدى 5 دقائق (العتبة {2}%).</value></data>
+  <data name="NtfType_resource_network_errors" xml:space="preserve"><value>أخطاء الشبكة</value></data>
+  <data name="NtfTitle_resource_network_errors" xml:space="preserve"><value>أخطاء الشبكة</value></data>
+  <data name="NtfBody_resource_network_errors" xml:space="preserve"><value>أبلغت الواجهة {0} عن {1} خطأ في الدقيقة على مدى 5 دقائق (العتبة {2}).</value></data>
+  <data name="NtfType_resource_gpu_memory" xml:space="preserve"><value>ذاكرة GPU ممتلئة تقريبًا</value></data>
+  <data name="NtfTitle_resource_gpu_memory" xml:space="preserve"><value>ذاكرة GPU ممتلئة تقريبًا</value></data>
+  <data name="NtfBody_resource_gpu_memory" xml:space="preserve"><value>يستخدم {0} نسبة {1}% من ذاكرته المخصصة (العتبة {2}%).</value></data>
+  <data name="NtfType_resource_temperature" xml:space="preserve"><value>درجة حرارة مرتفعة</value></data>
+  <data name="NtfTitle_resource_temperature" xml:space="preserve"><value>درجة حرارة مرتفعة</value></data>
+  <data name="NtfBody_resource_temperature" xml:space="preserve"><value>بلغ متوسط درجة حرارة {0} على مدى 5 دقائق {1} °C (العتبة {2} °C).</value></data>
+  <data name="NtfType_api_error_spike" xml:space="preserve"><value>ارتفاع حاد في أخطاء HTTP API</value></data>
+  <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>ارتفاع حاد في أخطاء HTTP API</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>فشل {0} من أصل {1} طلب API خلال آخر 15 دقيقة ({2}%، العتبة {3}%).</value></data>
+  <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>طلبات MCP مرفوضة</value></data>
+  <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>طلبات MCP مرفوضة</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>رُفض {0} طلب MCP (401/403) خلال آخر 15 دقيقة (العتبة {1}). تحقق من بيانات اعتماد العملاء أو من محاولات استطلاع محتملة.</value></data>
+  <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>تم بلوغ حدود المعدل</value></data>
+  <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>طلبات رُفضت بسبب حدود المعدل</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>رُفض {0} طلب API وMCP بسبب حدود المعدل خلال آخر 15 دقيقة (العتبة {1}).</value></data>
+  <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>نموذج التضمين غير متاح</value></data>
+  <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>نموذج التضمين "{0}" غير متاح</value></data>
+  <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>يعود البحث الدلالي إلى البحث بالكلمات المفتاحية، ولا تُضمَّن المقاطع الجديدة.</value></data>
+  <data name="NtfType_ai_model_loaded" xml:space="preserve"><value>تم تحميل نموذج الذكاء الاصطناعي</value></data>
+  <data name="NtfTitle_ai_model_loaded" xml:space="preserve"><value>تم تحميل نموذج الذكاء الاصطناعي {0}</value></data>
+  <data name="NtfBody_ai_model_loaded" xml:space="preserve"><value>يعمل النموذج على {1}.</value></data>
+  <data name="NtfType_ai_model_unloaded" xml:space="preserve"><value>تم إلغاء تحميل نموذج الذكاء الاصطناعي</value></data>
+  <data name="NtfTitle_ai_model_unloaded" xml:space="preserve"><value>تم إلغاء تحميل نموذج الذكاء الاصطناعي {0}</value></data>
+  <data name="NtfBody_ai_model_unloaded" xml:space="preserve"><value>أُزيل النموذج من الذاكرة. {1}</value></data>
+  <data name="NtfType_ai_model_load_failed" xml:space="preserve"><value>فشل تحميل نموذج الذكاء الاصطناعي</value></data>
+  <data name="NtfTitle_ai_model_load_failed" xml:space="preserve"><value>تعذّر تحميل نموذج الذكاء الاصطناعي {0}</value></data>
+  <data name="NtfBody_ai_model_load_failed" xml:space="preserve"><value>السبب: {1}</value></data>
+  <data name="NtfType_ai_model_out_of_memory" xml:space="preserve"><value>نفاد الذاكرة لنموذج الذكاء الاصطناعي</value></data>
+  <data name="NtfTitle_ai_model_out_of_memory" xml:space="preserve"><value>لا توجد ذاكرة كافية لنموذج الذكاء الاصطناعي {0}</value></data>
+  <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>لا يملك {1} ذاكرة حرة كافية للنموذج. {2}</value></data>
+  <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>إلغاء تحميل نموذج الذكاء الاصطناعي لتوفير الطاقة</value></data>
+  <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>أُلغي تحميل نموذج الذكاء الاصطناعي {0} لتوفير الطاقة</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>كان النموذج خاملًا لمدة {1} دقيقة؛ وسيُحمَّل مجددًا عند الإجابة التالية.</value></data>
+  <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>اكتمل تنزيل النموذج</value></data>
+  <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>اكتمل تنزيل {0}</value></data>
+  <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>تم تنزيل {1} والتحقق منه.</value></data>
+  <data name="NtfType_ai_model_download_failed" xml:space="preserve"><value>فشل تنزيل النموذج</value></data>
+  <data name="NtfTitle_ai_model_download_failed" xml:space="preserve"><value>فشل تنزيل {0}</value></data>
+  <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>السبب: {1}</value></data>
+  <data name="NtfType_update_available" xml:space="preserve"><value>يتوفر إصدار جديد</value></data>
+  <data name="NtfTitle_update_available" xml:space="preserve"><value>يتوفر ContextIndex {0}</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>الإصدار المثبّت: {1}. افتح التحديثات للاطلاع على ملاحظات الإصدار وخطوات الترقية.</value></data>
+  <data name="NtfType_security_lockout" xml:space="preserve"><value>قفل تسجيل الدخول</value></data>
+  <data name="NtfTitle_security_lockout" xml:space="preserve"><value>تم قفل الحساب {0} بعد محاولات تسجيل دخول فاشلة</value></data>
+  <data name="NtfBody_security_lockout" xml:space="preserve"><value>تُرفض محاولات تسجيل الدخول الإضافية حتى ينتهي القفل.</value></data>
+  <data name="NtfType_security_api_key_created" xml:space="preserve"><value>تم إنشاء مفتاح API جديد</value></data>
+  <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>مفتاح API جديد {0}</value></data>
+  <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>أنشأه {1}. إذا لم تكن أنت من أنشأه، فأبطل المفتاح.</value></data>
+  <data name="NtfType_security_admin_change" xml:space="preserve"><value>تغيير إداري</value></data>
+  <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>تغيير إداري: {0}</value></data>
+  <data name="NtfBody_security_admin_change" xml:space="preserve"><value>غيّره {1}: {2}</value></data>
+  <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>يجب أن يكون العنوان العام عنوان URL مطلقًا من نوع http أو https بدون استعلام.</value></data>
+  <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>اختر بلا أو STARTTLS أو TLS لأمان الاتصال.</value></data>
+  <data name="Svc_NtfPortRange" xml:space="preserve"><value>يجب أن يكون المنفذ بين 1 و65535.</value></data>
+  <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>اسم خادم SMTP غير صالح.</value></data>
+  <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>يلزم خادم SMTP عند تفعيل البريد الإلكتروني.</value></data>
+  <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>يلزم عنوان مرسل عند تفعيل البريد الإلكتروني.</value></data>
+  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>أدخل عنوان بريد إلكتروني صالحًا.</value></data>
+  <data name="Svc_NtfTooLong" xml:space="preserve"><value>يُسمح بـ {0} حرف كحد أقصى.</value></data>
+  <data name="Svc_NtfRange" xml:space="preserve"><value>يجب أن تكون القيمة بين {0} و{1}.</value></data>
+  <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>يمكن أن يحتوي اسم البوت على أحرف وأرقام و'_' فقط.</value></data>
+  <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>رمز وصول البوت بتنسيق غير متوقع (المتوقع 123456789:AA...).</value></data>
+  <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>يلزم رمز وصول البوت عند تفعيل Telegram.</value></data>
+  <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>معرّف محادثة Telegram هو رقم (تبدأ المجموعات والقنوات بـ -) أو اسم قناة عامة بصيغة @name.</value></data>
+  <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>لم يتم ربط Telegram بعد.</value></data>
+  <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>لم يُعثر على الرمز بعد ضمن الرسائل الأخيرة للبوت. أرسله إلى البوت وتحقق مرة أخرى.</value></data>
+  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>قناة غير معروفة "{0}".</value></data>
+  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>نوع حدث غير معروف "{0}".</value></data>
+  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>يجب أن تكون الخطورة info أو warning أو critical.</value></data>
+  <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>الأسرار محدودة بـ 512 حرفًا.</value></data>
+  <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>الإعدادات مفقودة.</value></data>
+  <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>أدخل عنوان URL مطلقًا من نوع https بدون اسم مستخدم أو كلمة مرور.</value></data>
+  <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>لا يُسمح بعناوين URL لـ Webhook من نوع http غير المشفّر؛ استخدم https أو اطلب من أحد المسؤولين السماح بـ http.</value></data>
+  <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>تعذّر تحليل اسم المضيف {0}.</value></data>
+  <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>يُحلَّل المضيف {0} إلى عنوان داخلي، ووجهات Webhook الداخلية غير مسموح بها.</value></data>
+  <data name="Svc_NtfWebhookNameRequired" xml:space="preserve"><value>يلزم اسم من 1-100 حرف.</value></data>
+  <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>اختر JSON عام أو Microsoft Teams أو Slack أو Discord كتنسيق.</value></data>
+  <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>لم يُعثر على Webhook.</value></data>
+  <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>لم يُهيَّأ أي Webhook شخصي.</value></data>
+  <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>لا يسمح المسؤول بـ Webhooks الشخصية.</value></data>
+  <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>يمكن أن يحتوي اسم الترويسة على أحرف وأرقام و'-' فقط، ويجب ألا يكون ترويسة قياسية.</value></data>
+  <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>يجب ألا تحتوي قيمة الترويسة على فواصل أسطر أو أحرف تحكم.</value></data>
+  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>لغة غير معروفة "{0}".</value></data>
+  <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>لم يُعدّ أحد المسؤولين القناة {0}.</value></data>
+  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>القناة "{0}" غير متاحة لك.</value></data>
+  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>لا يمكنك تلقي إشعارات من النوع "{0}".</value></data>
+  <data name="Svc_NtfMandatory" xml:space="preserve"><value>فرض أحد المسؤولين إشعارات من النوع "{0}" على هذه القناة.</value></data>
+  <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>تتطلب ساعات الهدوء وقت بدء ووقت انتهاء بين 00:00 و23:59.</value></data>
+  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>منطقة زمنية غير معروفة "{0}".</value></data>
+  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>لا يحتوي ملفك الشخصي على عنوان بريد إلكتروني؛ اطلب من أحد المسؤولين إضافته.</value></data>
+  <data name="Svc_NtfTestFailed" xml:space="preserve"><value>تعذّر إرسال رسالة الاختبار: {0}</value></data>
+  <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>لم يُعثر على عملية التسليم.</value></data>
+  <data name="Svc_NtfDeliveryNotRetryable" xml:space="preserve"><value>لا يمكن إعادة إرسال إلا عمليات التسليم الفاشلة أو المحجوبة أو قيد إعادة المحاولة.</value></data>
+  <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>لم يُعثر على المستخدم.</value></data>
+  <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>إدارة الإشعارات مقصورة على المسؤولين.</value></data>
+  <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>سجّل الدخول بحساب المستخدم الخاص بك لإدارة إشعاراتك.</value></data>
 </root>

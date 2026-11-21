@@ -1,0 +1,61 @@
+using ContextIndex.Modules.Notifications;
+using ContextIndex.Web.Components.UI;
+using Microsoft.Extensions.Localization;
+
+namespace ContextIndex.Web.Components.Shared;
+
+/// <summary>Localized names and icons of the notification pages (Administration → Notifications, My notifications).</summary>
+public static class NotificationUi
+{
+    public const string AdminUrl = "/admin/notifications";
+    public const string MyUrl = "/account/notifications";
+
+    public static string TypeName(IStringLocalizer localizer, string type) => Lookup(localizer, NotificationTextKeys.TypeName(type), type);
+
+    public static string GroupName(IStringLocalizer localizer, string group) => Lookup(localizer, "NtfGroup_" + group, group);
+
+    public static string ChannelName(IStringLocalizer localizer, string channel) => Lookup(localizer, "NtfChannel_" + channel, channel);
+
+    public static string FormatName(IStringLocalizer localizer, string format) => Lookup(localizer, "NtfFormat_" + format, format);
+
+    public static string StatusName(IStringLocalizer localizer, string status) => Lookup(localizer, "NtfStatus_" + status, status);
+
+    public static string ChannelIcon(string channel) => channel switch
+    {
+        NotificationChannels.Email => Icons.Mail,
+        NotificationChannels.Telegram => Icons.Send,
+        NotificationChannels.Webhook => Icons.Link,
+        _ => Icons.Bell,
+    };
+
+    public static StatusKind StatusKindOf(string status) => status switch
+    {
+        DeliveryStatus.Sent => StatusKind.Success,
+        DeliveryStatus.Failed => StatusKind.Failed,
+        DeliveryStatus.Retrying => StatusKind.Warning,
+        DeliveryStatus.Sending => StatusKind.Running,
+        DeliveryStatus.Pending => StatusKind.Queued,
+        _ => StatusKind.Disabled,
+    };
+
+    public static string LockText(IStringLocalizer localizer, string? lockId) => lockId switch
+    {
+        SubscriptionLocks.Mandatory => localizer["NtfLockMandatory"],
+        SubscriptionLocks.ChannelNotAllowed => localizer["NtfLockChannel"],
+        _ => "",
+    };
+
+    /// <summary>"HH:mm" of minutes after midnight.</summary>
+    public static string Time(int? minutes) => minutes is { } m ? $"{m / 60:00}:{m % 60:00}" : "";
+
+    /// <summary>Minutes after midnight of "HH:mm", or null.</summary>
+    public static int? ParseTime(string? value) =>
+        TimeOnly.TryParseExact(value?.Trim(), ["HH:mm", "H:mm"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var time)
+            ? time.Hour * 60 + time.Minute : null;
+
+    private static string Lookup(IStringLocalizer localizer, string key, string fallback)
+    {
+        var text = localizer[key];
+        return text.ResourceNotFound ? fallback : text.Value;
+    }
+}

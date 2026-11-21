@@ -19,7 +19,7 @@ namespace ContextIndex.Infrastructure.Updates;
 /// Results are cached in the management database; the navigation indicator and the notification read only the cache.
 /// </summary>
 public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClient client, UpdateOptions options, NotificationCenter notifications,
-    TimeProvider time, ILogger<UpdateService> logger)
+    TimeProvider time, ILogger<UpdateService> logger, Notifications.UpdateNotifications? channels = null)
 {
     internal const string SettingsKey = "updates";
     internal const string StateKey = "updates.state";
@@ -28,6 +28,7 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim checkGate = new(1, 1);
     private volatile UpdateStatus? cached;
+    private string? announced;
 
     /// <summary>Raised after settings changes and checks (UI refresh of the indicator).</summary>
     public event Action? Changed;
@@ -170,12 +171,20 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     {
         cached = status;
         if (status.UpdateAvailable && status.Settings.Notify && status.Latest is { } latest)
+        {
+            // E-mail, Telegram and webhooks (docs/NOTIFICATIONS.md): deduplicated per version, so a repeated check does not announce it again.
+            if (channels is not null && announced != latest.Version)
+            {
+                announced = latest.Version;
+                _ = channels.PublishAsync(latest.Version, status.Installed.Version, CancellationToken.None);
+            }
             notifications.Raise(NotificationKey, new NotificationItem
             {
                 Kind = NotificationKind, Severity = "info", Title = "ContextIndex " + latest.Version,
                 Message = $"ContextIndex {latest.Version} is available (installed: {status.Installed.Version}).", CreatedAt = time.GetUtcNow(),
                 UpdatedAt = time.GetUtcNow(), Occurrences = 1, Transient = true,
             });
+        }
         else
             notifications.Resolve(NotificationKey);
     }

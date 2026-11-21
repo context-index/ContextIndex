@@ -95,13 +95,26 @@ public static class AccountEndpoints
             return ok ? Results.LocalRedirect(SafeReturnUrl(returnUrl)) : Results.Redirect("/account/login?error=external");
         });
 
-        app.MapGet("/culture/set", (HttpContext http, string culture, string? returnUrl) =>
+        app.MapGet("/culture/set", async (HttpContext http, string culture, string? returnUrl) =>
         {
             if (UiLanguages.Find(culture) is { } language)
             {
                 http.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
                     CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language.Code)),
                     new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax });
+                // Notifications (e-mail, Telegram, webhooks) are written in the language the user last chose.
+                if (http.User.Identity?.IsAuthenticated == true && http.User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier) is { } userId)
+                {
+                    try
+                    {
+                        await http.RequestServices.GetRequiredService<ContextIndex.Modules.Notifications.MyNotificationsService>()
+                            .SetLanguageAsync(userId, language.Code, http.RequestAborted);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("ContextIndex.Culture").LogDebug(ex, "Storing the notification language failed");
+                    }
+                }
             }
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });

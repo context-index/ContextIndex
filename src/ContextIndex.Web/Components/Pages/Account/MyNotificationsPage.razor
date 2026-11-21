@@ -1,0 +1,419 @@
+@page "/account/notifications"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.Notifications
+@using ContextIndex.Modules.Notifications.Channels
+@* My notifications (docs/NOTIFICATIONS.md): which event types reach me on which channel, my targets (e-mail from the profile,
+   Telegram with a one-time code, a personal webhook when allowed), quiet hours and the language of messages. The server only
+   lists the event types this user may receive and rejects every other change. *@
+
+<PageTitle>@L["NavMyNotifications"] · ContextIndex</PageTitle>
+
+<div class="ci-page ci-myntf" data-testid="my-notifications-page">
+    <PageHeader Title="@L["NavMyNotifications"]" Subtitle="@L["NtfMySubtitle"]">
+        @if (CurrentScope?.IsAdministrator == true)
+        {
+            <Button Href="@NotificationUi.AdminUrl" Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders">@L["NavNotifications"]</Button>
+        }
+    </PageHeader>
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="myntf-announcer">@announcement</div>
+
+    @if (view is null)
+    {
+        @if (loadFailed)
+        {
+            <ErrorState Message="@L["NtfLoadFailed"]" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card><Skeleton Lines="8" /></Card>
+        }
+    }
+    else
+    {
+        <Section Title="@L["NtfTargets"]" Description="@L["NtfTargetsHint"]">
+            <div class="ci-myntf-targets">
+                <Card Class="ci-myntf-target" data-testid="myntf-email">
+                    <div class="ci-cluster"><Icon Path="@Icons.Mail" /> <strong>@L["NtfChannel_email"]</strong></div>
+                    @if (!Channel("email").Configured)
+                    {
+                        <p class="ci-small ci-muted">@L["NtfChannelOff"]</p>
+                    }
+                    else if (string.IsNullOrWhiteSpace(view.Email))
+                    {
+                        <p class="ci-small">@L["NtfNoEmail"]</p>
+                    }
+                    else
+                    {
+                        <p class="ci-mono ci-break">@view.Email</p>
+                        <p class="ci-help">@L["NtfEmailFromProfile"]</p>
+                        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Mail" OnClick="@(() => TestAsync("email"))" Loading="@(testing == "email")"
+                                Disabled="@(!Channel("email").Allowed)" data-testid="myntf-test-email">@L["NtfSendTest"]</Button>
+                    }
+                    <TestOutcome Result="@(results.GetValueOrDefault("email"))" TestId="myntf-test-email-result" />
+                </Card>
+
+                <Card Class="ci-myntf-target" data-testid="myntf-telegram">
+                    <div class="ci-cluster"><Icon Path="@Icons.Send" /> <strong>@L["NtfChannel_telegram"]</strong></div>
+                    @if (!view.Telegram.Available || !Channel("telegram").Allowed)
+                    {
+                        <p class="ci-small ci-muted">@(view.Telegram.Available ? L["NtfLockChannel"] : L["NtfChannelOff"])</p>
+                    }
+                    else if (view.Telegram.Connected)
+                    {
+                        <p><StatusChip Kind="StatusKind.Success" Label="@L["NtfTelegramConnected"]" /> <span class="ci-mono ci-small">@view.Telegram.ChatId</span></p>
+                        <div class="ci-cluster">
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Send" OnClick="@(() => TestAsync("telegram"))" Loading="@(testing == "telegram")"
+                                    data-testid="myntf-test-telegram">@L["NtfSendTest"]</Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Close" OnClick="DisconnectTelegramAsync">@L["NtfDisconnect"]</Button>
+                        </div>
+                        <TestOutcome Result="@(results.GetValueOrDefault("telegram"))" TestId="myntf-test-telegram-result" />
+                    }
+                    else if (pendingCode is not null)
+                    {
+                        <ol class="ci-myntf-steps">
+                            <li>@L["NtfTelegramStep1"] <a href="@pendingCode.Link" target="_blank" rel="noopener noreferrer" class="ci-mono">@("@" + pendingCode.BotUsername)</a></li>
+                            <li>@L["NtfTelegramStep2"] <Kbd>/start @pendingCode.Code</Kbd></li>
+                            <li>@L["NtfTelegramStep3"]</li>
+                        </ol>
+                        <p class="ci-help">@L["NtfTelegramCodeExpires", Ui.Date(pendingCode.ExpiresAt)]</p>
+                        <div class="ci-cluster">
+                            <Button Href="@pendingCode.Link" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.External">@L["NtfOpenTelegram"]</Button>
+                            <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Check" OnClick="VerifyTelegramAsync" Loading="@(testing == "verify")"
+                                    data-testid="myntf-telegram-verify">@L["NtfTelegramCheck"]</Button>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="ci-small">@L["NtfTelegramConnectHint"]</p>
+                        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Link" OnClick="CreateCodeAsync" Loading="@(testing == "code")"
+                                data-testid="myntf-telegram-connect">@L["NtfTelegramConnect"]</Button>
+                    }
+                </Card>
+
+                @if (view.PersonalWebhooksAllowed && Channel("webhook").Allowed)
+                {
+                    <Card Class="ci-myntf-target" data-testid="myntf-webhook">
+                        <div class="ci-cluster"><Icon Path="@Icons.Link" /> <strong>@L["NtfPersonalWebhook"]</strong></div>
+                        @if (view.Webhook is { } hook && !editingWebhook)
+                        {
+                            <p class="ci-mono ci-small ci-break">@hook.Name · @hook.Display · @NotificationUi.FormatName(L, hook.Format)</p>
+                            <div class="ci-cluster">
+                                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Send" OnClick="@(() => TestAsync("webhook"))" Loading="@(testing == "webhook")"
+                                        data-testid="myntf-test-webhook">@L["NtfSendTest"]</Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Edit" OnClick="EditWebhook">@L["Edit"]</Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="DeleteWebhookAsync">@L["Delete"]</Button>
+                            </div>
+                            <TestOutcome Result="@(results.GetValueOrDefault("webhook"))" TestId="myntf-test-webhook-result" />
+                        }
+                        else
+                        {
+                            <ErrorSummary Issues="WebhookIssues" Attempt="ValidationAttempt" />
+                            <TextField @bind-Value="hookName" Label="@L["Name"]" MaxLength="100" Id="myntf-hook-name" Error="@ErrorFor("name")" />
+                            <TextField @bind-Value="hookUrl" Label="@L["NtfWebhookUrl"]" Type="url" Mono="true" AutoComplete="off" Id="myntf-hook-url" Error="@ErrorFor("url")"
+                                       Placeholder="@(view.Webhook is { } existing ? L["NtfWebhookUrlKeep", existing.Display].Value : "https://")" />
+                            <Select TValue="string" @bind-Value="hookFormat" Label="@L["NtfWebhookFormat"]" Id="myntf-hook-format">
+                                @foreach (var format in WebhookFormats.All)
+                                {
+                                    <SelectOption Value="@format">@NotificationUi.FormatName(L, format)</SelectOption>
+                                }
+                            </Select>
+                            <TextField @bind-Value="hookSigningKey" Type="password" Label="@L["NtfSigningKey"]" AutoComplete="new-password" HelperText="@L["NtfSigningKeyHint"]"
+                                       Placeholder="@(view.Webhook?.HasSigningKey == true ? L["NtfSecretStored"].Value : null)" Id="myntf-hook-key" Error="@ErrorFor("secret")" />
+                            <div class="ci-cluster">
+                                <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Save" OnClick="SaveWebhookAsync" Loading="@(testing == "save-webhook")">@L["Save"]</Button>
+                                @if (view.Webhook is not null)
+                                {
+                                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="() => editingWebhook = false">@L["Cancel"]</Button>
+                                }
+                            </div>
+                        }
+                    </Card>
+                }
+
+                <Card Class="ci-myntf-target" data-testid="myntf-inapp">
+                    <div class="ci-cluster"><Icon Path="@Icons.Bell" /> <strong>@L["NtfChannel_inapp"]</strong></div>
+                    <p class="ci-small">@L["NtfInAppHint"]</p>
+                    <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Bell" OnClick="@(() => TestAsync("inapp"))" Loading="@(testing == "inapp")"
+                            data-testid="myntf-test-inapp">@L["NtfSendTest"]</Button>
+                    <TestOutcome Result="@(results.GetValueOrDefault("inapp"))" TestId="myntf-test-inapp-result" />
+                </Card>
+            </div>
+        </Section>
+
+        <Section Title="@L["NtfSubscriptions"]" Description="@L["NtfSubscriptionsHint"]">
+            <Actions>
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="ResetAsync">@L["NtfResetDefaults"]</Button>
+            </Actions>
+            <ChildContent>
+                <ErrorSummary Issues="PreferenceIssues" Attempt="ValidationAttempt" />
+                <div class="ci-myntf-scroll" tabindex="0" role="region" aria-label="@L["NtfSubscriptions"]">
+                    <table class="ci-myntf-matrix" data-testid="myntf-matrix">
+                        <thead>
+                            <tr>
+                                <th scope="col">@L["NtfEventType"]</th>
+                                @foreach (var channel in view.Channels)
+                                {
+                                    <th scope="col">
+                                        <span class="ci-cluster ci-myntf-col"><Icon Path="@NotificationUi.ChannelIcon(channel.Channel)" /> @NotificationUi.ChannelName(L, channel.Channel)</span>
+                                        @if (channel.MinSeverity != ContextIndex.Core.Notifications.NotificationSeverities.Info)
+                                        {
+                                            <span class="ci-myntf-min">@L["NtfFromSeverity", MonitoringUi.SeverityName(L, channel.MinSeverity)]</span>
+                                        }
+                                        @if (channel.Allowed && (!channel.Configured || !channel.HasTarget))
+                                        {
+                                            <span class="ci-myntf-min">@(channel.Configured ? L["NtfNoTarget"] : L["NtfChannelOff"])</span>
+                                        }
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        @foreach (var group in NotificationGroups.All.Where(g => view.Types.Any(t => t.Group == g)))
+                        {
+                            <tbody>
+                                <tr class="ci-myntf-group"><th scope="rowgroup" colspan="@(1 + view.Channels.Count)">@NotificationUi.GroupName(L, group)</th></tr>
+                                @foreach (var row in view.Types.Where(t => t.Group == group))
+                                {
+                                    var name = NotificationUi.TypeName(L, row.Type);
+                                    <tr data-testid="myntf-row" data-type="@row.Type">
+                                        <th scope="row">@name</th>
+                                        @foreach (var cell in row.Cells)
+                                        {
+                                            var key = (row.Type, cell.Channel);
+                                            <td>
+                                                @if (cell.Lock == SubscriptionLocks.ChannelNotAllowed)
+                                                {
+                                                    <span class="ci-myntf-na" title="@NotificationUi.LockText(L, cell.Lock)">–<span class="visually-hidden">@NotificationUi.LockText(L, cell.Lock)</span></span>
+                                                }
+                                                else
+                                                {
+                                                    <Checkbox Value="@(pending.TryGetValue(key, out var chosen) ? chosen : cell.Subscribed)" ValueChanged="v => Change(row.Type, cell.Channel, v)"
+                                                              Disabled="@(cell.Lock == SubscriptionLocks.Mandatory)" HideLabel="true"
+                                                              Label="@L["NtfSubscribeNamed", name, NotificationUi.ChannelName(L, cell.Channel)]"
+                                                              data-testid="@($"myntf-cell-{cell.Channel}")" />
+                                                    @if (cell.Lock == SubscriptionLocks.Mandatory)
+                                                    {
+                                                        <span class="ci-myntf-lock">@L["NtfLockMandatory"]</span>
+                                                    }
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        }
+                    </table>
+                </div>
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SavePreferencesAsync" Loading="saving" data-testid="myntf-save">@L["Save"]</Button>
+                    @if (pending.Count > 0)
+                    {
+                        <span class="ci-small ci-muted" data-testid="myntf-unsaved">@L["NtfUnsaved", pending.Count]</span>
+                    }
+                </div>
+            </ChildContent>
+        </Section>
+
+        <Section Title="@L["NtfQuietHours"]" Description="@L["NtfQuietHoursHint"]" ErrorCount="@ErrorCountFor("quietHours", "timeZone", "language")">
+            <ErrorSummary Issues="SettingsIssues" Attempt="ValidationAttempt" />
+            <div class="ci-form-grid" style="--ci-min:180px">
+                <Checkbox Switch="true" @bind-Value="quietEnabled" Label="@L["NtfQuietHoursEnabled"]" />
+                <TextField @bind-Value="quietStart" Label="@L["NtfQuietFrom"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-start" Error="@ErrorFor("quietHours")" />
+                <TextField @bind-Value="quietEnd" Label="@L["NtfQuietUntil"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-end" />
+                <Select TValue="string" @bind-Value="timeZone" Label="@L["NtfTimeZone"]" Id="myntf-zone" Error="@ErrorFor("timeZone")">
+                    @foreach (var zone in TimeZones)
+                    {
+                        <SelectOption Value="@zone.Id">@zone.DisplayName</SelectOption>
+                    }
+                </Select>
+                <Select TValue="string" @bind-Value="language" Label="@L["NtfMessageLanguage"]" HelperText="@L["NtfMessageLanguageHint"]" Id="myntf-language" Error="@ErrorFor("language")">
+                    @foreach (var lang in UiLanguages.All)
+                    {
+                        <SelectOption Value="@lang.Code">@lang.NativeName</SelectOption>
+                    }
+                </Select>
+            </div>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Save" OnClick="SaveSettingsAsync" Loading="@(testing == "settings")" data-testid="myntf-save-settings">@L["Save"]</Button>
+            </div>
+        </Section>
+    }
+</div>
+
+@code {
+    private MyNotificationsView? view;
+    private TelegramCode? pendingCode;
+    private readonly Dictionary<(string Type, string Channel), bool> pending = new();
+    private readonly Dictionary<string, NotificationTestResult> results = new(StringComparer.Ordinal);
+    private bool loadFailed;
+    private bool saving;
+    private string? testing;
+    private string? announcement;
+    private bool quietEnabled;
+    private string? quietStart = "22:00";
+    private string? quietEnd = "07:00";
+    private string? timeZone;
+    private string? language;
+    private bool editingWebhook;
+    private string? hookName;
+    private string? hookUrl;
+    private string? hookFormat = WebhookFormats.Generic;
+    private string? hookSigningKey;
+
+    private static readonly IReadOnlyList<TimeZoneInfo> TimeZones = TimeZoneInfo.GetSystemTimeZones();
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loadFailed = false;
+        var ok = await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().GetAsync(scope, ct))));
+        loadFailed = !ok;
+    }
+
+    private void Bind(MyNotificationsView value)
+    {
+        view = value;
+        pending.Clear();
+        quietEnabled = value.QuietHoursStart is not null && value.QuietHoursEnd is not null;
+        if (quietEnabled)
+        {
+            quietStart = NotificationUi.Time(value.QuietHoursStart);
+            quietEnd = NotificationUi.Time(value.QuietHoursEnd);
+        }
+        timeZone = value.TimeZoneId ?? TimeZoneInfo.Local.Id;
+        language = value.Language ?? UiLanguages.Current.Code;
+        if (value.Telegram.Connected) pendingCode = null;
+        hookName = value.Webhook?.Name ?? L["NtfPersonalWebhook"];
+        hookFormat = value.Webhook?.Format ?? WebhookFormats.Generic;
+        hookUrl = hookSigningKey = null;
+        editingWebhook = false;
+    }
+
+    private MyChannelView Channel(string id) => view!.Channels.First(c => c.Channel == id);
+
+    private IReadOnlyList<ValidationIssue> PreferenceIssues => FieldErrors.Keys.Any(k => k.Contains('.')) && !FieldErrors.ContainsKey("quietHours")
+        ? IssuesOnlyFor(FieldErrors.Keys.Where(k => k.Contains('.')).Select(k => new ValidationField(k, NotificationUi.TypeName(L, k[..k.LastIndexOf('.')]), "myntf-matrix")).ToArray())
+        : [];
+
+    private IReadOnlyList<ValidationIssue> SettingsIssues => IssuesOnlyFor(
+        new ValidationField("quietHours", L["NtfQuietHours"], "myntf-quiet-start"),
+        new ValidationField("timeZone", L["NtfTimeZone"], "myntf-zone"),
+        new ValidationField("language", L["NtfMessageLanguage"], "myntf-language"));
+
+    private IReadOnlyList<ValidationIssue> WebhookIssues => IssuesOnlyFor(
+        new ValidationField("name", L["Name"], "myntf-hook-name"),
+        new ValidationField("url", L["NtfWebhookUrl"], "myntf-hook-url"),
+        new ValidationField("secret", L["NtfSigningKey"], "myntf-hook-key"));
+
+    private void Change(string type, string channel, bool value)
+    {
+        var cell = view!.Types.First(t => t.Type == type).Cells.First(c => c.Channel == channel);
+        if (value == cell.Subscribed) pending.Remove((type, channel));
+        else pending[(type, channel)] = value;
+    }
+
+    private async Task SavePreferencesAsync()
+    {
+        saving = true;
+        var changes = pending.Select(p => new PreferenceChange(p.Key.Type, p.Key.Channel, p.Value)).ToList();
+        if (await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SavePreferencesAsync(scope, changes, ct)))))
+        {
+            Toast.Success(L["NtfSaved"]);
+            announcement = L["NtfSaved"];
+        }
+        saving = false;
+    }
+
+    private async Task ResetAsync()
+    {
+        if (!await Confirm.AskAsync(L["NtfResetDefaults"], L["NtfResetConfirm"], L["NtfResetDefaults"], L["Cancel"])) return;
+        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().ResetPreferencesAsync(scope, ct))), L["NtfSaved"]);
+    }
+
+    private async Task SaveSettingsAsync()
+    {
+        testing = "settings";
+        int? start = null, end = null;
+        if (quietEnabled)
+        {
+            start = NotificationUi.ParseTime(quietStart);
+            end = NotificationUi.ParseTime(quietEnd);
+            if (start is null || end is null)
+            {
+                FieldErrors["quietHours"] = [L.Localize(ContextIndex.Core.Text.ServiceMessages.NtfQuietHoursInvalid)];
+                ValidationFailed();
+                testing = null;
+                return;
+            }
+        }
+        var update = new MySettingsUpdate { QuietHoursStart = start, QuietHoursEnd = end, TimeZoneId = timeZone, Language = language };
+        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SaveSettingsAsync(scope, update, ct))), L["NtfSaved"]);
+        testing = null;
+    }
+
+    private async Task TestAsync(string channel)
+    {
+        testing = channel;
+        await TryAsync(async () =>
+        {
+            var result = await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SendTestAsync(scope, channel, ct));
+            results[channel] = result;
+            announcement = result.Success ? L["NtfTestSent"] : L["NtfTestFailedMessage", result.Error ?? "–"];
+            if (result.Success) Toast.Success(L["NtfTestSent"]);
+            else Toast.Error(L["NtfTestFailedMessage", result.Error ?? "–"]);
+        });
+        testing = null;
+    }
+
+    private async Task CreateCodeAsync()
+    {
+        testing = "code";
+        await TryAsync(async () => pendingCode = await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().CreateTelegramCodeAsync(scope, ct)));
+        testing = null;
+    }
+
+    private async Task VerifyTelegramAsync()
+    {
+        testing = "verify";
+        await TryAsync(async () =>
+        {
+            var (updated, error) = await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().VerifyTelegramAsync(scope, ct));
+            Bind(updated);
+            if (updated.Telegram.Connected)
+            {
+                Toast.Success(L["NtfTelegramConnectedToast"]);
+                announcement = L["NtfTelegramConnectedToast"];
+            }
+            else if (error is not null) Toast.Warning(L.Localize(error));
+        });
+        testing = null;
+    }
+
+    private async Task DisconnectTelegramAsync() =>
+        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().DisconnectTelegramAsync(scope, ct))), L["NtfTelegramDisconnected"]);
+
+    private void EditWebhook()
+    {
+        FieldErrors.Clear();
+        editingWebhook = true;
+    }
+
+    private async Task SaveWebhookAsync()
+    {
+        testing = "save-webhook";
+        var request = new WebhookRequest
+        {
+            Name = hookName, Url = string.IsNullOrWhiteSpace(hookUrl) ? (view?.Webhook is null ? "" : null) : hookUrl.Trim(), Format = hookFormat ?? WebhookFormats.Generic,
+            SigningKey = string.IsNullOrEmpty(hookSigningKey) ? null : hookSigningKey, Language = language ?? "en", MinSeverity = ContextIndex.Core.Notifications.NotificationSeverities.Info,
+        };
+        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SaveWebhookAsync(scope, request, ct))), L["NtfWebhookSaved"]);
+        testing = null;
+    }
+
+    private async Task DeleteWebhookAsync()
+    {
+        if (!await Confirm.AskAsync(L["NtfDeleteWebhookTitle", view?.Webhook?.Name ?? ""], L["NtfDeleteWebhookText"], L["Delete"], L["Cancel"])) return;
+        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().DeleteWebhookAsync(scope, ct))), L["NtfWebhookDeleted"]);
+    }
+}

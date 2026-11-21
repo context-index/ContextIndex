@@ -3659,4 +3659,346 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU acceleration (Vulkan) works on Windows and Linux on x64 computers with a current graphics driver. On macOS, on ARM devices and in the container image, models run on the CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>GPU acceleration is not available on this system: models run on the CPU. It is available on Windows and Linux on x64 computers.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Scan with the PayPal app on your phone</value></data>
+  <data name="NavNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="NavMyNotifications" xml:space="preserve"><value>My notifications</value></data>
+  <data name="NtfAll" xml:space="preserve"><value>All</value></data>
+  <data name="NtfAdminSubtitle" xml:space="preserve"><value>E-mail, Telegram and webhooks for alerts and events: channels, who receives what, and the delivery log.</value></data>
+  <data name="NtfMySubtitle" xml:space="preserve"><value>Choose which events reach you and where. You only see event types you are allowed to receive.</value></data>
+  <data name="NtfLoadFailed" xml:space="preserve"><value>The notification settings could not be loaded.</value></data>
+  <data name="NtfDisabledHint" xml:space="preserve"><value>Notifications are turned off: events are not delivered on any channel except the alerts in the notification bell.</value></data>
+  <data name="NtfQueued" xml:space="preserve"><value>{0} queued</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>{0} failed in 24 h</value></data>
+  <data name="NtfTabChannels" xml:space="preserve"><value>Channels</value></data>
+  <data name="NtfTabTypes" xml:space="preserve"><value>Event types</value></data>
+  <data name="NtfTabLog" xml:space="preserve"><value>Delivery log</value></data>
+  <data name="NtfGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="NtfGeneralHint" xml:space="preserve"><value>The public address makes links in messages clickable. Messages contain titles and links only, never project content or secrets.</value></data>
+  <data name="NtfEnabled" xml:space="preserve"><value>Deliver notifications</value></data>
+  <data name="NtfEnabledHint" xml:space="preserve"><value>Off: nothing is sent by e-mail, Telegram, webhooks or as personal in-app messages.</value></data>
+  <data name="NtfPublicBaseUrl" xml:space="preserve"><value>Public address of ContextIndex</value></data>
+  <data name="NtfPublicBaseUrlHint" xml:space="preserve"><value>For example https://contextindex.example.com. Empty: the configured ContextIndex:PublicBaseUrl; without one, messages have no links.</value></data>
+  <data name="NtfEmailSection" xml:space="preserve"><value>E-mail (SMTP)</value></data>
+  <data name="NtfEmailHint" xml:space="preserve"><value>Messages are sent through your SMTP server with an HTML and a plain-text part, in each recipient's language.</value></data>
+  <data name="NtfEmailEnabled" xml:space="preserve"><value>Send e-mail</value></data>
+  <data name="NtfSmtpHost" xml:space="preserve"><value>SMTP server</value></data>
+  <data name="NtfSmtpPort" xml:space="preserve"><value>Port</value></data>
+  <data name="NtfSmtpSecurity" xml:space="preserve"><value>Connection security</value></data>
+  <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: usually port 587. TLS (implicit): usually port 465.</value></data>
+  <data name="NtfSmtpStartTls" xml:space="preserve"><value>STARTTLS (required)</value></data>
+  <data name="NtfSmtpTls" xml:space="preserve"><value>TLS (implicit, SMTPS)</value></data>
+  <data name="NtfSmtpNone" xml:space="preserve"><value>None (unencrypted)</value></data>
+  <data name="NtfSmtpNoneWarning" xml:space="preserve"><value>Without encryption the password and the messages travel in plain text. Use this only for a relay on the same machine or a trusted network.</value></data>
+  <data name="NtfSmtpUser" xml:space="preserve"><value>User name</value></data>
+  <data name="NtfSmtpPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="NtfSmtpFrom" xml:space="preserve"><value>Sender address</value></data>
+  <data name="NtfSmtpFromName" xml:space="preserve"><value>Sender name</value></data>
+  <data name="NtfSecretStored" xml:space="preserve"><value>Stored – leave empty to keep it</value></data>
+  <data name="NtfSecretWriteOnly" xml:space="preserve"><value>Stored encrypted. It is never shown again or returned by the API.</value></data>
+  <data name="NtfRemoveSecret" xml:space="preserve"><value>Remove the stored secret</value></data>
+  <data name="NtfTestRecipient" xml:space="preserve"><value>Test recipient</value></data>
+  <data name="NtfTestRecipientDefault" xml:space="preserve"><value>Your own e-mail address</value></data>
+  <data name="NtfSendTestEmail" xml:space="preserve"><value>Send test e-mail</value></data>
+  <data name="NtfTelegramSection" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfTelegramHint" xml:space="preserve"><value>A Telegram bot sends the messages over HTTPS. Users connect their chat with a one-time code, or an administrator enters the chat id.</value></data>
+  <data name="NtfTelegramEnabled" xml:space="preserve"><value>Send Telegram messages</value></data>
+  <data name="NtfTelegramToken" xml:space="preserve"><value>Bot token</value></data>
+  <data name="NtfTelegramTokenHint" xml:space="preserve"><value>From @BotFather. Stored encrypted and never shown again.</value></data>
+  <data name="NtfTelegramBot" xml:space="preserve"><value>Bot:</value></data>
+  <data name="NtfTestChatId" xml:space="preserve"><value>Test chat id</value></data>
+  <data name="NtfTestChatIdDefault" xml:space="preserve"><value>Your connected chat</value></data>
+  <data name="NtfSendTestTelegram" xml:space="preserve"><value>Check bot and send test</value></data>
+  <data name="NtfTelegramRecipients" xml:space="preserve"><value>Connected chats</value></data>
+  <data name="NtfTelegramNoRecipients" xml:space="preserve"><value>No user has connected a Telegram chat yet.</value></data>
+  <data name="NtfVerifiedByCode" xml:space="preserve"><value>connected with a one-time code</value></data>
+  <data name="NtfVerifiedBy" xml:space="preserve"><value>entered by {0}</value></data>
+  <data name="NtfTelegramUser" xml:space="preserve"><value>User</value></data>
+  <data name="NtfTelegramChatId" xml:space="preserve"><value>Chat id</value></data>
+  <data name="NtfSetChatId" xml:space="preserve"><value>Set chat id</value></data>
+  <data name="NtfTelegramUserHint" xml:space="preserve"><value>Enter a chat id for a user who cannot send the code themselves. Leave the chat id empty to remove the connection.</value></data>
+  <data name="NtfChatIdSaved" xml:space="preserve"><value>The chat id was saved.</value></data>
+  <data name="NtfWebhookSection" xml:space="preserve"><value>Webhooks</value></data>
+  <data name="NtfWebhookHint" xml:space="preserve"><value>System webhooks receive the selected event types, for example in a Microsoft Teams, Slack, Mattermost or Discord channel.</value></data>
+  <data name="NtfAllowInternal" xml:space="preserve"><value>Allow internal webhook targets</value></data>
+  <data name="NtfAllowInternalHint" xml:space="preserve"><value>Allows loopback, private and link-local addresses (on-premises Teams or Mattermost).</value></data>
+  <data name="NtfAllowInternalWarning" xml:space="preserve"><value>Webhook targets may now be internal services of your network. Only administrators can add system webhooks; personal webhooks follow the same rule.</value></data>
+  <data name="NtfAllowHttp" xml:space="preserve"><value>Allow http</value></data>
+  <data name="NtfAllowHttpHint" xml:space="preserve"><value>Otherwise only https URLs are accepted.</value></data>
+  <data name="NtfAllowPersonal" xml:space="preserve"><value>Allow personal webhooks</value></data>
+  <data name="NtfAllowPersonalHint" xml:space="preserve"><value>Users can add one webhook of their own as a notification target.</value></data>
+  <data name="NtfWebhookTimeout" xml:space="preserve"><value>Timeout</value></data>
+  <data name="NtfSystemWebhooks" xml:space="preserve"><value>System webhooks</value></data>
+  <data name="NtfAddWebhook" xml:space="preserve"><value>Add webhook</value></data>
+  <data name="NtfEditWebhook" xml:space="preserve"><value>Edit webhook</value></data>
+  <data name="NtfWebhookTarget" xml:space="preserve"><value>Target</value></data>
+  <data name="NtfWebhookFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="NtfEventTypes" xml:space="preserve"><value>Event types</value></data>
+  <data name="NtfAllTypes" xml:space="preserve"><value>All event types</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0} event types</value></data>
+  <data name="NtfLastFailed" xml:space="preserve"><value>Last attempt failed</value></data>
+  <data name="NtfLastOk" xml:space="preserve"><value>Last attempt sent</value></data>
+  <data name="NtfNotUsedYet" xml:space="preserve"><value>Not used yet</value></data>
+  <data name="NtfTest" xml:space="preserve"><value>Test</value></data>
+  <data name="NtfTestNamed" xml:space="preserve"><value>Send a test message to {0}</value></data>
+  <data name="NtfNoWebhooks" xml:space="preserve"><value>No system webhooks yet.</value></data>
+  <data name="NtfWebhookUrl" xml:space="preserve"><value>Webhook URL</value></data>
+  <data name="NtfWebhookUrlKeep" xml:space="preserve"><value>Stored ({0}) – leave empty to keep it</value></data>
+  <data name="NtfWebhookUrlHint" xml:space="preserve"><value>Stored encrypted (webhook URLs often contain a token). Checked against the rules for internal targets when saved and before every request.</value></data>
+  <data name="NtfTeamsHint" xml:space="preserve"><value>Microsoft Teams: in the channel, create a workflow from the template "Post to a channel when a webhook request is received" and paste its URL here. The retired Office 365 connectors are not supported.</value></data>
+  <data name="NtfSecretHeaderName" xml:space="preserve"><value>Secret header name</value></data>
+  <data name="NtfSecretHeaderValue" xml:space="preserve"><value>Secret header value</value></data>
+  <data name="NtfSigningKey" xml:space="preserve"><value>Signing key (HMAC-SHA256)</value></data>
+  <data name="NtfSigningKeyHint" xml:space="preserve"><value>Adds X-ContextIndex-Signature: sha256=… over "timestamp.body" and X-ContextIndex-Timestamp.</value></data>
+  <data name="NtfMessageLanguage" xml:space="preserve"><value>Language of messages</value></data>
+  <data name="NtfMessageLanguageHint" xml:space="preserve"><value>The language picker in the top bar also sets it.</value></data>
+  <data name="NtfRemoveWebhookSecrets" xml:space="preserve"><value>Remove the stored header value and signing key</value></data>
+  <data name="NtfWebhookSaved" xml:space="preserve"><value>The webhook was saved.</value></data>
+  <data name="NtfWebhookDeleted" xml:space="preserve"><value>The webhook was removed.</value></data>
+  <data name="NtfDeleteWebhookTitle" xml:space="preserve"><value>Remove webhook {0}?</value></data>
+  <data name="NtfDeleteWebhookText" xml:space="preserve"><value>Messages are no longer sent to it. Entries of the delivery log are kept.</value></data>
+  <data name="NtfDeliverySection" xml:space="preserve"><value>Delivery</value></data>
+  <data name="NtfDeliveryHint" xml:space="preserve"><value>Deduplication, rate limit and retries apply to every channel except in-app.</value></data>
+  <data name="NtfDedupWindow" xml:space="preserve"><value>Deduplication window</value></data>
+  <data name="NtfDedupWindowHint" xml:space="preserve"><value>The same event reaches a recipient at most once within this time (0 = off).</value></data>
+  <data name="NtfRateLimit" xml:space="preserve"><value>Messages per recipient and hour</value></data>
+  <data name="NtfRateLimitHint" xml:space="preserve"><value>Further messages are suppressed and logged; critical events are always sent.</value></data>
+  <data name="NtfMaxAttempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="NtfMaxAttemptsHint" xml:space="preserve"><value>Temporary failures are retried after 30 s, 1, 2, 4 … minutes (at most 1 hour).</value></data>
+  <data name="NtfRetention" xml:space="preserve"><value>Keep the delivery log</value></data>
+  <data name="NtfSaved" xml:space="preserve"><value>The notification settings were saved.</value></data>
+  <data name="NtfChannelPolicies" xml:space="preserve"><value>Channel rules</value></data>
+  <data name="NtfChannelPoliciesHint" xml:space="preserve"><value>A channel reserved for administrators is not offered to other users. Events below the minimum severity are never sent on the channel.</value></data>
+  <data name="NtfChannel" xml:space="preserve"><value>Channel</value></data>
+  <data name="NtfAllowUsers" xml:space="preserve"><value>Users may use it</value></data>
+  <data name="NtfAllowUsersNamed" xml:space="preserve"><value>Users may use {0}</value></data>
+  <data name="NtfMinSeverity" xml:space="preserve"><value>Minimum severity</value></data>
+  <data name="NtfMinSeverityNamed" xml:space="preserve"><value>Minimum severity for {0}</value></data>
+  <data name="NtfTypeMatrix" xml:space="preserve"><value>Event types and defaults</value></data>
+  <data name="NtfTypeMatrixHint" xml:space="preserve"><value>Defaults apply until a recipient changes them. Administrators only: other users neither see nor receive the type. Mandatory: recipients cannot turn off its default channels.</value></data>
+  <data name="NtfEventType" xml:space="preserve"><value>Event type</value></data>
+  <data name="NtfAdminsOnly" xml:space="preserve"><value>Administrators only</value></data>
+  <data name="NtfAdminsOnlyNamed" xml:space="preserve"><value>{0}: administrators only</value></data>
+  <data name="NtfMandatory" xml:space="preserve"><value>Mandatory</value></data>
+  <data name="NtfMandatoryNamed" xml:space="preserve"><value>{0}: mandatory</value></data>
+  <data name="NtfDefaultNamed" xml:space="preserve"><value>{0}: {1} by default</value></data>
+  <data name="NtfResetDefaults" xml:space="preserve"><value>Reset to defaults</value></data>
+  <data name="NtfDeliveryLog" xml:space="preserve"><value>Delivery log</value></data>
+  <data name="NtfDeliveryLogHint" xml:space="preserve"><value>Every message with its status, attempts and error. Messages and errors never contain secrets.</value></data>
+  <data name="NtfLast24h" xml:space="preserve"><value>Last 24 hours:</value></data>
+  <data name="NtfTime" xml:space="preserve"><value>Time</value></data>
+  <data name="NtfRecipient" xml:space="preserve"><value>Recipient</value></data>
+  <data name="NtfAttempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="NtfError" xml:space="preserve"><value>Error</value></data>
+  <data name="NtfNextAttempt" xml:space="preserve"><value>Next attempt {0}</value></data>
+  <data name="NtfRetry" xml:space="preserve"><value>Send again</value></data>
+  <data name="NtfRetryNamed" xml:space="preserve"><value>Send delivery {0} again</value></data>
+  <data name="NtfRetryQueued" xml:space="preserve"><value>The delivery was queued again.</value></data>
+  <data name="NtfNoDeliveries" xml:space="preserve"><value>No deliveries match the filters.</value></data>
+  <data name="NtfLoadMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="NtfTestSent" xml:space="preserve"><value>The test message was sent.</value></data>
+  <data name="NtfTestFailedMessage" xml:space="preserve"><value>The test message could not be sent: {0}</value></data>
+  <data name="NtfTestBotOk" xml:space="preserve"><value>The bot {0} works. Connect a chat to receive a test message.</value></data>
+  <data name="NtfTargets" xml:space="preserve"><value>Where you receive notifications</value></data>
+  <data name="NtfTargetsHint" xml:space="preserve"><value>Test messages go to your own targets only.</value></data>
+  <data name="NtfChannelOff" xml:space="preserve"><value>Not set up by an administrator</value></data>
+  <data name="NtfNoEmail" xml:space="preserve"><value>Your profile has no e-mail address. Ask an administrator to add one.</value></data>
+  <data name="NtfEmailFromProfile" xml:space="preserve"><value>The address of your profile.</value></data>
+  <data name="NtfSendTest" xml:space="preserve"><value>Send test</value></data>
+  <data name="NtfTelegramConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="NtfDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="NtfTelegramStep1" xml:space="preserve"><value>Open the bot</value></data>
+  <data name="NtfTelegramStep2" xml:space="preserve"><value>Send it this message:</value></data>
+  <data name="NtfTelegramStep3" xml:space="preserve"><value>Come back and select Check.</value></data>
+  <data name="NtfTelegramCodeExpires" xml:space="preserve"><value>The code is valid until {0}.</value></data>
+  <data name="NtfOpenTelegram" xml:space="preserve"><value>Open Telegram</value></data>
+  <data name="NtfTelegramCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="NtfTelegramConnectHint" xml:space="preserve"><value>Connect your Telegram chat with a one-time code.</value></data>
+  <data name="NtfTelegramConnect" xml:space="preserve"><value>Connect Telegram</value></data>
+  <data name="NtfTelegramConnectedToast" xml:space="preserve"><value>Telegram is connected.</value></data>
+  <data name="NtfTelegramDisconnected" xml:space="preserve"><value>Telegram was disconnected.</value></data>
+  <data name="NtfPersonalWebhook" xml:space="preserve"><value>Personal webhook</value></data>
+  <data name="NtfInAppHint" xml:space="preserve"><value>Personal messages appear in the notification bell; alerts you can see there are not repeated.</value></data>
+  <data name="NtfSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="NtfSubscriptionsHint" xml:space="preserve"><value>Turn event types on or off per channel. Defaults come from your administrator.</value></data>
+  <data name="NtfFromSeverity" xml:space="preserve"><value>from {0}</value></data>
+  <data name="NtfNoTarget" xml:space="preserve"><value>no target yet</value></data>
+  <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0} by {1}</value></data>
+  <data name="NtfLockMandatory" xml:space="preserve"><value>Required</value></data>
+  <data name="NtfLockChannel" xml:space="preserve"><value>Not available to you</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0} unsaved changes</value></data>
+  <data name="NtfResetConfirm" xml:space="preserve"><value>All your choices are removed and the administrator's defaults apply again.</value></data>
+  <data name="NtfQuietHours" xml:space="preserve"><value>Quiet hours</value></data>
+  <data name="NtfQuietHoursHint" xml:space="preserve"><value>During quiet hours e-mail, Telegram and webhook messages wait until the end; critical events are sent at once.</value></data>
+  <data name="NtfQuietHoursEnabled" xml:space="preserve"><value>Use quiet hours</value></data>
+  <data name="NtfQuietFrom" xml:space="preserve"><value>From</value></data>
+  <data name="NtfQuietUntil" xml:space="preserve"><value>Until</value></data>
+  <data name="NtfTimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="NtfPersonalItem" xml:space="preserve"><value>For you</value></data>
+  <data name="NtfOpenLink" xml:space="preserve"><value>Open</value></data>
+  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Rate-limited requests (15 min)</value></data>
+  <data name="NtfRateLimitedWarningHint" xml:space="preserve"><value>API and MCP requests rejected by the rate limits that raise an alert (0 = off).</value></data>
+  <data name="NtfOpenInApp" xml:space="preserve"><value>Open in ContextIndex</value></data>
+  <data name="NtfEmailFooter" xml:space="preserve"><value>You receive this message because of your notification settings in ContextIndex.</value></data>
+  <data name="NtfSettingsLink" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="NtfTestTitle" xml:space="preserve"><value>ContextIndex test message</value></data>
+  <data name="NtfTestBody" xml:space="preserve"><value>If you can read this, notifications on this channel work.</value></data>
+  <data name="NtfTelegramConnectedMessage" xml:space="preserve"><value>ContextIndex: this chat now receives your notifications.</value></data>
+  <data name="NtfGroup_system" xml:space="preserve"><value>System</value></data>
+  <data name="NtfGroup_resources" xml:space="preserve"><value>Resources</value></data>
+  <data name="NtfGroup_usage" xml:space="preserve"><value>Usage</value></data>
+  <data name="NtfGroup_ai" xml:space="preserve"><value>AI models</value></data>
+  <data name="NtfGroup_updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="NtfGroup_security" xml:space="preserve"><value>Security</value></data>
+  <data name="NtfChannel_inapp" xml:space="preserve"><value>In-app</value></data>
+  <data name="NtfChannel_email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="NtfChannel_telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="NtfChannel_webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="NtfFormat_generic" xml:space="preserve"><value>Generic JSON</value></data>
+  <data name="NtfFormat_teams" xml:space="preserve"><value>Microsoft Teams (Workflows)</value></data>
+  <data name="NtfFormat_slack" xml:space="preserve"><value>Slack-compatible</value></data>
+  <data name="NtfFormat_discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="NtfStatus_pending" xml:space="preserve"><value>Queued</value></data>
+  <data name="NtfStatus_sending" xml:space="preserve"><value>Sending</value></data>
+  <data name="NtfStatus_retrying" xml:space="preserve"><value>Retrying</value></data>
+  <data name="NtfStatus_sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="NtfStatus_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="NtfStatus_suppressed" xml:space="preserve"><value>Suppressed</value></data>
+  <data name="NtfType_notification_test" xml:space="preserve"><value>Test message</value></data>
+  <data name="NtfType_system_started" xml:space="preserve"><value>Service started</value></data>
+  <data name="NtfTitle_system_started" xml:space="preserve"><value>ContextIndex {0} started</value></data>
+  <data name="NtfBody_system_started" xml:space="preserve"><value>The service is running.</value></data>
+  <data name="NtfType_system_stopping" xml:space="preserve"><value>Service stopping</value></data>
+  <data name="NtfTitle_system_stopping" xml:space="preserve"><value>ContextIndex is stopping</value></data>
+  <data name="NtfBody_system_stopping" xml:space="preserve"><value>The service was asked to shut down.</value></data>
+  <data name="NtfType_system_crash_recovered" xml:space="preserve"><value>Recovered after an unexpected stop</value></data>
+  <data name="NtfTitle_system_crash_recovered" xml:space="preserve"><value>ContextIndex recovered from an unexpected stop</value></data>
+  <data name="NtfBody_system_crash_recovered" xml:space="preserve"><value>The previous run did not shut down cleanly. Interrupted indexing runs are resumed automatically.</value></data>
+  <data name="NtfType_database_unreachable" xml:space="preserve"><value>Database unreachable</value></data>
+  <data name="NtfTitle_database_unreachable" xml:space="preserve"><value>Database unreachable</value></data>
+  <data name="NtfBody_database_unreachable" xml:space="preserve"><value>The application database did not answer. Indexing, search and sign-in failed until it was reachable again.</value></data>
+  <data name="NtfType_storage_change_failed" xml:space="preserve"><value>Project database change failed</value></data>
+  <data name="NtfTitle_storage_change_failed" xml:space="preserve"><value>Database change of project {0} failed</value></data>
+  <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>The project stays on its previous database. See the project's storage settings.</value></data>
+  <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Large SQLite project</value></data>
+  <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>Project {0} is large for SQLite</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} chunks. PostgreSQL with pgvector keeps the vectors in the database with an index; use Change database on the project page to move it.</value></data>
+  <data name="NtfType_indexing_failed" xml:space="preserve"><value>Indexing failed</value></data>
+  <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Indexing of {0} failed</value></data>
+  <data name="NtfBody_indexing_failed" xml:space="preserve"><value>The last indexing run failed. Open the run log for details.</value></data>
+  <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>Files failed to index</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{1} file(s) of {0} failed</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>The last indexing run completed with {1} failed file(s); they are retried by the next run.</value></data>
+  <data name="NtfType_index_stale" xml:space="preserve"><value>Stale index</value></data>
+  <data name="NtfTitle_index_stale" xml:space="preserve"><value>Index of {0} is stale</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>The last successful indexing run is older than the configured limit (age: {1} h).</value></data>
+  <data name="NtfType_resource_cpu" xml:space="preserve"><value>High CPU use</value></data>
+  <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>High CPU use</value></data>
+  <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Host CPU averaged {0}% over 5 minutes (threshold {1}%). ContextIndex process: {2}%.</value></data>
+  <data name="NtfType_resource_memory" xml:space="preserve"><value>High memory use</value></data>
+  <data name="NtfTitle_resource_memory" xml:space="preserve"><value>High memory use</value></data>
+  <data name="NtfBody_resource_memory" xml:space="preserve"><value>Host memory is {0}% used (threshold {1}%). ContextIndex working set: {2} MB.</value></data>
+  <data name="NtfType_resource_disk" xml:space="preserve"><value>Low disk space</value></data>
+  <data name="NtfTitle_resource_disk" xml:space="preserve"><value>Low disk space</value></data>
+  <data name="NtfBody_resource_disk" xml:space="preserve"><value>Only {0}% ({1} GB) of the disk is free (threshold {2}%).</value></data>
+  <data name="NtfType_resource_disk_active" xml:space="preserve"><value>Disk busy</value></data>
+  <data name="NtfTitle_resource_disk_active" xml:space="preserve"><value>Disk busy</value></data>
+  <data name="NtfBody_resource_disk_active" xml:space="preserve"><value>Disk {0} was active {1}% of the time over 5 minutes (threshold {2}%).</value></data>
+  <data name="NtfType_resource_network_errors" xml:space="preserve"><value>Network errors</value></data>
+  <data name="NtfTitle_resource_network_errors" xml:space="preserve"><value>Network errors</value></data>
+  <data name="NtfBody_resource_network_errors" xml:space="preserve"><value>Interface {0} reported {1} errors per minute over 5 minutes (threshold {2}).</value></data>
+  <data name="NtfType_resource_gpu_memory" xml:space="preserve"><value>GPU memory almost full</value></data>
+  <data name="NtfTitle_resource_gpu_memory" xml:space="preserve"><value>GPU memory almost full</value></data>
+  <data name="NtfBody_resource_gpu_memory" xml:space="preserve"><value>{0} uses {1}% of its dedicated memory (threshold {2}%).</value></data>
+  <data name="NtfType_resource_temperature" xml:space="preserve"><value>High temperature</value></data>
+  <data name="NtfTitle_resource_temperature" xml:space="preserve"><value>High temperature</value></data>
+  <data name="NtfBody_resource_temperature" xml:space="preserve"><value>{0} averaged {1} °C over 5 minutes (threshold {2} °C).</value></data>
+  <data name="NtfType_api_error_spike" xml:space="preserve"><value>HTTP API error spike</value></data>
+  <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>HTTP API error spike</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>{0} of {1} API requests failed in the last 15 minutes ({2}%, threshold {3}%).</value></data>
+  <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>Rejected MCP requests</value></data>
+  <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>Rejected MCP requests</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>{0} MCP requests were rejected (401/403) in the last 15 minutes (threshold {1}). Check client credentials or possible probing.</value></data>
+  <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>Rate limits reached</value></data>
+  <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Requests rejected by rate limits</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0} API and MCP requests were rejected by the rate limits in the last 15 minutes (threshold {1}).</value></data>
+  <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Embedding model unavailable</value></data>
+  <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Embedding model '{0}' unavailable</value></data>
+  <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>Semantic search falls back to keyword search and new chunks are not embedded.</value></data>
+  <data name="NtfType_ai_model_loaded" xml:space="preserve"><value>AI model loaded</value></data>
+  <data name="NtfTitle_ai_model_loaded" xml:space="preserve"><value>AI model {0} loaded</value></data>
+  <data name="NtfBody_ai_model_loaded" xml:space="preserve"><value>The model runs on {1}.</value></data>
+  <data name="NtfType_ai_model_unloaded" xml:space="preserve"><value>AI model unloaded</value></data>
+  <data name="NtfTitle_ai_model_unloaded" xml:space="preserve"><value>AI model {0} unloaded</value></data>
+  <data name="NtfBody_ai_model_unloaded" xml:space="preserve"><value>The model was removed from memory. {1}</value></data>
+  <data name="NtfType_ai_model_load_failed" xml:space="preserve"><value>AI model failed to load</value></data>
+  <data name="NtfTitle_ai_model_load_failed" xml:space="preserve"><value>AI model {0} could not be loaded</value></data>
+  <data name="NtfBody_ai_model_load_failed" xml:space="preserve"><value>Reason: {1}</value></data>
+  <data name="NtfType_ai_model_out_of_memory" xml:space="preserve"><value>AI model out of memory</value></data>
+  <data name="NtfTitle_ai_model_out_of_memory" xml:space="preserve"><value>Not enough memory for AI model {0}</value></data>
+  <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>{1} has not enough free memory for the model. {2}</value></data>
+  <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>AI model unloaded to save energy</value></data>
+  <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>AI model {0} unloaded to save energy</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>The model was idle for {1} minutes; it is loaded again for the next answer.</value></data>
+  <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>Model download finished</value></data>
+  <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>Download of {0} finished</value></data>
+  <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>{1} downloaded and verified.</value></data>
+  <data name="NtfType_ai_model_download_failed" xml:space="preserve"><value>Model download failed</value></data>
+  <data name="NtfTitle_ai_model_download_failed" xml:space="preserve"><value>Download of {0} failed</value></data>
+  <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Reason: {1}</value></data>
+  <data name="NtfType_update_available" xml:space="preserve"><value>New version available</value></data>
+  <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} is available</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Installed: {1}. Open Updates for the release notes and the upgrade steps.</value></data>
+  <data name="NtfType_security_lockout" xml:space="preserve"><value>Sign-in lockout</value></data>
+  <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Account {0} locked after failed sign-ins</value></data>
+  <data name="NtfBody_security_lockout" xml:space="preserve"><value>Further sign-in attempts are refused until the lockout ends.</value></data>
+  <data name="NtfType_security_api_key_created" xml:space="preserve"><value>New API key created</value></data>
+  <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>New API key {0}</value></data>
+  <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Created by {1}. If this was not you, revoke the key.</value></data>
+  <data name="NtfType_security_admin_change" xml:space="preserve"><value>Administrative change</value></data>
+  <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Administrative change: {0}</value></data>
+  <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Changed by {1}: {2}</value></data>
+  <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>The public address must be an absolute http or https URL without a query.</value></data>
+  <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Choose none, STARTTLS or TLS as the connection security.</value></data>
+  <data name="Svc_NtfPortRange" xml:space="preserve"><value>The port must be between 1 and 65535.</value></data>
+  <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>The SMTP server name is invalid.</value></data>
+  <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>An SMTP server is required when e-mail is turned on.</value></data>
+  <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>A sender address is required when e-mail is turned on.</value></data>
+  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Enter a valid e-mail address.</value></data>
+  <data name="Svc_NtfTooLong" xml:space="preserve"><value>At most {0} characters are allowed.</value></data>
+  <data name="Svc_NtfRange" xml:space="preserve"><value>The value must be between {0} and {1}.</value></data>
+  <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>The bot name may contain letters, digits and '_' only.</value></data>
+  <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>The bot token has an unexpected format (expected 123456789:AA...).</value></data>
+  <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>A bot token is required when Telegram is turned on.</value></data>
+  <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>A Telegram chat id is a number (groups and channels start with -) or a public channel's @name.</value></data>
+  <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>Telegram is not connected yet.</value></data>
+  <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>The code was not found among the bot's recent messages yet. Send it to the bot and check again.</value></data>
+  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Unknown channel '{0}'.</value></data>
+  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Unknown event type '{0}'.</value></data>
+  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>The severity must be info, warning or critical.</value></data>
+  <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Secrets are limited to 512 characters.</value></data>
+  <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>The settings are missing.</value></data>
+  <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Enter an absolute https URL without user name or password.</value></data>
+  <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>Plain http webhook URLs are not allowed; use https or ask an administrator to allow http.</value></data>
+  <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>The host {0} could not be resolved.</value></data>
+  <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>The host {0} resolves to an internal address, and internal webhook targets are not allowed.</value></data>
+  <data name="Svc_NtfWebhookNameRequired" xml:space="preserve"><value>A name of 1-100 characters is required.</value></data>
+  <data name="Svc_NtfWebhookFormatInvalid" xml:space="preserve"><value>Choose generic JSON, Microsoft Teams, Slack or Discord as the format.</value></data>
+  <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>The webhook was not found.</value></data>
+  <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>No personal webhook is configured.</value></data>
+  <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>Personal webhooks are not allowed by an administrator.</value></data>
+  <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>The header name may contain letters, digits and '-' only and must not be a standard header.</value></data>
+  <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>The header value must not contain line breaks or control characters.</value></data>
+  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>Unknown language '{0}'.</value></data>
+  <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>The {0} channel is not set up by an administrator.</value></data>
+  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>The channel '{0}' is not available to you.</value></data>
+  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>You cannot receive notifications of type '{0}'.</value></data>
+  <data name="Svc_NtfMandatory" xml:space="preserve"><value>Notifications of type '{0}' are required by an administrator on this channel.</value></data>
+  <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>Quiet hours need a start and an end between 00:00 and 23:59.</value></data>
+  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>Unknown time zone '{0}'.</value></data>
+  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>Your profile has no e-mail address; ask an administrator to add one.</value></data>
+  <data name="Svc_NtfTestFailed" xml:space="preserve"><value>The test message could not be sent: {0}</value></data>
+  <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>The delivery was not found.</value></data>
+  <data name="Svc_NtfDeliveryNotRetryable" xml:space="preserve"><value>Only failed, suppressed or retrying deliveries can be sent again.</value></data>
+  <data name="Svc_NtfUserNotFound" xml:space="preserve"><value>The user was not found.</value></data>
+  <data name="Svc_NtfAdministratorRequired" xml:space="preserve"><value>Only administrators can manage notifications.</value></data>
+  <data name="Svc_NtfSignInRequired" xml:space="preserve"><value>Sign in with your user account to manage your notifications.</value></data>
 </root>

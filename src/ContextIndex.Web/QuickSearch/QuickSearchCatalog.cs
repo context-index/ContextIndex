@@ -73,6 +73,11 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
         new("ApiErrorRateWarning", "/admin/monitoring", "ms-api-error-rate-warning-percent", "NavMonitoringSettings"),
         new("ApiErrorMinimumRequests", "/admin/monitoring", "ms-api-error-minimum-requests", "NavMonitoringSettings"),
         new("McpAuthFailureWarning", "/admin/monitoring", "ms-mcp-auth-failure-warning-count", "NavMonitoringSettings"),
+        new("NtfRateLimitedWarning", "/admin/monitoring", "ms-rate-limited-warning-count", "NavMonitoringSettings"),
+        new("NtfSmtpHost", "/admin/notifications", "ntf-smtp-host", "NavNotifications"),
+        new("NtfTelegramToken", "/admin/notifications", "ntf-telegram-token", "NavNotifications"),
+        new("NtfAllowInternal", "/admin/notifications", "ntf-allow-internal", "NavNotifications"),
+        new("NtfQuietHours", "/account/notifications", "myntf-quiet-start", "NavMyNotifications", AdminOnly: false),
         new("SlowRequestWarning", "/admin/monitoring", "ms-slow-request-warning-ms", "NavMonitoringSettings"),
         new("StaleIndexHours", "/admin/monitoring", "ms-stale-index-hours", "NavMonitoringSettings"),
         // Account > Profile (every user)

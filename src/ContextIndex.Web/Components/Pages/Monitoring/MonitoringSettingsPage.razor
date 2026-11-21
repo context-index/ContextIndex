@@ -57,6 +57,7 @@
                     <NumberField TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-api-error-rate-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
                     <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Id="ms-api-error-minimum-requests" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
                     <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Id="ms-mcp-auth-failure-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
+                    <NumberField TValue="int" Label="@L["NtfRateLimitedWarning"]" HelperText="@L["NtfRateLimitedWarningHint"]" @bind-Value="edit.RateLimitedWarningCount" Min="0" Max="1000000" Id="ms-rate-limited-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.RateLimitedWarningCount))" />
                     <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="ms" Id="ms-slow-request-warning-ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
                     <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="h" Id="ms-stale-index-hours" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
                 </div>
@@ -166,6 +167,7 @@
         Check(s.ApiErrorRateWarningPercent is > 0 and <= 100, nameof(s.ApiErrorRateWarningPercent), L["RangeError", 1, 100]);
         Check(s.ApiErrorMinimumRequests is >= 1 and <= 1_000_000, nameof(s.ApiErrorMinimumRequests), L["RangeError", 1, "1000000"]);
         Check(s.McpAuthFailureWarningCount is >= 1 and <= 1_000_000, nameof(s.McpAuthFailureWarningCount), L["RangeError", 1, "1000000"]);
+        Check(s.RateLimitedWarningCount is >= 0 and <= 1_000_000, nameof(s.RateLimitedWarningCount), L["RangeError", 0, "1000000"]);
         Check(s.SlowRequestWarningMs is >= 10 and <= 600_000, nameof(s.SlowRequestWarningMs), L["RangeError", 10, "600000"]);
         Check(s.StaleIndexHours is >= 1 and <= 87_600, nameof(s.StaleIndexHours), L["RangeError", 1, "87600"]);
         return FieldErrors.Count == 0;
@@ -183,6 +185,7 @@
         nameof(MonitoringSettings.DiskActiveWarningPercent), nameof(MonitoringSettings.NetworkErrorsWarningPerMinute), nameof(MonitoringSettings.GpuMemoryWarningPercent),
         nameof(MonitoringSettings.TemperatureWarningCelsius), nameof(MonitoringSettings.ApiErrorRateWarningPercent), nameof(MonitoringSettings.ApiErrorMinimumRequests),
         nameof(MonitoringSettings.McpAuthFailureWarningCount), nameof(MonitoringSettings.SlowRequestWarningMs), nameof(MonitoringSettings.StaleIndexHours),
+        nameof(MonitoringSettings.RateLimitedWarningCount),
     ];
 
     private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
@@ -202,6 +205,7 @@
         new("ApiErrorRateWarningPercent", L["ApiErrorRateWarning"], "ms-api-error-rate-warning-percent"),
         new("ApiErrorMinimumRequests", L["ApiErrorMinimumRequests"], "ms-api-error-minimum-requests"),
         new("McpAuthFailureWarningCount", L["McpAuthFailureWarning"], "ms-mcp-auth-failure-warning-count"),
+        new("RateLimitedWarningCount", L["NtfRateLimitedWarning"], "ms-rate-limited-warning-count"),
         new("SlowRequestWarningMs", L["SlowRequestWarning"], "ms-slow-request-warning-ms"),
         new("StaleIndexHours", L["StaleIndexHours"], "ms-stale-index-hours"));
 

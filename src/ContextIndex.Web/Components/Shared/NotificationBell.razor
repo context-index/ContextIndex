@@ -8,7 +8,8 @@
 @inject ILoggerFactory LoggerFactory
 @* In-app notifications (health alerts) of the top bar: a bell with the number of open, unacknowledged alerts and a side
    sheet with the list. Project alerts are visible to readers of the project, system alerts to administrators; acknowledging
-   needs manage permission (project) or the administrator role (system). New alerts are announced in a live region. *@
+   needs manage permission (project) or the administrator role (system). Personal notifications (the in-app channel of the
+   notification system, docs/NOTIFICATIONS.md) are shown to their recipient only, who acknowledges them. New alerts are announced in a live region. *@
 <div class="ci-bell">
     <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Bell" AriaLabel="@ButtonName" Title="@ButtonName" OnClick="OpenAsync"
             aria-haspopup="dialog" aria-expanded="@(open ? "true" : "false")" data-testid="notification-bell" />
@@ -52,7 +53,11 @@
                                 <p class="ci-notification-title">@MonitoringUi.NotificationTitle(L, item.Kind, item.ProjectId, item.Title)</p>
                                 <p class="ci-notification-message ci-break">@item.Message</p>
                                 <div class="ci-cluster ci-xs ci-muted">
-                                    @if (item.ProjectId is { } projectId)
+                                    @if (item.Personal)
+                                    {
+                                        <span data-testid="notification-personal">@L["NtfPersonalItem"]</span>
+                                    }
+                                    else if (item.ProjectId is { } projectId)
                                     {
                                         <a href="@Ui.ProjectUrl(projectId)" class="ci-mono" @onclick="() => open = false">@projectId</a>
                                     }
@@ -186,7 +191,7 @@
     }
 
     private bool CanAcknowledge(NotificationItem item) =>
-        scope is not null && (item.ProjectId is null ? scope.IsAdministrator : scope.CanManage(item.ProjectId));
+        scope is not null && (item.Personal || (item.ProjectId is null ? scope.IsAdministrator : scope.CanManage(item.ProjectId)));
 
     private async Task AcknowledgeAsync(NotificationItem item)
     {
@@ -214,6 +219,7 @@
 
     private (string Href, string Text)? LinkOf(NotificationItem item) => item.Kind switch
     {
+        _ when item.Personal && item.Link is { } link && link.StartsWith('/') && !link.StartsWith("//") => (link, L["NtfOpenLink"]),
         "indexing.failed" or "indexing.file_errors" or "index.stale" when item.ProjectId is not null =>
             ("/indexing?project=" + Uri.EscapeDataString(item.ProjectId), L["NavIndexingJobs"]),
         "resource.cpu" or "resource.memory" or "resource.disk" when scope?.IsAdministrator == true => (MonitoringUi.SystemMonitorUrl, L["NavSystemMonitor"]),

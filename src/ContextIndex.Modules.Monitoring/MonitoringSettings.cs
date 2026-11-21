@@ -53,6 +53,8 @@ public sealed class MonitoringSettings
     public int ApiErrorMinimumRequests { get; set; } = 20;
     /// <summary>Rejected (401/403) MCP requests in 15 minutes.</summary>
     public int McpAuthFailureWarningCount { get; set; } = 20;
+    /// <summary>API and MCP requests rejected by the rate limits within 15 minutes that raise an alert (0 = off).</summary>
+    public int RateLimitedWarningCount { get; set; } = 100;
     /// <summary>P95 latency of the HTTP API or MCP tools above which a warning is shown in the analytics.</summary>
     public double SlowRequestWarningMs { get; set; } = 3000;
     /// <summary>Enabled projects with scheduled/watched indexing whose last successful run is older are reported as stale.</summary>
@@ -81,6 +83,7 @@ public sealed class MonitoringSettings
         Check(TemperatureWarningCelsius is >= 0 and <= 150, "The temperature threshold must be between 0 (off) and 150 °C.");
         Check(ApiErrorRateWarningPercent is > 0 and <= 100 && ApiErrorMinimumRequests is >= 1 and <= 1_000_000, "The API error rate threshold must be between 1 and 100 percent.");
         Check(McpAuthFailureWarningCount is >= 1 and <= 1_000_000, "The MCP authentication failure threshold must be at least 1.");
+        Check(RateLimitedWarningCount is >= 0 and <= 1_000_000, "The rate limit threshold must be between 0 (off) and 1,000,000 requests.");
         Check(SlowRequestWarningMs is >= 10 and <= 600_000, "The slow request threshold must be between 10 ms and 10 minutes.");
         Check(StaleIndexHours is >= 1 and <= 87_600, "The stale index threshold must be between 1 hour and 10 years.");
     }

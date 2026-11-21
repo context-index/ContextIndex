@@ -1,0 +1,26 @@
+@using ContextIndex.Modules.Notifications
+@inject IStringLocalizer<SharedResource> L
+@* The result of a notification "Send test" button: success or the sanitized error, announced as a status. *@
+@if (Result is { } result)
+{
+    <div role="status" data-testid="@TestId" data-success="@(result.Success ? "true" : "false")">
+        @if (result.Success)
+        {
+            <Callout Tone="Tone.Success" Dense="true" Icon="@Icons.Check">
+                @(Label is null ? "" : Label + ": ")@(result.DeliveryId is null ? L["NtfTestBotOk", result.Detail ?? "–"] : L["NtfTestSent"])
+            </Callout>
+        }
+        else
+        {
+            <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle">
+                @(Label is null ? "" : Label + ": ")@L["NtfTestFailedMessage", result.Error ?? "–"]
+            </Callout>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public NotificationTestResult? Result { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? TestId { get; set; }
+}

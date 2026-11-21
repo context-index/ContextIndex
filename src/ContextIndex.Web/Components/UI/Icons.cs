@@ -111,6 +111,7 @@ public static class Icons
     public const string Language = "M4 6h9M8.5 4v2M11 6c-1 4-3.5 7-7 9M6.5 9.5c1 2 2.6 3.6 4.5 4.5M13 20l3.5-8 3.5 8M14 17.5h5";
     // Monitoring
     public const string Bell = "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0";
+    public const string Mail = "M3.5 6.5A1.5 1.5 0 0 1 5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5zM4 7l8 6 8-6";
     public const string Gauge = "M4.5 17a8 8 0 1 1 15 0M12 13l3.5-4M12 13h.01";
     public const string Activity = "M3 12h3l2-5 3 10 3-7 2 2h5";
     public const string Timer = "M12 6a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM12 9.5v3.5l2 1.5M10 3h4";

@@ -26,6 +26,8 @@ using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Monitoring;
 using ContextIndex.Infrastructure.Monitoring;
+using ContextIndex.Infrastructure.Notifications;
+using ContextIndex.Modules.Notifications;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Modules.Reports;
 using Microsoft.EntityFrameworkCore;
@@ -208,6 +210,14 @@ public static class DependencyInjection
         services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
         services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Notifications (docs/NOTIFICATIONS.md): e-mail, Telegram, webhooks and the in-app channel through a durable outbox. Delivered by the web
+        // host only; the CLI and the stdio MCP server publish into a no-op publisher.
+        services.AddNotificationsModule(options.Notifications, options.PublicBaseUrl, dispatcher: host == ContextIndexHostKind.Web);
+        services.AddScoped<INotificationsDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        services.AddSingleton<INotificationSecretProtector, NotificationSecretProtector>();
+        services.AddScoped<IInAppNotificationSink, InAppNotificationSink>();
+        services.AddSingleton<UpdateNotifications>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<ServiceLifecycleNotifier>();
         // AI chat (optional; disabled until an administrator enables it). Nothing here loads a model or a native library: the local GGUF
         // runtime is registered by the web host (ContextIndex.Infrastructure.LlamaCpp) and loads llama.cpp only for the first generation.
         services.AddChatModule(options.Chat);
@@ -241,7 +251,9 @@ public static class DependencyInjection
         services.AddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchProvider, Chat.Web.SearxngSearchProvider>();
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.WebSearchService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
-        services.TryAddScoped<IAuditLog, AuditLog>();
+        // Security-relevant audit events also raise notifications (lockouts, API keys, administrative changes).
+        services.TryAddScoped<AuditLog>();
+        services.Replace(ServiceDescriptor.Scoped<IAuditLog, NotifyingAuditLog>());
         return new ContextIndexComposition(options, paths, database, plugins, providers);
     }
 }
