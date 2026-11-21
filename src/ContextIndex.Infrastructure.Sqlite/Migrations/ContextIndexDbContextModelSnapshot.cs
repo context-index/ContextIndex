@@ -124,6 +124,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                     b.HasIndex("Operation", "DurationMs", "Timestamp", "ProjectId", "UserId")
                         .HasDatabaseName("IX_ci_usage_events_operation_duration");
 
+                    b.HasIndex("Operation", "Timestamp", "Channel", "Mode", "Success", "ResultCount", "LowConfidence", "Degraded", "DurationMs")
+                        .HasDatabaseName("IX_ci_usage_events_search_quality");
+
                     b.ToTable("ci_usage_events", (string)null);
                 });
 
@@ -1022,7 +1025,20 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("AnswerStartedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("LastAnswerAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastAnswerStatus")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastViewedAt")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Memory")
@@ -1039,6 +1055,12 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OptionsJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PartialAnswer")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PartialProjectIdsJson")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProjectIdsJson")
@@ -1499,6 +1521,9 @@ namespace ContextIndex.Infrastructure.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<double>("Min")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("P95")
                         .HasColumnType("REAL");
 
                     b.Property<int>("ResolutionMinutes")

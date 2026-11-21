@@ -1,0 +1,131 @@
+@inject IStringLocalizer<SharedResource> L
+@* The shared time range picker of the monitoring pages: quick presets (1 h … 1 year; a preset longer than the retention of the
+   page's data is disabled) and a custom from/until range (date-time fields in the display time zone, limited to the retention).
+   The page keeps the selection in the URL query (TimeRangeSelection.QueryParameters). Wraps on phones; logical properties for RTL. *@
+<div class="ci-range-picker @Class" data-testid="@TestId">
+    <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="Options" Value="@SelectedOption" ValueChanged="ChooseAsync" Size="ControlSize.Small"
+                      data-testid="@(TestId + "-presets")" />
+    @if (Value.IsCustom && !editing)
+    {
+        <button type="button" class="ci-range-summary" @onclick="Edit" data-testid="@(TestId)-summary" aria-label="@L["RangeEditCustom", Summary]">
+            <Icon Path="@Icons.Clock" Size="14" /><span class="ci-num">@Summary</span>
+        </button>
+    }
+    @if (editing)
+    {
+        <div class="ci-range-custom" role="group" aria-label="@L["RangeCustom"]" data-testid="@(TestId)-custom">
+            <TextField Type="datetime-local" Label="@L["RangeFrom"]" Value="@fromInput" ValueChanged="v => fromInput = v" Immediate="true" Id="@(idPrefix + "-from")"
+                       Error="@fromError" min="@MinInput" max="@MaxInput" data-testid="@(TestId + "-from")" />
+            <TextField Type="datetime-local" Label="@L["RangeUntil"]" Value="@toInput" ValueChanged="v => toInput = v" Immediate="true" Id="@(idPrefix + "-to")"
+                       Error="@toError" min="@MinInput" max="@MaxInput" data-testid="@(TestId + "-to")" />
+            <div class="ci-range-actions">
+                <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" OnClick="ApplyAsync" data-testid="@(TestId + "-apply")">@L["RangeApply"]</Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="Cancel">@L["Cancel"]</Button>
+            </div>
+            <p class="ci-help ci-range-hint">@L["RangeCustomHint", ZoneName, MaxDays]</p>
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string idPrefix = UiIds.Next("range");
+    private bool editing;
+    private string? fromInput;
+    private string? toInput;
+    private string? fromError;
+    private string? toError;
+
+    [Parameter, EditorRequired] public TimeRangeSelection Value { get; set; } = new("24h");
+    [Parameter] public EventCallback<TimeRangeSelection> ValueChanged { get; set; }
+    /// <summary>Days of history the page's data keeps: longer presets are disabled and a custom range cannot start earlier.</summary>
+    [Parameter] public int MaxDays { get; set; } = 365;
+    /// <summary>Presets in order (default: 1h, 24h, 7d, 30d, 90d, 1y).</summary>
+    [Parameter] public IReadOnlyList<string>? Presets { get; set; }
+    /// <summary>Offer the live view first (system monitor).</summary>
+    [Parameter] public bool AllowLive { get; set; }
+    /// <summary>Display time zone (default: the server's, like every time on the pages; tests pass their own).</summary>
+    [Parameter] public TimeZoneInfo? TimeZone { get; set; }
+    /// <summary>"Now" of the picker (tests).</summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+    [Parameter] public string TestId { get; set; } = "time-range";
+    [Parameter] public string? Class { get; set; }
+
+    private TimeZoneInfo Zone => TimeZone ?? TimeZoneInfo.Local;
+    private DateTimeOffset Current => Now ?? DateTimeOffset.UtcNow;
+    private string ZoneName => Zone.IsDaylightSavingTime(Current) ? Zone.DaylightName : Zone.StandardName;
+    private string MinInput => DisplayTime.ToInput(Current.AddDays(-MaxDays), Zone);
+    private string MaxInput => DisplayTime.ToInput(Current.AddMinutes(1), Zone);
+    private string SelectedOption => editing ? TimeRangeSelection.Custom : Value.Range;
+
+    private string Summary => Value.IsCustom
+        ? L["RangeSummary", DisplayTime.Format(Value.From!.Value, Zone), DisplayTime.Format(Value.To!.Value, Zone)].Value
+        : "";
+
+    private IReadOnlyList<UiOption<string>> Options
+    {
+        get
+        {
+            var list = new List<UiOption<string>>();
+            if (AllowLive) list.Add(new(TimeRangeSelection.Live, L["RangeLive5m"]));
+            foreach (var preset in Presets ?? TimeRangeSelection.Presets)
+            {
+                var span = ContextIndex.Modules.Monitoring.Analytics.TimeRange.SpanOf(preset) ?? TimeSpan.Zero;
+                var beyond = span > TimeSpan.FromDays(MaxDays) + TimeSpan.FromHours(1);
+                list.Add(new(preset, TimeRangeSelection.PresetLabel(L, preset), beyond ? L["RangeBeyondRetention", MaxDays].Value : null, Disabled: beyond));
+            }
+            list.Add(new(TimeRangeSelection.Custom, L["RangeCustom"], L["RangeCustomDescription"], Icon: Icons.Clock));
+            return list;
+        }
+    }
+
+    private async Task ChooseAsync(string? value)
+    {
+        if (value == TimeRangeSelection.Custom)
+        {
+            Edit();
+            return;
+        }
+        editing = false;
+        if (value is null || value == Value.Range && !Value.IsCustom) return;
+        await ValueChanged.InvokeAsync(new TimeRangeSelection(value));
+    }
+
+    private void Edit()
+    {
+        // Start from the current range (a preset becomes the same window ending now).
+        var to = Value.IsCustom ? Value.To!.Value : Current;
+        var from = Value.IsCustom ? Value.From!.Value : to - Value.Span;
+        fromInput = DisplayTime.ToInput(from, Zone);
+        toInput = DisplayTime.ToInput(to, Zone);
+        fromError = toError = null;
+        editing = true;
+    }
+
+    private void Cancel()
+    {
+        editing = false;
+        fromError = toError = null;
+    }
+
+    private async Task ApplyAsync()
+    {
+        fromError = toError = null;
+        var from = DisplayTime.FromInput(fromInput, Zone);
+        var to = DisplayTime.FromInput(toInput, Zone);
+        if (from is null) fromError = L["RangeErrorDate"];
+        if (to is null) toError = L["RangeErrorDate"];
+        if (from is null || to is null) return;
+        // An end in the future is clamped to now (the history ends now), to the minute like the fields (the URL keeps the same value).
+        if (to > Current) to = new DateTimeOffset(Current.UtcTicks - Current.UtcTicks % TimeSpan.TicksPerMinute, TimeSpan.Zero);
+        var selection = new TimeRangeSelection(TimeRangeSelection.Custom, from, to);
+        if (selection.Validate(MaxDays, Current) is { } problem)
+        {
+            var message = L[problem.Key, problem.Arguments].Value;
+            if (problem.Key is "RangeErrorOrder") toError = message;
+            else fromError = message;
+            return;
+        }
+        editing = false;
+        await ValueChanged.InvokeAsync(selection);
+    }
+}

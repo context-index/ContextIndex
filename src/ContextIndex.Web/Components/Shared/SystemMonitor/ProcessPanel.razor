@@ -5,10 +5,10 @@
    uptime, active indexing runs and what the monitor's own sampling costs. *@
 <Section Title="@L["MonProcessTitle"]" Description="@L["MonProcessHint"]" Id="process" data-testid="process-facts">
     <div class="ci-grid-2">
-        <LineChart Title="@L["MonProcessCpuChart"]" Height="130" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonProcessCpuChart"]" Height="130" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.Percent(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="process-cpu-chart"
                    Series="@([View.Series(L["MonContextIndex"], s => s.Cpu.ProcessPercent, ResourceMetrics.ProcessCpuPercent)])" />
-        <LineChart Title="@L["MonProcessMemoryChart"]" Height="130" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
+        <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonProcessMemoryChart"]" Height="130" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.Bytes(v)" EmptyText="@L["LiveUsageEmpty"]"
                    Series="@([View.Series(L["ProcessWorkingSet"], s => s.Memory.ProcessWorkingSetBytes, ResourceMetrics.ProcessWorkingSetBytes), View.Series(L["ProcessPrivateBytes"], s => s.Memory.ProcessPrivateBytes, ResourceMetrics.ProcessPrivateBytes), View.Series(L["GcHeap"], s => s.Memory.GcHeapBytes, ResourceMetrics.ProcessGcHeapBytes)])" />
     </div>

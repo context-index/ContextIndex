@@ -4,21 +4,34 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Monitoring;
 
 public sealed record MonitoringCleanupResult(int MinuteBuckets, int HourlyBuckets, int RequestMinuteBuckets, int RequestHourlyBuckets, int Notifications,
-    int IndexRuns, int QueryTexts);
+    int IndexRuns, int QueryTexts, int DailyBuckets = 0, int RequestDailyBuckets = 0);
 
-/// <summary>Bounded retention of monitoring data (run by the daily maintenance service).</summary>
+/// <summary>
+/// Bounded retention of monitoring data (run by the daily maintenance service). Every tier of the resource history and of the
+/// request analytics has its own retention: minute buckets go first, hourly and daily rollups are kept longer.
+/// </summary>
 public sealed class MonitoringMaintenance(IMonitoringDb db, IMonitoringSettingsStore settingsStore)
 {
     public async Task<MonitoringCleanupResult> RunAsync(CancellationToken cancellationToken, DateTimeOffset? now = null)
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
         var at = now ?? DateTimeOffset.UtcNow;
-        var rawCutoff = at.AddDays(-settings.RawMetricsRetentionDays);
-        var rollupCutoff = at.AddDays(-settings.RollupRetentionDays);
-        var minute = await db.MetricSamples.Where(m => m.ResolutionMinutes == Resolution.Minute && m.BucketStart < rawCutoff).ExecuteDeleteAsync(cancellationToken);
-        var hourly = await db.MetricSamples.Where(m => m.ResolutionMinutes == Resolution.Hour && m.BucketStart < rollupCutoff).ExecuteDeleteAsync(cancellationToken);
-        var requestMinute = await db.RequestMetrics.Where(m => m.ResolutionMinutes == Resolution.Minute && m.BucketStart < rawCutoff).ExecuteDeleteAsync(cancellationToken);
-        var requestHourly = await db.RequestMetrics.Where(m => m.ResolutionMinutes == Resolution.Hour && m.BucketStart < rollupCutoff).ExecuteDeleteAsync(cancellationToken);
+        Task<int> Metrics(int resolution, int days)
+        {
+            var cutoff = at.AddDays(-days);
+            return db.MetricSamples.Where(m => m.ResolutionMinutes == resolution && m.BucketStart < cutoff).ExecuteDeleteAsync(cancellationToken);
+        }
+        Task<int> Requests(int resolution, int days)
+        {
+            var cutoff = at.AddDays(-days);
+            return db.RequestMetrics.Where(m => m.ResolutionMinutes == resolution && m.BucketStart < cutoff).ExecuteDeleteAsync(cancellationToken);
+        }
+        var minute = await Metrics(Resolution.Minute, settings.RawMetricsRetentionDays);
+        var hourly = await Metrics(Resolution.Hour, settings.RollupRetentionDays);
+        var daily = await Metrics(Resolution.Day, settings.DayRollupRetentionDays);
+        var requestMinute = await Requests(Resolution.Minute, settings.RequestMinuteRetentionDays);
+        var requestHourly = await Requests(Resolution.Hour, settings.RequestHourRetentionDays);
+        var requestDaily = await Requests(Resolution.Day, settings.RequestDayRetentionDays);
         var notificationCutoff = at.AddDays(-settings.NotificationRetentionDays);
         // Personal notifications (the in-app channel) are removed after the retention even when nobody acknowledged them.
         var notifications = await db.Notifications.Where(n => (n.ResolvedAt != null && n.ResolvedAt < notificationCutoff)
@@ -50,6 +63,6 @@ public sealed class MonitoringMaintenance(IMonitoringDb db, IMonitoringSettingsS
                 runs += await db.IndexRuns.Where(r => ids.Contains(r.Id)).ExecuteDeleteAsync(cancellationToken);
             }
         }
-        return new MonitoringCleanupResult(minute, hourly, requestMinute, requestHourly, notifications, runs, queryTexts);
+        return new MonitoringCleanupResult(minute, hourly, requestMinute, requestHourly, notifications, runs, queryTexts, daily, requestDaily);
     }
 }

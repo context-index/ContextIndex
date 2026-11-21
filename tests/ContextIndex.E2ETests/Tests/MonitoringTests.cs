@@ -40,14 +40,14 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(cpu.GetByTestId("cpu-process")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
         await Expect(cpu.GetByTestId("cpu-others")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
 
-        // History ranges (minute buckets for 1 h, hourly rollups for 24 h and 7 d).
+        // History ranges (raw samples or minute buckets for 1 h, minute buckets for 24 h, hourly rollups for 7 d).
         var range = Page.GetByTestId("time-range");
         await range.GetByRole(AriaRole.Radio, new() { Name = "1 h" }).ClickAsync();
-        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("One point per minute");
+        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync(new Regex("Raw samples|Minute averages"));
         await range.GetByRole(AriaRole.Radio, new() { Name = "24 h" }).ClickAsync();
-        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("One point per hour");
+        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("Minute averages");
         await range.GetByRole(AriaRole.Radio, new() { Name = "7 days" }).ClickAsync();
-        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("One point per hour");
+        await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("Hourly averages");
         await Expect(Page.GetByTestId("sample-time")).ToContainTextAsync("stored history");
 
         // Back to live; pausing stops the updates.

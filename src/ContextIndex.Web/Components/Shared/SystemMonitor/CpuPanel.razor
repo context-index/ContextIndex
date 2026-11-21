@@ -34,7 +34,7 @@
         }
     </div>
 
-    <LineChart Title="@L["MonCpuChart"]" Height="160" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" ValueFormat="v => MonitoringUi.Percent(v)"
+    <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonCpuChart"]" Height="160" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" ValueFormat="v => MonitoringUi.Percent(v)"
                Threshold="View.Settings.CpuWarningPercent" ThresholdLabel="@L["WarningThreshold"]" From="View.From" To="View.To" MaxGap="View.MaxGap"
                EmptyText="@L["LiveUsageEmpty"]" TestId="cpu-chart"
                Series="@([View.Series(L["MonWholeComputer"], s => s.Cpu.HostPercent, ResourceMetrics.HostCpuPercent), View.Series(L["MonContextIndex"], s => s.Cpu.ProcessPercent, ResourceMetrics.ProcessCpuPercent)])" />

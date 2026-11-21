@@ -9,8 +9,11 @@ namespace ContextIndex.Modules.Chat.Analytics;
 /// <summary>Filters of the chat analytics.</summary>
 public sealed record ChatUsageQuery
 {
-    /// <summary>24h, 7d, 30d (default), 90d or 365d.</summary>
+    /// <summary>24h, 7d, 30d (default), 90d or 365d (1y); ignored when <see cref="From"/> and <see cref="To"/> are given.</summary>
     public string? Range { get; init; }
+    /// <summary>Custom range (UTC, at most 3660 days): both or neither.</summary>
+    public DateTimeOffset? From { get; init; }
+    public DateTimeOffset? To { get; init; }
     /// <summary>One user (administrators only; other users always see their own data).</summary>
     public string? UserId { get; init; }
     public string? Model { get; init; }
@@ -70,16 +73,29 @@ public sealed record ChatUsageReport
 public sealed class ChatAnalyticsService(IChatDb db)
 {
     public const int MaxRows = 200_000;
-    public static readonly IReadOnlyList<string> Ranges = ["24h", "7d", "30d", "90d", "365d"];
+    public static readonly IReadOnlyList<string> Ranges = ["1h", "24h", "7d", "30d", "90d", "365d"];
 
     public async Task<ChatUsageReport> GetAsync(AccessScope scope, ChatUsageQuery query, CancellationToken cancellationToken)
     {
         if (!scope.IsAuthenticated || string.IsNullOrEmpty(scope.UserId)) throw new AccessDeniedException("Authentication is required.");
         var admin = scope.IsAdministrator && !query.OwnOnly;
         var range = string.IsNullOrWhiteSpace(query.Range) ? "30d" : query.Range.Trim();
-        if (!Ranges.Contains(range, StringComparer.Ordinal)) throw new ArgumentException("range must be one of: " + string.Join(", ", Ranges) + ".");
-        var to = DateTimeOffset.UtcNow;
-        var from = to - Span(range);
+        if (range == "1y") range = "365d";
+        DateTimeOffset from, to;
+        if (query.From is { } customFrom && query.To is { } customTo)
+        {
+            from = customFrom.ToUniversalTime();
+            to = customTo.ToUniversalTime();
+            if (from >= to) throw new ArgumentException("'from' must be before 'to'.");
+            if (to - from > TimeSpan.FromDays(3660)) throw new ArgumentException("The time range is limited to 3660 days.");
+            range = "custom";
+        }
+        else
+        {
+            if (!Ranges.Contains(range, StringComparer.Ordinal)) throw new ArgumentException("range must be one of: " + string.Join(", ", Ranges) + ".");
+            to = DateTimeOffset.UtcNow;
+            from = to - Span(range);
+        }
         var userId = admin ? NullIfEmpty(query.UserId) : scope.UserId;
         var rows = db.ChatUsage.AsNoTracking().Where(u => u.Timestamp >= from && u.Timestamp <= to);
         if (userId is not null) rows = rows.Where(u => u.UserId == userId);
@@ -88,7 +104,7 @@ public sealed class ChatAnalyticsService(IChatDb db)
         if (truncated) all.RemoveAt(all.Count - 1);
         var models = all.Select(u => u.Model).Distinct(StringComparer.Ordinal).OrderBy(m => m, StringComparer.Ordinal).ToList();
         if (NullIfEmpty(query.Model) is { } model) all = all.Where(u => u.Model == model).ToList();
-        var daily = range == "24h" ? TimeSpan.FromHours(1) : TimeSpan.FromDays(1);
+        var daily = to - from <= TimeSpan.FromDays(2) ? TimeSpan.FromHours(1) : TimeSpan.FromDays(1);
         return new ChatUsageReport
         {
             Range = range, From = from, To = to, Totals = Totals(all), OwnOnly = !admin, Models = models, Truncated = truncated,
@@ -167,6 +183,7 @@ public sealed class ChatAnalyticsService(IChatDb db)
 
     private static TimeSpan Span(string range) => range switch
     {
+        "1h" => TimeSpan.FromHours(1),
         "24h" => TimeSpan.FromHours(24),
         "7d" => TimeSpan.FromDays(7),
         "90d" => TimeSpan.FromDays(90),
