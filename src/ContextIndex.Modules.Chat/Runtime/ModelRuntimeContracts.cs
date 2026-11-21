@@ -216,7 +216,25 @@ public sealed record ChatRuntimeStatus
 }
 
 /// <summary>A model's state as the model lists show it (chat model picker, catalog, installed models).</summary>
-public sealed record ModelLoadState(string State, int Running, int Queued, int MaxParallel);
+public sealed record ModelLoadState(string State, int Running, int Queued, int MaxParallel)
+{
+    /// <summary>The GPU a loaded local model runs on (null: on the CPU, not loaded, or an endpoint model).</summary>
+    public string? Device { get; init; }
+    /// <summary>A loaded local model runs on the CPU (no GPU).</summary>
+    public bool OnCpu { get; init; }
+    /// <summary>Memory of a loaded local model (RAM + VRAM), or its estimate with its parallel chats when it is not loaded.</summary>
+    public long? MemoryBytes { get; init; }
+    /// <summary>A local model that is not loaded loads automatically for a question (null: not a local model).</summary>
+    public bool? AutoLoad { get; init; }
+    /// <summary>How long the model's last load took (the expected wait before a model that is not loaded answers).</summary>
+    public int? LastLoadMs { get; init; }
+    /// <summary>Why the last load failed (state <c>failed</c>; server paths removed for users who are not administrators).</summary>
+    public string? Error { get; init; }
+    /// <summary>Answers running on the whole server (all models and users; a count only).</summary>
+    public int ServerRunning { get; init; }
+    /// <summary>Answers at the same time on the whole server (<see cref="ChatSettings.MaxConcurrentGenerations"/>).</summary>
+    public int ServerMaxConcurrent { get; init; }
+}
 
 /// <summary>A model the user can switch to when the chosen one cannot answer now.</summary>
 public sealed record ChatModelAlternative

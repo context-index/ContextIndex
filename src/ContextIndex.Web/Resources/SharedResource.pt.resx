@@ -4197,4 +4197,40 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Notas de versão consultadas</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Notas de versão consultadas: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notas de versão ({0})</value></data>
+  <data name="ModelPickerChoose" xml:space="preserve"><value>Escolha um modelo</value></data>
+  <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Segue o modelo padrão</value></data>
+  <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Carregado em {0}</value></data>
+  <data name="ModelPickerLoadedCpu" xml:space="preserve"><value>Carregado na CPU</value></data>
+  <data name="ModelPickerLoaded" xml:space="preserve"><value>Carregado</value></data>
+  <data name="ModelPickerLoading" xml:space="preserve"><value>Carregando…</value></data>
+  <data name="ModelPickerUnloading" xml:space="preserve"><value>Descarregando…</value></data>
+  <data name="ModelPickerFailed" xml:space="preserve"><value>Falhou: {0}</value></data>
+  <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Falha ao carregar</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Executa em um endpoint externo ({0})</value></data>
+  <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Não carregado — carrega automaticamente quando você envia</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Não carregado — o carregamento automático está desligado</value></data>
+  <data name="ModelPickerAbout" xml:space="preserve"><value>cerca de {0}</value></data>
+  <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 chat por vez</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} chats ao mesmo tempo depois de carregado</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Carrega primeiro (cerca de {0} s) e depois responde</value></data>
+  <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Carrega primeiro e depois responde</value></data>
+  <data name="ModelPickerManual" xml:space="preserve"><value>Um administrador precisa carregá-lo primeiro</value></data>
+  <data name="ModelPickerLoadingWait" xml:space="preserve"><value>As respostas começam quando terminar de carregar</value></data>
+  <data name="ModelPickerUnloadingWait" xml:space="preserve"><value>Está sendo descarregado — uma pergunta teria de esperar</value></data>
+  <data name="ModelPickerSingleBusy" xml:space="preserve"><value>Ocupado (1 chat por vez) — você teria de esperar (posição {0})</value></data>
+  <data name="ModelPickerSingleBusyQueue" xml:space="preserve"><value>Ocupado (1 chat por vez) — você teria de esperar ({0} na fila, posição {1})</value></data>
+  <data name="ModelPickerFull" xml:space="preserve"><value>Todos os {0} chats ocupados — você teria de esperar (posição {1})</value></data>
+  <data name="ModelPickerFullQueue" xml:space="preserve"><value>Todos os {0} chats ocupados — você teria de esperar ({1} na fila, posição {2})</value></data>
+  <data name="ModelPickerServerFull" xml:space="preserve"><value>O limite do servidor de {0} resposta(s) ao mesmo tempo foi atingido — você teria de esperar</value></data>
+  <data name="ModelPickerLastFree" xml:space="preserve"><value>1 de {0} chats livre — o último, as respostas começam imediatamente</value></data>
+  <data name="ModelPickerSingleFree" xml:space="preserve"><value>Livre — as respostas começam imediatamente (1 chat por vez)</value></data>
+  <data name="ModelPickerFree" xml:space="preserve"><value>{0} de {1} chats livres — as respostas começam imediatamente</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Pensa sempre</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Pode usar dados do projeto</value></data>
+  <data name="ModelPickerUnavailable" xml:space="preserve"><value>Não disponível</value></data>
+  <data name="ModelPickerFreeNow" xml:space="preserve"><value>Livre agora: {0}</value></data>
+  <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Este modelo responde imediatamente — mude para ele</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Pensa passo a passo — Pensar está ligado</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Pode pensar passo a passo — Pensar está desligado</value></data>
+  <data name="ModelIconNoThink" xml:space="preserve"><value>Não pensa passo a passo</value></data>
 </root>

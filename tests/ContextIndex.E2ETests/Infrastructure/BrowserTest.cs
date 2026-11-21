@@ -228,6 +228,26 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         }
     }
 
+    /// <summary>
+    /// Chooses a model in the chat composer's model picker (ChatModelPicker: a button with a listbox): opens it and clicks the model's option.
+    /// "" or the default model's reference choose the default model's option, which makes the conversation follow the default again.
+    /// Waits until the list is closed; the conversation's model is the button's <c>data-value</c>.
+    /// </summary>
+    protected static async Task ChooseModelAsync(IPage page, string reference)
+    {
+        var trigger = page.GetByTestId("chat-model");
+        await Expect(trigger).ToBeEnabledAsync();
+        await trigger.ClickAsync();
+        var list = page.GetByTestId("chat-model-list");
+        await Expect(list).ToBeVisibleAsync();
+        var option = reference.Length == 0 ? list.Locator("[role=option][data-default=true]") : list.Locator($"[role=option][data-ref='{reference}']");
+        await option.ClickAsync();
+        await Expect(page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
+    }
+
+    /// <summary><see cref="ChooseModelAsync(IPage, string)"/> on the test's page.</summary>
+    protected Task ChooseModelAsync(string reference) => ChooseModelAsync(Page, reference);
+
     /// <summary>The selected option of the select with the given label (a native select's own text lists all options).</summary>
     protected ILocator SelectedOption(string label, ILocator? scope = null) =>
         (scope ?? Page.Locator("body")).GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).Locator("option:checked");
