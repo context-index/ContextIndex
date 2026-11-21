@@ -41,18 +41,10 @@ public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
     /// <summary>An MCP client over Streamable HTTP against the in-memory server.</summary>
     public async Task<McpClient> ConnectAsync(string apiKey, bool bearer = false)
     {
-        var http = CreateClient();
         var headers = new Dictionary<string, string>();
         if (bearer) headers["Authorization"] = "Bearer " + apiKey;
         else headers["X-Api-Key"] = apiKey;
-        var transport = new HttpClientTransport(new HttpClientTransportOptions
-        {
-            Endpoint = new Uri(http.BaseAddress!, "/mcp"),
-            TransportMode = HttpTransportMode.StreamableHttp,
-            AdditionalHeaders = headers,
-            Name = "contextindex-test",
-        }, http, ownsHttpClient: true);
-        return await McpClient.CreateAsync(transport, cancellationToken: TestContext.Current.CancellationToken);
+        return await McpTestSupport.ConnectHttpAsync(CreateClient(), headers, "contextindex-test");
     }
 }
 
