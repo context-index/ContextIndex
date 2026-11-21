@@ -66,6 +66,7 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "true");
         await Page.GetByTestId("chat-input").FillAsync("Which stored procedure closes an order, and what does it check? Cite the sources.");
         await Page.GetByTestId("chat-send").ClickAsync();
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } shots) await CaptureRealLoadAsync(shots, model.Id);
         var answer = Page.GetByTestId("chat-answer").Last;
         await Expect(answer).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 240_000 });
         var text = await answer.GetByTestId("chat-answer-body").InnerTextAsync();
@@ -132,5 +133,46 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         }
         await Expect(Page.GetByTestId("ai-loaded-model")).ToHaveTextAsync(new Regex(Regex.Escape(model.Id)));
         await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// The first question loads the real model: screenshots of its progress bar (llama.cpp's callback) while the weights load and, on a
+    /// first GPU load, during the self-test; the phases and percents seen are written to the output. Best effort: a load too fast to catch
+    /// is only reported.
+    /// </summary>
+    private async Task CaptureRealLoadAsync(string directory, string model)
+    {
+        Directory.CreateDirectory(directory);
+        var bar = Page.GetByTestId("chat-load-progress");
+        var seen = new List<string>();
+        var shot = 0;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            await Expect(bar).ToBeVisibleAsync(new() { Timeout = 120_000 });
+            string? lastPhase = null;
+            while (await bar.CountAsync() > 0 && watch.Elapsed < TimeSpan.FromMinutes(3))
+            {
+                var phase = await bar.GetAttributeAsync("data-phase", new() { Timeout = 2_000 });
+                var percent = await bar.GetAttributeAsync("data-percent", new() { Timeout = 2_000 });
+                var estimated = await bar.GetAttributeAsync("data-estimated", new() { Timeout = 2_000 });
+                var entry = $"{watch.ElapsedMilliseconds} ms {percent}% {phase}{(estimated == "true" ? " (estimated)" : "")}";
+                if (seen.Count == 0 || !seen[^1].EndsWith(entry[entry.IndexOf(' ', StringComparison.Ordinal)..], StringComparison.Ordinal)) seen.Add(entry);
+                if (phase != lastPhase && int.TryParse(percent, out var value) && value > 0)
+                {
+                    await Page.GetByTestId("chat-answer").Last.ScreenshotAsync(new LocatorScreenshotOptions
+                    {
+                        Path = Path.Combine(directory, $"real-{model}-{++shot}-{phase}.png"),
+                    });
+                    lastPhase = phase;
+                }
+                await Page.WaitForTimeoutAsync(100);
+            }
+        }
+        catch (PlaywrightException ex)
+        {
+            seen.Add("stopped: " + ex.Message.Split('\n')[0]);
+        }
+        Console.WriteLine($"Real load progress ({model}): {string.Join(" | ", seen)}");
     }
 }

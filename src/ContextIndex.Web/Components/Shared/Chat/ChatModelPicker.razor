@@ -241,6 +241,11 @@
             {
                 <Icon Path="@Icons.Clock" Size="12" StrokeWidth="2" />
             }
+            @if (info.LoadPercentText is { } percent)
+            {
+                @* A load in progress: its percent next to the amber dot (the state text says the same in words). *@
+                <span class="ci-mp-count ci-mp-load" data-testid="chat-model-load-percent" data-percent="@info.LoadPercent"><bdi>@percent</bdi></span>
+            }
             @if (info.SlotsShort is not null)
             {
                 <span class="ci-mp-pips" aria-hidden="true">

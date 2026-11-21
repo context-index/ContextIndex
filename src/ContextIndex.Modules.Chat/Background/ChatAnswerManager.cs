@@ -426,7 +426,7 @@ public sealed class ChatAnswerRun
                     Phase = ChatAnswerPhases.Queued;
                     QueuePosition = item.QueuePosition;
                     break;
-                case ChatStreamEventTypes.Loading:
+                case ChatStreamEventTypes.Loading or ChatStreamEventTypes.LoadProgress:
                     Phase = ChatAnswerPhases.Preparing;
                     QueuePosition = null;
                     break;
@@ -448,7 +448,8 @@ public sealed class ChatAnswerRun
         if (last is not null && item.Type == last.Type && item.Type is ChatStreamEventTypes.Token or ChatStreamEventTypes.Reasoning
             && item.Text is not null && last.Text is not null)
             log[^1] = last with { Text = last.Text + item.Text };
-        else if (last is not null && item.Type == ChatStreamEventTypes.Queued && last.Type == ChatStreamEventTypes.Queued) log[^1] = item;
+        // Only the latest queue position and load progress matter to a page that attaches later.
+        else if (last is not null && item.Type is ChatStreamEventTypes.Queued or ChatStreamEventTypes.LoadProgress && last.Type == item.Type) log[^1] = item;
         else log.Add(item);
     }
 

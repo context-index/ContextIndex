@@ -545,6 +545,48 @@ the same queue, and when it got its turn the first model was unloaded and the se
 - Changed settings that a load depends on (context length, GPU settings, parallel chats) do not interrupt running answers: the model shows
   *Reload pending* and is loaded again when it is next used while idle.
 
+### Load progress
+
+Loading a model shows a progress bar with the percentage, the phase and the remaining time - in the waiting answer (under *Loading the
+model …*, which still says why it loads, e.g. *it was unloaded to save energy after 30 min idle*), on the model's card of the *Loaded models*
+panel (and per instance when a placement plugin loads several), and as a percentage next to the amber dot of the model picker (its button
+and the model's row). It comes from llama.cpp itself: `llama_model_params.progress_callback`, which LLamaSharp 0.30 exposes as the
+`IProgress<float>` of `LLamaWeights.LoadFromFileAsync`, reports 0..1 while the tensors are read and copied to their devices.
+
+| Phase | What happens | Share of the bar |
+|---|---|---|
+| *Waiting to load* (`queued`) | The placement is resolved and room is made (idle models are unloaded), or another model's load runs first (loads run one at a time). | 0 % |
+| *Reading the model file* (`reading`) | llama.cpp's callback while the weights go to system memory (CPU). | 0-95 % |
+| *Loading the weights onto the GPU* (`offloading`) | llama.cpp's callback of a load with GPU layers (read and copied to the GPU in one pass: llama.cpp does not report them separately). | 0-95 % |
+| *Preparing the context* (`creating-context`) | The weights are in; the placement is completed (video memory measured). Each answer creates its own context (key/value cache) when it starts, so this phase is short. | 95-99 % |
+| *Testing the GPU (first load only)* (`self-test`) | The [GPU self-test](#how-it-works): a short answer on the GPU, the CPU copy of the weights (llama.cpp's callback again), the same answer on the CPU. | 55-99 % (the weights 0-50 %) |
+| *Ready* | The model answers. | 100 % |
+
+- **Never a fake 100 %.** The bar stops at 99 % until the model is ready, and it never goes back (a GPU load that falls back to the CPU
+  continues from the share reached).
+- **Estimated when llama.cpp is silent.** Without a callback tick for 1.5 s (a backend without native progress, an endpoint, an old
+  build), the share of the weights is estimated from the model's last load time, else from its file size (about 400 MB/s plus a second),
+  marked *estimated*, and it stops below the end of its phase. The remaining time is the rate so far (measured) or the expected time left
+  (estimated).
+- **Cheap on the loading thread.** llama.cpp calls the callback for every tensor batch on its loading thread: the callback only records
+  the value with a few atomic operations and never blocks; at most about eight updates a second are published, on the thread pool.
+- **Cancellation.** The callback returns false once the load is cancelled (the user stopped the question, the server shuts down) and
+  llama.cpp stops loading; the load ends as a cancellation (never as a failed GPU or a damaged file).
+- **Accessible.** The design system's `ProgressBar` (`role="progressbar"`, `aria-valuenow`, an `aria-valuetext` with the same words);
+  screen readers hear the load at 25, 50, 75 and 100 % only (a polite live region), not at every update. Reduced motion removes the bar's
+  easing and the stripes of an estimate; right to left in Arabic; both themes; it wraps on phones.
+- **Live.** A question waiting for the load (also a second question for the same model) receives the progress in its answer stream
+  (`load-progress` events, a few a second, then `ready`); the panel follows the runtime's change events (at most four refreshes a second)
+  and the picker of other chat pages its 5-second refresh. HTTP: `loadProgress` in `GET /api/v1/admin/chat/runtime` (per model and per
+  instance) and in `GET /api/v1/chat/models/states` (phase, percent, estimated, elapsed and remaining seconds - counts and progress only).
+
+**Measured** (opt-in `ChatLoadProgressRealTests`, `CONTEXTINDEX_TEST_LOAD_PROGRESS=1`; reference laptop, Qwen3 1.7B Q8_0): the native callback
+fires on the GPU and on the CPU, on one native thread, with monotonic values from 0 to 1. RTX 5080 (Vulkan, all 29 layers, first load
+with the self-test, 7.3 s in all): the first tick about 0.6 s after the load starts (metadata and allocation), then 313 ticks in 2.1 s
+(median gap 2.4 ms, longest 0.48 s); the self-test adds 376 ticks in 3.1 s (its GPU answer, the CPU copy, the CPU answer; longest gap
+0.9 s: prompt processing). CPU only (memory-mapped, 0.9 s in all): 312 ticks in 0.47 s. The bar was published 32 times in 7.3 s. A load
+cancelled at its fifth tick stopped 0.1 s later (GPU) and 0.05 s later (CPU) without a further tick and without a loaded model.
+
 ### Eject, reload, set as default
 
 - **Eject** (an administrator, per model): an idle model is unloaded at once. A model that is answering finishes its running answers first
@@ -617,7 +659,7 @@ badge, and choosing it makes the conversation follow the default (also when the 
 default model*. The last model chosen is remembered for new conversations, as before. Each row shows:
 
 - **State dot** (shape and color): loaded (green, "Loaded on NVIDIA RTX 5080 · 3.3 GB" or "Loaded on the CPU"), loading or unloading (amber,
-  pulsing unless reduced motion is on), not loaded (grey ring: "Not loaded — loads automatically when you send" or "… automatic loading is
+  pulsing unless reduced motion is on; a load in progress adds its percentage, "Loading… 42 %", see [Load progress](#load-progress)), not loaded (grey ring: "Not loaded — loads automatically when you send" or "… automatic loading is
   off"), failed (red: "Failed: <reason>", server paths removed for users who are not administrators), external endpoint (blue square).
 - **Chat slots**: pips (busy filled) with free/total. *Free* (green): "2 of 3 chats free — answers start immediately"; *last free* (amber):
   "1 of 3 chats free"; *full* (red, clock with the queue): "All 2 chats busy — you would wait (3 in queue, position 4)"; a single-slot model
@@ -914,6 +956,11 @@ of very short prompts).
   (Vulkan or CPU) is chosen once per process. llama.cpp ends the process on some fatal Vulkan errors (for example a device lost inside
   the driver) instead of reporting them. ContextIndex cannot catch such an error, but it notices it at the next start and keeps the GPU
   off until *Retry GPU*. Errors that llama.cpp does report fall back to the CPU without ending the process.
+- Load progress: llama.cpp reports the tensors only, in one pass - reading the file and copying to the GPU are not separate, the time
+  before its first tick (metadata, buffer allocation) shows 0 %, and a memory-mapped CPU load finishes its ticks quickly while the
+  operating system pages the file in later (during the first answer). The context (key/value cache) is created by each answer, not at load,
+  so *Preparing the context* is short and the first answer's prompt processing comes after the 100 %. A second question for a model that
+  is loading sees the same progress; other chat pages see it with their 5-second refresh.
 - Multimodal inputs (images) are not supported; tools are limited to the read-only project tools.
 - Background answers live in the process that runs them: a restart cannot continue one - it is stored as *Interrupted* with the text of its
   last checkpoint (up to 2 seconds of text can be lost). Answers asked through the HTTP API are not background answers (they stop when the

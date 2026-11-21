@@ -83,6 +83,38 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
         return Task.FromResult<ILlamaModel>(new FakeModel(this, options));
     }
 
+    /// <summary>Progress ticks of llama.cpp's callback per load (0: the callback never fires), each after <see cref="TickDelay"/>.</summary>
+    public int ProgressTicks { get; set; }
+    public TimeSpan TickDelay { get; set; } = TimeSpan.FromMilliseconds(1);
+    /// <summary>Ticks delivered (all loads) and loads the callback stopped (it returned false: cancelled).</summary>
+    public int TicksDelivered;
+    public int StoppedByCallback;
+
+    /// <summary>
+    /// Like llama.cpp: the callback is called synchronously on the loading thread (0..1 in <see cref="ProgressTicks"/> steps); when it returns
+    /// false the load is aborted (LLamaSharp then throws a cancellation).
+    /// </summary>
+    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken)
+    {
+        if (progress is null || ProgressTicks <= 0) return await LoadAsync(options, logger, cancellationToken);
+        lock (Loads) Loads.Add(options);
+        if (LoadFailure(options) is { } failure) throw failure;
+        await Task.Factory.StartNew(() =>
+        {
+            for (var i = 1; i <= ProgressTicks; i++)
+            {
+                Thread.Sleep(TickDelay);
+                Interlocked.Increment(ref TicksDelivered);
+                if (!progress.Report(i / (double)ProgressTicks))
+                {
+                    Interlocked.Increment(ref StoppedByCallback);
+                    throw new OperationCanceledException("llama.cpp stopped loading: the progress callback returned false.");
+                }
+            }
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        return new FakeModel(this, options);
+    }
+
     private sealed class FakeModel(FakeLlamaRuntime runtime, LlamaLoadOptions options) : ILlamaModel
     {
         public string Path => options.Path;
