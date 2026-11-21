@@ -27,6 +27,8 @@ public sealed class FakeSearxng : IAsyncDisposable
 
     public string BaseUrl { get; }
     public ConcurrentQueue<string> Queries { get; } = new();
+    /// <summary>Answer like a public instance with the JSON format disabled (HTTP 403).</summary>
+    public bool JsonDisabled { get; set; }
 
     public static async Task<FakeSearxng> StartAsync()
     {
@@ -38,6 +40,11 @@ public sealed class FakeSearxng : IAsyncDisposable
         app.MapGet("/search", async (HttpContext http) =>
         {
             server!.Queries.Enqueue(http.Request.Query["q"].ToString());
+            if (server.JsonDisabled)
+            {
+                http.Response.StatusCode = 403;
+                return;
+            }
             http.Response.ContentType = "application/json";
             await http.Response.WriteAsync(JsonSerializer.Serialize(new
             {

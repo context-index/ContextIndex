@@ -287,7 +287,7 @@
                                         <div><dt>@L["AiHfUpdated"]</dt><dd>@(hit.LastModified is { } modified ? Ui.Date(modified) : "–")</dd></div>
                                         <div>
                                             <dt>@L["AiHfEstimate", variant?.Quantization ?? "?"]</dt>
-                                            <dd data-testid="ai-hf-estimate">
+                                            <dd class="ci-ai-estimate" data-testid="ai-hf-estimate">
                                                 @if (fileBytes is { } bytes)
                                                 {
                                                     var memory = ChatModelResources.EstimateBytes(bytes, settings.ContextLength);

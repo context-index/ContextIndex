@@ -9,12 +9,14 @@ namespace ContextIndex.E2ETests.Infrastructure;
 /// Deterministic chat provider for browser tests (<c>fake:echo</c>, and <c>fake:second</c> for model selection): a Markdown answer whose lead-in
 /// introduces one list item per source (at most two project passages and two web results) that quotes the source's first line and cites it,
 /// a highlighted code block and - without sources - a general answer from "model knowledge". "fabricate" adds a citation of a source that was
-/// not retrieved, "note" a paragraph without a source, "slow" streams slowly.
+/// not retrieved, "note" a paragraph without a source, "slow" streams slowly. <c>fake:thinker</c> can reason: with thinking requested it streams a
+/// <c>&lt;think&gt;</c> block before the answer; it answers with the first line of the project data it was given (cited).
 /// </summary>
 public sealed partial class FakeChatBackend : IChatBackend
 {
     public const string Model = "fake:echo";
     public const string Second = "fake:second";
+    public const string Thinker = "fake:thinker";
     public string Provider => "fake";
 
     public Task<IReadOnlyList<ChatModelOption>> ListModelsAsync(ChatSettings settings, CancellationToken cancellationToken) =>
@@ -22,14 +24,34 @@ public sealed partial class FakeChatBackend : IChatBackend
         [
             new ChatModelOption { Ref = Model, DisplayName = "Deterministic test model", Provider = Provider, Available = true },
             new ChatModelOption { Ref = Second, DisplayName = "Second test model", Provider = Provider, Available = true },
+            new ChatModelOption { Ref = Thinker, DisplayName = "Reasoning test model", Provider = Provider, Available = true, Reasoning = true },
         ]);
 
     public Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken) =>
-        Task.FromResult(model.Name is "echo" or "second" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown"));
+        Task.FromResult(model.Name is "echo" or "second" or "thinker" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown"));
+
+    public ChatModelCapabilities Capabilities(ChatModelRef model) =>
+        model.Name == "thinker" ? new ChatModelCapabilities(Reasoning: true, ReasoningSwitch: false, Tools: false) : ChatModelCapabilities.None;
 
     public async IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var turn = request.Messages[^1].Content;
+        if (request.Model.Name == "thinker")
+        {
+            stats.PromptTokens = request.Messages.Sum(m => TokenEstimator.Estimate(m.Content));
+            var data = DataPattern().Match(turn);
+            var pieces = new List<string>();
+            if (request.Thinking == true)
+                pieces.AddRange(["<think>", "First I read the project data. ", "Then I count what was asked. ", "Done thinking.", "</think>\n\n"]);
+            pieces.Add(data.Success ? $"According to the project data: {data.Groups["text"].Value.Split('\n')[0].Trim()} [{data.Groups["id"].Value}]." : "A short answer from model knowledge.");
+            foreach (var piece in pieces)
+            {
+                await Task.Delay(request.Thinking == true ? 250 : 15, cancellationToken);
+                stats.CompletionTokens++;
+                yield return piece;
+            }
+            yield break;
+        }
         var marker = turn.LastIndexOf("Question: ", StringComparison.Ordinal);
         var question = marker < 0 ? turn : turn[(marker + 10)..];
         var sources = SourcePattern().Matches(turn).Select(m => (Id: m.Groups["id"].Value, Label: m.Groups["label"].Value, Text: m.Groups["text"].Value.Trim())).ToList();
@@ -64,4 +86,8 @@ public sealed partial class FakeChatBackend : IChatBackend
 
     [GeneratedRegex("<source id=\"(?<id>[PSW]\\d+)\" (?:project=\"[^\"]*\" file|site)=\"(?<label>[^\"]*)\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant)]
     private static partial Regex SourcePattern();
+
+    /// <summary>The last project data source of a tool other than the projects in scope.</summary>
+    [GeneratedRegex("<source id=\"(?<id>D\\d+)\" type=\"project-data\" tool=\"(?!list_projects)[^\"]*\"[^>]*>\\n(?<text>[\\s\\S]*?)\\n</source-", RegexOptions.CultureInvariant | RegexOptions.RightToLeft)]
+    private static partial Regex DataPattern();
 }

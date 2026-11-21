@@ -63,7 +63,7 @@ public sealed class ChatAssistantUiTests : IAsyncDisposable
         Assert.DoesNotContain("statistics have them", One(cut, "[data-testid=chat-answer-body]").TextContent, StringComparison.Ordinal);
         // Project data is an origin and a source.
         Assert.Contains("Project data", One(cut, "[data-testid=chat-attribution-summary]").TextContent, StringComparison.Ordinal);
-        Assert.Contains("Sources (2)", One(cut, "[data-testid=chat-sources-button]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Sources (1)", One(cut, "[data-testid=chat-sources-button]").TextContent, StringComparison.Ordinal);
         Assert.Equal("D2", One(cut, "a.ci-cite").TextContent);
     }
 

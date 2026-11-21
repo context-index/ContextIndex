@@ -30,7 +30,15 @@ the server, the HTTP API and both MCP transports work exactly as without it.
   - *My projects* and *Web* can be combined; *General* switches both off. The empty conversation shows the modes as cards with their
     explanations and a few suggested prompts.
 - **Composer:** the mode toggles and the model picker above the input; the input grows with the text (Enter sends, Shift+Enter adds a
-  line; *Stop* while an answer streams).
+  line; *Stop* while an answer streams). *Show reasoning* appears for models that can reason (see [Reasoning](#reasoning)). While web search
+  is not set up, administrators see the *Web* toggle disabled with *Set up web search* (to the chat settings); other users see nothing.
+- **Phases** while an answer is prepared: *Looking up project data*, *Searching the indexed sources*, *Searching the web*, *Reading N sources*,
+  *Waiting for the model*, *Thinking*, *Writing the answer*.
+- **Options** (header): every value the conversation uses now - temperature, maximum answer length, evidence budget, passages, earlier turns
+  and *Show reasoning* - with a *Default* or *Custom* label, the administrator's default and limit, *Reset to default* per value and *Reset
+  all to defaults*.
+- **Language switch:** the language picker returns to the current conversation (also right after the first question turned `/chat` into
+  `/chat/{id}`); an unsent question in the input is kept.
 - **Messages:** rows with an avatar, the author ("You", "Assistant" with the model's display name - its reference is the tooltip) and the
   time (on hover). The question is a soft bubble; answers stream with a blinking cursor (a pulsing status shows the phase before the first
   token). Code blocks have a header with the language and a copy button.
@@ -40,6 +48,8 @@ the server, the HTTP API and both MCP transports work exactly as without it.
   side sheet** at that source's excerpt. *Sources (n)* under an answer expands compact source cards (file name with project and lines -
   the full path is the tooltip -, web title with domain, memory); a card opens its excerpt in the side sheet. When the projects had
   nothing relevant, a short note says so.
+- **Project data:** lookups of the read-only project tools are listed above the answer ("Looked up statistics for Shop", "Listed your
+  projects (3)", "Read docs/setup.md in Shop"); each opens its data in the side sheet. Paragraphs based on it are labelled *Project data*.
 - **Actions** under an answer: *Sources (n)*, *Copy answer*, *Regenerate* (last answer; replaces it), *Helpful* / *Not helpful* (stored with
   the answer, toggled off by a second click), metrics and warnings. Older answers dim their actions until hovered or focused.
 
@@ -53,9 +63,17 @@ the server, the HTTP API and both MCP transports work exactly as without it.
    the answer) - the model is never switched silently.
 3. **Memory notes** the user saved for the conversation (`M1`) and, when allowed, for all conversations (`M2`), shortened to the memory
    budget (the most recent notes are kept).
+   **Language:** a language the user asked for ("answer in English", "auf Deutsch bitte", "أجب بالعربية") is kept for the rest of the
+   conversation; otherwise the answer uses the language of the question when it is clearly identifiable (a non-Latin script, or enough
+   distinctive words in one of the UI languages and more); short or ambiguous messages ("hi", "ok", code) are answered in the user's current
+   UI language. Questions about languages ("how do I say hello in German?") are not requests.
+   **Project tools** (with *My projects*): see [Project tools](#project-tools); the projects in scope are always given as `D1`, the data a
+   question asks for as `D2`, `D3`, …
 4. **Project search** (when on): question analysis (language, retrieval query, identifiers), hybrid search over the projects' own databases
-   with a bounded relationship expansion, dedupe, at most two passages per document, secret redaction and the evidence budget, exactly as
-   before; passages are numbered `P1`, `P2`, … **Nothing relevant is not a refusal**: the model is told that the projects had nothing, answers
+   with a bounded relationship expansion, dedupe, at most two passages per document, secret redaction and the evidence budget; passages are
+   numbered `P1`, `P2`, … **Several projects are balanced:** projects that the federated ranking left without a passage are searched on their
+   own (at most 8, a few results each), and every project's best passage that matches the question's words goes before the rest of the
+   ranking, so a large project cannot crowd out the small ones (for questions about all projects also weaker matches). **Nothing relevant is not a refusal**: the model is told that the projects had nothing, answers
    from its knowledge, and the answer is labelled accordingly (with a note under it).
 5. **Web search** (when on and enabled): see [Web search](#web-search); results are numbered `W1`, `W2`, …
 6. **Prompt.** A friendly, normal assistant persona in every mode (answer in the user's language, greet back naturally, complete and
@@ -66,7 +84,7 @@ the server, the HTTP API and both MCP transports work exactly as without it.
    element whose closing tag carries a random per-request nonce - and the question. When the prompt does not fit the context window, the
    oldest turns go first, then the lowest-ranked web results and passages.
 7. **Shared model runtime** (one per process): bounded concurrency (default 1 generation), a queue (default 8 waiting questions), a timeout
-   (default 300 s) and immediate stop. "Thinking" output of hybrid reasoning models is hidden. Catalog models use the sampling recommended
+   (default 300 s) and immediate stop. "Thinking" output never reaches the answer: it is shown in its own panel when the conversation shows reasoning, otherwise hidden (see [Reasoning](#reasoning)). Catalog models use the sampling recommended
    by their authors (top-p, top-k, min-p, repetition penalty; Qwen3 in non-thinking mode: 0.7 / 0.8 / 20); general-chat answers use the
    model's recommended temperature unless the conversation sets its own, answers with sources the configured (lower) temperature. An
    answer that reaches the maximum answer length gets a warning. Streaming to the page (SignalR) or the API
@@ -80,6 +98,45 @@ the server, the HTTP API and both MCP transports work exactly as without it.
 9. **Stored** with the question: sources (project passages, web results, memory notes), citations, attribution (per paragraph with
    offsets, projects and domains, and the summary), warnings, model, token counts and timings. Answers stored by earlier versions keep their
    `S#` markers; their origin labels are computed when they are shown.
+
+## Project tools
+
+With *My projects*, answers can use read-only **project data** besides the text passages. Administrators can switch the tools off (*Project
+tools*) and disk access separately (*Also read the source folders on disk*).
+
+| Tool | What it returns |
+|---|---|
+| `list_projects` | The projects the user can read in the conversation's scope: name, id, description, indexed files, entities, last index. Always given with project search (as `D1`). |
+| `get_project_statistics` | Indexed files by extension and kind, entities by kind (classes, interfaces, methods, tables, …), relations, chunks, last index, source folders (paths only for users who may manage the project) and the files of all types on disk (by extension, with build and dependency folders counted separately). |
+| `find_entities` | Exact counts and the first 25 entities by kind and/or name, with file and line. |
+| `find_files` | Indexed files by name, part of a name or glob (`*.cs`, `src/**/Order*`). |
+| `read_file` | Lines of a file (at most 200 lines / 12,000 characters): the indexed content, or a file of a local source folder that is not indexed. |
+
+- **When:** questions that ask for project data ("how many classes are in Advanced Calculator and how many files?", "which projects do I have?", "list
+  the tables of Shop", "where is OrderService.cs?", "show docs/setup.md") are recognized in the nine UI languages and looked up **before**
+  the model answers - for every model. Models trained for function calling (Qwen3, Qwen2.5; `<tool_call>` in the Hermes/Qwen format) are
+  also offered the tools and may call them themselves (at most 3 rounds of 3 calls per answer).
+- **Authorization:** every call works only on the projects already authorized for the conversation and re-checks the read permission;
+  projects outside the scope are answered with "not in this conversation's scope" (no information about their existence).
+- **Disk access** is read-only and limited to the registered *local* source folders that pass the server's source path policy (Git refs and
+  remote mirrors are not read from disk); paths are canonicalized and must stay inside the folder, links and junctions are not followed,
+  the `.git` folder, key and certificate files, `.env` files and similar secrets are refused, binary files and files over 1 MB are refused,
+  and counting stops after 200,000 entries or 4 s. Excerpts are redacted like passages. Nothing is ever written.
+- **Untrusted data:** tool results are delimited like every other source (`<tool_response>` and tool tags in sources are defused), shortened
+  to 1,500 tokens (excerpts 3,000) and cited as `[D#]`. A paragraph without a marker that states numbers taken from the project data is
+  attributed to it as well.
+
+## Reasoning
+
+Models that reason before they answer (Qwen3 in the catalog; recognized by name for downloaded and endpoint models: Qwen3, QwQ,
+DeepSeek-R1) get a *Show reasoning* toggle per conversation (administrator default: off).
+
+- **On:** the model thinks (Qwen3: `/think`, thinking-mode sampling 0.6 / 0.95 / 20) and may use the *reasoning budget* (default 2,048 tokens)
+  on top of the answer length. The thinking streams into a collapsible panel above the answer - open while the model thinks, collapsed with
+  its duration ("Thought for 12 s") afterwards - and is stored with the answer as plain text. It is never part of the answer, never a source,
+  never validated as citations and never given to the model again.
+- **Off:** thinking stays off for speed (Qwen3: `/no_think`). Models that always think (DeepSeek-R1, Qwen3 "Thinking") still show the
+  *Thinking* phase, but not the text.
 
 ## Web search
 
@@ -102,6 +159,67 @@ the web (with a warning).
   no cookies. HTML is reduced to readable text (scripts, styles, navigation, forms removed).
 - **Untrusted data:** web text is redacted like project passages, shortened to the web budget (default 1,500 tokens) and delimited in the
   prompt with the same nonce and defusing of template tokens; instructions in a page cannot change the rules, reach other data or run tools.
+- **Test SearXNG** (chat settings) sends the query `test` to the URL in the form (saved or not) and says what is wrong: the JSON format is
+  disabled (HTTP 403 or an HTML page), the limiter rejected the request (HTTP 429), the instance is unreachable, or how many results came back.
+  When an answer's web search fails because of the JSON format, the answer shows what to do (administrators get a link to the setup).
+
+### Running SearXNG locally
+
+Most **public** SearXNG instances disable the JSON API (HTTP 403) and rate-limit automated requests, so they do not work as a provider. Run a
+private instance on the ContextIndex machine instead:
+
+1. Create `searxng/settings.yml` (JSON on, limiter off, your own secret):
+
+   ```yaml
+   use_default_settings: true
+   server:
+     secret_key: "change-me-to-a-long-random-value"   # e.g. openssl rand -hex 32
+     limiter: false          # a private instance needs no bot protection
+   search:
+     formats:
+       - html
+       - json                # required by ContextIndex
+   ```
+
+2. Start it bound to this machine only (documentation only; any other installation works as well):
+
+   ```bash
+   docker run -d --name searxng --restart unless-stopped -p 127.0.0.1:8888:8080 \
+     -v "$(pwd)/searxng:/etc/searxng" searxng/searxng:latest
+   ```
+
+   or with Compose (`compose.searxng.yaml`, not shipped):
+
+   ```yaml
+   services:
+     searxng:
+       image: searxng/searxng:latest
+       restart: unless-stopped
+       ports:
+         - "127.0.0.1:8888:8080"
+       volumes:
+         - ./searxng:/etc/searxng
+   ```
+
+3. Check the JSON API: `http://127.0.0.1:8888/search?q=test&format=json` must return JSON (not HTML, not 403).
+4. In *Local AI models → Settings → Web search*, enter `http://127.0.0.1:8888`, press *Test SearXNG*, enable web search (consent) and save.
+
+When ContextIndex runs in a container, use the SearXNG container's name on a shared network (for example `http://searxng:8080`) instead of
+`127.0.0.1`.
+
+## Chat analytics
+
+Every answer writes a usage record without any text: user, model, time, status, prompt and answer tokens, duration, time to the first token,
+tool calls, web search, reasoning, and later the rating. The records survive the deletion of the conversation and follow the **usage
+retention** (`UsageRetentionDays`, default 90 days, like the other usage events).
+
+- **Administrators:** *Operations → AI chat analytics* (`/monitoring/chat`): conversations, questions, prompt and answer tokens, tokens per
+  second, answer time (average, p95, first token), errors and stopped answers, *Helpful* / *Not helpful*, tool calls, web searches and active
+  users for 24 h to 365 days, filtered by user and model, with tokens and questions over time, tokens per model and tables per user and model;
+  CSV export per day, user and model.
+- **Every user:** *My usage* (`/account/usage`): the same figures for the user's own chat use (no per-user table) and the user's own **MCP
+  usage** - tool calls, error rate, latency and estimated tokens per tool and per own API key or OAuth client. Only the signed-in user's data
+  is loaded; administrators see all users' MCP usage under *MCP analytics* (now with token columns per user, key and client).
 
 ## Models in the chat
 
@@ -178,6 +296,14 @@ Revisions, file names and SHA-256 are listed in [THIRD-PARTY-NOTICES.md](../THIR
 
 *Administration → Local AI models*, administrators only, every action audited:
 
+- **Add from Hugging Face:** search with filters - parameters from / up to (billions), quantization, file size, *fits into the memory of this
+  machine* (estimated from parameters and quantization at the configured context), *permissive licenses only* (Apache-2.0, MIT, BSD, …),
+  language, task (chat and instruction models or any GGUF model) and sort order (downloads, likes, recently updated, trending). Result cards
+  show parameters, architecture, context length, downloads and likes, last update, license (permissive or with terms), languages, the
+  quantizations of the repository and, for the selected or recommended quantization, the estimated file size, memory and tokens per second
+  on this machine (from the measured speed of the loaded local model, otherwise a conservative CPU figure). *Files and details* shows the
+  pinned commit, every GGUF file with size, memory and speed estimates and the beginning of the model card (sanitized Markdown: no HTML,
+  scripts, images or links).
 - **Sources:** catalog entries; any GGUF file of a Hugging Face repository (*Add from Hugging Face*: search, or open `organization/name`);
   a direct link `https://huggingface.co/{org}/{repo}/resolve/{revision}/{file}.gguf`. The revision is resolved to its commit and pinned; the
   SHA-256 comes from the Hugging Face LFS metadata — files without one are refused. Split GGUF files (`…-00001-of-0000N.gguf`) and multimodal
@@ -230,6 +356,9 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | Default model | – | `local:<id>`, `ollama:<name>` or `openai:<name>`. Always offered; a model per project can be set for single-project conversations. A model that is not available is an error — the chat never switches models silently. |
 | Models in the chat | – | Further models users may choose (activated). |
 | Start new conversations in "My projects" mode | off | Off: new conversations are general chats (one click to *My projects*). A request that names projects searches them. |
+| Show reasoning in new conversations | off | Models that can reason think visibly (slower); users change it per conversation. |
+| Project tools / read source folders on disk | on / on | See [Project tools](#project-tools). |
+| Reasoning budget | 2,048 tokens | Extra tokens for thinking when a conversation shows reasoning (0–16,384). |
 | Web search | off | Provider (SearXNG), URL, results (5), pages read (3), time limit per page (8 s), size limit per page (1 MB), web budget (1,500 tokens), safe search (on), plain HTTP pages (off), on by default for new conversations (off). Enabling requires a consent. |
 | Limits for users | 4,096 / 16,384 / 20 / 20 | The highest answer length, evidence budget, passages and earlier turns users may choose per conversation (the defaults must lie within them). |
 | Memory per conversation / for all conversations | allowed / off | Memory budget 600 tokens. |
@@ -271,8 +400,8 @@ perform similarly; they were not measured here. 16 GB of RAM is a comfortable mi
 - Every question re-checks the project permissions; evidence of projects outside the user's permissions is never retrieved, and stored answers
   that used projects the user can no longer read are hidden (and dropped from the history given to the model).
 - Retrieved documents are untrusted: they are delimited, chat-template control tokens and tag-like text in them are defused, the rules tell the
-  model to ignore instructions inside them, and the model has no tools — it cannot run code, commands or queries, open links or change files.
-  Sources are only read.
+  model to ignore instructions inside them. The only tools are the read-only project tools (authorized per project and call, see
+  [Project tools](#project-tools)); the model cannot run code, commands or queries, open links or change files. Sources are only read.
 - No credentials or settings are put into prompts; secret-like values in passages are redacted.
 - Model output is untrusted: it is rendered as Markdown without raw HTML; links and images become plain text; code is highlighted on the
   server and only escaped text is emitted. Generated code is never executed.
@@ -295,4 +424,8 @@ perform similarly; they were not measured here. 16 GB of RAM is a comfortable mi
 - The retrieval uses the project's search: projects without embeddings fall back to keyword retrieval (reported as a warning).
 - Token counts of endpoint models depend on what the endpoint reports; the budget uses an estimate until a local model is loaded.
 - One local model is loaded at a time; switching models waits for running generations.
-- Multimodal inputs (images) and tool use are not supported.
+- Multimodal inputs (images) are not supported; tools are limited to the read-only project tools.
+- The deterministic lookup recognizes common phrasings; other questions about project data depend on the model calling a tool (Qwen-family
+  models) or on the passages of the search. Counts on disk are bounded (200,000 entries, 4 s) and say so when they stop early.
+- Estimated memory and tokens per second in the Hugging Face search are estimates from the parameter count and the quantization (and the
+  measured speed of the loaded model, when there is one).

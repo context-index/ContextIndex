@@ -186,7 +186,7 @@
                         </button>
                     </div>
                 }
-                @foreach (var data in Message.ProjectData)
+                @foreach (var data in VisibleData)
                 {
                     <div role="listitem" @key="data.Id">
                         <button type="button" class="ci-chat-source-card" data-testid="chat-source-card" data-source="@data.Id" title="@ToolTitle(data)"
@@ -327,7 +327,18 @@
 
     private bool WebJsonDisabled => Message.Warnings.Any(w => w.Contains(ContextIndex.Core.Text.ServiceMessages.ChatWebSearchJsonDisabled, StringComparison.Ordinal));
 
-    private int SourceCount => Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count + Message.ProjectData.Count;
+    private int SourceCount => Message.Evidence.Count + Message.WebSources.Count + Message.Memory.Count + VisibleData.Count;
+
+    /// <summary>Project data shown as source cards: the lookups, and the projects-in-scope context only when the answer cites it.</summary>
+    private IReadOnlyList<ChatProjectData> VisibleData
+    {
+        get
+        {
+            if (Message.ProjectData.Count == 0) return [];
+            var cited = AnswerAttribution.MarkerIds(Text).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return Message.ProjectData.Where(d => d.Trigger != ChatToolTriggers.Context || cited.Contains(d.Id)).ToList();
+        }
+    }
 
     private static string ToolIcon(ChatProjectData call) => call.Error is not null ? Icons.Warning : call.Tool switch
     {

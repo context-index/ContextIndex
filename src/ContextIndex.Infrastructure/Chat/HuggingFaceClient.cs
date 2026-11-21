@@ -332,6 +332,7 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
         if (text.StartsWith("---\n", StringComparison.Ordinal) && text.IndexOf("\n---", 4, StringComparison.Ordinal) is var end and > 0)
             text = text[(text.IndexOf('\n', end + 1) is var after and > 0 ? after + 1 : end + 4)..];
         text = HtmlComment().Replace(text, "");
+        text = ScriptOrStyle().Replace(text, "");
         text = HtmlTag().Replace(text, "");
         text = text.Trim();
         if (text.Length > 3000)
@@ -462,6 +463,9 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
 
     [GeneratedRegex(@"<!--[\s\S]*?-->", RegexOptions.CultureInvariant)]
     private static partial Regex HtmlComment();
+
+    [GeneratedRegex(@"<(script|style)\b[^>]*>[\s\S]*?</\1\s*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ScriptOrStyle();
 
     [GeneratedRegex(@"</?[A-Za-z][^>]{0,500}>", RegexOptions.CultureInvariant)]
     private static partial Regex HtmlTag();

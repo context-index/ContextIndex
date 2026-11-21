@@ -48,6 +48,7 @@
 .ci-ai-hit-name { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-ai-hit-badges { gap: 4px; }
 .ci-ai-hit-variants { display: flex; flex-wrap: wrap; gap: 4px; }
+.ci-ai-estimate { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ci-ai-card summary, .ci-ai-guide summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ci-text-strong); }
 .ci-ai-card-body { max-height: 420px; overflow-y: auto; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .ci-ai-card-body ::deep img { display: none; }
