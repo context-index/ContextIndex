@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Security;
 using ContextIndex.E2ETests.Infrastructure;
@@ -455,7 +456,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
             const top = document.elementFromPoint(from + (to - from) * i / 16, y);
             if (top !== ta) covering.add(top ? `${top.tagName.toLowerCase()}.${top.className}` : 'nothing');
           }
-          return `value=${JSON.stringify(ta.value)} placeholder=${ta.matches(':placeholder-shown')} dir=${ta.getAttribute('dir') ?? ''} `
+          return `value=${JSON.stringify(ta.value)} selection=${ta.selectionStart},${ta.selectionEnd} placeholder=${ta.matches(':placeholder-shown')} dir=${ta.getAttribute('dir') ?? ''} `
             + `direction=${cs.direction} page=${document.documentElement.dir || 'ltr'} covering=${[...covering].join(',')}`;
         }
         """;
@@ -469,8 +470,56 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
 
     private async Task ExpectEmptyComposerAsync(string state, string page = "ltr")
     {
-        var expected = $"value=\"\" placeholder=true dir= direction={page} page={page} covering=";
+        var expected = $"value=\"\" selection=0,0 placeholder=true dir= direction={page} page={page} covering=";
         await EventuallyAsync(() => Page.EvaluateAsync<string>(EmptyComposerProbe), s => s == expected, $"the empty composer ({state}); expected {expected}");
+    }
+
+    /// <summary>
+    /// The pixels of the empty composer's first line (a screenshot of the field with its caret), analyzed in the page: columns with a vertical
+    /// run of contrasting pixels at least half a line tall (a caret or any other bar) at the start of the line, and after the placeholder text.
+    /// </summary>
+    private const string ComposerMarks = """
+        async png => {
+          const ta = document.getElementById('chat-question');
+          const cs = getComputedStyle(ta), ph = getComputedStyle(ta, '::placeholder');
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = `${ph.fontStyle} ${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`;
+          const width = ctx.measureText(ta.placeholder).width;
+          const image = new Image();
+          await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = 'data:image/png;base64,' + png; });
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width; canvas.height = image.height;
+          const g = canvas.getContext('2d');
+          g.drawImage(image, 0, 0);
+          const scale = image.width / ta.getBoundingClientRect().width;
+          const data = g.getImageData(0, 0, canvas.width, canvas.height).data;
+          const at = (x, y) => { const i = (y * canvas.width + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+          const top = Math.round(parseFloat(cs.paddingTop) * scale), line = Math.round(parseFloat(cs.lineHeight) * scale);
+          const background = at(canvas.width - 2, top + 1);
+          const contrasting = (x, y) => { const p = at(x, y); return Math.abs(p[0] - background[0]) + Math.abs(p[1] - background[1]) + Math.abs(p[2] - background[2]) > 150; };
+          const bar = x => { let run = 0, best = 0; for (let y = top; y < Math.min(top + line, canvas.height); y++) { run = contrasting(x, y) ? run + 1 : 0; best = Math.max(best, run); } return best >= line / 2; };
+          const start = Math.round(parseFloat(cs.paddingLeft) * scale), end = Math.ceil((parseFloat(cs.paddingLeft) + width + 2) * scale);
+          const columns = (from, to) => { const found = []; for (let x = from; x < to; x++) if (bar(x)) found.push(x); return found; };
+          return { start: columns(Math.max(0, start - 2), start + Math.round(3 * scale)).length > 0, after: columns(end, canvas.width - 1) };
+        }
+        """;
+
+    /// <summary>Nothing is drawn after the placeholder of the focused empty composer in frames across the caret's blink cycle.</summary>
+    private async Task ExpectNothingAfterThePlaceholderAsync(string state)
+    {
+        var input = Page.GetByTestId("chat-input");
+        await Expect(input).ToBeFocusedAsync();
+        var caretSeen = false;
+        for (var frame = 0; frame < 8; frame++)
+        {
+            var png = await input.ScreenshotAsync(new() { Caret = ScreenshotCaret.Initial, Animations = ScreenshotAnimations.Allow });
+            var marks = await Page.EvaluateAsync<JsonElement>(ComposerMarks, Convert.ToBase64String(png));
+            Assert.True(marks.GetProperty("after").GetArrayLength() == 0, $"A bar is drawn after the placeholder of the empty composer ({state}) at columns {marks.GetProperty("after")}.");
+            caretSeen |= marks.GetProperty("start").GetBoolean();
+            await Page.WaitForTimeoutAsync(150);
+        }
+        // The analysis sees the caret where it belongs (before the placeholder): it does find bars.
+        Assert.True(caretSeen, $"The caret of the focused empty composer was not seen at the start of the line ({state}).");
     }
 
     [Fact]
@@ -493,12 +542,29 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await AnsweredAsync();
         await ExpectEmptyComposerAsync("after the stream ended");
 
+        // Typed and sent with Enter, then a long answer streamed fast (like a local model on a GPU) while the composer keeps the focus: the
+        // empty composer shows its placeholder with the caret before it, and nothing after it (also after the mouse moved away and a click).
+        await input.ClickAsync();
+        await Page.Keyboard.TypeAsync("long answer?");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page.GetByTestId("chat-stop")).ToBeVisibleAsync();
+        await ExpectEmptyComposerAsync("while a long answer streams fast");
+        await ExpectNothingAfterThePlaceholderAsync("while a long answer streams fast");
+        await AnsweredAsync();
+        await Expect(Answer).ToContainTextAsync("word400.");
+        await ExpectEmptyComposerAsync("after a long answer to a question sent with Enter");
+        await ExpectNothingAfterThePlaceholderAsync("after a long answer to a question sent with Enter");
+        await Page.Mouse.MoveAsync(10, 10);
+        await input.ClickAsync();
+        await Page.Keyboard.PressAsync("ArrowLeft");
+        await ExpectNothingAfterThePlaceholderAsync("after a click into the composer and a key press");
+
         // Switching conversations.
         await Page.GetByTestId("chat-new").ClickAsync();
         await Expect(Page.GetByTestId("chat-welcome")).ToBeVisibleAsync();
         await ExpectEmptyComposerAsync("in a new conversation");
         await Page.GetByTestId("chat-conversation").First.Locator("a").ClickAsync();
-        await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(2);
+        await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(3);
         await input.FocusAsync();
         await ExpectEmptyComposerAsync("after switching the conversation");
 
