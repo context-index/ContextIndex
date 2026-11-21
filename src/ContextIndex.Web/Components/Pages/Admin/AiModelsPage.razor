@@ -10,6 +10,7 @@
 @using Microsoft.Extensions.Logging
 @inject ChatModelDownloadService DownloadEvents
 @inject ChatModelRuntime RuntimeEvents
+@inject ChatSettingsStore SettingsEvents
 @inject PageVisibility Visibility
 @inject IJSRuntime JS
 @inject ILoggerFactory Loggers
@@ -86,7 +87,7 @@
                 @if (runtimeStatus is { } live)
                 {
                     <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync"
-                                       ConfigurableModels="@ConfigurableModels" />
+                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" />
                 }
             </div>
         </Section>
@@ -154,6 +155,10 @@
                             @if (installed is not null)
                             {
                                 <p class="ci-m0 ci-xs ci-muted" data-testid="ai-installed-version">@L["AiInstalledVersion", installed.Revision is { Length: > 10 } r ? r[..10] : installed.Revision ?? "–", Ui.Date(installed.InstalledAt), installed.Verified ? L["AiVerified"] : L["AiUnverified"]]</p>
+                                @* The model's own device, also before it is loaded (the same value as its live card and the per-model settings). *@
+                                <ModelDeviceSelect Model="@installed.Ref" ModelName="@model.DisplayName" Device="@settings.Runtime.For(installed.Ref).Device"
+                                                   DeviceName="@settings.Runtime.For(installed.Ref).DeviceName" Settings="settings" Devices="@Gpus"
+                                                   Busy="@(busyModel == installed.Ref)" OnChange="d => SetDeviceAsync(installed.Ref, d)" />
                             }
                             @if (download is { State: ChatDownloadStates.Downloading or ChatDownloadStates.Verifying or ChatDownloadStates.Paused or ChatDownloadStates.Failed })
                             {
@@ -217,7 +222,7 @@
                 <DataTable TItem="InstalledChatModel" Items="VisibleOther" Caption="@L["AiOtherModels"]" Paginate="false" Key="m => m.Id" RowTestId="ai-other-model">
                     <HeaderContent>
                         <th scope="col">@L["Name"]</th><th scope="col">@L["ModelCapabilities"]</th><th scope="col">@L["AiFile"]</th><th scope="col">@L["Size"]</th><th scope="col">@L["AiSource"]</th>
-                        <th scope="col">@L["AiLicense"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                        <th scope="col">@L["AiLicense"]</th><th scope="col">@L["AiPlDevice"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </HeaderContent>
                     <RowTemplate Context="model">
                         <td>
@@ -229,6 +234,11 @@
                         <td>@Ui.Bytes(model.SizeBytes)</td>
                         <td>@SourceLabel(model) @if (!model.Verified) { <Badge Tone="Tone.Warning">@L["AiUnverified"]</Badge> }</td>
                         <td>@(model.License ?? "–")</td>
+                        <td>
+                            <ModelDeviceSelect Model="@model.Ref" ModelName="@model.DisplayName" Device="@settings.Runtime.For(model.Ref).Device"
+                                               DeviceName="@settings.Runtime.For(model.Ref).DeviceName" Settings="settings" Devices="@Gpus" HideLabel="true"
+                                               Busy="@(busyModel == model.Ref)" OnChange="d => SetDeviceAsync(model.Ref, d)" />
+                        </td>
                         <td class="ci-ai-row-actions">
                             @if (settings.DefaultModel != model.Ref)
                             {
@@ -369,11 +379,12 @@
                 <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
                           ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
 
-                <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
-
                 <RuntimeSettingsFields Settings="draft" SettingsChanged="v => draft = v" Models="@RuntimeModelChoices" Estimate="EstimateOf"
                                        MemoryTotalBytes="@(runtimeStatus?.MemoryTotalBytes ?? overview.AvailableMemoryBytes)" TimeZoneLabel="@TimeZoneLabel" ErrorFor="ErrorFor"
                                        Devices="@(overview.Acceleration?.Devices ?? [])" Strategies="@overview.PlacementStrategies" />
+
+                @* The GPU defaults for all models (models set to Automatic), apart from the default-model choice so that it is not read as that model's. *@
+                <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 
                 <fieldset class="ci-fieldset" data-testid="ai-active-models">
                     <legend>@L["AiActiveModels"]</legend>
@@ -780,6 +791,7 @@
     {
         DownloadEvents.Changed += OnDownloadChanged;
         RuntimeEvents.Changed += OnRuntimeChanged;
+        SettingsEvents.Changed += OnSettingsChanged;
         await LoadAsync();
         await RefreshRuntimeAsync();
     }
@@ -926,9 +938,68 @@
         await TryAsync(async () =>
         {
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetOverviewAsync(scope, ct));
-            settings = overview.Settings;
+            Adopt(overview.Settings);
         });
         await RefreshRuntimeAsync();
+    }
+
+    // ------------------------------------------------------------------ a model's own device (its cards)
+
+    /// <summary>The detected GPUs (the cards' device selectors).</summary>
+    private IReadOnlyList<GpuDevice> Gpus => overview?.Acceleration?.Devices ?? [];
+
+    /// <summary>The device selector of a live card: the stored device, the live state (reload prompt, running elsewhere than pinned).</summary>
+    private RenderFragment<ModelRuntimeStatus> CardDevice => model =>
+        @<ModelDeviceSelect Model="@model.Ref" ModelName="@(model.DisplayName ?? model.Ref)" Device="@model.DevicePin" DeviceName="@model.DevicePinName" Settings="settings"
+                            Devices="@Gpus" Status="model" Busy="@(busyModel == model.Ref)" OnChange="d => SetDeviceAsync(model.Ref, d)"
+                            OnReload="() => ReloadModelAsync(model.Ref)" />;
+
+    /// <summary>Sets one model's device (validated, audited, merged into the stored settings); the form's draft takes the same value.</summary>
+    private async Task SetDeviceAsync(string reference, string? device)
+    {
+        busyModel = reference;
+        StateHasChanged();
+        ModelDeviceResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) =>
+            sp.Get<ChatAdministrationService>().SetModelDeviceAsync(scope, reference, new SetModelDeviceRequest(device), ct)));
+        busyModel = null;
+        if (result is { } done)
+        {
+            var name = done.Device switch
+            {
+                null => L["AiPlDeviceAutomatic"].Value,
+                ModelDevicePins.Cpu => L["AiPlCpuOnly"].Value,
+                _ => GpuNames.Short(done.DeviceName ?? ModelDevicePins.DeviceIdOf(done.Device) ?? done.Device),
+            };
+            var text = (done.Applies switch
+            {
+                ModelDeviceApplies.Reload => L["AiDevSavedReload", reference, name],
+                ModelDeviceApplies.AfterAnswers => L["AiDevSavedAfterAnswers", reference, name],
+                _ => L["AiDevSavedNextLoad", reference, name],
+            }).Value;
+            announcement = text;
+            Toast.Success(text);
+        }
+        await RefreshAsync();
+    }
+
+    /// <summary>Takes newly stored settings: the form's draft follows a device changed elsewhere (a card, another administrator) unless it was edited here.</summary>
+    private void Adopt(ChatSettings stored)
+    {
+        var before = settings;
+        settings = stored;
+        draft = ModelDeviceSync.Merge(draft, before, stored);
+    }
+
+    /// <summary>The settings were saved (here, on a card, by another administrator): live refresh of the cards and the form.</summary>
+    private void OnSettingsChanged(ChatSettings stored)
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (overview is null) return;
+            Adopt(stored);
+            StateHasChanged();
+        });
     }
 
     private void OnDownloadChanged(ChatDownloadProgress progress)
@@ -1419,6 +1490,7 @@
     {
         DownloadEvents.Changed -= OnDownloadChanged;
         RuntimeEvents.Changed -= OnRuntimeChanged;
+        SettingsEvents.Changed -= OnSettingsChanged;
         runtimePoller?.Dispose();
     }
 }

@@ -268,8 +268,14 @@ public sealed class ChatGpuUnitTests : IDisposable
         var plan = GpuPlanner.Plan(Auto, Probe(igpu), Qwen4B, 12, system: tight);
         Assert.True(plan.UsesGpu);
         Assert.False(plan.AllLayers);
-        // Little free system memory: the CPU.
-        Assert.False(GpuPlanner.Plan(Auto, Probe(igpu), Qwen4B, 12, system: new SystemMemory(16 * Gb, 3 * Gb)).UsesGpu);
+        // Little free system memory: the CPU, and the reason says the limit is the free system memory, not the GPU-visible memory.
+        var starved = GpuPlanner.Plan(Auto, Probe(igpu), Qwen4B, 12, system: new SystemMemory(16 * Gb, 3 * Gb));
+        Assert.Equal((false, GpuFallbackReasons.NoSystemMemory), (starved.UsesGpu, starved.Reason));
+        Assert.Contains("Shared iGPU (integrated GPU, shares the system memory): 0.0 GB usable of the free system memory (3.0 GB free of 16.0 GB", starved.Detail,
+            StringComparison.Ordinal);
+        Assert.Contains("16.0 GB GPU-visible", starved.Detail, StringComparison.Ordinal);
+        // Without the system figures the GPU's own memory is the limit (as for a discrete GPU).
+        Assert.Equal(GpuFallbackReasons.NoMemory, GpuPlanner.Plan(Auto, Probe(Integrated(0, "Tiny iGPU", Gb, 768L << 20)), Qwen4B, 12).Reason);
         // A discrete GPU is never capped by system memory.
         Assert.True(GpuPlanner.Plan(Auto, Probe(Discrete(0, "dGPU", 16 * Gb, 12 * Gb)), Qwen4B, 12, system: new SystemMemory(16 * Gb, 3 * Gb)).AllLayers);
     }

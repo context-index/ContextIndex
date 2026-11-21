@@ -4429,4 +4429,25 @@
   <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Πόσες απαντήσεις μπορεί να γράφονται ταυτόχρονα για έναν χρήστη. Συνεχίζουν στο παρασκήνιο ενώ ο χρήστης ανοίγει άλλη συνομιλία, ξεκινά νέα ή φεύγει από τη σελίδα· η καθεμία περιμένει πάντως ελεύθερη θέση συνομιλίας στο μοντέλο της.</value></data>
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Έχετε ήδη {0} απαντήσεις που γράφονται. Περιμένετε να ολοκληρωθεί μία ή διακόψτε μία και ρωτήστε ξανά.</value></data>
   <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Ο διακομιστής επανεκκινήθηκε ενώ γραφόταν αυτή η απάντηση. Το μέρος που είχε γραφτεί διατηρείται· αναδημιουργήστε την απάντηση για να πάρετε μια πλήρη.</value></data>
+  <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Αυτόματα (ακολουθεί τη γενική ρύθμιση: {0})</value></data>
+  <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, η επιτάχυνση GPU είναι ανενεργή</value></data>
+  <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiDevFor" xml:space="preserve"><value>Συσκευή του {0}</value></data>
+  <data name="AiDevUnusableSoftware" xml:space="preserve"><value>μη χρησιμοποιήσιμη: απόδοση λογισμικού</value></data>
+  <data name="AiDevUnusableVulkan" xml:space="preserve"><value>μη χρησιμοποιήσιμη: απαιτεί Vulkan 1.2 ή νεότερο (έχει {0})</value></data>
+  <data name="AiDevReloadPrompt" xml:space="preserve"><value>Επαναφορτώστε τώρα για να χρησιμοποιηθεί η νέα συσκευή.</value></data>
+  <data name="AiDevReloadNow" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="AiDevAfterAnswers" xml:space="preserve"><value>Ισχύει μόλις τελειώσουν οι τρέχουσες απαντήσεις.</value></data>
+  <data name="AiDevMismatch" xml:space="preserve"><value>Καρφιτσωμένο στο {0}, εκτελείται στο {1}</value></data>
+  <data name="AiDevChange" xml:space="preserve"><value>Αλλαγή συσκευής</value></data>
+  <data name="AiDevSavedNextLoad" xml:space="preserve"><value>Το {0} χρησιμοποιεί {1} από την επόμενη φόρτωση.</value></data>
+  <data name="AiDevSavedReload" xml:space="preserve"><value>Το {0} χρησιμοποιεί {1} μετά από επαναφόρτωση: η Επαναφόρτωση το εφαρμόζει τώρα.</value></data>
+  <data name="AiDevSavedAfterAnswers" xml:space="preserve"><value>Το {0} χρησιμοποιεί {1} μόλις τελειώσουν οι τρέχουσες απαντήσεις.</value></data>
+  <data name="AiDevPerModelHint" xml:space="preserve"><value>Πού εκτελείται αυτό το μοντέλο (η ίδια επιλογή με την κάρτα του μοντέλου). Το Αυτόματα χρησιμοποιεί την προεπιλεγμένη GPU όλων των μοντέλων παρακάτω.</value></data>
+  <data name="AiGpuDefaultsLegend" xml:space="preserve"><value>Προεπιλογές για όλα τα μοντέλα: επιτάχυνση GPU</value></data>
+  <data name="AiGpuDefaultDevice" xml:space="preserve"><value>Προεπιλεγμένη GPU για μοντέλα σε Αυτόματα</value></data>
+  <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Για να χρησιμοποιήσετε άλλη GPU για ένα μοντέλο, επιλέξτε τη στην κάρτα αυτού του μοντέλου.</value></data>
+  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>Η GPU «{0}» δεν εντοπίζεται σε αυτόν τον διακομιστή: επιλέξτε Αυτόματα, Μόνο CPU ή μια GPU που εντοπίστηκε.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>Η GPU «{0}» δεν μπορεί να εκτελέσει μοντέλα ({1}): επιλέξτε άλλη συσκευή.</value></data>
+  <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Ενσωματωμένη GPU: πολύ λίγη ελεύθερη μνήμη συστήματος (χρησιμοποιεί τη μνήμη του συστήματος· όριο είναι η ελεύθερη μνήμη συστήματος, όχι η μνήμη που βλέπει η GPU).</value></data>
 </root>

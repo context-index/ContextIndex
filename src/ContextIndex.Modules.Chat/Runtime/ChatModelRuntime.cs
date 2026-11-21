@@ -586,6 +586,7 @@ public sealed partial class ChatModelRuntime
                     state.Loading = false;
                     state.Failed = false;
                     state.LoadKey = LoadKey(current, state.Key, slots);
+                    state.LoadedDevice = current.Runtime.For(state.Key).Device;
                     state.Slots = slots;
                     state.LoadedAt = now;
                     state.LastUsedAt = now;
@@ -1230,6 +1231,7 @@ public sealed partial class ChatModelRuntime
             state.EjectForced = false;
             state.EjectActor = state.EjectActorId = null;
             state.LoadKey = null;
+            state.LoadedDevice = null;
             state.Memory = null;
             state.LoadedAt = null;
             if (ids.Count > 1)
@@ -1381,7 +1383,7 @@ public sealed partial class ChatModelRuntime
                     return new Snapshot(m, StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel, m.LoadedAt, m.LastUsedAt, m.Memory, m.LastTokensPerSecond,
                         m.LastLoadMs, instances.SelectMany(i => i.Speeds).ToList(), m.Unloading && m.Streaming > 0,
                         m.Loaded && m.LoadKey != LoadKey(current, m.Key, m.MaxParallel), m.LastError, m.Events.ToList(), instances, m.Loaded ? m.Placement : m.PendingPlacement,
-                        ModelLoadProgress.Combine(progress));
+                        ModelLoadProgress.Combine(progress), m.Loaded, m.LoadedDevice);
                 })
                 .ToList();
             running = models.Values.Sum(m => m.Streaming);
@@ -1426,6 +1428,7 @@ public sealed partial class ChatModelRuntime
                 LoadProgress = s.Progress,
                 Events = s.Events,
                 DevicePin = own.Device, DevicePinName = own.DeviceName, PinNotice = s.Placement?.PinNotice,
+                DevicePending = s.Loaded && !string.Equals(s.LoadedDevice, own.Device, StringComparison.Ordinal), LoadedDevicePin = s.Loaded ? s.LoadedDevice : null,
                 PlacementStrategy = s.Placement?.StrategyId ?? own.PlacementStrategy, PlacementStrategyName = s.Placement?.StrategyName,
                 PlacementFallback = s.Placement?.Fallback, PlacementNote = s.Placement?.Note, Instances = instances,
                 PluginRows = rows.Where(row => row.InstanceId is null).Select(row => new PlacementStatusItem(row.Label, row.Value)).ToList(),
@@ -1614,7 +1617,7 @@ public sealed partial class ChatModelRuntime
 
     private sealed record Snapshot(ModelState Model, string State, int Running, int Queued, int MaxParallel, DateTimeOffset? LoadedAt, DateTimeOffset LastUsedAt,
         ModelMemoryEstimate? Memory, double? LastTokensPerSecond, int? LastLoadMs, List<double> Speeds, bool EjectPending, bool ReloadPending, string? LastError,
-        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement, ModelLoadProgress? Progress);
+        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement, ModelLoadProgress? Progress, bool Loaded, string? LoadedDevice);
 
     private sealed record InstanceSnapshot(string Id, string State, int Running, double Weight, InstanceTarget Target, ModelMemoryEstimate? Memory, DateTimeOffset? LoadedAt,
         List<double> Speeds, double? LastTokensPerSecond, int? LastLoadMs, string? LastError, List<ModelRuntimeEvent> Events, InstanceLoad Load, ModelLoadProgress? Progress);
@@ -1705,6 +1708,8 @@ public sealed partial class ChatModelRuntime
         public TaskCompletionSource? UnloadDone { get; set; }
         public CancellationTokenSource Eject { get; set; } = new();
         public string? LoadKey { get; set; }
+        /// <summary>The model's device setting (<see cref="ModelRuntimeOverride.Device"/>) when it was loaded.</summary>
+        public string? LoadedDevice { get; set; }
         public int Slots { get; set; }
         public DateTimeOffset? LoadedAt { get; set; }
         public DateTimeOffset LastUsedAt { get; set; }

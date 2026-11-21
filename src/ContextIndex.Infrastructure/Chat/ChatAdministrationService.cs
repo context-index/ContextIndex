@@ -74,6 +74,35 @@ public sealed record PlacementStrategyView
 /// <param name="Force">Stop its running answers at once (otherwise it unloads when they are done).</param>
 public sealed record EjectModelRequest(string Model, bool Force = false);
 
+/// <summary>One model's own device (<c>PUT /api/v1/admin/chat/models/{ref}/device</c>).</summary>
+/// <param name="Device">Null or empty: automatic (the default GPU for all models); <c>cpu</c>; or <c>gpu:&lt;stable id&gt;</c> of a detected GPU.</param>
+public sealed record SetModelDeviceRequest(string? Device);
+
+/// <summary>When a model's new device takes effect (<see cref="ModelDeviceResult.Applies"/>).</summary>
+public static class ModelDeviceApplies
+{
+    /// <summary>The model is not loaded with another device: the setting is used at its next load.</summary>
+    public const string NextLoad = "next-load";
+    /// <summary>The model is loaded and idle with its previous device: Reload applies it now (else it reloads when it is next idle and used).</summary>
+    public const string Reload = "reload";
+    /// <summary>The model is answering: the running answers finish on the previous device; it applies at the next reload after them.</summary>
+    public const string AfterAnswers = "after-answers";
+}
+
+/// <summary>The stored device of a model after <c>PUT …/device</c> and when it takes effect.</summary>
+public sealed record ModelDeviceResult
+{
+    public required string Model { get; init; }
+    /// <summary>Null (automatic), <c>cpu</c> or <c>gpu:&lt;stable id&gt;</c>.</summary>
+    public string? Device { get; init; }
+    /// <summary>The pinned GPU's name.</summary>
+    public string? DeviceName { get; init; }
+    /// <summary>The stored value changed (false: it was already set so).</summary>
+    public bool Changed { get; init; }
+    /// <summary><see cref="ModelDeviceApplies"/>.</summary>
+    public required string Applies { get; init; }
+}
+
 /// <summary>Health of the shared runtime and its backends.</summary>
 public sealed record ChatRuntimeHealth
 {
@@ -273,6 +302,73 @@ public sealed class ChatAdministrationService(
         RequireAllowed();
         var current = await settings.GetAsync(cancellationToken);
         await runtime.ReloadAsync(ChatModelRef.Parse(modelRef), current, scope.DisplayName, scope.UserId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Sets one model's own device (<c>PUT /api/v1/admin/chat/models/{ref}/device</c>, the model cards): automatic (null or empty: the default
+    /// GPU for all models), <see cref="ModelDevicePins.Cpu"/>, or <c>gpu:&lt;stable id&gt;</c> of a detected, usable GPU (a pinned GPU that is
+    /// not detected now may be kept, not chosen anew). Only that model's <see cref="ModelRuntimeOverride.Device"/> and
+    /// <see cref="ModelRuntimeOverride.DeviceName"/> change; its other values and every other setting stay as stored. The change runs through
+    /// <see cref="IChatSettingsStore.UpdateAsync"/>, so a concurrent save of the whole settings is never lost, and it is validated like the settings
+    /// form and audited (<c>chat.settings-changed</c> and <c>chat.model-device-pinned</c>). A loaded model keeps running with its current device
+    /// until it is reloaded (Reload, or automatically when it is next idle and used); running answers are never interrupted.
+    /// </summary>
+    public async Task<ModelDeviceResult> SetModelDeviceAsync(AccessScope scope, string modelRef, SetModelDeviceRequest request, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        if (!ChatModelRef.TryParse(modelRef, out var model))
+            throw new ValidationException(new Dictionary<string, string[]>(StringComparer.Ordinal) { ["model"] = [ServiceMessages.ChatModelRefInvalid] });
+        var key = model.ToString();
+        var field = $"Runtime.Models[{key}].Device";
+        var pin = string.IsNullOrWhiteSpace(request.Device) ? null : request.Device.Trim();
+        if (!ModelDevicePins.IsValid(pin)) throw Invalid(ServiceMessages.ChatDevicePinInvalid);
+        string? name = null;
+        if (ModelDevicePins.DeviceIdOf(pin) is { } id)
+        {
+            var devices = runtime.Backends.OfType<IAcceleratedBackend>().FirstOrDefault() is { } accelerated
+                ? await DevicesOfAsync(accelerated, await settings.GetAsync(cancellationToken), cancellationToken) : [];
+            var stored = (await settings.GetAsync(cancellationToken)).Runtime.For(key);
+            if (DeviceIdentity.Find(devices, id) is not { } device)
+            {
+                // A pinned GPU that is missing now (unplugged, not probed yet) may stay pinned; it cannot be chosen anew.
+                if (stored.Device != pin) throw Invalid(ServiceMessages.Format(ServiceMessages.ChatDeviceNotDetected, id));
+                name = stored.DeviceName;
+            }
+            else if (!device.Supported)
+            {
+                throw Invalid(ServiceMessages.Format(ServiceMessages.ChatDeviceUnusable, device.Name,
+                    device.Kind == GpuDeviceKind.Cpu ? "software renderer" : $"Vulkan {device.ApiVersion ?? "?"}; 1.2 or later is needed"));
+            }
+            else
+            {
+                pin = ModelDevicePins.Gpu(device);
+                name = device.Name;
+            }
+        }
+        var (previous, saved) = await settings.UpdateAsync(current =>
+        {
+            var own = current.Runtime.For(key) with { Device = pin, DeviceName = pin is null || pin == ModelDevicePins.Cpu ? null : name };
+            var models = new Dictionary<string, ModelRuntimeOverride>(current.Runtime.Models, StringComparer.Ordinal);
+            if (own.IsEmpty) models.Remove(key);
+            else models[key] = own;
+            var next = current with { Runtime = current.Runtime with { Models = models } };
+            next.Validate();
+            ValidateMemory(next);
+            return next;
+        }, scope.DisplayName, scope.UserId, cancellationToken);
+        await AuditPlacementAsync(scope, previous, saved);
+        runtime.Apply(saved);
+        var status = runtime.GetStatus(saved).Models.FirstOrDefault(m => m.Ref == key);
+        var after = saved.Runtime.For(key);
+        return new ModelDeviceResult
+        {
+            Model = key, Device = after.Device, DeviceName = after.DeviceName, Changed = previous.Runtime.For(key).Device != after.Device,
+            Applies = status is not { DevicePending: true } ? ModelDeviceApplies.NextLoad
+                : status.Running > 0 || status.State is ModelRuntimeStates.Generating or ModelRuntimeStates.Loading ? ModelDeviceApplies.AfterAnswers
+                : ModelDeviceApplies.Reload,
+        };
+
+        ValidationException Invalid(string message) => new(new Dictionary<string, string[]>(StringComparer.Ordinal) { ["device"] = [message], [field] = [message] });
     }
 
     /// <summary>
