@@ -3,7 +3,7 @@
 @* A model's live state as a status chip (icon, text and color, never color alone): "Generating · 2 chats · 1 waiting", "Loaded · idle",
    "Loading", "Unloading", "Load failed", "Not loaded" or "External endpoint". Used by the model lists (chat picker, catalog, installed models)
    and the Loaded models panel. Information, not an action. *@
-<StatusChip Kind="Kind" Label="@Label" Detail="@Detail" Title="@Title" Class="ci-model-state" data-testid="model-state-chip" data-state="@State" />
+<StatusChip Kind="Kind" Label="@Label" Detail="@Detail" Title="@Title" Class="ci-model-state" data-testid="model-state-chip" data-state="@Effective" />
 
 @code {
     /// <summary><see cref="ModelRuntimeStates"/>; null: not loaded (the runtime has not seen the model).</summary>
