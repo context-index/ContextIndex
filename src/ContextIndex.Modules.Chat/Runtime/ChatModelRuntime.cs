@@ -1188,11 +1188,14 @@ public sealed partial class ChatModelRuntime
 
     // ------------------------------------------------------------------ status
 
-    /// <summary>The state of every model the model lists show (chat picker, catalog): loaded, loading or not, and its load.</summary>
+    /// <summary>
+    /// The state of every model the model lists show (chat picker, catalog): loaded, loading or not, and its load. The parallel chats are the
+    /// model's slots on all its instances (the parallel chats of one instance in the core).
+    /// </summary>
     public IReadOnlyDictionary<string, ModelLoadState> ModelStates()
     {
         lock (sync)
-            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel), StringComparer.Ordinal);
+            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, CapacityLocked(m)), StringComparer.Ordinal);
     }
 
     /// <summary>The live status: totals, energy saving, and every model that is loaded, busy or had events in the last 24 hours, with its instances.</summary>

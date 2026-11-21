@@ -120,6 +120,7 @@ public sealed class ChatPlacementRealTests : IAsyncLifetime
             // Either it runs there, or the reason is shown and the automatic placement is used.
             Assert.True(igpu.Placement!.DeviceId == integrated.StableId || igpu.PinNotice is not null || igpu.Placement.Notice is not null,
                 "a pinned GPU that is not used must say why");
+            if (igpu.Placement.DeviceId != integrated.StableId) Assert.False(igpu.Placement.Pinned);
         }
         await runtime.UnloadAllAsync();
     }
