@@ -1396,7 +1396,10 @@
     /// text; the selected model's state is a chip under the input).
     /// </summary>
     private string OptionLabel(ChatModelOption option) =>
-        option.Available ? $"{option.DisplayName} · {CapabilityText(option)} · {StateText(LoadOf(option))}" : $"{option.DisplayName} · {L["ChatUnavailable"]}";
+        !option.Available ? $"{option.DisplayName} · {L["ChatUnavailable"]}"
+        // An idle endpoint model has no load state worth naming; local models always say whether they are loaded.
+        : LoadOf(option) is { State: ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.External, Running: 0 } ? $"{option.DisplayName} · {CapabilityText(option)}"
+        : $"{option.DisplayName} · {CapabilityText(option)} · {StateText(LoadOf(option))}";
 
     /// <summary>"Loaded · idle", "Generating · 3 chats", "Not loaded" (the option text of the picker).</summary>
     private string StateText(ContextIndex.Modules.Chat.Runtime.ModelLoadState? load) => load?.State switch

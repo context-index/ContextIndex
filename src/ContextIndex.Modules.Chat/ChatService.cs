@@ -78,7 +78,7 @@ public sealed class ChatService(
                 }
             }
             var states = runtime.ModelStates();
-            models = models.Select(m => m with { Load = states.GetValueOrDefault(m.Ref) }).ToList();
+            models = models.Select(m => m with { Load = LoadStateOf(m.Ref, states) }).ToList();
             if (settings.DefaultModel is null) warnings.Add(ServiceMessages.ChatNoModel);
             else if (models.FirstOrDefault(m => m.Ref == settings.DefaultModel) is not { Available: true })
                 warnings.Add(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, settings.DefaultModel,
@@ -113,8 +113,16 @@ public sealed class ChatService(
         RequireUser(scope);
         var settings = await settingsStore.GetAsync(cancellationToken);
         if (!options.Allowed || !settings.Enabled) return new Dictionary<string, ModelLoadState>();
-        return runtime.ModelStates().Where(s => settings.IsActive(s.Key)).ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal);
+        var states = runtime.ModelStates();
+        var active = new[] { settings.DefaultModel }.Concat(settings.ActiveModels).Concat(settings.ProjectModels.Values).OfType<string>().Distinct(StringComparer.Ordinal);
+        return active.ToDictionary(m => m, m => LoadStateOf(m, states), StringComparer.Ordinal);
     }
+
+    /// <summary>The runtime's state of a model; a model it has not seen is not loaded (local models) or an external endpoint.</summary>
+    private ModelLoadState LoadStateOf(string model, IReadOnlyDictionary<string, ModelLoadState> states) =>
+        states.GetValueOrDefault(model) ?? new ModelLoadState(
+            ChatModelRef.TryParse(model, out var parsed) && runtime.FindBackend(parsed.Provider) is not IResidentModelBackend
+                ? ModelRuntimeStates.External : ModelRuntimeStates.NotLoaded, 0, 0, 1);
 
     /// <summary>
     /// Models a user can switch to when <paramref name="failed"/> cannot answer now: activated models that are loaded (idle ones first), then those

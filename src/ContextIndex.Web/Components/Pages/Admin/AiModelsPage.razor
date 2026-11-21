@@ -51,8 +51,8 @@
                 <dl class="ci-ai-facts">
                     <div>
                         <dt>@L["AiDefaultModel"]</dt>
-                        <dd data-testid="ai-default-model">
-                            @(settings.DefaultModel ?? L["AiNoneSelected"])
+                        <dd>
+                            <span data-testid="ai-default-model">@(settings.DefaultModel ?? L["AiNoneSelected"])</span>
                             @if (settings.DefaultModel is { } defaultRef)
                             {
                                 <ModelStateChip State="@StateOf(defaultRef)?.State" Running="@(StateOf(defaultRef)?.Running ?? 0)" Queued="@(StateOf(defaultRef)?.Queued ?? 0)" Compact="true" />
