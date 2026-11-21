@@ -3188,7 +3188,7 @@
   <data name="MonBaseClock" xml:space="preserve"><value>base {0}</value></data>
   <data name="MonMaxClock" xml:space="preserve"><value>Maximum clock</value></data>
   <data name="MonCpuShare" xml:space="preserve"><value>CPU use</value></data>
-  <data name="MonCpuShareHint" xml:space="preserve"><value>Other programs = whole computer minus ContextIndex. On Windows the whole-computer value is Task Manager's “% Processor Utility” (turbo boost counts).</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>Other programs = whole computer minus ContextIndex. All values are shares of processor time, as Task Manager shows them (the clock speed does not count).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>CPU use: whole computer and ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Logical processors</value></data>
   <data name="MonCoresLabel" xml:space="preserve"><value>Load of {0} logical processors</value></data>

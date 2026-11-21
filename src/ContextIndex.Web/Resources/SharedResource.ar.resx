@@ -3176,7 +3176,7 @@
   <data name="MonBaseClock" xml:space="preserve"><value>الأساسي {0}</value></data>
   <data name="MonMaxClock" xml:space="preserve"><value>أقصى تردد</value></data>
   <data name="MonCpuShare" xml:space="preserve"><value>استخدام المعالج</value></data>
-  <data name="MonCpuShareHint" xml:space="preserve"><value>البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. في Windows تكون قيمة الحاسوب بأكمله هي «% Processor Utility» في إدارة المهام (يُحتسب التعزيز التوربيني).</value></data>
+  <data name="MonCpuShareHint" xml:space="preserve"><value>البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. كل القيم حصص من وقت المعالج كما تعرضها إدارة المهام (سرعة الساعة لا تُحتسب).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>استخدام المعالج: الحاسوب بأكمله وContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>المعالجات المنطقية</value></data>
   <data name="MonCoresLabel" xml:space="preserve"><value>حمل {0} من المعالجات المنطقية</value></data>
