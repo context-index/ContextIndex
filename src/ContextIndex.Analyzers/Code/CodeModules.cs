@@ -20,7 +20,7 @@ internal static class CodeModules
     public static readonly string[] ExternalPrefixes =
     [
         "package:npm/", "package:node/", "package:python/", "package:go/", "package:rust/", "package:swift/", "package:c/",
-        "package:jvm/", "package:docker/", "package:nuget/", "package:proto/",
+        "package:jvm/", "package:docker/", "package:nuget/",
     ];
 
     private static readonly HashSet<string> NodeBuiltins = new(StringComparer.Ordinal)
@@ -213,12 +213,6 @@ internal static class CodeModules
             case ImportStyle.PerlUse:
                 if (char.IsUpper(module[0])) yield return new ImportTarget(LibraryKey(Join(module.Split("::"))), line, module, null);
                 break;
-            case ImportStyle.ProtoImport:
-                var proto = StripExtension(module, profile);
-                yield return proto.StartsWith("google/protobuf/", StringComparison.Ordinal)
-                    ? new ImportTarget("package:proto/" + proto.Replace('/', '.'), line, module, null)
-                    : new ImportTarget(LibraryKey(Join(proto.Split('/'))), line, module, null);
-                break;
             case ImportStyle.DockerFrom:
                 var image = module;
                 var isEarlierStage = stages.Contains(image);
@@ -402,8 +396,12 @@ internal static class CodeModules
     private static string GoKey(string importPath)
     {
         var path = importPath.Trim();
-        var first = path.Split('/')[0];
-        return first.Contains('.', StringComparison.Ordinal) ? LibraryKey(Join(path.Split('/'))) : "package:go/" + path.ToLowerInvariant();
+        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0 || !segments[0].Contains('.', StringComparison.Ordinal)) return "package:go/" + path.ToLowerInvariant();
+        // Major version suffixes are not directories: github.com/go-chi/chi/v5/middleware → github_com.go-chi.chi.middleware.
+        return LibraryKey(Join(segments.Where((s, i) => i == 0 || !IsMajorVersion(s))));
+
+        static bool IsMajorVersion(string segment) => segment.Length > 1 && segment[0] == 'v' && segment[1..].All(char.IsAsciiDigit);
     }
 
     private static bool RustIsRoot(string path)

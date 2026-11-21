@@ -59,6 +59,16 @@ public sealed class SystemsLanguageTests
     }
 
     [Fact]
+    public void Go_module_roots_use_the_package_name_and_major_versions_are_dropped()
+    {
+        var root = Analyze("chi.go", Lines("package chi", "", "func NewRouter() *Mux { return nil }"));
+        Assert.Contains(root.Entities, e => e.Key == "library:chi");
+        root.HasEntity("function:chi.newrouter", EntityKinds.Function, 3, 3);
+        var user = Analyze("middleware/logger.go", Lines("package middleware", "", "import \"github.com/go-chi/chi/v5\"", "import \"github.com/go-chi/chi/v5/middleware/sub\""));
+        Assert.Equal(["library:github_com.go-chi.chi", "library:github_com.go-chi.chi.middleware.sub"], user.Imports());
+    }
+
+    [Fact]
     public void Rust_structs_traits_impls_macros_and_use_trees()
     {
         var analysis = Analyze("src/store/mod.rs", Lines(

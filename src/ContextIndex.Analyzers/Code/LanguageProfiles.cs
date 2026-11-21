@@ -319,7 +319,6 @@ internal static class LanguageProfiles
             [
                 new(M(@"^[ \t]*#load\s+""(?<module>[^""\n]+)"""), ImportStyle.CSharpLoad),
                 new(M(@"^[ \t]*#r\s+""(?<module>[^""\n]+)"""), ImportStyle.NuGetReference),
-                new(M(@"^[ \t]*(?:global\s+)?using\s+(?:static\s+)?(?<module>[A-Za-z_][\w.]*)\s*;"), ImportStyle.CSharpUsing),
             ],
         };
 
@@ -391,19 +390,7 @@ internal static class LanguageProfiles
             Imports = [new(M(@"^[ \t]*(?:use|require)\s+(?<module>[A-Za-z_][\w:]*)"), ImportStyle.PerlUse)],
         };
 
-        // ── Protocol Buffers, GraphQL, Terraform ──
-        yield return new LanguageProfile
-        {
-            Id = "proto", Syntax = cLike, NewlineEndsStatements = false, Prefix = SymbolPrefix.Namespace, NamespaceStatement = packageStatement,
-            Reserved = CommonReserved, ImportExtensions = [".proto"],
-            Declarations =
-            [
-                R(@"^\s*(?<kw>message|enum|service)\s+(?<name>[A-Za-z_]\w*)", "$kw"),
-                R(@"^\s*rpc\s+(?<name>[A-Za-z_]\w*)\s*\(", "function", RuleScope.Member),
-            ],
-            Imports = [new(M(@"^[ \t]*import\s+(?:public\s+|weak\s+)?""(?<module>[^""\n]+)""\s*;"), ImportStyle.ProtoImport)],
-        };
-
+        // ── GraphQL, Terraform (Protocol Buffers: the sample plugin, samples/ContextIndex.Samples.ProtoAnalyzer) ──
         yield return new LanguageProfile
         {
             Id = "graphql",

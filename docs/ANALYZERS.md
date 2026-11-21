@@ -39,7 +39,6 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 | PowerShell (`powershell`) | `.ps1` `.psm1` `.psd1` | Structural | functions, classes, methods, constructors, enums | dot-sourcing, `Import-Module`, `using module` |
 | Lua (`lua`) | `.lua` | Structural | functions, table functions (`M.new`, `M:save`) | `require` |
 | Perl (`perl`) | `.pl` `.pm` | Structural | packages, subs | `use`, `require` |
-| Protocol Buffers (`proto`) | `.proto` | Structural | messages, enums, services, rpcs | `import` |
 | GraphQL (`graphql`) | `.graphql` `.gql` | Structural | types, interfaces, enums, inputs, unions, scalars | — |
 | Terraform / HCL (`terraform`) | `.tf` `.hcl` | Structural | `resource`, `data`, `module`, `variable`, `output`, … blocks as sections | — |
 | Dockerfile (`dockerfile`) | `Dockerfile`, `Dockerfile.*`, `Containerfile`, `*.dockerfile` | Structural | build stages (`FROM … AS …`) as sections | base images (external) |
@@ -53,7 +52,8 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 Detection order: well-known file name (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), then the extension, then —
 for extensionless files in `scripts/`, `script/` and Git hook folders — the shebang (`#!/usr/bin/env python3`).
 
-Plugins can add analyzers for further languages ([PLUGIN-SDK.md](PLUGIN-SDK.md)). A plugin analyzer with a higher priority than
+Plugins can add analyzers for further languages ([PLUGIN-SDK.md](PLUGIN-SDK.md)); Protocol Buffers (`.proto`) are the example
+plugin (`samples/ContextIndex.Samples.ProtoAnalyzer`, [PLUGINS.md](PLUGINS.md)) and are not analyzed by a built-in analyzer. A plugin analyzer with a higher priority than
 the built-in generic analyzer (50) supplies the title, sections and chunks of a file; entities and relations of all applicable
 analyzers are merged.
 
@@ -65,12 +65,12 @@ analyzers are merged.
   Perl and Ruby paths below `lib/`.
 - Symbols are keyed with the file's module id (`type:src.orders.service.invoicecalculator`,
   `method:src.orders.service.invoicecalculator.totalof`), with the package or namespace statement for Java, Kotlin, Scala, Groovy,
-  PHP, Perl and Protocol Buffers (`type:com.acme.orders.orderservice`), or globally for C/C++, Ruby, Swift and GraphQL
+  PHP and Perl (`type:com.acme.orders.orderservice`), or globally for C/C++, Ruby, Swift and GraphQL
   (`type:shop.model.order` from the namespaces).
 - `imports` relations go from the file's library (or its document) to the imported module. Relative imports resolve exactly to
   the imported file; absolute module names (`app.models`, `github.com/acme/shop/internal/db`) are resolved by the linker by name
   suffix (`resolution: name`); standard libraries and third-party packages point to `package:{ecosystem}/{name}` keys (`npm`,
-  `node`, `python`, `go`, `rust`, `swift`, `c`, `jvm`, `docker`, `nuget`, `proto`) and count as *external*, not unresolved.
+  `node`, `python`, `go`, `rust`, `swift`, `c`, `jvm`, `docker`, `nuget`) and count as *external*, not unresolved.
 - `inherits` / `implements` relations go from a type to its base types by name and are resolved by the linker.
 
 The file graph (`/graph/files`, MCP `get_file_dependencies`) shows these imports as file-level dependencies.

@@ -10,7 +10,7 @@ namespace ContextIndex.Analyzers.Code;
 /// <summary>
 /// Structure-aware analyzer for the programming, script and build languages without a dedicated analyzer: TypeScript,
 /// JavaScript, Vue, Svelte, Python, Java, Kotlin, Scala, Groovy, Go, Rust, PHP, Ruby, Swift, C, C++, C# scripts, shell,
-/// PowerShell, Lua, Perl, Protocol Buffers, GraphQL, Terraform, Dockerfile, Makefile, CMake and Windows batch files
+/// PowerShell, Lua, Perl, GraphQL, Terraform, Dockerfile, Makefile, CMake and Windows batch files
 /// (<see cref="SourceLanguages"/>; extensionless scripts by their shebang).
 /// </summary>
 /// <remarks>
@@ -22,7 +22,7 @@ namespace ContextIndex.Analyzers.Code;
 /// <para>Keys (lowercase): <c>library:{module id}</c> per file for module-based languages, <c>type:{prefix}.{Type}</c>,
 /// <c>function:{prefix}.{name}</c>, <c>method:{prefix}.{Type}.{name}</c>, <c>constructor:{prefix}.{Type}.{name}</c>,
 /// <c>namespace:{name}</c>. The prefix is the module id (TypeScript, Python, Go package directory, Rust, Lua, shell, ...),
-/// the package/namespace statement (Java, Kotlin, Scala, Groovy, PHP, Perl, Protocol Buffers) or empty (C/C++, Ruby,
+/// the package/namespace statement (Java, Kotlin, Scala, Groovy, PHP, Perl) or empty (C/C++, Ruby,
 /// Swift, GraphQL), see <see cref="SymbolPrefix"/>.</para>
 /// <para>Relations, all with the context's fact certainty: <c>imports</c> from the file's library (or document) to the
 /// imported module/type (<see cref="CodeModules"/>), <c>inherits</c>/<c>implements</c> from a type to its base types (by name;
@@ -161,11 +161,26 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
         string[] lines, int lastLine, DocumentAnalysis analysis)
     {
         private readonly Certainty fact = context.FactCertainty;
-        private readonly string moduleId = CodeModules.ModuleId(path, profile);
+        private readonly string moduleId = GoRootPackage(path, source, profile) ?? CodeModules.ModuleId(path, profile);
         private readonly Dictionary<CodeDeclaration, string> keys = new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<string, (ExtractedEntity Entity, bool HasBody, int Index)> entities = new(StringComparer.Ordinal);
         private string? prefix;
         private string? libraryKey;
+
+        /// <summary>
+        /// Go files in the root of a source folder: the module id is the package name (the import path's last segment), so that
+        /// imports of the module root (`github.com/go-chi/chi/v5`) resolve by name.
+        /// </summary>
+        private static string? GoRootPackage(string file, ScannedSource scanned, LanguageProfile language)
+        {
+            if (language.Id != "go" || file.Replace('\\', '/').Contains('/', StringComparison.Ordinal)) return null;
+            foreach (var code in scanned.Code.Take(200))
+            {
+                var match = Regex.Match(code, @"^package\s+(?<name>[A-Za-z_]\w*)", RegexOptions.ExplicitCapture);
+                if (match.Success) return match.Groups["name"].Value.ToLowerInvariant();
+            }
+            return null;
+        }
 
         public void Build(List<CodeDeclaration> declarations, List<CodeDeclaration> blocks, CancellationToken cancellationToken)
         {

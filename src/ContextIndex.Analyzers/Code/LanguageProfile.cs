@@ -51,13 +51,11 @@ internal enum ImportStyle
     RubyRequireRelative,
     Swift,
     CInclude,
-    CSharpUsing,
     CSharpLoad,
     NuGetReference,
     RelativePath,
     DottedModule,
     PerlUse,
-    ProtoImport,
     DockerFrom,
 }
 

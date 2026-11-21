@@ -62,7 +62,6 @@ public static class SourceLanguages
         new("powershell", "PowerShell", LanguageDepth.Structural, [".ps1", ".psm1", ".psd1"], None, ["pwsh", "powershell"]),
         new("lua", "Lua", LanguageDepth.Structural, [".lua"], None, ["lua", "luajit"]),
         new("perl", "Perl", LanguageDepth.Structural, [".pl", ".pm"], None, ["perl"]),
-        new("proto", "Protocol Buffers", LanguageDepth.Structural, [".proto"], None, None),
         new("graphql", "GraphQL", LanguageDepth.Structural, [".graphql", ".gql"], None, None),
         new("terraform", "Terraform / HCL", LanguageDepth.Structural, [".tf", ".hcl"], None, None),
         new("dockerfile", "Dockerfile", LanguageDepth.Structural, [".dockerfile"], ["Dockerfile", "Containerfile"], None),

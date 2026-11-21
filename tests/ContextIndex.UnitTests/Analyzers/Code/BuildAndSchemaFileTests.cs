@@ -3,7 +3,7 @@ using static ContextIndex.UnitTests.Analyzers.Code.CodeTestHelper;
 
 namespace ContextIndex.UnitTests.Analyzers.Code;
 
-/// <summary>Dockerfile, Makefile, CMake, Terraform, Protocol Buffers, GraphQL and batch files.</summary>
+/// <summary>Dockerfile, Makefile, CMake, Terraform, GraphQL and batch files.</summary>
 public sealed class BuildAndSchemaFileTests
 {
     [Fact]
@@ -86,34 +86,6 @@ public sealed class BuildAndSchemaFileTests
         Assert.Contains(analysis.Sections, s => s.Title == "resource aws_s3_bucket logs" && s.StartLine == 5 && s.EndLine == 10);
         Assert.Contains(analysis.Sections, s => s.Title == "variable env" && s.StartLine == 12 && s.EndLine == 14);
         Assert.Contains(analysis.Chunks!, c => c.HeadingPath == "resource aws_s3_bucket logs");
-    }
-
-    [Fact]
-    public void Protocol_buffers_messages_services_and_rpcs()
-    {
-        var analysis = Analyze("proto/shop/v1/order.proto", Lines(
-            "syntax = \"proto3\";",
-            "package shop.v1;",
-            "import \"google/protobuf/timestamp.proto\";",
-            "import \"shop/v1/common.proto\";",
-            "",
-            "message Order {",
-            "  string id = 1;",
-            "  message Line { int32 qty = 1; }",
-            "}",
-            "",
-            "service OrderService {",
-            "  rpc GetOrder (GetOrderRequest) returns (Order);",
-            "}",
-            "",
-            "enum Status { STATUS_UNSPECIFIED = 0; }"));
-        analysis.HasEntity("type:shop.v1.order", EntityKinds.Class, 6, 9);
-        analysis.HasEntity("type:shop.v1.order.line", EntityKinds.Class, 8, 8);
-        analysis.HasEntity("type:shop.v1.orderservice", EntityKinds.Interface, 11, 13);
-        analysis.HasEntity("method:shop.v1.orderservice.getorder", EntityKinds.Method, 12, 12);
-        analysis.HasEntity("type:shop.v1.status", EntityKinds.Enum, 15, 15);
-        Assert.Equal(["package:proto/google.protobuf.timestamp", "library:shop.v1.common"], analysis.Imports());
-        Assert.Contains(analysis.Entities, e => e.Key == "library:proto.shop.v1.order");
     }
 
     [Fact]
