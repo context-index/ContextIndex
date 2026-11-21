@@ -388,6 +388,35 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
     }
 
     [Fact]
+    public async Task Cancelling_a_read_interrupts_the_running_statement_and_leaves_the_pooled_connection_usable()
+    {
+        var store = await database.CreateStoreAsync();
+        // Microsoft.Data.Sqlite alone runs this to its end (about a minute) whatever the token says.
+        const string Slow = "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 300000000) SELECT COUNT(*) FROM c";
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        cancel.CancelAfter(TimeSpan.FromMilliseconds(200));
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Task.Run(() =>
+            store.ReadInterruptiblyAsync(connection => ScalarAsync(connection, Slow, cancel.Token), cancel.Token), Ct));
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"The cancelled statement ran for {stopwatch.ElapsedMilliseconds} ms.");
+
+        // The next reads (pooled connection, same native handle) are not interrupted.
+        for (var i = 0; i < 3; i++)
+            Assert.Equal(1000, await store.ReadInterruptiblyAsync(connection => ScalarAsync(connection,
+                "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 1000) SELECT COUNT(*) FROM c", Ct), Ct));
+        var project = NewProject();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "after.md", [("interrupted queries leave no trace", "h-after")]), Ct);
+        Assert.Single(await store.KeywordSearchAsync(new KeywordSearchRequest("interrupted", Filter(project), 10), Ct));
+
+        static async Task<long> ScalarAsync(SqliteConnection connection, string sql, CancellationToken cancellationToken)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken), System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    [Fact]
     public async Task A_cancelled_query_stops_waiting_for_the_vector_load_which_completes_for_the_next_query()
     {
         var store = await database.CreateStoreAsync();

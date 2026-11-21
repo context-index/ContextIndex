@@ -561,14 +561,49 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return [];
         var match = string.Join(" OR ", terms.Select(Phrase));
         var limit = Math.Clamp(request.Limit, 1, 2000);
+        return await ReadInterruptiblyAsync<IReadOnlyList<ChunkScore>>(async connection =>
+        {
+            // Common terms and prefixes match tens of thousands of chunks on large indexes. Ranking inside FTS5 first and joining
+            // only the best rows is much cheaper than joining every match before sorting. The result is identical whenever the
+            // window still contains `limit` rows that pass the filters (the ranking is a total order: score, then rowid); otherwise
+            // (selective filters, multi-project indexes) the exact join over all matches runs.
+            var window = Math.Min(limit * KeywordWindowFactor, MaxKeywordWindow);
+            var windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, window, cancellationToken);
+            return windowed.Count >= limit ? windowed : await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs a read whose running statement is interrupted (<c>sqlite3_interrupt</c>) as soon as <paramref name="cancellationToken"/>
+    /// is cancelled: Microsoft.Data.Sqlite only checks the token before a statement starts, so a cancelled search (a user leaving
+    /// the page, a typeahead superseded by the next keystroke, a federated timeout) kept scanning a large index to its end. The
+    /// interruption surfaces as <see cref="OperationCanceledException"/>. The registration is removed (and a running callback
+    /// awaited) before the connection returns to the pool, so it never interrupts the connection's next user.
+    /// </summary>
+    internal async Task<T> ReadInterruptiblyAsync<T>(Func<SqliteConnection, Task<T>> read, CancellationToken cancellationToken)
+    {
         await using var connection = await OpenAsync(cancellationToken);
-        // Common terms and prefixes match tens of thousands of chunks on large indexes. Ranking inside FTS5 first and joining
-        // only the best rows is much cheaper than joining every match before sorting. The result is identical whenever the
-        // window still contains `limit` rows that pass the filters (the ranking is a total order: score, then rowid); otherwise
-        // (selective filters, multi-project indexes) the exact join over all matches runs.
-        var window = Math.Min(limit * KeywordWindowFactor, MaxKeywordWindow);
-        var windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, window, cancellationToken);
-        return windowed.Count >= limit ? windowed : await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
+        var registration = cancellationToken.CanBeCanceled
+            ? cancellationToken.UnsafeRegister(static state => Interrupt((SqliteConnection)state!), connection)
+            : default;
+        try
+        {
+            return await read(connection);
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == SQLitePCL.raw.SQLITE_INTERRUPT && cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("The query was cancelled.", ex, cancellationToken);
+        }
+        finally
+        {
+            await registration.DisposeAsync();
+        }
+    }
+
+    private static void Interrupt(SqliteConnection connection)
+    {
+        // Thread-safe by design; a no-op when no statement is running (later statements check the token before they start).
+        if (connection.Handle is { } handle) SQLitePCL.raw.sqlite3_interrupt(handle);
     }
 
     /// <summary>A query term as an FTS5 phrase: quoted (no FTS syntax injection), prefix-matched from four characters on (German compounds).</summary>
@@ -586,56 +621,58 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         var hits = await KeywordSearchAsync(request, cancellationToken);
         var terms = KnowledgeRows.QueryTerms(request.Query);
         if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return KeywordCorpusResult.Empty;
-        await using var connection = await OpenAsync(cancellationToken);
-        // FTS5's own totals (the "averages" record, id 1 of the %_data table: varint row count, varint token count per column):
-        // the row count of its IDF and the total length of its average document length.
-        var (rows, totalLength) = await ReadFtsTotalsAsync(connection, cancellationToken);
-        var position = new Dictionary<long, int>(hits.Count);
-        for (var i = 0; i < hits.Count; i++) position[hits[i].ChunkId] = i;
-        var weights = hits.Select(_ => new double[terms.Count]).ToArray();
-        var termRows = new long[terms.Count];
-        var ids = JsonSerializer.Serialize(hits.Select(h => h.ChunkId));
-        // Token count of every hit (the %_docsize table: one varint per column), BM25's document length.
-        var lengths = new double[hits.Count];
-        if (hits.Count > 0)
+        return await ReadInterruptiblyAsync<KeywordCorpusResult>(async connection =>
         {
-            await using var sizes = connection.CreateCommand();
-            sizes.CommandText = "SELECT id, sz FROM kn_chunks_fts_docsize WHERE id IN (SELECT value FROM json_each($ids))";
-            sizes.Parameters.AddWithValue("$ids", ids);
-            await using var reader = await sizes.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
-                if (position.TryGetValue(reader.GetInt64(0), out var hit) && !reader.IsDBNull(1)) lengths[hit] = ReadVarint((byte[])reader[1], 0).Value;
-        }
-        for (var t = 0; t < terms.Count; t++)
-        {
-            var phrase = Phrase(terms[t]);
-            await using (var count = connection.CreateCommand())
+            // FTS5's own totals (the "averages" record, id 1 of the %_data table: varint row count, varint token count per column):
+            // the row count of its IDF and the total length of its average document length.
+            var (rows, totalLength) = await ReadFtsTotalsAsync(connection, cancellationToken);
+            var position = new Dictionary<long, int>(hits.Count);
+            for (var i = 0; i < hits.Count; i++) position[hits[i].ChunkId] = i;
+            var weights = hits.Select(_ => new double[terms.Count]).ToArray();
+            var termRows = new long[terms.Count];
+            var ids = JsonSerializer.Serialize(hits.Select(h => h.ChunkId));
+            // Token count of every hit (the %_docsize table: one varint per column), BM25's document length.
+            var lengths = new double[hits.Count];
+            if (hits.Count > 0)
             {
-                count.CommandText = "SELECT count(*) FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $phrase";
-                count.Parameters.AddWithValue("$phrase", phrase);
-                termRows[t] = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+                await using var sizes = connection.CreateCommand();
+                sizes.CommandText = "SELECT id, sz FROM kn_chunks_fts_docsize WHERE id IN (SELECT value FROM json_each($ids))";
+                sizes.Parameters.AddWithValue("$ids", ids);
+                await using var reader = await sizes.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                    if (position.TryGetValue(reader.GetInt64(0), out var hit) && !reader.IsDBNull(1)) lengths[hit] = ReadVarint((byte[])reader[1], 0).Value;
             }
-            if (termRows[t] == 0 || hits.Count == 0) continue;
-            var idf = KeywordCorpusResult.Bm25Idf(rows, termRows[t]);
-            await using var command = connection.CreateCommand();
-            // BM25 of the hits only, in one statement over the term's matches: FTS5 counts the term's rows for its IDF once per
-            // statement (a rowid lookup per hit would count them again for every hit: about ten times slower on 70,000 chunks).
-            command.CommandText = """
-                SELECT id, score FROM (
-                    SELECT rowid AS id, CASE WHEN rowid IN (SELECT value FROM json_each($ids)) THEN bm25(kn_chunks_fts) END AS score
-                    FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $phrase)
-                WHERE score IS NOT NULL
-                """;
-            command.Parameters.AddWithValue("$phrase", phrase);
-            command.Parameters.AddWithValue("$ids", ids);
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
-                if (position.TryGetValue(reader.GetInt64(0), out var hit)) weights[hit][t] = -reader.GetDouble(1) / idf;
-        }
-        return new KeywordCorpusResult(rows, termRows, hits.Select((h, i) => new KeywordTermHit(h, weights[i]) { Length = lengths[i] }).ToList())
-        {
-            TotalLength = totalLength, Normalization = totalLength > 0 ? KeywordLengthNormalization.Bm25 : KeywordLengthNormalization.None,
-        };
+            for (var t = 0; t < terms.Count; t++)
+            {
+                var phrase = Phrase(terms[t]);
+                await using (var count = connection.CreateCommand())
+                {
+                    count.CommandText = "SELECT count(*) FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $phrase";
+                    count.Parameters.AddWithValue("$phrase", phrase);
+                    termRows[t] = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+                }
+                if (termRows[t] == 0 || hits.Count == 0) continue;
+                var idf = KeywordCorpusResult.Bm25Idf(rows, termRows[t]);
+                await using var command = connection.CreateCommand();
+                // BM25 of the hits only, in one statement over the term's matches: FTS5 counts the term's rows for its IDF once per
+                // statement (a rowid lookup per hit would count them again for every hit: about ten times slower on 70,000 chunks).
+                command.CommandText = """
+                    SELECT id, score FROM (
+                        SELECT rowid AS id, CASE WHEN rowid IN (SELECT value FROM json_each($ids)) THEN bm25(kn_chunks_fts) END AS score
+                        FROM kn_chunks_fts WHERE kn_chunks_fts MATCH $phrase)
+                    WHERE score IS NOT NULL
+                    """;
+                command.Parameters.AddWithValue("$phrase", phrase);
+                command.Parameters.AddWithValue("$ids", ids);
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                    if (position.TryGetValue(reader.GetInt64(0), out var hit)) weights[hit][t] = -reader.GetDouble(1) / idf;
+            }
+            return new KeywordCorpusResult(rows, termRows, hits.Select((h, i) => new KeywordTermHit(h, weights[i]) { Length = lengths[i] }).ToList())
+            {
+                TotalLength = totalLength, Normalization = totalLength > 0 ? KeywordLengthNormalization.Bm25 : KeywordLengthNormalization.None,
+            };
+        }, cancellationToken);
     }
 
     /// <summary>Row count and total token count of the full-text index (FTS5 averages record); the chunk count and 0 when unreadable.</summary>
@@ -706,27 +743,29 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
     {
         if (request.Filter.ProjectIds.Count == 0) return [];
-        await using var connection = await OpenAsync(cancellationToken);
-        // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss).
-        var allowed = await GetAllowedHashesAsync(connection, request.Filter, cancellationToken);
-        if (allowed.Count == 0) return [];
-        // 2. Exact top-k by cosine similarity.
-        var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed, Math.Clamp(request.Limit, 1, 2000), cancellationToken);
-        if (top.Count == 0) return [];
-        var similarity = top.ToDictionary(t => t.TextHash, t => (double)t.Similarity, StringComparer.Ordinal);
-        // 3. Map hashes to chunks (a hash may occur in several chunks/documents).
-        var results = new List<ChunkScore>();
-        await using (var command = connection.CreateCommand())
+        return await ReadInterruptiblyAsync<IReadOnlyList<ChunkScore>>(async connection =>
         {
-            var sql = new StringBuilder("SELECT c.id, c.document_id, c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE c.text_hash IN (");
-            sql.Append(AddList(command, "$h", similarity.Keys)).Append(')');
-            AppendFilter(sql, command, request.Filter);
-            command.CommandText = sql.ToString();
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
-                results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), similarity[reader.GetString(2)]));
-        }
-        return results.OrderByDescending(r => r.Score).ThenBy(r => r.ChunkId).Take(request.Limit).ToList();
+            // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss).
+            var allowed = await GetAllowedHashesAsync(connection, request.Filter, cancellationToken);
+            if (allowed.Count == 0) return [];
+            // 2. Exact top-k by cosine similarity.
+            var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed, Math.Clamp(request.Limit, 1, 2000), cancellationToken);
+            if (top.Count == 0) return [];
+            var similarity = top.ToDictionary(t => t.TextHash, t => (double)t.Similarity, StringComparer.Ordinal);
+            // 3. Map hashes to chunks (a hash may occur in several chunks/documents).
+            var results = new List<ChunkScore>();
+            await using (var command = connection.CreateCommand())
+            {
+                var sql = new StringBuilder("SELECT c.id, c.document_id, c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id WHERE c.text_hash IN (");
+                sql.Append(AddList(command, "$h", similarity.Keys)).Append(')');
+                AppendFilter(sql, command, request.Filter);
+                command.CommandText = sql.ToString();
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                    results.Add(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), similarity[reader.GetString(2)]));
+            }
+            return results.OrderByDescending(r => r.Score).ThenBy(r => r.ChunkId).Take(request.Limit).ToList();
+        }, cancellationToken);
     }
 
     /// <summary>
@@ -777,13 +816,15 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken)
     {
         if (chunkIds.Count == 0) return [];
-        await using var connection = await OpenAsync(cancellationToken);
-        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition("""
-            SELECT id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
-                   heading_path AS HeadingPath, text_hash AS TextHash
-            FROM kn_chunks WHERE id IN @chunkIds
-            """, new { chunkIds }, cancellationToken: cancellationToken));
-        return rows.Select(r => r.ToRecord()).ToList();
+        return await ReadInterruptiblyAsync<IReadOnlyList<ChunkRecord>>(async connection =>
+        {
+            var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition("""
+                SELECT id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
+                       heading_path AS HeadingPath, text_hash AS TextHash
+                FROM kn_chunks WHERE id IN @chunkIds
+                """, new { chunkIds }, cancellationToken: cancellationToken));
+            return rows.Select(r => r.ToRecord()).ToList();
+        }, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunksAsync(long documentId, CancellationToken cancellationToken)
@@ -809,10 +850,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<DocumentRecord>> GetDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken)
     {
         if (documentIds.Count == 0) return [];
-        await using var connection = await OpenAsync(cancellationToken);
-        var rows = await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
-            $"SELECT {DocumentColumns} FROM kn_documents d WHERE d.id IN @documentIds", new { documentIds }, cancellationToken: cancellationToken));
-        return rows.Select(r => r.ToRecord()).ToList();
+        return await ReadInterruptiblyAsync<IReadOnlyList<DocumentRecord>>(async connection =>
+        {
+            var rows = await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
+                $"SELECT {DocumentColumns} FROM kn_documents d WHERE d.id IN @documentIds", new { documentIds }, cancellationToken: cancellationToken));
+            return rows.Select(r => r.ToRecord()).ToList();
+        }, cancellationToken);
     }
 
     public async Task<DocumentRecord?> FindDocumentByPathAsync(string projectId, string path, bool includeContent, CancellationToken cancellationToken)
@@ -851,26 +894,28 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<EntityRecord>> FindEntitiesAsync(EntityQuery query, CancellationToken cancellationToken)
     {
         if (query.ProjectIds.Count == 0) return [];
-        await using var connection = await OpenAsync(cancellationToken);
-        await using var command = connection.CreateCommand();
-        var sql = new StringBuilder($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.project_id IN (");
-        sql.Append(AddList(command, "$p", query.ProjectIds.Cast<object>())).Append(')');
-        if (query.Keys is { Count: > 0 }) sql.Append(" AND e.key IN (").Append(AddList(command, "$k", query.Keys.Cast<object>())).Append(')');
-        if (query.Kinds is { Count: > 0 }) sql.Append(" AND e.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
-        if (!string.IsNullOrEmpty(query.ExactName)) { sql.Append(" AND e.name_lower = $exact"); command.Parameters.AddWithValue("$exact", query.ExactName.ToLowerInvariant()); }
-        if (!string.IsNullOrEmpty(query.NameContains))
+        return await ReadInterruptiblyAsync<IReadOnlyList<EntityRecord>>(async connection =>
         {
-            sql.Append(" AND (e.name_lower LIKE $contains ESCAPE '\\' OR e.key LIKE $contains ESCAPE '\\')");
-            command.Parameters.AddWithValue("$contains", "%" + EscapeLike(query.NameContains.ToLowerInvariant()) + "%");
-        }
-        if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = $doc"); command.Parameters.AddWithValue("$doc", documentId); }
-        if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = $container"); command.Parameters.AddWithValue("$container", container); }
-        AppendEvidence(sql, command, query.Evidence);
-        sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT $limit OFFSET $offset");
-        command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 20000));
-        command.Parameters.AddWithValue("$offset", Math.Max(0, query.Offset));
-        command.CommandText = sql.ToString();
-        return (await ReadAsync<KnowledgeRows.EntityRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+            await using var command = connection.CreateCommand();
+            var sql = new StringBuilder($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.project_id IN (");
+            sql.Append(AddList(command, "$p", query.ProjectIds.Cast<object>())).Append(')');
+            if (query.Keys is { Count: > 0 }) sql.Append(" AND e.key IN (").Append(AddList(command, "$k", query.Keys.Cast<object>())).Append(')');
+            if (query.Kinds is { Count: > 0 }) sql.Append(" AND e.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
+            if (!string.IsNullOrEmpty(query.ExactName)) { sql.Append(" AND e.name_lower = $exact"); command.Parameters.AddWithValue("$exact", query.ExactName.ToLowerInvariant()); }
+            if (!string.IsNullOrEmpty(query.NameContains))
+            {
+                sql.Append(" AND (e.name_lower LIKE $contains ESCAPE '\\' OR e.key LIKE $contains ESCAPE '\\')");
+                command.Parameters.AddWithValue("$contains", "%" + EscapeLike(query.NameContains.ToLowerInvariant()) + "%");
+            }
+            if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = $doc"); command.Parameters.AddWithValue("$doc", documentId); }
+            if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = $container"); command.Parameters.AddWithValue("$container", container); }
+            AppendEvidence(sql, command, query.Evidence);
+            sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT $limit OFFSET $offset");
+            command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 20000));
+            command.Parameters.AddWithValue("$offset", Math.Max(0, query.Offset));
+            command.CommandText = sql.ToString();
+            return (await ReadAsync<KnowledgeRows.EntityRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+        }, cancellationToken);
     }
 
     public async Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken)
