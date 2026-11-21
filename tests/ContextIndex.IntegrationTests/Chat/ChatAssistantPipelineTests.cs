@@ -145,7 +145,7 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
         Assert.Equal(ChatTools.ListProjects, tool.Tool);
         Assert.Equal(3, tool.ResultCount);
         Assert.Equal(["advanced-calculator", "huge", "shop"], tool.ProjectIds.Order());
-        Assert.Contains("- advanced-calculator (id: advanced-calculator): 4 indexed files", tool.Text, StringComparison.Ordinal);
+        Assert.Contains("- advanced-calculator (id: advanced-calculator): 5 indexed files", tool.Text, StringComparison.Ordinal);
         Assert.DoesNotContain("secret", tool.Text, StringComparison.OrdinalIgnoreCase);
     }
 
