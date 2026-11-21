@@ -8,6 +8,8 @@
    headings and labels, hence !important), slightly taller lines for the Arabic glyphs. */
 [dir="rtl"] body { line-height: 1.6; }
 [dir="rtl"] body :not(:is(code, kbd, samp, pre, .ci-mono, .ci-mono *)) { letter-spacing: 0 !important; }
+/* The wordmark stays Latin ("ContextIndex", docs/brand) and keeps its letter spacing. */
+[dir="rtl"] body :is(.ci-wordmark, .ci-wordmark *) { letter-spacing: -0.035em !important; }
 
 /* Directional icons (arrows, chevrons, collapse/expand, send, sign-out) and the breadcrumb separator point the other way. */
 [dir="rtl"] .ci-icon-flip { transform: scaleX(-1); }
