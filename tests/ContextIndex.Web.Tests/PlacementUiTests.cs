@@ -65,7 +65,7 @@ public sealed class PlacementUiTests : IAsyncDisposable
             select.QuerySelectorAll("option").Select(o => o.TextContent.Trim()));
         Assert.Equal(["", ModelDevicePins.Cpu, "gpu:" + Rtx.StableId, "gpu:" + Igpu.StableId], select.QuerySelectorAll("option").Select(o => o.GetAttribute("value")));
         Assert.Equal("gpu:pci:0000:c5:00.0", select.QuerySelectorAll("option")[3].GetAttribute("value"));
-        Assert.Contains("Automatic follows the GPU setting above", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Automatic uses the default GPU for all models below", cut.Markup, StringComparison.Ordinal);
         // No placement plugin: no placement selector.
         Assert.Empty(All(cut, "select[data-testid=ai-rt-model-strategy]"));
 

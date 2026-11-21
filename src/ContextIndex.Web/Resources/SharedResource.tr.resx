@@ -4413,4 +4413,24 @@
   <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Bir kullanıcının aynı anda kaç yanıtının yazılabileceği. Kullanıcı başka bir konuşmayı açarken, yeni bir konuşma başlatırken veya sayfadan ayrılırken arka planda devam ederler; her biri yine de modelinde boş bir sohbet yeri bekler.</value></data>
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Şu anda yazılan {0} yanıtınız zaten var. Biri bitene kadar bekleyin veya birini durdurun, ardından yeniden sorun.</value></data>
   <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>Bu yanıt yazılırken sunucu yeniden başlatıldı. O ana kadar yazılan kısım korunur; tam bir yanıt almak için yanıtı yeniden oluşturun.</value></data>
+  <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Otomatik (genel ayarı izler: {0})</value></data>
+  <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, GPU hızlandırma kapalı</value></data>
+  <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="AiDevFor" xml:space="preserve"><value>{0} cihazı</value></data>
+  <data name="AiDevUnusableSoftware" xml:space="preserve"><value>kullanılamaz: yazılım oluşturucu</value></data>
+  <data name="AiDevUnusableVulkan" xml:space="preserve"><value>kullanılamaz: Vulkan 1.2 veya üstü gerekir (mevcut {0})</value></data>
+  <data name="AiDevReloadPrompt" xml:space="preserve"><value>Yeni cihazı kullanmak için şimdi yeniden yükleyin.</value></data>
+  <data name="AiDevReloadNow" xml:space="preserve"><value>Yeniden yükle</value></data>
+  <data name="AiDevAfterAnswers" xml:space="preserve"><value>Devam eden yanıtlar bitince uygulanır.</value></data>
+  <data name="AiDevMismatch" xml:space="preserve"><value>{0} cihazına sabit, {1} üzerinde çalışıyor</value></data>
+  <data name="AiDevChange" xml:space="preserve"><value>Cihazı değiştir</value></data>
+  <data name="AiDevSavedNextLoad" xml:space="preserve"><value>{0} bir sonraki yüklemeden itibaren {1} kullanır.</value></data>
+  <data name="AiDevSavedReload" xml:space="preserve"><value>{0} yeniden yüklemeden sonra {1} kullanır: Yeniden yükle şimdi uygular.</value></data>
+  <data name="AiDevSavedAfterAnswers" xml:space="preserve"><value>{0}, devam eden yanıtlar bitince {1} kullanır.</value></data>
+  <data name="AiDevPerModelHint" xml:space="preserve"><value>Bu modelin çalıştığı yer (modelin kartındaki seçimle aynı). Otomatik, aşağıdaki tüm modeller için varsayılan GPU'yu kullanır.</value></data>
+  <data name="AiGpuDefaultsLegend" xml:space="preserve"><value>Tüm modeller için varsayılanlar: GPU hızlandırma</value></data>
+  <data name="AiGpuDefaultDevice" xml:space="preserve"><value>Otomatik olarak ayarlanan modeller için varsayılan GPU</value></data>
+  <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Bir model için farklı bir GPU kullanmak isterseniz bunu o modelin kartında seçin.</value></data>
+  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>'{0}' GPU'su bu sunucuda algılanmadı: Otomatik, Yalnızca CPU veya algılanan bir GPU seçin.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>'{0}' GPU'su model çalıştıramaz ({1}): başka bir cihaz seçin.</value></data>
 </root>

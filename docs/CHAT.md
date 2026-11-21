@@ -752,11 +752,16 @@ read as *Auto*; the old *GPU layers* value 0 now means "automatic".
 
 ### Per-model device (pinning)
 
-Every local model can have its own **Device** under *Model runtime → per model* (next to its parallel chats and energy saving):
+Every local model can have its own **Device**. The primary place is the model's **card**: a compact *Device* selector on each card of the
+*Loaded models* panel and on each installed model (so it can be set before the model is loaded). The same value is the *Device* field
+under *Model runtime → per model* (next to its parallel chats and energy saving); the cards and the form show the same value and follow
+each other live (also when another administrator changes it; an unsaved edit in the form is kept). The global *GPU* field is the
+**default for the models set to Automatic** (group *Defaults for all models: GPU acceleration*, field *Default GPU for models set to
+Automatic*), never one model's GPU.
 
 | Value | Meaning |
 |---|---|
-| *Automatic* (default) | The global choice above (*GPU acceleration* and *GPU*); shown as *Automatic (RTX 5080)* when a global GPU is set. |
+| *Automatic* (default) | The default for all models (*GPU acceleration* and *Default GPU for models set to Automatic*). The card says what that is now: *Automatic (follows the global setting: RTX 5080)*, *… CPU, GPU acceleration is off*; the form shows *Automatic (RTX 5080)* when a global GPU is set. |
 | *CPU only* | The model always runs on the CPU, also when a GPU is available (the card says *CPU · Pinned to the CPU in the model's settings*). |
 | a detected GPU | The model runs on that GPU; the other models keep their own device. |
 
@@ -778,8 +783,27 @@ Every local model can have its own **Device** under *Model runtime → per model
 - **Validation and audit.** The value must be empty, `cpu` or `gpu:<stable id>`; the GPU's name is stored alongside for the warning. Saving
   audits the settings change (`chat.settings-changed`) and the pin itself (`chat.model-device-pinned`: old and new device). A changed pin
   is part of the model's load key: a loaded model is loaded again when it is next idle (or at once with *Reload*).
+- **On the card.** The selector lists *Automatic (follows the global setting: …)*, *CPU only* and every detected GPU with its kind and
+  free memory (*RTX 5080 · discrete · 15.0 GB free*); a GPU that cannot run models is listed disabled with the reason (*not usable:
+  software renderer*, *not usable: needs Vulkan 1.2 or later (has 1.1.0)*), a pinned GPU that is not detected as *… (not detected)*. A
+  change is saved at once with `PUT /api/v1/admin/chat/models/{ref}/device` ([API.md](API.md)): only that model's device changes, with
+  the same validation and audit as the form, under the settings store's write lock (a concurrent settings save is not lost). **When it
+  applies** (one behaviour, no automatic reload): a model that is not loaded uses it at its next load; a loaded, idle model shows *Reload
+  now to apply* with a *Reload* button (the existing reload; without it, the model is loaded again with the new device the next time it
+  is used while idle); an answering model shows *Applies after the current answers finish* - running answers are never interrupted.
+- **Never silently elsewhere.** When a loaded model runs on another device than its pin (a missing or unusable GPU, a GPU that refused
+  the load - for example an integrated GPU capped by the free system memory - or the CPU), its card shows the warning *Pinned to Radeon
+  890M, running on RTX 5080* with the reason and a link to the selector, in addition to the pin notice above. Two models pinned to two
+  GPUs therefore either run on their own GPUs or say why not.
+- **Measured** (reference laptop: RTX 5080 Laptop GPU and Radeon 890M, system memory about 86 % used; each pin set through the card's
+  endpoint, both models loaded side by side, `ChatPlacementRealTests`): Qwen3 1.7B Q8_0 pinned to the RTX 5080 ran there (29/29 layers,
+  pinned, 157 tokens/s) while Qwen3 4B Q4_K_M pinned to *CPU only* ran on the CPU (0/37 layers, 23 tokens/s). Pinned to the Radeon 890M,
+  Qwen3 4B was refused there - the integrated GPU's usable memory is capped by the free system memory (*no-memory*: about 0.1 GB needed
+  for one layer, 0.0 GB usable) - and ran on the RTX 5080 with the automatic placement (37/37 layers, 111 tokens/s), next to the 1.7B
+  model; its card says so (*Pinned to Radeon 890M, running on RTX 5080* and the pin notice with the reason).
 - **Status and API.** The model card shows the device with *pinned*, a *Pinned: RTX 5080* / *Pinned: CPU* badge and the list of the
-  model's **instances** (one in the core). `GET /api/v1/admin/chat/runtime` returns per model `devicePin`, `devicePinName`, `pinNotice`,
+  model's **instances** (one in the core). `GET /api/v1/admin/chat/runtime` returns per model `devicePin`, `devicePinName`,
+  `devicePending` (loaded with another device setting: Reload applies the new one), `loadedDevicePin`, `pinNotice`,
   `placement.deviceId`, `placement.pinned`, `placementStrategy`, `placementFallback` and `instances[]` (id, state, running, slots,
   `queueShare`, target, placement, memory, speed, events).
 

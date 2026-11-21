@@ -302,6 +302,8 @@ public static class ServiceMessages
     public const string ChatModelNotLoadedNow = "The model '{0}' is not loaded.";
     public const string ChatScheduleInvalid = "A schedule needs a name of 1-60 characters, at least one weekday, times as HH:mm and a minimum idle time of 0-1440 minutes.";
     public const string ChatDevicePinInvalid = "Choose Automatic, CPU only or a detected GPU.";
+    public const string ChatDeviceNotDetected = "The GPU '{0}' is not detected on this server: choose Automatic, CPU only or a detected GPU.";
+    public const string ChatDeviceUnusable = "The GPU '{0}' cannot run models ({1}): choose another device.";
     public const string ChatPlacementStrategyInvalid = "Unknown placement strategy: choose Automatic or a strategy of an active model-placement plugin.";
     public const string ChatPlacementSettingsInvalid = "The placement settings are invalid: at most 16 values of up to 500 characters with keys of a-z, 0-9, '.', '_' or '-'.";
     public const string ChatPlacementSettingInvalid = "Invalid value: {0}";
