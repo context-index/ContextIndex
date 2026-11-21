@@ -64,3 +64,14 @@
 /* Numbers in running text: aligned digits, but the text's own alignment and direction (Arabic reads them in its sentence). */
 .ci-rt-num { font-variant-numeric: tabular-nums; }
 .ci-rt-reason { color: var(--ci-text-muted); }
+
+/* Hints with a link to the exact setting (one chat slot, energy saving): text first, the link inline, never color alone. */
+.ci-rt-hint {
+    display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 8px 10px; font-size: var(--ci-text-sm); color: var(--ci-text);
+    background: var(--ci-info-soft); border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md);
+}
+.ci-rt-hint > span { min-width: 0; overflow-wrap: anywhere; }
+.ci-rt-rule { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ci-rt-link { font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+.ci-rt-metrics > .ci-rt-metric-wide { grid-column: 1 / -1; }
+.ci-rt-metric-wide dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }

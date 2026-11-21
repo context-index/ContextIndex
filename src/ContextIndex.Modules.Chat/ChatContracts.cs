@@ -354,6 +354,14 @@ public static class ChatStreamEventTypes
     public const string Error = "error";
 }
 
+/// <summary>Why a model is loaded for a question: energy saving unloaded it after <see cref="IdleMinutes"/> idle, or in a schedule's window.</summary>
+/// <param name="Kind"><see cref="EnergyIdle"/> or <see cref="EnergySchedule"/>.</param>
+public sealed record ChatLoadReason(string Kind, int? IdleMinutes = null, string? Schedule = null)
+{
+    public const string EnergyIdle = "energy-idle";
+    public const string EnergySchedule = "energy-schedule";
+}
+
 /// <summary>
 /// One event of an answer stream: started → (tool*) → evidence → (web) → (queued) → generating → (reasoning*) → (token | tool)* → (consent-required)
 /// → done | error. An access request that replaces the answer: started → consent-required → done (its message is the request).
@@ -369,8 +377,16 @@ public sealed record ChatStreamEvent
     public IReadOnlyList<ChatWebSource>? WebSources { get; init; }
     /// <summary>The project data of a tool call (<see cref="ChatStreamEventTypes.Tool"/>).</summary>
     public ChatProjectData? ProjectData { get; init; }
-    /// <summary>Requests ahead in the queue (<see cref="ChatStreamEventTypes.Queued"/>).</summary>
+    /// <summary>The question's place in the model's queue, 1 = next (<see cref="ChatStreamEventTypes.Queued"/>; sent again whenever it moves).</summary>
     public int? QueuePosition { get; init; }
+    /// <summary>The model's parallel chats while the question waits (<see cref="ChatStreamEventTypes.Queued"/>; 1: one chat at a time).</summary>
+    public int? ParallelChats { get; init; }
+    /// <summary>The model has its own parallel-chats setting (else the default applies; <see cref="ChatStreamEventTypes.Queued"/>).</summary>
+    public bool? OwnParallelChats { get; init; }
+    /// <summary>The model has a free slot but the server's limit of generations is reached (<see cref="ChatStreamEventTypes.Queued"/>).</summary>
+    public bool? ServerLimit { get; init; }
+    /// <summary>Why the model is loaded for this question (<see cref="ChatStreamEventTypes.Loading"/>): energy saving had unloaded it.</summary>
+    public ChatLoadReason? LoadReason { get; init; }
     public string? Model { get; init; }
     public IReadOnlyList<string>? ProjectIds { get; init; }
     public IReadOnlyList<string>? Warnings { get; init; }

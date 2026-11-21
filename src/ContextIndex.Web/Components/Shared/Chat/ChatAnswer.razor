@@ -80,6 +80,7 @@
         else if (string.IsNullOrWhiteSpace(Text) && Streaming)
         {
             <p class="ci-chat-typing" role="status" data-testid="chat-phase"><span class="ci-chat-pulse" aria-hidden="true"></span>@(StreamingPhase ?? L["ChatThinking"])</p>
+            @StreamingDetail
         }
         else
         {
@@ -100,7 +101,7 @@
                 }
                 @if (summary.ProjectData)
                 {
-                    <span class="ci-origin ci-origin-data" title="@L["ChatOriginDataHint"]" data-testid="chat-origin-data"><Icon Path="@Icons.Database" Size="12" StrokeWidth="2" />@L["ChatOriginData"]</span>
+                    <span class="ci-origin ci-origin-data" title="@(OnlyReleaseNotes ? L["ChatOriginReleaseNotesHint"] : L["ChatOriginDataHint"])" data-testid="chat-origin-data"><Icon Path="@(OnlyReleaseNotes ? Icons.Megaphone : Icons.Database)" Size="12" StrokeWidth="2" />@(OnlyReleaseNotes ? L["ChatOriginReleaseNotes"] : L["ChatOriginData"])</span>
                 }
                 @if (summary.Memory)
                 {
@@ -192,9 +193,9 @@
                         <button type="button" class="ci-chat-source-card" data-testid="chat-source-card" data-source="@data.Id" title="@ToolTitle(data)"
                                 @onclick="() => OnOpenSources.InvokeAsync(data.Id)">
                             <span class="ci-chat-source-id is-data">@data.Id</span>
-                            <Icon Path="@Icons.Database" Size="13" />
+                            <Icon Path="@(data.Tool == ChatTools.ReleaseNotes ? Icons.Megaphone : Icons.Database)" Size="13" />
                             <span class="ci-chat-source-name">@ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))</span>
-                            <span class="ci-chat-source-meta">@L["ChatOriginData"]</span>
+                            <span class="ci-chat-source-meta">@(data.Tool == ChatTools.ReleaseNotes ? L["ChatOriginReleaseNotes"] : L["ChatOriginData"])</span>
                         </button>
                     </div>
                 }
@@ -304,6 +305,8 @@
     [Parameter] public string? StreamingText { get; set; }
     [Parameter] public bool Streaming { get; set; }
     [Parameter] public string? StreamingPhase { get; set; }
+    /// <summary>Shown under the phase while nothing is written yet (the queue hint: one chat at a time, increase parallel chats).</summary>
+    [Parameter] public RenderFragment? StreamingDetail { get; set; }
     /// <summary>Path of the page (citation links fall back to fragments on this page when scripts are unavailable).</summary>
     [Parameter] public string BasePath { get; set; } = "/chat";
     /// <summary>Display names of projects (id → name) for the origin labels.</summary>
@@ -350,8 +353,20 @@
         }
     }
 
+    /// <summary>The answer's looked-up data is only the release notes: its origin reads "Release notes", not "Project data".</summary>
+    private bool OnlyReleaseNotes =>
+        Message.ProjectData.Where(d => d.Trigger != ChatToolTriggers.Context).ToList() is { Count: > 0 } used && used.All(d => d.Tool == ChatTools.ReleaseNotes);
+
+    /// <summary>A paragraph whose cited data (or, without a citation, the answer's data) is the release notes.</summary>
+    private bool ReleaseNotesOnly(ChatParagraphAttribution paragraph)
+    {
+        var cited = Message.ProjectData.Where(d => paragraph.Citations.Contains(d.Id, StringComparer.OrdinalIgnoreCase)).ToList();
+        return cited.Count > 0 ? cited.All(d => d.Tool == ChatTools.ReleaseNotes) : OnlyReleaseNotes;
+    }
+
     private static string ToolIcon(ChatProjectData call) => call.Error is not null ? Icons.Warning : call.Tool switch
     {
+        ChatTools.ReleaseNotes => Icons.Megaphone,
         ChatTools.ListProjects => Icons.Folder,
         ChatTools.ProjectStatistics => Icons.Chart,
         ChatTools.FindEntities => Icons.Cube,
@@ -390,7 +405,7 @@
         var sources = Message.Evidence.ToDictionary(e => e.Id, e => $"{e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}", StringComparer.OrdinalIgnoreCase);
         foreach (var web in Message.WebSources) sources[web.Id] = web.Url;
         foreach (var note in Message.Memory) sources[note.Id] = L["ChatOriginMemory"];
-        foreach (var data in Message.ProjectData) sources[data.Id] = $"{L["ChatOriginData"]}: {ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))}";
+        foreach (var data in Message.ProjectData) sources[data.Id] = $"{(data.Tool == ChatTools.ReleaseNotes ? L["ChatOriginReleaseNotes"] : L["ChatOriginData"])}: {ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))}";
         var labels = new ChatMarkdownLabels(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
         var prefix = $"{BasePath}#src-{Message.Id}-";
         var blocks = AnswerAttribution.Split(Text);
@@ -419,10 +434,13 @@
         parts.AddRange(paragraph.Projects.Select(p => NameOf(p, Message.Evidence.FirstOrDefault(e => e.ProjectId == p)?.ProjectName)));
         parts.AddRange(paragraph.Domains);
         if (paragraph.Memory) parts.Add(L["ChatOriginMemory"]);
-        if (paragraph.ProjectData && paragraph.Origin == ChatOrigins.Mixed) parts.Add(L["ChatOriginData"]);
+        var notes = ReleaseNotesOnly(paragraph);
+        var dataLabel = notes ? L["ChatOriginReleaseNotes"].Value : L["ChatOriginData"].Value;
+        if (paragraph.ProjectData && paragraph.Origin == ChatOrigins.Mixed) parts.Add(dataLabel);
         var (icon, text, title) = paragraph.Origin switch
         {
-            ChatOrigins.Data => (Icons.Database, paragraph.Projects.Count > 0 ? $"{L["ChatOriginData"]} · {Short(parts)}" : L["ChatOriginData"].Value, L["ChatOriginDataHint"].Value),
+            ChatOrigins.Data => (notes ? Icons.Megaphone : Icons.Database, paragraph.Projects.Count > 0 ? $"{dataLabel} · {Short(parts)}" : dataLabel,
+                notes ? L["ChatOriginReleaseNotesHint"].Value : L["ChatOriginDataHint"].Value),
             ChatOrigins.Project => (Icons.Folder, Short(parts), L["ChatOriginProjectHint"].Value),
             ChatOrigins.Web => (Icons.Globe, Short(parts), L["ChatOriginWebHint"].Value),
             ChatOrigins.Memory => (Icons.Book, L["ChatOriginMemory"].Value, L["ChatOriginMemoryHint"].Value),

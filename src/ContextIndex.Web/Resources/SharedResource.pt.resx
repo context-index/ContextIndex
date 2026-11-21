@@ -4157,4 +4157,44 @@
   <data name="StructureTypeAppHost" xml:space="preserve"><value>Host do app</value></data>
   <data name="StructureTypeTest" xml:space="preserve"><value>Testes</value></data>
   <data name="StructureTypeLibrary" xml:space="preserve"><value>Biblioteca</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Linguagens suportadas</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>Todas as linguagens que o ContextIndex reconhece e a profundidade da análise. Os tipos de ficheiro indexados definem-se nas definições:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Tipos de ficheiro nas definições</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Análise</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Extensões e nomes de ficheiro</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Completa (semântica)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Estrutural</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configuração</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Análise ao nível do compilador: tipos, membros, referências e chamadas.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Declarações com as linhas exatas, importações e herança; segmentos alinhados com as declarações.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segmentos segundo os caminhos das chaves (p. ex. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segmentos por parágrafos e títulos.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>A poupança de energia descarrega os modelos que ninguém usou durante algum tempo para libertar memória e energia; voltam a carregar automaticamente quando são necessários.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Definições de poupança de energia</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Ativada: os modelos inativos são descarregados após {0} min{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Editar as definições de poupança de energia</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Apenas 1 conversa de cada vez: os outros pedidos, seus ou de outros utilizadores, aguardam na fila.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Aumentar as conversas paralelas</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>mais uma conversa paralela precisa de cerca de {0} de memória adicional</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Poupança de energia deste modelo</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Alterar para este modelo</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Alterar a poupança de energia de {0}</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Nunca é descarregado (definição própria)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Tempo próprio: descarregado após {0} min sem uso</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Usa o valor predefinido: descarregado após {0} min sem uso</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Usa o valor predefinido: descarregado após {0} min sem uso e nos horários</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Usa o valor predefinido: a poupança de energia está desativada e o modelo fica carregado</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>À espera de um lugar de conversa livre em {0} (posição {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Este modelo responde a uma conversa de cada vez.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Aumentar as conversas paralelas</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Peça ao seu administrador para permitir mais conversas paralelas.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>A carregar o modelo … foi descarregado para poupar energia após {0} min sem uso</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>A carregar o modelo … foi descarregado para poupar energia ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Notas de versão</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>As notas de versão da versão instalada do ContextIndex</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Notas de versão consultadas</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Notas de versão consultadas: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notas de versão ({0})</value></data>
 </root>

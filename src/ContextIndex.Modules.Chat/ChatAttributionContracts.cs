@@ -53,6 +53,8 @@ public static class ChatTools
     public const string ReadFile = "read_file";
     /// <summary>Sub-projects, solutions/workspaces, their dependencies, entry points, tests and the folder tree of a project.</summary>
     public const string ProjectStructure = "get_project_structure";
+    /// <summary>The release notes of the installed ContextIndex build (no project is read; attributed as "Release notes").</summary>
+    public const string ReleaseNotes = "get_release_notes";
 
     public static readonly IReadOnlyList<string> All = [ListProjects, ProjectStatistics, FindEntities, FindFiles, ReadFile, ProjectStructure];
 }

@@ -51,7 +51,8 @@ public sealed class ChatService(
     ILogger<ChatService> logger,
     IChatModelStore? modelStore = null,
     WebSearchService? webSearch = null,
-    ProjectKnowledgeTools? tools = null)
+    ProjectKnowledgeTools? tools = null,
+    IReleaseNotesSource? releaseNotes = null)
 {
     public const int MaxQuestionLength = 4000;
     public const int MaxTitleLength = 200;
@@ -618,6 +619,21 @@ public sealed class ChatService(
                 }
             }
 
+            // Release notes: "what's new in this version?" is answered from the installed build's changelog in every mode (public to every
+            // signed-in user: no project is read, no permission needed). Highlights of the installed version first.
+            if (releaseNotes is not null && ReleaseNotesTool.Plan(question, releaseNotes) is { } notesQuery)
+            {
+                var stopwatchNotes = Stopwatch.StartNew();
+                var notes = ReleaseNotesTool.Execute(releaseNotes, notesQuery) with
+                {
+                    Arguments = JsonSerializer.Serialize(new { version = notesQuery.Version, topics = notesQuery.Topics }, Json),
+                    DurationMs = (int)stopwatchNotes.ElapsedMilliseconds,
+                };
+                var notesData = ToData(notes, projectData.Count + 1, ChatToolTriggers.Question, count);
+                projectData.Add(notesData);
+                yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = notesData };
+            }
+
             // Project search: nothing found (or a failed search) is not a refusal - the model answers and the answer is labelled.
             var evidence = new List<ChatEvidence>();
             var noProjectEvidence = false;
@@ -670,7 +686,8 @@ public sealed class ChatService(
                          + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
             var accessDeclined = !projectSearch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
-            var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offerTools ? ProjectKnowledgeTools.Definitions : null, projectSearch,
+            IReadOnlyList<ChatToolDefinition>? offered = offerTools ? releaseNotes is null ? ProjectKnowledgeTools.Definitions : [.. ProjectKnowledgeTools.Definitions, ReleaseNotesTool.Definition] : null;
+            var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offered, projectSearch,
                 web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings, accessDeclined);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
             // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
@@ -702,11 +719,25 @@ public sealed class ChatService(
                                                Model = model, Messages = turn, Temperature = temperature, MaxOutputTokens = effective.MaxOutputTokens!.Value + reasoningTokens,
                                                TopP = topP, TopK = catalogEntry?.TopK, MinP = catalogEntry?.MinP, RepeatPenalty = catalogEntry?.RepeatPenalty,
                                                Settings = settings, CorrelationId = conversationId.ToString("N"), Thinking = capabilities.Reasoning ? showReasoning : null,
-                                           }, roundStats, new GenerationProgress(
-                                               position => channel.Writer.WriteAsync(new ChatStreamEvent
-                                                   { Type = ChatStreamEventTypes.Queued, ConversationId = conversationId, QueuePosition = position }, generation.Token).AsTask(),
-                                               () => channel.Writer.WriteAsync(new ChatStreamEvent
-                                                   { Type = ChatStreamEventTypes.Loading, ConversationId = conversationId, Model = modelText }, generation.Token).AsTask()),
+                                           }, roundStats, new GenerationProgress
+                                           {
+                                               // Live: the position again whenever the queue moves, with the model's parallel chats.
+                                               QueueChanged = queue => channel.Writer.WriteAsync(new ChatStreamEvent
+                                               {
+                                                   Type = ChatStreamEventTypes.Queued, ConversationId = conversationId, Model = modelText, QueuePosition = queue.Position,
+                                                   ParallelChats = queue.ParallelChats, OwnParallelChats = queue.OwnParallelChats, ServerLimit = queue.ServerLimit,
+                                               }, generation.Token).AsTask(),
+                                               LoadingBecause = info => channel.Writer.WriteAsync(new ChatStreamEvent
+                                               {
+                                                   Type = ChatStreamEventTypes.Loading, ConversationId = conversationId, Model = modelText,
+                                                   LoadReason = info.UnloadedBy switch
+                                                   {
+                                                       ModelRuntimeEventKinds.UnloadedIdle => new ChatLoadReason(ChatLoadReason.EnergyIdle, info.IdleMinutes),
+                                                       ModelRuntimeEventKinds.UnloadedSchedule => new ChatLoadReason(ChatLoadReason.EnergySchedule, Schedule: info.Schedule),
+                                                       _ => null,
+                                                   },
+                                               }, generation.Token).AsTask(),
+                                           },
                                            generation.Token))
                         {
                             if (!generating)
@@ -736,6 +767,7 @@ public sealed class ChatService(
                             var (name, arguments) = ParseToolCall(raw);
                             var result = name is null
                                 ? new ToolResult("invalid", "Error: the tool call is not valid JSON of the form {\"name\": ..., \"arguments\": {...}}.") { Error = "invalid tool call" }
+                                : name == ChatTools.ReleaseNotes && releaseNotes is not null ? ReleaseNotesTool.Execute(releaseNotes, arguments)
                                 : await tools!.ExecuteAsync(scope, inScope, name, arguments, settings.ProjectToolsReadDisk, generation.Token);
                             var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Model, count);
                             projectData.Add(data);
@@ -980,7 +1012,11 @@ public sealed class ChatService(
         while (true)
         {
             var messages = PromptBuilder.Build(question, language,
-                new PromptSources(evidence, web, projectSearch, webSearch) { Memory = memory, Data = projectData, Tools = tools, AccessDeclined = accessDeclined },
+                new PromptSources(evidence, web, projectSearch, webSearch)
+                {
+                    Memory = memory, Data = projectData.Where(d => d.Tool != ChatTools.ReleaseNotes).ToList(), Tools = tools, AccessDeclined = accessDeclined,
+                    ReleaseNotes = projectData.Where(d => d.Tool == ChatTools.ReleaseNotes).ToList(),
+                },
                 history, suffix);
             var tokens = messages.Sum(m => count(m.Content) + 8);
             if (tokens <= limit || (evidence.Count + web.Count <= 1 && history.Count == 0)) return messages;

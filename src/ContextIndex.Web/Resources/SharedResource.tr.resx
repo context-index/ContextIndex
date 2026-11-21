@@ -4157,4 +4157,44 @@
   <data name="StructureTypeAppHost" xml:space="preserve"><value>Uygulama sunucusu</value></data>
   <data name="StructureTypeTest" xml:space="preserve"><value>Testler</value></data>
   <data name="StructureTypeLibrary" xml:space="preserve"><value>Kütüphane</value></data>
+  <data name="SupportedLanguages" xml:space="preserve"><value>Desteklenen diller</value></data>
+  <data name="SupportedLanguagesHint" xml:space="preserve"><value>ContextIndex'in tanıdığı tüm diller ve ne kadar derin analiz ettiği. Hangi dosya türlerinin dizinleneceği ayarlarda belirlenir:</value></data>
+  <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Ayarlardaki dosya türleri</value></data>
+  <data name="AnalysisDepth" xml:space="preserve"><value>Analiz</value></data>
+  <data name="FileExtensionsAndNames" xml:space="preserve"><value>Uzantılar ve dosya adları</value></data>
+  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Tam (anlamsal)</value></data>
+  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Yapısal</value></data>
+  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Yapılandırma</value></data>
+  <data name="LanguageDepth_Text" xml:space="preserve"><value>Metin</value></data>
+  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Derleyici düzeyinde analiz: türler, üyeler, başvurular ve çağrılar.</value></data>
+  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre bölümler.</value></data>
+  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre bölümler (ör. services &gt; web).</value></data>
+  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre bölümler.</value></data>
+  <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
+  <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Enerji tasarrufu, bir süredir kimsenin kullanmadığı modelleri bellekten çıkararak bellek ve enerji kazandırır; gerektiğinde otomatik olarak yeniden yüklenirler.</value></data>
+  <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Enerji tasarrufu ayarları</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Açık: boştaki modeller {0} dk sonra çıkarılır{1}</value></data>
+  <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Enerji tasarrufu ayarlarını düzenle</value></data>
+  <data name="AiRtOneSlotHint" xml:space="preserve"><value>Aynı anda yalnızca 1 sohbet: sizden veya diğer kullanıcılardan gelen diğer istekler kuyrukta bekler.</value></data>
+  <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Paralel sohbetleri artır</value></data>
+  <data name="AiRtOneMoreSlotCost" xml:space="preserve"><value>bir paralel sohbet daha yaklaşık {0} ek bellek gerektirir</value></data>
+  <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Bu model için enerji tasarrufu</value></data>
+  <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Bu model için değiştir</value></data>
+  <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>{0} için enerji tasarrufunu değiştir</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Hiç çıkarılmaz (kendi ayarı)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Kendi süresi: {0} dk kullanılmadığında çıkarılır</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Varsayılanı kullanır: {0} dk kullanılmadığında çıkarılır</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Varsayılanı kullanır: {0} dk kullanılmadığında ve zamanlamalarda çıkarılır</value></data>
+  <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Varsayılanı kullanır: enerji tasarrufu kapalı, model yüklü kalır</value></data>
+  <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>{0} üzerinde boş bir sohbet yeri bekleniyor (sıra {1})</value></data>
+  <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Bu model aynı anda yalnızca bir sohbeti yanıtlar.</value></data>
+  <data name="ChatQueueIncrease" xml:space="preserve"><value>Paralel sohbetleri artır</value></data>
+  <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Daha fazla paralel sohbete izin vermesi için yöneticinize başvurun.</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Model yükleniyor … {0} dk kullanılmadığı için enerji tasarrufu amacıyla çıkarılmıştı</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Model yükleniyor … enerji tasarrufu için çıkarılmıştı ({0})</value></data>
+  <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Sürüm notları</value></data>
+  <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Yüklü ContextIndex sürümünün sürüm notları</value></data>
+  <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Sürüm notlarına bakıldı</value></data>
+  <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Sürüm notlarına bakıldı: {0}</value></data>
+  <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Sürüm notları ({0})</value></data>
 </root>
