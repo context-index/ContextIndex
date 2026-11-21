@@ -8,7 +8,23 @@
         <StatusChip Kind="@(Status.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@(Status.UsesGpu ? L["AiGpuBackendGpu"] : L["AiGpuBackendCpu"])"
                     data-testid="gpu-backend" />
         <span class="ci-help">@(Status.Effective ? L["AiGpuEffective"] : L["AiGpuPlanned"])</span>
+        @if (!Unsupported)
+        {
+            @* Supported platforms: the platform note is secondary, behind a small info button (click, keyboard and touch). *@
+            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Info" AriaLabel="@L["AiGpuPlatformInfo"]"
+                    Title="@L["AiGpuPlatformInfo"]" Pressed="showPlatformInfo" aria-controls="@platformId" OnClick="() => showPlatformInfo = !showPlatformInfo"
+                    data-testid="gpu-platform-info" />
+        }
     </div>
+    @if (Unsupported && Status.Reason != GpuFallbackReasons.NoBackend)
+    {
+        @* macOS, ARM64, the container image: shown prominently (the no-backend reason below says the same when it is set). *@
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Info" data-testid="gpu-platform-unsupported">@L["AiGpuPlatformUnsupported"]</Callout>
+    }
+    else if (!Unsupported && showPlatformInfo)
+    {
+        <p id="@platformId" class="ci-help ci-m0" data-testid="gpu-platform-text">@L["AiGpuPlatformSupport"]</p>
+    }
     <dl class="ci-ai-facts">
         @if (Status.DeviceName is { } device)
         {
@@ -85,6 +101,17 @@
     [Parameter, EditorRequired] public AccelerationStatus Status { get; set; } = new();
     [Parameter] public EventCallback OnRetry { get; set; }
     [Parameter] public bool Retrying { get; set; }
+    /// <summary>Whether this server's platform has a GPU build (Windows or Linux on x64); null = detect from the running process.</summary>
+    [Parameter] public bool? PlatformAccelerated { get; set; }
+
+    private readonly string platformId = UiIds.Next("gpu-platform");
+    private bool showPlatformInfo;
+
+    private bool Unsupported => Status.Reason == GpuFallbackReasons.NoBackend || !(PlatformAccelerated ?? DetectPlatform());
+
+    private static bool DetectPlatform() =>
+        (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+        && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64;
 
     private string ReasonText(string reason) =>
         L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;

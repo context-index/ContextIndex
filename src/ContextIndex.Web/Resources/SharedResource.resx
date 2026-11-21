@@ -3655,4 +3655,7 @@
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Release notes of this version</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Version {0}, open the release notes</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>Release notes of the installed version</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Which systems have GPU acceleration?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU acceleration (Vulkan) works on Windows and Linux on x64 computers with a current graphics driver. On macOS, on ARM devices and in the container image, models run on the CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>GPU acceleration is not available on this system: models run on the CPU. It is available on Windows and Linux on x64 computers.</value></data>
 </root>

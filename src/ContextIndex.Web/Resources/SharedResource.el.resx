@@ -3643,4 +3643,7 @@
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Σημειώσεις αυτής της έκδοσης</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Έκδοση {0}, άνοιγμα των σημειώσεων έκδοσης</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>Σημειώσεις της εγκατεστημένης έκδοσης</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Ποια συστήματα έχουν επιτάχυνση GPU;</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα container τα μοντέλα εκτελούνται στη CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Η επιτάχυνση GPU δεν είναι διαθέσιμη σε αυτό το σύστημα: τα μοντέλα εκτελούνται στη CPU. Είναι διαθέσιμη σε Windows και Linux σε υπολογιστές x64.</value></data>
 </root>

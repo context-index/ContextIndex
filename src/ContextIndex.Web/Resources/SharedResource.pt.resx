@@ -3643,4 +3643,7 @@
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Notas desta versão</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Versão {0}, abrir as notas de versão</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>Notas da versão instalada</value></data>
+  <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Que sistemas têm aceleração por GPU?</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>A aceleração por GPU (Vulkan) funciona em Windows e Linux em computadores x64 com um controlador gráfico atual. Em macOS, em dispositivos ARM e na imagem de contentor, os modelos correm no CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>A aceleração por GPU não está disponível neste sistema: os modelos correm no CPU. Está disponível em Windows e Linux em computadores x64.</value></data>
 </root>
