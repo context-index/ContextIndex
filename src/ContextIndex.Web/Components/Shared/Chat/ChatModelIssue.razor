@@ -1,0 +1,57 @@
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* Under an answer that failed because its model cannot answer now: not loaded with automatic loading off (contact the administrator), no room
+   for it (memory or the number of loaded models), or its load failed. Offers the activated models that can answer now - loaded ones first,
+   with their state - as "Use <model>" (switches the conversation and answers the question again). Administrators get a link to the models. *@
+<div class="ci-chat-issue" role="group" aria-labelledby="chat-issue-title" data-testid="chat-model-issue" data-code="@Code">
+    <div class="ci-chat-issue-head">
+        <Icon Path="@(Code == "model-load-failed" ? Icons.ErrorCircle : Icons.Info)" Size="16" StrokeWidth="2" />
+        <h3 id="chat-issue-title" class="ci-chat-issue-title">@Title</h3>
+    </div>
+    <p class="ci-m0 ci-small">@Hint</p>
+    @if (Alternatives.Count > 0)
+    {
+        <ul class="ci-chat-issue-models" role="list" aria-label="@L["ChatIssueSwitch"]">
+            @foreach (var model in Alternatives)
+            {
+                <li @key="model.Ref" class="ci-chat-issue-model" data-testid="chat-model-alternative" data-model="@model.Ref">
+                    <span class="ci-chat-issue-name" dir="auto">@model.DisplayName</span>
+                    <ModelStateChip State="@model.State" Running="model.Running" Compact="true" />
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowRight" Disabled="Disabled" OnClick="() => OnUseModel.InvokeAsync(model.Ref)"
+                            data-testid="chat-use-model">@L["ChatIssueUse", model.DisplayName]</Button>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="ci-help ci-m0" data-testid="chat-model-no-alternative">@L["ChatIssueNoAlternative"]</p>
+    }
+    @if (IsAdministrator)
+    {
+        <div class="ci-cluster"><Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders" Href="/admin/ai-models#runtime" data-testid="chat-issue-admin">@L["ChatIssueOpenModels"]</Button></div>
+    }
+</div>
+
+@code {
+    /// <summary>model-not-loaded, model-no-room or model-load-failed.</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter] public IReadOnlyList<ChatModelAlternative> Alternatives { get; set; } = [];
+    [Parameter] public bool IsAdministrator { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<string> OnUseModel { get; set; }
+
+    private string Title => Code switch
+    {
+        "model-not-loaded" => L["ChatIssueNotLoadedTitle"],
+        "model-no-room" => L["ChatIssueNoRoomTitle"],
+        _ => L["ChatIssueLoadFailedTitle"],
+    };
+
+    private string Hint => Code switch
+    {
+        "model-not-loaded" => IsAdministrator ? L["ChatIssueNotLoadedAdmin"] : L["ChatIssueNotLoaded"],
+        "model-no-room" => L["ChatIssueNoRoom"],
+        _ => IsAdministrator ? L["ChatIssueLoadFailedAdmin"] : L["ChatIssueLoadFailed"],
+    };
+}

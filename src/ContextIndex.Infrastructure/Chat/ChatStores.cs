@@ -97,11 +97,30 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
     /// <summary>Discards the cache (tests, external changes).</summary>
     public void Invalidate() => cached = null;
 
-    private static ChatSettings Read(string? json)
+    internal static ChatSettings Read(string? json)
     {
         if (string.IsNullOrEmpty(json)) return new ChatSettings();
-        try { return JsonSerializer.Deserialize<ChatSettings>(json, Json) ?? new ChatSettings(); }
+        try
+        {
+            var settings = JsonSerializer.Deserialize<ChatSettings>(json, Json) ?? new ChatSettings();
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.TryGetProperty("runtime", out _) ? settings : Upgrade(settings, document.RootElement);
+        }
         catch (JsonException) { return new ChatSettings(); }
+    }
+
+    /// <summary>
+    /// Settings saved before the per-model runtime: <c>idleUnloadMinutes</c> becomes energy saving (0: off), and the old default of one generation
+    /// for the whole server (one model at a time) becomes the new default of four (one per model unless configured otherwise).
+    /// </summary>
+    private static ChatSettings Upgrade(ChatSettings settings, JsonElement root)
+    {
+        var idle = root.TryGetProperty("idleUnloadMinutes", out var value) && value.TryGetInt32(out var minutes) ? minutes : 30;
+        return settings with
+        {
+            MaxConcurrentGenerations = settings.MaxConcurrentGenerations <= 1 ? new ChatSettings().MaxConcurrentGenerations : settings.MaxConcurrentGenerations,
+            Runtime = settings.Runtime with { EnergySaving = idle > 0, IdleUnloadMinutes = idle > 0 ? Math.Min(idle, 10080) : 30 },
+        };
     }
 
     /// <summary>"name: old -> new" for every changed top-level value (the settings contain no secrets).</summary>
@@ -113,15 +132,15 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
         foreach (var property in b.EnumerateObject())
         {
             if (property.Name.StartsWith("remoteEndpointsConsent", StringComparison.Ordinal) || property.Name == "defaults") continue;
-            if (property.Name == "webSearch")
+            if (property.Name is "webSearch" or "runtime")
             {
                 // Nested: every changed value except the consent fields.
-                var oldWeb = a.TryGetProperty("webSearch", out var w) ? w : default;
+                var oldNested = a.TryGetProperty(property.Name, out var w) ? w : default;
                 foreach (var item in property.Value.EnumerateObject())
                 {
                     if (item.Name.StartsWith("consent", StringComparison.Ordinal)) continue;
-                    var was = oldWeb.ValueKind == JsonValueKind.Object && oldWeb.TryGetProperty(item.Name, out var v) ? v.GetRawText() : "null";
-                    if (was != item.Value.GetRawText()) changes.Add($"webSearch.{item.Name}: {was} -> {item.Value.GetRawText()}");
+                    var was = oldNested.ValueKind == JsonValueKind.Object && oldNested.TryGetProperty(item.Name, out var v) ? v.GetRawText() : "null";
+                    if (was != item.Value.GetRawText()) changes.Add($"{property.Name}.{item.Name}: {was} -> {item.Value.GetRawText()}");
                 }
                 continue;
             }

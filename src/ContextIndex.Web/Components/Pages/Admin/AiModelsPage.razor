@@ -9,6 +9,8 @@
 @using ContextIndex.Web.Components.Shared.Chat
 @using Microsoft.Extensions.Logging
 @inject ChatModelDownloadService DownloadEvents
+@inject ChatModelRuntime RuntimeEvents
+@inject PageVisibility Visibility
 @inject IJSRuntime JS
 @inject ILoggerFactory Loggers
 @* Administration → Local AI models: the chat switch and settings, the curated GGUF catalog (pinned revisions and SHA-256, licenses, memory
@@ -42,16 +44,22 @@
             <Callout Tone="Tone.Neutral" Icon="@Icons.Ban" data-testid="ai-disabled-by-config">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatDisabledByConfiguration)</Callout>
         }
 
-        <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" data-testid="ai-status">
+        <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" Id="runtime" data-testid="ai-status">
             <div class="ci-ai-status">
                 <Checkbox Switch="true" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
                           Disabled="@(!overview.AllowedByConfiguration)" data-testid="ai-enable" />
                 <dl class="ci-ai-facts">
-                    <div><dt>@L["AiDefaultModel"]</dt><dd data-testid="ai-default-model">@(settings.DefaultModel ?? L["AiNoneSelected"])</dd></div>
-                    <div><dt>@L["AiLoadedModel"]</dt><dd class="ci-mono" data-testid="ai-loaded-model">@(LocalStatus?.LoadedModel ?? L["AiNothingLoaded"])</dd></div>
-                    <div><dt>@L["AiQueue"]</dt><dd class="ci-mono">@L["AiQueueValue", overview.Health.Load.Active, overview.Health.Load.Waiting, overview.Health.Load.MaxConcurrent, overview.Health.Load.MaxQueue]</dd></div>
+                    <div>
+                        <dt>@L["AiDefaultModel"]</dt>
+                        <dd>
+                            <span data-testid="ai-default-model">@(settings.DefaultModel ?? L["AiNoneSelected"])</span>
+                            @if (settings.DefaultModel is { } defaultRef)
+                            {
+                                <ModelStateChip State="@StateOf(defaultRef)?.State" Running="@(StateOf(defaultRef)?.Running ?? 0)" Queued="@(StateOf(defaultRef)?.Queued ?? 0)" Compact="true" />
+                            }
+                        </dd>
+                    </div>
                     <div><dt>@L["AiNativeRuntime"]</dt><dd class="ci-mono">@(LocalStatus?.NativeLibrary ?? L["AiNativeNotLoaded"])</dd></div>
-                    <div><dt>@L["AiLastThroughput"]</dt><dd class="ci-mono">@(LocalStatus?.LastTokensPerSecond is { } tps ? $"{tps:0.0} {L["ChatTokensPerSecond"]}" : "–")</dd></div>
                     <div><dt>@L["AiMemory"]</dt><dd class="ci-mono">@L["AiMemoryValue", Ui.Bytes(overview.AvailableMemoryBytes), overview.ProcessorCount]</dd></div>
                 </dl>
                 @if (overview.Acceleration is { } acceleration)
@@ -60,14 +68,25 @@
                 }
                 @foreach (var backend in overview.Health.Backends.Where(b => !string.IsNullOrEmpty(b.LastError)))
                 {
-                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@($"{backend.Provider}: {backend.LastError}")</Callout>
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@($"{backend.Provider}: {L.Localize(backend.LastError)}")</Callout>
                 }
                 <div class="ci-cluster">
-                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading"
-                            Disabled="@(settings.DefaultModel is null || !settings.Enabled)" data-testid="ai-load">@L["AiLoadDefault"]</Button>
-                    <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="UnloadAsync" Disabled="@(LocalStatus?.LoadedModel is null)" data-testid="ai-unload">@L["AiUnload"]</Button>
+                    @if (settings.DefaultModel is { } defaultModel && !IsLoaded(defaultModel))
+                    {
+                        @* Shown only while the default model is not loaded (or loading); loaded models are ejected in the panel below. *@
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading" Disabled="@(!settings.Enabled)"
+                                data-testid="ai-load">@L["AiLoadDefault"]</Button>
+                    }
+                    @if (runtimeStatus is { LoadedModels: > 1 })
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="UnloadAsync" data-testid="ai-unload">@L["AiRtEjectAll"]</Button>
+                    }
                     <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="LoadAsync">@L["Refresh"]</Button>
                 </div>
+                @if (runtimeStatus is { } live)
+                {
+                    <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync" />
+                }
             </div>
         </Section>
 
@@ -97,6 +116,8 @@
                                 @if (installed is not null)
                                 {
                                     <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="ai-installed-badge">@L["AiInstalled"]</Badge>
+                                    <ModelStateChip State="@StateOf(installed.Ref)?.State" Running="@(StateOf(installed.Ref)?.Running ?? 0)" Queued="@(StateOf(installed.Ref)?.Queued ?? 0)"
+                                                    MaxParallel="@(StateOf(installed.Ref)?.MaxParallel ?? 1)" />
                                 }
                                 @if (settings.DefaultModel == model.Ref || (installed is not null && settings.DefaultModel == installed.Ref))
                                 {
@@ -161,6 +182,16 @@
                                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => SetActiveAsync(installed.Ref, true)" data-testid="ai-activate">@L["AiActivate"]</Button>
                                         }
                                     }
+                                    @if (IsLoaded(installed.Ref))
+                                    {
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="() => EjectAsync((installed.Ref, false))"
+                                                Disabled="@(busyModel == installed.Ref)" data-testid="ai-eject">@L["AiRtEject"]</Button>
+                                    }
+                                    else if (settings.Enabled)
+                                    {
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Play" OnClick="() => ReloadModelAsync(installed.Ref)"
+                                                Disabled="@(busyModel == installed.Ref)" Loading="@(busyModel == installed.Ref)" data-testid="ai-load-model">@L["AiRtLoad"]</Button>
+                                    }
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.ShieldCheck" OnClick="() => VerifyAsync(installed)" data-testid="ai-verify">@L["AiVerify"]</Button>
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="() => DeleteAsync(installed)" data-testid="ai-delete">@L["Delete"]</Button>
                                 }
@@ -188,7 +219,10 @@
                         <th scope="col">@L["AiLicense"]</th><th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </HeaderContent>
                     <RowTemplate Context="model">
-                        <td>@model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent">@L["AiIsDefault"]</Badge> } else if (settings.IsActive(model.Ref)) { <Badge Tone="Tone.Info">@L["AiActiveInChat"]</Badge> }</td>
+                        <td>
+                            @model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent">@L["AiIsDefault"]</Badge> } else if (settings.IsActive(model.Ref)) { <Badge Tone="Tone.Info">@L["AiActiveInChat"]</Badge> }
+                            <ModelStateChip State="@StateOf(model.Ref)?.State" Running="@(StateOf(model.Ref)?.Running ?? 0)" Queued="@(StateOf(model.Ref)?.Queued ?? 0)" Compact="true" />
+                        </td>
                         <td>@{ var caps = CapabilitiesOf(model); }<ModelCapabilityBadges Reasoning="caps.Reasoning" ReasoningSwitch="caps.ReasoningSwitch" Tools="caps.Tools" /></td>
                         <td class="ci-mono">@model.FileName</td>
                         <td>@Ui.Bytes(model.SizeBytes)</td>
@@ -329,16 +363,15 @@
                     <NumberField TValue="int" Label="@L["AiHistoryTurns"]" Value="draft.HistoryTurns" ValueChanged="v => draft = draft with { HistoryTurns = v }" Min="0" Max="20" Error="@ErrorFor("HistoryTurns")" />
                     <NumberField TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
                     <NumberField TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", Environment.ProcessorCount]" Error="@ErrorFor("Threads")" />
-                    <NumberField TValue="int" Label="@L["AiMaxConcurrent"]" Value="draft.MaxConcurrentGenerations" ValueChanged="v => draft = draft with { MaxConcurrentGenerations = v }" Min="1" Max="16" Error="@ErrorFor("MaxConcurrentGenerations")" />
-                    <NumberField TValue="int" Label="@L["AiMaxQueue"]" Value="draft.MaxQueueLength" ValueChanged="v => draft = draft with { MaxQueueLength = v }" Min="0" Max="256" Error="@ErrorFor("MaxQueueLength")" />
-                    <NumberField TValue="int" Label="@L["AiTimeout"]" Value="draft.GenerationTimeoutSeconds" ValueChanged="v => draft = draft with { GenerationTimeoutSeconds = v }" Min="10" Max="3600" Suffix="s" Error="@ErrorFor("GenerationTimeoutSeconds")" />
-                    <NumberField TValue="int" Label="@L["AiIdleUnload"]" Value="draft.IdleUnloadMinutes" ValueChanged="v => draft = draft with { IdleUnloadMinutes = v }" Min="0" Max="10080" Suffix="min" HelperText="@L["AiZeroKeeps"]" Error="@ErrorFor("IdleUnloadMinutes")" />
                     <NumberField TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }" Min="0" Max="3650" HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" />
                 </div>
                 <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
                           ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
 
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
+
+                <RuntimeSettingsFields Settings="draft" SettingsChanged="v => draft = v" Models="@RuntimeModelChoices" Estimate="EstimateOf"
+                                       MemoryTotalBytes="@(runtimeStatus?.MemoryTotalBytes ?? overview.AvailableMemoryBytes)" TimeZoneLabel="@TimeZoneLabel" ErrorFor="ErrorFor" />
 
                 <fieldset class="ci-fieldset" data-testid="ai-active-models">
                     <legend>@L["AiActiveModels"]</legend>
@@ -744,7 +777,110 @@
     protected override async Task OnInitializedAsync()
     {
         DownloadEvents.Changed += OnDownloadChanged;
+        RuntimeEvents.Changed += OnRuntimeChanged;
         await LoadAsync();
+        await RefreshRuntimeAsync();
+    }
+
+    // ------------------------------------------------------------------ the live runtime ("Loaded models")
+
+    /// <summary>The live runtime status (refreshed every two seconds while the tab is visible, and on every runtime change).</summary>
+    private ChatRuntimeStatus? runtimeStatus;
+    private Poller? runtimePoller;
+    private int runtimeRefreshQueued;
+    /// <summary>A model whose action (eject, load, reload) is running.</summary>
+    private string? busyModel;
+    private static readonly TimeSpan RuntimeInterval = TimeSpan.FromSeconds(2);
+
+    private async Task RefreshRuntimeAsync()
+    {
+        try
+        {
+            runtimeStatus = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetRuntimeStatusAsync(scope, ct));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // A failed refresh keeps the last state; the next tick tries again.
+            Loggers.CreateLogger(GetType()).LogDebug(ex, "Refreshing the runtime status failed");
+        }
+    }
+
+    /// <summary>A model changed its state (load, unload, a slot, the queue): refresh soon, at most four times a second.</summary>
+    private void OnRuntimeChanged()
+    {
+        if (Interlocked.Exchange(ref runtimeRefreshQueued, 1) == 1) return;
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                await Task.Delay(250, Aborted);
+                Volatile.Write(ref runtimeRefreshQueued, 0);
+                await RefreshRuntimeAsync();
+                StateHasChanged();
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        });
+    }
+
+    /// <summary>The live state of a model (the runtime status, else the overview's); null: not loaded.</summary>
+    private ModelLoadState? StateOf(string reference)
+    {
+        if (runtimeStatus is { } live)
+            return live.Models.FirstOrDefault(m => m.Ref == reference) is { } model ? new ModelLoadState(model.State, model.Running, model.Queued, model.MaxParallel) : null;
+        return overview?.ModelStates.GetValueOrDefault(reference);
+    }
+
+    private bool IsLoaded(string reference) =>
+        StateOf(reference)?.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
+
+    /// <summary>The models of the per-model runtime settings (installed and endpoint models the chat can use).</summary>
+    private IReadOnlyList<(string Ref, string Label)> RuntimeModelChoices => ModelChoices.ToList();
+
+    private ModelMemoryEstimate? EstimateOf(string reference, int slots) =>
+        ChatModelRef.TryParse(reference, out var model) ? RuntimeEvents.EstimateMemory(model, draft, slots) : null;
+
+    private string TimeZoneLabel
+    {
+        get
+        {
+            var offset = TimeSpan.FromMinutes(runtimeStatus?.UtcOffsetMinutes ?? (int)TimeZoneInfo.Local.GetUtcOffset(DateTimeOffset.UtcNow).TotalMinutes);
+            var name = runtimeStatus?.TimeZoneName ?? TimeZoneInfo.Local.StandardName;
+            return $"{name} (UTC{(offset < TimeSpan.Zero ? "-" : "+")}{offset.Duration().ToString(@"hh\:mm", System.Globalization.CultureInfo.InvariantCulture)})";
+        }
+    }
+
+    private async Task EjectAsync((string Ref, bool Force) request)
+    {
+        if (request.Force && !await Confirm.AskAsync(L["AiRtEjectNowTitle"], L["AiRtEjectNowMessage", request.Ref], L["AiRtEjectNow"])) return;
+        busyModel = request.Ref;
+        EjectResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, _) => sp.Get<ChatAdministrationService>().EjectAsync(scope, new EjectModelRequest(request.Ref, request.Force))));
+        if (result is { } done)
+        {
+            var text = (done.Unloaded ? L["AiRtEjected", request.Ref] : L["AiRtEjectWaiting", request.Ref, done.Waiting]).Value;
+            announcement = text;
+            Toast.Success(text);
+        }
+        busyModel = null;
+        await RefreshRuntimeAsync();
+    }
+
+    /// <summary>Reloads a loaded model (a fresh GPU plan, new settings) or loads one that is not loaded.</summary>
+    private async Task ReloadModelAsync(string reference)
+    {
+        busyModel = reference;
+        StateHasChanged();
+        if (StateOf(reference)?.State == ModelRuntimeStates.Ready)
+            await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().ReloadAsync(scope, reference, ct)), L["AiRtReloaded", reference]);
+        else
+            await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) => await sp.Get<ChatAdministrationService>().LoadAsync(scope, reference, ct)), L["AiLoaded", reference]);
+        busyModel = null;
+        await RefreshAsync();
     }
 
     private async Task LoadAsync()
@@ -767,6 +903,7 @@
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetOverviewAsync(scope, ct));
             settings = overview.Settings;
         });
+        await RefreshRuntimeAsync();
     }
 
     private void OnDownloadChanged(ChatDownloadProgress progress)
@@ -1179,6 +1316,16 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            // Live: the runtime panel and the model states refresh while the tab is visible (paused while hidden).
+            runtimePoller = new Poller(() => InvokeAsync(async () =>
+            {
+                await RefreshRuntimeAsync();
+                StateHasChanged();
+            }), Visibility);
+            runtimePoller.Start(RuntimeInterval);
+        }
         if (focusAfterRender is not { } id) return;
         focusAfterRender = null;
         try { await JS.InvokeAsync<bool>("ci.form.focusField", id); }
@@ -1242,5 +1389,10 @@
         _ => L["AiSourceManual"],
     };
 
-    protected override void OnDispose() => DownloadEvents.Changed -= OnDownloadChanged;
+    protected override void OnDispose()
+    {
+        DownloadEvents.Changed -= OnDownloadChanged;
+        RuntimeEvents.Changed -= OnRuntimeChanged;
+        runtimePoller?.Dispose();
+    }
 }

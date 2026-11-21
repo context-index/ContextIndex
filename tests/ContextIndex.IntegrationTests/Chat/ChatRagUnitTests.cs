@@ -262,7 +262,7 @@ public sealed class ChatRagUnitTests
         };
         await Assert.ThrowsAsync<ChatTimeoutException>(async () =>
         {
-            await foreach (var _ in runtime.GenerateAsync(request, new GenerationStats(), null,
+            await foreach (var _ in runtime.GenerateAsync(request, new GenerationStats(), new GenerationProgress(),
                                new CancellationTokenSource(TimeSpan.FromSeconds(30)).Token))
             {
             }
@@ -273,13 +273,13 @@ public sealed class ChatRagUnitTests
         request = request with { Settings = request.Settings with { GenerationTimeoutSeconds = 30 } };
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
-            await foreach (var _ in runtime.GenerateAsync(request, new GenerationStats(), null, cts.Token))
+            await foreach (var _ in runtime.GenerateAsync(request, new GenerationStats(), new GenerationProgress(), cts.Token))
             {
             }
         });
         await Assert.ThrowsAsync<ChatModelUnavailableException>(async () =>
         {
-            await foreach (var _ in runtime.GenerateAsync(request with { Model = new ChatModelRef("none", "m") }, new GenerationStats(), null, CancellationToken.None))
+            await foreach (var _ in runtime.GenerateAsync(request with { Model = new ChatModelRef("none", "m") }, new GenerationStats(), new GenerationProgress(), CancellationToken.None))
             {
             }
         });

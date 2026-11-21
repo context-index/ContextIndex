@@ -3647,4 +3647,153 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU hızlandırma (Vulkan), güncel ekran kartı sürücüsü olan x64 bilgisayarlarda Windows ve Linux üzerinde çalışır. macOS, ARM cihazlar ve kapsayıcı imajında modeller CPU üzerinde çalışır.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Bu sistemde GPU hızlandırma yok: modeller CPU üzerinde çalışır. x64 bilgisayarlarda Windows ve Linux üzerinde kullanılabilir.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Telefonunuzdaki PayPal uygulamasıyla tarayın</value></data>
+  <data name="AiStateGenerating" xml:space="preserve"><value>Yanıtlıyor</value></data>
+  <data name="AiStateLoading" xml:space="preserve"><value>Yükleniyor</value></data>
+  <data name="AiStateReady" xml:space="preserve"><value>Yüklü</value></data>
+  <data name="AiStateUnloading" xml:space="preserve"><value>Kaldırılıyor</value></data>
+  <data name="AiStateFailed" xml:space="preserve"><value>Yükleme başarısız</value></data>
+  <data name="AiStateExternal" xml:space="preserve"><value>Harici uç nokta</value></data>
+  <data name="AiStateNotLoaded" xml:space="preserve"><value>Yüklü değil</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>meşgul: {0} sohbet</value></data>
+  <data name="AiIdle" xml:space="preserve"><value>boşta</value></data>
+  <data name="AiWaitingCount" xml:space="preserve"><value>{0} bekliyor</value></data>
+  <data name="AiStateTitle" xml:space="preserve"><value>{0}: {2} paralel sohbetten {1} çalışıyor, {3} bekliyor</value></data>
+  <data name="AiRtTitle" xml:space="preserve"><value>Yüklü modeller</value></data>
+  <data name="AiRtUpdated" xml:space="preserve"><value>Canlı · {0} güncellendi</value></data>
+  <data name="AiRtGenerations" xml:space="preserve"><value>Yanıtlar (tüm modeller)</value></data>
+  <data name="AiRtOfValue" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="AiRtNoneWaiting" xml:space="preserve"><value>bekleyen yok</value></data>
+  <data name="AiRtLoadedModels" xml:space="preserve"><value>Yüklü modeller</value></data>
+  <data name="AiRtAutoLoadOn" xml:space="preserve"><value>Modeller gerektiğinde otomatik yüklenir</value></data>
+  <data name="AiRtAutoLoadOff" xml:space="preserve"><value>Otomatik yükleme kapalı</value></data>
+  <data name="AiRtMemory" xml:space="preserve"><value>Modeller için bellek</value></data>
+  <data name="AiRtMemoryValue" xml:space="preserve"><value>{1} içinden {0} ayrıldı</value></data>
+  <data name="AiRtMemoryOf" xml:space="preserve"><value>{0} belleğin bütçesi</value></data>
+  <data name="AiRtEnergy" xml:space="preserve"><value>Enerji tasarrufu</value></data>
+  <data name="AiRtEnergyOff" xml:space="preserve"><value>Kapalı: modeller çıkarılana kadar yüklü kalır</value></data>
+  <data name="AiRtEnergyOn" xml:space="preserve"><value>Açık: boştaki modeller {0} dk sonra kaldırılır</value></data>
+  <data name="AiRtScheduleActive" xml:space="preserve"><value>{0} zamanlaması {1} saatine kadar etkin</value></data>
+  <data name="AiRtScheduleNext" xml:space="preserve"><value>Sonraki zamanlama: {0}, {1}</value></data>
+  <data name="AiRtTimeZone" xml:space="preserve"><value>Sunucunun saat dilimi: {0} ({1})</value></data>
+  <data name="AiRtSystem" xml:space="preserve"><value>Makinenin yükü</value></data>
+  <data name="AiRtProcessCpu" xml:space="preserve"><value>ContextIndex CPU {0}</value></data>
+  <data name="AiRtSystemCpu" xml:space="preserve"><value>Sistem CPU {0}</value></data>
+  <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
+  <data name="AiRtSystemHint" xml:space="preserve"><value>Bu makinenin toplamları: tüm modeller ContextIndex sürecinde çalışır, bu yüzden CPU ve GPU tek bir modele atanamaz.</value></data>
+  <data name="AiRtEmptyAuto" xml:space="preserve"><value>Yüklü model yok. Bir model, ona ihtiyaç duyan ilk soru için otomatik yüklenir.</value></data>
+  <data name="AiRtEmptyManual" xml:space="preserve"><value>Yüklü model yok. Otomatik yükleme kapalı: burada veya katalogda bir model yükleyin.</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>Çalışan {0} yanıt bitince kaldırılır</value></data>
+  <data name="AiRtReloadPending" xml:space="preserve"><value>Yeniden yükleme bekliyor</value></data>
+  <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Başka ayarlarla (bağlam, GPU veya paralel sohbetler) yüklendi; bir sonraki boşta kalıp kullanıldığında yeniden yüklenir.</value></data>
+  <data name="AiRtChats" xml:space="preserve"><value>Sohbetler</value></data>
+  <data name="AiRtChatsValue" xml:space="preserve"><value>{1} içinden {0} çalışıyor · {2} bekliyor</value></data>
+  <data name="AiRtDevice" xml:space="preserve"><value>Aygıt</value></data>
+  <data name="AiRtLayers" xml:space="preserve"><value>{0}/{1} katman</value></data>
+  <data name="AiRtRamVram" xml:space="preserve"><value>Bellek</value></data>
+  <data name="AiRtRamValue" xml:space="preserve"><value>RAM ≈ {0}</value></data>
+  <data name="AiRtVramMeasured" xml:space="preserve"><value>VRAM {0} (ölçülen)</value></data>
+  <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
+  <data name="AiRtPerChat" xml:space="preserve"><value>Paralel sohbet başına</value></data>
+  <data name="AiRtPerChatValue" xml:space="preserve"><value>{1} tokende ≈ {0}</value></data>
+  <data name="AiRtSpeed" xml:space="preserve"><value>Saniyede token</value></data>
+  <data name="AiRtSpeedValue" xml:space="preserve"><value>şimdi {0} · son {1}</value></data>
+  <data name="AiRtUptime" xml:space="preserve"><value>Yüklü süre</value></data>
+  <data name="AiRtIdleFor" xml:space="preserve"><value>boşta {0}</value></data>
+  <data name="AiRtUnload" xml:space="preserve"><value>Enerji tasarrufu</value></data>
+  <data name="AiRtEvents" xml:space="preserve"><value>Son olaylar ({0})</value></data>
+  <data name="AiRtNoEvents" xml:space="preserve"><value>Henüz olay yok.</value></data>
+  <data name="AiRtEjectWait" xml:space="preserve"><value>Bitince çıkar</value></data>
+  <data name="AiRtEjectWaitHint" xml:space="preserve"><value>Çalışan yanıtları bekler; yeni sorular bekler ve otomatik yükleme izin veriyorsa modeli yeniden yükler.</value></data>
+  <data name="AiRtEjectNow" xml:space="preserve"><value>Durdur ve çıkar</value></data>
+  <data name="AiRtEject" xml:space="preserve"><value>Çıkar</value></data>
+  <data name="AiRtReload" xml:space="preserve"><value>Yeniden yükle</value></data>
+  <data name="AiRtLoad" xml:space="preserve"><value>Yükle</value></data>
+  <data name="AiRtNeverUnload" xml:space="preserve"><value>Asla otomatik kaldırılmaz</value></data>
+  <data name="AiRtUnloadIn" xml:space="preserve"><value>Boşta kalırsa {0} içinde kaldırılır ({1} dk sonra)</value></data>
+  <data name="AiRtUnloadAfterIdle" xml:space="preserve"><value>{0} dk boşta kaldıktan sonra kaldırılır</value></data>
+  <data name="AiRtUnloadManual" xml:space="preserve"><value>Yalnızca çıkarıldığında</value></data>
+  <data name="AiRtUnloadSchedulesOnly" xml:space="preserve"><value>Yalnızca zamanlamalarla</value></data>
+  <data name="AiRtSystemActor" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="AiEvtLoaded" xml:space="preserve"><value>{0} tarafından yüklendi</value></data>
+  <data name="AiEvtAutoLoaded" xml:space="preserve"><value>Bir soru için otomatik yüklendi</value></data>
+  <data name="AiEvtReloaded" xml:space="preserve"><value>Yeniden yüklendi ({0})</value></data>
+  <data name="AiEvtLoadFailed" xml:space="preserve"><value>Yükleme başarısız</value></data>
+  <data name="AiEvtEjectRequested" xml:space="preserve"><value>{0} kaldırılmasını istedi: çalışan yanıtlar bekleniyor</value></data>
+  <data name="AiEvtEjected" xml:space="preserve"><value>{0} tarafından kaldırıldı</value></data>
+  <data name="AiEvtEjectedForced" xml:space="preserve"><value>{0} tarafından kaldırıldı; çalışan yanıtlar durduruldu</value></data>
+  <data name="AiEvtUnloadedIdle" xml:space="preserve"><value>{0} dk kullanılmadıktan sonra kaldırıldı (enerji tasarrufu)</value></data>
+  <data name="AiEvtUnloadedSchedule" xml:space="preserve"><value>{0} zamanlamasıyla kaldırıldı</value></data>
+  <data name="AiEvtUnloadedForRoom" xml:space="preserve"><value>{0} için yer açmak üzere kaldırıldı</value></data>
+  <data name="AiEvtRefused" xml:space="preserve"><value>Bir soru yanıtlanamadı</value></data>
+  <data name="AiRtSettings" xml:space="preserve"><value>Model çalışma ortamı</value></data>
+  <data name="AiRtSettingsHint" xml:space="preserve"><value>Aynı anda kaç yanıtın çalıştığı ve kaç modelin yüklü kaldığı. Bir modelin her paralel sohbeti bağlam uzunluğu için kendi anahtar/değer önbelleğine ihtiyaç duyar: daha fazla paralel sohbet aynı anda daha çok kişiye yanıt verir ama daha fazla bellek gerektirir.</value></data>
+  <data name="AiMaxConcurrentHint" xml:space="preserve"><value>Tüm modeller birlikte.</value></data>
+  <data name="AiMaxQueueHint" xml:space="preserve"><value>Model başına; sonraki sorular meşgul olarak reddedilir.</value></data>
+  <data name="AiRtDefaultParallel" xml:space="preserve"><value>Model başına paralel sohbet</value></data>
+  <data name="AiRtDefaultParallelHint" xml:space="preserve"><value>Her paralel sohbet bağlam uzunluğu için kendi önbelleğine ihtiyaç duyar.</value></data>
+  <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>Her ek paralel sohbet {1} tokende yaklaşık {0} daha fazla bellek gerektirir (varsayılan model).</value></data>
+  <data name="AiRtMaxLoaded" xml:space="preserve"><value>En fazla yüklü model</value></data>
+  <data name="AiRtBudget" xml:space="preserve"><value>Modeller için bellek bütçesi</value></data>
+  <data name="AiRtBudgetHint" xml:space="preserve"><value>{1} içinden {0}: yüklü modeller tahmini belleklerini bunun içinde ayırır.</value></data>
+  <data name="AiRtAutoLoad" xml:space="preserve"><value>Modelleri gerektiğinde otomatik yükle</value></data>
+  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Yüklü olmayan bir model, ona ihtiyaç duyan soru için yüklenir. Kapalı: kişilere bir yöneticiye başvurmaları söylenir.</value></data>
+  <data name="AiRtMakeRoom" xml:space="preserve"><value>Yer açmak için boştaki modelleri kaldır</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Başka bir model sığmazsa en uzun süredir kullanılmayan boştaki model kaldırılır. Yanıt veren veya bekleyen sorusu olan bir model asla kaldırılmaz.</value></data>
+  <data name="AiRtEnergySettings" xml:space="preserve"><value>Enerji tasarrufu</value></data>
+  <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Boştaki modeller bellek ve enerji kazanmak için kaldırılır; yanıt veren bir model asla kaldırılmaz. Zamanlamalar sunucunun saat dilimini kullanır: {0}.</value></data>
+  <data name="AiRtEnergyEnable" xml:space="preserve"><value>Boştaki modelleri kaldır</value></data>
+  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>Aşağıdaki boşta kalma süresi ve zamanlamalar geçerlidir. Kendi süresi olan modeller bu kapalıyken de o süreden sonra kaldırılır.</value></data>
+  <data name="AiRtSchedules" xml:space="preserve"><value>Zamanlamalar</value></data>
+  <data name="AiRtNoSchedules" xml:space="preserve"><value>Zamanlama yok. Boştaki modelleri belirli saatlerde, örneğin her gece kaldırmak için bir tane ekleyin.</value></data>
+  <data name="AiRtFrom" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="AiRtTo" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="AiRtMinIdle" xml:space="preserve"><value>En az boşta</value></data>
+  <data name="AiRtDays" xml:space="preserve"><value>Haftanın günleri</value></data>
+  <data name="AiRtScheduleEnabled" xml:space="preserve"><value>Etkin</value></data>
+  <data name="AiRtAddNightly" xml:space="preserve"><value>Geceleri 20:00–06:00 ekle</value></data>
+  <data name="AiRtAddWeekend" xml:space="preserve"><value>Hafta sonlarını ekle</value></data>
+  <data name="AiRtNightly" xml:space="preserve"><value>Her gece</value></data>
+  <data name="AiRtWeekend" xml:space="preserve"><value>Hafta sonları</value></data>
+  <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: boştaki modeller {3} dk sonra kaldırılır.</value></data>
+  <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>En az bir gün seçin ve saatleri HH:mm olarak girin.</value></data>
+  <data name="AiRtPerModel" xml:space="preserve"><value>Model başına</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Boş değerler yukarıdaki varsayılanları kullanır. Bellek, modelin paralel sohbetleriyle neye ihtiyaç duyduğunu gösterir.</value></data>
+  <data name="AiRtPerModelNone" xml:space="preserve"><value>Henüz kurulmuş veya etkinleştirilmiş model yok.</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>{1} paralel sohbetle ≈ {0}, sohbet başına {2}</value></data>
+  <data name="AiRtParallel" xml:space="preserve"><value>Paralel sohbetler</value></data>
+  <data name="AiRtModelAutoLoad" xml:space="preserve"><value>Otomatik yükle</value></data>
+  <data name="AiRtDefaultOn" xml:space="preserve"><value>Varsayılan (açık)</value></data>
+  <data name="AiRtDefaultOff" xml:space="preserve"><value>Varsayılan (kapalı)</value></data>
+  <data name="AiRtOn" xml:space="preserve"><value>Açık</value></data>
+  <data name="AiRtOff" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="AiRtModelIdle" xml:space="preserve"><value>Kendi boşta kalma süresi</value></data>
+  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>Asla kaldırma</value></data>
+  <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>Zamanlamalarla kaldırılmaz</value></data>
+  <data name="ChatIssueSwitch" xml:space="preserve"><value>Şimdi kullanabileceğiniz modeller</value></data>
+  <data name="ChatIssueUse" xml:space="preserve"><value>{0} kullan</value></data>
+  <data name="ChatIssueNoAlternative" xml:space="preserve"><value>Şu anda başka bir model yok. Daha sonra yeniden deneyin.</value></data>
+  <data name="ChatIssueOpenModels" xml:space="preserve"><value>Yerel yapay zekâ modellerini aç</value></data>
+  <data name="ChatIssueNotLoadedTitle" xml:space="preserve"><value>Bu model yüklü değil</value></data>
+  <data name="ChatIssueNoRoomTitle" xml:space="preserve"><value>Bu model için yeterli bellek yok</value></data>
+  <data name="ChatIssueLoadFailedTitle" xml:space="preserve"><value>Model yüklenemedi</value></data>
+  <data name="ChatIssueNotLoadedAdmin" xml:space="preserve"><value>Bu model için otomatik yükleme kapalı. Modeli Yerel yapay zekâ modelleri altında yükleyin veya başka bir modele geçin.</value></data>
+  <data name="ChatIssueNotLoaded" xml:space="preserve"><value>Bu model yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun veya başka bir modele geçin.</value></data>
+  <data name="ChatIssueNoRoom" xml:space="preserve"><value>Yüklü modeller, modeller için ayrılan belleği kullanıyor. Yüklü bir modele geçin veya biri boşaldığında yeniden deneyin.</value></data>
+  <data name="ChatIssueLoadFailedAdmin" xml:space="preserve"><value>Neden yukarıda ve Yerel yapay zekâ modelleri altındaki model olaylarında gösterilir. Devam etmek için başka bir modele geçin.</value></data>
+  <data name="ChatIssueLoadFailed" xml:space="preserve"><value>Neden yukarıda gösterilir. Devam etmek için başka bir modele geçin veya yöneticinize başvurun.</value></data>
+  <data name="AiRtEjectAll" xml:space="preserve"><value>Tümünü çıkar</value></data>
+  <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Çalışan yanıtlar durdurulsun mu?</value></data>
+  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} şu anda yanıt veriyor. Çalışan yanıtları, bir yöneticinin modeli kaldırdığını belirten bir iletiyle hemen durur.</value></data>
+  <data name="AiRtEjected" xml:space="preserve"><value>{0} kaldırıldı.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0}, çalışan {1} yanıtı bitince kaldırılır.</value></data>
+  <data name="AiRtReloaded" xml:space="preserve"><value>{0} yeniden yüklendi.</value></data>
+  <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>Model yükleniyor …</value></data>
+  <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>'{0}' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</value></data>
+  <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>'{0}' modelini yüklemek için yeterli bellek yok: yaklaşık {1} gerekiyor, ancak modeller için bellek bütçesinin yalnızca {2} kadarı boş. Başka bir model seçin veya daha sonra yeniden deneyin.</value></data>
+  <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>'{0}' modeli şu anda yüklenemiyor: {1} model yüklü (sınır) ve hiçbiri boşta değil. Başka bir model seçin veya daha sonra yeniden deneyin.</value></data>
+  <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>'{0}' modeli yüklenemedi: {1}</value></data>
+  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>Bir yönetici bu yanıt sırasında '{0}' modelini kaldırdı.</value></data>
+  <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>'{0}' modeli yüklü değil.</value></data>
+  <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Bir zamanlama 1-60 karakterlik bir ad, en az bir gün, HH:mm biçiminde saatler ve 0-1440 dakikalık bir en az boşta kalma süresi gerektirir.</value></data>
+  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>'{0}' modeli {3} tokenlik bir bağlamda {2} paralel sohbetle yaklaşık {1} gerektiriyor, ancak modeller için bellek bütçesi {4}. Paralel sohbetlerini veya bağlam uzunluğunu azaltın.</value></data>
 </root>

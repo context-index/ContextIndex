@@ -3647,4 +3647,153 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Die GPU-Beschleunigung (Vulkan) funktioniert unter Windows und Linux auf x64-Computern mit aktuellem Grafiktreiber. Unter macOS, auf ARM-Geräten und im Container-Image laufen die Modelle auf der CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Auf diesem System gibt es keine GPU-Beschleunigung: Die Modelle laufen auf der CPU. Verfügbar ist sie unter Windows und Linux auf x64-Computern.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Mit der PayPal-App auf dem Handy scannen</value></data>
+  <data name="AiStateGenerating" xml:space="preserve"><value>Antwortet</value></data>
+  <data name="AiStateLoading" xml:space="preserve"><value>Wird geladen</value></data>
+  <data name="AiStateReady" xml:space="preserve"><value>Geladen</value></data>
+  <data name="AiStateUnloading" xml:space="preserve"><value>Wird entladen</value></data>
+  <data name="AiStateFailed" xml:space="preserve"><value>Laden fehlgeschlagen</value></data>
+  <data name="AiStateExternal" xml:space="preserve"><value>Externer Endpunkt</value></data>
+  <data name="AiStateNotLoaded" xml:space="preserve"><value>Nicht geladen</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>belegt: {0} Chat(s)</value></data>
+  <data name="AiIdle" xml:space="preserve"><value>untätig</value></data>
+  <data name="AiWaitingCount" xml:space="preserve"><value>{0} wartend</value></data>
+  <data name="AiStateTitle" xml:space="preserve"><value>{0}: {1} von {2} parallelen Chats laufen, {3} warten</value></data>
+  <data name="AiRtTitle" xml:space="preserve"><value>Geladene Modelle</value></data>
+  <data name="AiRtUpdated" xml:space="preserve"><value>Live · aktualisiert {0}</value></data>
+  <data name="AiRtGenerations" xml:space="preserve"><value>Antworten (alle Modelle)</value></data>
+  <data name="AiRtOfValue" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="AiRtNoneWaiting" xml:space="preserve"><value>niemand wartet</value></data>
+  <data name="AiRtLoadedModels" xml:space="preserve"><value>Geladene Modelle</value></data>
+  <data name="AiRtAutoLoadOn" xml:space="preserve"><value>Modelle werden bei Bedarf automatisch geladen</value></data>
+  <data name="AiRtAutoLoadOff" xml:space="preserve"><value>Automatisches Laden ist aus</value></data>
+  <data name="AiRtMemory" xml:space="preserve"><value>Speicher für Modelle</value></data>
+  <data name="AiRtMemoryValue" xml:space="preserve"><value>{0} reserviert von {1}</value></data>
+  <data name="AiRtMemoryOf" xml:space="preserve"><value>Budget von {0} Speicher</value></data>
+  <data name="AiRtEnergy" xml:space="preserve"><value>Energiesparen</value></data>
+  <data name="AiRtEnergyOff" xml:space="preserve"><value>Aus: Modelle bleiben geladen, bis du sie entlädst</value></data>
+  <data name="AiRtEnergyOn" xml:space="preserve"><value>An: untätige Modelle werden nach {0} Min. entladen</value></data>
+  <data name="AiRtScheduleActive" xml:space="preserve"><value>Zeitplan {0} ist aktiv bis {1}</value></data>
+  <data name="AiRtScheduleNext" xml:space="preserve"><value>Nächster Zeitplan: {0} um {1}</value></data>
+  <data name="AiRtTimeZone" xml:space="preserve"><value>Zeitzone des Servers: {0} ({1})</value></data>
+  <data name="AiRtSystem" xml:space="preserve"><value>Last der Maschine</value></data>
+  <data name="AiRtProcessCpu" xml:space="preserve"><value>ContextIndex-CPU {0}</value></data>
+  <data name="AiRtSystemCpu" xml:space="preserve"><value>System-CPU {0}</value></data>
+  <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
+  <data name="AiRtSystemHint" xml:space="preserve"><value>Summen dieser Maschine: Alle Modelle laufen im ContextIndex-Prozess, darum lassen sich CPU und GPU keinem einzelnen Modell zuordnen.</value></data>
+  <data name="AiRtEmptyAuto" xml:space="preserve"><value>Kein Modell ist geladen. Ein Modell wird für die erste Frage, die es braucht, automatisch geladen.</value></data>
+  <data name="AiRtEmptyManual" xml:space="preserve"><value>Kein Modell ist geladen. Automatisches Laden ist aus: Lade ein Modell hier oder im Katalog.</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>Wird nach {0} laufenden Antwort(en) entladen</value></data>
+  <data name="AiRtReloadPending" xml:space="preserve"><value>Neu laden ausstehend</value></data>
+  <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Es wurde mit anderen Einstellungen geladen (Kontext, GPU oder parallele Chats) und wird neu geladen, sobald es untätig ist und wieder gebraucht wird.</value></data>
+  <data name="AiRtChats" xml:space="preserve"><value>Chats</value></data>
+  <data name="AiRtChatsValue" xml:space="preserve"><value>{0} von {1} laufen · {2} warten</value></data>
+  <data name="AiRtDevice" xml:space="preserve"><value>Gerät</value></data>
+  <data name="AiRtLayers" xml:space="preserve"><value>{0}/{1} Schichten</value></data>
+  <data name="AiRtRamVram" xml:space="preserve"><value>Speicher</value></data>
+  <data name="AiRtRamValue" xml:space="preserve"><value>RAM ≈ {0}</value></data>
+  <data name="AiRtVramMeasured" xml:space="preserve"><value>VRAM {0} (gemessen)</value></data>
+  <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
+  <data name="AiRtPerChat" xml:space="preserve"><value>Pro parallelem Chat</value></data>
+  <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} bei {1} Tokens</value></data>
+  <data name="AiRtSpeed" xml:space="preserve"><value>Tokens pro Sekunde</value></data>
+  <data name="AiRtSpeedValue" xml:space="preserve"><value>jetzt {0} · zuletzt {1}</value></data>
+  <data name="AiRtUptime" xml:space="preserve"><value>Geladen seit</value></data>
+  <data name="AiRtIdleFor" xml:space="preserve"><value>untätig {0}</value></data>
+  <data name="AiRtUnload" xml:space="preserve"><value>Energiesparen</value></data>
+  <data name="AiRtEvents" xml:space="preserve"><value>Letzte Ereignisse ({0})</value></data>
+  <data name="AiRtNoEvents" xml:space="preserve"><value>Noch keine Ereignisse.</value></data>
+  <data name="AiRtEjectWait" xml:space="preserve"><value>Entladen, wenn fertig</value></data>
+  <data name="AiRtEjectWaitHint" xml:space="preserve"><value>Wartet auf die laufenden Antworten; neue Fragen warten und laden das Modell wieder, wenn automatisches Laden es erlaubt.</value></data>
+  <data name="AiRtEjectNow" xml:space="preserve"><value>Stoppen und entladen</value></data>
+  <data name="AiRtEject" xml:space="preserve"><value>Entladen</value></data>
+  <data name="AiRtReload" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="AiRtLoad" xml:space="preserve"><value>Laden</value></data>
+  <data name="AiRtNeverUnload" xml:space="preserve"><value>Wird nie automatisch entladen</value></data>
+  <data name="AiRtUnloadIn" xml:space="preserve"><value>Wird in {0} entladen, wenn untätig (nach {1} Min.)</value></data>
+  <data name="AiRtUnloadAfterIdle" xml:space="preserve"><value>Wird nach {0} Min. Untätigkeit entladen</value></data>
+  <data name="AiRtUnloadManual" xml:space="preserve"><value>Nur beim Entladen von Hand</value></data>
+  <data name="AiRtUnloadSchedulesOnly" xml:space="preserve"><value>Nur durch die Zeitpläne</value></data>
+  <data name="AiRtSystemActor" xml:space="preserve"><value>ContextIndex</value></data>
+  <data name="AiEvtLoaded" xml:space="preserve"><value>Geladen von {0}</value></data>
+  <data name="AiEvtAutoLoaded" xml:space="preserve"><value>Automatisch für eine Frage geladen</value></data>
+  <data name="AiEvtReloaded" xml:space="preserve"><value>Neu geladen ({0})</value></data>
+  <data name="AiEvtLoadFailed" xml:space="preserve"><value>Laden fehlgeschlagen</value></data>
+  <data name="AiEvtEjectRequested" xml:space="preserve"><value>{0} hat das Entladen verlangt: wartet auf die laufenden Antworten</value></data>
+  <data name="AiEvtEjected" xml:space="preserve"><value>Entladen von {0}</value></data>
+  <data name="AiEvtEjectedForced" xml:space="preserve"><value>Entladen von {0}; die laufenden Antworten wurden gestoppt</value></data>
+  <data name="AiEvtUnloadedIdle" xml:space="preserve"><value>Nach {0} Min. ohne Nutzung entladen (Energiesparen)</value></data>
+  <data name="AiEvtUnloadedSchedule" xml:space="preserve"><value>Durch den Zeitplan {0} entladen</value></data>
+  <data name="AiEvtUnloadedForRoom" xml:space="preserve"><value>Entladen, um Platz für {0} zu schaffen</value></data>
+  <data name="AiEvtRefused" xml:space="preserve"><value>Eine Frage konnte nicht beantwortet werden</value></data>
+  <data name="AiRtSettings" xml:space="preserve"><value>Modell-Laufzeit</value></data>
+  <data name="AiRtSettingsHint" xml:space="preserve"><value>Wie viele Antworten gleichzeitig laufen und wie viele Modelle geladen bleiben. Jeder parallele Chat eines Modells braucht einen eigenen Key/Value-Cache für die Kontextlänge: Mehr parallele Chats beantworten mehr Personen gleichzeitig, brauchen aber mehr Speicher.</value></data>
+  <data name="AiMaxConcurrentHint" xml:space="preserve"><value>Alle Modelle zusammen.</value></data>
+  <data name="AiMaxQueueHint" xml:space="preserve"><value>Pro Modell; weitere Fragen werden als besetzt abgelehnt.</value></data>
+  <data name="AiRtDefaultParallel" xml:space="preserve"><value>Parallele Chats pro Modell</value></data>
+  <data name="AiRtDefaultParallelHint" xml:space="preserve"><value>Jeder parallele Chat braucht einen eigenen Cache für die Kontextlänge.</value></data>
+  <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>Jeder weitere parallele Chat braucht etwa {0} mehr Speicher bei {1} Tokens (Standardmodell).</value></data>
+  <data name="AiRtMaxLoaded" xml:space="preserve"><value>Höchstens geladene Modelle</value></data>
+  <data name="AiRtBudget" xml:space="preserve"><value>Speicherbudget für Modelle</value></data>
+  <data name="AiRtBudgetHint" xml:space="preserve"><value>{0} von {1}: Geladene Modelle reservieren darin ihren geschätzten Speicher.</value></data>
+  <data name="AiRtAutoLoad" xml:space="preserve"><value>Modelle bei Bedarf automatisch laden</value></data>
+  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Ein nicht geladenes Modell wird für die Frage geladen, die es braucht. Aus: Die Personen erhalten den Hinweis, sich an die Administration zu wenden.</value></data>
+  <data name="AiRtMakeRoom" xml:space="preserve"><value>Untätige Modelle entladen, um Platz zu schaffen</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Passt ein weiteres Modell nicht, wird das am längsten nicht genutzte untätige Modell entladen. Ein Modell, das antwortet oder wartende Fragen hat, wird nie entladen.</value></data>
+  <data name="AiRtEnergySettings" xml:space="preserve"><value>Energiesparen</value></data>
+  <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Untätige Modelle werden entladen, um Speicher und Strom zu sparen; ein Modell, das antwortet, wird nie entladen. Zeitpläne verwenden die Zeitzone des Servers: {0}.</value></data>
+  <data name="AiRtEnergyEnable" xml:space="preserve"><value>Untätige Modelle entladen</value></data>
+  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>Die Leerlaufzeit unten und die Zeitpläne gelten. Modelle mit eigener Leerlaufzeit werden auch dann danach entladen, wenn dies aus ist.</value></data>
+  <data name="AiRtSchedules" xml:space="preserve"><value>Zeitpläne</value></data>
+  <data name="AiRtNoSchedules" xml:space="preserve"><value>Kein Zeitplan. Füge einen hinzu, um untätige Modelle zu bestimmten Zeiten zu entladen, zum Beispiel jede Nacht.</value></data>
+  <data name="AiRtFrom" xml:space="preserve"><value>Von</value></data>
+  <data name="AiRtTo" xml:space="preserve"><value>Bis</value></data>
+  <data name="AiRtMinIdle" xml:space="preserve"><value>Mindestens untätig</value></data>
+  <data name="AiRtDays" xml:space="preserve"><value>Wochentage</value></data>
+  <data name="AiRtScheduleEnabled" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="AiRtAddNightly" xml:space="preserve"><value>Nachts 20:00–06:00 hinzufügen</value></data>
+  <data name="AiRtAddWeekend" xml:space="preserve"><value>Wochenende hinzufügen</value></data>
+  <data name="AiRtNightly" xml:space="preserve"><value>Nachts</value></data>
+  <data name="AiRtWeekend" xml:space="preserve"><value>Wochenende</value></data>
+  <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: untätige Modelle werden nach {3} Min. entladen.</value></data>
+  <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Wähle mindestens einen Wochentag und gib die Zeiten als HH:mm ein.</value></data>
+  <data name="AiRtPerModel" xml:space="preserve"><value>Pro Modell</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Leere Werte verwenden die Vorgaben oben. Der Speicher zeigt, was das Modell mit seinen parallelen Chats braucht.</value></data>
+  <data name="AiRtPerModelNone" xml:space="preserve"><value>Noch kein Modell ist installiert oder aktiviert.</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} mit {1} parallelen Chat(s), {2} pro Chat</value></data>
+  <data name="AiRtParallel" xml:space="preserve"><value>Parallele Chats</value></data>
+  <data name="AiRtModelAutoLoad" xml:space="preserve"><value>Automatisch laden</value></data>
+  <data name="AiRtDefaultOn" xml:space="preserve"><value>Vorgabe (an)</value></data>
+  <data name="AiRtDefaultOff" xml:space="preserve"><value>Vorgabe (aus)</value></data>
+  <data name="AiRtOn" xml:space="preserve"><value>An</value></data>
+  <data name="AiRtOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="AiRtModelIdle" xml:space="preserve"><value>Eigene Leerlaufzeit</value></data>
+  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>Nie entladen</value></data>
+  <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>Nicht durch Zeitpläne entladen</value></data>
+  <data name="ChatIssueSwitch" xml:space="preserve"><value>Modelle, die du jetzt verwenden kannst</value></data>
+  <data name="ChatIssueUse" xml:space="preserve"><value>{0} verwenden</value></data>
+  <data name="ChatIssueNoAlternative" xml:space="preserve"><value>Gerade ist kein anderes Modell verfügbar. Versuch es später nochmals.</value></data>
+  <data name="ChatIssueOpenModels" xml:space="preserve"><value>Lokale KI-Modelle öffnen</value></data>
+  <data name="ChatIssueNotLoadedTitle" xml:space="preserve"><value>Dieses Modell ist nicht geladen</value></data>
+  <data name="ChatIssueNoRoomTitle" xml:space="preserve"><value>Nicht genug Speicher für dieses Modell</value></data>
+  <data name="ChatIssueLoadFailedTitle" xml:space="preserve"><value>Das Modell konnte nicht geladen werden</value></data>
+  <data name="ChatIssueNotLoadedAdmin" xml:space="preserve"><value>Automatisches Laden ist für dieses Modell aus. Lade es unter Lokale KI-Modelle oder wechsle zu einem anderen Modell.</value></data>
+  <data name="ChatIssueNotLoaded" xml:space="preserve"><value>Dieses Modell ist nicht geladen und automatisches Laden ist aus. Wende dich bitte an deine Administration oder wechsle zu einem anderen Modell.</value></data>
+  <data name="ChatIssueNoRoom" xml:space="preserve"><value>Die geladenen Modelle belegen den Speicher für Modelle. Wechsle zu einem geladenen Modell oder versuch es nochmals, wenn eines frei ist.</value></data>
+  <data name="ChatIssueLoadFailedAdmin" xml:space="preserve"><value>Der Grund steht oben und in den Ereignissen des Modells unter Lokale KI-Modelle. Wechsle zu einem anderen Modell, um weiterzumachen.</value></data>
+  <data name="ChatIssueLoadFailed" xml:space="preserve"><value>Der Grund steht oben. Wechsle zu einem anderen Modell, um weiterzumachen, oder wende dich an deine Administration.</value></data>
+  <data name="AiRtEjectAll" xml:space="preserve"><value>Alle entladen</value></data>
+  <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Laufende Antworten stoppen?</value></data>
+  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} antwortet gerade. Die laufenden Antworten stoppen jetzt mit dem Hinweis, dass die Administration das Modell entladen hat.</value></data>
+  <data name="AiRtEjected" xml:space="preserve"><value>{0} wurde entladen.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0} wird entladen, wenn die {1} laufenden Antwort(en) fertig sind.</value></data>
+  <data name="AiRtReloaded" xml:space="preserve"><value>{0} wurde neu geladen.</value></data>
+  <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>Das Modell wird geladen …</value></data>
+  <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>Das Modell '{0}' ist nicht geladen und automatisches Laden ist aus. Wende dich bitte an deine Administration.</value></data>
+  <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>Für das Modell '{0}' reicht der Speicher nicht: Es braucht etwa {1}, frei sind aber nur {2} des Speicherbudgets für Modelle. Wähle ein anderes Modell oder versuch es später nochmals.</value></data>
+  <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>Das Modell '{0}' kann gerade nicht geladen werden: {1} Modelle sind geladen (die Grenze) und keines ist untätig. Wähle ein anderes Modell oder versuch es später nochmals.</value></data>
+  <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>Das Modell '{0}' konnte nicht geladen werden: {1}</value></data>
+  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>Die Administration hat das Modell '{0}' während dieser Antwort entladen.</value></data>
+  <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>Das Modell '{0}' ist nicht geladen.</value></data>
+  <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Ein Zeitplan braucht einen Namen mit 1-60 Zeichen, mindestens einen Wochentag, Zeiten als HH:mm und eine Mindest-Leerlaufzeit von 0-1440 Minuten.</value></data>
+  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>Das Modell '{0}' braucht etwa {1} mit {2} parallelen Chat(s) bei einem Kontext von {3} Tokens, das Speicherbudget für Modelle beträgt aber {4}. Verringere seine parallelen Chats oder die Kontextlänge.</value></data>
 </root>

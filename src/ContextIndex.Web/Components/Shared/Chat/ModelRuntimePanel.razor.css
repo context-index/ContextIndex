@@ -1,0 +1,66 @@
+.ci-rt { display: flex; flex-direction: column; gap: var(--ci-space-3, 12px); min-width: 0; }
+.ci-rt-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.ci-rt-title { margin: 0; font-size: var(--ci-text-md); color: var(--ci-text-strong); }
+
+/* Totals: compact tiles that wrap; the memory, energy and system tiles take two columns where there is room. */
+.ci-rt-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; }
+.ci-rt-total {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 12px;
+    background: var(--ci-surface-2); border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md);
+}
+.ci-rt-total-wide { grid-column: span 2; }
+.ci-rt-total strong { font-size: var(--ci-text-md); color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-rt-label { font-size: var(--ci-text-xs); color: var(--ci-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ci-rt-system { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--ci-text-sm); color: var(--ci-text-strong); }
+.ci-rt-empty { margin: 0; padding: 12px; border: 1px dashed var(--ci-border-strong); border-radius: var(--ci-radius-md); }
+
+/* One card per model; the start edge shows the state's color (the chip names it: never color alone). */
+.ci-rt-models { list-style: none; margin: 0; padding: 0; display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
+.ci-rt-card {
+    display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px;
+    background: var(--ci-surface); border: 1px solid var(--ci-border); border-inline-start: 4px solid var(--ci-border-strong);
+    border-radius: var(--ci-radius-md);
+}
+.ci-rt-card-generating { border-inline-start-color: var(--ci-info); }
+.ci-rt-card-ready { border-inline-start-color: var(--ci-success); }
+.ci-rt-card-loading { border-inline-start-color: var(--ci-info); border-inline-start-style: dashed; }
+.ci-rt-card-unloading { border-inline-start-color: var(--ci-warning); }
+.ci-rt-card-failed { border-inline-start-color: var(--ci-error); }
+.ci-rt-card-not-loaded { background: var(--ci-surface-2); }
+.ci-rt-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+.ci-rt-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-rt-model-name { margin: 0; font-size: var(--ci-text-md); color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-rt-badges { gap: 6px; }
+
+/* Parallel chats as slots: filled while a chat streams, "+n" waiting. */
+.ci-rt-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ci-rt-slot { width: 18px; height: 8px; border-radius: var(--ci-radius-pill); background: var(--ci-surface-3); border: 1px solid var(--ci-border-strong); }
+.ci-rt-slot-on { background: var(--ci-info); border-color: var(--ci-info); }
+.ci-rt-queue { font-size: var(--ci-text-xs); font-weight: 600; color: var(--ci-warning-text); margin-inline-start: 4px; }
+
+.ci-rt-metrics { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 6px 14px; }
+.ci-rt-metrics > div { min-width: 0; }
+.ci-rt-metrics dt { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-rt-metrics dd { margin: 0; font-size: var(--ci-text-sm); color: var(--ci-text); overflow-wrap: anywhere; }
+
+.ci-rt-log summary { cursor: pointer; font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-strong); }
+.ci-rt-events { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+.ci-rt-event {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding-inline-start: 8px;
+    border-inline-start: 2px solid var(--ci-border-strong); font-size: var(--ci-text-sm);
+}
+.ci-rt-event-success { border-inline-start-color: var(--ci-success); }
+.ci-rt-event-warning { border-inline-start-color: var(--ci-warning); }
+.ci-rt-event-error { border-inline-start-color: var(--ci-error); }
+.ci-rt-event-text { color: var(--ci-text); }
+.ci-rt-event-detail { grid-column: 2; color: var(--ci-text-muted); overflow-wrap: anywhere; }
+.ci-rt-actions { gap: 6px; }
+
+@media (max-width: 719.98px) {
+    .ci-rt-total-wide { grid-column: auto; }
+    .ci-rt-card { padding: 10px 12px; }
+}
+
+/* Numbers in running text: aligned digits, but the text's own alignment and direction (Arabic reads them in its sentence). */
+.ci-rt-num { font-variant-numeric: tabular-nums; }
+.ci-rt-reason { color: var(--ci-text-muted); }

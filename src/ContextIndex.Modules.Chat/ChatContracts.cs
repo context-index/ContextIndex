@@ -284,6 +284,8 @@ public sealed record ChatModelOption
     public bool ReasoningSwitch { get; init; }
     /// <summary>The model can call the read-only project tools itself (function calling); other models get the project data looked up beforehand.</summary>
     public bool Tools { get; init; }
+    /// <summary>Loaded, loading or not, and its current load (null: the runtime has not seen the model yet, i.e. not loaded).</summary>
+    public Runtime.ModelLoadState? Load { get; init; }
 }
 
 /// <summary>What the chat page needs to know before the first question.</summary>
@@ -339,6 +341,8 @@ public static class ChatStreamEventTypes
     /// <summary>The model is reasoning; <see cref="ChatStreamEvent.Text"/> carries the thinking text when the conversation shows it.</summary>
     public const string Reasoning = "reasoning";
     public const string Queued = "queued";
+    /// <summary>The model is loaded for this question (it was not loaded and automatic loading is on).</summary>
+    public const string Loading = "loading";
     public const string Generating = "generating";
     public const string Token = "token";
     /// <summary>
@@ -373,8 +377,13 @@ public sealed record ChatStreamEvent
     /// <summary>The stored question (<see cref="ChatStreamEventTypes.Started"/>) or answer (<see cref="ChatStreamEventTypes.Done"/>).</summary>
     public ChatMessageView? Message { get; init; }
     public string? Error { get; init; }
-    /// <summary>Machine-readable error code (busy, model-unavailable, disabled, timeout, failed).</summary>
+    /// <summary>
+    /// Machine-readable error code (busy, model-unavailable, model-not-loaded, model-no-room, model-load-failed, model-ejected, disabled, timeout,
+    /// failed).
+    /// </summary>
     public string? Code { get; init; }
+    /// <summary>Models the user can switch to when the chosen one cannot answer now (model-not-loaded, model-no-room, model-load-failed).</summary>
+    public IReadOnlyList<Runtime.ChatModelAlternative>? Alternatives { get; init; }
     /// <summary>The access request (<see cref="ChatStreamEventTypes.ConsentRequired"/>): reason, projects that would be in scope and what would be read.</summary>
     public ChatConsent? Consent { get; init; }
 

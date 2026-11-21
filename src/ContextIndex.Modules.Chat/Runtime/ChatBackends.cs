@@ -80,8 +80,9 @@ public sealed record ModelAvailability(bool Available, string? Message = null)
 public sealed record BackendStatus
 {
     public required string Provider { get; init; }
-    /// <summary>Model currently held in memory (local backend).</summary>
+    /// <summary>Model loaded last (local backend); <see cref="LoadedModels"/> lists all models held in memory.</summary>
     public string? LoadedModel { get; init; }
+    public IReadOnlyList<string> LoadedModels { get; init; } = [];
     public DateTimeOffset? LoadedAt { get; init; }
     public DateTimeOffset? LastUsedAt { get; init; }
     public int? ContextLength { get; init; }
@@ -115,7 +116,8 @@ public interface IAcceleratedBackend
 
 /// <summary>
 /// A model provider: the built-in local GGUF runtime (llama.cpp), an optional Ollama or OpenAI-compatible endpoint, or a test
-/// provider. Backends are only called through <see cref="ChatModelRuntime"/>, which bounds concurrency and queueing for all of them.
+/// provider. Backends are only called through <see cref="ChatModelRuntime"/>, which bounds concurrency and queueing for all of them (and, for
+/// backends that hold models in memory, <see cref="IResidentModelBackend"/>, decides when they are loaded and unloaded).
 /// </summary>
 public interface IChatBackend
 {

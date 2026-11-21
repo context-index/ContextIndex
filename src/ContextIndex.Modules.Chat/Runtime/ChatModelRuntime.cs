@@ -1,26 +1,69 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Chat.Runtime;
 
-/// <summary>Load of the shared runtime.</summary>
+/// <summary>Load of the shared runtime: generations holding a slot (all models), waiting questions, the server-wide limit and the queue per model.</summary>
 public sealed record RuntimeLoad(int Active, int Waiting, int MaxConcurrent, int MaxQueue);
 
 /// <summary>
-/// The one shared model runtime of the process. All conversations of all users go through it: at most
-/// <see cref="ChatSettings.MaxConcurrentGenerations"/> generations run at the same time, at most <see cref="ChatSettings.MaxQueueLength"/>
-/// further questions wait (in arrival order), everything beyond is rejected as busy. Every generation has a timeout and stops promptly
-/// when its caller cancels. Backends hold model memory once (no model instance per conversation).
+/// The one shared model runtime of the process. Every generation of every user goes through it, and it keeps the state of each model
+/// separately:
+/// <list type="bullet">
+/// <item><b>Slots.</b> A model runs at most <see cref="ChatRuntimeSettings.ParallelChats"/> generations at the same time, the server at most
+/// <see cref="ChatSettings.MaxConcurrentGenerations"/> (all models). Further questions wait in the model's queue (at most
+/// <see cref="ChatSettings.MaxQueueLength"/>, in arrival order across models); beyond it they are rejected as busy.</item>
+/// <item><b>Residency</b> (<see cref="IResidentModelBackend"/>). Local models are loaded per model - several at once, within
+/// <see cref="ChatRuntimeSettings.MaxLoadedModels"/> and the memory budget - automatically for the question that needs them when
+/// <see cref="ChatRuntimeSettings.AutoLoadAllowed"/>. Without room the least recently used idle model is unloaded when
+/// <see cref="ChatRuntimeSettings.UnloadIdleForRoom"/> allows it; a model that generates or has waiting questions never is.</item>
+/// <item><b>Lifecycle per model.</b> Loading, reloading and unloading a model hold that model's own lock; a model is never unloaded while
+/// one of its generations streams. An administrator's eject waits for the running answers (new questions wait) or, forced, stops them
+/// with a clear message.</item>
+/// <item><b>Energy saving</b> (<see cref="RunMaintenanceAsync"/>): idle models are unloaded after their idle timeout or inside a schedule's
+/// window (server time zone), never while they generate.</item>
+/// </list>
+/// Every load, unload and failure is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>), the application log
+/// and the audit log. Every generation has a timeout and stops promptly when its caller cancels.
 /// </summary>
-public sealed class ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger)
+public sealed class ChatModelRuntime
 {
-    private readonly IReadOnlyList<IChatBackend> backends = backends.ToList();
+    public const int MaxEventsPerModel = 40;
+    /// <summary>Models without activity drop out of the status after this time.</summary>
+    public static readonly TimeSpan EventRetention = TimeSpan.FromHours(24);
+
+    private readonly IReadOnlyList<IChatBackend> backends;
+    private readonly ILogger<ChatModelRuntime> logger;
+    private readonly TimeProvider time;
+    private readonly IServiceScopeFactory? scopes;
     private readonly Lock sync = new();
-    private Gate gate = new(1);
-    private int waiting;
+    private readonly Dictionary<string, ModelState> models = new(StringComparer.Ordinal);
+    private ChatSettings settings = new();
+    private long sequence;
+    private int admitted;
+    private int maxConcurrent = new ChatSettings().MaxConcurrentGenerations;
+    private int maxQueue = new ChatSettings().MaxQueueLength;
+
+    public ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger, TimeProvider? time = null, IServiceScopeFactory? scopes = null)
+    {
+        this.backends = backends.ToList();
+        this.logger = logger;
+        this.time = time ?? TimeProvider.System;
+        this.scopes = scopes;
+    }
+
+    /// <summary>Raised (outside of any lock) when a model's state, slots or queue change.</summary>
+    public event Action? Changed;
 
     public IReadOnlyList<IChatBackend> Backends => backends;
+
+    public TimeProvider Time => time;
 
     public IChatBackend? FindBackend(string provider) =>
         backends.FirstOrDefault(b => string.Equals(b.Provider, provider, StringComparison.Ordinal));
@@ -29,57 +72,70 @@ public sealed class ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger
     {
         get
         {
-            lock (sync) return new RuntimeLoad(gate.Active, waiting, gate.Capacity, lastQueueLimit);
+            lock (sync) return new RuntimeLoad(admitted, models.Values.Sum(m => m.Queue.Count), maxConcurrent, maxQueue);
         }
     }
 
-    private int lastQueueLimit = 8;
+    /// <summary>Takes over changed settings (limits apply at once: waiting questions may start).</summary>
+    public void Apply(ChatSettings next)
+    {
+        lock (sync) ApplyLocked(next);
+        Notify();
+    }
+
+    private void ApplyLocked(ChatSettings next)
+    {
+        settings = next;
+        maxConcurrent = Math.Max(1, next.MaxConcurrentGenerations);
+        maxQueue = Math.Max(0, next.MaxQueueLength);
+        foreach (var model in models.Values) model.MaxParallel = next.Runtime.ParallelChats(model.Key);
+        DispatchLocked();
+    }
+
+    // ------------------------------------------------------------------ generations
 
     /// <summary>
-    /// Waits for a free slot (reporting the queue position through <paramref name="onQueued"/>), then streams the backend's tokens.
+    /// Waits for a free slot (reporting the queue position through <paramref name="onQueued"/>), loads the model when needed, then streams the
+    /// backend's tokens.
     /// </summary>
-    /// <exception cref="ChatBusyException">The queue is full.</exception>
+    public IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, Func<int, Task>? onQueued, CancellationToken cancellationToken) =>
+        GenerateAsync(request, stats, new GenerationProgress(onQueued), cancellationToken);
+
+    /// <summary>Waits for a slot of the model and of the server, loads the model when needed (and allowed), then streams the backend's tokens.</summary>
+    /// <exception cref="ChatBusyException">The model's queue is full.</exception>
     /// <exception cref="ChatTimeoutException">The generation took longer than the configured timeout.</exception>
     /// <exception cref="ChatModelUnavailableException">No backend handles the model.</exception>
-    public async IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, Func<int, Task>? onQueued,
+    /// <exception cref="ChatModelNotLoadedException">The model is not loaded and automatic loading is off.</exception>
+    /// <exception cref="ChatModelNoRoomException">The model does not fit next to the loaded ones.</exception>
+    /// <exception cref="ChatModelLoadFailedException">Loading the model failed.</exception>
+    /// <exception cref="ChatModelEjectedException">An administrator unloaded the model during the answer.</exception>
+    public async IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, GenerationProgress progress,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var backend = FindBackend(request.Model.Provider)
                       ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatProviderUnknown, request.Model));
-        Gate current;
-        int position;
-        lock (sync)
-        {
-            var settings = request.Settings;
-            lastQueueLimit = settings.MaxQueueLength;
-            if (gate.Capacity != settings.MaxConcurrentGenerations) gate = new Gate(settings.MaxConcurrentGenerations);
-            current = gate;
-            position = Math.Max(0, current.Active + waiting - current.Capacity + 1);
-            if (position > 0 && waiting >= settings.MaxQueueLength)
-                throw new ChatBusyException(ServiceMessages.Format(ServiceMessages.ChatBusy, waiting));
-            waiting++;
-        }
-        var entered = false;
+        var state = Admit(request, backend, out var waiter, out var position);
+        if (waiter is not null) await WaitForSlotAsync(state, waiter, position, progress, cancellationToken);
+        var streaming = false;
+        var completed = false;
+        ActiveGeneration? generation = null;
         try
         {
-            if (!current.Semaphore.Wait(0))
+            if (state.Resident is { } resident) await EnsureLoadedAsync(state, resident, request.Settings, progress, cancellationToken);
+            else
             {
-                if (onQueued is not null) await onQueued(Math.Max(1, position));
-                await current.Semaphore.WaitAsync(cancellationToken);
+                lock (sync) state.Streaming++;
             }
-            entered = true;
-        }
-        finally
-        {
+            streaming = true;
+            CancellationToken ejected;
             lock (sync)
             {
-                waiting--;
-                if (entered) current.Active++;
+                ejected = state.Eject.Token;
+                generation = new ActiveGeneration(time.GetTimestamp());
+                state.Generations.Add(generation);
             }
-        }
-        try
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            Notify();
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, ejected);
             timeout.CancelAfter(TimeSpan.FromSeconds(request.Settings.GenerationTimeoutSeconds));
             await using var tokens = backend.GenerateAsync(request, stats, timeout.Token).GetAsyncEnumerator(timeout.Token);
             while (true)
@@ -89,6 +145,10 @@ public sealed class ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger
                 {
                     next = await tokens.MoveNextAsync();
                 }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && ejected.IsCancellationRequested)
+                {
+                    throw new ChatModelEjectedException(ServiceMessages.Format(ServiceMessages.ChatModelEjected, request.Model));
+                }
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && timeout.IsCancellationRequested)
                 {
                     logger.LogWarning("Generation {Correlation} with {Model} timed out after {Seconds} s", request.CorrelationId, request.Model,
@@ -96,35 +156,825 @@ public sealed class ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger
                     throw new ChatTimeoutException(ServiceMessages.Format(ServiceMessages.ChatTimeout, request.Settings.GenerationTimeoutSeconds));
                 }
                 if (!next) break;
+                generation.Token(time.GetTimestamp());
                 yield return tokens.Current;
             }
-            // Some backends end their stream quietly when cancelled: report a stop or a timeout as such, never as a complete answer.
+            // Some backends end their stream quietly when cancelled: report a stop, an eject or a timeout as such, never as a complete answer.
+            if (ejected.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                throw new ChatModelEjectedException(ServiceMessages.Format(ServiceMessages.ChatModelEjected, request.Model));
             if (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
                 throw new ChatTimeoutException(ServiceMessages.Format(ServiceMessages.ChatTimeout, request.Settings.GenerationTimeoutSeconds));
             cancellationToken.ThrowIfCancellationRequested();
+            completed = true;
         }
         finally
         {
-            lock (sync) current.Active--;
-            current.Semaphore.Release();
+            Finish(state, streaming, generation, completed);
         }
     }
 
-    /// <summary>Unloads the models of all backends (administrator action, settings changes, model deletion).</summary>
-    public async Task UnloadAllAsync()
+    /// <summary>Takes a slot or a place in the model's queue (refuses at once when the model may not be loaded or the queue is full).</summary>
+    private ModelState Admit(GenerationRequest request, IChatBackend backend, out Waiter? waiter, out int position)
     {
-        foreach (var backend in backends)
+        lock (sync)
+        {
+            if (!ReferenceEquals(settings, request.Settings)) ApplyLocked(request.Settings);
+            var state = StateLocked(request.Model, backend);
+            if (state.Resident is not null && !state.Loaded && !state.Loading && !state.Unloading && !settings.Runtime.AutoLoadAllowed(state.Key))
+            {
+                RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = "not loaded, automatic loading is off" });
+                logger.LogInformation("A question for {Model} was refused: the model is not loaded and automatic loading is off", state.Key);
+                throw new ChatModelNotLoadedException(ServiceMessages.Format(ServiceMessages.ChatModelNotLoaded, state.Key));
+            }
+            if (state.Queue.Count == 0 && CanRunLocked(state))
+            {
+                GrantLocked(state);
+                waiter = null;
+                position = 0;
+                return state;
+            }
+            if (state.Queue.Count >= maxQueue) throw new ChatBusyException(ServiceMessages.Format(ServiceMessages.ChatBusy, state.Queue.Count));
+            waiter = new Waiter(++sequence, state);
+            waiter.Node = state.Queue.AddLast(waiter);
+            position = state.Queue.Count;
+            return state;
+        }
+    }
+
+    private async Task WaitForSlotAsync(ModelState state, Waiter waiter, int position, GenerationProgress progress, CancellationToken cancellationToken)
+    {
+        Notify();
+        try
+        {
+            if (progress.Queued is { } queued) await queued(Math.Max(1, position));
+            await waiter.Completion.Task.WaitAsync(cancellationToken);
+        }
+        catch
+        {
+            bool granted;
+            lock (sync)
+            {
+                granted = waiter.Node!.List is null;
+                if (!granted) state.Queue.Remove(waiter.Node);
+            }
+            // The slot was granted while the caller gave up: release it.
+            if (granted) Finish(state, false, null, false);
+            else Notify();
+            throw;
+        }
+    }
+
+    /// <summary>Releases the slot; completes a pending eject when the model's last answer ended.</summary>
+    private void Finish(ModelState state, bool streaming, ActiveGeneration? generation, bool completed)
+    {
+        bool completeEject;
+        lock (sync)
+        {
+            if (streaming) state.Streaming--;
+            if (generation is not null)
+            {
+                state.Generations.Remove(generation);
+                if (completed && generation.TokensPerSecond(time.GetTimestamp(), time.TimestampFrequency) is { } speed) state.LastTokensPerSecond = speed;
+            }
+            state.Admitted--;
+            admitted--;
+            state.LastUsedAt = time.GetUtcNow();
+            completeEject = state.Unloading && state.Streaming == 0 && state.Resident is not null;
+            DispatchLocked();
+        }
+        if (completeEject) _ = CompleteEjectSafeAsync(state);
+        Notify();
+    }
+
+    private bool CanRunLocked(ModelState state) => !state.Unloading && state.Admitted < state.MaxParallel && admitted < maxConcurrent;
+
+    private void GrantLocked(ModelState state)
+    {
+        state.Admitted++;
+        admitted++;
+    }
+
+    /// <summary>Starts waiting questions while slots are free: the oldest first, across models (a model at its own limit is skipped).</summary>
+    private void DispatchLocked()
+    {
+        while (admitted < maxConcurrent)
+        {
+            Waiter? next = null;
+            foreach (var model in models.Values)
+                if (model.Queue.First is { } first && CanRunLocked(model) && (next is null || first.Value.Sequence < next.Sequence)) next = first.Value;
+            if (next is null) return;
+            next.State.Queue.Remove(next.Node!);
+            GrantLocked(next.State);
+            next.Completion.TrySetResult();
+        }
+    }
+
+    private ModelState StateLocked(ChatModelRef model, IChatBackend backend)
+    {
+        var key = model.ToString();
+        if (!models.TryGetValue(key, out var state))
+        {
+            state = new ModelState(key, model, backend) { MaxParallel = settings.Runtime.ParallelChats(key), LastUsedAt = time.GetUtcNow() };
+            models[key] = state;
+        }
+        return state;
+    }
+
+    // ------------------------------------------------------------------ loading
+
+    /// <summary>The settings a load depends on (context, GPU, parallel chats): another value needs a new load.</summary>
+    internal static string LoadKey(ChatSettings settings, int slots) =>
+        string.Join('|', settings.ContextLength, settings.GpuAcceleration, settings.GpuDevice, settings.GpuLayers, slots);
+
+    private static bool TryBeginStreamingLocked(ModelState state, string key)
+    {
+        // A model loaded with other settings keeps serving while it is in use; it is loaded again when it is next idle.
+        if (!state.Loaded || state.Loading || state.Unloading || (state.LoadKey != key && state.Streaming == 0)) return false;
+        state.Streaming++;
+        return true;
+    }
+
+    /// <summary>Makes sure the model is loaded for a question that holds a slot, then counts it as streaming.</summary>
+    private async Task EnsureLoadedAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, GenerationProgress progress, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            Task? unloaded = null;
+            string key;
+            lock (sync)
+            {
+                key = LoadKey(current, state.MaxParallel);
+                if (TryBeginStreamingLocked(state, key)) return;
+                if (state.Unloading) unloaded = (state.UnloadDone ??= NewSignal()).Task;
+            }
+            if (unloaded is not null)
+            {
+                // An eject is pending: the question waits until the model is unloaded, then loads it again (if allowed).
+                await unloaded.WaitAsync(cancellationToken);
+                continue;
+            }
+            await state.Lifecycle.WaitAsync(cancellationToken);
+            try
+            {
+                bool reload;
+                lock (sync)
+                {
+                    if (TryBeginStreamingLocked(state, key)) return;
+                    if (state.Unloading) unloaded = (state.UnloadDone ??= NewSignal()).Task;
+                    reload = state.Loaded;
+                }
+                if (unloaded is not null) continue;
+                if (!reload && !current.Runtime.AutoLoadAllowed(state.Key))
+                {
+                    lock (sync)
+                        RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = "not loaded, automatic loading is off" });
+                    throw new ChatModelNotLoadedException(ServiceMessages.Format(ServiceMessages.ChatModelNotLoaded, state.Key));
+                }
+                if (progress.Loading is { } loading) await loading();
+                await LoadCoreAsync(state, resident, current, reload ? ModelRuntimeEventKinds.Reloaded : ModelRuntimeEventKinds.AutoLoaded, null, null,
+                    reload ? "settings changed" : "a question needs it", cancellationToken);
+                lock (sync) state.Streaming++;
+                return;
+            }
+            finally
+            {
+                state.Lifecycle.Release();
+            }
+        }
+    }
+
+    /// <summary>Loads (or reloads) the model; the caller holds the model's lifecycle lock. Makes room first.</summary>
+    private async Task LoadCoreAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, string kind, string? actor, string? actorId, string reason,
+        CancellationToken cancellationToken)
+    {
+        int slots;
+        lock (sync) slots = state.MaxParallel;
+        var estimate = resident.EstimateMemory(state.Model, current, slots) ?? new ModelMemoryEstimate(0, 0, 0, slots);
+        await MakeRoomAsync(state, resident, estimate, current, cancellationToken);
+        bool wasLoaded;
+        lock (sync)
+        {
+            wasLoaded = state.Loaded;
+            if (wasLoaded && state.Streaming > 0) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, state.Key));
+            state.Loaded = false;
+            state.Loading = true;
+            state.LastError = null;
+        }
+        Notify();
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            if (wasLoaded) await resident.UnloadModelAsync(state.Model);
+            var placement = await resident.LoadModelAsync(state.Model, current, slots, cancellationToken);
+            var ms = (int)watch.ElapsedMilliseconds;
+            var detail = Describe(placement) + $"; load {ms} ms";
+            lock (sync)
+            {
+                var now = time.GetUtcNow();
+                state.Loaded = true;
+                state.Loading = false;
+                state.Failed = false;
+                state.LoadKey = LoadKey(current, slots);
+                state.Slots = slots;
+                state.LoadedAt = now;
+                state.LastUsedAt = now;
+                state.Memory = estimate with { RamBytes = placement.RamBytes > 0 ? placement.RamBytes : estimate.RamBytes };
+                state.LastLoadMs = ms;
+                RecordLocked(state, new ModelRuntimeEvent { At = now, Kind = kind, Actor = actor, Reason = reason, Detail = detail, LoadMs = ms });
+                DispatchLocked();
+            }
+            logger.LogInformation("Chat model {Model} {Kind} ({Reason}): {Detail}", state.Key, kind, reason, detail);
+            await AuditAsync(actor, actorId, kind switch
+            {
+                ModelRuntimeEventKinds.AutoLoaded => "chat.model-auto-loaded",
+                ModelRuntimeEventKinds.Reloaded => "chat.model-reloaded",
+                _ => "chat.model-loaded",
+            }, state.Key, $"{reason}; {detail}");
+        }
+        catch (OperationCanceledException)
+        {
+            lock (sync) state.Loading = false;
+            Notify();
+            throw;
+        }
+        catch (Exception ex)
+        {
+            var text = ex is ChatModelUnavailableException ? ex.Message : SafeErrors.MessageFor(ex);
+            lock (sync)
+            {
+                state.Loading = false;
+                state.Failed = true;
+                state.LastError = text;
+                RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.LoadFailed, Actor = actor, Reason = reason, Detail = text });
+            }
+            logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", state.Key, reason);
+            await AuditAsync(actor, actorId, "chat.model-load-failed", state.Key, text);
+            Notify();
+            throw new ChatModelLoadFailedException(ex is ChatModelUnavailableException ? ex.Message : ServiceMessages.Format(ServiceMessages.ChatModelLoadFailed, state.Key, text), ex);
+        }
+    }
+
+    /// <summary>
+    /// Room for <paramref name="estimate"/> next to the other loaded models: within <see cref="ChatRuntimeSettings.MaxLoadedModels"/> and the
+    /// memory budget. Without room, idle models are unloaded (least recently used first) when allowed; otherwise, or when that cannot help,
+    /// <see cref="ChatModelNoRoomException"/>.
+    /// </summary>
+    private async Task MakeRoomAsync(ModelState state, IResidentModelBackend resident, ModelMemoryEstimate estimate, ChatSettings current, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 64; attempt++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var memory = resident.Memory();
+            var budget = Budget(memory, current);
+            ModelState? victim = null;
+            string? refusal = null;
+            lock (sync)
+            {
+                var others = models.Values.Where(m => !ReferenceEquals(m, state) && m.Resident is not null && (m.Loaded || m.Loading)).ToList();
+                var reserved = others.Sum(m => m.Memory?.RamBytes ?? 0);
+                var tooMany = others.Count >= current.Runtime.MaxLoadedModels;
+                var noMemory = reserved + estimate.RamBytes > budget;
+                if (!tooMany && !noMemory) return;
+                var idle = current.Runtime.UnloadIdleForRoom
+                    ? others.Where(m => IsIdleLocked(m) && !current.Runtime.For(m.Key).NeverUnload).OrderBy(m => m.LastUsedAt).ToList()
+                    : [];
+                // Unload only when it helps: enough idle models to free the memory (or one slot when only the number is the limit).
+                var helps = idle.Count > 0 && estimate.RamBytes <= budget && (!noMemory || reserved - idle.Sum(m => m.Memory?.RamBytes ?? 0) + estimate.RamBytes <= budget);
+                if (helps) victim = idle[0];
+                else
+                {
+                    refusal = tooMany && !noMemory
+                        ? ServiceMessages.Format(ServiceMessages.ChatModelTooManyLoaded, state.Key, others.Count)
+                        : ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(Math.Max(0, budget - reserved)));
+                    RecordLocked(state, new ModelRuntimeEvent
+                    {
+                        At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = tooMany && !noMemory ? "too many loaded models" : "not enough memory", Detail = refusal,
+                    });
+                }
+            }
+            if (refusal is not null)
+            {
+                logger.LogWarning("No room for the chat model {Model}: {Reason}", state.Key, refusal);
+                Notify();
+                throw new ChatModelNoRoomException(refusal);
+            }
+            await TryUnloadIdleAsync(victim!, new ModelRuntimeEvent
+            {
+                At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.UnloadedForRoom, Reason = "make room for " + state.Key, ForModel = state.Key,
+            });
+        }
+        throw new ChatModelNoRoomException(ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(0)));
+    }
+
+    /// <summary>The memory the loaded local models may reserve together.</summary>
+    public static long Budget(SystemMemory memory, ChatSettings current) => (long)(memory.TotalBytes * (current.Runtime.MemoryBudgetPercent / 100.0));
+
+    private static bool IsIdleLocked(ModelState model) =>
+        model.Loaded && !model.Loading && !model.Unloading && model.Admitted == 0 && model.Streaming == 0 && model.Queue.Count == 0;
+
+    /// <summary>An administrator loads a model ahead of the first question (no automatic-loading check; the room is checked).</summary>
+    public async Task LoadAsync(ChatModelRef model, ChatSettings current, string? actor, string? actorId, CancellationToken cancellationToken)
+    {
+        var backend = FindBackend(model.Provider) ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatProviderUnknown, model));
+        ModelState state;
+        lock (sync)
+        {
+            ApplyLocked(current);
+            state = StateLocked(model, backend);
+        }
+        if (state.Resident is not { } resident)
+        {
+            await backend.LoadAsync(model, current, cancellationToken);
+            return;
+        }
+        await state.Lifecycle.WaitAsync(cancellationToken);
+        try
+        {
+            lock (sync)
+            {
+                if (state.Unloading) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, state.Key));
+                if (state.Loaded && state.LoadKey == LoadKey(current, state.MaxParallel)) return;
+            }
+            await LoadCoreAsync(state, resident, current, state.Loaded ? ModelRuntimeEventKinds.Reloaded : ModelRuntimeEventKinds.Loaded, actor, actorId,
+                "loaded by an administrator", cancellationToken);
+        }
+        finally
+        {
+            state.Lifecycle.Release();
+        }
+    }
+
+    /// <summary>Loads the model again (new settings, a fresh GPU plan). Refused while it generates.</summary>
+    public async Task ReloadAsync(ChatModelRef model, ChatSettings current, string? actor, string? actorId, CancellationToken cancellationToken)
+    {
+        var backend = FindBackend(model.Provider) ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatProviderUnknown, model));
+        ModelState state;
+        lock (sync)
+        {
+            ApplyLocked(current);
+            state = StateLocked(model, backend);
+        }
+        if (state.Resident is not { } resident) return;
+        await state.Lifecycle.WaitAsync(cancellationToken);
+        try
+        {
+            lock (sync)
+            {
+                if (state.Unloading || state.Streaming > 0) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelInUse, state.Key));
+            }
+            await LoadCoreAsync(state, resident, current, ModelRuntimeEventKinds.Reloaded, actor, actorId, "reloaded by an administrator", cancellationToken);
+        }
+        finally
+        {
+            state.Lifecycle.Release();
+        }
+    }
+
+    // ------------------------------------------------------------------ unloading
+
+    /// <summary>
+    /// Ejects a loaded model. Without <paramref name="force"/> it waits for the model's running answers (new questions for it wait and load it
+    /// again afterwards when automatic loading allows it) and unloads when the last one ends; with <paramref name="force"/> the running answers
+    /// stop at once with "An administrator unloaded the model ...".
+    /// </summary>
+    public async Task<EjectResult> EjectAsync(ChatModelRef model, bool force, string? actor, string? actorId)
+    {
+        ModelState? state;
+        int running;
+        bool first;
+        lock (sync)
+        {
+            if (!models.TryGetValue(model.ToString(), out state) || state.Resident is null || (!state.Loaded && !state.Loading))
+                throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelNotLoadedNow, model));
+            first = !state.Unloading;
+            state.Unloading = true;
+            state.UnloadDone ??= NewSignal();
+            state.EjectActor = actor;
+            state.EjectActorId = actorId;
+            state.EjectForced |= force;
+            running = state.Streaming;
+            if (first && running > 0)
+                RecordLocked(state, new ModelRuntimeEvent
+                {
+                    At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.EjectRequested, Actor = actor,
+                    Reason = force ? $"stopping {running} running answer(s)" : $"waiting for {running} running answer(s)",
+                });
+        }
+        Notify();
+        if (running > 0 && first) await AuditAsync(actor, actorId, "chat.model-eject-requested", state.Key, force ? $"forced; {running} running answer(s) stopped" : $"waits for {running} running answer(s)");
+        if (running > 0 && force)
+        {
+            await state.Eject.CancelAsync();
+            var done = state.UnloadDone;
+            if (done is not null)
+            {
+                try { await done.Task.WaitAsync(TimeSpan.FromSeconds(30)); }
+                catch (TimeoutException) { logger.LogWarning("The answers of {Model} did not stop within 30 s after a forced eject", state.Key); }
+            }
+            lock (sync) return new EjectResult(!state.Loaded, state.Streaming);
+        }
+        if (running > 0) return new EjectResult(false, running);
+        var unloaded = await CompleteEjectAsync(state);
+        lock (sync) return new EjectResult(unloaded, state.Streaming);
+    }
+
+    private async Task CompleteEjectSafeAsync(ModelState state)
+    {
+        try { await CompleteEjectAsync(state); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "Completing the eject of {Model} failed", state.Key); }
+    }
+
+    /// <summary>Unloads an ejected model once nothing streams on it.</summary>
+    private async Task<bool> CompleteEjectAsync(ModelState state)
+    {
+        await state.Lifecycle.WaitAsync();
+        try
+        {
+            ModelRuntimeEvent ejected;
+            string? actorId;
+            TaskCompletionSource? done = null;
+            lock (sync)
+            {
+                if (!state.Unloading) return !state.Loaded;
+                if (state.Streaming > 0) return false;
+                if (!state.Loaded)
+                {
+                    // Nothing is loaded (a load failed meanwhile): the eject is done.
+                    state.Unloading = false;
+                    state.EjectForced = false;
+                    done = state.UnloadDone;
+                    state.UnloadDone = null;
+                    DispatchLocked();
+                }
+                ejected = new ModelRuntimeEvent
+                {
+                    At = time.GetUtcNow(), Kind = state.EjectForced ? ModelRuntimeEventKinds.EjectedForced : ModelRuntimeEventKinds.Ejected, Actor = state.EjectActor,
+                    Reason = state.EjectForced ? "ejected by an administrator (running answers stopped)" : "ejected by an administrator",
+                };
+                actorId = state.EjectActorId;
+            }
+            if (done is not null)
+            {
+                done.TrySetResult();
+                Notify();
+                return true;
+            }
+            await UnloadCoreAsync(state, ejected, actorId);
+            return true;
+        }
+        finally
+        {
+            state.Lifecycle.Release();
+        }
+    }
+
+    /// <summary>Unloads an idle model (energy saving, making room) when its lock is free and it is still idle; false otherwise.</summary>
+    private async Task<bool> TryUnloadIdleAsync(ModelState state, ModelRuntimeEvent reason)
+    {
+        if (!state.Lifecycle.Wait(0)) return false;
+        try
+        {
+            lock (sync)
+            {
+                if (!IsIdleLocked(state)) return false;
+                state.Unloading = true;
+                state.UnloadDone ??= NewSignal();
+            }
+            await UnloadCoreAsync(state, reason, null);
+            return true;
+        }
+        finally
+        {
+            state.Lifecycle.Release();
+        }
+    }
+
+    /// <summary>Releases the model's memory; the caller holds its lifecycle lock and nothing streams on it.</summary>
+    private async Task UnloadCoreAsync(ModelState state, ModelRuntimeEvent reason, string? actorId)
+    {
+        Notify();
+        try
+        {
+            await state.Resident!.UnloadModelAsync(state.Model);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "Unloading the chat model {Model} failed", state.Key);
+        }
+        TaskCompletionSource? done;
+        lock (sync)
+        {
+            state.Loaded = false;
+            state.Loading = false;
+            state.Unloading = false;
+            state.EjectForced = false;
+            state.EjectActor = state.EjectActorId = null;
+            state.LoadKey = null;
+            state.Memory = null;
+            state.LoadedAt = null;
+            if (state.Eject.IsCancellationRequested) state.Eject = new CancellationTokenSource();
+            done = state.UnloadDone;
+            state.UnloadDone = null;
+            RecordLocked(state, reason with { At = time.GetUtcNow() });
+            DispatchLocked();
+        }
+        done?.TrySetResult();
+        logger.LogInformation("Chat model {Model} unloaded: {Reason}", state.Key, reason.Reason);
+        await AuditAsync(reason.Actor, actorId, "chat.model-unloaded", state.Key, reason.Reason);
+        Notify();
+    }
+
+    /// <summary>Ejects every loaded model (the chat was switched off): each waits for its running answers.</summary>
+    public async Task UnloadAllAsync(string? actor = null, string? actorId = null)
+    {
+        List<ChatModelRef> loaded;
+        lock (sync) loaded = models.Values.Where(m => m.Resident is not null && (m.Loaded || m.Loading)).Select(m => m.Model).ToList();
+        foreach (var model in loaded)
+        {
+            try { await EjectAsync(model, force: false, actor, actorId); }
+            catch (InvalidOperationException) { }
+        }
+        foreach (var backend in backends.Where(b => b is not IResidentModelBackend))
         {
             try { await backend.UnloadAsync(); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "Unloading {Provider} failed", backend.Provider); }
         }
     }
 
-    /// <summary>Slots of one capacity; replaced (not resized) when the setting changes, running generations release their old gate.</summary>
-    private sealed class Gate(int capacity)
+    /// <summary>The model has a running or waiting question.</summary>
+    public bool IsBusy(ChatModelRef model)
     {
-        public int Capacity { get; } = capacity;
-        public SemaphoreSlim Semaphore { get; } = new(capacity, capacity);
-        public int Active { get; set; }
+        lock (sync) return models.TryGetValue(model.ToString(), out var state) && (state.Admitted > 0 || state.Streaming > 0 || state.Queue.Count > 0);
+    }
+
+    /// <summary>The model is loaded (or loading) in this process.</summary>
+    public bool IsLoaded(ChatModelRef model)
+    {
+        lock (sync) return models.TryGetValue(model.ToString(), out var state) && (state.Loaded || state.Loading);
+    }
+
+    // ------------------------------------------------------------------ energy saving
+
+    /// <summary>
+    /// Energy saving, run periodically: unloads idle models after their idle timeout (per model, else the global one), and inside an open
+    /// schedule window after the schedule's minimum idle time. Models that generate or have waiting questions are skipped (they are unloaded
+    /// on a later run when idle); "never unload" models never. Returns the number of unloaded models.
+    /// </summary>
+    public async Task<int> RunMaintenanceAsync(ChatSettings current, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var local = TimeZoneInfo.ConvertTime(now, time.LocalTimeZone).DateTime;
+        var due = new List<(ModelState State, ModelRuntimeEvent Reason)>();
+        lock (sync)
+        {
+            ApplyLocked(current);
+            foreach (var state in models.Values)
+            {
+                if (state.Resident is null || !IsIdleLocked(state)) continue;
+                var idle = now - state.LastUsedAt;
+                if (current.Runtime.IdleMinutes(state.Key) is { } minutes && idle >= TimeSpan.FromMinutes(minutes))
+                    due.Add((state, new ModelRuntimeEvent { At = now, Kind = ModelRuntimeEventKinds.UnloadedIdle, Minutes = minutes, Reason = $"idle {minutes} min" }));
+                else if (current.Runtime.SchedulesApply(state.Key) && current.Runtime.ActiveSchedule(local) is { } schedule && idle >= TimeSpan.FromMinutes(schedule.MinIdleMinutes))
+                    due.Add((state, new ModelRuntimeEvent { At = now, Kind = ModelRuntimeEventKinds.UnloadedSchedule, Schedule = schedule.Label, Reason = "schedule: " + schedule.Label }));
+            }
+            PruneLocked(now);
+        }
+        var unloaded = 0;
+        foreach (var (state, reason) in due)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (await TryUnloadIdleAsync(state, reason)) unloaded++;
+        }
+        return unloaded;
+    }
+
+    /// <summary>Forgets models that are not loaded and had no activity for <see cref="EventRetention"/>.</summary>
+    private void PruneLocked(DateTimeOffset now)
+    {
+        foreach (var key in models.Where(m => !m.Value.Loaded && !m.Value.Loading && !m.Value.Unloading && m.Value.Admitted == 0 && m.Value.Queue.Count == 0
+                                              && now - (m.Value.Events.Count > 0 ? m.Value.Events.First!.Value.At : m.Value.LastUsedAt) > EventRetention)
+                     .Select(m => m.Key).ToList())
+            models.Remove(key);
+    }
+
+    // ------------------------------------------------------------------ status
+
+    /// <summary>The state of every model the model lists show (chat picker, catalog): loaded, loading or not, and its load.</summary>
+    public IReadOnlyDictionary<string, ModelLoadState> ModelStates()
+    {
+        lock (sync)
+            return models.Values.ToDictionary(m => m.Key, m => new ModelLoadState(StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel), StringComparer.Ordinal);
+    }
+
+    /// <summary>The live status: totals, energy saving, and every model that is loaded, busy or had events in the last 24 hours.</summary>
+    public ChatRuntimeStatus GetStatus(ChatSettings current)
+    {
+        var now = time.GetUtcNow();
+        var zone = time.LocalTimeZone;
+        var local = TimeZoneInfo.ConvertTime(now, zone).DateTime;
+        var resident = backends.OfType<IResidentModelBackend>().FirstOrDefault();
+        var memory = resident?.Memory() ?? SystemMemory.Current();
+        List<Snapshot> snapshots;
+        int running, queued, loaded;
+        long reserved;
+        lock (sync)
+        {
+            if (!ReferenceEquals(settings, current)) ApplyLocked(current);
+            snapshots = models.Values
+                .Where(m => m.Resident is not null
+                    ? m.Loaded || m.Loading || m.Unloading || m.Failed || m.Admitted > 0 || m.Queue.Count > 0 || m.Events.Count > 0
+                    : m.Admitted > 0 || m.Queue.Count > 0)
+                .Select(m => new Snapshot(m, StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel, m.LoadedAt, m.LastUsedAt, m.Memory, m.LastTokensPerSecond,
+                    m.LastLoadMs, m.Generations.Select(g => g.TokensPerSecond(time.GetTimestamp(), time.TimestampFrequency)).OfType<double>().ToList(),
+                    m.Unloading && m.Streaming > 0, m.Loaded && m.LoadKey != LoadKey(current, m.MaxParallel), m.LastError, m.Events.ToList()))
+                .ToList();
+            running = models.Values.Sum(m => m.Streaming);
+            queued = models.Values.Sum(m => m.Queue.Count);
+            loaded = models.Values.Count(m => m.Resident is not null && (m.Loaded || m.Loading));
+            reserved = models.Values.Where(m => m.Resident is not null && (m.Loaded || m.Loading)).Sum(m => m.Memory?.RamBytes ?? 0);
+        }
+        var rt = current.Runtime;
+        var statuses = snapshots.Select(s =>
+        {
+            var key = s.Model.Key;
+            var placement = s.Model.Resident is { } r && s.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Unloading ? SafePlacement(r, s.Model.Model) : null;
+            var estimate = s.Memory ?? (s.Model.Resident is { } e ? SafeEstimate(e, s.Model.Model, current, s.MaxParallel) : null);
+            var idleMinutes = s.Model.Resident is null ? null : rt.IdleMinutes(key);
+            var idle = s.State == ModelRuntimeStates.Ready && s.Queued == 0;
+            return new ModelRuntimeStatus
+            {
+                Ref = key, Provider = s.Model.Model.Provider, Resident = s.Model.Resident is not null, State = s.State, Running = s.Running, Queued = s.Queued,
+                MaxParallel = s.MaxParallel, LoadedAt = s.LoadedAt, LastUsedAt = s.LastUsedAt,
+                UptimeSeconds = s.LoadedAt is { } at ? Math.Max(0, (now - at).TotalSeconds) : null,
+                IdleSeconds = idle ? Math.Max(0, (now - s.LastUsedAt).TotalSeconds) : null,
+                TokensPerSecondNow = s.Speeds.Count > 0 ? Math.Round(s.Speeds.Sum(), 1) : null, LastTokensPerSecond = s.LastTokensPerSecond, LastLoadMs = s.LastLoadMs,
+                Placement = placement, Memory = estimate, AutoLoad = rt.AutoLoadAllowed(key), NeverUnload = rt.For(key).NeverUnload,
+                IgnoresSchedules = !rt.SchedulesApply(key), IdleUnloadMinutes = idleMinutes,
+                UnloadAt = idle && idleMinutes is { } m ? s.LastUsedAt + TimeSpan.FromMinutes(m) : null,
+                EjectPending = s.EjectPending, ReloadPending = s.ReloadPending, IsDefault = string.Equals(current.DefaultModel, key, StringComparison.Ordinal),
+                LastError = s.State == ModelRuntimeStates.Failed ? s.LastError : null,
+                Events = s.Events,
+            };
+        })
+            .OrderBy(s => s.State switch
+            {
+                ModelRuntimeStates.Generating => 0, ModelRuntimeStates.Ready => 1, ModelRuntimeStates.Loading => 2, ModelRuntimeStates.Unloading => 3,
+                ModelRuntimeStates.Failed => 4, ModelRuntimeStates.External => 5, _ => 6,
+            })
+            .ThenBy(s => s.Ref, StringComparer.Ordinal)
+            .ToList();
+        var active = rt.ActiveSchedule(local);
+        var next = rt.NextSchedule(local);
+        return new ChatRuntimeStatus
+        {
+            GeneratedAt = now, TimeZoneId = zone.Id, TimeZoneName = zone.IsDaylightSavingTime(local) ? zone.DaylightName : zone.StandardName,
+            UtcOffsetMinutes = (int)zone.GetUtcOffset(now).TotalMinutes, Running = running, Queued = queued, MaxConcurrent = Math.Max(1, current.MaxConcurrentGenerations),
+            MaxQueue = current.MaxQueueLength, LoadedModels = loaded, MaxLoadedModels = rt.MaxLoadedModels, MemoryTotalBytes = memory.TotalBytes,
+            MemoryBudgetBytes = Budget(memory, current), MemoryReservedBytes = reserved, AutoLoad = rt.AutoLoad, UnloadIdleForRoom = rt.UnloadIdleForRoom,
+            EnergySaving = rt.EnergySaving, IdleUnloadMinutes = rt.IdleUnloadMinutes,
+            ActiveSchedule = active?.Label, ActiveScheduleEndsAt = active?.EndOf(local) is { } end ? ToOffset(end, zone) : null,
+            NextSchedule = next?.Schedule.Label, NextScheduleAt = next is { } n ? ToOffset(n.Start, zone) : null,
+            Models = statuses,
+        };
+    }
+
+    /// <summary>The estimated memory of a model with its parallel chats under the settings (null: unknown or not a local model).</summary>
+    public ModelMemoryEstimate? EstimateMemory(ChatModelRef model, ChatSettings current, int? slots = null) =>
+        FindBackend(model.Provider) is IResidentModelBackend resident ? SafeEstimate(resident, model, current, slots ?? current.Runtime.ParallelChats(model.ToString())) : null;
+
+    private ModelMemoryEstimate? SafeEstimate(IResidentModelBackend backend, ChatModelRef model, ChatSettings current, int slots)
+    {
+        try { return backend.EstimateMemory(model, current, slots); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Estimating the memory of {Model} failed", model); return null; }
+    }
+
+    private ModelPlacement? SafePlacement(IResidentModelBackend backend, ChatModelRef model)
+    {
+        try { return backend.Placement(model); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the placement of {Model} failed", model); return null; }
+    }
+
+    private static DateTimeOffset ToOffset(DateTime local, TimeZoneInfo zone) => new(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), zone.GetUtcOffset(local));
+
+    private static string StateOfLocked(ModelState model)
+    {
+        if (model.Resident is null) return model.Streaming > 0 ? ModelRuntimeStates.Generating : ModelRuntimeStates.External;
+        if (model.Unloading) return ModelRuntimeStates.Unloading;
+        if (model.Loading) return ModelRuntimeStates.Loading;
+        if (model.Loaded) return model.Streaming > 0 ? ModelRuntimeStates.Generating : ModelRuntimeStates.Ready;
+        return model.Failed ? ModelRuntimeStates.Failed : ModelRuntimeStates.NotLoaded;
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private void RecordLocked(ModelState state, ModelRuntimeEvent entry)
+    {
+        state.Events.AddFirst(entry);
+        while (state.Events.Count > MaxEventsPerModel) state.Events.RemoveLast();
+    }
+
+    private void Notify()
+    {
+        try { Changed?.Invoke(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "A runtime change handler failed"); }
+    }
+
+    private async Task AuditAsync(string? actor, string? actorId, string action, string model, string? details)
+    {
+        if (scopes is null) return;
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = actor ?? "system", ActorId = actorId, Action = action, Target = "chat-model:" + model,
+                    Details = details is { Length: > 1900 } ? details[..1900] + "..." : details,
+                }, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "Writing the audit entry {Action} for {Model} failed", action, model);
+        }
+    }
+
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>"GPU NVIDIA RTX 5080, 37/37 layers, 2 parallel" or "CPU (no-device), 1 parallel".</summary>
+    public static string Describe(ModelPlacement placement) =>
+        (placement.UsesGpu ? $"GPU {placement.DeviceName}, {placement.LayersOffloaded}/{placement.TotalLayers} layers"
+            : "CPU" + (placement.Reason is { } reason ? $" ({reason})" : "")) + $", {placement.Slots} parallel";
+
+    private static string Gb(long bytes) => (bytes / 1024.0 / 1024 / 1024).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
+
+    private sealed record Snapshot(ModelState Model, string State, int Running, int Queued, int MaxParallel, DateTimeOffset? LoadedAt, DateTimeOffset LastUsedAt,
+        ModelMemoryEstimate? Memory, double? LastTokensPerSecond, int? LastLoadMs, List<double> Speeds, bool EjectPending, bool ReloadPending, string? LastError,
+        List<ModelRuntimeEvent> Events);
+
+    /// <summary>A question waiting for a slot.</summary>
+    private sealed class Waiter(long sequence, ModelState state)
+    {
+        public long Sequence { get; } = sequence;
+        public ModelState State { get; } = state;
+        public LinkedListNode<Waiter>? Node { get; set; }
+        public TaskCompletionSource Completion { get; } = NewSignal();
+    }
+
+    /// <summary>A streaming generation (for the tokens per second now).</summary>
+    private sealed class ActiveGeneration(long started)
+    {
+        private long firstToken;
+        private int tokens;
+        public long Started { get; } = started;
+
+        public void Token(long timestamp)
+        {
+            if (Interlocked.Increment(ref tokens) == 1) Interlocked.Exchange(ref firstToken, timestamp);
+        }
+
+        /// <summary>Tokens per second after the first token (the first one includes the prompt); null before the second token.</summary>
+        public double? TokensPerSecond(long now, long frequency)
+        {
+            var count = Volatile.Read(ref tokens);
+            var first = Interlocked.Read(ref firstToken);
+            if (count < 2 || first == 0 || now <= first) return null;
+            return Math.Round((count - 1) / ((now - first) / (double)frequency), 1);
+        }
+    }
+
+    /// <summary>One model's state. Counters and flags are guarded by the runtime's lock; <see cref="Lifecycle"/> serializes its loads and unloads.</summary>
+    private sealed class ModelState(string key, ChatModelRef model, IChatBackend backend)
+    {
+        public string Key { get; } = key;
+        public ChatModelRef Model { get; } = model;
+        public IChatBackend Backend { get; } = backend;
+        public IResidentModelBackend? Resident { get; } = backend as IResidentModelBackend;
+        public SemaphoreSlim Lifecycle { get; } = new(1, 1);
+        public LinkedList<Waiter> Queue { get; } = new();
+        public List<ActiveGeneration> Generations { get; } = [];
+        public LinkedList<ModelRuntimeEvent> Events { get; } = new();
+        /// <summary>Questions holding a slot (loading the model or streaming).</summary>
+        public int Admitted { get; set; }
+        /// <summary>Questions streaming (inside the backend): the model is never unloaded while this is above zero.</summary>
+        public int Streaming { get; set; }
+        public int MaxParallel { get; set; } = 1;
+        public bool Loaded { get; set; }
+        public bool Loading { get; set; }
+        /// <summary>An eject or an idle unload is pending or running: no new question starts on the model.</summary>
+        public bool Unloading { get; set; }
+        public bool Failed { get; set; }
+        public bool EjectForced { get; set; }
+        public string? EjectActor { get; set; }
+        public string? EjectActorId { get; set; }
+        public TaskCompletionSource? UnloadDone { get; set; }
+        public CancellationTokenSource Eject { get; set; } = new();
+        public string? LoadKey { get; set; }
+        public int Slots { get; set; }
+        public DateTimeOffset? LoadedAt { get; set; }
+        public DateTimeOffset LastUsedAt { get; set; }
+        public ModelMemoryEstimate? Memory { get; set; }
+        public int? LastLoadMs { get; set; }
+        public double? LastTokensPerSecond { get; set; }
+        public string? LastError { get; set; }
     }
 }

@@ -229,6 +229,7 @@ public static class DependencyInjection
         services.AddSingleton<HuggingFaceClient>();
         services.AddSingleton<ChatModelDownloadService>();
         services.AddSingleton<ChatAdministrationService>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<ChatRuntimeMaintenanceService>();
         services.AddSingleton<IChatBackend, OllamaChatBackend>();
         services.AddSingleton<IChatBackend, OpenAiCompatibleChatBackend>();
         // Web search (off until an administrator enables it with consent): the SearXNG instance is chosen by the administrator (never follows

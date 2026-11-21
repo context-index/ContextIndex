@@ -1,0 +1,14 @@
+.ci-chat-issue {
+    display: flex; flex-direction: column; gap: 8px; margin-inline-start: 44px; padding: 12px 14px; min-width: 0;
+    background: var(--ci-surface-2); border: 1px solid var(--ci-border); border-inline-start: 3px solid var(--ci-warning); border-radius: var(--ci-radius-md);
+}
+.ci-chat-issue[data-code="model-load-failed"] { border-inline-start-color: var(--ci-error); }
+.ci-chat-issue-head { display: flex; align-items: center; gap: 8px; color: var(--ci-text-strong); }
+.ci-chat-issue-title { margin: 0; font-size: var(--ci-text-md); }
+.ci-chat-issue-models { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ci-chat-issue-model { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ci-chat-issue-name { font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+
+@media (max-width: 719.98px) {
+    .ci-chat-issue { margin-inline-start: 0; }
+}

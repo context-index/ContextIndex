@@ -1,0 +1,54 @@
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* A model's live state as a status chip (icon, text and color, never color alone): "Generating · 2 chats · 1 waiting", "Loaded · idle",
+   "Loading", "Unloading", "Load failed", "Not loaded" or "External endpoint". Used by the model lists (chat picker, catalog, installed models)
+   and the Loaded models panel. Information, not an action. *@
+<StatusChip Kind="Kind" Label="@Label" Detail="@Detail" Title="@Title" Class="ci-model-state" data-testid="model-state-chip" data-state="@Effective" />
+
+@code {
+    /// <summary><see cref="ModelRuntimeStates"/>; null: not loaded (the runtime has not seen the model).</summary>
+    [Parameter] public string? State { get; set; }
+    [Parameter] public int Running { get; set; }
+    [Parameter] public int Queued { get; set; }
+    [Parameter] public int MaxParallel { get; set; } = 1;
+    /// <summary>Shorter text for narrow places (no "idle").</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private string Effective => State ?? ModelRuntimeStates.NotLoaded;
+
+    private StatusKind Kind => Effective switch
+    {
+        ModelRuntimeStates.Generating => StatusKind.Running,
+        ModelRuntimeStates.Loading => StatusKind.Running,
+        ModelRuntimeStates.Ready => StatusKind.Success,
+        ModelRuntimeStates.Unloading => StatusKind.Warning,
+        ModelRuntimeStates.Failed => StatusKind.Failed,
+        ModelRuntimeStates.External => StatusKind.Info,
+        _ => StatusKind.Neutral,
+    };
+
+    private string Label => Effective switch
+    {
+        ModelRuntimeStates.Generating => L["AiStateGenerating"],
+        ModelRuntimeStates.Loading => L["AiStateLoading"],
+        ModelRuntimeStates.Ready => L["AiStateReady"],
+        ModelRuntimeStates.Unloading => L["AiStateUnloading"],
+        ModelRuntimeStates.Failed => L["AiStateFailed"],
+        ModelRuntimeStates.External => L["AiStateExternal"],
+        _ => L["AiStateNotLoaded"],
+    };
+
+    private string? Detail
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (Running > 0) parts.Add(L["AiBusyChats", Running]);
+            else if (Effective == ModelRuntimeStates.Ready && !Compact) parts.Add(L["AiIdle"]);
+            if (Queued > 0) parts.Add(L["AiWaitingCount", Queued]);
+            return parts.Count == 0 ? null : string.Join(" · ", parts);
+        }
+    }
+
+    private string Title => L["AiStateTitle", Label, Running, Math.Max(1, MaxParallel), Queued];
+}

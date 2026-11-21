@@ -1,0 +1,245 @@
+namespace ContextIndex.Modules.Chat.Runtime;
+
+/// <summary>
+/// A backend whose models occupy memory of this server (the local llama.cpp runtime; test fakes). The shared runtime
+/// (<see cref="ChatModelRuntime"/>) decides when a model is loaded and unloaded - per model, with parallel chats, a memory budget, automatic
+/// loading and energy saving - and guarantees that no generation of a model runs while it is loaded or unloaded. Endpoint backends (Ollama,
+/// OpenAI-compatible) hold no memory here and do not implement it.
+/// </summary>
+public interface IResidentModelBackend
+{
+    /// <summary>
+    /// Estimated memory of the model with <paramref name="slots"/> parallel generations at the configured context length (null: unknown
+    /// model). Each slot needs its own key/value cache and compute buffers.
+    /// </summary>
+    ModelMemoryEstimate? EstimateMemory(ChatModelRef model, ChatSettings settings, int slots);
+
+    /// <summary>Loads the model (or keeps it when it is loaded with the same settings) for <paramref name="slots"/> parallel generations. Other models stay loaded.</summary>
+    /// <exception cref="ChatModelUnavailableException">The model is not installed or could not be loaded (the reason is in the message).</exception>
+    Task<ModelPlacement> LoadModelAsync(ChatModelRef model, ChatSettings settings, int slots, CancellationToken cancellationToken);
+
+    /// <summary>Releases the model's memory (no generation of it runs).</summary>
+    Task UnloadModelAsync(ChatModelRef model);
+
+    /// <summary>Where the loaded model runs now (device, layers, video memory), null when it is not loaded.</summary>
+    ModelPlacement? Placement(ChatModelRef model);
+
+    /// <summary>The memory the models share: total (physical memory or the container limit) and free.</summary>
+    SystemMemory Memory();
+}
+
+/// <summary>Estimated memory of a model: system memory, video memory, and the share of one parallel chat (cache + buffers).</summary>
+public sealed record ModelMemoryEstimate(long RamBytes, long VramBytes, long SlotBytes, int Slots)
+{
+    public long TotalBytes => RamBytes + VramBytes;
+}
+
+/// <summary>Where a loaded model runs.</summary>
+public sealed record ModelPlacement
+{
+    /// <summary><see cref="GpuBackends"/>: <c>vulkan</c> or <c>cpu</c>.</summary>
+    public string Backend { get; init; } = GpuBackends.Cpu;
+    public string? DeviceName { get; init; }
+    public GpuDeviceKind? DeviceKind { get; init; }
+    public int LayersOffloaded { get; init; }
+    public int TotalLayers { get; init; }
+    /// <summary>System memory the model reserves (estimate: weights on the CPU, caches and buffers of its parallel chats).</summary>
+    public long RamBytes { get; init; }
+    /// <summary>Video memory: measured (free before loading minus free after) when <see cref="VramMeasured"/>, else the estimate.</summary>
+    public long VramBytes { get; init; }
+    public bool VramMeasured { get; init; }
+    public int Threads { get; init; }
+    public int ContextLength { get; init; }
+    public int Slots { get; init; } = 1;
+    /// <summary>Why the GPU is not used (<see cref="GpuFallbackReasons"/>), when it is not.</summary>
+    public string? Reason { get; init; }
+
+    public bool UsesGpu => Backend == GpuBackends.Vulkan && LayersOffloaded > 0;
+}
+
+/// <summary>States of a model in the shared runtime.</summary>
+public static class ModelRuntimeStates
+{
+    public const string NotLoaded = "not-loaded";
+    public const string Loading = "loading";
+    public const string Ready = "ready";
+    public const string Generating = "generating";
+    public const string Unloading = "unloading";
+    public const string Failed = "failed";
+    /// <summary>An endpoint model (Ollama, OpenAI-compatible): it holds no memory on this server.</summary>
+    public const string External = "external";
+
+    public static readonly IReadOnlyList<string> All = [NotLoaded, Loading, Ready, Generating, Unloading, Failed, External];
+}
+
+/// <summary>Kinds of the per-model event log.</summary>
+public static class ModelRuntimeEventKinds
+{
+    /// <summary>Loaded by an administrator.</summary>
+    public const string Loaded = "loaded";
+    /// <summary>Loaded automatically for a question.</summary>
+    public const string AutoLoaded = "auto-loaded";
+    /// <summary>Loaded again (an administrator's reload, or settings that need a new load).</summary>
+    public const string Reloaded = "reloaded";
+    public const string LoadFailed = "load-failed";
+    /// <summary>An administrator asked to unload; it waits for the running answers.</summary>
+    public const string EjectRequested = "eject-requested";
+    public const string Ejected = "ejected";
+    /// <summary>Unloaded at once: the running answers were stopped.</summary>
+    public const string EjectedForced = "ejected-forced";
+    public const string UnloadedIdle = "unloaded-idle";
+    public const string UnloadedSchedule = "unloaded-schedule";
+    /// <summary>Unloaded (idle, least recently used) to make room for another model.</summary>
+    public const string UnloadedForRoom = "unloaded-room";
+    /// <summary>A question could not be answered: automatic loading is off, or there is no room.</summary>
+    public const string Refused = "refused";
+
+    public static readonly IReadOnlyList<string> All =
+        [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused];
+}
+
+/// <summary>One entry of a model's event log (kept in memory, the most recent first; also written to the application log and the audit log).</summary>
+public sealed record ModelRuntimeEvent
+{
+    public required DateTimeOffset At { get; init; }
+    /// <summary><see cref="ModelRuntimeEventKinds"/>.</summary>
+    public required string Kind { get; init; }
+    /// <summary>Who caused it (an administrator's name), null for the runtime itself.</summary>
+    public string? Actor { get; init; }
+    /// <summary>The reason as logged, in English ("idle 30 min", "schedule: Nightly (20:00–06:00)", "make room for local:qwen3-4b").</summary>
+    public string? Reason { get; init; }
+    /// <summary>Technical detail: placement and load time, or the error.</summary>
+    public string? Detail { get; init; }
+    /// <summary>The idle timeout of an idle unload.</summary>
+    public int? Minutes { get; init; }
+    /// <summary>The schedule of a scheduled unload ("Nightly (20:00–06:00)").</summary>
+    public string? Schedule { get; init; }
+    /// <summary>The model that needed the room (<see cref="ModelRuntimeEventKinds.UnloadedForRoom"/>).</summary>
+    public string? ForModel { get; init; }
+    public int? LoadMs { get; init; }
+}
+
+/// <summary>The live state of one model in the shared runtime (the "Loaded models" panel and <c>GET /api/v1/admin/chat/runtime</c>).</summary>
+public sealed record ModelRuntimeStatus
+{
+    public required string Ref { get; init; }
+    public string? DisplayName { get; init; }
+    public required string Provider { get; init; }
+    /// <summary>The model occupies memory of this server (local models); false for endpoint models.</summary>
+    public bool Resident { get; init; }
+    /// <summary><see cref="ModelRuntimeStates"/>.</summary>
+    public required string State { get; init; }
+    /// <summary>Generations streaming now.</summary>
+    public int Running { get; init; }
+    /// <summary>Questions waiting for a free slot of this model (or of the server).</summary>
+    public int Queued { get; init; }
+    /// <summary>Parallel chats of the model (its setting).</summary>
+    public int MaxParallel { get; init; }
+    public DateTimeOffset? LoadedAt { get; init; }
+    public DateTimeOffset? LastUsedAt { get; init; }
+    public double? UptimeSeconds { get; init; }
+    public double? IdleSeconds { get; init; }
+    /// <summary>Tokens per second of the answers streaming now (summed over the parallel answers).</summary>
+    public double? TokensPerSecondNow { get; init; }
+    /// <summary>Tokens per second of the last complete answer.</summary>
+    public double? LastTokensPerSecond { get; init; }
+    public int? LastLoadMs { get; init; }
+    public ModelPlacement? Placement { get; init; }
+    /// <summary>Estimated memory with the current parallel chats (also for a model that is not loaded).</summary>
+    public ModelMemoryEstimate? Memory { get; init; }
+    public bool AutoLoad { get; init; }
+    public bool NeverUnload { get; init; }
+    public bool IgnoresSchedules { get; init; }
+    /// <summary>The idle timeout that applies (null: not unloaded by idle time).</summary>
+    public int? IdleUnloadMinutes { get; init; }
+    /// <summary>When the idle timeout will unload the model if it stays idle (null: not applicable).</summary>
+    public DateTimeOffset? UnloadAt { get; init; }
+    /// <summary>An administrator asked to unload it: it unloads when its running answers are done.</summary>
+    public bool EjectPending { get; init; }
+    /// <summary>It was loaded with other settings (context, GPU, parallel chats): it is loaded again when it is next idle and used.</summary>
+    public bool ReloadPending { get; init; }
+    public bool IsDefault { get; init; }
+    public string? LastError { get; init; }
+    public IReadOnlyList<ModelRuntimeEvent> Events { get; init; } = [];
+}
+
+/// <summary>CPU and GPU load of the machine (not attributable to one model: all models run in the ContextIndex process).</summary>
+public sealed record RuntimeSystemLoad
+{
+    /// <summary>CPU used by the ContextIndex process (all models, indexing and requests together).</summary>
+    public double? ProcessCpuPercent { get; init; }
+    public double? SystemCpuPercent { get; init; }
+    /// <summary>GPU utilization of the whole machine, when measurable.</summary>
+    public double? GpuPercent { get; init; }
+    public long? MemoryUsedBytes { get; init; }
+    public long? MemoryTotalBytes { get; init; }
+}
+
+/// <summary>The live state of the shared runtime: totals, energy saving and every model it holds or served recently.</summary>
+public sealed record ChatRuntimeStatus
+{
+    public required DateTimeOffset GeneratedAt { get; init; }
+    /// <summary>The server's time zone (schedules use it).</summary>
+    public required string TimeZoneId { get; init; }
+    public required string TimeZoneName { get; init; }
+    public int UtcOffsetMinutes { get; init; }
+    public int Running { get; init; }
+    public int Queued { get; init; }
+    /// <summary>Generations at the same time, all models (<see cref="ChatSettings.MaxConcurrentGenerations"/>).</summary>
+    public int MaxConcurrent { get; init; }
+    /// <summary>Waiting questions per model.</summary>
+    public int MaxQueue { get; init; }
+    public int LoadedModels { get; init; }
+    public int MaxLoadedModels { get; init; }
+    public long MemoryTotalBytes { get; init; }
+    public long MemoryBudgetBytes { get; init; }
+    /// <summary>Memory reserved by the loaded local models (their estimates).</summary>
+    public long MemoryReservedBytes { get; init; }
+    public bool AutoLoad { get; init; }
+    public bool UnloadIdleForRoom { get; init; }
+    public bool EnergySaving { get; init; }
+    public int IdleUnloadMinutes { get; init; }
+    /// <summary>The schedule whose window is open now, with its end.</summary>
+    public string? ActiveSchedule { get; init; }
+    public DateTimeOffset? ActiveScheduleEndsAt { get; init; }
+    /// <summary>The next start of a schedule.</summary>
+    public string? NextSchedule { get; init; }
+    public DateTimeOffset? NextScheduleAt { get; init; }
+    public RuntimeSystemLoad? System { get; init; }
+    public IReadOnlyList<ModelRuntimeStatus> Models { get; init; } = [];
+}
+
+/// <summary>A model's state as the model lists show it (chat model picker, catalog, installed models).</summary>
+public sealed record ModelLoadState(string State, int Running, int Queued, int MaxParallel);
+
+/// <summary>A model the user can switch to when the chosen one cannot answer now.</summary>
+public sealed record ChatModelAlternative
+{
+    public required string Ref { get; init; }
+    public required string DisplayName { get; init; }
+    /// <summary><see cref="ModelRuntimeStates"/>.</summary>
+    public required string State { get; init; }
+    public int Running { get; init; }
+}
+
+/// <summary>What an eject did.</summary>
+/// <param name="Unloaded">The model was unloaded now.</param>
+/// <param name="Waiting">Running answers it waits for (0 when unloaded or stopped).</param>
+public sealed record EjectResult(bool Unloaded, int Waiting);
+
+/// <summary>Callbacks of a generation while it waits.</summary>
+/// <param name="Queued">Called with the position in the model's queue when the question has to wait.</param>
+/// <param name="Loading">Called when the model is loaded for this question.</param>
+public sealed record GenerationProgress(Func<int, Task>? Queued = null, Func<Task>? Loading = null);
+
+/// <summary>The model is not loaded and may not be loaded automatically.</summary>
+public sealed class ChatModelNotLoadedException(string message) : InvalidOperationException(message);
+
+/// <summary>There is no room for another model (memory budget or the number of loaded models).</summary>
+public sealed class ChatModelNoRoomException(string message) : InvalidOperationException(message);
+
+/// <summary>Loading the model failed (the reason is in the message).</summary>
+public sealed class ChatModelLoadFailedException(string message, Exception? inner = null) : InvalidOperationException(message, inner);
+
+/// <summary>An administrator unloaded the model during the answer ("Eject now").</summary>
+public sealed class ChatModelEjectedException(string message) : InvalidOperationException(message);

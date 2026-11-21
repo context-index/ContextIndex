@@ -118,10 +118,15 @@ public class ChatTestFactory : WebTestFactory
 {
     public FakeChatBackend Fake => Services.GetRequiredService<FakeChatBackend>();
 
+    /// <summary>The <c>mem:</c> models that occupy memory (loaded and unloaded by the shared runtime).</summary>
+    public FakeResidentBackend Resident => Services.GetRequiredService<FakeResidentBackend>();
+
     protected override void ConfigureTestServices(IServiceCollection services)
     {
         services.AddSingleton<FakeChatBackend>();
         services.AddSingleton<IChatBackend>(sp => sp.GetRequiredService<FakeChatBackend>());
+        services.AddSingleton<FakeResidentBackend>();
+        services.AddSingleton<IChatBackend>(sp => sp.GetRequiredService<FakeResidentBackend>());
         services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
     }
 

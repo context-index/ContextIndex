@@ -65,21 +65,24 @@ public sealed record ChatSettings
     /// <summary>CPU threads for local inference; 0 = automatic (physical cores, fewer when the whole model runs on the GPU).</summary>
     public int Threads { get; init; }
     /// <summary>
-    /// <see cref="Runtime.GpuAccelerationModes"/>: <c>auto</c> (default) runs local models on a GPU through llama.cpp's Vulkan backend when a
+    /// <see cref="ContextIndex.Modules.Chat.Runtime.GpuAccelerationModes"/>: <c>auto</c> (default) runs local models on a GPU through llama.cpp's Vulkan backend when a
     /// Vulkan device is available and falls back to the CPU otherwise; <c>off</c> never loads the GPU backend.
     /// </summary>
-    public string GpuAcceleration { get; init; } = Runtime.GpuAccelerationModes.Auto;
+    public string GpuAcceleration { get; init; } = ContextIndex.Modules.Chat.Runtime.GpuAccelerationModes.Auto;
     /// <summary>Layers offloaded to the GPU: 0 = automatic (all layers that fit into its free memory, the rest stays on the CPU), else at most this many.</summary>
     public int GpuLayers { get; init; }
     /// <summary>The GPU to use (its name as detected); null = automatic (a discrete GPU before an integrated one, then the most memory).</summary>
     public string? GpuDevice { get; init; }
-    /// <summary>Generations running at the same time on the shared runtime.</summary>
-    public int MaxConcurrentGenerations { get; init; } = 1;
-    /// <summary>Questions that may wait for a free slot; further questions are rejected as busy.</summary>
+    /// <summary>
+    /// Generations running at the same time on the shared runtime, all models together (each model additionally at most
+    /// <see cref="ChatRuntimeSettings.ParallelChats"/>).
+    /// </summary>
+    public int MaxConcurrentGenerations { get; init; } = 4;
+    /// <summary>Questions per model that may wait for a free slot; further questions are rejected as busy.</summary>
     public int MaxQueueLength { get; init; } = 8;
     public int GenerationTimeoutSeconds { get; init; } = 300;
-    /// <summary>A loaded local model is unloaded after this idle time; 0 = keep loaded.</summary>
-    public int IdleUnloadMinutes { get; init; } = 30;
+    /// <summary>Parallel chats per model, loaded models, memory budget, automatic loading and energy saving.</summary>
+    public ChatRuntimeSettings Runtime { get; init; } = new();
 
     /// <summary>Conversations not updated for this many days are deleted; 0 = keep until deleted by the user.</summary>
     public int RetentionDays { get; init; } = 90;
@@ -138,13 +141,13 @@ public sealed record ChatSettings
         Check(ContextLength is >= MinContextLength and <= MaxContextLength, nameof(ContextLength), ServiceMessages.Format(ServiceMessages.ChatRange, MinContextLength, MaxContextLength));
         Check(Threads is >= 0 and <= 256, nameof(Threads), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 256));
         Check(GpuLayers is >= 0 and <= 1000, nameof(GpuLayers), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 1000));
-        Check(Runtime.GpuAccelerationModes.IsKnown(GpuAcceleration), nameof(GpuAcceleration), ServiceMessages.ChatGpuAccelerationInvalid);
+        Check(ContextIndex.Modules.Chat.Runtime.GpuAccelerationModes.IsKnown(GpuAcceleration), nameof(GpuAcceleration), ServiceMessages.ChatGpuAccelerationInvalid);
         Check(GpuDevice is null || (GpuDevice.Length is > 0 and <= 200 && !GpuDevice.Any(char.IsControl) && GpuDevice == GpuDevice.Trim()), nameof(GpuDevice),
             ServiceMessages.ChatGpuDeviceInvalid);
-        Check(MaxConcurrentGenerations is >= 1 and <= 16, nameof(MaxConcurrentGenerations), ServiceMessages.Format(ServiceMessages.ChatRange, 1, 16));
+        Check(MaxConcurrentGenerations is >= 1 and <= 64, nameof(MaxConcurrentGenerations), ServiceMessages.Format(ServiceMessages.ChatRange, 1, 64));
         Check(MaxQueueLength is >= 0 and <= 256, nameof(MaxQueueLength), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 256));
         Check(GenerationTimeoutSeconds is >= 10 and <= 3600, nameof(GenerationTimeoutSeconds), ServiceMessages.Format(ServiceMessages.ChatRange, 10, 3600));
-        Check(IdleUnloadMinutes is >= 0 and <= 10080, nameof(IdleUnloadMinutes), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 10080));
+        Runtime.Validate(Check);
         Check(RetentionDays is >= 0 and <= 3650, nameof(RetentionDays), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 3650));
         Check(ContextBudgetTokens + MaxOutputTokens + 512 <= ContextLength, nameof(ContextBudgetTokens), ServiceMessages.ChatBudgetExceedsContext);
         Check(DefaultModel is null || ChatModelRef.TryParse(DefaultModel, out _), nameof(DefaultModel), ServiceMessages.ChatModelRefInvalid);

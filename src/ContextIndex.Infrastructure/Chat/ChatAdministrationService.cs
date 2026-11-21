@@ -6,6 +6,7 @@ using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Chat.Web;
+using ContextIndex.Modules.Projects;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Infrastructure.Chat;
@@ -48,7 +49,14 @@ public sealed record ChatModelsOverview
     public int ProcessorCount { get; init; }
     /// <summary>GPU acceleration of the local runtime: effective (a model is loaded) or planned for the default model.</summary>
     public AccelerationStatus? Acceleration { get; init; }
+    /// <summary>The live state of every model the runtime knows (the model lists show it; others are not loaded).</summary>
+    public IReadOnlyDictionary<string, ModelLoadState> ModelStates { get; init; } = new Dictionary<string, ModelLoadState>();
 }
+
+/// <summary>An administrator's eject (<c>POST /api/v1/admin/chat/runtime/eject</c>).</summary>
+/// <param name="Model">The model reference.</param>
+/// <param name="Force">Stop its running answers at once (otherwise it unloads when they are done).</param>
+public sealed record EjectModelRequest(string Model, bool Force = false);
 
 /// <summary>Health of the shared runtime and its backends.</summary>
 public sealed record ChatRuntimeHealth
@@ -118,8 +126,60 @@ public sealed class ChatAdministrationService(
             HasHuggingFaceToken = await secrets.HasAsync(ChatSecrets.HuggingFaceToken, cancellationToken),
             HasOpenAiApiKey = await secrets.HasAsync(ChatSecrets.OpenAiApiKey, cancellationToken),
             ModelsDirectory = store.ModelsDirectory, AvailableMemoryBytes = available, ProcessorCount = Environment.ProcessorCount,
-            Acceleration = acceleration,
+            Acceleration = acceleration, ModelStates = runtime.ModelStates(),
         };
+    }
+
+    /// <summary>
+    /// The live state of the shared runtime (the "Loaded models" panel and <c>GET /api/v1/admin/chat/runtime</c>): totals, memory budget,
+    /// energy saving with the next schedule, the machine's CPU and GPU load (not attributable to one model), and every loaded or recently used
+    /// model with its state, device, memory, slots, queue, speed, idle time and event log.
+    /// </summary>
+    public async Task<ChatRuntimeStatus> GetRuntimeStatusAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var current = await settings.GetAsync(cancellationToken);
+        var status = runtime.GetStatus(current);
+        RuntimeSystemLoad? system = null;
+        try
+        {
+            await using var services = scopes.CreateAsyncScope();
+            if (services.ServiceProvider.GetService<ContextIndex.Modules.Monitoring.OperationsService>() is { } operations)
+            {
+                var indicator = await operations.GetIndicatorAsync(cancellationToken);
+                system = new RuntimeSystemLoad
+                {
+                    ProcessCpuPercent = indicator.ProcessCpuPercent, SystemCpuPercent = indicator.CpuPercent, GpuPercent = indicator.GpuAvailable ? indicator.GpuPercent : null,
+                    MemoryUsedBytes = indicator.MemoryUsedBytes, MemoryTotalBytes = indicator.MemoryTotalBytes,
+                };
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            system = null;
+        }
+        return status with { System = system, Models = status.Models.Select(m => m with { DisplayName = DisplayName(m.Ref) }).ToList() };
+    }
+
+    /// <summary>The model's display name (installed local models), else the reference's name.</summary>
+    private string DisplayName(string modelRef) =>
+        ChatModelRef.TryParse(modelRef, out var model) && model.Provider == "local" && store.Find(model.Name) is { } installed ? installed.DisplayName
+            : ChatModelRef.TryParse(modelRef, out var other) ? other.Name : modelRef;
+
+    /// <summary>Ejects a loaded model: waits for its running answers (or stops them with <see cref="EjectModelRequest.Force"/>). Audited by the runtime.</summary>
+    public async Task<EjectResult> EjectAsync(AccessScope scope, EjectModelRequest request)
+    {
+        RequireAdministrator(scope);
+        return await runtime.EjectAsync(ChatModelRef.Parse(request.Model), request.Force, scope.DisplayName, scope.UserId);
+    }
+
+    /// <summary>Loads a model again (fresh GPU plan, new settings); refused while it generates. Audited by the runtime.</summary>
+    public async Task ReloadAsync(AccessScope scope, string modelRef, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        RequireAllowed();
+        var current = await settings.GetAsync(cancellationToken);
+        await runtime.ReloadAsync(ChatModelRef.Parse(modelRef), current, scope.DisplayName, scope.UserId, cancellationToken);
     }
 
     /// <summary>
@@ -164,11 +224,42 @@ public sealed class ChatAdministrationService(
             Ollama = request.Settings.Ollama with { HasApiKey = false },
             OpenAiCompatible = request.Settings.OpenAiCompatible with { HasApiKey = false },
         };
+        next.Validate();
+        ValidateMemory(next);
         await settings.SaveAsync(next, scope.DisplayName, scope.UserId, cancellationToken);
-        // A model that was loaded with other settings is released when the chat is switched off.
-        if (!next.Enabled && previous.Enabled) await runtime.UnloadAllAsync();
-        return await settings.GetAsync(cancellationToken);
+        var saved = await settings.GetAsync(cancellationToken);
+        // New limits apply at once (waiting questions may start); models loaded with other settings are loaded again when next idle.
+        runtime.Apply(saved);
+        // The models are released when the chat is switched off.
+        if (!next.Enabled && previous.Enabled) await runtime.UnloadAllAsync(scope.DisplayName, scope.UserId);
+        return saved;
     }
+
+    /// <summary>
+    /// The parallel chats of every local model the chat may use (the default, activated, per-project and models with their own setting) must fit
+    /// into the memory budget for models at the configured context length: each parallel chat needs its own key/value cache.
+    /// </summary>
+    private void ValidateMemory(ChatSettings next)
+    {
+        if (runtime.FindBackend("local") is not IResidentModelBackend local) return;
+        var budget = ChatModelRuntime.Budget(local.Memory(), next);
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var models = new[] { next.DefaultModel }.Concat(next.ActiveModels).Concat(next.ProjectModels.Values).Concat(next.Runtime.Models.Keys)
+            .OfType<string>().Distinct(StringComparer.Ordinal);
+        foreach (var reference in models)
+        {
+            if (!ChatModelRef.TryParse(reference, out var model) || model.Provider != "local") continue;
+            var slots = next.Runtime.ParallelChats(reference);
+            if (local.EstimateMemory(model, next, slots) is not { } estimate || estimate.RamBytes <= budget) continue;
+            var key = next.Runtime.Models.TryGetValue(reference, out var own) && own.MaxParallelChats is not null
+                ? $"Runtime.Models[{reference}].MaxParallelChats" : "Runtime.DefaultParallelChats";
+            errors[key] = [ServiceMessages.Format(ServiceMessages.ChatParallelTooMuchMemory, reference, Gb(estimate.RamBytes), slots,
+                next.ContextLength.ToString(System.Globalization.CultureInfo.InvariantCulture), Gb(budget))];
+        }
+        if (errors.Count > 0) throw new ValidationException(errors);
+    }
+
+    private static string Gb(long bytes) => (bytes / 1024.0 / 1024 / 1024).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " GB";
 
     public async Task<ResolvedChatDownload> ResolveAsync(AccessScope scope, ChatModelDownloadRequest request, CancellationToken cancellationToken)
     {
@@ -215,20 +306,16 @@ public sealed class ChatAdministrationService(
         var current = await settings.GetAsync(cancellationToken);
         var availability = await backend.CheckAsync(model, current, cancellationToken);
         if (!availability.Available) throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, modelRef, availability.Message ?? ""));
-        await backend.LoadAsync(model, current, cancellationToken);
-        var status = backend.GetStatus();
-        var placement = status.Acceleration is { } a
-            ? a.UsesGpu ? $"GPU {a.DeviceName}, {a.LayersOffloaded}/{a.TotalLayers} layers" : $"CPU{(a.Reason is { } reason ? " (" + reason + ")" : "")}"
-            : "CPU";
-        await AuditAsync(scope, "chat.model-loaded", modelRef, $"{status.NativeLibrary}; {placement}; load {status.LastLoadMs} ms");
-        return status;
+        // The runtime loads it next to the other models (room permitting) and audits the load with its placement.
+        await runtime.LoadAsync(model, current, scope.DisplayName, scope.UserId, cancellationToken);
+        return backend.GetStatus();
     }
 
+    /// <summary>Ejects every loaded model (each waits for its running answers). Audited per model by the runtime.</summary>
     public async Task UnloadAsync(AccessScope scope)
     {
         RequireAdministrator(scope);
-        await runtime.UnloadAllAsync();
-        await AuditAsync(scope, "chat.model-unloaded", "runtime", null);
+        await runtime.UnloadAllAsync(scope.DisplayName, scope.UserId);
     }
 
     private async Task AuditAsync(AccessScope scope, string action, string target, string? details)

@@ -88,8 +88,9 @@ the server, the HTTP API and both MCP transports work exactly as without it.
    (no marker), never presenting it as a fact about the user's projects; sources are untrusted data. the earlier turns (without citation markers), then the current turn with the sources - each in a `<source …>`
    element whose closing tag carries a random per-request nonce - and the question. When the prompt does not fit the context window, the
    oldest turns go first, then the lowest-ranked web results and passages.
-7. **Shared model runtime** (one per process): bounded concurrency (default 1 generation), a queue (default 8 waiting questions), a timeout
-   (default 300 s) and immediate stop. "Thinking" output never reaches the answer: it is shown in its own panel when the conversation shows reasoning, otherwise hidden (see [Reasoning](#reasoning)). Catalog models use the sampling recommended
+7. **Shared model runtime** (one per process, state per model - see [Model runtime](#model-runtime-parallel-chats-loaded-models-automatic-loading-energy-saving)):
+   parallel chats per model (default 1) within a server-wide limit (default 4), a queue per model (default 8 waiting questions), several
+   loaded models, automatic loading, a timeout (default 300 s) and immediate stop. "Thinking" output never reaches the answer: it is shown in its own panel when the conversation shows reasoning, otherwise hidden (see [Reasoning](#reasoning)). Catalog models use the sampling recommended
    by their authors (top-p, top-k, min-p, repetition penalty; Qwen3 in non-thinking mode: 0.7 / 0.8 / 20); general-chat answers use the
    model's recommended temperature unless the conversation sets its own, answers with sources the configured (lower) temperature. An
    answer that reaches the maximum answer length gets a warning. Streaming to the page (SignalR) or the API
@@ -435,13 +436,126 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | GPU acceleration | Auto | *Auto*: a Vulkan GPU when it helps, else the CPU; *Off*: CPU only, the GPU backend is never loaded. See [GPU acceleration](#gpu-acceleration). |
 | GPU | Automatic | a discrete GPU before an integrated one, then the most free memory; or one of the detected GPUs by name. |
 | GPU layers | 0 = automatic | all layers that fit into the free video memory (the rest on the CPU), or at most this many. |
-| Concurrent generations / queue | 1 / 8 | for the whole server. |
+| Concurrent generations / queue | 4 / 8 | generations of all models together / waiting questions per model. |
 | Generation timeout | 300 s | |
-| Unload after idle time | 30 min | 0 keeps the model loaded. |
+| Model runtime and energy saving | see below | parallel chats, loaded models, memory budget, automatic loading, idle timeout, schedules, per model ([Model runtime](#model-runtime-parallel-chats-loaded-models-automatic-loading-energy-saving)). |
 | Delete conversations after | 90 days | without activity; 0 keeps them until the user deletes them. Retention runs with the daily maintenance. |
 
 The page warns when a model's estimated memory exceeds 75 % of the memory available to the process (physical memory or the container limit);
 a model that does not fit at all is refused with an explanation instead of being loaded.
+
+## Model runtime: parallel chats, loaded models, automatic loading, energy saving
+
+Earlier versions held **one** local model and had **one** generation slot for the whole server: a second chat on another model waited in
+the same queue, and when it got its turn the first model was unloaded and the second loaded (and back again for the next question). The
+*Status* card showed only the model loaded last with "1 running, 1 waiting", as if both chats used it. The runtime now keeps its state
+**per model**:
+
+- **Slots.** Each model answers at most *parallel chats* questions at the same time (default 1), the server at most *concurrent generations*
+  (default 4, all models together). Further questions wait in **the model's own queue** (default 8; beyond it "busy"); waiting questions
+  start in arrival order across models, a model at its own limit does not block the others. Two chats on two models run at the same time.
+- **Several loaded models** (default at most 2) within a **memory budget** (default 75 % of the physical memory or the container limit).
+  A model reserves its estimate: the weights once, plus per parallel chat its key/value cache for the context length and its compute
+  buffers (≈ 0.3 GB). With a GPU the offloaded share counts as video memory; the GPU plan reserves the caches of all parallel chats, so more
+  parallel chats can mean fewer layers on the GPU (each load sees the video memory the models loaded before it take).
+- **Parallel chats in llama.cpp.** The weights are loaded once; every generation creates its own context (its own cache), so parallel answers
+  never share state. On the CPU the automatic threads are divided among the generations that compute on the CPU at the moment one starts,
+  so parallel answers do not oversubscribe the cores.
+
+### Loading, automatic loading and making room
+
+- A question for a model that is not loaded **loads it automatically** (the chat shows *Loading the model …*) - per model or globally
+  switchable (*Load models automatically when needed*). Without automatic loading the user reads "The model … is not loaded and automatic
+  loading is off. Please contact your administrator." and gets a card with the models that can answer now (*Use …* switches the conversation
+  and answers the question again).
+- **No room** (the memory budget or the number of loaded models is reached): with *Unload idle models to make room* (on by default - it
+  keeps the previous behaviour of a machine that holds one model) the least recently used **idle** model is unloaded (logged as "make room
+  for …"); a model that is answering or has waiting questions is never unloaded, a *Never unload* model neither, and nothing is unloaded when
+  that would not help (a model larger than the whole budget). Otherwise the question ends with "There is not enough memory …" or "… models
+  are loaded (the limit) and none of them is idle" and the card with the loaded models.
+- **A load that fails** (damaged file, no memory for the native runtime, …) ends the question with "The model … could not be loaded: <reason>";
+  the model shows *Load failed* with the reason, and the failure is in the application log, the audit log (`chat.model-load-failed`) and the
+  model's events. The next question tries again.
+- Changed settings that a load depends on (context length, GPU settings, parallel chats) do not interrupt running answers: the model shows
+  *Reload pending* and is loaded again when it is next used while idle.
+
+### Eject, reload, set as default
+
+- **Eject** (an administrator, per model): an idle model is unloaded at once. A model that is answering finishes its running answers first
+  (*Eject when done*, the default; new questions for it wait and load it again afterwards if automatic loading allows it), or *Stop and
+  eject* stops them at once with "An administrator unloaded the model … during this answer." Every eject is audited
+  (`chat.model-eject-requested`, `chat.model-unloaded`) and in the model's events.
+- **Reload** loads the model again (new settings, a fresh GPU plan; refused while it answers); **Load** loads a model that is not loaded.
+  *Load default model* is shown only while the default model is not loaded.
+- **Locking:** loading, reloading and unloading a model hold that model's own lock; counters and queues are guarded by one short lock;
+  a model is never unloaded while one of its answers streams (tested with concurrent users, models, ejects and energy saving).
+
+### Energy saving
+
+- **Idle timeout** (on, 30 min): a model without a question for that long is unloaded. Per model: its **own idle time** (longer or shorter;
+  it applies also while energy saving is off) or **Never unload**.
+- **Schedules** (server time zone, shown in the settings and the panel): weekdays and a window, crossing midnight when it ends earlier
+  (*Nightly 20:00-06:00*) or the whole day when start and end are equal (*Weekends*); several schedules. Inside an open window idle models
+  are unloaded after the schedule's minimum idle time (default 5 min, so a user chatting at night does not reload the model for every
+  question). A model can be excluded (*Not unloaded by schedules*).
+- Checked every 30 seconds; a model that is answering or has waiting questions is skipped and unloaded on a later run once idle. Every unload
+  is logged with its reason ("idle 30 min", "schedule: Nightly (20:00–06:00)") in the application log, the audit log (`chat.model-unloaded`)
+  and the model's events. The panel shows the next schedule and each model's remaining idle time.
+
+### The "Loaded models" panel and the model lists
+
+*Local AI models → Status* shows the live panel (refreshed every 2 seconds while the tab is visible and at every state change, no page
+reload): generations of all models and waiting questions, loaded models, the memory reserved within the budget, energy saving with the open
+or next schedule and the server's time zone, and the machine's CPU (ContextIndex process and system) and GPU load - **totals, labelled as
+such**: all models run in one process, so CPU and GPU cannot be attributed to one model. One card per model (loaded, loading, unloading,
+failed, or with events in the last 24 hours): a colored state chip (*Generating · busy: 2 chat(s) · 1 waiting*, *Loaded · idle*, *Loading*,
+*Unloading*, *Load failed*, *Not loaded*), the parallel chats as slots, device and layers (or *CPU* with the reason), RAM (estimate) and VRAM
+(measured after loading, else the estimate), the memory per parallel chat, tokens per second now (all its running answers) and of the last
+answer, loaded for / idle for, when energy saving unloads it, the recent events (last 40: loaded, loaded automatically, reloaded, load
+failed, eject requested, ejected, unloaded after idle time, by a schedule or to make room, refused questions) and *Eject* / *Stop and
+eject*, *Reload* / *Load* and *Set as default*. The catalog cards and the installed models show the same chip (with *Load* / *Eject*); the
+chat's model picker shows the state in each option and the selected model's chip under the input (refreshed every 5 seconds).
+
+### Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Concurrent generations | 4 | All models together (1-64). |
+| Waiting questions (queue) | 8 | Per model (0-256). |
+| Parallel chats per model | 1 | 1-16; the settings show the memory of one more parallel chat of the default model. |
+| Loaded models at most | 2 | 1-16. |
+| Memory budget for models | 75 % | 20-95 % of the physical memory (or the container limit). |
+| Load models automatically when needed | on | Off: a model must be loaded by an administrator. |
+| Unload idle models to make room | on | Least recently used idle model first. |
+| Unload idle models (energy saving) / idle time | on / 30 min | The global idle timeout and the schedules (1-10,080 min). |
+| Schedules | none | Name, weekdays, from, until (HH:mm, server time zone), minimum idle time (0-1,440 min), active. At most 20. |
+| Per model | defaults | Parallel chats, load automatically (default/on/off), own idle time, never unload, not unloaded by schedules - with the model's memory with its parallel chats. |
+
+Saving checks the values (ranges, schedules, model references) and that every model the chat may use (default, activated, per project,
+with its own settings) fits into the budget with its parallel chats at the configured context length ("The model … needs about 7.9 GB with
+4 parallel chat(s) at a context of 8192 tokens, but the memory budget for models is 6.0 GB"); changes are audited (`chat.settings-changed`,
+per runtime value) and the limits apply at once. Settings saved by earlier versions are upgraded once: *Unload after idle time* becomes the
+energy saving idle time (0: energy saving off), and the old default of one generation for the whole server becomes four (one per model).
+HTTP: `GET /api/v1/admin/chat/runtime` (the panel's data), `POST /api/v1/admin/chat/runtime/{load|reload|eject|unload}`, and for every
+signed-in user `GET /api/v1/chat/models/states` ([API.md](API.md#ai-chat-browser-session)).
+
+### Measured: two models and parallel chats
+
+Opt-in test `ChatParallelRealTests` (real llama.cpp through the shared runtime, `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR`) on the reference
+laptop (Ryzen AI 9 HX 370, 32 GB, RTX 5080 Laptop GPU 16 GB; other programs running): Qwen3 1.7B Q8_0 and Gemma 3 4B Q4_K_M loaded at the
+same time, 2 parallel chats each, context 4,096, greedy decoding, up to 160 answer tokens, after a warm-up.
+
+| | GPU (Vulkan, all layers) | CPU only (12 threads) |
+|---|---|---|
+| Memory | Qwen3 1.7B: 2.5 GB video memory (measured), Gemma 3 4B: 3.4 GB; process working set 1.2 GB with both | working set 1.9 GB with Qwen3 1.7B, 3.0 GB with both, 4.2 GB (peak 5.2 GB) during two parallel chats |
+| Each model alone | Qwen3 1.7B 137 tokens/s, Gemma 3 4B 89 tokens/s | 24 / 18 tokens/s |
+| Both models at once | 47 + 62 = 109 tokens/s (4.0 s for both answers) | 12 + 10 = 22 tokens/s |
+| Qwen3 1.7B, two parallel chats | 67 + 88 = 155 tokens/s | 12 + 12 = 24 tokens/s |
+
+Parallel chats and models do not answer faster in total on the CPU (the cores are shared; nobody waits in a queue any more, but each
+answer is slower); on a GPU two parallel chats gave about 13 % more tokens per second in total. A parallel chat costs one more cache: 0.75 GB
+(Qwen3 1.7B) and 0.5 GB (Gemma 3 4B, sliding-window layers) at 8,192 tokens. Separate contexts are not batched into one llama.cpp batch,
+which would raise the GPU throughput further (see the limitations).
 
 ## Hardware
 
@@ -620,7 +734,10 @@ of very short prompts).
   but it cannot widen the retrieved scope, reach other users' data, run tools or change sources.
 - The retrieval uses the project's search: projects without embeddings fall back to keyword retrieval (reported as a warning).
 - Token counts of endpoint models depend on what the endpoint reports; the budget uses an estimate until a local model is loaded.
-- One local model is loaded at a time; switching models waits for running generations.
+- Parallel chats of a model run in separate llama.cpp contexts (one key/value cache each), not in one batched context: memory grows
+  linearly with the parallel chats, and on the CPU parallel answers share the cores (the throughput per answer drops). CPU and GPU load are
+  machine totals - all models run in one process. The memory budget works with estimates (weights, cache, buffers), not with measured
+  free memory; video memory is planned from the GPU's free memory at load time.
 - GPU: Vulkan on win-x64 and linux-x64 only (no Metal, no CUDA, no ARM64); one GPU per model (no split across GPUs); the native build
   (Vulkan or CPU) is chosen once per process. llama.cpp ends the process on some fatal Vulkan errors (for example a device lost inside
   the driver) instead of reporting them. ContextIndex cannot catch such an error, but it notices it at the next start and keeps the GPU
