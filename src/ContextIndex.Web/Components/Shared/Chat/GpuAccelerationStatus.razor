@@ -28,12 +28,12 @@
     <dl class="ci-ai-facts">
         @if (Status.DeviceName is { } device)
         {
-            <div><dt>@L["AiGpuDeviceLabel"]</dt><dd data-testid="gpu-device">@device@(Status.DeviceKind is { } kind ? $" · {KindLabel(kind)}" : "")</dd></div>
+            <div class="ci-ai-fact-wide"><dt>@L["AiGpuDeviceLabel"]</dt><dd data-testid="gpu-device">@device@(Status.DeviceKind is { } kind ? $" · {KindLabel(kind)}" : "")</dd></div>
         }
         @if (Status.UsesGpu)
         {
             <div><dt>@L["AiGpuLayersLabel"]</dt><dd class="ci-mono" data-testid="gpu-layers">@(Status.TotalLayers > 0 ? L["AiGpuLayersValue", Status.LayersOffloaded, Status.TotalLayers].Value : L["AiGpuLayersAll"].Value)</dd></div>
-            <div>
+            <div class="ci-ai-fact-wide">
                 <dt>@L["AiGpuVram"]</dt>
                 <dd class="ci-mono" data-testid="gpu-vram">
                     @if (Status.VramUsedBytes is { } used)
@@ -57,7 +57,7 @@
         }
         @if (Status.SelfTest is { } test)
         {
-            <div><dt>@L["AiGpuSelfTest"]</dt><dd class="ci-mono" data-testid="gpu-selftest">@L["AiGpuSelfTestValue", test.GpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture), test.CpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)]@(test.Model is { } tested ? $" · {tested}" : "")</dd></div>
+            <div class="ci-ai-fact-wide"><dt>@L["AiGpuSelfTest"]</dt><dd class="ci-mono" data-testid="gpu-selftest">@L["AiGpuSelfTestValue", test.GpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture), test.CpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)]@(test.Model is { } tested ? $" · {tested}" : "")</dd></div>
         }
     </dl>
     @if (Status.Reason is { } reason)

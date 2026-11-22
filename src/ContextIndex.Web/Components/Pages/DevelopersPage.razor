@@ -131,7 +131,22 @@
         </Card>
         <aside class="ci-stack">
             <McpCredentialsPanel />
-            <Section Title="@L["HttpApiTitle"]" Description="@L["HttpApiHint"]">
+            @* The REST API at a glance: its base URL and the interactive docs (copyable, the same host as the MCP endpoint) and how to authenticate. *@
+            <Section Title="@L["HttpApiTitle"]" Description="@L["DevApiDescription"]" data-testid="http-api">
+                <div class="ci-endpoint">
+                    <span class="ci-label">@L["DevApiBaseUrl"]</span>
+                    <code class="ci-mono ci-break" dir="ltr" data-testid="api-endpoint">@ApiUrl</code>
+                    <CopyButton Text="@ApiUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["HttpApiTitle"]" TestId="api-endpoint-copy" />
+                </div>
+                <div class="ci-endpoint">
+                    <span class="ci-label">@L["DevApiDocsUrl"]</span>
+                    <code class="ci-mono ci-break" dir="ltr" data-testid="api-docs-url">@DocsUrl</code>
+                    <CopyButton Text="@DocsUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["DevApiDocsUrl"]" TestId="api-docs-copy" />
+                </div>
+                <p class="ci-help ci-m0" data-testid="api-key-hint">
+                    @L["DevApiKeyHint"]
+                    <a href="/account/api-keys" class="ci-link" data-testid="api-key-link">@L["CreateApiKey"]</a>
+                </p>
                 <div class="ci-cluster">
                     <Button Href="/api/docs" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">@L["ApiReference"]</Button>
                     <Button Href="/openapi/v1.json" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">OpenAPI (JSON)</Button>
@@ -206,6 +221,12 @@
     private string BaseUrl => (string.IsNullOrWhiteSpace(Options.PublicBaseUrl) ? Navigation.BaseUri : Options.PublicBaseUrl).TrimEnd('/');
 
     private string McpUrl => BaseUrl + "/mcp";
+
+    /// <summary>The base URL of the versioned REST API (every endpoint is below it).</summary>
+    private string ApiUrl => BaseUrl + "/api/v1";
+
+    /// <summary>The interactive API reference with the OpenAPI document.</summary>
+    private string DocsUrl => BaseUrl + "/api/docs";
 
     /// <summary>The CLI next to the web host when deployed together, otherwise the command on the PATH.</summary>
     private static string CliCommand

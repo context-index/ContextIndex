@@ -722,7 +722,11 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>No se muestran todas las secciones. Aumente la profundidad o filtre por numeración.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>Aprobar un plugin</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>Revise el plugin y, después, añada su hash SHA-256 a la configuración y habilite la carga de plugins. Los cambios surten efecto tras un reinicio.</value></data>
-  <data name="HttpApiHint" xml:space="preserve"><value>Todos los endpoints de recuperación aceptan una clave de API en el encabezado X-Api-Key. El documento OpenAPI describe todos los endpoints.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>La API REST de este servidor (búsqueda, documentos, grafo de conocimiento y más). El documento OpenAPI describe todos los endpoints.</value></data>
+  <data name="DevApiBaseUrl" xml:space="preserve"><value>URL base</value></data>
+  <data name="DevApiDocsUrl" xml:space="preserve"><value>Documentación interactiva</value></data>
+  <data name="DevApiKeyHint" xml:space="preserve"><value>Las solicitudes necesitan una clave de API en el encabezado X-Api-Key (o Authorization: Bearer cix_…).</value></data>
+  <data name="UserMenuDevelopers" xml:space="preserve"><value>Desarrolladores: API y MCP</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>API HTTP</value></data>
   <data name="Id" xml:space="preserve"><value>Id</value></data>
   <data name="Impact" xml:space="preserve"><value>Impacto</value></data>
