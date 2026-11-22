@@ -57,6 +57,7 @@ public class WebTestFactory : WebApplicationFactory<Program>
         builder.UseSetting("ContextIndex:RateLimiting:ApiRequestsPerMinute", "100000");
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.UseEnvironment(EnvironmentName);
+        builder.WithoutEventLog();
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IStartupFilter, ClientAddressStartupFilter>();
