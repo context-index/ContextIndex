@@ -240,8 +240,22 @@ function nearest(cy, from, direction) {
     return best;
 }
 
+/**
+ * Cytoscape inserts an inline <style> element (".__________cytoscape_container { position: relative; }") unless an element with this id
+ * exists. The Content-Security-Policy blocks inline style elements without the response's nonce, so the rule is in css/utilities.css
+ * and this marker tells Cytoscape that it is already there.
+ */
+function markCytoscapeStylesheet() {
+    const id = "__________cytoscape_stylesheet";
+    if (document.getElementById(id)) return;
+    const marker = document.createElement("meta");
+    marker.id = id;
+    document.head.appendChild(marker);
+}
+
 /** Creates a canvas inside <paramref name="container"/>. Returns a handle for the other calls. */
 export function create(container, dotnet, options) {
+    markCytoscapeStylesheet();
     const cy = cytoscape({
         container, style: style(), minZoom: 0.08, maxZoom: 3, boxSelectionEnabled: false,
         selectionType: "single", autoungrabify: false,

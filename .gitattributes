@@ -9,3 +9,4 @@
 *.ttf binary
 # Vendored third-party files are kept byte-identical to the published release (SHA-256 in THIRD-PARTY-NOTICES.md).
 src/ContextIndex.Web/wwwroot/lib/** -text
+docker/postgres/** text eol=lf

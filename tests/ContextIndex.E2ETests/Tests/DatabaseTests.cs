@@ -47,6 +47,8 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
         await Expect(Page.GetByText("Selection saved. Restart ContextIndex, then re-index all projects – existing data is not migrated.").First).ToBeVisibleAsync();
         await Expect(Page.GetByText(new Regex("SQLite \\(local file\\) was selected on .* by Administrator; it takes effect after a restart\\."))).ToBeVisibleAsync();
         Assert.True(File.Exists(Path.Combine(Server.DataDirectory, "database.json")));
+        // The class shares one server: the other tests expect no saved selection.
+        File.Delete(Path.Combine(Server.DataDirectory, "database.json"));
 
         await GotoAsync("/admin/audit");
         await Expect(Page.Locator(".ci-table tbody tr").Filter(new() { HasText = "database.selection-saved" }).First).ToBeVisibleAsync();

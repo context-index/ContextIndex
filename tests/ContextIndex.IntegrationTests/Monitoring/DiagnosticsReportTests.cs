@@ -71,6 +71,11 @@ public sealed class DiagnosticsReportTests
         // User data is encoded, never markup.
         Assert.Contains("&lt;alpha/src&gt;/guide.md", html, StringComparison.Ordinal);
         Assert.Contains("prefers-color-scheme:dark", html, StringComparison.Ordinal);
+        // Its policy allows only its own style sheet, by hash of the text a browser parses (LF line endings), no inline styles.
+        var sheet = Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<style>(.*?)</style>", System.Text.RegularExpressions.RegexOptions.Singleline)).Groups[1].Value;
+        Assert.DoesNotContain("unsafe-inline", html, StringComparison.Ordinal);
+        Assert.Contains($"content=\"default-src 'none'; style-src {ContextIndex.Core.Security.ContentSecurityPolicyHash.Sha256(sheet)}; img-src data:\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(" style=", html, StringComparison.Ordinal);
     }
 
     [Fact]
