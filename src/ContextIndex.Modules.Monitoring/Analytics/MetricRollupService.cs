@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace ContextIndex.Modules.Monitoring.Analytics;
 
 /// <summary>What one rollup pass did (tests and logs).</summary>
-public sealed record RollupResult(int HourPercentiles, int DayPercentiles, int BackfilledDays, bool BackfillComplete);
+public sealed record RollupResult(int HourPercentiles, int DayPercentiles, int BackfilledDays, bool BackfillComplete, SearchRollupResult? Search = null);
 
 /// <summary>
 /// Maintains the resource and request rollups incrementally (web host, every five minutes):
@@ -18,7 +18,9 @@ public sealed record RollupResult(int HourPercentiles, int DayPercentiles, int B
 /// <item>the 95th percentile of every closed daily resource bucket, from its minute averages (from its hourly averages once
 /// the minute buckets are gone);</item>
 /// <item>once after an upgrade: daily rows of the days recorded before the daily tier existed, rebuilt from the hourly rows
-/// (newest first, a few days per pass; progress is kept in the settings table, so a restart continues where it stopped).</item>
+/// (newest first, a few days per pass; progress is kept in the settings table, so a restart continues where it stopped);</item>
+/// <item>the daily search-quality rollups (<see cref="SearchQualityRollups"/>): each closed day, the backfill of the existing
+/// history and the removal of days the usage retention emptied.</item>
 /// </list>
 /// Count, sum, minimum, maximum and latency histograms are merged exactly by <see cref="TelemetryFlushService"/> into all three
 /// tiers; percentiles cannot be merged, so they are computed here when a bucket is closed. Every pass reads a bounded number
@@ -57,9 +59,9 @@ public sealed class MetricRollupService(
             try
             {
                 var result = await RunOnceAsync(stoppingToken);
-                if (result.HourPercentiles + result.DayPercentiles + result.BackfilledDays > 0)
-                    logger.LogDebug("Monitoring rollups: {Hours} hourly and {Days} daily percentiles, {Backfilled} days rebuilt", result.HourPercentiles,
-                        result.DayPercentiles, result.BackfilledDays);
+                if (result.HourPercentiles + result.DayPercentiles + result.BackfilledDays + (result.Search?.DaysBuilt ?? 0) > 0)
+                    logger.LogDebug("Monitoring rollups: {Hours} hourly and {Days} daily percentiles, {Backfilled} days rebuilt, {SearchDays} search-quality days",
+                        result.HourPercentiles, result.DayPercentiles, result.BackfilledDays, result.Search?.DaysBuilt ?? 0);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -89,7 +91,10 @@ public sealed class MetricRollupService(
         var (backfilled, complete) = await BackfillDaysAsync(db, at, cancellationToken);
         var hours = await HourPercentilesAsync(db, at, settings, cancellationToken);
         var days = await DayPercentilesAsync(db, at, settings, cancellationToken);
-        return new RollupResult(hours, days, backfilled, complete);
+        // Its own context: a backfill pass writes hundreds of days.
+        using var searchScope = scopeFactory.CreateScope();
+        var search = await SearchQualityRollups.RunAsync(searchScope.ServiceProvider.GetRequiredService<IMonitoringDb>(), at, cancellationToken);
+        return new RollupResult(hours, days, backfilled, complete, search);
     }
 
     /// <summary>Nearest-rank 95th percentile (the element at index ceil(0.95 n) - 1 of the ascending values).</summary>

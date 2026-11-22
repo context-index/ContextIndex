@@ -100,7 +100,8 @@ production).
 Indexing defaults (mode, interval, startup indexing, watch debounce, retries), documentation and code file extensions (the code
 extensions include every language of [ANALYZERS.md](ANALYZERS.md): `.cs`, `.sql`, `.dart`, `.ts`, `.py`, `.java`, `.go`, `.rs`, ...,
 `.yaml`, `.json`, `.toml`), global exclusion patterns (gitignore syntax; the defaults also exclude dependency and cache folders such as
-`node_modules/`, `vendor/`, `.venv/`, `__pycache__/`, `.gradle/`, `.terraform/`), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
+`node_modules/`, `vendor/`, `.venv/`, `__pycache__/`, `.gradle/`, `.terraform/`, and the package folders of the legacy NuGet
+`packages/` folder with `**/packages/*.[0-9]*.[0-9]*/` — monorepo workspaces in `packages/*` are indexed), maximum file size, chunk sizes, search defaults (mode, page sizes), graph limits, and
 retention (usage metrics, audit, diagnostics). Query text is **not** recorded in usage metrics unless enabled (then it is cleared
 after the monitoring setting `queryTextRetentionDays`). Monitoring has its own runtime settings, see [Monitoring](#monitoring).
 

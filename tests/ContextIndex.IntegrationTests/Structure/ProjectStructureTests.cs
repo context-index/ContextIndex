@@ -115,6 +115,32 @@ public sealed class ProjectStructureFixture : IAsyncLifetime
         ["README.md"] = "# Advanced Calculator\n\nA marketplace.\n",
     };
 
+    /// <summary>A pnpm workspace whose members live in packages/*, with a Melos (Dart) package there as well.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Monorepo = new Dictionary<string, string>
+    {
+        ["package.json"] = """{ "name": "mono", "private": true }""",
+        ["pnpm-workspace.yaml"] = "packages:\n  - 'packages/*'\n",
+        ["packages/foo/package.json"] = """{ "name": "@mono/foo", "version": "1.0.0", "dependencies": { "@mono/bar": "workspace:*" } }""",
+        ["packages/foo/src/index.ts"] = "export function fooGreeting(): string { return 'foo'; }\n",
+        ["packages/bar/package.json"] = """{ "name": "@mono/bar", "version": "1.0.0" }""",
+        ["packages/bar/src/bar.ts"] = "export const barValue = 42;\n",
+        ["melos.yaml"] = "name: mono_dart\npackages:\n  - packages/**\n",
+        ["packages/shop_core/pubspec.yaml"] = "name: shop_core\nversion: 1.0.0\n",
+        ["packages/shop_core/lib/order.dart"] = "class Order {}\n",
+    };
+
+    /// <summary>A .NET Framework project with the legacy NuGet packages folder (packages.config restore).</summary>
+    public static readonly IReadOnlyDictionary<string, string> LegacyDotNet = new Dictionary<string, string>
+    {
+        ["src/Legacy.Web/Legacy.Web.csproj"] = "<Project ToolsVersion=\"15.0\">\n</Project>\n",
+        ["src/Legacy.Web/HomeController.cs"] = "namespace Legacy.Web;\n\npublic sealed class HomeController { }\n",
+        ["src/Legacy.Web/packages.config"] = "<packages>\n  <package id=\"Newtonsoft.Json\" version=\"13.0.1\" />\n</packages>\n",
+        ["packages/repositories.config"] = "<repositories />\n",
+        ["packages/Newtonsoft.Json.13.0.1/lib/net45/readme.txt"] = "Json.NET NuGet package readme\n",
+        ["packages/Newtonsoft.Json.13.0.1/build/Newtonsoft.Json.targets"] = "<Project>\n</Project>\n",
+        ["packages/jQuery.3.7.1/Content/Scripts/jquery-3.7.1.js"] = "/*! jQuery v3.7.1 */ function jQueryPackaged() {}\n",
+    };
+
     public async ValueTask InitializeAsync()
     {
         var adminId = await Factory.EnsureAdminAsync();
@@ -127,6 +153,8 @@ public sealed class ProjectStructureFixture : IAsyncLifetime
             ["libs/ui/package.json"] = """{ "name": "@storefront/ui" }""",
             ["libs/ui/button.ts"] = "export function button(): string { return 'b'; }\n",
         });
+        await Factory.CreateIndexedProjectAsync("monorepo", Monorepo);
+        await Factory.CreateIndexedProjectAsync("legacy-dotnet", LegacyDotNet);
         ReaderId = await Factory.CreateUserAsync("structure-reader", Roles.Reader);
         await Factory.GrantAsync("advanced-calculator", PrincipalType.User, ReaderId, AccessLevel.Read);
         AdminKey = await Factory.CreateKeyAsync(adminId);
@@ -228,6 +256,29 @@ public sealed class ProjectStructureTests(ProjectStructureFixture fixture) : ICl
             .GetProperty("projects").EnumerateArray());
         Assert.Contains(storefront.GetProperty("dependencies").EnumerateArray(), d => d.GetProperty("from").GetString() == "@storefront/web" && d.GetProperty("to").GetString() == "@storefront/ui");
         Assert.Empty(storefront.GetProperty("folderTree").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Monorepo_packages_are_indexed_and_legacy_nuget_package_folders_are_not()
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var reader = scope.ServiceProvider.GetRequiredService<IKnowledgeIndexReader>();
+        var mono = (await reader.ListDocumentsAsync(new DocumentListQuery { ProjectIds = ["monorepo"], Limit = 1000 }, Ct)).Select(d => d.Path).ToList();
+        foreach (var path in new[] { "packages/foo/src/index.ts", "packages/foo/package.json", "packages/bar/src/bar.ts", "packages/shop_core/lib/order.dart" })
+            Assert.Contains(path, mono);
+        var legacy = (await reader.ListDocumentsAsync(new DocumentListQuery { ProjectIds = ["legacy-dotnet"], Limit = 1000 }, Ct)).Select(d => d.Path).ToList();
+        Assert.Contains("src/Legacy.Web/HomeController.cs", legacy);
+        Assert.DoesNotContain(legacy, p => p.StartsWith("packages/Newtonsoft.Json.13.0.1/", StringComparison.Ordinal) || p.StartsWith("packages/jQuery.3.7.1/", StringComparison.Ordinal));
+
+        // The workspace members and the dependency between them are part of the structure.
+        await using var client = await fixture.ConnectAsync(fixture.AdminKey);
+        var project = Assert.Single((await McpTestSupport.CallOkAsync(client, "get_project_structure", new() { ["projectId"] = "monorepo", ["depth"] = 0 }))
+            .GetProperty("projects").EnumerateArray());
+        var names = project.GetProperty("subProjects").EnumerateArray().Select(s => s.GetProperty("name").GetString()!).ToList();
+        Assert.Contains("@mono/foo", names);
+        Assert.Contains("@mono/bar", names);
+        Assert.Contains("shop_core", names);
+        Assert.Contains(project.GetProperty("dependencies").EnumerateArray(), d => d.GetProperty("from").GetString() == "@mono/foo" && d.GetProperty("to").GetString() == "@mono/bar");
     }
 
     [Fact]

@@ -48,6 +48,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<RequestMetric> RequestMetrics => Set<RequestMetric>();
     public DbSet<MonitoringNotification> Notifications => Set<MonitoringNotification>();
     public DbSet<ReferenceQuery> ReferenceQueries => Set<ReferenceQuery>();
+    public DbSet<SearchQualityRollup> SearchQualityRollups => Set<SearchQualityRollup>();
     public DbSet<DatabaseConnectorProfile> DatabaseConnectors => Set<DatabaseConnectorProfile>();
     public DbSet<ProjectDatabase> ProjectDatabases => Set<ProjectDatabase>();
     public DbSet<StorageJob> StorageJobs => Set<StorageJob>();
@@ -207,6 +208,20 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             // so a year of searches is aggregated from the index alone.
             e.HasIndex(u => new { u.Operation, u.Timestamp, u.Channel, u.Mode, u.Success, u.ResultCount, u.LowConfidence, u.Degraded, u.DurationMs })
                 .HasDatabaseName("IX_ci_usage_events_search_quality");
+            // The most frequent zero-result queries: only events with recorded query text (off by default, cleared after the
+            // query-text retention), so a year of searches is not read to find the few that have one.
+            e.HasIndex(u => new { u.Operation, u.Timestamp, u.Channel, u.Success, u.ResultCount, u.Detail })
+                .HasDatabaseName("IX_ci_usage_events_query_text").HasFilter("\"Detail\" IS NOT NULL");
+        });
+        builder.Entity<SearchQualityRollup>(e =>
+        {
+            e.ToTable("ci_search_quality_days");
+            e.HasKey(r => r.Id);
+            e.Property(r => r.Channel).HasMaxLength(16).IsRequired();
+            e.Property(r => r.Mode).HasMaxLength(16).IsRequired();
+            e.Property(r => r.Durations).IsRequired();
+            // One row per day and combination (also when several hosts run the rollup); the day leads, so a range reads one key range.
+            e.HasIndex(r => new { r.Day, r.Channel, r.Mode, r.Success, r.ZeroResults, r.LowConfidence, r.Degraded }).IsUnique();
         });
         builder.Entity<MetricSample>(e =>
         {

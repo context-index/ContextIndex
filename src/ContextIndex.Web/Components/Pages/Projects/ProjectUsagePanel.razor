@@ -1,0 +1,91 @@
+@inherits AppComponentBase
+@using ContextIndex.Modules.Monitoring
+@using ContextIndex.Modules.Monitoring.Analytics
+@* The usage tab of the project statistics: the project's HTTP API and MCP requests (operations and status codes, no per-user or per-key
+   data) in the time range of the monitoring pages (presets 1 h … 1 year, custom from/until; read from minute, hourly or daily rollups).
+   The range lives in the URL query (?tab=usage&range=…), so a reload or a shared link shows the same view. *@
+
+<Section Title="@L["ProjectUsage"]" Description="@L["ProjectUsageHint"]" data-testid="project-usage">
+    <div class="ci-stack">
+        <div class="ci-analytics-range" data-testid="project-usage-range">
+            <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" MaxDays="retentionDays" Now="Now" TimeZone="TimeZone" />
+        </div>
+        @if (usage is null)
+        {
+            @if (loadError is not null)
+            {
+                <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+            }
+            else
+            {
+                <Skeleton Lines="5" />
+            }
+        }
+        else
+        {
+            <RequestAnalyticsView Analytics="usage" GroupTitle="@L["Operation"]" ShowCallers="false" />
+        }
+    </div>
+</Section>
+
+@code {
+    private const string DefaultRange = "24h";
+    private TimeRangeSelection selection = new(DefaultRange);
+    private RequestAnalytics? usage;
+    private string? loadError;
+    private int retentionDays = new MonitoringSettings().RequestDayRetentionDays;
+    private bool initialized;
+
+    [Parameter, EditorRequired] public string ProjectId { get; set; } = "";
+    /// <summary>"Now" and the display time zone of the range picker (tests).</summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+    [Parameter] public TimeZoneInfo? TimeZone { get; set; }
+
+    [SupplyParameterFromQuery(Name = "range")] private string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] private string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] private string? QueryTo { get; set; }
+
+    private TimeRangeSelection FromUrl() =>
+        TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, TimeRangeSelection.Presets, retentionDays, Now);
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The daily request rollups' retention: presets beyond it are disabled, a custom range cannot start earlier.
+        await TryAsync(async () => retentionDays = (await QueryAsync((sp, _, ct) => sp.Get<IMonitoringSettingsStore>().GetAsync(ct))).RequestDayRetentionDays);
+        selection = FromUrl();
+        initialized = true;
+        await LoadAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!initialized) return;
+        var wanted = FromUrl();
+        if (wanted == selection) return;
+        selection = wanted;
+        await LoadAsync();
+    }
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        var parameters = new Dictionary<string, object?>(value.QueryParameters) { ["tab"] = "usage" };
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(parameters), replace: true);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loadError = null;
+        usage = null;
+        var (range, from, to) = selection.Query;
+        var projectId = ProjectId;
+        if (!await TryAsync(async () => usage = await QueryAsync(async (sp, scope, ct) =>
+            {
+                var requests = sp.Get<RequestAnalyticsService>();
+                await requests.FlushPendingAsync(ct);
+                return await requests.GetProjectAsync(scope, projectId, range, from, to, "operation", ct);
+            })))
+            loadError = L["UsageLoadFailed"];
+    }
+}

@@ -198,7 +198,15 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
         }));
 
     /// <summary>Usage of one project for its readers: operations and status codes only (no per-user or per-key breakdown).</summary>
-    public async Task<RequestAnalytics> GetProjectAsync(AccessScope scope, string projectId, string? range, string? groupBy, CancellationToken cancellationToken)
+    public Task<RequestAnalytics> GetProjectAsync(AccessScope scope, string projectId, string? range, string? groupBy, CancellationToken cancellationToken) =>
+        GetProjectAsync(scope, projectId, range, null, null, groupBy, cancellationToken);
+
+    /// <summary>
+    /// Usage of one project in a named range or from/to (UTC, at most <see cref="TimeRange.MaxDays"/> days): the same tiers as the
+    /// API and MCP analytics, so a year is read from the daily rollups.
+    /// </summary>
+    public async Task<RequestAnalytics> GetProjectAsync(AccessScope scope, string projectId, string? range, DateTimeOffset? from, DateTimeOffset? to, string? groupBy,
+        CancellationToken cancellationToken)
     {
         if (!scope.CanRead(projectId)) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
         groupBy = string.IsNullOrWhiteSpace(groupBy) ? "operation" : groupBy.Trim();
@@ -206,7 +214,7 @@ public sealed class RequestAnalyticsService(IMonitoringDb db, IMonitoringSetting
             throw new ArgumentException("groupBy must be one of: " + string.Join(", ", ProjectGroupByOptions) + ".");
         var result = await GetAsync(new RequestQuery
         {
-            Channels = [RequestChannels.Api, RequestChannels.Mcp], Range = range, GroupBy = groupBy, ProjectId = projectId,
+            Channels = [RequestChannels.Api, RequestChannels.Mcp], Range = range, From = from, To = to, GroupBy = groupBy, ProjectId = projectId,
         }, cancellationToken);
         return result with { DistinctCallers = 0 };
     }
