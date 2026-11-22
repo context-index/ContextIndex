@@ -327,7 +327,7 @@ Every answer writes a usage record without any text: user, model, time, status, 
 tool calls, web search, reasoning, and later the rating. The records survive the deletion of the conversation and follow the **usage
 retention** (`UsageRetentionDays`, default 90 days, like the other usage events).
 
-- **Administrators:** *Operations → AI chat analytics* (`/monitoring/chat`): conversations, questions, prompt and answer tokens, tokens per
+- **Administrators:** *Monitoring → AI chat analytics* (`/monitoring/chat`): conversations, questions, prompt and answer tokens, tokens per
   second, answer time (average, p95, first token), errors and stopped answers, *Helpful* / *Not helpful*, tool calls, web searches and active
   users for 24 h to 365 days, filtered by user and model, with tokens and questions over time, tokens per model and tables per user and model;
   CSV export per day, user and model.
