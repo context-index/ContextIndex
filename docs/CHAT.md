@@ -41,7 +41,7 @@ the server, the HTTP API and both MCP transports work exactly as without it.
 - **Phases** while an answer is prepared: *Looking up project data*, *Searching the indexed sources*, *Searching the web*, *Reading N sources*,
   *Waiting for the model*, *Thinking*, *Writing the answer*.
 - **Options** (header): every value the conversation uses now - temperature, maximum answer length, evidence budget, passages, earlier turns
-  and *Show reasoning* - with a *Default* or *Custom* label, the administrator's default and limit, *Reset to default* per value and *Reset
+  and *Think* - with a *Default* or *Custom* label, the administrator's default and limit, *Reset to default* per value and *Reset
   all to defaults*.
 - **Language switch:** the language picker returns to the current conversation (also right after the first question turned `/chat` into
   `/chat/{id}`); an unsent question in the input is kept.
@@ -233,7 +233,7 @@ have access to your projects": like ChatGPT's permission prompts, the assistant 
 Models that reason before they answer (Qwen3 1.7B, 4B and 8B in the catalog; recognized by name for downloaded and endpoint models: Qwen3,
 QwQ, DeepSeek-R1) can think step by step. **Think** under the input switches it per conversation, like ChatGPT's *Think* and Claude's
 extended thinking (`aria-pressed`; violet while on). The choice is **remembered per user**: new conversations start with the user's last
-*Think* choice; until a user changes it, the administrator's default applies (*Show reasoning in new conversations*, off). While *Think* is on
+*Think* choice; until a user changes it, the administrator's default applies (*Think in new conversations*, off). While *Think* is on
 for a model that thinks only on request (Qwen3), the composer says that answers take longer.
 
 Where the capability is shown: badges on every catalog entry, installed model and Hugging Face result on *Local AI models* (with a *Can think*
@@ -484,7 +484,7 @@ then sent there. Redirects are never followed. No cloud provider is configured b
 | Default model | – | `local:<id>`, `ollama:<name>` or `openai:<name>`. Always offered; a model per project can be set for single-project conversations. A model that is not available is an error — the chat never switches models silently. |
 | Models in the chat | – | Further models users may choose (activated). |
 | Start new conversations in "My projects" mode | off | Off: new conversations are general chats (one click to *My projects*). A request that names projects searches them. |
-| Show reasoning in new conversations | off | Models that can reason think visibly (slower); users change it per conversation. |
+| Think in new conversations | off | The model thinks step by step before answering: better for hard questions, slower; only models that support thinking. Users change it per conversation. |
 | Project tools / read source folders on disk | on / on | See [Project tools](#project-tools). |
 | Reasoning budget | 2,048 tokens | Extra tokens for thinking when a conversation shows reasoning (0–16,384). |
 | Web search | off | Provider (SearXNG), URL, results (5), pages read (3), time limit per page (8 s), size limit per page (1 MB), web budget (1,500 tokens), safe search (on), plain HTTP pages (off), on by default for new conversations (off). Enabling requires a consent. |

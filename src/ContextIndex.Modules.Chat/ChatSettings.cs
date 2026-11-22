@@ -24,7 +24,7 @@ public sealed record ChatSettings
     public bool DefaultProjectSearch { get; init; }
     /// <summary>"Web search" for new conversations (only while web search is enabled).</summary>
     public bool DefaultWebSearch { get; init; }
-    /// <summary>"Show reasoning" for new conversations: models that can reason think visibly (slower); off: thinking stays off.</summary>
+    /// <summary>"Think" for new conversations: models that can reason think visibly (slower); off: thinking stays off.</summary>
     public bool DefaultShowReasoning { get; init; }
     /// <summary>
     /// Answers with project search may use the read-only project tools (projects in scope, statistics, entity counts, file lists, file

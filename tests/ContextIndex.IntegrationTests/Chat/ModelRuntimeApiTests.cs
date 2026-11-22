@@ -33,11 +33,14 @@ public sealed class ModelRuntimeApiTests(ChatFixture fixture) : IClassFixture<Ch
         await Factory.ConfigureChatAsync();
     }
 
+    /// <summary>These tests were written for idle models making room (off by default since the setting is opt-in): they switch it on.</summary>
+    private static ChatRuntimeSettings MakeRoomOn => new() { UnloadIdleForRoom = true };
+
     private Task ConfigureAsync(Func<ChatRuntimeSettings, ChatRuntimeSettings>? runtime = null) =>
         Factory.ConfigureChatAsync(s => s with
         {
             DefaultModel = Alpha, ActiveModels = [Beta, Gamma, FakeChatBackend.Model],
-            Runtime = runtime is null ? new ChatRuntimeSettings() : runtime(new ChatRuntimeSettings()),
+            Runtime = runtime is null ? MakeRoomOn : runtime(MakeRoomOn),
         });
 
     private async Task<Guid> ConversationAsync(string userId, string model)

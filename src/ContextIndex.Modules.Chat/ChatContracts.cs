@@ -326,7 +326,7 @@ public sealed record ChatStatus
     public ChatUserLimits Limits { get; init; } = new();
     public bool ConversationMemoryAllowed { get; init; }
     public bool UserMemoryAllowed { get; init; }
-    /// <summary>Default of "Show reasoning" for new conversations.</summary>
+    /// <summary>Default of "Think" (shown as reasoning) for new conversations.</summary>
     public bool DefaultShowReasoning { get; init; }
     /// <summary>
     /// Web search is not enabled but may be (the server configuration allows it): administrators see the disabled toggle with a link to the
@@ -335,6 +335,11 @@ public sealed record ChatStatus
     public bool WebSearchCanBeEnabled { get; init; }
     /// <summary>The read-only project tools (statistics, entities, files, excerpts) are available to answers with project search.</summary>
     public bool ProjectTools { get; init; }
+    /// <summary>
+    /// "Unload idle models to make room" is on (<see cref="ChatRuntimeSettings.UnloadIdleForRoom"/>): when it is off, a model that finds no room
+    /// tells administrators that turning it on would let idle models make room.
+    /// </summary>
+    public bool UnloadIdleForRoom { get; init; }
 }
 
 /// <summary>Event types of the answer stream (also the SSE <c>event:</c> names).</summary>

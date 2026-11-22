@@ -6,7 +6,7 @@
    listed disabled with the reason, and a pinned GPU that is not detected stays selectable as "(not detected)". The page saves a change with
    PUT /api/v1/admin/chat/models/{ref}/device (the same validation and audit as the settings form). For a loaded model it then offers
    Reload (idle) or says that the change applies after the running answers; and when the model runs elsewhere than its pin it says where and
-   why, prominently. *@
+   why, prominently (on a model card the card's single banner says it, ShowMismatch false). *@
 <div class="ci-mds" data-testid="model-device" data-model="@Model" data-value="@(Device ?? "")">
     <Select TValue="string" Label="@(HideLabel ? L["AiDevFor", ModelName ?? Model].Value : L["AiPlDevice"].Value)" HideLabel="HideLabel" Value="@SelectedValue"
             ValueChanged="ChangeAsync" Disabled="Busy" Id="@selectId" Class="ci-mds-field" data-testid="model-device-select">
@@ -22,19 +22,18 @@
         }
     </Select>
 
-    @if (Mismatch is { } mismatch)
+    @if (ShowMismatch && Mismatch is { } mismatch)
     {
-        @* Pinned to one device but running on another (or the CPU): never silent. *@
+        @* Pinned to one device but running on another (or the CPU): never silent. On a model card the card's banner says it instead. *@
         <div class="ci-mds-mismatch" role="alert" data-testid="model-device-mismatch" data-reason="@mismatch.Reason">
             <Icon Path="@Icons.Warning" Size="16" StrokeWidth="2" />
             <span class="ci-mds-mismatch-text">
-                <strong dir="auto">@L["AiDevMismatch", mismatch.Pinned, mismatch.Running]</strong>
-                @* The reason, unless the card's pin notice right above already says it. *@
-                @if (!mismatch.Explained && mismatch.Reason is { } reason)
+                <strong dir="auto">@L["AiDevMismatch", mismatch.Pinned, mismatch.Running ?? L["AiGpuBackendCpu"].Value]</strong>
+                @if (mismatch.Reason is { } reason)
                 {
                     <span> · @ReasonText(reason)</span>
                 }
-                @if (!mismatch.Explained && mismatch.Detail is { } detail)
+                @if (mismatch.Detail is { } detail)
                 {
                     <span class="ci-mds-detail ci-xs" dir="auto">@detail</span>
                 }
@@ -85,6 +84,8 @@
     [Parameter] public bool Busy { get; set; }
     /// <summary>Only the hidden label (table cells).</summary>
     [Parameter] public bool HideLabel { get; set; }
+    /// <summary>Shows the warning when the model runs elsewhere than pinned (false on a model card: the card's banner says it once).</summary>
+    [Parameter] public bool ShowMismatch { get; set; } = true;
     /// <summary>The new device: null (automatic), <c>cpu</c> or <c>gpu:&lt;stable id&gt;</c>.</summary>
     [Parameter] public EventCallback<string?> OnChange { get; set; }
     [Parameter] public EventCallback OnReload { get; set; }
@@ -134,27 +135,9 @@
     private string ReasonText(string reason) =>
         L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;
 
-    /// <summary>
-    /// The loaded model runs elsewhere than its pin (loaded with the current pin, so not a pending change): the pinned device, where it runs,
-    /// and why (the backend's notice, the runtime's pin notice or the GPU reason). <c>Explained</c>: the card's pin notice (shown for the
-    /// runtime's or the backend's notice) already gives the reason and detail.
-    /// </summary>
-    private (string Pinned, string Running, string? Reason, string? Detail, bool Explained)? Mismatch
-    {
-        get
-        {
-            if (Status is not { DevicePending: false, Placement: { } placement } status) return null;
-            if (status.State is not (ModelRuntimeStates.Ready or ModelRuntimeStates.Generating)) return null;
-            var running = placement.UsesGpu ? GpuNames.Short(placement.DeviceName ?? "GPU") : L["AiGpuBackendCpu"].Value;
-            if (status.DevicePin == ModelDevicePins.Cpu)
-                return placement.UsesGpu ? (L["AiGpuBackendCpu"].Value, running, null, null, false) : null;
-            if (ModelDevicePins.DeviceIdOf(status.DevicePin) is not { } id) return null;
-            if (placement.UsesGpu && (placement.Pinned || placement.DeviceId == id || placement.Split.Any(s => s.DeviceId == id))) return null;
-            var notice = status.PinNotice;
-            return (GpuNames.Short(status.DevicePinName ?? notice?.DeviceName ?? id), running, placement.Notice ?? notice?.Reason ?? placement.Reason,
-                placement.NoticeDetail ?? notice?.Detail, notice is not null || placement.Notice is not null);
-        }
-    }
+    /// <summary>The loaded model runs elsewhere than its pin (loaded with the current pin, so not a pending change): where and why.</summary>
+    private ModelDeviceIssue? Mismatch =>
+        Status is { Placement: not null, State: ModelRuntimeStates.Ready or ModelRuntimeStates.Generating } status ? ModelDeviceIssue.Of(status, L["AiGpuBackendCpu"]) : null;
 
     private Task ChangeAsync(string? value)
     {

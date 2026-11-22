@@ -1,4 +1,5 @@
 @using ContextIndex.Modules.Chat.Runtime
+@using Microsoft.AspNetCore.Components.Web
 @inject IStringLocalizer<SharedResource> L
 @* The live "Loaded models" panel of Local AI models: the runtime's totals (generations of all models, loaded models, the memory budget, energy
    saving with the next schedule in the server's time zone, the machine's CPU and GPU load - totals, not per model) and one card per model with
@@ -126,22 +127,46 @@
                     {
                         <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="runtime-error">@L.Localize(error)</Callout>
                     }
+                    @if (!Status.UnloadIdleForRoom && model.Events.FirstOrDefault() is { } refused && ModelRuntimeEventKinds.IsNoRoom(refused) && !loaded)
+                    {
+                        @* The last load found no room and idle models are never unloaded for it: say which setting would make room. *@
+                        <p class="ci-rt-hint" data-testid="runtime-make-room-hint">
+                            <Icon Path="@Icons.Info" Size="14" StrokeWidth="2" />
+                            <span>
+                                @L["AiRtMakeRoomSuggest"]
+                                <a href="@SettingsLink(RuntimeSettingAnchors.MakeRoom)" class="ci-rt-link" data-testid="runtime-make-room-link">@L["AiRtMakeRoomTurnOn"]</a>
+                            </span>
+                        </p>
+                    }
 
                     @if (model.PlacementFallback is { } fallback)
                     {
                         @* A placement plugin is missing, disabled, unlicensed, slow, failing or returned an invalid plan: the model runs with automatic placement. *@
                         <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="runtime-placement-fallback" data-reason="@fallback.Reason">
                             @FallbackText(fallback)
-                            <a href="@SettingsLink(RuntimeSettingAnchors.ModelStrategy(model.Ref))" class="ci-rt-link">@L["AiPlChangePlacement"]</a>
+                            @SettingsLinkTo(model, RuntimeSettingAnchors.ModelStrategy(model.Ref), L["AiPlChangePlacement"], "runtime-strategy-link")
                         </Callout>
                     }
-                    @if (PinNoticeOf(model) is { } notice)
+                    @if (ModelDeviceIssue.Of(model, L["AiGpuBackendCpu"]) is { } issue)
                     {
-                        @* The pinned GPU is missing or failed: the model runs with automatic placement; the reason says why. *@
-                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="runtime-pin-fallback" data-reason="@notice.Reason">
-                            @L["AiPlPinFallback", GpuNames.Short(notice.Device), ReasonText(notice.Reason)]
-                            <span class="ci-rt-event-detail ci-xs">@notice.Detail</span>
-                            <a href="@SettingsLink(RuntimeSettingAnchors.ModelDevice(model.Ref))" class="ci-rt-link" data-testid="runtime-pin-link">@L["AiPlChangeDevice"]</a>
+                        @* The model does not run where it is pinned (the GPU is missing, unusable or failed): said once, here - the device row and the
+                           instances show only the device. The reason says what to do (a restart when that is what helps); the detail is technical. *@
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="runtime-pin-fallback" data-reason="@issue.Reason">
+                            <span class="ci-rt-banner">
+                                <strong dir="auto" data-testid="runtime-pin-title">@(issue.Running is { } running ? L["AiDevMismatch", issue.Pinned, running].Value : L["AiPlPinUnusable", issue.Pinned].Value)</strong>
+                                @if (issue.Reason is { } why)
+                                {
+                                    <span data-testid="runtime-pin-reason">@ReasonText(why)</span>
+                                }
+                                @SettingsLinkTo(model, RuntimeSettingAnchors.ModelDevice(model.Ref), L["AiPlChangeDevice"], "runtime-pin-link")
+                                @if (issue.Detail is { Length: > 0 } detail)
+                                {
+                                    <details class="ci-rt-banner-detail">
+                                        <summary class="ci-xs">@L["AiRtTechnicalDetails"]</summary>
+                                        <span class="ci-rt-event-detail ci-xs" dir="auto">@detail</span>
+                                    </details>
+                                }
+                            </span>
                         </Callout>
                     }
                     @if (DeviceEditor is { } deviceEditor && model.Resident)
@@ -157,7 +182,7 @@
                             <Icon Path="@Icons.Info" Size="14" StrokeWidth="2" />
                             <span>
                                 @L["AiRtOneSlotHint"]
-                                <a href="@SettingsLink(ParallelField(model))" class="ci-rt-link" data-testid="runtime-one-slot-link">@L["AiRtIncreaseParallel"]</a>
+                                @SettingsLinkTo(model, ParallelField(model), L["AiRtIncreaseParallel"], "runtime-one-slot-link")
                                 @if (model.Memory is { SlotBytes: > 0 } cost)
                                 {
                                     <span class="ci-help" data-testid="runtime-one-slot-cost"> · @L["AiRtOneMoreSlotCost", Ui.Bytes(cost.SlotBytes)]</span>
@@ -204,9 +229,14 @@
                                         else
                                         {
                                             @L["AiGpuBackendCpu"]
-                                            @if (placement.Reason is { } reason)
+                                            @if (placement.Reason == GpuFallbackReasons.PinnedCpu)
                                             {
-                                                <span class="ci-rt-reason"> · @ReasonText(reason)</span>
+                                                <span class="ci-rt-reason"> · @L["AiPlPinnedShort"]</span>
+                                            }
+                                            else if (placement.Reason is { } reason)
+                                            {
+                                                <span class="ci-rt-warn" role="img" aria-label="@ReasonText(reason)" title="@ReasonText(reason)" data-testid="runtime-device-warning"
+                                                      data-reason="@reason"><Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" /></span>
                                             }
                                         }
                                     }
@@ -259,8 +289,7 @@
                                 <dt>@L["AiRtEnergyRuleLabel"]</dt>
                                 <dd data-testid="runtime-energy-model">
                                     <span data-testid="runtime-energy-model-rule">@EnergyRuleOf(model)</span>
-                                    <a href="@SettingsLink(EnergyField(model))" class="ci-rt-link" aria-label="@L["AiRtEnergyModelEditLabel", model.DisplayName ?? model.Ref]"
-                                       data-testid="runtime-energy-model-link">@L["AiRtEnergyModelEdit"]</a>
+                                    @SettingsLinkTo(model, EnergyField(model), L["AiRtEnergyModelEdit"], "runtime-energy-model-link", L["AiRtEnergyModelEditLabel", model.DisplayName ?? model.Ref])
                                 </dd>
                             </div>
                         }
@@ -287,6 +316,11 @@
                                         <ModelStateChip State="@instance.State" Running="instance.Running" Queued="0" MaxParallel="instance.MaxParallel" Compact="true"
                                                         TestId="runtime-instance-state" />
                                         <span class="ci-rt-instance-device" dir="auto" data-testid="runtime-instance-device">@InstanceDevice(instance)</span>
+                                        @if (instance.Placement is { UsesGpu: false, Reason: { } instanceReason } && instanceReason != GpuFallbackReasons.PinnedCpu)
+                                        {
+                                            <span class="ci-rt-warn" role="img" aria-label="@ReasonText(instanceReason)" title="@ReasonText(instanceReason)"
+                                                  data-testid="runtime-instance-warning" data-reason="@instanceReason"><Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" /></span>
+                                        }
                                         @if (model.Instances.Count > 1 && instance.LoadProgress is { Phase: not ModelLoadPhases.Ready } instanceLoad)
                                         {
                                             <ModelLoadProgressBar Progress="instanceLoad" Compact="true" Announce="false" ModelName="@($"{model.DisplayName ?? model.Ref} #{instance.Id}")"
@@ -397,7 +431,38 @@
     /// <summary>The device selector of a model's card (<see cref="ModelDeviceSelect"/>; null: none, e.g. for readers).</summary>
     [Parameter] public RenderFragment<ModelRuntimeStatus>? DeviceEditor { get; set; }
 
+    /// <summary>
+    /// Opens a model's own settings editor on this page with the given field focused (model, field id); null: links go to the field's anchor.
+    /// The links to the settings for all models stay anchors.
+    /// </summary>
+    [Parameter] public EventCallback<(string Model, string Field)> OnEditModel { get; set; }
+
     private string SettingsLink(string id) => SettingsOnPage ? RuntimeSettingAnchors.InPage(id) : RuntimeSettingAnchors.FromElsewhere(id);
+
+    /// <summary>A link to a runtime setting: a model's own field opens its editor (when the page offers it), other fields are anchors.</summary>
+    private RenderFragment SettingsLinkTo(ModelRuntimeStatus model, string field, string text, string testId, string? label = null) => builder =>
+    {
+        if (OnEditModel.HasDelegate && RuntimeSettingAnchors.IsModelField(field))
+        {
+            builder.OpenElement(0, "button");
+            builder.AddAttribute(1, "type", "button");
+            builder.AddAttribute(2, "class", "ci-rt-link ci-rt-link-button");
+            builder.AddAttribute(3, "aria-label", label);
+            builder.AddAttribute(4, "data-testid", testId);
+            builder.AddAttribute(5, "data-field", field);
+            builder.AddAttribute(6, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnEditModel.InvokeAsync((model.Ref, field))));
+            builder.AddContent(7, text);
+            builder.CloseElement();
+            return;
+        }
+        builder.OpenElement(10, "a");
+        builder.AddAttribute(11, "href", SettingsLink(field));
+        builder.AddAttribute(12, "class", "ci-rt-link");
+        builder.AddAttribute(13, "aria-label", label);
+        builder.AddAttribute(14, "data-testid", testId);
+        builder.AddContent(15, text);
+        builder.CloseElement();
+    };
 
     private bool Configurable(ModelRuntimeStatus model) => ConfigurableModels is null || ConfigurableModels.Contains(model.Ref);
 
@@ -447,15 +512,6 @@
             ? text.Value + (fallback.Detail is { } detail ? $" ({detail})" : "")
             : fallback.Describe();
 
-    /// <summary>The pinned GPU could not be used: the runtime's notice (missing, unusable) or the backend's (initialization or load failed).</summary>
-    private static (string Reason, string Device, string Detail)? PinNoticeOf(ModelRuntimeStatus model)
-    {
-        if (model.PinNotice is { } notice) return (notice.Reason, notice.DeviceName, notice.Detail);
-        if (model.DevicePin is not null && model.Instances.Select(i => i.Placement).Prepend(model.Placement).FirstOrDefault(p => p?.Notice is not null) is { } placement)
-            return (placement.Notice!, model.DevicePinName ?? ModelDevicePins.DeviceIdOf(model.DevicePin) ?? "", placement.NoticeDetail ?? "");
-        return null;
-    }
-
     /// <summary>"RTX 5080 60 % + RTX 4070 40 %".</summary>
     private static string SplitText(ModelPlacement placement) =>
         string.Join(" + ", placement.Split.Select(s => $"{GpuNames.Short(s.DeviceName)} {(s.Ratio * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)} %"));
@@ -465,7 +521,7 @@
     {
         { UsesGpu: true, Split.Count: > 1 } split => SplitText(split),
         { UsesGpu: true } gpu => GpuNames.Short(gpu.DeviceName) + (gpu.Pinned ? " · " + L["AiPlPinnedShort"].Value : ""),
-        { } cpu => L["AiGpuBackendCpu"].Value + (cpu.Reason is { } reason ? " · " + ReasonText(reason) : ""),
+        { } cpu => L["AiGpuBackendCpu"].Value + (cpu.Reason == GpuFallbackReasons.PinnedCpu ? " · " + L["AiPlPinnedShort"].Value : ""),
         null => "–",
     };
 

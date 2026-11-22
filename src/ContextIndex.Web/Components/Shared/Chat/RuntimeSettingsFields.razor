@@ -5,8 +5,9 @@
 @inject IStringLocalizer<SharedResource> L
 @* The model runtime settings of the chat settings form: generations (all models) and the queue per model, parallel chats per model, loaded
    models, the memory budget, automatic loading and making room; energy saving with the idle timeout and schedules (server time zone); and per
-   model: parallel chats, automatic loading, its own idle timeout, never unload, not unloaded by the schedules - each with its memory cost
-   (key/value cache per parallel chat at the configured context). Edits the draft; the page saves it (validated and audited). *@
+   model a compact list (one row per model with a summary of its own settings and its memory cost, searchable, filtered to the customized
+   or loaded models, paged) whose Edit opens the model's editor (ModelRuntimeEditor) in a dialog - so hundreds of models never mean a long
+   page. Edits the draft; the page saves it (validated and audited). *@
 <fieldset class="ci-fieldset" data-testid="ai-runtime-settings">
     <legend>@L["AiRtSettings"]</legend>
     <p class="ci-help">@L["AiRtSettingsHint"]</p>
@@ -31,7 +32,7 @@
     <Checkbox Switch="true" Label="@L["AiRtAutoLoad"]" Description="@L["AiRtAutoLoadHint"]" Value="Runtime.AutoLoad" ValueChanged="v => ChangeRuntime(Runtime with { AutoLoad = v })"
               data-testid="ai-rt-auto-load" />
     <Checkbox Switch="true" Label="@L["AiRtMakeRoom"]" Description="@L["AiRtMakeRoomHint"]" Value="Runtime.UnloadIdleForRoom" ValueChanged="v => ChangeRuntime(Runtime with { UnloadIdleForRoom = v })"
-              data-testid="ai-rt-make-room" />
+              Id="@RuntimeSettingAnchors.MakeRoom" data-testid="ai-rt-make-room" />
 </fieldset>
 
 <fieldset class="ci-fieldset" data-testid="ai-energy-settings">
@@ -94,134 +95,60 @@
     }
     else
     {
-        <div class="ci-rts-models" role="list">
-            @foreach (var (reference, label) in Models)
-            {
-                var own = Runtime.For(reference);
-                var slots = Runtime.ParallelChats(reference);
-                var estimate = Estimate?.Invoke(reference, slots);
-                <div class="ci-rts-model" role="listitem" @key="reference" data-testid="ai-rt-model" data-model="@reference">
-                    <div class="ci-rts-model-name">
-                        <strong dir="auto">@label</strong>
-                        <span class="ci-mono ci-xs ci-muted">@reference</span>
-                        @if (estimate is not null)
-                        {
-                            <span class="ci-xs ci-text-2" data-testid="ai-rt-model-cost">@L["AiRtCost", Ui.Bytes(estimate.RamBytes + estimate.VramBytes), slots, Ui.Bytes(estimate.SlotBytes)]</span>
-                        }
-                    </div>
-                    <div class="ci-rts-model-fields">
-                        <NumberField TValue="int?" Label="@L["AiRtParallel"]" Value="own.MaxParallelChats" Min="1" Max="16" Placeholder="@Runtime.DefaultParallelChats.ToString(System.Globalization.CultureInfo.CurrentCulture)"
-                                     ValueChanged="v => SetOverride(reference, own with { MaxParallelChats = v })" Error="@Error($"Runtime.Models[{reference}].MaxParallelChats")"
-                                     Id="@RuntimeSettingAnchors.ModelParallel(reference)" data-testid="ai-rt-model-parallel" />
-                        <Select TValue="string" Label="@L["AiRtModelAutoLoad"]" Value="@(own.AutoLoad is null ? "" : own.AutoLoad.Value ? "on" : "off")"
-                                ValueChanged="v => SetAutoLoad(reference, own, v)" data-testid="ai-rt-model-auto-load">
-                            <SelectOption Value="@("")">@(Runtime.AutoLoad ? L["AiRtDefaultOn"].Value : L["AiRtDefaultOff"].Value)</SelectOption>
-                            <SelectOption Value="@("on")">@L["AiRtOn"]</SelectOption>
-                            <SelectOption Value="@("off")">@L["AiRtOff"]</SelectOption>
-                        </Select>
-                        <NumberField TValue="int?" Label="@L["AiRtModelIdle"]" Value="own.IdleUnloadMinutes" Min="1" Max="10080" Suffix="min" Disabled="own.NeverUnload"
-                                     Placeholder="@(Runtime.EnergySaving ? Runtime.IdleUnloadMinutes.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–")"
-                                     ValueChanged="v => SetOverride(reference, own with { IdleUnloadMinutes = v })" Error="@Error($"Runtime.Models[{reference}].IdleUnloadMinutes")"
-                                     Id="@RuntimeSettingAnchors.ModelIdle(reference)" data-testid="ai-rt-model-idle" />
-                    </div>
-                    <div class="ci-cluster">
-                        <Checkbox Label="@L["AiRtNeverUnloadLabel"]" Value="own.NeverUnload" ValueChanged="v => SetOverride(reference, own with { NeverUnload = v })"
-                                  Id="@RuntimeSettingAnchors.ModelNever(reference)" data-testid="ai-rt-model-never" />
-                        <Checkbox Label="@L["AiRtIgnoreSchedules"]" Value="own.IgnoreSchedules" Disabled="own.NeverUnload" ValueChanged="v => SetOverride(reference, own with { IgnoreSchedules = v })" />
-                    </div>
-                    @* Where the model runs: automatic (the global choice), CPU only, or one detected GPU by its stable identity (never its index). A placement
-                       plugin's strategy may be chosen instead; its own settings fields are rendered from its typed schema. *@
-                    <div class="ci-rts-model-fields ci-rts-model-placement" data-testid="ai-rt-model-placement">
-                        <Select TValue="string" Label="@L["AiPlDevice"]" Value="@(own.Device ?? "")" ValueChanged="v => SetDevice(reference, own, v)"
-                                HelperText="@DeviceHint(own)" Error="@Error($"Runtime.Models[{reference}].Device")" Id="@RuntimeSettingAnchors.ModelDevice(reference)"
-                                data-testid="ai-rt-model-device">
-                            <SelectOption Value="@("")">@AutomaticLabel</SelectOption>
-                            <SelectOption Value="@ModelDevicePins.Cpu">@L["AiPlCpuOnly"]</SelectOption>
-                            @foreach (var gpu in Devices)
-                            {
-                                <SelectOption Value="@ModelDevicePins.Gpu(gpu)" Disabled="@(!gpu.Supported)">@GpuLabel(gpu)</SelectOption>
-                            }
-                            @if (MissingPin(own) is { } missing)
-                            {
-                                <SelectOption Value="@own.Device">@L["AiPlDeviceMissingOption", missing]</SelectOption>
-                            }
-                        </Select>
-                        @if (Strategies.Count > 0 || own.PlacementStrategy is not null)
-                        {
-                            <Select TValue="string" Label="@L["AiPlStrategy"]" Value="@(own.PlacementStrategy ?? "")" ValueChanged="v => SetStrategy(reference, own, v)"
-                                    HelperText="@StrategyHint(own)" Error="@Error($"Runtime.Models[{reference}].PlacementStrategy")" Id="@RuntimeSettingAnchors.ModelStrategy(reference)"
-                                    data-testid="ai-rt-model-strategy">
-                                <SelectOption Value="@("")">@L["AiPlStrategyAutomatic"]</SelectOption>
-                                @foreach (var strategy in Strategies)
-                                {
-                                    <SelectOption Value="@strategy.Id">@L["AiPlStrategyOption", strategy.Name, strategy.PluginName]</SelectOption>
-                                }
-                                @if (own.PlacementStrategy is { } chosen && Strategies.All(s => s.Id != chosen))
-                                {
-                                    <SelectOption Value="@chosen">@L["AiPlStrategyMissingOption", chosen]</SelectOption>
-                                }
-                            </Select>
-                        }
-                    </div>
-                    @if (StrategyOf(own) is { Settings.Count: > 0 } selected)
-                    {
-                        <div class="ci-rts-model-fields ci-rts-model-placement" data-testid="ai-rt-model-plugin-fields" data-strategy="@selected.Id">
-                            @foreach (var field in selected.Settings)
-                            {
-                                var value = ValueOf(own, field);
-                                var error = Error($"Runtime.Models[{reference}].PlacementSettings.{field.Key}");
-                                switch (field.Type)
-                                {
-                                    case PlacementSettingTypes.Boolean:
-                                        <Checkbox Label="@field.Label" Description="@field.Description" Value="@IsOn(value)"
-                                                  ValueChanged="v => SetPluginFlag(reference, own, field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key" />
-                                        break;
-                                    case PlacementSettingTypes.Choice:
-                                        <Select TValue="string" Label="@field.Label" HelperText="@field.Description" Value="@value" Error="@error"
-                                                ValueChanged="v => SetPluginValue(reference, own, field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key">
-                                            @foreach (var choice in field.Choices)
-                                            {
-                                                <SelectOption Value="@choice.Value">@choice.Label</SelectOption>
-                                            }
-                                        </Select>
-                                        break;
-                                    case PlacementSettingTypes.Device:
-                                        <Select TValue="string" Label="@field.Label" HelperText="@field.Description" Value="@value" Error="@error"
-                                                ValueChanged="v => SetPluginValue(reference, own, field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key">
-                                            <SelectOption Value="@("")">–</SelectOption>
-                                            @foreach (var gpu in Devices.Where(d => d.Supported))
-                                            {
-                                                <SelectOption Value="@gpu.StableId">@GpuLabel(gpu)</SelectOption>
-                                            }
-                                        </Select>
-                                        break;
-                                    case PlacementSettingTypes.Devices:
-                                        <fieldset class="ci-rts-plugin-devices" data-testid="ai-rt-plugin-field" data-key="@field.Key">
-                                            <legend class="ci-xs">@field.Label</legend>
-                                            @foreach (var gpu in Devices.Where(d => d.Supported))
-                                            {
-                                                <Checkbox Label="@GpuLabel(gpu)" Value="@(SplitList(value).Contains(gpu.StableId))"
-                                                          ValueChanged="v => SetPluginValue(reference, own, field, ToggleDevice(value, gpu.StableId, v))" />
-                                            }
-                                            @if (error is not null)
-                                            {
-                                                <span class="ci-field-error" role="alert">@error</span>
-                                            }
-                                        </fieldset>
-                                        break;
-                                    default:
-                                        <TextField Label="@field.Label" HelperText="@field.Description" Value="@value" Error="@error" MaxLength="500"
-                                                   Type="@(field.Type == PlacementSettingTypes.Number ? "number" : "text")" Placeholder="@field.DefaultValue"
-                                                   ValueChanged="v => SetPluginValue(reference, own, field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key" />
-                                        break;
-                                }
-                            }
-                        </div>
-                    }
-                </div>
-            }
+        <div class="ci-rts-list-tools">
+            <SearchField Label="@L["AiRtModelSearch"]" Placeholder="@L["AiRtModelSearch"]" Value="@search" ValueChanged="v => search = v ?? string.Empty" Large="false"
+                         ShortcutTarget="false" MaxLength="200" Class="ci-rts-search" data-testid="ai-rt-model-search" />
+            <SegmentedControl TValue="string" Label="@L["AiRtModelFilter"]" Options="FilterOptions" Value="@Filter" ValueChanged="v => filter = v" Size="ControlSize.Small"
+                              data-testid="ai-rt-model-filter" />
+            <span class="ci-help" role="status" data-testid="ai-rt-model-count">@L["AiRtModelCount", Visible.Count, Models.Count]</span>
         </div>
+        <DataTable TItem="ModelChoice" Items="Visible" Caption="@L["AiRtPerModel"]" Dense="true" PageSize="10" Key="m => m.Ref" RowTestId="ai-rt-model" Class="ci-rts-table">
+            <HeaderContent>
+                <th scope="col">@L["AiRtModelColumn"]</th>
+                <th scope="col" class="ci-rts-col-memory">@L["AiRtMemoryColumn"]</th>
+                <th scope="col" class="ci-rts-col-action"><span class="visually-hidden">@L["Actions"]</span></th>
+            </HeaderContent>
+            <RowTemplate Context="row">
+                <td data-model="@row.Ref">
+                    <div class="ci-rts-cell-model">
+                        <span class="ci-rts-row-name" dir="auto">@row.Label</span>
+                        <span class="ci-mono ci-xs ci-muted ci-rts-row-ref">@row.Ref</span>
+                        <span class="ci-xs @(Customized(row.Ref) ? "ci-text-2" : "ci-muted")" data-testid="ai-rt-model-summary">@string.Join(" · ", Summary(row.Ref))</span>
+                        <span class="ci-xs ci-text-2 ci-rts-row-memory" aria-hidden="true">@MemoryOf(row.Ref)</span>
+                    </div>
+                </td>
+                <td class="ci-rts-col-memory ci-xs ci-text-2" data-testid="ai-rt-model-memory">@MemoryOf(row.Ref)</td>
+                <td class="ci-rts-col-action">
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Sliders" OnClick="() => OpenAsync(row.Ref)"
+                            AriaLabel="@L["AiRtModelEditLabel", row.Label]" data-testid="ai-rt-model-edit" data-model="@row.Ref">@L["Edit"]</Button>
+                </td>
+            </RowTemplate>
+            <EmptyContent>
+                <span class="ci-muted" data-testid="ai-rt-model-empty">@EmptyText</span>
+            </EmptyContent>
+        </DataTable>
     }
+    <Dialog Open="@(Editing is not null)" Title="@L["AiRtModelEditTitle", Editing?.Label ?? ""]" Description="@L["AiRtModelEditHint"]" Size="DialogSize.Large"
+            OnClose="CancelAsync" TestId="ai-rt-model-dialog">
+        <ChildContent>
+            @if (Editing is { } editing)
+            {
+                <ModelRuntimeEditor @key="editing.Ref" Reference="@editing.Ref" Label="@editing.Label" Settings="Settings" SettingsChanged="SettingsChanged" Estimate="Estimate"
+                                    ErrorFor="ErrorFor" Devices="Devices" Strategies="Strategies" FocusField="@FocusField" />
+            }
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" data-testid="ai-rt-model-cancel">@L["Cancel"]</Button>
+            @if (OnSave is not null)
+            {
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" Loading="saving" Disabled="saving" OnClick="SaveAsync" data-testid="ai-rt-model-save">@L["Save"]</Button>
+            }
+            else
+            {
+                <Button Variant="ButtonVariant.Primary" OnClick="CloseAsync" data-testid="ai-rt-model-done">@L["AiRtModelDone"]</Button>
+            }
+        </Footer>
+    </Dialog>
 </fieldset>
 
 @code {
@@ -239,80 +166,20 @@
     [Parameter] public IReadOnlyList<GpuDevice> Devices { get; set; } = [];
     /// <summary>The placement strategies of active model-placement plugins (none in the core).</summary>
     [Parameter] public IReadOnlyList<PlacementStrategyView> Strategies { get; set; } = [];
+    /// <summary>The model whose editor is open (null: none); the page opens it for the model cards' links.</summary>
+    [Parameter] public string? EditingModel { get; set; }
+    [Parameter] public EventCallback<string?> EditingModelChanged { get; set; }
+    /// <summary>The id of the field the open editor focuses (a link to that field).</summary>
+    [Parameter] public string? FocusField { get; set; }
+    /// <summary>The models in memory now (the "Loaded" filter).</summary>
+    [Parameter] public IReadOnlyCollection<string> LoadedModels { get; set; } = [];
+    /// <summary>
+    /// Saves the settings from the editor (true: saved, the editor closes); null: the editor's changes stay in the draft until the form is
+    /// saved ("Done").
+    /// </summary>
+    [Parameter] public Func<Task<bool>>? OnSave { get; set; }
 
     private ChatRuntimeSettings Runtime => Settings.Runtime;
-
-    /// <summary>"Automatic (RTX 5080)", "Automatic (CPU)", "Automatic": what the model inherits.</summary>
-    private string AutomaticLabel =>
-        Settings.GpuAcceleration == GpuAccelerationModes.Off ? L["AiPlDeviceAutomaticCpu"]
-        : !string.IsNullOrWhiteSpace(Settings.GpuDevice) ? L["AiPlDeviceAutomaticOf", GpuNames.Short(Settings.GpuDevice)]
-        : L["AiPlDeviceAutomatic"];
-
-    /// <summary>"RTX 5080 · discrete · 16 GB".</summary>
-    private string GpuLabel(GpuDevice gpu) =>
-        $"{GpuNames.Short(gpu.Name)} · {KindLabel(gpu.Kind)} · {Ui.Bytes(gpu.MemoryBytes)}" + (gpu.Supported ? "" : $" · {L["AiGpuUnsupported"]}");
-
-    private string KindLabel(GpuDeviceKind kind) => kind switch
-    {
-        GpuDeviceKind.Discrete => L["AiGpuKindDiscrete"],
-        GpuDeviceKind.Integrated => L["AiGpuKindIntegrated"],
-        GpuDeviceKind.Virtual => L["AiGpuKindVirtual"],
-        GpuDeviceKind.Cpu => L["AiGpuKindSoftware"],
-        _ => L["AiGpuKindOther"],
-    };
-
-    /// <summary>The pinned GPU's name when it is not among the detected devices (it was removed, or not probed yet).</summary>
-    private string? MissingPin(ModelRuntimeOverride own) =>
-        ModelDevicePins.DeviceIdOf(own.Device) is { } id && DeviceIdentity.Find(Devices, id, own.DeviceName) is null ? own.DeviceName ?? id : null;
-
-    private string DeviceHint(ModelRuntimeOverride own) =>
-        MissingPin(own) is { } missing ? L["AiPlDeviceMissingHint", missing]
-        : own.Device == ModelDevicePins.Cpu ? L["AiPlCpuOnlyHint"]
-        : own.Device is not null ? L["AiPlDevicePinnedHint"]
-        : L["AiDevPerModelHint"];
-
-    private PlacementStrategyView? StrategyOf(ModelRuntimeOverride own) => own.PlacementStrategy is { } id ? Strategies.FirstOrDefault(s => s.Id == id) : null;
-
-    private string StrategyHint(ModelRuntimeOverride own) =>
-        own.PlacementStrategy is { } id && StrategyOf(own) is null ? L["AiPlStrategyMissingHint", id]
-        : StrategyOf(own) is { Licensed: true, LicenseState: { } state } && !PluginLicenseStates.IsUsable(state) ? L["AiPlStrategyUnlicensedHint", state]
-        : L["AiPlStrategyHint"];
-
-    private static string? ValueOf(ModelRuntimeOverride own, PlacementSettingField field) =>
-        own.PlacementSettings is { } values && values.TryGetValue(field.Key, out var value) ? value : field.DefaultValue;
-
-    private static bool IsOn(string? value) => value == "true";
-
-    private Task SetPluginFlag(string model, ModelRuntimeOverride own, PlacementSettingField field, bool on) => SetPluginValue(model, own, field, on ? "true" : "false");
-
-    private static List<string> SplitList(string? value) => (value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
-
-    private static string ToggleDevice(string? value, string id, bool on)
-    {
-        var list = SplitList(value).Where(v => v != id).ToList();
-        if (on) list.Add(id);
-        return string.Join(',', list);
-    }
-
-    /// <summary>"" = automatic, "cpu", or "gpu:&lt;stable id&gt;" (the name is kept for the warning when the GPU goes missing).</summary>
-    private Task SetDevice(string model, ModelRuntimeOverride own, string? value)
-    {
-        if (string.IsNullOrEmpty(value)) return SetOverride(model, own with { Device = null, DeviceName = null });
-        if (value == ModelDevicePins.Cpu) return SetOverride(model, own with { Device = ModelDevicePins.Cpu, DeviceName = null });
-        var gpu = DeviceIdentity.Find(Devices, ModelDevicePins.DeviceIdOf(value));
-        return SetOverride(model, own with { Device = value, DeviceName = gpu?.Name ?? own.DeviceName });
-    }
-
-    private Task SetStrategy(string model, ModelRuntimeOverride own, string? value) =>
-        SetOverride(model, own with { PlacementStrategy = string.IsNullOrEmpty(value) ? null : value, PlacementSettings = null });
-
-    private Task SetPluginValue(string model, ModelRuntimeOverride own, PlacementSettingField field, string? value)
-    {
-        var values = new Dictionary<string, string>(own.PlacementSettings ?? new Dictionary<string, string>(), StringComparer.Ordinal);
-        if (string.IsNullOrWhiteSpace(value)) values.Remove(field.Key);
-        else values[field.Key] = value.Trim();
-        return SetOverride(model, own with { PlacementSettings = values.Count == 0 ? null : values });
-    }
 
     private static readonly DayOfWeek[] WeekDays =
         [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
@@ -364,15 +231,123 @@
 
     private Task Add(EnergySchedule schedule) => ChangeRuntime(Runtime with { Schedules = [.. Runtime.Schedules, schedule] });
 
-    /// <summary>"" = the default, "on", "off".</summary>
-    private Task SetAutoLoad(string model, ModelRuntimeOverride own, string? value) =>
-        SetOverride(model, own with { AutoLoad = value switch { "on" => true, "off" => false, _ => null } });
+    // ------------------------------------------------------------------ per-model list and editor
 
-    private Task SetOverride(string model, ModelRuntimeOverride value)
+    /// <summary>A model of the list: its reference and display name.</summary>
+    private sealed record ModelChoice(string Ref, string Label);
+
+    private const string CustomizedFilter = "customized";
+    private const string LoadedFilter = "loaded";
+    private const string AllFilter = "all";
+    /// <summary>With more models than this the list starts with the customized ones (when there are any).</summary>
+    public const int ManyModels = 10;
+
+    private string search = "";
+    private string? filter;
+    private bool saving;
+    /// <summary>The model's own settings when its editor opened (Cancel restores them).</summary>
+    private (string Ref, ModelRuntimeOverride Value)? opened;
+
+    private IReadOnlyList<UiOption<string>> FilterOptions =>
+    [
+        new(CustomizedFilter, L["AiRtFilterCustomized"]),
+        new(LoadedFilter, L["AiRtFilterLoaded"]),
+        new(AllFilter, L["AiRtFilterAll"]),
+    ];
+
+    /// <summary>The chosen filter; by default the customized models when there are many models and some are customized, else all.</summary>
+    private string Filter => filter ?? (Models.Count > ManyModels && Models.Any(m => Customized(m.Ref)) ? CustomizedFilter : AllFilter);
+
+    private bool Customized(string model) => !Runtime.For(model).IsEmpty;
+
+    private IReadOnlyList<ModelChoice> Visible
     {
-        var map = new Dictionary<string, ModelRuntimeOverride>(Runtime.Models, StringComparer.Ordinal);
-        if (value.IsEmpty) map.Remove(model);
-        else map[model] = value;
-        return ChangeRuntime(Runtime with { Models = map });
+        get
+        {
+            var text = search.Trim();
+            return Models.Where(m => Filter switch
+                {
+                    CustomizedFilter => Customized(m.Ref),
+                    LoadedFilter => LoadedModels.Contains(m.Ref),
+                    _ => true,
+                })
+                .Where(m => text.Length == 0 || m.Ref.Contains(text, StringComparison.OrdinalIgnoreCase) || m.Label.Contains(text, StringComparison.OrdinalIgnoreCase))
+                .Select(m => new ModelChoice(m.Ref, m.Label)).ToList();
+        }
+    }
+
+    private string EmptyText =>
+        search.Trim().Length > 0 ? L["AiRtModelNoMatch"]
+        : Filter == CustomizedFilter ? L["AiRtModelNoneCustomized"]
+        : Filter == LoadedFilter ? L["AiRtModelNoneLoaded"]
+        : L["AiRtModelNoMatch"];
+
+    private ModelChoice? Editing =>
+        EditingModel is { } model ? new ModelChoice(model, Models.FirstOrDefault(m => m.Ref == model).Label ?? model) : null;
+
+    /// <summary>The estimated memory of the model with its parallel chats ("–": unknown).</summary>
+    private string MemoryOf(string model) =>
+        Estimate?.Invoke(model, Runtime.ParallelChats(model)) is { } estimate ? Ui.Bytes(estimate.RamBytes + estimate.VramBytes) : "–";
+
+    /// <summary>"3 chats · RTX 5080 · 10 min": the model's own settings in short; "Defaults" without any.</summary>
+    private List<string> Summary(string model)
+    {
+        var own = Runtime.For(model);
+        var parts = new List<string>();
+        if (own.MaxParallelChats is { } chats) parts.Add(L["AiRtSumChats", chats]);
+        if (own.Device == ModelDevicePins.Cpu) parts.Add(L["AiGpuBackendCpu"]);
+        else if (ModelDevicePins.DeviceIdOf(own.Device) is { } id) parts.Add(GpuNames.Short(DeviceIdentity.Find(Devices, id, own.DeviceName)?.Name ?? own.DeviceName ?? id));
+        if (own.PlacementStrategy is { } strategy) parts.Add(Strategies.FirstOrDefault(s => s.Id == strategy)?.Name ?? strategy);
+        if (own.NeverUnload) parts.Add(L["AiRtSumNever"]);
+        else if (own.IdleUnloadMinutes is { } minutes) parts.Add(L["AiRtSumMinutes", minutes]);
+        if (own.AutoLoad is { } auto) parts.Add(auto ? L["AiRtSumAutoOn"] : L["AiRtSumAutoOff"]);
+        if (own.IgnoreSchedules && !own.NeverUnload) parts.Add(L["AiRtSumNoSchedules"]);
+        if (parts.Count == 0) parts.Add(L["AiRtSumDefaults"]);
+        return parts;
+    }
+
+    protected override void OnParametersSet()
+    {
+        // The editor was opened by the page (a model card's link): remember the model's settings for Cancel.
+        if (EditingModel is { } model && opened?.Ref != model) opened = (model, Runtime.For(model));
+        else if (EditingModel is null) opened = null;
+    }
+
+    private async Task OpenAsync(string model)
+    {
+        opened = (model, Runtime.For(model));
+        EditingModel = model;
+        await EditingModelChanged.InvokeAsync(model);
+    }
+
+    private async Task CloseAsync()
+    {
+        if (EditingModel is null) return;
+        opened = null;
+        EditingModel = null;
+        await EditingModelChanged.InvokeAsync(null);
+    }
+
+    /// <summary>Cancel (also Escape and the close button): the model's own settings as they were when the editor opened.</summary>
+    private async Task CancelAsync()
+    {
+        if (EditingModel is null) return;
+        if (opened is { } before && before.Ref == EditingModel && Runtime.For(before.Ref) != before.Value)
+            await Change(Settings with { Runtime = ModelRuntimeOverrides.With(Runtime, before.Ref, before.Value) });
+        await CloseAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (OnSave is null) return;
+        saving = true;
+        try
+        {
+            if (await OnSave()) await CloseAsync();
+        }
+        finally
+        {
+            saving = false;
+        }
     }
 }

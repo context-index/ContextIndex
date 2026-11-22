@@ -203,7 +203,7 @@
                                                 OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
                                     @if (modelIssue is { } issue && issue.MessageId == message.Id && message.Id == LastAnswerId)
                                     {
-                                        <ChatModelIssue Code="@issue.Code" Alternatives="issue.Alternatives" IsAdministrator="IsAdministrator" Disabled="generating"
+                                        <ChatModelIssue Code="@issue.Code" Alternatives="issue.Alternatives" IsAdministrator="IsAdministrator" Disabled="generating" MakeRoomOff="@(!status.UnloadIdleForRoom)"
                                                         OnUseModel="UseAlternativeAsync" />
                                     }
                                 }

@@ -3311,11 +3311,11 @@
   <data name="ChatPhaseTools" xml:space="preserve"><value>Looking up project data</value></data>
   <data name="ChatPhaseReading" xml:space="preserve"><value>Reading {0} sources</value></data>
   <data name="ChatPhaseThinking" xml:space="preserve"><value>Thinking</value></data>
-  <data name="ChatReasoning" xml:space="preserve"><value>Reasoning</value></data>
+  <data name="ChatReasoning" xml:space="preserve"><value>Thinking</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Thinking…</value></data>
   <data name="ChatReasoningDone" xml:space="preserve"><value>Thought for {0}</value></data>
-  <data name="ChatShowReasoning" xml:space="preserve"><value>Show reasoning</value></data>
-  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Models that can reason think visibly before they answer (slower); the thinking is shown in its own panel, never in the answer. Off: thinking stays off for speed.</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Think</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>The model thinks step by step before answering: better for hard questions, slower. Only models that support thinking. The thinking is shown in its own panel, never in the answer.</value></data>
   <data name="ChatToolCalls" xml:space="preserve"><value>Project data looked up</value></data>
   <data name="ChatToolListProjects" xml:space="preserve"><value>Listed your projects ({0})</value></data>
   <data name="ChatToolStatistics" xml:space="preserve"><value>Looked up statistics for {0}</value></data>
@@ -3427,14 +3427,14 @@
   <data name="AiHfOpenOnHub" xml:space="preserve"><value>Open on Hugging Face</value></data>
   <data name="AiHfModelCard" xml:space="preserve"><value>Model card</value></data>
   <data name="AiHfBaseModel" xml:space="preserve"><value>Base model</value></data>
-  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Show reasoning in new conversations</value></data>
-  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Models that can reason (Qwen3) think visibly in a collapsible panel; slower. Users change it per conversation.</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Think in new conversations</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>The model thinks step by step before answering: better for hard questions, slower. Only models that support thinking (for example Qwen3); the thinking is shown in a collapsible panel. Users change it per conversation.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>Project tools</value></data>
   <data name="AiProjectToolsHint" xml:space="preserve"><value>With “My projects”, answers may look up read-only project data: the projects in scope, statistics (files by type, classes, tables, ...), entities, file lists and file excerpts. Every call is authorized per project.</value></data>
   <data name="AiProjectToolsDisk" xml:space="preserve"><value>Also read the source folders on disk</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Counts files of all types and shows excerpts of files that are not indexed: read-only, only inside the registered local folders, path policy enforced, secret files refused, at most 1 MB per file.</value></data>
-  <data name="AiReasoningBudget" xml:space="preserve"><value>Reasoning budget (tokens)</value></data>
-  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Extra tokens a model may think for when a conversation shows reasoning</value></data>
+  <data name="AiReasoningBudget" xml:space="preserve"><value>Thinking budget (tokens)</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Extra tokens a model may think for when Think is on</value></data>
   <data name="AiWebTest" xml:space="preserve"><value>Test SearXNG</value></data>
   <data name="AiWebTestJsonHint" xml:space="preserve"><value>Most public instances block the JSON format; run a local instance (see the guide above).</value></data>
   <data name="AiWebGuideTitle" xml:space="preserve"><value>Set up a local SearXNG instance</value></data>
@@ -3498,12 +3498,12 @@
   <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Thinks step by step when Think is on (slower, shown in its own panel); answers directly when it is off.</value></data>
   <data name="ModelThinks" xml:space="preserve"><value>Thinks</value></data>
   <data name="ModelThinksHint" xml:space="preserve"><value>Always thinks step by step before it answers; Think shows the thinking.</value></data>
-  <data name="ModelNoReasoning" xml:space="preserve"><value>No reasoning</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>No thinking</value></data>
   <data name="ModelNoReasoningHint" xml:space="preserve"><value>Answers directly, without thinking step by step.</value></data>
   <data name="ModelUsesTools" xml:space="preserve"><value>Uses project tools</value></data>
   <data name="ModelUsesToolsHint" xml:space="preserve"><value>Looks up project data (statistics, files, entities) itself while it answers.</value></data>
   <data name="ChatThink" xml:space="preserve"><value>Think</value></data>
-  <data name="ChatThinkHint" xml:space="preserve"><value>Think step by step before answering and show the thinking (slower). Remembered for your next conversations.</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>The model thinks step by step before answering: better for hard questions, slower. Only models that support thinking. Remembered for your next conversations.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>This model always thinks first; Think shows its thinking. Remembered for your next conversations.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>This model doesn't think step by step — choose a model that can think.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>Use {0}</value></data>
@@ -3596,7 +3596,7 @@
   <data name="AiGpuReason_library_failed" xml:space="preserve"><value>The Vulkan build of llama.cpp could not be loaded; the CPU build runs instead.</value></data>
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>llama.cpp&apos;s Vulkan backend could not initialize the GPU.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Loading the model onto the GPU failed (often too little video memory); it runs on the CPU.</value></data>
-  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>This process started its runtime on the CPU; restart ContextIndex to use the GPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>ContextIndex started without a usable GPU and runs llama.cpp's CPU build. Restart ContextIndex to use the GPU.</value></data>
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>An earlier GPU step did not finish (the process ended during it). The GPU stays off until you retry it.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>The Vulkan driver did not answer in time.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Less than half of the model fits into the free video memory; that is rarely faster than the CPU.</value></data>
@@ -3750,7 +3750,7 @@
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Load models automatically when needed</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>A model that is not loaded loads for the question that needs it. Off: users are told to contact an administrator.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Unload idle models to make room</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>When another model does not fit, the least recently used idle model is unloaded. A model that is answering or has waiting questions is never unloaded.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Off: a model that does not fit next to the loaded ones is refused, and the loaded models stay. Turn it on when you switch between more models than fit in memory: the least recently used idle model is then unloaded. A model that is answering or has waiting questions is never unloaded.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Energy saving</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Idle models are unloaded to free memory and power; a model that is answering is never unloaded. Schedules use the server time zone: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Unload idle models</value></data>
@@ -3769,7 +3769,7 @@
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: idle models are unloaded after {3} min.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Choose at least one weekday and enter the times as HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>Per model</value></data>
-  <data name="AiRtPerModelHint" xml:space="preserve"><value>Empty values use the defaults above. The memory shows what the model needs with its parallel chats.</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>One row per model with a summary of its own settings and the memory it needs with its parallel chats. Edit opens the model's settings; empty values use the defaults above.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>No model is installed or activated yet.</value></data>
   <data name="AiRtCost" xml:space="preserve"><value>≈ {0} with {1} parallel chat(s), {2} per chat</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Parallel chats</value></data>
@@ -4463,4 +4463,30 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>The GPU '{0}' is not detected on this server: choose Automatic, CPU only or a detected GPU.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>The GPU '{0}' cannot run models ({1}): choose another device.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</value></data>
+  <data name="AiRtModelSearch" xml:space="preserve"><value>Search models</value></data>
+  <data name="AiRtModelFilter" xml:space="preserve"><value>Show models</value></data>
+  <data name="AiRtFilterCustomized" xml:space="preserve"><value>Customized</value></data>
+  <data name="AiRtFilterLoaded" xml:space="preserve"><value>Loaded</value></data>
+  <data name="AiRtFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{0} of {1} models</value></data>
+  <data name="AiRtModelColumn" xml:space="preserve"><value>Model</value></data>
+  <data name="AiRtMemoryColumn" xml:space="preserve"><value>Memory</value></data>
+  <data name="AiRtModelEditLabel" xml:space="preserve"><value>Edit the settings of {0}</value></data>
+  <data name="AiRtModelNoneCustomized" xml:space="preserve"><value>No model has its own settings yet. Choose All and Edit to give a model its own.</value></data>
+  <data name="AiRtModelNoneLoaded" xml:space="preserve"><value>No model is loaded now.</value></data>
+  <data name="AiRtModelNoMatch" xml:space="preserve"><value>No model matches.</value></data>
+  <data name="AiRtModelEditTitle" xml:space="preserve"><value>Settings for {0}</value></data>
+  <data name="AiRtModelEditHint" xml:space="preserve"><value>These values apply to this model only; empty fields use the defaults for all models.</value></data>
+  <data name="AiRtModelDone" xml:space="preserve"><value>Done</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0} chats</value></data>
+  <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="AiRtSumNever" xml:space="preserve"><value>never unloaded</value></data>
+  <data name="AiRtSumAutoOn" xml:space="preserve"><value>loads automatically</value></data>
+  <data name="AiRtSumAutoOff" xml:space="preserve"><value>no automatic loading</value></data>
+  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>no schedules</value></data>
+  <data name="AiRtSumDefaults" xml:space="preserve"><value>Defaults</value></data>
+  <data name="AiPlPinUnusable" xml:space="preserve"><value>Pinned to {0}, but it cannot be used now</value></data>
+  <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Technical details</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>There was no room for this model. With “Unload idle models to make room” on, idle models are unloaded for it automatically.</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Turn it on</value></data>
 </root>

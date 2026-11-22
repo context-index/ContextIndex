@@ -73,6 +73,16 @@
 .ci-rt-hint > span { min-width: 0; overflow-wrap: anywhere; }
 .ci-rt-rule { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .ci-rt-link { font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+/* A link that opens a model's settings editor on this page. */
+.ci-rt-link-button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ci-accent-text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.ci-rt-link-button:hover { color: var(--ci-accent-hover); }
+.ci-rt-link-button:focus-visible { outline: 2px solid var(--ci-accent-text); outline-offset: 2px; border-radius: 2px; }
+/* The card's one banner for a model that does not run where it is pinned. */
+.ci-rt-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.ci-rt-banner-detail { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+.ci-rt-banner-detail > summary { cursor: pointer; color: var(--ci-text-2); }
+/* The reason of a fallback on the device row and the instances: an icon with the reason as its tooltip and accessible name. */
+.ci-rt-warn { display: inline-flex; vertical-align: -2px; margin-inline-start: 4px; color: var(--ci-warning); }
 .ci-rt-metrics > .ci-rt-metric-wide { grid-column: 1 / -1; }
 .ci-rt-metric-wide dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 

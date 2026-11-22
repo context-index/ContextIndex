@@ -25,9 +25,11 @@ public sealed record ChatRuntimeSettings
     public int MemoryBudgetPercent { get; init; } = 75;
     /// <summary>
     /// When another model does not fit (memory budget or <see cref="MaxLoadedModels"/>), the least recently used idle model is unloaded to make
-    /// room. A model that is generating or has waiting questions is never unloaded; "never unload" models neither.
+    /// room. A model that is generating or has waiting questions is never unloaded; "never unload" models neither. Off by default (a model
+    /// that does not fit is refused, the loaded ones stay); worth turning on for switching between more models than fit in memory. Settings
+    /// are stored as a whole record, so an install that saved its chat settings keeps the value it saved.
     /// </summary>
-    public bool UnloadIdleForRoom { get; init; } = true;
+    public bool UnloadIdleForRoom { get; init; }
     /// <summary>Energy saving: the global idle timeout and the schedules apply (per-model timeouts always apply).</summary>
     public bool EnergySaving { get; init; } = true;
     /// <summary>An idle model is unloaded after this many minutes (while <see cref="EnergySaving"/> is on).</summary>

@@ -932,7 +932,8 @@ public sealed partial class ChatModelRuntime
                             : ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(Math.Max(0, budget - reserved)));
                         RecordLocked(state, new ModelRuntimeEvent
                         {
-                            At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = tooMany && !noMemory ? "too many loaded models" : "not enough memory", Detail = refusal,
+                            At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused,
+                            Reason = tooMany && !noMemory ? ModelRuntimeEventKinds.TooManyReason : ModelRuntimeEventKinds.NoMemoryReason, Detail = refusal,
                         });
                         var name = state.Model.Name;
                         var loadedCount = others.Count;

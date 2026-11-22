@@ -91,10 +91,13 @@ public sealed class ModelPlacementTests
             DeviceId = 0x2c58, Uuid = uuid, PciAddress = pci,
         };
 
+    /// <summary>These tests were written for idle models making room (off by default since the setting is opt-in): they switch it on.</summary>
+    private static ChatRuntimeSettings MakeRoomOn => new() { UnloadIdleForRoom = true };
+
     private static ChatSettings Settings(Func<ChatRuntimeSettings, ChatRuntimeSettings>? change = null) => new()
     {
         Enabled = true, DefaultModel = Alpha.ToString(), ActiveModels = [Beta.ToString()], MaxConcurrentGenerations = 8, MaxQueueLength = 8,
-        Runtime = change is null ? new ChatRuntimeSettings() : change(new ChatRuntimeSettings()),
+        Runtime = change is null ? MakeRoomOn : change(MakeRoomOn),
     };
 
     private static ChatRuntimeSettings With(ChatRuntimeSettings runtime, ChatModelRef model, ModelRuntimeOverride own) =>

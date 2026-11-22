@@ -3302,8 +3302,8 @@
   <data name="ChatReasoning" xml:space="preserve"><value>Düşünme</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Düşünüyor…</value></data>
   <data name="ChatReasoningDone" xml:space="preserve"><value>{0} düşündü</value></data>
-  <data name="ChatShowReasoning" xml:space="preserve"><value>Düşünmeyi göster</value></data>
-  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Düşünebilen modeller yanıt vermeden önce görünür şekilde düşünür (daha yavaş); düşünme ayrı bir panelde gösterilir, asla yanıtın içinde değil. Kapalı: hız için düşünme kapalı kalır.</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Düşün</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Model yanıtlamadan önce adım adım düşünür: zor sorular için daha iyi, daha yavaş. Yalnızca düşünmeyi destekleyen modeller. Düşünme ayrı bir panelde gösterilir, asla yanıtın içinde değil.</value></data>
   <data name="ChatToolCalls" xml:space="preserve"><value>Aranan proje verileri</value></data>
   <data name="ChatToolListProjects" xml:space="preserve"><value>Projelerin listelendi ({0})</value></data>
   <data name="ChatToolStatistics" xml:space="preserve"><value>{0} için istatistikler arandı</value></data>
@@ -3415,14 +3415,14 @@
   <data name="AiHfOpenOnHub" xml:space="preserve"><value>Hugging Face'te aç</value></data>
   <data name="AiHfModelCard" xml:space="preserve"><value>Model kartı</value></data>
   <data name="AiHfBaseModel" xml:space="preserve"><value>Temel model</value></data>
-  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Yeni sohbetlerde düşünmeyi göster</value></data>
-  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Düşünebilen modeller (Qwen3) katlanabilir bir panelde görünür şekilde düşünür; daha yavaş. Kullanıcılar sohbet başına değiştirir.</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Yeni sohbetlerde düşün</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Model yanıtlamadan önce adım adım düşünür: zor sorular için daha iyi, daha yavaş. Yalnızca düşünmeyi destekleyen modeller (örneğin Qwen3); düşünme daraltılabilir bir panelde gösterilir. Kullanıcılar bunu her sohbet için değiştirir.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>Proje araçları</value></data>
   <data name="AiProjectToolsHint" xml:space="preserve"><value>“Projelerim” ile yanıtlar salt okunur proje verilerine bakabilir: kapsamdaki projeler, istatistikler (türe göre dosyalar, sınıflar, tablolar, ...), varlıklar, dosya listeleri ve dosya alıntıları. Her çağrı proje bazında yetkilendirilir.</value></data>
   <data name="AiProjectToolsDisk" xml:space="preserve"><value>Diskteki kaynak klasörlerini de oku</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Tüm türlerdeki dosyaları sayar ve dizinlenmemiş dosyalardan alıntılar gösterir: salt okunur, yalnızca kayıtlı yerel klasörlerde, yol politikası uygulanır, gizli dosyalar reddedilir, dosya başına en çok 1 MB.</value></data>
   <data name="AiReasoningBudget" xml:space="preserve"><value>Düşünme bütçesi (token)</value></data>
-  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Bir sohbet düşünmeyi gösterdiğinde modelin düşünebileceği ek tokenlar</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Düşün açıkken bir modelin düşünmek için kullanabileceği ek token</value></data>
   <data name="AiWebTest" xml:space="preserve"><value>SearXNG'yi test et</value></data>
   <data name="AiWebTestJsonHint" xml:space="preserve"><value>Çoğu genel örnek JSON biçimini engeller; yerel bir örnek çalıştırın (yukarıdaki kılavuza bakın).</value></data>
   <data name="AiWebGuideTitle" xml:space="preserve"><value>Yerel bir SearXNG örneği kur</value></data>
@@ -3491,7 +3491,7 @@
   <data name="ModelUsesTools" xml:space="preserve"><value>Proje araçlarını kullanır</value></data>
   <data name="ModelUsesToolsHint" xml:space="preserve"><value>Yanıt verirken proje verilerini (istatistikler, dosyalar, varlıklar) kendisi arar.</value></data>
   <data name="ChatThink" xml:space="preserve"><value>Düşün</value></data>
-  <data name="ChatThinkHint" xml:space="preserve"><value>Yanıt vermeden önce adım adım düşün ve düşünmeyi göster (daha yavaş). Sonraki sohbetleriniz için hatırlanır.</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Model yanıtlamadan önce adım adım düşünür: zor sorular için daha iyi, daha yavaş. Yalnızca düşünmeyi destekleyen modeller. Sonraki sohbetleriniz için hatırlanır.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Bu model her zaman önce düşünür; Düşün, düşünmesini gösterir. Sonraki sohbetleriniz için hatırlanır.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>Bu model adım adım düşünmez — düşünebilen bir model seçin.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>{0} kullan</value></data>
@@ -3584,7 +3584,7 @@
   <data name="AiGpuReason_library_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan derlemesi yüklenemedi; bunun yerine CPU derlemesi çalışıyor.</value></data>
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>llama.cpp&apos;nin Vulkan arka ucu GPU&apos;yu başlatamadı.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Modelin GPU&apos;ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU&apos;da çalışıyor.</value></data>
-  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Bu işlem çalışma zamanını CPU&apos;da başlattı; GPU&apos;yu kullanmak için ContextIndex&apos;i yeniden başlatın.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>ContextIndex kullanılabilir bir GPU olmadan başladı ve llama.cpp'nin CPU sürümünü çalıştırıyor. GPU'yu kullanmak için ContextIndex'i yeniden başlatın.</value></data>
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Vulkan sürücüsü zamanında yanıt vermedi.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU&apos;dan hızlıdır.</value></data>
@@ -3738,7 +3738,7 @@
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Modelleri gerektiğinde otomatik yükle</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Yüklü olmayan bir model, ona ihtiyaç duyan soru için yüklenir. Kapalı: kişilere bir yöneticiye başvurmaları söylenir.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Yer açmak için boştaki modelleri kaldır</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Başka bir model sığmazsa en uzun süredir kullanılmayan boştaki model kaldırılır. Yanıt veren veya bekleyen sorusu olan bir model asla kaldırılmaz.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Kapalı: Yüklü olanların yanına sığmayan bir model reddedilir ve yüklü modeller kalır. Belleğe sığandan daha fazla model arasında geçiş yapıyorsanız açın: Bu durumda en uzun süredir kullanılmayan boştaki model kaldırılır. Yanıt veren veya bekleyen soruları olan bir model asla kaldırılmaz.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Enerji tasarrufu</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Boştaki modeller bellek ve enerji kazanmak için kaldırılır; yanıt veren bir model asla kaldırılmaz. Zamanlamalar sunucunun saat dilimini kullanır: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Boştaki modelleri kaldır</value></data>
@@ -3757,7 +3757,7 @@
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: boştaki modeller {3} dk sonra kaldırılır.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>En az bir gün seçin ve saatleri HH:mm olarak girin.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>Model başına</value></data>
-  <data name="AiRtPerModelHint" xml:space="preserve"><value>Boş değerler yukarıdaki varsayılanları kullanır. Bellek, modelin paralel sohbetleriyle neye ihtiyaç duyduğunu gösterir.</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Her model için kendi ayarlarının özetini ve paralel sohbetleriyle ihtiyaç duyduğu belleği gösteren bir satır. Düzenle, modelin ayarlarını açar; boş değerler yukarıdaki varsayılanları kullanır.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Henüz kurulmuş veya etkinleştirilmiş model yok.</value></data>
   <data name="AiRtCost" xml:space="preserve"><value>{1} paralel sohbetle ≈ {0}, sohbet başına {2}</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Paralel sohbetler</value></data>
@@ -4450,4 +4450,30 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>'{0}' GPU'su bu sunucuda algılanmadı: Otomatik, Yalnızca CPU veya algılanan bir GPU seçin.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>'{0}' GPU'su model çalıştıramaz ({1}): başka bir cihaz seçin.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Entegre GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil, boş sistem belleğidir).</value></data>
+  <data name="AiRtModelSearch" xml:space="preserve"><value>Modellerde ara</value></data>
+  <data name="AiRtModelFilter" xml:space="preserve"><value>Modelleri göster</value></data>
+  <data name="AiRtFilterCustomized" xml:space="preserve"><value>Özelleştirilmiş</value></data>
+  <data name="AiRtFilterLoaded" xml:space="preserve"><value>Yüklü</value></data>
+  <data name="AiRtFilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{1} modelden {0}</value></data>
+  <data name="AiRtModelColumn" xml:space="preserve"><value>Model</value></data>
+  <data name="AiRtMemoryColumn" xml:space="preserve"><value>Bellek</value></data>
+  <data name="AiRtModelEditLabel" xml:space="preserve"><value>{0} ayarlarını düzenle</value></data>
+  <data name="AiRtModelNoneCustomized" xml:space="preserve"><value>Henüz hiçbir modelin kendi ayarları yok. Bir modele kendi ayarlarını vermek için Tümü'nü ve Düzenle'yi seçin.</value></data>
+  <data name="AiRtModelNoneLoaded" xml:space="preserve"><value>Şu anda yüklü model yok.</value></data>
+  <data name="AiRtModelNoMatch" xml:space="preserve"><value>Eşleşen model yok.</value></data>
+  <data name="AiRtModelEditTitle" xml:space="preserve"><value>{0} ayarları</value></data>
+  <data name="AiRtModelEditHint" xml:space="preserve"><value>Bu değerler yalnızca bu model için geçerlidir; boş alanlar tüm modellerin varsayılanlarını kullanır.</value></data>
+  <data name="AiRtModelDone" xml:space="preserve"><value>Tamam</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0} sohbet</value></data>
+  <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="AiRtSumNever" xml:space="preserve"><value>asla kaldırılmaz</value></data>
+  <data name="AiRtSumAutoOn" xml:space="preserve"><value>otomatik yüklenir</value></data>
+  <data name="AiRtSumAutoOff" xml:space="preserve"><value>otomatik yükleme yok</value></data>
+  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>zamanlama yok</value></data>
+  <data name="AiRtSumDefaults" xml:space="preserve"><value>Varsayılanlar</value></data>
+  <data name="AiPlPinUnusable" xml:space="preserve"><value>{0} cihazına sabitlendi, ancak şu anda kullanılamıyor</value></data>
+  <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Teknik ayrıntılar</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Bu model için yer yoktu. «Yer açmak için boştaki modelleri kaldır» ile boştaki modeller onun için otomatik olarak kaldırılır.</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Aç</value></data>
 </root>

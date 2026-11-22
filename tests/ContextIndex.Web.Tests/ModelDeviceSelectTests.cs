@@ -137,7 +137,7 @@ public sealed class ModelDeviceSelectTests : IAsyncDisposable
         Assert.Contains("Not a single layer fits into the free video memory.", warning.TextContent, StringComparison.Ordinal);
         Assert.Equal("#" + One(silent, "select[data-testid=model-device-select]").Id, One(silent, "[data-testid=model-device-fix]").GetAttribute("href"));
 
-        // The backend's notice (the card's pin notice above gives its reason and detail): the warning says where it runs, without repeating it.
+        // The backend's notice: the warning says where it runs, why and the detail (outside a card it is the only place that says it).
         var status = Loaded(pin, Igpu.Name, OnGpu(Rtx) with
         {
             Notice = GpuFallbackReasons.NoMemory,
@@ -146,7 +146,7 @@ public sealed class ModelDeviceSelectTests : IAsyncDisposable
         var explained = One(Render(pin, Igpu.Name, status: status), "[data-testid=model-device-mismatch]");
         Assert.Equal(GpuFallbackReasons.NoMemory, explained.GetAttribute("data-reason"));
         Assert.Contains("Pinned to Radeon 890M, running on RTX 5080", explained.TextContent, StringComparison.Ordinal);
-        Assert.DoesNotContain("86 % used", explained.TextContent, StringComparison.Ordinal);
+        Assert.Contains("86 % used", explained.TextContent, StringComparison.Ordinal);
 
         // The runtime's pin notice (missing or unusable before the load) and the CPU: also said.
         var onCpu = Render(pin, Igpu.Name, status: Loaded(pin, Igpu.Name, new ModelPlacement { Backend = GpuBackends.Cpu }) with
