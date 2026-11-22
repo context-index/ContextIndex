@@ -92,9 +92,12 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
         Assert.Contains("range=1y", uri.Query, StringComparison.Ordinal);
         Assert.Contains("tab=usage", uri.Query, StringComparison.Ordinal);
         Assert.DoesNotContain("from=", uri.Query, StringComparison.Ordinal);
+        // The reload of the new range has finished (the failure is shown again) before the next click.
+        cut.WaitForAssertion(() => One(cut, "[data-testid=project-usage] .ci-error-state"));
 
         // A custom range from/until (here in UTC) is stored as from/to in UTC.
         Preset(cut, "Custom").Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=time-range-from]"));
         One(cut, "[data-testid=time-range-from]").Input("2026-10-01T00:00");
         One(cut, "[data-testid=time-range-to]").Input("2026-11-01T00:00");
         One(cut, "[data-testid=time-range-apply]").Click();
@@ -134,8 +137,11 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
         Preset(cut, "1 year").Click();
         cut.WaitForAssertion(() => Assert.Equal("/api/v1/chat/usage.csv?range=1y", One(cut, "[data-testid=my-usage-export]").GetAttribute("href")));
         Assert.Contains("range=1y", Navigation.Uri, StringComparison.Ordinal);
+        // The reload of the new range has finished (Refresh is no longer busy) before the next click.
+        cut.WaitForAssertion(() => Assert.Empty(All(cut, "[aria-busy=true]")));
 
         Preset(cut, "Custom").Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=time-range-from]"));
         One(cut, "[data-testid=time-range-from]").Input("2026-11-01T08:00");
         One(cut, "[data-testid=time-range-to]").Input("2026-11-15T20:30");
         One(cut, "[data-testid=time-range-apply]").Click();
