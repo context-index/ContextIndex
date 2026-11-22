@@ -330,6 +330,8 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(output.GetByTestId("chat-option-value")).ToHaveTextAsync("2,048");
         await ShootAsync("assistant-options");
         await sheet.GetByTestId("chat-options-save").ClickAsync();
+        // Saving is a server round trip: reload only once it is confirmed (a reload before would drop the unsaved option).
+        await ExpectSnackbarAsync("Options saved for this conversation.");
         await Page.ReloadAsync();
         await WaitForInteractiveAsync();
         await Page.GetByTestId("chat-options-toggle").ClickAsync();
