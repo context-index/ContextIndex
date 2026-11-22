@@ -92,6 +92,25 @@ public sealed class SessionSecurityTests : IClassFixture<SessionSecurityTests.Fi
         Assert.Equal(TimeSpan.FromSeconds(1), SessionSecurity.RevalidationInterval(fixture.Services.GetRequiredService<IConfiguration>()));
     }
 
+    [Fact]
+    public async Task A_circuit_that_outlives_its_host_is_not_signed_out_once_the_host_has_stopped()
+    {
+        var factory = new WebTestFactory();
+        var id = await factory.EnsureAdminAsync();
+        // The circuit's scope: disconnected circuits are retained beyond the host (in-process restart, test processes with many hosts).
+        var circuit = factory.Services.CreateScope();
+        var users = circuit.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var principal = await circuit.ServiceProvider.GetRequiredService<SignInManager<ApplicationUser>>().CreateUserPrincipalAsync((await users.FindByIdAsync(id))!);
+        var provider = Assert.IsType<IdentityRevalidatingAuthenticationStateProvider>(circuit.ServiceProvider.GetRequiredService<AuthenticationStateProvider>());
+        Assert.True(await provider.RevalidateAsync(principal, CancellationToken.None));
+
+        await factory.DisposeAsync();
+        // The host's services are gone: the check itself fails, the periodic revalidation skips it instead of logging an error every interval
+        // and signing the circuit out.
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => provider.IsValidAsync(principal, CancellationToken.None));
+        Assert.True(await provider.RevalidateAsync(principal, CancellationToken.None));
+    }
+
     private async Task<bool> ValidateAsync(ClaimsPrincipal principal)
     {
         using var scope = fixture.Services.CreateScope();
