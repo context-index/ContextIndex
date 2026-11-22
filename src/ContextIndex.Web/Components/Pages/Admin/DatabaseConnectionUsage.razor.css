@@ -1,0 +1,8 @@
+.ci-conn-title { margin: 0; font-size: var(--ci-text-md, 1rem); font-weight: 600; overflow-wrap: anywhere; }
+.ci-conn-subtitle { margin: 4px 0 0; font-size: var(--ci-text-sm); font-weight: 600; }
+.ci-conn-server { padding-block-start: 12px; border-block-start: 1px solid var(--ci-border-subtle); }
+.ci-conn-server:first-of-type { border-block-start: none; padding-block-start: 0; }
+.ci-conn-processes { max-inline-size: 360px; }
+.ci-conn-fixes { margin: 8px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; }
+.ci-conn-block { display: block; }
+@media (max-width: 599.98px) { .ci-conn-processes { max-inline-size: none; } }

@@ -24,12 +24,12 @@ public static class MonitoringEndpoints
     public static IEndpointRouteBuilder MapMonitoringApi(this IEndpointRouteBuilder app)
     {
         var monitoring = app.MapGroup("/api/v1/monitoring").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().AddEndpointFilter<QueryArrayLimitFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).AddEndpointFilter<QueryArrayLimitFilter>()
             .RequireRateLimiting("api").WithTags("Monitoring").WithProblemResponses();
         MapProjectMonitoring(monitoring);
 
         var admin = app.MapGroup("/api/v1/admin/monitoring").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().AddEndpointFilter<QueryArrayLimitFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).AddEndpointFilter<QueryArrayLimitFilter>()
             .RequireRateLimiting("api").WithTags("Monitoring administration").WithProblemResponses();
         MapAdministration(admin);
         return app;
@@ -53,12 +53,13 @@ public static class MonitoringEndpoints
                 Results.Ok(await quality.GetAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
             .WithSummary("Knowledge quality report: unresolved relations, broken document references, hierarchy issues, duplicate and undocumented entities.")
             .Produces<KnowledgeQualityReport>();
-        api.MapGet("/projects/{projectId}/usage", async (HttpContext http, RequestAnalyticsService requests, string projectId, string? range, string? groupBy) =>
+        api.MapGet("/projects/{projectId}/usage", async (HttpContext http, RequestAnalyticsService requests, string projectId, string? range, string? groupBy,
+                DateTimeOffset? from, DateTimeOffset? to) =>
             {
                 await requests.FlushPendingAsync(http.RequestAborted);
-                return Results.Ok(await requests.GetProjectAsync(await http.GetAccessScopeAsync(), projectId, range, groupBy, http.RequestAborted));
+                return Results.Ok(await requests.GetProjectAsync(await http.GetAccessScopeAsync(), projectId, range, from, to, groupBy, http.RequestAborted));
             })
-            .WithSummary("HTTP API and MCP usage of a project (operations and status codes; no per-user or per-key breakdown).")
+            .WithSummary("HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations and status codes, no per-user or per-key breakdown).")
             .Produces<RequestAnalytics>();
 
         api.MapGet("/indexing/runs", async (HttpContext http, IndexingLogService logs, string? projectId, string? status, string? trigger, DateTimeOffset? from,

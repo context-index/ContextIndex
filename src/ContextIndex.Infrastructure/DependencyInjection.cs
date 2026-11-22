@@ -119,6 +119,7 @@ public static class DependencyInjection
         services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddSingleton<IKnowledgeSchemaInitializer>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddScoped<DatabaseConnectorService>();
+        services.AddScoped<DatabaseConnectionsService>();
         services.AddScoped<ProjectStorageSettings>();
         services.AddScoped<ProjectStorageProvisioner>();
         services.AddScoped<IProjectStorageProvisioner>(sp => sp.GetRequiredService<ProjectStorageProvisioner>());

@@ -94,7 +94,8 @@ public sealed class DomainExceptionFilter : IEndpointFilter
         }
         catch (ArgumentException ex) when (SafeErrors.IsUserFacing(ex))
         {
-            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Invalid request");
+            // A validation problem naming the parameter when the message or ParamName identifies one ("groupBy must be one of ...").
+            return ApiProblems.FromArgumentException(context.HttpContext, ex);
         }
         catch (InvalidOperationException ex) when (SafeErrors.IsUserFacing(ex))
         {
@@ -117,6 +118,9 @@ public sealed class DomainExceptionFilter : IEndpointFilter
 /// </summary>
 public sealed class CsrfHeaderFilter : IEndpointFilter
 {
+    /// <summary>Endpoint metadata marking endpoints whose state-changing requests need the header (documented in OpenAPI).</summary>
+    public sealed class Metadata;
+
     public const string HeaderName = "X-Requested-With";
     public const string HeaderValue = "ContextIndex";
 

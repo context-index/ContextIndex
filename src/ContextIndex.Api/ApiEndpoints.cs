@@ -1,4 +1,5 @@
-﻿using ContextIndex.Core.Auditing;
+﻿using ContextIndex.Api.Documentation;
+using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
@@ -49,7 +50,7 @@ public static class ApiEndpoints
         app.MapGraphExplorerApi();
 
         var manage = app.MapGroup("/api/v1").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithProblemResponses();
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api").WithProblemResponses();
         MapManagement(manage);
         app.MapPluginAdministration();
         app.MapStorageAdministration();
@@ -378,8 +379,12 @@ public static class ApiEndpoints
             .WithSummary("Summary report as PDF.").Produces<byte[]>(StatusCodes.Status200OK, "application/pdf");
     }
 
-    /// <summary>RFC 7807 problem responses shared by all API endpoints (the domain filter maps errors to these).</summary>
+    /// <summary>
+    /// Conventions of every API group: RFC 7807 problem responses (the domain filter maps errors to these) and the parameter
+    /// validation of <see cref="ApiParameterValidation"/> (required, allowed values, minimums, lengths; 400 naming the field).
+    /// </summary>
     public static RouteGroupBuilder WithProblemResponses(this RouteGroupBuilder group) => group
+        .AddEndpointFilterFactory(ApiParameterValidation.Create)
         .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status429TooManyRequests);

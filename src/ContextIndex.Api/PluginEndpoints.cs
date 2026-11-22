@@ -26,7 +26,7 @@ public static class PluginEndpoints
     public static IEndpointRouteBuilder MapPluginAdministration(this IEndpointRouteBuilder app)
     {
         var plugins = app.MapGroup("/api/v1/admin/plugins").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting(RateLimitPolicy)
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting(RateLimitPolicy)
             // Kestrel enforces the limit while receiving; ReadBoundedJsonAsync enforces it for every server.
             .WithMetadata(new RequestSizeLimitAttribute(MaxRequestBodyBytes)).WithTags("Administration").WithProblemResponses()
             .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status413PayloadTooLarge);

@@ -114,13 +114,6 @@ public static class MonitoringUi
         new("live", localizer["RangeLive5m"]), new("1h", localizer["Range1h"]), new("24h", localizer["Range24h"]), new("7d", localizer["Range7d"]),
     ];
 
-    /// <summary>Time ranges offered by the request analytics.</summary>
-    public static IReadOnlyList<UiOption<string>> AnalyticsRanges(IStringLocalizer localizer) =>
-    [
-        new("15m", localizer["Range15m"]), new("1h", localizer["Range1h"]), new("6h", localizer["Range6h"]), new("24h", localizer["Range24h"]),
-        new("7d", localizer["Range7d"]), new("30d", localizer["Range30d"]),
-    ];
-
     /// <summary>Export/API query parameters of a range: <c>range=7d</c>, or <c>from</c> and <c>to</c> (UTC) for a custom range.</summary>
     public static IEnumerable<string> RangeParameters(TimeRangeSelection selection) => selection.IsCustom
         ? ["from=" + Uri.EscapeDataString(selection.From!.Value.UtcDateTime.ToString("o", CultureInfo.InvariantCulture)),
