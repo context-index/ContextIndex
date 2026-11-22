@@ -92,6 +92,15 @@ public sealed record ChatSettings
     /// <summary>Conversations not updated for this many days are deleted; 0 = keep until deleted by the user.</summary>
     public int RetentionDays { get; init; } = 90;
 
+    /// <summary>
+    /// The model runtime's events (load, unload, failure, fallback, energy saving) older than this many days are deleted by the daily
+    /// maintenance; 0 = never (the default: the full audit is kept). The settings offer 30, 90, 180, 365 and 730 days.
+    /// </summary>
+    public int ModelEventRetentionDays { get; init; }
+
+    /// <summary>The choices of <see cref="ModelEventRetentionDays"/> in the settings (0: never).</summary>
+    public static readonly IReadOnlyList<int> ModelEventRetentionChoices = [30, 90, 180, 365, 730, 0];
+
     /// <summary>Optional Ollama endpoint (local by default).</summary>
     public EndpointSettings Ollama { get; init; } = new() { Endpoint = "http://127.0.0.1:11434" };
     /// <summary>Optional OpenAI-compatible endpoint (llama.cpp server, LM Studio, vLLM, LocalAI, ...).</summary>
@@ -157,6 +166,7 @@ public sealed record ChatSettings
         Check(GenerationTimeoutSeconds is >= 10 and <= 3600, nameof(GenerationTimeoutSeconds), ServiceMessages.Format(ServiceMessages.ChatRange, 10, 3600));
         Runtime.Validate(Check);
         Check(RetentionDays is >= 0 and <= 3650, nameof(RetentionDays), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 3650));
+        Check(ModelEventRetentionDays is >= 0 and <= 3650, nameof(ModelEventRetentionDays), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 3650));
         Check(ContextBudgetTokens + MaxOutputTokens + 512 <= ContextLength, nameof(ContextBudgetTokens), ServiceMessages.ChatBudgetExceedsContext);
         Check(DefaultModel is null || ChatModelRef.TryParse(DefaultModel, out _), nameof(DefaultModel), ServiceMessages.ChatModelRefInvalid);
         foreach (var (project, model) in ProjectModels)

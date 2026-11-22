@@ -244,6 +244,9 @@ public static class DependencyInjection
         services.AddSingleton<ChatModelDownloadService>();
         services.AddSingleton<ChatAdministrationService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<ChatRuntimeMaintenanceService>();
+        // The model runtime's events: written in batches by the web host (the events page flushes the waiting ones before it reads).
+        services.AddSingleton<ModelEventFlushService>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<ModelEventFlushService>());
         services.AddSingleton<IChatBackend, OllamaChatBackend>();
         services.AddSingleton<IChatBackend, OpenAiCompatibleChatBackend>();
         // Web search (off until an administrator enables it with consent): the SearXNG instance is chosen by the administrator (never follows

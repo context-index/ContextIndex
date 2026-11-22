@@ -4476,4 +4476,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Teknik ayrıntılar</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Bu model için yer yoktu. «Yer açmak için boştaki modelleri kaldır» ile boştaki modeller onun için otomatik olarak kaldırılır.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Aç</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Model olayları</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Yerel modellerin her yükleme, kaldırma, hata ve geri dönüşü, en yenisi önce. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>{0} günden eski olaylar silinir.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Olaylar kalıcı olarak saklanır (Şundan eski model olaylarını sil: Asla).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Yerel yapay zekâ modelleri</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Olayları filtrele</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Olay</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Ne oldu</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Tüm olaylar</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>Bu dönemde olay yok.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} olay</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>Olaylar yüklenemedi.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Bu modelin tüm olayları</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Şundan eski model olaylarını sil</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Modellerin yükleme, kaldırma, hata ve geri dönüşleri denetim için saklanır. Asla, tüm geçmişi saklar.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 ay</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 ay</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 ay</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 yıl</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 yıl</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Asla</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Bir yönetici tarafından yüklendi</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Otomatik yüklendi</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Yeniden yüklendi</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Yükleme başarısız</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Kaldırma istendi</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Bir yönetici tarafından kaldırıldı</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Kaldırıldı, yanıtlar durduruldu</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Boşta kalınca kaldırıldı</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Bir zamanlama ile kaldırıldı</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Yer açmak için kaldırıldı</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Soru reddedildi</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Yerleşim eklentisi kullanılmadı</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Sabitlenen cihaz kullanılmadı</value></data>
 </root>

@@ -534,11 +534,13 @@ the same queue, and when it got its turn the first model was unloaded and the se
   switchable (*Load models automatically when needed*). Without automatic loading the user reads "The model … is not loaded and automatic
   loading is off. Please contact your administrator." and gets a card with the models that can answer now (*Use …* switches the conversation
   and answers the question again).
-- **No room** (the memory budget or the number of loaded models is reached): with *Unload idle models to make room* (on by default - it
-  keeps the previous behaviour of a machine that holds one model) the least recently used **idle** model is unloaded (logged as "make room
+- **No room** (the memory budget or the number of loaded models is reached): with *Unload idle models to make room* (off by default; worth
+  turning on when you switch between more models than fit in memory - installs that saved their settings keep their value) the least
+  recently used **idle** model is unloaded (logged as "make room
   for …"); a model that is answering or has waiting questions is never unloaded, a *Never unload* model neither, and nothing is unloaded when
   that would not help (a model larger than the whole budget). Otherwise the question ends with "There is not enough memory …" or "… models
-  are loaded (the limit) and none of them is idle" and the card with the loaded models.
+  are loaded (the limit) and none of them is idle" and the card with the loaded models; while *make room* is off, administrators also get
+  a link to turn it on (in the chat and on the model's card).
 - **A load that fails** (damaged file, no memory for the native runtime, …) ends the question with "The model … could not be loaded: <reason>";
   the model shows *Load failed* with the reason, and the failure is in the application log, the audit log (`chat.model-load-failed`) and the
   model's events. The next question tries again.
@@ -643,10 +645,14 @@ reload): generations of all models and waiting questions, loaded models, the mem
 or next schedule and the server's time zone, and the machine's CPU (ContextIndex process and system) and GPU load - **totals, labelled as
 such**: all models run in one process, so CPU and GPU cannot be attributed to one model. One card per model (loaded, loading, unloading,
 failed, or with events in the last 24 hours): a colored state chip (*Generating · busy: 2 chat(s) · 1 waiting*, *Loaded · idle*, *Loading*,
-*Unloading*, *Load failed*, *Not loaded*), the parallel chats as slots, device and layers (or *CPU* with the reason), RAM (estimate) and VRAM
+*Unloading*, *Load failed*, *Not loaded*), the parallel chats as slots, device and layers (or *CPU*, with a warning icon whose tooltip gives
+the reason; a model that does not run where it is pinned gets one banner with the reason and *Change device*), RAM (estimate) and VRAM
 (measured after loading, else the estimate), the memory per parallel chat, tokens per second now (all its running answers) and of the last
-answer, loaded for / idle for, when energy saving unloads it, the recent events (last 40: loaded, loaded automatically, reloaded, load
-failed, eject requested, ejected, unloaded after idle time, by a schedule or to make room, refused questions) and *Eject* / *Stop and
+answer, loaded for / idle for, when energy saving unloads it, the recent events (the latest five: loaded, loaded automatically, reloaded,
+load failed, eject requested, ejected, unloaded after idle time, by a schedule or to make room, refused questions, device or placement
+fallbacks) with *All events of this model* - the full list at `/admin/ai-models/events`, stored in the database (table
+`ci_chat_model_events`, written in batches off the runtime's path), filtered by model, event and time range and paged; kept until *Delete
+model events older than* (1 month … 2 years, **Never** by default) removes them with the daily maintenance - and *Eject* / *Stop and
 eject*, *Reload* / *Load* and *Set as default*. The catalog cards and the installed models show the same chip (with *Load* / *Eject*); the
 chat's model picker (below) shows the state and the free chats of every model, and the chip under the input the selected model's state
 (refreshed every 5 seconds).
@@ -687,10 +693,11 @@ and the focus returns to the button (ARIA listbox with `aria-activedescendant`).
 | Loaded models at most | 2 | 1-16. |
 | Memory budget for models | 75 % | 20-95 % of the physical memory (or the container limit). |
 | Load models automatically when needed | on | Off: a model must be loaded by an administrator. |
-| Unload idle models to make room | on | Least recently used idle model first. |
+| Unload idle models to make room | off | Least recently used idle model first; turn it on when you switch between more models than fit in memory. |
+| Delete model events older than | Never | 1 month, 3 months, 6 months, 1 year, 2 years or never; run by the daily maintenance. |
 | Unload idle models (energy saving) / idle time | on / 30 min | The global idle timeout and the schedules (1-10,080 min). |
 | Schedules | none | Name, weekdays, from, until (HH:mm, server time zone), minimum idle time (0-1,440 min), active. At most 20. |
-| Per model | defaults | Parallel chats, load automatically (default/on/off), own idle time, never unload, not unloaded by schedules - with the model's memory with its parallel chats. |
+| Per model | defaults | One row per model with a summary of its own settings and its memory (search, *Customized* / *Loaded* / *All*, ten per page); *Edit* opens a dialog with parallel chats, load automatically (default/on/off), own idle time, never unload, not unloaded by schedules, device and placement. |
 
 Saving checks the values (ranges, schedules, model references) and that every model the chat may use (default, activated, per project,
 with its own settings) fits into the budget with its parallel chats at the configured context length ("The model … needs about 7.9 GB with

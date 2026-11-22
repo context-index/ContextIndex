@@ -1,0 +1,164 @@
+@page "/admin/ai-models/events"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Chat
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Runtime
+@using ContextIndex.Web.Components.Shared.Chat
+@* Administration → Local AI models → Model events: every stored event of the model runtime (load, unload, failure, reload, device or
+   placement fallback, energy-saving unload, refusal), newest first, filtered by model, kind and time range and paged. The events are kept
+   until "Delete model events older than" removes them (never by default). The model cards show the latest few and link here. *@
+
+<PageTitle>@L["AiEventsTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-page" data-testid="model-events-page">
+    <PageHeader Title="@L["AiEventsTitle"]" Subtitle="@L["AiEventsSubtitle", RetentionText]">
+        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.ArrowLeft" Href="/admin/ai-models#ai-status">@L["AiEventsBack"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+    </PageHeader>
+
+    <Card>
+        <form class="ci-model-events-filters" role="search" aria-label="@L["AiEventsFilters"]" data-testid="model-events-filters" @onsubmit="LoadAsync" @onsubmit:preventDefault>
+            <div class="ci-model-events-range">
+                <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" MaxDays="MaxDays" Presets="Presets" TestId="model-events-range" />
+            </div>
+            <Select TValue="string" Value="model" ValueChanged="v => FilterAsync(() => model = v)" Label="@L["ChatModel"]" data-testid="model-events-model">
+                <SelectOption Value="@((string?)null)">@L["ChatUsageAllModels"]</SelectOption>
+                @foreach (var option in Models)
+                {
+                    <SelectOption Value="@option">@option</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="kind" ValueChanged="v => FilterAsync(() => kind = v)" Label="@L["AiEventsKind"]" data-testid="model-events-kind">
+                <SelectOption Value="@((string?)null)">@L["AiEventsAllKinds"]</SelectOption>
+                @foreach (var option in ModelRuntimeEventKinds.All)
+                {
+                    <SelectOption Value="@option">@ModelEventText.KindName(L, option)</SelectOption>
+                }
+            </Select>
+        </form>
+    </Card>
+
+    <Section Flush="true" Title="@L["AiEventsTitle"]">
+        <ChildContent>
+            <DataTable Items="items" Caption="@L["AiEventsTitle"]" Loading="loading" Paginate="false" Error="@loadError" OnRetry="LoadAsync" TestId="model-events-table"
+                       RowTestId="model-event">
+                <HeaderContent>
+                    <th scope="col">@L["Time"]</th>
+                    <th scope="col">@L["ChatModel"]</th>
+                    <th scope="col">@L["AiEventsEvent"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td class="ci-nowrap ci-small">
+                        <time datetime="@context.Event.At.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@Ui.Date(context.Event.At)</time>
+                    </td>
+                    <td><span class="ci-mono ci-small ci-break" dir="ltr">@context.Model</span></td>
+                    <td>
+                        <div class="ci-model-event ci-model-event-@ModelEventText.Tone(context.Event.Kind)" data-kind="@context.Event.Kind">
+                            <span>@ModelEventText.Text(L, context.Event)</span>
+                            @if (context.Event.Detail is { Length: > 0 } detail)
+                            {
+                                <span class="ci-xs ci-muted ci-break" dir="auto">@L.Localize(detail)</span>
+                            }
+                        </div>
+                    </td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Clock" Title="@L["AiEventsNone"]" /></EmptyContent>
+            </DataTable>
+        </ChildContent>
+        <Footer>
+            <span class="ci-help" data-testid="model-events-total">@L["AiEventsTotal", total]</span>
+            @if (Pages > 1)
+            {
+                <Pagination Page="page" PageCount="Pages" TotalItems="total" PageSize="PageSize" PageChanged="PageChangedAsync" Class="ci-push" />
+            }
+        </Footer>
+    </Section>
+</div>
+
+@code {
+    private const int PageSize = 50;
+    private const string DefaultRange = "30d";
+    private static readonly IReadOnlyList<string> Presets = ["24h", "7d", "30d", "90d", "1y"];
+
+    private IReadOnlyList<StoredModelEvent> items = [];
+    private IReadOnlyList<string> models = [];
+    private int total;
+    private int page = 1;
+    private bool loading;
+    private string? loadError;
+    private string? model;
+    private string? kind;
+    private int retentionDays;
+    private TimeRangeSelection selection = new(DefaultRange);
+
+    [SupplyParameterFromQuery(Name = "model")] public string? QueryModel { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? QueryKind { get; set; }
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    private int Pages => (int)Math.Ceiling(total / (double)PageSize);
+
+    /// <summary>How far back the time range may go: the retention, or ten years when the events are kept for ever.</summary>
+    private int MaxDays => retentionDays > 0 ? retentionDays : 3650;
+
+    /// <summary>The models with stored events, and the one asked for by the link even before it has any.</summary>
+    private IReadOnlyList<string> Models => model is { } chosen && !models.Contains(chosen) ? [.. models, chosen] : models;
+
+    private string RetentionText => retentionDays > 0 ? L["AiEventsKeptDays", retentionDays].Value : L["AiEventsKeptForever"].Value;
+
+    protected override async Task OnInitializedAsync()
+    {
+        model = string.IsNullOrWhiteSpace(QueryModel) ? null : QueryModel;
+        kind = QueryKind is { } k && ModelRuntimeEventKinds.All.Contains(k) ? k : null;
+        await TryAsync(async () =>
+        {
+            var settings = await QueryAdminAsync((sp, _, ct) => sp.Get<IChatSettingsStore>().GetAsync(ct));
+            retentionDays = settings.ModelEventRetentionDays;
+        });
+        selection = TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, Presets, MaxDays);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        var now = DateTimeOffset.UtcNow;
+        var query = new ModelEventQuery
+        {
+            Model = model, Kind = kind, Page = page, PageSize = PageSize,
+            From = selection.IsCustom ? selection.From : now - selection.Span, To = selection.IsCustom ? selection.To : null,
+        };
+        var ok = await TryAsync(async () =>
+        {
+            var result = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().ListModelEventsAsync(scope, query, ct));
+            items = result.Items;
+            total = result.Total;
+            models = result.Models;
+        });
+        if (!ok) loadError = L["AiEventsLoadFailed"];
+        loading = false;
+    }
+
+    private async Task FilterAsync(Action change)
+    {
+        change();
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int value)
+    {
+        page = value;
+        await LoadAsync();
+    }
+}

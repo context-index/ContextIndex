@@ -94,3 +94,5 @@
     border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-sm); background: var(--ci-surface-2);
 }
 .ci-rt-instance-device { min-width: 0; overflow-wrap: anywhere; font-size: var(--ci-text-sm); }
+/* The link from the recent events to the full list of the model's events. */
+.ci-rt-all-events { display: inline-block; margin-top: 6px; font-size: var(--ci-text-sm); }

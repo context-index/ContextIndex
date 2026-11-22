@@ -4476,4 +4476,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Detalles técnicos</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>No había espacio para este modelo. Con «Descargar modelos inactivos para hacer sitio», los modelos inactivos se descargan automáticamente para él.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Activarlo</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Eventos de los modelos</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Cada carga, descarga, fallo y alternativa de los modelos locales, primero lo más reciente. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Se eliminan los eventos de más de {0} días.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Los eventos se conservan para siempre (Eliminar eventos de modelos con más de: Nunca).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Modelos de IA locales</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Filtrar los eventos</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Evento</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Qué pasó</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Todos los eventos</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>No hay eventos en este periodo.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} eventos</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>No se pudieron cargar los eventos.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Todos los eventos de este modelo</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Eliminar eventos de modelos con más de</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Cargas, descargas, fallos y alternativas de los modelos, guardados para la auditoría. Nunca conserva todo el historial.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 mes</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 meses</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 meses</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 año</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 años</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Nunca</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} días</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Cargado por un administrador</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Cargado automáticamente</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Cargado de nuevo</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Falló la carga</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Descarga solicitada</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Descargado por un administrador</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Descargado, respuestas detenidas</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Descargado por inactividad</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Descargado por un horario</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Descargado para hacer sitio</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Pregunta rechazada</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Plugin de ubicación no usado</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Dispositivo fijado no usado</value></data>
 </root>

@@ -38,7 +38,8 @@ public sealed record RuntimeLoad(int Active, int Waiting, int MaxConcurrent, int
 /// <item><b>Energy saving</b> (<see cref="RunMaintenanceAsync"/>): idle models are unloaded after their idle timeout or inside a schedule's
 /// window (server time zone), never while they generate.</item>
 /// </list>
-/// Every load, unload, failure and placement fallback is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>),
+/// Every load, unload, failure and placement fallback is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>;
+/// every event is also stored in the database through <see cref="IModelEventSink"/>, written in batches off the runtime's path),
 /// the application log and the audit log, and notified per instance (<see cref="IAiModelNotifications"/>: loaded, unloaded, load failed, out
 /// of memory / no room, energy-saving unload) in the background - a notification never delays or fails the runtime, and neither does a
 /// placement plugin (time-bound, exception-guarded calls). Every generation has a timeout and stops promptly when its caller cancels.
@@ -55,6 +56,7 @@ public sealed partial class ChatModelRuntime
     private readonly IServiceScopeFactory? scopes;
     private readonly IAiModelNotifications? notifications;
     private readonly ModelPlacementResolver placements;
+    private readonly IModelEventSink? events;
     private readonly Lock sync = new();
     private readonly Dictionary<string, ModelState> models = new(StringComparer.Ordinal);
     private ChatSettings settings = new();
@@ -64,8 +66,9 @@ public sealed partial class ChatModelRuntime
     private int maxQueue = new ChatSettings().MaxQueueLength;
 
     public ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger, TimeProvider? time = null, IServiceScopeFactory? scopes = null,
-        IAiModelNotifications? notifications = null, IModelPlacementStrategySource? strategies = null)
+        IAiModelNotifications? notifications = null, IModelPlacementStrategySource? strategies = null, IModelEventSink? events = null)
     {
+        this.events = events;
         this.backends = backends.ToList();
         this.logger = logger;
         this.time = time ?? TimeProvider.System;
@@ -1527,10 +1530,13 @@ public sealed partial class ChatModelRuntime
 
     // ------------------------------------------------------------------ helpers
 
-    private static void RecordLocked(ModelState state, ModelRuntimeEvent entry)
+    /// <summary>The model's event: the latest in memory (the cards), and every one queued for the database (the full history; never blocks).</summary>
+    private void RecordLocked(ModelState state, ModelRuntimeEvent entry)
     {
         state.Events.AddFirst(entry);
         while (state.Events.Count > MaxEventsPerModel) state.Events.RemoveLast();
+        try { events?.Record(state.Key, entry); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Queueing the event of {Model} for the database failed", state.Key); }
     }
 
     private static void RecordInstanceLocked(InstanceState instance, ModelRuntimeEvent entry)
