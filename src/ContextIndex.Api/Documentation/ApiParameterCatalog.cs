@@ -470,6 +470,11 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "processes", Description = "ContextIndex processes that connect to the same servers (web hosts, background CLI commands, stdio MCP servers); each has its own pools.",
+            Default = "2", Minimum = 1, Maximum = 1000, Examples = [new("default", "Web host and one CLI or MCP process", 2), new("scaled", "Three web instances and two CLI jobs", 5)],
+        },
+        new()
+        {
             Name = "confirmProjectName", Description = "The project's name, typed again to confirm the permanent removal.", Examples = [new("name", "The project name", "Shop backend")],
         },
         new()

@@ -4450,4 +4450,53 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>'{0}' GPU'su bu sunucuda algılanmadı: Otomatik, Yalnızca CPU veya algılanan bir GPU seçin.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>'{0}' GPU'su model çalıştıramaz ({1}): başka bir cihaz seçin.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Entegre GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil, boş sistem belleğidir).</value></data>
+  <data name="DbConnUsage" xml:space="preserve"><value>Bağlantılar</value></data>
+  <data name="DbConnUsageHint" xml:space="preserve"><value>Bu işlemin bağlantı havuzları, kullanılan bağlantılar ve sunucunun sınırları. Parolalar ve bağlantı dizeleri asla gösterilmez.</value></data>
+  <data name="DbConnSqliteTitle" xml:space="preserve"><value>SQLite yönetim veritabanı</value></data>
+  <data name="DbConnJournalMode" xml:space="preserve"><value>Günlük modu</value></data>
+  <data name="DbConnBusyTimeout" xml:space="preserve"><value>Meşgul zaman aşımı</value></data>
+  <data name="DbConnCommandTimeout" xml:space="preserve"><value>Komut zaman aşımı</value></data>
+  <data name="DbConnSqliteProjects" xml:space="preserve"><value>SQLite proje veritabanları</value></data>
+  <data name="DbConnSqliteHint" xml:space="preserve"><value>SQLite'ta sunucu bağlantı sınırı yoktur. WAL modunda dizinleme yazarken aramalar okumaya devam eder; kilitli bir veritabanı zaman aşımları dolana kadar yeniden denenir.</value></data>
+  <data name="DbConnNoPostgres" xml:space="preserve"><value>Hiçbir PostgreSQL sunucusu kullanılmıyor: yönetim veritabanı ve proje veritabanları SQLite dosyalarıdır.</value></data>
+  <data name="DbConnProcesses" xml:space="preserve"><value>ContextIndex işlemleri</value></data>
+  <data name="DbConnProcessesHint" xml:space="preserve"><value>Aynı anda bağlanan web sunucuları, CLI komutları ve stdio MCP sunucuları. Her işlemin kendi havuzları vardır; arka plan işleri bunları paylaşır.</value></data>
+  <data name="DbConnServerTitle" xml:space="preserve"><value>PostgreSQL sunucusu {0}</value></data>
+  <data name="DbConnServerUnavailable" xml:space="preserve"><value>Sunucunun bağlantı istatistikleri okunamadı. Ayrıntılar sunucu günlüğünde.</value></data>
+  <data name="DbConnBudgetExceeded" xml:space="preserve"><value>Sunucunun bağlantıları tükenebilir</value></data>
+  <data name="DbConnBudgetExceededText" xml:space="preserve"><value>En kötü durumda {0} işlem {1} bağlantıya ihtiyaç duyar, ancak sunucu yalnızca {2} bağlantı kabul eder (max_connections eksi ayrılmış bağlantılar). Yeni bağlantılar o zaman "too many clients" hatasıyla başarısız olur.</value></data>
+  <data name="DbConnFixManagementPool" xml:space="preserve"><value>Yönetim veritabanının bağlantı dizesinde Maximum Pool Size değerini düşürün (örneğin Maximum Pool Size=20).</value></data>
+  <data name="DbConnFixProjectPools" xml:space="preserve"><value>ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (şu an {0}) veya ContextIndex:Storage:PostgresMaxOpenDatabases (şu an {1}) değerini düşürün.</value></data>
+  <data name="DbConnFixServer" xml:space="preserve"><value>Sunucuda max_connections değerini yükseltin (şu an {0}) veya önüne PgBouncer gibi bir bağlantı havuzlayıcı koyun.</value></data>
+  <data name="DbConnFixProcesses" xml:space="preserve"><value>Bu sunucuya aynı anda daha az ContextIndex işlemi bağlayın.</value></data>
+  <data name="DbConnBudgetOk" xml:space="preserve"><value>{1} işlem için en kötü durum {0} bağlantı; sunucu {2} bağlantı kabul ediyor.</value></data>
+  <data name="DbConnNearLimit" xml:space="preserve"><value>Sunucunun {1} kullanılabilir bağlantısından {0} tanesi şu anda kullanımda.</value></data>
+  <data name="DbConnMaxConnections" xml:space="preserve"><value>Azami bağlantı</value></data>
+  <data name="DbConnReserved" xml:space="preserve"><value>Ayrılmış bağlantılar</value></data>
+  <data name="DbConnAvailable" xml:space="preserve"><value>Kullanılabilir bağlantılar</value></data>
+  <data name="DbConnServerNow" xml:space="preserve"><value>Sunucuda kullanımda</value></data>
+  <data name="DbConnContextIndexNow" xml:space="preserve"><value>{0} tanesi ContextIndex'e ait</value></data>
+  <data name="DbConnWorstCase" xml:space="preserve"><value>İşlem başına en kötü durum</value></data>
+  <data name="DbConnPools" xml:space="preserve"><value>Bağlantı havuzları</value></data>
+  <data name="DbConnPool" xml:space="preserve"><value>Havuz</value></data>
+  <data name="DbConnPoolCount" xml:space="preserve"><value>Havuzlar</value></data>
+  <data name="DbConnPoolSize" xml:space="preserve"><value>Havuz boyutu (en az–en çok)</value></data>
+  <data name="DbConnTimeouts" xml:space="preserve"><value>Zaman aşımları (bağlantı / komut)</value></data>
+  <data name="DbConnIdleLifetime" xml:space="preserve"><value>Boşta kalma süresi</value></data>
+  <data name="DbConnMultiplexing" xml:space="preserve"><value>Çoklama (Multiplexing)</value></data>
+  <data name="DbConnApplicationName" xml:space="preserve"><value>Uygulama adı</value></data>
+  <data name="DbConnInUseIdle" xml:space="preserve"><value>Kullanımda / boşta</value></data>
+  <data name="DbConnActivity" xml:space="preserve"><value>Sunucu oturumları</value></data>
+  <data name="DbConnActivityHint" xml:space="preserve"><value>ContextIndex veritabanlarının uygulamaya ve duruma göre oturumları, tüm işlemlerden (pg_stat_activity).</value></data>
+  <data name="DbConnStatesHidden" xml:space="preserve"><value>Bu rol diğer rollerin oturumlarının durumunu göremez. Görmek için role pg_read_all_stats verin.</value></data>
+  <data name="DbConnState" xml:space="preserve"><value>Durum</value></data>
+  <data name="DbConnSessions" xml:space="preserve"><value>Oturumlar</value></data>
+  <data name="DbConnStateUnknown" xml:space="preserve"><value>bilinmiyor</value></data>
+  <data name="DbConnNoSessions" xml:space="preserve"><value>Oturum yok.</value></data>
+  <data name="DbConnSeconds" xml:space="preserve"><value>{0} sn</value></data>
+  <data name="DbConnMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DbPoolManagement" xml:space="preserve"><value>Yönetim veritabanı</value></data>
+  <data name="DbPoolShared" xml:space="preserve"><value>Paylaşılan bilgi tabloları</value></data>
+  <data name="DbPoolProjects" xml:space="preserve"><value>Proje veritabanları</value></data>
+  <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Şema sahibi (yalnızca DDL)</value></data>
 </root>

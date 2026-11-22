@@ -210,4 +210,36 @@ public sealed class ProjectDatabaseTests(ServerFixture fixture, PlaywrightFixtur
         await Expect(scope.GetByRole(AriaRole.Radio, new() { Name = "All my projects" })).ToBeCheckedAsync();
         await AssertHealthyAsync();
     }
+
+    [Fact]
+    public async Task The_connections_view_fits_a_phone_in_arabic_in_dark_and_light_themes()
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fadmin%2Fdatabase-connections");
+        try
+        {
+            var usage = Page.GetByTestId("connection-usage");
+            await Expect(usage.GetByTestId("sqlite-connections")).ToBeVisibleAsync();
+            await Expect(usage.GetByRole(AriaRole.Heading, new() { Name = "الاتصالات", Exact = true })).ToBeVisibleAsync();
+            await Expect(usage.GetByTestId("sqlite-journal-mode")).ToHaveTextAsync("WAL");
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+            foreach (var theme in new[] { "dark", "light" })
+            {
+                await Page.EvaluateAsync("t => document.documentElement.setAttribute('data-theme', t)", theme);
+                var overflow = await Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - window.innerWidth");
+                Assert.True(overflow <= 0, $"{theme}: the page scrolls horizontally by {overflow}px at 390px width");
+                // Text and background of the section differ in both themes (tokens, not fixed colors).
+                var colors = await usage.EvaluateAsync<string[]>("e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]");
+                Assert.NotEqual(colors[0], colors[1]);
+                await ScreenshotAsync("database-connections-phone-ar-" + theme);
+            }
+            await usage.GetByTestId("connection-usage-refresh").ClickAsync();
+            await Expect(usage.GetByTestId("sqlite-connections")).ToBeVisibleAsync();
+        }
+        finally
+        {
+            await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
+        }
+        await AssertHealthyAsync();
+    }
 }

@@ -38,9 +38,12 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
     public IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) =>
         new PostgresKnowledgeStore(connectionString, schemaConnectionString, maxPoolSize);
 
-    public void AddProviderServices(IServiceCollection services) =>
+    public void AddProviderServices(IServiceCollection services)
+    {
         services.AddSingleton<Storage.IDatabaseServerConnector>(sp => new PostgreSqlServerConnector(
             sp.GetService<Microsoft.Extensions.Logging.ILogger<PostgreSqlServerConnector>>()));
+        services.AddSingleton<Storage.IPostgresConnectionInspector, PostgresConnectionInspector>();
+    }
 
     /// <summary>Advisory lock key of ContextIndex schema changes ("CIXSCHEM"); advisory locks are scoped to the database.</summary>
     internal const long SchemaLockKey = 0x4349_5853_4348_454D;
