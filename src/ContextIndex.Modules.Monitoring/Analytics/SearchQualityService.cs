@@ -29,6 +29,8 @@ public sealed record SearchQualityReport
     public IReadOnlyList<LatencySummary> LatencyByMode { get; init; } = [];
     public IReadOnlyList<LatencySummary> LatencyByChannel { get; init; } = [];
     public IReadOnlyList<SearchQualityDay> Days { get; init; } = [];
+    /// <summary>Whole days of the range read from the daily rollups (the rest from the usage events); the figures are the same.</summary>
+    public int RollupDays { get; init; }
     /// <summary>Most frequent queries without results; only when query text recording is enabled (otherwise empty).</summary>
     public IReadOnlyList<NamedCount> TopZeroResultQueries { get; init; } = [];
     public bool QueryTextRecorded { get; init; }
@@ -73,18 +75,100 @@ public sealed class SearchQualityService(IMonitoringDb db, SearchService search,
     }
 
     /// <summary>
-    /// The report of [<paramref name="from"/>, <paramref name="to"/>) (at most <see cref="TimeRange.MaxDays"/> days). Aggregated in the
-    /// database with GROUP BY queries whose result size depends on days, channels, modes and distinct durations, never on the
-    /// number of searches: a year of searches is read without loading them. Latency percentiles by mode and channel are exact;
-    /// the daily 95th percentile uses durations rounded to two significant digits (at most 10 % off).
+    /// The report of [<paramref name="from"/>, <paramref name="to"/>) (at most <see cref="TimeRange.MaxDays"/> days). Whole days covered
+    /// by the daily rollups (<see cref="SearchQualityRollups"/>) are read from them, the rest (the partial first and last day, today,
+    /// days not rolled up yet) from the usage events with GROUP BY queries whose result size depends on days, channels, modes and
+    /// distinct durations, never on the number of searches; the figures are the same either way. Latency percentiles by mode and
+    /// channel are exact; the daily 95th percentile uses durations rounded to two significant digits (at most 10 % off).
     /// </summary>
-    public async Task<SearchQualityReport> GetAsync(AccessScope scope, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    public Task<SearchQualityReport> GetAsync(AccessScope scope, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) =>
+        GetAsync(scope, from, to, useRollups: true, cancellationToken);
+
+    /// <param name="useRollups">False: every figure from the usage events (the reference the rollups are compared with in tests).</param>
+    internal async Task<SearchQualityReport> GetAsync(AccessScope scope, DateTimeOffset from, DateTimeOffset to, bool useRollups, CancellationToken cancellationToken)
     {
         if (from >= to) throw new ArgumentException("'from' must be before 'to'.");
         if (to - from > TimeSpan.FromDays(TimeRange.MaxDays)) throw new ArgumentException($"The time range is limited to {TimeRange.MaxDays} days.");
-        var events = db.UsageEvents.AsNoTracking()
-            .Where(u => u.Operation == "search" && u.Timestamp >= from && u.Timestamp < to && u.Channel != EvaluationChannel);
+        var aggregate = new Aggregate();
+        var (rolledFrom, rolledUntil) = useRollups ? await RolledDaysAsync(from, to, cancellationToken) : (0, 0);
+        if (rolledUntil > rolledFrom)
+        {
+            DateTimeOffset start = SearchQualityRollups.StartOf(rolledFrom), end = SearchQualityRollups.StartOf(rolledUntil);
+            if (from < start) await AddEventsAsync(aggregate, from, start, cancellationToken);
+            await AddRollupsAsync(aggregate, rolledFrom, rolledUntil, cancellationToken);
+            if (end < to) await AddEventsAsync(aggregate, end, to, cancellationToken);
+        }
+        else
+        {
+            await AddEventsAsync(aggregate, from, to, cancellationToken);
+        }
 
+        var counts = aggregate.Counts.Select(c => (c.Key.Day, c.Key.Success, c.Key.Zero, c.Key.LowConfidence, c.Key.Degraded, Count: c.Value)).ToList();
+        var searches = counts.Sum(c => c.Count);
+        var succeeded = counts.Where(c => c.Success).Sum(c => c.Count);
+        var zero = counts.Where(c => c.Success && c.Zero).Sum(c => c.Count);
+        var lowConfidence = counts.Where(c => c.Success && c.LowConfidence).Sum(c => c.Count);
+        var recorded = (await settings.GetAsync(cancellationToken)).RecordQueryText;
+        var freshness = (await indexing.GetManyAsync(scope, null, 0, cancellationToken))
+            .Select(p => new ProjectFreshnessItem(p.ProjectId, p.Freshness.LastSuccessfulIndex, p.Freshness.AgeHours, p.Freshness.Stale)).ToList();
+        var dailyP95 = aggregate.Daily.GroupBy(d => d.Key.Day).ToDictionary(g => g.Key, g => Percentile(g.Select(d => (d.Key.Duration, d.Value)).ToList(), 95));
+        IReadOnlyList<NamedCount> topZero = [];
+        if (scope.IsAdministrator)
+        {
+            // Read from the events (the rollups hold no query text) through the partial index of the events that have one.
+            topZero = (await SearchQualityRollups.Searches(db)
+                    .Where(u => u.Timestamp >= from && u.Timestamp < to && u.Success && u.ResultCount == 0 && u.Detail != null)
+                    .GroupBy(u => u.Detail!.Trim().ToLower())
+                    .Select(g => new { Query = g.Key, Count = g.LongCount() })
+                    .OrderByDescending(g => g.Count).ThenBy(g => g.Query).Take(20).ToListAsync(cancellationToken))
+                .Where(g => !string.IsNullOrWhiteSpace(g.Query)).Select(g => new NamedCount(g.Query, g.Count)).ToList();
+        }
+        var latency = aggregate.Latency.Select(l => (l.Key.Mode, l.Key.Channel, l.Key.Duration, Count: l.Value)).ToList();
+        return new SearchQualityReport
+        {
+            PeriodDays = Math.Max(1, (int)Math.Round((to - from).TotalDays)),
+            Searches = searches,
+            Failures = searches - succeeded,
+            ZeroResults = zero,
+            ZeroResultPercent = Percent(zero, succeeded),
+            LowConfidence = lowConfidence,
+            LowConfidencePercent = Percent(lowConfidence, succeeded),
+            Degraded = counts.Where(c => c.Degraded).Sum(c => c.Count),
+            LatencyByMode = latency.GroupBy(l => l.Mode ?? "unknown").Select(g => Latency(g.Key, g.Select(l => (l.Duration, l.Count)).ToList()))
+                .OrderByDescending(l => l.Requests).ThenBy(l => l.Name, StringComparer.Ordinal).ToList(),
+            LatencyByChannel = latency.GroupBy(l => l.Channel).Select(g => Latency(g.Key, g.Select(l => (l.Duration, l.Count)).ToList()))
+                .OrderByDescending(l => l.Requests).ThenBy(l => l.Name, StringComparer.Ordinal).ToList(),
+            Days = counts.GroupBy(c => c.Day).OrderBy(g => g.Key).Select(g => new SearchQualityDay(DateOnly.FromDayNumber(g.Key), g.Sum(c => c.Count),
+                g.Where(c => c.Success && c.Zero).Sum(c => c.Count), g.Where(c => c.LowConfidence).Sum(c => c.Count), g.Where(c => c.Degraded).Sum(c => c.Count),
+                dailyP95.GetValueOrDefault(g.Key))).ToList(),
+            RollupDays = rolledUntil - rolledFrom,
+            QueryTextRecorded = recorded,
+            TopZeroResultQueries = topZero,
+            Freshness = freshness,
+            ReferenceQueries = scope.IsAdministrator ? await SummaryAsync(cancellationToken) : null,
+        };
+    }
+
+    /// <summary>
+    /// The whole days of the range that are read from the rollups: covered, and after the oldest day that still has searches (the
+    /// usage retention may have removed part of that day after it was rolled up). (0, 0) when none.
+    /// </summary>
+    private async Task<(int From, int Until)> RolledDaysAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    {
+        if (await SearchQualityRollups.CoverageAsync(db, cancellationToken) is not { } coverage) return (0, 0);
+        var firstWhole = SearchQualityRollups.DayOf(from) + (SearchQualityRollups.StartOf(SearchQualityRollups.DayOf(from)) == from ? 0 : 1);
+        var first = Math.Max(coverage.From, firstWhole);
+        var until = Math.Min(coverage.Until, SearchQualityRollups.DayOf(to));
+        if (first >= until) return (0, 0);
+        if (await SearchQualityRollups.OldestDayAsync(db, cancellationToken) is not { } oldest) return (0, 0);
+        first = Math.Max(first, oldest + 1);
+        return first < until ? (first, until) : (0, 0);
+    }
+
+    /// <summary>The searches of [<paramref name="from"/>, <paramref name="to"/>) from the usage events (the raw computation).</summary>
+    private async Task AddEventsAsync(Aggregate aggregate, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    {
+        var events = SearchQualityRollups.Searches(db).Where(u => u.Timestamp >= from && u.Timestamp < to);
         var counts = await events
             .GroupBy(u => new { Day = UsageDbFunctions.UtcDayNumber(u.Timestamp), u.Success, Zero = u.ResultCount == 0, u.LowConfidence, u.Degraded })
             .Select(g => new { g.Key.Day, g.Key.Success, g.Key.Zero, g.Key.LowConfidence, g.Key.Degraded, Count = g.LongCount() })
@@ -100,46 +184,47 @@ public sealed class SearchQualityService(IMonitoringDb db, SearchService search,
             })
             .Select(g => new { g.Key.Day, g.Key.Duration, Count = g.LongCount() })
             .ToListAsync(cancellationToken);
+        foreach (var c in counts) Aggregate.Add(aggregate.Counts, (c.Day, c.Success, c.Zero, c.LowConfidence, c.Degraded), c.Count);
+        foreach (var l in latency) Aggregate.Add(aggregate.Latency, (l.Mode, l.Channel, l.DurationMs), l.Count);
+        foreach (var d in daily) Aggregate.Add(aggregate.Daily, (d.Day, d.Duration), d.Count);
+    }
 
-        var searches = counts.Sum(c => c.Count);
-        var succeeded = counts.Where(c => c.Success).Sum(c => c.Count);
-        var zero = counts.Where(c => c.Success && c.Zero).Sum(c => c.Count);
-        var lowConfidence = counts.Where(c => c.Success && c.LowConfidence).Sum(c => c.Count);
-        var recorded = (await settings.GetAsync(cancellationToken)).RecordQueryText;
-        var freshness = (await indexing.GetManyAsync(scope, null, 0, cancellationToken))
-            .Select(p => new ProjectFreshnessItem(p.ProjectId, p.Freshness.LastSuccessfulIndex, p.Freshness.AgeHours, p.Freshness.Stale)).ToList();
-        var dailyP95 = daily.GroupBy(d => d.Day).ToDictionary(g => g.Key, g => Percentile(g.Select(d => (d.Duration, d.Count)).ToList(), 95));
-        IReadOnlyList<NamedCount> topZero = [];
-        if (scope.IsAdministrator)
+    /// <summary>The searches of the days [<paramref name="from"/>, <paramref name="until"/>) from the daily rollups.</summary>
+    private async Task AddRollupsAsync(Aggregate aggregate, int from, int until, CancellationToken cancellationToken)
+    {
+        var rows = await db.SearchQualityRollups.AsNoTracking().Where(r => r.Day >= from && r.Day < until)
+            .Select(r => new { r.Day, r.Channel, r.Mode, r.Success, r.ZeroResults, r.LowConfidence, r.Degraded, r.Count, r.Durations })
+            .ToListAsync(cancellationToken);
+        foreach (var r in rows)
         {
-            topZero = (await events.Where(u => u.Success && u.ResultCount == 0 && u.Detail != null)
-                    .GroupBy(u => u.Detail!.Trim().ToLower())
-                    .Select(g => new { Query = g.Key, Count = g.LongCount() })
-                    .OrderByDescending(g => g.Count).Take(20).ToListAsync(cancellationToken))
-                .Where(g => !string.IsNullOrWhiteSpace(g.Query)).Select(g => new NamedCount(g.Query, g.Count)).ToList();
+            Aggregate.Add(aggregate.Counts, (r.Day, r.Success, r.ZeroResults, r.LowConfidence, r.Degraded), r.Count);
+            var mode = r.Mode.Length == 0 ? null : r.Mode;
+            SearchQualityRollups.Parse(r.Durations, (duration, count) =>
+            {
+                Aggregate.Add(aggregate.Latency, (mode, r.Channel, duration), count);
+                Aggregate.Add(aggregate.Daily, (r.Day, RoundedDuration(duration)), count);
+            });
         }
-        return new SearchQualityReport
-        {
-            PeriodDays = Math.Max(1, (int)Math.Round((to - from).TotalDays)),
-            Searches = searches,
-            Failures = searches - succeeded,
-            ZeroResults = zero,
-            ZeroResultPercent = Percent(zero, succeeded),
-            LowConfidence = lowConfidence,
-            LowConfidencePercent = Percent(lowConfidence, succeeded),
-            Degraded = counts.Where(c => c.Degraded).Sum(c => c.Count),
-            LatencyByMode = latency.GroupBy(l => l.Mode ?? "unknown").Select(g => Latency(g.Key, g.Select(l => (l.DurationMs, l.Count)).ToList()))
-                .OrderByDescending(l => l.Requests).ToList(),
-            LatencyByChannel = latency.GroupBy(l => l.Channel).Select(g => Latency(g.Key, g.Select(l => (l.DurationMs, l.Count)).ToList()))
-                .OrderByDescending(l => l.Requests).ToList(),
-            Days = counts.GroupBy(c => c.Day).OrderBy(g => g.Key).Select(g => new SearchQualityDay(DateOnly.FromDayNumber(g.Key), g.Sum(c => c.Count),
-                g.Where(c => c.Success && c.Zero).Sum(c => c.Count), g.Where(c => c.LowConfidence).Sum(c => c.Count), g.Where(c => c.Degraded).Sum(c => c.Count),
-                dailyP95.GetValueOrDefault(g.Key))).ToList(),
-            QueryTextRecorded = recorded,
-            TopZeroResultQueries = topZero,
-            Freshness = freshness,
-            ReferenceQueries = scope.IsAdministrator ? await SummaryAsync(cancellationToken) : null,
-        };
+    }
+
+    /// <summary>A duration rounded down to two significant digits (as the daily GROUP BY in SQL; durations are not negative).</summary>
+    internal static int RoundedDuration(int duration) => duration switch
+    {
+        < 100 => duration,
+        < 1000 => duration / 10 * 10,
+        < 10000 => duration / 100 * 100,
+        _ => duration / 1000 * 1000,
+    };
+
+    /// <summary>Counts by day and outcome, the latency histogram by mode and channel and the rounded daily histogram, merged from both sources.</summary>
+    private sealed class Aggregate
+    {
+        public readonly Dictionary<(int Day, bool Success, bool Zero, bool LowConfidence, bool Degraded), long> Counts = [];
+        public readonly Dictionary<(string? Mode, string Channel, int Duration), long> Latency = [];
+        public readonly Dictionary<(int Day, int Duration), long> Daily = [];
+
+        public static void Add<TKey>(Dictionary<TKey, long> target, TKey key, long count) where TKey : notnull =>
+            System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(target, key, out _) += count;
     }
 
     /// <summary>Nearest-rank percentile of a duration histogram (duration, count).</summary>

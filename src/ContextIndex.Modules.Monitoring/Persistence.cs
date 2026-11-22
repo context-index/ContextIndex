@@ -12,6 +12,7 @@ public interface IMonitoringDb
     DbSet<RequestMetric> RequestMetrics { get; }
     DbSet<MonitoringNotification> Notifications { get; }
     DbSet<ReferenceQuery> ReferenceQueries { get; }
+    DbSet<SearchQualityRollup> SearchQualityRollups { get; }
     DbSet<SettingEntry> Settings { get; }
     DbSet<UsageEvent> UsageEvents { get; }
     DbSet<IndexRun> IndexRuns { get; }
@@ -147,6 +148,31 @@ public sealed class MonitoringNotification
     public DateTimeOffset? ResolvedAt { get; set; }
     public DateTimeOffset? AcknowledgedAt { get; set; }
     public string? AcknowledgedBy { get; set; }
+}
+
+/// <summary>
+/// The searches of one closed UTC day with one combination of channel, mode and outcome: the daily rollup of the search-quality
+/// report (see <see cref="Analytics.SearchQualityRollups"/>). It holds their number and the exact latency of each (every distinct
+/// duration with its count), so counts, averages and percentiles over any set of days are the same as from the usage events. No
+/// query text, project or user; rows are removed with the usage events they summarize (<c>UsageRetentionDays</c>).
+/// </summary>
+public sealed class SearchQualityRollup
+{
+    public long Id { get; set; }
+    /// <summary>The UTC day (<see cref="DateOnly.DayNumber"/>).</summary>
+    public int Day { get; set; }
+    /// <summary>Channel of the searches (ui, api, mcp, cli); evaluation runs of reference queries are not counted.</summary>
+    public string Channel { get; set; } = "";
+    /// <summary>Search mode used (hybrid, keyword, semantic); "" for searches that recorded none.</summary>
+    public string Mode { get; set; } = "";
+    public bool Success { get; set; }
+    /// <summary>The searches returned no result.</summary>
+    public bool ZeroResults { get; set; }
+    public bool LowConfidence { get; set; }
+    public bool Degraded { get; set; }
+    public long Count { get; set; }
+    /// <summary>Exact latency histogram: <c>duration:count</c> pairs (milliseconds) in ascending order, comma separated.</summary>
+    public string Durations { get; set; } = "";
 }
 
 /// <summary>Administrator-managed reference query for search quality checks: the expected document should rank in the top results.</summary>
