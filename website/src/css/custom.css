@@ -292,25 +292,8 @@ body {
   background: var(--ci-accent-soft);
 }
 
-.ci-made-in-navbar {
-  display: flex;
-  align-items: center;
-  padding-inline: 0.5rem;
-}
-
-.ci-made-in-mobile {
-  padding: 0.5rem var(--ifm-menu-link-padding-horizontal);
-}
-
 .ci-nav-license {
   font-size: 0.85rem !important;
-}
-
-/* The header line is long: shown from wide screens on; the footer always shows it. */
-@media (max-width: 1360px) {
-  .ci-made-in-navbar {
-    display: none;
-  }
 }
 
 /* ------------------------------------------------------------------ made in Switzerland */
