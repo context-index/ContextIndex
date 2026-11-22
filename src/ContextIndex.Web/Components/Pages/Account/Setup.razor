@@ -14,6 +14,7 @@
 @inject IReadOnlyList<IDatabaseProviderModule> Providers
 @inject SetupDatabaseResults DatabaseResults
 @inject DatabaseConnectorService Connectors
+@inject ContextIndexOptions Options
 
 <PageTitle>@L["Setup"] · ContextIndex</PageTitle>
 
@@ -48,7 +49,8 @@
 </div>
 @if (!string.IsNullOrEmpty(Error))
 {
-    <Callout Tone="Tone.Error" Live="true" id="setup-error">@(Error switch { "token" => L["SetupTokenInvalid"], "mismatch" => L["PasswordMismatch"], "username" => L["UserNameInvalid"], _ => Error })</Callout>
+    @* Only known error codes are shown; validation messages come from the server-side result store, never from the URL. *@
+    <Callout Tone="Tone.Error" Live="true" id="setup-error">@ErrorText</Callout>
 }
 
 <section class="ci-stack ci-stack-sm" data-testid="setup-database" aria-labelledby="setup-database-title">
@@ -208,7 +210,20 @@
     /// <summary>Boot id of the host that is restarting with the chosen database.</summary>
     [SupplyParameterFromQuery(Name = "restarting")] private string? Restarting { get; set; }
 
-    private bool IsLocal => AccountEndpoints.IsLocalRequest(HttpContext);
+    /// <summary>Id of the stored validation messages of the administrator form (<c>error=validation</c>).</summary>
+    [SupplyParameterFromQuery(Name = "details")] private string? DetailsId { get; set; }
+
+    /// <summary>The setup token can be omitted (local mode, direct loopback request only).</summary>
+    private bool IsLocal => AccountEndpoints.SetupTokenNotRequired(HttpContext, Options);
+
+    private string ErrorText => Error switch
+    {
+        "token" => L["SetupTokenInvalid"],
+        "mismatch" => L["PasswordMismatch"],
+        "username" => L["UserNameInvalid"],
+        "validation" when DatabaseResults.Get(DetailsId) is { Errors.Count: > 0 } details => string.Join(" ", details.Errors.Select(e => L.Localize(e))),
+        _ => L["UnexpectedError"],
+    };
     private SetupDatabaseEntry? Entry { get; set; }
     private bool ShowPostgres => !Database.LockedByConfiguration && DatabaseChoice == "postgresql" && Connectors.IsSupported(ConnectorTypes.PostgreSql);
     private string SslMode => Entry?.SslMode ?? ConnectorSslModes.Prefer;
