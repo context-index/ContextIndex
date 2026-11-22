@@ -76,6 +76,18 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
     }
 
     [Fact]
+    public async Task The_html_report_is_served_in_a_sandbox()
+    {
+        var client = await fixture.LoginAsync(fixture.ReaderName, WebTestFactory.UserPassword);
+        var response = await client.GetAsync("/api/v1/reports/summary.html");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var csp = Header(response, "Content-Security-Policy");
+        Assert.Contains("sandbox", csp, StringComparison.Ordinal);
+        Assert.Contains("default-src 'none'", csp, StringComparison.Ordinal);
+        Assert.DoesNotContain("script-src", csp, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Session_cookie_is_http_only_same_site_lax_and_not_persistent()
     {
         var client = fixture.CreateClientFrom("127.0.0.1");

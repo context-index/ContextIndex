@@ -75,7 +75,8 @@ public sealed class DocumentService(IKnowledgeIndexReader reader, ProjectScopeSe
         {
             throw new ArgumentException("Specify a documentId, or a projectId together with a path (source/relative/path.md).");
         }
-        if (record is null || !scope.CanRead(record.ProjectId))
+        // By id too, documents of disabled projects are not readable (as with every other query).
+        if (record is null || !await projectScope.CanReadEnabledAsync(scope, record.ProjectId, cancellationToken))
             throw new NotFoundException("The document was not found or you do not have access to it.");
         return record;
     }

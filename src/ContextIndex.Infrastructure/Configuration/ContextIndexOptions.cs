@@ -267,4 +267,14 @@ public sealed class ExternalOidcOptions
     public List<string> MaintainerGroups { get; set; } = [];
     /// <summary>Create local user records on first external sign-in (as Reader unless a group maps to another role).</summary>
     public bool AutoProvisionUsers { get; set; } = true;
+    /// <summary>
+    /// Absolute lifetime of a session that started with an external sign-in (default 24 hours). After it the user signs in at the identity
+    /// provider again, so removed group memberships and disabled provider accounts take effect even for sessions kept alive by activity.
+    /// Values of zero or less use the default.
+    /// </summary>
+    public TimeSpan MaxSessionLifetime { get; set; } = DefaultMaxSessionLifetime;
+
+    public static readonly TimeSpan DefaultMaxSessionLifetime = TimeSpan.FromHours(24);
+
+    public TimeSpan EffectiveMaxSessionLifetime => MaxSessionLifetime > TimeSpan.Zero ? MaxSessionLifetime : DefaultMaxSessionLifetime;
 }

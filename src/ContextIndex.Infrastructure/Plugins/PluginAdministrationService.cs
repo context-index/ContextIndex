@@ -163,6 +163,10 @@ public sealed partial class PluginAdministrationService(
             var verification = await VerifyAsync(package, await trust.LookupAsync(cancellationToken));
             if (verification?.State == PluginPackageVerificationInfo.Invalid)
                 throw new InvalidOperationException("The package signature is invalid: the files were modified after the publisher signed them. " + verification.Detail);
+            // The deployment's signature requirement also covers plugins copied into the plugins folder by hand, not only uploads.
+            if ((await trust.GetPolicyAsync(cancellationToken)).RequireTrustedSignature && verification?.IsVerified != true)
+                throw new InvalidOperationException("Only plugins signed by a trusted publisher can be approved (ContextIndex:Plugins:Signing:RequireTrustedSignature). " +
+                    (verification?.Detail ?? "The plugin folder has no package signature."));
 
             // A new approval supersedes earlier approvals of the same file (changed assembly or dependencies) and of earlier versions
             // of the same plugin (an update).

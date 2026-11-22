@@ -51,6 +51,7 @@ public static class ServiceMessages
     public const string UserCannotDeleteSelf = "You cannot delete your own account.";
     public const string UserLastAdministrator = "At least one administrator is required.";
     public const string PasswordChangeSignIn = "Sign in to change your password.";
+    public const string PasswordChangeThrottled = "Too many wrong current passwords. Try again in 15 minutes.";
     public const string PermissionUseRevoke = "Use revoke to remove access.";
     public const string PermissionPrincipalRequired = "A principal is required.";
     public const string PermissionUnknownUser = "Unknown user.";

@@ -372,7 +372,13 @@ public static class ApiEndpoints
             Results.Ok(await statistics.GetAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted)))
             .WithSummary("Index and usage statistics for the caller's projects.").Produces<DashboardStatistics>();
         reports.MapGet("/summary.html", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
-            Results.Content(await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "text/html; charset=utf-8"))
+            {
+                var html = await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted);
+                // Served from the application's origin with project content: the sandbox keeps the report inert (no scripts, no
+                // same-origin access), like the diagnostics report.
+                http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+                return Results.Content(html, "text/html; charset=utf-8");
+            })
             .WithSummary("Summary report as HTML.").Produces<string>(StatusCodes.Status200OK, "text/html");
         reports.MapGet("/summary.pdf", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
             Results.File(await reportsService.BuildPdfAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "application/pdf",

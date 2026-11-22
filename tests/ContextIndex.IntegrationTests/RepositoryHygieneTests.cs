@@ -28,6 +28,23 @@ public sealed class RepositoryHygieneTests
 
     private static readonly Regex KeyMaterial = new(@"<masterKey|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----", RegexOptions.CultureInvariant);
 
+    /// <summary>Third-party images of the compose files are pinned to a reviewed release by digest (a moving tag could change under a deployment).</summary>
+    [Fact]
+    public void Third_party_compose_images_are_pinned_by_digest()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot();
+        Assert.SkipWhen(root is null, "Not running from the repository.");
+        var images = Directory.EnumerateFiles(root!, "compose*.yaml", SearchOption.TopDirectoryOnly)
+            .SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line.Trim())))
+            .Where(l => l.Line.StartsWith("image:", StringComparison.Ordinal))
+            .Select(l => (l.File, Image: l.Line["image:".Length..].Trim()))
+            // ContextIndex's own image is built from this repository or chosen by the release tag.
+            .Where(i => !i.Image.Contains("contextindex", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        Assert.NotEmpty(images);
+        Assert.All(images, i => Assert.Matches("@sha256:[0-9a-f]{64}$", i.Image));
+    }
+
     [Fact]
     public void Tracked_files_contain_no_runtime_data_or_key_material()
     {

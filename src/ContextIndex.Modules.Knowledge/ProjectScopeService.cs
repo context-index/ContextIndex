@@ -40,6 +40,11 @@ public sealed class ProjectScopeService(IProjectsDb db)
         return result;
     }
 
+    /// <summary>True when the project exists, is enabled and the caller may read it (documents addressed by id use this).</summary>
+    public async Task<bool> CanReadEnabledAsync(AccessScope scope, string projectId, CancellationToken cancellationToken) =>
+        scope.IsAuthenticated && scope.CanRead(projectId)
+        && await db.Projects.AsNoTracking().AnyAsync(p => p.Id == projectId && p.Enabled, cancellationToken);
+
     /// <summary>Display names of projects (callers pass access-checked ids only).</summary>
     public async Task<IReadOnlyDictionary<string, string>> GetNamesAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) =>
         await db.Projects.AsNoTracking().Where(p => projectIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name, StringComparer.Ordinal, cancellationToken);

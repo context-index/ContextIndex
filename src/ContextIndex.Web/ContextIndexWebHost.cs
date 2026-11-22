@@ -114,6 +114,8 @@ public static class ContextIndexWebHost
             o.LogoutPath = "/account/logout";
             o.AccessDeniedPath = "/account/denied";
             o.Events.OnRedirectToLogin = context => ApiAwareRedirect(context, StatusCodes.Status401Unauthorized);
+            // External sessions end after their absolute lifetime (ContextIndex:Oidc:MaxSessionLifetime), then the security stamp check.
+            o.Events.OnValidatePrincipal = SessionSecurity.ValidateCookieAsync;
             o.Events.OnRedirectToAccessDenied = context => ApiAwareRedirect(context, StatusCodes.Status403Forbidden);
             o.Events.OnSigningIn = context =>
             {

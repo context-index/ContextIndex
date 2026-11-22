@@ -436,6 +436,10 @@ public sealed class ChatAdministrationService(
         ValidateMemory(next);
         await ValidatePlacementAsync(next, previous, cancellationToken);
         await settings.SaveAsync(next, scope.DisplayName, scope.UserId, cancellationToken);
+        // The stored API key belongs to the server it was entered for: when the endpoint moves to another server it is removed and must be
+        // entered again (it is never sent to the new server).
+        if (OriginChanged(previous.OpenAiCompatible.Endpoint, next.OpenAiCompatible.Endpoint) && await secrets.HasAsync(ChatSecrets.OpenAiApiKey, cancellationToken))
+            await secrets.SetAsync(ChatSecrets.OpenAiApiKey, null, scope.DisplayName, scope.UserId, cancellationToken);
         var saved = await settings.GetAsync(cancellationToken);
         await AuditPlacementAsync(scope, previous, saved);
         // New limits apply at once (waiting questions may start); models loaded with other settings are loaded again when next idle.
@@ -587,6 +591,17 @@ public sealed class ChatAdministrationService(
         RequireAdministrator(scope);
         RequireAllowed();
         return await huggingFace.GetRepositoryAsync(repository, revision, cancellationToken);
+    }
+
+    /// <summary>True when a configured endpoint now points to another scheme, host or port (an empty previous endpoint is no change).</summary>
+    internal static bool OriginChanged(string? previous, string? next)
+    {
+        if (string.IsNullOrWhiteSpace(previous)) return false;
+        if (string.IsNullOrWhiteSpace(next)) return true;
+        if (!Uri.TryCreate(previous.Trim(), UriKind.Absolute, out var before) || !Uri.TryCreate(next.Trim(), UriKind.Absolute, out var after))
+            return !string.Equals(previous.Trim(), next.Trim(), StringComparison.OrdinalIgnoreCase);
+        return !string.Equals(before.Scheme, after.Scheme, StringComparison.OrdinalIgnoreCase)
+               || !string.Equals(before.IdnHost, after.IdnHost, StringComparison.OrdinalIgnoreCase) || before.Port != after.Port;
     }
 
     public async Task SetSecretAsync(AccessScope scope, string name, string? value, CancellationToken cancellationToken)
