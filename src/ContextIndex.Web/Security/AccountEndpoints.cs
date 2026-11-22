@@ -67,10 +67,11 @@ public static class AccountEndpoints
         });
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, SetupToken token, SignInManager<ApplicationUser> signIn, SetupState state,
+            ContextIndexOptions options, SetupDatabaseResults results,
             [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
-            if (!IsLocalRequest(http) && !token.Matches(setupToken))
+            if (!SetupTokenNotRequired(http, options) && !token.Matches(setupToken))
                 return Results.Redirect("/account/setup?error=token");
             if (string.IsNullOrWhiteSpace(userName) || userName.Length > 64) return Results.Redirect("/account/setup?error=username");
             if (password != confirmPassword) return Results.Redirect("/account/setup?error=mismatch");
@@ -83,7 +84,9 @@ public static class AccountEndpoints
             }
             catch (ValidationException ex)
             {
-                return Results.Redirect("/account/setup?error=" + Uri.EscapeDataString(string.Join(" ", ex.Errors.SelectMany(e => e.Value))));
+                // The page shows known error codes only; the messages themselves stay on the server (no text from the URL is echoed).
+                var details = results.Add(new SetupDatabaseEntry { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() });
+                return Results.Redirect("/account/setup?error=validation&details=" + details);
             }
             catch (SetupCompletedException)
             {
@@ -129,6 +132,13 @@ public static class AccountEndpoints
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
     }
+
+    /// <summary>
+    /// The first-run setup token is only skipped in local mode for a direct loopback request (<see cref="IsLocalRequest"/>). In central
+    /// mode a reverse proxy on the same machine could relay remote clients without forwarding headers, so the token is always required.
+    /// </summary>
+    public static bool SetupTokenNotRequired(HttpContext http, ContextIndexOptions options) =>
+        options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http);
 
     /// <summary>
     /// True only for a direct request from this machine to a loopback host name: loopback client address, a loopback

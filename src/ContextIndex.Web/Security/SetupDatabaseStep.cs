@@ -66,12 +66,12 @@ public static class SetupDatabaseStep
     public static void MapSetupDatabaseEndpoints(this RouteGroupBuilder account)
     {
         account.MapPost("/setup/database", async (HttpContext http, SetupService setup, SetupToken token, FirstRunDatabaseSetup databases,
-            SetupDatabaseResults results, HostRestart restart, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
+            SetupDatabaseResults results, HostRestart restart, ContextIndexOptions options, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
             [FromForm] string? username, [FromForm] string? password, [FromForm] string? databaseName, [FromForm] string? sslMode,
             [FromForm] string? setupToken) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
-            if (!AccountEndpoints.IsLocalRequest(http) && !token.Matches(setupToken)) return Results.Redirect("/account/setup?error=token");
+            if (!AccountEndpoints.SetupTokenNotRequired(http, options) && !token.Matches(setupToken)) return Results.Redirect("/account/setup?error=token");
             if (databases.LockedByConfiguration) return Results.LocalRedirect("/account/setup");
             if (intent == IntentSqlite)
             {
