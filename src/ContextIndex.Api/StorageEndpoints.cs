@@ -27,7 +27,7 @@ public static class StorageEndpoints
     public static IEndpointRouteBuilder MapStorageAdministration(this IEndpointRouteBuilder app)
     {
         var connectors = app.MapGroup("/api/v1/admin/database-connectors").RequireAuthorization(Policies.Administrator)
-            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>()
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Database connectors").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
         connectors.MapGet("", async (HttpContext http, DatabaseConnectorService service) =>
@@ -78,7 +78,7 @@ public static class StorageEndpoints
             .Produces<ConnectorTestReport>();
 
         var storage = app.MapGroup("/api/v1/admin/storage").RequireAuthorization(Policies.Administrator)
-            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>()
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
         storage.MapGet("/defaults", async (ProjectStorageSettings settings, ContextIndexOptions options, HttpContext http) =>
@@ -121,7 +121,7 @@ public static class StorageEndpoints
 
         // Project database of one project: status for managers, changes for administrators.
         var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api")
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
         project.MapGet("", async (HttpContext http, ProjectStorageStatusService status, string projectId) =>

@@ -227,15 +227,13 @@ public static class ContextIndexWebHost
             // ASP.NET Core 11 defaults to OpenAPI 3.2; the published document stays OpenAPI 3.1 so that existing clients and code
             // generators keep working (docs/API.md).
             o.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
-            o.AddDocumentTransformer((document, _, _) =>
-            {
-                document.Info.Title = "ContextIndex API";
-                document.Info.Version = "v1";
-                document.Info.Description = "Read-only knowledge retrieval (search, documents, hierarchy, graph, impact, tables) and authenticated management. " +
-                                            "Authenticate with the browser session cookie or an API key (header X-Api-Key or Authorization: Bearer cix_...). API keys are read-only.";
-                return Task.CompletedTask;
-            }).AddContextIndexSecurity();
+            // Descriptions, defaults, allowed values and examples of every parameter and body, the authentication guide (OpenApiDocumentation).
+            o.AddContextIndexDocumentation().AddContextIndexSecurity();
         });
+        // HTTP API errors are RFC 7807 problem details in every environment (ApiProblems): binding failures throw, so the API
+        // exception handler can name the offending field instead of answering an empty 400 (or, in Development, the developer page).
+        builder.Services.AddProblemDetails();
+        builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {
@@ -302,16 +300,32 @@ public static class ContextIndexWebHost
     private static void Configure(WebApplication app, ContextIndexOptions options)
     {
         if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
+        // The HTTP API answers with RFC 7807 problem details in every environment, Development included (the developer exception
+        // page would echo stack traces, request headers and cookies): binding errors name the field (400/415), other exceptions
+        // are logged and answered with a generic 500 (StatusProblemMiddleware below adds bodies to body-less error statuses).
+        app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api =>
+        {
+            api.UseExceptionHandler(new ExceptionHandlerOptions
+            {
+                ExceptionHandler = ApiProblems.HandleExceptionAsync,
+                SuppressDiagnosticsCallback = context => ApiProblems.IsClientError(context.Exception),
+            });
+        });
         if (!app.Environment.IsDevelopment())
         {
-            // API, MCP and OAuth callers get an RFC 7807 problem response, UI requests the error page; exception details are
+            // MCP and OAuth callers get an RFC 7807 problem response, UI requests the error page; exception details are
             // only logged (by the exception handler middleware).
-            app.UseWhen(context => IsMachineEndpoint(context.Request.Path), machine => machine.UseExceptionHandler(new ExceptionHandlerOptions
+            app.UseWhen(context => IsMachineEndpoint(context.Request.Path) && !ApiProblems.IsApiPath(context.Request.Path), machine => machine.UseExceptionHandler(new ExceptionHandlerOptions
             {
                 ExceptionHandler = context => Results.Problem(SafeErrors.GenericMessage, statusCode: StatusCodes.Status500InternalServerError,
                     title: "Unexpected error").ExecuteAsync(context),
             }));
-            app.UseWhen(context => !IsMachineEndpoint(context.Request.Path), ui => ui.UseExceptionHandler("/error", createScopeForErrors: true));
+            // Bad requests of form endpoints keep their 4xx status on the error page.
+            app.UseWhen(context => !IsMachineEndpoint(context.Request.Path), ui => ui.UseExceptionHandler(new ExceptionHandlerOptions
+            {
+                ExceptionHandlingPath = "/error", CreateScopeForErrors = true,
+                StatusCodeSelector = exception => exception is BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError,
+            }));
             if (options.DeploymentMode == DeploymentMode.Central) app.UseHsts();
         }
         if (options.OAuth.Enabled) app.UseMiddleware<OAuthTransportSecurityMiddleware>();
@@ -357,6 +371,9 @@ public static class ContextIndexWebHost
         // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
         // rejected requests are counted.
         app.UseMiddleware<HttpTelemetryMiddleware>();
+        // Inside the telemetry middleware (which starts the response when the endpoint returns): body-less API error statuses
+        // (401, 403, 404, 405, ...) get a problem body.
+        app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api => api.UseMiddleware<StatusProblemMiddleware>());
         app.UseMiddleware<SetupRedirectMiddleware>();
         // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
@@ -370,11 +387,7 @@ public static class ContextIndexWebHost
         app.MapStaticAssets();
         app.MapHealthChecks("/health").AllowAnonymous();
         app.MapOpenApi("/openapi/{documentName}.json").RequireAuthorization(Policies.KnowledgeRead);
-        app.MapScalarApiReference("/api/docs", o =>
-        {
-            o.Title = "ContextIndex API";
-            o.OpenApiRoutePattern = "/openapi/{documentName}.json";
-        }).RequireAuthorization(Policies.Interactive);
+        app.MapScalarApiReference("/api/docs", ConfigureApiReference).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
         if (options.RemoteMcp.Enabled)
         {
@@ -394,6 +407,22 @@ public static class ContextIndexWebHost
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
     }
 
+    /// <summary>
+    /// The API reference (Scalar, signed-in users only). Scalar sends its requests with fetch from the same origin, so the browser
+    /// attaches the HttpOnly session cookie by itself (the Cookie scheme needs no input; a value typed there would only become a
+    /// Cookie header, which browsers drop). The authentication panel opens on the Bearer scheme for API keys; with the token
+    /// left empty the request falls back to the session (see <see cref="SelectScheme"/>). Nothing is prefilled or persisted.
+    /// Offline: no telemetry, no AI agent, no MCP integration and no web fonts (the page loads nothing from outside the server).
+    /// </summary>
+    internal static void ConfigureApiReference(ScalarOptions o)
+    {
+        o.Title = "ContextIndex API";
+        o.OpenApiRoutePattern = "/openapi/{documentName}.json";
+        o.AddPreferredSecuritySchemes([OpenApiSecurity.BearerScheme]);
+        o.DisableTelemetry().DisableAgent().DisableMcp().DisableDefaultFonts();
+        o.PersistentAuthentication = false;
+    }
+
     private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)
     {
         var path = context.Request.Path;
@@ -409,11 +438,14 @@ public static class ContextIndexWebHost
     }
 
 
-    private static string SelectScheme(HttpContext context, ContextIndexOptions options)
+    internal static string SelectScheme(HttpContext context, ContextIndexOptions options)
     {
         if (ApiKeyAuthenticationHandler.ExtractSecret(context.Request.Headers) is not null) return ApiKeyAuthentication.Scheme;
         if (!options.OAuth.Enabled) return IdentityConstants.ApplicationScheme;
-        if (context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return OAuthConstants.TokenScheme;
+        // "Bearer" without a token (an API client with an empty token field) is no credential: the session cookie still applies.
+        if (context.Request.Headers.Authorization.ToString() is var authorization && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(authorization["Bearer ".Length..]))
+            return OAuthConstants.TokenScheme;
         if (context.Request.Path.StartsWithSegments(OAuthConstants.McpPath)
             && !context.Request.Cookies.Keys.Any(k => k.StartsWith("ContextIndex.Auth", StringComparison.Ordinal)))
             return OAuthConstants.McpScheme;
