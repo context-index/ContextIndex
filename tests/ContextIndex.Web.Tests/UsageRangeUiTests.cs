@@ -75,7 +75,7 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
     private static AngleSharp.Dom.IElement Preset<T>(IRenderedComponent<T> cut, string name) where T : IComponent => Presets(cut).Single(b => b.TextContent.Trim() == name);
 
     [Fact]
-    public void The_project_usage_tab_offers_the_monitoring_presets_up_to_a_year_and_keeps_the_range_in_the_url()
+    public async Task The_project_usage_tab_offers_the_monitoring_presets_up_to_a_year_and_keeps_the_range_in_the_url()
     {
         Navigation.NavigateTo("/projects/alpha/statistics?tab=usage");
         var cut = RenderPanel();
@@ -86,7 +86,7 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
         Assert.Equal("true", Preset(cut, "24 h").GetAttribute("aria-checked"));
         Assert.False(Preset(cut, "1 year").HasAttribute("disabled"));
 
-        Preset(cut, "1 year").Click();
+        await cut.InvokeAsync(() => Preset(cut, "1 year").Click());
         cut.WaitForAssertion(() => Assert.Equal("true", Preset(cut, "1 year").GetAttribute("aria-checked")));
         var uri = new Uri(Navigation.Uri);
         Assert.Contains("range=1y", uri.Query, StringComparison.Ordinal);
@@ -96,11 +96,11 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => One(cut, "[data-testid=project-usage] .ci-error-state"));
 
         // A custom range from/until (here in UTC) is stored as from/to in UTC.
-        Preset(cut, "Custom").Click();
+        await cut.InvokeAsync(() => Preset(cut, "Custom").Click());
         cut.WaitForAssertion(() => One(cut, "[data-testid=time-range-from]"));
-        One(cut, "[data-testid=time-range-from]").Input("2026-10-01T00:00");
-        One(cut, "[data-testid=time-range-to]").Input("2026-11-01T00:00");
-        One(cut, "[data-testid=time-range-apply]").Click();
+        await cut.InvokeAsync(() => One(cut, "[data-testid=time-range-from]").Input("2026-10-01T00:00"));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=time-range-to]").Input("2026-11-01T00:00"));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=time-range-apply]").Click());
         cut.WaitForAssertion(() => Assert.Contains("range=custom", Navigation.Uri, StringComparison.Ordinal));
         Assert.Contains("from=2026-10-01T00%3A00%3A00Z", Navigation.Uri, StringComparison.Ordinal);
         Assert.Contains("to=2026-11-01T00%3A00%3A00Z", Navigation.Uri, StringComparison.Ordinal);
@@ -125,7 +125,7 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void My_usage_has_the_range_picker_and_exports_the_selected_range()
+    public async Task My_usage_has_the_range_picker_and_exports_the_selected_range()
     {
         Navigation.NavigateTo("/account/usage");
         var cut = context.Render<MyUsagePage>(p => p.Add(c => c.Now, Now).Add(c => c.TimeZone, TimeZoneInfo.Utc));
@@ -134,17 +134,17 @@ public sealed class UsageRangeUiTests : IAsyncDisposable
         // MCP calls are kept for a year (request rollups, 400 days here) although chat usage follows the 90-day usage retention.
         Assert.False(Preset(cut, "1 year").HasAttribute("disabled"));
 
-        Preset(cut, "1 year").Click();
+        await cut.InvokeAsync(() => Preset(cut, "1 year").Click());
         cut.WaitForAssertion(() => Assert.Equal("/api/v1/chat/usage.csv?range=1y", One(cut, "[data-testid=my-usage-export]").GetAttribute("href")));
         Assert.Contains("range=1y", Navigation.Uri, StringComparison.Ordinal);
         // The reload of the new range has finished (Refresh is no longer busy) before the next click.
         cut.WaitForAssertion(() => Assert.Empty(All(cut, "[aria-busy=true]")));
 
-        Preset(cut, "Custom").Click();
+        await cut.InvokeAsync(() => Preset(cut, "Custom").Click());
         cut.WaitForAssertion(() => One(cut, "[data-testid=time-range-from]"));
-        One(cut, "[data-testid=time-range-from]").Input("2026-11-01T08:00");
-        One(cut, "[data-testid=time-range-to]").Input("2026-11-15T20:30");
-        One(cut, "[data-testid=time-range-apply]").Click();
+        await cut.InvokeAsync(() => One(cut, "[data-testid=time-range-from]").Input("2026-11-01T08:00"));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=time-range-to]").Input("2026-11-15T20:30"));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=time-range-apply]").Click());
         cut.WaitForAssertion(() => Assert.Equal("/api/v1/chat/usage.csv?from=2026-11-01T08%3A00%3A00.0000000Z&to=2026-11-15T20%3A30%3A00.0000000Z",
             One(cut, "[data-testid=my-usage-export]").GetAttribute("href")));
         Assert.Contains("range=custom", Navigation.Uri, StringComparison.Ordinal);

@@ -99,6 +99,8 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     public async Task Every_catalog_model_says_whether_it_can_think_and_the_filter_shows_the_thinking_models()
     {
         await GotoAsync("/admin/ai-models");
+        // The catalog renders after the page's first render: wait for it before counting.
+        await Expect(Page.GetByTestId("ai-catalog-entry").Nth(8)).ToBeAttachedAsync();
         var all = await Page.GetByTestId("ai-catalog-entry").CountAsync();
         Assert.True(all >= 9);
         // Every entry carries its reasoning capability (a badge with a tooltip, never a control).
