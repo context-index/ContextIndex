@@ -26,7 +26,7 @@
         <p class="ci-text-2">@L["SetupRestarting"]</p>
         <p class="ci-help"><a href="/account/setup">@L["SetupRestartingContinue"]</a></p>
     </div>
-    <script>
+    <script nonce="@ContextIndex.Web.Security.ContentSecurityPolicy.Nonce(HttpContext)">
         (() => {
             const boot = "@boot";
             const poll = async () => {
