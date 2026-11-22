@@ -3,6 +3,7 @@ using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 
@@ -112,7 +113,11 @@ public sealed record IndexingStatus
     public IReadOnlyList<IndexRunSummary> RecentRuns { get; init; } = [];
 }
 
-/// <summary>Indexing state for dashboards and the <c>get_indexing_status</c> MCP tool.</summary>
+/// <summary>
+/// Indexing state for dashboards and the <c>get_indexing_status</c> MCP tool. Run errors, summaries and diagnostic messages can contain
+/// absolute server paths: callers who cannot manage a project get them with the paths redacted (<see cref="ServerPathRedaction"/>, the same
+/// rules as the monitoring path redactor and the index log).
+/// </summary>
 public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, IKnowledgeIndexReader reader,
     IIndexProgressTracker progress, IIndexingCoordinator? coordinator = null)
 {
@@ -158,18 +163,20 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
                 RecentProblems = problems.Where(p => p.ProjectId == id && (last is null || p.RunId == last.Id || p.CreatedAt > since)).Take(20).Select(ToSummary).ToList(),
             };
         }).ToList();
+        var redaction = new Redaction(projectsDb, scope);
         return new IndexingStatus
         {
-            Projects = projects,
-            RecentRuns = recent.Select(IndexRunSummary.From).ToList(),
+            Projects = await redaction.ProjectsAsync(projects, cancellationToken),
+            RecentRuns = await redaction.RunsAsync(recent.Select(IndexRunSummary.From), cancellationToken),
         };
     }
 
+    /// <param name="manageableOnly">Only projects the caller can manage (the management API); otherwise readable projects, redacted.</param>
     public async Task<(IReadOnlyList<DiagnosticSummary> Items, int Total)> GetDiagnosticsAsync(AccessScope scope, string? projectId, Guid? runId,
-        string? minimumSeverity, int offset, int limit, CancellationToken cancellationToken)
+        string? minimumSeverity, int offset, int limit, CancellationToken cancellationToken, bool manageableOnly = false)
     {
         var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
-        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
+        var ids = all.Where(manageableOnly ? scope.CanManage : scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
         var query = db.IndexDiagnostics.AsNoTracking().Where(d => ids.Contains(d.ProjectId));
         if (runId is not null) query = query.Where(d => d.RunId == runId);
         if (Enum.TryParse<DiagnosticSeverity>(minimumSeverity, true, out var severity))
@@ -179,16 +186,66 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
         }
         var total = await query.CountAsync(cancellationToken);
         var items = await query.OrderByDescending(d => d.Id).Skip(Math.Max(0, offset)).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
-        return (items.Select(ToSummary).ToList(), total);
+        return (await new Redaction(projectsDb, scope).DiagnosticsAsync(items.Select(ToSummary), cancellationToken), total);
     }
 
-    public async Task<IReadOnlyList<IndexRunSummary>> GetRunsAsync(AccessScope scope, string? projectId, int limit, CancellationToken cancellationToken)
+    /// <param name="manageableOnly">Only projects the caller can manage (the management API); otherwise readable projects, redacted.</param>
+    public async Task<IReadOnlyList<IndexRunSummary>> GetRunsAsync(AccessScope scope, string? projectId, int limit, CancellationToken cancellationToken,
+        bool manageableOnly = false)
     {
         var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
-        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
+        var ids = all.Where(manageableOnly ? scope.CanManage : scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
         var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId))
             .OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
-        return runs.Select(IndexRunSummary.From).ToList();
+        return await new Redaction(projectsDb, scope).RunsAsync(runs.Select(IndexRunSummary.From), cancellationToken);
+    }
+
+    /// <summary>Redacts server paths in the texts of projects the caller cannot manage (folder roots loaded once, when needed).</summary>
+    private sealed class Redaction(IProjectsDb projectsDb, AccessScope scope)
+    {
+        private List<(string Path, string Replacement)>? roots;
+
+        private async Task<string?> TextAsync(string projectId, string? text, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrEmpty(text) || scope.CanManage(projectId)) return text;
+            roots ??= ServerPathRedaction.Roots((await projectsDb.SourceFolders.AsNoTracking()
+                .Select(f => new { f.ProjectId, f.Name, f.Path, f.RemoteUrl }).ToListAsync(cancellationToken))
+                .Select(f => (f.ProjectId, f.Name, (string?)f.Path, f.RemoteUrl)));
+            return ServerPathRedaction.Redact(text, roots);
+        }
+
+        public async Task<IndexRunSummary?> RunAsync(IndexRunSummary? run, CancellationToken cancellationToken) => run is null || scope.CanManage(run.ProjectId)
+            ? run
+            : run with { Error = await TextAsync(run.ProjectId, run.Error, cancellationToken), Summary = await TextAsync(run.ProjectId, run.Summary, cancellationToken) };
+
+        public async Task<IReadOnlyList<IndexRunSummary>> RunsAsync(IEnumerable<IndexRunSummary> runs, CancellationToken cancellationToken)
+        {
+            var list = new List<IndexRunSummary>();
+            foreach (var run in runs) list.Add((await RunAsync(run, cancellationToken))!);
+            return list;
+        }
+
+        public async Task<IReadOnlyList<DiagnosticSummary>> DiagnosticsAsync(IEnumerable<DiagnosticSummary> items, CancellationToken cancellationToken)
+        {
+            var list = new List<DiagnosticSummary>();
+            foreach (var item in items) list.Add(item with { Message = await TextAsync(item.ProjectId, item.Message, cancellationToken) ?? "" });
+            return list;
+        }
+
+        public async Task<IReadOnlyList<ProjectIndexingStatus>> ProjectsAsync(IEnumerable<ProjectIndexingStatus> projects, CancellationToken cancellationToken)
+        {
+            var list = new List<ProjectIndexingStatus>();
+            foreach (var project in projects)
+            {
+                list.Add(scope.CanManage(project.ProjectId) ? project : project with
+                {
+                    LastRun = await RunAsync(project.LastRun, cancellationToken),
+                    LastSuccessfulRun = await RunAsync(project.LastSuccessfulRun, cancellationToken),
+                    RecentProblems = await DiagnosticsAsync(project.RecentProblems, cancellationToken),
+                });
+            }
+            return list;
+        }
     }
 
     // Severity is stored as text, so ">=" in SQL would compare names alphabetically ("Error" < "Info" < "Warning").

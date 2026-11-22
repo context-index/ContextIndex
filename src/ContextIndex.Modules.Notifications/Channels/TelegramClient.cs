@@ -74,7 +74,7 @@ public sealed class TelegramClient : IDisposable
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/bot{token}/{method}");
+            using var request = OutboundTelemetry.MarkUntraced(new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/bot{token}/{method}"));
             if (payload is not null) request.Content = JsonContent.Create(payload);
             using var response = await http.SendAsync(request, cancellationToken);
             var status = (int)response.StatusCode;

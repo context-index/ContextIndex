@@ -145,8 +145,8 @@ public sealed class ProjectService(
         if (!string.Equals(previousProfile, update.EmbeddingProfileId, StringComparison.Ordinal))
             await EnsureEmbeddingProfileExistsAsync(update.EmbeddingProfileId, cancellationToken);
 
-        // Where and what is read (path, Git mode, remote, extension list) is administrator-only; maintainers may still
-        // rename, schedule, enable/disable, change exclusions and remove folders.
+        // Where and what is read (path, Git mode, remote, Git ref, extension list or kind, .gitignore handling) and the knowledge scope
+        // label are administrator-only; maintainers may still rename, schedule, enable/disable, change exclusions and remove folders.
         var locationChanged = update.Folders.Where(f => existing.Folders.FirstOrDefault(e => e.Id == f.Id) is not { } current || LocationDiffers(current, f)).ToList();
         if (!scope.IsAdministrator && locationChanged.Count > 0)
             throw new AccessDeniedException(ServiceMessages.ProjectLocationAdminOnly);
@@ -258,11 +258,21 @@ public sealed class ProjectService(
             throw ValidationException.For(nameof(Project.EmbeddingProfileId), ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
     }
 
+    /// <summary>
+    /// True when an administrator-only folder setting changes: what is read (path, Git mode, remote, Git ref, the extension list, the kind when
+    /// it decides the extensions, whether .gitignore is honoured) or the knowledge scope (approved vs local).
+    /// </summary>
     private static bool LocationDiffers(SourceFolder current, SourceFolder update) =>
         !string.Equals(current.Path, update.Path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
         || current.GitMode != update.GitMode
         || !string.Equals(current.RemoteUrl, update.RemoteUrl, StringComparison.Ordinal)
-        || !current.IncludeExtensions.Order(StringComparer.Ordinal).SequenceEqual(update.IncludeExtensions.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+        || !string.Equals(NullIfEmpty(current.GitRef), NullIfEmpty(update.GitRef), StringComparison.Ordinal)
+        || !current.IncludeExtensions.Order(StringComparer.Ordinal).SequenceEqual(update.IncludeExtensions.Order(StringComparer.Ordinal), StringComparer.Ordinal)
+        || (update.IncludeExtensions.Count == 0 && current.Kind != update.Kind)
+        || current.Scope != update.Scope
+        || current.RespectGitIgnore != update.RespectGitIgnore;
+
+    private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static void ThrowIfAny(Dictionary<string, string[]> errors)
     {

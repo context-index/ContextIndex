@@ -430,28 +430,45 @@ internal static class TomlLite
     }
 }
 
-/// <summary>YAML documents (via YamlDotNet) as <see cref="ManifestValue"/>s.</summary>
+/// <summary>
+/// YAML documents (via YamlDotNet) as <see cref="ManifestValue"/>s. Bounded: documents larger than <see cref="MaxChars"/> are not parsed,
+/// and the conversion stops after <see cref="MaxNodes"/> nodes - aliases make YamlDotNet share nodes, so a small document with nested
+/// aliases ("billion laughs") would otherwise expand to billions of values.
+/// </summary>
 internal static class YamlLite
 {
+    public const int MaxChars = 1024 * 1024;
+    public const int MaxNodes = 50_000;
+
     public static ManifestValue Parse(string text, out string? error)
     {
         error = null;
+        if (text.Length > MaxChars)
+        {
+            error = $"The document is larger than {MaxChars / 1024} KB and is not parsed.";
+            return ManifestValue.Table(1);
+        }
         try
         {
             var stream = new YamlStream();
             stream.Load(new StringReader(text));
             if (stream.Documents.Count == 0) return ManifestValue.Table(1);
-            return Convert(stream.Documents[0].RootNode, 0);
+            var budget = MaxNodes;
+            return Convert(stream.Documents[0].RootNode, 0, ref budget);
         }
-        catch (Exception ex) when (ex is YamlDotNet.Core.YamlException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is YamlDotNet.Core.YamlException or InvalidOperationException or ArgumentException or NodeBudgetExceededException)
         {
             error = ex.Message;
             return ManifestValue.Table(1);
         }
     }
 
-    private static ManifestValue Convert(YamlNode node, int depth)
+    private sealed class NodeBudgetExceededException()
+        : Exception($"The document has more than {MaxNodes} values (with aliases expanded) and is not read.");
+
+    private static ManifestValue Convert(YamlNode node, int depth, ref int budget)
     {
+        if (--budget < 0) throw new NodeBudgetExceededException();
         var line = (int)Math.Max(1, node.Start.Line);
         if (depth > 32) return new ManifestValue { Line = line, Text = "" };
         switch (node)
@@ -461,13 +478,13 @@ internal static class YamlLite
                 var table = ManifestValue.Table(line);
                 foreach (var (key, value) in mapping.Children)
                     if (key is YamlScalarNode { Value: { } name })
-                        table.Entries!.Add((name, (int)Math.Max(1, key.Start.Line), Convert(value, depth + 1)));
+                        table.Entries!.Add((name, (int)Math.Max(1, key.Start.Line), Convert(value, depth + 1, ref budget)));
                 return table;
             }
             case YamlSequenceNode sequence:
             {
                 var array = ManifestValue.Array(line);
-                foreach (var item in sequence.Children) array.Items!.Add(Convert(item, depth + 1));
+                foreach (var item in sequence.Children) array.Items!.Add(Convert(item, depth + 1, ref budget));
                 return array;
             }
             case YamlScalarNode scalar:

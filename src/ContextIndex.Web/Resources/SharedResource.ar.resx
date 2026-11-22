@@ -1182,7 +1182,7 @@
   <data name="LeaveWithUnsavedChanges" xml:space="preserve"><value>لديك تغييرات غير محفوظة. هل تريد مغادرة هذه الصفحة وتجاهلها؟</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>المغادرة دون حفظ</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>البقاء في هذه الصفحة</value></data>
-  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين تغيير مكان القراءة وما يُقرأ (المسار، ووضع Git، وعنوان URL البعيد، وامتدادات الملفات).</value></data>
+  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين تغيير مكان القراءة وما يُقرأ (المسار، ووضع Git، وعنوان URL البعيد، ومرجع Git، والنوع، وامتدادات الملفات، و.gitignore) ونطاق المعرفة.</value></data>
   <data name="PluginRescan" xml:space="preserve"><value>إعادة الفحص</value></data>
   <data name="PluginReindexAll" xml:space="preserve"><value>إعادة فهرسة جميع المشاريع</value></data>
   <data name="PluginEnableHowTo" xml:space="preserve"><value>تحميل المكوّنات الإضافية قرار يخص النشر ولا يمكن تفعيله من هنا: اضبط ContextIndex:Plugins:Enabled على true في appsettings.json أو في البيئة وأعد تشغيل ContextIndex. بعد ذلك يمكن اعتماد المكوّنات الإضافية في هذه الصفحة.</value></data>
@@ -1228,6 +1228,7 @@
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>لا يستطيع الخادم حل المسار: هناك ارتباط رمزي أو نقطة وصل (junction) فيه معطوبة أو غير قابلة للوصول. أصلح الارتباط أو سجّل المجلد الهدف مباشرةً.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>لا تُقبل مسارات الشبكة (UNC) إلا تحت جذر UNC مسموح به صراحةً. الجذور المسموح بها: {2}. للسماح بهذه المشاركة، يضيفها أحد المسؤولين إلى ContextIndex:AllowedSourceRoots، مثل {4}، ويعيد تشغيل الخادم.</value></data>
   <data name="SourcePathDataDirectory" xml:space="preserve"><value>يتداخل المجلد مع دليل بيانات ContextIndex ({3})، الذي يحتوي على المفاتيح وقاعدة البيانات ونسخ Git المرآتية. لا يُفهرس دليل البيانات ولا المجلدات الأصل له ولا مجلداته الفرعية أبدًا؛ اختر مجلدًا خارجه.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>يتداخل المجلد مع موقع محمي من تثبيت ContextIndex ({3}: البرنامج أو قاعدة بياناته أو النسخ الاحتياطية أو الشهادات)، ولا تتم فهرسته أبدًا؛ اختر مجلدًا خارجه.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>المجلد ليس داخل جذر مصادر مسموح به على هذا الخادم. الجذور المسموح بها: {2}. للسماح به، يضيف أحد المسؤولين جذرًا إلى ContextIndex:AllowedSourceRoots، مثل {4}، ويعيد تشغيل الخادم.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>المجلد ارتباط رمزي أو نقطة وصل (junction) تؤدي إلى {1}، وهو خارج جذور المصادر المسموح بها ({2}). سجّل مجلدًا داخل أحد الجذور، أو اطلب من أحد المسؤولين إضافة هدف الارتباط إلى ContextIndex:AllowedSourceRoots، مثل {4}، وإعادة تشغيل الخادم.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>لا تفهرس عمليات النشر المركزية إلا المجلدات الموجودة تحت ContextIndex:AllowedSourceRoots، ولم يُعدّ أي جذر. يجب على أحد المسؤولين إضافة جذر، مثل {4}، وإعادة تشغيل الخادم.</value></data>
@@ -1284,7 +1285,7 @@
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين حذف المشاريع.</value></data>
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>لا يمكنك إدارة المشروع '{0}'.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>لم يُعثر على المشروع '{0}'.</value></data>
-  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين إضافة مجلدات أو تغيير مسارات المجلدات أو أوضاع Git أو عناوين URL البعيدة أو امتدادات الملفات.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين إضافة مجلدات أو تغيير مسارات المجلدات أو أوضاع Git أو عناوين URL البعيدة أو مراجع Git أو الأنواع أو امتدادات الملفات أو التعامل مع .gitignore أو نطاقات المعرفة.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>مشروع غير معروف أو لا يوجد إذن بربطه: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>المجلدات {0} هي أشجار عمل أو فروع مختلفة ({1}) من مستودع Git نفسه، ويحظر هذا الخادم خلطها في مشروع واحد (الإعداد 'خلط أشجار العمل'). ضع كل شجرة عمل/فرع في مشروع خاص به، أو افهرس الفرع الآخر كلقطة مودَعة (وضع Git 'Ref' مع اسم الفرع)، أو عطّل أحد المجلدات.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>دور غير معروف.</value></data>

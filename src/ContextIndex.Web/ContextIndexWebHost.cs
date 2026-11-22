@@ -238,7 +238,8 @@ public static class ContextIndexWebHost
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {
             builder.Services.AddOpenTelemetry()
-                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter())
+                // Requests whose URL carries a secret (Telegram bot token, webhook URLs) are never traced (OutboundTelemetry).
+                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = OutboundTelemetry.IsTraced).AddOtlpExporter())
                 .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
                     .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
         }

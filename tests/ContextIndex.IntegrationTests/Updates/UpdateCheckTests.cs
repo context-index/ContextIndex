@@ -311,6 +311,9 @@ public sealed class UpdateCheckTests
     [InlineData("fd00::1", false)]
     [InlineData("::ffff:10.0.0.1", false)]
     [InlineData("2001:db8::1", false)]
+    [InlineData("2002:a00:1::1", false)]
+    [InlineData("2001:0:4136:e378::1", false)]
+    [InlineData("192.88.99.1", false)]
     public void Only_public_addresses_are_connected_to(string address, bool allowed) =>
         Assert.Equal(allowed, OutboundHttp.IsPublic(IPAddress.Parse(address)));
 

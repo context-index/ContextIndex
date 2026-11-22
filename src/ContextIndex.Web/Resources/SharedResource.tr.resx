@@ -1182,7 +1182,7 @@
   <data name="LeaveWithUnsavedChanges" xml:space="preserve"><value>Kaydedilmemiş değişiklikleriniz var. Bu sayfadan ayrılıp değişiklikler atılsın mı?</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Kaydetmeden ayrıl</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Bu sayfada kal</value></data>
-  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Neyin ve nereden okunacağını (yol, Git modu, uzak URL, dosya uzantıları) yalnızca yöneticiler değiştirebilir.</value></data>
+  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Neyin ve nereden okunacağını (yol, Git modu, uzak URL, Git ref, tür, dosya uzantıları, .gitignore) ve bilgi kapsamını yalnızca yöneticiler değiştirebilir.</value></data>
   <data name="PluginRescan" xml:space="preserve"><value>Yeniden tara</value></data>
   <data name="PluginReindexAll" xml:space="preserve"><value>Tüm projeleri yeniden dizinle</value></data>
   <data name="PluginEnableHowTo" xml:space="preserve"><value>Eklenti yükleme bir dağıtım kararıdır ve burada açılamaz: appsettings.json dosyasında veya ortamda ContextIndex:Plugins:Enabled değerini true olarak ayarlayın ve ContextIndex'i yeniden başlatın. Ardından eklentiler bu sayfada onaylanabilir.</value></data>
@@ -1228,6 +1228,7 @@
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. İzin verilen kökler: {2}. Bu paylaşıma izin vermek için bir yönetici paylaşımı ContextIndex:AllowedSourceRoots ayarına ekler (ör. {4}) ve sunucuyu yeniden başlatır.</value></data>
   <data name="SourcePathDataDirectory" xml:space="preserve"><value>Klasör, anahtarları, veritabanını ve Git yansılarını barındıran ContextIndex veri diziniyle ({3}) çakışıyor. Veri dizini, üst klasörleri ve alt klasörleri asla dizinlenmez; bunun dışında bir klasör seçin.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>Klasör, ContextIndex kurulumunun korunan bir konumuyla ({3}: program, veritabanı, yedekler veya sertifikalar) çakışıyor; bu konum asla dizinlenmez. Bunun dışında bir klasör seçin.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. İzin verilen kökler: {2}. İzin vermek için bir yönetici ContextIndex:AllowedSourceRoots ayarına bir kök ekler (ör. {4}) ve sunucuyu yeniden başlatır.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>Klasör, izin verilen kaynak köklerinin ({2}) dışında kalan {1} konumuna çözümlenen bir sembolik bağlantı veya junction. Bir kök içindeki bir klasörü kaydedin ya da bir yöneticinin bağlantı hedefini ContextIndex:AllowedSourceRoots ayarına eklemesini (ör. {4}) ve sunucuyu yeniden başlatmasını sağlayın.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. Bir yöneticinin bir kök eklemesi (ör. {4}) ve sunucuyu yeniden başlatması gerekir.</value></data>
@@ -1284,7 +1285,7 @@
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Projeleri yalnızca yöneticiler silebilir.</value></data>
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>'{0}' projesini yönetemezsiniz.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>'{0}' projesi bulunamadı.</value></data>
-  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Klasör eklemeyi veya klasör yollarını, Git modlarını, uzak URL'leri ya da dosya uzantılarını yalnızca yöneticiler değiştirebilir.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Klasör eklemeyi veya klasör yollarını, Git modlarını, uzak URL'leri, Git ref'lerini, türleri, dosya uzantılarını, .gitignore işlemeyi ya da bilgi kapsamlarını yalnızca yöneticiler değiştirebilir.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Bilinmeyen proje veya bağlantı izni yok: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Şu klasörler aynı Git deposunun farklı çalışma ağaçları veya dallarıdır ({1}): {0}. Bu sunucu bunların tek bir projede karıştırılmasını engelliyor ('Çalışma ağacı karıştırma' ayarı). Her çalışma ağacını/dalı kendi projesine koyun, diğer dalı commit edilmiş bir anlık görüntü olarak dizinleyin (dal adıyla 'Ref' Git modu) veya klasörlerden birini devre dışı bırakın.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Bilinmeyen rol.</value></data>
