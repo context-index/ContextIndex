@@ -50,6 +50,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     private int? threads;
     /// <summary>A GPU failure during an answer: the CPU is used until an administrator retries.</summary>
     private (string Reason, string Detail)? gpuFailure;
+    /// <summary>The native runtime was initialized asking for the Vulkan build (a CPU build then means the Vulkan build failed to load).</summary>
+    private bool vulkanRequested;
 
     /// <summary>The clock of the GPU self-test's speed measurement (the system clock; tests pass one that the fake native layer advances per token).</summary>
     private readonly TimeProvider time;
@@ -365,6 +367,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             var usable = next.Reason is GpuFallbackReasons.Off or GpuFallbackReasons.NoBackend or GpuFallbackReasons.PreviousAttemptFailed or GpuFallbackReasons.DeviceLost
                 ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).Select(d => d.Index).ToList() ?? [];
             var preferVulkan = usable.Count > 0;
+            vulkanRequested = preferVulkan;
             LlamaNativeInfo native;
             if (preferVulkan) guard.Begin("native");
             try { native = runtime.Initialize(preferVulkan, usable, logger); }
@@ -738,7 +741,14 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         if (!runtime.VulkanBuildAvailable) return (GpuFallbackReasons.NoBackend, $"This build contains no Vulkan backend for {LlamaNativeRuntime.NativeRid}.");
         if (gpuFailure is { } failure) return (failure.Reason, failure.Detail);
         if (guard.PreviousAttemptFailed) return (GpuFallbackReasons.PreviousAttemptFailed, $"An earlier GPU step ({guard.PreviousStage ?? "unknown"}) did not complete: the process ended during it.");
-        if (runtime.Native is { Vulkan: false } cpuOnly) return (GpuFallbackReasons.RestartRequired, $"This process runs the CPU build ({cpuOnly.Description}).");
+        if (runtime.Native is { Vulkan: false } cpuOnly)
+        {
+            // The Vulkan build was asked for and could not be loaded: a restart does not help. Otherwise the process started without a usable
+            // GPU (acceleration off, no GPU found, every GPU failed before): a restart loads the Vulkan build.
+            return vulkanRequested
+                ? (GpuFallbackReasons.LibraryFailed, $"The Vulkan build of llama.cpp could not be loaded; this process runs the CPU build ({cpuOnly.Description}).")
+                : (GpuFallbackReasons.RestartRequired, $"This process started without a usable GPU and runs the CPU build ({cpuOnly.Description}).");
+        }
         return null;
     }
 
@@ -755,7 +765,14 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         {
             Backend = GpuBackends.Cpu, TotalLayers = shape.Layers, Threads = GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), Reason = reason, Detail = detail,
         };
-        if (choice is { CpuOnly: true }) return (Cpu(GpuFallbackReasons.PinnedCpu, "Pinned to the CPU."), null);
+        if (choice is { CpuOnly: true })
+        {
+            // The model stays on the CPU, but the first load of the process chooses the native runtime for every model: it still probes
+            // (guarded), so that the Vulkan build is loaded whenever a usable GPU exists and a GPU model loaded later needs no restart.
+            var pinned = Cpu(GpuFallbackReasons.PinnedCpu, "Pinned to the CPU.");
+            if (runtime.Native is not null || ShortCircuit(settings) is not null) return (pinned, null);
+            return (pinned, WithoutBlocked(await ProbeGuardedAsync(false, cancellationToken), settings));
+        }
         if (ShortCircuit(settings) is { } reason) return (Cpu(reason.Reason, reason.Detail), null);
         var result = WithoutBlocked(await ProbeGuardedAsync(false, cancellationToken), settings, choice?.Device);
         return (Remembered(GpuPlanner.Plan(settings, Adjusted(result, model, excluded), shape, PhysicalCores(), system: SystemMemoryProvider(), choice: choice), settings), result);

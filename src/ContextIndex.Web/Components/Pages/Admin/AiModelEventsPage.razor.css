@@ -1,0 +1,7 @@
+.ci-model-events-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; min-width: 0; }
+.ci-model-events-range { flex: 1 1 100%; min-width: 0; }
+.ci-model-events-filters ::deep .ci-field { flex: 1 1 220px; min-width: 0; }
+.ci-model-event { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-inline-start: 8px; border-inline-start: 3px solid var(--ci-border-subtle); }
+.ci-model-event-success { border-inline-start-color: var(--ci-success); }
+.ci-model-event-warning { border-inline-start-color: var(--ci-warning); }
+.ci-model-event-error { border-inline-start-color: var(--ci-error); }

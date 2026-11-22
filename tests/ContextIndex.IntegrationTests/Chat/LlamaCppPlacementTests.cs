@@ -171,4 +171,142 @@ public sealed class LlamaCppPlacementTests : IDisposable
         Assert.Contains("890M", error.Message, StringComparison.Ordinal);
         Assert.Empty(backend.GetStatus().LoadedModels);
     }
+
+    // ---- The native runtime is chosen once per process: the first load decides for every later model ----
+
+    private static async Task AskAsync(LlamaCppChatBackend backend, ChatCatalogModel model)
+    {
+        await foreach (var _ in backend.GenerateAsync(new GenerationRequest
+                       {
+                           Model = new ChatModelRef("local", model.Id), Messages = [new ChatPromptMessage(ChatPromptMessage.User, "hello")], Settings = Settings, MaxOutputTokens = 4,
+                       }, new GenerationStats(), CancellationToken.None))
+        {
+        }
+    }
+
+    [Fact]
+    public async Task A_cpu_pinned_first_load_loads_the_vulkan_build_so_that_a_gpu_pinned_model_runs_on_the_gpu_without_a_restart()
+    {
+        var (backend, runtime) = Create([Rtx, Igpu], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb), new LlamaDevice("Vulkan1", Igpu.Name, "igpu", 12 * Gb, 16 * Gb));
+        using var owner = backend;
+        // The first load of the process (the startup's automatic load of a CPU-pinned model): the GPU is probed anyway and the Vulkan build loaded,
+        // with every usable GPU visible.
+        var cpu = await backend.LoadInstanceAsync(Load(Big, InstanceTarget.Cpu(pinned: true)), CancellationToken.None);
+        Assert.Equal((false, GpuFallbackReasons.PinnedCpu, true), (cpu.UsesGpu, cpu.Reason, cpu.Pinned));
+        Assert.True(runtime.InitializedWithVulkan);
+        Assert.True(runtime.Native!.Vulkan);
+        Assert.Equal([Rtx.Index, Igpu.Index], runtime.Visible);
+        // The CPU-pinned model runs on the CPU of the Vulkan build: no GPU layers, no device, the cache and host operations stay on the CPU, the
+        // CPU's threads.
+        var load = Assert.Single(runtime.Loads);
+        Assert.Equal((0, (string?)null), (load.GpuLayers, load.Device));
+        await AskAsync(backend, Big);
+        var generation = Assert.Single(runtime.Generations);
+        Assert.False(generation.Gpu);
+        Assert.Equal(GpuPlanner.Threads(0, LlamaCppChatBackend.DefaultThreads(), allLayersOnGpu: false), generation.Threads);
+        Assert.Equal(GpuBackends.Cpu, backend.GetStatus().Acceleration!.Backend);
+
+        // A model pinned to the RTX 5080 loaded afterwards runs there: no restart, no notice.
+        Assert.All(await backend.DeviceBudgetsAsync(Settings, CancellationToken.None), b => Assert.True(b.Usable, b.Reason));
+        var gpu = await backend.LoadInstanceAsync(Load(Small, InstanceTarget.OnDevice(Rtx, pinned: true)), CancellationToken.None);
+        Assert.True(gpu.UsesGpu, gpu.Reason);
+        Assert.Equal((Rtx.Name, true, (string?)null), (gpu.DeviceName, gpu.Pinned, gpu.Notice));
+        Assert.Equal(["Vulkan0"], runtime.Loads.Where(l => l.GpuLayers > 0).Select(l => l.Device));
+        // The CPU-pinned model is untouched.
+        var still = backend.Placement(new ChatModelRef("local", Big.Id))!;
+        Assert.Equal((false, GpuFallbackReasons.PinnedCpu), (still.UsesGpu, still.Reason));
+    }
+
+    [Fact]
+    public async Task Only_off_a_missing_vulkan_build_or_no_usable_gpu_keep_the_cpu_build_and_a_failed_vulkan_load_is_not_called_restart_required()
+    {
+        // GPU acceleration off: the CPU-pinned first load does not probe, the CPU build is loaded.
+        var (off, offRuntime) = Create([Rtx], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb));
+        using (off)
+        {
+            await off.LoadInstanceAsync(new ModelInstanceLoad(new ChatModelRef("local", Big.Id), ModelInstances.Default, Settings with { GpuAcceleration = GpuAccelerationModes.Off }, 1,
+                InstanceTarget.Cpu(pinned: true)), CancellationToken.None);
+            Assert.False(offRuntime.InitializedWithVulkan);
+            // Switched on later: a restart is truly what loads the Vulkan build.
+            var later = await off.LoadInstanceAsync(Load(Small, InstanceTarget.OnDevice(Rtx, pinned: true)), CancellationToken.None);
+            Assert.Equal((false, GpuFallbackReasons.RestartRequired), (later.UsesGpu, later.Notice));
+        }
+
+        // No build of the Vulkan backend here (macOS, arm64): no probe, the CPU build.
+        var (none, noneRuntime) = Create([Rtx], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb));
+        using (none)
+        {
+            noneRuntime.VulkanBuildAvailable = false;
+            await none.LoadInstanceAsync(Load(Big, InstanceTarget.Cpu(pinned: true)), CancellationToken.None);
+            Assert.False(noneRuntime.InitializedWithVulkan);
+        }
+
+        // The Vulkan build was asked for but cannot be loaded (no Vulkan loader, a missing dependency): the reason says so, not "restart".
+        var (broken, brokenRuntime) = Create([Rtx], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb));
+        using (broken)
+        {
+            brokenRuntime.VulkanLoads = false;
+            await broken.LoadInstanceAsync(Load(Big, InstanceTarget.Cpu(pinned: true)), CancellationToken.None);
+            Assert.True(brokenRuntime.InitializedWithVulkan);
+            var pinned = await broken.LoadInstanceAsync(Load(Small, InstanceTarget.OnDevice(Rtx, pinned: true)), CancellationToken.None);
+            Assert.False(pinned.UsesGpu);
+            Assert.Equal(GpuFallbackReasons.LibraryFailed, Assert.Single(await broken.DeviceBudgetsAsync(Settings, CancellationToken.None)).Reason);
+        }
+    }
+
+    [Fact]
+    public async Task A_self_test_that_failed_for_another_application_version_does_not_block_the_gpu_and_the_new_version_tests_again()
+    {
+        var (backend, runtime) = Create([Rtx], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb));
+        using var owner = backend;
+        // An earlier commit's self-test failed on this GPU (the results are keyed by device, driver and application version).
+        var store = new GpuSelfTestStore(directory);
+        var current = GpuSelfTestStore.Key(Rtx, allLayers: true);
+        var older = System.Text.RegularExpressions.Regex.Replace(current, @"\|app [^|]+\|", "|app 0.0.1-dev+0000000|");
+        Assert.NotEqual(current, older);
+        store.Save(older, new GpuSelfTest { Device = Rtx.Name, AllLayers = true, Reason = GpuFallbackReasons.SelfTestFailed, Detail = "an older build failed" });
+        Assert.Null(store.Blocked(Rtx));
+
+        // This version's self-test is still pending: a CPU-pinned first load keeps the GPU usable, and the GPU model is tested and loaded there.
+        await backend.LoadInstanceAsync(Load(Big, InstanceTarget.Cpu(pinned: true)), CancellationToken.None);
+        Assert.True(runtime.InitializedWithVulkan);
+        Assert.Equal([Rtx.Index], runtime.Visible);
+        var gpu = await backend.LoadInstanceAsync(Load(Small, InstanceTarget.OnDevice(Rtx, pinned: true)), CancellationToken.None);
+        Assert.True(gpu.UsesGpu, gpu.Reason);
+        Assert.True(store.Find(current)!.Passed);
+    }
+
+    [Fact]
+    public async Task Through_the_shared_runtime_a_cpu_pinned_model_loaded_first_leaves_the_gpu_to_a_gpu_pinned_model()
+    {
+        var (backend, runtime) = Create([Rtx, Igpu], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb), new LlamaDevice("Vulkan1", Igpu.Name, "igpu", 12 * Gb, 16 * Gb));
+        using var owner = backend;
+        var shared = new ChatModelRuntime([backend], NullLogger<ChatModelRuntime>.Instance);
+        var qwen = new ChatModelRef("local", Big.Id);
+        var other = new ChatModelRef("local", Small.Id);
+        var settings = Settings with
+        {
+            Runtime = new ChatRuntimeSettings
+            {
+                MaxLoadedModels = 2, EnergySaving = false,
+                Models = new Dictionary<string, ModelRuntimeOverride>(StringComparer.Ordinal)
+                {
+                    [qwen.ToString()] = new() { Device = ModelDevicePins.Cpu },
+                    [other.ToString()] = new() { Device = ModelDevicePins.Gpu(Rtx), DeviceName = Rtx.Name },
+                },
+            },
+        };
+        shared.Apply(settings);
+        await shared.LoadAsync(qwen, settings, null, null, CancellationToken.None);
+        await shared.LoadAsync(other, settings, null, null, CancellationToken.None);
+        var status = shared.GetStatus(settings);
+        var cpuCard = Assert.Single(status.Models, m => m.Ref == qwen.ToString());
+        var gpuCard = Assert.Single(status.Models, m => m.Ref == other.ToString());
+        Assert.Equal((false, GpuFallbackReasons.PinnedCpu), (cpuCard.Placement!.UsesGpu, cpuCard.Placement.Reason));
+        Assert.True(gpuCard.Placement!.UsesGpu, gpuCard.Placement.Reason);
+        Assert.Equal((Rtx.Name, true), (gpuCard.Placement.DeviceName, gpuCard.Placement.Pinned));
+        Assert.Null(gpuCard.PinNotice);
+        Assert.True(runtime.InitializedWithVulkan);
+        await shared.UnloadAllAsync();
+    }
 }

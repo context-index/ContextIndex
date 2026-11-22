@@ -3299,11 +3299,11 @@
   <data name="ChatPhaseTools" xml:space="preserve"><value>Αναζήτηση δεδομένων έργου</value></data>
   <data name="ChatPhaseReading" xml:space="preserve"><value>Ανάγνωση {0} πηγών</value></data>
   <data name="ChatPhaseThinking" xml:space="preserve"><value>Σκέφτεται</value></data>
-  <data name="ChatReasoning" xml:space="preserve"><value>Συλλογισμός</value></data>
+  <data name="ChatReasoning" xml:space="preserve"><value>Σκέψη</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Σκέφτεται…</value></data>
   <data name="ChatReasoningDone" xml:space="preserve"><value>Σκέφτηκε για {0}</value></data>
-  <data name="ChatShowReasoning" xml:space="preserve"><value>Εμφάνιση συλλογισμού</value></data>
-  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Τα μοντέλα που μπορούν να συλλογιστούν σκέφτονται ορατά πριν απαντήσουν (πιο αργά)· ο συλλογισμός εμφανίζεται σε δικό του πλαίσιο, ποτέ μέσα στην απάντηση. Απενεργοποιημένο: η σκέψη μένει κλειστή για ταχύτητα.</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Σκέψη</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Το μοντέλο σκέφτεται βήμα προς βήμα πριν απαντήσει: καλύτερο για δύσκολες ερωτήσεις, πιο αργό. Μόνο μοντέλα που υποστηρίζουν σκέψη. Η σκέψη εμφανίζεται σε δικό της πλαίσιο, ποτέ μέσα στην απάντηση.</value></data>
   <data name="ChatToolCalls" xml:space="preserve"><value>Δεδομένα έργου που αναζητήθηκαν</value></data>
   <data name="ChatToolListProjects" xml:space="preserve"><value>Παρατέθηκαν τα έργα σας ({0})</value></data>
   <data name="ChatToolStatistics" xml:space="preserve"><value>Αναζητήθηκαν στατιστικά για {0}</value></data>
@@ -3414,14 +3414,14 @@
   <data name="AiHfOpenOnHub" xml:space="preserve"><value>Άνοιγμα στο Hugging Face</value></data>
   <data name="AiHfModelCard" xml:space="preserve"><value>Κάρτα μοντέλου</value></data>
   <data name="AiHfBaseModel" xml:space="preserve"><value>Βασικό μοντέλο</value></data>
-  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Εμφάνιση συλλογισμού σε νέες συνομιλίες</value></data>
-  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Τα μοντέλα που συλλογίζονται (Qwen3) σκέφτονται ορατά σε πτυσσόμενο πλαίσιο· πιο αργά. Οι χρήστες το αλλάζουν ανά συνομιλία.</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Σκέψη σε νέες συνομιλίες</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Το μοντέλο σκέφτεται βήμα προς βήμα πριν απαντήσει: καλύτερο για δύσκολες ερωτήσεις, πιο αργό. Μόνο μοντέλα που υποστηρίζουν σκέψη (για παράδειγμα Qwen3)· η σκέψη εμφανίζεται σε πλαίσιο που αναπτύσσεται. Οι χρήστες το αλλάζουν ανά συνομιλία.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>Εργαλεία έργου</value></data>
   <data name="AiProjectToolsHint" xml:space="preserve"><value>Με τα «Τα έργα μου», οι απαντήσεις μπορούν να αναζητούν δεδομένα έργου μόνο για ανάγνωση: τα έργα στο εύρος, στατιστικά (αρχεία ανά τύπο, κλάσεις, πίνακες, ...), οντότητες, λίστες αρχείων και αποσπάσματα. Κάθε κλήση εξουσιοδοτείται ανά έργο.</value></data>
   <data name="AiProjectToolsDisk" xml:space="preserve"><value>Ανάγνωση και των φακέλων πηγής στον δίσκο</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Μετρά αρχεία όλων των τύπων και δείχνει αποσπάσματα μη ευρετηριασμένων αρχείων: μόνο ανάγνωση, μόνο μέσα στους καταχωρισμένους τοπικούς φακέλους, με πολιτική διαδρομών, άρνηση μυστικών αρχείων, έως 1 MB ανά αρχείο.</value></data>
-  <data name="AiReasoningBudget" xml:space="preserve"><value>Προϋπολογισμός συλλογισμού (tokens)</value></data>
-  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Επιπλέον tokens για σκέψη όταν μια συνομιλία δείχνει συλλογισμό</value></data>
+  <data name="AiReasoningBudget" xml:space="preserve"><value>Προϋπολογισμός σκέψης (tokens)</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Επιπλέον tokens που μπορεί να χρησιμοποιήσει ένα μοντέλο για σκέψη όταν η Σκέψη είναι ενεργή</value></data>
   <data name="AiWebTest" xml:space="preserve"><value>Δοκιμή SearXNG</value></data>
   <data name="AiWebTestJsonHint" xml:space="preserve"><value>Οι περισσότερες δημόσιες εγκαταστάσεις μπλοκάρουν τη μορφή JSON· εκτελέστε μια τοπική (δείτε τον οδηγό παραπάνω).</value></data>
   <data name="AiWebGuideTitle" xml:space="preserve"><value>Ρύθμιση τοπικού SearXNG</value></data>
@@ -3485,12 +3485,12 @@
   <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Σκέφτεται βήμα προς βήμα όταν η Σκέψη είναι ενεργή (πιο αργά, σε δικό του πλαίσιο)· αλλιώς απαντά απευθείας.</value></data>
   <data name="ModelThinks" xml:space="preserve"><value>Σκέφτεται</value></data>
   <data name="ModelThinksHint" xml:space="preserve"><value>Σκέφτεται πάντα βήμα προς βήμα πριν απαντήσει· η Σκέψη εμφανίζει αυτόν τον συλλογισμό.</value></data>
-  <data name="ModelNoReasoning" xml:space="preserve"><value>Χωρίς συλλογισμό</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Χωρίς σκέψη</value></data>
   <data name="ModelNoReasoningHint" xml:space="preserve"><value>Απαντά απευθείας, χωρίς να σκέφτεται βήμα προς βήμα.</value></data>
   <data name="ModelUsesTools" xml:space="preserve"><value>Χρησιμοποιεί εργαλεία έργου</value></data>
   <data name="ModelUsesToolsHint" xml:space="preserve"><value>Αναζητά μόνο του δεδομένα του έργου (στατιστικά, αρχεία, οντότητες) ενώ απαντά.</value></data>
   <data name="ChatThink" xml:space="preserve"><value>Σκέψη</value></data>
-  <data name="ChatThinkHint" xml:space="preserve"><value>Σκέψη βήμα προς βήμα πριν από την απάντηση και εμφάνιση του συλλογισμού (πιο αργά). Απομνημονεύεται για τις επόμενες συνομιλίες σας.</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Το μοντέλο σκέφτεται βήμα προς βήμα πριν απαντήσει: καλύτερο για δύσκολες ερωτήσεις, πιο αργό. Μόνο μοντέλα που υποστηρίζουν σκέψη. Απομνημονεύεται για τις επόμενες συνομιλίες σας.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Αυτό το μοντέλο σκέφτεται πάντα πρώτα· η Σκέψη εμφανίζει τον συλλογισμό του. Απομνημονεύεται για τις επόμενες συνομιλίες σας.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>Αυτό το μοντέλο δεν σκέφτεται βήμα προς βήμα — επιλέξτε ένα μοντέλο που μπορεί να σκεφτεί.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>Χρήση {0}</value></data>
@@ -3583,7 +3583,7 @@
   <data name="AiGpuReason_library_failed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της έκδοσης Vulkan του llama.cpp· εκτελείται η έκδοση CPU.</value></data>
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>Το backend Vulkan του llama.cpp δεν μπόρεσε να αρχικοποιήσει τη GPU.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Η φόρτωση του μοντέλου στη GPU απέτυχε (συχνά λίγη μνήμη γραφικών)· εκτελείται στη CPU.</value></data>
-  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Αυτή η διεργασία ξεκίνησε το περιβάλλον εκτέλεσης στη CPU· επανεκκινήστε το ContextIndex για να χρησιμοποιήσετε τη GPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Το ContextIndex ξεκίνησε χωρίς χρησιμοποιήσιμη GPU και εκτελεί την έκδοση CPU του llama.cpp. Επανεκκινήστε το ContextIndex για να χρησιμοποιήσετε τη GPU.</value></data>
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Ένα προηγούμενο βήμα GPU δεν ολοκληρώθηκε (η διεργασία τερματίστηκε). Η GPU μένει ανενεργή μέχρι να δοκιμάσετε ξανά.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Το πρόγραμμα οδήγησης Vulkan δεν απάντησε εγκαίρως.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Λιγότερο από το μισό μοντέλο χωρά στην ελεύθερη μνήμη γραφικών· σπάνια είναι ταχύτερο από τη CPU.</value></data>
@@ -3737,7 +3737,7 @@
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Αυτόματη φόρτωση μοντέλων όταν χρειάζονται</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Ένα μη φορτωμένο μοντέλο φορτώνεται για την ερώτηση που το χρειάζεται. Ανενεργό: ζητείται από τα άτομα να επικοινωνήσουν με έναν διαχειριστή.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Αποφόρτωση αδρανών μοντέλων για χώρο</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Αν ένα ακόμη μοντέλο δεν χωράει, αποφορτώνεται το αδρανές μοντέλο που χρησιμοποιήθηκε λιγότερο πρόσφατα. Ένα μοντέλο που απαντά ή έχει ερωτήσεις σε αναμονή δεν αποφορτώνεται ποτέ.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Απενεργοποιημένο: ένα μοντέλο που δεν χωρά δίπλα στα φορτωμένα απορρίπτεται και τα φορτωμένα μοντέλα παραμένουν. Ενεργοποιήστε το όταν εναλλάσσεστε μεταξύ περισσότερων μοντέλων από όσα χωρούν στη μνήμη: τότε αποφορτώνεται το αδρανές μοντέλο που χρησιμοποιήθηκε λιγότερο πρόσφατα. Ένα μοντέλο που απαντά ή έχει ερωτήσεις σε αναμονή δεν αποφορτώνεται ποτέ.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Εξοικονόμηση ενέργειας</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Τα αδρανή μοντέλα αποφορτώνονται για να ελευθερωθεί μνήμη και ενέργεια· ένα μοντέλο που απαντά δεν αποφορτώνεται ποτέ. Τα προγράμματα χρησιμοποιούν τη ζώνη ώρας του διακομιστή: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Αποφόρτωση αδρανών μοντέλων</value></data>
@@ -3756,7 +3756,7 @@
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: τα αδρανή μοντέλα αποφορτώνονται μετά από {3} λεπτά.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία ημέρα και εισαγάγετε τις ώρες ως HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
-  <data name="AiRtPerModelHint" xml:space="preserve"><value>Οι κενές τιμές χρησιμοποιούν τις προεπιλογές παραπάνω. Η μνήμη δείχνει τι χρειάζεται το μοντέλο με τις παράλληλες συνομιλίες του.</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Μία γραμμή ανά μοντέλο με σύνοψη των δικών του ρυθμίσεων και της μνήμης που χρειάζεται με τις παράλληλες συνομιλίες του. Η Επεξεργασία ανοίγει τις ρυθμίσεις του μοντέλου· οι κενές τιμές χρησιμοποιούν τις προεπιλογές παραπάνω.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Δεν έχει εγκατασταθεί ή ενεργοποιηθεί ακόμη κανένα μοντέλο.</value></data>
   <data name="AiRtCost" xml:space="preserve"><value>≈ {0} με {1} παράλληλες συνομιλίες, {2} ανά συνομιλία</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Παράλληλες συνομιλίες</value></data>
@@ -4449,6 +4449,67 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>Η GPU «{0}» δεν εντοπίζεται σε αυτόν τον διακομιστή: επιλέξτε Αυτόματα, Μόνο CPU ή μια GPU που εντοπίστηκε.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>Η GPU «{0}» δεν μπορεί να εκτελέσει μοντέλα ({1}): επιλέξτε άλλη συσκευή.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Ενσωματωμένη GPU: πολύ λίγη ελεύθερη μνήμη συστήματος (χρησιμοποιεί τη μνήμη του συστήματος· όριο είναι η ελεύθερη μνήμη συστήματος, όχι η μνήμη που βλέπει η GPU).</value></data>
+  <data name="AiRtModelSearch" xml:space="preserve"><value>Αναζήτηση μοντέλων</value></data>
+  <data name="AiRtModelFilter" xml:space="preserve"><value>Εμφάνιση μοντέλων</value></data>
+  <data name="AiRtFilterCustomized" xml:space="preserve"><value>Προσαρμοσμένα</value></data>
+  <data name="AiRtFilterLoaded" xml:space="preserve"><value>Φορτωμένα</value></data>
+  <data name="AiRtFilterAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{0} από {1} μοντέλα</value></data>
+  <data name="AiRtModelColumn" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="AiRtMemoryColumn" xml:space="preserve"><value>Μνήμη</value></data>
+  <data name="AiRtModelEditLabel" xml:space="preserve"><value>Επεξεργασία ρυθμίσεων του {0}</value></data>
+  <data name="AiRtModelNoneCustomized" xml:space="preserve"><value>Κανένα μοντέλο δεν έχει ακόμη δικές του ρυθμίσεις. Επιλέξτε Όλα και Επεξεργασία για να δώσετε σε ένα μοντέλο δικές του.</value></data>
+  <data name="AiRtModelNoneLoaded" xml:space="preserve"><value>Κανένα μοντέλο δεν είναι φορτωμένο τώρα.</value></data>
+  <data name="AiRtModelNoMatch" xml:space="preserve"><value>Κανένα μοντέλο δεν ταιριάζει.</value></data>
+  <data name="AiRtModelEditTitle" xml:space="preserve"><value>Ρυθμίσεις για {0}</value></data>
+  <data name="AiRtModelEditHint" xml:space="preserve"><value>Αυτές οι τιμές ισχύουν μόνο για αυτό το μοντέλο· τα κενά πεδία χρησιμοποιούν τις προεπιλογές για όλα τα μοντέλα.</value></data>
+  <data name="AiRtModelDone" xml:space="preserve"><value>Τέλος</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0} συνομιλίες</value></data>
+  <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} λεπ.</value></data>
+  <data name="AiRtSumNever" xml:space="preserve"><value>δεν αποφορτώνεται ποτέ</value></data>
+  <data name="AiRtSumAutoOn" xml:space="preserve"><value>φορτώνεται αυτόματα</value></data>
+  <data name="AiRtSumAutoOff" xml:space="preserve"><value>χωρίς αυτόματη φόρτωση</value></data>
+  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>χωρίς χρονοδιαγράμματα</value></data>
+  <data name="AiRtSumDefaults" xml:space="preserve"><value>Προεπιλογές</value></data>
+  <data name="AiPlPinUnusable" xml:space="preserve"><value>Καρφιτσωμένο στο {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα</value></data>
+  <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Τεχνικές λεπτομέρειες</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Δεν υπήρχε χώρος για αυτό το μοντέλο. Με την επιλογή «Αποφόρτωση αδρανών μοντέλων για χώρο» τα αδρανή μοντέλα αποφορτώνονται αυτόματα για αυτό.</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Ενεργοποίηση</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Συμβάντα μοντέλων</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Κάθε φόρτωση, αποφόρτωση, αποτυχία και εναλλακτική λύση των τοπικών μοντέλων, πρώτα τα πιο πρόσφατα. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Τα συμβάντα παλαιότερα από {0} ημέρες διαγράφονται.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Τα συμβάντα διατηρούνται μόνιμα (Διαγραφή συμβάντων μοντέλων παλαιότερων από: Ποτέ).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Τοπικά μοντέλα ΤΝ</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Φιλτράρισμα συμβάντων</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Συμβάν</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Τι συνέβη</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Όλα τα συμβάντα</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>Δεν υπάρχουν συμβάντα σε αυτή την περίοδο.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} συμβάντα</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των συμβάντων.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Όλα τα συμβάντα αυτού του μοντέλου</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Διαγραφή συμβάντων μοντέλων παλαιότερων από</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Φορτώσεις, αποφορτώσεις, αποτυχίες και εναλλακτικές λύσεις των μοντέλων, για τον έλεγχο. Το Ποτέ διατηρεί όλο το ιστορικό.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 μήνα</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 μήνες</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 μήνες</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 έτος</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 έτη</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Ποτέ</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Φορτώθηκε από διαχειριστή</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Φορτώθηκε αυτόματα</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Φορτώθηκε ξανά</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Ζητήθηκε αποφόρτωση</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Αποφορτώθηκε από διαχειριστή</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Αποφορτώθηκε, οι απαντήσεις διακόπηκαν</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Αποφορτώθηκε λόγω αδράνειας</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Αποφορτώθηκε από χρονοδιάγραμμα</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Αποφορτώθηκε για να γίνει χώρος</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Η ερώτηση απορρίφθηκε</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Το πρόσθετο τοποθέτησης δεν χρησιμοποιήθηκε</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Η καρφιτσωμένη συσκευή δεν χρησιμοποιήθηκε</value></data>
   <data name="DbConnUsage" xml:space="preserve"><value>Συνδέσεις</value></data>
   <data name="DbConnUsageHint" xml:space="preserve"><value>Δεξαμενές συνδέσεων αυτής της διεργασίας, οι συνδέσεις σε χρήση και τα όρια του διακομιστή. Κωδικοί πρόσβασης και συμβολοσειρές σύνδεσης δεν εμφανίζονται ποτέ.</value></data>
   <data name="DbConnSqliteTitle" xml:space="preserve"><value>Βάση διαχείρισης SQLite</value></data>

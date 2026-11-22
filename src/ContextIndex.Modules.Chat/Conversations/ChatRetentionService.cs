@@ -3,12 +3,17 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Chat.Conversations;
 
-/// <summary>Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> (run by the daily maintenance).</summary>
+/// <summary>
+/// Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> and the model runtime's events older than
+/// <see cref="ChatSettings.ModelEventRetentionDays"/> (never by default) - run by the daily maintenance.
+/// </summary>
 public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger)
 {
     public async Task<int> PurgeAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         var current = await settings.GetAsync(cancellationToken);
+        var events = await new Runtime.ModelEventService(db).PurgeAsync(current.ModelEventRetentionDays, now, cancellationToken);
+        if (events > 0) logger.LogInformation("Model event retention deleted {Count} events older than {Days} days", events, current.ModelEventRetentionDays);
         if (current.RetentionDays <= 0) return 0;
         var cutoff = now.AddDays(-current.RetentionDays);
         var expired = await db.ChatConversations.Where(c => c.UpdatedAt < cutoff).Select(c => c.Id).ToListAsync(cancellationToken);

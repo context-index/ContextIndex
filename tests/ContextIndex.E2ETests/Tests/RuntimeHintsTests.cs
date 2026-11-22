@@ -80,10 +80,19 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
 
         // Beta has its own value: its link focuses beta's own field in the per-model settings.
         await Card(Page, FakeResidentChatBackend.Beta).GetByTestId("runtime-one-slot-link").ClickAsync();
-        var own = Page.Locator("#ai-rt-model-parallel-mem-beta");
+        var own = Page.GetByTestId("ai-rt-model-dialog").Locator("#ai-rt-model-parallel-mem-beta");
         await Expect(own).ToBeFocusedAsync();
         await Expect(own).ToBeInViewportAsync();
         await Expect(own).ToHaveValueAsync("1");
+        await Page.GetByTestId("ai-rt-model-cancel").ClickAsync();
+        await Expect(Page.GetByTestId("ai-rt-model-dialog")).Not.ToBeVisibleAsync();
+
+        // From another page (the chat's "Increase parallel chats" of a model with its own value): the page opens the model's editor on that field.
+        await GotoAsync("/chat");
+        await GotoAsync("/admin/ai-models#ai-rt-model-parallel-mem-beta");
+        var linked = Page.GetByTestId("ai-rt-model-dialog").Locator("#ai-rt-model-parallel-mem-beta");
+        await Expect(linked).ToBeFocusedAsync(new() { Timeout = 20_000 });
+        await Expect(linked).ToHaveValueAsync("1");
         await AssertHealthyAsync();
     }
 
@@ -116,8 +125,11 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await Expect(Page.GetByTestId("runtime-energy-rule")).ToHaveTextAsync("On: idle models unload after 30 min; Nightly (20:00–06:00)", new() { Timeout = 20_000 });
         var card = Card(Page, FakeResidentChatBackend.Alpha);
         await Expect(card.GetByTestId("runtime-energy-model-rule")).ToHaveTextAsync("Own timeout: unloads after 90 min idle");
+        // "Change for this model" opens the model's editor (the same as Edit in the settings' per-model list) on its idle timeout.
         await card.GetByTestId("runtime-energy-model-link").ClickAsync();
+        await Expect(Page.GetByTestId("ai-rt-model-dialog")).ToBeVisibleAsync();
         await Expect(Page.Locator("#ai-rt-model-idle-mem-alpha")).ToBeFocusedAsync();
+        await Expect(Page.Locator("#ai-rt-model-idle-mem-alpha")).ToHaveValueAsync("90");
         await AssertHealthyAsync();
     }
 
@@ -268,5 +280,98 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await waiting.WaitForTimeoutAsync(400);
         await answer.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, "release-notes-answer-light.png") });
         await ResetAsync();
+    }
+
+    [Fact]
+    public async Task The_per_model_list_fits_a_phone_in_arabic_in_both_themes_and_its_edit_opens_the_models_editor()
+    {
+        await ResetAsync(r => r with
+        {
+            Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Beta] = new() { MaxParallelChats = 3, IdleUnloadMinutes = 10 } },
+        });
+        await Page.SetViewportSizeAsync(390, 844);
+        await GotoAsync("/culture/set?culture=ar&returnUrl=%2Fadmin%2Fai-models");
+        await WaitForInteractiveAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        var list = Page.GetByTestId("ai-model-runtime");
+        await list.ScrollIntoViewIfNeededAsync();
+        var beta = Page.GetByTestId("ai-rt-model").Filter(new() { Has = Page.Locator($"td[data-model='{FakeResidentChatBackend.Beta}']") });
+        await Expect(beta.GetByTestId("ai-rt-model-summary")).ToContainTextAsync("3", new() { Timeout = 20_000 });
+        var shots = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            // No sideways scrolling of the page at phone width, in right-to-left Arabic.
+            Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), $"the page scrolls sideways at 390 px ({theme})");
+            var box = await list.BoundingBoxAsync();
+            Assert.True(box is { Width: <= 390 }, $"the per-model list is {box?.Width} px wide");
+            if (!string.IsNullOrEmpty(shots))
+            {
+                Directory.CreateDirectory(shots);
+                await list.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(shots, $"per-model-list-ar-phone-{theme}.png") });
+            }
+        }
+
+        // Edit opens the model's editor in a dialog that fits the phone; Cancel closes it.
+        await beta.GetByTestId("ai-rt-model-edit").ClickAsync();
+        var dialog = Page.GetByTestId("ai-rt-model-dialog");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Expect(dialog.Locator("#ai-rt-model-parallel-mem-beta")).ToHaveValueAsync("3");
+        var dialogBox = await dialog.BoundingBoxAsync();
+        Assert.True(dialogBox is { Width: <= 390 }, $"the editor is {dialogBox?.Width} px wide");
+        if (!string.IsNullOrEmpty(shots)) await dialog.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(shots, "per-model-editor-ar-phone-dark.png") });
+        await dialog.GetByTestId("ai-rt-model-cancel").ClickAsync();
+        await Expect(dialog).Not.ToBeVisibleAsync();
+        await Page.EvaluateAsync("t => window.ci.theme.set(t)", "light");
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fai-models");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_cards_recent_events_link_to_the_stored_full_list_filtered_by_model_and_kind_with_the_retention_setting()
+    {
+        await ResetAsync();
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await Fixture.Runtime.EjectAsync(ChatModelRef.Parse(FakeResidentChatBackend.Alpha), false, "admin", null);
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await LoadAsync(FakeResidentChatBackend.Beta);
+        await GotoAsync("/admin/ai-models");
+        var card = Card(Page, FakeResidentChatBackend.Alpha);
+        await card.GetByTestId("runtime-events").Locator("summary").ClickAsync();
+        await Expect(card.GetByTestId("runtime-event").First).ToBeVisibleAsync(new() { Timeout = 20_000 });
+
+        // "Delete model events older than": Never by default (the full audit).
+        var retention = Page.GetByTestId("ai-event-retention");
+        await Expect(retention).ToHaveValueAsync("0");
+        await Expect(retention.Locator("option:checked")).ToHaveTextAsync("Never");
+
+        // The full list: stored in the database, only this model's events, newest first.
+        await card.GetByTestId("runtime-all-events").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/ai-models/events\?model=mem%3Aalpha$"), new() { Timeout = 20_000 });
+        await WaitForInteractiveAsync();
+        var rows = Page.GetByTestId("model-event");
+        await Expect(rows.First).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Expect(Page.GetByTestId("model-events-model")).ToHaveValueAsync(FakeResidentChatBackend.Alpha);
+        var models = await Page.Locator("[data-testid=model-event] td:nth-child(2)").AllTextContentsAsync();
+        Assert.All(models, m => Assert.Equal(FakeResidentChatBackend.Alpha, m.Trim()));
+        Assert.True(models.Count >= 3, $"{models.Count} events of alpha");
+        await Expect(rows.First.Locator("[data-kind]")).ToHaveAttributeAsync("data-kind", ModelRuntimeEventKinds.Loaded);
+
+        // Filter by kind.
+        await Page.GetByTestId("model-events-kind").SelectOptionAsync(ModelRuntimeEventKinds.Ejected);
+        // (The stored history also holds the unloads of this class's earlier tests: the events survive in the database.)
+        await Expect(rows.Locator($"[data-kind]:not([data-kind={ModelRuntimeEventKinds.Ejected}])")).ToHaveCountAsync(0, new() { Timeout = 20_000 });
+        await Expect(rows.First).ToContainTextAsync("Unloaded by admin");
+        var total = await rows.CountAsync();
+        await Expect(Page.GetByTestId("model-events-total")).ToHaveTextAsync($"{total} events");
+
+        // All models.
+        await Page.GetByTestId("model-events-kind").SelectOptionAsync("");
+        await Page.GetByTestId("model-events-model").SelectOptionAsync("");
+        await Expect(Page.Locator("[data-testid=model-event] td:nth-child(2)", new() { HasText = FakeResidentChatBackend.Beta }).First).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        // Fits a phone without sideways scrolling.
+        await Page.SetViewportSizeAsync(390, 844);
+        Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the events page scrolls sideways at 390 px");
+        await AssertHealthyAsync();
     }
 }

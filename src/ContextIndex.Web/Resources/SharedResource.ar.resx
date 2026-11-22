@@ -3302,8 +3302,8 @@
   <data name="ChatReasoning" xml:space="preserve"><value>التفكير</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>يفكّر…</value></data>
   <data name="ChatReasoningDone" xml:space="preserve"><value>فكّر لمدة {0}</value></data>
-  <data name="ChatShowReasoning" xml:space="preserve"><value>إظهار التفكير</value></data>
-  <data name="ChatShowReasoningHint" xml:space="preserve"><value>النماذج القادرة على التفكير تفكر بشكل مرئي قبل الإجابة (أبطأ)؛ يظهر التفكير في لوحة منفصلة ولا يدخل في الإجابة أبدًا. عند الإيقاف: يبقى التفكير متوقفًا لزيادة السرعة.</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>فكّر</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>يفكّر النموذج خطوة بخطوة قبل الإجابة: أفضل للأسئلة الصعبة، لكنه أبطأ. للنماذج التي تدعم التفكير فقط. يظهر التفكير في لوحة منفصلة، ولا يظهر أبدًا في الإجابة.</value></data>
   <data name="ChatToolCalls" xml:space="preserve"><value>بيانات المشروع التي تم البحث عنها</value></data>
   <data name="ChatToolListProjects" xml:space="preserve"><value>تم عرض مشاريعك ({0})</value></data>
   <data name="ChatToolStatistics" xml:space="preserve"><value>تم البحث عن إحصائيات {0}</value></data>
@@ -3414,14 +3414,14 @@
   <data name="AiHfOpenOnHub" xml:space="preserve"><value>فتح على Hugging Face</value></data>
   <data name="AiHfModelCard" xml:space="preserve"><value>بطاقة النموذج</value></data>
   <data name="AiHfBaseModel" xml:space="preserve"><value>النموذج الأساسي</value></data>
-  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>إظهار التفكير في المحادثات الجديدة</value></data>
-  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>النماذج القادرة على التفكير (Qwen3) تفكر بشكل مرئي في لوحة قابلة للطي؛ أبطأ. يغيّره المستخدمون لكل محادثة.</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>فكّر في المحادثات الجديدة</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>يفكّر النموذج خطوة بخطوة قبل الإجابة: أفضل للأسئلة الصعبة، لكنه أبطأ. للنماذج التي تدعم التفكير فقط (مثل Qwen3)؛ يظهر التفكير في لوحة قابلة للطي. يغيّره المستخدمون لكل محادثة.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>أدوات المشروع</value></data>
   <data name="AiProjectToolsHint" xml:space="preserve"><value>مع «مشاريعي» يمكن للإجابات البحث في بيانات المشروع للقراءة فقط: المشاريع ضمن النطاق والإحصائيات (الملفات حسب النوع، الأصناف، الجداول، ...) والكيانات وقوائم الملفات ومقتطفات الملفات. يُفوَّض كل استدعاء لكل مشروع.</value></data>
   <data name="AiProjectToolsDisk" xml:space="preserve"><value>قراءة مجلدات المصدر على القرص أيضًا</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>يعدّ الملفات من جميع الأنواع ويعرض مقتطفات من الملفات غير المفهرسة: للقراءة فقط، وداخل المجلدات المحلية المسجلة فقط، مع تطبيق سياسة المسارات، ورفض الملفات السرية، وبحد أقصى 1 ميغابايت لكل ملف.</value></data>
   <data name="AiReasoningBudget" xml:space="preserve"><value>ميزانية التفكير (رموز)</value></data>
-  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>رموز إضافية يمكن للنموذج التفكير بها عندما تُظهر المحادثة التفكير</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>رموز إضافية يمكن للنموذج أن يفكّر بها عندما يكون «فكّر» مفعّلًا</value></data>
   <data name="AiWebTest" xml:space="preserve"><value>اختبار SearXNG</value></data>
   <data name="AiWebTestJsonHint" xml:space="preserve"><value>معظم المثيلات العامة تحظر تنسيق JSON؛ شغّل مثيلًا محليًا (راجع الدليل أعلاه).</value></data>
   <data name="AiWebGuideTitle" xml:space="preserve"><value>إعداد مثيل SearXNG محلي</value></data>
@@ -3490,7 +3490,7 @@
   <data name="ModelUsesTools" xml:space="preserve"><value>يستخدم أدوات المشروع</value></data>
   <data name="ModelUsesToolsHint" xml:space="preserve"><value>يبحث بنفسه عن بيانات المشروع (الإحصاءات والملفات والكيانات) أثناء الإجابة.</value></data>
   <data name="ChatThink" xml:space="preserve"><value>فكّر</value></data>
-  <data name="ChatThinkHint" xml:space="preserve"><value>التفكير خطوة بخطوة قبل الإجابة وعرض التفكير (أبطأ). يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>يفكّر النموذج خطوة بخطوة قبل الإجابة: أفضل للأسئلة الصعبة، لكنه أبطأ. للنماذج التي تدعم التفكير فقط. يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>هذا النموذج يفكّر دائمًا أولًا؛ يعرض «فكّر» تفكيره. يُحفَظ اختيارك لمحادثاتك القادمة.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>هذا النموذج لا يفكّر خطوة بخطوة — اختر نموذجًا قادرًا على التفكير.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>استخدم {0}</value></data>
@@ -3583,7 +3583,7 @@
   <data name="AiGpuReason_library_failed" xml:space="preserve"><value>تعذّر تحميل إصدار Vulkan من llama.cpp؛ يعمل إصدار CPU بدلًا منه.</value></data>
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>لم تتمكن واجهة Vulkan الخلفية في llama.cpp من تهيئة GPU.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>فشل تحميل النموذج على GPU (غالبًا بسبب قلة ذاكرة الرسوميات)؛ يعمل على CPU.</value></data>
-  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>بدأت هذه العملية بيئة التشغيل على CPU؛ أعد تشغيل ContextIndex لاستخدام GPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>بدأ ContextIndex دون معالج رسومي صالح للاستخدام ويعمل بنسخة المعالج من llama.cpp. أعد تشغيل ContextIndex لاستخدام المعالج الرسومي.</value></data>
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>لم تكتمل خطوة GPU سابقة (انتهت العملية أثناءها). تبقى GPU متوقفة حتى تعيد المحاولة.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>لم يستجب برنامج تشغيل Vulkan في الوقت المناسب.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>يتسع أقل من نصف النموذج في ذاكرة الرسوميات الحرة؛ ونادرًا ما يكون ذلك أسرع من CPU.</value></data>
@@ -3737,7 +3737,7 @@
   <data name="AiRtAutoLoad" xml:space="preserve"><value>حمِّل النماذج تلقائيًا عند الحاجة</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>يُحمَّل النموذج غير المحمَّل للسؤال الذي يحتاج إليه. عند الإيقاف: يُطلب من المستخدمين التواصل مع المسؤول.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>أزِل النماذج الخاملة لإفساح المجال</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>إذا لم يتسع نموذج آخر، يُزال النموذج الخامل الأقدم استخدامًا. لا يُزال أبدًا نموذج يجيب أو لديه أسئلة في الانتظار.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>عند الإيقاف: يُرفض النموذج الذي لا يتسع بجانب النماذج المحمّلة، وتبقى النماذج المحمّلة. فعّله عندما تتنقل بين نماذج أكثر مما تتسع له الذاكرة: عندها يُلغى تحميل النموذج الخامل الأقل استخدامًا مؤخرًا. لا يُلغى أبدًا تحميل نموذج يجيب أو لديه أسئلة منتظرة.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>توفير الطاقة</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>تُزال النماذج الخاملة لتحرير الذاكرة والطاقة؛ ولا يُزال أبدًا نموذج يجيب. تستخدم الجداول المنطقة الزمنية للخادم: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>أزِل النماذج الخاملة</value></data>
@@ -3756,7 +3756,7 @@
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}، {1}–{2}: تُزال النماذج الخاملة بعد {3} دقيقة.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>اختر يومًا واحدًا على الأقل وأدخل الأوقات بصيغة HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>لكل نموذج</value></data>
-  <data name="AiRtPerModelHint" xml:space="preserve"><value>القيم الفارغة تستخدم القيم الافتراضية أعلاه. تُظهر الذاكرة ما يحتاج إليه النموذج مع محادثاته المتوازية.</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>صف لكل نموذج مع ملخص لإعداداته الخاصة والذاكرة التي يحتاجها مع محادثاته المتوازية. «تعديل» يفتح إعدادات النموذج؛ القيم الفارغة تستخدم الإعدادات الافتراضية أعلاه.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>لم يُثبَّت أو يُفعَّل أي نموذج بعد.</value></data>
   <data name="AiRtCost" xml:space="preserve"><value>≈ {0} مع {1} محادثة متوازية، {2} لكل محادثة</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>المحادثات المتوازية</value></data>
@@ -4449,6 +4449,67 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>لم يتم اكتشاف وحدة GPU ‏'{0}' على هذا الخادم: اختر تلقائي أو CPU فقط أو وحدة GPU مكتشفة.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>لا تستطيع وحدة GPU ‏'{0}' تشغيل النماذج ({1}): اختر جهازًا آخر.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>وحدة GPU مدمجة: الذاكرة الحرة للنظام قليلة جدًا (تستخدم ذاكرة النظام؛ الحد هو ذاكرة النظام الحرة وليس الذاكرة المرئية لوحدة GPU).</value></data>
+  <data name="AiRtModelSearch" xml:space="preserve"><value>ابحث في النماذج</value></data>
+  <data name="AiRtModelFilter" xml:space="preserve"><value>عرض النماذج</value></data>
+  <data name="AiRtFilterCustomized" xml:space="preserve"><value>المخصّصة</value></data>
+  <data name="AiRtFilterLoaded" xml:space="preserve"><value>المحمّلة</value></data>
+  <data name="AiRtFilterAll" xml:space="preserve"><value>الكل</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{0} من {1} نموذج</value></data>
+  <data name="AiRtModelColumn" xml:space="preserve"><value>النموذج</value></data>
+  <data name="AiRtMemoryColumn" xml:space="preserve"><value>الذاكرة</value></data>
+  <data name="AiRtModelEditLabel" xml:space="preserve"><value>تعديل إعدادات {0}</value></data>
+  <data name="AiRtModelNoneCustomized" xml:space="preserve"><value>لا يوجد نموذج بإعدادات خاصة بعد. اختر «الكل» ثم «تعديل» لتمنح نموذجًا إعداداته الخاصة.</value></data>
+  <data name="AiRtModelNoneLoaded" xml:space="preserve"><value>لا يوجد نموذج محمّل الآن.</value></data>
+  <data name="AiRtModelNoMatch" xml:space="preserve"><value>لا يوجد نموذج مطابق.</value></data>
+  <data name="AiRtModelEditTitle" xml:space="preserve"><value>إعدادات {0}</value></data>
+  <data name="AiRtModelEditHint" xml:space="preserve"><value>تنطبق هذه القيم على هذا النموذج فقط؛ الحقول الفارغة تستخدم الإعدادات الافتراضية لكل النماذج.</value></data>
+  <data name="AiRtModelDone" xml:space="preserve"><value>تم</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0} محادثات</value></data>
+  <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="AiRtSumNever" xml:space="preserve"><value>لا يُلغى تحميله أبدًا</value></data>
+  <data name="AiRtSumAutoOn" xml:space="preserve"><value>يُحمَّل تلقائيًا</value></data>
+  <data name="AiRtSumAutoOff" xml:space="preserve"><value>بلا تحميل تلقائي</value></data>
+  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>بلا جداول</value></data>
+  <data name="AiRtSumDefaults" xml:space="preserve"><value>الإعدادات الافتراضية</value></data>
+  <data name="AiPlPinUnusable" xml:space="preserve"><value>مثبّت على {0}، لكن لا يمكن استخدامه الآن</value></data>
+  <data name="AiRtTechnicalDetails" xml:space="preserve"><value>تفاصيل تقنية</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>لم تكن هناك مساحة لهذا النموذج. مع «أزِل النماذج الخاملة لإفساح المجال» يُلغى تحميل النماذج الخاملة تلقائيًا من أجله.</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>فعّله</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>أحداث النماذج</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>كل تحميل وإلغاء تحميل وفشل وبديل للنماذج المحلية، الأحدث أولًا. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>تُحذف الأحداث الأقدم من {0} يومًا.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>تُحفَظ الأحداث بشكل دائم (احذف أحداث النماذج الأقدم من: أبدًا).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>نماذج الذكاء الاصطناعي المحلية</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>تصفية الأحداث</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>الحدث</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>ما الذي حدث</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>كل الأحداث</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>لا توجد أحداث في هذه الفترة.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} حدث</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>تعذّر تحميل الأحداث.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>كل أحداث هذا النموذج</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>احذف أحداث النماذج الأقدم من</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>عمليات تحميل النماذج وإلغاء تحميلها وأعطالها وبدائلها، محفوظة للتدقيق. «أبدًا» يحتفظ بالسجل كاملًا.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>شهر واحد</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 أشهر</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 أشهر</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>سنة واحدة</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>سنتان</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>أبدًا</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>حمّله مسؤول</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>حُمّل تلقائيًا</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>أُعيد تحميله</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>طُلب إلغاء التحميل</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>ألغى مسؤول تحميله</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>أُلغي تحميله وأُوقفت الإجابات</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>أُلغي تحميله عند الخمول</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>أُلغي تحميله حسب جدول</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>أُلغي تحميله لإفساح المجال</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>رُفض سؤال</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>لم تُستخدم إضافة التوزيع</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>لم يُستخدم الجهاز المثبّت</value></data>
   <data name="DbConnUsage" xml:space="preserve"><value>الاتصالات</value></data>
   <data name="DbConnUsageHint" xml:space="preserve"><value>مجمّعات الاتصال في هذه العملية والاتصالات المستخدمة وحدود الخادم. لا تُعرض كلمات المرور ولا سلاسل الاتصال أبدًا.</value></data>
   <data name="DbConnSqliteTitle" xml:space="preserve"><value>قاعدة بيانات الإدارة SQLite</value></data>

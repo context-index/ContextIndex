@@ -56,6 +56,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ChatUserSettings> ChatUserSettings => Set<ChatUserSettings>();
     public DbSet<ChatUsageRecord> ChatUsage => Set<ChatUsageRecord>();
+    public DbSet<ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord> ChatModelEvents => Set<ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord>();
     public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
     public DbSet<NotificationWebhook> NotificationWebhooks => Set<NotificationWebhook>();
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
@@ -399,6 +400,23 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.HasIndex(u => u.Timestamp);
             e.HasIndex(u => new { u.UserId, u.Timestamp });
             e.HasIndex(u => u.MessageId);
+        });
+        // The model runtime's events, kept for the audit until the chat settings' retention deletes them (never by default).
+        builder.Entity<ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord>(e =>
+        {
+            e.ToTable("ci_chat_model_events");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Model).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ModelLength).IsRequired();
+            e.Property(m => m.Kind).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.KindLength).IsRequired();
+            e.Property(m => m.Actor).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ActorLength);
+            e.Property(m => m.Reason).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ReasonLength);
+            e.Property(m => m.Detail).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.DetailLength);
+            e.Property(m => m.Schedule).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ScheduleLength);
+            e.Property(m => m.ForModel).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.ModelLength);
+            e.Property(m => m.InstanceId).HasMaxLength(ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord.InstanceLength);
+            e.HasIndex(m => m.At);
+            e.HasIndex(m => new { m.Model, m.At });
+            e.HasIndex(m => new { m.Kind, m.At });
         });
         builder.Entity<ChatUserSettings>(e =>
         {
