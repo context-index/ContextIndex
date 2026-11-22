@@ -204,6 +204,37 @@ public sealed class AuthenticationSecurityTests : IClassFixture<AuthenticationSe
     }
 }
 
+/// <summary>Central mode without a public base URL: the OAuth server does not take its issuer from the Host header, it refuses instead.</summary>
+public sealed class CentralModeOAuthIssuerTests
+{
+    private sealed class Factory(string? publicBaseUrl) : WebTestFactory
+    {
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+        {
+            ["ContextIndex:DeploymentMode"] = "Central", ["ContextIndex:PublicBaseUrl"] = publicBaseUrl, ["ContextIndex:AllowInsecureHttp"] = "true",
+        };
+    }
+
+    [Fact]
+    public async Task Oauth_endpoints_are_refused_until_a_public_base_url_is_configured()
+    {
+        await using (var unconfigured = new Factory(null))
+        {
+            await unconfigured.InitializeDatabaseAsync();
+            var client = unconfigured.CreateClientFrom("203.0.113.40", "attacker.example");
+            var metadata = await client.GetAsync("/.well-known/oauth-authorization-server");
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, metadata.StatusCode);
+            Assert.Contains("PublicBaseUrl", await metadata.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.PostAsync("/connect/token", new FormUrlEncodedContent([]))).StatusCode);
+        }
+        await using var configured = new Factory("https://contextindex.example.org");
+        await configured.InitializeDatabaseAsync();
+        var json = await configured.CreateClientFrom("203.0.113.40", "attacker.example").GetStringAsync("/.well-known/oauth-authorization-server");
+        Assert.Contains("https://contextindex.example.org/", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("attacker.example", json, StringComparison.Ordinal);
+    }
+}
+
 /// <summary>Central mode: the loopback lockout exemption does not apply (requests may arrive through a local proxy).</summary>
 public sealed class CentralModeAuthenticationTests : IClassFixture<CentralModeAuthenticationTests.Fixture>
 {

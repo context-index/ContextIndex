@@ -117,10 +117,11 @@ public static class OAuthEndpoints
             return await IssueCodeAsync(principal, user, clientId, audit);
         }
 
-        // Remembered consent: a valid permanent authorization covering the requested scopes.
+        // Remembered consent: a valid permanent authorization covering the requested scopes. Self-registered (dynamic) clients always ask:
+        // anyone can register one, and the sign-in page never allows their redirect origin in form-action (see AuthorizationRedirectOriginAsync).
         var existing = new List<object>();
         await foreach (var item in authorizations.FindAsync(user.Id, applicationId, Statuses.Valid, AuthorizationTypes.Permanent, scopes)) existing.Add(item);
-        if (existing.Count > 0 && !request.HasPromptValue(PromptValues.Consent))
+        if (existing.Count > 0 && !request.HasPromptValue(PromptValues.Consent) && !await IsDynamicAsync(applications, application, http.RequestAborted))
         {
             var principal = CreatePrincipal(user, scopes, resource);
             principal.SetAuthorizationId(await authorizations.GetIdAsync(existing[^1]));
@@ -284,9 +285,18 @@ public static class OAuthEndpoints
         return result;
     }
 
+    /// <summary>A client created through dynamic client registration (anyone can create one when registration is enabled).</summary>
+    private static async Task<bool> IsDynamicAsync(IOpenIddictApplicationManager applications, object application, CancellationToken cancellationToken)
+    {
+        var properties = await applications.GetPropertiesAsync(application, cancellationToken);
+        return properties.TryGetValue(OAuthConstants.DynamicProperty, out var value) && value.ValueKind == JsonValueKind.True;
+    }
+
     /// <summary>
     /// For the sign-in and consent pages of an authorization request: the origin of the client's redirect URI when it is
-    /// registered for that client, so the CSP form-action directive permits the final redirect back to the client.
+    /// registered for that client, so the CSP form-action directive permits the final redirect back to the client. The sign-in page
+    /// does this only for clients an administrator registered: self-registered (dynamic) clients always pass the consent page,
+    /// which is the only page whose form-action includes their origin.
     /// </summary>
     public static async Task<string?> AuthorizationRedirectOriginAsync(HttpContext http)
     {
@@ -303,6 +313,7 @@ public static class OAuthEndpoints
         if (applications is null) return null;
         var application = await applications.FindByClientIdAsync(clientId, http.RequestAborted);
         if (application is null || !await applications.ValidateRedirectUriAsync(application, redirectUri, http.RequestAborted)) return null;
+        if (!http.Request.Path.StartsWithSegments(ConsentPath) && await IsDynamicAsync(applications, application, http.RequestAborted)) return null;
         return uri.GetLeftPart(UriPartial.Authority);
     }
 }
