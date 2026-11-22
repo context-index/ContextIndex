@@ -36,7 +36,8 @@ explicit version - there is deliberately no `latest` default:
 cat > .env <<'EOF'
 CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
 CONTEXTINDEX_VERSION=1.2.3
-# CONTEXTINDEX_DB_PASSWORD=<random>            # PostgreSQL overlay only
+# CONTEXTINDEX_DB_PASSWORD=<random>            # PostgreSQL overlay only: the application role ContextIndex connects with
+# CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<random>  # PostgreSQL overlay only: the superuser 'postgres' (a different password)
 EOF
 docker compose -f compose.release.yaml up -d
 docker compose -f compose.release.yaml -f compose.release.postgres.yaml up -d   # PostgreSQL + pgvector
@@ -44,7 +45,11 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml up -d   
 
 The image (`linux/amd64`, `linux/arm64`) runs as a non-root user with a health check; the production Compose files add a read-only root
 file system (writes go to the `/data` volume and a `/tmp` tmpfs), `no-new-privileges`, no Linux capabilities, restart policies, a separate
-`contextindex-models` volume for embedding models and loopback-only port publishing. Mount sources read-only. Verify an image before use:
+`contextindex-models` volume for embedding models and loopback-only port publishing. Mount sources read-only. With the PostgreSQL
+overlay ContextIndex connects as its own role `contextindex` (`CREATEDB`, no superuser), which `docker/postgres/initdb` creates when
+the volume is first initialized (keep the `docker/` folder next to the Compose files); the superuser `postgres` is only for database
+administration. Volumes created before that still use the superuser: [UPGRADING.md](UPGRADING.md#postgresql-in-docker-dedicated-application-role)
+shows how to switch. Verify an image before use:
 `cosign verify` / `gh attestation verify oci://…` ([RELEASING.md](RELEASING.md#artifacts-and-verification)).
 
 **Update** = set `CONTEXTINDEX_VERSION` to the new version, `docker compose … pull`, `docker compose … up -d` (the container is recreated,
@@ -57,7 +62,7 @@ process has no access to the Docker socket and updates are always performed by a
 
 ```bash
 docker compose up --build -d                                         # SQLite
-docker compose -f compose.yaml -f compose.postgres.yaml up --build -d  # PostgreSQL + pgvector (needs CONTEXTINDEX_DB_PASSWORD in .env)
+docker compose -f compose.yaml -f compose.postgres.yaml up --build -d  # PostgreSQL + pgvector (needs CONTEXTINDEX_DB_PASSWORD and CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env)
 docker compose logs contextindex                                     # shows the one-time setup token
 docker compose exec contextindex contextindex setup-admin admin      # alternative: create the administrator in the container
 ```
@@ -68,7 +73,10 @@ names set `AllowedHosts` explicitly. Git refuses repositories owned by a differe
 container with the owning UID (`user: "1000:1000"`) or, for trusted repositories only, set
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` (see CONFIGURATION.md → Git for the risk).
 The image runs as a non-root user, contains `git`, stores data in the `/data` volume and publishes port 8080 (mapped to
-`127.0.0.1:5184` by Compose). To download the embedding model inside the container use the UI or
+`127.0.0.1:5184` by Compose). Inside the container the server listens on all interfaces of the container (`http://+:8080`, required
+for port publishing); what the host exposes is decided by the port mapping: `docker run -p 8080:8080 …` publishes it on **every**
+interface of the host (and Docker's own firewall rules bypass host firewalls such as `ufw`), `docker run -p 127.0.0.1:8080:8080 …`
+only on the loopback interface, as the Compose files do. To download the embedding model inside the container use the UI or
 `docker compose exec contextindex contextindex models download` (another catalog model:
 `... models download qwen3-embedding-0.6b`; EmbeddingGemma additionally needs `--accept-license`, see
 [EMBEDDINGS.md](EMBEDDINGS.md)).

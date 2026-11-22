@@ -162,6 +162,44 @@ docker compose $F up -d
 
 List the project databases with `docker compose $F exec -T postgres psql -U contextindex -Atc "select datname from pg_database where datname like 'ci_%'"` and store the dumps safely.
 
+#### PostgreSQL in Docker: dedicated application role
+
+The Compose overlays (`compose.postgres.yaml`, `compose.release.postgres.yaml`) create a **dedicated application role** for
+ContextIndex: `docker/postgres/initdb/10-contextindex.sh` runs once, as the superuser `postgres`, when the PostgreSQL volume is
+empty. It creates the role `contextindex` (`LOGIN CREATEDB`, no superuser) with `CONTEXTINDEX_DB_PASSWORD`, the management database
+owned by it, and pgvector in `template1` and in the management database. The superuser gets its own password,
+`CONTEXTINDEX_DB_SUPERUSER_PASSWORD` (required in `.env`, never used by ContextIndex).
+
+Volumes created **before** this change keep working, but there ContextIndex still connects as the superuser `contextindex` (the
+image's bootstrap superuser: PostgreSQL cannot take its superuser right away, and init scripts never run on an existing volume).
+To switch such a volume to a separate application role, for example `contextindex_app`:
+
+```bash
+F="-f compose.release.yaml -f compose.release.postgres.yaml"     # from source: F="-f compose.yaml -f compose.postgres.yaml"
+docker compose $F stop contextindex
+# 1. Back up every database first (pg_dump as above).
+# 2. The application role (a new, different password) and pgvector in template1, as the existing superuser:
+docker compose $F exec -T -e APP_PASSWORD='<new application password>' postgres psql -U contextindex -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+\getenv app_password APP_PASSWORD
+CREATE ROLE contextindex_app LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD :'app_password';
+\connect template1
+CREATE EXTENSION IF NOT EXISTS vector;
+SQL
+# 3. Hand the management database and every project database (ci_*) to it, with everything ContextIndex created in them.
+#    With a runtime role in the saved PostgreSQL connection add: -v runtime_user=<runtime role>
+for db in $(docker compose $F exec -T postgres psql -U contextindex -d postgres -Atc "SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%'"); do
+  docker compose $F exec -T postgres psql -U contextindex -d "$db" -v ON_ERROR_STOP=1 -v new_owner=contextindex_app < docker/postgres/transfer-ownership.sql
+done
+```
+
+Then set in `.env`: `CONTEXTINDEX_DB_USER=contextindex_app`, `CONTEXTINDEX_DB_PASSWORD=<new application password>` and
+`CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (the superuser `contextindex` keeps its password; the
+variable is only read when a volume is initialized), and start again with `docker compose $F up -d`. Finally edit the saved PostgreSQL
+connection (*Administration → Database connections*): user `contextindex_app` with the new password, then *Re-test saved connection*;
+all checks pass, and the superuser warning is gone. Optionally change the superuser's password afterwards
+(`ALTER ROLE contextindex PASSWORD '…'`), since ContextIndex knew it until now. `docker/postgres/transfer-ownership.sql` can be run
+again safely; `DockerInitScriptTests` checks both scripts against PostgreSQL.
+
 ### Central deployments (several instances, orchestrators)
 
 - Run the migration **once**, as a separate step (`contextindex migrate --confirm-backup`, e.g. a Kubernetes Job or a CI deployment
