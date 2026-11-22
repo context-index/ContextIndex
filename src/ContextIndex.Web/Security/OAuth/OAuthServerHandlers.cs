@@ -36,3 +36,24 @@ public sealed class RegistrationEndpointMetadataHandler(ContextIndexOptions opti
         return ValueTask.CompletedTask;
     }
 }
+
+/// <summary>
+/// With <c>ContextIndex:PublicBaseUrl</c> every endpoint the discovery document publishes is under it, like the issuer: OpenIddict
+/// builds them from the request's base address, whose host any client can choose.
+/// </summary>
+public sealed class PublicEndpointMetadataHandler(ContextIndexOptions options) : IOpenIddictServerHandler<OpenIddictServerEvents.ApplyConfigurationResponseContext>
+{
+    public ValueTask HandleAsync(OpenIddictServerEvents.ApplyConfigurationResponseContext context)
+    {
+        if (string.IsNullOrWhiteSpace(options.PublicBaseUrl) || context.BaseUri is not { } requestBase || context.Response is not { } response)
+            return ValueTask.CompletedTask;
+        var publicBase = new Uri(options.PublicBaseUrl.TrimEnd('/') + "/");
+        foreach (var (name, value) in response.GetParameters().ToList())
+        {
+            if (name == OpenIddict.Abstractions.OpenIddictConstants.Metadata.Issuer) continue;
+            if ((string?)value is { } text && Uri.TryCreate(text, UriKind.Absolute, out var uri) && requestBase.IsBaseOf(uri))
+                response.SetParameter(name, new Uri(publicBase, requestBase.MakeRelativeUri(uri).ToString()).AbsoluteUri);
+        }
+        return ValueTask.CompletedTask;
+    }
+}

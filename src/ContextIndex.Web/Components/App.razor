@@ -27,7 +27,7 @@
     <link href="@Assets["ContextIndex.Web.styles.css"]" rel="stylesheet" />
     @* After the component styles: right-to-left overrides (Arabic). *@
     <link href="@Assets["css/rtl.css"]" rel="stylesheet" />
-    <ImportMap />
+    <ImportMap nonce="@ContextIndex.Web.Security.ContentSecurityPolicy.Nonce(HttpContext)" />
     <HeadOutlet @rendermode="PageRenderMode" />
 </head>
 <body>

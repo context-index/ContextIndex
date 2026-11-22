@@ -48,7 +48,7 @@ public sealed class WebhookManager(INotificationsDb db, INotificationSecretProte
         Uri? uri = null;
         if (request.Url is not null || webhook is null)
         {
-            var guard = WebhookTargetGuard.For(settings.Webhooks);
+            var guard = WebhookTargetGuard.For(settings.Webhooks, personal: ownerUserId is not null);
             if (guard.CheckUrl(request.Url, out uri) is { } invalid) errors["url"] = [invalid];
             else if (await guard.CheckTargetAsync(uri!, cancellationToken) is { } blocked) errors["url"] = [blocked];
         }

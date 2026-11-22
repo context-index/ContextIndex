@@ -52,7 +52,7 @@
     <div class="ci-form-grid" style="--ci-min:180px">
         <TextField Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" ReadOnly="ReadOnly" MaxLength="63" HelperText="@L["FolderNameHint"]"
                    Error="@Get("Name")" Required="true" Mono="true" Id="@FieldId("Name")" />
-        <Select TValue="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" ReadOnly="ReadOnly">
+        <Select TValue="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" ReadOnly="@(ReadOnly || LocationReadOnly)">
             <SelectOption Value="SourceKind.Documentation">@L["KindDocumentation"]</SelectOption>
             <SelectOption Value="SourceKind.Code">@L["KindCode"]</SelectOption>
             <SelectOption Value="SourceKind.Mixed">@L["KindMixed"]</SelectOption>
@@ -64,9 +64,9 @@
             <SelectOption Value="GitMode.RemoteMirror">@L["GitModeRemoteMirror"]</SelectOption>
             <SelectOption Value="GitMode.None">@L["GitModeNone"]</SelectOption>
         </Select>
-        <TextField Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" ReadOnly="ReadOnly" Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))"
+        <TextField Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" ReadOnly="@(ReadOnly || LocationReadOnly)" Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))"
                    Placeholder="main" MaxLength="200" Error="@Get("GitRef")" Mono="true" Id="@FieldId("GitRef")" />
-        <Select TValue="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" ReadOnly="ReadOnly" HelperText="@L["ScopeHint"]">
+        <Select TValue="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" ReadOnly="@(ReadOnly || LocationReadOnly)" HelperText="@L["ScopeHint"]">
             <SelectOption Value="KnowledgeScope.Local">@L["ScopeLocal"]</SelectOption>
             <SelectOption Value="KnowledgeScope.Approved">@L["ScopeApproved"]</SelectOption>
         </Select>
@@ -93,7 +93,7 @@
                     }
                 </div>
             }
-            <Checkbox @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Disabled="ReadOnly" />
+            <Checkbox @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Disabled="@(ReadOnly || LocationReadOnly)" />
         </div>
         <TextField Immediate="true" Value="@excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/"
                    HelperText="@L["ExcludePatternsHint"]" Error="@Get("ExcludePatterns")" Mono="true" Id="@FieldId("ExcludePatterns")" />

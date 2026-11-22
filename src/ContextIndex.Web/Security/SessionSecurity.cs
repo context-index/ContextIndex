@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Identity;
@@ -34,7 +35,7 @@ public static class SessionSecurity
             {
                 if (context.NewPrincipal?.Identity is ClaimsIdentity identity && context.CurrentPrincipal is { } current)
                 {
-                    foreach (var claim in current.Claims.Where(c => c.Type is ContextIndexClaims.AuthMethod or "groups"))
+                    foreach (var claim in current.Claims.Where(c => c.Type is ContextIndexClaims.AuthMethod or ContextIndexClaims.ExternalAuthenticatedAt or "groups"))
                         if (!identity.HasClaim(claim.Type, claim.Value)) identity.AddClaim(new Claim(claim.Type, claim.Value));
                 }
                 return Task.CompletedTask;
@@ -57,6 +58,34 @@ public static class SessionSecurity
                 o.AllowedHosts = [.. AccountEndpoints.LoopbackHostNames];
         });
 
+    /// <summary>
+    /// True when the session started with an external sign-in longer ago than <paramref name="lifetime"/> (an unreadable sign-in time counts as
+    /// expired). Sessions of local accounts carry no external sign-in time and never expire here.
+    /// </summary>
+    public static bool IsExpiredExternalSession(ClaimsPrincipal principal, TimeSpan lifetime, DateTimeOffset now)
+    {
+        var value = principal.FindFirstValue(ContextIndexClaims.ExternalAuthenticatedAt);
+        if (value is null) return false;
+        if (!long.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var seconds)) return true;
+        return now - DateTimeOffset.FromUnixTimeSeconds(seconds) >= lifetime;
+    }
+
+    /// <summary>
+    /// Cookie validation: an external session past its absolute lifetime is rejected (and its cookie removed) before the usual
+    /// security-stamp validation runs.
+    /// </summary>
+    public static async Task ValidateCookieAsync(Microsoft.AspNetCore.Authentication.Cookies.CookieValidatePrincipalContext context)
+    {
+        var options = context.HttpContext.RequestServices.GetRequiredService<ContextIndex.Infrastructure.Configuration.ContextIndexOptions>();
+        if (context.Principal is { } principal && IsExpiredExternalSession(principal, options.Oidc.EffectiveMaxSessionLifetime, DateTimeOffset.UtcNow))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            return;
+        }
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+    }
+
     /// <summary>True for browser sessions (cookie authentication). API keys and delegated tokens never pass interactive policies.</summary>
     public static bool IsCookieSession(ClaimsPrincipal user) =>
         user.Identity?.IsAuthenticated == true && user.FindFirstValue(ContextIndexClaims.AuthMethod) == "cookie";
@@ -64,7 +93,8 @@ public static class SessionSecurity
 
 /// <summary>
 /// Re-validates the circuit's user periodically: the account must still exist, be enabled and not locked out, its
-/// security stamp must match and its roles must equal the roles in the principal. Otherwise the circuit is signed out.
+/// security stamp must match, its roles must equal the roles in the principal and an external session must be within its absolute
+/// lifetime. Otherwise the circuit is signed out.
 /// </summary>
 public sealed class IdentityRevalidatingAuthenticationStateProvider(
     ILoggerFactory loggerFactory,
@@ -82,6 +112,8 @@ public sealed class IdentityRevalidatingAuthenticationStateProvider(
     {
         if (principal.Identity?.IsAuthenticated != true) return true;
         await using var scope = scopeFactory.CreateAsyncScope();
+        var lifetime = scope.ServiceProvider.GetRequiredService<ContextIndex.Infrastructure.Configuration.ContextIndexOptions>().Oidc.EffectiveMaxSessionLifetime;
+        if (SessionSecurity.IsExpiredExternalSession(principal, lifetime, DateTimeOffset.UtcNow)) return false;
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var user = await users.GetUserAsync(principal);
         if (user is null || !user.IsEnabled || user.LockoutEnd > DateTimeOffset.UtcNow) return false;

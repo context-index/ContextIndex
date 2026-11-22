@@ -20,6 +20,9 @@ public sealed class ModelLicenseNotAcceptedException(CatalogModel model)
 /// <summary>
 /// Downloads catalog models into the data directory with SHA-256 verification and atomic placement.
 /// This is the only component that contacts the network for models, and only when an administrator requests it.
+/// Redirects are followed here (at most 5): a hop to another host than the configured repository or mirror must be HTTPS on the default
+/// port, on the allowed download hosts (<c>ContextIndex:Chat:AllowedDownloadHosts</c>, default Hugging Face and its CDN) and resolve to
+/// public addresses only.
 /// After a successful download it publishes <see cref="ModelInstalled"/> (the server then queues embedding of pending chunks).
 /// </summary>
 public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ContextIndexOptions options,
@@ -77,7 +80,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             {
                 var url = ModelCatalog.DownloadUrl(model, file, options.Models.DownloadBaseUrl);
                 logger.LogInformation("Downloading {Url}", url);
-                using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                using var response = await GetFollowingCheckedRedirectsAsync(client, new Uri(url), cancellationToken);
                 response.EnsureSuccessStatusCode();
                 // Never write more than the catalog size (plus a small margin) before the checksum is verified.
                 var maxBytes = file.SizeBytes + Math.Max(64 * 1024, file.SizeBytes / 100);
@@ -124,6 +127,40 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         }
         if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
         if (notifications is not null) await notifications.DownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
+    }
+
+    private const int MaxRedirects = 5;
+
+    private async Task<HttpResponseMessage> GetFollowingCheckedRedirectsAsync(HttpClient client, Uri first, CancellationToken cancellationToken)
+    {
+        var current = first;
+        for (var hop = 0; hop <= MaxRedirects; hop++)
+        {
+            if (hop > 0) await EnsureRedirectAllowedAsync(current, first, cancellationToken);
+            var response = await client.GetAsync(current, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308)) return response;
+            var location = response.Headers.Location;
+            response.Dispose();
+            if (location is null) throw new InvalidDataException("A redirect without a target.");
+            current = location.IsAbsoluteUri ? location : new Uri(current, location);
+        }
+        throw new InvalidDataException("Too many redirects.");
+    }
+
+    /// <summary>The configured repository or mirror itself (same scheme, host and port), or an allowed public HTTPS download host.</summary>
+    internal async Task EnsureRedirectAllowedAsync(Uri target, Uri first, CancellationToken cancellationToken)
+    {
+        var host = target.IsAbsoluteUri ? target.Host : "?";
+        if (!target.IsAbsoluteUri || !string.IsNullOrEmpty(target.UserInfo)) throw new InvalidDataException($"Refusing to follow a redirect to {host}.");
+        if (string.Equals(target.Scheme, first.Scheme, StringComparison.OrdinalIgnoreCase) && string.Equals(target.Host, first.Host, StringComparison.OrdinalIgnoreCase)
+            && target.Port == first.Port)
+            return;
+        if (target.Scheme != Uri.UriSchemeHttps || !target.IsDefaultPort || !Chat.ChatModelDownloadService.HostAllowed(target.IdnHost, options.Chat.EffectiveDownloadHosts))
+            throw new InvalidDataException($"Refusing to follow a redirect to {host}: only HTTPS from {string.Join(", ", options.Chat.EffectiveDownloadHosts)} is allowed.");
+        var name = target.IdnHost.Trim('[', ']');
+        var addresses = System.Net.IPAddress.TryParse(name, out var literal) ? [literal] : await System.Net.Dns.GetHostAddressesAsync(name, cancellationToken);
+        if (addresses.Length == 0 || !addresses.All(ContextIndex.Core.Security.NetworkAddresses.IsPublic))
+            throw new InvalidDataException($"Refusing to follow a redirect to {host}: it does not resolve to public addresses only.");
     }
 
     /// <summary>

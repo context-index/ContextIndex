@@ -18,6 +18,13 @@ namespace ContextIndex.Web.Security;
 /// <summary>Cookie sign-in/out, first-run setup, external (OIDC) sign-in and UI culture selection.</summary>
 public static class AccountEndpoints
 {
+    private static readonly Lazy<string> DummyHash = new(() =>
+        new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16))));
+
+    /// <summary>Verifies the password against a random hash (the same work as a real sign-in attempt; the result is ignored).</summary>
+    internal static void DummyPasswordCheck(UserManager<ApplicationUser> users, string? password) =>
+        users.PasswordHasher.VerifyHashedPassword(new ApplicationUser(), DummyHash.Value, password ?? "");
+
     public static void MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
         var account = app.MapGroup("/account");
@@ -29,6 +36,8 @@ public static class AccountEndpoints
             var user = await users.FindByNameAsync(userName ?? "");
             if (user is null || !user.IsEnabled)
             {
+                // Spend the time of a password check, so the response time does not tell which user names exist.
+                DummyPasswordCheck(users, password);
                 await audit.WriteAsync(new AuditEvent { Actor = userName ?? "?", Action = "login.failed", Success = false, Details = "unknown or disabled user" });
                 return Results.Redirect("/account/login?error=invalid&returnUrl=" + Uri.EscapeDataString(target));
             }
@@ -58,10 +67,11 @@ public static class AccountEndpoints
         });
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, SetupToken token, SignInManager<ApplicationUser> signIn, SetupState state,
+            ContextIndexOptions options, SetupDatabaseResults results,
             [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
-            if (!IsLocalRequest(http) && !token.Matches(setupToken))
+            if (!SetupTokenNotRequired(http, options) && !token.Matches(setupToken))
                 return Results.Redirect("/account/setup?error=token");
             if (string.IsNullOrWhiteSpace(userName) || userName.Length > 64) return Results.Redirect("/account/setup?error=username");
             if (password != confirmPassword) return Results.Redirect("/account/setup?error=mismatch");
@@ -74,7 +84,9 @@ public static class AccountEndpoints
             }
             catch (ValidationException ex)
             {
-                return Results.Redirect("/account/setup?error=" + Uri.EscapeDataString(string.Join(" ", ex.Errors.SelectMany(e => e.Value))));
+                // The page shows known error codes only; the messages themselves stay on the server (no text from the URL is echoed).
+                var details = results.Add(new SetupDatabaseEntry { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() });
+                return Results.Redirect("/account/setup?error=validation&details=" + details);
             }
             catch (SetupCompletedException)
             {
@@ -120,6 +132,13 @@ public static class AccountEndpoints
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
     }
+
+    /// <summary>
+    /// The first-run setup token is only skipped in local mode for a direct loopback request (<see cref="IsLocalRequest"/>). In central
+    /// mode a reverse proxy on the same machine could relay remote clients without forwarding headers, so the token is always required.
+    /// </summary>
+    public static bool SetupTokenNotRequired(HttpContext http, ContextIndexOptions options) =>
+        options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http);
 
     /// <summary>
     /// True only for a direct request from this machine to a loopback host name: loopback client address, a loopback
@@ -207,6 +226,17 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
 
     private static string? Truncate(string? value) => value is { Length: > 500 } ? value[..500] : value;
 
+    /// <summary>The stored provider of an external account: the scheme and the issuer (<c>oidc|https://login.example.com</c>).</summary>
+    public static string ProviderKey(string issuer) => Scheme + "|" + issuer.Trim().TrimEnd('/');
+
+    /// <summary>The issuer of the validated ID token (the issuer of its subject claim, or its <c>iss</c> claim), else the configured authority.</summary>
+    private string IssuerOf(ClaimsPrincipal principal)
+    {
+        var subjectClaim = principal.FindFirst("sub") ?? principal.FindFirst(ClaimTypes.NameIdentifier);
+        if (subjectClaim is { Issuer: { Length: > 0 } issuer } && issuer != ClaimsIdentity.DefaultIssuer) return issuer;
+        return principal.FindFirstValue("iss") ?? options.Oidc.Authority ?? "";
+    }
+
     public async Task<bool> CompleteAsync(HttpContext http)
     {
         var result = await http.AuthenticateAsync(IdentityConstants.ExternalScheme);
@@ -218,7 +248,20 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
         var role = groups.Overlaps(options.Oidc.AdministratorGroups) ? Roles.Administrator
             : groups.Overlaps(options.Oidc.MaintainerGroups) ? Roles.Maintainer : Roles.Reader;
 
-        var user = await users.Users.FirstOrDefaultAsync(u => u.ExternalProvider == Scheme && u.ExternalSubject == subject);
+        // Accounts are keyed by issuer and subject: a subject is only unique per identity provider.
+        var issuer = IssuerOf(principal);
+        var provider = ProviderKey(issuer);
+        var user = await users.Users.FirstOrDefaultAsync(u => u.ExternalProvider == provider && u.ExternalSubject == subject);
+        if (user is null)
+        {
+            // Accounts linked before issuers were recorded ("oidc" + subject) are bound to the configured issuer on their first sign-in.
+            user = await users.Users.FirstOrDefaultAsync(u => u.ExternalProvider == Scheme && u.ExternalSubject == subject);
+            if (user is not null)
+            {
+                user.ExternalProvider = provider;
+                await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.external-issuer-bound", Details = Truncate(issuer) });
+            }
+        }
         if (user is null)
         {
             if (!options.Oidc.AutoProvisionUsers)
@@ -231,7 +274,7 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
             {
                 UserName = "ext-" + Guid.NewGuid().ToString("N")[..8] + "-" + new string(name.Where(char.IsLetterOrDigit).Take(32).ToArray()),
                 DisplayName = principal.FindFirstValue("name") ?? name, Email = principal.FindFirstValue("email"),
-                ExternalProvider = Scheme, ExternalSubject = subject,
+                ExternalProvider = provider, ExternalSubject = subject,
             };
             var created = await users.CreateAsync(user);
             if (!created.Succeeded)
@@ -257,6 +300,8 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
         await users.UpdateAsync(user);
         var claims = groups.Select(g => new Claim("groups", g)).ToList();
         claims.Add(new Claim(ContextIndexClaims.AuthMethod, "cookie"));
+        claims.Add(new Claim(ContextIndexClaims.ExternalAuthenticatedAt,
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)));
         await signIn.SignInWithClaimsAsync(user, isPersistent: false, claims);
         await http.SignOutAsync(IdentityConstants.ExternalScheme);
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.external-succeeded" });

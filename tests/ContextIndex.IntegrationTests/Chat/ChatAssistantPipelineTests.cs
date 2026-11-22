@@ -37,6 +37,9 @@ public sealed class AssistantFixture : IAsyncLifetime
         await File.WriteAllBytesAsync(Path.Combine(AdvancedCalculatorFolder, "logo.png"), [0x89, 0x50, 0x4E, 0x47, 0]);
         await File.WriteAllTextAsync(Path.Combine(AdvancedCalculatorFolder, ".env"), "DB_PASSWORD=very-secret-value-123\n");
         await File.WriteAllTextAsync(Path.Combine(AdvancedCalculatorFolder, "notes.unindexed"), "line one\nline two\n");
+        // Indexed types written after the index run: the disk fallback reads them (an index run would include them).
+        await File.WriteAllTextAsync(Path.Combine(AdvancedCalculatorFolder, "docs", "later.md"), "line one\nline two\n");
+        await File.WriteAllBytesAsync(Path.Combine(AdvancedCalculatorFolder, "docs", "blob.md"), [0x23, 0x20, 0, 0, 1]);
         await File.WriteAllTextAsync(Path.Combine(Factory.Root, "sources", "outside.txt"), "OUTSIDE-CANARY\n");
 
         await Factory.CreateIndexedProjectAsync("shop", new Dictionary<string, string>
@@ -167,11 +170,13 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
                 await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"../outside.txt"}"""),
                 await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":".env"}"""),
                 await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"appsettings.json"}"""),
-                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"notes.unindexed"}"""),
-                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"logo.png"}"""),
+                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"docs/later.md"}"""),
+                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"docs/blob.md"}"""),
                 await Run(ChatTools.FindEntities, """{"project":"advanced-calculator","kind":"classes"}"""),
                 await Run(ChatTools.FindFiles, """{"pattern":"*.cs"}"""),
                 await Run("delete_everything", "{}"),
+                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"notes.unindexed"}"""),
+                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"logo.png"}"""),
             };
         });
         Assert.Contains("not in this conversation's scope", outcome[0].Error, StringComparison.Ordinal);
@@ -189,6 +194,9 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
         Assert.Contains("ListingImage", outcome[6].Text, StringComparison.Ordinal);
         Assert.Contains("advanced-calculator (id: advanced-calculator): 3 indexed files match", outcome[7].Text, StringComparison.Ordinal);
         Assert.Contains("Unknown tool", outcome[8].Error, StringComparison.Ordinal);
+        // Types the folder does not index are not read from disk either.
+        Assert.Contains("excluded from indexing", outcome[9].Error, StringComparison.Ordinal);
+        Assert.Contains("excluded from indexing", outcome[10].Error, StringComparison.Ordinal);
         // The disk is read only: nothing was written into the source folder.
         Assert.False(File.Exists(Path.Combine(fixture.AdvancedCalculatorFolder, "delete_everything")));
     }

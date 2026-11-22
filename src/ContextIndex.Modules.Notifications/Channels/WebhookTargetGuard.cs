@@ -7,14 +7,16 @@ namespace ContextIndex.Modules.Notifications.Channels;
 /// <summary>
 /// SSRF protection of webhook targets (docs/NOTIFICATIONS.md#security). A URL must be absolute https (http only when an
 /// administrator allows it) without user info. Its host must resolve only to public addresses unless "allow internal webhook
-/// targets" is on; even then unspecified, multicast and broadcast addresses are refused. The check runs when a webhook is saved
+/// targets" is on - which applies to system webhooks only: personal webhooks of users never reach internal addresses. Even then
+/// unspecified, link-local (cloud metadata), multicast and broadcast addresses are refused. The check runs when a webhook is saved
 /// and again before every request, and the connection itself only reaches allowed addresses (DNS rebinding cannot bypass it).
 /// </summary>
 public sealed class WebhookTargetGuard(bool allowInternalTargets, bool allowHttp, Func<string, CancellationToken, Task<IPAddress[]>>? resolver = null)
 {
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> resolve = resolver ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct));
 
-    public static WebhookTargetGuard For(WebhookPolicySettings policy) => new(policy.AllowInternalTargets, policy.AllowHttp);
+    /// <param name="personal">A user's personal webhook (<c>OwnerUserId</c> set): internal targets are never allowed for it.</param>
+    public static WebhookTargetGuard For(WebhookPolicySettings policy, bool personal = false) => new(policy.AllowInternalTargets && !personal, policy.AllowHttp);
 
     /// <summary>True when a connection to the address is allowed by this policy.</summary>
     public bool IsAllowed(IPAddress address)

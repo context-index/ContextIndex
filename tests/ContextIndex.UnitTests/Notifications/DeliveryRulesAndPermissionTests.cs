@@ -18,11 +18,12 @@ public sealed class DeliveryRulesAndPermissionTests
     [InlineData("10.1.2.3")]
     [InlineData("172.16.0.1")]
     [InlineData("192.168.1.10")]
-    [InlineData("169.254.169.254")]
     [InlineData("100.64.0.1")]
     [InlineData("::1")]
-    [InlineData("fe80::1")]
     [InlineData("fd00::1")]
+    [InlineData("2002:a00:1::1")]
+    [InlineData("2001:0:4136:e378::1")]
+    [InlineData("192.88.99.1")]
     [InlineData("::ffff:127.0.0.1")]
     public void Internal_addresses_are_blocked_unless_allowed(string address)
     {
@@ -37,9 +38,23 @@ public sealed class DeliveryRulesAndPermissionTests
     [InlineData("255.255.255.255")]
     [InlineData("::")]
     [InlineData("ff02::1")]
-    public void Unspecified_multicast_and_broadcast_are_never_allowed(string address)
+    [InlineData("169.254.169.254")]
+    [InlineData("169.254.0.1")]
+    [InlineData("fe80::1")]
+    [InlineData("::ffff:169.254.169.254")]
+    public void Unspecified_link_local_multicast_and_broadcast_are_never_allowed(string address)
     {
         Assert.False(new WebhookTargetGuard(true, true).IsAllowed(IPAddress.Parse(address)));
+    }
+
+    [Fact]
+    public void Personal_webhooks_never_reach_internal_targets_even_when_internal_targets_are_allowed()
+    {
+        var policy = new WebhookPolicySettings { AllowInternalTargets = true };
+        Assert.True(WebhookTargetGuard.For(policy).IsAllowed(IPAddress.Parse("10.0.0.5")));
+        Assert.False(WebhookTargetGuard.For(policy, personal: true).IsAllowed(IPAddress.Parse("10.0.0.5")));
+        Assert.False(WebhookTargetGuard.For(policy, personal: true).IsAllowed(IPAddress.Loopback));
+        Assert.True(WebhookTargetGuard.For(policy, personal: true).IsAllowed(IPAddress.Parse("52.96.1.1")));
     }
 
     [Fact]

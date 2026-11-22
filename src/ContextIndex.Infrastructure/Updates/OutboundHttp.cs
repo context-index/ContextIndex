@@ -17,6 +17,13 @@ public static class OutboundHttp
     public static SocketsHttpHandler CreateHandler(Func<IPAddress, bool> isAllowed) =>
         NetworkAddresses.CreateGuardedHandler(isAllowed, TimeSpan.FromSeconds(15));
 
+    /// <summary>
+    /// A guarded handler that never uses an HTTP proxy, so the address guard checks the server actually connected to (chat web page
+    /// fetches: a proxy would hide the destination and could reach internal hosts on the caller's behalf).
+    /// </summary>
+    public static SocketsHttpHandler CreateDirectHandler(Func<IPAddress, bool> isAllowed) =>
+        NetworkAddresses.CreateGuardedHandler(isAllowed, TimeSpan.FromSeconds(15), useProxy: false);
+
     /// <summary>True for globally routable unicast addresses (not loopback, private, link-local, CGNAT, multicast, documentation, ...).</summary>
     public static bool IsPublic(IPAddress address) => NetworkAddresses.IsPublic(address);
 

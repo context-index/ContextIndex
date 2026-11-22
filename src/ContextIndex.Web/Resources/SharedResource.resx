@@ -1186,7 +1186,7 @@
   <data name="LeaveWithUnsavedChanges" xml:space="preserve"><value>You have unsaved changes. Leave this page and discard them?</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Leave without saving</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Stay on this page</value></data>
-  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Only administrators can change where and what is read (path, Git mode, remote URL, file extensions).</value></data>
+  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Only administrators can change where and what is read (path, Git mode, remote URL, Git ref, kind, file extensions, .gitignore) and the knowledge scope.</value></data>
   <data name="PluginRescan" xml:space="preserve"><value>Re-scan</value></data>
   <data name="PluginReindexAll" xml:space="preserve"><value>Re-index all projects</value></data>
   <data name="PluginEnableHowTo" xml:space="preserve"><value>Plugin loading is a deployment decision and cannot be switched on here: set ContextIndex:Plugins:Enabled to true in appsettings.json or in the environment and restart ContextIndex. Afterwards plugins can be approved on this page.</value></data>
@@ -1232,6 +1232,7 @@
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>The path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. Fix the link or register its target folder directly.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Network (UNC) paths are only accepted under an explicitly allowed UNC root. Allowed roots: {2}. To allow this share, an administrator adds it to ContextIndex:AllowedSourceRoots, e.g. {4}, and restarts the server.</value></data>
   <data name="SourcePathDataDirectory" xml:space="preserve"><value>The folder overlaps the ContextIndex data directory ({3}), which holds the keys, the database and the Git mirrors. The data directory, its parent folders and its subfolders are never indexed; choose a folder outside it.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>The folder overlaps a protected location of the ContextIndex installation ({3}: the program, its database, backups or certificates), which is never indexed; choose a folder outside it.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>The folder is not inside an allowed source root of this server. Allowed roots: {2}. To allow it, an administrator adds a root to ContextIndex:AllowedSourceRoots, e.g. {4}, and restarts the server.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>The folder is a symbolic link or junction that resolves to {1}, which is outside the allowed source roots ({2}). Register a folder inside a root, or have an administrator add the link target to ContextIndex:AllowedSourceRoots, e.g. {4}, and restart the server.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured. An administrator must add one, e.g. {4}, and restart the server.</value></data>
@@ -1288,7 +1289,7 @@
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Only administrators can delete projects.</value></data>
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>You cannot manage project '{0}'.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Project '{0}' was not found.</value></data>
-  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Only administrators can add folders or change folder paths, Git modes, remote URLs, Git refs, kinds, file extensions, .gitignore handling or knowledge scopes.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Unknown project or no permission to link it: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Folders {0} are different worktrees or branches ({1}) of the same Git repository, and this server blocks mixing them in one project (setting 'Worktree mixing'). Put each worktree/branch into its own project, index the other branch as a committed snapshot (Git mode 'Ref' with the branch name), or disable one of the folders.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Unknown role.</value></data>
@@ -1298,6 +1299,7 @@
   <data name="Svc_UserCannotDeleteSelf" xml:space="preserve"><value>You cannot delete your own account.</value></data>
   <data name="Svc_UserLastAdministrator" xml:space="preserve"><value>At least one administrator is required.</value></data>
   <data name="Svc_PasswordChangeSignIn" xml:space="preserve"><value>Sign in to change your password.</value></data>
+  <data name="Svc_PasswordChangeThrottled" xml:space="preserve"><value>Too many wrong current passwords. Try again in 15 minutes.</value></data>
   <data name="Svc_PermissionUseRevoke" xml:space="preserve"><value>Use revoke to remove access.</value></data>
   <data name="Svc_PermissionPrincipalRequired" xml:space="preserve"><value>A principal is required.</value></data>
   <data name="Svc_PermissionUnknownUser" xml:space="preserve"><value>Unknown user.</value></data>

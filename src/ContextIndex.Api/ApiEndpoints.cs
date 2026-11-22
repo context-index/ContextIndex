@@ -231,7 +231,7 @@ public static class ApiEndpoints
 
         var runs = api.MapGroup("/manage/runs").WithTags("Indexing");
         runs.MapGet("", async (HttpContext http, IndexStatusService status, string? projectId, int? limit) =>
-            Results.Ok(await status.GetRunsAsync(await http.GetAccessScopeAsync(), projectId, limit ?? 50, http.RequestAborted)))
+            Results.Ok(await status.GetRunsAsync(await http.GetAccessScopeAsync(), projectId, limit ?? 50, http.RequestAborted, manageableOnly: true)))
             .WithSummary("Recent indexing runs of the projects the caller can manage.").Produces<IReadOnlyList<IndexRunSummary>>();
         runs.MapPost("/{runId:guid}/cancel", async (HttpContext http, IIndexingCoordinator coordinator, ContextIndex.Modules.Indexing.IIndexingDb runsDb, Guid runId) =>
             {
@@ -242,9 +242,10 @@ public static class ApiEndpoints
             }).WithSummary("Cancel a queued or running indexing run.").Produces(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
         runs.MapGet("/diagnostics", async (HttpContext http, IndexStatusService status, string? projectId, Guid? runId, string? severity, int? offset, int? limit) =>
             {
-                var (items, total) = await status.GetDiagnosticsAsync(await http.GetAccessScopeAsync(), projectId, runId, severity, offset ?? 0, limit ?? 100, http.RequestAborted);
+                var (items, total) = await status.GetDiagnosticsAsync(await http.GetAccessScopeAsync(), projectId, runId, severity, offset ?? 0, limit ?? 100,
+                    http.RequestAborted, manageableOnly: true);
                 return Results.Ok(new DiagnosticsResponse(total, items));
-            }).WithSummary("Indexing diagnostics (per file and stage), filterable by project, run and severity.").Produces<DiagnosticsResponse>();
+            }).WithSummary("Indexing diagnostics (per file and stage) of the projects the caller can manage, filterable by project, run and severity.").Produces<DiagnosticsResponse>();
 
         var keys = api.MapGroup("/account/api-keys").WithTags("API keys");
         keys.MapGet("", async (HttpContext http, ApiKeyService service, bool? all) =>
@@ -371,7 +372,13 @@ public static class ApiEndpoints
             Results.Ok(await statistics.GetAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted)))
             .WithSummary("Index and usage statistics for the caller's projects.").Produces<DashboardStatistics>();
         reports.MapGet("/summary.html", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
-            Results.Content(await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "text/html; charset=utf-8"))
+            {
+                var html = await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted);
+                // Served from the application's origin with project content: the sandbox keeps the report inert (no scripts, no
+                // same-origin access), like the diagnostics report.
+                http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+                return Results.Content(html, "text/html; charset=utf-8");
+            })
             .WithSummary("Summary report as HTML.").Produces<string>(StatusCodes.Status200OK, "text/html");
         reports.MapGet("/summary.pdf", async (HttpContext http, ReportService reportsService, string? projectId, int? days) =>
             Results.File(await reportsService.BuildPdfAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted), "application/pdf",

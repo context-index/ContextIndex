@@ -40,6 +40,13 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
         foreach (var directive in new[] { "default-src 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'" })
             Assert.Contains(directive, csp, StringComparison.Ordinal);
         Assert.DoesNotContain("unsafe-eval", csp, StringComparison.Ordinal);
+        // Scripts: this origin and the response's nonce only; connections: this origin and its own WebSocket (no ws:/wss: wildcard).
+        var scripts = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("script-src ", StringComparison.Ordinal));
+        Assert.DoesNotContain("unsafe-inline", scripts, StringComparison.Ordinal);
+        Assert.Matches("^script-src 'self' 'nonce-[0-9a-f]{32}'$", scripts);
+        var connect = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("connect-src ", StringComparison.Ordinal));
+        Assert.DoesNotContain(" ws: ", connect + " ", StringComparison.Ordinal);
+        Assert.DoesNotContain(" wss: ", connect + " ", StringComparison.Ordinal);
         Assert.Equal("DENY", Header(response, "X-Frame-Options"));
         Assert.Equal("nosniff", Header(response, "X-Content-Type-Options"));
         Assert.Equal("no-referrer", Header(response, "Referrer-Policy"));
@@ -73,6 +80,39 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
             ? await client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string> { ["grant_type"] = "authorization_code" }))
             : await client.GetAsync(path);
         Assert.Contains("no-store", Header(response, "Cache-Control"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Inline_scripts_of_the_application_carry_the_nonce_of_their_response()
+    {
+        var client = await fixture.LoginAsync(fixture.ReaderName, WebTestFactory.UserPassword);
+        foreach (var path in new[] { "/", "/api/docs/" })
+        {
+            var first = await client.GetAsync(path);
+            // The API reference answers /api/docs with a redirect to its canonical address.
+            if (first.StatusCode == HttpStatusCode.Redirect) first = await client.GetAsync(first.Headers.Location!.OriginalString);
+            Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+            var nonce = System.Text.RegularExpressions.Regex.Match(Header(first, "Content-Security-Policy"), "'nonce-([^']+)'").Groups[1].Value;
+            Assert.NotEmpty(nonce);
+            var html = await first.Content.ReadAsStringAsync();
+            var inline = System.Text.RegularExpressions.Regex.Matches(html, "<script(?![^>]*\\ssrc=)[^>]*>").Select(m => m.Value).ToList();
+            Assert.NotEmpty(inline);
+            Assert.All(inline, tag => Assert.Contains($"nonce=\"{nonce}\"", tag, StringComparison.Ordinal));
+            // A fresh nonce for every response.
+            Assert.DoesNotContain(nonce, Header(await client.GetAsync(first.RequestMessage!.RequestUri!.PathAndQuery), "Content-Security-Policy"), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task The_html_report_is_served_in_a_sandbox()
+    {
+        var client = await fixture.LoginAsync(fixture.ReaderName, WebTestFactory.UserPassword);
+        var response = await client.GetAsync("/api/v1/reports/summary.html");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var csp = Header(response, "Content-Security-Policy");
+        Assert.Contains("sandbox", csp, StringComparison.Ordinal);
+        Assert.Contains("default-src 'none'", csp, StringComparison.Ordinal);
+        Assert.DoesNotContain("script-src", csp, StringComparison.Ordinal);
     }
 
     [Fact]

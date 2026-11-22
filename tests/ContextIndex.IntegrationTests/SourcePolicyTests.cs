@@ -32,6 +32,55 @@ public sealed class SourcePolicyTests
     }
 
     [Fact]
+    public void Other_installation_locations_are_denied_and_the_program_directory_only_with_its_subfolders()
+    {
+        var backups = NewTempDirectory("backups");
+        var certificates = NewTempDirectory("certs");
+        var certificate = Path.Combine(certificates, "keyring.pfx");
+        var program = NewTempDirectory("program");
+        Directory.CreateDirectory(Path.Combine(program, "wwwroot"));
+        var policy = new SourcePathPolicy(new SourcePathPolicyOptions { ProtectedPaths = [backups, certificate], ProtectedSubtrees = [program] });
+        Assert.Equal(SourcePathViolationReason.InstallationDirectory, policy.Check(backups)?.Reason);
+        Assert.Equal(SourcePathViolationReason.InstallationDirectory, policy.Check(Path.GetDirectoryName(backups))?.Reason);
+        Assert.Equal(SourcePathViolationReason.InstallationDirectory, policy.Check(certificates)?.Reason);
+        Assert.Equal(SourcePathViolationReason.InstallationDirectory, policy.Check(program)?.Reason);
+        Assert.Equal(SourcePathViolationReason.InstallationDirectory, policy.Check(Path.Combine(program, "wwwroot"))?.Reason);
+        // The parent of the program directory (a checkout the server runs from) stays indexable.
+        Assert.Null(policy.Check(Path.GetDirectoryName(program)));
+    }
+
+    [Fact]
+    public void Windows_paths_with_streams_wildcards_short_names_or_other_casing_cannot_reach_denied_paths()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows path syntax.");
+        var data = NewTempDirectory("ContextIndexDataDirectory");
+        var policy = new SourcePathPolicy(new SourcePathPolicyOptions { DeniedPaths = [data] });
+        var sources = NewTempDirectory("sources");
+        Assert.Null(policy.Check(sources));
+        Assert.Equal(SourcePathViolationReason.InvalidCharacters, policy.Check(sources + "::$INDEX_ALLOCATION")?.Reason);
+        Assert.Equal(SourcePathViolationReason.InvalidCharacters, policy.Check(sources + ":stream")?.Reason);
+        Assert.Equal(SourcePathViolationReason.InvalidCharacters, policy.Check(Path.Combine(sources, "*"))?.Reason);
+        Assert.Equal(SourcePathViolationReason.DataDirectory, policy.Check(data.ToUpperInvariant())?.Reason);
+        var shortName = ShortName(data);
+        Assert.SkipWhen(shortName is null || !shortName.Contains('~', StringComparison.Ordinal), "8.3 names are disabled on this volume.");
+        Assert.Equal(SourcePathViolationReason.DataDirectory, policy.Check(shortName)?.Reason);
+        Assert.Equal(SourcePathViolationReason.DataDirectory, policy.Check(Path.Combine(shortName!, "keys"))?.Reason);
+    }
+
+    /// <summary>The 8.3 form of an existing path (cmd's %~s), null when it cannot be determined.</summary>
+    private static string? ShortName(string path)
+    {
+        using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/d /c for %I in (\"{path}\") do @echo %~sI")
+        {
+            RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true,
+        });
+        if (process is null) return null;
+        var output = process.StandardOutput.ReadToEnd().Trim();
+        process.WaitForExit(10_000);
+        return output.Length > 0 && Directory.Exists(output) ? output : null;
+    }
+
+    [Fact]
     public void Unc_device_and_relative_paths_are_rejected_and_environment_variables_are_not_expanded()
     {
         var policy = new SourcePathPolicy(new SourcePathPolicyOptions());

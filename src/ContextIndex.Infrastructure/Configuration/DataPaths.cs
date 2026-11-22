@@ -2,7 +2,11 @@ using ContextIndex.Core.Settings;
 
 namespace ContextIndex.Infrastructure.Configuration;
 
-/// <summary>Resolves and creates application-owned directories.</summary>
+/// <summary>
+/// Resolves and creates application-owned directories. Outside Windows the data directory and the key ring directory are owner-only
+/// (mode 0700, as the installation backups): they hold the database, the Data Protection key ring (stored unencrypted on Linux and macOS
+/// without a certificate) and the OAuth signing keys, which the process umask would otherwise leave readable for other local users.
+/// </summary>
 public sealed class DataPaths : IDataPaths
 {
     public DataPaths(string? configuredDirectory)
@@ -17,6 +21,23 @@ public sealed class DataPaths : IDataPaths
         ReportsDirectory = Path.Combine(DataDirectory, "reports");
         foreach (var dir in new[] { DataDirectory, ModelsDirectory, GitMirrorsDirectory, PluginsDirectory, KeysDirectory })
             Directory.CreateDirectory(dir);
+        RestrictToOwner(DataDirectory);
+        RestrictToOwner(KeysDirectory);
+    }
+
+    /// <summary>Owner-only access (rwx------) outside Windows; a directory the process cannot change (not its owner) is left as it is.</summary>
+    internal static void RestrictToOwner(string directory)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        try
+        {
+            const UnixFileMode ownerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+            if (File.GetUnixFileMode(directory) != ownerOnly) File.SetUnixFileMode(directory, ownerOnly);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Not the owner (for example a mounted volume): the operator's permissions apply.
+        }
     }
 
     public string DataDirectory { get; }

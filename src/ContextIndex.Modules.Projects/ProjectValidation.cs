@@ -108,9 +108,28 @@ public static partial class ProjectValidation
         return errors;
     }
 
-    public static bool IsSafeRef(string gitRef) =>
-        gitRef.Length <= 200 && !gitRef.StartsWith('-') && !gitRef.Contains("..", StringComparison.Ordinal)
-        && gitRef.All(c => char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '_' or '.' or '^' or '~' or '@');
+    /// <summary>
+    /// A branch, tag, remote-tracking branch, commit (optionally with <c>^</c>/<c>~</c> suffixes) or <c>HEAD</c>. Refused: option-like and
+    /// range syntax, and refs that are not committed branch or tag history - the stash (uncommitted local changes), notes, bisect, replace and
+    /// rewrite refs, per-worktree refs and the special <c>*_HEAD</c> files (FETCH_HEAD, MERGE_HEAD, ...).
+    /// </summary>
+    public static bool IsSafeRef(string gitRef)
+    {
+        if (gitRef.Length > 200 || gitRef.StartsWith('-') || gitRef.Contains("..", StringComparison.Ordinal)
+            || !gitRef.All(c => char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '_' or '.' or '^' or '~' or '@'))
+            return false;
+        var end = gitRef.IndexOfAny(['^', '~']);
+        var name = (end < 0 ? gitRef : gitRef[..end]).Trim('/');
+        if (name.Length == 0) return false;
+        if (name.StartsWith("refs/", StringComparison.OrdinalIgnoreCase))
+            return BranchAndTagNamespaces.Any(n => name.StartsWith(n, StringComparison.OrdinalIgnoreCase) && name.Length > n.Length);
+        if (name.Equals("stash", StringComparison.OrdinalIgnoreCase) || name.EndsWith("_HEAD", StringComparison.OrdinalIgnoreCase)) return false;
+        // Git resolves "x" as refs/x before refs/heads/x: names in the special namespaces would reach those refs.
+        return !SpecialNamespaces.Any(n => name.StartsWith(n, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static readonly string[] BranchAndTagNamespaces = ["refs/heads/", "refs/tags/", "refs/remotes/"];
+    private static readonly string[] SpecialNamespaces = ["stash/", "notes/", "bisect/", "replace/", "original/", "rewritten/", "worktree/", "prefetch/"];
 
     /// <summary>
     /// Remote mirrors accept https:// and ssh:// URLs and scp-style <c>user@host:path</c>. Local paths, file://, git://,
