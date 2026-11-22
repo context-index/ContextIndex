@@ -22,7 +22,58 @@ public sealed class AuthenticationSecurityTests : IClassFixture<AuthenticationSe
 
     public sealed class Fixture : WebTestFactory, IAsyncLifetime
     {
+        public CountingPasswordHasher Hasher { get; } = new();
+
         public async ValueTask InitializeAsync() => await EnsureAdminAsync();
+
+        protected override void ConfigureTestServices(IServiceCollection services)
+        {
+            base.ConfigureTestServices(services);
+            services.AddSingleton<IPasswordHasher<ApplicationUser>>(Hasher);
+        }
+    }
+
+    /// <summary>The default hasher, counting password verifications.</summary>
+    public sealed class CountingPasswordHasher : IPasswordHasher<ApplicationUser>
+    {
+        private readonly PasswordHasher<ApplicationUser> inner = new();
+        private int verifications;
+        public int Verifications => Volatile.Read(ref verifications);
+        public string HashPassword(ApplicationUser user, string password) => inner.HashPassword(user, password);
+
+        public PasswordVerificationResult VerifyHashedPassword(ApplicationUser user, string hashedPassword, string providedPassword)
+        {
+            Interlocked.Increment(ref verifications);
+            return inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+        }
+    }
+
+    [Fact]
+    public async Task Unknown_user_names_cost_a_password_check_like_existing_ones()
+    {
+        var before = fixture.Hasher.Verifications;
+        var response = await WebTestFactory.PostLoginAsync(fixture.CreateClientFrom("203.0.113.31"), "nobody-" + Guid.NewGuid().ToString("N")[..8], WrongPassword);
+        Assert.Contains("error=invalid", Location(response), StringComparison.Ordinal);
+        Assert.True(fixture.Hasher.Verifications > before, "no password check for an unknown user name");
+    }
+
+    [Fact]
+    public async Task Wrong_current_passwords_of_password_changes_are_limited_per_account()
+    {
+        var (id, name) = await NewUserAsync();
+        var self = new AccessScope { IsAuthenticated = true, UserId = id, DisplayName = name };
+        using var scope = fixture.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserService>();
+        for (var i = 0; i < 5; i++)
+        {
+            var wrong = await Assert.ThrowsAsync<ValidationException>(() => users.ChangeOwnPasswordAsync(self, WrongPassword, "Another-password-44", CancellationToken.None));
+            Assert.True(wrong.Errors.ContainsKey("currentPassword"));
+        }
+        // Even the right current password is refused until the window has passed.
+        var throttled = await Assert.ThrowsAsync<ValidationException>(() =>
+            users.ChangeOwnPasswordAsync(self, WebTestFactory.UserPassword, "Another-password-44", CancellationToken.None));
+        Assert.Equal(ContextIndex.Core.Text.ServiceMessages.PasswordChangeThrottled, Assert.Single(throttled.Errors["currentPassword"]));
+        Assert.Contains("user.password-change-failed", await AuditActionsAsync(id));
     }
 
     private async Task<(string Id, string Name)> NewUserAsync()

@@ -6,6 +6,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Identity;
 using ContextIndex.TestIdentityProvider;
+using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
@@ -27,6 +28,9 @@ public sealed class OidcWebFactory : OAuthWebFactory
         var options = new TestIdpOptions { RedirectUris = ["https://localhost/signin-oidc"] };
         options.Users.Add(new TestIdpUser("erin", "erin", "sub-erin", "Erin New", "erin@example.test", []));
         options.Users.Add(new TestIdpUser("frank", "frank", "sub-frank", "Frank Disabled", "frank@example.test", []));
+        options.Users.Add(new TestIdpUser("gina", "gina", "sub-gina", "Gina Legacy", "gina@example.test", []));
+        options.Users.Add(new TestIdpUser("hank", "hank", "sub-hank", "Hank Other Issuer", "hank@example.test", []));
+        options.Users.Add(new TestIdpUser("ivan", "ivan", "sub-ivan", "Ivan Session", "ivan@example.test", []));
         // Same user name as the local administrator: must never be linked to that account.
         options.Users.Add(new TestIdpUser("admin", "admin", "sub-impostor", "Impostor", "admin@example.test", []));
         Idp = await TestIdentityProvider.TestIdentityProvider.StartAsync(options);
@@ -100,7 +104,63 @@ public sealed partial class ExternalOidcSignInTests(OidcWebFactory factory) : IC
     {
         using var scope = factory.Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().Users.AsNoTracking()
-            .SingleOrDefaultAsync(u => u.ExternalProvider == "oidc" && u.ExternalSubject == subject);
+            .SingleOrDefaultAsync(u => u.ExternalProvider == ExternalLogin.ProviderKey(factory.Idp.Issuer) && u.ExternalSubject == subject);
+    }
+
+    private async Task<ApplicationUser> CreateLinkedUserAsync(string userName, string provider, string subject)
+    {
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = new ApplicationUser { UserName = userName, DisplayName = userName, ExternalProvider = provider, ExternalSubject = subject };
+        Assert.True((await users.CreateAsync(user)).Succeeded);
+        Assert.True((await users.AddToRoleAsync(user, Roles.Reader)).Succeeded);
+        return user;
+    }
+
+    [Fact]
+    public async Task Accounts_linked_before_issuers_were_recorded_are_bound_to_the_configured_issuer_on_their_next_sign_in()
+    {
+        var legacy = await CreateLinkedUserAsync("legacy-gina", "oidc", "sub-gina");
+        using var browser = factory.NewBrowser("https://localhost");
+        Assert.Equal("/projects", await SignInAsync(browser, "gina"));
+        var bound = await ExternalUserAsync("sub-gina");
+        Assert.NotNull(bound);
+        Assert.Equal(legacy.Id, bound.Id);
+        using var scope = factory.Services.CreateScope();
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().Users.CountAsync(u => u.ExternalSubject == "sub-gina"));
+    }
+
+    [Fact]
+    public async Task The_same_subject_from_another_issuer_is_a_different_account()
+    {
+        var other = await CreateLinkedUserAsync("other-hank", ExternalLogin.ProviderKey("https://other-idp.example"), "sub-hank");
+        using var browser = factory.NewBrowser("https://localhost");
+        await SignInAsync(browser, "hank");
+        var provisioned = await ExternalUserAsync("sub-hank");
+        Assert.NotNull(provisioned);
+        Assert.NotEqual(other.Id, provisioned.Id);
+    }
+
+    [Fact]
+    public async Task External_sessions_end_after_their_absolute_lifetime_even_while_in_use()
+    {
+        var options = factory.Services.GetRequiredService<ContextIndexOptions>();
+        var original = options.Oidc.MaxSessionLifetime;
+        options.Oidc.MaxSessionLifetime = TimeSpan.FromSeconds(3);
+        try
+        {
+            using var browser = factory.NewBrowser("https://localhost");
+            await SignInAsync(browser, "ivan");
+            Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/v1/projects")).StatusCode);
+            await Task.Delay(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/v1/projects")).StatusCode);
+            // Local accounts are not affected by the external session lifetime.
+            Assert.False(SessionSecurity.IsExpiredExternalSession(new System.Security.Claims.ClaimsPrincipal(), TimeSpan.Zero, DateTimeOffset.UtcNow));
+        }
+        finally
+        {
+            options.Oidc.MaxSessionLifetime = original;
+        }
     }
 
     private async Task<IList<string>> RolesAsync(ApplicationUser user)

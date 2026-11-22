@@ -19,6 +19,8 @@ public static class ContextIndexClaims
     public const string ProjectScope = "contextindex:project";
     public const string Channel = "contextindex:channel";
     public const string AuthMethod = "contextindex:auth_method";
+    /// <summary>When an external (OIDC) sign-in happened (Unix seconds): the session ends after the configured absolute lifetime.</summary>
+    public const string ExternalAuthenticatedAt = "contextindex:external_auth_at";
 }
 
 public enum AccessLevel { None = 0, Read = 1, Manage = 2 }
