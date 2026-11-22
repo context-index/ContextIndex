@@ -10,7 +10,7 @@ ContextIndex Core is distributed under the custom **ContextIndex Source Availabl
 
 A designated, independently recorded electronic acceptance workflow must display the exact agreement version and capture affirmative agreement. If you have already validly accepted that unchanged version, you normally need not sign it again for each Pull Request, but every PR must pass the contribution-agreement check. A changed version may require renewed acceptance.
 
-The agreement and its acceptance tool are still **drafts and not active** until reviewed and configured. **Do not merge externally authored contributions under this process until both are approved and operational.**
+**Until the electronic acceptance workflow is enabled, externally authored contributions are not incorporated.**
 
 ## Who has the rights to contribute?
 
@@ -39,7 +39,7 @@ A PR is a proposal, **not** an Accepted Contribution. If the required agreement 
 
 Submitting a contribution does not grant authorization to develop, create, distribute, or sell ContextIndex plugins where CISAL restricts that conduct. Such work may require separate written authorization, subject to applicable law.
 
-*Legal-review draft, version 0.2. The project license, this policy, the CCA, and the electronic consent workflow must be legally and operationally reviewed before they are enforced.*
+*Contributor Copyright Assignment Agreement version 1.0, CISAL 1.0.*
 
 ---
 

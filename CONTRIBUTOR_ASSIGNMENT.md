@@ -1,7 +1,6 @@
 # ContextIndex Contributor Copyright Assignment Agreement (CCA)
 
-**Version:** 0.2 — legal-review draft (22 November 2026)  
-**Status:** Draft only. Not approved for contributor acceptance or deployment. Obtain qualified Swiss legal review before use.  
+**Version:** 1.0 (22 November 2026)  
 **Project:** ContextIndex  
 **Assignee:** Husam Ebish, Switzerland  
 **Related project license:** ContextIndex Source Available License (CISAL) 1.0, where applicable. This Agreement is separate from CISAL.

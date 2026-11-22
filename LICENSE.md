@@ -1,6 +1,6 @@
 # ContextIndex Source Available License (CISAL) 1.0
 
-**Version:** 1.0 · **Date:** 22 November 2026 · **Status:** draft pending review by Swiss legal counsel  
+**Version:** 1.0 · **Date:** 22 November 2026  
 **Project:** ContextIndex  
 **Copyright notice:** Copyright © 2026 Husam Ebish. All rights reserved except as expressly licensed under CISAL 1.0.  
 **License steward:** Husam Ebish, Switzerland  
