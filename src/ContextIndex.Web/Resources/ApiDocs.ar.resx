@@ -315,7 +315,7 @@
   <data name="Index_changed_files_2fb8b3d6" xml:space="preserve"><value>فهرسة الملفات المتغيرة</value></data>
   <data name="Index_changed_files_only_2fa3e414" xml:space="preserve"><value>فهرسة الملفات المتغيرة فقط</value></data>
   <data name="Indexing_cc24d96e" xml:space="preserve"><value>الفهرسة</value></data>
-  <data name="Indexing_diagnostics_per_file_2c336d8b" xml:space="preserve"><value>تشخيص الفهرسة (لكل ملف ومرحلة)، قابل للتصفية حسب المشروع والتشغيل والخطورة.</value></data>
+  <data name="Indexing_diagnostics_per_file_e9fda7a9" xml:space="preserve"><value>تشخيص الفهرسة (لكل ملف ومرحلة) للمشاريع التي يمكن للمستدعي إدارتها، قابل للتصفية حسب المشروع والتشغيل والخطورة.</value></data>
   <data name="Indexing_run_id_5344313a" xml:space="preserve"><value>معرّف تشغيل الفهرسة.</value></data>
   <data name="Indexing_runs_of_readable_e42f63de" xml:space="preserve"><value>تشغيلات الفهرسة للمشاريع القابلة للقراءة مع توقيتات المراحل، قابلة للتصفية حسب المشروع والحالة والمشغّل ونطاق التاريخ والملف.</value></data>
   <data name="Indexing_statistics_and_performance_8b00704c" xml:space="preserve"><value>إحصاءات الفهرسة وأداؤها لكل مشروع.</value></data>
@@ -366,6 +366,7 @@
   <data name="Look_for_the_code_1fd05965" xml:space="preserve"><value>البحث الآن عن الرمز بين الرسائل الأخيرة للبوت (يجري ذلك أيضًا في الخلفية كل 10 ثوانٍ).</value></data>
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>تحليلات MCP: استدعاءات الأدوات حسب الأداة ووسيلة النقل (HTTP/stdio) والعميل والمستخدم والمشروع؛ وإخفاقات المصادقة على نقطة النهاية والجلسات النشطة.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>MCP فقط</value></data>
+  <data name="Management_database_5bebcfbb" xml:space="preserve"><value>قاعدة بيانات الإدارة</value></data>
   <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>وسم المحادثة بأنها مقروءة: لم تعد إجابتها الأخيرة غير مقروءة (وتتحدّث قائمة المحادثات وشارة المحادثة تبعًا لذلك).</value></data>
   <data name="Markdown_documentation_5fb87b86" xml:space="preserve"><value>توثيق Markdown</value></data>
   <data name="Markdown_documents_66343d4a" xml:space="preserve"><value>مستندات Markdown</value></data>
@@ -480,7 +481,9 @@
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>قاعدة بيانات PostgreSQL</value></data>
   <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: لكل خادم مجمّعات هذه العملية (قاعدة بيانات الإدارة، وجداول المعرفة المشتركة، وقواعد بيانات المشاريع، ومالك المخطط) مع Max/Min Pool Size، والمهل، والتعدد (multiplexing)، والاتصالات المستخدمة والخاملة (إحصاءات مجمّعات Npgsql)، وmax_connections وsuperuser_reserved_connections وreserved_connections، وجلسات قواعد بيانات ContextIndex حسب التطبيق والحالة (pg_stat_activity). يقارن budgets أسوأ حالة (أحجام المجمّعات x العمليات) بالاتصالات المتاحة؛ ويعني canExceed=true أن اتصالات الخادم قد تنفد. SQLite: ملف قاعدة بيانات الإدارة، ووضع دفتر اليومية (journal mode)، ومهلة الانشغال (busy timeout).</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>خادم PostgreSQL مع pgvector.</value></data>
+  <data name="PostgreSQL_through_the_saved_bc3b5c4e" xml:space="preserve"><value>PostgreSQL عبر الاتصال المحفوظ</value></data>
   <data name="PostgreSQL_with_TLS_and_7dcbef7a" xml:space="preserve"><value>PostgreSQL مع TLS ودور وقت تشغيل منفصل</value></data>
+  <data name="PostgreSQL_with_a_connection_20fda2ac" xml:space="preserve"><value>PostgreSQL بسلسلة اتصال</value></data>
   <data name="Preview_a_change_of_e74ff5fb" xml:space="preserve"><value>معاينة تغيير نموذج التضمين للمشاريع: المشاريع المتأثرة، والمقاطع المراد إعادة تضمينها، والوقت المقدَّر، وتخزين المتجهات. لا يغيّر شيئًا.</value></data>
   <data name="Progress_validation_report_and_05d481f0" xml:space="preserve"><value>تقدم تغيير قاعدة البيانات وتقرير التحقق منه وأخطاؤه.</value></data>
   <data name="Project_98595978" xml:space="preserve"><value>المشروع</value></data>
@@ -609,6 +612,7 @@
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>نص البحث: كلمات أو عبارة أو معرّف أو رمز خطأ. يجمع البحث الهجين بين تطابقات الكلمات المفتاحية (النص الكامل) والتطابقات الدلالية (التضمين).</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>الصفحة الثانية</value></data>
   <data name="Secret_name_d78ff5ef" xml:space="preserve"><value>اسم السر.</value></data>
+  <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>اختيار قاعدة بيانات الإدارة (يسري بعد إعادة التشغيل؛ تبدأ قاعدة البيانات الجديدة فارغة ولا يُرحَّل أي شيء).</value></data>
   <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>إرسال رسالة بريد إلكتروني تجريبية باستخدام إعدادات SMTP المحفوظة (المستلم الافتراضي: عنوان المسؤول نفسه).</value></data>
   <data name="Send_a_test_message_cfa60e8e" xml:space="preserve"><value>إرسال رسالة تجريبية إلى Webhook نظام الآن.</value></data>
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>إرسال رسالة تجريبية إلى وجهة المستدعي نفسه على قناة ما.</value></data>
@@ -652,12 +656,15 @@
   <data name="Ten_entities_6704c413" xml:space="preserve"><value>عشرة كيانات</value></data>
   <data name="Ten_results_4507cfa5" xml:space="preserve"><value>عشر نتائج</value></data>
   <data name="Ten_runs_aaa028ff" xml:space="preserve"><value>عشرة تشغيلات</value></data>
+  <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>اختبار قاعدة بيانات إدارة: إمكانية الوصول، والدعم، وpgvector، ومع PostgreSQL ما إذا كان الدور قادرًا على إنشاء قواعد البيانات (CREATEDB).</value></data>
   <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>رسالة بريد تجريبية إلى عنوان</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>اختبار ملف التعريف المحفوظ (فحوص للقراءة فقط)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>اختبار ملف التعريف المحفوظ أو القيم غير المحفوظة: الاتصال، والمصادقة، والإصدار، وTLS، وCREATEDB، وpgvector، والصلاحيات.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>اختبار مزوّد البحث على الويب بالاستعلام "test" (لا يلزم حفظ الإعدادات): تنسيق JSON معطَّل، أو مقيَّد بحد المعدل، أو يتعذّر الوصول إليه، أو عدد النتائج.</value></data>
   <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>اختبار إلى عنوانك الخاص</value></data>
+  <data name="Tested_before_saving_like_edf91d53" xml:space="preserve"><value>يُختبر قبل الحفظ كما في POST: يُرفض دور التهيئة الذي لا يملك CREATEDB بالرمز 409 (create-database-privilege-missing)، إلا إذا كانت قواعد بيانات مشاريع تستخدم ملف التعريف بالفعل؛ وعندئذ يُحفظ التغيير ويبقى ملف التعريف غير قادر على التهيئة.</value></data>
   <data name="The_Git_working_tree_cc0cd0d7" xml:space="preserve"><value>شجرة عمل Git، بما فيها التغييرات غير المودَعة.</value></data>
+  <data name="The_SQLite_file_in_07ce1eca" xml:space="preserve"><value>ملف SQLite في دليل البيانات</value></data>
   <data name="The_backend_project_54765a38" xml:space="preserve"><value>مشروع الواجهة الخلفية</value></data>
   <data name="The_body_is_the_1dcea4ff" xml:space="preserve"><value>جسم الطلب هو ملف الترخيص الصادر عن ناشر المكوّن الإضافي (64 KB كحد أقصى). يتحقق المضيف من أنه ترخيص لهذا المكوّن الإضافي؛ ويتحقق المكوّن الإضافي من توقيعه وارتباطه بالتثبيت وصلاحيته.</value></data>
   <data name="The_caller_s_conversations_5eb1d77a" xml:space="preserve"><value>محادثات المستدعي، الأحدث تحديثًا أولًا (المحادثات خاصة بمالكها).</value></data>
@@ -674,11 +681,12 @@
   <data name="The_last_7_days_57160a32" xml:space="preserve"><value>آخر 7 أيام</value></data>
   <data name="The_license_file_installed_ff2f6cb2" xml:space="preserve"><value>ملف الترخيص المثبَّت لمكوّن إضافي وحالة الترخيص التي أبلغ عنها المكوّن.</value></data>
   <data name="The_main_branch_7f3c8908" xml:space="preserve"><value>الفرع الرئيسي</value></data>
+  <data name="The_management_database_in_c95b4a41" xml:space="preserve"><value>قاعدة بيانات الإدارة المستخدمة حاليًا واختيار محفوظ ينتظر إعادة التشغيل (وليس سلسلة اتصال أبدًا).</value></data>
   <data name="The_neighbourhood_of_one_3ab9f6ac" xml:space="preserve"><value>جوار كيان واحد (عنصر التركيز).</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>الصفحة التالية من 100</value></data>
-  <data name="The_password_is_encrypted_7a4ec408" xml:space="preserve"><value>تُشفَّر كلمة المرور باستخدام ASP.NET Core Data Protection. دور وقت التشغيل المنفصل (دون CREATEDB) اختياري وموصى به.</value></data>
+  <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>تُشفَّر كلمة المرور باستخدام ASP.NET Core Data Protection. دور وقت التشغيل المنفصل (دون CREATEDB) اختياري وموصى به. تُختبر القيم قبل حفظها: إذا تمكّن دور التهيئة من تسجيل الدخول لكنه لا يستطيع إنشاء قواعد البيانات (لا CREATEDB ولا صلاحية superuser)، فلا يُحفظ شيء وتكون الاستجابة 409 مع الرمز create-database-privilege-missing والدور والإصلاح (ALTER ROLE ... CREATEDB;). أما الخادم الذي يتعذّر الوصول إليه فيُحفظ مع اختباره الفاشل.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>اسم المشروع، يُكتب مرة أخرى لتأكيد الإزالة النهائية.</value></data>
-  <data name="The_request_body_is_558e19be" xml:space="preserve"><value>جسم الطلب هو ملف الحزمة (ZIP). يُتحقَّق منه بالكامل (المسارات، وأنواع الملفات، والأحجام، والبيان، والتوافق مع المضيف، وتوقيع الناشر، وسياسة الحزم) قبل نقله إلى &lt;plugins&gt;/&lt;plugin id&gt;/. يُبقي التحديث الإصدار العامل نشطًا حتى يُعتمد الإصدار الجديد؛ ويستبدله الاعتماد دون إعادة تشغيل. تُرجع حالات الرفض 400 وتُسجَّل في سجل التدقيق.</value></data>
+  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>جسم الطلب هو ملف الحزمة (ZIP). يُتحقَّق منه بالكامل (المسارات، وأنواع الملفات، والأحجام، والبيان، والتوافق مع المضيف، وتوقيع الناشر، وسياسة الحزم) قبل نقله إلى &lt;plugins&gt;/&lt;plugin id&gt;/. يُبقي التحديث الإصدار العامل نشطًا حتى يُعتمد الإصدار الجديد؛ ويستبدله الاعتماد دون إعادة تشغيل. تُرجع حالات الرفض 400 وتُسجَّل في سجل التدقيق. وما دامت لم تُنشر أي مكوّنات إضافية (الإعداد ContextIndex:Plugins:PackageInstallAvailable معطَّل، وهو الافتراضي)، تُرجع نقطة النهاية 409 مع رمز المشكلة plugin-install-unavailable، ومع صفحة الإصدارات (releasesUrl) التي تُعلَن فيها المكوّنات الإضافية الجديدة إن كانت معروفة.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>التقرير نفسه بتنسيق PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>العينات المحفوظة في الذاكرة (الافتراضي آخر 5 دقائق، و15 كحد أقصى؛ عينة واحدة لكل فاصل أخذ عينات، الأقدم أولًا).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>الجداول المشتركة في قاعدة بيانات الإدارة (وضع التوافق؛ يجب السماح به).</value></data>
@@ -713,6 +721,7 @@
   <data name="User_b512d97e" xml:space="preserve"><value>المستخدم</value></data>
   <data name="User_id_29e0fd90" xml:space="preserve"><value>معرّف المستخدم.</value></data>
   <data name="User_key_or_client_cf429c8d" xml:space="preserve"><value>المستخدم أو المفتاح أو العميل</value></data>
+  <data name="Users_settings_API_keys_dd90b73c" xml:space="preserve"><value>لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل. يُرفض دور PostgreSQL الذي لا يستطيع إنشاء قواعد البيانات بالرمز 409 مع الرمز create-database-privilege-missing؛ وكذلك 409 عندما تكون قاعدة البيانات محددة في الإعدادات.</value></data>
   <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>المستخدمون الذين لديهم دردشة Telegram متصلة.</value></data>
   <data name="Users_with_roles_e43a2803" xml:space="preserve"><value>المستخدمون مع أدوارهم.</value></data>
   <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>متحقَّق منه وموثَّق (افتراضي)</value></data>
@@ -750,7 +759,9 @@
   <data name="embeddingProfileId_selects_the_project_f9387bca" xml:space="preserve"><value>يحدد embeddingProfileId ملف تعريف التضمين للمشروع (null: الافتراضي للنظام). ويعيّن embeddingModel=&lt;catalog model id&gt; نموذجًا مثبَّتًا من الكتالوج بدلًا من ذلك؛ ويتطلب إنشاء ملف التعريف المُعَد مسبقًا له (إذا لم يكن أي ملف تعريف يستخدم النموذج) صلاحيات مسؤول.</value></data>
   <data name="files_a_file_path_9ee98a16" xml:space="preserve"><value>files: ملف (مسار، أو source/path، أو مفتاح مستند)؛ knowledge: مفتاح كيان أو اسمه؛ cross-project: معرّف مشروع.</value></data>
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>عرض knowledge: تتبُّع علاقات الاحتواء أيضًا (الجدول إلى الأعمدة، والصنف إلى الأعضاء، والمستند إلى الأقسام).</value></data>
+  <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>تتطلب القيمة postgresql اتصال PostgreSQL المحفوظ؛ وإذا كان دور التهيئة فيه لا يستطيع إنشاء قواعد البيانات (دون CREATEDB) يُرفض الطلب بالرمز 409 مع الرمز create-database-privilege-missing (يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به).</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>يصفّي search حسب اسم المشروع أو معرّفه، أو ملف التعريف، أو المزوّد، أو النموذج. يسرد choices الافتراضي (المشاريع التي ليس لها ملف تعريف خاص)، وكل ملف تعريف، وكل نموذج من الكتالوج ليس له ملف تعريف (installed=false: نزّله أولًا).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>يحدد storage=sqlite|postgresql|shared قاعدة البيانات (الافتراضي: الإعداد الافتراضي للتثبيت). إذا تعذّر على PostgreSQL تهيئة قاعدة البيانات، فلا يُنشأ شيء وتسرد الاستجابة 409 storage-unavailable الأسباب؛ أعد المحاولة مع storage=sqlite&amp;fallbackConfirmed=true (وfallbackReason) لاستخدام SQLite بدلًا من ذلك. يُسجَّل البديل في سجل التدقيق ويُدوَّن في المشروع. نموذج التضمين: يحدد embeddingProfileId في جسم الطلب ملف تعريف (null: الافتراضي للنظام)؛ ويحدد embeddingModel=&lt;catalog model id&gt; نموذجًا مثبَّتًا من الكتالوج بدلًا من ذلك (ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدم النموذج بعد).</value></data>
+  <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER ROLE ... CREATEDB;) عندما لا يستطيع دور PostgreSQL إنشاء قواعد البيانات: يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به. يُنشئ useSavedConnection=true الاتصال على الخادم من اتصال PostgreSQL المحفوظ (لا تُعاد كلمة المرور أبدًا).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>حد الخادم</value></data>
 </root>
