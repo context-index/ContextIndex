@@ -30,7 +30,7 @@
     else
     {
         var d = dashboard;
-        <p class="ci-xs ci-muted" data-testid="dashboard-meta">@L["DashboardMeta", d.Version, d.DeploymentMode, Ui.Duration(d.UptimeSeconds), Ui.Time(d.GeneratedAt)]</p>
+        <p class="ci-xs ci-muted" data-testid="dashboard-meta">@L["DashboardMeta", d.Version, d.DeploymentMode, Durations.Format(L, d.UptimeSeconds), Ui.Time(d.GeneratedAt)]</p>
         @if (!d.MonitoringEnabled)
         {
             <Callout Tone="Tone.Info" Title="@L["MonitoringDisabledTitle"]">@L["MonitoringCollectionOffText"]</Callout>
@@ -213,7 +213,7 @@
             Highlight: r.Status == "Running")).ToList();
         events = runs.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).Take(6).Select(r => new ActivityEntry(
             Ui.Time(r.FinishedAt), L["ActivityRun", RunStatusText(r.Status), r.ProjectId],
-            L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Ui.Duration(r.DurationSeconds)],
+            L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Durations.Format(L, r.DurationSeconds)],
             r.Status switch { "Succeeded" => Tone.Success, "CompletedWithErrors" => Tone.Warning, "Failed" or "Interrupted" => Tone.Error, _ => Tone.Neutral },
             MonitoringUi.RunUrl(r.Id), r.FinishedAt?.ToString("O"))).ToList();
     }

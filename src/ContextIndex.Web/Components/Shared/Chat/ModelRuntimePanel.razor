@@ -225,7 +225,7 @@
                         {
                             <div>
                                 <dt>@L["AiRtUptime"]</dt>
-                                <dd class="ci-rt-num" data-testid="runtime-uptime">@(loaded ? Ui.Duration(model.UptimeSeconds) + (model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Ui.Duration(idle)] : "") : "–")</dd>
+                                <dd class="ci-rt-num" data-testid="runtime-uptime">@(loaded ? Durations.Format(L, model.UptimeSeconds) + (model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Durations.Format(L, idle)] : "") : "–")</dd>
                             </div>
                         }
                         @if (model.Resident)
@@ -576,7 +576,7 @@
         if (model.UnloadAt is { } at)
         {
             var remaining = Math.Max(0, (at - Status.GeneratedAt).TotalSeconds);
-            return L["AiRtUnloadIn", Ui.Duration(remaining), model.IdleUnloadMinutes ?? 0];
+            return L["AiRtUnloadIn", Durations.Format(L, remaining), model.IdleUnloadMinutes ?? 0];
         }
         if (model.IdleUnloadMinutes is { } minutes) return L["AiRtUnloadAfterIdle", minutes];
         return model.IgnoresSchedules ? L["AiRtUnloadManual"] : L["AiRtUnloadSchedulesOnly"];

@@ -130,12 +130,12 @@
 
     private static string Version => ContextIndex.Core.Versioning.ProductInfo.Current.Describe();
 
-    private static string Uptime
+    private string Uptime
     {
         get
         {
             var started = Process.GetCurrentProcess().StartTime.ToUniversalTime();
-            return Ui.Duration((DateTime.UtcNow - started).TotalSeconds);
+            return Durations.Format(L, (DateTime.UtcNow - started).TotalSeconds);
         }
     }
 
@@ -158,7 +158,7 @@
                 {
                     var users = await identity.Users.CountAsync(ct);
                     ok = true;
-                    latency = $"{stopwatch.ElapsedMilliseconds} ms";
+                    latency = Durations.Milliseconds(L, stopwatch.ElapsedMilliseconds);
                     var now = DateTimeOffset.UtcNow;
                     var keys = (await identity.ApiKeys.AsNoTracking().Where(k => k.RevokedAt == null).ToListAsync(ct)).Count(k => k.IsActive(now));
                     var projectsDb = sp.Get<IProjectsDb>();
