@@ -1,0 +1,25 @@
+@inherits CultureAwareComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* The usage statistics choice of the first-run setup (a plain form field of the static setup form; pre-selected). *@
+
+<fieldset class="ci-fieldset" data-testid="setup-usage-statistics">
+    <legend>@L["UsageStatsTitle"]</legend>
+    <label class="ci-check" for="usageStatistics">
+        <input id="usageStatistics" name="usageStatistics" type="checkbox" value="true" checked="@Checked" aria-describedby="usageStatistics-desc"
+               data-testid="setup-usage-statistics-option" />
+        <span class="ci-check-text">
+            <span>@L["UsageStatsSetupOption"]</span>
+            <span id="usageStatistics-desc" class="ci-check-desc">@L["UsageStatsSetupOptionHint"]</span>
+        </span>
+    </label>
+    <UsageStatisticsExplanation />
+    <p class="ci-help">
+        <a href="@PreviewUrl" target="_blank" rel="noopener" data-testid="setup-usage-preview-link">@L["UsageStatsPreviewLink"]</a>
+    </p>
+</fieldset>
+
+@code {
+    /// <summary>Pre-selected: usage statistics are on by default.</summary>
+    [Parameter] public bool Checked { get; set; } = true;
+    [Parameter] public string PreviewUrl { get; set; } = "/account/setup/usage-statistics";
+}
