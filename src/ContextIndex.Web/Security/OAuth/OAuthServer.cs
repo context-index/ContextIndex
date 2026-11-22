@@ -58,6 +58,19 @@ public static class OAuthUris
                && string.Equals(a.AbsolutePath.TrimEnd('/'), b.AbsolutePath.TrimEnd('/'), StringComparison.Ordinal);
     }
 
+    public const string PublicBaseUrlRequired =
+        "The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. " +
+        "Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.";
+
+    /// <summary>
+    /// Central mode with the OAuth server on, but neither <c>ContextIndex:PublicBaseUrl</c> nor explicit <c>AllowedHosts</c> (anything but
+    /// <c>*</c>): the issuer and the resource would come from the Host header of each request, which any client can choose. The OAuth
+    /// endpoints are then refused (<see cref="OAuthTransportSecurityMiddleware"/>) and the server logs a warning at startup.
+    /// </summary>
+    public static bool IssuerWouldComeFromHostHeader(ContextIndexOptions options, IEnumerable<string>? allowedHosts) =>
+        options.DeploymentMode == Core.Settings.DeploymentMode.Central && options.OAuth.Enabled && string.IsNullOrWhiteSpace(options.PublicBaseUrl)
+        && (allowedHosts is null || !allowedHosts.Any(h => !string.IsNullOrWhiteSpace(h)) || allowedHosts.Any(h => h.Trim() == "*"));
+
     /// <summary>
     /// OAuth endpoints require HTTPS, except over loopback connections (local mode, developer machines) or when
     /// <c>ContextIndex:AllowInsecureHttp</c> is set (TLS terminated by a reverse proxy).
@@ -101,6 +114,8 @@ public static class OAuthServerRegistration
                     b.UseScopedHandler<RevocationAuditHandler>().SetOrder(int.MaxValue - 100_000));
                 o.AddEventHandler<OpenIddictServerEvents.HandleConfigurationRequestContext>(b =>
                     b.UseSingletonHandler<RegistrationEndpointMetadataHandler>().SetOrder(int.MaxValue - 100_000));
+                o.AddEventHandler<OpenIddictServerEvents.ApplyConfigurationResponseContext>(b =>
+                    b.UseSingletonHandler<PublicEndpointMetadataHandler>().SetOrder(int.MinValue + 100_000));
                 o.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()
@@ -146,11 +161,19 @@ public static class OAuthServerRegistration
 }
 
 /// <summary>Rejects plain-HTTP OAuth requests from non-loopback clients unless AllowInsecureHttp is set.</summary>
-public sealed class OAuthTransportSecurityMiddleware(RequestDelegate next, ContextIndexOptions options)
+public sealed class OAuthTransportSecurityMiddleware(RequestDelegate next, ContextIndexOptions options,
+    IOptions<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> hosts)
 {
     public async Task InvokeAsync(HttpContext context)
     {
         var path = context.Request.Path;
+        if ((path.StartsWithSegments("/connect") || path.StartsWithSegments("/.well-known"))
+            && OAuthUris.IssuerWouldComeFromHostHeader(options, hosts.Value.AllowedHosts))
+        {
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await context.Response.WriteAsJsonAsync(new { error = "temporarily_unavailable", error_description = OAuthUris.PublicBaseUrlRequired });
+            return;
+        }
         if ((path.StartsWithSegments("/connect") || path.StartsWithSegments("/.well-known")) && !OAuthUris.IsTransportAllowed(context, options))
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;

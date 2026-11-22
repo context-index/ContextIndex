@@ -264,6 +264,8 @@ public static class ContextIndexWebHost
         if (options.DeploymentMode == DeploymentMode.Local) builder.Services.RestrictLocalModeHosts();
         startupLogger.LogInformation("ContextIndex data directory: {Data}; database: {Provider} ({Source}); deployment mode: {Mode}",
             composition.Paths.DataDirectory, composition.Database.Provider, composition.Database.Source, options.DeploymentMode);
+        if (OAuthUris.IssuerWouldComeFromHostHeader(options, builder.Configuration["AllowedHosts"]?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+            startupLogger.LogWarning("{Message}", OAuthUris.PublicBaseUrlRequired);
 
         var app = builder.Build();
         Configure(app, options);
