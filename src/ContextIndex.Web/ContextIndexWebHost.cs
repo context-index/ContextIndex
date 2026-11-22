@@ -357,16 +357,12 @@ public static class ContextIndexWebHost
             headers.XFrameOptions = "DENY";
             headers["Referrer-Policy"] = "no-referrer";
             headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-            // Scripts: files of this origin and inline scripts with the per-request nonce only (the import map, the API reference,
-            // the setup page's restart check); no other inline script runs. Connections: this origin, including the WebSocket of the
+            // Scripts and style sheets: see ContentSecurityPolicy.Header. Connections: this origin, including the WebSocket of the
             // interactive (Blazor) circuit on the same host.
             var nonce = ContentSecurityPolicy.CreateNonce(context);
             var host = context.Request.Host.ToUriComponent();
-            headers.ContentSecurityPolicy =
-                $"default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-                $"font-src 'self' data:; connect-src 'self' ws://{host} wss://{host}; frame-ancestors 'none'; base-uri 'self'; form-action 'self' " +
-                (options.Oidc.Enabled && options.Oidc.Authority is { } authority ? authority : "") + (clientOrigin is null ? "" : " " + clientOrigin) +
-                "; object-src 'none'";
+            headers.ContentSecurityPolicy = ContentSecurityPolicy.Header(nonce, host,
+                (options.Oidc.Enabled && options.Oidc.Authority is { } authority ? authority : "") + (clientOrigin is null ? "" : " " + clientOrigin));
             if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp")
                 || context.Request.Path.StartsWithSegments("/connect"))
                 headers.CacheControl = "no-store";
@@ -402,8 +398,13 @@ public static class ContextIndexWebHost
         app.MapScalarApiReference("/api/docs", (o, http) =>
         {
             ConfigureApiReference(o, http);
-            // The page's script tags carry the nonce of the response's Content-Security-Policy.
-            o.Nonce = ContentSecurityPolicy.Nonce(http);
+            // The page's script tags carry the nonce of the response's Content-Security-Policy, and so do its style elements: Scalar
+            // reads the nonce from <meta property="csp-nonce">, js/api-docs-csp.js sets it on the style elements Scalar's components
+            // create without it.
+            var nonce = ContentSecurityPolicy.Nonce(http);
+            o.Nonce = nonce;
+            o.HeadContent = nonce is null ? null
+                : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>";
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
         if (options.RemoteMcp.Enabled)

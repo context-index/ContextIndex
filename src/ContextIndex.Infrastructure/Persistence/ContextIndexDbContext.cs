@@ -61,6 +61,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<NotificationWebhook> NotificationWebhooks => Set<NotificationWebhook>();
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
     public DbSet<NotificationUserSettings> NotificationUserSettings => Set<NotificationUserSettings>();
+    public DbSet<UsageStatistics.UsageBucket> UsageBuckets => Set<UsageStatistics.UsageBucket>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -232,6 +233,19 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(m => m.Instance).HasMaxLength(128).IsRequired();
             e.HasIndex(m => new { m.ResolutionMinutes, m.Instance, m.BucketStart, m.Metric }).IsUnique();
             e.HasIndex(m => new { m.ResolutionMinutes, m.BucketStart });
+        });
+        // Anonymous usage statistics: one hash-chained row per sealed hour (counters only), marked when sent.
+        builder.Entity<UsageStatistics.UsageBucket>(e =>
+        {
+            e.ToTable("ci_usage_buckets");
+            e.HasKey(b => b.Id);
+            e.Property(b => b.Counters).IsRequired();
+            e.Property(b => b.PreviousHash).HasMaxLength(UsageStatistics.UsageBucket.HashLength).IsRequired();
+            e.Property(b => b.Hash).HasMaxLength(UsageStatistics.UsageBucket.HashLength).IsRequired();
+            e.Property(b => b.Mac).HasMaxLength(UsageStatistics.UsageBucket.HashLength).IsRequired();
+            e.Property(b => b.BatchId).HasMaxLength(UsageStatistics.UsageBucket.BatchIdLength);
+            e.HasIndex(b => b.Sequence).IsUnique();
+            e.HasIndex(b => new { b.SentAt, b.Sequence });
         });
         builder.Entity<RequestMetric>(e =>
         {

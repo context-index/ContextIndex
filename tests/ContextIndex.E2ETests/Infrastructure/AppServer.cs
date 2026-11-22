@@ -208,6 +208,8 @@ public sealed class AppServer : IAsyncDisposable
             builder.UseSetting("urls", "http://127.0.0.1:0");
             builder.UseSetting("Logging:LogLevel:Default", "Warning");
             builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore", "Warning");
+            // Browser tests never send usage statistics to a real receiver.
+            builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
             foreach (var (key, value) in options.Settings) builder.UseSetting(key, value);
             builder.ConfigureServices(services =>
             {

@@ -1,6 +1,8 @@
 # PostgreSQL + pgvector overlay for compose.release.yaml (published image):
 #   docker compose -f compose.release.yaml -f compose.release.postgres.yaml up -d
-# Requires in .env (never commit it): CONTEXTINDEX_IMAGE, CONTEXTINDEX_VERSION, CONTEXTINDEX_DB_PASSWORD.
+# Requires in .env (never commit it): CONTEXTINDEX_IMAGE, CONTEXTINDEX_VERSION, CONTEXTINDEX_DB_PASSWORD (the application role
+# ContextIndex connects with, no superuser) and CONTEXTINDEX_DB_SUPERUSER_PASSWORD (the superuser 'postgres', administration only).
+# The postgres service mounts docker/postgres/initdb from the repository; keep the docker/ folder next to the Compose files.
 # Upgrades of an existing PostgreSQL database need a pg_dump backup and 'contextindex migrate --confirm-backup' (docs/UPGRADING.md).
 services:
   postgres:
@@ -10,13 +12,26 @@ services:
     # (docs/DATABASE.md#postgresql-connection-budget).
     command: ["postgres", "-c", "max_connections=200"]
     environment:
-      POSTGRES_USER: contextindex
-      POSTGRES_DB: contextindex
-      POSTGRES_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
+      # The superuser: only for the init script below and for database administration (psql, pg_dump). ContextIndex never uses it.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CONTEXTINDEX_DB_SUPERUSER_PASSWORD:?Set CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env}
+      # The application role, created ONCE by docker/postgres/initdb/10-contextindex.sh when the volume is empty: LOGIN and CREATEDB
+      # (every project gets its own database), no superuser; it owns the management database. pgvector is installed in template1
+      # and in the management database, so new project databases have it. Existing volumes: docs/UPGRADING.md.
+      CONTEXTINDEX_DB_USER: ${CONTEXTINDEX_DB_USER:-contextindex}
+      CONTEXTINDEX_DB_NAME: contextindex
+      CONTEXTINDEX_DB_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
+      # Optional runtime role without CREATEDB for the saved PostgreSQL connection (Administration -> Database connections ->
+      # runtime user): project databases then grant it read/write access only and use the application role for schema work.
+      # CONTEXTINDEX_DB_RUNTIME_USER: contextindex_runtime
+      # CONTEXTINDEX_DB_RUNTIME_PASSWORD: ${CONTEXTINDEX_DB_RUNTIME_PASSWORD:?Set CONTEXTINDEX_DB_RUNTIME_PASSWORD in .env}
     volumes:
       - contextindex-postgres:/var/lib/postgresql/data
+      # Runs only when the data volume is empty (first start).
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U contextindex -d contextindex"]
+      # Over TCP: while the init script runs the server listens only on its Unix socket, so the app waits until it has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d contextindex"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -28,7 +43,8 @@ services:
   contextindex:
     environment:
       ContextIndex__Database__Provider: PostgreSql
-      ContextIndex__Database__ConnectionString: Host=postgres;Database=contextindex;Username=contextindex;Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
+      # The application role, never the superuser.
+      ContextIndex__Database__ConnectionString: Host=postgres;Database=contextindex;Username=${CONTEXTINDEX_DB_USER:-contextindex};Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
     depends_on:
       postgres:
         condition: service_healthy

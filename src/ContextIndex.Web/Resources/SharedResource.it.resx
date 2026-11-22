@@ -4674,4 +4674,61 @@
   <data name="PgvPromptGoal" xml:space="preserve"><value>Obiettivo: installare pgvector e attivarlo in template1 affinché i nuovi database lo ereditino.</value></data>
   <data name="PgvPromptAsk" xml:space="preserve"><value>Dammi i comandi passo dopo passo per esattamente questa configurazione. Non modificare altre impostazioni del server, chiedimi prima di qualsiasi operazione distruttiva (come riavviare, eliminare o sovrascrivere) e non chiedermi mai password.</value></data>
   <data name="PgvPromptVerify" xml:space="preserve"><value>Infine, spiega come verificare il risultato in template1 e in un nuovo database con:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Statistiche d'uso anonime</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>Conteggi anonimi che aiutano a migliorare ContextIndex. Puoi vedere esattamente cosa viene inviato e disattivarlo in qualsiasi momento.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Condividi statistiche d'uso anonime</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Consigliato. Puoi modificarlo in qualsiasi momento in Amministrazione → Impostazioni → Statistiche d'uso.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Usate solo per statistiche e per migliorare il prodotto.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex conta localmente per ora e invia i conteggi una volta al giorno in un unico rapporto.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Cosa viene inviato</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Conteggi orari (ricerche per modalità, richieste dell'API HTTP per area, chiamate di strumenti MCP, indicizzazioni, risposte della chat e token generati), gli id di catalogo dei modelli in uso e classi di questa installazione: versione, sistema operativo, core del processore, memoria, produttore e classe della GPU, tipo di database, numero di progetti e totali approssimativi dei file indicizzati.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Cosa non viene mai inviato</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Nessun dato personale, nessun contenuto di file, nessun nome di progetto o di file, nessun percorso, nessuna query di ricerca o prompt, nessun nome utente. Gli indirizzi IP non vengono memorizzati: il ricevitore ricava dalla connessione solo paese e continente.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Le ore memorizzate sono concatenate tramite hash e ogni rapporto è firmato, quindi le modifiche alle statistiche memorizzate vengono rilevate. Un client open source non può essere reso del tutto a prova di manomissione; la vera protezione sono i controlli del ricevitore.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Anteprima del prossimo rapporto</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Prossimo rapporto (anteprima)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Questo è il JSON reale che il prossimo invio trasmette. L'ora in corso viene aggiunta quando è terminata.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Torna alla configurazione</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Raccogli e invia statistiche d'uso anonime</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Disattivato interrompe subito raccolta e invio. Le statistiche già memorizzate restano finché non le elimini.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Le statistiche d'uso sono disattivate: non viene raccolto né inviato nulla.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Stato</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Ricevitore</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>L'invio è disattivato dalla configurazione (ContextIndex:UsageStatistics:Endpoint è vuoto): non viene inviato nulla.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Build di sviluppo: il ricevitore integrato non viene usato, non viene inviato nulla. Imposta ContextIndex:UsageStatistics:Endpoint per inviare.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Questa build non ha ancora un ricevitore: non viene inviato nulla.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>Il ricevitore configurato (ContextIndex:UsageStatistics:Endpoint) non è un indirizzo HTTPS: non viene inviato nulla.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Id installazione</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Assegnato dal ricevitore al primo invio</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Raccolta dal</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Ore in attesa di invio</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Ore inviate (conservate per {0} giorni)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Controllo di integrità</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Integra</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>Interrotta all'ora n. {0}: le statistiche memorizzate sono state modificate e non vengono inviate. Elimina le statistiche locali per ricominciare.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Ultimo invio</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Non ancora</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Risultato</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Prossimo invio</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Inviato ({0} ore)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Niente da inviare</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Non inviato: le statistiche memorizzate sono state modificate</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Non inviato: la registrazione presso il ricevitore non è riuscita; verrà ritentata più tardi</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Non inviato: il ricevitore non ha accettato la firma; ContextIndex si registra di nuovo</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>Il ricevitore ha rifiutato un rapporto ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Non inviato ({0}); le ore restano memorizzate e verranno inviate più tardi</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Invia ora</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>«Invia ora» richiede un ricevitore (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Attiva le statistiche d'uso per inviare.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Elimina statistiche locali</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Eliminare tutte le statistiche d'uso memorizzate su questo server? I rapporti già inviati restano presso il ricevitore.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Le statistiche d'uso locali sono state eliminate.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Le statistiche d'uso sono attive.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Le statistiche d'uso sono disattivate.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Invio completato.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Impossibile caricare le statistiche d'uso.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Aggiorna anteprima</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Statistiche d'uso</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Conteggi anonimi che aiutano a migliorare ContextIndex: vedi esattamente cosa viene inviato, invia ora o disattiva.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>Statistiche di utilizzo</value></data>
 </root>

@@ -4674,4 +4674,61 @@
   <data name="PgvPromptGoal" xml:space="preserve"><value>Στόχος: εγκατάσταση του pgvector και ενεργοποίησή του στο template1, ώστε να το κληρονομούν οι νέες βάσεις δεδομένων.</value></data>
   <data name="PgvPromptAsk" xml:space="preserve"><value>Δώσε μου εντολές βήμα προς βήμα για ακριβώς αυτή τη ρύθμιση. Μην αλλάξεις καμία άλλη ρύθμιση του διακομιστή, ρώτα με πριν από οτιδήποτε καταστροφικό (όπως επανεκκίνηση, διαγραφή ή αντικατάσταση) και μη μου ζητήσεις ποτέ κωδικούς πρόσβασης.</value></data>
   <data name="PgvPromptVerify" xml:space="preserve"><value>Τέλος, εξήγησε πώς ελέγχω το αποτέλεσμα στο template1 και σε μια νέα βάση δεδομένων με:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Ανώνυμα στατιστικά χρήσης</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex. Βλέπετε ακριβώς τι αποστέλλεται και μπορείτε να το απενεργοποιήσετε οποτεδήποτε.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Κοινοποίηση ανώνυμων στατιστικών χρήσης</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Συνιστάται. Μπορείτε να το αλλάξετε οποτεδήποτε στο Διαχείριση → Ρυθμίσεις → Στατιστικά χρήσης.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή prompt, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης ανοιχτού κώδικα δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Προεπισκόπηση της επόμενης αναφοράς</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Επόμενη αναφορά (προεπισκόπηση)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Αυτό είναι το πραγματικό JSON που μεταδίδει η επόμενη αποστολή. Η τρέχουσα ώρα προστίθεται όταν τελειώσει.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Επιστροφή στη ρύθμιση</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Συλλογή και αποστολή ανώνυμων στατιστικών χρήσης</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Η απενεργοποίηση σταματά αμέσως τη συλλογή και την αποστολή. Τα ήδη αποθηκευμένα στατιστικά παραμένουν μέχρι να τα διαγράψετε.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Τα στατιστικά χρήσης είναι απενεργοποιημένα: τίποτα δεν συλλέγεται ούτε αποστέλλεται.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Παραλήπτης</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>Η αποστολή είναι απενεργοποιημένη από τη διαμόρφωση (το ContextIndex:UsageStatistics:Endpoint είναι κενό): τίποτα δεν αποστέλλεται.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Έκδοση ανάπτυξης: ο ενσωματωμένος παραλήπτης δεν χρησιμοποιείται, τίποτα δεν αποστέλλεται. Ορίστε το ContextIndex:UsageStatistics:Endpoint για αποστολή.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Αυτή η έκδοση δεν έχει ακόμη παραλήπτη: τίποτα δεν αποστέλλεται.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>Ο διαμορφωμένος παραλήπτης (ContextIndex:UsageStatistics:Endpoint) δεν είναι διεύθυνση HTTPS: τίποτα δεν αποστέλλεται.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Αναγνωριστικό εγκατάστασης</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Ανατίθεται από τον παραλήπτη στην πρώτη αποστολή</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Συλλογή από</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Ώρες σε αναμονή αποστολής</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Ώρες που στάλθηκαν (διατηρούνται {0} ημέρες)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Έλεγχος ακεραιότητας</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Ακέραιη</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>Σπασμένη στην ώρα αρ. {0}: τα αποθηκευμένα στατιστικά άλλαξαν και δεν αποστέλλονται. Διαγράψτε τα τοπικά στατιστικά για να ξεκινήσετε από την αρχή.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Τελευταία αποστολή</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Όχι ακόμη</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Αποτέλεσμα</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Επόμενη αποστολή</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Στάλθηκε ({0} ώρες)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Τίποτα για αποστολή</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Δεν στάλθηκε: τα αποθηκευμένα στατιστικά άλλαξαν</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Δεν στάλθηκε: η εγγραφή στον παραλήπτη απέτυχε· θα επαναληφθεί αργότερα</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Δεν στάλθηκε: ο παραλήπτης δεν αποδέχτηκε την υπογραφή· το ContextIndex εγγράφεται ξανά</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>Ο παραλήπτης απέρριψε μια αναφορά ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Δεν στάλθηκε ({0})· οι ώρες παραμένουν αποθηκευμένες και θα σταλούν αργότερα</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Αποστολή τώρα</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>Η «Αποστολή τώρα» χρειάζεται παραλήπτη (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Ενεργοποιήστε τα στατιστικά χρήσης για αποστολή.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Διαγραφή τοπικών στατιστικών</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Διαγραφή όλων των στατιστικών χρήσης που είναι αποθηκευμένα σε αυτόν τον διακομιστή; Οι αναφορές που έχουν ήδη σταλεί παραμένουν στον παραλήπτη.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Τα τοπικά στατιστικά χρήσης διαγράφηκαν.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Τα στατιστικά χρήσης είναι ενεργοποιημένα.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Τα στατιστικά χρήσης είναι απενεργοποιημένα.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Η αποστολή ολοκληρώθηκε.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των στατιστικών χρήσης.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Ανανέωση προεπισκόπησης</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
 </root>

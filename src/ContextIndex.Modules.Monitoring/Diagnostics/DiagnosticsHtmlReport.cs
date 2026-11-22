@@ -30,14 +30,24 @@ public static class DiagnosticsHtmlReport
         @media print{main{max-width:none}h2{break-after:avoid}table,figure{break-inside:avoid}}
         """;
 
+    /// <summary>The style sheet as rendered (LF line endings, the form browsers hash).</summary>
+    private static readonly string StyleSheet = Core.Security.ContentSecurityPolicyHash.WithLfLineEndings(Css);
+
+    /// <summary>
+    /// The policy of the report (its meta element, and the header when it is served): nothing but its own style sheet, allowed by
+    /// hash, and data: images. No scripts, no other inline styles.
+    /// </summary>
+    public static string ContentSecurityPolicy { get; } =
+        $"default-src 'none'; style-src {Core.Security.ContentSecurityPolicyHash.Sha256(StyleSheet)}; img-src data:";
+
     public static string Render(DiagnosticsData data, DiagnosticsReportText text)
     {
         var p = data.Package;
         var html = new StringBuilder(64 * 1024);
         html.Append("<!doctype html><html lang=\"").Append(text.Language).Append("\" dir=\"").Append(text.RightToLeft ? "rtl" : "ltr").Append("\"><head><meta charset=\"utf-8\">")
             .Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
-            .Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">")
-            .Append("<title>").Append(E(text["Title"])).Append("</title><style>").Append(Css).Append("</style></head><body><main>");
+            .Append("<meta http-equiv=\"Content-Security-Policy\" content=\"").Append(ContentSecurityPolicy).Append("\">")
+            .Append("<title>").Append(E(text["Title"])).Append("</title><style>").Append(StyleSheet).Append("</style></head><body><main>");
         html.Append("<h1>").Append(E(text["Title"])).Append("</h1><p class=\"muted\">")
             .Append(E(text.Format("Generated", text.Time(data.GeneratedAt)))).Append(" · ContextIndex <span class=\"num\">").Append(E(Str(p, "version"))).Append("</span></p>");
         html.Append("<p class=\"small muted\">").Append(E(text["RedactionNote"])).Append("</p>");
