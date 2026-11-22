@@ -202,15 +202,17 @@ public static class ChatEndpoints
             })
             .WithSummary("Export the caller's memory for all conversations as a Markdown file.").Produces<string>(StatusCodes.Status200OK, "text/markdown");
 
-        chat.MapGet("/usage", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model) =>
-                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, Model = model, OwnOnly = true }, http.RequestAborted)))
+        chat.MapGet("/usage", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model,
+                [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to) =>
+                Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, From = from, To = to, Model = model, OwnOnly = true }, http.RequestAborted)))
             .WithSummary("The caller's own chat usage (conversations, questions, tokens, tokens per second, latency, errors, ratings, tool calls, web searches) per model and day.")
             .Produces<ChatUsageReport>();
 
-        chat.MapGet("/usage.csv", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model) =>
+        chat.MapGet("/usage.csv", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model,
+                [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to) =>
             {
                 var scope = await http.GetAccessScopeAsync();
-                var rows = await analytics.ExportAsync(scope, new ChatUsageQuery { Range = range, Model = model, OwnOnly = true }, http.RequestAborted);
+                var rows = await analytics.ExportAsync(scope, new ChatUsageQuery { Range = range, From = from, To = to, Model = model, OwnOnly = true }, http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(ChatAnalyticsService.ToCsv(rows, _ => scope.DisplayName)), "text/csv; charset=utf-8", "my-chat-usage.csv");
             })
             .WithSummary("The caller's own chat usage per day and model as CSV (no question or answer text).").Produces<string>(StatusCodes.Status200OK, "text/csv");
