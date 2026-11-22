@@ -55,3 +55,7 @@
 .ci-facts dt { color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
 .ci-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 599.98px) { .ci-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* The graph explorer's Cytoscape container (js/graph-explorer.js): Cytoscape would insert this rule as an inline <style> element,
+   which the Content-Security-Policy blocks. */
+.__________cytoscape_container { position: relative; }
