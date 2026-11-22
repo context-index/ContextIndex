@@ -48,6 +48,32 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         Assert.True(All(cut, ".ci-codeblock").Count >= 3);
     }
 
+    [Theory]
+    [InlineData(null, "http://localhost")]
+    [InlineData("https://ci.example.com/", "https://ci.example.com")]
+    public void DevelopersPage_shows_the_api_base_url_and_docs_with_the_key_hint(string? publicBaseUrl, string expectedBase)
+    {
+        context.Services.AddSingleton(new ContextIndexOptions { PublicBaseUrl = publicBaseUrl });
+        context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+
+        var cut = context.Render<DevelopersPage>();
+
+        // The HTTP API's base URL and the interactive docs of this host (the public URL when configured), each with a copy button.
+        var section = One(cut, "[data-testid=http-api]");
+        Assert.Equal(expectedBase + "/api/v1", One(cut, "[data-testid=api-endpoint]").TextContent.Trim());
+        Assert.Equal(expectedBase + "/api/docs", One(cut, "[data-testid=api-docs-url]").TextContent.Trim());
+        Assert.Equal("Copy URL: HTTP API", One(cut, "[data-testid=api-endpoint-copy]").GetAttribute("aria-label"));
+        Assert.Equal("Copy URL: Interactive docs", One(cut, "[data-testid=api-docs-copy]").GetAttribute("aria-label"));
+        // Requests need an API key (header or bearer), with the way to create one.
+        var hint = One(cut, "[data-testid=api-key-hint]").TextContent;
+        Assert.Contains("X-Api-Key", hint, StringComparison.Ordinal);
+        Assert.Contains("Authorization: Bearer", hint, StringComparison.Ordinal);
+        Assert.Equal("/account/api-keys", One(cut, "[data-testid=api-key-link]").GetAttribute("href"));
+        Assert.Contains("/openapi/v1.json", section.InnerHtml, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Every_localization_key_used_by_components_exists_in_every_language()
     {

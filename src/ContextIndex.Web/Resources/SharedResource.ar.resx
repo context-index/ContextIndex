@@ -722,7 +722,11 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>لا تُعرض كل الأقسام. زد العمق أو صفِّ حسب الترقيم.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>اعتماد مكوّن إضافي</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>راجع المكوّن الإضافي، ثم أضف تجزئة SHA-256 الخاصة به إلى الإعدادات وفعّل تحميل المكوّنات الإضافية. تسري التغييرات بعد إعادة التشغيل.</value></data>
-  <data name="HttpApiHint" xml:space="preserve"><value>تقبل جميع نقاط نهاية الاسترجاع مفتاح API في الترويسة X-Api-Key. يصف مستند OpenAPI كل نقطة نهاية.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>واجهة REST البرمجية لهذا الخادم (البحث والمستندات ومخطط المعرفة وغير ذلك). يصف مستند OpenAPI كل نقطة نهاية.</value></data>
+  <data name="DevApiBaseUrl" xml:space="preserve"><value>عنوان URL الأساسي</value></data>
+  <data name="DevApiDocsUrl" xml:space="preserve"><value>التوثيق التفاعلي</value></data>
+  <data name="DevApiKeyHint" xml:space="preserve"><value>تحتاج الطلبات إلى مفتاح API في الترويسة X-Api-Key (أو Authorization: Bearer cix_…).</value></data>
+  <data name="UserMenuDevelopers" xml:space="preserve"><value>للمطوّرين: API وMCP</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>HTTP API</value></data>
   <data name="Id" xml:space="preserve"><value>المعرّف</value></data>
   <data name="Impact" xml:space="preserve"><value>الأثر</value></data>
