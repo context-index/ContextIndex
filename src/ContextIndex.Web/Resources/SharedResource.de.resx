@@ -4674,4 +4674,61 @@
   <data name="PgvPromptGoal" xml:space="preserve"><value>Ziel: pgvector installieren und in template1 aktivieren, damit neue Datenbanken es übernehmen.</value></data>
   <data name="PgvPromptAsk" xml:space="preserve"><value>Gib mir bitte Befehle Schritt für Schritt für genau diese Umgebung. Ändere keine anderen Servereinstellungen, frag mich vor allem, was etwas zerstören kann (etwa Neustarten, Löschen oder Überschreiben), und frag mich nie nach Passwörtern.</value></data>
   <data name="PgvPromptVerify" xml:space="preserve"><value>Erkläre zum Schluss, wie ich das Ergebnis in template1 und in einer neuen Datenbank prüfe, mit:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Anonyme Nutzungsstatistik</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>Anonyme Zählungen, die helfen, ContextIndex zu verbessern. Du siehst genau, was gesendet wird, und kannst es jederzeit ausschalten.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Anonyme Nutzungsstatistik teilen</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Empfohlen. Du kannst das jederzeit unter Administration → Einstellungen → Nutzungsstatistik ändern.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Wird nur für Statistiken und zur Verbesserung des Produkts verwendet.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex zählt lokal pro Stunde und sendet die Zählungen einmal am Tag als einen Bericht.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Was gesendet wird</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Stündliche Zählungen (Suchen nach Modus, HTTP-API-Anfragen nach Bereich, MCP-Toolaufrufe, Indexläufe, Chat-Antworten und erzeugte Tokens), die Katalog-IDs der verwendeten Modelle und Klassen dieser Installation: Version, Betriebssystem, Prozessorkerne, Arbeitsspeicher, GPU-Hersteller und -Klasse, Datenbanktyp, Anzahl der Projekte und ungefähre Summen der indexierten Dateien.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Was nie gesendet wird</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Keine personenbezogenen Daten, keine Dateiinhalte, keine Projekt- oder Dateinamen, keine Pfade, keine Suchanfragen oder Prompts, keine Benutzernamen. IP-Adressen werden nicht gespeichert: Der Empfänger leitet aus der Verbindung nur Land und Kontinent ab.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Gespeicherte Stunden sind per Hash verkettet und jeder Bericht ist signiert, daher werden Änderungen an der gespeicherten Statistik erkannt. Ein Open-Source-Client lässt sich nicht vollständig manipulationssicher machen; der eigentliche Schutz sind die Prüfungen des Empfängers.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Vorschau des nächsten Berichts</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Nächster Bericht (Vorschau)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Das ist das echte JSON, das der nächste Versand überträgt. Die laufende Stunde kommt hinzu, sobald sie vorbei ist.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Zurück zur Einrichtung</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Anonyme Nutzungsstatistik erfassen und senden</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Aus beendet Erfassung und Versand sofort. Bereits gespeicherte Statistik bleibt, bis du sie löschst.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Die Nutzungsstatistik ist aus: Es wird nichts erfasst oder gesendet.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Status</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Empfänger</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>Der Versand ist per Konfiguration ausgeschaltet (ContextIndex:UsageStatistics:Endpoint ist leer): Es wird nichts gesendet.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Entwicklungsbuild: Der eingebaute Empfänger wird nicht verwendet, es wird nichts gesendet. Setze ContextIndex:UsageStatistics:Endpoint, um zu senden.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Dieser Build hat noch keinen Empfänger: Es wird nichts gesendet.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>Der konfigurierte Empfänger (ContextIndex:UsageStatistics:Endpoint) ist keine HTTPS-Adresse: Es wird nichts gesendet.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Installations-ID</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Wird vom Empfänger beim ersten Versand vergeben</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Erfasst seit</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Stunden, die auf den Versand warten</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Gesendete Stunden (werden {0} Tage aufbewahrt)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Integritätsprüfung</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Intakt</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>Unterbrochen bei Stunde Nr. {0}: Die gespeicherte Statistik wurde verändert und wird nicht gesendet. Lösche die lokale Statistik, um neu zu beginnen.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Letzter Versand</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Noch nicht</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Nächster Versand</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Gesendet ({0} Stunden)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Nichts zu senden</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Nicht gesendet: Die gespeicherte Statistik wurde verändert</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Nicht gesendet: Die Registrierung beim Empfänger ist fehlgeschlagen; sie wird später erneut versucht</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Nicht gesendet: Der Empfänger hat die Signatur nicht akzeptiert; ContextIndex registriert sich neu</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>Der Empfänger hat einen Bericht abgelehnt ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Nicht gesendet ({0}); die Stunden bleiben gespeichert und werden später gesendet</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Jetzt senden</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>„Jetzt senden“ braucht einen Empfänger (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Schalte die Nutzungsstatistik ein, um zu senden.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Lokale Statistik löschen</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Alle auf diesem Server gespeicherten Nutzungsstatistiken löschen? Bereits gesendete Berichte bleiben beim Empfänger.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Die lokale Nutzungsstatistik wurde gelöscht.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Die Nutzungsstatistik ist eingeschaltet.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Die Nutzungsstatistik ist ausgeschaltet.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Versand abgeschlossen.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Die Nutzungsstatistik konnte nicht geladen werden.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Vorschau aktualisieren</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Nutzungsstatistik</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Anonyme Zählungen, die helfen, ContextIndex zu verbessern: genau sehen, was gesendet wird, jetzt senden oder ausschalten.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>Nutzungsstatistiken</value></data>
 </root>

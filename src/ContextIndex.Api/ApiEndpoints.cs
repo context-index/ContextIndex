@@ -55,6 +55,7 @@ public static class ApiEndpoints
         app.MapPluginAdministration();
         app.MapStorageAdministration();
         app.MapUpdateAdministration();
+        app.MapUsageStatisticsAdministration();
         app.MapMonitoringApi();
         app.MapChatApi();
         app.MapNotificationApi();
@@ -376,7 +377,7 @@ public static class ApiEndpoints
                 var html = await reportsService.BuildHtmlAsync(await http.GetAccessScopeAsync(), projectId, days ?? 30, http.RequestAborted);
                 // Served from the application's origin with project content: the sandbox keeps the report inert (no scripts, no
                 // same-origin access), like the diagnostics report.
-                http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+                http.Response.Headers.ContentSecurityPolicy = ReportService.HtmlContentSecurityPolicy;
                 return Results.Content(html, "text/html; charset=utf-8");
             })
             .WithSummary("Summary report as HTML.").Produces<string>(StatusCodes.Status200OK, "text/html");

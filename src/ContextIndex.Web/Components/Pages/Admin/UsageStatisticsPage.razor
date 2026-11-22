@@ -1,0 +1,104 @@
+@page "/admin/usage-statistics"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.UsageStatistics
+@inject UsageStatisticsService Usage
+@* Administration → Usage statistics (linked from Settings): a dedicated page because the preview of the real report needs room. *@
+
+<PageTitle>@L["UsageStatsTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-page" data-testid="usage-statistics-page">
+    <PageHeader Title="@L["UsageStatsTitle"]" Subtitle="@L["UsageStatsSubtitle"]" />
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">@announcement</div>
+    @if (status is null)
+    {
+        @if (loadFailed)
+        {
+            <ErrorState Message="@L["UsageStatsLoadFailed"]" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        <UsageStatisticsPanel Status="status" PreviewJson="@preview" Saving="saving" Sending="sending" Deleting="deleting" LoadingPreview="loadingPreview"
+                              EnabledChanged="SetEnabledAsync" SendNow="SendNowAsync" DeleteData="DeleteAsync" RefreshPreview="RefreshPreviewAsync" />
+    }
+</div>
+
+@code {
+    private UsageStatisticsStatus? status;
+    private string? preview;
+    private bool loadFailed;
+    private bool saving;
+    private bool sending;
+    private bool deleting;
+    private bool loadingPreview;
+    private string? announcement;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loadFailed = false;
+        var ok = await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            status = await Usage.GetStatusAsync(Aborted);
+        });
+        loadFailed = !ok;
+        if (ok) await RefreshPreviewAsync();
+    }
+
+    private async Task RefreshPreviewAsync()
+    {
+        loadingPreview = true;
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            preview = await Usage.PreviewJsonAsync(Aborted);
+            status = await Usage.GetStatusAsync(Aborted);
+        });
+        loadingPreview = false;
+    }
+
+    private async Task SetEnabledAsync(bool enabled)
+    {
+        saving = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            status = await Usage.SetEnabledAsync(enabled, scope.DisplayName, scope.UserId, Aborted);
+        }, enabled ? L["UsageStatsTurnedOn"] : L["UsageStatsTurnedOff"]);
+        saving = false;
+    }
+
+    private async Task SendNowAsync()
+    {
+        sending = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            status = await Usage.SendAsync(manual: true, scope.DisplayName, scope.UserId, Aborted);
+            announcement = L["UsageStatsSendDone"];
+        });
+        sending = false;
+        await RefreshPreviewAsync();
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!await Confirm.AskAsync(L["UsageStatsDelete"], L["UsageStatsDeleteConfirm"], L["Delete"])) return;
+        deleting = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await Usage.DeleteLocalDataAsync(scope.DisplayName, scope.UserId, Aborted);
+            status = await Usage.GetStatusAsync(Aborted);
+        }, L["UsageStatsDeleted"]);
+        deleting = false;
+        await RefreshPreviewAsync();
+    }
+}
