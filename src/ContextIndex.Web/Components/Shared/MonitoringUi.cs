@@ -172,6 +172,7 @@ public static class MonitoringUi
         "api.error_spike" => localizer["NotifyApiErrorSpike"],
         "mcp.auth_failures" => localizer["NotifyMcpAuthFailures"],
         "storage.large_sqlite" => localizer["NotifyLargeSqliteProject", projectId ?? "–"],
+        "storage.connector_check_failed" => localizer["NotifyConnectorCheckFailed"],
         _ => fallback,
     };
 

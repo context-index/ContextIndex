@@ -9,7 +9,7 @@
 <section class="ci-rt" data-testid="runtime-panel" aria-labelledby="ci-rt-title">
     <div class="ci-rt-head">
         <h3 id="ci-rt-title" class="ci-rt-title">@L["AiRtTitle"]</h3>
-        <span class="ci-help" data-testid="runtime-updated">@L["AiRtUpdated", Ui.Time(Status.GeneratedAt)]</span>
+        <span class="ci-help ci-rt-num" data-testid="runtime-updated">@L["AiRtUpdated", Ui.Time(Status.GeneratedAt)]</span>
     </div>
 
     <div class="ci-rt-totals" data-testid="runtime-totals">
@@ -27,7 +27,8 @@
             <span class="ci-rt-label">@L["AiRtMemory"]</span>
             <ProgressBar Value="@MemoryPercent" Size="ControlSize.Small" Animated="false" Tone="@(MemoryPercent > 90 ? Tone.Warning : Tone.Accent)"
                          Label="@L["AiRtMemory"]" ValueText="@L["AiRtMemoryValue", Ui.Bytes(Status.MemoryReservedBytes), Ui.Bytes(Status.MemoryBudgetBytes)]" />
-            <span class="ci-help" data-testid="runtime-memory">@L["AiRtMemoryValue", Ui.Bytes(Status.MemoryReservedBytes), Ui.Bytes(Status.MemoryBudgetBytes)] · @L["AiRtMemoryOf", Ui.Bytes(Status.MemoryTotalBytes)]</span>
+            @* Two lines always (the reserved bytes change their length while models load, the budget does not): no wrap that comes and goes. *@
+            <span class="ci-help ci-rt-num ci-rt-lines" data-testid="runtime-memory"><span>@L["AiRtMemoryValue", Ui.Bytes(Status.MemoryReservedBytes), Ui.Bytes(Status.MemoryBudgetBytes)]</span> <span>@L["AiRtMemoryOf", Ui.Bytes(Status.MemoryTotalBytes)]</span></span>
         </div>
         <div class="ci-rt-total ci-rt-total-wide" data-testid="runtime-energy">
             <span class="ci-rt-label">@L["AiRtEnergy"]</span>
@@ -60,10 +61,12 @@
         {
             <div class="ci-rt-total ci-rt-total-wide" data-testid="runtime-system">
                 <span class="ci-rt-label">@L["AiRtSystem"]</span>
-                <span class="ci-rt-system">
+                @* Columns sized by the tile, not by the percentages: a value from 9 % to 100 % never moves or wraps the others. *@
+                <span class="ci-rt-system ci-rt-num">
                     <span>@L["AiRtProcessCpu", Percent(system.ProcessCpuPercent)]</span>
                     <span>@L["AiRtSystemCpu", Percent(system.SystemCpuPercent)]</span>
-                    @if (system.GpuPercent is not null)
+                    @* Once a GPU figure was shown it stays (with "–" while a sample has none): the tile does not grow and shrink. *@
+                    @if (system.GpuPercent is not null || gpuSeen)
                     {
                         <span>@L["AiRtGpu", Percent(system.GpuPercent)]</span>
                     }
@@ -117,11 +120,27 @@
                         </div>
                     </div>
 
-                    @if (model.LoadProgress is { Phase: not ModelLoadPhases.Ready } load)
-                    {
-                        @* The load in progress (all instances): percent, phase, estimated or measured, remaining time - live. *@
-                        <ModelLoadProgressBar Progress="load" ModelName="@(model.DisplayName ?? model.Ref)" TestId="runtime-load-progress" />
-                    }
+                    @* One row of a fixed height (no jump when a load starts or ends): the load in progress (all instances: percent, phase,
+                       estimated or measured, remaining time - live), else the parallel chats as slots (filled while a chat streams, "+n" waiting). *@
+                    <div class="ci-rt-activity" data-testid="runtime-activity">
+                        @if (model.LoadProgress is { Phase: not ModelLoadPhases.Ready } load)
+                        {
+                            <ModelLoadProgressBar Progress="load" ModelName="@(model.DisplayName ?? model.Ref)" TestId="runtime-load-progress" Class="ci-load-row" />
+                        }
+                        else
+                        {
+                            <div class="ci-rt-slots" data-testid="runtime-slots" aria-hidden="true">
+                                @for (var i = 0; i < Capacity(model); i++)
+                                {
+                                    <span class="ci-rt-slot @(i < model.Running ? "ci-rt-slot-on" : null)"></span>
+                                }
+                                @if (model.Queued > 0)
+                                {
+                                    <span class="ci-rt-queue">+@model.Queued</span>
+                                }
+                            </div>
+                        }
+                    </div>
 
                     @if (model.LastError is { } error)
                     {
@@ -191,25 +210,31 @@
                         </p>
                     }
 
-                    <div class="ci-rt-slots" data-testid="runtime-slots" aria-hidden="true">
-                        @for (var i = 0; i < Capacity(model); i++)
-                        {
-                            <span class="ci-rt-slot @(i < model.Running ? "ci-rt-slot-on" : null)"></span>
-                        }
-                        @if (model.Queued > 0)
-                        {
-                            <span class="ci-rt-queue">+@model.Queued</span>
-                        }
-                    </div>
-
+                    @* Short values in two columns, the long live ones (device, memory, unload) on their own rows: the values change length
+                       while the model loads and runs, but no row wraps or moves (every row is rendered in every state, "–" when unknown). *@
                     <dl class="ci-rt-metrics">
                         <div>
                             <dt>@L["AiRtChats"]</dt>
                             <dd class="ci-rt-num" data-testid="runtime-chats">@L["AiRtChatsValue", model.Running, Capacity(model), model.Queued]</dd>
                         </div>
+                        <div>
+                            <dt>@L["AiRtSpeed"]</dt>
+                            <dd class="ci-rt-num" data-testid="runtime-speed">@L["AiRtSpeedValue", Speed(model.TokensPerSecondNow), Speed(model.LastTokensPerSecond)]</dd>
+                        </div>
+                        @if (model.Resident || loaded)
+                        {
+                            <div>
+                                <dt>@L["AiRtUptime"]</dt>
+                                <dd class="ci-rt-num" data-testid="runtime-uptime">@(loaded ? Ui.Duration(model.UptimeSeconds) + (model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Ui.Duration(idle)] : "") : "–")</dd>
+                            </div>
+                        }
                         @if (model.Resident)
                         {
                             <div>
+                                <dt>@L["AiRtPerChat"]</dt>
+                                <dd class="ci-rt-num" data-testid="runtime-per-chat">@(model.Memory is { SlotBytes: > 0 } slot ? L["AiRtPerChatValue", Ui.Bytes(slot.SlotBytes), model.Placement?.ContextLength ?? 0].Value : "–")</dd>
+                            </div>
+                            <div class="ci-rt-metric-wide">
                                 <dt>@L["AiRtDevice"]</dt>
                                 <dd data-testid="runtime-device">
                                     @if (model.Placement is { } placement)
@@ -246,7 +271,7 @@
                                     }
                                 </dd>
                             </div>
-                            <div>
+                            <div class="ci-rt-metric-wide">
                                 <dt>@L["AiRtRamVram"]</dt>
                                 <dd class="ci-rt-num" data-testid="runtime-memory-model">
                                     @if (model.Memory is { } memory)
@@ -263,31 +288,13 @@
                                     }
                                 </dd>
                             </div>
-                            <div>
-                                <dt>@L["AiRtPerChat"]</dt>
-                                <dd class="ci-rt-num" data-testid="runtime-per-chat">@(model.Memory is { SlotBytes: > 0 } slot ? L["AiRtPerChatValue", Ui.Bytes(slot.SlotBytes), model.Placement?.ContextLength ?? 0].Value : "–")</dd>
-                            </div>
-                        }
-                        <div>
-                            <dt>@L["AiRtSpeed"]</dt>
-                            <dd class="ci-rt-num" data-testid="runtime-speed">@L["AiRtSpeedValue", Speed(model.TokensPerSecondNow), Speed(model.LastTokensPerSecond)]</dd>
-                        </div>
-                        @if (loaded)
-                        {
-                            <div>
-                                <dt>@L["AiRtUptime"]</dt>
-                                <dd class="ci-rt-num" data-testid="runtime-uptime">@Ui.Duration(model.UptimeSeconds)@(model.IdleSeconds is { } idle ? " · " + L["AiRtIdleFor", Ui.Duration(idle)] : "")</dd>
-                            </div>
-                        }
-                        @if (model.Resident)
-                        {
-                            <div>
+                            <div class="ci-rt-metric-wide">
                                 <dt>@L["AiRtUnload"]</dt>
-                                <dd data-testid="runtime-unload">@UnloadText(model)</dd>
+                                <dd class="ci-rt-num" data-testid="runtime-unload">@UnloadText(model)</dd>
                             </div>
                             <div class="ci-rt-metric-wide">
                                 <dt>@L["AiRtEnergyRuleLabel"]</dt>
-                                <dd data-testid="runtime-energy-model">
+                                <dd class="ci-rt-rule-value" data-testid="runtime-energy-model">
                                     <span data-testid="runtime-energy-model-rule">@EnergyRuleOf(model)</span>
                                     @SettingsLinkTo(model, EnergyField(model), L["AiRtEnergyModelEdit"], "runtime-energy-model-link", L["AiRtEnergyModelEditLabel", model.DisplayName ?? model.Ref])
                                 </dd>
@@ -311,30 +318,33 @@
                             <ul class="ci-rt-instance-list" role="list">
                                 @foreach (var instance in model.Instances)
                                 {
+                                    @* Two groups that wrap as a whole (by the card's width, never by a value): where it runs, and its numbers (the speed
+                                       always, "–" until it answered). *@
                                     <li @key="instance.Id" class="ci-rt-instance" data-testid="runtime-instance" data-instance="@instance.Id" data-state="@instance.State">
-                                        <span class="ci-mono ci-xs">#@instance.Id</span>
-                                        <ModelStateChip State="@instance.State" Running="instance.Running" Queued="0" MaxParallel="instance.MaxParallel" Compact="true"
-                                                        TestId="runtime-instance-state" />
-                                        <span class="ci-rt-instance-device" dir="auto" data-testid="runtime-instance-device">@InstanceDevice(instance)</span>
-                                        @if (instance.Placement is { UsesGpu: false, Reason: { } instanceReason } && instanceReason != GpuFallbackReasons.PinnedCpu)
-                                        {
-                                            <span class="ci-rt-warn" role="img" aria-label="@ReasonText(instanceReason)" title="@ReasonText(instanceReason)"
-                                                  data-testid="runtime-instance-warning" data-reason="@instanceReason"><Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" /></span>
-                                        }
+                                        <span class="ci-rt-instance-main">
+                                            <span class="ci-mono ci-xs">#@instance.Id</span>
+                                            <ModelStateChip State="@instance.State" Running="instance.Running" Queued="0" MaxParallel="instance.MaxParallel" Compact="true"
+                                                            TestId="runtime-instance-state" />
+                                            <span class="ci-rt-instance-device" dir="auto" title="@InstanceDevice(instance)" data-testid="runtime-instance-device">@InstanceDevice(instance)</span>
+                                            @if (instance.Placement is { UsesGpu: false, Reason: { } instanceReason } && instanceReason != GpuFallbackReasons.PinnedCpu)
+                                            {
+                                                <span class="ci-rt-warn" role="img" aria-label="@ReasonText(instanceReason)" title="@ReasonText(instanceReason)"
+                                                      data-testid="runtime-instance-warning" data-reason="@instanceReason"><Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" /></span>
+                                            }
+                                        </span>
                                         @if (model.Instances.Count > 1 && instance.LoadProgress is { Phase: not ModelLoadPhases.Ready } instanceLoad)
                                         {
                                             <ModelLoadProgressBar Progress="instanceLoad" Compact="true" Announce="false" ModelName="@($"{model.DisplayName ?? model.Ref} #{instance.Id}")"
                                                                   TestId="runtime-instance-load-progress" />
                                         }
-                                        <span class="ci-rt-num ci-xs">@L["AiPlInstanceChats", instance.Running, Math.Max(1, instance.MaxParallel)]</span>
-                                        @if (model.Instances.Count > 1)
-                                        {
-                                            <span class="ci-rt-num ci-xs" data-testid="runtime-instance-share">@L["AiPlInstanceShare", Math.Round(instance.QueueShare * 100)]</span>
-                                        }
-                                        @if ((instance.TokensPerSecondNow ?? instance.LastTokensPerSecond) is { } speed)
-                                        {
-                                            <span class="ci-rt-num ci-xs">@L["AiPlInstanceSpeed", Speed(speed)]</span>
-                                        }
+                                        <span class="ci-rt-instance-stats">
+                                            <span class="ci-rt-num ci-xs">@L["AiPlInstanceChats", instance.Running, Math.Max(1, instance.MaxParallel)]</span>
+                                            @if (model.Instances.Count > 1)
+                                            {
+                                                <span class="ci-rt-num ci-xs" data-testid="runtime-instance-share">@L["AiPlInstanceShare", Math.Round(instance.QueueShare * 100)]</span>
+                                            }
+                                            <span class="ci-rt-num ci-xs ci-rt-instance-speed" data-testid="runtime-instance-speed">@L["AiPlInstanceSpeed", Speed(instance.TokensPerSecondNow ?? instance.LastTokensPerSecond)]</span>
+                                        </span>
                                         @foreach (var row in instance.PluginRows)
                                         {
                                             <span class="ci-xs ci-text-2" data-testid="runtime-instance-plugin-row">@row.Label: @row.Value</span>
@@ -493,6 +503,14 @@
         return model.IgnoresSchedules || Status.Schedules.Count == 0
             ? L["AiRtRuleInherits", model.IdleUnloadMinutes ?? Status.IdleUnloadMinutes]
             : L["AiRtRuleInheritsSchedules", model.IdleUnloadMinutes ?? Status.IdleUnloadMinutes];
+    }
+
+    /// <summary>The machine load had a GPU figure on an earlier refresh (the sampler can miss the GPU for a moment under load).</summary>
+    private bool gpuSeen;
+
+    protected override void OnParametersSet()
+    {
+        if (Status.System?.GpuPercent is not null) gpuSeen = true;
     }
 
     private double? MemoryPercent => Status.MemoryBudgetBytes > 0 ? Math.Min(100, Status.MemoryReservedBytes * 100.0 / Status.MemoryBudgetBytes) : null;

@@ -5,3 +5,8 @@
 .ci-ai-facts dd { margin: 0; font-size: var(--ci-text-sm); color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-gpu-devices summary { cursor: pointer; font-size: var(--ci-text-sm); color: var(--ci-text-2, var(--ci-text-muted)); }
 .ci-gpu-devices ul { padding-inline-start: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: var(--ci-text-sm); }
+/* Long values that change while a model loads (device, video memory, self-test): two columns where there is room, so they keep one line. */
+@media (min-width: 720px) {
+    .ci-ai-fact-wide { grid-column: span 2; }
+}
+.ci-ai-facts dd { font-variant-numeric: tabular-nums; }

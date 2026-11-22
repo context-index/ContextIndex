@@ -337,6 +337,9 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Equal("Account menu for alice, new release notes", One(menu, "[data-testid=user-menu]").GetAttribute("aria-label"));
         One(menu, "[data-testid=user-menu]").Click();
         Assert.Equal("/release-notes", One(menu, "[data-testid=menu-release-notes]").GetAttribute("href"));
+        // The developers page (the API's URL and docs, MCP) is one click away from every page.
+        Assert.Equal("/developers", One(menu, "[data-testid=menu-developers]").GetAttribute("href"));
+        Assert.Equal("Developers: API & MCP", One(menu, "[data-testid=menu-developers]").TextContent.Trim());
         Assert.Equal("New", One(menu, "[data-testid=whatsnew-badge]").TextContent.Trim());
 
         var notice = context.Render<WhatsNewNotice>();

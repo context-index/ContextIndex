@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>Tipos de archivo de código (predeterminados)</value></data>
   <data name="Day" xml:space="preserve"><value>Día</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Un cambio es una migración, no un intercambio en caliente</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>¿Cambiar la base de datos a {0}? Tras el reinicio, ContextIndex se inicia con un índice vacío en la nueva base de datos y todos los proyectos se vuelven a indexar. Los datos indexados no se migran.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>¿Cambiar la base de datos de gestión a {0}? Tras el reinicio, ContextIndex empieza con una base de datos de gestión vacía: no se trasladan usuarios, ajustes, claves de API, proyectos ni historial.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>{0} ciclos contraídos</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Crear proyecto</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Crear e iniciar la indexación</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>Proveedor de base de datos</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Selección guardada. Reinicie ContextIndex y, después, vuelva a indexar todos los proyectos – los datos existentes no se migran.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>Elija dónde almacena ContextIndex su índice, los usuarios y la configuración.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>El cambio de base de datos surte efecto tras un reinicio. Los datos NO se migran automáticamente: hay que volver a crear los usuarios, la configuración y el índice (vuelva a indexar todos los proyectos).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Elija con cuidado al configurar ContextIndex. Cambiar la base de datos de gestión más adelante no traslada usuarios, ajustes, claves de API, proyectos, historial ni otros datos de gestión: la nueva base de datos empieza vacía y el cambio surte efecto tras un reinicio.</value></data>
   <data name="Default" xml:space="preserve"><value>Predeterminado</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>Modo de indexación predeterminado</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>Tamaño de página predeterminado</value></data>
@@ -722,7 +722,11 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>No se muestran todas las secciones. Aumente la profundidad o filtre por numeración.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>Aprobar un plugin</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>Revise el plugin y, después, añada su hash SHA-256 a la configuración y habilite la carga de plugins. Los cambios surten efecto tras un reinicio.</value></data>
-  <data name="HttpApiHint" xml:space="preserve"><value>Todos los endpoints de recuperación aceptan una clave de API en el encabezado X-Api-Key. El documento OpenAPI describe todos los endpoints.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>La API REST de este servidor (búsqueda, documentos, grafo de conocimiento y más). El documento OpenAPI describe todos los endpoints.</value></data>
+  <data name="DevApiBaseUrl" xml:space="preserve"><value>URL base</value></data>
+  <data name="DevApiDocsUrl" xml:space="preserve"><value>Documentación interactiva</value></data>
+  <data name="DevApiKeyHint" xml:space="preserve"><value>Las solicitudes necesitan una clave de API en el encabezado X-Api-Key (o Authorization: Bearer cix_…).</value></data>
+  <data name="UserMenuDevelopers" xml:space="preserve"><value>Desarrolladores: API y MCP</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>API HTTP</value></data>
   <data name="Id" xml:space="preserve"><value>Id</value></data>
   <data name="Impact" xml:space="preserve"><value>Impacto</value></data>
@@ -4561,4 +4565,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>Tablas de conocimiento compartidas</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>Bases de datos de proyectos</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Propietario del esquema (solo DDL)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>Las bases de conocimiento de los proyectos son independientes: cada proyecto puede moverse más adelante entre SQLite y PostgreSQL con «Cambiar base de datos» en su página.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>El rol de PostgreSQL necesita CREATEDB: cada proyecto puede tener su propia base de datos. «Probar conexión» lo comprueba y sin él se rechaza el guardado.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>Migrar los datos existentes de {0} a {1}</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>Esta función no está disponible por ahora.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>PostgreSQL todavía no puede usarse para proyectos nuevos: cada proyecto puede tener su propia base de datos, así que el usuario de aprovisionamiento necesita CREATEDB. Concédalo (vea la comprobación CREATEDB) y vuelva a probar.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>Última comprobación {0} ({1}): {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>listo para aprovisionar bases de datos de proyectos</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>no está listo (vea las comprobaciones)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Se comprueba automáticamente cada {0} minutos; se avisa a los administradores cuando falla una comprobación.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Las comprobaciones automáticas están desactivadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automática</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>al guardar</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>prueba manual</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>Falló la comprobación de la conexión PostgreSQL</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Falló la comprobación de la conexión PostgreSQL</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Falló la comprobación de la conexión PostgreSQL ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} No se pueden crear nuevas bases de datos de proyectos en PostgreSQL hasta que se corrija (Administración → Conexiones de base de datos).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Base de datos</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrador</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Los usuarios, ajustes y proyectos se guardan en {0}.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite es la opción predeterminada y recomendada para un solo equipo; no requiere datos. Elija ahora: cambiar la base de datos de gestión más adelante empieza con una base vacía.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>La base de datos está fijada por la configuración (appsettings o variables de entorno): {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>Usar PostgreSQL en su lugar</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>Usar SQLite (predeterminado)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Volver a SQLite</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL con pgvector en un servidor. El usuario necesita CREATEDB, porque cada proyecto puede tener su propia base de datos. Solo puede continuar si se superan todas las comprobaciones; la conexión también se guarda en Conexiones de base de datos.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Vuelva a escribir la contraseña: nunca se devuelve al navegador.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Probar y usar PostgreSQL</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>No se seleccionó PostgreSQL: primero deben superarse todas las comprobaciones de abajo (corrija los elementos fallidos o no permitidos).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>Reiniciando con la nueva base de datos</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex se reinicia y crea la base de datos de gestión. Esta página continúa con la cuenta de administrador en cuanto esté lista.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' no puede crear bases de datos. Cada proyecto puede tener su propia base de datos PostgreSQL, así que este rol necesita CREATEDB. Concédalo con: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' puede crear bases de datos (CREATEDB), como requieren las bases de datos de proyectos.</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>No se guardó la conexión PostgreSQL. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>PostgreSQL no puede ser la opción predeterminada para proyectos nuevos. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>No se cambió la base de datos de gestión. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>La base de datos de gestión está fijada por la configuración (appsettings o variables de entorno) y no se puede cambiar aquí.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Proveedor de base de datos desconocido '{0}'. Use sqlite o postgresql.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Introduzca una cadena de conexión o use la conexión PostgreSQL guardada con un nombre de base de datos.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>La conexión guardada solo puede usarse para PostgreSQL.</value></data>
 </root>
