@@ -315,7 +315,7 @@
   <data name="Index_changed_files_2fb8b3d6" xml:space="preserve"><value>Ευρετηρίαση αρχείων που άλλαξαν</value></data>
   <data name="Index_changed_files_only_2fa3e414" xml:space="preserve"><value>Ευρετηρίαση μόνο των αρχείων που άλλαξαν</value></data>
   <data name="Indexing_cc24d96e" xml:space="preserve"><value>Ευρετηρίαση</value></data>
-  <data name="Indexing_diagnostics_per_file_2c336d8b" xml:space="preserve"><value>Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο), με φιλτράρισμα κατά έργο, εκτέλεση και σοβαρότητα.</value></data>
+  <data name="Indexing_diagnostics_per_file_e9fda7a9" xml:space="preserve"><value>Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορεί να διαχειρίζεται ο καλών, με φιλτράρισμα κατά έργο, εκτέλεση και σοβαρότητα.</value></data>
   <data name="Indexing_run_id_5344313a" xml:space="preserve"><value>Αναγνωριστικό εκτέλεσης ευρετηρίασης.</value></data>
   <data name="Indexing_runs_of_readable_e42f63de" xml:space="preserve"><value>Εκτελέσεις ευρετηρίασης αναγνώσιμων έργων με χρόνους φάσεων, με φιλτράρισμα κατά έργο, κατάσταση, έναυσμα, εύρος ημερομηνιών και αρχείο.</value></data>
   <data name="Indexing_statistics_and_performance_8b00704c" xml:space="preserve"><value>Στατιστικά και απόδοση ευρετηρίασης κάθε έργου.</value></data>
@@ -366,6 +366,7 @@
   <data name="Look_for_the_code_1fd05965" xml:space="preserve"><value>Αναζήτηση του κωδικού στα πρόσφατα μηνύματα του bot τώρα (γίνεται επίσης στο παρασκήνιο κάθε 10 δευτερόλεπτα).</value></data>
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>Αναλυτικά στοιχεία MCP: κλήσεις εργαλείων ανά εργαλείο, μεταφορά (HTTP/stdio), πελάτη, χρήστη και έργο· αποτυχίες πιστοποίησης τελικών σημείων και ενεργές συνεδρίες.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>Μόνο MCP</value></data>
+  <data name="Management_database_5bebcfbb" xml:space="preserve"><value>Βάση δεδομένων διαχείρισης</value></data>
   <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>Σήμανση της συνομιλίας ως αναγνωσμένης: η τελευταία απάντησή της δεν θεωρείται πλέον αδιάβαστη (η λίστα συνομιλιών και το σήμα της συνομιλίας ενημερώνονται ανάλογα).</value></data>
   <data name="Markdown_documentation_5fb87b86" xml:space="preserve"><value>Τεκμηρίωση Markdown</value></data>
   <data name="Markdown_documents_66343d4a" xml:space="preserve"><value>Έγγραφα Markdown</value></data>
@@ -480,7 +481,9 @@
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>Βάση δεδομένων PostgreSQL</value></data>
   <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: ανά διακομιστή, τα pools αυτής της διεργασίας (βάση δεδομένων διαχείρισης, κοινόχρηστοι πίνακες γνώσης, βάσεις δεδομένων έργων, κάτοχος σχήματος) με Max/Min Pool Size, χρονικά όρια, multiplexing και τις συνδέσεις σε χρήση και σε αδράνεια (στατιστικά pool του Npgsql), max_connections, superuser_reserved_connections και reserved_connections, καθώς και τις συνεδρίες των βάσεων δεδομένων του ContextIndex ανά εφαρμογή και κατάσταση (pg_stat_activity). Το budgets συγκρίνει τη χειρότερη περίπτωση (μεγέθη pool x διεργασίες) με τις διαθέσιμες συνδέσεις· το canExceed=true σημαίνει ότι ο διακομιστής μπορεί να εξαντλήσει τις συνδέσεις του. SQLite: το αρχείο της βάσης δεδομένων διαχείρισης, η λειτουργία journal και το busy timeout.</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>Διακομιστής PostgreSQL με pgvector.</value></data>
+  <data name="PostgreSQL_through_the_saved_bc3b5c4e" xml:space="preserve"><value>PostgreSQL μέσω της αποθηκευμένης σύνδεσης</value></data>
   <data name="PostgreSQL_with_TLS_and_7dcbef7a" xml:space="preserve"><value>PostgreSQL με TLS και ξεχωριστό ρόλο εκτέλεσης</value></data>
+  <data name="PostgreSQL_with_a_connection_20fda2ac" xml:space="preserve"><value>PostgreSQL με συμβολοσειρά σύνδεσης</value></data>
   <data name="Preview_a_change_of_e74ff5fb" xml:space="preserve"><value>Προεπισκόπηση μιας αλλαγής του μοντέλου ενσωματώσεων έργων: επηρεαζόμενα έργα, τμήματα για νέες ενσωματώσεις, εκτιμώμενος χρόνος και αποθηκευτικός χώρος διανυσμάτων. Δεν αλλάζει τίποτα.</value></data>
   <data name="Progress_validation_report_and_05d481f0" xml:space="preserve"><value>Πρόοδος, αναφορά επικύρωσης και σφάλματα μιας αλλαγής βάσης δεδομένων.</value></data>
   <data name="Project_98595978" xml:space="preserve"><value>Έργο</value></data>
@@ -609,6 +612,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>Κείμενο αναζήτησης: λέξεις, μια φράση, ένα αναγνωριστικό ή ένας κωδικός σφάλματος. Η υβριδική αναζήτηση συνδυάζει αντιστοιχίσεις λέξεων-κλειδιών (πλήρες κείμενο) και σημασιολογικές (ενσωματώσεις).</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>Δεύτερη σελίδα</value></data>
   <data name="Secret_name_d78ff5ef" xml:space="preserve"><value>Όνομα μυστικού.</value></data>
+  <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>Επιλογή της βάσης δεδομένων διαχείρισης (ισχύει μετά από επανεκκίνηση· η νέα βάση δεδομένων ξεκινά κενή και δεν μεταφέρεται τίποτα).</value></data>
   <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>Αποστολή δοκιμαστικού e-mail με τις αποθηκευμένες ρυθμίσεις SMTP (προεπιλεγμένος παραλήπτης: η διεύθυνση του ίδιου του διαχειριστή).</value></data>
   <data name="Send_a_test_message_cfa60e8e" xml:space="preserve"><value>Αποστολή δοκιμαστικού μηνύματος σε ένα webhook συστήματος τώρα.</value></data>
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>Αποστολή δοκιμαστικού μηνύματος στον δικό του προορισμό του καλούντος σε ένα κανάλι.</value></data>
@@ -652,12 +656,15 @@ strings, οι τιμές null παραλείπονται.
   <data name="Ten_entities_6704c413" xml:space="preserve"><value>Δέκα οντότητες</value></data>
   <data name="Ten_results_4507cfa5" xml:space="preserve"><value>Δέκα αποτελέσματα</value></data>
   <data name="Ten_runs_aaa028ff" xml:space="preserve"><value>Δέκα εκτελέσεις</value></data>
+  <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>Έλεγχος μιας βάσης δεδομένων διαχείρισης: προσβασιμότητα, υποστήριξη, pgvector και, για PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB).</value></data>
   <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>Δοκιμαστικό e-mail σε μια διεύθυνση</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>Δοκιμή του αποθηκευμένου προφίλ (έλεγχοι μόνο για ανάγνωση)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>Δοκιμή του αποθηκευμένου προφίλ ή μη αποθηκευμένων τιμών: συνδεσιμότητα, πιστοποίηση, έκδοση, TLS, CREATEDB, pgvector, δικαιώματα.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>Δοκιμή του παρόχου αναζήτησης στον ιστό με το ερώτημα "test" (οι ρυθμίσεις δεν χρειάζεται να έχουν αποθηκευτεί): απενεργοποιημένη μορφή JSON, όριο ρυθμού, μη προσβάσιμος ή ο αριθμός των αποτελεσμάτων.</value></data>
   <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>Δοκιμή στη δική σας διεύθυνση</value></data>
+  <data name="Tested_before_saving_like_edf91d53" xml:space="preserve"><value>Ελέγχεται πριν από την αποθήκευση όπως στο POST: ένας ρόλος παροχής χωρίς CREATEDB απορρίπτεται με 409 (create-database-privilege-missing), εκτός αν βάσεις δεδομένων έργων χρησιμοποιούν ήδη το προφίλ· τότε η αλλαγή αποθηκεύεται και το προφίλ εξακολουθεί να μην μπορεί να παρέχει βάσεις δεδομένων.</value></data>
   <data name="The_Git_working_tree_cc0cd0d7" xml:space="preserve"><value>Το δέντρο εργασίας Git, μαζί με τις αλλαγές χωρίς commit.</value></data>
+  <data name="The_SQLite_file_in_07ce1eca" xml:space="preserve"><value>Το αρχείο SQLite στον κατάλογο δεδομένων</value></data>
   <data name="The_backend_project_54765a38" xml:space="preserve"><value>Το έργο backend</value></data>
   <data name="The_body_is_the_1dcea4ff" xml:space="preserve"><value>Το σώμα είναι το αρχείο άδειας που εξέδωσε ο εκδότης του προσθέτου (έως 64 KB). Η εφαρμογή-ξενιστής ελέγχει ότι πρόκειται για άδεια αυτού του προσθέτου· το πρόσθετο επαληθεύει την υπογραφή της, τη δέσμευση στην εγκατάσταση και την ισχύ της.</value></data>
   <data name="The_caller_s_conversations_5eb1d77a" xml:space="preserve"><value>Οι συνομιλίες του καλούντος, πρώτα οι πιο πρόσφατα ενημερωμένες (οι συνομιλίες είναι ιδιωτικές για τον κάτοχό τους).</value></data>
@@ -674,11 +681,12 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_last_7_days_57160a32" xml:space="preserve"><value>Οι τελευταίες 7 ημέρες</value></data>
   <data name="The_license_file_installed_ff2f6cb2" xml:space="preserve"><value>Το αρχείο άδειας που είναι εγκατεστημένο για ένα πρόσθετο και η κατάσταση άδειας που ανέφερε το πρόσθετο.</value></data>
   <data name="The_main_branch_7f3c8908" xml:space="preserve"><value>Ο κύριος κλάδος</value></data>
+  <data name="The_management_database_in_c95b4a41" xml:space="preserve"><value>Η βάση δεδομένων διαχείρισης που χρησιμοποιείται και μια αποθηκευμένη επιλογή που περιμένει επανεκκίνηση (ποτέ συμβολοσειρά σύνδεσης).</value></data>
   <data name="The_neighbourhood_of_one_3ab9f6ac" xml:space="preserve"><value>Η γειτονιά μίας οντότητας (focus).</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>Η επόμενη σελίδα των 100</value></data>
-  <data name="The_password_is_encrypted_7a4ec408" xml:space="preserve"><value>Ο κωδικός πρόσβασης κρυπτογραφείται με το ASP.NET Core Data Protection. Ένας ξεχωριστός ρόλος εκτέλεσης (χωρίς CREATEDB) είναι προαιρετικός και συνιστάται.</value></data>
+  <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>Ο κωδικός πρόσβασης κρυπτογραφείται με το ASP.NET Core Data Protection. Ένας ξεχωριστός ρόλος εκτέλεσης (χωρίς CREATEDB) είναι προαιρετικός και συνιστάται. Οι τιμές ελέγχονται πριν αποθηκευτούν: όταν ο ρόλος παροχής συνδέεται αλλά δεν μπορεί να δημιουργεί βάσεις δεδομένων (ούτε CREATEDB ούτε superuser), δεν αποθηκεύεται τίποτα και η απάντηση είναι 409 με τον κωδικό create-database-privilege-missing, τον ρόλο και τη διόρθωση (ALTER ROLE ... CREATEDB;). Ένας μη προσβάσιμος διακομιστής αποθηκεύεται μαζί με τον αποτυχημένο έλεγχό του.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>Το όνομα του έργου, πληκτρολογημένο ξανά για επιβεβαίωση της οριστικής αφαίρεσης.</value></data>
-  <data name="The_request_body_is_558e19be" xml:space="preserve"><value>Το σώμα του αιτήματος είναι το αρχείο του πακέτου (ZIP). Επικυρώνεται πλήρως (διαδρομές, τύποι αρχείων, μεγέθη, manifest, συμβατότητα με την εφαρμογή-ξενιστή, υπογραφή εκδότη, πολιτική πακέτων) πριν μετακινηθεί στο &lt;plugins&gt;/&lt;plugin id&gt;/. Μια ενημέρωση διατηρεί ενεργή την τρέχουσα έκδοση μέχρι να εγκριθεί η νέα· η έγκριση τις εναλλάσσει χωρίς επανεκκίνηση. Οι απορρίψεις επιστρέφουν 400 και καταγράφονται στο αρχείο ελέγχου.</value></data>
+  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>Το σώμα του αιτήματος είναι το αρχείο του πακέτου (ZIP). Επικυρώνεται πλήρως (διαδρομές, τύποι αρχείων, μεγέθη, manifest, συμβατότητα με την εφαρμογή-ξενιστή, υπογραφή εκδότη, πολιτική πακέτων) πριν μετακινηθεί στο &lt;plugins&gt;/&lt;plugin id&gt;/. Μια ενημέρωση διατηρεί ενεργή την τρέχουσα έκδοση μέχρι να εγκριθεί η νέα· η έγκριση τις εναλλάσσει χωρίς επανεκκίνηση. Οι απορρίψεις επιστρέφουν 400 και καταγράφονται στο αρχείο ελέγχου. Όσο δεν έχουν δημοσιευτεί πρόσθετα (το ContextIndex:Plugins:PackageInstallAvailable είναι απενεργοποιημένο, η προεπιλογή), το endpoint επιστρέφει 409 με τον κωδικό προβλήματος plugin-install-unavailable και, εφόσον είναι γνωστή, τη σελίδα εκδόσεων (releasesUrl) όπου ανακοινώνονται τα νέα πρόσθετα.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>Η ίδια αναφορά ως PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>Τα δείγματα που διατηρούνται στη μνήμη (προεπιλογή τα τελευταία 5 λεπτά, έως 15· ένα ανά διάστημα δειγματοληψίας, πρώτα τα παλαιότερα).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης (λειτουργία συμβατότητας· πρέπει να επιτρέπεται).</value></data>
@@ -713,6 +721,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="User_b512d97e" xml:space="preserve"><value>Χρήστης</value></data>
   <data name="User_id_29e0fd90" xml:space="preserve"><value>Αναγνωριστικό χρήστη.</value></data>
   <data name="User_key_or_client_cf429c8d" xml:space="preserve"><value>Χρήστης, κλειδί ή πελάτης</value></data>
+  <data name="Users_settings_API_keys_dd90b73c" xml:space="preserve"><value>Οι χρήστες, οι ρυθμίσεις, τα κλειδιά API, τα έργα και το ιστορικό δεν μεταφέρονται. Ένας ρόλος PostgreSQL που δεν μπορεί να δημιουργεί βάσεις δεδομένων απορρίπτεται με 409 και τον κωδικό create-database-privilege-missing· επίσης 409 όταν η βάση δεδομένων ορίζεται από τη διαμόρφωση.</value></data>
   <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>Χρήστες με συνδεδεμένη συνομιλία Telegram.</value></data>
   <data name="Users_with_roles_e43a2803" xml:space="preserve"><value>Χρήστες με ρόλους.</value></data>
   <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>Επαληθευμένα και τεκμηριωμένα (προεπιλογή)</value></data>
@@ -750,7 +759,9 @@ strings, οι τιμές null παραλείπονται.
   <data name="embeddingProfileId_selects_the_project_f9387bca" xml:space="preserve"><value>Το embeddingProfileId επιλέγει το προφίλ ενσωματώσεων του έργου (null: η προεπιλογή του συστήματος). Το embeddingModel=&lt;catalog model id&gt; αναθέτει αντί γι' αυτό ένα εγκατεστημένο μοντέλο καταλόγου· η δημιουργία του προκαθορισμένου προφίλ του (όταν κανένα προφίλ δεν χρησιμοποιεί το μοντέλο) απαιτεί διαχειριστή.</value></data>
   <data name="files_a_file_path_9ee98a16" xml:space="preserve"><value>files: ένα αρχείο (διαδρομή, source/path ή κλειδί εγγράφου)· knowledge: ένα κλειδί ή όνομα οντότητας· cross-project: ένα id έργου.</value></data>
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>Προβολή knowledge: ακολουθείται επίσης η σχέση περιεχομένου (πίνακας προς στήλες, κλάση προς μέλη, έγγραφο προς ενότητες).</value></data>
+  <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>Το postgresql απαιτεί την αποθηκευμένη σύνδεση PostgreSQL· αν ο ρόλος παροχής της δεν μπορεί να δημιουργεί βάσεις δεδομένων (χωρίς CREATEDB), το αίτημα απορρίπτεται με 409 και τον κωδικό create-database-privilege-missing (κάθε έργο μπορεί να έχει τη δική του βάση δεδομένων).</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>Το search φιλτράρει κατά όνομα ή id έργου, προφίλ, πάροχο ή μοντέλο. Το choices απαριθμεί την προεπιλογή (έργα χωρίς δικό τους προφίλ), κάθε προφίλ και κάθε μοντέλο καταλόγου χωρίς προφίλ (installed=false: κατεβάστε το πρώτα).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>Το storage=sqlite|postgresql|shared επιλέγει τη βάση δεδομένων (προεπιλογή: η προεπιλογή της εγκατάστασης). Όταν το PostgreSQL δεν μπορεί να δημιουργήσει τη βάση δεδομένων, δεν δημιουργείται τίποτα και το 409 storage-unavailable απαριθμεί τους λόγους· επαναλάβετε με storage=sqlite&amp;fallbackConfirmed=true (και fallbackReason) για να χρησιμοποιηθεί SQLite αντί γι' αυτό. Η εναλλακτική λύση καταγράφεται στο αρχείο ελέγχου και στο έργο. Μοντέλο ενσωματώσεων: το embeddingProfileId στο σώμα επιλέγει ένα προφίλ (null: η προεπιλογή του συστήματος)· το embeddingModel=&lt;catalog model id&gt; επιλέγει αντί γι' αυτό ένα εγκατεστημένο μοντέλο καταλόγου (το προκαθορισμένο προφίλ του δημιουργείται όταν κανένα προφίλ δεν χρησιμοποιεί ακόμη το μοντέλο).</value></data>
+  <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false με canCreateDatabases=false και privilege (η διόρθωση ALTER ROLE ... CREATEDB;) όταν ο ρόλος PostgreSQL δεν μπορεί να δημιουργεί βάσεις δεδομένων: κάθε έργο μπορεί να έχει τη δική του βάση δεδομένων. Το useSavedConnection=true δημιουργεί τη σύνδεση στον διακομιστή από την αποθηκευμένη σύνδεση PostgreSQL (ο κωδικός πρόσβασης δεν επιστρέφεται ποτέ).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>το όριο του διακομιστή</value></data>
 </root>
