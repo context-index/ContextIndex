@@ -14,20 +14,34 @@ public sealed record SourcePathPolicyOptions
     public IReadOnlyList<string> AllowedSourceRoots { get; init; } = [];
     /// <summary>Paths that are never indexed (with their ancestors and descendants), e.g. the ContextIndex data directory.</summary>
     public IReadOnlyList<string> DeniedPaths { get; init; } = [];
+    /// <summary>
+    /// Other locations of the installation that are never indexed, with their ancestors and descendants: a database directory outside the
+    /// data directory, the backup directory and certificate files (reported as <see cref="SourcePathViolationReason.InstallationDirectory"/>).
+    /// </summary>
+    public IReadOnlyList<string> ProtectedPaths { get; init; } = [];
+    /// <summary>
+    /// Locations that are never indexed together with their subfolders, but whose parent folders may be (the program directory: when the
+    /// server runs from a build folder of a checkout, the checkout itself stays indexable).
+    /// </summary>
+    public IReadOnlyList<string> ProtectedSubtrees { get; init; } = [];
     /// <summary>Allowed host names for remote mirrors (<c>ContextIndex:Git:AllowedRemoteHosts</c>); empty = any host.</summary>
     public IReadOnlyList<string> AllowedRemoteHosts { get; init; } = [];
 }
 
 /// <summary>
 /// Decides which server paths may be registered as source folders and which remotes may be mirrored. Paths are
-/// normalized (no environment-variable expansion), symbolic links and junctions are resolved before comparison,
-/// UNC and device paths are rejected unless they lie under an explicitly allowed root, and the data directory
-/// (keys, database, mirrors), its ancestors and its descendants are always denied.
+/// normalized (no environment-variable expansion; Windows short 8.3 names expanded), symbolic links and junctions are resolved before
+/// comparison, paths are compared case-insensitively where the file system usually is (Windows, macOS), UNC and device paths are rejected
+/// unless they lie under an explicitly allowed root, Windows paths with ':' after the drive (alternate data streams) or wildcard
+/// characters are rejected, and the data directory (keys, database, mirrors), its ancestors and its descendants are always denied, as are
+/// the other protected locations of the installation (<see cref="SourcePathPolicyOptions.ProtectedPaths"/>,
+/// <see cref="SourcePathPolicyOptions.ProtectedSubtrees"/>).
 /// </summary>
 public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
 {
     public const string NotAllowedMessage = "The folder is not inside an allowed source root of this server.";
-    private static readonly StringComparison PathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    private static readonly StringComparison PathComparison =
+        OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     public static SourcePathPolicy Unrestricted { get; } = new(new SourcePathPolicyOptions());
 
@@ -52,6 +66,7 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         // themselves contain links (macOS: /var -> /private/var).
         var enteredRoots = configured.Select(Normalize).ToList();
         if (IsDevicePath(trimmed)) return Violation(SourcePathViolationReason.DevicePath, trimmed);
+        if (HasInvalidWindowsCharacters(trimmed)) return Violation(SourcePathViolationReason.InvalidCharacters, trimmed);
         if (!Path.IsPathFullyQualified(trimmed)) return Violation(SourcePathViolationReason.Relative, trimmed);
         var normalized = Normalize(trimmed);
         // Reject a UNC path that no UNC root covers before touching the file system: resolving it would already make the
@@ -76,6 +91,25 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
                     if (IsSameOrUnder(candidate, deniedForm) || IsSameOrUnder(deniedForm, candidate))
                         return Violation(SourcePathViolationReason.DataDirectory, trimmed, canonical) with { DeniedPath = Normalize(denied) };
                 }
+            }
+        }
+        foreach (var denied in options.ProtectedPaths.Where(d => !string.IsNullOrWhiteSpace(d)))
+        {
+            foreach (var deniedForm in new[] { Normalize(denied), Canonical(denied) ?? Normalize(denied) }.Distinct(StringComparer.Ordinal))
+            {
+                foreach (var candidate in new[] { normalized, canonical })
+                {
+                    if (IsSameOrUnder(candidate, deniedForm) || IsSameOrUnder(deniedForm, candidate))
+                        return Violation(SourcePathViolationReason.InstallationDirectory, trimmed, canonical) with { DeniedPath = Normalize(denied) };
+                }
+            }
+        }
+        foreach (var denied in options.ProtectedSubtrees.Where(d => !string.IsNullOrWhiteSpace(d)))
+        {
+            foreach (var deniedForm in new[] { Normalize(denied), Canonical(denied) ?? Normalize(denied) }.Distinct(StringComparer.Ordinal))
+            {
+                if (IsSameOrUnder(normalized, deniedForm) || IsSameOrUnder(canonical, deniedForm))
+                    return Violation(SourcePathViolationReason.InstallationDirectory, trimmed, canonical) with { DeniedPath = Normalize(denied) };
             }
         }
         if (allowedRoots.Count > 0)
@@ -148,6 +182,19 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         || path.StartsWith("//?/", StringComparison.Ordinal) || path.StartsWith("//./", StringComparison.Ordinal)
         || path.StartsWith(@"\??\", StringComparison.Ordinal);
 
+    /// <summary>
+    /// Windows: wildcard and reserved characters, or ':' anywhere but after the drive letter ("C:\data\x:stream" names an alternate data
+    /// stream, "C:\data::$INDEX_ALLOCATION" the directory index; neither is a plain folder).
+    /// </summary>
+    internal static bool HasInvalidWindowsCharacters(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        if (path.IndexOfAny(['*', '?', '"', '<', '>', '|']) >= 0) return true;
+        var colon = path.IndexOf(':', StringComparison.Ordinal);
+        if (colon < 0) return false;
+        return colon != 1 || !char.IsAsciiLetter(path[0]) || path.IndexOf(':', 2) >= 0;
+    }
+
     internal static bool IsUnc(string path) =>
         OperatingSystem.IsWindows() && (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal));
 
@@ -155,7 +202,7 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
     {
         try
         {
-            var full = Path.GetFullPath(path.Trim());
+            var full = ExpandShortNames(Path.GetFullPath(path.Trim()));
             var root = Path.GetPathRoot(full) ?? "";
             return full.Length > root.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
         }
@@ -163,6 +210,35 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         {
             return path.Trim();
         }
+    }
+
+    /// <summary>
+    /// Windows: the long form of a path that contains 8.3 short names ("C:\PROGRA~1" becomes "C:\Program Files"), so that a short name cannot
+    /// slip past the string comparison with denied paths. The longest existing prefix is expanded; the rest is kept as entered.
+    /// </summary>
+    internal static string ExpandShortNames(string full)
+    {
+        if (!OperatingSystem.IsWindows()) return full;
+        if (!full.Contains('~', StringComparison.Ordinal)) return full;
+        var existing = full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var rest = new Stack<string>();
+        while (!string.IsNullOrEmpty(existing) && !Path.Exists(existing))
+        {
+            rest.Push(Path.GetFileName(existing));
+            existing = Path.GetDirectoryName(existing);
+        }
+        if (string.IsNullOrEmpty(existing)) return full;
+        var buffer = new char[1024];
+        var length = WindowsPaths.GetLongPathName(existing, buffer, (uint)buffer.Length);
+        if (length > buffer.Length)
+        {
+            buffer = new char[length];
+            length = WindowsPaths.GetLongPathName(existing, buffer, (uint)buffer.Length);
+        }
+        if (length == 0 || length > buffer.Length) return full;
+        var expanded = new string(buffer, 0, (int)length);
+        while (rest.Count > 0) expanded = Path.Combine(expanded, rest.Pop());
+        return expanded;
     }
 
     /// <summary>Full path with every symbolic link / junction component resolved (null when it cannot be resolved).</summary>

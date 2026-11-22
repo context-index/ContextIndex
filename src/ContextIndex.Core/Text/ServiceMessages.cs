@@ -36,7 +36,7 @@ public static class ServiceMessages
     public const string ProjectDeleteAdminOnly = "Only administrators can delete projects.";
     public const string ProjectCannotManage = "You cannot manage project '{0}'.";
     public const string ProjectNotFound = "Project '{0}' was not found.";
-    public const string ProjectLocationAdminOnly = "Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.";
+    public const string ProjectLocationAdminOnly = "Only administrators can add folders or change folder paths, Git modes, remote URLs, Git refs, kinds, file extensions, .gitignore handling or knowledge scopes.";
     public const string ProjectLinkRejected = "Unknown project or no permission to link it: {0}";
     public const string WorktreeMixingBlocked =
         "Folders {0} are different worktrees or branches ({1}) of the same Git repository, and this server blocks mixing them in one project " +
@@ -51,6 +51,7 @@ public static class ServiceMessages
     public const string UserCannotDeleteSelf = "You cannot delete your own account.";
     public const string UserLastAdministrator = "At least one administrator is required.";
     public const string PasswordChangeSignIn = "Sign in to change your password.";
+    public const string PasswordChangeThrottled = "Too many wrong current passwords. Try again in 15 minutes.";
     public const string PermissionUseRevoke = "Use revoke to remove access.";
     public const string PermissionPrincipalRequired = "A principal is required.";
     public const string PermissionUnknownUser = "Unknown user.";

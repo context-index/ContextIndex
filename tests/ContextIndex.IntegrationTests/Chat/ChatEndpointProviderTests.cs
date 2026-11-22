@@ -88,6 +88,39 @@ public sealed class ChatEndpointProviderTests(ChatFixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task The_stored_api_key_is_removed_when_the_endpoint_moves_to_another_server()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var secrets = fixture.Factory.Services.GetRequiredService<IChatSecretStore>();
+        var store = fixture.Factory.Services.GetRequiredService<IChatSettingsStore>();
+        var admin = ContextIndex.Core.Security.AccessScope.LocalAdministrator("test");
+        await fixture.Factory.ConfigureChatAsync(s => s with { OpenAiCompatible = new EndpointSettings { Enabled = true, Endpoint = baseUrl + "/v1" } });
+        await secrets.SetAsync(ChatSecrets.OpenAiApiKey, "sk-local-test-key-1234567890", "admin", null, ct);
+        try
+        {
+            var service = fixture.Factory.Services.GetRequiredService<ContextIndex.Infrastructure.Chat.ChatAdministrationService>();
+            async Task SaveEndpointAsync(string endpoint)
+            {
+                var current = await store.GetAsync(ct);
+                await service.SaveSettingsAsync(admin, new ContextIndex.Infrastructure.Chat.SaveChatSettingsRequest
+                {
+                    Settings = current with { OpenAiCompatible = current.OpenAiCompatible with { Endpoint = endpoint } },
+                }, ct);
+            }
+            // Another path on the same server keeps the key.
+            await SaveEndpointAsync(baseUrl);
+            Assert.True(await secrets.HasAsync(ChatSecrets.OpenAiApiKey, ct));
+            // Another host name removes it: it has to be entered again for the new server.
+            await SaveEndpointAsync(baseUrl.Replace("127.0.0.1", "localhost", StringComparison.Ordinal));
+            Assert.False(await secrets.HasAsync(ChatSecrets.OpenAiApiKey, ct));
+        }
+        finally
+        {
+            await secrets.SetAsync(ChatSecrets.OpenAiApiKey, null, "admin", null, ct);
+        }
+    }
+
+    [Fact]
     public async Task OpenAi_compatible_answers_use_the_stored_api_key_and_unknown_models_are_unavailable()
     {
         var secrets = fixture.Factory.Services.GetRequiredService<IChatSecretStore>();

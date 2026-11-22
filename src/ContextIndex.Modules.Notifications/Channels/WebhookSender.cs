@@ -17,16 +17,21 @@ public sealed class WebhookSender(TimeProvider time)
 {
     public const int MaxResponseBytes = 64 * 1024;
 
-    public async Task<DeliveryResult> SendAsync(WebhookTarget target, NotificationMessage message, WebhookPolicySettings policy, CancellationToken cancellationToken)
+    /// <param name="personal">
+    /// A user's personal webhook: internal targets are never allowed, and errors carry only the status (no response body, which would let a
+    /// user read answers of servers the instance can reach).
+    /// </param>
+    public async Task<DeliveryResult> SendAsync(WebhookTarget target, NotificationMessage message, WebhookPolicySettings policy, CancellationToken cancellationToken,
+        bool personal = false)
     {
-        var guard = WebhookTargetGuard.For(policy);
+        var guard = WebhookTargetGuard.For(policy, personal);
         if (guard.CheckUrl(target.Url, out var uri) is { } invalid) return DeliveryResult.Fatal(invalid);
         if (await guard.CheckTargetAsync(uri!, cancellationToken) is { } blocked) return DeliveryResult.Fatal(blocked);
 
         var body = WebhookPayloads.Build(target.Format, message);
         using var handler = NetworkAddresses.CreateGuardedHandler(guard.IsAllowed, TimeSpan.FromSeconds(Math.Min(10, policy.TimeoutSeconds)), useProxy: false);
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(policy.TimeoutSeconds), MaxResponseContentBufferSize = MaxResponseBytes };
-        using var request = new HttpRequestMessage(HttpMethod.Post, uri) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        using var request = OutboundTelemetry.MarkUntraced(new HttpRequestMessage(HttpMethod.Post, uri) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("ContextIndex", Core.Versioning.ProductInfo.Current.Semantic.Core));
         request.Headers.TryAddWithoutValidation(WebhookSignature.EventHeader, message.EventType);
         request.Headers.TryAddWithoutValidation(WebhookSignature.DeliveryHeader, message.DeliveryId.ToString(CultureInfo.InvariantCulture));
@@ -43,10 +48,10 @@ public sealed class WebhookSender(TimeProvider time)
         try
         {
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            var excerpt = await ReadExcerptAsync(response, cancellationToken);
+            var excerpt = personal ? "" : await ReadExcerptAsync(response, cancellationToken);
             var status = (int)response.StatusCode;
             if (response.IsSuccessStatusCode) return DeliveryResult.Ok;
-            var error = DeliveryErrors.Sanitize($"HTTP {status} {response.ReasonPhrase} {excerpt}", secrets);
+            var error = DeliveryErrors.Sanitize($"HTTP {status} {response.ReasonPhrase} {excerpt}".TrimEnd(), secrets);
             if (status is >= 300 and < 400) return DeliveryResult.Fatal(DeliveryErrors.Sanitize($"HTTP {status}: redirects are not followed.", secrets));
             if (status is 408 or 425 or 429 or >= 500) return DeliveryResult.Transient(error, RetryAfter(response));
             return DeliveryResult.Fatal(error);

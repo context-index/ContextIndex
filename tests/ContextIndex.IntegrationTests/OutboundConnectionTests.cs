@@ -145,6 +145,44 @@ public sealed class OutboundConnectionTests
         AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
+    [Fact]
+    public async Task Model_download_redirects_are_followed_only_to_the_mirror_itself_or_allowed_download_hosts()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await using var mirror = await LocalServer.StartAsync((context, _) =>
+        {
+            var path = context.Request.Path.Value ?? "";
+            context.Response.StatusCode = 302;
+            context.Response.Headers.Location = path.StartsWith("/hop", StringComparison.Ordinal) ? "https://downloads.example.com/model.onnx" : "/hop" + path;
+            return Task.CompletedTask;
+        });
+        var downloads = Downloads(env, mirror.BaseUrl);
+        var model = ModelCatalog.Models[0];
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
+        Assert.Contains("Refusing to follow a redirect to downloads.example.com", error.Message, StringComparison.Ordinal);
+        // The redirect within the mirror was followed, the one to another host was not.
+        Assert.Equal(2, mirror.Requests);
+        AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
+    }
+
+    [Fact]
+    public async Task Web_page_fetches_connect_directly_and_model_downloads_never_follow_redirects_automatically()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var factory = env.Services.GetRequiredService<IHttpMessageHandlerFactory>();
+        static SocketsHttpHandler Primary(HttpMessageHandler handler)
+        {
+            while (handler is DelegatingHandler delegating) handler = delegating.InnerHandler!;
+            return Assert.IsType<SocketsHttpHandler>(handler);
+        }
+        var pages = Primary(factory.CreateHandler(Infrastructure.Chat.Web.WebPageFetcher.HttpClientName));
+        // Through a proxy the address guard would only see the proxy, not the server of the page.
+        Assert.False(pages.UseProxy);
+        Assert.False(pages.AllowAutoRedirect);
+        Assert.NotNull(pages.ConnectCallback);
+        Assert.False(Primary(factory.CreateHandler("models")).AllowAutoRedirect);
+    }
+
     private static IEmbeddingProviderFactory Factory(TestEnvironment env, string id) =>
         env.Services.GetServices<IEmbeddingProviderFactory>().Single(f => f.ProviderId == id);
 

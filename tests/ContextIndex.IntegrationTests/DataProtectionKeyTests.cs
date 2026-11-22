@@ -25,6 +25,30 @@ public sealed class DataProtectionKeyTests
     private static string[] KeyFiles(string dataDirectory) => Directory.GetFiles(Path.Combine(dataDirectory, "keys"), "key-*.xml");
 
     [Fact]
+    public void The_data_and_key_ring_directories_are_owner_only_outside_windows()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Unix file modes; Windows uses the profile's ACLs.");
+            return;
+        }
+        var data = Path.Combine(Path.GetTempPath(), "ci-mode-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(data);
+        try
+        {
+            File.SetUnixFileMode(data, (UnixFileMode)0b111_101_101);
+            var paths = new DataPaths(data);
+            const UnixFileMode ownerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+            Assert.Equal(ownerOnly, File.GetUnixFileMode(paths.DataDirectory));
+            Assert.Equal(ownerOnly, File.GetUnixFileMode(paths.KeysDirectory));
+        }
+        finally
+        {
+            Directory.Delete(data, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Web_host_keys_are_encrypted_with_dpapi_on_windows()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "DPAPI is only used on Windows (other platforms use the certificate option).");

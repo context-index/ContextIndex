@@ -50,6 +50,33 @@ public sealed class OAuthDynamicRegistrationTests(DynamicRegistrationFactory fac
         Assert.Contains(scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents, a => a.Action == "oauth.client-registered" && a.Target == clientId);
     }
 
+    [Fact]
+    public async Task Dynamic_clients_never_widen_the_sign_in_page_form_action_and_always_ask_for_consent()
+    {
+        using var browser = factory.NewBrowser();
+        var response = await browser.Http.PostAsJsonAsync("/connect/register", new
+        {
+            client_name = "Agent", redirect_uris = new[] { "http://127.0.0.1/callback" }, token_endpoint_auth_method = "none",
+            grant_types = new[] { "authorization_code", "refresh_token" }, response_types = new[] { "code" },
+        });
+        var clientId = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("client_id").GetString()!;
+        var (_, challenge) = NewPkce();
+        var url = AuthorizeUrl(challenge, clientId: clientId, redirectUri: "http://127.0.0.1:61001/callback");
+
+        var start = await browser.GetAsync(url);
+        Assert.StartsWith("/account/login", start.Headers.Location!.PathAndQuery, StringComparison.Ordinal);
+        var loginPage = await browser.GetAsync(start.Headers.Location!.PathAndQuery);
+        Assert.DoesNotContain("127.0.0.1:61001", string.Join(";", loginPage.Headers.GetValues("Content-Security-Policy")), StringComparison.Ordinal);
+
+        await browser.SignInAsync("reader", OAuthWebFactory.UserPassword);
+        Assert.True(Query(await AuthorizeAsync(browser, url)).ContainsKey("code"));
+        // Approved once, asked again: no silent authorization for self-registered clients.
+        var again = await browser.GetAsync(url);
+        Assert.StartsWith("/account/consent", again.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        var consentPage = await browser.GetAsync(again.Headers.Location!.OriginalString);
+        Assert.Contains("http://127.0.0.1:61001", string.Join(";", consentPage.Headers.GetValues("Content-Security-Policy")), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("{\"redirect_uris\":[\"http://attacker.example/cb\"]}", "invalid_redirect_uri")]
     [InlineData("{\"redirect_uris\":[\"com.example.app:/cb\"]}", "invalid_redirect_uri")]

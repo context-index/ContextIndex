@@ -22,6 +22,7 @@ public static class NetworkAddresses
                      || (b[0] == 172 && b[1] >= 16 && b[1] <= 31)
                      || (b[0] == 192 && b[1] == 168)
                      || (b[0] == 192 && b[1] == 0 && (b[2] == 0 || b[2] == 2)) // IETF protocol assignments, TEST-NET-1
+                     || (b[0] == 192 && b[1] == 88 && b[2] == 99)            // 6to4 relay anycast (deprecated)
                      || (b[0] == 198 && (b[1] == 18 || b[1] == 19))          // benchmarking
                      || (b[0] == 198 && b[1] == 51 && b[2] == 100)
                      || (b[0] == 203 && b[1] == 0 && b[2] == 113));
@@ -32,12 +33,15 @@ public static class NetworkAddresses
         var bytes = address.GetAddressBytes();
         if (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] == 0x0d && bytes[3] == 0xb8) return false; // 2001:db8::/32 documentation
         if (bytes[0] == 0x00) return false; // ::/8 (IPv4-compatible, unspecified ranges)
+        // Transition prefixes embed an IPv4 address the relay or translator forwards to, which may be an internal one.
+        if (bytes[0] == 0x20 && bytes[1] == 0x02) return false; // 2002::/16 6to4
+        if (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] == 0x00 && bytes[3] == 0x00) return false; // 2001::/32 Teredo
         return true;
     }
 
     /// <summary>
     /// Addresses that are never connected to, even when internal targets are allowed: unspecified (0.0.0.0, ::), the IPv4
-    /// "this network" block, multicast and broadcast.
+    /// "this network" block, link-local addresses (169.254.0.0/16, fe80::/10: cloud instance metadata services), multicast and broadcast.
     /// </summary>
     public static bool IsNeverAllowed(IPAddress address)
     {
@@ -45,9 +49,9 @@ public static class NetworkAddresses
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
             var b = address.GetAddressBytes();
-            return b[0] == 0 || b[0] >= 224;
+            return b[0] == 0 || b[0] >= 224 || (b[0] == 169 && b[1] == 254);
         }
-        return address.Equals(IPAddress.IPv6Any) || address.Equals(IPAddress.IPv6None) || address.IsIPv6Multicast;
+        return address.Equals(IPAddress.IPv6Any) || address.Equals(IPAddress.IPv6None) || address.IsIPv6Multicast || address.IsIPv6LinkLocal;
     }
 
     /// <summary>

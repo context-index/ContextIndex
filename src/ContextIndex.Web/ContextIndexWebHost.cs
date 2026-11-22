@@ -114,6 +114,8 @@ public static class ContextIndexWebHost
             o.LogoutPath = "/account/logout";
             o.AccessDeniedPath = "/account/denied";
             o.Events.OnRedirectToLogin = context => ApiAwareRedirect(context, StatusCodes.Status401Unauthorized);
+            // External sessions end after their absolute lifetime (ContextIndex:Oidc:MaxSessionLifetime), then the security stamp check.
+            o.Events.OnValidatePrincipal = SessionSecurity.ValidateCookieAsync;
             o.Events.OnRedirectToAccessDenied = context => ApiAwareRedirect(context, StatusCodes.Status403Forbidden);
             o.Events.OnSigningIn = context =>
             {
@@ -240,7 +242,8 @@ public static class ContextIndexWebHost
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {
             builder.Services.AddOpenTelemetry()
-                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter())
+                // Requests whose URL carries a secret (Telegram bot token, webhook URLs) are never traced (OutboundTelemetry).
+                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = OutboundTelemetry.IsTraced).AddOtlpExporter())
                 .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
                     .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
         }
@@ -261,6 +264,8 @@ public static class ContextIndexWebHost
         if (options.DeploymentMode == DeploymentMode.Local) builder.Services.RestrictLocalModeHosts();
         startupLogger.LogInformation("ContextIndex data directory: {Data}; database: {Provider} ({Source}); deployment mode: {Mode}",
             composition.Paths.DataDirectory, composition.Database.Provider, composition.Database.Source, options.DeploymentMode);
+        if (OAuthUris.IssuerWouldComeFromHostHeader(options, builder.Configuration["AllowedHosts"]?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+            startupLogger.LogWarning("{Message}", OAuthUris.PublicBaseUrlRequired);
 
         var app = builder.Build();
         Configure(app, options);
@@ -352,9 +357,14 @@ public static class ContextIndexWebHost
             headers.XFrameOptions = "DENY";
             headers["Referrer-Policy"] = "no-referrer";
             headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+            // Scripts: files of this origin and inline scripts with the per-request nonce only (the import map, the API reference,
+            // the setup page's restart check); no other inline script runs. Connections: this origin, including the WebSocket of the
+            // interactive (Blazor) circuit on the same host.
+            var nonce = ContentSecurityPolicy.CreateNonce(context);
+            var host = context.Request.Host.ToUriComponent();
             headers.ContentSecurityPolicy =
-                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-                "font-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' " +
+                $"default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+                $"font-src 'self' data:; connect-src 'self' ws://{host} wss://{host}; frame-ancestors 'none'; base-uri 'self'; form-action 'self' " +
                 (options.Oidc.Enabled && options.Oidc.Authority is { } authority ? authority : "") + (clientOrigin is null ? "" : " " + clientOrigin) +
                 "; object-src 'none'";
             if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp")
@@ -389,7 +399,12 @@ public static class ContextIndexWebHost
         app.MapStaticAssets();
         app.MapHealthChecks("/health").AllowAnonymous();
         app.MapOpenApi("/openapi/{documentName}.json").RequireAuthorization(Policies.KnowledgeRead);
-        app.MapScalarApiReference("/api/docs", ConfigureApiReference).RequireAuthorization(Policies.Interactive);
+        app.MapScalarApiReference("/api/docs", (o, http) =>
+        {
+            ConfigureApiReference(o);
+            // The page's script tags carry the nonce of the response's Content-Security-Policy.
+            o.Nonce = ContentSecurityPolicy.Nonce(http);
+        }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
         if (options.RemoteMcp.Enabled)
         {

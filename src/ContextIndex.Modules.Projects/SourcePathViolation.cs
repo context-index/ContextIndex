@@ -31,6 +31,8 @@ public enum SourcePathViolationReason
     RemoteNotSupported,
     /// <summary>The remote host is not in <c>ContextIndex:Git:AllowedRemoteHosts</c>.</summary>
     RemoteHostNotAllowed,
+    /// <summary>The path overlaps another protected location of the installation (program directory, database, backups, certificates).</summary>
+    InstallationDirectory,
 }
 
 /// <summary>
@@ -88,6 +90,8 @@ public sealed record SourcePathViolation
             $"Network (UNC) paths are only accepted under an explicitly allowed UNC root. Allowed roots: {RootList}. To allow this share, an administrator adds it to {RootsConfigKey}, e.g. {SuggestedEnvironmentVariable}, and restarts the server.",
         SourcePathViolationReason.DataDirectory =>
             $"The folder overlaps the ContextIndex data directory ({DeniedPath}), which holds the keys, the database and the Git mirrors. The data directory, its parent folders and its subfolders are never indexed; choose a folder outside it.",
+        SourcePathViolationReason.InstallationDirectory =>
+            $"The folder overlaps a protected location of the ContextIndex installation ({DeniedPath}: the program, its database, backups or certificates), which is never indexed; choose a folder outside it.",
         SourcePathViolationReason.OutsideAllowedRoots =>
             $"{SourcePathPolicy.NotAllowedMessage} Allowed roots: {RootList}. To allow it, an administrator adds a root to {RootsConfigKey}, e.g. {SuggestedEnvironmentVariable}, and restarts the server.",
         SourcePathViolationReason.LinkOutsideAllowedRoots =>
@@ -108,6 +112,7 @@ public sealed record SourcePathViolation
     public string Summary => Reason switch
     {
         SourcePathViolationReason.DataDirectory => "the folder overlaps the ContextIndex data directory, which is never indexed.",
+        SourcePathViolationReason.InstallationDirectory => "the folder overlaps a protected location of the ContextIndex installation, which is never indexed.",
         SourcePathViolationReason.NoRootsConfigured => $"central deployments index only folders under {RootsConfigKey}, and no roots are configured.",
         SourcePathViolationReason.OutsideAllowedRoots => $"the folder is not inside an allowed source root ({RootsConfigKey}).",
         SourcePathViolationReason.LinkOutsideAllowedRoots => $"the folder is a link whose target is outside the allowed source roots ({RootsConfigKey}).",

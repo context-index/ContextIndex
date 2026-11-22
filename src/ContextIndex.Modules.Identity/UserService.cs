@@ -111,16 +111,62 @@ public sealed class UserService(
         })
         .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray());
 
+    /// <summary>
+    /// Changes the caller's password. Wrong current passwords are limited per account (<see cref="PasswordChangeThrottle"/>: 5 in 15 minutes),
+    /// so a taken-over session cannot be used to guess the password.
+    /// </summary>
     public async Task ChangeOwnPasswordAsync(AccessScope scope, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
         if (scope.UserId is null || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.PasswordChangeSignIn);
         var user = await users.FindByIdAsync(scope.UserId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
+        if (!PasswordChangeThrottle.Allows(user.Id, DateTimeOffset.UtcNow))
+            throw ValidationException.For("currentPassword", ServiceMessages.PasswordChangeThrottled);
         var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (!result.Succeeded && result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch)))
+        {
+            PasswordChangeThrottle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-change-failed", Target = user.UserName, Success = false,
+                Details = "wrong current password",
+            }, cancellationToken);
+        }
+        else if (result.Succeeded) PasswordChangeThrottle.Reset(user.Id);
         // A wrong current password is reported on that field, rule violations on the new password.
         if (!result.Succeeded) throw new ValidationException(result.Errors
             .GroupBy(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch) ? "currentPassword" : "password")
             .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-changed", Target = user.UserName }, cancellationToken);
+    }
+
+    /// <summary>Wrong current passwords of password changes per account: at most <see cref="MaxFailures"/> in <see cref="Window"/>.</summary>
+    internal static class PasswordChangeThrottle
+    {
+        public const int MaxFailures = 5;
+        public static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<DateTimeOffset>> Failures = new(StringComparer.Ordinal);
+
+        public static bool Allows(string userId, DateTimeOffset now)
+        {
+            if (!Failures.TryGetValue(userId, out var list)) return true;
+            lock (list)
+            {
+                list.RemoveAll(t => now - t >= Window);
+                return list.Count < MaxFailures;
+            }
+        }
+
+        public static void RecordFailure(string userId, DateTimeOffset now)
+        {
+            var list = Failures.GetOrAdd(userId, _ => []);
+            lock (list)
+            {
+                list.RemoveAll(t => now - t >= Window);
+                list.Add(now);
+            }
+        }
+
+        public static void Reset(string userId) => Failures.TryRemove(userId, out _);
     }
 
     public async Task DeleteAsync(AccessScope scope, string userId, CancellationToken cancellationToken)

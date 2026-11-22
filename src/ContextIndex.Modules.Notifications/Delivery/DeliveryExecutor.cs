@@ -50,7 +50,7 @@ public sealed class DeliveryExecutor(
                 if (webhook.OwnerUserId is not null && !settings.Webhooks.AllowPersonalWebhooks) return DeliveryResult.Fatal("Personal webhooks are not allowed.");
                 var target = Decrypt(webhook);
                 if (target is null) return DeliveryResult.Fatal("The webhook secrets cannot be decrypted (the Data Protection key ring changed); save the webhook again.");
-                var result = await webhooks.SendAsync(target, message, settings.Webhooks, cancellationToken);
+                var result = await webhooks.SendAsync(target, message, settings.Webhooks, cancellationToken, personal: webhook.OwnerUserId is not null);
                 await RecordWebhookResultAsync(db, id, result, cancellationToken);
                 return result;
             }

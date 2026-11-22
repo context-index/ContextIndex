@@ -1186,7 +1186,7 @@
   <data name="LeaveWithUnsavedChanges" xml:space="preserve"><value>Tiene cambios sin guardar. ¿Salir de esta página y descartarlos?</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Salir sin guardar</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Permanecer en esta página</value></data>
-  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Solo los administradores pueden cambiar dónde y qué se lee (ruta, modo Git, URL remota, extensiones de archivo).</value></data>
+  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Solo los administradores pueden cambiar dónde y qué se lee (ruta, modo Git, URL remota, referencia Git, tipo, extensiones de archivo, .gitignore) y el ámbito del conocimiento.</value></data>
   <data name="PluginRescan" xml:space="preserve"><value>Volver a examinar</value></data>
   <data name="PluginReindexAll" xml:space="preserve"><value>Volver a indexar todos los proyectos</value></data>
   <data name="PluginEnableHowTo" xml:space="preserve"><value>La carga de plugins es una decisión de implementación y no se puede activar aquí: establezca ContextIndex:Plugins:Enabled en true en appsettings.json o en el entorno y reinicie ContextIndex. Después, los plugins se pueden aprobar en esta página.</value></data>
@@ -1232,6 +1232,7 @@
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>El servidor no puede resolver la ruta: un vínculo simbólico o una unión que contiene está dañado o no es accesible. Corrija el vínculo o registre directamente su carpeta de destino.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente. Raíces permitidas: {2}. Para permitir este recurso compartido, un administrador lo añade a ContextIndex:AllowedSourceRoots, p. ej., {4}, y reinicia el servidor.</value></data>
   <data name="SourcePathDataDirectory" xml:space="preserve"><value>La carpeta se solapa con el directorio de datos de ContextIndex ({3}), que contiene las claves, la base de datos y las réplicas de Git. El directorio de datos, sus carpetas primarias y sus subcarpetas nunca se indexan; elija una carpeta fuera de él.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>La carpeta se solapa con una ubicación protegida de la instalación de ContextIndex ({3}: el programa, su base de datos, copias de seguridad o certificados), que nunca se indexa; elija una carpeta fuera de ella.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>La carpeta no está dentro de una raíz de origen permitida de este servidor. Raíces permitidas: {2}. Para permitirla, un administrador añade una raíz a ContextIndex:AllowedSourceRoots, p. ej., {4}, y reinicia el servidor.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>La carpeta es un vínculo simbólico o una unión que se resuelve en {1}, que está fuera de las raíces de origen permitidas ({2}). Registre una carpeta dentro de una raíz o pida a un administrador que añada el destino del vínculo a ContextIndex:AllowedSourceRoots, p. ej., {4}, y reinicie el servidor.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Las implementaciones centrales solo indexan carpetas bajo ContextIndex:AllowedSourceRoots, y no hay raíces configuradas. Un administrador debe añadir una, p. ej., {4}, y reiniciar el servidor.</value></data>
@@ -1288,7 +1289,7 @@
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Solo los administradores pueden eliminar proyectos.</value></data>
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>No puede administrar el proyecto '{0}'.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>No se encontró el proyecto '{0}'.</value></data>
-  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Solo los administradores pueden añadir carpetas o cambiar rutas de carpeta, modos Git, URL remotas o extensiones de archivo.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Solo los administradores pueden añadir carpetas o cambiar rutas de carpeta, modos Git, URL remotas, referencias Git, tipos, extensiones de archivo, el tratamiento de .gitignore o ámbitos del conocimiento.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Proyecto desconocido o sin permiso para vincularlo: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Las carpetas {0} son worktrees o ramas distintos ({1}) del mismo repositorio Git, y este servidor bloquea su mezcla en un mismo proyecto (opción 'Mezcla de worktrees'). Coloque cada worktree/rama en su propio proyecto, indexe la otra rama como instantánea confirmada (modo Git 'Ref' con el nombre de la rama) o deshabilite una de las carpetas.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Rol desconocido.</value></data>
@@ -1298,6 +1299,7 @@
   <data name="Svc_UserCannotDeleteSelf" xml:space="preserve"><value>No puede eliminar su propia cuenta.</value></data>
   <data name="Svc_UserLastAdministrator" xml:space="preserve"><value>Se requiere al menos un administrador.</value></data>
   <data name="Svc_PasswordChangeSignIn" xml:space="preserve"><value>Inicie sesión para cambiar su contraseña.</value></data>
+  <data name="Svc_PasswordChangeThrottled" xml:space="preserve"><value>Demasiadas contraseñas actuales incorrectas. Inténtalo de nuevo dentro de 15 minutos.</value></data>
   <data name="Svc_PermissionUseRevoke" xml:space="preserve"><value>Use Revocar para quitar el acceso.</value></data>
   <data name="Svc_PermissionPrincipalRequired" xml:space="preserve"><value>Se requiere una entidad de seguridad.</value></data>
   <data name="Svc_PermissionUnknownUser" xml:space="preserve"><value>Usuario desconocido.</value></data>

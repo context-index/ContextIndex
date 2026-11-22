@@ -98,6 +98,64 @@ public sealed class SetupSecurityTests
         Assert.Equal(!succeeds, await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
     }
 
+    /// <summary>Central mode: a reverse proxy on the same machine may relay remote clients without forwarding headers.</summary>
+    private sealed class CentralFactory : WebTestFactory
+    {
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+        {
+            ["ContextIndex:DeploymentMode"] = "Central", ["ContextIndex:PublicBaseUrl"] = "https://contextindex.example.org",
+        };
+    }
+
+    [Fact]
+    public async Task Central_mode_requires_the_setup_token_even_for_local_requests_without_forwarding_headers()
+    {
+        await using var factory = new CentralFactory();
+        await factory.InitializeDatabaseAsync();
+        var client = factory.CreateClientFrom("127.0.0.1", "localhost");
+        var page = await (await client.GetAsync("/account/setup")).Content.ReadAsStringAsync();
+        // The token fields are shown (database step and administrator form).
+        Assert.Contains("name=\"setupToken\"", page, StringComparison.Ordinal);
+        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+
+        var administrator = await PostSetupAsync(client, token, "local-owner", null);
+        Assert.Equal("/account/setup?error=token", administrator.Headers.Location?.ToString());
+        var database = await client.PostAsync("/account/setup/database", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token, ["intent"] = "test", ["host"] = "127.0.0.1", ["port"] = "1", ["username"] = "x", ["databaseName"] = "x",
+        }));
+        Assert.Equal("/account/setup?error=token", database.Headers.Location?.ToString());
+        using (var scope = factory.Services.CreateScope())
+            Assert.True(await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
+
+        var ok = await PostSetupAsync(client, token, "local-owner", factory.Services.GetRequiredService<SetupToken>().Value);
+        Assert.Equal("/", ok.Headers.Location?.ToString());
+    }
+
+    [Fact]
+    public async Task The_setup_page_never_echoes_a_free_form_error_value()
+    {
+        await using var factory = new WebTestFactory();
+        await factory.InitializeDatabaseAsync();
+        var client = factory.CreateClientFrom("127.0.0.1", "localhost");
+        var page = await (await client.GetAsync("/account/setup?error=" + Uri.EscapeDataString("Call +1-555-0100 to verify your ACCOUNT-CANARY"))).Content.ReadAsStringAsync();
+        // (The current URL appears only percent-encoded in links such as the language switch.)
+        Assert.DoesNotContain("to verify your ACCOUNT-CANARY", System.Net.WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        Assert.Contains("An unexpected error occurred.", page, StringComparison.Ordinal);
+
+        // Validation messages of the administrator form are shown from the server, by reference.
+        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+        var weak = await client.PostAsync("/account/setup", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token, ["userName"] = "owner", ["displayName"] = "owner", ["password"] = "short", ["confirmPassword"] = "short",
+        }));
+        var location = weak.Headers.Location?.ToString() ?? "";
+        Assert.StartsWith("/account/setup?error=validation&details=", location, StringComparison.Ordinal);
+        var shown = await (await client.GetAsync(location)).Content.ReadAsStringAsync();
+        Assert.Contains("id=\"setup-error\"", shown, StringComparison.Ordinal);
+        Assert.DoesNotContain("An unexpected error occurred.", shown, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Setup_is_closed_once_an_administrator_exists()
     {

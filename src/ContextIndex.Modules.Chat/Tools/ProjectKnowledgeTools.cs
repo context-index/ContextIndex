@@ -7,8 +7,11 @@ using System.Text.RegularExpressions;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Storage;
 using ContextIndex.Modules.Chat.Rag;
+using ContextIndex.Modules.Indexing.FileSelection;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -43,13 +46,16 @@ public sealed record ToolResult(string Tool, string Text)
 /// <see cref="AccessScope.CanRead"/> again; unknown or unreadable projects are reported as "not in scope" (no information about their existence).
 /// Folder paths are only shown to users who may manage the project. Disk access is read-only, limited to the registered local source folders
 /// that pass the server's <see cref="SourcePathPolicy"/>, resolves links and refuses anything outside the folder, refuses secret-like files
-/// (keys, certificates, .env), binary files and large files, and bounds enumeration by count and time. Excerpts are redacted
+/// (<see cref="SensitiveFiles"/>: keys, certificates, .env, cloud and cluster credentials), every file the folder's indexing settings exclude
+/// (<see cref="FileFilter"/>: extensions or kind, exclusion patterns, global exclusions, excluded parent folders), files ignored by
+/// <c>.gitignore</c> when the folder respects it, binary files and large files, and bounds enumeration by count and time.
+/// A file read from disk is therefore always one an index run would index too (only not indexed yet). Excerpts are redacted
 /// (<see cref="SecretRedactor"/>). Tool results are untrusted data for the model like every other source; tool arguments come from the user
 /// or the model and are validated.
 /// </para>
 /// </summary>
 public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowledgeIndexReader reader, ILogger<ProjectKnowledgeTools> logger,
-    SourcePathPolicy? pathPolicy = null)
+    SourcePathPolicy? pathPolicy = null, ISettingsStore? settingsStore = null)
 {
     public const int MaxListed = 25;
     public const int MaxExcerptLines = 200;
@@ -539,12 +545,13 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
         // 2. A file of a local source folder that is not indexed (read-only, policy enforced).
         if (readDisk)
         {
+            var settings = settingsStore is null ? new SystemSettings() : await settingsStore.GetAsync(cancellationToken);
             foreach (var target in targets)
             {
                 foreach (var folder in target.Folders.Where(f => f.Enabled))
                 {
                     var relative = path.StartsWith(folder.Name + "/", StringComparison.OrdinalIgnoreCase) ? path[(folder.Name.Length + 1)..] : path;
-                    var file = DiskFile(folder, relative);
+                    var file = DiskFile(folder, relative, settings);
                     if (file is null) continue;
                     var content = ReadText(file);
                     return Excerpt(target, folder.Name + "/" + relative, content, startLine, Int(args, "end_line"), "the source folder on disk (not indexed)");
@@ -579,11 +586,19 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
         };
     }
 
-    /// <summary>A regular, small, non-secret text file inside a local source folder (canonical paths compared; links resolved), else null.</summary>
-    internal FileInfo? DiskFile(SourceFolder folder, string relative)
+    /// <summary>
+    /// A regular, small, non-secret text file inside a local source folder (canonical paths compared; links resolved) that the folder's
+    /// indexing settings include (<see cref="FileFilter"/> with <paramref name="settings"/>) and <c>.gitignore</c> does not ignore (when the
+    /// folder respects it), else null; refused files throw a <see cref="ToolException"/> with the reason.
+    /// </summary>
+    internal FileInfo? DiskFile(SourceFolder folder, string relative, SystemSettings settings)
     {
         var root = LocalRoot(folder);
         if (root is null) return null;
+        // Alternate data streams ("file.md:stream") and 8.3 short names ("KUBE~1") would bypass the name-based checks below.
+        if (relative.Contains(':', StringComparison.Ordinal)) throw new ToolException("Only plain relative paths inside the project's source folders can be read.");
+        if (OperatingSystem.IsWindows() && relative.Split('/').Any(s => ShortNamePattern().IsMatch(s)))
+            throw new ToolException("Give the full file and folder names (short 8.3 names are not accepted).");
         try
         {
             var candidate = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
@@ -599,8 +614,14 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
                 if (directory.LinkTarget is not null) throw new ToolException("Only files inside the project's source folders can be read (links are not followed).");
                 if (string.Equals(directory.Name, ".git", StringComparison.OrdinalIgnoreCase)) throw new ToolException("Files of the .git folder cannot be read.");
             }
-            if (SecretFileName.IsMatch(info.Name)) throw new ToolException($"The file {info.Name} looks like a secret (key, certificate or environment file) and is never read.");
+            var relativeToRoot = Path.GetRelativePath(root, info.FullName).Replace('\\', '/');
+            if (SecretFileName.IsMatch(info.Name) || SensitiveFiles.IsSensitive(relativeToRoot))
+                throw new ToolException($"The file {info.Name} looks like a secret (key, certificate, credential or environment file) and is never read.");
             if (pathPolicy?.Check(info.DirectoryName ?? root) is not null) throw new ToolException("The file is outside the allowed source roots of this server.");
+            if (!FileFilter.Create(folder, settings).IsIncluded(relativeToRoot))
+                throw new ToolException("The file is excluded from indexing by the settings of its source folder (file types or exclusion patterns) and is not read.");
+            if (folder.RespectGitIgnore && IsGitIgnored(root, relativeToRoot))
+                throw new ToolException("The file is ignored by .gitignore and is not read.");
             if (info.Length > MaxDiskFileBytes) throw new ToolException($"The file is too large to read ({Bytes(info.Length)}; at most {Bytes(MaxDiskFileBytes)}).");
             return info;
         }
@@ -608,6 +629,37 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// True when the <c>.gitignore</c> files from the folder root down to the file's directory (and <c>.git/info/exclude</c>) ignore the file
+    /// or one of its parent directories: the same matcher and base directories as the file-system connector.
+    /// </summary>
+    internal static bool IsGitIgnored(string root, string relativePath)
+    {
+        var ignore = new IgnoreMatcher(ignoreCase: OperatingSystem.IsWindows());
+        try
+        {
+            var exclude = Path.Combine(root, ".git", "info", "exclude");
+            if (File.Exists(exclude)) ignore.Add(File.ReadAllLines(exclude));
+            var segments = relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var directory = root;
+            var relativeDirectory = "";
+            for (var i = 0; i < segments.Length; i++)
+            {
+                var gitignore = Path.Combine(directory, ".gitignore");
+                if (File.Exists(gitignore)) ignore.Add(File.ReadAllLines(gitignore), relativeDirectory);
+                if (i == segments.Length - 1) break;
+                directory = Path.Combine(directory, segments[i]);
+                relativeDirectory = relativeDirectory.Length == 0 ? segments[i] : relativeDirectory + "/" + segments[i];
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // An ignore file that cannot be read: refuse rather than guess.
+            return true;
+        }
+        return ignore.IsIgnored(relativePath);
     }
 
     private static string ReadText(FileInfo file)
@@ -704,6 +756,10 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
 
     [GeneratedRegex(@"^[a-z][a-z0-9_]{1,40}$", RegexOptions.CultureInvariant)]
     private static partial Regex KindIdentifier();
+
+    /// <summary>A Windows 8.3 short name such as <c>KUBE~1</c> or <c>LOCALS~1.JSO</c>.</summary>
+    [GeneratedRegex(@"^[^.~]{1,6}~[0-9]+(?:\.[^.]{0,3})?$", RegexOptions.CultureInvariant)]
+    private static partial Regex ShortNamePattern();
 }
 
 /// <summary>A tool call that cannot be answered (bad arguments, not in scope, outside the folders); the message goes to the model.</summary>

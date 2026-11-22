@@ -41,9 +41,10 @@ public class PluginWebFactory : WebTestFactory
 
     private readonly Dictionary<string, string?> settings;
 
-    public PluginWebFactory(bool enabled = true, string? approvedByConfiguration = null)
+    public PluginWebFactory(bool enabled = true, string? approvedByConfiguration = null, bool requireTrustedSignature = false)
     {
         settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = enabled ? "true" : "false" };
+        if (requireTrustedSignature) settings["ContextIndex:Plugins:Signing:RequireTrustedSignature"] = "true";
         if (approvedByConfiguration is not null) settings["ContextIndex:Plugins:ApprovedSha256:0"] = approvedByConfiguration;
         Sample = SampleAssembly();
         if (Sample is null) return;
@@ -142,6 +143,21 @@ public sealed class PluginApprovalTests : IAsyncLifetime
     }
 
     private IReadOnlyList<AnalyzerDescriptor> Analyzers() => factory.Services.GetRequiredService<AnalyzerRegistry>().Describe();
+
+    [Fact]
+    public async Task Unsigned_plugins_copied_into_the_folder_cannot_be_approved_when_trusted_signatures_are_required()
+    {
+        await using var trustedOnly = new PluginWebFactory(requireTrustedSignature: true);
+        Assert.SkipWhen(trustedOnly.Sample is null, "Sample plugin not built.");
+        await trustedOnly.EnsureAdminAsync();
+        using var client = await trustedOnly.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var overview = await (await client.GetAsync("/api/v1/admin/plugins", Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var plugin = Plugin(overview);
+        var refused = await ApproveAsync(plugin, client: client);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Contains("RequireTrustedSignature", await refused.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.Empty(trustedOnly.Services.GetRequiredService<PluginRuntime>().Describe());
+    }
 
     [Fact]
     public async Task Approving_activates_the_analyzer_without_a_restart_and_revoking_deactivates_it()

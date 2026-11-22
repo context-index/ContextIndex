@@ -1186,7 +1186,7 @@
   <data name="LeaveWithUnsavedChanges" xml:space="preserve"><value>Ci sono modifiche non salvate. Lasciare questa pagina e annullarle?</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Esci senza salvare</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Resta in questa pagina</value></data>
-  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono modificare dove e cosa viene letto (percorso, modalità Git, URL remoto, estensioni dei file).</value></data>
+  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono modificare dove e cosa viene letto (percorso, modalità Git, URL remoto, riferimento Git, tipo, estensioni dei file, .gitignore) e l'ambito della conoscenza.</value></data>
   <data name="PluginRescan" xml:space="preserve"><value>Ripeti scansione</value></data>
   <data name="PluginReindexAll" xml:space="preserve"><value>Reindicizza tutti i progetti</value></data>
   <data name="PluginEnableHowTo" xml:space="preserve"><value>Il caricamento dei plugin è una decisione di distribuzione e non può essere attivato qui: impostare ContextIndex:Plugins:Enabled su true in appsettings.json o nell'ambiente e riavviare ContextIndex. In seguito i plugin possono essere approvati in questa pagina.</value></data>
@@ -1232,6 +1232,7 @@
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>Il server non riesce a risolvere il percorso: un collegamento simbolico o una giunzione al suo interno è interrotto o non accessibile. Correggere il collegamento o registrare direttamente la cartella di destinazione.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>I percorsi di rete (UNC) sono accettati solo all'interno di una radice UNC esplicitamente consentita. Radici consentite: {2}. Per consentire questa condivisione, un amministratore la aggiunge a ContextIndex:AllowedSourceRoots, ad es. {4}, e riavvia il server.</value></data>
   <data name="SourcePathDataDirectory" xml:space="preserve"><value>La cartella si sovrappone alla directory dei dati di ContextIndex ({3}), che contiene le chiavi, il database e i mirror Git. La directory dei dati, le sue cartelle padre e le sue sottocartelle non vengono mai indicizzate; scegliere una cartella al di fuori di essa.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>La cartella si sovrappone a una posizione protetta dell'installazione di ContextIndex ({3}: il programma, il suo database, i backup o i certificati), che non viene mai indicizzata; scegli una cartella al di fuori.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>La cartella non si trova all'interno di una radice delle sorgenti consentita di questo server. Radici consentite: {2}. Per consentirla, un amministratore aggiunge una radice a ContextIndex:AllowedSourceRoots, ad es. {4}, e riavvia il server.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>La cartella è un collegamento simbolico o una giunzione che si risolve in {1}, che si trova al di fuori delle radici delle sorgenti consentite ({2}). Registrare una cartella all'interno di una radice, oppure chiedere a un amministratore di aggiungere la destinazione del collegamento a ContextIndex:AllowedSourceRoots, ad es. {4}, e di riavviare il server.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Le distribuzioni centralizzate indicizzano solo le cartelle sotto ContextIndex:AllowedSourceRoots, e non è configurata alcuna radice. Un amministratore deve aggiungerne una, ad es. {4}, e riavviare il server.</value></data>
@@ -1288,7 +1289,7 @@
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono eliminare progetti.</value></data>
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Non è possibile gestire il progetto '{0}'.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Il progetto '{0}' non è stato trovato.</value></data>
-  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono aggiungere cartelle o modificare percorsi delle cartelle, modalità Git, URL remoti o estensioni dei file.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono aggiungere cartelle o modificare percorsi delle cartelle, modalità Git, URL remoti, riferimenti Git, tipi, estensioni dei file, la gestione di .gitignore o gli ambiti della conoscenza.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Progetto sconosciuto o nessun permesso per collegarlo: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Le cartelle {0} sono worktree o branch diversi ({1}) dello stesso repository Git, e questo server blocca la loro combinazione in un unico progetto (impostazione 'Combinazione di worktree'). Inserire ogni worktree/branch in un proprio progetto, indicizzare l'altro branch come snapshot sottoposto a commit (modalità Git 'Ref' con il nome del branch) oppure disattivare una delle cartelle.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Ruolo sconosciuto.</value></data>
@@ -1298,6 +1299,7 @@
   <data name="Svc_UserCannotDeleteSelf" xml:space="preserve"><value>Non è possibile eliminare il proprio account.</value></data>
   <data name="Svc_UserLastAdministrator" xml:space="preserve"><value>È richiesto almeno un amministratore.</value></data>
   <data name="Svc_PasswordChangeSignIn" xml:space="preserve"><value>Accedere per cambiare la password.</value></data>
+  <data name="Svc_PasswordChangeThrottled" xml:space="preserve"><value>Troppe password attuali errate. Riprova tra 15 minuti.</value></data>
   <data name="Svc_PermissionUseRevoke" xml:space="preserve"><value>Usare la revoca per rimuovere l'accesso.</value></data>
   <data name="Svc_PermissionPrincipalRequired" xml:space="preserve"><value>È richiesto un soggetto.</value></data>
   <data name="Svc_PermissionUnknownUser" xml:space="preserve"><value>Utente sconosciuto.</value></data>
