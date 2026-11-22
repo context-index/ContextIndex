@@ -3302,8 +3302,8 @@
   <data name="ChatReasoning" xml:space="preserve"><value>Ragionamento</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Sta ragionando…</value></data>
   <data name="ChatReasoningDone" xml:space="preserve"><value>Ha ragionato per {0}</value></data>
-  <data name="ChatShowReasoning" xml:space="preserve"><value>Mostra ragionamento</value></data>
-  <data name="ChatShowReasoningHint" xml:space="preserve"><value>I modelli in grado di ragionare pensano in modo visibile prima di rispondere (più lento); il ragionamento compare in un pannello a parte, mai nella risposta. Disattivato: il ragionamento resta spento per maggiore velocità.</value></data>
+  <data name="ChatShowReasoning" xml:space="preserve"><value>Ragiona</value></data>
+  <data name="ChatShowReasoningHint" xml:space="preserve"><value>Il modello ragiona passo per passo prima di rispondere: meglio per le domande difficili, più lento. Solo modelli che supportano il ragionamento. Il ragionamento compare in un pannello a parte, mai nella risposta.</value></data>
   <data name="ChatToolCalls" xml:space="preserve"><value>Dati del progetto consultati</value></data>
   <data name="ChatToolListProjects" xml:space="preserve"><value>Elencati i tuoi progetti ({0})</value></data>
   <data name="ChatToolStatistics" xml:space="preserve"><value>Consultate le statistiche di {0}</value></data>
@@ -3414,14 +3414,14 @@
   <data name="AiHfOpenOnHub" xml:space="preserve"><value>Apri su Hugging Face</value></data>
   <data name="AiHfModelCard" xml:space="preserve"><value>Scheda del modello</value></data>
   <data name="AiHfBaseModel" xml:space="preserve"><value>Modello di base</value></data>
-  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Mostra il ragionamento nelle nuove conversazioni</value></data>
-  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>I modelli che ragionano (Qwen3) pensano in modo visibile in un pannello comprimibile; più lento. Gli utenti lo cambiano per conversazione.</value></data>
+  <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Ragiona nelle nuove conversazioni</value></data>
+  <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Il modello ragiona passo per passo prima di rispondere: meglio per le domande difficili, più lento. Solo modelli che supportano il ragionamento (ad esempio Qwen3); il ragionamento compare in un pannello comprimibile. Gli utenti lo cambiano per conversazione.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>Strumenti di progetto</value></data>
   <data name="AiProjectToolsHint" xml:space="preserve"><value>Con «I miei progetti», le risposte possono consultare dati di progetto in sola lettura: i progetti nell'ambito, statistiche (file per tipo, classi, tabelle, ...), entità, elenchi di file ed estratti. Ogni chiamata è autorizzata per progetto.</value></data>
   <data name="AiProjectToolsDisk" xml:space="preserve"><value>Leggi anche le cartelle sorgente sul disco</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Conta i file di tutti i tipi e mostra estratti di file non indicizzati: sola lettura, solo nelle cartelle locali registrate, con la policy dei percorsi, file segreti rifiutati, al massimo 1 MB per file.</value></data>
   <data name="AiReasoningBudget" xml:space="preserve"><value>Budget per il ragionamento (token)</value></data>
-  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Token aggiuntivi per ragionare quando una conversazione mostra il ragionamento</value></data>
+  <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Token aggiuntivi che un modello può usare per ragionare quando Ragiona è attivo</value></data>
   <data name="AiWebTest" xml:space="preserve"><value>Prova SearXNG</value></data>
   <data name="AiWebTestJsonHint" xml:space="preserve"><value>La maggior parte delle istanze pubbliche blocca il formato JSON; esegui un'istanza locale (vedi la guida sopra).</value></data>
   <data name="AiWebGuideTitle" xml:space="preserve"><value>Configurare un'istanza SearXNG locale</value></data>
@@ -3485,12 +3485,12 @@
   <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Ragiona passo per passo quando Ragiona è attivo (più lento, in un pannello a parte); altrimenti risponde direttamente.</value></data>
   <data name="ModelThinks" xml:space="preserve"><value>Ragiona</value></data>
   <data name="ModelThinksHint" xml:space="preserve"><value>Ragiona sempre passo per passo prima di rispondere; Ragiona mostra il ragionamento.</value></data>
-  <data name="ModelNoReasoning" xml:space="preserve"><value>Senza ragionamento</value></data>
+  <data name="ModelNoReasoning" xml:space="preserve"><value>Non ragiona</value></data>
   <data name="ModelNoReasoningHint" xml:space="preserve"><value>Risponde direttamente, senza ragionare passo per passo.</value></data>
   <data name="ModelUsesTools" xml:space="preserve"><value>Usa gli strumenti del progetto</value></data>
   <data name="ModelUsesToolsHint" xml:space="preserve"><value>Consulta da solo i dati del progetto (statistiche, file, entità) mentre risponde.</value></data>
   <data name="ChatThink" xml:space="preserve"><value>Ragiona</value></data>
-  <data name="ChatThinkHint" xml:space="preserve"><value>Ragionare passo per passo prima di rispondere e mostrare il ragionamento (più lento). Viene ricordato per le tue prossime conversazioni.</value></data>
+  <data name="ChatThinkHint" xml:space="preserve"><value>Il modello ragiona passo per passo prima di rispondere: meglio per le domande difficili, più lento. Solo modelli che supportano il ragionamento. Viene ricordato per le tue prossime conversazioni.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Questo modello ragiona sempre prima; Ragiona mostra il suo ragionamento. Viene ricordato per le tue prossime conversazioni.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>Questo modello non ragiona passo per passo — scegli un modello in grado di ragionare.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>Usa {0}</value></data>
@@ -3583,7 +3583,7 @@
   <data name="AiGpuReason_library_failed" xml:space="preserve"><value>Impossibile caricare la build Vulkan di llama.cpp; al suo posto gira la build CPU.</value></data>
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>Il backend Vulkan di llama.cpp non è riuscito a inizializzare la GPU.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>Il caricamento del modello sulla GPU non è riuscito (spesso troppa poca memoria video); gira sulla CPU.</value></data>
-  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>Questo processo ha avviato il runtime sulla CPU; riavvia ContextIndex per usare la GPU.</value></data>
+  <data name="AiGpuReason_restart_required" xml:space="preserve"><value>ContextIndex è stato avviato senza una GPU utilizzabile ed esegue la versione CPU di llama.cpp. Riavvia ContextIndex per usare la GPU.</value></data>
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Un passaggio GPU precedente non si è concluso (il processo è terminato durante). La GPU resta disattivata finché non la riprovi.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Il driver Vulkan non ha risposto in tempo.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Meno della metà del modello entra nella memoria video libera; raramente è più veloce della CPU.</value></data>
@@ -3737,7 +3737,7 @@
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Carica i modelli automaticamente quando servono</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Un modello non caricato viene caricato per la domanda che ne ha bisogno. Disattivato: alle persone viene chiesto di contattare un amministratore.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Scarica i modelli inattivi per fare spazio</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Se un altro modello non entra, viene scaricato il modello inattivo usato meno di recente. Un modello che risponde o ha domande in attesa non viene mai scaricato.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Disattivato: un modello che non entra accanto a quelli caricati viene rifiutato e i modelli caricati restano. Attivalo se passi tra più modelli di quanti ne entrino in memoria: viene allora scaricato il modello inattivo usato meno di recente. Un modello che sta rispondendo o ha domande in attesa non viene mai scaricato.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Risparmio energetico</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>I modelli inattivi vengono scaricati per liberare memoria ed energia; un modello che risponde non viene mai scaricato. Le pianificazioni usano il fuso orario del server: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Scarica i modelli inattivi</value></data>
@@ -3756,7 +3756,7 @@
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: i modelli inattivi vengono scaricati dopo {3} min.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Scegli almeno un giorno e inserisci gli orari come HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>Per modello</value></data>
-  <data name="AiRtPerModelHint" xml:space="preserve"><value>I valori vuoti usano i predefiniti qui sopra. La memoria indica ciò che serve al modello con le sue chat parallele.</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Una riga per modello con il riepilogo delle sue impostazioni e la memoria necessaria con le sue chat parallele. Modifica apre le impostazioni del modello; i valori vuoti usano i predefiniti qui sopra.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Nessun modello è ancora installato o attivato.</value></data>
   <data name="AiRtCost" xml:space="preserve"><value>≈ {0} con {1} chat parallela/e, {2} per chat</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Chat parallele</value></data>
@@ -4449,6 +4449,67 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>La GPU «{0}» non è rilevata su questo server: scegli Automatico, Solo CPU o una GPU rilevata.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>La GPU «{0}» non può eseguire modelli ({1}): scegli un altro dispositivo.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>GPU integrata: troppo poca memoria di sistema libera (usa la memoria di sistema; il limite è la memoria di sistema libera, non quella visibile alla GPU).</value></data>
+  <data name="AiRtModelSearch" xml:space="preserve"><value>Cerca modelli</value></data>
+  <data name="AiRtModelFilter" xml:space="preserve"><value>Mostra modelli</value></data>
+  <data name="AiRtFilterCustomized" xml:space="preserve"><value>Personalizzati</value></data>
+  <data name="AiRtFilterLoaded" xml:space="preserve"><value>Caricati</value></data>
+  <data name="AiRtFilterAll" xml:space="preserve"><value>Tutti</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{0} di {1} modelli</value></data>
+  <data name="AiRtModelColumn" xml:space="preserve"><value>Modello</value></data>
+  <data name="AiRtMemoryColumn" xml:space="preserve"><value>Memoria</value></data>
+  <data name="AiRtModelEditLabel" xml:space="preserve"><value>Modifica le impostazioni di {0}</value></data>
+  <data name="AiRtModelNoneCustomized" xml:space="preserve"><value>Nessun modello ha ancora impostazioni proprie. Scegli Tutti e Modifica per darne a un modello.</value></data>
+  <data name="AiRtModelNoneLoaded" xml:space="preserve"><value>Nessun modello è caricato ora.</value></data>
+  <data name="AiRtModelNoMatch" xml:space="preserve"><value>Nessun modello corrisponde.</value></data>
+  <data name="AiRtModelEditTitle" xml:space="preserve"><value>Impostazioni di {0}</value></data>
+  <data name="AiRtModelEditHint" xml:space="preserve"><value>Questi valori valgono solo per questo modello; i campi vuoti usano i predefiniti per tutti i modelli.</value></data>
+  <data name="AiRtModelDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0} chat</value></data>
+  <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="AiRtSumNever" xml:space="preserve"><value>mai scaricato</value></data>
+  <data name="AiRtSumAutoOn" xml:space="preserve"><value>si carica automaticamente</value></data>
+  <data name="AiRtSumAutoOff" xml:space="preserve"><value>nessun caricamento automatico</value></data>
+  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>senza pianificazioni</value></data>
+  <data name="AiRtSumDefaults" xml:space="preserve"><value>Predefiniti</value></data>
+  <data name="AiPlPinUnusable" xml:space="preserve"><value>Fissato su {0}, ma ora non è utilizzabile</value></data>
+  <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Dettagli tecnici</value></data>
+  <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Non c'era spazio per questo modello. Con «Scarica i modelli inattivi per fare spazio» i modelli inattivi vengono scaricati automaticamente per lui.</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Attivalo</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Eventi dei modelli</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Ogni caricamento, scaricamento, errore e ripiego dei modelli locali, dal più recente. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Gli eventi più vecchi di {0} giorni vengono eliminati.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Gli eventi vengono conservati per sempre (Elimina gli eventi dei modelli più vecchi di: Mai).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Modelli di IA locali</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Filtra gli eventi</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Evento</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Cosa è successo</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Tutti gli eventi</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>Nessun evento in questo periodo.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} eventi</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>Impossibile caricare gli eventi.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Tutti gli eventi di questo modello</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Elimina gli eventi dei modelli più vecchi di</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Caricamenti, scaricamenti, errori e ripieghi dei modelli, conservati per la verifica. Mai conserva tutta la cronologia.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 mese</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 mesi</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 mesi</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 anno</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 anni</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Mai</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} giorni</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Caricato da un amministratore</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Caricato automaticamente</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Ricaricato</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Caricamento non riuscito</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Scaricamento richiesto</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Scaricato da un amministratore</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Scaricato, risposte interrotte</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Scaricato per inattività</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Scaricato da una pianificazione</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Scaricato per fare spazio</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Domanda rifiutata</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Plugin di posizionamento non usato</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Dispositivo fissato non usato</value></data>
   <data name="DbConnUsage" xml:space="preserve"><value>Connessioni</value></data>
   <data name="DbConnUsageHint" xml:space="preserve"><value>Pool di connessioni di questo processo, connessioni in uso e limiti del server. Password e stringhe di connessione non vengono mai mostrate.</value></data>
   <data name="DbConnSqliteTitle" xml:space="preserve"><value>Database di gestione SQLite</value></data>

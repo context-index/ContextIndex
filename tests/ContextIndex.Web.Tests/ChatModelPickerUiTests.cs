@@ -311,7 +311,7 @@ public sealed class ChatModelPickerUiTests : IAsyncDisposable
         Assert.Null(Option(cut, Gemma).QuerySelector("[data-testid=model-capability-think]"));
         Assert.Null(Option(cut, Gemma).QuerySelector("[data-testid=model-capability-tools]"));
         Assert.Null(Option(cut, Gemma).QuerySelector("[data-testid=model-capability-none]"));
-        Assert.DoesNotContain("No reasoning", Option(cut, Gemma).TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("No thinking", Option(cut, Gemma).TextContent, StringComparison.Ordinal);
 
         cut.Render(p => p.Add(c => c.ThinkOn, false));
         Assert.Equal("off", Option(cut, Qwen).QuerySelector("[data-testid=model-capability-think]")!.GetAttribute("data-think"));

@@ -256,10 +256,13 @@ public sealed class ModelRuntimeTests
 
     public ModelRuntimeTests() => runtime = new ChatModelRuntime([backend], NullLogger<ChatModelRuntime>.Instance, clock);
 
+    /// <summary>These tests were written for idle models making room (off by default since the setting is opt-in): they switch it on.</summary>
+    private static ChatRuntimeSettings MakeRoomOn => new() { UnloadIdleForRoom = true };
+
     private static ChatSettings Settings(Func<ChatRuntimeSettings, ChatRuntimeSettings>? runtime = null, int total = 8, int queue = 8) => new()
     {
         Enabled = true, DefaultModel = Alpha.ToString(), ActiveModels = [Beta.ToString(), Gamma.ToString()], MaxConcurrentGenerations = total, MaxQueueLength = queue,
-        Runtime = runtime is null ? new ChatRuntimeSettings() : runtime(new ChatRuntimeSettings()),
+        Runtime = runtime is null ? MakeRoomOn : runtime(MakeRoomOn),
     };
 
     private static GenerationRequest Request(ChatModelRef model, ChatSettings settings, string text = "hello") => new()
@@ -730,6 +733,18 @@ public sealed class ModelRuntimeTests
         // Settings with the runtime section are read as saved.
         var current = ChatSettingsStore.Read("""{"maxConcurrentGenerations":1,"runtime":{"defaultParallelChats":3,"energySaving":false}}""");
         Assert.Equal((1, 3, false), (current.MaxConcurrentGenerations, current.Runtime.DefaultParallelChats, current.Runtime.EnergySaving));
+    }
+
+    [Fact]
+    public void Unloading_idle_models_to_make_room_is_off_by_default_and_a_saved_value_is_kept()
+    {
+        // A new install (nothing saved) and settings saved without the field: off.
+        Assert.False(new ChatRuntimeSettings().UnloadIdleForRoom);
+        Assert.False(ChatSettingsStore.Read(null).Runtime.UnloadIdleForRoom);
+        Assert.False(ChatSettingsStore.Read("""{"enabled":true,"runtime":{"maxLoadedModels":3}}""").Runtime.UnloadIdleForRoom);
+        // A saved value is read as saved (installs that saved their settings keep what they had).
+        Assert.True(ChatSettingsStore.Read("""{"enabled":true,"runtime":{"unloadIdleForRoom":true}}""").Runtime.UnloadIdleForRoom);
+        Assert.False(ChatSettingsStore.Read("""{"enabled":true,"runtime":{"unloadIdleForRoom":false}}""").Runtime.UnloadIdleForRoom);
     }
 
     [Fact]

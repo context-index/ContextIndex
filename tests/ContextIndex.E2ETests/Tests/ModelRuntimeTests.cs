@@ -163,19 +163,24 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
         await Expect(alpha.GetByTestId("runtime-pinned")).ToHaveCountAsync(0);
 
         // The model's own device: "CPU only", saved with the settings (validated and audited).
-        var row = admin.GetByTestId("ai-rt-model").And(admin.Locator($"[data-model='{FakeResidentChatBackend.Alpha}']"));
-        var device = row.Locator("select[data-testid=ai-rt-model-device]");
+        var row = admin.GetByTestId("ai-rt-model").Filter(new() { Has = admin.Locator($"td[data-model='{FakeResidentChatBackend.Alpha}']") });
+        await row.GetByTestId("ai-rt-model-edit").ClickAsync();
+        var dialog = admin.GetByTestId("ai-rt-model-dialog");
+        await Expect(dialog).ToBeVisibleAsync();
+        var device = dialog.Locator("select[data-testid=ai-rt-model-device]");
         await Expect(device.Locator("option[value=cpu]")).ToHaveTextAsync("CPU only");
         await device.SelectOptionAsync(ModelDevicePins.Cpu);
-        await Expect(row).ToContainTextAsync("always runs on the CPU");
-        await admin.GetByTestId("ai-settings-save").ClickAsync();
+        await Expect(dialog).ToContainTextAsync("always runs on the CPU");
+        await dialog.GetByTestId("ai-rt-model-save").ClickAsync();
+        await Expect(dialog).Not.ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Expect(row.GetByTestId("ai-rt-model-summary")).ToHaveTextAsync("CPU");
         await EventuallyAsync(async () => (await Fixture.SettingsAsync()).Runtime.For(FakeResidentChatBackend.Alpha).Device, pin => pin == ModelDevicePins.Cpu,
             "the CPU pin is saved");
 
         // Loaded with other settings: it reloads on the CPU, and the card shows the CPU and the pin.
         await Expect(alpha.GetByTestId("runtime-reload")).ToBeEnabledAsync(new() { Timeout = 20_000 });
         await alpha.GetByTestId("runtime-reload").ClickAsync();
-        await Expect(alpha.GetByTestId("runtime-device")).ToHaveTextAsync("CPU · Pinned to the CPU in the model's settings.", new() { Timeout = 20_000 });
+        await Expect(alpha.GetByTestId("runtime-device")).ToHaveTextAsync("CPU · pinned", new() { Timeout = 20_000 });
         await Expect(alpha.GetByTestId("runtime-pinned")).ToHaveTextAsync("Pinned: CPU");
         await Expect(alpha.GetByTestId("runtime-instance")).ToHaveCountAsync(1);
         await Expect(alpha.GetByTestId("runtime-instance-device")).ToContainTextAsync("CPU");

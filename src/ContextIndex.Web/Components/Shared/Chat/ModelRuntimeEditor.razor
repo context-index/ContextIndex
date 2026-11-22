@@ -1,0 +1,236 @@
+@using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Runtime
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Chat
+@inject IStringLocalizer<SharedResource> L
+@* One model's own runtime settings (the per-model editor of the AI settings, shown in a dialog): parallel chats, automatic loading, its own
+   idle timeout, never unload, not unloaded by the schedules, the device (automatic, CPU only, one detected GPU by its stable identity) and a
+   placement plugin's strategy with its own typed settings fields - with the memory cost (key/value cache per parallel chat). Edits the
+   draft; the page saves it (validated and audited). The field ids are the anchors of RuntimeSettingAnchors: links to a field open this
+   editor and focus it (FocusField). *@
+<div class="ci-rte" data-testid="ai-rt-model-editor" data-model="@Reference">
+    <div class="ci-rte-name">
+        <strong dir="auto">@Label</strong>
+        <span class="ci-mono ci-xs ci-muted">@Reference</span>
+        @if (Estimate?.Invoke(Reference, Slots) is { } estimate)
+        {
+            <span class="ci-xs ci-text-2" data-testid="ai-rt-model-cost">@L["AiRtCost", Ui.Bytes(estimate.RamBytes + estimate.VramBytes), Slots, Ui.Bytes(estimate.SlotBytes)]</span>
+        }
+    </div>
+    <div class="ci-rte-fields">
+        <NumberField TValue="int?" Label="@L["AiRtParallel"]" Value="Own.MaxParallelChats" Min="1" Max="16" Placeholder="@Runtime.DefaultParallelChats.ToString(System.Globalization.CultureInfo.CurrentCulture)"
+                     ValueChanged="v => SetOverride(Own with { MaxParallelChats = v })" Error="@Error($"Runtime.Models[{Reference}].MaxParallelChats")"
+                     Id="@RuntimeSettingAnchors.ModelParallel(Reference)" data-dialog-initial="@Initial(RuntimeSettingAnchors.ModelParallel(Reference))" data-testid="ai-rt-model-parallel" />
+        <Select TValue="string" Label="@L["AiRtModelAutoLoad"]" Value="@(Own.AutoLoad is null ? "" : Own.AutoLoad.Value ? "on" : "off")"
+                ValueChanged="SetAutoLoad" data-testid="ai-rt-model-auto-load">
+            <SelectOption Value="@("")">@(Runtime.AutoLoad ? L["AiRtDefaultOn"].Value : L["AiRtDefaultOff"].Value)</SelectOption>
+            <SelectOption Value="@("on")">@L["AiRtOn"]</SelectOption>
+            <SelectOption Value="@("off")">@L["AiRtOff"]</SelectOption>
+        </Select>
+        <NumberField TValue="int?" Label="@L["AiRtModelIdle"]" Value="Own.IdleUnloadMinutes" Min="1" Max="10080" Suffix="min" Disabled="Own.NeverUnload"
+                     Placeholder="@(Runtime.EnergySaving ? Runtime.IdleUnloadMinutes.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–")"
+                     ValueChanged="v => SetOverride(Own with { IdleUnloadMinutes = v })" Error="@Error($"Runtime.Models[{Reference}].IdleUnloadMinutes")"
+                     Id="@RuntimeSettingAnchors.ModelIdle(Reference)" data-dialog-initial="@Initial(RuntimeSettingAnchors.ModelIdle(Reference))" data-testid="ai-rt-model-idle" />
+    </div>
+    <div class="ci-cluster">
+        <Checkbox Label="@L["AiRtNeverUnloadLabel"]" Value="Own.NeverUnload" ValueChanged="v => SetOverride(Own with { NeverUnload = v })"
+                  Id="@RuntimeSettingAnchors.ModelNever(Reference)" data-dialog-initial="@Initial(RuntimeSettingAnchors.ModelNever(Reference))" data-testid="ai-rt-model-never" />
+        <Checkbox Label="@L["AiRtIgnoreSchedules"]" Value="Own.IgnoreSchedules" Disabled="Own.NeverUnload" ValueChanged="v => SetOverride(Own with { IgnoreSchedules = v })"
+                  data-testid="ai-rt-model-ignore-schedules" />
+    </div>
+    @* Where the model runs: automatic (the global choice), CPU only, or one detected GPU by its stable identity (never its index). A placement
+       plugin's strategy may be chosen instead; its own settings fields are rendered from its typed schema. *@
+    <div class="ci-rte-fields ci-rte-placement" data-testid="ai-rt-model-placement">
+        <Select TValue="string" Label="@L["AiPlDevice"]" Value="@(Own.Device ?? "")" ValueChanged="SetDevice"
+                HelperText="@DeviceHint" Error="@Error($"Runtime.Models[{Reference}].Device")" Id="@RuntimeSettingAnchors.ModelDevice(Reference)"
+                data-dialog-initial="@Initial(RuntimeSettingAnchors.ModelDevice(Reference))" data-testid="ai-rt-model-device">
+            <SelectOption Value="@("")">@AutomaticLabel</SelectOption>
+            <SelectOption Value="@ModelDevicePins.Cpu">@L["AiPlCpuOnly"]</SelectOption>
+            @foreach (var gpu in Devices)
+            {
+                <SelectOption Value="@ModelDevicePins.Gpu(gpu)" Disabled="@(!gpu.Supported)">@GpuLabel(gpu)</SelectOption>
+            }
+            @if (MissingPin is { } missing)
+            {
+                <SelectOption Value="@Own.Device">@L["AiPlDeviceMissingOption", missing]</SelectOption>
+            }
+        </Select>
+        @if (Strategies.Count > 0 || Own.PlacementStrategy is not null)
+        {
+            <Select TValue="string" Label="@L["AiPlStrategy"]" Value="@(Own.PlacementStrategy ?? "")" ValueChanged="SetStrategy"
+                    HelperText="@StrategyHint" Error="@Error($"Runtime.Models[{Reference}].PlacementStrategy")" Id="@RuntimeSettingAnchors.ModelStrategy(Reference)"
+                    data-dialog-initial="@Initial(RuntimeSettingAnchors.ModelStrategy(Reference))" data-testid="ai-rt-model-strategy">
+                <SelectOption Value="@("")">@L["AiPlStrategyAutomatic"]</SelectOption>
+                @foreach (var strategy in Strategies)
+                {
+                    <SelectOption Value="@strategy.Id">@L["AiPlStrategyOption", strategy.Name, strategy.PluginName]</SelectOption>
+                }
+                @if (Own.PlacementStrategy is { } chosen && Strategies.All(s => s.Id != chosen))
+                {
+                    <SelectOption Value="@chosen">@L["AiPlStrategyMissingOption", chosen]</SelectOption>
+                }
+            </Select>
+        }
+    </div>
+    @if (StrategyOf(Own) is { Settings.Count: > 0 } selected)
+    {
+        <div class="ci-rte-fields ci-rte-placement" data-testid="ai-rt-model-plugin-fields" data-strategy="@selected.Id">
+            @foreach (var field in selected.Settings)
+            {
+                var value = ValueOf(field);
+                var error = Error($"Runtime.Models[{Reference}].PlacementSettings.{field.Key}");
+                switch (field.Type)
+                {
+                    case PlacementSettingTypes.Boolean:
+                        <Checkbox Label="@field.Label" Description="@field.Description" Value="@IsOn(value)"
+                                  ValueChanged="v => SetPluginFlag(field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key" />
+                        break;
+                    case PlacementSettingTypes.Choice:
+                        <Select TValue="string" Label="@field.Label" HelperText="@field.Description" Value="@value" Error="@error"
+                                ValueChanged="v => SetPluginValue(field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key">
+                            @foreach (var choice in field.Choices)
+                            {
+                                <SelectOption Value="@choice.Value">@choice.Label</SelectOption>
+                            }
+                        </Select>
+                        break;
+                    case PlacementSettingTypes.Device:
+                        <Select TValue="string" Label="@field.Label" HelperText="@field.Description" Value="@value" Error="@error"
+                                ValueChanged="v => SetPluginValue(field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key">
+                            <SelectOption Value="@("")">–</SelectOption>
+                            @foreach (var gpu in Devices.Where(d => d.Supported))
+                            {
+                                <SelectOption Value="@gpu.StableId">@GpuLabel(gpu)</SelectOption>
+                            }
+                        </Select>
+                        break;
+                    case PlacementSettingTypes.Devices:
+                        <fieldset class="ci-rte-plugin-devices" data-testid="ai-rt-plugin-field" data-key="@field.Key">
+                            <legend class="ci-xs">@field.Label</legend>
+                            @foreach (var gpu in Devices.Where(d => d.Supported))
+                            {
+                                <Checkbox Label="@GpuLabel(gpu)" Value="@(SplitList(value).Contains(gpu.StableId))"
+                                          ValueChanged="v => SetPluginValue(field, ToggleDevice(value, gpu.StableId, v))" />
+                            }
+                            @if (error is not null)
+                            {
+                                <span class="ci-field-error" role="alert">@error</span>
+                            }
+                        </fieldset>
+                        break;
+                    default:
+                        <TextField Label="@field.Label" HelperText="@field.Description" Value="@value" Error="@error" MaxLength="500"
+                                   Type="@(field.Type == PlacementSettingTypes.Number ? "number" : "text")" Placeholder="@field.DefaultValue"
+                                   ValueChanged="v => SetPluginValue(field, v)" data-testid="ai-rt-plugin-field" data-key="@field.Key" />
+                        break;
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The model reference.</summary>
+    [Parameter, EditorRequired] public string Reference { get; set; } = "";
+    /// <summary>The model's display name.</summary>
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public ChatSettings Settings { get; set; } = new();
+    [Parameter] public EventCallback<ChatSettings> SettingsChanged { get; set; }
+    /// <summary>Estimated memory of a model with a number of parallel chats (null: unknown).</summary>
+    [Parameter] public Func<string, int, ModelMemoryEstimate?>? Estimate { get; set; }
+    [Parameter] public Func<string, string?>? ErrorFor { get; set; }
+    /// <summary>The detected GPUs (empty before the first probe or without a GPU).</summary>
+    [Parameter] public IReadOnlyList<GpuDevice> Devices { get; set; } = [];
+    /// <summary>The placement strategies of active model-placement plugins (none in the core).</summary>
+    [Parameter] public IReadOnlyList<PlacementStrategyView> Strategies { get; set; } = [];
+    /// <summary>The id of the field that gets the focus when the editor opens (a link to that field).</summary>
+    [Parameter] public string? FocusField { get; set; }
+
+    private ChatRuntimeSettings Runtime => Settings.Runtime;
+
+    private ModelRuntimeOverride Own => Runtime.For(Reference);
+
+    private int Slots => Runtime.ParallelChats(Reference);
+
+    private string? Error(string key) => ErrorFor?.Invoke(key);
+
+    /// <summary>Marks the field the dialog focuses when it opens.</summary>
+    private string? Initial(string id) => FocusField == id ? "true" : null;
+
+    /// <summary>"Automatic (RTX 5080)", "Automatic (CPU)", "Automatic": what the model inherits.</summary>
+    private string AutomaticLabel =>
+        Settings.GpuAcceleration == GpuAccelerationModes.Off ? L["AiPlDeviceAutomaticCpu"]
+        : !string.IsNullOrWhiteSpace(Settings.GpuDevice) ? L["AiPlDeviceAutomaticOf", GpuNames.Short(Settings.GpuDevice)]
+        : L["AiPlDeviceAutomatic"];
+
+    /// <summary>"RTX 5080 · discrete · 16 GB".</summary>
+    private string GpuLabel(GpuDevice gpu) =>
+        $"{GpuNames.Short(gpu.Name)} · {KindLabel(gpu.Kind)} · {Ui.Bytes(gpu.MemoryBytes)}" + (gpu.Supported ? "" : $" · {L["AiGpuUnsupported"]}");
+
+    private string KindLabel(GpuDeviceKind kind) => kind switch
+    {
+        GpuDeviceKind.Discrete => L["AiGpuKindDiscrete"],
+        GpuDeviceKind.Integrated => L["AiGpuKindIntegrated"],
+        GpuDeviceKind.Virtual => L["AiGpuKindVirtual"],
+        GpuDeviceKind.Cpu => L["AiGpuKindSoftware"],
+        _ => L["AiGpuKindOther"],
+    };
+
+    /// <summary>The pinned GPU's name when it is not among the detected devices (it was removed, or not probed yet).</summary>
+    private string? MissingPin =>
+        ModelDevicePins.DeviceIdOf(Own.Device) is { } id && DeviceIdentity.Find(Devices, id, Own.DeviceName) is null ? Own.DeviceName ?? id : null;
+
+    private string DeviceHint =>
+        MissingPin is { } missing ? L["AiPlDeviceMissingHint", missing]
+        : Own.Device == ModelDevicePins.Cpu ? L["AiPlCpuOnlyHint"]
+        : Own.Device is not null ? L["AiPlDevicePinnedHint"]
+        : L["AiDevPerModelHint"];
+
+    private PlacementStrategyView? StrategyOf(ModelRuntimeOverride own) => own.PlacementStrategy is { } id ? Strategies.FirstOrDefault(s => s.Id == id) : null;
+
+    private string StrategyHint =>
+        Own.PlacementStrategy is { } id && StrategyOf(Own) is null ? L["AiPlStrategyMissingHint", id]
+        : StrategyOf(Own) is { Licensed: true, LicenseState: { } state } && !PluginLicenseStates.IsUsable(state) ? L["AiPlStrategyUnlicensedHint", state]
+        : L["AiPlStrategyHint"];
+
+    private string? ValueOf(PlacementSettingField field) =>
+        Own.PlacementSettings is { } values && values.TryGetValue(field.Key, out var value) ? value : field.DefaultValue;
+
+    private static bool IsOn(string? value) => value == "true";
+
+    private Task SetPluginFlag(PlacementSettingField field, bool on) => SetPluginValue(field, on ? "true" : "false");
+
+    private static List<string> SplitList(string? value) => (value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+
+    private static string ToggleDevice(string? value, string id, bool on)
+    {
+        var list = SplitList(value).Where(v => v != id).ToList();
+        if (on) list.Add(id);
+        return string.Join(',', list);
+    }
+
+    /// <summary>"" = automatic, "cpu", or "gpu:&lt;stable id&gt;" (the name is kept for the warning when the GPU goes missing).</summary>
+    private Task SetDevice(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return SetOverride(Own with { Device = null, DeviceName = null });
+        if (value == ModelDevicePins.Cpu) return SetOverride(Own with { Device = ModelDevicePins.Cpu, DeviceName = null });
+        var gpu = DeviceIdentity.Find(Devices, ModelDevicePins.DeviceIdOf(value));
+        return SetOverride(Own with { Device = value, DeviceName = gpu?.Name ?? Own.DeviceName });
+    }
+
+    private Task SetStrategy(string? value) =>
+        SetOverride(Own with { PlacementStrategy = string.IsNullOrEmpty(value) ? null : value, PlacementSettings = null });
+
+    private Task SetPluginValue(PlacementSettingField field, string? value)
+    {
+        var values = new Dictionary<string, string>(Own.PlacementSettings ?? new Dictionary<string, string>(), StringComparer.Ordinal);
+        if (string.IsNullOrWhiteSpace(value)) values.Remove(field.Key);
+        else values[field.Key] = value.Trim();
+        return SetOverride(Own with { PlacementSettings = values.Count == 0 ? null : values });
+    }
+
+    /// <summary>"" = the default, "on", "off".</summary>
+    private Task SetAutoLoad(string? value) => SetOverride(Own with { AutoLoad = value switch { "on" => true, "off" => false, _ => null } });
+
+    private Task SetOverride(ModelRuntimeOverride value) => SettingsChanged.InvokeAsync(Settings with { Runtime = ModelRuntimeOverrides.With(Runtime, Reference, value) });
+}

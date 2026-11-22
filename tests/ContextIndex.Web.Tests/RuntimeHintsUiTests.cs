@@ -113,7 +113,8 @@ public sealed class RuntimeHintsUiTests : IAsyncDisposable
     public void The_settings_fields_carry_the_ids_the_hints_link_to()
     {
         var settings = new ChatSettings { DefaultModel = "local:qwen3-4b", Runtime = new ChatRuntimeSettings { EnergySaving = true } };
-        var cut = context.Render<RuntimeSettingsFields>(p => p.Add(s => s.Settings, settings).Add(s => s.Models, [("local:qwen3-4b", "Qwen3 4B")]));
+        var cut = context.Render<RuntimeSettingsFields>(p => p.Add(s => s.Settings, settings).Add(s => s.Models, [("local:qwen3-4b", "Qwen3 4B")])
+            .Add(s => s.EditingModel, "local:qwen3-4b"));
         Assert.Equal("number", One(cut, "#" + RuntimeSettingAnchors.DefaultParallel).GetAttribute("type"));
         Assert.Equal("checkbox", One(cut, "#" + RuntimeSettingAnchors.EnergySwitch).GetAttribute("type"));
         Assert.Equal("number", One(cut, "#" + RuntimeSettingAnchors.IdleMinutes).GetAttribute("type"));

@@ -74,10 +74,13 @@ public sealed class ModelRuntimeNotificationTests
     public ModelRuntimeNotificationTests() =>
         runtime = new ChatModelRuntime([backend], NullLogger<ChatModelRuntime>.Instance, clock, notifications: new AiModelNotifications(publisher));
 
+    /// <summary>These tests were written for idle models making room (off by default since the setting is opt-in): they switch it on.</summary>
+    private static ChatRuntimeSettings MakeRoomOn => new() { UnloadIdleForRoom = true };
+
     private static ChatSettings Settings(Func<ChatRuntimeSettings, ChatRuntimeSettings>? change = null) => new()
     {
         Enabled = true, DefaultModel = Alpha.ToString(), ActiveModels = [Beta.ToString()], MaxConcurrentGenerations = 8, MaxQueueLength = 8,
-        Runtime = change is null ? new ChatRuntimeSettings() : change(new ChatRuntimeSettings()),
+        Runtime = change is null ? MakeRoomOn : change(MakeRoomOn),
     };
 
     private async Task<string> RunAsync(ChatModelRuntime target, ChatModelRef model, ChatSettings settings, string text = "hello", GenerationProgress? progress = null)

@@ -19,6 +19,10 @@ public static class ChatModule
     {
         services.TryAddSingleton(options);
         services.TryAddSingleton(TimeProvider.System);
+        // The model runtime's events are queued in memory and stored in batches (ModelEventFlushService of the web host).
+        services.TryAddSingleton<ModelEventLog>();
+        services.TryAddSingleton<IModelEventSink>(sp => sp.GetRequiredService<ModelEventLog>());
+        services.TryAddScoped<ModelEventService>();
         services.TryAddSingleton<ChatModelRuntime>();
         services.TryAddSingleton<ChatGenerationRegistry>();
         // Answers of the chat page that continue without the page (one per conversation, a few per user) and the restart recovery.

@@ -206,7 +206,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(think).ToHaveAttributeAsync("aria-pressed", "false");
         await Expect(think).ToHaveAttributeAsync("title", "This model doesn't think step by step — choose a model that can think.");
         await Expect(chip).ToContainTextAsync("Deterministic test model");
-        await Expect(chip).Not.ToContainTextAsync("No reasoning");
+        await Expect(chip).Not.ToContainTextAsync("No thinking");
         await Expect(chip.GetByTestId("model-capability-icons")).ToHaveAttributeAsync("data-think", "none");
         await Expect(chip.GetByTestId("model-capability-think")).ToHaveCountAsync(0);
         await Expect(chip.GetByTestId("model-capability-none")).ToHaveTextAsync("Doesn't think step by step");

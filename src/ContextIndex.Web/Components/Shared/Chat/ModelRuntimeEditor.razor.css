@@ -1,0 +1,7 @@
+.ci-rte { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ci-rte-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ci-rte-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px 12px; align-items: end; min-width: 0; }
+/* Device and placement: wider fields (GPU names). */
+.ci-rte-placement { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.ci-rte-plugin-devices { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ci-rte-plugin-devices legend { padding: 0; margin-bottom: 4px; color: var(--ci-text-2); }

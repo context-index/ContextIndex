@@ -55,7 +55,7 @@ public sealed class ChatThinkUiTests : IAsyncDisposable
         var none = context.Render<ModelCapabilityBadges>(p => p.Add(b => b.Tools, true).Add(b => b.HideTools, true));
         var badge = Assert.Single(All(none, "[data-testid=model-capability]"));
         Assert.Equal("none", badge.GetAttribute("data-capability"));
-        Assert.StartsWith("No reasoning", badge.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.StartsWith("No thinking", badge.TextContent.Trim(), StringComparison.Ordinal);
     }
 
     [Fact]
