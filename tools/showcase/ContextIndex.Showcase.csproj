@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    README showcase generator (tools/showcase/README.md): hosts the real web application on a loopback port with a fresh SQLite data
+    directory, seeds demo projects, takes screenshots of the real UI with Playwright and renders the marketing compositions
+    (templates/*.html) to docs/images/showcase. Not part of the solution build and never shipped.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ContextIndex.Showcase</RootNamespace>
+    <AssemblyName>contextindex-showcase</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ContextIndex.Infrastructure\ContextIndex.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\ContextIndex.Web\ContextIndex.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Microsoft.Playwright" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Handwritten demo sources (indexed by the demo app, never compiled) and the composition templates. -->
+    <Compile Remove="demo-content/**" />
+    <None Remove="demo-content/**" />
+    <Content Remove="demo-content/**" />
+  </ItemGroup>
+</Project>
