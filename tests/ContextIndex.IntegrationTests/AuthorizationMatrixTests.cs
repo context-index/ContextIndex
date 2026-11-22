@@ -74,6 +74,26 @@ public sealed class AuthorizationMatrixTests : IClassFixture<AuthorizationMatrix
             Assert.Equal(HttpStatusCode.Forbidden, (await maintainer.GetAsync(path)).StatusCode);
     }
 
+    private static async Task<HttpStatusCode> ChangeFolderAsync(HttpClient client, string projectId, Action<System.Text.Json.Nodes.JsonObject> change)
+    {
+        var projects = await client.GetFromJsonAsync<System.Text.Json.Nodes.JsonArray>("/api/v1/manage/projects");
+        var project = projects!.OfType<System.Text.Json.Nodes.JsonObject>().Single(p => p["id"]!.GetValue<string>() == projectId);
+        change(project["folders"]![0]!.AsObject());
+        return (await client.PutAsJsonAsync($"/api/v1/manage/projects/{projectId}", project)).StatusCode;
+    }
+
+    [Fact]
+    public async Task Maintainers_cannot_change_what_a_folder_reads_or_its_knowledge_scope()
+    {
+        var (_, maintainer) = await SignedInAsync(Roles.Maintainer, ("alpha", AccessLevel.Manage));
+        Assert.Equal(HttpStatusCode.Forbidden, await ChangeFolderAsync(maintainer, "alpha", f => f["kind"] = "Code"));
+        Assert.Equal(HttpStatusCode.Forbidden, await ChangeFolderAsync(maintainer, "alpha", f => f["scope"] = "Approved"));
+        Assert.Equal(HttpStatusCode.Forbidden, await ChangeFolderAsync(maintainer, "alpha", f => f["respectGitIgnore"] = !f["respectGitIgnore"]!.GetValue<bool>()));
+        Assert.Equal(HttpStatusCode.Forbidden, await ChangeFolderAsync(maintainer, "alpha", f => f["gitRef"] = "main"));
+        // Exclusions stay a maintainer setting.
+        Assert.Equal(HttpStatusCode.OK, await ChangeFolderAsync(maintainer, "alpha", f => f["excludePatterns"] = new System.Text.Json.Nodes.JsonArray("drafts/")));
+    }
+
     [Fact]
     public async Task Readers_cannot_manage_even_with_a_manage_grant()
     {
@@ -117,6 +137,44 @@ public sealed class AuthorizationMatrixTests : IClassFixture<AuthorizationMatrix
             Assert.Equal(0, (await diagnostics.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("total").GetInt32());
         else
             Assert.True(diagnostics.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound, diagnostics.StatusCode.ToString());
+    }
+
+    [Fact]
+    public async Task Readers_get_indexing_errors_without_server_paths_and_no_management_run_history()
+    {
+        var project = "redact-" + Guid.NewGuid().ToString("N")[..6];
+        await fixture.CreateIndexedProjectAsync(project, new Dictionary<string, string> { ["a.md"] = "# A\n" });
+        var folder = Path.Combine(fixture.Root, "sources", project);
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Indexing.IIndexingDb>();
+            db.IndexRuns.Add(new ContextIndex.Core.Indexing.IndexRun
+            {
+                ProjectId = project, Status = ContextIndex.Core.Indexing.IndexRunStatus.Failed, QueuedAt = DateTimeOffset.UtcNow.AddMinutes(1),
+                FinishedAt = DateTimeOffset.UtcNow.AddMinutes(1), Error = $"Cannot read {folder}{Path.DirectorySeparatorChar}a.md: denied (see D:\\keys\\server.txt)",
+                Summary = "Failed in /srv/private/checkout",
+            });
+            await db.SaveChangesAsync();
+        }
+        var (_, reader) = await SignedInAsync(Roles.Reader, (project, AccessLevel.Read));
+        var status = await reader.GetFromJsonAsync<JsonElement>($"/api/v1/indexing/status?projectId={project}");
+        var lastRun = status.GetProperty("projects")[0].GetProperty("lastRun");
+        var error = lastRun.GetProperty("error").GetString()!;
+        Assert.DoesNotContain(folder, error, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("keys", error, StringComparison.Ordinal);
+        Assert.Contains($"<{project}/src>", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("/srv/private", lastRun.GetProperty("summary").GetString()!, StringComparison.Ordinal);
+        Assert.All(status.GetProperty("recentRuns").EnumerateArray(),
+            r => Assert.DoesNotContain("keys", r.TryGetProperty("error", out var runError) ? runError.ToString() : "", StringComparison.Ordinal));
+        // The management run history and diagnostics are for managers only.
+        Assert.Empty((await reader.GetFromJsonAsync<JsonElement>($"/api/v1/manage/runs?projectId={project}")).EnumerateArray());
+        Assert.Equal(0, (await reader.GetFromJsonAsync<JsonElement>($"/api/v1/manage/runs/diagnostics?projectId={project}")).GetProperty("total").GetInt32());
+
+        // Managers see the unredacted error.
+        var (_, maintainer) = await SignedInAsync(Roles.Maintainer, (project, AccessLevel.Manage));
+        var managed = await maintainer.GetFromJsonAsync<JsonElement>($"/api/v1/indexing/status?projectId={project}");
+        Assert.Contains(folder, managed.GetProperty("projects")[0].GetProperty("lastRun").GetProperty("error").GetString()!, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty((await maintainer.GetFromJsonAsync<JsonElement>($"/api/v1/manage/runs?projectId={project}")).EnumerateArray());
     }
 
     [Fact]

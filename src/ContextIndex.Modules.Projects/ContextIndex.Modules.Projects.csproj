@@ -2,6 +2,7 @@
   <PropertyGroup>
     <RootNamespace>ContextIndex.Modules.Projects</RootNamespace>
     <Description>Project and source-folder management (application layer).</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />

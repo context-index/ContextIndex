@@ -148,7 +148,10 @@ public static class DependencyInjection
         // could leave the validated host).
         services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
-        services.AddHttpClient("models", c => c.Timeout = TimeSpan.FromMinutes(60));
+        // Embedding model downloads: redirects are followed by ModelDownloadService itself (each hop checked against the host allow-list
+        // and the public-address rule), never automatically.
+        services.AddHttpClient("models", c => c.Timeout = TimeSpan.FromMinutes(60))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(30) });
         // Update check and release downloads: HTTPS, manual redirects, no connections to non-public addresses (OutboundHttp).
         services.AddSingleton(options.Updates);
         services.TryAddSingleton(TimeProvider.System);
@@ -188,6 +191,8 @@ public static class DependencyInjection
             DeploymentMode = options.DeploymentMode,
             AllowedSourceRoots = options.AllowedSourceRoots,
             DeniedPaths = [paths.DataDirectory],
+            ProtectedPaths = ProtectedInstallationPaths(options, database, configuration),
+            ProtectedSubtrees = [AppContext.BaseDirectory],
             AllowedRemoteHosts = options.Git.AllowedRemoteHosts,
         }));
         services.AddSingleton(options.Git);
@@ -251,11 +256,12 @@ public static class DependencyInjection
         services.AddSingleton<IChatBackend, OllamaChatBackend>();
         services.AddSingleton<IChatBackend, OpenAiCompatibleChatBackend>();
         // Web search (off until an administrator enables it with consent): the SearXNG instance is chosen by the administrator (never follows
-        // redirects); result pages are fetched from the public internet only (OutboundHttp: no loopback/private/link-local after DNS resolution).
+        // redirects); result pages are fetched from the public internet only (OutboundHttp: no loopback/private/link-local after DNS resolution),
+        // connecting directly: through an HTTP proxy the address guard would only see the proxy, not the page's server.
         services.AddHttpClient(Chat.Web.SearxngSearchProvider.HttpClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
         services.AddHttpClient(Chat.Web.WebPageFetcher.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(60))
-            .ConfigurePrimaryHttpMessageHandler(Updates.OutboundHttp.CreateHandler);
+            .ConfigurePrimaryHttpMessageHandler(() => Updates.OutboundHttp.CreateDirectHandler(Updates.OutboundHttp.IsPublic));
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebPageFetcher>(sp => new Chat.Web.WebPageFetcher(sp.GetRequiredService<IHttpClientFactory>()));
         services.AddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchProvider, Chat.Web.SearxngSearchProvider>();
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.WebSearchService>();
@@ -264,5 +270,43 @@ public static class DependencyInjection
         services.TryAddScoped<AuditLog>();
         services.Replace(ServiceDescriptor.Scoped<IAuditLog, NotifyingAuditLog>());
         return new ContextIndexComposition(options, paths, database, plugins, providers);
+    }
+
+    /// <summary>
+    /// Locations of the installation besides the data directory that are never indexed (with their parents): the backup directory, the
+    /// certificate files (Data Protection, OAuth, Kestrel) and the directory of a SQLite management database stored elsewhere.
+    /// </summary>
+    internal static List<string> ProtectedInstallationPaths(ContextIndexOptions options, EffectiveDatabase database, IConfiguration configuration)
+    {
+        var list = new List<string>();
+        void Add(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return;
+            try { list.Add(Path.GetFullPath(Environment.ExpandEnvironmentVariables(path.Trim()))); }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { }
+        }
+        Add(options.Database.Migrations.BackupDirectory);
+        Add(options.DataProtection.CertificatePath);
+        Add(options.OAuth.SigningCertificatePath);
+        Add(options.OAuth.EncryptionCertificatePath);
+        Add(configuration["Kestrel:Certificates:Default:Path"]);
+        if (database.Provider == DatabaseProvider.Sqlite) Add(SqliteDirectory(database.ConnectionString));
+        return list;
+    }
+
+    private static string? SqliteDirectory(string connectionString)
+    {
+        try
+        {
+            var builder = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString };
+            foreach (var key in new[] { "Data Source", "DataSource", "Filename" })
+            {
+                if (builder.TryGetValue(key, out var value) && value is string file && !string.IsNullOrWhiteSpace(file)
+                    && !file.Equals(":memory:", StringComparison.OrdinalIgnoreCase) && !file.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+                    return Path.GetDirectoryName(Path.GetFullPath(file));
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { }
+        return null;
     }
 }

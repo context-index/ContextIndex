@@ -1182,7 +1182,7 @@
   <data name="LeaveWithUnsavedChanges" xml:space="preserve"><value>Tem alterações não guardadas. Sair desta página e descartá-las?</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Sair sem guardar</value></data>
   <data name="StayOnPage" xml:space="preserve"><value>Permanecer nesta página</value></data>
-  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem alterar onde e o que é lido (caminho, modo Git, URL remoto, extensões de ficheiro).</value></data>
+  <data name="FolderLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem alterar onde e o que é lido (caminho, modo Git, URL remoto, referência Git, tipo, extensões de ficheiro, .gitignore) e o âmbito do conhecimento.</value></data>
   <data name="PluginRescan" xml:space="preserve"><value>Analisar novamente</value></data>
   <data name="PluginReindexAll" xml:space="preserve"><value>Indexar novamente todos os projetos</value></data>
   <data name="PluginEnableHowTo" xml:space="preserve"><value>O carregamento de plugins é uma decisão de implementação e não pode ser ativado aqui: defina ContextIndex:Plugins:Enabled como true no appsettings.json ou no ambiente e reinicie o ContextIndex. Depois, os plugins podem ser aprovados nesta página.</value></data>
@@ -1228,6 +1228,7 @@
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>O caminho não pode ser resolvido pelo servidor: uma ligação simbólica ou junção no mesmo está danificada ou inacessível. Corrija a ligação ou registe diretamente a respetiva pasta de destino.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Os caminhos de rede (UNC) só são aceites sob uma raiz UNC explicitamente permitida. Raízes permitidas: {2}. Para permitir esta partilha, um administrador adiciona-a a ContextIndex:AllowedSourceRoots, p. ex. {4}, e reinicia o servidor.</value></data>
   <data name="SourcePathDataDirectory" xml:space="preserve"><value>A pasta sobrepõe-se ao diretório de dados do ContextIndex ({3}), que contém as chaves, a base de dados e os espelhos Git. O diretório de dados, as respetivas pastas superiores e subpastas nunca são indexados; escolha uma pasta fora do mesmo.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>A pasta sobrepõe-se a uma localização protegida da instalação do ContextIndex ({3}: o programa, a sua base de dados, cópias de segurança ou certificados), que nunca é indexada; escolha uma pasta fora dela.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>A pasta não está dentro de uma raiz de origem permitida deste servidor. Raízes permitidas: {2}. Para a permitir, um administrador adiciona uma raiz a ContextIndex:AllowedSourceRoots, p. ex. {4}, e reinicia o servidor.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>A pasta é uma ligação simbólica ou junção que aponta para {1}, que está fora das raízes de origem permitidas ({2}). Registe uma pasta dentro de uma raiz ou peça a um administrador que adicione o destino da ligação a ContextIndex:AllowedSourceRoots, p. ex. {4}, e reinicie o servidor.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>As implementações centrais só indexam pastas sob ContextIndex:AllowedSourceRoots e não há raízes configuradas. Um administrador tem de adicionar uma, p. ex. {4}, e reiniciar o servidor.</value></data>
@@ -1284,7 +1285,7 @@
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Só os administradores podem eliminar projetos.</value></data>
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Não pode gerir o projeto '{0}'.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>O projeto '{0}' não foi encontrado.</value></data>
-  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar pastas ou alterar caminhos de pastas, modos Git, URLs remotos ou extensões de ficheiro.</value></data>
+  <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar pastas ou alterar caminhos de pastas, modos Git, URLs remotos, referências Git, tipos, extensões de ficheiro, o tratamento do .gitignore ou âmbitos do conhecimento.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Projeto desconhecido ou sem permissão para o ligar: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git e este servidor bloqueia a mistura das mesmas num projeto (definição 'Mistura de worktrees'). Coloque cada worktree/branch no seu próprio projeto, indexe o outro branch como snapshot com commit (modo Git 'Ref' com o nome do branch) ou desative uma das pastas.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Função desconhecida.</value></data>

@@ -36,7 +36,7 @@ public static class ServiceMessages
     public const string ProjectDeleteAdminOnly = "Only administrators can delete projects.";
     public const string ProjectCannotManage = "You cannot manage project '{0}'.";
     public const string ProjectNotFound = "Project '{0}' was not found.";
-    public const string ProjectLocationAdminOnly = "Only administrators can add folders or change folder paths, Git modes, remote URLs or file extensions.";
+    public const string ProjectLocationAdminOnly = "Only administrators can add folders or change folder paths, Git modes, remote URLs, Git refs, kinds, file extensions, .gitignore handling or knowledge scopes.";
     public const string ProjectLinkRejected = "Unknown project or no permission to link it: {0}";
     public const string WorktreeMixingBlocked =
         "Folders {0} are different worktrees or branches ({1}) of the same Git repository, and this server blocks mixing them in one project " +
