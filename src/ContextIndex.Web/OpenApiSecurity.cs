@@ -29,9 +29,11 @@ public static class OpenApiSecurity
     {
         // The document describes the HTTP API; browser form endpoints (/account/*, /culture/*) and MCP are not part of it.
         options.ShouldInclude = description => description.RelativePath?.StartsWith("api/", StringComparison.OrdinalIgnoreCase) == true;
-        options.AddDocumentTransformer((document, _, _) =>
+        options.AddDocumentTransformer((document, context, _) =>
         {
-            AddSchemes(document);
+            var localizer = ApiDocsLocalizer.For(context.ApplicationServices);
+            var culture = ApiDocsLocalizer.RequestedCulture(context.ApplicationServices);
+            AddSchemes(document, text => localizer.Translate(text, culture));
             return Task.CompletedTask;
         });
         options.AddOperationTransformer((operation, context, _) =>
@@ -49,28 +51,29 @@ public static class OpenApiSecurity
         return options;
     }
 
-    /// <summary>Adds the ContextIndex security schemes to the document components.</summary>
-    public static void AddSchemes(OpenApiDocument document)
+    /// <summary>Adds the ContextIndex security schemes to the document components (descriptions through <paramref name="translate"/>, English without).</summary>
+    public static void AddSchemes(OpenApiDocument document, Func<string, string>? translate = null)
     {
+        translate ??= static text => text;
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes[ApiKeyScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Header, Name = "X-Api-Key",
-            Description = "Read-only API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme; knowledge and graph explorer endpoints only.",
+            Description = translate("Read-only API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme; knowledge and graph explorer endpoints only."),
         };
         document.Components.SecuritySchemes[BearerScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "cix_ API key",
-            Description = "Read-only API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI; the secret is shown once). " +
-                          "Knowledge and graph explorer endpoints only; OAuth access tokens of MCP clients use the same header.",
+            Description = translate("Read-only API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI; the secret is shown once). " +
+                                    "Knowledge and graph explorer endpoints only; OAuth access tokens of MCP clients use the same header."),
         };
         document.Components.SecuritySchemes[CookieScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Cookie, Name = "ContextIndex.Auth",
-            Description = "Browser session from /account/login. Nothing to enter on /api/docs: the browser sends the HttpOnly session cookie with every " +
-                          "request of the page. Required by management and administration endpoints; state-changing requests must also send " +
-                          "X-Requested-With: ContextIndex.",
+            Description = translate("Browser session from /account/login. Nothing to enter on /api/docs: the browser sends the HttpOnly session cookie with every " +
+                                    "request of the page. Required by management and administration endpoints; state-changing requests must also send " +
+                                    "X-Requested-With: ContextIndex."),
         };
     }
 }
