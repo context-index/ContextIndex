@@ -37,20 +37,8 @@
     </div>
 
     <Section Title="@L["PluginInstallSection"]" data-testid="plugin-install">
-        <div class="ci-stack">
-            <PluginPackageUpload MaxMegabytes="@(policy?.MaxPackageSizeMegabytes ?? 64)" Disabled="@(!enabled)" OnInstalled="InstalledAsync" />
-            @if (instanceId is not null)
-            {
-                <div class="ci-stack ci-stack-xs" data-testid="plugin-instance">
-                    <span class="ci-label">@L["PluginInstanceId"]</span>
-                    <span class="ci-hash-row">
-                        <span class="ci-mono ci-small" data-testid="plugin-instance-id">@instanceId</span>
-                        <CopyButton Text="@instanceId" IconOnly="true" Label="@L["PluginInstanceIdCopy"]" Variant="ButtonVariant.Ghost" />
-                    </span>
-                    <span class="ci-help">@L["PluginInstanceIdHint"]</span>
-                </div>
-            }
-        </div>
+        <PluginInstallSection MaxMegabytes="@(policy?.MaxPackageSizeMegabytes ?? 64)" Disabled="@(!enabled)" OnInstalled="InstalledAsync"
+                              InstanceId="@instanceId" HasPlugins="@(plugins.Count > 0)" />
     </Section>
 
     @foreach (var warning in warnings)
