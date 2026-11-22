@@ -5,18 +5,19 @@
         {
             var crumb = Items[i];
             var last = i == Items.Count - 1;
-            <li>
+            @* One line: earlier segments give way first (ellipsis), the full text is the tooltip. *@
+            <li class="@(last ? "ci-crumb-last" : null)">
                 @if (last)
                 {
-                    <span aria-current="page" class="ci-crumb-current">@crumb.Label</span>
+                    <span aria-current="page" class="ci-crumb-label ci-crumb-current" title="@crumb.Label">@crumb.Label</span>
                 }
                 else if (!string.IsNullOrEmpty(crumb.Href))
                 {
-                    <a href="@crumb.Href">@crumb.Label</a>
+                    <a href="@crumb.Href" class="ci-crumb-label" title="@crumb.Label">@crumb.Label</a>
                 }
                 else
                 {
-                    <span>@crumb.Label</span>
+                    <span class="ci-crumb-label" title="@crumb.Label">@crumb.Label</span>
                 }
                 @if (!last)
                 {
