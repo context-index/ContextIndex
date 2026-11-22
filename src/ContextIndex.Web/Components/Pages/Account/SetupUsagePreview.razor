@@ -1,0 +1,39 @@
+@page "/account/setup/usage-statistics"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.UsageStatistics
+@inject IStringLocalizer<SharedResource> L
+@inject SetupService SetupService
+@inject UsageStatisticsService Usage
+@inject NavigationManager Navigation
+@* First-run setup: the real next report (installation and state classes, no buckets yet) before the administrator decides. Only while setup
+   is required; afterwards Administration → Usage statistics shows it. *@
+
+<PageTitle>@L["UsageStatsPreviewTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm" data-testid="setup-usage-preview">
+    <h1>@L["UsageStatsPreviewTitle"]</h1>
+    <UsageStatisticsExplanation />
+    <p class="ci-help">@L["UsageStatsPreviewHint"]</p>
+    @if (json is not null)
+    {
+        <CodeBlock Code="@json" Language="json" Copy="false" TestId="setup-usage-preview-json" MaxHeight="480px" />
+    }
+    <p class="ci-help"><a href="/account/setup">@L["UsageStatsBackToSetup"]</a></p>
+</div>
+
+@code {
+    private string? json;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await SetupService.IsSetupRequiredAsync())
+        {
+            Navigation.NavigateTo("/admin/usage-statistics", forceLoad: true);
+            return;
+        }
+        json = await Usage.PreviewJsonAsync(CancellationToken.None);
+    }
+}

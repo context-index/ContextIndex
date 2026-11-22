@@ -1,0 +1,103 @@
+@inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.UsageStatistics
+@inject IStringLocalizer<SharedResource> L
+@* Administration → Usage statistics: on/off, what is (never) sent, status of the receiver and the chain, "Send now", "Delete local
+   statistics" and the real JSON of the next report. Presentational: the page performs the actions. *@
+
+<Section Title="@L["UsageStatsTitle"]" Description="@L["UsageStatsSubtitle"]">
+    <UsageStatisticsExplanation />
+    <Checkbox Switch="true" Value="Status.Enabled" ValueChanged="EnabledChanged" Disabled="Saving" Label="@L["UsageStatsEnable"]"
+              Description="@L["UsageStatsEnableHint"]" data-testid="usage-enabled" />
+    @if (!Status.Enabled)
+    {
+        <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info" data-testid="usage-disabled-note">@L["UsageStatsDisabledNote"]</Callout>
+    }
+</Section>
+
+<Section Title="@L["UsageStatsStatusTitle"]">
+    <dl class="ci-facts" data-testid="usage-status">
+        <div><dt>@L["UsageStatsReceiver"]</dt><dd data-testid="usage-receiver" data-source="@Status.EndpointSource">@ReceiverText</dd></div>
+        <div><dt>@L["UsageStatsInstallationId"]</dt><dd class="ci-mono ci-break">@(Status.InstallationId ?? L["UsageStatsNotRegistered"].Value)</dd></div>
+        <div><dt>@L["UsageStatsCollectingSince"]</dt><dd>@Ui.Date(Status.CollectingSince)</dd></div>
+        <div><dt>@L["UsageStatsPending"]</dt><dd data-testid="usage-pending">@Status.PendingBuckets</dd></div>
+        <div><dt>@L["UsageStatsSent", Status.RetentionDays]</dt><dd data-testid="usage-sent">@Status.SentBuckets</dd></div>
+        <div>
+            <dt>@L["UsageStatsChain"]</dt>
+            <dd data-testid="usage-chain" data-verified="@(Status.ChainVerified ? "true" : "false")">
+                @(Status.ChainVerified ? L["UsageStatsChainOk"] : L["UsageStatsChainBroken", Status.ChainBrokenAtSequence ?? 0])
+            </dd>
+        </div>
+        <div><dt>@L["UsageStatsLastSend"]</dt><dd>@(Status.LastAttemptAt is { } at ? Ui.Date(at) : L["UsageStatsNotYet"].Value)</dd></div>
+        <div><dt>@L["UsageStatsResult"]</dt><dd data-testid="usage-last-result">@ResultText</dd></div>
+        <div><dt>@L["UsageStatsNextSend"]</dt><dd>@(Status.NextAttemptAt is { } next ? Ui.Date(next) : "–")</dd></div>
+    </dl>
+    <div class="ci-cluster">
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Send" OnClick="SendNow" Loading="Sending" Disabled="@(!CanSend)"
+                aria-describedby="usage-send-now-hint" data-testid="usage-send-now">@L["UsageStatsSendNow"]</Button>
+        <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="DeleteData" Loading="Deleting" data-testid="usage-delete">@L["UsageStatsDelete"]</Button>
+    </div>
+    @if (!CanSend)
+    {
+        <p class="ci-help" id="usage-send-now-hint" data-testid="usage-send-now-hint">@(Status.Enabled ? L["UsageStatsSendNowNoReceiver"] : L["UsageStatsSendNowDisabled"])</p>
+    }
+</Section>
+
+<Section Title="@L["UsageStatsPreviewTitle"]" Description="@L["UsageStatsPreviewHint"]">
+    <div class="ci-cluster">
+        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="RefreshPreview" Loading="LoadingPreview"
+                data-testid="usage-preview-refresh">@L["UsageStatsRefreshPreview"]</Button>
+    </div>
+    @if (PreviewJson is { } json)
+    {
+        <CodeBlock Code="@json" Language="json" Title="@L["UsageStatsPreviewTitle"]" TestId="usage-preview" MaxHeight="560px" />
+    }
+    else
+    {
+        <Skeleton Lines="6" />
+    }
+</Section>
+
+@code {
+    [Parameter, EditorRequired] public UsageStatisticsStatus Status { get; set; } = default!;
+    [Parameter] public string? PreviewJson { get; set; }
+    [Parameter] public bool Saving { get; set; }
+    [Parameter] public bool Sending { get; set; }
+    [Parameter] public bool Deleting { get; set; }
+    [Parameter] public bool LoadingPreview { get; set; }
+    [Parameter] public EventCallback<bool> EnabledChanged { get; set; }
+    [Parameter] public EventCallback SendNow { get; set; }
+    [Parameter] public EventCallback DeleteData { get; set; }
+    [Parameter] public EventCallback RefreshPreview { get; set; }
+
+    private bool CanSend => Status.Enabled && Status.EndpointConfigured;
+
+    private string ReceiverText => Status.EndpointSource switch
+    {
+        _ when Status.EndpointConfigured => Status.EndpointHost ?? "–",
+        "off" => L["UsageStatsReceiverOff"],
+        "development-build" => L["UsageStatsReceiverDevBuild"],
+        "invalid" => L["UsageStatsReceiverInvalid"],
+        _ => L["UsageStatsReceiverPlaceholder"],
+    };
+
+    private string ResultText
+    {
+        get
+        {
+            var result = Status.LastResult;
+            if (result is null) return "–";
+            var colon = result.IndexOf(':');
+            var (code, detail) = colon < 0 ? (result, "") : (result[..colon], result[(colon + 1)..]);
+            return code switch
+            {
+                UsageSendResults.Sent => L["UsageStatsResultSent", Status.LastBatchBuckets],
+                UsageSendResults.NothingToSend => L["UsageStatsResultNothing"],
+                UsageSendResults.ChainBroken => L["UsageStatsResultChainBroken"],
+                UsageSendResults.RegistrationFailed => L["UsageStatsResultRegistrationFailed"],
+                UsageSendResults.Unauthorized => L["UsageStatsResultUnauthorized"],
+                UsageSendResults.Rejected => L["UsageStatsResultRejected", detail],
+                _ => L["UsageStatsResultFailed", detail],
+            };
+        }
+    }
+}
