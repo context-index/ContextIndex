@@ -21,6 +21,12 @@ public sealed class LanguageE2ETests(SeededServerFixture fixture, PlaywrightFixt
 
     private ILocator Picker => Page.Locator("[data-testid=language-picker]").First;
 
+    /// <summary>
+    /// After a page load the router moves the focus to the page heading (FocusOnNavigate, after the first interactive render); the picker
+    /// closes when the focus moves outside it, so a picker opened before that closed again ("element is not visible").
+    /// </summary>
+    private Task NavigationFocusAsync() => Expect(Page.Locator("main h1").First).ToBeFocusedAsync();
+
     private async Task ChooseLanguageAsync(string code)
     {
         await Picker.Locator("summary").ClickAsync();
@@ -71,6 +77,7 @@ public sealed class LanguageE2ETests(SeededServerFixture fixture, PlaywrightFixt
     public async Task The_language_picker_works_with_the_keyboard()
     {
         await GotoAsync("/projects");
+        await NavigationFocusAsync();
         var trigger = Picker.Locator("summary");
         var list = Picker.Locator(".ci-langpick-list");
         await Expect(trigger).ToHaveAccessibleNameAsync("Language: English");
@@ -111,6 +118,7 @@ public sealed class LanguageE2ETests(SeededServerFixture fixture, PlaywrightFixt
         await WaitForInteractiveAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "de");
         await Expect(Picker.Locator("summary")).ToHaveAccessibleNameAsync("Sprache: Deutsch");
+        await NavigationFocusAsync();
         await ChooseLanguageAsync("en");
         await WaitForInteractiveAsync();
         await AssertHealthyAsync();
