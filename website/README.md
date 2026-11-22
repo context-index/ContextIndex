@@ -39,10 +39,10 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `sidebars.ts` | The information architecture: every section and page in reading order. Add new pages here. |
 | `i18n/<locale>/` | Translations: `docusaurus-plugin-content-docs/current/` (pages), `code.json` (texts of the React components), `docusaurus-theme-classic/navbar.json` and `footer.json`, `docusaurus-plugin-content-docs/current.json` (sidebar labels). |
 | `src/css/custom.css` | The theme: the product's colour tokens (light and dark), fonts, navigation, tables, admonitions. |
-| `src/components/` | `Screenshot` (theme- and language-aware screenshots with numbered callouts), `MadeInSwitzerland` (footer line with the inline SVG heart and Swiss flag). |
+| `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (footer line with the inline SVG heart and Swiss flag). |
 | `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
 | `src/pages/` | The home page and the license placeholder page. |
-| `src/data/screenshots.json` | Written by the screenshot generator: size and callout regions of every screenshot. Do not edit by hand. |
+| `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
 | `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.png`. |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 
@@ -72,16 +72,17 @@ cause and its solution, readable by users and by new developers.
   import Screenshot from '@site/src/components/Screenshot';
 
   <Screenshot
-    name="ai-models/card-idle"
-    alt="A model card with its measurements"
-    marks={[{n: 1, region: 'chip'}, {n: 2, region: 'device-select'}]}
+    name="ai-models/card-pinned"
+    alt="A second model pinned to the integrated GPU"
+    marks={[{n: 1, region: 'pinned'}, {n: 2, region: 'pin-fallback'}, {n: 3, region: 'device'}, {n: 4, region: 'one-slot'}]}
   />
   ```
 
-  `name` is a screenshot of the generator, `region` a region it recorded (see `src/data/screenshots.json`). The component shows the
-  light or dark variant with the site's colour mode, the Arabic capture on Arabic pages and the English capture in every other
-  language. Callouts are a thin outline around the region and a numbered badge in the frame's margin beside the image, level
-  with the region: nothing is drawn across the screenshot's text.
+  `name` is a screenshot of the generator. The images are finished compositions: the numbered highlights are drawn in by the
+  generator, which also decides which regions are numbered (`tools/showcase/Docs/DocsScenario.cs`). `marks` repeats those numbers
+  for the reader of the source, and the build fails when they differ from `src/data/screenshots.json`, so the numbered list below an
+  image always matches it. The component shows the light or dark variant with the site's colour mode, the Arabic capture on Arabic
+  pages and the English capture in every other language, at the image's own size (narrower when the column is narrower).
 
 ## Screenshots
 
@@ -93,7 +94,15 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 ```
 
 It writes `static/img/docs` and `src/data/screenshots.json` in light and dark, English and Arabic. `--docs-steps setup` or
-`--docs-steps models` renews one part.
+`--docs-steps models` renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
+
+Three image types, all on the backdrop of the README showcase images:
+
+| Type | Used for | Look |
+|---|---|---|
+| Page view | Where something is on a page (the setup page, Local AI models, Model events) | The page at 1200 × 900 CSS pixels in a browser window with a title bar and the address, a hairline and a soft shadow. Cut at a natural boundary, or faded out where the page goes on. 1100 CSS pixels wide. |
+| Detail view | One component (a model card, the connection checks, a setup step) | The component on its own, at the app's size, floated with generous padding, rounded corners and a soft shadow. A part of a larger card gets a panel in that card's colour. A tall component is cut around its marked parts and faded out. |
+| Annotated | Either of them with numbered callouts | Up to five marks: a ring held off the text and controls (10 pixels, less only where a neighbour is closer), a number badge at its start, and a light veil over the rest. Six marks and more (forms, the model card): number badges only, beside the start of each marked part. Badges never cover text or controls. |
 
 ## Translating
 

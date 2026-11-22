@@ -1,0 +1,115 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace ContextIndex.Showcase.Docs;
+
+/// <summary>
+/// Turns the raw documentation captures (<see cref="DocsShots"/>) into the published images: renders <c>templates/docs/shot.html</c>
+/// for every capture (page view, detail view, numbered highlights; see the template) with Chromium at device scale factor 2, reduces
+/// the result to a palette PNG and writes it to <c>website/static/img/docs/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.png</c>. The site's
+/// metadata, <c>website/src/data/screenshots.json</c>, gets the CSS size of every image and its numbered marks (region names in
+/// numbering order), which the site's &lt;Screenshot&gt; component checks against the numbers of the page. Images of screenshots that
+/// are no longer captured are removed.
+/// </summary>
+public sealed class DocsComposer(ShowcaseOptions options, string captureDirectory, Action<string> log)
+{
+    public async Task RunAsync()
+    {
+        var manifest = DocsShots.Load(captureDirectory);
+        if (manifest.Count == 0) throw new InvalidOperationException($"No documentation captures in {captureDirectory}: run without --compose-only first.");
+        var imageRoot = Path.Combine(options.SiteDirectory, "static", "img", "docs");
+        var dataFile = Path.Combine(options.SiteDirectory, "src", "data", "screenshots.json");
+        var only = options.Only?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var existing = File.Exists(dataFile) && JsonNode.Parse(await File.ReadAllTextAsync(dataFile)) is JsonObject previous ? previous : new JsonObject();
+
+        var roots = new Dictionary<string, string>
+        {
+            ["templates"] = Path.Combine(options.ToolDirectory, "templates"),
+            ["captures"] = captureDirectory,
+            ["fonts"] = Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web", "wwwroot", "fonts"),
+            ["brand"] = Path.Combine(options.RepositoryRoot, "docs", "brand"),
+        };
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        await using var context = await browser.NewContextAsync(new BrowserNewContextOptions
+        {
+            ViewportSize = new ViewportSize { Width = 1200, Height = 1000 },
+            DeviceScaleFactor = Capture.Scale,
+            ReducedMotion = ReducedMotion.Reduce,
+        });
+        await Composer.ServeAsync(context, roots);
+        var page = await context.NewPageAsync();
+        page.Console += (_, message) => { if (message.Type is "error" or "warning") log($"  console: {message.Text}"); };
+        page.PageError += (_, error) => log($"  page error: {error}");
+
+        var data = new JsonObject();
+        long bytes = 0;
+        var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        log($"Composing {manifest.Count} documentation screenshots");
+        foreach (var (key, node) in manifest.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            var shot = node!.AsObject();
+            var name = shot["name"]!.GetValue<string>();
+            var language = shot["language"]!.GetValue<string>();
+            var theme = shot["theme"]!.GetValue<string>();
+            var relative = $"img/docs/{shot["file"]!.GetValue<string>()}";
+            var file = Path.Combine(options.SiteDirectory, "static", relative.Replace('/', Path.DirectorySeparatorChar));
+            written.Add(Path.GetFullPath(file));
+
+            JsonObject entry;
+            if (only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))
+                && existing[name]?[language]?[theme] is JsonObject kept && File.Exists(file))
+            {
+                entry = (JsonObject)kept.DeepClone();
+            }
+            else
+            {
+                var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
+                await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
+                await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}");
+                await page.WaitForSelectorAsync("body[data-ready=true]", new() { Timeout = 30_000 });
+                var png = await page.Locator("#stage").ScreenshotAsync(new LocatorScreenshotOptions
+                {
+                    OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
+                });
+                // The screenshot stays crisp (no dithering noise on text); the backdrop's gradients and shadows are dithered.
+                var crisp = JsonSerializer.Deserialize<double[]>((await page.Locator("body").GetAttributeAsync("data-crisp"))!)!;
+                var optimized = PngOptimizer.Optimize(png, crisp:
+                [
+                    ((int)(crisp[0] * Capture.Scale), (int)(crisp[1] * Capture.Scale), (int)Math.Ceiling(crisp[2] * Capture.Scale), (int)Math.Ceiling(crisp[3] * Capture.Scale)),
+                ]);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                await File.WriteAllBytesAsync(file, optimized);
+                bytes += optimized.Length;
+                var width = double.Parse((await page.Locator("body").GetAttributeAsync("data-width"))!, System.Globalization.CultureInfo.InvariantCulture);
+                var height = double.Parse((await page.Locator("body").GetAttributeAsync("data-height"))!, System.Globalization.CultureInfo.InvariantCulture);
+                entry = new JsonObject
+                {
+                    ["src"] = relative,
+                    ["width"] = width,
+                    ["height"] = height,
+                    ["kind"] = shot["kind"]!.GetValue<string>(),
+                    ["marks"] = shot["marks"]!.DeepClone(),
+                };
+                log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB");
+            }
+            var byName = data[name] as JsonObject ?? new JsonObject();
+            data[name] = byName;
+            var byLanguage = byName[language] as JsonObject ?? new JsonObject();
+            byName[language] = byLanguage;
+            byLanguage[theme] = entry;
+        }
+
+        // Images of screenshots that are no longer captured.
+        if (Directory.Exists(imageRoot))
+            foreach (var stale in Directory.EnumerateFiles(imageRoot, "*.png", SearchOption.AllDirectories).Where(f => !written.Contains(Path.GetFullPath(f))))
+            {
+                log($"  removing {Path.GetRelativePath(options.SiteDirectory, stale)} (no longer captured)");
+                File.Delete(stale);
+            }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(dataFile)!);
+        await File.WriteAllTextAsync(dataFile, data.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        log($"Documentation screenshots: {bytes / 1024} KB written to {imageRoot}");
+    }
+}

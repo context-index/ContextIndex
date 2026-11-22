@@ -43,10 +43,15 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
 
     public async Task RunAsync()
     {
-        var site = options.SiteDirectory;
         reposRoot = Path.Combine(options.WorkDirectory, "repos");
         var forbidden = new List<string> { Environment.UserName, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), options.WorkDirectory };
-        shots = new DocsShots(site, log, forbidden);
+        var captures = Path.Combine(options.WorkDirectory, "docs-captures");
+        if (options.ComposeOnly)
+        {
+            await new DocsComposer(options, captures, log).RunAsync();
+            return;
+        }
+        shots = new DocsShots(captures, log, forbidden);
 
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
@@ -62,8 +67,8 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
         finally
         {
             shots.Save();
-            log($"Documentation screenshots: {shots.BytesWritten / 1024} KB written to {Path.Combine(site, "static", "img", "docs")}");
         }
+        await new DocsComposer(options, captures, log).RunAsync();
     }
 
     // ------------------------------------------------------------------ 1. first-run setup (local mode)
@@ -78,69 +83,70 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             await using var context = await NewContextAsync(browser, host, variant, storageState: null);
             var page = await context.NewPageAsync();
             await GotoStaticAsync(page, "/account/setup");
-            await shots.ElementAsync(page, variant, "setup/page", ".ci-auth-card", new Dictionary<string, string>
+            // The whole page in a desktop window: the setup card centred in the real page, down to the footer line.
+            await shots.PageAsync(page, variant, "setup/page", "/account/setup", new Regions
             {
-                ["database"] = "[data-testid=setup-database]",
-                ["administrator"] = "section[aria-labelledby=setup-admin-title]",
-            }, pad: 24);
-            await shots.ElementAsync(page, variant, "setup/database-sqlite", "[data-testid=setup-database]", new Dictionary<string, string>
+                { "database", "[data-testid=setup-database]" },
+                { "administrator", "section[aria-labelledby=setup-admin-title]" },
+            });
+            await shots.DetailAsync(page, variant, "setup/database-sqlite", "[data-testid=setup-database]", new Regions
             {
-                ["current"] = "[data-testid=setup-database-current]",
-                ["use-postgres"] = "[data-testid=setup-use-postgres]",
-            }, pad: 16);
-            await shots.ElementAsync(page, variant, "setup/administrator", "section[aria-labelledby=setup-admin-title]", new Dictionary<string, string>
+                { "current", "[data-testid=setup-database-current]" },
+                { "use-postgres", "[data-testid=setup-use-postgres]" },
+            }, pad: CardPad);
+            await shots.DetailAsync(page, variant, "setup/administrator", "section[aria-labelledby=setup-admin-title]", new Regions
             {
-                ["user-name"] = ".ci-field:has(#userName)",
-                ["display-name"] = ".ci-field:has(#displayName)",
-                ["password"] = ".ci-field:has(#password)",
-                ["confirm"] = ".ci-field:has(#confirmPassword)",
-                ["create"] = "button[type=submit]",
-            }, pad: 16);
+                { "user-name", ".ci-field:has(#userName)" },
+                { "display-name", ".ci-field:has(#displayName)" },
+                { "password", ".ci-field:has(#password)" },
+                { "confirm", ".ci-field:has(#confirmPassword)" },
+                { "create", "button[type=submit]" },
+            }, pad: CardPad);
 
             await GotoStaticAsync(page, "/account/setup?database=postgresql");
-            await shots.ElementAsync(page, variant, "setup/postgres-form", "[data-testid=setup-database]", new Dictionary<string, string>
+            await shots.DetailAsync(page, variant, "setup/postgres-form", "[data-testid=setup-database]", new Regions
             {
-                ["host"] = ".ci-field:has(#pgHost)",
-                ["port"] = ".ci-field:has(#pgPort)",
-                ["user"] = ".ci-field:has(#pgUser)",
-                ["password"] = ".ci-field:has(#pgPassword)",
-                ["database"] = ".ci-field:has(#pgDatabase)",
-                ["tls"] = ".ci-field:has(#pgSsl)",
-                ["test"] = "button[name=intent][value=test]",
-                ["use"] = "button[name=intent][value=postgresql]",
-                ["back"] = "a[href='/account/setup']",
-            }, pad: 16);
+                { "host", ".ci-field:has(#pgHost)" },
+                { "port", ".ci-field:has(#pgPort)" },
+                { "user", ".ci-field:has(#pgUser)" },
+                { "password", ".ci-field:has(#pgPassword)" },
+                { "database", ".ci-field:has(#pgDatabase)" },
+                { "tls", ".ci-field:has(#pgSsl)" },
+                { "test", "button[name=intent][value=test]" },
+                { "use", "button[name=intent][value=postgresql]" },
+                { "back", "a[href='/account/setup']" },
+            }, pad: CardPad);
 
             // Validation: a database name with a space is refused before anything is tested.
             await FillPostgresAsync(page, "127.0.0.1", 5432, "postgres", "contextindex docs");
             await SubmitAsync(page, "test");
-            await shots.ElementAsync(page, variant, "setup/postgres-invalid-name", "[data-testid=setup-database-errors]", pad: 8);
+            await shots.DetailAsync(page, variant, "setup/postgres-invalid-name", "[data-testid=setup-database-errors]", pad: CardPad);
 
             if (postgres is null) continue;
             // CREATEDB missing: the test lists the checks; "Test and use PostgreSQL" is refused.
             await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoCreateDbRole, "contextindex");
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
-            await shots.ElementAsync(page, variant, "setup/checks-no-createdb", "[data-testid=connector-checks]", pad: 8);
+            await shots.DetailAsync(page, variant, "setup/checks-no-createdb", "[data-testid=connector-checks]", pad: CardPad);
             await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoCreateDbRole, "contextindex");
             await SubmitAsync(page, "postgresql");
             await page.Locator("[data-testid=setup-postgres-refused]").WaitForAsync();
-            await shots.ElementAsync(page, variant, "setup/postgres-refused", "[data-testid=setup-database]", new Dictionary<string, string>
+            await shots.DetailAsync(page, variant, "setup/postgres-refused", "[data-testid=setup-database]", new Regions
             {
-                ["refused"] = "[data-testid=setup-postgres-refused]",
-                ["createdb"] = "[data-check=create-database]",
-                ["password-again"] = "#pg-password-help",
-            }, pad: 16);
+                { "password-again", ".ci-field:has(#pgPassword)" },
+                { "refused", "[data-testid=setup-postgres-refused]" },
+                { "createdb", "[data-check=create-database]" },
+            }, pad: CardPad, focus: true);
 
             // pgvector missing (hidden from this role only): the troubleshooting page.
             await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoPgvectorRole, "contextindex");
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
-            await shots.ElementAsync(page, variant, "setup/checks-no-pgvector", "[data-testid=connector-checks]", new Dictionary<string, string>
+            await shots.DetailAsync(page, variant, "setup/checks-no-pgvector", "[data-testid=connector-checks]", new Regions
             {
-                ["available"] = "[data-check=pgvector-available]",
-                ["installable"] = "[data-check=pgvector-installable]",
-            }, pad: 8);
+                { "available", "[data-check=pgvector-available]" },
+                { "installable", "[data-check=pgvector-installable]" },
+            }, pad: CardPad);
         }
     }
 
@@ -178,14 +184,14 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             await using var context = await NewContextAsync(browser, host, variant, storageState: null);
             var page = await context.NewPageAsync();
             await GotoStaticAsync(page, "/account/setup");
-            await shots.ElementAsync(page, variant, "setup/central-database", "[data-testid=setup-database]", new Dictionary<string, string>
+            await shots.DetailAsync(page, variant, "setup/central-database", "[data-testid=setup-database]", new Regions
             {
-                ["configured"] = "[data-testid=setup-database-configured]",
-            }, pad: 16);
-            await shots.ElementAsync(page, variant, "setup/central-administrator", "section[aria-labelledby=setup-admin-title]", new Dictionary<string, string>
+                { "configured", "[data-testid=setup-database-configured]" },
+            }, pad: CardPad);
+            await shots.DetailAsync(page, variant, "setup/central-administrator", "section[aria-labelledby=setup-admin-title]", new Regions
             {
-                ["token"] = ".ci-field:has(#setupToken)",
-            }, pad: 16);
+                { "token", ".ci-field:has(#setupToken)" },
+            }, pad: CardPad);
         }
     }
 
@@ -314,11 +320,11 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             {
                 await first.Locator($"{card} [data-testid=runtime-load-progress]").WaitForAsync(new() { Timeout = 60_000 });
                 await first.WaitForTimeoutAsync(700);
-                await ForAllAsync(pages, (page, variant) => shots.ElementAsync(page, variant, "ai-models/card-loading", card, new Dictionary<string, string>
+                await ForAllAsync(pages, (page, variant) => shots.DetailAsync(page, variant, "ai-models/card-loading", card, new Regions
                 {
-                    ["progress"] = "[data-testid=runtime-load-progress]",
-                    ["phase"] = "[data-testid=runtime-load-progress-phase]",
-                }, pad: 8));
+                    { "progress", "[data-testid=runtime-load-progress]" },
+                    { "phase", "[data-testid=runtime-load-progress-phase]" },
+                }));
             }
             catch (TimeoutException)
             {
@@ -360,11 +366,8 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             if (await WaitForAsync(admin, scope, defaultRef, s => s.Running >= 2 && s.Queued >= 1, TimeSpan.FromSeconds(90)))
             {
                 await first.WaitForTimeoutAsync(2300);
-                await ForAllAsync(pages, async (page, variant) =>
-                {
-                    await shots.ElementAsync(page, variant, "ai-models/card-generating", card, CardRegions, pad: 8);
-                    await shots.ElementAsync(page, variant, "ai-models/totals-generating", "[data-testid=runtime-totals]", pad: 8);
-                });
+                await ForAllAsync(pages, (page, variant) =>
+                    shots.DetailAsync(page, variant, "ai-models/card-generating", card, CardRegions, ["chip", "activity", "chats", "speed"]));
             }
             else
             {
@@ -380,23 +383,23 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             {
                 await page.Locator($"{card} [data-testid=runtime-events] > summary").ClickAsync();
                 await page.WaitForTimeoutAsync(300);
-                await shots.ElementAsync(page, variant, "ai-models/card-idle", card, CardRegions, pad: 8);
+                await shots.DetailAsync(page, variant, "ai-models/card-idle", card, CardRegions, CardRegions.Select(r => r.Key).Where(r => r != "energy-link").ToArray());
                 if (secondRef is not null)
-                    await shots.ElementAsync(page, variant, "ai-models/card-pinned", $"[data-testid=runtime-model][data-model='{secondRef}']", new Dictionary<string, string>
+                    await shots.DetailAsync(page, variant, "ai-models/card-pinned", $"[data-testid=runtime-model][data-model='{secondRef}']", new Regions
                     {
-                        ["pinned"] = "[data-testid=runtime-pinned]",
-                        ["pin-fallback"] = "[data-testid=runtime-pin-fallback]",
-                        ["device"] = "[data-testid=model-device]",
-                        ["one-slot"] = "[data-testid=runtime-one-slot]",
-                    }, pad: 8);
-                await shots.ElementAsync(page, variant, "ai-models/totals", "[data-testid=runtime-totals]", new Dictionary<string, string>
+                        { "pinned", "[data-testid=runtime-pinned]" },
+                        { "pin-fallback", "[data-testid=runtime-pin-fallback]" },
+                        { "device", "[data-testid=model-device]" },
+                        { "one-slot", "[data-testid=runtime-one-slot]" },
+                    });
+                await shots.DetailAsync(page, variant, "ai-models/totals", "[data-testid=runtime-totals]", new Regions
                 {
-                    ["generations"] = ".ci-rt-total:has([data-testid=runtime-running])",
-                    ["loaded"] = ".ci-rt-total:has([data-testid=runtime-loaded])",
-                    ["memory"] = ".ci-rt-total:has([data-testid=runtime-memory])",
-                    ["energy"] = "[data-testid=runtime-energy]",
-                    ["machine"] = "[data-testid=runtime-system]",
-                }, pad: 8);
+                    { "generations", ".ci-rt-total:has([data-testid=runtime-running])" },
+                    { "loaded", ".ci-rt-total:has([data-testid=runtime-loaded])" },
+                    { "memory", ".ci-rt-total:has([data-testid=runtime-memory])" },
+                    { "energy", "[data-testid=runtime-energy]" },
+                    { "machine", "[data-testid=runtime-system]" },
+                }, pad: PanelPad);
             });
 
             // The GPU panel with the detected GPUs, after a refresh of the overview (it is not live-polled).
@@ -406,23 +409,24 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
                 await page.Locator("[data-testid=gpu-status]").WaitForAsync();
                 await page.Locator("[data-testid=gpu-devices] > summary").ClickAsync();
                 await SettleAsync(page);
-                await shots.ElementAsync(page, variant, "ai-models/gpu-panel", "[data-testid=gpu-status]", new Dictionary<string, string>
+                await shots.DetailAsync(page, variant, "ai-models/gpu-panel", "[data-testid=gpu-status]", new Regions
                 {
-                    ["backend"] = "[data-testid=gpu-backend]",
-                    ["device"] = "div:has(> [data-testid=gpu-device])",
-                    ["layers"] = "div:has(> [data-testid=gpu-layers])",
-                    ["vram"] = "div:has(> [data-testid=gpu-vram])",
-                    ["threads"] = "div:has(> [data-testid=gpu-threads])",
-                    ["selftest"] = "div:has(> [data-testid=gpu-selftest])",
-                    ["devices"] = "[data-testid=gpu-devices]",
-                }, pad: 8);
-                await shots.ElementAsync(page, variant, "ai-models/status", "[data-testid=ai-status]", new Dictionary<string, string>
+                    { "backend", "[data-testid=gpu-backend]" },
+                    { "device", "div:has(> [data-testid=gpu-device])" },
+                    { "layers", "div:has(> [data-testid=gpu-layers])" },
+                    { "vram", "div:has(> [data-testid=gpu-vram])" },
+                    { "threads", "div:has(> [data-testid=gpu-threads])" },
+                    { "selftest", "div:has(> [data-testid=gpu-selftest])" },
+                    { "devices", "[data-testid=gpu-devices]" },
+                }, pad: PanelPad);
+                // The page in a desktop window, from the top bar down into the first model card (faded out there).
+                await shots.PageAsync(page, variant, "ai-models/status", "/admin/ai-models", new Regions
                 {
-                    ["enable"] = ".ci-ai-status > :first-child",
-                    ["facts"] = ".ci-ai-facts",
-                    ["gpu"] = "[data-testid=gpu-status]",
-                    ["panel"] = "[data-testid=runtime-panel]",
-                }, pad: 0);
+                    { "enable", ".ci-ai-status > :first-child" },
+                    { "facts", ".ci-ai-facts" },
+                    { "gpu", "[data-testid=gpu-status]" },
+                    { "panel", "[data-testid=runtime-panel]" },
+                }, until: "[data-testid=runtime-totals]", below: 150, fade: true);
             });
 
             // The per-model editor, opened from "Change for this model".
@@ -432,15 +436,15 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
                 var dialog = page.Locator("[data-testid=ai-rt-model-dialog]");
                 await dialog.WaitForAsync();
                 await page.WaitForTimeoutAsync(400);
-                await shots.ElementAsync(page, variant, "ai-models/model-editor", "[data-testid=ai-rt-model-dialog]", new Dictionary<string, string>
+                await shots.DetailAsync(page, variant, "ai-models/model-editor", "[data-testid=ai-rt-model-dialog]", new Regions
                 {
-                    ["cost"] = "[data-testid=ai-rt-model-cost]",
-                    ["parallel"] = ".ci-field:has([data-testid=ai-rt-model-parallel])",
-                    ["auto-load"] = ".ci-field:has([data-testid=ai-rt-model-auto-load])",
-                    ["idle"] = ".ci-field:has([data-testid=ai-rt-model-idle])",
-                    ["never"] = "label:has([data-testid=ai-rt-model-never])",
-                    ["schedules"] = "label:has([data-testid=ai-rt-model-ignore-schedules])",
-                    ["device"] = ".ci-field:has([data-testid=ai-rt-model-device])",
+                    { "cost", "[data-testid=ai-rt-model-cost]" },
+                    { "parallel", ".ci-field:has([data-testid=ai-rt-model-parallel])" },
+                    { "auto-load", ".ci-field:has([data-testid=ai-rt-model-auto-load])" },
+                    { "idle", ".ci-field:has([data-testid=ai-rt-model-idle])" },
+                    { "never", "label:has([data-testid=ai-rt-model-never])" },
+                    { "schedules", "label:has([data-testid=ai-rt-model-ignore-schedules])" },
+                    { "device", ".ci-field:has([data-testid=ai-rt-model-device])" },
                 });
                 await page.Locator("[data-testid=ai-rt-model-cancel]").ClickAsync();
             });
@@ -451,13 +455,13 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
                 await GotoAsync(page, "/admin/ai-models/events?model=" + Uri.EscapeDataString(defaultRef));
                 await page.Locator("[data-testid=model-event]").First.WaitForAsync();
                 await SettleAsync(page);
-                await shots.ElementAsync(page, variant, "ai-models/events", "[data-testid=model-events-page]", new Dictionary<string, string>
+                await shots.PageAsync(page, variant, "ai-models/events", "/admin/ai-models/events", new Regions
                 {
-                    ["range"] = "[data-testid=model-events-range]",
-                    ["model"] = ".ci-field:has([data-testid=model-events-model])",
-                    ["kind"] = ".ci-field:has([data-testid=model-events-kind])",
-                    ["table"] = "[data-testid=model-events-table]",
-                }, pad: 16);
+                    { "range", "[data-testid=model-events-range]" },
+                    { "model", ".ci-field:has([data-testid=model-events-model])" },
+                    { "kind", ".ci-field:has([data-testid=model-events-kind])" },
+                    { "table", "[data-testid=model-events-table]" },
+                }, until: "[data-testid=model-events-table]", below: 110, fade: true);
             });
         }
         finally
@@ -466,26 +470,32 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
         }
     }
 
+    /// <summary>Surface around a section of the setup card in its detail view (the card's own padding).</summary>
+    private const double CardPad = 32;
+
+    /// <summary>Surface around a panel of the AI models page in its detail view.</summary>
+    private const double PanelPad = 20;
+
     /// <summary>Named regions of a model card for the numbered callouts of the AI models page.</summary>
-    private static readonly Dictionary<string, string> CardRegions = new()
+    private static readonly Regions CardRegions = new()
     {
-        ["name"] = ".ci-rt-card-head h3, .ci-rt-card-head .ci-rt-name",
-        ["chip"] = "[data-testid=model-state-chip]",
-        ["default"] = "[data-testid=runtime-default-badge]",
-        ["device-select"] = "[data-testid=model-device]",
-        ["activity"] = "[data-testid=runtime-activity]",
-        ["chats"] = "div:has(> dd [data-testid=runtime-chats]), div:has(> [data-testid=runtime-chats])",
-        ["speed"] = "div:has(> [data-testid=runtime-speed])",
-        ["uptime"] = "div:has(> [data-testid=runtime-uptime])",
-        ["per-chat"] = "div:has(> [data-testid=runtime-per-chat])",
-        ["device"] = "div:has(> [data-testid=runtime-device])",
-        ["memory"] = "div:has(> [data-testid=runtime-memory-model])",
-        ["unload"] = "div:has(> [data-testid=runtime-unload])",
-        ["energy-rule"] = "div:has(> [data-testid=runtime-energy-model])",
-        ["energy-link"] = "[data-testid=runtime-energy-model-link]",
-        ["instances"] = "[data-testid=runtime-instances]",
-        ["events"] = "[data-testid=runtime-events]",
-        ["actions"] = ".ci-rt-actions",
+        { "name", ".ci-rt-card-head h3, .ci-rt-card-head .ci-rt-name" },
+        { "chip", "[data-testid=model-state-chip]" },
+        { "default", "[data-testid=runtime-default-badge]" },
+        { "device-select", "[data-testid=model-device]" },
+        { "activity", "[data-testid=runtime-activity]" },
+        { "chats", "div:has(> dd [data-testid=runtime-chats]), div:has(> [data-testid=runtime-chats])" },
+        { "speed", "div:has(> [data-testid=runtime-speed])" },
+        { "uptime", "div:has(> [data-testid=runtime-uptime])" },
+        { "per-chat", "div:has(> [data-testid=runtime-per-chat])" },
+        { "device", "div:has(> [data-testid=runtime-device])" },
+        { "memory", "div:has(> [data-testid=runtime-memory-model])" },
+        { "unload", "div:has(> [data-testid=runtime-unload])" },
+        { "energy-rule", "div:has(> [data-testid=runtime-energy-model])" },
+        { "energy-link", "[data-testid=runtime-energy-model-link]" },
+        { "instances", "[data-testid=runtime-instances]" },
+        { "events", "[data-testid=runtime-events]" },
+        { "actions", ".ci-rt-actions" },
     };
 
     private static async Task<bool> WaitForAsync(ChatAdministrationService admin, AccessScope scope, string model, Func<ModelRuntimeStatus, bool> condition, TimeSpan timeout)

@@ -8,7 +8,7 @@ namespace ContextIndex.Showcase;
 /// </summary>
 public sealed class Composer(ShowcaseOptions options, Action<string> log)
 {
-    private const string Origin = "http://showcase.local";
+    public const string Origin = "http://showcase.local";
 
     public async Task RunAsync()
     {
@@ -31,19 +31,7 @@ public sealed class Composer(ShowcaseOptions options, Action<string> log)
             DeviceScaleFactor = Capture.Scale,
             ReducedMotion = ReducedMotion.Reduce,
         });
-        await context.RouteAsync(Origin + "/**", async route =>
-        {
-            var path = Uri.UnescapeDataString(new Uri(route.Request.Url).AbsolutePath).TrimStart('/');
-            var slash = path.IndexOf('/');
-            if (slash < 0 || !roots.TryGetValue(path[..slash], out var root)) { await route.FulfillAsync(new() { Status = 404 }); return; }
-            var file = Path.GetFullPath(Path.Combine(root, path[(slash + 1)..]));
-            if (!file.StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase) || !File.Exists(file))
-            {
-                await route.FulfillAsync(new() { Status = 404 });
-                return;
-            }
-            await route.FulfillAsync(new() { Status = 200, Path = file, ContentType = ContentType(file) });
-        });
+        await ServeAsync(context, roots);
 
         var page = await context.NewPageAsync();
         page.Console += (_, message) => { if (message.Type is "error" or "warning") log($"  console: {message.Text}"); };
@@ -72,6 +60,25 @@ public sealed class Composer(ShowcaseOptions options, Action<string> log)
             }
         }
     }
+
+    /// <summary>
+    /// Serves the templates from the virtual origin <see cref="Origin"/>: <c>/&lt;root&gt;/&lt;path&gt;</c> maps to a file below the directory of
+    /// that root (no web server, no file:// restrictions). Anything else, or a path leaving its root, is a 404.
+    /// </summary>
+    public static Task ServeAsync(IBrowserContext context, IReadOnlyDictionary<string, string> roots) =>
+        context.RouteAsync(Origin + "/**", async route =>
+        {
+            var path = Uri.UnescapeDataString(new Uri(route.Request.Url).AbsolutePath).TrimStart('/');
+            var slash = path.IndexOf('/');
+            if (slash < 0 || !roots.TryGetValue(path[..slash], out var root)) { await route.FulfillAsync(new() { Status = 404 }); return; }
+            var file = Path.GetFullPath(Path.Combine(root, path[(slash + 1)..]));
+            if (!file.StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase) || !File.Exists(file))
+            {
+                await route.FulfillAsync(new() { Status = 404 });
+                return;
+            }
+            await route.FulfillAsync(new() { Status = 200, Path = file, ContentType = ContentType(file) });
+        });
 
     private static string ContentType(string file) => Path.GetExtension(file).ToLowerInvariant() switch
     {
