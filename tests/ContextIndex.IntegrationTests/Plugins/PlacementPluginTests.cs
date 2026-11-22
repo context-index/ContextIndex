@@ -55,6 +55,13 @@ public sealed class PlacementPluginFactory : ChatTestFactory
         services.AddSingleton<ILlamaRuntime>(Native);
         services.RemoveAll<IGpuProbe>();
         services.AddSingleton<IGpuProbe>(Probe);
+        // The first load on each GPU runs the self-test, which compares the GPU's and the CPU's token rates. With the wall clock the fake's
+        // per-token delays (GPU 1 ms, CPU 40 ms) were measured, and on a loaded machine the GPU's ten short delays took longer than the CPU's
+        // ("slower-than-cpu": the replica pinned to Test GPU B fell back to Test GPU A). The fake's token clock advances by exactly the delays.
+        services.RemoveAll<LlamaCppChatBackend>();
+        services.AddSingleton(sp => new LlamaCppChatBackend(sp.GetRequiredService<ContextIndex.Modules.Chat.Models.IChatModelStore>(),
+            sp.GetRequiredService<ContextIndex.Modules.Chat.Models.ChatOptions>(), sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<LlamaCppChatBackend>>(),
+            Native, Probe, Native.Clock));
     }
 }
 
