@@ -1,0 +1,85 @@
+/* Screenshots: a quiet frame in the product's surface colours, numbered callouts without connector lines. */
+
+.figure {
+  margin: 1.75rem 0 2rem;
+}
+
+.framed .stage {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 14px 18px;
+}
+
+.marked .stage {
+  padding-inline: 38px;
+  border-radius: 18px;
+  background: var(--ci-shell);
+  box-shadow: 0 0 0 1px var(--ci-shell-line), var(--ci-shadow-soft);
+}
+
+.stage {
+  display: block;
+}
+
+.variant {
+  position: relative;
+  display: block;
+  margin-inline: auto;
+}
+
+.link {
+  display: block;
+  line-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--ci-border);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.outline {
+  position: absolute;
+  border-radius: 9px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--ifm-color-primary);
+}
+
+.badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  /* Positions are physical (they follow the screenshot, which is not mirrored): keep RTLCSS from flipping them. */
+  /* rtl:ignore */
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: var(--ci-on-accent);
+  font: 700 12px/1 var(--ci-font-ui);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--ifm-background-color), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.badgeStart {
+  /* rtl:ignore */
+  left: -22px;
+}
+
+.badgeEnd {
+  /* rtl:ignore */
+  left: calc(100% + 22px);
+}
+
+.caption {
+  margin-top: 0.75rem;
+  color: var(--ci-text-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
