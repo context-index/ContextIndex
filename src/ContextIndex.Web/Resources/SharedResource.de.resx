@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>Nur exakte Wörter, Bezeichner und Symbole.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>Exakte Bezeichner + Bedeutung + Beziehungen. Empfohlen.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>Min.</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>s</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>ms</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>Mindestsicherheit</value></data>
   <data name="McpTransport" xml:space="preserve"><value>MCP-Transport</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>Ähnliche Bedeutung, ggf. in einer anderen Sprache.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>vor {0} Std.</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>vor {0} Min.</value></data>
   <data name="AgoNow" xml:space="preserve"><value>jetzt</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Why" xml:space="preserve"><value>Warum</value></data>
   <data name="VectorStore" xml:space="preserve"><value>Vektorspeicher</value></data>
   <data name="Value" xml:space="preserve"><value>Wert</value></data>

@@ -146,7 +146,7 @@
                                   Id="ntf-allow-internal" data-testid="ntf-allow-internal" />
                         <Checkbox Switch="true" @bind-Value="form.Webhooks.AllowHttp" Label="@L["NtfAllowHttp"]" Description="@L["NtfAllowHttpHint"]" data-testid="ntf-allow-http" />
                         <Checkbox Switch="true" @bind-Value="form.Webhooks.AllowPersonalWebhooks" Label="@L["NtfAllowPersonal"]" Description="@L["NtfAllowPersonalHint"]" />
-                        <NumberField TValue="int" @bind-Value="form.Webhooks.TimeoutSeconds" Label="@L["NtfWebhookTimeout"]" Min="2" Max="60" Suffix="s" Id="ntf-webhook-timeout"
+                        <NumberField TValue="int" @bind-Value="form.Webhooks.TimeoutSeconds" Label="@L["NtfWebhookTimeout"]" Min="2" Max="60" Suffix="@L["SecondsShort"]" Id="ntf-webhook-timeout"
                                      Error="@ErrorFor("webhooks.timeoutSeconds")" />
                     </div>
                     @if (form.Webhooks.AllowInternalTargets)
@@ -211,13 +211,13 @@
                 <Section Title="@L["NtfDeliverySection"]" Description="@L["NtfDeliveryHint"]"
                          ErrorCount="@ErrorCountFor("delivery.dedupWindowMinutes", "delivery.maxPerRecipientPerHour", "delivery.maxAttempts", "delivery.retentionDays")">
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" @bind-Value="form.Delivery.DedupWindowMinutes" Label="@L["NtfDedupWindow"]" Min="0" Max="10080" Suffix="min"
+                        <NumberField TValue="int" @bind-Value="form.Delivery.DedupWindowMinutes" Label="@L["NtfDedupWindow"]" Min="0" Max="10080" Suffix="@L["MinutesShort"]"
                                      HelperText="@L["NtfDedupWindowHint"]" Id="ntf-dedup" Error="@ErrorFor("delivery.dedupWindowMinutes")" />
                         <NumberField TValue="int" @bind-Value="form.Delivery.MaxPerRecipientPerHour" Label="@L["NtfRateLimit"]" Min="1" Max="1000"
                                      HelperText="@L["NtfRateLimitHint"]" Id="ntf-rate" Error="@ErrorFor("delivery.maxPerRecipientPerHour")" />
                         <NumberField TValue="int" @bind-Value="form.Delivery.MaxAttempts" Label="@L["NtfMaxAttempts"]" Min="1" Max="12" HelperText="@L["NtfMaxAttemptsHint"]"
                                      Id="ntf-attempts" Error="@ErrorFor("delivery.maxAttempts")" />
-                        <NumberField TValue="int" @bind-Value="form.Delivery.RetentionDays" Label="@L["NtfRetention"]" Min="1" Max="365" Suffix="d" Id="ntf-retention"
+                        <NumberField TValue="int" @bind-Value="form.Delivery.RetentionDays" Label="@L["NtfRetention"]" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ntf-retention"
                                      Error="@ErrorFor("delivery.retentionDays")" />
                     </div>
                 </Section>
