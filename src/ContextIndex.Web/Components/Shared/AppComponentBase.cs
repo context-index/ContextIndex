@@ -14,7 +14,7 @@ namespace ContextIndex.Web.Components.Shared;
 /// DbContext), so concurrent UI activity in one circuit (live progress events, timers, user clicks) never shares a
 /// context instance. Exceptions are reported as toasts instead of tearing down the circuit.
 /// </summary>
-public abstract class AppComponentBase : ComponentBase, IDisposable
+public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
 {
     // One gate per circuit: UiSession resolves permissions with the circuit's DbContext.
     private static readonly ConditionalWeakTable<UiSession, SemaphoreSlim> SessionGates = new();

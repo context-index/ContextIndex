@@ -26,10 +26,16 @@
     color: var(--ci-text);
     font: inherit;
     font-size: 13px;
+    /* A narrow field ends its placeholder with an ellipsis. */
+    text-overflow: ellipsis;
 }
 .ci-gs-input::placeholder { color: var(--ci-text-muted); opacity: 1; }
 .ci-gs-box ::deep .ci-gs-kbd { flex: none; }
 .ci-gs[data-open="true"] .ci-gs-box ::deep .ci-gs-kbd { display: none; }
+/* A narrow field in the top bar (the search slot is a size container, TopBar.razor.css) keeps its room for the text. */
+@container ci-command (max-width: 239.98px) {
+    .ci-gs-box ::deep .ci-gs-kbd { display: none; }
+}
 .ci-gs-box ::deep .ci-gs-close { display: none; }
 
 .ci-gs-panel {

@@ -796,24 +796,10 @@
         L["AiOfflineStep1"], $"  {overview?.ModelsDirectory}{System.IO.Path.DirectorySeparatorChar}<model-id>{System.IO.Path.DirectorySeparatorChar}<file>.gguf",
         L["AiOfflineStep2"], L["AiOfflineStep3"]);
 
-    /// <summary>The circuit's cultures (the UI language and the formats), captured when the page starts.</summary>
-    private (System.Globalization.CultureInfo Culture, System.Globalization.CultureInfo UiCulture) culture;
-
-    /// <summary>
-    /// The runtime, the downloads and the settings raise their events on the thread that changed them (a chat of another user, a background
-    /// job), whose culture would flow into the render: the page would switch its language and time format with every live refresh (and its
-    /// texts their length, moving the layout). The circuit's cultures are restored before such a render.
-    /// </summary>
-    private void RestoreCulture()
-    {
-        if (culture.Culture is null) return;
-        System.Globalization.CultureInfo.CurrentCulture = culture.Culture;
-        System.Globalization.CultureInfo.CurrentUICulture = culture.UiCulture;
-    }
-
+    // The runtime, the downloads and the settings raise their events on the thread that changed them (a chat of another user, a background
+    // job); InvokeAsync (CultureAwareComponentBase) renders them with the circuit's cultures, so the page keeps its language and time format.
     protected override async Task OnInitializedAsync()
     {
-        culture = (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture);
         DownloadEvents.Changed += OnDownloadChanged;
         RuntimeEvents.Changed += OnRuntimeChanged;
         SettingsEvents.Changed += OnSettingsChanged;
@@ -850,7 +836,6 @@
         if (Interlocked.Exchange(ref runtimeRefreshQueued, 1) == 1) return;
         _ = InvokeAsync(async () =>
         {
-            RestoreCulture();
             try
             {
                 await Task.Delay(250, Aborted);
@@ -1028,7 +1013,6 @@
     {
         _ = InvokeAsync(() =>
         {
-            RestoreCulture();
             if (overview is null) return;
             Adopt(stored);
             StateHasChanged();
@@ -1042,7 +1026,6 @@
         lastProgressRender = DateTime.UtcNow;
         _ = InvokeAsync(async () =>
         {
-            RestoreCulture();
             if (terminal)
             {
                 announcement = progress.State switch
@@ -1494,7 +1477,6 @@
             // Live: the runtime panel and the model states refresh while the tab is visible (paused while hidden).
             runtimePoller = new Poller(() => InvokeAsync(async () =>
             {
-                RestoreCulture();
                 await RefreshRuntimeAsync();
                 StateHasChanged();
             }), Visibility);

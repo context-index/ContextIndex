@@ -1,9 +1,12 @@
+using System.Globalization;
+using System.Resources;
 using System.Text;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Modules.Projects;
+using ContextIndex.Web;
 using Microsoft.Extensions.DependencyInjection;
 using static Microsoft.Playwright.Assertions;
 
@@ -102,6 +105,54 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByText("No indexing run is active.")).ToBeVisibleAsync(new() { Timeout = 60_000 });
         var row = Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "large" }).First;
         await Expect(row).ToContainTextAsync("Cancelled", new() { Timeout = 30_000 });
+        await AssertHealthyAsync();
+    }
+
+    private static readonly ResourceManager Resources = new("ContextIndex.Web.Resources.SharedResource", typeof(SharedResource).Assembly);
+
+    private static string Arabic(string key, params object[] args) =>
+        string.Format(UiLanguages.FormattingCulture("ar"), Resources.GetString(key, CultureInfo.GetCultureInfo("ar"))!, args);
+
+    /// <summary>
+    /// The indexer reports its progress on a worker thread with the server's culture. Every live re-render of the page (the progress, the
+    /// sidebar's badge, the history after the run) keeps the user's Arabic texts and formats instead of switching to the worker's.
+    /// </summary>
+    [Fact]
+    public async Task Live_progress_keeps_the_arabic_page_in_arabic()
+    {
+        await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Findexing");
+        await WaitForInteractiveAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "ar");
+        var heading = Page.GetByRole(AriaRole.Heading, new() { Name = Arabic("Indexing"), Level = 1 });
+        await Expect(heading).ToBeVisibleAsync();
+        await Expect(Page.GetByText(Arabic("NothingIndexing"))).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = Arabic("IndexNowFor", "large") }).ClickAsync();
+
+        var progress = Page.GetByTestId("index-progress");
+        var template = Resources.GetString("FilesProgress", CultureInfo.GetCultureInfo("ar"))!;
+        var files = new Regex(Regex.Escape(template).Replace(@"\{0}", "[1-9][0-9]*").Replace(@"\{1}", IndexingServerFixture.LargeCorpusFiles.ToString(CultureInfo.InvariantCulture)));
+        await Expect(progress).ToContainTextAsync(files, new() { Timeout = 60_000 });
+        var first = await progress.InnerTextAsync();
+        // Several pushed updates: each one renders Arabic (the English "files" would be the worker thread's culture).
+        for (var i = 0; i < 3; i++)
+        {
+            var before = await progress.InnerTextAsync();
+            await EventuallyAsync(() => progress.InnerTextAsync(), text => text != before, "progress to advance");
+            await Expect(progress).ToContainTextAsync(files);
+            await Expect(progress).Not.ToContainTextAsync("files");
+            await Expect(heading).ToBeVisibleAsync();
+            await Expect(Page.Locator("[data-testid=side-nav] a[href='/indexing'] .ci-nav-badge")).ToHaveTextAsync(Arabic("RunningCount", 1));
+        }
+        Assert.NotEqual(first, await progress.InnerTextAsync());
+
+        await progress.GetByRole(AriaRole.Button, new() { Name = Arabic("CancelRun") }).ClickAsync();
+        await Expect(Page.GetByText(Arabic("NothingIndexing"))).ToBeVisibleAsync(new() { Timeout = 60_000 });
+        // The history refreshed by the completion event: Arabic headings and 24-hour times, no "AM"/"PM".
+        await Expect(heading).ToBeVisibleAsync();
+        var history = Page.GetByTestId("runs-table");
+        await Expect(history.Locator("tbody tr").First).ToBeVisibleAsync();
+        await Expect(history).Not.ToContainTextAsync(new Regex(@"\b(AM|PM)\b"));
+        await Expect(Page.GetByTestId("run-history")).ToContainTextAsync(Arabic("RunHistory"));
         await AssertHealthyAsync();
     }
 
