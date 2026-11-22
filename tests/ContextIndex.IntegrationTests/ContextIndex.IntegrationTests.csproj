@@ -32,6 +32,9 @@
   <ItemGroup>
     <None Include="..\..\examples\**\*" LinkBase="examples" CopyToOutputDirectory="PreserveNewest" />
     <None Include="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- At most 8 test classes at once (measured on a 24-thread machine shared with other processes: 24 at once took as long and inflated
+         single requests past HttpClient's 100 s; 8 kept the same CPU busy without timeouts). -->
+    <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Plugin sources under TestData are compiled at runtime by the tests (Roslyn), never into the test assembly. -->
     <Compile Remove="TestData\**\*.cs" />
   </ItemGroup>
