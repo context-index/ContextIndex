@@ -232,7 +232,7 @@
                         {
                             <div>
                                 <dt>@L["AiRtPerChat"]</dt>
-                                <dd class="ci-rt-num" data-testid="runtime-per-chat">@(model.Memory is { SlotBytes: > 0 } slot ? L["AiRtPerChatValue", Ui.Bytes(slot.SlotBytes), model.Placement?.ContextLength ?? 0].Value : "–")</dd>
+                                <dd class="ci-rt-num" data-testid="runtime-per-chat">@PerChatText(model)</dd>
                             </div>
                             <div class="ci-rt-metric-wide">
                                 <dt>@L["AiRtDevice"]</dt>
@@ -274,7 +274,7 @@
                             <div class="ci-rt-metric-wide">
                                 <dt>@L["AiRtRamVram"]</dt>
                                 <dd class="ci-rt-num" data-testid="runtime-memory-model">
-                                    @if (model.Memory is { } memory)
+                                    @if (model.Memory is { TotalBytes: > 0 } memory)
                                     {
                                         @L["AiRtRamValue", Ui.Bytes(memory.RamBytes)]
                                         @if (VramOf(model) is { } vram)
@@ -553,6 +553,17 @@
     private static string Percent(double? value) => value is { } v ? v.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " %" : "–";
 
     private static string Speed(double? value) => value is { } v ? v.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) : "–";
+
+    /// <summary>
+    /// The memory of one parallel chat at its context: the context the model was loaded with, else the one of the settings (a model that is
+    /// loading or not loaded yet is loaded with it); without a known context only the memory, without an estimate "–".
+    /// </summary>
+    private string PerChatText(ModelRuntimeStatus model)
+    {
+        if (model.Memory is not { SlotBytes: > 0 } memory) return "–";
+        var context = model.Placement is { ContextLength: > 0 } placement ? placement.ContextLength : Status.ContextLength;
+        return context > 0 ? L["AiRtPerChatValue", Ui.Bytes(memory.SlotBytes), context] : L["AiRtPerChatBytes", Ui.Bytes(memory.SlotBytes)];
+    }
 
     private static long? VramOf(ModelRuntimeStatus model) =>
         model.Placement is { UsesGpu: true, VramBytes: > 0 } placement ? placement.VramBytes : model.Memory is { VramBytes: > 0 } memory ? memory.VramBytes : null;
